@@ -1,0 +1,611 @@
+{
+ "note": "依頼主 2026-12-13：世界のお面（日本は2つ）＋筆のタッチをそろえる。架空の人だけ",
+ "dir": "../../../design/style-ac/persona-system/concepts8/out9",
+ "always": "",
+ "maxYen": 330,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "edit/c03-f-hairless-p3-kitsune",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a white lacquered fox (kitsune) half-mask covering the forehead, eyes and nose down to the upper lip, with BOLD, clearly visible vermilion red and gold painted markings: red flame-shaped strokes over the brows and around the eyes, red-tipped pointed ears, gold lines along the snout; narrow eye slits; the mouth and chin stay visible. The red and gold must be strong and saturated, not faint."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-oni",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a festival oni mask in deep red lacquer with two small horns, golden eyes, carved brows and small tusks, playful-fierce, covering the whole face."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-venice",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Venetian carnival colombina half-mask in gold and ivory with painted swirls, small pearls and a short spray of dark feathers at one side, covering the eyes and upper cheeks; nose tip, mouth and chin stay visible."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-greek",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: an ancient Greek theatre mask inspired by the comedy mask, in pale marble-white with soft gold trim, wide almond eye holes and an open smiling mouth shape, covering the whole face, elegant and stylised."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-opera",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a mask painted in the style of Peking opera face painting: bold red, black and white symmetrical patterns with curved brows and gold accents, a thin lacquered mask covering the whole face."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-hahoe",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a wooden Korean mask dance (talchum) inspired festival mask, warm natural wood tone, gently smiling crescent eyes and a kind carved smile, a separate hinged chin, covering the whole face; an original design inspired by the style, not a replica."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-lucha",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Mexican lucha libre wrestling mask in deep blue fabric with bold gold and white flame patterns around the eyes, eye and mouth openings with gold trim, fitting the head; mouth and chin visible through the opening."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-topeng",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Balinese topeng dance inspired mask, carved wood painted warm gold with refined features, arched brows, a serene expression and fine painted details, covering the upper face to the upper lip; an original design inspired by the dance theatre."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-kente",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a contemporary carved wooden art mask decorated with bold geometric patterns inspired by West African kente textile (gold, green, red and black stripes and blocks), a modern decorative design, not a ritual object, covering the whole face with eye slits."
+  },
+  {
+   "id": "edit/c03-f-hairless-p3-fasnacht",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c03-f-hairless-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Swiss Basel Fasnacht carnival larve mask, a playful oversized papier-mache face with rosy painted cheeks, a long nose and a mischievous grin, painted in bright colours, covering the whole face."
+  },
+  {
+   "id": "edit/h1-f-p3-kitsune",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a white lacquered fox (kitsune) half-mask covering the forehead, eyes and nose down to the upper lip, with BOLD, clearly visible vermilion red and gold painted markings: red flame-shaped strokes over the brows and around the eyes, red-tipped pointed ears, gold lines along the snout; narrow eye slits; the mouth and chin stay visible. The red and gold must be strong and saturated, not faint."
+  },
+  {
+   "id": "edit/h1-f-p3-oni",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a festival oni mask in deep red lacquer with two small horns, golden eyes, carved brows and small tusks, playful-fierce, covering the whole face."
+  },
+  {
+   "id": "edit/h1-f-p3-venice",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Venetian carnival colombina half-mask in gold and ivory with painted swirls, small pearls and a short spray of dark feathers at one side, covering the eyes and upper cheeks; nose tip, mouth and chin stay visible."
+  },
+  {
+   "id": "edit/h1-f-p3-greek",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: an ancient Greek theatre mask inspired by the comedy mask, in pale marble-white with soft gold trim, wide almond eye holes and an open smiling mouth shape, covering the whole face, elegant and stylised."
+  },
+  {
+   "id": "edit/h1-f-p3-opera",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a mask painted in the style of Peking opera face painting: bold red, black and white symmetrical patterns with curved brows and gold accents, a thin lacquered mask covering the whole face."
+  },
+  {
+   "id": "edit/h1-f-p3-hahoe",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a wooden Korean mask dance (talchum) inspired festival mask, warm natural wood tone, gently smiling crescent eyes and a kind carved smile, a separate hinged chin, covering the whole face; an original design inspired by the style, not a replica."
+  },
+  {
+   "id": "edit/h1-f-p3-lucha",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Mexican lucha libre wrestling mask in deep blue fabric with bold gold and white flame patterns around the eyes, eye and mouth openings with gold trim, fitting the head; mouth and chin visible through the opening."
+  },
+  {
+   "id": "edit/h1-f-p3-topeng",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Balinese topeng dance inspired mask, carved wood painted warm gold with refined features, arched brows, a serene expression and fine painted details, covering the upper face to the upper lip; an original design inspired by the dance theatre."
+  },
+  {
+   "id": "edit/h1-f-p3-kente",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a contemporary carved wooden art mask decorated with bold geometric patterns inspired by West African kente textile (gold, green, red and black stripes and blocks), a modern decorative design, not a ritual object, covering the whole face with eye slits."
+  },
+  {
+   "id": "edit/h1-f-p3-fasnacht",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-f-p3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Swiss Basel Fasnacht carnival larve mask, a playful oversized papier-mache face with rosy painted cheeks, a long nose and a mischievous grin, painted in bright colours, covering the whole face."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-kitsune",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a white lacquered fox (kitsune) half-mask covering the forehead, eyes and nose down to the upper lip, with BOLD, clearly visible vermilion red and gold painted markings: red flame-shaped strokes over the brows and around the eyes, red-tipped pointed ears, gold lines along the snout; narrow eye slits; the mouth and chin stay visible. The red and gold must be strong and saturated, not faint."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-oni",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a festival oni mask in deep red lacquer with two small horns, golden eyes, carved brows and small tusks, playful-fierce, covering the whole face."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-venice",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Venetian carnival colombina half-mask in gold and ivory with painted swirls, small pearls and a short spray of dark feathers at one side, covering the eyes and upper cheeks; nose tip, mouth and chin stay visible."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-greek",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: an ancient Greek theatre mask inspired by the comedy mask, in pale marble-white with soft gold trim, wide almond eye holes and an open smiling mouth shape, covering the whole face, elegant and stylised."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-opera",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a mask painted in the style of Peking opera face painting: bold red, black and white symmetrical patterns with curved brows and gold accents, a thin lacquered mask covering the whole face."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-hahoe",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a wooden Korean mask dance (talchum) inspired festival mask, warm natural wood tone, gently smiling crescent eyes and a kind carved smile, a separate hinged chin, covering the whole face; an original design inspired by the style, not a replica."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-lucha",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Mexican lucha libre wrestling mask in deep blue fabric with bold gold and white flame patterns around the eyes, eye and mouth openings with gold trim, fitting the head; mouth and chin visible through the opening."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-topeng",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Balinese topeng dance inspired mask, carved wood painted warm gold with refined features, arched brows, a serene expression and fine painted details, covering the upper face to the upper lip; an original design inspired by the dance theatre."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-kente",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a contemporary carved wooden art mask decorated with bold geometric patterns inspired by West African kente textile (gold, green, red and black stripes and blocks), a modern decorative design, not a ritual object, covering the whole face with eye slits."
+  },
+  {
+   "id": "edit/c04-m-hairless-q3-fasnacht",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/c04-m-hairless-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Swiss Basel Fasnacht carnival larve mask, a playful oversized papier-mache face with rosy painted cheeks, a long nose and a mischievous grin, painted in bright colours, covering the whole face."
+  },
+  {
+   "id": "edit/h1-m-q3-kitsune",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a white lacquered fox (kitsune) half-mask covering the forehead, eyes and nose down to the upper lip, with BOLD, clearly visible vermilion red and gold painted markings: red flame-shaped strokes over the brows and around the eyes, red-tipped pointed ears, gold lines along the snout; narrow eye slits; the mouth and chin stay visible. The red and gold must be strong and saturated, not faint."
+  },
+  {
+   "id": "edit/h1-m-q3-oni",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a festival oni mask in deep red lacquer with two small horns, golden eyes, carved brows and small tusks, playful-fierce, covering the whole face."
+  },
+  {
+   "id": "edit/h1-m-q3-venice",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Venetian carnival colombina half-mask in gold and ivory with painted swirls, small pearls and a short spray of dark feathers at one side, covering the eyes and upper cheeks; nose tip, mouth and chin stay visible."
+  },
+  {
+   "id": "edit/h1-m-q3-greek",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: an ancient Greek theatre mask inspired by the comedy mask, in pale marble-white with soft gold trim, wide almond eye holes and an open smiling mouth shape, covering the whole face, elegant and stylised."
+  },
+  {
+   "id": "edit/h1-m-q3-opera",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a mask painted in the style of Peking opera face painting: bold red, black and white symmetrical patterns with curved brows and gold accents, a thin lacquered mask covering the whole face."
+  },
+  {
+   "id": "edit/h1-m-q3-hahoe",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a wooden Korean mask dance (talchum) inspired festival mask, warm natural wood tone, gently smiling crescent eyes and a kind carved smile, a separate hinged chin, covering the whole face; an original design inspired by the style, not a replica."
+  },
+  {
+   "id": "edit/h1-m-q3-lucha",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Mexican lucha libre wrestling mask in deep blue fabric with bold gold and white flame patterns around the eyes, eye and mouth openings with gold trim, fitting the head; mouth and chin visible through the opening."
+  },
+  {
+   "id": "edit/h1-m-q3-topeng",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Balinese topeng dance inspired mask, carved wood painted warm gold with refined features, arched brows, a serene expression and fine painted details, covering the upper face to the upper lip; an original design inspired by the dance theatre."
+  },
+  {
+   "id": "edit/h1-m-q3-kente",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a contemporary carved wooden art mask decorated with bold geometric patterns inspired by West African kente textile (gold, green, red and black stripes and blocks), a modern decorative design, not a ritual object, covering the whole face with eye slits."
+  },
+  {
+   "id": "edit/h1-m-q3-fasnacht",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts8/crops/h1-m-q3.png"
+   ],
+   "prompt": "Edit this picture, a close crop of a finished painted character. Keep EVERYTHING else exactly as it is: the same person, face shape, skin tone, hair, hood or no hood, clothing, pose, background and the same bold painterly brush strokes. Do NOT add a hood, hat or headwear that is not already there. Paint the item ON the face as part of the same painting, in the SAME painterly brush touch as the hood and clothes: visible bold brush strokes on the mask surface, painted not glossy, no smooth plastic or 3D-render look, the same light: it wraps the 3D shape of the face, takes the scene light with a highlight on the lit side, casts a soft shadow onto the skin, and sits UNDER any hood edge and in front of / behind hair strands naturally. It must not look pasted on. A stylish, respectful festival / theatre mask, not a sacred object. No text, no logo. The item: a Swiss Basel Fasnacht carnival larve mask, a playful oversized papier-mache face with rosy painted cheeks, a long nose and a mischievous grin, painted in bright colours, covering the whole face."
+  }
+ ]
+}
