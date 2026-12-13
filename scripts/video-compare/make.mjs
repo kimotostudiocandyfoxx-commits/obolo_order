@@ -59,7 +59,13 @@ const run = async (x, model, sized) => {
   const taskUUID = randomUUID();
   // round 2: the newer models take their pictures and clips under `inputs` (Runware's schema); a video-edit item names the
   // clip made earlier in this run (`videoFrom`) and may add style references
-  const frames = [{ inputImage: dataUri(x.first ?? ''), frame: 'first' }, ...(x.last ? [{ inputImage: dataUri(x.last), frame: 'last' }] : [])];
+  const frames = x.first ? [{ inputImage: dataUri(x.first), frame: 'first' }, ...(x.last ? [{ inputImage: dataUri(x.last), frame: 'last' }] : [])] : [];
+  // a clip from an earlier run (in the repo): stored in Runware's media storage first, then edited by its UUID
+  if (x.videoFile && !urls[x.videoFrom]) {
+    const m = (await call([{ taskType: 'mediaStorage', taskUUID: randomUUID(), operation: 'upload', media: `data:video/mp4;base64,${readFileSync(x.videoFile).toString('base64')}` }]))[0];
+    urls[x.videoFrom] = m?.mediaUUID ?? m?.mediaURL;
+    log.push(`- uploaded ${x.videoFile} → ${urls[x.videoFrom]}`);
+  }
   const inputs = x.videoFrom
     ? { video: urls[x.videoFrom], ...(x.refs ? { referenceImages: x.refs.map(dataUri) } : {}) }
     : { frameImages: frames.map((f) => ({ image: f.inputImage, frame: f.frame })) };

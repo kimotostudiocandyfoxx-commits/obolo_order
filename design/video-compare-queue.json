@@ -1,59 +1,15 @@
 {
- "note": "依頼主 2026-12-13：筆のタッチを守る — 同じ谷の1枚から各モデルで約5秒（Seedance 2.5 は最初＋最後の1枚、Veo も最初＋最後）、さらに動画→動画の塗り直し2種",
- "maxYen": 580,
+ "note": "依頼主 2026-12-13：動画→動画の塗り直し2種（Pruna P-Video Edit に元の絵を見本として、FLUX Video Edit）を Seedance 2.5 最初＋最後の5秒に",
+ "maxYen": 120,
  "strict": true,
  "search": [
-  "seedance",
-  "veo",
-  "wan",
-  "hailuo",
   "p-video",
   "pruna",
   "flux video",
   "video edit"
  ],
- "depth": [
-  "design/style-ac/tripq/out/key4-canyon-b.jpg",
-  "design/style-ac/tripq/out/key4-canyon-c.jpg"
- ],
+ "depth": [],
  "items": [
-  {
-   "id": "r2-seedance25-firstlast",
-   "model": "bytedance:seedance@2.5",
-   "first": "design/style-ac/vidcmp/canyon-key3-1080x1920.jpg",
-   "last": "design/style-ac/vidcmp/canyon-zoom-1080x1920.jpg",
-   "duration": 5,
-   "resolution": "720p",
-   "estUsd": 1.5,
-   "prompt": "A smooth, constant-speed forward flight straight down the middle of this painted canyon, as if riding a small flying vehicle. The camera moves forward at one steady speed the whole time: no acceleration, no slowing down, no shake, no turning, no zoom pulse, no cut. The canyon walls glide past on both sides and the far end comes closer. Keep the painting exactly as it is: the same bold diagonal oil-paint brush strokes, palette-knife texture, warm gold light against deep blue and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI or photoreal. No people, no characters, no vehicles in view, no text, no new objects appear."
-  },
-  {
-   "id": "r2-veo31fast-firstlast",
-   "model": "google:3@3",
-   "first": "design/style-ac/vidcmp/canyon-key3-1080x1920.jpg",
-   "last": "design/style-ac/vidcmp/canyon-zoom-1080x1920.jpg",
-   "duration": 6,
-   "resolution": "720p",
-   "estUsd": 0.65,
-   "prompt": "A smooth, constant-speed forward flight straight down the middle of this painted canyon, as if riding a small flying vehicle. The camera moves forward at one steady speed the whole time: no acceleration, no slowing down, no shake, no turning, no zoom pulse, no cut. The canyon walls glide past on both sides and the far end comes closer. Keep the painting exactly as it is: the same bold diagonal oil-paint brush strokes, palette-knife texture, warm gold light against deep blue and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI or photoreal. No people, no characters, no vehicles in view, no text, no new objects appear."
-  },
-  {
-   "id": "r2-wan30-first",
-   "model": "alibaba:wan@3.0",
-   "first": "design/style-ac/vidcmp/canyon-key3-1080x1920.jpg",
-   "duration": 5,
-   "resolution": "720p",
-   "estUsd": 0.55,
-   "prompt": "A smooth, constant-speed forward flight straight down the middle of this painted canyon, as if riding a small flying vehicle. The camera moves forward at one steady speed the whole time: no acceleration, no slowing down, no shake, no turning, no zoom pulse, no cut. The canyon walls glide past on both sides and the far end comes closer. Keep the painting exactly as it is: the same bold diagonal oil-paint brush strokes, palette-knife texture, warm gold light against deep blue and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI or photoreal. No people, no characters, no vehicles in view, no text, no new objects appear."
-  },
-  {
-   "id": "r2-hailuo23-first",
-   "model": "minimax:4@1",
-   "first": "design/style-ac/vidcmp/canyon-key3-1080x1920.jpg",
-   "duration": 6,
-   "estUsd": 0.3,
-   "prompt": "A smooth, constant-speed forward flight straight down the middle of this painted canyon, as if riding a small flying vehicle. The camera moves forward at one steady speed the whole time: no acceleration, no slowing down, no shake, no turning, no zoom pulse, no cut. The canyon walls glide past on both sides and the far end comes closer. Keep the painting exactly as it is: the same bold diagonal oil-paint brush strokes, palette-knife texture, warm gold light against deep blue and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI or photoreal. No people, no characters, no vehicles in view, no text, no new objects appear."
-  },
   {
    "id": "r2-v2v-pruna",
    "model": "prunaai:p-video@edit",
@@ -62,14 +18,16 @@
     "design/style-ac/vidcmp/canyon-key3-1080x1920.jpg"
    ],
    "estUsd": 0.3,
-   "prompt": "Repaint every frame of this video in the exact painting style of the reference image: bold, clearly visible diagonal palette-knife and flat-brush strokes on every surface (sky, cliffs, clouds, mist), warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Keep the camera motion, the composition, every cliff, bridge and waterfall and the timing exactly as in the video; change only the painting technique. No smooth CGI surfaces, no photoreal texture, no new objects, no people, no text."
+   "prompt": "Repaint every frame of this video in the exact painting style of the reference image: bold, clearly visible diagonal palette-knife and flat-brush strokes on every surface (sky, cliffs, clouds, mist), warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Keep the camera motion, the composition, every cliff, bridge and waterfall and the timing exactly as in the video; change only the painting technique. No smooth CGI surfaces, no photoreal texture, no new objects, no people, no text.",
+   "videoFile": "design/style-ac/vidcmp/out/r2-seedance25-firstlast.mp4"
   },
   {
    "id": "r2-v2v-fluxedit",
    "model": "bfl:flux@video-edit-fast",
    "videoFrom": "r2-seedance25-firstlast",
    "estUsd": 0.2,
-   "prompt": "Repaint every frame of this video in the exact painting style of the reference image: bold, clearly visible diagonal palette-knife and flat-brush strokes on every surface (sky, cliffs, clouds, mist), warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Keep the camera motion, the composition, every cliff, bridge and waterfall and the timing exactly as in the video; change only the painting technique. No smooth CGI surfaces, no photoreal texture, no new objects, no people, no text."
+   "prompt": "Repaint every frame of this video in the exact painting style of the reference image: bold, clearly visible diagonal palette-knife and flat-brush strokes on every surface (sky, cliffs, clouds, mist), warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Keep the camera motion, the composition, every cliff, bridge and waterfall and the timing exactly as in the video; change only the painting technique. No smooth CGI surfaces, no photoreal texture, no new objects, no people, no text.",
+   "videoFile": "design/style-ac/vidcmp/out/r2-seedance25-firstlast.mp4"
   }
  ]
 }
