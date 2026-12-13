@@ -1,0 +1,587 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナv7をDay2に組み込み — 最初の16体の体（髪なしの立ち＋飛び）。一度だけ",
+ "dir": "../../../design/style-ac/persona-system/p7app/out",
+ "always": "",
+ "maxYen": 600,
+ "expectYen": 13,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stand/c01-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c01-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c01-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c01-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c01-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c03-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c03-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c03-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c03-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c03-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c05-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c05-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c05-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c05-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c05-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c07-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c07-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c07-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c07-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c07-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c09-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c09-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c09-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c09-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c09-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c11-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c11-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c11-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c11-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c11-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c13-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c13-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c13-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c13-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c13-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c16-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c16-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c16-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c16-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c16-f.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c04-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c04-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c04-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c04-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c08-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c08-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c08-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c08-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c08-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c15-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c15-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c15-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c15-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c15-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c17-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c17-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c17-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c17-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c17-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c18-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c18-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c18-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c18-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c18-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c19-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c19-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c19-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c19-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c19-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c20-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c20-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c20-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c20-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c20-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "stand/c21-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c21-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/p7app/masks/c21-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood or veil — not one strand on the forehead, cheeks, ears, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood or veil exactly (shape, rim, lining, colour, ornaments), the outfit, collar, shoulders and the light exactly as they are. The face is a calm, neutral young adult face looking the same way as before. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "fly/c21-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/persona-system/p7app/out/stand/c21-m.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, the exact same hooded outfit, colours, ornaments and hood up, now FLYING: floating in the air, body leaning gently forward, cloak and hem flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face, three-quarter view, the same head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  }
+ ]
+}
