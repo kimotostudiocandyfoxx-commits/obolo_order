@@ -7,12 +7,17 @@
  *   const brush = useBrush();  <BrushLayer ref={brush.ref} planet="mars" />
  *   brush.bloom(x, y); brush.glitter(x, y); brush.trail(x, y) every frame; brush.motes({ dir, rate }); brush.streaks(...)
  *   brush.preset('magic.cast', x, y) — the three moods: mystic.aura / mystic.veil, magic.cast / magic.trail, divine.descend / divine.halo
+ *   brush.stroke(x1, y1, x2, y2) — one long stroke drawn on from its tip
+ * client 2026-12-13 (2): long strokes are drawn on from one end (a moving soft edge that shimmers like bristles, the tail
+ * lifting off after), rings are traced round, and big effects unfold part by part — all by cropping and clipping the
+ * same tinted sprite, no per-frame filter.
  * The loop sleeps when nothing is on it. The pixel ratio is capped at 2. prefers-reduced-motion: no motes, streaks or trails,
  * and bursts are a still fade.
  */
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { loadBrushAtlas, type BrushAtlas } from '@/lib/brush/atlas';
-import { BrushField, particleAlpha, type BrushPreset, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
+import type { BrushKind } from '@/lib/brush/atlas';
+import { arcAngle, BrushField, particleAlpha, revealWindow, type BrushParticle, type BrushPreset, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
 
 export interface BrushHandle {
@@ -24,6 +29,67 @@ export interface BrushHandle {
   streaks: (o: StreaksOpts | null) => void;
   /** a mood preset: 'mystic.aura' | 'mystic.veil' | 'magic.cast' | 'magic.trail' | 'divine.descend' | 'divine.halo' */
   preset: (name: BrushPreset, x: number, y: number, size?: number) => void;
+  stroke: (x1: number, y1: number, x2: number, y2: number, o?: { colour?: string; width?: number; seconds?: number; kind?: BrushKind; glints?: boolean }) => void;
+}
+
+/** the soft head of a drawn-on stroke: this share of its length, in slices getting fainter */
+const EDGE = 0.07;
+const EDGE_SLICES = [0.75, 0.45, 0.2];
+
+/** one sprite, drawn whole, drawn on along its long axis, or traced round its centre (the transform is already set) */
+function drawPart(g: CanvasRenderingContext2D, img: HTMLCanvasElement, p: BrushParticle, alpha: number, x0: number, y0: number, w: number, h: number) {
+  const win = revealWindow(p);
+  const arc = arcAngle(p);
+  if (!win && arc === null) {
+    g.globalAlpha = alpha;
+    g.drawImage(img, x0, y0, w, h);
+    return;
+  }
+  if (arc !== null) {
+    // a ring traced round: the drawn part is a pie slice from arcStart, with a fainter slice at the brush's head
+    const R = Math.hypot(w, h);
+    const head = Math.min(0.22, arc);
+    const wedge = (from: number, to: number, k: number) => {
+      if (to <= from) return;
+      g.save();
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.arc(0, 0, R, p.arcStart + from, p.arcStart + to);
+      g.closePath();
+      g.clip();
+      g.globalAlpha = alpha * k;
+      g.drawImage(img, x0, y0, w, h);
+      g.restore();
+    };
+    const done = arc >= Math.PI * 2 - 0.001;
+    wedge(0, done ? arc : arc - head, 1);
+    if (!done) wedge(arc - head, arc, 0.45 * (0.8 + 0.2 * Math.sin(p.age * 38)));
+    return;
+  }
+  if (!win) return;
+  // drawn on along the long axis: u runs 0 → 1 from the end the brush started at
+  const upright = img.height > img.width;
+  const len = upright ? h : w;
+  const src = upright ? img.height : img.width;
+  const seg = (u0: number, u1: number, k: number, jitter = 0) => {
+    if (u1 <= u0) return;
+    // the sprite's own coordinate (0 → 1 along its axis) for this run of the stroke
+    const flip = upright ? p.revealFrom === 0 : p.revealFrom === 1;
+    const s0 = flip ? 1 - u1 : u0;
+    const s1 = flip ? 1 - u0 : u1;
+    g.globalAlpha = alpha * k;
+    if (upright) g.drawImage(img, 0, s0 * src, img.width, (s1 - s0) * src, x0 + jitter, y0 + s0 * len, w, (s1 - s0) * len);
+    else g.drawImage(img, s0 * src, 0, (s1 - s0) * src, img.height, x0 + s0 * len, y0 + jitter, (s1 - s0) * len, h);
+  };
+  if (!win.edge) return seg(win.a, win.b, 1);
+  const e = Math.min(EDGE, win.b - win.a);
+  seg(win.a, win.b - e, 1);
+  // the head: fainter slices, flickering and a little out of line like the bristles of a dragged brush
+  const step = e / EDGE_SLICES.length;
+  EDGE_SLICES.forEach((k, i) => {
+    const shimmer = 0.75 + 0.25 * Math.sin(p.age * 41 + i * 2.1 + p.x * 0.05);
+    seg(win.b - e + i * step, win.b - e + (i + 1) * step, k * shimmer, Math.sin(p.age * 53 + i) * (upright ? w : h) * 0.012);
+  });
 }
 
 export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -55,11 +121,10 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       const sc = p.size / f.w;
       const w = f.w * sc * p.stretch;
       const h = f.h * sc;
-      g.globalAlpha = alpha;
       g.globalCompositeOperation = p.comp;
       g.translate(p.x, p.y);
       g.rotate(p.rot);
-      g.drawImage(img, -w * (0.5 + p.anchor * 0.5), -h / 2, w, h);
+      drawPart(g, img, p, alpha, -w * (0.5 + p.anchor * 0.5), -h / 2, w, h);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     g.globalAlpha = 1;
@@ -126,6 +191,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       motes: (o) => (field.motes(o), wake()),
       streaks: (o) => (field.streaks(o), wake()),
       preset: (name, x, y, size) => (field.preset(name, x, y, size), wake()),
+      stroke: (x1, y1, x2, y2, o) => (field.stroke(x1, y1, x2, y2, o), wake()),
     }),
     [field, wake],
   );
@@ -146,6 +212,7 @@ export function useBrush() {
       motes: (o: MotesOpts | null) => ref.current?.motes(o),
       streaks: (o: StreaksOpts | null) => ref.current?.streaks(o),
       preset: (name: BrushPreset, x: number, y: number, size?: number) => ref.current?.preset(name, x, y, size),
+      stroke: (x1: number, y1: number, x2: number, y2: number, o?: Parameters<BrushHandle['stroke']>[4]) => ref.current?.stroke(x1, y1, x2, y2, o),
     }),
     [],
   );

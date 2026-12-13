@@ -1,14 +1,15 @@
 'use client';
 
 /**
- * client 2026-12-13 — the brush-sweep wipe: one huge painted stroke drags across the screen from lower left to upper right,
- * covers it, and drags off. onCovered fires at the moment the screen is hidden (swap the scene there); onDone at the end.
+ * client 2026-12-13 — the brush-sweep wipe: one huge painted stroke is dragged across the screen from lower left to upper
+ * right — drawn on from its tip (client 2026-12-13 (2): never all at once), widening until it covers, then its tail lifts
+ * off the same way. onCovered fires at the moment the screen is hidden (swap the scene there); onDone at the end.
  * Two copies of the stroke side by side make the cover solid. prefers-reduced-motion: a plain 0.4 s fade through the colour.
  *   <BrushSweep run={n} planet="mars" onCovered={swap} />   (each new `run` value plays it once)
  */
 import { useEffect, useRef, useState } from 'react';
 import { loadBrushAtlas } from '@/lib/brush/atlas';
-import { sweepAt } from '@/lib/brush/field';
+import { sweepAt, sweepReveal } from '@/lib/brush/field';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
 import { reducedMotion } from './BrushLayer';
 
@@ -51,19 +52,29 @@ export function BrushSweep({ run, planet = 'mars', ms = 1100, colour, onCovered,
       const frame = (now: number) => {
         const t = (now - t0) / ms;
         const s = sweepAt(t, W, H);
+        const v = sweepReveal(t);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
         g.clearRect(0, 0, W, H);
-        // the stroke is drawn huge and rotated along the diagonal; its width grows to cover as it reaches the middle
+        // the stroke lies along the diagonal through the middle; its head runs out from the lower left (drawn on), its body
+        // widens to cover at the middle, then its tail lifts off towards the upper right
         const len = Math.hypot(W, H) * 1.6;
         const thick = (len * f.h) / f.w;
         const sy = 0.6 + 2.4 * s.cover;
-        g.translate(s.x + W / 2, s.y - H / 2);
+        g.translate(W / 2, H / 2);
         g.rotate(ang);
-        g.globalAlpha = 1;
-        if (body) for (const k of [-0.33, 0, 0.33]) g.drawImage(body, -len / 2, -thick * sy * (0.5 - k), len, thick * sy);
+        const run = (img: HTMLCanvasElement | null, u0: number, u1: number, y: number, hh: number, k: number) => {
+          if (!img || u1 <= u0) return;
+          g.globalAlpha = k;
+          g.drawImage(img, u0 * img.width, 0, (u1 - u0) * img.width, img.height, -len / 2 + u0 * len, y, (u1 - u0) * len, hh);
+        };
+        const head = v.b < 0.999 ? Math.min(0.06, v.b - v.a) : 0;
+        for (const k of [-0.33, 0, 0.33]) {
+          const y = -thick * sy * (0.5 - k);
+          run(body, v.a, v.b - head, y, thick * sy, 1);
+          if (head) [0.7, 0.4, 0.15].forEach((a, i) => run(body, v.b - head + (i * head) / 3, v.b - head + ((i + 1) * head) / 3, y + Math.sin(now / 19 + i) * thick * 0.02, thick * sy, a));
+        }
         g.globalCompositeOperation = 'lighter';
-        g.globalAlpha = 0.55 * s.cover;
-        if (edge) g.drawImage(edge, -len / 2, -thick * sy * 0.9, len, thick * 0.5);
+        run(edge, v.a, v.b, -thick * sy * 0.9, thick * 0.5, 0.55 * s.cover);
         g.globalCompositeOperation = 'source-over';
         if (!covered && s.covered) {
           covered = true;

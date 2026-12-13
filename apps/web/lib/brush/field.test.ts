@@ -119,3 +119,73 @@ describe('brush mood presets (client 2026-12-13)', () => {
     expect(f.particles.every((p) => p.vx === 0 && p.vy === 0 && p.vr === 0 && p.grow === 0)).toBe(true);
   });
 });
+
+describe('brush unfolding (client 2026-12-13: never all at once)', () => {
+  const MOOD = { ...FRAMES, bold: ['bo0'], smoke: ['sm0'], rune: ['r0'], spiral: ['sp0'], glyph: ['gl0'], burst: ['bu0'], ray: ['ra0'], halo: ['h0'], feather: ['fe0'] };
+  const field = () => {
+    const f = new BrushField(BRUSH_PALETTES.mars, { seed: 2 });
+    f.setFrames(MOOD);
+    f.resize(390, 844);
+    return f;
+  };
+
+  it('a long stroke is drawn on from its tip: its head runs out, then its tail lifts off', async () => {
+    const { revealWindow } = await import('./field');
+    const f = field();
+    f.stroke(20, 400, 360, 380, { glints: false });
+    const p = f.particles[0];
+    expect(revealWindow(p)).toEqual({ a: 0, b: 0, edge: true });
+    f.step(Math.min(0.1, p.reveal / 3));
+    const mid = revealWindow(p)!;
+    expect(mid.b).toBeGreaterThan(0.1);
+    expect(mid.b).toBeLessThan(1);
+    expect(mid.edge).toBe(true);
+    for (let t = 0; t < p.reveal; t += 0.05) f.step(0.05);
+    expect(revealWindow(p)).toEqual({ a: 0, b: 1, edge: false });
+    // in its fade-out the tail lifts off
+    p.age = p.life - p.fadeOut / 2;
+    expect(revealWindow(p)!.a).toBeGreaterThan(0);
+  });
+
+  it('a glyph circle is traced round, and the rays of a descent fan out one by one', async () => {
+    const { arcAngle } = await import('./field');
+    const f = field();
+    f.preset('magic.cast', 195, 400);
+    const ring = f.particles.find((p) => p.arc > 0)!;
+    expect(arcAngle(ring)).toBe(0);
+    f.step(Math.min(0.1, ring.arc / 2));
+    expect(arcAngle(ring)!).toBeGreaterThan(0);
+    expect(arcAngle(ring)!).toBeLessThan(Math.PI * 2);
+    const g = field();
+    g.preset('divine.descend', 195, 400);
+    const rays = g.particles.filter((p) => p.reveal > 0 && p.anchor === 1);
+    expect(new Set(rays.map((p) => p.delay)).size).toBeGreaterThan(1);
+  });
+
+  it('a waiting part shows nothing and does not move until its turn', () => {
+    const f = field();
+    f.preset('divine.descend', 195, 400);
+    const late = f.particles.filter((p) => p.delay > 0.5);
+    expect(late.length).toBeGreaterThan(0);
+    const y0 = late.map((p) => p.y);
+    f.step(0.1);
+    expect(late.every((p) => particleAlpha(p) === 0)).toBe(true);
+    expect(late.map((p) => p.y)).toEqual(y0);
+  });
+
+  it('reduced motion: no drawing on, no tracing, no unfolding — a plain fade', () => {
+    const f = field();
+    f.reduced = true;
+    f.preset('magic.cast', 195, 400);
+    f.preset('divine.descend', 195, 400);
+    f.stroke(0, 0, 300, 0);
+    expect(f.particles.every((p) => p.reveal === 0 && p.arc === 0 && p.delay === 0)).toBe(true);
+  });
+
+  it('the sweep wipe covers when its stroke is fully drawn, and lifts off after', async () => {
+    const { sweepReveal } = await import('./field');
+    expect(sweepReveal(0)).toEqual({ a: 0, b: 0 });
+    expect(sweepReveal(0.5)).toEqual({ a: 0, b: 1 });
+    expect(sweepReveal(1)).toEqual({ a: 1, b: 1 });
+  });
+});

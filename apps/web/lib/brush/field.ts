@@ -7,6 +7,10 @@
  *  - streaks / motes        continuous: painted speed strokes rushing out from a vanishing point; motes drifting one way
  *  - glitter(x, y)          a burst of painted glints and stars (the pouch, a purchase)
  *  - bloom(x, y)            an ink bloom spreading at a point (a pick, a lane change)
+ *  - stroke(x1, y1, x2, y2) one long painted stroke laid from A to B, drawn on from its tip like a dragged brush
+ * client 2026-12-13 (2): nothing long or big appears all at once. A long stroke is drawn on from one end (reveal), a ring
+ * is drawn round its centre (arc), and a big effect's parts start one after another (delay): rays fan one by one, the
+ * glyph circle is traced round, bursts radiate outward over time. Small motes and glitter still pop as before.
  * A density cap keeps the canvas cheap; reduced motion turns every continuous emitter off and makes bursts a still fade.
  */
 import type { BrushKind } from './atlas';
@@ -42,6 +46,16 @@ export interface BrushParticle {
   anchor: number;
   /** a twinkle: alpha flickers this many times a second */
   twinkle: number;
+  /** client 2026-12-13 (2): drawn on along its long axis over this many seconds, like a dragged brush (0: all at once) */
+  reveal: number;
+  /** which end the brush starts at: 0 = the sprite's left end (or its bottom, for an upright sprite), 1 = the other end */
+  revealFrom: number;
+  /** drawn round its centre over this many seconds — a glyph circle traced, a halo swept (0: all at once) */
+  arc: number;
+  /** where the arc starts, in the sprite's own turn (radians; 0 = to the right, -π/2 = the top) */
+  arcStart: number;
+  /** seconds before it starts at all (a big effect's parts unfold one after another) */
+  delay: number;
 }
 
 export interface MotesOpts {
@@ -61,6 +75,11 @@ export interface StreaksOpts {
 }
 
 export const BRUSH_MAX = 140;
+
+/** ease out (cubic): quick at first, settling — how a dragged brush slows at the end of a stroke */
+export const easeOut = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+/** the time fraction at which easeOut reaches y */
+const easeOutInv = (y: number) => 1 - Math.cbrt(1 - Math.max(0, Math.min(1, y)));
 
 /** the mood presets (client 2026-12-13), named so any screen can ask for one: field.preset('magic.cast', x, y) */
 export const BRUSH_PRESETS = ['mystic.aura', 'mystic.veil', 'magic.cast', 'magic.trail', 'divine.descend', 'divine.halo'] as const;
@@ -129,12 +148,13 @@ export class BrushField {
       const i = this.particles.findIndex((q) => q.fadeOut >= 0.4);
       this.particles.splice(i < 0 ? 0 : i, 1);
     }
-    this.particles.push({ ...p, age: 0 });
+    // prefers-reduced-motion: no draw-on, no tracing, no unfolding — the part simply fades in and out
+    this.particles.push(this.reduced ? { ...p, reveal: 0, arc: 0, delay: 0, age: 0 } : { ...p, age: 0 });
     return true;
   }
 
   private base(frame: string, colour: string): Omit<BrushParticle, 'age'> {
-    return { frame, colour, x: 0, y: 0, vx: 0, vy: 0, keep: 1, rot: 0, vr: 0, size: 40, grow: 0, stretch: 1, vStretch: 0, alpha: 1, fadeIn: 0.1, fadeOut: 0.3, life: 1, comp: 'source-over', anchor: 0, twinkle: 0 };
+    return { frame, colour, x: 0, y: 0, vx: 0, vy: 0, keep: 1, rot: 0, vr: 0, size: 40, grow: 0, stretch: 1, vStretch: 0, alpha: 1, fadeIn: 0.1, fadeOut: 0.3, life: 1, comp: 'source-over', anchor: 0, twinkle: 0, reveal: 0, revealFrom: 0, arc: 0, arcStart: -Math.PI / 2, delay: 0 };
   }
 
   /** continuous painted speed strokes from a vanishing point (null: off) */
@@ -177,6 +197,7 @@ export class BrushField {
         fadeOut: 0.45,
         life: 0.55,
         anchor: 1,
+        reveal: 0.12,
       });
     if (this.rnd() < 0.5) {
       const m = this.pick('mote', 'glitter');
@@ -187,6 +208,39 @@ export class BrushField {
   /** forget the last trail point (the mover jumped) */
   trailBreak() {
     this.lastTrail = null;
+  }
+
+  /** one long painted stroke laid from (x1, y1) to (x2, y2), drawn on from its tip like a dragged brush, with a few glints
+   *  following the brush's head; it fades from the tail after (a stroke across a title, under a word, over a button) */
+  stroke(x1: number, y1: number, x2: number, y2: number, o: { colour?: string; seconds?: number; kind?: BrushKind; glints?: boolean } = {}) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    if (len < 4) return;
+    const f = this.pick(o.kind ?? 'bold', 'mid');
+    if (!f) return;
+    const dur = o.seconds ?? Math.min(0.9, 0.25 + len / 900);
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    this.add(
+      {
+        ...this.base(f, o.colour ?? this.palette.light),
+        x: (x1 + x2) / 2,
+        y: (y1 + y2) / 2,
+        rot: ang,
+        size: len,
+        alpha: 0.95,
+        fadeIn: 0.02,
+        fadeOut: 0.6,
+        life: dur + 1,
+        reveal: dur,
+      },
+      true,
+    );
+    if (o.glints === false) return;
+    // glints riding the brush's head: each appears where the head is at that moment
+    for (const k of [0.2, 0.45, 0.7, 0.92]) {
+      const g = this.pick('glitter', 'star');
+      if (!g) break;
+      this.add({ ...this.base(g, this.palette.glow), x: x1 + (x2 - x1) * k + this.r(-6, 6), y: y1 + (y2 - y1) * k + this.r(-6, 6), vy: this.r(-24, -8), size: this.r(8, 16), alpha: 1, fadeIn: 0.03, fadeOut: 0.45, life: this.r(0.6, 0.9), comp: 'lighter', twinkle: this.r(4, 7), delay: dur * easeOutInv(k) }, true);
+    }
   }
 
   /** a burst of painted glints and four-point stars */
@@ -260,7 +314,8 @@ export class BrushField {
     if (name === 'divine.halo') return this.divineHalo(x, y, size);
   }
 
-  /** 神秘的: violet ink smoke rising round a point, faint runes appearing and fading on a ring, a teal glimmer */
+  /** 神秘的: violet ink smoke rising round a point one plume after another, faint runes lighting up one by one round a
+   *  ring, a teal glimmer gathering */
   mysticAura(x: number, y: number, r = 120) {
     const ink = MOOD_INKS.mystic;
     const still = this.reduced;
@@ -268,48 +323,67 @@ export class BrushField {
       const f = this.pick('smoke', 'bloom');
       if (!f) break;
       const a = this.r(0, Math.PI * 2);
-      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.5, y: y + Math.sin(a) * r * 0.3, vy: still ? 0 : this.r(-34, -18), vx: still ? 0 : this.r(-8, 8), rot: this.r(-0.3, 0.3), size: r * this.r(0.8, 1.3), grow: still ? 0 : 0.25, alpha: 0.5, fadeIn: 0.6, fadeOut: 1, life: still ? 1.6 : this.r(2.2, 3) }, true);
+      // each plume rises from its foot (drawn on upward), a beat after the one before
+      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.5, y: y + Math.sin(a) * r * 0.3, vy: still ? 0 : this.r(-34, -18), vx: still ? 0 : this.r(-8, 8), rot: this.r(-0.3, 0.3), size: r * this.r(0.8, 1.3), grow: still ? 0 : 0.25, alpha: 0.5, fadeIn: 0.3, fadeOut: 1, life: still ? 1.6 : this.r(2.2, 3), reveal: 0.7, delay: i * 0.16 }, true);
     }
+    // the runes light up in order round the ring
+    const a0 = this.r(0, Math.PI * 2);
     for (let i = 0; i < 7; i++) {
       const f = this.pick('rune');
       if (!f) break;
-      const a = (i / 7) * Math.PI * 2 + this.r(-0.2, 0.2);
-      this.add({ ...this.base(f, ink.glint), x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, vy: still ? 0 : -10, size: this.r(14, 24), alpha: 0.85, fadeIn: this.r(0.2, 0.7), fadeOut: 0.6, life: this.r(1.4, 2.2), comp: 'lighter', twinkle: still ? 0 : 1.2 }, true);
+      const a = a0 + (i / 7) * Math.PI * 2;
+      this.add({ ...this.base(f, ink.glint), x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.6, vy: still ? 0 : -10, size: this.r(14, 24), alpha: 0.85, fadeIn: 0.25, fadeOut: 0.6, life: this.r(1.4, 2.2), comp: 'lighter', twinkle: still ? 0 : 1.2, delay: 0.3 + i * 0.13 }, true);
     }
     for (let i = 0; i < 8; i++) {
       const f = this.pick('glitter', 'star');
       if (!f) break;
       const a = this.r(0, Math.PI * 2);
-      this.add({ ...this.base(f, i % 2 ? ink.second : ink.glint), x: x + Math.cos(a) * r * this.r(0.2, 1.1), y: y + Math.sin(a) * r * this.r(0.2, 0.8), vy: still ? 0 : -12, size: this.r(6, 14), alpha: 0.9, fadeIn: this.r(0.1, 0.8), fadeOut: 0.5, life: this.r(1, 2), comp: 'lighter', twinkle: still ? 0 : this.r(2, 4) }, true);
+      this.add({ ...this.base(f, i % 2 ? ink.second : ink.glint), x: x + Math.cos(a) * r * this.r(0.2, 1.1), y: y + Math.sin(a) * r * this.r(0.2, 0.8), vy: still ? 0 : -12, size: this.r(6, 14), alpha: 0.9, fadeIn: 0.2, fadeOut: 0.5, life: this.r(1, 2), comp: 'lighter', twinkle: still ? 0 : this.r(2, 4), delay: this.r(0.4, 1.3) }, true);
     }
   }
 
-  /** 神秘的: a few long smoke wisps drifting across the whole screen (a calm backdrop for a mystic moment) */
+  /** 神秘的: a few long smoke wisps unrolling across the whole screen one after another (a calm backdrop) */
   mysticVeil() {
     const ink = MOOD_INKS.mystic;
     for (let i = 0; i < 6; i++) {
       const f = this.pick('smoke');
       if (!f) break;
-      this.add({ ...this.base(f, i % 3 ? ink.main : ink.second), x: this.r(-0.1, 1.1) * this.w, y: this.r(0.2, 1) * this.h, vx: this.reduced ? 0 : this.r(8, 22), vy: this.reduced ? 0 : this.r(-16, -6), rot: this.r(-0.4, 0.4), size: this.w * this.r(0.45, 0.8), grow: this.reduced ? 0 : 0.08, alpha: 0.32, fadeIn: 1.2, fadeOut: 1.6, life: this.r(4, 6) });
+      this.add({ ...this.base(f, i % 3 ? ink.main : ink.second), x: this.r(-0.1, 1.1) * this.w, y: this.r(0.2, 1) * this.h, vx: this.reduced ? 0 : this.r(8, 22), vy: this.reduced ? 0 : this.r(-16, -6), rot: this.r(-0.4, 0.4), size: this.w * this.r(0.45, 0.8), grow: this.reduced ? 0 : 0.08, alpha: 0.32, fadeIn: 0.6, fadeOut: 1.6, life: this.r(4, 6), reveal: 1.4, delay: i * 0.4 });
     }
   }
 
-  /** 魔法的: a brush-drawn glyph circle turning in, spiral trails thrown out, a sparkling burst at the centre */
+  /** 魔法的: the glyph circle traced round by the brush (a glint riding its tip), then spiral trails thrown out one by one,
+   *  then the burst at the centre and glints radiating outward */
   magicCast(x: number, y: number, r = 120) {
     const ink = MOOD_INKS.magic;
     const still = this.reduced;
+    const trace = 0.75;
     const g = this.pick('glyph');
-    if (g) this.add({ ...this.base(g, ink.second), x, y, rot: this.r(0, 1), vr: still ? 0 : 0.9, size: r * (still ? 2 : 1.4), grow: still ? 0 : 0.35, alpha: 0.95, fadeIn: 0.25, fadeOut: 0.7, life: 1.6, comp: 'lighter' }, true);
+    const rot0 = this.r(0, Math.PI * 2);
+    const vr = still ? 0 : 0.45;
+    if (g) {
+      this.add({ ...this.base(g, ink.second), x, y, rot: rot0, vr, size: r * (still ? 2 : 1.4), grow: still ? 0 : 0.35, alpha: 0.95, fadeIn: 0.05, fadeOut: 0.7, life: 1.9, comp: 'lighter', arc: trace, arcStart: -Math.PI / 2 }, true);
+      // the glint at the brush's head as it goes round the ring
+      const ring = r * 0.62;
+      for (let k = 1; k <= 8; k++) {
+        const s = this.pick('star', 'glitter');
+        if (!s) break;
+        const th = k / 8;
+        const t = trace * easeOutInv(th);
+        const a = rot0 + vr * t - Math.PI / 2 + th * Math.PI * 2;
+        this.add({ ...this.base(s, ink.glint), x: x + Math.cos(a) * ring, y: y + Math.sin(a) * ring, size: this.r(12, 20), alpha: 1, fadeIn: 0.02, fadeOut: 0.35, life: 0.45, comp: 'lighter', delay: t }, true);
+      }
+    }
     for (let i = 0; i < 4; i++) {
       const f = this.pick('spiral');
       if (!f) break;
       const a = (i / 4) * Math.PI * 2 + this.r(-0.3, 0.3);
       const v = still ? 0 : this.r(70, 130);
-      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.3, y: y + Math.sin(a) * r * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, keep: 0.3, rot: a, vr: still ? 0 : 2.2, size: r * this.r(0.5, 0.8), alpha: 0.85, fadeIn: 0.1, fadeOut: 0.6, life: 1.1, comp: 'lighter' }, true);
+      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.3, y: y + Math.sin(a) * r * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, keep: 0.3, rot: a, vr: still ? 0 : 2.2, size: r * this.r(0.5, 0.8), alpha: 0.85, fadeIn: 0.05, fadeOut: 0.6, life: 1.1, comp: 'lighter', reveal: 0.3, delay: 0.35 + i * 0.1 }, true);
     }
     const b = this.pick('burst', 'star');
-    if (b) this.add({ ...this.base(b, ink.glint), x, y, size: r * 0.5, grow: still ? 0 : 1.4, alpha: 1, fadeIn: 0.04, fadeOut: 0.45, life: 0.6, comp: 'lighter' }, true);
-    this.glitterIn(x, y, 10, ink.glint, r);
+    if (b) this.add({ ...this.base(b, ink.glint), x, y, size: r * 0.5, grow: still ? 0 : 1.4, alpha: 1, fadeIn: 0.04, fadeOut: 0.45, life: 0.6, comp: 'lighter', delay: trace * 0.85 }, true);
+    this.glitterIn(x, y, 10, ink.glint, r, trace * 0.85);
   }
 
   /** 魔法的: a spiralling trail at a moving point (call it every frame, like trail) */
@@ -323,46 +397,58 @@ export class BrushField {
       return;
     }
     const f = this.pick('spiral', 'trail');
-    if (f) this.add({ ...this.base(f, this.rnd() < 0.5 ? ink.main : ink.second), x, y, rot: this.r(0, Math.PI * 2), vr: this.r(-2, 2), size: size * this.r(0.7, 1.1), alpha: 0.8, fadeIn: 0.05, fadeOut: 0.5, life: 0.7, comp: 'lighter' });
+    if (f) this.add({ ...this.base(f, this.rnd() < 0.5 ? ink.main : ink.second), x, y, rot: this.r(0, Math.PI * 2), vr: this.r(-2, 2), size: size * this.r(0.7, 1.1), alpha: 0.8, fadeIn: 0.05, fadeOut: 0.5, life: 0.7, comp: 'lighter', reveal: 0.2 });
     const g = this.pick('glitter');
     if (g) this.add({ ...this.base(g, ink.glint), x: x + this.r(-10, 10), y: y + this.r(-10, 10), vy: this.r(10, 40), size: this.r(5, 10), alpha: 1, fadeOut: 0.4, life: 0.7, comp: 'lighter', twinkle: 6 });
   }
 
-  /** 神々しい: gold rays fanning down from above onto the point, a halo sweep round it, feathers of light drifting down */
+  /** 神々しい: gold rays fanning down onto the point one by one (each drawn on from its far, upper end), then the halo
+   *  swept round it, then feathers of light drifting down */
   divineDescend(x: number, y: number, r = 120) {
     const ink = MOOD_INKS.divine;
     const still = this.reduced;
-    for (let i = 0; i < 6; i++) {
+    const n = 6;
+    for (let i = 0; i < n; i++) {
       const f = this.pick('ray');
       if (!f) break;
-      // each ray points down at the point from above, a little fanned; drawn from its far (top) end
-      const a = Math.PI / 2 + (i - 2.5) * 0.12 + this.r(-0.04, 0.04);
-      this.add({ ...this.base(f, i % 2 ? ink.main : ink.second), x, y: y - r * 0.2, rot: a, size: Math.max(this.h * 0.6, r * 3), stretch: still ? 1 : 0.2, vStretch: still ? 0 : 1.6, alpha: 0.55, fadeIn: 0.3, fadeOut: 0.9, life: 1.8, comp: 'lighter', anchor: 1 }, true);
+      // each ray points down at the point from above, a little fanned; the centre ones first, then outward
+      const a = Math.PI / 2 + (i - (n - 1) / 2) * 0.12 + this.r(-0.04, 0.04);
+      const order = Math.abs(i - (n - 1) / 2);
+      this.add({ ...this.base(f, i % 2 ? ink.main : ink.second), x, y: y - r * 0.2, rot: a, size: Math.max(this.h * 0.6, r * 3), alpha: 0.55, fadeIn: 0.05, fadeOut: 0.9, life: 2, comp: 'lighter', anchor: 1, reveal: 0.55, revealFrom: 0, delay: order * 0.11 }, true);
     }
-    this.divineHalo(x, y, r);
+    this.divineHalo(x, y, r, 0.45);
     for (let i = 0; i < 7; i++) {
       const f = this.pick('feather');
       if (!f) break;
-      this.add({ ...this.base(f, ink.glint), x: x + this.r(-1.4, 1.4) * r, y: y - this.r(0.6, 1.8) * r, vx: still ? 0 : this.r(-12, 12), vy: still ? 0 : this.r(20, 45), rot: this.r(-0.8, 0.8), vr: still ? 0 : this.r(-0.8, 0.8), size: this.r(18, 34), alpha: 0.9, fadeIn: 0.3, fadeOut: 0.8, life: this.r(1.8, 2.6), comp: 'lighter' }, true);
+      this.add({ ...this.base(f, ink.glint), x: x + this.r(-1.4, 1.4) * r, y: y - this.r(0.6, 1.8) * r, vx: still ? 0 : this.r(-12, 12), vy: still ? 0 : this.r(20, 45), rot: this.r(-0.8, 0.8), vr: still ? 0 : this.r(-0.8, 0.8), size: this.r(18, 34), alpha: 0.9, fadeIn: 0.3, fadeOut: 0.8, life: this.r(1.8, 2.6), comp: 'lighter', delay: this.r(0.6, 1.4) }, true);
     }
-    this.glitterIn(x, y, 12, ink.glint, r);
+    this.glitterIn(x, y, 12, ink.glint, r, 0.7);
   }
 
-  /** 神々しい: one glowing halo sweep round a point */
-  divineHalo(x: number, y: number, r = 120) {
+  /** 神々しい: one glowing halo swept round a point from the left, over the top, with a glint at its head */
+  divineHalo(x: number, y: number, r = 120, delay = 0) {
     const ink = MOOD_INKS.divine;
     const f = this.pick('halo', 'rim');
-    if (f) this.add({ ...this.base(f, ink.second), x, y, rot: this.r(-0.3, 0.3), vr: this.reduced ? 0 : 0.6, size: r * 1.8, grow: this.reduced ? 0 : 0.25, alpha: 0.9, fadeIn: 0.2, fadeOut: 0.7, life: 1.4, comp: 'lighter' }, true);
+    const sweep = 0.6;
+    if (f) this.add({ ...this.base(f, ink.second), x, y, rot: this.r(-0.15, 0.15), vr: this.reduced ? 0 : 0.25, size: r * 1.8, grow: this.reduced ? 0 : 0.25, alpha: 0.9, fadeIn: 0.05, fadeOut: 0.7, life: 1.6, comp: 'lighter', arc: sweep, arcStart: Math.PI, delay }, true);
+    for (let k = 1; k <= 5; k++) {
+      const s = this.pick('star', 'glitter');
+      if (!s) break;
+      const th = k / 5;
+      const a = Math.PI + th * Math.PI;
+      this.add({ ...this.base(s, ink.glint), x: x + Math.cos(a) * r * 0.8, y: y + Math.sin(a) * r * 0.55, size: this.r(12, 20), alpha: 1, fadeIn: 0.02, fadeOut: 0.35, life: 0.45, comp: 'lighter', delay: delay + sweep * easeOutInv(th * 0.5) }, true);
+    }
   }
 
-  /** glints scattered in a ring round a point, in one colour */
-  private glitterIn(x: number, y: number, n: number, colour: string, r: number) {
+  /** glints scattered in a ring round a point, in one colour — radiating: the near ones first, the far ones later */
+  private glitterIn(x: number, y: number, n: number, colour: string, r: number, delay = 0) {
     for (let i = 0; i < n; i++) {
       const f = this.pick('glitter', 'star');
       if (!f) break;
       const a = this.r(0, Math.PI * 2);
-      const d = this.r(0.3, 1.2) * r;
-      this.add({ ...this.base(f, colour), x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vy: this.reduced ? 0 : this.r(-30, -5), size: this.r(6, 16), alpha: 1, fadeIn: this.r(0.05, 0.4), fadeOut: 0.5, life: this.r(0.8, 1.6), comp: 'lighter', twinkle: this.reduced ? 0 : this.r(3, 7) }, true);
+      const k = this.r(0.3, 1.2);
+      const d = k * r;
+      this.add({ ...this.base(f, colour), x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: this.reduced ? 0 : Math.cos(a) * 30, vy: this.reduced ? 0 : Math.sin(a) * 30 - 15, size: this.r(6, 16), alpha: 1, fadeIn: 0.05, fadeOut: 0.5, life: this.r(0.8, 1.6), comp: 'lighter', twinkle: this.reduced ? 0 : this.r(3, 7), delay: delay + k * 0.3 }, true);
     }
   }
 
@@ -418,14 +504,22 @@ export class BrushField {
           vStretch: 2.4,
           alpha: dark ? this.r(0.35, 0.6) : this.r(0.6, 0.95),
           comp: dark ? 'source-over' : 'lighter',
-          fadeIn: 0.12,
+          fadeIn: 0.05,
           fadeOut: 0.35,
           life: this.r(0.55, 0.9),
+          // drawn on outward from its inner end, like a stroke flicked away from the vanishing point
+          reveal: 0.16,
         });
       }
     }
     const out: BrushParticle[] = [];
     for (const p of this.particles) {
+      // a part of a big effect waiting for its turn: it neither ages nor moves yet
+      if (p.delay > 0) {
+        p.delay -= t;
+        out.push(p);
+        continue;
+      }
       p.age += t;
       if (p.age >= p.life) continue;
       const k = Math.pow(p.keep, t);
@@ -446,11 +540,36 @@ export class BrushField {
 
 /** how visible a particle is now: its fade in and out, and its twinkle */
 export function particleAlpha(p: BrushParticle): number {
+  if (p.delay > 0) return 0;
   const fin = p.fadeIn > 0 ? Math.min(1, p.age / p.fadeIn) : 1;
   const left = p.life - p.age;
   const fout = p.fadeOut > 0 ? Math.min(1, left / p.fadeOut) : 1;
   const tw = p.twinkle ? 0.65 + 0.35 * Math.sin(p.age * p.twinkle * Math.PI * 2) : 1;
   return Math.max(0, Math.min(1, p.alpha * fin * fout * tw));
+}
+
+/** how much of a drawn-on stroke shows now, along its length from the end the brush started at (0 → 1): the head runs
+ *  out from 0 to b (eased, like a brush slowing at the end of the stroke), and in its fade-out the tail lifts off from 0
+ *  to a. null: not a drawn-on stroke (draw it whole). edge: the head is still moving (draw its soft, shimmering edge). */
+export function revealWindow(p: BrushParticle): { a: number; b: number; edge: boolean } | null {
+  if (!p.reveal) return null;
+  const b = easeOut(p.age / p.reveal);
+  const tail = p.life - p.fadeOut;
+  const a = p.fadeOut > 0 && p.age > tail ? 0.7 * easeOut((p.age - tail) / p.fadeOut) : 0;
+  return { a: Math.min(a, b), b, edge: b < 0.999 };
+}
+
+/** how far round a traced ring is drawn now (radians, 0 → 2π); null: not traced (draw it whole) */
+export function arcAngle(p: BrushParticle): number | null {
+  if (!p.arc) return null;
+  return Math.PI * 2 * easeOut(p.age / p.arc);
+}
+
+/** the sweep wipe's stroke drawn on along its length: its head runs out over the first half (covering the screen) and its
+ *  tail lifts off over the second half (uncovering) */
+export function sweepReveal(t: number) {
+  const c = Math.max(0, Math.min(1, t));
+  return { a: c > 0.5 ? easeOut((c - 0.5) * 2) : 0, b: easeOut(c * 2) };
 }
 
 /** the sweep wipe at progress t (0 → 1): where the big stroke's centre is and how much it covers (0 → 1 → 0) */

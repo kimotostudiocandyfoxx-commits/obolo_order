@@ -4,6 +4,7 @@
  * client 2026-12-13 — the brush effects, each one on its own, over the Mars trip's canyon loop and over the Moon stage:
  *  動く筆の線 (painted speed strokes from the vanishing point) · 絵の具の粒 (drifting motes) · ムーフォーの跡 (a mover's trail) ·
  *  インクのにじみ (tap anywhere) · きらめき (the pouch) · 筆でぬりかえ (the chapter wipe) · 色調 (the painterly grade) · ふちの光 (rim light).
+ * client 2026-12-13 (2): 一筆の線 — a long stroke drawn on from its tip; every long stroke and big effect now unfolds in order.
  * ?demo=1 plays them one after another (for the recording). /lab/brush
  */
 import { useEffect, useRef, useState } from 'react';
@@ -71,6 +72,13 @@ export default function Page() {
     const [x, y] = at(fx, fy);
     brush.preset(name, x, y, size);
   };
+  // 一筆の線: two long strokes, each drawn on from its tip, one after the other
+  const doStroke = () => {
+    const r = box.current?.getBoundingClientRect();
+    if (!r) return;
+    brush.stroke(r.width * 0.08, r.height * 0.36, r.width * 0.92, r.height * 0.3);
+    setTimeout(() => brush.stroke(r.width * 0.9, r.height * 0.44, r.width * 0.12, r.height * 0.52, { kind: 'dry' }), 450);
+  };
   const doGlitter = () => {
     const [x, y] = at(0.5, 0.62);
     brush.glitter(x, y, 16);
@@ -82,22 +90,19 @@ export default function Page() {
     const steps: [number, string, () => void][] = [
       [600, '色調（絵の具の質感と金・紫の色味）', () => setGrade(true)],
       [3200, '動く筆の線（進む方向へ流れる）', () => setStreaks(true)],
-      [3800, 'ムーフォーの跡', () => (setStreaks(false), setMover(true))],
-      [4200, 'インクのにじみ（選んだ時）', () => (setMover(false), doBloom())],
-      [1800, 'インクのにじみ', () => doBloom()],
+      [3800, 'インクのにじみ（選んだ時）', () => (setStreaks(false), doBloom())],
       [2200, 'きらめき（ポーチ）', () => doGlitter()],
-      [1600, 'きらめき', () => doGlitter()],
-      [2200, '絵の具の粒', () => setMotes(true)],
-      [3600, '筆でぬりかえ（場面が変わる時）', () => (setMotes(false), setSweep((n) => n + 1))],
+      [2600, '一筆の線（筆の先から順に描かれる）', () => (setMotes(false), doStroke())],
+      [3000, '一筆の線', () => doStroke()],
+      [3000, '筆でぬりかえ（筆の先から塗って、しっぽから消える）', () => setSweep((n) => n + 1)],
       [2600, '月の神殿：絵の具の粒＋ふちの光', () => setMotes(true)],
-      [3200, '月の神殿：インクのにじみ', () => doBloom()],
-      [2000, '月の神殿：きらめき', () => doGlitter()],
       [2400, '神秘的：オーラ（インクの煙・ルーン・きらめき）', () => (setMotes(false), mood('mystic.aura'))],
       [2600, '神秘的：ベール（画面に流れる煙）', () => mood('mystic.veil')],
-      [3400, '魔法的：詠唱（筆で描く魔法陣・渦・はじける光）', () => mood('magic.cast')],
-      [2600, '魔法的：渦の跡', () => (setSpiral(true), setMover(true))],
-      [3600, '神々しい：降臨（金の光の筋・光の輪・光の羽）', () => (setMover(false), setSpiral(false), mood('divine.descend', 0.5, 0.55, 140))],
-      [3400, '神々しい：光の輪', () => mood('divine.halo', 0.5, 0.5, 120)],
+      [3400, '魔法的：詠唱（魔法陣を筆でなぞる→渦→はじける光）', () => mood('magic.cast')],
+      [3000, '魔法的：詠唱', () => mood('magic.cast', 0.5, 0.42, 150)],
+      [3600, '神々しい：降臨（光の筋が1本ずつ→光の輪→光の羽）', () => mood('divine.descend', 0.5, 0.55, 140)],
+      [3600, '神々しい：光の輪（左から上を回って描かれる）', () => mood('divine.halo', 0.5, 0.5, 120)],
+      [2800, '神秘的：オーラ', () => mood('mystic.aura', 0.5, 0.5, 130)],
       [2600, '', () => undefined],
     ];
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -157,6 +162,7 @@ export default function Page() {
         <button style={on(mover)} onClick={() => setMover((v) => !v)}>ムーフォーの跡</button>
         <button style={btn} onClick={doBloom}>インクのにじみ</button>
         <button style={btn} onClick={doGlitter}>きらめき</button>
+        <button style={btn} onClick={doStroke}>一筆の線</button>
         <button style={btn} onClick={() => setSweep((n) => n + 1)}>筆でぬりかえ</button>
         <button style={on(grade)} onClick={() => setGrade((v) => !v)}>色調</button>
         <button style={on(rim)} onClick={() => setRim((v) => !v)}>ふちの光</button>
