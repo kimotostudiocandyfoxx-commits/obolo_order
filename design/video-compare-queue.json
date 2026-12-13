@@ -1,6 +1,6 @@
 {
- "note": "依頼主 2026-12-13：新コース（ネオン）の最初の16秒を、方法A（地平線の鎖のくぎの絵、区間ごとに最初＋最後を固定、8秒×2）で。",
- "maxYen": 600,
+ "note": "依頼主 2026-12-13：ネオン都市コース60秒の残り6区間（方法A、8秒、最初＋最後を固定、後半は夜）。",
+ "maxYen": 1800,
  "strict": true,
  "search": [
   "seedance"
@@ -8,24 +8,64 @@
  "depth": [],
  "items": [
   {
-   "id": "cont-a-s01",
+   "id": "cont-b-s23",
    "model": "bytedance:seedance@2.5",
-   "first": "design/style-ac/trip/cont/v-n0-outskirts.jpg",
-   "last": "design/style-ac/trip/cont/v-n1-suburb.jpg",
+   "first": "design/style-ac/trip/cont/v-n2-maglev.jpg",
+   "last": "design/style-ac/trip/cont/v-n3-gateway.jpg",
    "duration": 8,
    "resolution": "720p",
    "estUsd": 1.9,
-   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Skim low over the glowing cyan channel between the neon hydroponic farm domes on the red Martian earth; the slender suburban towers with neon signs that stand on the horizon grow closer and closer until they rise on both sides, and a maglev rail on pylons begins to run alongside overhead. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. Keep the painting exactly as it is painted: the same bold diagonal oil-paint and palette-knife brush strokes on every surface, warm molten gold light against deep cobalt, indigo and violet shadows, glowing neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI, never photoreal, never blurry. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no text."
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Fly on under the elevated maglev rail and the glass skyway bridges toward two supertall gateway towers joined by a glowing bridge of light; the twin towers rise higher and closer on both sides until the camera reaches the mouth of the city canyon. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. This is a hand-painted oil painting brought to life: the same bold diagonal oil-paint and palette-knife brush strokes as in the first and last images stay clearly visible and sharp on every surface in EVERY frame, including the middle of the clip; each stroke is painted onto the buildings, sky and floor and moves rigidly with them like paint on a 3D model, it never blurs, smears, melts, softens or turns into smooth CGI. Warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights like gold leaf. Never photoreal, never blurry, no motion blur. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no vehicles, no text."
   },
   {
-   "id": "cont-a-s12",
+   "id": "cont-b-s34",
    "model": "bytedance:seedance@2.5",
-   "first": "design/style-ac/trip/cont/v-n1-suburb.jpg",
-   "last": "design/style-ac/trip/cont/v-n2-maglev.jpg",
+   "first": "design/style-ac/trip/cont/v-n3-gateway.jpg",
+   "last": "design/style-ac/trip/cont/v-n4-canyon.jpg",
    "duration": 8,
    "resolution": "720p",
    "estUsd": 1.9,
-   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Fly on down the glowing road between the suburban towers; the elevated maglev rail and glass skyway bridges ahead come closer and closer and the camera flies under and alongside them, mid-rise towers with holographic billboards sliding past on both sides, the high-rise city core growing taller ahead. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. Keep the painting exactly as it is painted: the same bold diagonal oil-paint and palette-knife brush strokes on every surface, warm molten gold light against deep cobalt, indigo and violet shadows, glowing neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI, never photoreal, never blurry. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no text."
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Fly through the gateway between the twin towers and on into the deep city canyon: skyscrapers with thousands of lit windows rise on both sides, neon signs and floating holographic light sculptures slide past, light streaks of traffic far below. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. This is a hand-painted oil painting brought to life: the same bold diagonal oil-paint and palette-knife brush strokes as in the first and last images stay clearly visible and sharp on every surface in EVERY frame, including the middle of the clip; each stroke is painted onto the buildings, sky and floor and moves rigidly with them like paint on a 3D model, it never blurs, smears, melts, softens or turns into smooth CGI. Warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights like gold leaf. Never photoreal, never blurry, no motion blur. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "cont-b-s45",
+   "model": "bytedance:seedance@2.5",
+   "first": "design/style-ac/trip/cont/v-n4-canyon.jpg",
+   "last": "design/style-ac/trip/cont/v-n5-weave-night.jpg",
+   "duration": 8,
+   "resolution": "720p",
+   "estUsd": 1.9,
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Fly deeper down the city canyon; it opens into a forest of towers of different heights and the flight path curves gently around a tower corner close to the camera. The sky slowly darkens from violet dusk to deep sapphire blue hour and the first stars appear, while the windows and neon grow brighter. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. This is a hand-painted oil painting brought to life: the same bold diagonal oil-paint and palette-knife brush strokes as in the first and last images stay clearly visible and sharp on every surface in EVERY frame, including the middle of the clip; each stroke is painted onto the buildings, sky and floor and moves rigidly with them like paint on a 3D model, it never blurs, smears, melts, softens or turns into smooth CGI. Warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights like gold leaf. Never photoreal, never blurry, no motion blur. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "cont-b-s56",
+   "model": "bytedance:seedance@2.5",
+   "first": "design/style-ac/trip/cont/v-n5-weave-night.jpg",
+   "last": "design/style-ac/trip/cont/v-n6-underbridge-night.jpg",
+   "duration": 8,
+   "resolution": "720p",
+   "estUsd": 1.9,
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Weave on between the towers at night toward a giant sky bridge lit with gold windows and cyan light strips; it comes closer and closer and the camera flies right underneath it. Full night: a deep navy starry sky with a faint painted Milky Way. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. This is a hand-painted oil painting brought to life: the same bold diagonal oil-paint and palette-knife brush strokes as in the first and last images stay clearly visible and sharp on every surface in EVERY frame, including the middle of the clip; each stroke is painted onto the buildings, sky and floor and moves rigidly with them like paint on a 3D model, it never blurs, smears, melts, softens or turns into smooth CGI. Warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights like gold leaf. Never photoreal, never blurry, no motion blur. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "cont-b-s67",
+   "model": "bytedance:seedance@2.5",
+   "first": "design/style-ac/trip/cont/v-n6-underbridge-night.jpg",
+   "last": "design/style-ac/trip/cont/v-n7-approach-night.jpg",
+   "duration": 8,
+   "resolution": "720p",
+   "estUsd": 1.9,
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Fly out from under the giant sky bridge into the open night: ahead, beyond a ring of towers, the central plaza appears with its gold-white tower of light and glowing rings, growing closer and brighter; two small moons in the starry sky. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. This is a hand-painted oil painting brought to life: the same bold diagonal oil-paint and palette-knife brush strokes as in the first and last images stay clearly visible and sharp on every surface in EVERY frame, including the middle of the clip; each stroke is painted onto the buildings, sky and floor and moves rigidly with them like paint on a 3D model, it never blurs, smears, melts, softens or turns into smooth CGI. Warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights like gold leaf. Never photoreal, never blurry, no motion blur. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no vehicles, no text."
+  },
+  {
+   "id": "cont-b-s78",
+   "model": "bytedance:seedance@2.5",
+   "first": "design/style-ac/trip/cont/v-n7-approach-night.jpg",
+   "last": "design/style-ac/trip/cont/v-n8-plaza-night.jpg",
+   "duration": 8,
+   "resolution": "720p",
+   "estUsd": 1.9,
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Glide on toward the central plaza; the gold-white tower of light grows huge ahead, glowing rings of light and ribbons of neon curl through the air, and the camera arrives low over the wet shining plaza floor full of reflections, still moving forward on the last frame. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. This is a hand-painted oil painting brought to life: the same bold diagonal oil-paint and palette-knife brush strokes as in the first and last images stay clearly visible and sharp on every surface in EVERY frame, including the middle of the clip; each stroke is painted onto the buildings, sky and floor and moves rigidly with them like paint on a 3D model, it never blurs, smears, melts, softens or turns into smooth CGI. Warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights like gold leaf. Never photoreal, never blurry, no motion blur. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no vehicles, no text."
   }
  ]
 }
