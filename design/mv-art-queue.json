@@ -79361,17 +79361,7 @@
       "always": false
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hw2-01-aerial",
-    "mikiemv/ac/raw/op-hw2-02-car",
-    "mikiemv/ac/raw/op-hw2-07-hokkaido",
-    "mikiemv/ac/raw/op-hw2-party-a",
-    "mikiemv/ac/raw/op-hw2-party-b",
-    "mikiemv/ac/raw/op-hw2-party-c",
-    "mikiemv/ac/raw/op-hw2-23-burst",
-    "mikiemv/ac/raw/op-hw2-26-run2",
-    "mikiemv/ac/raw/op-hw2-28-run4"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hw2-01-aerial",
     "mikiemv/ac/raw/op-hw2-02-car",
