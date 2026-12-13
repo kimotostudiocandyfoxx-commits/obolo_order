@@ -1,0 +1,491 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナ v5 の体の「顔の窓」（顔と見えている髪の場所）のしるし。本番は変えない。",
+ "dir": "../../../design/style-ac/persona-system/out",
+ "png": false,
+ "maxYen": 120,
+ "expectYen": 4,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "win/palm-ashscribe-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-ashscribe-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-ashscribe-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-ashscribe-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-bellkeeper-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-bellkeeper-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-bellkeeper-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-bellkeeper-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-cityshade-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-cityshade-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-cityshade-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-cityshade-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-moonshade-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-moonshade-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-moonshade-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-moonshade-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-mossenvoy-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-mossenvoy-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-mossenvoy-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-mossenvoy-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-nightcrow-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-nightcrow-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-nightcrow-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-nightcrow-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-silveroath-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-silveroath-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-silveroath-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-silveroath-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-starreader-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-starreader-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/palm-starreader-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/palm-starreader-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-ashscribe-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-ashscribe-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-ashscribe-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-ashscribe-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-bellkeeper-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-bellkeeper-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-bellkeeper-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-bellkeeper-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-cityshade-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-cityshade-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-cityshade-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-cityshade-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-moonshade-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-moonshade-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-moonshade-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-moonshade-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-mossenvoy-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-mossenvoy-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-mossenvoy-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-mossenvoy-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-nightcrow-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-nightcrow-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-nightcrow-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-nightcrow-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-silveroath-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-silveroath-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-silveroath-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-silveroath-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-starreader-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-starreader-f.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  },
+  {
+   "id": "win/stand-starreader-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-system/crops/stand-starreader-m.png"
+   ],
+   "always": false,
+   "prompt": "Edit this picture: keep EVERYTHING exactly as it is — the hood, the cloak, the collar, the background, the framing and the painting — except ONE thing: fill the person's face, ears, neck skin and all hair visible inside the hood with ONE flat solid saturated MAGENTA colour (#FF00FF), a clean flat silhouette with no shading, no features and no texture, following the exact outline of the face and hair. The hood itself stays unchanged and is NOT magenta. Nothing else added."
+  }
+ ]
+}
