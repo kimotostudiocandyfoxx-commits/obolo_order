@@ -11,7 +11,7 @@ import { fxMonth } from './manaPrice';
  *    months brings MONTHLY_GRANT_MANA (the first at purchase, the next ones on each month boundary).
  *  - Two providers for one-time payments: Stripe (card, PayPay, konbini, JP bank transfer) and KOMOJU (carrier billing,
  *    e-money …, only when its key is set on the server).
- *  - Under 18 (by birth year): at most MINOR_MONTHLY_PAY_MAX_JPY a calendar month (Japan time) over every payment, and a
+ *  - Under 18 (by birth year): at most MINOR_MONTHLY_PAY_MAX_JPY a month (their own cycle, capCycle — client 2026-12-13) over every payment, and a
  *    one-time 「保護者の人の同意を得ています」 before the first one.
  *  - A balance never goes above MANA_BALANCE_MAX: a purchase that would pass it is refused, monthly grants stop there.
  */
@@ -34,8 +34,14 @@ export const passMana = (p: { months: number }) => p.months * MONTHLY_GRANT_MANA
 export const MANA_BALANCE_MAX = 8_888_888;
 /** under this age (by birth year, as isChild) the monthly payment cap and the guardian check apply */
 export const MINOR_PAY_AGE = 18;
-/** the most an under-18 member can pay in one calendar month (Japan time), all providers and kinds together */
+/** the most an under-18 member can pay in one month (their own cycle, capCycle), all providers and kinds together */
 export const MINOR_MONTHLY_PAY_MAX_JPY = 8888;
+/**
+ * Client 2026-12-13 (monthly limits by school age): junior high and younger (15 and under, by birth year) at most this a
+ * month (their own cycle, capCycle); high school (16–17) MINOR_MONTHLY_PAY_MAX_JPY; adults no monthly cap.
+ */
+export const JUNIOR_PAY_MAX_AGE = 15;
+export const JUNIOR_MONTHLY_PAY_MAX_JPY = 888;
 /** Stripe's konbini minimum: a ¥88 pass or gem can't be paid at a konbini */
 export const KONBINI_MIN_JPY = 120;
 /** days before the end of a pass when {bati} says ORDER_SOON_LINE (and again on the day) */
@@ -47,7 +53,8 @@ export const PAY_WORDS = {
   konbini: 'コンビニは2か月分（176円）から',
   stripe: 'カード・PayPay・コンビニ・振込',
   komoju: 'キャリア決済・電子マネーなど',
-  minorCap: '18さい未満の人は、1か月に8,888円までしか支払えないよ。来月になったら、また買えるよ',
+  minorCap: '18さい未満の人は、1か月に8,888円までしか支払えないよ。次にマナがふえる日になったら、また買えるよ',
+  juniorCap: '中学生までの人は、1か月に888円までしか支払えないよ。次にマナがふえる日になったら、また買えるよ',
   ceiling: 'マナは8,888,888までしか持てないよ。少し使ってから、また買ってね',
   guardianNeeded: '支払いの前に、保護者の人の同意をたしかめてね',
   pending: '支払いが済んだら、届くよ（コンビニや振込は、支払ったあとに届きます）',
@@ -58,7 +65,18 @@ export function isMinorPayer(birthYear: number | null | undefined, now = new Dat
   return !birthYear || now.getFullYear() - birthYear < MINOR_PAY_AGE;
 }
 
-/** the calendar month (Japan time) a payment counts in for the under-18 cap */
+/**
+ * Client 2026-12-13: this member's monthly limit (yen, over their own monthly cycle — capCycle) by school age — 888 for junior high and
+ * younger, 8,888 for high school (and no birth year yet), null for adults. It caps paying (チャージ) and, in the pouch,
+ * spending (works bought + mana used for making) alike; incoming 売上 are never capped.
+ */
+export function monthlyPayCapOf(birthYear: number | null | undefined, now = new Date()): number | null {
+  if (!isMinorPayer(birthYear, now)) return null;
+  if (birthYear && now.getFullYear() - birthYear <= JUNIOR_PAY_MAX_AGE) return JUNIOR_MONTHLY_PAY_MAX_JPY;
+  return MINOR_MONTHLY_PAY_MAX_JPY;
+}
+
+/** the calendar month (Japan time) a payment is filed under (the cap itself runs on capCycle since 2026-12-13) */
 export const payMonth = (at: Date = new Date()) => fxMonth(at);
 
 /** `n` months after `d` (the same day of month, or the month's last day when it has fewer days), same time of day */
@@ -70,6 +88,30 @@ export function addMonths(d: Date, n: number): Date {
   const last = new Date(Date.UTC(r.getUTCFullYear(), r.getUTCMonth() + 1, 0)).getUTCDate();
   r.setUTCDate(Math.min(day, last));
   return r;
+}
+
+/**
+ * Client 2026-12-13: the monthly limits run on each member's OWN monthly cycle — the moment their mana refills (the
+ * Eclipse subscription's renewal, `current_period_end`), or, without one, the day the account was made — never the
+ * calendar month. The cycle holding `now`: from `start` (inclusive) to `end` (the next refill), the anchor's day each
+ * month (the 29th–31st clamped to the month's end, as addMonths).
+ */
+export function capCycle(anchor: Date, now: Date = new Date()): { start: Date; end: Date } {
+  // months between, then step to the cycle that holds now
+  let k = (now.getUTCFullYear() - anchor.getUTCFullYear()) * 12 + (now.getUTCMonth() - anchor.getUTCMonth());
+  let start = addMonths(anchor, k);
+  while (start > now) start = addMonths(anchor, --k);
+  let end = addMonths(anchor, k + 1);
+  while (end <= now) {
+    k++;
+    start = end;
+    end = addMonths(anchor, k + 1);
+  }
+  return { start, end };
+}
+/** a member's cycle anchor: the subscription's renewal when there is one, else the account's first day */
+export function capAnchorOf(u: { currentPeriodEnd?: Date | null; createdAt: Date }): Date {
+  return u.currentPeriodEnd ?? u.createdAt;
 }
 
 /**

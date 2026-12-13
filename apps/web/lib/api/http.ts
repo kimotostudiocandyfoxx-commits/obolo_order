@@ -1239,6 +1239,9 @@ export class HttpApi implements Api {
   testerPouch(on: boolean) {
     return this.req<Me>('POST', '/pouch/tester', { on });
   }
+  pouchTestGuardian(on: boolean) {
+    return this.req<Awaited<ReturnType<Api['pouchTestGuardian']>>>('POST', '/pouch/test-guardian', { on });
+  }
   planetTrip(planet: Parameters<Api['planetTrip']>[0]) {
     return this.req<Awaited<ReturnType<Api['planetTrip']>>>('GET', `/planet-home/${planet}/trip`);
   }

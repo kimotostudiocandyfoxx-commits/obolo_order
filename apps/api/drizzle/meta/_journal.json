@@ -547,6 +547,13 @@
       "when": 1797128525380,
       "tag": "0077_pouch_market",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1797128585380,
+      "tag": "0078_pouch_guardian",
+      "breakpoints": true
     }
   ]
 }

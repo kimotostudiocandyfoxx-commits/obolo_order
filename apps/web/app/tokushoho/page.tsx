@@ -1,4 +1,4 @@
-import { INVITE_GIFT_JPY, INVITE_GIFT_MANA, KONBINI_MIN_JPY, MANA_BALANCE_MAX, MANA_GEMS, MINOR_MONTHLY_PAY_MAX_JPY, MONTHLY_GRANT_MANA, OPERATOR, ORDER_PASSES, ORDER_PRICE_JPY } from '@obolo/shared';
+import { INVITE_GIFT_JPY, INVITE_GIFT_MANA, JUNIOR_MONTHLY_PAY_MAX_JPY, KONBINI_MIN_JPY, MANA_BALANCE_MAX, MANA_GEMS, MINOR_MONTHLY_PAY_MAX_JPY, MONTHLY_GRANT_MANA, OPERATOR, ORDER_PASSES, ORDER_PRICE_JPY } from '@obolo/shared';
 import type { ReactNode } from 'react';
 import { LegalPage } from '@/components/LegalPage';
 import { PayMethods } from './PayMethods';
@@ -48,7 +48,7 @@ const ITEMS: { term: string; body: ReactNode }[] = [
   },
   {
     term: '18さい未満の方',
-    body: `お支払いの前に、保護者の方の同意を得てください（最初のお支払いの前に、アプリの中でたしかめます）。18さい未満の方がお支払いになれるのは、すべてを合わせて1か月（暦の月）に${yen(MINOR_MONTHLY_PAY_MAX_JPY)}円までです。`,
+    body: `お支払いの前に、保護者の方の同意を得てください（最初のお支払いの前に、アプリの中でたしかめます）。18さい未満の方がお支払いになれるのは、すべてを合わせて1か月（毎月マナがふえる日から、次にふえる日まで）に、中学生までの方は${yen(JUNIOR_MONTHLY_PAY_MAX_JPY)}円まで、高校生の方は${yen(MINOR_MONTHLY_PAY_MAX_JPY)}円までです。`,
   },
   {
     term: 'マナについて',

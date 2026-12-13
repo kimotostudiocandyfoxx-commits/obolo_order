@@ -735,6 +735,8 @@ export interface Api {
   pouchSetPrice(kind: PlanetWorkKind, workId: string, paid: boolean): Promise<{ price: number }>;
   /** a tester's own 〔ポーチ〕 */
   testerPouch(on: boolean): Promise<Me>;
+  /** testers only, until the real 「保護者の同意」 flow exists: set or clear one's own guardian consent */
+  pouchTestGuardian(on: boolean): Promise<import('@obolo/shared').PouchView>;
   /** M-R352 (D04-S007): the one who invited you — name, space look, note (null: nobody) */
   inviter(): Promise<import('@obolo/shared').InviterView | null>;
   /** client 2026-12-03: find the hands of your and your inviter's MV pose cut-outs made before (the pompoms); counts looked at */

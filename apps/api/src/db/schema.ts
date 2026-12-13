@@ -1467,6 +1467,8 @@ export const pouchState = pgTable('pouch_state', {
     .primaryKey()
     .references(() => users.id),
   buyConfirmedAt: timestamp('buy_confirmed_at', { withTimezone: true }),
+  /** client 2026-12-13: a junior-high member (13–15) may SELL only after a guardian said yes (the real flow comes later) */
+  guardianConsentAt: timestamp('guardian_consent_at', { withTimezone: true }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

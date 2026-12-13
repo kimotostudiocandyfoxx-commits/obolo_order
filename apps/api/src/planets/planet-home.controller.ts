@@ -37,7 +37,11 @@ export class PlanetHomeController {
   async trip(@UserId() userId: string, @Param('planet') planet: string) {
     const view = await this.homes.trip(userId, planetOf(planet));
     // client 2026-12-13 (ポーチ): the 「8」 mark on works for sale, and the ones you own — only while the pouch is on for you
-    if (this.pouch) await this.pouch.decorate(userId, [...view.trend, ...view.recommended, ...view.fresh, ...(view.slots ?? [])]);
+    if (this.pouch) {
+      await this.pouch.decorate(userId, [...view.trend, ...view.recommended, ...view.fresh, ...(view.slots ?? [])]);
+      // client 2026-12-13: under 13 no market — works for sale never fly in for them
+      [view.trend, view.recommended, view.fresh] = await this.pouch.tripFilter(userId, [view.trend, view.recommended, view.fresh]);
+    }
     return view;
   }
 

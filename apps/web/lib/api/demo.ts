@@ -730,7 +730,7 @@ export class DemoApi implements Api {
   private pouchViewDemo(): import('@obolo/shared').PouchView {
     const p = this.pouchDemo;
     // off in this browser's show: the pouch is a tester's switch until the client's OK (the lab draws its own)
-    return { on: false, yen: p.yen, earningsYen: 24, sales: 3, buyConfirmed: p.confirmed, monthLeftYen: null, history: p.history.slice(0, 20) };
+    return { on: false, yen: p.yen, earningsYen: 24, sales: 3, buyConfirmed: p.confirmed, monthLeftYen: null, chargeLeftYen: null, cycleEndsAt: new Date(Date.now() + 18 * 86400_000).toISOString(), market: 'open', guardianConsent: false, canSell: true, history: p.history.slice(0, 20) };
   }
   async pouch() {
     await sleep(120);
@@ -768,6 +768,9 @@ export class DemoApi implements Api {
     return { price: paid ? WORK_PRICE_JPY : 0 };
   }
   async testerPouch(_on: boolean): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
+  async pouchTestGuardian(_on: boolean): Promise<import('@obolo/shared').PouchView> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
 

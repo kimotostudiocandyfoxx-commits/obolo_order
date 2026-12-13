@@ -18,6 +18,7 @@ import { assistScreen, cmdOfGo, popBack, pushBack, sendNav, useAnyFullscreen, ty
 import { AUTO_SEND_MS, dragOf, firstTime, levelTip, MIC_TIPS, nameHints, placeholderOf, quickIntentOf, recentAsks, rememberAsk, screenChips, withName, bornPartners, partnerSwap, PARTNER_SWAP_CHIP, type MicTip } from '@/lib/bati/assistUi';
 import { currentShow, holdShow, onBatiSays, realTimeOfDay, runShowCmd, setShowTime, showChips, showIn, useShowLook, useShowOpen, type ShowChip, type ShowReg } from '@/lib/bati/showBati';
 import { ShowLookLayer } from './ShowLookLayer';
+import { BatiPouch } from '@/components/pouch/Pouch';
 import { activeQualities } from '@/lib/player/adaptiveQuality';
 import s from './BatiButton.module.css';
 
@@ -687,6 +688,12 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
 
       </>)}
       <div className={s.row}>
+        {/* client 2026-12-13: the ポーチ lives in Bati's corner — the small painted bag, what is in it at a glance (pouch on only) */}
+        {mode === 'idle' && !small && !docked && (
+          <span className={s.pouch}>
+            <BatiPouch tester={!!me?.tester} />
+          </span>
+        )}
         {mode !== 'typing' && !small && (
           <button type="button" className={s.keys} aria-label="文字で打つ" onClick={() => (setTyped(''), setMode('typing'))} data-testid="bati-keys">
             <KeysIcon />

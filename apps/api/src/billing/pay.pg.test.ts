@@ -210,15 +210,15 @@ describe.skipIf(!URL)('more ways to pay (Postgres)', () => {
     expect(await balance(id)).toBe(888);
   });
 
-  it('under 18: the guardian check first, then at most ¥8,888 a month over every payment', async () => {
-    const minor = await user({ birthYear: new Date().getFullYear() - 15, status: 'active', ordered: true });
+  it('under 18: the guardian check first, then at most ¥8,888 a month (high school) over every payment', async () => {
+    const minor = await user({ birthYear: new Date().getFullYear() - 16, status: 'active', ordered: true });
     expect(await code(pay.assertCanPay(minor, 88, 88))).toBe('GUARDIAN_CONSENT_REQUIRED');
     await pay.guardian(minor);
     expect(await code(pay.assertCanPay(minor, 8888, 8888))).toBe('ok');
     const paid = await pay.open({ userId: minor, provider: 'demo', ref: `demo:${minor}:g`, ...gemItem(8888) });
     await pay.settle(paid.id);
     expect(await code(pay.assertCanPay(minor, 88, 0))).toBe('MINOR_MONTHLY_CAP');
-    expect(await pay.monthLeft({ id: minor, onboardingJson: { birthYear: String(new Date().getFullYear() - 15) } })).toBe(0);
+    expect(await pay.monthLeft({ id: minor, onboardingJson: { birthYear: String(new Date().getFullYear() - 16) } })).toBe(0);
     // a subscription invoice counts too
     const minor2 = await user({ birthYear: new Date().getFullYear() - 16, guardian: true });
     await pay.recordInvoice(minor2, `in_${minor2}`, 88, new Date());
@@ -226,6 +226,13 @@ describe.skipIf(!URL)('more ways to pay (Postgres)', () => {
     expect(await pay.monthSpent(minor2)).toBe(88);
     expect(await code(pay.assertCanPay(minor2, 8888, 0))).toBe('MINOR_MONTHLY_CAP');
     expect(await code(pay.assertCanPay(minor2, 888, 0))).toBe('ok');
+    // client 2026-12-13: junior high (15 and under) at most ¥888 a month
+    const junior = await user({ birthYear: new Date().getFullYear() - 14, guardian: true });
+    expect(await code(pay.assertCanPay(junior, 888, 888))).toBe('ok');
+    expect(await code(pay.assertCanPay(junior, 8888, 8888))).toBe('MINOR_MONTHLY_CAP');
+    await pay.recordInvoice(junior, `in_${junior}`, 88, new Date());
+    expect(await pay.monthLeft({ id: junior, onboardingJson: { birthYear: new Date().getFullYear() - 14 } })).toBe(800);
+    expect(await code(pay.assertCanPay(junior, 888, 0))).toBe('MINOR_MONTHLY_CAP');
     // an adult: no cap
     const adult = await user();
     await pay.recordInvoice(adult, `in_${adult}`, 8888, new Date());

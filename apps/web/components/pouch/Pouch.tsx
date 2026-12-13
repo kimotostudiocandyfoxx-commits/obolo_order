@@ -9,6 +9,7 @@
 import { MANA_GEMS, POUCH_WORDS, WORK_PRICE_JPY, type PouchHistoryRow, type PouchView } from '@obolo/shared';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { getApi } from '@/lib/api';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { MAGIC_SERIF } from '../player/controls';
@@ -233,6 +234,11 @@ export function PouchSheet({ view, onClose, onChange, tester = false }: { view: 
                   </span>
                 </button>
               ))}
+              {view.chargeLeftYen !== null && (
+                <div className="col-span-3 text-center text-[11px] text-white/55" data-testid="pouch-charge-left">
+                  チャージできるのは {POUCH_WORDS.monthLeft(view.chargeLeftYen, view.cycleEndsAt)}
+                </div>
+              )}
               {tester && <div className="col-span-3 text-center text-[10px] text-white/45">テスターのチャージ：お金はかからないよ</div>}
             </div>
           )}
@@ -258,7 +264,13 @@ export function PouchSheet({ view, onClose, onChange, tester = false }: { view: 
               <div className="py-3 text-center text-[12px] text-white/45">まだなにもないよ</div>
             )}
           </div>
-          {view.monthLeftYen !== null && <div className="relative mt-3 text-center text-[11px] text-white/50">今月、作品はあと{yen(view.monthLeftYen)}円分買えるよ</div>}
+          {view.monthLeftYen !== null && (
+            // client 2026-12-13: the limit by school age, over the member's own cycle (until the next refill day) — gently
+            <div className="relative mt-3 text-center text-[11px] text-white/55" data-testid="pouch-month-left">
+              使えるのは {POUCH_WORDS.monthLeft(view.monthLeftYen, view.cycleEndsAt)}
+            </div>
+          )}
+          <MarketNote view={view} tester={tester} onChange={onChange} />
           <button type="button" onClick={onClose} className="relative mt-4 block w-full text-center text-[13px] text-white/60" data-testid="pouch-close">
             とじる
           </button>
@@ -267,6 +279,83 @@ export function PouchSheet({ view, onClose, onChange, tester = false }: { view: 
       <CoinBurst at={burst} onDone={() => setBurst(null)} />
       <style>{`@keyframes pouch-rise{0%{transform:translateY(40px);opacity:0}100%{transform:none;opacity:1}}`}</style>
     </div>
+  );
+}
+
+/**
+ * client 2026-12-13, by age: under 13 a quiet line (no market); junior high the 「保護者の同意」 step before selling (a
+ * placeholder until the real flow — a tester can set or clear their own to try it); nothing for everyone else.
+ */
+function MarketNote({ view, tester, onChange }: { view: PouchView; tester: boolean; onChange: (v: PouchView) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [soon, setSoon] = useState(false);
+  if (view.market === 'none') {
+    return (
+      <div className="relative mt-3 rounded-[12px] px-3 py-2.5 text-center text-[12px] text-white/70" style={{ background: 'rgba(255,240,210,.05)', border: `1px solid ${POUCH_INK.gold}33` }} data-testid="pouch-no-market">
+        {POUCH_WORDS.noMarket}
+      </div>
+    );
+  }
+  if (view.market !== 'junior') return null;
+  const toggle = async () => {
+    if (!tester) {
+      setSoon(true);
+      return;
+    }
+    setBusy(true);
+    try {
+      onChange(await getApi().pouchTestGuardian(!view.guardianConsent));
+      pouchChanged();
+    } catch {
+      setSoon(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="relative mt-3 rounded-[12px] px-3 py-2.5 text-center" style={{ background: 'rgba(255,240,210,.05)', border: `1px solid ${POUCH_INK.gold}55` }} data-testid="pouch-guardian">
+      <div className="text-[12px] text-white/80">{view.guardianConsent ? POUCH_WORDS.consentDone : POUCH_WORDS.needConsent}</div>
+      {(!view.guardianConsent || tester) && (
+        <button type="button" disabled={busy} onClick={() => void toggle()} className="mt-2 min-h-[40px] rounded-full px-5 text-[13px]" style={{ fontFamily: MAGIC_SERIF, color: POUCH_INK.cream, border: `1.5px solid ${POUCH_INK.gold}99`, background: `${POUCH_INK.night}aa` }} data-testid="pouch-guardian-step">
+          {view.guardianConsent ? '同意をはずす（テスト）' : POUCH_WORDS.consentStep}
+        </button>
+      )}
+      {soon && <div className="mt-1.5 text-[11px]" style={{ color: POUCH_INK.glow }}>{POUCH_WORDS.consentSoon}</div>}
+      {tester && <div className="mt-1 text-[10px] text-white/40">テスター：同意を試せます（本物の手続きはあとで）</div>}
+    </div>
+  );
+}
+
+/**
+ * client 2026-12-13: the pouch lives in Bati's corner (bottom right) — a small painted bag on Bati's disc with what is in
+ * it at a glance; tap to open the pouch. Nothing while the pouch is off for this member.
+ */
+export function BatiPouch({ tester = false, size = 36 }: { tester?: boolean; size?: number }) {
+  const pouch = usePouch();
+  const [open, setOpen] = useState(false);
+  const v = pouch.view;
+  if (!v?.on) return null;
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(e) => (e.stopPropagation(), setOpen(true))}
+        className="relative flex flex-col items-center"
+        style={{ width: 44, minHeight: 44 }}
+        aria-label={`${POUCH_WORDS.name}（${yen(v.yen)}円分）`}
+        data-testid="bati-pouch"
+      >
+        <span className="pointer-events-none absolute inset-[-6px] rounded-full" style={{ background: `radial-gradient(circle, ${POUCH_INK.glow}44, transparent 65%)`, animation: 'pouch-breathe 3.2s ease-in-out infinite' }} />
+        <span className="relative block" style={{ width: size, height: size }}>
+          <Art src={POUCH_ART.closed} className="h-full w-full object-contain" style={{ filter: `drop-shadow(0 0 5px ${POUCH_INK.glow}88)` }} fallback={<DrawnBag size={size} />} />
+        </span>
+        <span className="relative -mt-1 rounded-full px-1.5 text-[10px] leading-[16px]" style={{ fontFamily: MAGIC_SERIF, color: POUCH_INK.cream, background: `${POUCH_INK.night}cc`, boxShadow: `0 0 0 1px ${POUCH_INK.gold}66` }} data-testid="bati-pouch-yen">
+          {yen(v.yen)}
+        </span>
+        <style>{`@keyframes pouch-breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}`}</style>
+      </button>
+      {open && typeof document !== 'undefined' && createPortal(<PouchSheet view={v} onClose={() => setOpen(false)} onChange={pouch.setView} tester={tester} />, document.body)}
+    </>
   );
 }
 

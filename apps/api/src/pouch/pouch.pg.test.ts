@@ -8,7 +8,8 @@ import { PouchService } from './pouch.service';
 /**
  * The ポーチ (client 2026-12-13) on a real Postgres with every migration applied: buying a work for sale takes 8 yen of the
  * buyer's pouch, gives the maker 8 yen of 売上 (Ledger B, paid by OBOLO), and the right to play it — once; never your
- * own, never a free one, never past the pouch, the under-15 month cap, or without the first yes. 売上 are private. Skipped
+ * own, never a free one, never past the pouch, the junior-high month cap, or without the first yes; nothing at all under
+ * 13, and a junior-high member sells only after a guardian's yes. 売上 are private. Skipped
  * without a database:
  *   TEST_DATABASE_URL=postgres://postgres@127.0.0.1:54329/obolo npx vitest run src/pouch/pouch.pg.test.ts
  */
@@ -48,15 +49,17 @@ describe.skipIf(!URL)('ポーチ (Postgres)', () => {
   let buyer = '';
   let maker = '';
   let kid = '';
+  let child = '';
   const ids: Record<string, string> = {};
 
   beforeAll(async () => {
     db = new Database({ DATABASE_URL: URL!, DB_POOL_MAX: 4 } as AppConfig);
-    pouch = new PouchService(db, ledger, { POUCH: 'on', POUCH_FEE_BPS: 800 } as AppConfig);
+    pouch = new PouchService(db, ledger, { POUCH: 'on', POUCH_FEE_BPS: 0 } as AppConfig);
     await wipe();
     buyer = await user('buyer');
     maker = await user('maker');
-    kid = await user('kid', new Date().getFullYear() - 12);
+    kid = await user('kid', new Date().getFullYear() - 14);
+    child = await user('child', new Date().getFullYear() - 11);
     ids.paid = await work(maker, 'ゆうやけの映画', 8);
     ids.paid2 = await work(maker, '二本目', 8);
     ids.free = await work(maker, 'ただの映画', 0);
@@ -95,17 +98,20 @@ describe.skipIf(!URL)('ポーチ (Postgres)', () => {
     expect(await code(pouch.buy(buyer, 'planet_post', ids.dachi))).toBe('NO_WORK');
   });
 
-  it('not past the pouch; under 15, not past the month cap', async () => {
+  it('not past the pouch; junior high, not past the month cap', async () => {
     const poor = await user('poor');
     await q(sql`INSERT INTO pouch_state (user_id, buy_confirmed_at) VALUES (${poor}, now())`);
     expect(await code(pouch.buy(poor, 'planet_post', ids.paid))).toBe('POUCH_SHORT');
     await charge(kid, 2000);
     await q(sql`INSERT INTO pouch_state (user_id, buy_confirmed_at) VALUES (${kid}, now())`);
-    // 888 yen a month: 111 works' worth is the cap — pretend 880 is already spent this month
-    await q(sql`INSERT INTO work_purchases (buyer_id, kind, work_id, maker_id, price_jpy, maker_jpy) VALUES (${kid}, 'planet_post', gen_random_uuid(), ${maker}, 880, 880)`);
-    expect((await pouch.view(kid)).monthLeftYen).toBe(8);
-    expect((await pouch.buy(kid, 'planet_post', ids.paid)).yen).toBe(1992);
-    expect(await code(pouch.buy(kid, 'planet_post', ids.paid2))).toBe('POUCH_UNDER15_CAP');
+    // client 2026-12-13: 888 yen in the member's own cycle over works AND making — 880 of mana already used for making
+    await db.write.transaction((tx) => ledger.applyMana(tx, { userId: kid, delta: -880, reason: 'generation', idempotencyKey: `pouch-test-make:${kid}` }));
+    const kv = await pouch.view(kid);
+    expect(kv.monthLeftYen).toBe(8);
+    // the cycle runs from the account's first day (no Eclipse): it ends within a month from now
+    expect(new Date(kv.cycleEndsAt).getTime() - Date.now()).toBeLessThanOrEqual(31 * 86400_000);
+    expect((await pouch.buy(kid, 'planet_post', ids.paid)).yen).toBe(1112);
+    expect(await code(pouch.buy(kid, 'planet_post', ids.paid2))).toBe('POUCH_MONTH_CAP');
   });
 
   it("the maker's 売上 page is private and per work: sold and earned, this month and all time", async () => {
@@ -130,8 +136,49 @@ describe.skipIf(!URL)('ポーチ (Postgres)', () => {
     expect(await pouch.setPrice(maker, 'planet_post', ids.free, false)).toEqual({ price: 0 });
   });
 
+  it('under 13: no market — never buys, never sells, works for sale are 予告 only and never fly in on a trip', async () => {
+    await charge(child, 88);
+    expect((await pouch.view(child)).market).toBe('none');
+    expect((await pouch.view(child)).canSell).toBe(false);
+    expect(await code(pouch.buy(child, 'planet_post', ids.paid, { confirm: true }))).toBe('POUCH_NO_MARKET');
+    const mine = await work(child, 'こどもの映画', 0);
+    expect(await code(pouch.setPrice(child, 'planet_post', mine, true))).toBe('POUCH_NO_MARKET');
+    const works: { id: string; kind: 'planet_post'; price?: number; owned?: boolean; noBuy?: boolean }[] = [
+      { id: ids.paid, kind: 'planet_post' },
+      { id: ids.free, kind: 'planet_post' },
+    ];
+    await pouch.decorate(child, works);
+    expect(works[0]).toMatchObject({ price: 8, noBuy: true });
+    expect(works[1]).toEqual({ id: ids.free, kind: 'planet_post' });
+    const [lane] = await pouch.tripFilter(child, [works]);
+    expect(lane.map((w) => w.id)).toEqual([ids.free]);
+    // older members keep works for sale in their lanes
+    const theirs: { id: string; kind: 'planet_post'; price?: number }[] = [{ id: ids.paid2, kind: 'planet_post' }];
+    await pouch.decorate(buyer, theirs);
+    expect((await pouch.tripFilter(buyer, [theirs]))[0]).toHaveLength(1);
+  });
+
+  it("junior high: buys within the cap, but sells only after a guardian's yes", async () => {
+    const v = await pouch.view(kid);
+    expect(v.market).toBe('junior');
+    expect(v.guardianConsent).toBe(false);
+    expect(v.canSell).toBe(false);
+    const mine = await work(kid, '中学生の映画', 0);
+    expect(await code(pouch.setPrice(kid, 'planet_post', mine, true))).toBe('POUCH_NEED_CONSENT');
+    // making it free again needs no yes
+    expect(await pouch.setPrice(kid, 'planet_post', mine, false)).toEqual({ price: 0 });
+    await q(sql`UPDATE pouch_state SET guardian_consent_at = now() WHERE user_id = ${kid}`);
+    expect((await pouch.view(kid)).canSell).toBe(true);
+    expect(await pouch.setPrice(kid, 'planet_post', mine, true)).toEqual({ price: 8 });
+    // the older market: no cap, may sell
+    const b = await pouch.view(buyer);
+    expect(b.market).toBe('open');
+    expect(b.monthLeftYen).toBeNull();
+    expect(b.canSell).toBe(true);
+  });
+
   it('off for this member: nothing for sale shows, nothing can be bought', async () => {
-    const off = new PouchService(db, ledger, { POUCH: 'off', POUCH_FEE_BPS: 800 } as AppConfig);
+    const off = new PouchService(db, ledger, { POUCH: 'off', POUCH_FEE_BPS: 0 } as AppConfig);
     expect(await code(off.buy(buyer, 'planet_post', ids.paid2))).toBe('POUCH_OFF');
     const works = [{ id: ids.paid, kind: 'planet_post' as const }];
     await off.decorate(buyer, works);

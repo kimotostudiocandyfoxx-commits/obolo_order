@@ -3,13 +3,17 @@ import { splitRevenue } from '@obolo/ledger';
 import {
   POUCH_BUYS_PER_DAY,
   POUCH_SWITCH_KEY,
-  POUCH_UNDER15_MONTHLY_BUY_MAX_JPY,
   POUCH_WORDS,
   WORK_PRICE_JPY,
-  ageBand,
   birthYearOf,
+  capAnchorOf,
+  capCycle,
   findManaGem,
+  monthlyPayCapOf,
+  pouchCanSell,
+  pouchMarketOf,
   pouchOn,
+  type PouchMarket,
   type PlanetWorkKind,
   type PouchBuyResult,
   type PouchHistoryKind,
@@ -25,10 +29,11 @@ import { Database } from '../db/db';
 import { earningsLedger, manaLedger, planetWorkMeta, pouchState, users, wallets, workPurchases } from '../db/schema';
 import { isPublicWork } from '../planets/planet-works.service';
 import { PushService } from '../push/push.service';
+import { PayService } from '../billing/pay.service';
 import { isTester } from '../users/tester';
-import { LedgerService, type Tx } from '../wallet/ledger.service';
+import { LedgerService, setSpendGuard, type Tx } from '../wallet/ledger.service';
 
-type U = { id: string; email: string; onboardingJson: unknown; deletedAt?: Date | null };
+type U = { id: string; email: string; onboardingJson: unknown; deletedAt?: Date | null; currentPeriodEnd?: Date | null; createdAt?: Date };
 
 /** the Japan-time month of a moment, 'YYYY-MM' */
 const jstMonth = (d: Date) => new Date(d.getTime() + 9 * 3600_000).toISOString().slice(0, 7);
@@ -79,7 +84,16 @@ export class PouchService {
     private readonly ledger: LedgerService,
     @Inject(CONFIG) private readonly cfg: AppConfig,
     @Optional() private readonly push?: PushService,
-  ) {}
+    @Optional() private readonly pay?: PayService,
+  ) {
+    // client 2026-12-13: making with mana counts toward the pouch's monthly limit too (under 18, pouch on)
+    setSpendGuard(async (tx, userId, amount) => {
+      const u = await this.user(userId).catch(() => null);
+      if (!u || !this.on(u)) return;
+      const left = await this.monthLeft(tx, u, new Date());
+      if (left !== null && left < amount) throw apiError(HttpStatus.CONFLICT, 'POUCH_MONTH_CAP', POUCH_WORDS.monthCap);
+    });
+  }
 
   /** is the pouch on for this member? (POUCH=on, or a tester's own 〔ポーチ〕) */
   on(u: U | null | undefined): boolean {
@@ -89,7 +103,10 @@ export class PouchService {
   }
 
   protected async user(userId: string): Promise<U> {
-    const [u] = await this.db.write.select({ id: users.id, email: users.email, onboardingJson: users.onboardingJson, deletedAt: users.deletedAt }).from(users).where(eq(users.id, userId));
+    const [u] = await this.db.write
+      .select({ id: users.id, email: users.email, onboardingJson: users.onboardingJson, deletedAt: users.deletedAt, currentPeriodEnd: users.currentPeriodEnd, createdAt: users.createdAt })
+      .from(users)
+      .where(eq(users.id, userId));
     if (!u) throw apiError(HttpStatus.NOT_FOUND, 'NO_USER', 'no such member');
     return u;
   }
@@ -100,14 +117,36 @@ export class PouchService {
     return u;
   }
 
-  /** under 15: what is left of this month's buying (null = no cap) */
+  /** client 2026-12-13: what of the market this member may use — 'none' under 13, 'junior' 13–15, 'open' */
+  market(u: U | null | undefined, now = new Date()): PouchMarket {
+    return pouchMarketOf(u ? birthYearOf(u.onboardingJson) : null, now);
+  }
+
+  /** a guardian's yes (needed for a junior-high member to sell) */
+  protected async consent(userId: string): Promise<boolean> {
+    const [st] = await this.db.write.select({ at: pouchState.guardianConsentAt }).from(pouchState).where(eq(pouchState.userId, userId));
+    return !!st?.at;
+  }
+
+  /**
+   * client 2026-12-13 (monthly limits by school age): what is left of this Japan-time month's spending from the pouch —
+   * works bought plus mana used for making (net of what came back) — under the member's limit (888 junior high and
+   * younger, 8,888 high school); null = no cap (adults). Incoming 売上 never count.
+   */
+  /** client 2026-12-13: the member's own monthly cycle (their next mana refill), never the calendar month */
+  cycle(u: U, now: Date): { start: Date; end: Date } {
+    return capCycle(capAnchorOf({ currentPeriodEnd: u.currentPeriodEnd ?? null, createdAt: u.createdAt ?? now }), now);
+  }
+
   protected async monthLeft(tx: Tx | Database['write'], u: U, now: Date): Promise<number | null> {
-    if (ageBand(birthYearOf(u.onboardingJson), now) !== 'under15') return null;
+    const cap = monthlyPayCapOf(birthYearOf(u.onboardingJson), now);
+    if (cap === null) return null;
+    const { start } = this.cycle(u, now);
     const [r] = await tx
-      .select({ s: sql<number>`coalesce(sum(${workPurchases.priceJpy}), 0)::int` })
-      .from(workPurchases)
-      .where(and(eq(workPurchases.buyerId, u.id), gte(workPurchases.createdAt, jstMonthStart(now))));
-    return Math.max(0, POUCH_UNDER15_MONTHLY_BUY_MAX_JPY - Number(r?.s ?? 0));
+      .select({ s: sql<number>`coalesce(sum(-${manaLedger.delta}), 0)::int` })
+      .from(manaLedger)
+      .where(and(eq(manaLedger.userId, u.id), inArray(manaLedger.reason, ['generation', 'work_purchase', 'storage', 'refund']), gte(manaLedger.createdAt, start)));
+    return Math.max(0, cap - Math.max(0, Number(r?.s ?? 0)));
   }
 
   async view(userId: string, now = new Date()): Promise<PouchView> {
@@ -129,6 +168,8 @@ export class PouchService {
       const h = HISTORY[r.reason] ?? { kind: 'other' as const, label: r.delta > 0 ? 'ふえた' : 'つかった' };
       return { at: r.createdAt.toISOString(), kind: h.kind, yen: r.delta, label: h.label };
     });
+    const market = this.market(u, now);
+    const guardianConsent = !!st?.guardianConsentAt;
     return {
       on,
       yen: w?.manaBalance ?? 0,
@@ -136,6 +177,11 @@ export class PouchService {
       sales: Number(sold?.n ?? 0),
       buyConfirmed: !!st?.buyConfirmedAt,
       monthLeftYen: await this.monthLeft(db, u, now),
+      chargeLeftYen: this.pay ? await this.pay.monthLeft(u, now) : null,
+      cycleEndsAt: this.cycle(u, now).end.toISOString(),
+      market,
+      guardianConsent,
+      canSell: pouchCanSell(market, guardianConsent),
       history,
     };
   }
@@ -154,7 +200,13 @@ export class PouchService {
 
   /** the maker puts their own public work on sale (WORK_PRICE_JPY) or makes it free again */
   async setPrice(userId: string, kind: PlanetWorkKind, workId: string, paid: boolean): Promise<{ price: number }> {
-    await this.guard(userId);
+    const u = await this.guard(userId);
+    if (paid) {
+      // client 2026-12-13: no market under 13; junior high sells only after a guardian's yes
+      const market = this.market(u);
+      if (market === 'none') throw apiError(HttpStatus.FORBIDDEN, 'POUCH_NO_MARKET', POUCH_WORDS.noMarket);
+      if (!pouchCanSell(market, await this.consent(userId))) throw apiError(HttpStatus.FORBIDDEN, 'POUCH_NEED_CONSENT', POUCH_WORDS.needConsent);
+    }
     const [m] = await this.db.write
       .select({ userId: planetWorkMeta.userId, pub: sql<boolean>`${isPublicWork(kind, sql`${planetWorkMeta.workId}`)}` })
       .from(planetWorkMeta)
@@ -196,10 +248,12 @@ export class PouchService {
    * marks works for this viewer: `price` on the ones for sale (only while the pouch is on for them), `owned` on those they
    * bought or made. Lists stay the same objects (mutated in place) so a view can be decorated whole.
    */
-  async decorate<W extends { id: string; kind: PlanetWorkKind; price?: number; owned?: boolean }>(viewerId: string, works: W[]): Promise<W[]> {
+  async decorate<W extends { id: string; kind: PlanetWorkKind; price?: number; owned?: boolean; noBuy?: boolean }>(viewerId: string, works: W[]): Promise<W[]> {
     if (!works.length) return works;
     const u = await this.user(viewerId).catch(() => null);
     if (!this.on(u)) return works;
+    // client 2026-12-13: under 13 no market — a work for sale is marked noBuy (its 予告 only, never a buy button)
+    const noMarket = this.market(u) === 'none';
     const byKind = new Map<PlanetWorkKind, string[]>();
     for (const w of works) byKind.set(w.kind, [...new Set([...(byKind.get(w.kind) ?? []), w.id])]);
     for (const [kind, ids] of byKind) {
@@ -210,17 +264,41 @@ export class PouchService {
         const p = prices.get(w.id);
         if (p) w.price = p;
         if (p && own.has(w.id)) w.owned = true;
+        else if (p && noMarket) w.noBuy = true;
       }
     }
     return works;
   }
 
   /**
+   * for a trip (client 2026-12-13): under 13 works for sale never come at all — drops them from the lanes (call after
+   * decorate). Everyone else keeps them.
+   */
+  async tripFilter<W extends { price?: number; owned?: boolean }>(viewerId: string, lists: W[][]): Promise<W[][]> {
+    const u = await this.user(viewerId).catch(() => null);
+    if (!this.on(u) || this.market(u) !== 'none') return lists;
+    return lists.map((l) => l.filter((w) => !(w.price && w.price > 0) || w.owned));
+  }
+
+  /** testers only, until the real 「保護者の同意」 flow exists: set or clear one's own guardian consent */
+  async testGuardian(userId: string, on: boolean, now = new Date()): Promise<PouchView> {
+    const u = await this.guard(userId);
+    if (!isTester(u)) throw apiError(HttpStatus.FORBIDDEN, 'POUCH_TEST_ONLY', 'テストの同意はテスターだけ');
+    const at = on ? now : null;
+    await this.db.write
+      .insert(pouchState)
+      .values({ userId, guardianConsentAt: at })
+      .onConflictDoUpdate({ target: pouchState.userId, set: { guardianConsentAt: at, updatedAt: now } });
+    return this.view(userId, now);
+  }
+
+  /**
    * 〔8円で観る〕: one tap. The first time the app asks once (confirm: true remembers the yes). Never twice, never your own,
-   * POUCH_BUYS_PER_DAY a day, under 15 within POUCH_UNDER15_MONTHLY_BUY_MAX_JPY a month.
+   * POUCH_BUYS_PER_DAY a day, under 18 within the month's limit (monthlyPayCapOf), never under 13.
    */
   async buy(userId: string, kind: PlanetWorkKind, workId: string, opts: { confirm?: boolean } = {}, now = new Date()): Promise<PouchBuyResult> {
     const u = await this.guard(userId);
+    if (this.market(u, now) === 'none') throw apiError(HttpStatus.FORBIDDEN, 'POUCH_NO_MARKET', POUCH_WORDS.noMarket);
     const fee = this.cfg.POUCH_FEE_BPS;
     let repeat = false;
     let sale: { makerId: string; first: boolean } | null = null;
@@ -252,7 +330,7 @@ export class PouchService {
         .where(and(eq(workPurchases.buyerId, userId), gte(workPurchases.createdAt, new Date(now.getTime() - 24 * 3600_000))));
       if (Number(day?.n ?? 0) >= POUCH_BUYS_PER_DAY) throw apiError(HttpStatus.TOO_MANY_REQUESTS, 'POUCH_DAY_CAP', POUCH_WORDS.tooMany);
       const left = await this.monthLeft(tx, u, now);
-      if (left !== null && left < m.price) throw apiError(HttpStatus.CONFLICT, 'POUCH_UNDER15_CAP', POUCH_WORDS.under15Cap);
+      if (left !== null && left < m.price) throw apiError(HttpStatus.CONFLICT, 'POUCH_MONTH_CAP', POUCH_WORDS.monthCap);
       if ((w?.manaBalance ?? 0) < m.price) throw apiError(HttpStatus.PAYMENT_REQUIRED, 'POUCH_SHORT', POUCH_WORDS.short);
 
       const { creator } = splitRevenue(m.price, fee);

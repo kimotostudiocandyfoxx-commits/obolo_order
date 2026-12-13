@@ -1,12 +1,15 @@
 import { HttpStatus, Injectable, Logger } from '@nestjs/common';
 import {
   birthYearOf,
+  capAnchorOf,
+  capCycle,
   findManaGem,
   findOrderPass,
   isMinorPayer,
   MANA_BALANCE_MAX,
   MINOR_MONTHLY_PAY_MAX_JPY,
   MONTHLY_GRANT_MANA,
+  monthlyPayCapOf,
   PAY_WORDS,
   payMonth,
   type PayCheckoutBody,
@@ -15,7 +18,7 @@ import {
   type PaymentView,
   type PayProvider,
 } from '@obolo/shared';
-import { and, eq, gt, inArray, or, sql } from 'drizzle-orm';
+import { and, eq, gt, gte, inArray, or, sql } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
 import { payments, users, wallets } from '../db/schema';
@@ -64,25 +67,33 @@ export class PayService {
     private readonly passes: OrderPassService,
   ) {}
 
-  /** what this member already paid (or has waiting / just opened) in this Japan-time month */
+  /** client 2026-12-13: this member's own monthly cycle (their mana refill day), not the calendar month */
+  async cycle(userId: string, now = new Date()): Promise<{ start: Date; end: Date }> {
+    const [u] = await this.db.write.select({ currentPeriodEnd: users.currentPeriodEnd, createdAt: users.createdAt }).from(users).where(eq(users.id, userId));
+    return capCycle(u ? capAnchorOf(u) : now, now);
+  }
+
+  /** what this member already paid (or has waiting / just opened) in their own monthly cycle (client 2026-12-13) */
   async monthSpent(userId: string, now = new Date()): Promise<number> {
+    const { start } = await this.cycle(userId, now);
     const [r] = await this.db.write
       .select({ sum: sql<number>`coalesce(sum(${payments.amountJpy}), 0)::int` })
       .from(payments)
       .where(
         and(
           eq(payments.userId, userId),
-          eq(payments.payMonth, payMonth(now)),
+          gte(payments.createdAt, start),
           or(inArray(payments.status, ['paid', 'awaiting']), and(eq(payments.status, 'open'), gt(payments.createdAt, new Date(now.getTime() - OPEN_HOLD_MS)))),
         ),
       );
     return Number(r?.sum ?? 0);
   }
 
-  /** under 18 (birth year): what can still be paid this month; null = no cap */
+  /** under 18 (birth year): what can still be paid this month; null = no cap (client 2026-12-13: 888 junior high, 8,888 high school) */
   async monthLeft(u: { id: string; onboardingJson: unknown }, now = new Date()): Promise<number | null> {
-    if (!isMinorPayer(birthYearOf(u.onboardingJson), now)) return null;
-    return Math.max(0, MINOR_MONTHLY_PAY_MAX_JPY - (await this.monthSpent(u.id, now)));
+    const cap = monthlyPayCapOf(birthYearOf(u.onboardingJson), now);
+    if (cap === null) return null;
+    return Math.max(0, cap - (await this.monthSpent(u.id, now)));
   }
 
   async balance(userId: string): Promise<number> {
@@ -100,7 +111,8 @@ export class PayService {
     if (manaAdded > 0 && (await this.balance(userId)) + manaAdded > MANA_BALANCE_MAX) throw apiError(HttpStatus.CONFLICT, 'MANA_CEILING', PAY_WORDS.ceiling);
     if (!isMinorPayer(birthYearOf(u.onboardingJson), now)) return;
     if (!u.payGuardianAt) throw apiError(HttpStatus.PRECONDITION_REQUIRED, 'GUARDIAN_CONSENT_REQUIRED', PAY_WORDS.guardianNeeded);
-    if ((await this.monthSpent(userId, now)) + amountJpy > MINOR_MONTHLY_PAY_MAX_JPY) throw apiError(HttpStatus.CONFLICT, 'MINOR_MONTHLY_CAP', PAY_WORDS.minorCap);
+    const cap = monthlyPayCapOf(birthYearOf(u.onboardingJson), now) ?? MINOR_MONTHLY_PAY_MAX_JPY;
+    if ((await this.monthSpent(userId, now)) + amountJpy > cap) throw apiError(HttpStatus.CONFLICT, 'MINOR_MONTHLY_CAP', cap < MINOR_MONTHLY_PAY_MAX_JPY ? PAY_WORDS.juniorCap : PAY_WORDS.minorCap);
   }
 
   /** 「保護者の人の同意を得ています」: kept once (the first time) */

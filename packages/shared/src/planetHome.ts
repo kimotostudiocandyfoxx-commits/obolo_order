@@ -52,6 +52,8 @@ export interface HomeWork {
   price?: number;
   /** a work for sale that this member already bought (or made) — it plays in full */
   owned?: boolean;
+  /** ポーチ (client 2026-12-13): under 13 — no market; a work for sale plays its 予告 only, never a buy button */
+  noBuy?: boolean;
 }
 
 export interface HomeOshi {

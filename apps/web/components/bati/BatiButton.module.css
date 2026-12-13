@@ -98,6 +98,13 @@
 }
 
 /* the keyboard, always next to it — audit 3: docked to {bati}'s lower left as one unit (it floated apart) */
+/* client 2026-12-13: the pouch's bag beside Bati (left of the keyboard), small, not over the figure */
+.pouch {
+  position: relative;
+  z-index: 2;
+  margin-right: 4px;
+  align-self: flex-end;
+}
 .keys {
   position: relative;
   z-index: 2;

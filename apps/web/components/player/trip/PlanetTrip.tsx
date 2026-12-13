@@ -11,7 +11,7 @@ import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
 import { MAGIC_SERIF } from '../controls';
-import { BuyButton, Mark8, PouchButton, PouchSheet, usePouch } from '../../pouch/Pouch';
+import { BuyButton, Mark8, PouchSheet, usePouch } from '../../pouch/Pouch';
 import { filmCue, lessMotion } from '../MarsFilm';
 
 /**
@@ -134,6 +134,8 @@ export function PlanetTrip({
   const [pouchOpen, setPouchOpen] = useState(false);
   const [ownedNow, setOwnedNow] = useState<ReadonlySet<string>>(new Set());
   const forSale = (w: HomeWork) => !!pouch.view?.on && (w.price ?? 0) > 0 && !w.owned && !ownedNow.has(w.id);
+  // client 2026-12-13: under 13 no market — such a work never shows a buy button (the server keeps them off their trips)
+  const canBuy = (w: HomeWork) => forSale(w) && !w.noBuy && pouch.view?.market !== 'none';
   const lists = useRef<Pick<PlanetTripView, TripLane>>(EMPTY);
   const seen = useRef(new Set<string>());
   const refetched = useRef(false);
@@ -503,9 +505,7 @@ export function PlanetTrip({
       </div>
 
       {/* ポーチ (behind its switch): the glowing bag, top left under the lanes — tap to open */}
-      {pouch.view?.on && (
-        <PouchButton view={pouch.view} onOpen={() => setPouchOpen(true)} className="absolute left-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 54px)', zIndex: 10 }} />
-      )}
+      {/* client 2026-12-13: the pouch lives in Bati's corner (bottom right); here it opens only when the money is short */}
       {pouchOpen && pouch.view && <PouchSheet view={pouch.view} onClose={() => setPouchOpen(false)} onChange={pouch.setView} tester />}
 
       {/* the slots (harvest): TRIP_SLOTS small ムーフォー, filled as you keep */}
@@ -570,7 +570,7 @@ export function PlanetTrip({
                   <div className="truncate text-[12px] text-white/70">{taken.w.author.name}</div>
                 </div>
               </div>
-              {forSale(taken.w) && (
+              {canBuy(taken.w) && (
                 <div className="mt-3 px-1">
                   <BuyButton
                     kind={taken.w.kind}

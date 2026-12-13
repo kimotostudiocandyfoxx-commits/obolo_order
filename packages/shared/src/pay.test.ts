@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isActiveMember, membershipEnded } from './membership';
-import { addMonths, findOrderPass, isMinorPayer, orderNoticeOf, ORDER_PASSES, passMonthsDue, passSpan } from './pay';
+import { addMonths, capCycle, findOrderPass, isMinorPayer, monthlyPayCapOf, orderNoticeOf, ORDER_PASSES, passMonthsDue, passSpan } from './pay';
 
 describe('order passes (client 2026-11-29)', () => {
   it('¥88 a month: 88 / 176 / 264 / 528 / 1,056', () => {
@@ -64,5 +64,25 @@ describe('order passes (client 2026-11-29)', () => {
     expect(isMinorPayer(2009, now)).toBe(true);
     expect(isMinorPayer(2008, now)).toBe(false);
     expect(isMinorPayer(null, now)).toBe(true);
+    // client 2026-12-13: 888 junior high and younger, 8,888 high school (and no year yet), no cap for adults
+    expect(monthlyPayCapOf(2011, now)).toBe(888);
+    expect(monthlyPayCapOf(2014, now)).toBe(888);
+    expect(monthlyPayCapOf(2010, now)).toBe(8888);
+    expect(monthlyPayCapOf(null, now)).toBe(8888);
+    expect(monthlyPayCapOf(2008, now)).toBeNull();
+  });
+
+  it("client 2026-12-13: the limits run on the member's own cycle (refill day), the 29th–31st clamped", () => {
+    const anchor = new Date('2026-01-31T03:00:00Z');
+    const c = capCycle(anchor, new Date('2026-03-10T00:00:00Z'));
+    expect(c.start.toISOString()).toBe('2026-02-28T03:00:00.000Z');
+    expect(c.end.toISOString()).toBe('2026-03-31T03:00:00.000Z');
+    const d = capCycle(new Date('2026-11-05T10:00:00Z'), new Date('2026-12-13T00:00:00Z'));
+    expect(d.start.toISOString()).toBe('2026-12-05T10:00:00.000Z');
+    expect(d.end.toISOString()).toBe('2027-01-05T10:00:00.000Z');
+    // an anchor in the future (a renewal ahead): the cycle before it
+    const e = capCycle(new Date('2026-12-20T00:00:00Z'), new Date('2026-12-13T00:00:00Z'));
+    expect(e.start.toISOString()).toBe('2026-11-20T00:00:00.000Z');
+    expect(e.end.toISOString()).toBe('2026-12-20T00:00:00.000Z');
   });
 });

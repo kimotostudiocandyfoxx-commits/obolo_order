@@ -22,7 +22,7 @@ import { installMediaPrimer } from "@/lib/player/mediaPool";
 import { stageSize } from "@/lib/planetTemplate/viewport";
 import { useWideStage } from "./stage/wide";
 import { BuyButton, usePouch } from "../pouch/Pouch";
-import { POUCH_TRAILER_SECONDS } from "@obolo/shared";
+import { POUCH_TRAILER_SECONDS, POUCH_WORDS } from "@obolo/shared";
 
 // client 2026-12-06 (iPhone の音): the first tap on the page unlocks the theater's kept media elements for sound
 installMediaPrimer();
@@ -863,17 +863,24 @@ export function TheaterRoom({
               {now.work.title || now.work.text || "（タイトルなし）"}
             </div>
             <div className="mb-4 text-[12px] text-white/60">{now.work.author.name}</div>
-            <BuyButton
-              kind={now.work.kind}
-              workId={now.work.id}
-              price={now.work.price}
-              className="w-full"
-              onOwned={() => {
-                setBoughtNow((o) => new Set([...o, now.work.id]));
-                const c = src?.audio ? aud.current : vid.current;
-                void c?.play().catch(() => undefined);
-              }}
-            />
+            {now.work.noBuy || pouch.view?.market === "none" ? (
+              // client 2026-12-13: under 13 no market — the 予告 only, never a buy button
+              <div className="text-[13px] text-white/75" style={{ fontFamily: MAGIC_SERIF }} data-testid="theater-trailer-only">
+                {POUCH_WORDS.trailerOnly}
+              </div>
+            ) : (
+              <BuyButton
+                kind={now.work.kind}
+                workId={now.work.id}
+                price={now.work.price}
+                className="w-full"
+                onOwned={() => {
+                  setBoughtNow((o) => new Set([...o, now.work.id]));
+                  const c = src?.audio ? aud.current : vid.current;
+                  void c?.play().catch(() => undefined);
+                }}
+              />
+            )}
             <button type="button" onClick={() => next()} className="mt-3 text-[13px] text-white/60">
               次の作品へ
             </button>

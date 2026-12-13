@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpCode, HttpStatus, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { PLANET_WORK_KINDS, POUCH_SWITCH_KEY, PouchBuyBody, PouchPriceBody, PouchTestChargeBody, type Me, type PlanetWorkKind } from '@obolo/shared';
+import { PLANET_WORK_KINDS, POUCH_SWITCH_KEY, PouchBuyBody, PouchGuardianBody, PouchPriceBody, PouchTestChargeBody, type Me, type PlanetWorkKind } from '@obolo/shared';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthGuard, UserId } from '../auth/auth.guard';
@@ -38,7 +38,14 @@ export class PouchController {
     return this.pouch.testCharge(userId, parseBody(PouchTestChargeBody, body).gem);
   }
 
-  /** 〔8円で観る〕 */
+  /** testers only, until the real 「保護者の同意」 flow exists (client 2026-12-13): set or clear one's own guardian consent */
+  @Post('test-guardian')
+  @HttpCode(200)
+  testGuardian(@UserId() userId: string, @Body() body: unknown) {
+    return this.pouch.testGuardian(userId, parseBody(PouchGuardianBody, body).on);
+  }
+
+  /** 〔8円で観る〕
   @Post('buy')
   @HttpCode(200)
   buy(@UserId() userId: string, @Body() body: unknown) {

@@ -13,6 +13,17 @@ import { checkRoom } from '../storage/storage-gate';
 
 export type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
 
+/**
+ * Client 2026-12-13 (the pouch's monthly limits by school age): a check before mana is spent on a making — set by the
+ * pouch (PouchService) so a member under 18 with the pouch on can't spend past this month's limit from an older balance.
+ * Throws to refuse. Never run for the first trip (the journey is never stopped) or for chargeWhole.
+ */
+export type SpendGuard = (tx: Tx, userId: string, amount: number) => Promise<void>;
+let spendGuard: SpendGuard | null = null;
+export function setSpendGuard(g: SpendGuard | null): void {
+  spendGuard = g;
+}
+
 export interface ManaEntryInput {
   userId: string;
   delta: number;
@@ -212,6 +223,8 @@ export class LedgerService {
           return;
         }
         amount = d.amount;
+        // client 2026-12-13: the pouch's monthly limit (under 18, pouch on) — never on the first trip
+        if (!defer && spendGuard && d.amount > 0) await spendGuard(tx, userId, Math.ceil(d.amount));
         // R17: the whole mana now (a 0 row for a price below 1: it marks the yes), the tenths with the waiting ones
         const { whole, tenths } = splitMana(d.amount);
         // short (the first trip): what the balance holds now, the rest waits with the tenths — as chargeWhole

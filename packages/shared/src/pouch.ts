@@ -17,16 +17,41 @@ import { PLANET_WORK_KINDS, type PlanetWorkKind } from './flying';
 /** the one price of every work for sale (yen = mana). Change it here only. */
 export const WORK_PRICE_JPY = 8;
 /**
- * OBOLO's share of a sale in basis points (the 92/8 rule of @obolo/ledger, PLATFORM_FEE_BPS). The platform share is
- * floored, so of 8 yen it is 0 — the maker gets all 8. Configurable: POUCH_FEE_BPS in the API's config.
+ * OBOLO's share of a sale in basis points. Client 2026-12-13: 0 — the maker gets all 8 yen. Configurable: POUCH_FEE_BPS
+ * in the API's config.
  */
-export const POUCH_FEE_BPS_DEFAULT = 800;
+export const POUCH_FEE_BPS_DEFAULT = 0;
 /** a work for sale not bought plays this many seconds as its 予告 (trailer), then stops on 〔8円で観る〕 */
 export const POUCH_TRAILER_SECONDS = 15;
 /** purchases a day per member (abuse guard; a real member never comes near it) */
 export const POUCH_BUYS_PER_DAY = 88;
-/** under 15 (by birth year): at most this much of the pouch on works a calendar month (Japan time) */
-export const POUCH_UNDER15_MONTHLY_BUY_MAX_JPY = 888;
+/**
+ * Client 2026-12-13, by age (birth year, the same year-difference the app uses everywhere):
+ *  - under POUCH_MARKET_MIN_AGE (elementary school): NO market at all — can't buy, can't sell, never sees 8円 buttons; works
+ *    for sale never come to them on trips, and a theater shows such a work's 予告 only.
+ *  - POUCH_MARKET_MIN_AGE..POUCH_JUNIOR_MAX_AGE (junior high): may buy, and may SELL only after a guardian said yes
+ *    (pouch_state.guardian_consent_at; the real flow comes later).
+ *  - older (or no birth year yet): the whole market.
+ * Monthly limits by school age (client 2026-12-13, monthlyPayCapOf in ./pay): 888 yen junior high and younger, 8,888 high
+ * school, none for adults — on チャージ (paying in) and on spending from the pouch (works + mana for making) alike, over
+ * each member's OWN monthly cycle (capCycle: their mana refill day — the Eclipse renewal, else the account's first day;
+ * never the calendar month), so an older balance can't get round it. Incoming 売上 are never capped.
+ */
+export const POUCH_MARKET_MIN_AGE = 13;
+export const POUCH_JUNIOR_MAX_AGE = 15;
+/** what of the market a member may use: 'none' (under 13), 'junior' (13–15), 'open' */
+export type PouchMarket = 'none' | 'junior' | 'open';
+export function pouchMarketOf(birthYear: number | null | undefined, now = new Date()): PouchMarket {
+  if (!birthYear) return 'open';
+  const age = now.getFullYear() - birthYear;
+  if (age < POUCH_MARKET_MIN_AGE) return 'none';
+  if (age <= POUCH_JUNIOR_MAX_AGE) return 'junior';
+  return 'open';
+}
+/** may this member put works on sale? (junior high: only with a guardian's yes) */
+export function pouchCanSell(market: PouchMarket, guardianConsent: boolean): boolean {
+  return market === 'open' || (market === 'junior' && guardianConsent);
+}
 /** the per-account tester switch (kept in onboarding JSON, like sys.acPersona) */
 export const POUCH_SWITCH_KEY = 'sys.pouch';
 
@@ -41,6 +66,9 @@ export type PouchBuyBody = z.infer<typeof PouchBuyBody>;
 export const PouchPriceBody = z.object({ kind: z.enum(PLANET_WORK_KINDS), workId: z.string().uuid(), paid: z.boolean() });
 export type PouchPriceBody = z.infer<typeof PouchPriceBody>;
 /** the test charge (testers only, no money): one of the gem ids */
+/** testers only, until the real 「保護者の同意」 flow exists: set or clear one's own guardian consent */
+export const PouchGuardianBody = z.object({ on: z.boolean() });
+export type PouchGuardianBody = z.infer<typeof PouchGuardianBody>;
 export const PouchTestChargeBody = z.object({ gem: z.enum(['gem88', 'gem888', 'gem8888']) });
 export type PouchTestChargeBody = z.infer<typeof PouchTestChargeBody>;
 
@@ -64,8 +92,18 @@ export interface PouchView {
   sales: number;
   /** this member has said yes to buying from the pouch once (then one tap) */
   buyConfirmed: boolean;
-  /** under 15: what is left of this month's work buying (null = no cap) */
+  /** under 18: what is left of this month's spending from the pouch (works + making; null = no cap — adults) */
   monthLeftYen: number | null;
+  /** under 18: what is left of this month's チャージ (null = no cap) */
+  chargeLeftYen: number | null;
+  /** client 2026-12-13: when this member's monthly cycle ends (their next mana refill) — ISO; the limits run on it */
+  cycleEndsAt: string;
+  /** what of the market this member may use (client 2026-12-13): 'none' under 13, 'junior' 13–15, 'open' */
+  market: PouchMarket;
+  /** a guardian said yes (junior high: needed to sell) */
+  guardianConsent: boolean;
+  /** may put works on sale now */
+  canSell: boolean;
   history: PouchHistoryRow[];
 }
 
@@ -115,7 +153,19 @@ export const POUCH_WORDS = {
   notForSale: 'この作品は売っていないよ',
   gone: 'この作品は今は観られないよ',
   tooMany: '今日はもう買えないよ。また明日ね',
-  under15Cap: `15さい未満の人は、1か月に${POUCH_UNDER15_MONTHLY_BUY_MAX_JPY}円分までしか買えないよ。来月になったら、また買えるよ`,
+  monthCap: 'この1か月に使えるのは、ここまでだよ。次にマナがふえる日になったら、また使えるよ',
+  /** the limit left until the member's next refill day: 「〇月〇日までに あと〇〇円」 */
+  monthLeft: (yen: number = 0, until?: string) => {
+    const d = until ? new Date(until) : null;
+    const day = d ? `${new Date(d.getTime() + 9 * 3600_000).getUTCMonth() + 1}月${new Date(d.getTime() + 9 * 3600_000).getUTCDate()}日までに ` : '次にふえる日まで ';
+    return `${day}あと${yen.toLocaleString('ja-JP')}円`;
+  },
+  noMarket: '作品の売り買いは、中学生になってからできるよ',
+  needConsent: '作品を売るには、保護者の同意が必要だよ',
+  consentStep: '保護者の同意',
+  consentSoon: '保護者の同意は、もうすぐここからできるようになるよ',
+  consentDone: '保護者の同意ずみ。作品を売れるよ',
+  trailerOnly: 'この作品は予告だけ観られるよ',
   off: 'ポーチはまだ準備中だよ',
   confirmFirst: (yen: number = WORK_PRICE_JPY) => `ポーチから${yen}円を使って観るよ。次からはワンタップで買えるよ`,
 } as const;
