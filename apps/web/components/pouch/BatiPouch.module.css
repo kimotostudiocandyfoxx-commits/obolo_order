@@ -1,0 +1,192 @@
+/*
+ * client 2026-12-13: the pouch at Bati's feet glows, mysterious — a breathing aura (gold with a violet undertone),
+ * a few paint motes drifting up, a shimmer sweeping the bag every few seconds, a soft brighten on press.
+ * Cheap on iPhone: only opacity and transform animate (pre-made gradient layers, no animated filters).
+ */
+.root {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 44px;
+  min-height: 44px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the aura: two soft painted blooms that breathe out of step, so the light seems to move */
+.aura,
+.auraViolet {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  will-change: opacity, transform;
+}
+.aura {
+  background: radial-gradient(circle, rgba(255, 226, 160, 0.85) 0%, rgba(242, 198, 109, 0.42) 30%, rgba(242, 198, 109, 0.12) 50%, transparent 66%);
+  animation: breathe 3.6s ease-in-out infinite;
+}
+.auraViolet {
+  width: 104px;
+  height: 104px;
+  margin: -52px 0 0 -52px;
+  background: radial-gradient(circle, rgba(180, 130, 255, 0.5) 0%, rgba(130, 90, 230, 0.22) 38%, transparent 68%);
+  animation: breathe 3.6s ease-in-out -1.8s infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+/* the bag itself, and a shimmer that sweeps across it now and then (clipped to the bag's round) */
+.bag {
+  position: relative;
+  display: block;
+  transition: transform 0.18s ease-out;
+}
+.shimmer {
+  pointer-events: none;
+  position: absolute;
+  inset: 8% 10% 4%;
+  border-radius: 46% 46% 40% 40%;
+  overflow: hidden;
+}
+.shimmer::before {
+  content: '';
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 244, 220, 0) 20%, rgba(255, 244, 220, 0.55) 50%, rgba(255, 244, 220, 0) 80%, transparent 100%);
+  transform: translateX(-140%) skewX(-12deg);
+  animation: sweep 5.2s ease-in-out 1.2s infinite;
+  will-change: transform;
+}
+@keyframes sweep {
+  0%,
+  62% {
+    transform: translateX(-140%) skewX(-12deg);
+  }
+  86%,
+  100% {
+    transform: translateX(260%) skewX(-12deg);
+  }
+}
+
+/* paint motes: small warm dabs rising out of the bag and fading */
+.motes {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 0;
+  height: 0;
+}
+.mote {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  border-radius: 45% 55% 50% 50%;
+  background: radial-gradient(circle, #fff4dc 0%, #ffd98a 45%, rgba(242, 198, 109, 0) 75%);
+  opacity: 0;
+  animation: rise 3.4s ease-out infinite;
+  will-change: transform, opacity;
+}
+.mote:nth-child(1) {
+  --dx: -14px;
+  animation-delay: 0s;
+}
+.mote:nth-child(2) {
+  --dx: 10px;
+  width: 3px;
+  height: 3px;
+  animation-delay: 0.9s;
+  animation-duration: 3.9s;
+}
+.mote:nth-child(3) {
+  --dx: -4px;
+  background: radial-gradient(circle, #f3e6ff 0%, #c9a6ff 45%, rgba(170, 120, 255, 0) 75%);
+  animation-delay: 1.7s;
+}
+.mote:nth-child(4) {
+  --dx: 16px;
+  width: 5px;
+  height: 5px;
+  animation-delay: 2.5s;
+  animation-duration: 4.2s;
+}
+.mote:nth-child(5) {
+  --dx: -18px;
+  width: 3px;
+  height: 3px;
+  background: radial-gradient(circle, #f3e6ff 0%, #c9a6ff 45%, rgba(170, 120, 255, 0) 75%);
+  animation-delay: 3.1s;
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate(0, 14px) scale(0.6);
+  }
+  18% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0), -22px) scale(1.1);
+  }
+}
+
+/* press: the light swells, the bag dips a little */
+.press {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 244, 220, 0.85) 0%, rgba(255, 217, 138, 0.4) 35%, transparent 65%);
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.22s ease-out, transform 0.22s ease-out;
+}
+.root:active .press {
+  opacity: 1;
+  transform: scale(1.12);
+}
+.root:active .bag {
+  transform: scale(0.93);
+}
+
+/* reduced motion: one still glow, nothing moves */
+@media (prefers-reduced-motion: reduce) {
+  .aura,
+  .auraViolet {
+    animation: none;
+    opacity: 0.8;
+    transform: none;
+  }
+  .shimmer,
+  .motes {
+    display: none;
+  }
+  .bag,
+  .press {
+    transition: none;
+  }
+}

@@ -13,6 +13,7 @@ import { createPortal } from 'react-dom';
 import { getApi } from '@/lib/api';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { MAGIC_SERIF } from '../player/controls';
+import g from './BatiPouch.module.css';
 
 /** the palette of the pouch: the AC night and its gold */
 export const POUCH_INK = { night: '#0d1430', navy: '#16204a', gold: '#f2c66d', goldDeep: '#b9802f', cream: '#fff4dc', glow: '#ffd98a' } as const;
@@ -340,19 +341,28 @@ export function BatiPouch({ tester = false, size = 36 }: { tester?: boolean; siz
       <button
         type="button"
         onClick={(e) => (e.stopPropagation(), setOpen(true))}
-        className="relative flex flex-col items-center"
-        style={{ width: 44, minHeight: 44 }}
+        className={g.root}
         aria-label={`${POUCH_WORDS.name}（${yen(v.yen)}円分）`}
         data-testid="bati-pouch"
       >
-        <span className="pointer-events-none absolute inset-[-6px] rounded-full" style={{ background: `radial-gradient(circle, ${POUCH_INK.glow}44, transparent 65%)`, animation: 'pouch-breathe 3.2s ease-in-out infinite' }} />
-        <span className="relative block" style={{ width: size, height: size }}>
+        {/* client 2026-12-13: a mysterious glow at Bati's feet — breathing aura, rising paint motes, a shimmer, a brighten on press */}
+        <span className={g.auraViolet} aria-hidden />
+        <span className={g.aura} aria-hidden />
+        <span className={g.press} aria-hidden />
+        <span className={g.motes} aria-hidden>
+          <i className={g.mote} />
+          <i className={g.mote} />
+          <i className={g.mote} />
+          <i className={g.mote} />
+          <i className={g.mote} />
+        </span>
+        <span className={g.bag} style={{ width: size, height: size }}>
           <Art src={POUCH_ART.closed} className="h-full w-full object-contain" style={{ filter: `drop-shadow(0 0 5px ${POUCH_INK.glow}88)` }} fallback={<DrawnBag size={size} />} />
+          <span className={g.shimmer} aria-hidden />
         </span>
         <span className="relative -mt-1 rounded-full px-1.5 text-[10px] leading-[16px]" style={{ fontFamily: MAGIC_SERIF, color: POUCH_INK.cream, background: `${POUCH_INK.night}cc`, boxShadow: `0 0 0 1px ${POUCH_INK.gold}66` }} data-testid="bati-pouch-yen">
           {yen(v.yen)}
         </span>
-        <style>{`@keyframes pouch-breathe{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.06)}}`}</style>
       </button>
       {open && typeof document !== 'undefined' && createPortal(<PouchSheet view={v} onClose={() => setOpen(false)} onChange={pouch.setView} tester={tester} />, document.body)}
     </>
