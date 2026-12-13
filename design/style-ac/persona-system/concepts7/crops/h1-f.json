@@ -1,0 +1,27 @@
+{
+ "box": [
+  190,
+  0,
+  720,
+  795
+ ],
+ "head": [
+  455,
+  130,
+  78,
+  104,
+  34,
+  287
+ ],
+ "yaw": 0.0772840827703476,
+ "face_skin": [
+  72.54901885986328,
+  20.0,
+  33.0
+ ],
+ "kind": "bare",
+ "ang": "r",
+ "g": "f",
+ "src": "design/style-ac/persona-system/concepts7/out/body/h1-f.jpg",
+ "skin_px": 14771
+}

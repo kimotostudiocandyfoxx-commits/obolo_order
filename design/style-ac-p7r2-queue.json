@@ -1,0 +1,436 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナを世界中のだれにでも（髪・肌・かぶりもの）。架空の人だけ、本番は変えない",
+ "dir": "../../../design/style-ac/persona-system/concepts7/out",
+ "always": "",
+ "maxYen": 330,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "canon/q1-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q1.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a West African woman of about 25 with very dark brown skin, high cheekbones, a broad nose, full lips, and a large voluminous natural black afro.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q1-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q1.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a West African woman of about 25 with very dark brown skin, high cheekbones, a broad nose, full lips, and a large voluminous natural black afro.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q2-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q2.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Nordic woman of about 23 with very fair pale skin and many freckles across the nose and cheeks, light blue eyes, and very long straight platinum-blonde hair down to the waist.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q2-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q2.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Nordic woman of about 23 with very fair pale skin and many freckles across the nose and cheeks, light blue eyes, and very long straight platinum-blonde hair down to the waist.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q3-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q3.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Black Caribbean man of about 32 with dark brown skin, a thin moustache, and long dreadlocks down to the middle of his back.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q3-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q3.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Black Caribbean man of about 32 with dark brown skin, a thin moustache, and long dreadlocks down to the middle of his back.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q4-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q4.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Middle Eastern woman of about 30 with light olive skin, dark brown eyes, thick defined eyebrows and light makeup, wearing a deep green hijab that covers all her hair and neck. Keep her hijab exactly (same colour, covering all hair and the neck). Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q4-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q4.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Middle Eastern woman of about 30 with light olive skin, dark brown eyes, thick defined eyebrows and light makeup, wearing a deep green hijab that covers all her hair and neck. Keep her hijab exactly (same colour, covering all hair and the neck). Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q5-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q5.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Sikh man of about 40 with warm brown skin, a navy blue dastar (turban), and a full long black beard reaching his chest. Keep his turban exactly (same colour and shape). Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q5-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q5.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Sikh man of about 40 with warm brown skin, a navy blue dastar (turban), and a full long black beard reaching his chest. Keep his turban exactly (same colour and shape). Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q6-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q6.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a South Asian man of about 65 with warm brown skin, a completely bald head, deep wrinkles, and a long white beard reaching his chest.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q6-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q6.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a South Asian man of about 65 with warm brown skin, a completely bald head, deep wrinkles, and a long white beard reaching his chest.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q7-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q7.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Latina woman of about 33 with medium brown skin and vitiligo: clear lighter patches around her eyes, mouth and on one cheek (keep them exactly), wavy brown hair pulled back in a high ponytail.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q7-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q7.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Latina woman of about 33 with medium brown skin and vitiligo: clear lighter patches around her eyes, mouth and on one cheek (keep them exactly), wavy brown hair pulled back in a high ponytail.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q8-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q8.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is an East Asian boy of about 15 with fair skin and dyed bright pink hair, a long side-swept fringe covering his left eye.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q8-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q8.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is an East Asian boy of about 15 with fair skin and dyed bright pink hair, a long side-swept fringe covering his left eye.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q9-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q9.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a European man of about 72 with very fair ruddy skin, deep wrinkles, a receding hairline with short white hair at the sides, clean-shaven, wearing a grey wool flat cap. Keep his flat cap exactly. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q9-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q9.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a European man of about 72 with very fair ruddy skin, deep wrinkles, a receding hairline with short white hair at the sides, clean-shaven, wearing a grey wool flat cap. Keep his flat cap exactly. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q10-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q10.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Black woman of about 24 with deep brown skin, bold winged eyeliner and dark lipstick, and long box braids down past her shoulders.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/q10-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
+    "design/style-ac/persona-system/concepts7/out/photo/q10.jpg"
+   ],
+   "prompt": "Paint a portrait of the person in the SECOND picture (a photo), facing the viewer straight on, from the top of the head down to the chest so their FULL hair length and volume (and any beard) shows, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Black woman of about 24 with deep brown skin, bold winged eyeliner and dark lipstick, and long box braids down past her shoulders.  Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone (exactly as dark or as fair as in the photo, with any freckles, patches or marks kept) and hairstyle must be clearly recognisable; do not make them younger, slimmer, lighter-skinned or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "mask/kitsune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes, simplified bold shapes, minimal line art, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE face mask ONLY (no face, no head, no person, no straps behind): a white Japanese kitsune (fox) HALF-mask covering the forehead, eyes area and nose but leaving the mouth and chin free, with red and gold painted markings and two small fox ears, eye holes open. Show the SAME mask three times in a row, evenly spaced, the same size, at face height: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's LEFT; RIGHT = turned three-quarters to the viewer's RIGHT. Fully transparent background, nothing else in the picture."
+  },
+  {
+   "id": "mask/masquerade",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes, simplified bold shapes, minimal line art, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE face mask ONLY (no face, no head, no person, no straps behind): an elegant masquerade EYE mask in deep violet with fine gold filigree, covering only the area around the eyes and the top of the nose, eye holes open, a thin ribbon at the sides. Show the SAME mask three times in a row, evenly spaced, the same size, at face height: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's LEFT; RIGHT = turned three-quarters to the viewer's RIGHT. Fully transparent background, nothing else in the picture."
+  },
+  {
+   "id": "mask/veil",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes, simplified bold shapes, minimal line art, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE face mask ONLY (no face, no head, no person, no straps behind): a respectful, elegant mystic cloth VEIL covering the lower face from just under the eyes down over the nose, mouth and chin (like a niqab face veil), soft dark indigo fabric with a thin gold embroidered edge, gently draped. Show the SAME mask three times in a row, evenly spaced, the same size, at face height: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's LEFT; RIGHT = turned three-quarters to the viewer's RIGHT. Fully transparent background, nothing else in the picture."
+  },
+  {
+   "id": "mask/society",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes, simplified bold shapes, minimal line art, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE face mask ONLY (no face, no head, no person, no straps behind): a FULL ornate secret-society mask covering the whole face, smooth porcelain white with engraved gold rune lines and a crescent emblem on the forehead, narrow eye slits, calm and mysterious. Show the SAME mask three times in a row, evenly spaced, the same size, at face height: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's LEFT; RIGHT = turned three-quarters to the viewer's RIGHT. Fully transparent background, nothing else in the picture."
+  },
+  {
+   "id": "mask/oni",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes, simplified bold shapes, minimal line art, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE face mask ONLY (no face, no head, no person, no straps behind): a Japanese ONI-style HALF mask covering the upper face (forehead, eyes, nose) with two short horns, deep red lacquer with black and gold details, eye holes open, the mouth free. Show the SAME mask three times in a row, evenly spaced, the same size, at face height: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's LEFT; RIGHT = turned three-quarters to the viewer's RIGHT. Fully transparent background, nothing else in the picture."
+  }
+ ]
+}

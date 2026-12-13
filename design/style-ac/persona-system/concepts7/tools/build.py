@@ -127,7 +127,7 @@ def swap_prompt7(k, ang, kind):
         cover = COVER_HOOD.get(p['cover'], '')
         hair = ('HAIR, true to its real length and texture: short hair stays inside the hood opening framing the face; LONG '
                 'hair (straight, wavy, curly, braids, dreadlocks) comes out of the hood opening and falls naturally FORWARD over '
-                'the front of the shoulders and down the chest, as long as it really is, never cut off, never crossing the hood '
+                'the front of the shoulders and down the chest (hair longer than the chest disappears naturally inside the front of the cloak), never cut off abruptly, never crossing the hood '
                 'rim at the sides or top; very voluminous hair (an afro) is gently compressed inside the hood with its volume '
                 'filling the opening; a ponytail or bun stays inside the hood; any beard keeps its full length over the chest. '
                 'No stray strands of another colour. ')
@@ -165,7 +165,7 @@ def swap_items(only=None, tries=1, suffix=''):
             if only and (k, b) not in only:
                 continue
             refs = [f'{C7}/crops/{b}.png', p['photo']] + ([p['face']] if p.get('face') else []) + [canon_path(k, ang)]
-            w, h = (1024, 1536) if kind == 'hood' else (1024, 1280)
+            w, h = 1024, 1536
             for t in range(tries):
                 out.append({'id': f'swap/{b}-{k}{suffix}' + (f'-{t + 1}' if t else ''), 'model': SD_PRO, 'w': w, 'h': h,
                             'size': [w, h], 'always': False, 'refs': refs, 'prompt': swap_prompt7(k, ang, kind)})

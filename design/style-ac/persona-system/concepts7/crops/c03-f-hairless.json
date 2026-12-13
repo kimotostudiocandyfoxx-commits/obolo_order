@@ -1,0 +1,27 @@
+{
+ "box": [
+  308,
+  7,
+  663,
+  539
+ ],
+ "head": [
+  485,
+  155,
+  74,
+  97,
+  32,
+  300
+ ],
+ "yaw": 0.023881960660219193,
+ "face_skin": [
+  70.5882339477539,
+  21.0,
+  24.0
+ ],
+ "kind": "hood",
+ "ang": "f",
+ "g": "f",
+ "src": "design/style-ac/persona-system/concepts6/out/body/c03-f-hairless.jpg",
+ "skin_px": 7353
+}

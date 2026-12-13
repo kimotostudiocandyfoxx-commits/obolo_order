@@ -21,10 +21,10 @@ BODIES = {
     'c03-f-hairless': dict(src=C6 / 'out/body/c03-f-hairless.jpg', g='f', ang='f', kind='hood', hands=[(90, 390, 270, 540), (600, 600, 760, 840)]),
     'c04-m-hairless': dict(src=C6 / 'out/body/c04-m-hairless.jpg', g='m', ang='r', kind='hood', hands=[(60, 400, 300, 580), (270, 620, 420, 780)]),
     'c04-m-front': dict(src=C6 / 'out/body/c04-m-front.jpg', g='m', ang='f', kind='hood', hands=[(150, 430, 320, 570), (620, 660, 760, 820)]),
-    'h1-f': dict(src=C7 / 'out/body/h1-f.jpg', g='f', ang='r', kind='bare'),
-    'h1-m': dict(src=C7 / 'out/body/h1-m.jpg', g='m', ang='r', kind='bare'),
+    'h1-f': dict(src=C7 / 'out/body/h1-f.jpg', g='f', ang='r', kind='bare', hands=[(40, 400, 220, 520), (620, 650, 720, 800)], bare_skin=[(280, 205, 540, 300)]),
+    'h1-m': dict(src=C7 / 'out/body/h1-m.jpg', g='m', ang='r', kind='bare', hands=[(60, 410, 230, 540), (670, 650, 780, 790)], bare_skin=[(350, 220, 470, 340)]),
 }
-OUT_SIZE = {'hood': (1024, 1536), 'bare': (1024, 1280)}
+OUT_SIZE = {'hood': (1024, 1536), 'bare': (1024, 1536)}
 LIKE_PASS, LEAK_MAX, CUT_MAX, CHROMA_MAX, YAW_MAX = 0.48, 0.35, 0.08, 9.0, 0.22
 
 
@@ -78,7 +78,7 @@ def prep():
         if cfg['kind'] == 'hood':
             cw = int(rx * 4.8); ch = int(cw * 1.5); x0 = cx - cw // 2; y0 = cy - int(rx * 2.0)
         else:
-            cw = int(rx * 6.8); ch = int(cw * 1.25); x0 = cx - cw // 2; y0 = cy - int(rx * 3.0)
+            cw = int(rx * 6.8); ch = int(cw * 1.5); x0 = cx - cw // 2; y0 = cy - int(rx * 3.0)
         x0 = max(0, min(W - cw, x0)); y0 = max(0, min(H - ch, y0))
         ow, oh = OUT_SIZE[cfg['kind']]
         cv2.imwrite(str(C7 / f'crops/{b}.png'), cv2.resize(im[y0:y0 + ch, x0:x0 + cw], (ow, oh), interpolation=cv2.INTER_LANCZOS4))
@@ -86,10 +86,10 @@ def prep():
         cv2.rectangle(base, (cx - nw, int(cy + 0.6 * ry)), (cx + nw, nb), 255, -1)
         zone = base.copy()
         if cfg['kind'] == 'hood':  # inside the hood opening and down the chest, where long hair can fall forward
-            cv2.rectangle(zone, (int(cx - 1.25 * rx), int(cy + 0.3 * ry)), (int(cx + 1.25 * rx), int(cy + 3.4 * ry)), 255, -1)
+            cv2.rectangle(zone, (int(cx - 1.25 * rx), int(cy + 0.3 * ry)), (int(cx + 1.25 * rx), int(cy + 6.0 * ry)), 255, -1)
         else:  # all around the head (volume: afros, buns) and over the shoulders and upper back
             zone |= ellipse_mask(im.shape, cx, cy - 0.4 * ry, rx * 2.6, ry * 2.4)
-            cv2.rectangle(zone, (int(cx - 3.0 * rx), int(cy + 0.5 * ry)), (int(cx + 3.0 * rx), int(cy + 4.5 * ry)), 255, -1)
+            cv2.rectangle(zone, (int(cx - 3.0 * rx), int(cy + 0.5 * ry)), (int(cx + 3.0 * rx), int(cy + 8.0 * ry)), 255, -1)
         crop_rect = np.zeros_like(zone); crop_rect[y0:y0 + ch, x0:x0 + cw] = 255
         zone &= crop_rect
         cv2.imwrite(str(C7 / f'crops/{b}.base.png'), base)
@@ -103,7 +103,12 @@ def prep():
         dab = np.hypot(L[..., 1] - face_skin[1], L[..., 2] - face_skin[2])
         dl = L[..., 0] - face_skin[0]
         dl = np.where(dl > 0, dl * 0.6, -dl)  # lit palms run brighter than the template face
-        keep = hand_mask(im, L, face_skin, sil, base, cfg.get('hands', []) + cfg.get('bare_skin', []))
+        keep = hand_mask(im, L, face_skin, sil, base, cfg.get('hands', []))
+        for (x0b, y0b, x1b, y1b) in cfg.get('bare_skin', []):  # collarbones / open neckline: colour only, inside the figure
+            sub = L[y0b:y1b, x0b:x1b]
+            ok = (np.hypot(sub[..., 1] - face_skin[1], sub[..., 2] - face_skin[2]) < 16) & (np.abs(sub[..., 0] - face_skin[0]) < 55)
+            ok &= sil[y0b:y1b, x0b:x1b] & (cv2.dilate(base, np.ones((9, 9), np.uint8))[y0b:y1b, x0b:x1b] == 0)
+            keep[y0b:y1b, x0b:x1b] |= cv2.morphologyEx(ok.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) * 255
         cv2.imwrite(str(C7 / f'crops/{b}.skin.png'), keep)
         json.dump({'box': [int(x0), int(y0), int(x0 + cw), int(y0 + ch)], 'head': [cx, cy, rx, ry, nw, nb],
                    'yaw': yaw(f), 'face_skin': [float(v) for v in face_skin], 'kind': cfg['kind'], 'ang': cfg['ang'],
@@ -206,7 +211,8 @@ def compose(pat='*'):
                 keep |= comp
         keep &= zone | base
         # hair that reaches the zone edge (or the crop edge) would be cut off there → the 'cut' check
-        edge = (cv2.dilate(zone.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~(cv2.erode(zone.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0)
+        zc = zone & crop  # the crop's own bottom edge counts as an edge too (hair running out of the picture we painted)
+        edge = (cv2.dilate(zc.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~(cv2.erode(zc.astype(np.uint8), np.ones((5, 5), np.uint8), borderValue=0) > 0)
         cut = float((keep & edge & ~base).sum() / max(1, (edge & ~base).sum()))
         # hood leak: changes just outside the zone (the swap tried to paint beyond it: across the hood rim, the shoulders)
         out_band = (cv2.dilate(zone.astype(np.uint8), np.ones((29, 29), np.uint8)) > 0) & ~zone & crop

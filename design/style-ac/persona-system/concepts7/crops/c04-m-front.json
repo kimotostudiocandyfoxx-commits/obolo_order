@@ -1,0 +1,27 @@
+{
+ "box": [
+  343,
+  13,
+  659,
+  487
+ ],
+ "head": [
+  501,
+  145,
+  66,
+  83,
+  29,
+  271
+ ],
+ "yaw": 0.13954177498817444,
+ "face_skin": [
+  76.47058868408203,
+  18.0,
+  36.0
+ ],
+ "kind": "hood",
+ "ang": "f",
+ "g": "m",
+ "src": "design/style-ac/persona-system/concepts6/out/body/c04-m-front.jpg",
+ "skin_px": 8471
+}
