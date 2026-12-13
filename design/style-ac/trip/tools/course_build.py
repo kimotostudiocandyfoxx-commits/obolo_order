@@ -11,13 +11,18 @@ Neon Mars course (client 2026-12-13): join the Seedance segments of method A int
    source frames (a small step: no visible ghost);
 4. split back into one file per clip at the anchor frames (the next clip begins exactly on the anchor), H.264 CRF 24,
    faststart, plus a poster (first frame, WebP) per clip; speed.json + speed.png (before/after curves).
+
+Polish round 2 (client 2026-12-13: 「一本のシームレスなコースに」): MASTER=1 writes ONE film instead — course.mp4, the whole
+course at one speed, its last LOOP_XF seconds dissolving into its first frames so the loop has no seam; scaled with
+lanczos to SIZE (default 1080x1920), H.264 two-pass at a bit rate that keeps it under 19 MB, faststart; course.webp (its
+first frame) and course.json (each stretch's start and the plaza's arrival in seconds, for lib/player/trip.ts).
 """
 import json, os, subprocess, sys
 import cv2
 import numpy as np
 
 FPS = 24
-VPY = 0.32
+VPY = float(os.environ.get('VPY', '0.32'))
 
 
 def frames(path):
@@ -124,6 +129,8 @@ def main():
     va = sm(v_after)
     meta = {'fps': FPS, 'frames': n_out, 'pace': float(C[-1] / (n_out - 1)), 'anchors': new_anchor, 'speed_before': v, 'speed_after': v_after,
             'cv_before': float(np.std(vs) / np.mean(vs)), 'cv_after': float(np.std(va) / np.mean(va))}
+    if os.environ.get('MASTER'):
+        return master(out_dir, out_frame, pos, new_anchor, meta, w, h)
     for s in range(len(clips)):
         a, b = new_anchor[s], new_anchor[s + 1]
         seq = (out_frame(pos[k]) for k in range(a, b + 1))
@@ -153,6 +160,47 @@ def main():
     except Exception as e:  # noqa
         print('no plot', e)
     print(json.dumps({k: meta[k] for k in ('frames', 'anchors', 'cv_before', 'cv_after')}))
+
+
+def master(out_dir, out_frame, pos, anchors, meta, w, h):
+    n = len(pos)
+    xf = int(round(float(os.environ.get('LOOP_XF', '1.2')) * FPS))
+    size = os.environ.get('SIZE', '1080x1920')
+    W, H = (int(x) for x in size.split('x'))
+    # the film starts xf frames in: its last xf frames dissolve into frames 0..xf-1, so its end flows into its start
+    order = list(range(xf, n))
+    raw = os.path.join(out_dir, 'course.raw.mkv')
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{w}x{h}', '-r', str(FPS), '-i', '-',
+                          '-vf', f'scale={W}:{H}:flags=lanczos', '-c:v', 'libx264', '-preset', 'veryslow', '-crf', '8', '-pix_fmt', 'yuv420p', raw], stdin=subprocess.PIPE)
+    first = None
+    for j, k in enumerate(order):
+        f = out_frame(pos[k])
+        back = n - 1 - k
+        if back < xf:
+            a = (xf - back) / (xf + 1)
+            f = cv2.addWeighted(f, 1 - a, out_frame(pos[xf - back - 1]), a, 0)
+        if first is None:
+            first = f
+        p.stdin.write(f.tobytes())
+    p.stdin.close()
+    p.wait()
+    secs = len(order) / FPS
+    rate = int(float(os.environ.get('MAX_MB', '19')) * 8e6 / secs * 0.96)
+    out = os.path.join(out_dir, 'course.mp4')
+    common = ['-c:v', 'libx264', '-preset', 'veryslow', '-b:v', str(rate), '-maxrate', str(int(rate * 1.6)), '-bufsize', str(rate * 2), '-pix_fmt', 'yuv420p', '-g', str(FPS * 2), '-an']
+    log = os.path.join(out_dir, 'x264pass')
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, *common, '-pass', '1', '-passlogfile', log, '-f', 'mp4', os.devnull], check=True)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', raw, *common, '-pass', '2', '-passlogfile', log, '-movflags', '+faststart', out], check=True)
+    for x in os.listdir(out_dir):
+        if x.startswith('x264pass'):
+            os.remove(os.path.join(out_dir, x))
+    os.remove(raw)
+    cv2.imwrite(os.path.join(out_dir, 'course.webp'), cv2.resize(first, (W, H), interpolation=cv2.INTER_LANCZOS4), [cv2.IMWRITE_WEBP_QUALITY, 86])
+    at = [max(0.0, (a - xf) / FPS) for a in anchors[:-1]]
+    marks = {'duration': round(secs, 3), 'at': [round(x, 3) for x in at], 'arrive': round(max(at[-1], secs - 2.5), 3), 'size': size, 'bitrate': rate,
+             'cv_before': meta['cv_before'], 'cv_after': meta['cv_after']}
+    json.dump(marks, open(os.path.join(out_dir, 'course.json'), 'w'), indent=1)
+    print(json.dumps(marks))
 
 
 if __name__ == '__main__':
