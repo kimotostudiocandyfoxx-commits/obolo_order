@@ -53,6 +53,16 @@ export type AcStage = {
   /** client 2026-12-12: the special member's portrait form is not shown here (a full-size picture among the minis reads
    * unnaturally) — the form stays in the table so it can come back; only the Moon shows its stained glass now */
   portraitOff?: boolean;
+  /**
+   * client 2026-12-13 (ホーム第3弾): parts of the painting moved in code at full resolution (AcStageBits) — Pluto's book page
+   * turning (the right page's quad, fractions of the painting, corners from the spine's top round), Neptune's bubbles and
+   * Uranus's far balloons cut out of the painting (their gaps painted over in `src`, the stage's clean copy) and floating
+   * (box: x, y, w, h fractions of the painting; depth 0 near … 1 far)
+   */
+  bits?: {
+    book?: { quad: [number, number][]; every?: number };
+    floats?: { src: string; box: [number, number, number, number]; depth?: number; kind: 'bubble' | 'balloon' }[];
+  };
   /** the planet's magic over each open palm (a placeholder glyph and glow until the items are designed — step 4) */
   item: { glyph: AcGlyph; glow: string };
   /** near, mid, far */
@@ -100,7 +110,7 @@ export type AcStage = {
   /** client 2026-12-13 (ホームの動画はやめる): the painting's own motion in one WebGL canvas (AcStageFlow) — the flow mask
    *  (public/ac/flow/<planet>.png: R drift, G falling water, B shimmer), the drift (`dir` radians, `amp` px, `period` s,
    *  stars `twinkle`), the falls (`amp` px, `period` s), the shimmer (`amp` px, `speed`) */
-  flow?: { mask: string; drift?: { dir: number; amp: number; period: number; twinkle: number }; fall?: { amp: number; period: number }; shimmer?: { amp: number; speed: number } };
+  flow?: { mask: string; drift?: { dir: number; amp: number; period: number; twinkle: number; /** the sky's slow swirl, px of the painting (default 10; 0: none) */ swirl?: number }; fall?: { amp: number; period: number }; shimmer?: { amp: number; speed: number } };
   /** client 2026-12-13 (ホームにも芸術的なエフェクトを): the brush scene effects over the painting (AcHomeBrush) — the
    *  moving elements drawn in the brush touch (falling-water strokes at `falls`, flame licks at `flames`, clouds and glints
    *  in the sky band), a slow light-stroke arc now and then, and each standing member's magic circle in their colour */
@@ -125,7 +135,7 @@ export type AcStage = {
      * Jupiter (dabs off the wingtips, a trail behind the drift), `wake` Mercury (a V behind each ship), `drift` Venus and
      * Uranus (small swirls behind), `bubble` Neptune (swirls and rings), `ice` Pluto (dry-brush frost flecks)
      */
-    ink?: 'aura' | 'splash' | 'wing' | 'wake' | 'drift' | 'bubble' | 'ice';
+    ink?: 'aura' | 'splash' | 'wing' | 'wake' | 'drift' | 'bubble' | 'ice' | 'pastel';
     /** dry-brush flecks drifting down from above (the brush's glitter) */
     flecks?: boolean;
   };
@@ -269,12 +279,24 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     things: { seat: 'mid', ride: 1, mine: [0.71, 0.5] },
   },
   uranus: {
-    src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
+    // client 2026-12-13 (ホーム第3弾): the far hot-air balloons float in code (AcStageBits); the painting under them is the clean copy
+    // (their gaps painted over by a GPT mask edit, design/style-ac-homes3fix-queue.json)
+    src: '/ac/stage/clean/uranus.webp', ...P,
+    bits: { floats: [
+      { src: '/ac/stage/bits/uranus-0.webp', box: [0.3438, 0.0469, 0.0684, 0.0690], depth: 0.9, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-1.webp', box: [0.4570, 0.0768, 0.0410, 0.0365], depth: 1, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-2.webp', box: [0.8965, 0.1120, 0.1035, 0.1107], depth: 0.4, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-3.webp', box: [0.4473, 0.1810, 0.0605, 0.0560], depth: 0.8, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-4.webp', box: [0.8418, 0.2005, 0.0527, 0.0534], depth: 0.95, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-5.webp', box: [0.6738, 0.2435, 0.0898, 0.1029], depth: 0.55, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-6.webp', box: [0.4551, 0.3125, 0.1113, 0.1159], depth: 0.35, kind: 'balloon' },
+      { src: '/ac/stage/bits/uranus-7.webp', box: [0.3828, 0.3659, 0.0625, 0.0586], depth: 0.75, kind: 'balloon' },
+    ] }, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
     depth: { hz: 0.62, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and the far waterfalls move; the big balloon, the shop and the path stay
     flow: { mask: '/ac/flow/uranus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'balloon',
-    fx: { ink: 'drift', flames: [[0.072, 0.475]], sky: [0.02, 0.4], arcs: true, pools: [0.84, 0.98] },
+    fx: { ink: 'pastel', flames: [[0.072, 0.475]], sky: [0.02, 0.4], arcs: true, pools: [0.84, 0.98] },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -289,6 +311,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     flow: { mask: '/ac/flow/pluto.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'page',
     fx: { ink: 'ice', falls: [[0.787, 0.5, 0.572]], flames: [[0.075, 0.62], [0.95, 0.66]], sky: [0.02, 0.35], snow: true, pools: [0.88, 0.98] },
+    bits: { book: { quad: [[400 / 1024, 283 / 1536], [613 / 1024, 333 / 1536], [649 / 1024, 522 / 1536], [382 / 1024, 482 / 1536]], every: 9 } },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
@@ -299,7 +322,20 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // arcade hut in a bubble dome (design/style-ac/neptune2/stage/under-a.jpg). The painted submarine IS the vehicle's
   // spot (the floating submarine sits right over it — never two); your place pulses on the painted arcade hut
   neptune: {
-    src: '/ac/stage/neptune.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.2], live: true,
+    // client 2026-12-13 (ホーム第3弾): the soap bubbles float in code (AcStageBits); the painting under them is the clean copy
+    // (their gaps painted over by GPT mask edits, design/style-ac-homes3fix-queue.json and -homes3fix2-)
+    src: '/ac/stage/clean/neptune.webp', ...P,
+    bits: { floats: [
+      { src: '/ac/stage/bits/neptune-0.webp', box: [0.2998, 0.0417, 0.3477, 0.2318], depth: 0.6, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-1.webp', box: [0.2354, 0.0703, 0.0742, 0.0495], depth: 0.7, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-2.webp', box: [0.7109, 0.1419, 0.0664, 0.0443], depth: 0.7, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-3.webp', box: [0.7051, 0.4056, 0.0781, 0.0521], depth: 0.5, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-4.webp', box: [0.2314, 0.5319, 0.0645, 0.0430], depth: 0.5, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-5.webp', box: [0.0869, 0.6217, 0.0781, 0.0521], depth: 0.3, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-6.webp', box: [0.1660, 0.6842, 0.0742, 0.0495], depth: 0.3, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-7.webp', box: [0.8994, 0.6621, 0.1006, 0.0781], depth: 0.2, kind: 'bubble' },
+      { src: '/ac/stage/bits/neptune-8.webp', box: [0.6836, 0.3711, 0.0586, 0.0391], depth: 0.6, kind: 'bubble' },
+    ] }, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.2], live: true,
     depth: { hz: 0.68, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the light rays, the water and the bubbles sway, the seabed shimmers; the castle, the arcade hut and the submarine stay
     flow: { mask: '/ac/flow/neptune.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },

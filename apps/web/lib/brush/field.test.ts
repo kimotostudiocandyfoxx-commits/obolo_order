@@ -306,8 +306,8 @@ describe('ink magic for the homes (client 2026-12-13)', () => {
   it('each ink mark paints in the given colour, painted over (not added light), and is gone after', async () => {
     const { BRUSH_PRESETS } = await import('./field');
     const inks = BRUSH_PRESETS.filter((n) => n.startsWith('ink.'));
-    expect(inks.length).toBe(9);
-    for (const name of inks) {
+    expect(inks.length).toBe(14);
+    for (const name of inks.filter((n) => !['ink.dabs', 'ink.glint', 'ink.puff', 'ink.burst', 'ink.dot'].includes(n))) {
       const f = new BrushField(BRUSH_PALETTES.moon, { seed: 7 });
       f.setFrames(FRAMES);
       f.resize(390, 844);
@@ -318,5 +318,32 @@ describe('ink magic for the homes (client 2026-12-13)', () => {
       for (let i = 0; i < 200; i++) f.step(0.05);
       expect(f.particles.length, name).toBe(0);
     }
+  });
+});
+
+describe('dab marks in a set of colours (client 2026-12-13, ホーム第3弾)', () => {
+  const SET = ['#eef0f8', '#c9b8ff', '#9fb8ff', '#f1d58e'];
+  it('each dab mark paints from the set, small, and is gone after', async () => {
+    for (const name of ['ink.dabs', 'ink.glint', 'ink.puff', 'ink.burst', 'ink.dot'] as const) {
+      const f = new BrushField(BRUSH_PALETTES.moon, { seed: 3 });
+      f.setFrames({ ...FRAMES, cloud: ['c0'], smoke: ['s0'], sparkle: ['sp0'] });
+      f.resize(390, 844);
+      f.preset(name, 195, 500, 60, SET, { dab: 5 });
+      expect(f.particles.length, name).toBeGreaterThan(0);
+      expect(f.particles.some((p) => SET.includes(p.colour)), name).toBe(true);
+      for (let i = 0; i < 200; i++) f.step(0.05);
+      expect(f.particles.length, name).toBe(0);
+    }
+  });
+  it('an arc of dabs runs round the ellipse in order, each dab small', () => {
+    const f = new BrushField(BRUSH_PALETTES.moon, { seed: 3 });
+    f.setFrames(FRAMES);
+    f.preset('ink.dabs', 200, 300, 80, SET, { a0: 0, sweep: Math.PI, ry: 20, dab: 6, n: 10, dur: 1 });
+    expect(f.particles).toHaveLength(10);
+    // the near half (sin > 0): every dab at or below the centre
+    expect(f.particles.every((p) => p.y >= 300 - 2)).toBe(true);
+    expect(f.particles.every((p) => p.size <= 6 * 1.4)).toBe(true);
+    const d = f.particles.map((p) => p.delay);
+    expect([...d].sort((a, b) => a - b)).toEqual(d);
   });
 });

@@ -18,7 +18,7 @@ import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRe
 import { loadBrushAtlas, type BrushAtlas } from '@/lib/brush/atlas';
 import type { BrushKind } from '@/lib/brush/atlas';
 import { drawBristled, drawTraced } from './bristle';
-import { arcAngle, BrushField, particleAlpha, revealWindow, type BrushParticle, type BrushPreset, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
+import { arcAngle, BrushField, particleAlpha, revealWindow, type BrushParticle, type BrushPreset, type InkColour, type InkOpts, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
 import { spriteScale } from '@/lib/brush/paintover';
 
@@ -30,7 +30,7 @@ export interface BrushHandle {
   motes: (o: MotesOpts | null) => void;
   streaks: (o: StreaksOpts | null) => void;
   /** a mood preset: 'mystic.aura' | 'mystic.veil' | 'magic.cast' | 'magic.trail' | 'divine.descend' | 'divine.halo' */
-  preset: (name: BrushPreset, x: number, y: number, size?: number, colour?: string) => void;
+  preset: (name: BrushPreset, x: number, y: number, size?: number, colour?: InkColour, opts?: InkOpts) => void;
   stroke: (x1: number, y1: number, x2: number, y2: number, o?: { colour?: string; width?: number; seconds?: number; kind?: BrushKind; glints?: boolean }) => void;
 }
 
@@ -54,8 +54,8 @@ function drawPart(g: CanvasRenderingContext2D, img: HTMLCanvasElement, p: BrushP
 
 export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: number; className?: string; style?: React.CSSProperties; zIndex?: number; /** slow motion for the lab (1: real time) */ timeScale?: number; /** the pixel ratio cap (default 2); a full-screen layer over a film: lower */ dprCap?: number }>(function BrushLayer(
-  { planet = 'mars', max, className, style, zIndex = 5, timeScale = 1, dprCap = 2 },
+export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: number; className?: string; style?: React.CSSProperties; zIndex?: number; /** slow motion for the lab (1: real time) */ timeScale?: number; /** the canvas's pixel-ratio cap (default 2; the homes' small ink layers use less) */ dprCap?: number; /** at most this many redraws a second (default: every frame; a function: read each frame) */ fps?: number | (() => number) }>(function BrushLayer(
+  { planet = 'mars', max, className, style, zIndex = 5, timeScale = 1, dprCap = 2, fps = 0 },
   ref,
 ) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -99,6 +99,12 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
 
   const tick = useCallback(
     (now: number) => {
+      // the homes' many small ink layers redraw at a lower rate (each redraw is a canvas the page has to composite again)
+      const cap = typeof fps === 'function' ? fps() : fps;
+      if (cap && last.current && now - last.current < 1000 / cap - 2) {
+        raf.current = requestAnimationFrame(tick);
+        return;
+      }
       // (capped: after a stall or a hidden tab the effects carry on from where they were — never a leap)
       const dt = last.current ? (Math.min(50, now - last.current) / 1000) * timeScale : 0;
       last.current = now;
@@ -110,7 +116,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
         last.current = 0;
       }
     },
-    [field, draw, timeScale],
+    [field, draw, timeScale, fps],
   );
 
   const wake = useCallback(() => {
@@ -157,7 +163,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       bloom: (x, y, size, colour) => (field.bloom(x, y, size, colour), wake()),
       motes: (o) => (field.motes(o), wake()),
       streaks: (o) => (field.streaks(o), wake()),
-      preset: (name, x, y, size, colour) => (field.preset(name, x, y, size, colour), wake()),
+      preset: (name, x, y, size, colour, opts) => (field.preset(name, x, y, size, colour, opts), wake()),
       stroke: (x1, y1, x2, y2, o) => (field.stroke(x1, y1, x2, y2, o), wake()),
     }),
     [field, wake],
@@ -178,7 +184,7 @@ export function useBrush() {
       bloom: (x: number, y: number, size?: number, colour?: string) => ref.current?.bloom(x, y, size, colour),
       motes: (o: MotesOpts | null) => ref.current?.motes(o),
       streaks: (o: StreaksOpts | null) => ref.current?.streaks(o),
-      preset: (name: BrushPreset, x: number, y: number, size?: number, colour?: string) => ref.current?.preset(name, x, y, size, colour),
+      preset: (name: BrushPreset, x: number, y: number, size?: number, colour?: InkColour, opts?: InkOpts) => ref.current?.preset(name, x, y, size, colour, opts),
       stroke: (x1: number, y1: number, x2: number, y2: number, o?: Parameters<BrushHandle['stroke']>[4]) => ref.current?.stroke(x1, y1, x2, y2, o),
     }),
     [],

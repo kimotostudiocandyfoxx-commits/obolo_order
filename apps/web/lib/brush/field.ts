@@ -118,7 +118,46 @@ export const BRUSH_PRESETS = [
   'ink.wake',
   'ink.swirl',
   'ink.fleck',
+  // client 2026-12-13 (ホーム第3弾：細かいキラキラの筆の点を重ねて): marks built of many tiny dabs, in a SET of colours (the
+  // planet's, a little of the member's): an arc or ring of dabs (orbits, circles, ripples — `opts` gives the arc), a few
+  // tiny twinkling dabs, a small cloud puff, dabs flung out from a point (a wing's flap), a thick round pastel dot
+  'ink.dabs',
+  'ink.glint',
+  'ink.puff',
+  'ink.burst',
+  'ink.dot',
 ] as const;
+/** an ink mark's colour: one colour, or a set to pick from dab by dab */
+export type InkColour = string | readonly string[];
+
+/** the shape of the dab marks (ink.dabs / ink.burst …), all optional */
+export interface InkOpts {
+  /** ink.dabs: where the arc starts (radians; 0 = right, π/2 = the near side, below the centre) and how far it runs */
+  a0?: number;
+  sweep?: number;
+  /** the ellipse's height radius in px (default size × 0.3) */
+  ry?: number;
+  /** seconds over which the dabs appear one after another (default 0.6) */
+  dur?: number;
+  /** seconds before the first dab */
+  delay?: number;
+  /** one dab's size in px */
+  dab?: number;
+  /** how many dabs */
+  n?: number;
+  /** px/s each dab moves outward from the centre (a ring opening) */
+  spread?: number;
+  /** px/s every dab drifts (rising: negative) */
+  vy?: number;
+  vx?: number;
+  /** seconds a dab stays before it fades */
+  hold?: number;
+  /** ink.burst: the direction (radians) and the cone's width */
+  dir?: number;
+  cone?: number;
+  /** the dabs glow (added light — on dark water or night), not paint */
+  glow?: boolean;
+}
 export type BrushPreset = (typeof BRUSH_PRESETS)[number];
 
 /** a small seeded random (mulberry32): the same seed gives the same scatter */
@@ -425,8 +464,8 @@ export class BrushField {
   }
 
   /** a mood preset at (x, y); size is the effect's rough radius in CSS px */
-  preset(name: BrushPreset, x: number, y: number, size = 120, colour?: string) {
-    if (name.startsWith('ink.')) return this.ink(name, x, y, size, colour);
+  preset(name: BrushPreset, x: number, y: number, size = 120, colour?: InkColour, opts?: InkOpts) {
+    if (name.startsWith('ink.')) return this.ink(name, x, y, size, colour, opts);
     if (name === 'mystic.aura') return this.mysticAura(x, y, size);
     if (name === 'mystic.veil') return this.mysticVeil();
     if (name === 'magic.cast') return this.magicCast(x, y, size);
@@ -742,24 +781,188 @@ export class BrushField {
    * chain of small strokes drawn on from its own ragged head, in `colour` (a member's own colour, or the planet's).
    * `size` is the mark's rough radius (or length) in CSS px.
    */
-  private ink(name: BrushPreset, x: number, y: number, size: number, colour = this.palette.light) {
+  private ink(name: BrushPreset, x: number, y: number, size: number, colours: InkColour = this.palette.light, o: InkOpts = {}) {
     const P = this.palette;
     const still = this.reduced;
     const mv = (v: number) => (still ? 0 : v);
+    // a set of colours: each dab picks its own (the marks of before take the set's first as their one colour)
+    const set = typeof colours === 'string' ? [colours] : colours.length ? colours : [P.light];
+    const pc = () => set[Math.floor(this.rnd() * set.length)]!;
+    if (name === 'ink.dabs') {
+      // an arc (or a whole ring) of small dabs round an ellipse, laid one after another like a brush tapping round it;
+      // `spread` opens the ring outward as it fades (a ripple), `vy` lets it rise
+      const rx = size;
+      const ry = o.ry ?? size * 0.3;
+      const a0 = o.a0 ?? 0;
+      const sweep = o.sweep ?? Math.PI * 2;
+      const dab = o.dab ?? Math.max(3, Math.min(9, size * 0.08));
+      const len = Math.abs(sweep) * (rx + ry) * 0.5;
+      const n = o.n ?? Math.max(4, Math.min(42, Math.round(len / (dab * 0.85))));
+      const dur = o.dur ?? 0.6;
+      const hold = o.hold ?? 0.5;
+      for (let i = 0; i < n; i++) {
+        const u = n === 1 ? 0.5 : i / (n - 1);
+        const a = a0 + sweep * u + this.r(-0.03, 0.03);
+        const f = this.pick('mote', 'glitter', 'dry');
+        if (!f) break;
+        const ca = Math.cos(a);
+        const sa = Math.sin(a);
+        const sp = o.spread ?? 0;
+        const glint = this.rnd() < 0.16;
+        this.add(
+          {
+            ...this.base(f, glint ? P.glow : pc()),
+            x: x + ca * rx + this.r(-1.2, 1.2),
+            y: y + sa * ry + this.r(-1.2, 1.2),
+            vx: mv(ca * sp + (o.vx ?? 0) + this.r(-3, 3)),
+            vy: mv(sa * sp * (ry / Math.max(1, rx)) + (o.vy ?? 0) + this.r(-3, 3)),
+            keep: 0.6,
+            rot: this.r(0, Math.PI * 2),
+            vr: mv(this.r(-1, 1)),
+            size: dab * this.r(0.65, 1.35) * (glint ? 0.8 : 1),
+            alpha: glint ? 1 : this.r(0.7, 0.95),
+            fadeIn: 0.06,
+            fadeOut: 0.55,
+            life: 0.06 + hold + 0.55,
+            twinkle: still ? 0 : glint ? this.r(3, 6) : 0,
+            // the glints sparkle (added light); the dabs are paint
+            comp: glint || o.glow ? 'lighter' : 'source-over',
+            delay: (o.delay ?? 0) + dur * u,
+          },
+          true,
+        );
+      }
+      return;
+    }
+    if (name === 'ink.glint') {
+      // a few tiny dabs scattered round a point, twinkling and drifting a little, turning
+      const n = o.n ?? 4;
+      for (let i = 0; i < n; i++) {
+        const f = this.pick('glitter', 'mote', 'sparkle');
+        if (!f) break;
+        const a = this.r(0, Math.PI * 2);
+        const d = size * Math.sqrt(this.rnd());
+        const dab = o.dab ?? 5;
+        this.add(
+          {
+            ...this.base(f, pc()),
+            x: x + Math.cos(a) * d,
+            y: y + Math.sin(a) * d * 0.8,
+            vx: mv((o.vx ?? 0) + this.r(-8, 8)),
+            vy: mv((o.vy ?? -10) + this.r(-6, 6)),
+            keep: 0.8,
+            rot: this.r(0, Math.PI * 2),
+            vr: mv(this.r(-1.6, 1.6)),
+            size: dab * this.r(0.55, 1.4),
+            alpha: this.r(0.75, 1),
+            fadeIn: 0.25,
+            fadeOut: 0.7,
+            life: this.r(1.2, 2.2),
+            twinkle: still ? 0 : this.r(1.5, 4.5),
+            comp: this.rnd() < 0.35 ? 'lighter' : 'source-over',
+            delay: (o.delay ?? 0) + this.r(0, 0.3),
+          },
+          true,
+        );
+      }
+      return;
+    }
+    if (name === 'ink.puff') {
+      // a small cloud brushed in a few soft dabs (the painting's clouds carrying on), drifting slowly and fading, a rim of
+      // tiny dabs on its lit side
+      const n = 3 + Math.floor(this.rnd() * 2);
+      for (let i = 0; i < n; i++) {
+        const f = this.pick('cloud', 'smoke', 'mote');
+        if (!f) break;
+        const a = this.r(0, Math.PI * 2);
+        const d = size * 0.45 * Math.sqrt(this.rnd());
+        this.add(
+          {
+            ...this.base(f, pc()),
+            x: x + Math.cos(a) * d,
+            y: y + Math.sin(a) * d * 0.45,
+            vx: mv(o.vx ?? size * 0.06),
+            vy: mv(o.vy ?? -size * 0.02),
+            rot: this.r(-0.25, 0.25),
+            size: size * this.r(0.45, 0.75),
+            grow: mv(0.06),
+            alpha: this.r(0.3, 0.5),
+            fadeIn: 0.9,
+            fadeOut: 1.4,
+            life: this.r(3.4, 4.8),
+            delay: (o.delay ?? 0) + i * 0.12,
+          },
+          true,
+        );
+      }
+      this.ink('ink.dabs', x, y - size * 0.12, size * 0.55, set, { a0: Math.PI * 1.05, sweep: Math.PI * 0.9, ry: size * 0.3, dab: o.dab ?? 4, n: 7, dur: 0.8, hold: 1.4, vx: o.vx ?? size * 0.06, delay: (o.delay ?? 0) + 0.3 });
+      return;
+    }
+    if (name === 'ink.burst') {
+      // dabs flung out from a point in a cone (a wing's flap), slowing as they go, and a short curl of dabs like a breath of wind
+      const n = o.n ?? 7;
+      const dir = o.dir ?? -Math.PI / 2;
+      const cone = o.cone ?? 1.1;
+      for (let i = 0; i < n; i++) {
+        const f = this.pick('mote', 'glitter', 'dry');
+        if (!f) break;
+        const a = dir + this.r(-cone / 2, cone / 2);
+        const v = size * this.r(1.1, 2.2);
+        const glint = this.rnd() < 0.2;
+        this.add(
+          {
+            ...this.base(f, glint ? P.glow : pc()),
+            x: x + this.r(-2, 2),
+            y: y + this.r(-2, 2),
+            vx: mv(Math.cos(a) * v),
+            vy: mv(Math.sin(a) * v + 6),
+            keep: 0.12,
+            rot: this.r(0, Math.PI * 2),
+            vr: mv(this.r(-2, 2)),
+            size: (o.dab ?? 5) * this.r(0.6, 1.4),
+            alpha: glint ? 1 : this.r(0.7, 0.95),
+            fadeIn: 0.04,
+            fadeOut: 0.55,
+            life: this.r(0.75, 1.15),
+            twinkle: still || !glint ? 0 : 5,
+            delay: (o.delay ?? 0) + this.r(0, 0.08),
+          },
+          true,
+        );
+      }
+      // the wind: an arc of dabs leaving the wing along the flap's direction, curling
+      const side = Math.cos(dir) >= 0 ? 1 : -1;
+      this.ink('ink.dabs', x + Math.cos(dir) * size * 0.9, y + Math.sin(dir) * size * 0.4, size * 0.8, set, { a0: side > 0 ? Math.PI * 0.95 : Math.PI * 0.05, sweep: side * -Math.PI * 0.75, ry: size * 0.45, dab: (o.dab ?? 5) * 0.75, n: 5, dur: 0.35, hold: 0.25, vx: side * size * 0.4, delay: (o.delay ?? 0) + 0.05 });
+      return;
+    }
+    if (name === 'ink.dot') {
+      // a thick round pastel dot laid down and swelling a little as it floats up, two tiny dots beside it
+      const f = this.pick('mote', 'bloom');
+      if (!f) return;
+      const c = pc();
+      this.add({ ...this.base(f, c), x, y, vx: mv(o.vx ?? this.r(-4, 4)), vy: mv(o.vy ?? -size * 0.25), keep: 0.9, rot: this.r(0, Math.PI * 2), size: size * this.r(0.85, 1.15), grow: mv(0.12), alpha: 0.9, fadeIn: 0.3, fadeOut: 0.9, life: this.r(2.2, 3), delay: o.delay ?? 0 }, true);
+      for (let i = 0; i < 2; i++) {
+        const g = this.pick('mote', 'glitter');
+        if (!g) break;
+        const a = this.r(0, Math.PI * 2);
+        this.add({ ...this.base(g, i ? P.glow : pc()), x: x + Math.cos(a) * size * 0.9, y: y + Math.sin(a) * size * 0.9, vx: mv(this.r(-5, 5)), vy: mv(o.vy ?? -size * 0.25), size: size * this.r(0.22, 0.35), alpha: 0.9, fadeIn: 0.3, fadeOut: 0.8, life: this.r(1.6, 2.4), twinkle: still ? 0 : 2, delay: (o.delay ?? 0) + 0.15 + i * 0.2 }, true);
+      }
+      return;
+    }
     if (name === 'ink.circle') {
       // a circle painted on the floor round the feet (seen at a slant), its rim brushed round in the colour, a thinner
       // inner ring the other way, rune strokes between — held a while, then lifting in the order it was drawn
       const rx = size;
       const ry = size * 0.3;
       const nOut = Math.max(12, Math.min(26, Math.round((Math.PI * (rx + ry)) / 20)));
-      this.arcChain(x, y, rx, ry, Math.PI * 0.5, Math.PI * 2, nOut, { kinds: ['bold', 'mid', 'dry'], colour: (i) => (i % 4 === 3 ? P.glow : colour), size: [size * 0.42, size * 0.56], dur: 0.9, hold: 3.2, fadeOut: 0.9, alpha: 0.95, jitter: 1.2, turn: 0.06 });
+      this.arcChain(x, y, rx, ry, Math.PI * 0.5, Math.PI * 2, nOut, { kinds: ['bold', 'mid', 'dry'], colour: (i) => (i % 4 === 3 ? P.glow : pc()), size: [size * 0.42, size * 0.56], dur: 0.9, hold: 3.2, fadeOut: 0.9, alpha: 0.95, jitter: 1.2, turn: 0.06 });
       const nIn = Math.max(8, Math.round(nOut * 0.6));
       this.arcChain(x, y, rx * 0.68, ry * 0.68, -Math.PI * 0.5, -Math.PI * 2, nIn, { kinds: ['thin', 'dry', 'trail'], colour: () => P.light, size: [size * 0.24, size * 0.32], dur: 0.8, delay: 0.25, hold: 3, fadeOut: 0.9, alpha: 0.75, jitter: 1, turn: 0.08 });
       for (let i = 0; i < 6; i++) {
         const f = this.pick('rune', 'glyph', 'thin');
         if (!f) break;
         const a = Math.PI * 0.5 + (i / 6) * Math.PI * 2;
-        this.add({ ...this.base(f, colour), x: x + Math.cos(a) * rx * 0.84, y: y + Math.sin(a) * ry * 0.84, rot: a + Math.PI / 2, size: Math.max(8, size * 0.16), alpha: 0.75, fadeIn: 0.05, fadeOut: 0.8, life: 0.2 + 3.2, reveal: 0.2, revealFrom: 1, delay: 0.45 + i * 0.1 }, true);
+        this.add({ ...this.base(f, pc()), x: x + Math.cos(a) * rx * 0.84, y: y + Math.sin(a) * ry * 0.84, rot: a + Math.PI / 2, size: Math.max(8, size * 0.16), alpha: 0.75, fadeIn: 0.05, fadeOut: 0.8, life: 0.2 + 3.2, reveal: 0.2, revealFrom: 1, delay: 0.45 + i * 0.1 }, true);
       }
       return;
     }
@@ -772,7 +975,7 @@ export class BrushField {
         const lean = this.r(-0.25, 0.25);
         this.chain((u) => ({ x: bx + Math.sin(u * 3.2 + i) * size * 0.08 + lean * tall * u, y: y - tall * u, a: -Math.PI / 2 + lean + Math.sin(u * 4 + i) * 0.3 }), 4, {
           kinds: ['smoke', 'mid', 'dry'],
-          colour: (k) => (k === 3 ? P.glow : colour),
+          colour: (k) => (k === 3 ? P.glow : pc()),
           size: [size * 0.45, size * 0.62],
           dur: 0.55,
           delay: i * 0.18,
@@ -792,7 +995,7 @@ export class BrushField {
       const a0 = this.r(0, Math.PI * 2);
       const sweep = dir * this.r(1.1, 1.8) * Math.PI;
       const n = Math.max(5, Math.round(Math.abs(sweep) * 2.2));
-      this.arcChain(x, y, size, size * 0.42, a0, sweep, n, { kinds: ['mid', 'trail', 'dry'], colour: (i) => (i === n - 1 ? P.glow : colour), size: [size * 0.5, size * 0.66], dur: 0.7, hold: 0.35, fadeOut: 0.6, alpha: 0.9, jitter: 1, turn: 0.06, vy: -size * 0.05 });
+      this.arcChain(x, y, size, size * 0.42, a0, sweep, n, { kinds: ['mid', 'trail', 'dry'], colour: (i) => (i === n - 1 ? P.glow : pc()), size: [size * 0.5, size * 0.66], dur: 0.7, hold: 0.35, fadeOut: 0.6, alpha: 0.9, jitter: 1, turn: 0.06, vy: -size * 0.05 });
       return;
     }
     if (name === 'ink.splat') {
@@ -803,12 +1006,12 @@ export class BrushField {
         if (!f) break;
         const a = (i / n) * Math.PI * 2 + this.r(-0.2, 0.2);
         const d = size * this.r(0.35, 0.7);
-        this.add({ ...this.base(f, i % 3 ? colour : P.light), x: x + Math.cos(a) * d * 0.5, y: y + Math.sin(a) * d * 0.16, vx: mv(Math.cos(a) * size * 0.6), vy: mv(Math.sin(a) * size * 0.15), keep: 0.15, rot: Math.atan2(Math.sin(a) * 0.3, Math.cos(a)), size: size * this.r(0.35, 0.55), alpha: 0.75, fadeIn: 0.03, fadeOut: 0.6, life: 0.9, reveal: 0.1 }, true);
+        this.add({ ...this.base(f, i % 3 ? pc() : P.light), x: x + Math.cos(a) * d * 0.5, y: y + Math.sin(a) * d * 0.16, vx: mv(Math.cos(a) * size * 0.6), vy: mv(Math.sin(a) * size * 0.15), keep: 0.15, rot: Math.atan2(Math.sin(a) * 0.3, Math.cos(a)), size: size * this.r(0.35, 0.55), alpha: 0.75, fadeIn: 0.03, fadeOut: 0.6, life: 0.9, reveal: 0.1 }, true);
       }
       for (let i = 0; i < 5; i++) {
         const f = this.pick('spray', 'mote', 'dry');
         if (!f) break;
-        this.add({ ...this.base(f, colour), x: x + this.r(-0.4, 0.4) * size, y, vx: mv(this.r(-0.6, 0.6) * size), vy: mv(-size * this.r(0.8, 1.4)), keep: 0.25, size: this.r(4, 9), alpha: 0.85, fadeIn: 0.03, fadeOut: 0.4, life: this.r(0.5, 0.8) }, true);
+        this.add({ ...this.base(f, pc()), x: x + this.r(-0.4, 0.4) * size, y, vx: mv(this.r(-0.6, 0.6) * size), vy: mv(-size * this.r(0.8, 1.4)), keep: 0.25, size: this.r(4, 9), alpha: 0.85, fadeIn: 0.03, fadeOut: 0.4, life: this.r(0.5, 0.8) }, true);
       }
       return;
     }
@@ -816,25 +1019,25 @@ export class BrushField {
       // the trail of a jump: strokes bowed up over the figure from one side of `size` to the other
       const n = 7;
       const dir = this.rnd() < 0.5 ? 1 : -1;
-      this.chain((u) => ({ x: x + dir * size * (u - 0.5), y: y - Math.sin(u * Math.PI) * size * 0.55, a: Math.atan2(-Math.cos(u * Math.PI) * size * 0.55 * Math.PI, dir * size) }), n, { kinds: ['trail', 'thin', 'mid'], colour: () => colour, size: [size * 0.36, size * 0.46], dur: 0.35, hold: 0.2, fadeOut: 0.5, alpha: 0.8, jitter: 1, turn: 0.05 });
+      this.chain((u) => ({ x: x + dir * size * (u - 0.5), y: y - Math.sin(u * Math.PI) * size * 0.55, a: Math.atan2(-Math.cos(u * Math.PI) * size * 0.55 * Math.PI, dir * size) }), n, { kinds: ['trail', 'thin', 'mid'], colour: () => pc(), size: [size * 0.36, size * 0.46], dur: 0.35, hold: 0.2, fadeOut: 0.5, alpha: 0.8, jitter: 1, turn: 0.05 });
       return;
     }
     if (name === 'ink.dab') {
       const f = this.pick('mote', 'dry', 'mid');
       if (!f) return;
-      this.add({ ...this.base(f, colour), x, y, vx: mv(this.r(-12, 12)), vy: mv(this.r(4, 16)), rot: this.r(0, Math.PI * 2), size: size * this.r(1, 1.5), alpha: this.r(0.65, 0.9), fadeIn: 0.03, fadeOut: 0.6, life: this.r(0.7, 1.1) }, true);
+      this.add({ ...this.base(f, pc()), x, y, vx: mv(this.r(-12, 12)), vy: mv(this.r(4, 16)), rot: this.r(0, Math.PI * 2), size: size * this.r(1, 1.5), alpha: this.r(0.65, 0.9), fadeIn: 0.03, fadeOut: 0.6, life: this.r(0.7, 1.1) }, true);
       return;
     }
     if (name === 'ink.wake') {
       // two thin strokes opening in a V behind a glider on water, a ring spreading
       for (const s of [-1, 1])
-        this.chain((u) => ({ x: x + s * size * u, y: y + size * 0.18 * u, a: Math.atan2(size * 0.18, s * size) }), 3, { kinds: ['thin', 'trail'], colour: () => colour, size: [size * 0.5, size * 0.62], dur: 0.4, hold: 0.3, fadeOut: 0.7, alpha: 0.75, jitter: 1, turn: 0.05 });
+        this.chain((u) => ({ x: x + s * size * u, y: y + size * 0.18 * u, a: Math.atan2(size * 0.18, s * size) }), 3, { kinds: ['thin', 'trail'], colour: () => pc(), size: [size * 0.5, size * 0.62], dur: 0.4, hold: 0.3, fadeOut: 0.7, alpha: 0.75, jitter: 1, turn: 0.05 });
       const r = this.pick('ripple', 'halo', 'thin');
       if (r) this.add({ ...this.base(r, P.light), x, y: y + size * 0.05, size: size * 0.5, grow: mv(0.9), alpha: 0.35, fadeIn: 0.1, fadeOut: 1, life: 1.6 }, true);
       return;
     }
     if (name === 'ink.swirl') {
-      this.spiralChain(x, y, size, size * 0.2, this.r(0, Math.PI * 2), 0.85, this.rnd() < 0.5 ? 1 : -1, 6, { kinds: ['mid', 'trail', 'dry'], colour: (i) => (i === 5 ? P.glow : colour), size: [size * 0.7, size * 0.9], dur: 0.5, hold: 0.35, fadeOut: 0.6, alpha: 0.8, turn: 0.05, vy: -size * 0.1 });
+      this.spiralChain(x, y, size, size * 0.2, this.r(0, Math.PI * 2), 0.85, this.rnd() < 0.5 ? 1 : -1, 6, { kinds: ['mid', 'trail', 'dry'], colour: (i) => (i === 5 ? P.glow : pc()), size: [size * 0.7, size * 0.9], dur: 0.5, hold: 0.35, fadeOut: 0.6, alpha: 0.8, turn: 0.05, vy: -size * 0.1 });
       return;
     }
     if (name === 'ink.fleck') {
@@ -842,7 +1045,7 @@ export class BrushField {
       for (let i = 0; i < 3; i++) {
         const f = this.pick('dry', 'mote', 'knife');
         if (!f) break;
-        this.add({ ...this.base(f, i ? colour : P.glow), x: x + this.r(-0.5, 0.5) * size, y: y + this.r(-0.3, 0.3) * size, vx: mv(this.r(-8, 8)), vy: mv(this.r(14, 30)), rot: this.r(0, Math.PI * 2), vr: mv(this.r(-0.8, 0.8)), size: this.r(8, 16), alpha: this.r(0.6, 0.9), fadeIn: 0.4, fadeOut: 0.9, life: this.r(2.2, 3.4) }, true);
+        this.add({ ...this.base(f, i ? pc() : P.glow), x: x + this.r(-0.5, 0.5) * size, y: y + this.r(-0.3, 0.3) * size, vx: mv(this.r(-8, 8)), vy: mv(this.r(14, 30)), rot: this.r(0, Math.PI * 2), vr: mv(this.r(-0.8, 0.8)), size: this.r(8, 16), alpha: this.r(0.6, 0.9), fadeIn: 0.4, fadeOut: 0.9, life: this.r(2.2, 3.4) }, true);
       }
     }
   }

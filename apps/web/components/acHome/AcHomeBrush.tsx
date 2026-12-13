@@ -12,7 +12,9 @@
  * (`?acfx=rich|sparse|off`).
  */
 import { useEffect } from 'react';
-import { BrushLayer, useBrush } from '@/components/brush';
+import { BrushLayer, useBrush, type BrushPreset, type InkColour, type InkOpts } from '@/components/brush';
+import { INK_BOXES, INK_RATE } from './AcInkLayers';
+import { INK_PALETTES, inkSet, mixHex } from '@/lib/acHome/inkPalette';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
 import type { AcStage } from '@/lib/acHome/stages';
 import { onScreen, type AcCover } from '@/lib/acHome/layout';
@@ -25,9 +27,6 @@ const ADAPT = { min: 0.35, max: 1, slowMs: 24, fastMs: 18 };
 
 export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; cover: AcCover; W: number; H: number; planet: BrushPlanet }) {
   const brush = useBrush();
-  // client 2026-12-13: a second, front layer for the ink that passes in front of the figures (a stroke dancing round a
-  // member goes behind them, then in front) — mounted only on the Moon and Saturn (see `fr` below)
-  const front = useBrush();
   const fx = stage.fx;
   const motes = stage.motes;
   const key = `${W}x${H}:${cover.x.toFixed(1)},${cover.y.toFixed(1)},${cover.s.toFixed(4)}`;
@@ -50,6 +49,8 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
         avg = avg * 0.95 + dt * 0.05;
         if (avg > ADAPT.slowMs) adapt = Math.max(ADAPT.min, adapt - 0.004);
         else if (avg < ADAPT.fastMs) adapt = Math.min(ADAPT.max, adapt + 0.0015);
+        // the members' ink layers redraw less often as the device slows (30 a second down to 15)
+        INK_RATE.fps = Math.round(15 + 15 * Math.max(0, Math.min(1, (adapt - ADAPT.min) / (0.8 - ADAPT.min))));
       }
       prev = now;
     };
@@ -86,10 +87,11 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
         const [x, y] = at(Math.random(), v0 + Math.random() * (v1 - v0));
         return [x, y] as const;
       };
-      beat(7, () => {
+      // client 2026-12-13 (ホーム第3弾：空も動いて): the cloud wisps come more often, drifting slowly across
+      beat(3.6, () => {
         const [x, y] = sky();
         brush.preset('sky.cloud', x - W * 0.25, y, W * 0.5);
-      }, 1.5);
+      }, 0.8);
       beat(1.4, () => {
         const [x, y] = sky();
         brush.preset('star.sparkle', x, y, W * 0.35);
@@ -136,130 +138,236 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
     // client 2026-12-13 (ホームの魔法は光ではなく墨と筆で、動きに墨がついてくる): each member's ink magic, following where
     // their figure is drawn now (its idle motion included) — a light tick reads the figures' boxes and paints by planet
     const mode = fx?.ink;
-    // the front layer (ink passing in front of the figure) only where it carries the look — the Moon's strokes round the
-    // person and Saturn's splats over the floor; elsewhere one layer is cheaper on a phone (a second full-screen canvas
-    // cost ~10fps under the 4× throttle)
-    const fr = mode === 'aura' || mode === 'splash' ? front : brush;
-    // the ink's colour: the member's own (their name-tag dot) when there is one, else the planet's — deep shade ink on the
-    // bright homes (it reads as ink on gold), its light and accent on the night ones
-    const pal = brushPalette(planet);
-    const bright = planet === 'saturn' || planet === 'jupiter' || planet === 'venus' || planet === 'uranus';
-    const inkOf = (c?: string) => c ?? (bright ? (Math.random() < 0.6 ? pal.shade : pal.accent) : Math.random() < 0.6 ? pal.accent : pal.light);
+    // client 2026-12-13 (ホーム第3弾): every member's ink is drawn in their own depth — on the layer just behind them or just
+    // in front of them (AcInkLayers) — in the planet's colours with only a hint of the member's (inkSet)
     if (mode) {
       const host = () => document.querySelector<HTMLElement>('[data-testid=ac-figure]')?.offsetParent as HTMLElement | null;
-      type Seen = { x: number; y: number; t: number; vx: number; vy: number; next: number; circle: number; dance: number };
-      const seen = new Map<Element, Seen>();
+      type Seen = { x: number; y: number; t: number; vx: number; vy: number; next: number; ring: number; swirl: number; orbit: number; orbit2: number; dir: 1 | -1; set: string[] };
+      const seen = new Map<string, Seen>();
       const boxOf = (el: HTMLElement, o: DOMRect) => {
         const inner = el.querySelector<HTMLElement>('[data-idle]') ?? el;
         const r = inner.getBoundingClientRect();
         return { x: r.left - o.left + r.width / 2, y: r.top - o.top + r.height / 2, w: r.width, h: r.height, bottom: r.bottom - o.top, top: r.top - o.top, left: r.left - o.left, right: r.right - o.left };
+      };
+      type Layer = 'back' | 'front';
+      // one mark into a member's own layer (behind or in front of them), in the home's px
+      const put = (fid: string, layer: Layer, name: BrushPreset, x: number, y: number, size: number, colours: InkColour, opts?: InkOpts) => {
+        const b = INK_BOXES.get(fid);
+        if (!b) return;
+        // the farthest band's back is the scene's own layer, under everything
+        const l = layer === 'front' ? b.front : b.back;
+        if (l) l.brush.preset(name, x - l.x, y - l.y, size, colours, opts);
+        else brush.preset(name, x, y, size, colours, opts);
+      };
+      // an elliptical run of dabs from a to a + sweep, split where it crosses behind / in front of the member: the far
+      // half (above the centre on screen, sin < 0) behind, the near half in front — so it reads as going round them
+      const orbit = (fid: string, x: number, y: number, rx: number, ry: number, a: number, sweep: number, colours: InkColour, o: InkOpts) => {
+        const steps: [number, number][] = [];
+        let from = a;
+        const end = a + sweep;
+        const dir = Math.sign(sweep) || 1;
+        while (dir > 0 ? from < end - 1e-4 : from > end + 1e-4) {
+          // the next crossing of sin = 0 (a multiple of π) in the direction of travel
+          const k = dir > 0 ? Math.floor(from / Math.PI + 1e-6) + 1 : Math.ceil(from / Math.PI - 1e-6) - 1;
+          const cross = k * Math.PI;
+          const to = dir > 0 ? Math.min(end, cross) : Math.max(end, cross);
+          steps.push([from, to]);
+          from = to;
+        }
+        const total = Math.abs(sweep) || 1;
+        let done = 0;
+        for (const [f, t] of steps) {
+          const mid = (f + t) / 2;
+          const part = Math.abs(t - f);
+          put(fid, Math.sin(mid) > 0 ? 'front' : 'back', 'ink.dabs', x, y, rx, colours, { ...o, a0: f, sweep: t - f, ry, dur: (o.dur ?? 0.3) * (part / total), delay: (o.delay ?? 0) + (o.dur ?? 0.3) * (done / total), n: Math.max(1, Math.round(((o.n ?? 12) * part) / total)) });
+          done += part;
+        }
       };
       const tick = () => {
         if (document.hidden) return;
         const o = host()?.getBoundingClientRect();
         if (!o) return;
         const now = performance.now() / 1000;
+        const k = kNow();
         for (const el of figures()) {
+          const fid = el.dataset.fid;
+          if (!fid || !INK_BOXES.has(fid)) continue;
           const b = boxOf(el, o);
           if (b.w < 4) continue;
-          const c = inkOf(el.dataset.dot || undefined);
-          const s0 = seen.get(el);
-          const dt = s0 ? Math.max(0.05, now - s0.t) : 1;
+          const s0 = seen.get(fid);
+          const dt = s0 ? Math.max(0.05, Math.min(0.5, now - s0.t)) : 0.22;
           const vx = s0 ? (b.x - s0.x) / dt : 0;
           const vy = s0 ? (b.y - s0.y) / dt : 0;
-          const st: Seen = s0 ?? { x: b.x, y: b.y, t: now, vx: 0, vy: 0, next: now + Math.random() * 0.8, circle: now + Math.random() * 1.5, dance: now + 1 + Math.random() * 3 };
+          const st: Seen = s0 ?? { x: b.x, y: b.y, t: now, vx: 0, vy: 0, next: now + Math.random() * 0.8, ring: now + 0.4 + Math.random() * 1.5, swirl: now + 1 + Math.random() * 2, orbit: Math.random() * Math.PI * 2, orbit2: Math.random() * Math.PI * 2, dir: Math.random() < 0.5 ? 1 : -1, set: inkSet(planet, el.dataset.dot) };
           st.vx = st.vx * 0.6 + vx * 0.4;
           st.vy = st.vy * 0.6 + vy * 0.4;
           st.x = b.x;
           st.y = b.y;
           st.t = now;
-          seen.set(el, st);
+          seen.set(fid, st);
+          const cs = st.set;
           const fly = el.dataset.role === 'fly';
-          const k = kNow();
+          const small = b.w < 44;
+          // the far minis' beats come slower, and slower again as the frame time slips
+          const slow = (small ? 2 : 1.25) / Math.min(1, adaptNow() + 0.25);
           if (mode === 'aura') {
-            // the Moon: a brush-painted circle under the feet (redrawn before the last one lifts), ink plumes rising —
-            // denser while rising, wisps trailing while drifting — and now and then a stroke dancing round them
-            // a figure standing taller than the screen (the near one) has its feet below the edge: the circle waits, and its
-            // plumes rise from the bottom edge itself — ink coming up from below
+            // the Moon: dabs orbiting the member (two orbits: one rising round them as a slow spiral, one at the waist),
+            // a ring of dabs tapped round the feet, glittering motes drifting up round the silhouette
+            const wq = Math.min(b.w, 170);
             const feet0 = b.bottom - b.h * (fly ? 0.02 : 0.015);
             const feet = Math.min(feet0, o.height - 18);
-            const wq = Math.min(b.w, 170);
-            if (now >= st.circle && feet0 <= o.height - 6) {
-              brush.preset('ink.circle', b.x, feet, Math.max(26, wq * (fly ? 0.6 : 0.8)), c);
-              st.circle = now + 4.2 + Math.random() * 0.6;
+            const om = 2.3 * st.dir;
+            const sweep = om * dt;
+            // the spiral's height runs feet → head over 7 s, then starts again from the feet
+            const ph = ((now / 7 + (fid.length % 7) / 7) % 1);
+            const yTop = Math.max(b.top + b.h * 0.12, 30);
+            const y1 = feet - (feet - yTop) * ph;
+            const dab = Math.max(12, Math.min(18, wq * 0.12));
+            orbit(fid, b.x, y1, wq * (0.62 - ph * 0.12), wq * 0.15, st.orbit, sweep, cs, { dab, dur: dt, n: Math.max(3, Math.round(Math.abs(sweep) * 8)), vy: -6, hold: 0.9, glow: true });
+            st.orbit += sweep;
+            if (k > 1.2 && !small) {
+              const sw2 = -om * 0.8 * dt;
+              orbit(fid, b.x, b.top + b.h * (fly ? 0.55 : 0.48), wq * 0.72, wq * 0.13, st.orbit2, sw2, cs, { dab: dab * 0.85, dur: dt, hold: 0.35, n: Math.max(2, Math.round(Math.abs(sw2) * 4)) });
+              st.orbit2 += sw2;
+            }
+            if (now >= st.ring && feet0 <= o.height - 6) {
+              // the ring round the feet: tapped round from the front, the far half behind them, the near half in front
+              orbit(fid, b.x, feet, Math.max(24, wq * (fly ? 0.5 : 0.62)), Math.max(7, wq * (fly ? 0.13 : 0.17)), Math.PI / 2, st.dir * Math.PI * 2, cs, { dab: dab * 1.1, dur: 1.3, hold: 2, n: 30, glow: true });
+              st.ring = now + 5 + Math.random();
             }
             if (now >= st.next) {
-              const rising = st.vy < -2;
-              // the plumes rise round the silhouette (either side), leaning away from the drift
+              // motes of ink glittering up round the silhouette (mostly behind, some in front)
               const side = Math.random() < 0.5 ? -1 : 1;
-              brush.preset('ink.aura', b.x + side * wq * 0.42 + (Math.abs(st.vx) > 1.5 ? -Math.sign(st.vx) * wq * 0.12 : 0), feet, Math.max(22, wq * (rising ? 0.62 : 0.48)), c);
-              st.next = now + (rising ? 0.6 : 1) / k;
+              const gy = b.top + b.h * (0.25 + Math.random() * 0.7);
+              put(fid, Math.random() < 0.35 ? 'front' : 'back', 'ink.glint', b.x + side * wq * (0.3 + Math.random() * 0.25), Math.min(gy, o.height - 10), wq * 0.18, cs, { n: 4, dab: 13, vy: -18 });
+              st.next = now + (0.75 / k) * slow;
             }
-            if (now >= st.dance) {
-              // a stroke round the figure: drawn once behind, once in front (the swirl reads as circling them)
-              const yy = b.top + b.h * (0.35 + Math.random() * 0.35);
-              (Math.random() < 0.5 ? fr : brush).preset('ink.dance', b.x, yy, Math.max(30, wq * 0.8), c);
-              st.dance = now + (2 + Math.random() * 2) / k;
+            if (now >= st.swirl) {
+              // a small swirl of motes curling up off them
+              const sx = b.x + (Math.random() - 0.5) * wq * 0.9;
+              const sy = Math.min(b.top + b.h * (0.3 + Math.random() * 0.5), o.height - 20);
+              put(fid, Math.random() < 0.5 ? 'front' : 'back', 'ink.dabs', sx, sy, wq * 0.14, cs, { a0: Math.random() * 6.28, sweep: st.dir * Math.PI * 1.6, ry: wq * 0.1, dab: dab * 0.8, dur: 0.7, hold: 0.6, spread: 10, vy: -22 });
+              st.swirl = now + ((2.4 + Math.random() * 1.6) / k) * slow;
             }
-          } else if (now >= st.next) {
-            // round 4: every mini keeps a visible ink life of its own planet, sized to the mini (the far ones small)
-            const sz = Math.max(18, b.w * 0.95);
-            const either = Math.random() < 0.5 ? fr : brush;
-            const moving = Math.hypot(st.vx, st.vy) > 2;
-            const back = (k2 = 0.3) => ({ x: b.x - Math.sign(st.vx || 1) * b.w * k2, y: b.y - Math.sign(st.vy) * b.h * 0.1 });
-            if (mode === 'wing') {
-              // dabs flicked off the wingtips with each flap, a trail behind the wander, now and then a stroke round them
-              const side = Math.random() < 0.5;
-              fr.preset('ink.dab', side ? b.left + b.w * 0.1 : b.right - b.w * 0.1, b.top + b.h * (0.18 + Math.random() * 0.25), Math.max(9, b.w * 0.2), c);
-              if (moving) brush.preset('ink.dab', back(0.35).x, back(0.35).y, Math.max(8, b.w * 0.16), c);
-              if (Math.random() < 0.3) either.preset('ink.dance', b.x, b.y, sz * 0.9, c);
-              st.next = now + (0.4 + Math.random() * 0.25) / k;
-            } else if (mode === 'wake') {
-              brush.preset('ink.wake', b.x - Math.sign(st.vx || 1) * b.w * 0.1, b.bottom - b.h * 0.06, sz * 1.2, c);
-              if (Math.random() < 0.55) fr.preset('ink.swirl', b.x + (Math.random() - 0.5) * b.w * 0.5, b.bottom - b.h * 0.02, sz * 0.45, c);
-              st.next = now + (0.7 + Math.random() * 0.4) / k;
-            } else if (mode === 'drift') {
-              // a cloud or a balloon: a small ink plume curling up off it, a swirl left behind as it sways
-              if (Math.random() < 0.6) either.preset('ink.aura', b.x + (Math.random() - 0.5) * b.w * 0.7, b.bottom - b.h * 0.1, sz * 0.6, c);
-              else either.preset('ink.swirl', back(0.4).x, b.bottom - b.h * 0.2, sz * 0.6, c);
-              if (Math.random() < 0.3) fr.preset('ink.dance', b.x, b.y, sz * 0.85, c);
-              st.next = now + (0.65 + Math.random() * 0.45) / k;
-            } else if (mode === 'bubble') {
-              // strokes swept round the bubble's skin, a swirl and a ring in the water below
-              (Math.random() < 0.5 ? fr : brush).preset('ink.dance', b.x, b.y, Math.max(18, b.w * 0.62), c);
-              if (Math.random() < 0.55) brush.preset(Math.random() < 0.5 ? 'ink.swirl' : 'water.ripple', b.x + (Math.random() - 0.5) * b.w * 0.6, b.bottom - b.h * 0.05, sz * 0.6, c);
-              st.next = now + (0.65 + Math.random() * 0.4) / k;
-            } else if (mode === 'ice') {
-              // a book: page-arcs of ink flicking over it, frost flecks drifting off
-              if (Math.random() < 0.7) either.preset('ink.arc', b.x, b.top + b.h * 0.55, sz * 0.9, c);
-              fr.preset('ink.fleck', b.x, b.top + b.h * 0.35, b.w * 0.7, c);
-              st.next = now + (0.6 + Math.random() * 0.4) / k;
-            } else st.next = now + 9;
-            // iPhone budget: the next beat comes later for the small (far) minis, and later again as the frame time slips
-            st.next = now + (st.next - now) * (b.w < 44 ? 2.2 : 1.4) / Math.min(1, adaptNow() + 0.25);
+            continue;
           }
+          if (now < st.next) continue;
+          const moving = Math.hypot(st.vx, st.vy) > 2;
+          const ld = Math.random() < 0.5 ? 'front' : 'back';
+          if (mode === 'wing') {
+            // Jupiter: on a flap, dabs burst out from both wing edges with a breath of wind curling away; calm browns
+            const wy = b.top + b.h * (0.28 + Math.random() * 0.15);
+            const sz = Math.max(16, b.w * 0.45);
+            put(fid, ld, 'ink.burst', b.left + b.w * 0.08, wy, sz, cs, { dir: -Math.PI * 0.82, cone: 0.9, dab: Math.max(7, b.w * 0.09), n: small ? 4 : 6 });
+            put(fid, ld === 'front' ? 'back' : 'front', 'ink.burst', b.right - b.w * 0.08, wy, sz, cs, { dir: -Math.PI * 0.18, cone: 0.9, dab: Math.max(7, b.w * 0.09), n: small ? 4 : 6 });
+            if (moving) put(fid, 'back', 'ink.glint', b.x - Math.sign(st.vx || 1) * b.w * 0.35, b.y, b.w * 0.15, cs, { n: 3, dab: 6, vy: 6 });
+            st.next = now + ((0.8 + Math.random() * 0.4) / k) * slow;
+          } else if (mode === 'wake') {
+            // Mercury: rings of dabs opening from the jellyfish ship in layered watery colours (each ring its own blue or
+            // teal), the far half of each ring behind it, the near half in front; the member only a small glow
+            const water = ['#3a78b8', '#5aa7d6', '#4fc1b9', '#94dfd9', '#d6f0ff', '#9fd0ff'];
+            const fx0 = b.x;
+            const fy = b.bottom - b.h * 0.08;
+            const rx = Math.max(14, b.w * 0.42);
+            for (let r = 0; r < (small ? 1 : 2); r++) {
+              const c = water[Math.floor(Math.random() * water.length)]!;
+              const c2 = water[Math.floor(Math.random() * water.length)]!;
+              orbit(fid, fx0 + (Math.random() - 0.5) * 4, fy, rx * (0.7 + r * 0.22), rx * (0.7 + r * 0.22) * 0.3, Math.PI / 2, Math.PI * 2, [c, c, c2], { dab: Math.max(8, b.w * 0.09), dur: 0.9, hold: 1.2, n: small ? 10 : 14, glow: true, delay: r * 0.45, spread: Math.max(10, b.w * 0.28) });
+            }
+            // a Van Gogh curl in the water beside it
+            const side = Math.random() < 0.5 ? -1 : 1;
+            put(fid, 'back', 'ink.dabs', fx0 + side * rx * 1.1, fy + 2, rx * 0.35, water, { a0: Math.random() * 6.28, sweep: side * Math.PI * 1.7, ry: rx * 0.16, dab: Math.max(7, b.w * 0.08), dur: 0.8, hold: 1, spread: 6, glow: true });
+            const dot = el.dataset.dot;
+            if (dot && Math.random() < 0.6) put(fid, 'front', 'ink.glint', b.x, b.top + b.h * 0.45, b.w * 0.2, [mixHex(dot, '#ffffff', 0.35)], { n: 2, dab: 6, vy: -8 });
+            st.next = now + ((2.3 + Math.random() * 1) / k) * slow;
+          } else if (mode === 'drift') {
+            // Venus: small cloud puffs brushed off the cloud, carrying the painting's clouds on — white and greys,
+            // the member only a tiny glint
+            const side = Math.random() < 0.5 ? -1 : 1;
+            const sky = INK_PALETTES[planet] ?? cs;
+            put(fid, Math.random() < 0.7 ? 'back' : 'front', 'ink.puff', b.x + side * b.w * 0.45, b.y + b.h * (Math.random() * 0.3), Math.max(28, b.w * 0.75), sky, { vx: side * Math.max(5, b.w * 0.08), dab: Math.max(5, b.w * 0.06) });
+            const dot = el.dataset.dot;
+            if (dot && Math.random() < 0.5) put(fid, 'front', 'ink.glint', b.x + side * b.w * 0.2, b.y, b.w * 0.18, [mixHex(dot, '#ffffff', 0.4), '#ffffff'], { n: 2, dab: 6, vy: -6 });
+            st.next = now + ((2.6 + Math.random() * 1.2) / k) * slow;
+          } else if (mode === 'pastel') {
+            // Uranus: thick round pastel dots floating up off the basket, and now and then a circle drawn round the
+            // balloon in round pastel dots (the far half behind it, the near half in front)
+            put(fid, ld, 'ink.dot', b.x + (Math.random() - 0.5) * b.w * 0.6, b.bottom - b.h * 0.1, Math.max(10, b.w * 0.17), cs, { vy: -Math.max(10, b.w * 0.25) });
+            if (now >= st.ring) {
+              orbit(fid, b.x, b.top + b.h * 0.42, b.w * 0.68, b.w * 0.24, Math.PI / 2, st.dir * Math.PI * 2, cs, { dab: Math.max(7, b.w * 0.1), dur: 1.1, hold: 1.2, n: small ? 10 : 16 });
+              st.ring = now + (3.5 + Math.random() * 2) / k;
+            }
+            st.next = now + ((0.8 + Math.random() * 0.5) / k) * slow;
+          } else if (mode === 'bubble') {
+            // Neptune: soft rings of dabs opening round the bubble, a few glints drifting up
+            orbit(fid, b.x, b.y, b.w * 0.5, b.w * 0.5, Math.random() * 6.28, st.dir * Math.PI * 2, cs, { dab: Math.max(7, b.w * 0.085), dur: 1, hold: 0.9, n: small ? 10 : 16, spread: Math.max(8, b.w * 0.2), glow: true });
+            put(fid, 'back', 'ink.glint', b.x, b.top, b.w * 0.3, cs, { n: 3, dab: 6, vy: -14 });
+            st.next = now + ((1.4 + Math.random() * 0.7) / k) * slow;
+          } else if (mode === 'ice') {
+            // Pluto: a page-arc of dabs flicking over the book, frost glints drifting off
+            put(fid, ld, 'ink.dabs', b.x, b.top + b.h * 0.6, Math.max(12, b.w * 0.45), cs, { a0: Math.PI, sweep: Math.PI, ry: b.h * 0.35, dab: Math.max(5, b.w * 0.07), dur: 0.45, hold: 0.5, n: 14 });
+            put(fid, 'back', 'ink.glint', b.x, b.top + b.h * 0.3, b.w * 0.35, cs, { n: 3, dab: 6, vy: 10 });
+            st.next = now + ((0.9 + Math.random() * 0.5) / k) * slow;
+          } else if (mode === 'splash') {
+            // Saturn: between the hops, a few glints round the kororin (the landings are below)
+            put(fid, 'back', 'ink.glint', b.x, b.y, b.w * 0.45, cs, { n: 3, dab: 6, vy: -8 });
+            st.next = now + ((1.2 + Math.random() * 0.6) / k) * slow;
+          } else st.next = now + 9;
         }
       };
       const iv = window.setInterval(tick, 220);
       timers.push(iv);
-      // Saturn: each kororin's landing (the hop's loop ends on the ground) — a splat, and an arc over the hop
+      // Saturn: each kororin's landing (the hop's loop ends on the ground) — a splat round the feet (the far half behind
+      // it, the near half in front), an arc over the hop; gold and violet with a hint of the member
       if (mode === 'splash') {
         const land = (e: AnimationEvent) => {
           if (e.animationName !== 'ac-idle-hop' || document.hidden) return;
           const el = e.target as HTMLElement;
           const fig = el.closest<HTMLElement>('[data-testid=ac-figure]');
           const o = host()?.getBoundingClientRect();
-          if (!fig || !o) return;
+          const fid = fig?.dataset.fid;
+          if (!fig || !o || !fid) return;
           const b = boxOf(fig, o);
-          const c = inkOf(fig.dataset.dot || undefined);
-          fr.preset('ink.splat', b.x, b.bottom - b.h * 0.04, Math.max(16, b.w * 0.6), c);
-          if (Math.random() < 0.75 * kNow()) brush.preset('ink.arc', b.x, b.bottom - b.h * 0.25, Math.max(16, b.w * 0.8), c);
+          const cs = seen.get(fid)?.set ?? inkSet(planet, fig.dataset.dot);
+          const fy = b.bottom - b.h * 0.04;
+          put(fid, 'front', 'ink.splat', b.x, fy, Math.max(16, b.w * 0.55), cs);
+          orbit(fid, b.x, fy, Math.max(12, b.w * 0.5), Math.max(4, b.w * 0.13), Math.PI / 2, Math.PI * 2, cs, { dab: Math.max(5, b.w * 0.075), dur: 0.35, hold: 0.35, n: 18, spread: Math.max(14, b.w * 0.5) });
+          if (Math.random() < 0.75 * kNow()) put(fid, 'back', 'ink.arc', b.x, b.bottom - b.h * 0.25, Math.max(16, b.w * 0.8), cs);
         };
         window.addEventListener('animationiteration', land);
         unhook.push(() => window.removeEventListener('animationiteration', land));
       }
     }
-    if (fx?.flecks) beat(0.5, () => brush.preset('ink.fleck', W * (0.05 + Math.random() * 0.9), H * (0.02 + Math.random() * 0.35), W * 0.12, Math.random() < 0.5 ? '#c9b8ff' : '#e9e6ff'));
+    // client 2026-12-13 (ホーム第3弾：海王星の泡のまわりにやわらかい波紋): soft rings of dabs opening round the floating bubbles
+    const bubbles = stage.bits?.floats?.filter((f) => f.kind === 'bubble') ?? [];
+    if (bubbles.length)
+      beat(1.3, () => {
+        const f = bubbles[Math.floor(Math.random() * bubbles.length)]!;
+        const [x, y] = at(f.box[0] + f.box[2] / 2, f.box[1] + f.box[3] / 2);
+        const r = f.box[2] * stage.iw * cover.s * 0.42;
+        brush.preset('ink.dabs', x, y, r, INK_PALETTES.neptune, { ry: r * 0.95, dab: Math.max(3, r * 0.12), n: 22, dur: 0.8, hold: 1.1, spread: r * 0.5, a0: Math.random() * 6.28, glow: true });
+      });
+    // Pluto: as the book's page turns (AcStageBits), glints trail off its edge
+    const book = stage.bits?.book;
+    if (book) {
+      const turn = (e: AnimationEvent) => {
+        if (e.animationName !== 'ac-book-page' || document.hidden) return;
+        const [ex, ey] = at((book.quad[1]![0] + book.quad[2]![0]) / 2, (book.quad[1]![1] + book.quad[2]![1]) / 2);
+        const [sx, sy] = at((book.quad[0]![0] + book.quad[3]![0]) / 2, (book.quad[0]![1] + book.quad[3]![1]) / 2);
+        const every = book.every ?? 9;
+        for (let i = 0; i < 7; i++) {
+          const u = i / 6;
+          // the edge swings over the spine: out to the left as far as it was to the right, lifting on the way
+          const x = ex + (2 * sx - ex - ex) * u;
+          const y = ey + (sy - ey) * u * 0.3 - Math.sin(u * Math.PI) * (ex - sx) * 0.55;
+          timers.push(window.setTimeout(() => brush.preset('ink.glint', x, y, 14, INK_PALETTES.pluto, { n: 4, dab: 5, vy: 8 }), (every * (0.16 + u * 0.44)) * 1000));
+        }
+      };
+      window.addEventListener('animationiteration', turn);
+      window.addEventListener('animationstart', turn);
+      unhook.push(() => (window.removeEventListener('animationiteration', turn), window.removeEventListener('animationstart', turn)));
+    }
+    if (fx?.flecks) beat(0.5, () => brush.preset('ink.glint', W * (0.05 + Math.random() * 0.9), H * (0.02 + Math.random() * 0.35), W * 0.08, INK_PALETTES[planet] ?? INK_PALETTES.moon, { n: 3, dab: 5, vy: 12 }));
     (window as unknown as { __acFx?: () => { adapt: number; avg: number } }).__acFx = () => ({ adapt, avg });
     return () => {
       cancelAnimationFrame(raf);
@@ -268,11 +376,7 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
       brush.motes(null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [brush, front, key, stage.src, planet]);
-  return (
-    <>
-      <BrushLayer ref={brush.ref} planet={planet} max={stage.fx?.ink === 'aura' || stage.fx?.ink === 'splash' ? 80 : stage.fx?.ink ? 100 : 300} zIndex={1} />
-      {(stage.fx?.ink === 'aura' || stage.fx?.ink === 'splash') && <BrushLayer ref={front.ref} planet={planet} max={32} zIndex={58} />}
-    </>
-  );
+  }, [brush, key, stage.src, planet]);
+  // the scene's own layer (sky, falls, flames…) under everything; each member's ink is on the depth-band layers (AcInkLayers)
+  return <BrushLayer ref={brush.ref} planet={planet} max={stage.fx?.ink ? 110 : 300} zIndex={1} />;
 }

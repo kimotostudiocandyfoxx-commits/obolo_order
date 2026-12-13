@@ -2,6 +2,9 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AcHomeBrush } from './AcHomeBrush';
+import { AcInkLayers } from './AcInkLayers';
+import type { InkFigureBox } from '@/lib/acHome/inkBands';
+import { AcStageBits } from './AcStageBits';
 import { AcStageFlow } from './AcStageFlow';
 import { AC_MAX_SHOWN, acPlan, coverOf, horizonY, movedSlot, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
@@ -111,11 +114,14 @@ export function AcHomeScene({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
       {stage.flow && <AcStageFlow stage={stage} flow={stage.flow} pos={cover ? [cover.f[0], cover.f[1]] : [stage.focus[0], 0.4]} />}
+      {stage.bits && cover && <AcStageBits stage={stage} cover={cover} />}
       {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
       {stage.record && cover && <AcRecord stage={stage} cover={cover} W={W} H={H} />}
       {(stage.fx || stage.motes) && cover && W > 0 && <AcHomeBrush stage={stage} cover={cover} W={W} H={H} planet={brushPlanetOf(stage)} />}
       {children}
+      {/* client 2026-12-13 (ホーム第3弾): the members' ink in their own depth (before the figures: an equal z stays under them) */}
+      {stage.fx?.ink && plan && cover && <AcInkLayers figures={inkFigures(stage, shown, slots.map((sl, i) => at(shown[i]?.id ?? '', sl)), W, H)} planet={brushPlanetOf(stage)} W={W} H={H} />}
       {plan && cover &&
         shown.map((m, i) => {
           const slot = at(m.id, slots[i]);
@@ -182,6 +188,7 @@ function AcFigure({
         className={`pointer-events-none absolute ${slot.role === 'fly' ? (inkFloat ? 'ac-moonfloat' : 'ac-float') : ''}`}
         style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-(slot.tier * 2.3 + slot.cx * 9)}s`, animationDuration: inkFloat && slot.role === 'fly' ? `${13 + slot.tier * 2}s` : `${7 + slot.tier * 1.5}s` } as CSSProperties}
         data-testid="ac-figure"
+        data-fid={m.id}
         data-dot={m.dot}
         data-role={slot.role}
         data-tier={slot.tier}
@@ -231,8 +238,24 @@ function AcFigure({
   );
 }
 
+/** each shown member's box (px) and depth, for their ink layers — the same sizes the figures are drawn at */
+function inkFigures(stage: AcStage, members: AcMember[], slots: AcSlot[], W: number, H: number): InkFigureBox[] {
+  const out: InkFigureBox[] = [];
+  members.forEach((m, i) => {
+    const sl = slots[i];
+    if (!sl || sl.role === 'portrait') return;
+    const crowd = !!stage.figures && stage.figures !== 'fullsize';
+    const pose = crowd ? null : m.persona ? (sl.role === 'fly' ? m.persona.fly ?? m.persona.stand : m.persona.stand) : null;
+    const h = sl.h * H * (crowd || pose ? 1 : 0.75);
+    const w = h * (crowd ? stage.figAspect ?? 1 : pose?.aspect ?? 0.5);
+    const top = crowd ? sl.top * H : sl.role === 'stand' ? (sl.top + sl.h) * H - h : sl.top * H + (sl.h * H - h) / 2;
+    out.push({ fid: m.id, z: sl.z, left: sl.cx * W - w / 2, top, w, h });
+  });
+  return out;
+}
+
 /** the brush palette for a stage (its painting's planet) */
-const brushPlanetOf = (stage: AcStage): BrushPlanet => (/stage\/(\w+)\.webp/.exec(stage.src)?.[1] ?? 'moon') as BrushPlanet;
+const brushPlanetOf = (stage: AcStage): BrushPlanet => (/(\w+)\.webp$/.exec(stage.src)?.[1] ?? 'moon') as BrushPlanet;
 
 /**
  * Client 2026-12-13 (月のホームのユーザーの下にイメージカラーの錬成陣 / 人が浮いてる時点で魔法なので、もっとド派手にキラキラ):
@@ -476,6 +499,7 @@ function AcCrowdFigure({
         className={`pointer-events-none absolute ${float ? 'ac-float' : 'ac-bob'}`}
         style={{ left, top, width: w, height: h, zIndex: dragging ? 95 : slot.z, animationDelay: `${-(slot.cx * 7 + slot.tier) % 5}s`, animationDuration: float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s` } as CSSProperties}
         data-testid="ac-figure"
+        data-fid={m.id}
         data-dot={m.dot}
         data-role={slot.role}
         data-tier={slot.tier}

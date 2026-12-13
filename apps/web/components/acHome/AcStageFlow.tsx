@@ -25,7 +25,7 @@ const FS = `precision mediump float;
 uniform sampler2D img;uniform sampler2D msk;
 uniform vec2 res;uniform vec2 isz;uniform vec2 pos;uniform float t;
 uniform vec2 dir;uniform float amp;uniform float per;uniform float tw;
-uniform float famp;uniform float fper;uniform float samp;uniform float sspd;
+uniform float famp;uniform float fper;uniform float samp;uniform float sspd;uniform float sw;
 float h(vec2 q){return fract(sin(dot(q,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 q){vec2 i=floor(q),f=fract(q);f=f*f*(3.-2.*f);
  return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
@@ -49,7 +49,15 @@ void main(){
   vec2 q=uv*vec2(2.2,3.3);
   float a=(n(q+t*0.006)-0.5)*1.2;
   vec2 f=vec2(dir.x*cos(a)-dir.y*sin(a),dir.x*sin(a)+dir.y*cos(a))*(0.65+0.7*n(q*1.7+11.));
-  vec4 c=two(uv,f*amp*m.r/isz,per,n(uv*vec2(5.,7.5)+3.));
+  // client 2026-12-13 (ホーム第3弾：空が動かない): a slow swirl on top — the sky's brush strokes churning in place like a
+  // Van Gogh sky: a curl of a noise field that flows on (never resets, so nothing ghosts), bounded to sw px, eased in
+  // from the first frame (t = 0 moves nothing)
+  vec2 qs=uv*vec2(2.6,3.9)+vec2(t*.11,-t*.07);float e=.02;
+  vec2 cu=vec2(n(qs+vec2(0,e))-n(qs-vec2(0,e)),-(n(qs+vec2(e,0))-n(qs-vec2(e,0))))/(2.*e);
+  vec2 qs2=uv*vec2(5.5,8.)+vec2(-t*.09,t*.13)+4.;
+  cu+=.5*vec2(n(qs2+vec2(0,e))-n(qs2-vec2(0,e)),-(n(qs2+vec2(e,0))-n(qs2-vec2(e,0))))/(2.*e);
+  vec2 swd=cu*.45*sw*smoothstep(0.,3.,t)*m.r/isz;
+  vec4 c=two(uv+swd,f*amp*m.r/isz,per,n(uv*vec2(5.,7.5)+3.));
   // the stars: small bright points on the dark sky twinkle, each on its own slow beat
   vec2 px=1.5/isz;
   float l=dot(c.rgb,vec3(.299,.587,.114));
@@ -162,6 +170,7 @@ export function AcStageFlow({ stage, pos, flow }: { stage: AcStage; pos: [number
         gl.uniform1f(U('fper'), flow.fall?.period ?? 2.4);
         gl.uniform1f(U('samp'), flow.shimmer?.amp ?? 0);
         gl.uniform1f(U('sspd'), flow.shimmer?.speed ?? 0.6);
+        gl.uniform1f(U('sw'), q.get('acswirl') === 'off' ? 0 : d.swirl ?? 18);
         gl.clearColor(0, 0, 0, 0);
         // client 2026-12-13 (カタつかない): on a slow device the painting's motion drops to a softer resolution and 20 frames a
         // second before anything stutters (the frame time is watched while it runs)
