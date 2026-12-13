@@ -1365,3 +1365,9 @@
 | 2026-12-13T00:06 | B/p8/mercury-navigator | 約29.7円 |
 | 2026-12-13T00:21 | A/p2/jupiter-ranger | 約9.5円 |
 | 2026-12-13T00:21 | B/p2/jupiter-ranger | 約11.2円 |
+| 2026-12-13T00:51 | E/p8/smile | 約3.0円 |
+| 2026-12-13T00:51 | F/p8/venus-royal | 約3.0円 |
+| 2026-12-13T00:51 | F/p7/mercury-navigator | 約3.0円 |
+| 2026-12-13T00:52 | E/p8/surprised | 約3.0円 |
+| 2026-12-13T00:52 | G/p7/mercury-navigator | 約6.1円 |
+| 2026-12-13T00:52 | G/p2/jupiter-ranger | 約6.1円 |
