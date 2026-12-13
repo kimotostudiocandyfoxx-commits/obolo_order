@@ -87,6 +87,73 @@ def write(name, items, max_yen):
     print(name, len(items), 'items')
 
 
+
+# ---------------- round 2: swaps on the hairless bodies ----------------
+# head ellipses (cx, cy, rx, ry, neck half-width, neck bottom): the hairless edits keep the original geometry; the front
+# body is measured by hand after it is painted (H6 below is filled in then)
+H6 = {'c09-f-hairless': H['c09-f'], 'c03-f-hairless': H['c03-f'], 'c04-m-hairless': H['c04-m']}
+PLAN6 = {p: [('c09-f-hairless', 'r'), ('c03-f-hairless', 'f')] for p in WOMEN}
+PLAN6.update({p: [('c04-m-hairless', 'r'), ('c04-m-front', 'f')] for p in MEN})
+
+
+def body_path(b):
+    return f'{C}/out/body/{b}.jpg'
+
+
+def crop6(b):
+    cx, cy, rx, ry, _, _ = H6[b]
+    side = int(rx * 2 * 2.1)
+    x0, y0 = cx - side // 2, cy - int(side * 0.42)
+    im = Image.open(body_path(b)).convert('RGB')
+    im.crop((x0, y0, x0 + side, y0 + side)).resize((1024, 1024), Image.LANCZOS).save(f'{C}/crops/{b}.png')
+    json.dump({'box': [x0, y0, x0 + side, y0 + side], 'size': list(im.size)}, open(f'{C}/crops/{b}.json', 'w'))
+    # the paste mask: head ellipse + neck (as concepts4), a little wider so the member's own hair volume fits
+    cx, cy, rx, ry, nw, nb = H6[b]
+    m = Image.new('L', im.size, 0)
+    d = ImageDraw.Draw(m)
+    d.ellipse([cx - rx * 1.12, cy - ry * 1.08, cx + rx * 1.12, cy + ry * 1.02], fill=255)
+    d.rectangle([cx - nw, cy + ry * 0.6, cx + nw, nb], fill=255)
+    m.filter(ImageFilter.GaussianBlur(4)).point(lambda v: 255 if v > 127 else 0).save(f'{C}/crops/{b}.mask.png')
+
+
+def canon_of(p, ang):
+    if ang == 'r' or p in ('p6', 'p8'):
+        return f'{C}/out/canon/{p}-{ang}.jpg'
+    return f'{C5}/out/canon/{p}-gpt.jpg'
+
+
+def swap_prompt6(p, ang):
+    return ('Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the '
+            'face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD '
+            'pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person '
+            f'already painted in this style, {ANGLE[ang]} — match the FOURTH picture\'s face and its angle. '
+            f'The person is {DESC[p]}. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly '
+            'recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only '
+            'inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on '
+            'the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) '
+            'and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the '
+            f'same light direction, and paint in {STYLE} — simplified painted planes on the face, not a realistic '
+            'photographic face — so head and body are one painting with no seam.')
+
+
+def swap6_items(tries=1):
+    out = []
+    for p, plan in PLAN6.items():
+        for b, ang in plan:
+            refs = [f'{C}/crops/{b}.png', f'{PEOPLE}/{WHO[p]}.jpg', f'{C4}/refs/{p}-face.jpg', canon_of(p, ang)]
+            for t in range(tries):
+                out.append({'id': f'swap/{b}-{p}' + (f'-{t + 1}' if t else ''), 'model': 'bytedance:seedream@5.0-pro',
+                            'w': 1024, 'h': 1024, 'size': [1024, 1024], 'always': False, 'refs': refs,
+                            'prompt': swap_prompt6(p, ang)})
+    return out
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'r1':
         write('r1', body_items() + canon_items(), 230)
+    elif sys.argv[1] == 'swap':
+        __import__('os').makedirs(f'{C}/crops', exist_ok=True)
+        for b in H6:
+            crop6(b)
+        write('r2', swap6_items(), 170)
+

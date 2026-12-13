@@ -193,7 +193,8 @@ def run_soft(comp_path, mask_path, out_path, variant):
     k = keep[..., None]
     face = feat * k + planes * (1 - k)
     strength = 0.85 if variant == 'v4' else 1.0
-    soft = np.clip(cv2.GaussianBlur(mb.astype(np.float32), (0, 0), 3 * sc) * 1.15, 0, 1)[..., None] * strength
+    er = cv2.erode(mb, np.ones((3, 3), np.uint8), iterations=max(1, int(3 * sc)))
+    soft = np.clip(cv2.GaussianBlur(er.astype(np.float32), (0, 0), 6 * sc) * 1.25, 0, 1)[..., None] * strength
     box = box * (1 - soft) + face * soft
     img[by0:by1, bx0:bx1] = box
     cv2.imwrite(out_path, (np.clip(img, 0, 1) * 255).round().astype(np.uint8))
