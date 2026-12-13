@@ -1,7 +1,7 @@
 'use client';
 
 import { batiLineVoiceOf } from '@/lib/onboarding/batiLine';
-import { isActiveMember, JOURNEY_DONE, LAP2_DONE, lap2Done, lap2OpensAt } from '@obolo/shared';
+import { isActiveMember, JOURNEY_DONE, LAP2_DONE, lap2Done, lap2OpensAt, isCosmosAfter } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
 import { knownSealsOn, solvedSealsOn, stampsOn } from '@/components/onboarding/StoryExtras';
@@ -51,7 +51,8 @@ export function Lap2Story({ onLeave }: { onLeave: () => void }) {
     if (waiting) onLeave();
   }, [waiting, onLeave]);
 
-  if (!me || !isActiveMember(me) || chapter >= LAP2_DONE || waiting) return null;
+  // 〔コスモス後〕: no story at all (client 2026-12-13)
+  if (!me || !isActiveMember(me) || chapter >= LAP2_DONE || waiting || isCosmosAfter(me.story)) return null;
   return (
     <StoryPlayer
       key={chapter}

@@ -1,6 +1,6 @@
 'use client';
 
-import { JOURNEY_DONE, type HalfScene, halfOpenFor } from '@obolo/shared';
+import { JOURNEY_DONE, type HalfScene, halfOpenFor, isCosmosAfter } from '@obolo/shared';
 import { useRouter } from 'next/navigation';
 import { useCallback, useMemo, useState } from 'react';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
@@ -48,7 +48,8 @@ export function HalfStory({ scene }: { scene: HalfScene }) {
   if (!me) return null;
   // client 2026-12-11: hidden for the members until the 半月編 is finished
   const open = halfOpenFor(me, process.env.NEXT_PUBLIC_HALF_OPEN);
-  if (!steps || !open)
+  // 〔コスモス後〕 (client 2026-12-13): no story at all — the page only offers the way back
+  if (!steps || !open || isCosmosAfter(me.story))
     return (
       <div className="flex min-h-[100dvh] flex-col items-center justify-center gap-4 px-6 text-center text-[#e7ecff]" data-testid="half-not-yet">
         <p className="text-sm tracking-[0.2em]">この魔法は、まだ準備中です</p>

@@ -273,10 +273,29 @@ const CHAPTER_FLAGS: Record<number, Record<string, string>> = {
   8: { 'd8.f_m_fast_done': 'true', 'd8.f_m_pluto_done': 'true', 'd8.f_m_neptune_done': 'true', 'd8.f_m_uranus_done': 'true' },
 };
 
+/**
+ * 〔コスモス後〕 (client 2026-12-13): the base the client builds on before the story is re-cut — every finished part at its
+ * newest and on, and NO story at all (no scene ever starts: firstVisit, the days after joining, the 半月編's scenes …).
+ * The tester's 〔コスモス後〕 writes this key; the screens read it with isCosmosAfter. Kept in the story (sys.*), so it shows
+ * on Me and the server can read it too; 〔最初から〕 / any 〔N章〕 clears it (they start from a clean account).
+ */
+export const COSMOS_AFTER_KEY = 'sys.cosmos';
+export function isCosmosAfter(story: Record<string, string> | null | undefined): boolean {
+  return story?.[COSMOS_AFTER_KEY] === 'true';
+}
+/** what 〔コスモス後〕 adds on top of the chapters' flags: the marker, the three first visits seen, the pouch on (shared/pouch.ts POUCH_SWITCH_KEY) */
+const COSMOS_AFTER_FLAGS: Record<string, string> = {
+  [COSMOS_AFTER_KEY]: 'true',
+  'sys.f_m_pluto_firstvisit_seen': 'true',
+  'sys.f_m_neptune_firstvisit_seen': 'true',
+  'sys.f_m_uranus_firstvisit_seen': 'true',
+  'sys.pouch': '1',
+};
+
 export function chapterSeed(n: number | 'cosmos'): ChapterSeed {
   const upTo = n === 'cosmos' ? CHAPTER_COUNT + 1 : n;
   const flags = Object.assign({}, ...Object.entries(CHAPTER_FLAGS).filter(([k]) => Number(k) < upTo).map(([, v]) => v)) as Record<string, string>;
-  if (n === 'cosmos') return { journeyDay: JOURNEY_DONE, ordered: true, bati: true, bati2: true, halfStep: HALF_STEPS, rank: 'half', flags };
+  if (n === 'cosmos') return { journeyDay: JOURNEY_DONE, ordered: true, bati: true, bati2: true, halfStep: HALF_STEPS, rank: 'half', flags: { ...flags, ...COSMOS_AFTER_FLAGS } };
   if (n <= 8) return { journeyDay: journeyDayOfChapter(n), ordered: false, bati: n >= 3, bati2: false, halfStep: 0, rank: null, flags };
   // 9 … 16: an Obolo Order of the day after the Eclipse; chapter 9 starts before {bati2}'s birth, 10 … 16 after it
   return { journeyDay: JOURNEY_DONE, ordered: true, bati: true, bati2: n > 9, halfStep: Math.min(n - 9, HALF_STEPS), rank: null, flags };

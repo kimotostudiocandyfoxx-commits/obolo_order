@@ -1,8 +1,9 @@
 'use client';
 
-import type { Me } from '@obolo/shared';
+import { isCosmosAfter, type Me } from '@obolo/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError, getApi, tokenStore } from './api';
+import { setCosmosAfterHere } from './cosmosAfter';
 import { setBati2Voice, setBatiVoiceEgg } from './story/lineVoice';
 
 type Status = 'loading' | 'guest' | 'authed';
@@ -54,6 +55,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     setBati2Voice(bati2Voice ?? null);
   }, [bati2Voice]);
+
+  // 〔コスモス後〕 (client 2026-12-13): remembered on this browser, so the switches that live in the browser (Mars film mode)
+  // turn on with it — lib/cosmosAfter.ts
+  const cosmos = isCosmosAfter(me?.story);
+  useEffect(() => {
+    if (me) setCosmosAfterHere(cosmos);
+  }, [me, cosmos]);
 
   const signIn = useCallback((token: string, u: Me) => {
     tokenStore.set(token);

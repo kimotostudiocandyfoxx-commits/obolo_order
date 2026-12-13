@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { coverBox, depthOf, heroPace, marsFilmOn, marsLoopMove, mixGrade, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, trafficTurn, ufo3dOn, UFO3D_TINTS } from './marsFilm';
 
 describe('marsFilmOn', () => {
+  it('is on in 〔コスモス後〕 unless the link or this browser says off (client 2026-12-13)', () => {
+    expect(marsFilmOn('', null, undefined, true)).toBe(true);
+    expect(marsFilmOn('', '0', undefined, true)).toBe(false);
+    expect(marsFilmOn('?marsfilm=0', null, undefined, true)).toBe(false);
+    expect(marsFilmOn('', null, undefined, false)).toBe(false);
+  });
   it('is off by default (production)', () => {
     expect(marsFilmOn('', null, undefined)).toBe(false);
     expect(marsFilmOn('?x=1', null, '')).toBe(false);

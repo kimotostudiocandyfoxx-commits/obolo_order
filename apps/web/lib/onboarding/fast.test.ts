@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { FAST_FORWARD_PLANETS, journeyStraightOn, JOURNEY_PAYMENT, nextJourneyDay, SKIPPED_DAYS } from '@obolo/shared';
+import { chapterSeed, FAST_FORWARD_PLANETS, journeyStraightOn, JOURNEY_PAYMENT, nextJourneyDay, SKIPPED_DAYS } from '@obolo/shared';
 import { DAY8_FAST, FAST_DAYS, FAST_DONE_FLAGS, fastSeconds, fastTimeline } from './fast';
 import { FIRST_VISITS, firstVisitDue, firstVisitKey, firstVisitStoryKey } from './firstVisit';
 import { STORIES } from './stories';
@@ -102,6 +102,12 @@ describe('M-R460: the three planets’ scenes are their first visits after joini
     expect(firstVisitDue('pluto', { ordered: true, story: { 'd10.f_m_fast_done': 'true' } })).toBe(true);
     expect(firstVisitDue('pluto', { ordered: false, story: fast })).toBe(false);
     expect(firstVisitDue('pluto', { ordered: true, story: { ...fast, [firstVisitStoryKey('pluto')]: 'true' } })).toBe(false);
+    // 〔コスモス後〕 (client 2026-12-13): no story at all — the seed's flags, and the marker alone
+    const cosmos = chapterSeed('cosmos').flags;
+    for (const p of ['pluto', 'neptune', 'uranus'] as const) {
+      expect(firstVisitDue(p, { ordered: true, story: cosmos })).toBe(false);
+      expect(firstVisitDue(p, { ordered: true, story: { ...fast, 'sys.cosmos': 'true' } })).toBe(false);
+    }
     // joined before the fast-forward: the old days 8–10 (or LAP2) already played the planets' scenes
     expect(firstVisitDue('pluto', { ordered: true, story: {} })).toBe(false);
     expect(firstVisitDue('pluto', { ordered: true, story: { 'd8.f_m_pluto_done': 'true' } })).toBe(false);

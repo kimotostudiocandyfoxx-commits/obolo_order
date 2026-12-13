@@ -1,6 +1,6 @@
 'use client';
 
-import { isActiveMember, JOURNEY_DONE } from '@obolo/shared';
+import { isActiveMember, JOURNEY_DONE, isCosmosAfter } from '@obolo/shared';
 import { useCallback, useMemo, useState } from 'react';
 import { StoryPlayer, type StoryProgress } from '@/components/onboarding/StoryPlayer';
 import { knownSealsOn, solvedSealsOn, stampsOn } from '@/components/onboarding/StoryExtras';
@@ -44,7 +44,8 @@ export function FirstVisitStory({ planet }: { planet: FirstVisitPlanet }) {
   const k = me ? key(me.id, planet) : '';
   const initial = useMemo<StoryProgress>(() => (k ? load(k) : null) ?? { i: 0, name: me?.displayName ?? '', answers: {} }, [k, me?.displayName]);
   const onProgress = useCallback((p: StoryProgress) => k && save(k, p), [k]);
-  if (!me || !due || gone) return null;
+  // 〔コスモス後〕: no story at all (client 2026-12-13)
+  if (!me || !due || gone || isCosmosAfter(me.story)) return null;
   return (
     <div className="fixed inset-0 z-50" data-testid="first-visit">
       <StoryPlayer

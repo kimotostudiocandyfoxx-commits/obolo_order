@@ -1,3 +1,4 @@
+import { cosmosAfterHere } from '@/lib/cosmosAfter';
 /**
  * 火星の「映画みたい」ためし (client 2026-12-12): the drive-in show and the UFO chase drawn as one painted key-art
  * scene each — a slow camera push, a cinemagraph loop, light passes, film cuts in and out, quiet glass-and-gold
@@ -46,12 +47,14 @@ export const MARS_FILM_SPOTS: { drive: readonly (readonly [number, number, numbe
 export const MARS_FILM_SIZE = { drive: [1024, 1536], driveWide: [1536, 1024], chase: [1024, 1536], chaseWide: [1536, 1024] } as const;
 
 /** on or off: the link (?marsfilm=1/0, kept for this browser), then this browser's toggle, then the build's default */
-export function marsFilmOn(search?: string, stored?: string | null, env?: string): boolean {
+export function marsFilmOn(search?: string, stored?: string | null, env?: string, cosmosAfter = false): boolean {
   const q = search ? new URLSearchParams(search).get('marsfilm') : null;
   if (q === '1' || q === 'on') return true;
   if (q === '0' || q === 'off') return false;
   if (stored === '1') return true;
   if (stored === '0') return false;
+  // 〔コスモス後〕 (client 2026-12-13): every finished part on — the film mode too, unless this browser switched it off
+  if (cosmosAfter) return true;
   return env === 'on' || env === '1';
 }
 
@@ -65,7 +68,7 @@ export function isMarsFilm(): boolean {
   } catch {
     // blocked storage: the link and the build decide
   }
-  return marsFilmOn(window.location.search, stored, process.env.NEXT_PUBLIC_MARS_FILM);
+  return marsFilmOn(window.location.search, stored, process.env.NEXT_PUBLIC_MARS_FILM, cosmosAfterHere());
 }
 
 export function setMarsFilm(on: boolean): void {

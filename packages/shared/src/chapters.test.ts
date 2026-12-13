@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAPTERS, CHAPTER_COUNT, chapterOf, chapterOfJourneyDay, chapterSeed, opensBefore, sceneChapter } from './chapters';
+import { CHAPTERS, CHAPTER_COUNT, chapterOf, chapterOfJourneyDay, chapterSeed, COSMOS_AFTER_KEY, isCosmosAfter, opensBefore, sceneChapter } from './chapters';
 import { HALF_SCENES, HALF_STEPS } from './halfMoon';
 import { JOURNEY_DONE } from './journey';
 
@@ -47,6 +47,16 @@ describe('the 24 chapters (client 2026-12-11)', () => {
     expect(chapterSeed(9)).toMatchObject({ journeyDay: JOURNEY_DONE, ordered: true, bati2: false, halfStep: 0 });
     expect(chapterSeed(12)).toMatchObject({ bati2: true, halfStep: 3 });
     expect(chapterSeed('cosmos')).toMatchObject({ ordered: true, bati2: true, halfStep: HALF_STEPS, rank: 'half' });
+  });
+
+  it('〔コスモス後〕 (client 2026-12-13): marked, no first visits left to play, the pouch on; no chapter carries the mark', () => {
+    const f = chapterSeed('cosmos').flags;
+    expect(isCosmosAfter(f)).toBe(true);
+    expect(f[COSMOS_AFTER_KEY]).toBe('true');
+    for (const p of ['pluto', 'neptune', 'uranus']) expect(f[`sys.f_m_${p}_firstvisit_seen`]).toBe('true');
+    expect(f['sys.pouch']).toBe('1');
+    for (let n = 1; n <= 16; n++) expect(isCosmosAfter(chapterSeed(n).flags)).toBe(false);
+    expect(isCosmosAfter(undefined)).toBe(false);
   });
 
   it('lists what is open before a chapter', () => {

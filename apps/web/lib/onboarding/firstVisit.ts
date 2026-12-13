@@ -1,3 +1,4 @@
+import { isCosmosAfter } from '@obolo/shared';
 import type { Step } from './script';
 import { chat, liftOff, say, set, toMoon } from './days456Kit';
 
@@ -34,6 +35,8 @@ function playedOldDay(planet: FirstVisitPlanet, story: Record<string, string> | 
 
 /** is the first visit still to be played for this member (an Obolo Order whose first trip was the fast-forward, not seen yet) */
 export function firstVisitDue(planet: FirstVisitPlanet, m: { ordered: boolean; story?: Record<string, string> | null }): boolean {
+  // 〔コスモス後〕 (client 2026-12-13): no story at all
+  if (isCosmosAfter(m.story)) return false;
   return m.ordered && passedFastForward(m.story) && !playedOldDay(planet, m.story) && m.story?.[firstVisitStoryKey(planet)] !== 'true';
 }
 
