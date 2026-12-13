@@ -171,7 +171,7 @@ export class BrushField {
         vy: -dy * 0.6,
         keep: 0.2,
         rot: ang,
-        size: Math.min(220, 60 + d * 3),
+        size: Math.min(260, 90 + d * 3),
         alpha: 0.85,
         fadeIn: 0.04,
         fadeOut: 0.45,
@@ -208,7 +208,7 @@ export class BrushField {
           keep: 0.15,
           rot: this.r(-0.4, 0.4),
           vr: still ? 0 : this.r(-1.5, 1.5),
-          size: star ? this.r(16, 30) : this.r(6, 14),
+          size: star ? this.r(22, 40) : this.r(10, 20),
           alpha: 1,
           fadeIn: 0.05,
           fadeOut: 0.5,
@@ -383,8 +383,8 @@ export class BrushField {
           y: this.r(0, this.h),
           vx: Math.cos(o.dir) * sp + this.r(-6, 6),
           vy: Math.sin(o.dir) * sp + this.r(-6, 6),
-          size: this.r(4, 12),
-          alpha: this.r(0.35, 0.8),
+          size: this.r(10, 24),
+          alpha: this.r(0.6, 1),
           fadeIn: 0.8,
           fadeOut: 1,
           life: this.r(2.2, 4),
@@ -401,20 +401,23 @@ export class BrushField {
         if (!f) break;
         // out from the vanishing point, starting a little away from it, faster and longer the further out
         const a = this.r(0, Math.PI * 2);
-        const r0 = this.r(0.12, 0.35) * Math.max(this.w, this.h);
+        const r0 = this.r(0.06, 0.22) * Math.max(this.w, this.h);
         const sp = this.r(260, 520);
+        // two kinds, like the MISAKO stills: warm light strokes (added light) and cool shade strokes (painted over)
+        const dark = this.rnd() < 0.35;
         this.add({
-          ...this.base(f, this.rnd() < 0.25 ? this.palette.glow : this.palette.light),
+          ...this.base(f, dark ? this.palette.shade : this.rnd() < 0.4 ? this.palette.glow : this.palette.light),
           x: o.vanish.x + Math.cos(a) * r0,
           y: o.vanish.y + Math.sin(a) * r0,
           vx: Math.cos(a) * sp,
           vy: Math.sin(a) * sp,
           keep: 1.6,
           rot: a,
-          size: this.r(40, 90),
+          size: this.r(70, 150),
           stretch: 0.6,
           vStretch: 2.4,
-          alpha: this.r(0.35, 0.7),
+          alpha: dark ? this.r(0.35, 0.6) : this.r(0.6, 0.95),
+          comp: dark ? 'source-over' : 'lighter',
           fadeIn: 0.12,
           fadeOut: 0.35,
           life: this.r(0.55, 0.9),

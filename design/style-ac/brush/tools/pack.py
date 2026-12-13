@@ -26,11 +26,36 @@ KIND = {'bold-long': 'bold', 'bold-mid': 'mid', 'thin': 'thin', 'dry': 'dry', 'g
         # the three moods (client 2026-12-13): 神秘的 / 魔法的 / 神々しい
         'smoke': 'smoke', 'rune': 'rune', 'spiral': 'spiral', 'glyph': 'glyph', 'burst': 'burst', 'ray': 'ray', 'halo': 'halo', 'feather': 'feather'}
 # the longest side a sprite keeps (CSS draws them smaller; 2× for sharp phones)
-MAXSIDE = {'sweep': 1024, 'bold': 640, 'trail': 640, 'bloom': 512, 'knife': 512, 'dry': 512, 'mid': 512, 'thin': 512, 'rim': 512,
-           'glitter': 128, 'mote': 128, 'star': 160,
-           'smoke': 512, 'rune': 192, 'spiral': 512, 'glyph': 640, 'burst': 384, 'ray': 768, 'halo': 512, 'feather': 256}
+MAXSIDE = {'sweep': 768, 'bold': 400, 'trail': 400, 'bloom': 320, 'knife': 320, 'dry': 320, 'mid': 288, 'thin': 288, 'rim': 288,
+           'glitter': 64, 'mote': 72, 'star': 96,
+           'smoke': 320, 'rune': 96, 'spiral': 320, 'glyph': 448, 'burst': 224, 'ray': 448, 'halo': 320, 'feather': 160}
 # how far apart broken bits of one stroke may be and still count as one (px at the painted size)
 JOIN = {'glitter': 3, 'mote': 4, 'star': 6, 'sweep': 40, 'dry': 26, 'trail': 26, 'smoke': 24, 'rune': 10, 'glyph': 30, 'burst': 18, 'feather': 10, 'spiral': 22}
+
+
+# strokes painted on a slant are turned level (their length along +x), so code's rotation means the stroke's direction
+LEVEL = {'bold', 'mid', 'thin', 'dry', 'sweep', 'trail', 'ray', 'knife'}
+
+
+def level(im):
+    a = np.array(im)[..., 3].astype(np.float64)
+    ys, xs = np.nonzero(a > 40)
+    if len(xs) < 50:
+        return im
+    w = a[ys, xs]
+    mx, my = np.average(xs, weights=w), np.average(ys, weights=w)
+    cov = np.cov(np.vstack([xs - mx, ys - my]), aweights=w)
+    vals, vecs = np.linalg.eigh(cov)
+    vx, vy = vecs[:, 1]
+    ang = np.degrees(np.arctan2(vy, vx))
+    # keep the head (heavier end) where it was: never flip by more than 90 degrees
+    if ang > 90:
+        ang -= 180
+    if ang < -90:
+        ang += 180
+    out = im.rotate(ang, resample=Image.BICUBIC, expand=True)
+    bb = out.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()
+    return out.crop(bb) if bb else out
 
 
 def whiten(rgba):
@@ -71,6 +96,8 @@ def cut(name):
         keep = ndimage.binary_dilation((lab[y0:y1, x0:x1] == i), iterations=2)
         crop[..., 3] = np.where(keep, crop[..., 3], 0)
         spr = Image.fromarray(whiten(crop), 'RGBA')
+        if kind in LEVEL:
+            spr = level(spr)
         m = MAXSIDE[kind]
         if max(spr.size) > m:
             s = m / max(spr.size)
@@ -121,7 +148,7 @@ def main():
         bb = sh.getbbox() or (0, 0, 1, 1)
         sh = sh.crop((0, 0, SHEET, min(SHEET, bb[3] + 2)))
         fn = f'brush-{i}.webp'
-        sh.save(os.path.join(PUB, fn), 'WEBP', quality=86, method=6)
+        sh.save(os.path.join(PUB, fn), 'WEBP', quality=74, method=6, alpha_quality=72)
         out.append({'src': fn, 'w': sh.width, 'h': sh.height})
     manifest = {'version': 1, 'sheets': out, 'frames': frames, 'canvas': 'canvas.webp'}
     can = os.path.join(SRC, 'canvas.jpg')

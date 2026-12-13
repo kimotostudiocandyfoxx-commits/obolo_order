@@ -33,9 +33,9 @@ export default function Page() {
 
   useEffect(() => {
     const r = box.current?.getBoundingClientRect();
-    brush.streaks(streaks && r ? { vanish: { x: r.width / 2, y: r.height * 0.42 }, rate: 9 } : null);
+    brush.streaks(streaks && r ? { vanish: { x: r.width / 2, y: r.height * 0.42 }, rate: 16 } : null);
   }, [streaks, brush, scene]);
-  useEffect(() => brush.motes(motes ? { dir: -Math.PI / 2 - 0.5, rate: 6, speed: 26 } : null), [motes, brush, scene]);
+  useEffect(() => brush.motes(motes ? { dir: -Math.PI / 2 - 0.5, rate: 9, speed: 26 } : null), [motes, brush, scene]);
 
   // the mover: a ムーフォー weaving across the screen, leaving its painted trail
   useEffect(() => {
@@ -72,7 +72,7 @@ export default function Page() {
     brush.preset(name, x, y, size);
   };
   const doGlitter = () => {
-    const [x, y] = at(0.82, 0.86);
+    const [x, y] = at(0.5, 0.62);
     brush.glitter(x, y, 16);
   };
 
