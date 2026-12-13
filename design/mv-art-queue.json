@@ -79340,21 +79340,6 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the navy plaid skirts of the running schoolgirls: every skirt is longer and modest, reaching down to their knees (knee-length pleated skirts), no thighs visible. Everything else, including the woman in the middle, stays identical. No text, no letters, no numbers, no logos, no watermark."
     },
     {
-      "id": "mikiemv/ac/raw/op-hw2-28-run4-k",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/op-hw2-28-run4.jpg"
-      ],
-      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the navy plaid skirts of the running schoolgirls: every skirt is longer and modest, reaching down to their knees (knee-length pleated skirts), no thighs visible. Everything else, including the woman in the middle, stays identical. No text, no letters, no numbers, no logos, no watermark."
-    },
-    {
       "id": "mikiemv/ac/raw/op-hw2-02-car-n",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -79565,17 +79550,46 @@
         1024
       ],
       "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+        "design/mv-art/out/mikiemv/d/ch-mikie-face.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The scene: An epic, vast landscape at golden sunrise, seen with an ultra-wide lens from a low camera far away: a long straight road runs over wide gentle fields to a distant ridge on the horizon under a huge glowing sky. On the far HORIZON LINE a giant crowd of hundreds of people is cresting the ridge and pouring over it like a wave, tiny silhouettes against the sunrise, spreading across the whole width of the horizon and filling the road and the fields as they come slowly toward us. Far ahead of them, alone in the middle of the road at MID-DISTANCE (small in the frame, about one fifth of the frame height, full body, clearly readable), Mikie walks calmly and slowly toward the camera, leading them. Long shadows reach toward us, dust and petals glowing in the light, the sun bursting behind the ridge. Mikie wears a navy blazer over a pink blouse, a sparkling necklace and a knee-length floral skirt. Her face follows the face reference, her gear the model sheet.  MIKIE (the woman in the round black sunglasses), wherever she or her arms/legs are visible: ROUND BLACK SUNGLASSES, her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm a single chrome J-hook on a gunmetal cuff, NO human hands; her RIGHT lower leg a silver spiral DRILL, her LEFT leg a navy sock and white sneaker. Mikie keeps relaxed shoulders, her WHOLE HEAD is always in frame, never cropped. Every skirt is knee-length; low camera angles are taken from far enough away that they look across at the people, never up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border.",
+      "id": "mikiemv/ac/raw/op-hw2-35-horizon-b",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-28-run4-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-28-run4.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the navy plaid skirts of the four running schoolgirls: every skirt is longer and modest, reaching down to their knees (knee-length pleated skirts), no thighs visible. Everything else, including the woman in the middle, stays identical. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/op-hw2-35-horizon-b",
+    "mikiemv/ac/raw/op-hw2-28-run4-k"
+  ],
   "only": [
-    "mikiemv/ac/raw/op-hw2-party-b-k",
-    "mikiemv/ac/raw/op-hw2-14-leap-k",
-    "mikiemv/ac/raw/op-hw2-16-party-in",
-    "mikiemv/ac/raw/op-hw2-19-monday",
-    "mikiemv/ac/raw/op-hw2-26-run2",
-    "mikiemv/ac/raw/op-hw2-28-run4",
-    "mikiemv/ac/raw/op-hw2-35-horizon",
-    "mikiemv/ac/raw/op-hw2-38-lead"
+    "mikiemv/ac/raw/op-hw2-35-horizon-b",
+    "mikiemv/ac/raw/op-hw2-28-run4-k"
   ]
 }
