@@ -119,6 +119,7 @@ import { ChatPosesService } from './look/chat-poses.service';
 import { ChatPosesController } from './look/chat-poses.controller';
 import { MarsRiderService } from './look/mars-rider.service';
 import { AcPersonaService } from './look/ac-persona.service';
+import { Persona7Service } from './look/persona7.service';
 import { MercuryShipService } from './look/mercury-ship.service';
 import { BatiMemoryService } from './look/memory.service';
 import { UsersController } from './users/users.controller';
@@ -275,6 +276,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     MercuryShipService,
     MarsRiderService,
     AcPersonaService,
+    Persona7Service,
     BatiMemoryService,
     BillingService,
     PayService,

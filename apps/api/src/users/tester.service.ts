@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   AC_PERSONA_SWITCH_KEY,
   BATI_AC_KEY,
+  P7_SWITCH_KEY,
   JOURNEY_DONE,
   JOURNEY_PAYMENT,
   LAP2_DONE,
@@ -122,6 +123,17 @@ export class TesterService {
     const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
     if (on) j[BATI_AC_KEY] = '1';
     else delete j[BATI_AC_KEY];
+    const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
+  }
+
+  /** client 2026-12-13 〔新しいペルソナ〕 (persona v7): this tester's own Day 2 personas from their face (sys.persona7) */
+  async persona7(userId: string, on: boolean): Promise<Me> {
+    const u = await this.guard(userId);
+    this.note(userId, 'persona7', on ? 'on' : 'off');
+    const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
+    if (on) j[P7_SWITCH_KEY] = '1';
+    else delete j[P7_SWITCH_KEY];
     const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return toMe(nu);
   }

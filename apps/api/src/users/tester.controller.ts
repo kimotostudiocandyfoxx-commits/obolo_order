@@ -62,6 +62,14 @@ export class TesterController {
     return this.tester.batiAc(userId, parseBody(TesterBatiAcBody, body).on);
   }
 
+  /** client 2026-12-13 〔新しいペルソナ〕: { on } — this tester's own persona v7 at the Day 2 profile step */
+  @Post('persona7')
+  @HttpCode(200)
+  async persona7(@UserId() userId: string, @Body() body: unknown) {
+    await this.tester.guard(userId);
+    return this.tester.persona7(userId, parseBody(TesterBatiAcBody, body).on);
+  }
+
   /** client 2026-12-12 〔ACペルソナ〕: { on, again? } — this tester's own AC persona (painted for the look worn now) */
   @Post('ac-persona')
   @HttpCode(200)

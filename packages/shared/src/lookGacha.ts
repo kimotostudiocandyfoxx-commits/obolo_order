@@ -153,12 +153,15 @@ export const LookGachaBody = z.object({
   animal: z.enum(LOOK_ANIMAL_IDS).optional(),
   /** v3 (the head-ratio comparison): the figure's proportion; missing: LOOK_V3_BODY_DEFAULT (4.5 heads) */
   body: z.enum(LOOK_BODIES as unknown as [string, ...string[]]).optional(),
+  /** client 2026-12-13 (persona v7): which set of 8 bodies (かっこいい系 / きれい系); missing: from the photo's look */
+  set: z.enum(['cool', 'pretty']).optional(),
 });
 export type LookGachaBody = z.infer<typeof LookGachaBody>;
 
 /** the own-look gacha's generation (the API's LOOK_GEN): v3 asks for the animal before the planet */
 /** 'ac' (client 2026-12-12): the AC persona types, with the persona on for the member (acPersona.ts) */
-export type LookGen = 'v1' | 'v2' | 'v3' | 'v1plus' | 'ac';
+/** 'p7' (client 2026-12-13): the persona v7 — the member's face on our painted bodies (persona7.ts) */
+export type LookGen = 'v1' | 'v2' | 'v3' | 'v1plus' | 'ac' | 'p7';
 
 export interface LookGachaCandidate {
   /** the stored cut-out (POST /me/look/steps/base takes it) */
@@ -176,6 +179,8 @@ export interface LookGachaResult {
   pulls: number;
   /** client 2026-12-08: which generation painted it ('v2'/'v3': the screen may offer the lean chips and the tweaks) */
   gen?: LookGen;
+  /** 'p7': the set the 8 were made in (the toggle shows it) */
+  set?: 'cool' | 'pretty';
 }
 
 /** the pulls counted on the account (onboardingJson[LOOK_GACHA_KEY]) */

@@ -96,6 +96,7 @@ export * from './mercuryLayer';
 export * from './mercuryLayerCompose';
 export * from './marsRider';
 export * from './acPersona';
+export * from './persona7';
 export * from './planetRooms';
 export * from './batiAssist';
 export * from './halfMoon';

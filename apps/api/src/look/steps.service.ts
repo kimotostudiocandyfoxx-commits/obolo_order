@@ -28,6 +28,7 @@ import {
   type LookStepState,
   type LookStepWho,
   type Me,
+  type P7Set,
 } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
@@ -38,6 +39,7 @@ import { users } from '../db/schema';
 import { AppConfig, CONFIG } from '../config';
 import { LLM, LOOK_GACHA_IMAGES, LOOK_STEP_IMAGES } from '../infra/tokens';
 import { SkinFilter } from '../media/skin';
+import { Persona7Service } from './persona7.service';
 import { chooseKey, KEY_WORDS, onKey, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
 import { activeMember, isTester } from '../users/tester';
@@ -121,6 +123,8 @@ export class LookStepsService {
     @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
     /** client 2026-12-12 (AC art, step 3): the AC persona's gacha (generation 'ac', behind its switch) */
     @Optional() private readonly personas?: AcPersonaService,
+    /** client 2026-12-13 (persona v7): the member's face on our painted bodies (generation 'p7', behind its switch) */
+    @Optional() private readonly p7?: Persona7Service,
   ) {
     // client 2026-12-01: the local skin filter on the gacha's looks (none in the tests: no config)
     this.skin = cfg && cfg.LOOK_SKIN_FILTER !== 'off' ? new SkinFilter(cfg.LOOK_SKIN_MODEL_URL || undefined) : null;
@@ -168,6 +172,7 @@ export class LookStepsService {
   }
   /** client 2026-12-12: the member's own — 'ac' while their AC persona is on */
   async gachaGenOf(userId: string): Promise<LookGen> {
+    if (this.p7?.on(await this.user(userId).catch(() => null))) return 'p7';
     if (this.personas && this.personas.gachaOn(await this.user(userId).catch(() => null))) return 'ac';
     return this.gachaGen();
   }
@@ -286,6 +291,19 @@ export class LookStepsService {
     }
     const refs: GeneratedImage[] = body.photo ? [{ data: Buffer.from(body.photo.data, 'base64'), mime: body.photo.mime }] : [];
     const painter = this.gachaPainter ?? this.painter;
+    // client 2026-12-13 (persona v7): the set's 8 bodies with the member's face (a photo is needed: no face, no persona)
+    if (refs.length && this.p7?.on(u)) {
+      const t0p = Date.now();
+      const r = await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, () => this.p7!.pull(userId, origin, refs[0], body.set as P7Set | undefined, onLook));
+      this.log.log(`look gacha p7 of ${userId} (${r.set}): ${r.candidates.length} (${r.fresh} new) in ${((Date.now() - t0p) / 1000).toFixed(1)} s`);
+      if (!r.candidates.length) return { candidates: [], pulls, gen: 'p7', set: r.set };
+      // a pull that only showed the personas already made is not counted
+      const cur = await this.user(userId);
+      const j: Record<string, string> = { ...((cur.onboardingJson ?? {}) as Record<string, string>), [stepsKey('self')]: JSON.stringify({ ...EMPTY_LOOK_STEPS, back: [] }), ...(r.fresh ? { [LOOK_GACHA_KEY]: String(pulls + 1) } : {}), [BATI_TOUCH_COLOUR_KEY]: String(body.colour), [BATI_TOUCH_PLANET_KEY]: String(body.planet) };
+      delete j[AC_LOOKS_KEY];
+      await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId));
+      return { candidates: r.candidates, pulls: pulls + (r.fresh ? 1 : 0), gen: 'p7', set: r.set };
+    }
     // client 2026-12-08 (LOOK_GEN=v2): the 8 nuance designs, a short identity caption written from the photo and a private
     // style guess (only picks the lean; never shown, never stored) and the member's own lean when they chose one
     // client 2026-12-08 (LOOK_GEN=v3): the same, with the member's animal, looks only, and the 4.5-head silhouette given
