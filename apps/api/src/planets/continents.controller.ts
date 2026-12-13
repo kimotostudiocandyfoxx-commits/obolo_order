@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { FavouriteBody, FavouritesBody, isHomePlanet, PLANET_WORK_KINDS, PlanetWorkHideBody, PlanetWorkSaveBody, WorkVisibilityBody, WorkScopeBody, type HomePlanet, type PlanetWorkKind } from '@obolo/shared';
+import { FavouriteBody, FavouritesBody, isHomePlanet, PLANET_WORK_KINDS, PlanetWorkHideBody, PlanetWorkPassBody, PlanetWorkSaveBody, WorkVisibilityBody, WorkScopeBody, type HomePlanet, type PlanetWorkKind } from '@obolo/shared';
 import { assertAdmin } from '../admin/admin.guard';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
@@ -111,6 +111,14 @@ export class PlanetWorksController {
     await rateLimit(this.kv, `work-save:${userId}`, 120, 600);
     const b = parseBody(PlanetWorkSaveBody, body);
     return this.works.save(userId, kindOf(kind), id, b.on, b.trip);
+  }
+
+  /** 旅 (polish round 2): taken, nothing chosen, faded away — passed (a mild no, TRIP_PASS_DAYS) */
+  @Post(':kind/:id/pass')
+  @HttpCode(200)
+  async pass(@UserId() userId: string, @Param('kind') kind: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
+    await rateLimit(this.kv, `work-pass:${userId}`, 240, 600);
+    return this.works.pass(userId, kindOf(kind), id, parseBody(PlanetWorkPassBody, body));
   }
 
   /** client 2026-12-13 (旅): played to TRIP_WATCHED_SHARE of its length — its trip slot frees up (it stays in Bluena) */

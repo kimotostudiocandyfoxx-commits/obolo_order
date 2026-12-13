@@ -6,8 +6,8 @@ import { getApi } from '@/lib/api';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
-import { chapterOf, courseStart, isStoredWork, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, TRIP_VANISH_Y, type TripPlanet, type TripCourseSeg } from '@/lib/player/trip';
-import { BrushLayer, BrushSweep, useBrush } from '../../brush';
+import { chapterOf, courseSegAt, courseSegFrac, courseStart, isStoredWork, TRIP_FIRST_AFTER_MOVING_MS, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, TRIP_VANISH_Y, type TripPlanet, type TripCourse, type TripCourseSeg } from '@/lib/player/trip';
+import { BrushLayer, useBrush } from '../../brush';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
@@ -131,7 +131,8 @@ export function PlanetTrip({
   const course = cfg.course ?? null;
   const [seg, setSeg] = useState(0);
   const [courseOn, setCourseOn] = useState(false);
-  const [sweep, setSweep] = useState(0);
+  // where the film starts (a hangar holding some starts part-way along)
+  const [courseFrom, setCourseFrom] = useState(0);
   const brush = useBrush();
   const box = useRef<HTMLDivElement | null>(null);
   const courseSeg: TripCourseSeg | null = course ? course.segs[seg] : null;
@@ -175,31 +176,7 @@ export function PlanetTrip({
     setTimeout(() => brush.preset('aurora.ribbon', w / 2, h * 0.18, Math.min(w, 560) * 0.9), 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course, less]);
-  // a clip ended: the next one goes on (its first frame is this one's last); the plaza reached: the arrival, then the
-  // paint-over back to the outskirts
-  const [arrived, setArrived] = useState(false);
-  const sweepTo = useRef(0);
-  const courseNext = useCallback(() => {
-    if (!course) return;
-    const i = segRef.current;
-    if (i + 1 < course.segs.length) {
-      // a cut in the course (the turn into the night city): painted over, and the next stretch is under the paint
-      if (course.segs[i + 1].cut && !less) {
-        sweepTo.current = i + 1;
-        return setSweep((n) => n + 1);
-      }
-      return setSeg(i + 1);
-    }
-    // the plaza: the painted arrival, the light coming down on it, then the paint-over back to the outskirts
-    setArrived(true);
-    finale();
-    sweepTo.current = 0;
-    setTimeout(() => setSweep((n) => n + 1), less ? 200 : 4200);
-  }, [course, finale, less]);
-  const courseRestart = useCallback(() => {
-    setArrived(false);
-    setSeg(sweepTo.current);
-  }, []);
+  // polish round 2: the film is one seamless loop — the plaza reached is only a moment on its timeline (the light comes down)
   // how far the wide course may slide for a lane (60 % of the room on each side)
   const [coursePan, setCoursePan] = useState(0);
   useEffect(() => {
@@ -251,6 +228,12 @@ export function PlanetTrip({
   const [moveSrc, setMoveSrc] = useState<string | null>(null);
   const [wipe, setWipe] = useState<number | null>(null);
   const [keepLeft, setKeepLeft] = useState(1);
+  // the hologram dissolving (0 → 1) once nothing was chosen; a touch on it holds it
+  const [fade, setFade] = useState(0);
+  const holdOn = useRef<() => void>(() => undefined);
+  // Bati reading the title: playing / none (no voice came) / blocked (the phone's sound is not open) — for checks
+  const [voiceState, setVoiceState] = useState<'wait' | 'playing' | 'none' | 'blocked'>('wait');
+  const voiceBusy = useRef(false);
   // client 2026-12-13 (ポーチ, behind its switch): the bag in the corner, and works for sale bought here
   const pouch = usePouch();
   const [pouchOpen, setPouchOpen] = useState(false);
@@ -262,6 +245,7 @@ export function PlanetTrip({
   const seen = useRef(new Set<string>());
   const refetched = useRef(false);
   const laneRef = useRef(lane);
+  const trioRef = useRef<TripTrio>({ trend: null, recommended: null, fresh: null });
   laneRef.current = lane;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -323,12 +307,22 @@ export function PlanetTrip({
     }
     for (const l of TRIP_LANES) if (t[l]) seen.current.add(t[l]!.id);
     setTrio(t);
+    trioRef.current = t;
+    // the title of the one in your lane, asked for now (Bati's voice is ready when it is taken)
+    const mine = t[laneRef.current];
+    if (mine) void batiVoiceUrl(tripSpoken(mine));
     setPhase('fly');
-    setCourseOn((on) => {
-      if (!on && course) setSeg(courseStart(keptN.current, course.segs.length));
-      return true;
-    });
+    setCourseOn(true);
   }, [load, harvest]);
+  // client 2026-12-13 (polish round 2): the course starts first; the first trio comes only once the flight is visibly
+  // under way (TRIP_FIRST_AFTER_MOVING_MS of steady motion; a film that never plays: a little later all the same)
+  const firstDealt = useRef(false);
+  const firstDeal = useRef<() => void>(() => undefined);
+  const onMoving = useCallback(() => {
+    if (firstDealt.current) return;
+    firstDealt.current = true;
+    setTimeout(() => firstDeal.current(), less ? 400 : TRIP_FIRST_AFTER_MOVING_MS);
+  }, [less]);
 
   useEffect(() => {
     let live = true;
@@ -340,7 +334,17 @@ export function PlanetTrip({
         setKept(v.slots);
         if (v.slots.length >= TRIP_SLOTS) return setPhase('harvest');
       }
-      setTimeout(() => live && void dealTrio(), T.firstDelay);
+      if (!course) return void setTimeout(() => live && void dealTrio(), T.firstDelay);
+      firstDeal.current = () => live && void dealTrio();
+      setCourseFrom(course.segs[courseStart(keptN.current, course.segs.length)].at);
+      setCourseOn(true);
+      // no motion within a few seconds (a blocked autoplay, a slow line): the trip goes on anyway
+      setTimeout(() => {
+        if (!firstDealt.current) {
+          firstDealt.current = true;
+          firstDeal.current();
+        }
+      }, 6000);
     });
     return () => {
       live = false;
@@ -365,11 +369,11 @@ export function PlanetTrip({
       const p = flyT.current / T.approach;
       // the road's end where the film has it now (each clip's own vanishing height, eased along the clip)
       let vy = COURSE_VANISH;
-      const sg = course?.segs[segRef.current];
-      if (sg?.vy) {
-        const v = box.current?.querySelector<HTMLVideoElement>('video[data-cur="1"]');
-        const f = v && v.duration ? Math.min(1, v.currentTime / v.duration) : 0;
-        vy = sg.vy[0] + (sg.vy[1] - sg.vy[0]) * f;
+      const film = course ? box.current?.querySelector<HTMLVideoElement>('video[data-testid="trip-course-film"]') : null;
+      if (course && film) {
+        const t = film.currentTime;
+        const sg = course.segs[courseSegAt(course, t)];
+        if (sg.vy) vy = sg.vy[0] + (sg.vy[1] - sg.vy[0]) * courseSegFrac(course, t);
       }
       for (const l of TRIP_LANES) {
         const el = icons.current[l];
@@ -413,32 +417,58 @@ export function PlanetTrip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  // ═══ open: the title read aloud; kept by itself after a few seconds ═══
+  // ═══ open: the title read aloud (Bati) — polish round 2: the voice is asked for while the trio is still coming (the
+  // one in your lane), so it starts as the card opens; the card waits for it (up to a few seconds) before it may fade ═══
   useEffect(() => {
     if (phase !== 'open' || !taken) return;
     let live = true;
+    setVoiceState('wait');
+    voiceBusy.current = true;
+    const giveUp = setTimeout(() => (voiceBusy.current = false), 3500);
     void batiVoiceUrl(tripSpoken(taken.w)).then(async (u) => {
-      if (!live || !u) return;
+      if (!live) return;
+      if (!u) {
+        voiceBusy.current = false;
+        return setVoiceState('none');
+      }
       duck?.(true);
-      voice.current = await playClip(u, { volume: 0.95 });
-      if (!live) voice.current?.stop();
+      const c = await playClip(u, { volume: 0.95 });
+      if (!live) return void c?.stop();
+      if (!c) {
+        // the sound is not open (no tap yet, or the phone's sound off): the words alone
+        voiceBusy.current = false;
+        duck?.(false);
+        return setVoiceState('blocked');
+      }
+      voice.current = c;
+      clearTimeout(giveUp);
+      voiceBusy.current = true;
+      setVoiceState('playing');
+      void c.done.then(() => {
+        if (!live) return;
+        voiceBusy.current = false;
+        duck?.(false);
+      });
     });
     return () => {
       live = false;
+      clearTimeout(giveUp);
+      voiceBusy.current = false;
       duck?.(false);
       voice.current?.stop(120);
       voice.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, taken]);
 
   const close = useCallback(
-    (how: 'keep' | 'drop' | 'watch' | 'next') => {
+    (how: 'keep' | 'pass' | 'watch' | 'next') => {
       if (!taken) return;
       const w = taken.w;
       const stored = isStoredWork(w.id);
-      if (how === 'drop') {
-        playSample('tap');
-        if (stored) void getApi().hidePlanetWork(w.kind, w.id, true).catch(() => undefined);
+      if (how === 'pass') {
+        // polish round 2: nothing chosen (or flicked away) — not kept; a mild no on the server (not offered for a while)
+        if (stored) void getApi().passTripWork(w.kind, w.id, { planet: cfg.planet, lane: taken.lane }).catch(() => undefined);
       } else if (harvest) {
         playSample('confirm');
         if (stored)
@@ -449,7 +479,7 @@ export function PlanetTrip({
               if (e?.code === 'TRIP_SLOTS_FULL') setPhase('harvest');
             });
       }
-      const nowKept = how === 'drop' || !harvest ? kept : [...kept, w];
+      const nowKept = how === 'pass' || how === 'next' || !harvest ? kept : [...kept, w];
       if (nowKept !== kept) setKept(nowKept);
       if (how === 'watch') onTheater({ person: personOf(w), work: w });
       setTaken(null);
@@ -485,25 +515,43 @@ export function PlanetTrip({
     [taken, kept, picks, chapter, cfg, less, onTheater, dealTrio, T.wipe, harvest, setKept, course, finale],
   );
 
-  // the keep countdown (held while paused)
+  // the card's time: it stays while Bati reads and a few seconds more (held while paused or touched), then — nothing
+  // chosen — the hologram dissolves over T.fadeMs and the work is passed (instant mode: the trip goes on)
   useEffect(() => {
     if (phase !== 'open') return;
     setKeepLeft(1);
-    const total = harvest ? T.keepMs : T.keepMs * 1.6;
-    let left = total;
+    setFade(0);
+    const hold = harvest ? T.keepMs : T.keepMs * 1.6;
+    let held = 0;
+    let faded = 0;
     let last = performance.now();
+    holdOn.current = () => {
+      held = Math.min(held, hold * 0.5);
+      faded = 0;
+      setFade(0);
+    };
     const id = setInterval(() => {
       const now = performance.now();
-      if (!pausedRef.current) left -= now - last;
+      const dt = now - last;
       last = now;
-      setKeepLeft(Math.max(0, left / total));
-      if (left <= 0) {
-        clearInterval(id);
-        close(harvest ? 'keep' : 'next');
+      if (pausedRef.current || dragFrom.current !== null) return;
+      if (held < hold) {
+        if (!voiceBusy.current) held += dt;
+        setKeepLeft(Math.max(0, 1 - held / hold));
+        return;
       }
-    }, 100);
-    return () => clearInterval(id);
-  }, [phase, close, T.keepMs, harvest]);
+      faded += dt;
+      setFade(Math.min(1, faded / T.fadeMs));
+      if (faded >= T.fadeMs) {
+        clearInterval(id);
+        close(harvest ? 'pass' : 'next');
+      }
+    }, 80);
+    return () => {
+      clearInterval(id);
+      holdOn.current = () => undefined;
+    };
+  }, [phase, close, T.keepMs, T.fadeMs, harvest]);
 
   // ═══ steering: swipe, ← →, a tap on a side or on an icon ═══
   const go = useCallback((to: TripLane) => {
@@ -511,6 +559,8 @@ export function PlanetTrip({
     const d = Math.sign(laneX(to) - laneX(laneRef.current));
     setBank(d * TRIP_BANK_MAX);
     setLane(to);
+    const w = trioRef.current[to];
+    if (w) void batiVoiceUrl(tripSpoken(w));
     playSample('tap', 0.6);
     buzz('tap');
     hinted();
@@ -522,7 +572,7 @@ export function PlanetTrip({
     const k = (e: KeyboardEvent) => {
       if (phase === 'open') {
         if (e.key === 'Enter') close(harvest ? 'keep' : 'next');
-        if (e.key === 'Backspace' || e.key === 'Delete') close('drop');
+        if (e.key === 'Backspace' || e.key === 'Delete') close('pass');
         return;
       }
       if (!steerable) return;
@@ -579,8 +629,7 @@ export function PlanetTrip({
           style={{ aspectRatio: `${course.aspect ?? 0.75}`, minWidth: '100%', transform: `translateX(calc(-50% + ${(-laneX(lane) / 0.3) * coursePan}px))`, transitionDuration: less ? '200ms' : '1100ms' }}
           data-testid="trip-course-window"
         >
-          <CoursePlayer segs={course.segs} index={seg} started={courseOn} paused={paused} rate={tripRate(cfg.rate, less)} onEnded={courseNext} />
-          {arrived && <ArrivalStill src={course.arrival} />}
+          <CourseFilm course={course} from={courseFrom} started={courseOn} paused={paused} rate={tripRate(cfg.rate, less)} onSeg={setSeg} onArrive={finale} onMoving={onMoving} />
         </div>
       )}
       <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }}>
@@ -621,7 +670,6 @@ export function PlanetTrip({
       {course && (
         <>
           <BrushLayer ref={brush.ref} planet="mars" zIndex={3} dprCap={1.5} />
-          {sweep > 0 && <BrushSweep run={sweep} planet="mars" colour={courseSeg?.night || sweepTo.current > 0 ? '#1b1450' : undefined} onCovered={courseRestart} zIndex={8} />}
         </>
       )}
       {/* near paint motes rush past, shifted more than the far (parallax on a lane change) */}
@@ -714,13 +762,15 @@ export function PlanetTrip({
 
       {/* ═══ the one you took, open ═══ */}
       {shownPanel && taken && (
-        // client 2026-12-13 (round 2 of the polish): the one you took opens at the TOP — the road, the lanes and you stay
-        // in view below it (a short card; only the top is darkened behind it)
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+10px)]" style={{ zIndex: 9, background: 'linear-gradient(180deg, rgba(10,4,2,.6) 0%, rgba(10,4,2,.35) 70%, transparent 100%)' }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+        // client 2026-12-13 (polish round 2): the one you took is a HOLOGRAM at the top — see-through (the course shows behind
+        // it), a thin luminous frame and scanlines, compact; the road, the trio's lanes and you stay in view below. Nothing
+        // chosen: it dissolves over a few seconds and is passed (a touch on it holds it).
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+10px)]" style={{ zIndex: 9 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div
-            className={`pointer-events-auto w-full ${harvest ? 'max-w-[400px]' : 'max-w-[520px]'}`}
-            style={{ transform: `translateX(${drag}px) rotate(${drag / 40}deg)`, opacity: 1 - Math.min(0.8, Math.abs(drag) / 300), transition: dragFrom.current === null ? 'transform 300ms, opacity 300ms' : undefined, animation: less ? undefined : 'trip-open 520ms cubic-bezier(.2,.9,.3,1.15)' }}
+            className={`pointer-events-auto w-full ${harvest ? 'max-w-[380px]' : 'max-w-[520px]'}`}
+            style={{ transform: `translateX(${drag}px) rotate(${drag / 40}deg) translateY(${-fade * 14}px) scaleY(${1 - fade * 0.12})`, transformOrigin: '50% 0', opacity: (1 - Math.min(0.8, Math.abs(drag) / 300)) * (1 - fade), transition: dragFrom.current === null ? 'transform 300ms, opacity 300ms' : undefined, animation: less ? undefined : 'trip-holo-in 460ms cubic-bezier(.2,.9,.3,1.1)' }}
             onPointerDown={(e) => {
+              holdOn.current();
               dragFrom.current = e.clientX;
               (e.target as Element).setPointerCapture?.(e.pointerId);
             }}
@@ -729,34 +779,40 @@ export function PlanetTrip({
               const d = drag;
               dragFrom.current = null;
               setDrag(0);
-              if (Math.abs(d) > 110) close('drop');
+              if (Math.abs(d) > 110) close('pass');
             }}
             data-testid="trip-detail"
             data-work={taken.w.id}
+            data-voice={voiceState}
+            data-fade={fade > 0 ? '1' : '0'}
           >
-            <BrushFrame ink={ink.frame} deep={ink.deep} className="overflow-visible rounded-[14px] p-2.5" style={{ background: `linear-gradient(170deg, ${ink.paper}f2, #120604f2)` }}>
-              <div className="relative">
-                <Preview w={taken.w} full={!harvest && !forSale(taken.w)} />
+            <Holo glow={ch.glow} fade={fade}>
+              <div className={harvest ? 'flex items-center gap-2.5' : 'relative'}>
+              <div className={`relative ${harvest ? 'w-[42%] shrink-0' : ''}`}>
+                <Preview w={taken.w} full={!harvest && !forSale(taken.w)} holo />
                 {forSale(taken.w) && (
                   <span className="absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] tracking-[0.3em]" style={{ fontFamily: MAGIC_SERIF, color: '#fff4dc', background: 'rgba(13,20,48,.82)', boxShadow: '0 0 0 1px #f2c66d99' }} data-testid="trip-trailer">
                     予告
                   </span>
                 )}
               </div>
-              <div className="mt-2.5 flex items-center gap-2.5 px-1">
-                <div className="relative h-14 w-14 shrink-0 -mt-6" style={{ filter: `drop-shadow(0 0 8px ${ch.glow}aa)` }}>
-                  <img src={cfg.icon(taken.w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(taken.w)))} alt="" className="h-full w-full object-contain" draggable={false} />
-                  {cfg.iconRider?.(taken.w) && <img src={cfg.iconRider(taken.w)!} alt="" className="absolute left-1/2 top-[2%] w-[46%] -translate-x-1/2 object-contain" draggable={false} />}
-                </div>
+              <div className={`flex min-w-0 flex-1 items-center gap-2 ${harvest ? '' : 'mt-2.5 px-1'}`}>
+                {!harvest && (
+                  <div className="relative h-12 w-12 shrink-0">
+                    <img src={cfg.icon(taken.w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(taken.w)))} alt="" className="h-full w-full object-contain" draggable={false} />
+                    {cfg.iconRider?.(taken.w) && <img src={cfg.iconRider(taken.w)!} alt="" className="absolute left-1/2 top-[2%] w-[46%] -translate-x-1/2 object-contain" draggable={false} />}
+                  </div>
+                )}
                 <div className="min-w-0 flex-1">
-                  <div className="text-[10px] tracking-[0.22em]" style={{ color: ink.frame, fontFamily: MAGIC_SERIF }}>
+                  <div className="text-[10px] tracking-[0.22em]" style={{ color: '#bff4ff', fontFamily: MAGIC_SERIF, textShadow: `0 0 6px ${ch.glow}` }}>
                     {TRIP_LANE_LABEL[taken.lane]}
                   </div>
-                  <div className="truncate text-[17px] font-bold leading-tight text-[#fff6e6]" style={{ fontFamily: MAGIC_SERIF }} data-testid="trip-title">
+                  <div className="line-clamp-2 text-[15px] font-bold leading-snug text-[#f4fdff]" style={{ fontFamily: MAGIC_SERIF, textShadow: '0 0 8px rgba(120,220,255,.55), 0 1px 2px rgba(0,0,0,.8)' }} data-testid="trip-title">
                     {taken.w.title || taken.w.text || '（タイトルなし）'}
                   </div>
-                  <div className="truncate text-[12px] text-white/70">{taken.w.author.name}</div>
+                  <div className="truncate text-[11.5px] text-[#d8f6ff]/80" style={{ textShadow: '0 1px 2px rgba(0,0,0,.8)' }}>{taken.w.author.name}</div>
                 </div>
+              </div>
               </div>
               {canBuy(taken.w) && (
                 <div className="mt-3 px-1">
@@ -774,16 +830,12 @@ export function PlanetTrip({
                 </div>
               )}
               {harvest ? (
-                <div className="mt-3 flex items-center gap-2 px-1 pb-1">
-                  <button type="button" onClick={() => close('drop')} className="min-h-[46px] flex-1 rounded-full text-[14px] text-white/80" style={{ border: '1px solid rgba(255,240,220,.28)' }} data-testid="trip-drop">
-                    いらない
+                <div className="mt-2.5 flex items-center gap-2">
+                  <button type="button" onClick={() => close('keep')} className="min-h-[44px] flex-[1.3] rounded-full text-[14.5px] font-bold" style={{ background: 'linear-gradient(180deg, rgba(190,245,255,.92), rgba(120,200,255,.85))', color: '#10203a', boxShadow: `0 0 12px ${ch.glow}88` }} data-testid="trip-keep">
+                    あとで見る
                   </button>
-                  <button type="button" onClick={() => close('keep')} className="relative min-h-[46px] flex-[1.4] overflow-hidden rounded-full text-[15px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-keep">
-                    <span className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${(1 - keepLeft) * 100}%` }} aria-hidden />
-                    <span className="relative">あとで見る</span>
-                  </button>
-                  <button type="button" onClick={() => close('watch')} className="min-h-[46px] rounded-full px-3 text-[12px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-watch">
-                    今見る
+                  <button type="button" onClick={() => close('watch')} className="min-h-[44px] flex-1 rounded-full text-[13.5px] text-[#eafcff]" style={{ border: '1px solid rgba(160,240,255,.75)', background: 'rgba(40,90,140,.28)', boxShadow: 'inset 0 0 8px rgba(120,220,255,.3)' }} data-testid="trip-watch">
+                    今すぐ見る
                   </button>
                 </div>
               ) : (
@@ -833,7 +885,7 @@ export function PlanetTrip({
                   </button>
                 </div>
               )}
-            </BrushFrame>
+            </Holo>
           </div>
         </div>
       )}
@@ -864,6 +916,8 @@ export function PlanetTrip({
       )}
 
       <style>{`
+        @keyframes trip-holo-in { 0% { transform: translateY(-10px) scaleY(.2); opacity: 0 } 60% { transform: scaleY(1.04); opacity: .9 } 100% { transform: none; opacity: 1 } }
+        @keyframes trip-holo-scan { from { transform: translateY(-100%) } to { transform: translateY(260%) } }
         @keyframes trip-open { from { transform: translateY(-28px) scale(.9); opacity: 0 } to { transform: none; opacity: 1 } }
         @keyframes trip-sweep { from { background-position: 100% 0; opacity: 0 } 30% { opacity: 1 } to { background-position: 0% 0; opacity: 0 } }
         @keyframes trip-mote { from { transform: translate(0,0) scale(.3); opacity: 0 } 15% { opacity: .9 } to { transform: translate(var(--dx), var(--dy)) scale(1.6); opacity: 0 } }
@@ -880,60 +934,67 @@ export function PlanetTrip({
 }
 
 /**
- * the neon course (client 2026-12-13): its clips back to back. Every clip ends on the very frame the next begins with, so
- * the next is preloaded and paused at 0, starts when this one ends, and is shown only once it really plays — the old one's
- * last frame stays on screen until then (no black, no jump). The painted poster is under the first one shown.
+ * the neon course, polish round 2 (client 2026-12-13: 「一本のシームレスなコースに」): ONE film, built offline (joined
+ * frame-exactly, one constant speed, its end flowing into its start) and simply looped — faststart MP4, its first frame
+ * as the poster, no swaps and no speed tricks here. Its stretches are marks on the timeline (the light, the road's end),
+ * reported as the film passes them; the plaza mark brings the arrival's light.
  */
-function CoursePlayer({ segs, index, started, paused, rate, onEnded }: { segs: readonly TripCourseSeg[]; index: number; started: boolean; paused: boolean; rate: number; onEnded: () => void }) {
-  const els = useRef<(HTMLVideoElement | null)[]>([]);
-  const [shown, setShown] = useState(index);
-  const ended = useRef(onEnded);
-  ended.current = onEnded;
+function CourseFilm({ course, from, started, paused, rate, onSeg, onArrive, onMoving }: { course: TripCourse; from: number; started: boolean; paused: boolean; rate: number; onSeg: (i: number) => void; onArrive: () => void; onMoving: () => void }) {
+  const v = useRef<HTMLVideoElement>(null);
+  const cb = useRef({ onSeg, onArrive, onMoving });
+  cb.current = { onSeg, onArrive, onMoving };
   useEffect(() => {
-    const el = els.current[index];
+    const el = v.current;
     if (!el) return;
     el.playbackRate = rate;
     if (!started || paused) return void el.pause();
-    if (el.ended || (index !== shown && el.currentTime > 0.05)) el.currentTime = 0;
     void el.play().catch(() => undefined);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index, started, paused, rate]);
-  // before the trip starts (and on a jump to a start part-way along) the picture is simply where we start
+  }, [started, paused, rate]);
+  // a start part-way along (once the film knows its length)
   useEffect(() => {
-    if (!started) setShown(index);
-  }, [started, index]);
-  const near = (i: number) => i === index || i === shown || i === (index + 1) % segs.length;
+    const el = v.current;
+    if (!el || from <= 0) return;
+    const seek = () => {
+      if (el.currentTime < 0.2) el.currentTime = from;
+    };
+    if (el.readyState >= 1) seek();
+    else el.addEventListener('loadedmetadata', seek, { once: true });
+  }, [from]);
+  useEffect(() => {
+    const el = v.current;
+    if (!el) return;
+    let seg = -1;
+    let last = el.currentTime;
+    let moving = 0;
+    const tick = () => {
+      const t = el.currentTime;
+      const i = courseSegAt(course, t);
+      if (i !== seg) {
+        seg = i;
+        cb.current.onSeg(i);
+      }
+      if (last < course.arrive && t >= course.arrive && t - last < 2) cb.current.onArrive();
+      // under way: the picture has really been moving for a moment
+      if (t > last && !el.paused) {
+        if (++moving === 3) cb.current.onMoving();
+      }
+      last = t;
+    };
+    el.addEventListener('timeupdate', tick);
+    return () => el.removeEventListener('timeupdate', tick);
+  }, [course]);
   return (
-    <div className="absolute inset-0" data-testid="trip-course" data-seg={index}>
-      <img src={segs[shown]?.poster} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
-      {segs.map((sg, i) =>
-        near(i) ? (
-          <video
-            key={sg.src}
-            ref={(v) => {
-              els.current[i] = v;
-            }}
-            className="absolute inset-0 h-full w-full object-cover"
-            src={sg.src}
-            muted
-            playsInline
-            preload="auto"
-            // swapped on the first frame the new clip has really put on screen (requestVideoFrameCallback), so the seam
-            // never shows a frame of nothing or a jump; older browsers: on playing
-            onPlaying={(e) => {
-              if (i !== index) return;
-              const v = e.currentTarget as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
-              if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => setShown(i));
-              else setShown(i);
-            }}
-            onEnded={() => i === index && ended.current()}
-            style={{ opacity: i === shown || (i === index && shown === index) ? 1 : 0, zIndex: i === index ? 2 : i === shown ? 1 : 0 }}
-            data-cur={i === index ? '1' : '0'}
-            data-testid="trip-course-clip"
-          />
-        ) : null,
-      )}
-    </div>
+    <video
+      ref={v}
+      className="absolute inset-0 h-full w-full object-cover"
+      src={course.film}
+      poster={course.poster}
+      muted
+      loop
+      playsInline
+      preload="auto"
+      data-testid="trip-course-film"
+    />
   );
 }
 
@@ -1062,17 +1123,6 @@ function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false, d
 const COURSE_VANISH = TRIP_VANISH_Y;
 /** a clip's road end, on the average (the speed strokes and the light ahead start there) */
 const segVanish = (sg: TripCourseSeg | null | undefined) => (sg?.vy ? (sg.vy[0] + sg.vy[1]) / 2 : COURSE_VANISH);
-
-/** the plaza (the painted arrival): it comes in under the light and the camera keeps gliding in a little */
-function ArrivalStill({ src }: { src: string }) {
-  const r = useRef<HTMLImageElement>(null);
-  useEffect(() => {
-    // once (round 3: an inline ref re-ran this on every render, so the plaza never got past its first frame)
-    const a = r.current?.animate([{ opacity: 0, transform: 'scale(1.02)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.22 }, { opacity: 1, transform: 'scale(1.12)' }], { duration: 4600, easing: 'ease-out', fill: 'forwards' });
-    return () => a?.cancel();
-  }, []);
-  return <img ref={r} src={src} alt="" className="absolute inset-0 z-[3] h-full w-full object-cover opacity-0" draggable={false} data-testid="trip-arrival" />;
-}
 
 let grainPic: HTMLImageElement | null = null;
 const domeBaked = new Map<string, string>();
@@ -1298,13 +1348,38 @@ function trailPic(rim: string, ink: string): string {
   return url;
 }
 
+/**
+ * the hologram (polish round 2): a see-through card — the course stays visible through it (about 60 % cover), a thin
+ * luminous frame, scanlines and a slow light passing down it; as it dissolves the lines part and it thins out
+ */
+function Holo({ glow, fade, children }: { glow: string; fade: number; children: React.ReactNode }) {
+  return (
+    <div
+      className="relative overflow-hidden rounded-[12px] p-2"
+      style={{
+        background: 'linear-gradient(170deg, rgba(24,52,92,.5), rgba(34,16,70,.44))',
+        border: '1px solid rgba(160,240,255,.78)',
+        boxShadow: `0 0 14px ${glow}66, 0 0 2px rgba(190,250,255,.9), inset 0 0 22px rgba(120,220,255,.2)`,
+      }}
+      data-testid="trip-holo"
+    >
+      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: `repeating-linear-gradient(0deg, rgba(170,240,255,${(0.1 + fade * 0.25).toFixed(3)}) 0 1px, transparent 1px ${3 + fade * 4}px)` }} aria-hidden />
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[40%]" style={{ background: 'linear-gradient(180deg, transparent, rgba(190,250,255,.12), transparent)', animation: 'trip-holo-scan 2.8s linear infinite' }} aria-hidden />
+      <span className="pointer-events-none absolute left-2 top-1.5 h-2.5 w-2.5 border-l border-t" style={{ borderColor: 'rgba(200,250,255,.9)' }} aria-hidden />
+      <span className="pointer-events-none absolute right-2 bottom-1.5 h-2.5 w-2.5 border-b border-r" style={{ borderColor: 'rgba(200,250,255,.9)' }} aria-hidden />
+      <div className="relative">{children}</div>
+      {fade > 0 && <div className="pointer-events-none absolute inset-x-3 bottom-1 h-[2px] rounded-full" style={{ background: 'rgba(190,250,255,.8)', transform: `scaleX(${1 - fade})`, transformOrigin: 'left' }} data-testid="trip-fading" aria-hidden />}
+    </div>
+  );
+}
+
 /** the moving preview: a film's first two seconds, silent, round and round; else its picture */
-function Preview({ w, full = false }: { w: HomeWork; full?: boolean }) {
+function Preview({ w, full = false, holo = false }: { w: HomeWork; full?: boolean; holo?: boolean }) {
   const film = !!w.url && isFilmWork(w);
   // instant (client 2026-12-13): the work itself, full size — a picture whole (contain), a film playing on
   const pic = full && !film ? (w.url || w.thumbUrl) : w.thumbUrl;
   return (
-    <div className={`relative w-full overflow-hidden rounded-[10px] bg-black ${full ? 'h-[min(42vh,420px)]' : 'aspect-video'}`} data-testid="trip-preview" data-full={full ? '1' : '0'}>
+    <div className={`relative w-full overflow-hidden rounded-[8px] ${holo ? 'bg-black/30' : 'bg-black'} ${full ? 'h-[min(34vh,340px)]' : 'aspect-video'}`} style={holo ? { opacity: 0.88, boxShadow: '0 0 0 1px rgba(160,240,255,.45)' } : undefined} data-testid="trip-preview" data-full={full ? '1' : '0'}>
       {pic && <img src={pic} alt="" className={`absolute inset-0 h-full w-full ${full ? 'object-contain' : 'object-cover'}`} draggable={false} />}
       {film && (
         <video

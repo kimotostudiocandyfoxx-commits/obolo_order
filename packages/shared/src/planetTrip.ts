@@ -4,9 +4,10 @@ import type { HomeWork } from './planetHome';
 /**
  * 旅 (client 2026-12-13): where members meet works by people they don't follow. Every planet the same: you go forward
  * (into the screen), three of the planet's icons fly in at once — one per lane, each lane with a fixed meaning — and you
- * always take one (the lane you are in when they arrive; centre at the start). Taken, it opens big: 〔あとで見る〕 (the
- * default after a few seconds: kept in Bluena), 〔いらない〕 (hidden for you), 〔今見る〕. Kept ones fill the
- * planet's TRIP_SLOTS slots; all full, 「今日の収穫」. 上空 (search, categories) is separate.
+ * always take one (the lane you are in when they arrive; centre at the start). Taken, it opens as a hologram at the top:
+ * 〔あとで見る〕 (kept in Bluena) or 〔今すぐ見る〕. Polish round 2 (client 2026-12-13): nothing chosen = it is NOT kept —
+ * the card dissolves over a few seconds and the work is passed (a mild no: not offered on your trips for TRIP_PASS_DAYS).
+ * Kept ones fill the planet's TRIP_SLOTS slots; all full, 「今日の収穫」. 上空 (search, categories) is separate.
  */
 export const TRIP_LANES = ['trend', 'recommended', 'fresh'] as const;
 export type TripLane = (typeof TRIP_LANES)[number];
@@ -43,6 +44,8 @@ export interface PlanetTripView {
  * TRIP_WATCHED_SHARE of its length, or to its end) or let go frees it. All full: the trip ends. No daily cap.
  */
 export const TRIP_SLOTS = 8;
+/** a passed work (taken, nothing chosen) is not offered again on that viewer's trips for this many days */
+export const TRIP_PASS_DAYS = 14;
 export const TRIP_WATCHED_SHARE = 0.8;
 
 /** picks needed before a lane can lead; the share of kept picks it needs */

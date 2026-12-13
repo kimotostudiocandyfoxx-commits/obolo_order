@@ -1221,6 +1221,9 @@ export class HttpApi implements Api {
   savePlanetWork(kind: Parameters<Api['savePlanetWork']>[0], id: string, on: boolean, trip?: Parameters<Api['savePlanetWork']>[3]) {
     return this.req<{ saved: boolean }>('PUT', `/planet-works/${kind}/${id}/save`, trip ? { on, trip } : { on });
   }
+  passTripWork(kind: Parameters<Api['passTripWork']>[0], id: string, trip: Parameters<Api['passTripWork']>[2]) {
+    return this.req<{ passed: boolean }>('POST', `/planet-works/${kind}/${id}/pass`, trip);
+  }
   watchedPlanetWork(kind: Parameters<Api['watchedPlanetWork']>[0], id: string) {
     return this.req<{ freed: boolean }>('POST', `/planet-works/${kind}/${id}/watched`);
   }

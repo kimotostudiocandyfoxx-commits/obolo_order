@@ -722,6 +722,8 @@ export interface Api {
   /** ☆ a work into Bluena (M-R309) */
   savePlanetWork(kind: PlanetWorkKind, id: string, on: boolean, trip?: { planet: HomePlanet; lane: import('@obolo/shared').TripLane }): Promise<{ saved: boolean }>;
   /** client 2026-12-13 (旅): played to TRIP_WATCHED_SHARE — its trip slot frees up (it stays in Bluena) */
+  /** 旅 (polish round 2): taken, nothing chosen, faded away — passed (a mild no: not offered on your trips for a while) */
+  passTripWork(kind: PlanetWorkKind, id: string, trip: { planet: HomePlanet; lane: import('@obolo/shared').TripLane }): Promise<{ passed: boolean }>;
   watchedPlanetWork(kind: PlanetWorkKind, id: string): Promise<{ freed: boolean }>;
   /** M-R258 星のホーム: own forever / dachi and 推し 88 hours / a few strangers far (none under 15) */
   planetHome(planet: HomePlanet): Promise<PlanetHomeView>;

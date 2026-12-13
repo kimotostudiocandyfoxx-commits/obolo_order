@@ -62,6 +62,12 @@ export const PlanetWorkSaveBody = z.object({
   trip: z.object({ planet: z.enum(['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'pluto', 'neptune', 'uranus']), lane: z.enum(['trend', 'recommended', 'fresh']) }).optional(),
 });
 export type PlanetWorkSaveBody = z.infer<typeof PlanetWorkSaveBody>;
+/** 旅 (polish round 2): taken on a trip and let pass (nothing chosen, faded away) — a mild no (TRIP_PASS_DAYS) */
+export const PlanetWorkPassBody = z.object({
+  planet: z.enum(['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'pluto', 'neptune', 'uranus']),
+  lane: z.enum(['trend', 'recommended', 'fresh']),
+});
+export type PlanetWorkPassBody = z.infer<typeof PlanetWorkPassBody>;
 export const PlanetWorkReportBody = z.object({
   reason: z.enum(['mean', 'scary', 'other']),
   note: z.string().trim().max(200).optional(),

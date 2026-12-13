@@ -29,7 +29,7 @@ import {
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
-import { bluenaSaves, books, games, goods, jupiterPosts, jupiterRoots, marsBackstage, mvProjects, personHides, planetPosts, planetWorkMeta, radioShows, saturnPosts, songs, userBlocks, users } from '../db/schema';
+import { bluenaSaves, tripPasses, books, games, goods, jupiterPosts, jupiterRoots, marsBackstage, mvProjects, personHides, planetPosts, planetWorkMeta, radioShows, saturnPosts, songs, userBlocks, users } from '../db/schema';
 import { bookFacts, gameFacts, goodsFacts } from '../craft/craft.store';
 import { LLM } from '../infra/tokens';
 
@@ -295,6 +295,18 @@ export class PlanetWorksService {
       .values({ userId, kind, postId: id, tripPlanet: trip?.planet ?? null, tripLane: trip?.lane ?? null })
       .onConflictDoNothing();
     return { saved: true };
+  }
+
+  /**
+   * 旅 (polish round 2, client 2026-12-13): taken on a trip, nothing chosen, its card faded — passed. A mild no: not offered
+   * on this viewer's trips for TRIP_PASS_DAYS (planet-home.service notPassed); not kept, not hidden, the lane lean unchanged.
+   */
+  async pass(userId: string, kind: PlanetWorkKind, id: string, trip: { planet: HomePlanet; lane: TripLane }, now = new Date()): Promise<{ passed: boolean }> {
+    await this.db.write
+      .insert(tripPasses)
+      .values({ userId, kind, postId: id, planet: trip.planet, lane: trip.lane, createdAt: now })
+      .onConflictDoUpdate({ target: [tripPasses.userId, tripPasses.kind, tripPasses.postId], set: { createdAt: now, planet: trip.planet, lane: trip.lane } });
+    return { passed: true };
   }
 
   /** client 2026-12-13 (旅): watched — the trip slot it took is free again (it stays kept in Bluena) */

@@ -26,7 +26,7 @@ describe.skipIf(!URL)('旅 lanes (Postgres)', () => {
   };
   const wipe = async () => {
     const mine = sql`(SELECT id FROM users WHERE email LIKE '%@trip.test')`;
-    for (const t of ['bluena_saves', 'work_hides', 'star_events', 'planet_work_meta', 'planet_posts']) await db.write.execute(sql`DELETE FROM ${sql.raw(t)} WHERE user_id IN ${mine}`);
+    for (const t of ['bluena_saves', 'trip_passes', 'work_hides', 'star_events', 'planet_work_meta', 'planet_posts']) await db.write.execute(sql`DELETE FROM ${sql.raw(t)} WHERE user_id IN ${mine}`);
     await db.write.execute(sql`DELETE FROM follows WHERE follower_id IN ${mine} OR followee_id IN ${mine}`);
     await db.write.execute(sql`DELETE FROM users WHERE email LIKE '%@trip.test'`);
   };
@@ -121,5 +121,25 @@ describe.skipIf(!URL)('旅 lanes (Postgres)', () => {
     await q(sql`INSERT INTO work_hides (user_id, kind, target_id) VALUES (${v0}, 'planet_post', ${d1}), (${v0}, 'planet_post', ${d2})`);
     const got = (await home.trip(v0, 'mars')).recommended.map((w) => w.id).filter((id) => id === n3 || id === ok);
     expect(got).toEqual([ok, n3]);
+  });
+  // polish round 2 (client 2026-12-13): taken, nothing chosen, faded — passed: a mild no (not offered for TRIP_PASS_DAYS)
+  it('a passed work is not offered again for a while, takes no slot and is not hidden; later it may come back', async () => {
+    const v0 = await user('passer');
+    const m = await user('passmaker');
+    const p1 = await post(m, 'pass1', 'jazz');
+    const works = Object.assign(Object.create(PlanetWorksService.prototype), { db }) as PlanetWorksService;
+    const offered = async (at = new Date()) => {
+      const v = await home.trip(v0, 'mars', at);
+      return [...v.trend, ...v.recommended, ...v.fresh].some((w) => w.id === p1);
+    };
+    expect(await offered()).toBe(true);
+    expect((await works.pass(v0, 'planet_post', p1, { planet: 'mars', lane: 'fresh' })).passed).toBe(true);
+    expect((await works.pass(v0, 'planet_post', p1, { planet: 'mars', lane: 'trend' })).passed).toBe(true); // again: no error
+    expect(await offered()).toBe(false);
+    expect((await home.trip(v0, 'mars')).slots ?? []).toEqual([]);
+    expect(await q(sql`SELECT 1 FROM work_hides WHERE user_id = ${v0}`)).toHaveLength(0);
+    // passed long ago: offered again
+    await q(sql`UPDATE trip_passes SET created_at = now() - interval '15 days' WHERE user_id = ${v0}`);
+    expect(await offered()).toBe(true);
   });
 });
