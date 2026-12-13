@@ -23,14 +23,27 @@ const call = async (tasks) => {
   return j.data ?? [];
 };
 const log = [`# home loops — ${new Date().toISOString()}`, ''];
-try {
-  const found = (await call([{ taskType: 'modelSearch', taskUUID: randomUUID(), search: 'seedance', limit: 30 }]))[0]?.results ?? [];
-  for (const m of found) log.push(`- model: ${m.air} — ${m.name} ${m.version ?? ''}`);
-} catch (e) {
-  log.push(`- modelSearch failed: ${String(e).slice(0, 200)}`);
+// client 2026-12-13 (the homes' loops remade on the best model): an item may name its own `model`; with `strict` it runs
+// only when that exact AIR is listed by the queue's searches (no stand-in, no paid call on a guess); `maxYen` caps the run
+const found = [];
+for (const s of queue.search ?? ['seedance']) {
+  try {
+    const res = (await call([{ taskType: 'modelSearch', taskUUID: randomUUID(), search: s, limit: 40 }]))[0]?.results ?? [];
+    for (const m of res) {
+      found.push(m);
+      if (/video/i.test(`${m.category ?? m.type ?? ''}`)) log.push(`- search "${s}": ${m.air} — ${m.name} ${m.version ?? ''}`);
+    }
+  } catch (e) {
+    log.push(`- modelSearch "${s}" failed: ${String(e).slice(0, 200)}`);
+  }
 }
 const MODEL = queue.model ?? 'bytedance:seedance@2.5';
-log.push('', `model used: ${MODEL}`, '');
+const pick = (x) => {
+  const m = x.model ?? MODEL;
+  return queue.strict && !found.some((f) => f.air === m) ? null : m;
+};
+const maxUsd = (queue.maxYen ?? 2000) / 150;
+log.push('', `default model: ${MODEL}`, '');
 mkdirSync(OUT, { recursive: true });
 let usd = 0;
 for (const x of queue.items) {
@@ -39,23 +52,36 @@ for (const x of queue.items) {
     log.push(`- ${x.id}: waiting for ${x.first}`);
     continue;
   }
+  const model = pick(x);
+  if (!model) {
+    log.push(`- ${x.id}: SKIPPED — ${x.model} is not listed by Runware (strict)`);
+    continue;
+  }
+  if (usd + (x.estUsd ?? 0) > maxUsd) {
+    log.push(`- ${x.id}: SKIPPED — budget reached ($${usd.toFixed(2)})`);
+    continue;
+  }
   const taskUUID = randomUUID();
   const t0 = Date.now();
+  const first = dataUri(x.first);
+  const last = dataUri(x.last ?? x.first);
   try {
     await call([
       {
         taskType: 'videoInference',
         taskUUID,
-        model: MODEL,
+        model,
         positivePrompt: x.prompt,
         duration: x.duration ?? 5,
         outputFormat: 'MP4',
         deliveryMethod: 'async',
         includeCost: true,
-        frameImages: [
-          { inputImage: dataUri(x.first), frame: 'first' },
-          { inputImage: dataUri(x.last ?? x.first), frame: 'last' },
-        ],
+        ...(x.resolution ? { resolution: x.resolution } : {}),
+        // the newer models take their pictures under `inputs` (Runware's schema); the old Seedance items keep frameImages
+        ...(x.inputs
+          ? { inputs: { frameImages: [{ image: first, frame: 'first' }, { image: last, frame: 'last' }] } }
+          : { frameImages: [{ inputImage: first, frame: 'first' }, { inputImage: last, frame: 'last' }] }),
+        ...(x.extra ?? {}),
       },
     ]);
     for (let k = 0; ; k++) {
@@ -66,7 +92,7 @@ for (const x of queue.items) {
         const bytes = Buffer.from(await (await fetch(d.videoURL)).arrayBuffer());
         writeFileSync(`${OUT}/${x.id}.mp4`, bytes);
         usd += d.cost ?? 0;
-        log.push(`- ${x.id}: ${Math.round((Date.now() - t0) / 1000)} s, $${d.cost ?? '?'} (about ¥${Math.round((d.cost ?? 0) * 150)}), ${bytes.length} bytes`);
+        log.push(`- ${x.id}: ${model}, ${x.duration ?? 5} s, ${Math.round((Date.now() - t0) / 1000)} s wall, $${d.cost ?? '?'} (about ¥${Math.round((d.cost ?? 0) * 150)}), ${bytes.length} bytes`);
         break;
       }
       if (k > 160) throw new Error('timeout');
