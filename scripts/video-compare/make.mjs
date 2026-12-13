@@ -78,6 +78,7 @@ const sent = existsSync(`${OUT}/tasks.json`) ? JSON.parse(readFileSync(`${OUT}/t
 const note = (id, taskUUID) => {
   sent[id] = { taskUUID, at: new Date().toISOString() };
   writeFileSync(`${OUT}/tasks.json`, JSON.stringify(sent, null, 1));
+  console.log(`sent ${id}: ${taskUUID}`); // also in the job log, in case the save step never runs
 };
 const poll = async (taskUUID) => {
   for (let k = 0; ; k++) {
