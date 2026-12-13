@@ -1,0 +1,92 @@
+{
+ "note": "依頼主 2026-12-13：ネオン都市コースの後半を本当の夜に（n5は夕暮れ後の青、n6〜n8は夜）。構図はそのまま、時間と光だけ描き直す。",
+ "dir": "../../../design/style-ac/trip/cont",
+ "png": false,
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 17,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "n5-weave-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/cont/n5-weave.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the exact frame to repaint. Keep EXACTLY its composition, camera, perspective, every building, bridge, sign, tower and their positions, the same vanishing point and horizon height, so it still lines up frame-for-frame with the flight. Change ONLY the time of day and the lighting: BLUE HOUR just after sunset: the sunset glow is gone from the sky, which is now a deep sapphire and indigo with the first stars and a thin last band of violet at the horizon; the city lights, windows and neon now dominate the light. Keep the painting technique of the first image and of the OTHER reference frames (stills from an anime film painted with a palette knife; take only their painting style, none of their objects): bold, visible diagonal palette-knife and flat-brush strokes on every surface, each stroke a separate confident dab, crisp readable forms like an anime film background, glittering painted highlights like gold leaf, neon light painted as luminous brush strokes, wet shining reflections. Near-future neon Mars city. No people, no characters, no vehicles, no UFOs. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "n6-underbridge-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/cont/n6-underbridge.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the exact frame to repaint. Keep EXACTLY its composition, camera, perspective, every building, bridge, sign, tower and their positions, the same vanishing point and horizon height, so it still lines up frame-for-frame with the flight. Change ONLY the time of day and the lighting: full NIGHT: a deep navy-black starry sky with a faint painted Milky Way band; no sunset colours at all; the scene is lit only by the city: thousands of warm gold windows, neon magenta and cyan signs, holographic glows, light reflected on the undersides of bridges. Keep the painting technique of the first image and of the OTHER reference frames (stills from an anime film painted with a palette knife; take only their painting style, none of their objects): bold, visible diagonal palette-knife and flat-brush strokes on every surface, each stroke a separate confident dab, crisp readable forms like an anime film background, glittering painted highlights like gold leaf, neon light painted as luminous brush strokes, wet shining reflections. Near-future neon Mars city. No people, no characters, no vehicles, no UFOs. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "n7-approach-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/cont/n7-approach.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the exact frame to repaint. Keep EXACTLY its composition, camera, perspective, every building, bridge, sign, tower and their positions, the same vanishing point and horizon height, so it still lines up frame-for-frame with the flight. Change ONLY the time of day and the lighting: full NIGHT: a deep navy-black starry sky with a faint painted Milky Way band and Mars' two small moons; no sunset colours at all; lit only by the city: gold windows, neon magenta and cyan signs, and the great light tower of the central plaza blazing gold-white ahead. Keep the painting technique of the first image and of the OTHER reference frames (stills from an anime film painted with a palette knife; take only their painting style, none of their objects): bold, visible diagonal palette-knife and flat-brush strokes on every surface, each stroke a separate confident dab, crisp readable forms like an anime film background, glittering painted highlights like gold leaf, neon light painted as luminous brush strokes, wet shining reflections. Near-future neon Mars city. No people, no characters, no vehicles, no UFOs. No text, no letters, no numbers, no logos."
+  },
+  {
+   "id": "n8-plaza-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/cont/n8-plaza.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the exact frame to repaint. Keep EXACTLY its composition, camera, perspective, every building, bridge, sign, tower and their positions, the same vanishing point and horizon height, so it still lines up frame-for-frame with the flight. Change ONLY the time of day and the lighting: full NIGHT festival: a deep navy-black starry sky with a painted Milky Way and two small moons; no sunset colours; the central plaza blazes with the gold-white light tower, glowing rings of light, ribbons of neon light curling through the air between the towers, reflections shining on the wet plaza floor. Keep the painting technique of the first image and of the OTHER reference frames (stills from an anime film painted with a palette knife; take only their painting style, none of their objects): bold, visible diagonal palette-knife and flat-brush strokes on every surface, each stroke a separate confident dab, crisp readable forms like an anime film background, glittering painted highlights like gold leaf, neon light painted as luminous brush strokes, wet shining reflections. Near-future neon Mars city. No people, no characters, no vehicles, no UFOs. No text, no letters, no numbers, no logos."
+  }
+ ]
+}
