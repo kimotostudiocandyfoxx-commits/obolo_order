@@ -1,0 +1,258 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナの顔（タッチ・角度・髪の毛）の打開（架空の人だけ、本番は変えない）",
+ "dir": "../../../design/style-ac/persona-system/concepts6/out",
+ "always": "",
+ "maxYen": 230,
+ "expectYen": 14,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "body/c09-f-hairless",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c09-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/concepts6/masks/c09-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood — not one strand on the forehead, cheeks, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood exactly (shape, rim, lining, colour) and the outfit, collar and light exactly as they are. The face is a calm, neutral young adult face. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "body/c03-f-hairless",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c03-f.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/concepts6/masks/c03-f-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood — not one strand on the forehead, cheeks, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood exactly (shape, rim, lining, colour) and the outfit, collar and light exactly as they are. The face is a calm, neutral young adult face. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "body/c04-m-hairless",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg"
+   ],
+   "mask": "design/style-ac/persona-system/concepts6/masks/c04-m-edit.png",
+   "prompt": "Edit only the white masked area of this character painting. The character must show NO HAIR AT ALL: all hair is short and completely hidden inside the hood — not one strand on the forehead, cheeks, shoulders, chest or back, nothing falling out of the hood. Inside the hood opening only the face and a soft shadow show. Keep the hood exactly (shape, rim, lining, colour) and the outfit, collar and light exactly as they are. The face is a calm, neutral young adult face. Keep the same head size, angle and position. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "body/c04-m-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg"
+   ],
+   "prompt": "Repaint this exact character and outfit (same hood, same garments, same colours, same accessories, same painting touch and light), full body, standing and FACING THE VIEWER STRAIGHT ON: head, shoulders and torso square to the camera, one hand forward with the palm up and open (empty), the other relaxed. The hood is up; NO HAIR shows at all (short hair hidden inside the hood, nothing on the shoulders). A calm neutral young man's face. Same plain background. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows."
+  },
+  {
+   "id": "canon/p1-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c09-f.jpg",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p3-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c09-f.jpg",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p5-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c09-f.jpg",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p7-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c09-f.jpg",
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Japanese woman of about 72: short white hair, thin round metal glasses, gentle wrinkles. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p2-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Black teenage boy, about 16, very dark brown skin, short tightly curled black hair. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p4-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg",
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p4-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a Japanese man in his 20s, short spiky black hair, light skin. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p6-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a white man in his 50s, short grey hair, a short grey beard, blue eyes, lined face. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p6-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer straight on, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a white man in his 50s, short grey hair, a short grey beard, blue eyes, lined face. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p8-r",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a South Asian person in their 20s, brown skin, a short dark teal undercut, androgynous look. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  },
+  {
+   "id": "canon/p8-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/bodies/c04-m.jpg",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer straight on, calm, plain softly lit dark background, in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face, hood or clothes. The person is a South Asian person in their 20s, brown skin, a short dark teal undercut, androgynous look. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them, seen from this angle; do not make them younger, slimmer or prettier, no generic anime face. One person only."
+  }
+ ]
+}
