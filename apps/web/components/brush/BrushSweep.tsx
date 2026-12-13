@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { loadBrushAtlas } from '@/lib/brush/atlas';
 import { sweepAt, sweepReveal } from '@/lib/brush/field';
+import { drawBristled } from './bristle';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
 import { reducedMotion } from './BrushLayer';
 
@@ -48,6 +49,7 @@ export function BrushSweep({ run, planet = 'mars', ms = 1100, colour, onCovered,
       const H = r.height;
       const ang = -Math.atan2(H, W);
       const t0 = performance.now();
+      const seed = Math.random();
       let covered = false;
       const frame = (now: number) => {
         const t = (now - t0) / ms;
@@ -67,12 +69,12 @@ export function BrushSweep({ run, planet = 'mars', ms = 1100, colour, onCovered,
           g.globalAlpha = k;
           g.drawImage(img, u0 * img.width, 0, (u1 - u0) * img.width, img.height, -len / 2 + u0 * len, y, (u1 - u0) * len, hh);
         };
-        const head = v.b < 0.999 ? Math.min(0.06, v.b - v.a) : 0;
-        for (const k of [-0.33, 0, 0.33]) {
+        // client 2026-12-13 (3): each of the three passes has its own rounded, ragged bristle head and lifting tail
+        const secs = (now - t0) / 1000;
+        [-0.33, 0, 0.33].forEach((k, i) => {
           const y = -thick * sy * (0.5 - k);
-          run(body, v.a, v.b - head, y, thick * sy, 1);
-          if (head) [0.7, 0.4, 0.15].forEach((a, i) => run(body, v.b - head + (i * head) / 3, v.b - head + ((i + 1) * head) / 3, y + Math.sin(now / 19 + i) * thick * 0.02, thick * sy, a));
-        }
+          if (body) drawBristled(g, body, { x0: -len / 2, y0: y, w: len, h: thick * sy, upright: false, flip: false, a: v.a, b: v.b, moving: v.b < 0.999, seed: seed + i * 0.29, t: secs, alpha: 1 });
+        });
         g.globalCompositeOperation = 'lighter';
         run(edge, v.a, v.b, -thick * sy * 0.9, thick * 0.5, 0.55 * s.cover);
         g.globalCompositeOperation = 'source-over';

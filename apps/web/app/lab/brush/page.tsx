@@ -5,6 +5,8 @@
  *  動く筆の線 (painted speed strokes from the vanishing point) · 絵の具の粒 (drifting motes) · ムーフォーの跡 (a mover's trail) ·
  *  インクのにじみ (tap anywhere) · きらめき (the pouch) · 筆でぬりかえ (the chapter wipe) · 色調 (the painterly grade) · ふちの光 (rim light).
  * client 2026-12-13 (2): 一筆の線 — a long stroke drawn on from its tip; every long stroke and big effect now unfolds in order.
+ * client 2026-12-13 (3): the moving head is a rounded, ragged bristle front, never a straight line. ?close=1 plays the strokes,
+ * the traced circle and the wipe in slow motion (?slow=0.35) for a close look at their heads.
  * ?demo=1 plays them one after another (for the recording). /lab/brush
  */
 import { useEffect, useRef, useState } from 'react';
@@ -31,6 +33,11 @@ export default function Page() {
   const box = useRef<HTMLDivElement>(null);
   const ufo = useRef<HTMLImageElement>(null);
   const S = SCENES[scene];
+  const [slow, setSlow] = useState(1);
+  useEffect(() => {
+    const v = Number(new URLSearchParams(location.search).get('slow'));
+    if (v > 0 && v <= 1) setSlow(v);
+  }, []);
 
   useEffect(() => {
     const r = box.current?.getBoundingClientRect();
@@ -83,6 +90,32 @@ export default function Page() {
     const [x, y] = at(0.5, 0.62);
     brush.glitter(x, y, 16);
   };
+
+  // ?close=1: the heads close up — the strokes, the traced circle, the halo and the wipe, slowly
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('close')) return;
+    const st = (fy1: number, fy2: number, kind?: Parameters<typeof brush.stroke>[4]) => () => {
+      const r = box.current?.getBoundingClientRect();
+      if (r) brush.stroke(r.width * 0.06, r.height * fy1, r.width * 0.94, r.height * fy2, { seconds: 1.6, ...kind });
+    };
+    const steps: [number, string, () => void][] = [
+      [500, '一筆の線（筆の先がまるく、毛先がばらけて進む）', st(0.34, 0.3)],
+      [3600, 'かすれの線', st(0.5, 0.56, { kind: 'dry' })],
+      [3600, '一筆の線', st(0.4, 0.42)],
+      [3600, '魔法陣（筆の先が円をまわる）', () => mood('magic.cast', 0.5, 0.42, 170)],
+      [5200, '光の輪', () => mood('divine.halo', 0.5, 0.45, 140)],
+      [5000, '筆でぬりかえ', () => setSweep((n) => n + 1)],
+      [4200, '', () => undefined],
+    ];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let t = 0;
+    for (const [wait, name, fn] of steps) {
+      t += wait;
+      timers.push(setTimeout(() => (setLabel(name), fn()), t));
+    }
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // ?demo=1: one effect after another, with its name on screen
   useEffect(() => {
@@ -150,8 +183,8 @@ export default function Page() {
           // eslint-disable-next-line @next/next/no-img-element
           <img ref={ufo} src="/planets/mars-rider/cast-mikie-s.webp" alt="" style={{ position: 'absolute', left: 0, top: 0, width: 72, zIndex: 6, pointerEvents: 'none' }} />
         )}
-        <BrushLayer ref={brush.ref} planet={S.id} />
-        <BrushSweep run={sweep} planet={S.id} onCovered={() => setScene((s) => (s + 1) % SCENES.length)} />
+        <BrushLayer ref={brush.ref} planet={S.id} timeScale={slow} />
+        <BrushSweep run={sweep} planet={S.id} ms={1100 / slow} onCovered={() => setScene((s) => (s + 1) % SCENES.length)} />
       </div>
       {label && (
         <div style={{ position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', left: 0, right: 0, textAlign: 'center', font: `700 15px ${MAGIC_SERIF}`, color: '#fff3d6', textShadow: '0 1px 6px rgba(0,0,0,0.8)', zIndex: 50, pointerEvents: 'none' }}>{label}</div>

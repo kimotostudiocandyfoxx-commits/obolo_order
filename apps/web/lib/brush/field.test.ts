@@ -189,3 +189,33 @@ describe('brush unfolding (client 2026-12-13: never all at once)', () => {
     expect(sweepReveal(1)).toEqual({ a: 1, b: 1 });
   });
 });
+
+describe('bristle head (client 2026-12-13 (3): never a straight cut)', () => {
+  it('a moving head is ragged and rounded: the lanes stop at different places, the middle leading the edges on average', async () => {
+    const { bristleLanes } = await import('./field');
+    const lanes = bristleLanes(0.37, 9, 0, 0.5, 0.2, 0.08, 0.02);
+    const bs = lanes.map((l) => l.b);
+    expect(new Set(bs.map((b) => b.toFixed(4))).size).toBeGreaterThan(5);
+    const mid = bs[4];
+    const edges = (bs[0] + bs[8]) / 2;
+    expect(mid).toBeGreaterThan(edges);
+    // some bristle may run ahead of the line, but never past the end
+    bs.forEach((b) => expect(b).toBeLessThanOrEqual(1));
+  });
+  it('a finished stroke is whole (the lag melts away at the end)', async () => {
+    const { bristleLanes } = await import('./field');
+    bristleLanes(0.9, 9, 0, 1, 3, 0.1, 0.03).forEach((l) => expect(l.b).toBeCloseTo(1, 5));
+  });
+  it('a lifting tail is ragged too, and never passes a lane\'s head', async () => {
+    const { bristleLanes } = await import('./field');
+    const lanes = bristleLanes(0.2, 9, 0.3, 1, 1, 0.08, 0.02);
+    expect(new Set(lanes.map((l) => l.a.toFixed(4))).size).toBeGreaterThan(5);
+    lanes.forEach((l) => expect(l.a).toBeLessThanOrEqual(l.b));
+  });
+  it('a traced ring\'s head is ragged and complete at the end', async () => {
+    const { ringLanes } = await import('./field');
+    const mid = ringLanes(0.5, 7, Math.PI, 0.4);
+    expect(new Set(mid.map((a) => a.toFixed(3))).size).toBeGreaterThan(4);
+    ringLanes(0.5, 7, Math.PI * 2, 2).forEach((a) => expect(a).toBeCloseTo(Math.PI * 2, 5));
+  });
+});

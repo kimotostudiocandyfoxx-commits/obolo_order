@@ -56,6 +56,8 @@ export interface BrushParticle {
   arcStart: number;
   /** seconds before it starts at all (a big effect's parts unfold one after another) */
   delay: number;
+  /** client 2026-12-13 (3): this part's own bristle pattern (0 → 1) — the ragged head of a drawn-on stroke differs per stroke */
+  seed?: number;
 }
 
 export interface MotesOpts {
@@ -154,7 +156,7 @@ export class BrushField {
   }
 
   private base(frame: string, colour: string): Omit<BrushParticle, 'age'> {
-    return { frame, colour, x: 0, y: 0, vx: 0, vy: 0, keep: 1, rot: 0, vr: 0, size: 40, grow: 0, stretch: 1, vStretch: 0, alpha: 1, fadeIn: 0.1, fadeOut: 0.3, life: 1, comp: 'source-over', anchor: 0, twinkle: 0, reveal: 0, revealFrom: 0, arc: 0, arcStart: -Math.PI / 2, delay: 0 };
+    return { frame, colour, x: 0, y: 0, vx: 0, vy: 0, keep: 1, rot: 0, vr: 0, size: 40, grow: 0, stretch: 1, vStretch: 0, alpha: 1, fadeIn: 0.1, fadeOut: 0.3, life: 1, comp: 'source-over', anchor: 0, twinkle: 0, reveal: 0, revealFrom: 0, arc: 0, arcStart: -Math.PI / 2, delay: 0, seed: this.rnd() };
   }
 
   /** continuous painted speed strokes from a vanishing point (null: off) */
@@ -585,4 +587,59 @@ export function sweepAt(t: number, w: number, h: number) {
     /** the moment the screen is fully covered (swap what is under it here) */
     covered: c >= 0.5,
   };
+}
+
+/**
+ * client 2026-12-13 (3): the head of a drawn-on stroke is not a straight cut. The stroke is split across its width into
+ * lanes (bristles); each lane's head sits a little behind or ahead of the others — a rounded (elliptical) front, the middle
+ * bristles leading, plus ragged fingers that differ per stroke (seed) and shiver a little over time (t). Some bristles run
+ * ahead of the line. As the stroke completes (b → 1) the lag melts away, so a finished stroke is whole. The tail lifts off
+ * the same way: its edges first, a rounded, ragged end left behind.
+ * a, b: the stroke's window along its length (0 → 1). head: how far back the outermost bristles sit (share of the length);
+ * ragged: how much each bristle wanders. Returns one window per lane, top lane first.
+ */
+export function bristleLanes(seed: number, n: number, a: number, b: number, t: number, head: number, ragged: number): { a: number; b: number }[] {
+  const out: { a: number; b: number }[] = [];
+  const melt = 1 - Math.pow(Math.max(0, Math.min(1, b)), 8);
+  const lift = Math.min(1, a * 10);
+  for (let i = 0; i < n; i++) {
+    const x = -1 + (2 * i + 1) / n;
+    const ell = 1 - Math.sqrt(Math.max(0, 1 - x * x));
+    const h1 = hash01(seed, i);
+    const h2 = hash01(seed + 0.37, i);
+    const h3 = hash01(seed + 0.71, i);
+    // a bristle running ahead (negative lag) or trailing, and its shiver
+    const lead = (h1 - 0.42) * 2 * ragged;
+    const shiver = Math.sin(t * (6 + h2 * 5) + h2 * 6.283) * ragged * 0.3;
+    const bi = clamp01(b - (head * ell + lead + shiver) * melt);
+    const tailLag = (h3 - 0.5) * 2 * ragged;
+    const ai = a > 0 ? Math.min(bi, clamp01(a + (head * 0.8 * ell + tailLag) * lift)) : 0;
+    out.push({ a: ai, b: bi });
+  }
+  return out;
+}
+
+/** the same for a traced ring: rings of the disc (inner → outer) each traced round to a slightly different angle — a rounded,
+ *  ragged brush head going round instead of a straight radial cut. arc: radians drawn so far (0 → 2π). */
+export function ringLanes(seed: number, n: number, arc: number, t: number, head = 0.42, ragged = 0.14): number[] {
+  const full = Math.PI * 2;
+  const melt = 1 - Math.pow(Math.min(1, arc / full), 8);
+  const out: number[] = [];
+  for (let j = 0; j < n; j++) {
+    const x = -1 + (2 * j + 1) / n;
+    const ell = 1 - Math.sqrt(Math.max(0, 1 - x * x));
+    const h1 = hash01(seed, j + 11);
+    const h2 = hash01(seed + 0.53, j + 11);
+    const lead = (h1 - 0.42) * 2 * ragged;
+    const shiver = Math.sin(t * (5 + h2 * 4) + h2 * 6.283) * ragged * 0.3;
+    out.push(Math.max(0, Math.min(full, arc - (head * ell + lead + shiver) * melt)));
+  }
+  return out;
+}
+
+const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
+/** a steady pseudo-random 0 → 1 for (seed, index) */
+export function hash01(seed: number, i: number) {
+  const s = Math.sin(seed * 12.9898 + i * 78.233 + 0.5) * 43758.5453;
+  return s - Math.floor(s);
 }
