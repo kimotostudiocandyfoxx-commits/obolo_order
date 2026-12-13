@@ -1,0 +1,46 @@
+{
+ "note": "依頼主 2026-12-13：空のオーロラを消してコードの筆で描く試し（水星の空からオーロラを消した空の絵）",
+ "dir": "../../../design/style-ac/brush/living/out",
+ "png": true,
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "mercury-noaurora-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/brush/living/mercury-src.png"
+   ],
+   "mask": "design/style-ac/brush/living/mercury-aurora-mask.png",
+   "prompt": "The FIRST image is a painted anime-film background: a night sea with fairy-tale castles on both shores, white clouds, mountains, a full moon, and a bright green and violet AURORA across the sky. Repaint ONLY the masked sky so the AURORA IS COMPLETELY GONE: no green, no violet curtains, no light bands at all. In its place paint a clear deep night sky: deep cobalt and navy blue with subtle violet depth, scattered small stars and a few faint twinkles, in the SAME bold diagonal palette-knife brush strokes, texture and colour temperature as the rest of the painting. The full moon, the white clouds, the mountains and the castles stay EXACTLY as they are. Do not add any new objects. No text, no letters, no people."
+  },
+  {
+   "id": "mercury-noaurora-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/brush/living/mercury-src.png"
+   ],
+   "mask": "design/style-ac/brush/living/mercury-aurora-mask.png",
+   "prompt": "The FIRST image is a painted anime-film background: a night sea with fairy-tale castles on both shores, white clouds, mountains, a full moon, and a bright green and violet AURORA across the sky. Repaint ONLY the masked sky so the AURORA IS COMPLETELY GONE: no green, no violet curtains, no light bands at all. In its place paint a clear deep night sky: deep cobalt and navy blue with subtle violet depth, scattered small stars and a few faint twinkles, in the SAME bold diagonal palette-knife brush strokes, texture and colour temperature as the rest of the painting. The full moon, the white clouds, the mountains and the castles stay EXACTLY as they are. Do not add any new objects. No text, no letters, no people."
+  }
+ ]
+}
