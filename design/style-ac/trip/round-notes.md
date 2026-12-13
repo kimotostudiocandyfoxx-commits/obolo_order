@@ -86,3 +86,36 @@ why each chain is evened on its own and the two meet at the paint-over.)
 - Reduced motion (or a failed 3D start): the flat ムーフォー come back, no 3D, no brush effects, and the course still
   plays: checked.
 - A hangar that already holds 3 starts the course part-way (clip 1 of 6), so the 8th pick lands near the plaza.
+
+# Polish round 2 (client 2026-12-13: 「カタカタして重い」「ぼやけている」「切り取りすぎ」「道の奥から」「ガラス」「筆のタッチ」「情報は上に」)
+
+Measured at phone size (390×844) in the test browser on a shared, software-drawn machine — the numbers are low in
+absolute terms; what matters is before vs after on the same machine, same minute.
+
+| | frames a second | main thread busy | long tasks in 12 s |
+|---|---|---|---|
+| before | 11–13 | 790–860 ms of every second | 7.2–8.1 s |
+| after | 40–44 | 420–570 ms of every second | 0.9–1.6 s |
+
+A CPU profile before the change: 62 % of the time was one call — copying the 3D ムーフォー picture off the GPU into its
+own canvas, three times every 30 ms. Everything else was small.
+
+## Round 1 (the code)
+
+- The ムーフォー are drawn in 3D once per member and lane and baked into a still painting; after that they only move
+  by CSS transform (a slow sway keyframe). No GPU read-back per frame, no CSS filter on a moving thing.
+- Open cockpit (no glass): the chibi sits up out of the seat, so nothing pokes through a dome. At icon size the face
+  reads much better than a chibi shrunk to fit inside glass.
+- Painted, not plastic: oil daubs in the craft's own colours along one stroke direction, a gold-over-violet wash, the
+  canvas grain, tapered gold rim strokes, the glow baked behind. The chibi's own pixels are kept clean.
+- The ink trail behind each one is a dry-brush bristle stroke drawn once (no SVG filter or blend mode per frame).
+- The trio comes head-on from the far end of the road: a dot at the vanishing point, slow far off, rushing in at the
+  end, sliding out along its lane line exactly as the painted road does (depth falls at one speed; x, y and size all
+  move with 1/z). No blur filter per frame any more.
+- The detail card opens at the top; the road, the lanes and you stay in view below it.
+- Full-screen multiply / screen / overlay layers over the playing film are gone (one plain gradient instead); the
+  motes lost their blur filters; the brush layer runs at pixel ratio 1.5.
+- The next clip is shown on its first real frame (requestVideoFrameCallback), never a frame of nothing.
+
+Critique as a 15–20 year old: smooth now, the UFOs look like little paintings with the chibi waving out of them —
+cute and "art". Still: the film itself is soft, and it is zoomed in (only ~62 % of the painting's width shows).
