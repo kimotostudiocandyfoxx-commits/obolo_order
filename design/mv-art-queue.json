@@ -80879,11 +80879,44 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The scene: THE STREET is EXACTLY the quiet residential side street of the FIRST reference image: the same low stone-block walls, the dark wooden gate, the ivy and small trees, the old lanterns and street lamps, the utility poles and wires, the wet glistening paving, the orange-violet sunset sky with distant city towers. NOBODY else is in the street. Keep the composition, pose and action of the SECOND reference image. The man is the SAME man as in the FIRST reference image (same face, hair, clothes, earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. In the quiet empty side street (he is the only person there), a huge wave of the FLOW surges along the ground toward him and wraps around his legs and body up to the chest, swirling like a rapid river; he does not resist, still staring at his phone. Nobody else is in the street. A dramatic wide low-ish shot. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-gate-mystic-empty",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-gate-mystic.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: REMOVE the hooded robed figure (the gatekeeper) completely - there is NO person or figure anywhere in the picture. Fill the place where he stood with what is naturally behind him (the mist, the wet stone ground, the gate and its light), so the gate stands alone and empty. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-gate-sinister-empty",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-gate-sinister.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: REMOVE the hooded robed figure (the gatekeeper) completely - there is NO person or figure anywhere in the picture. Fill the place where he stood with what is naturally behind him (the mist, the wet stone ground, the gate and its light), so the gate stands alone and empty. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/intro2-gate-mystic-empty",
+    "mikiemv/ac/raw/intro2-gate-sinister-empty"
+  ],
   "only": [
-    "mikiemv/ac/raw/intro2-07-seep2",
-    "mikiemv/ac/raw/intro2-09-surge2"
+    "mikiemv/ac/raw/intro2-gate-mystic-empty",
+    "mikiemv/ac/raw/intro2-gate-sinister-empty"
   ]
 }
