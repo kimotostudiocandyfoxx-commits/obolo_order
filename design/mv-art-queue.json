@@ -80989,11 +80989,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the teacher's POSITION only: he stands BEHIND the teacher's desk (the lectern) in the CENTRE of the front of the room, directly in front of the middle of the long green chalkboard - always the same spot. Move the TEACHER (the same man as in the SECOND reference image: grey hair, white shirt, beige sweater vest, brown tie, grey trousers) (holding his book) there, behind the lectern in the centre (remove him from the left side, filling that place with the chalkboard). The woman walking in front of the chalkboard stays exactly as she is (same pose, same gatling on her RIGHT forearm, hook on her LEFT, drill leg, knee-length skirt), walking toward the lectern from the right. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-s1-d12b-teacher-call-c",
-    "mikiemv/ac/raw/hw-p1-01-door-i-c",
-    "mikiemv/ac/raw/hw-s1-d23-walk-c"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-s1-d12b-teacher-call-c",
     "mikiemv/ac/raw/hw-p1-01-door-i-c",
