@@ -1731,3 +1731,8 @@
 | 2026-12-13T10:27 | edit/h1-m-q3-B2 | 約7.2円 |
 | 2026-12-13T10:27 | edit/h1-m-q3-C | 約7.2円 |
 | 2026-12-13T10:32 | edit/h1-m-q3-B1 | 約7.2円 |
+| 2026-12-13T09:47 | marsufo3d dome-ufo（Hunyuan 3D 3.1 Rapid, the dome-less body for the glass-dome ムーフォー） | 約35円 |
+| 2026-12-13T09:40 | cont-w-s01 (Seedance 2.5, 8秒, 3:4 size check) | 約281円 |
+| 2026-12-13T10:49 | cont-w-s12, s23, s45, s56, s67 (Seedance 2.5, 8秒 ×5) | 約1,405円 |
+| 2026-12-13T10:49 | cont-w-s34 (failed) and cont-w-s78 (stopped at the 60-minute limit): no clip; charge not known, 0–約562円 | 0–約562円 |
+| 2026-12-13T09:20 | the 9:16 night queue run, cancelled after 2.5 minutes: no clip; charge not known | 0–約281円 |
