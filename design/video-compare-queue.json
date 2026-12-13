@@ -1,33 +1,33 @@
 {
- "note": "依頼主 2026-12-13：動画→動画の塗り直し2種（Pruna P-Video Edit に元の絵を見本として、FLUX Video Edit）を Seedance 2.5 最初＋最後の5秒に",
- "maxYen": 120,
+ "note": "依頼主 2026-12-13：火星の旅コース1章（0〜30秒）を Seedance 2.5 で1回で。くぎの絵5枚を見本の絵（@Image1〜5）として順番に通る。音なし、720×1280。",
+ "maxYen": 1100,
  "strict": true,
  "search": [
-  "p-video",
-  "pruna",
-  "flux video",
-  "video edit"
+  "seedance"
  ],
  "depth": [],
  "items": [
   {
-   "id": "r2-v2v-pruna",
-   "model": "prunaai:p-video@edit",
-   "videoFrom": "r2-seedance25-firstlast",
-   "refs": [
-    "design/style-ac/vidcmp/canyon-key3-1080x1920.jpg"
+   "id": "course-ch1",
+   "model": "bytedance:seedance@2.5",
+   "refImages": [
+    "design/style-ac/trip/course/v-w0-farm.jpg",
+    "design/style-ac/trip/course/v-w1-dunes.jpg",
+    "design/style-ac/trip/course/v-w2-canyon.jpg",
+    "design/style-ac/trip/course/v-w3-ruins.jpg",
+    "design/style-ac/trip/course/v-w4-oasis.jpg"
    ],
-   "estUsd": 0.3,
-   "prompt": "Repaint every frame of this video in the exact painting style of the reference image: bold, clearly visible diagonal palette-knife and flat-brush strokes on every surface (sky, cliffs, clouds, mist), warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Keep the camera motion, the composition, every cliff, bridge and waterfall and the timing exactly as in the video; change only the painting technique. No smooth CGI surfaces, no photoreal texture, no new objects, no people, no text.",
-   "videoFile": "design/style-ac/vidcmp/out/r2-seedance25-firstlast.mp4"
-  },
-  {
-   "id": "r2-v2v-fluxedit",
-   "model": "bfl:flux@video-edit-fast",
-   "videoFrom": "r2-seedance25-firstlast",
-   "estUsd": 0.2,
-   "prompt": "Repaint every frame of this video in the exact painting style of the reference image: bold, clearly visible diagonal palette-knife and flat-brush strokes on every surface (sky, cliffs, clouds, mist), warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Keep the camera motion, the composition, every cliff, bridge and waterfall and the timing exactly as in the video; change only the painting technique. No smooth CGI surfaces, no photoreal texture, no new objects, no people, no text.",
-   "videoFile": "design/style-ac/vidcmp/out/r2-seedance25-firstlast.mp4"
+   "duration": 30,
+   "width": 720,
+   "height": 1280,
+   "estUsd": 7.0,
+   "extra": {
+    "settings": {
+     "audio": false,
+     "operation": "reference"
+    }
+   },
+   "prompt": "Using @Image1 through @Image5 in order as keyframes of ONE continuous 30-second single-take forward flight over Mars. @Image1 is the exact first frame. @Image5 is the exact last frame. 0 s: start exactly on @Image1, dawn over the Martian countryside, flying low straight along the shining canal between terraced fields and glass greenhouse domes. About 7 s: the farmland gives way to a sea of golden sand dunes with half-buried colossal pillars and a broken stone arch, as in @Image2. About 15 s: the dunes rise into the mouth of a deep red canyon; fly straight down its centre under stone bridges, past waterfalls and cliff-top towers, as in @Image3. About 22 s: the canyon opens onto mesas crowned with ancient temple ruins and arched bridges, as in @Image4. 30 s: glide out low over a mirror-calm oasis lake blazing with sunset, the spires of the future city on the horizon, ending exactly on @Image5. Camera: one smooth forward dolly at the same constant speed for the whole 30 seconds, steady and level, horizon at the same height, only gentle drifts, never speeding up or slowing down. Style: every frame keeps the exact painting of the keyframes, a hand-painted anime-film background with bold, clearly visible diagonal palette-knife and brush strokes on every surface, warm molten gold light against deep cobalt and violet shadows, glittering painted highlights; it must look like a moving painting, never smooth CGI. Avoid: cuts, scene jumps, teleporting, morphing or melting shapes, style drift toward smooth 3D or photoreal, blur, people, characters, animals, vehicles, aircraft, UFOs, text, letters, logos."
   }
  ]
 }
