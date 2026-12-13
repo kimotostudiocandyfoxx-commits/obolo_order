@@ -119,3 +119,25 @@ own canvas, three times every 30 ms. Everything else was small.
 
 Critique as a 15–20 year old: smooth now, the UFOs look like little paintings with the chibi waving out of them —
 cute and "art". Still: the film itself is soft, and it is zoomed in (only ~62 % of the painting's width shows).
+
+## Round 2 (the client's notes from production, R95)
+
+- The first trio came before the flight had visibly started. Now the course film starts first and the trio is dealt
+  only after the picture has been moving for 2.6 s (a film that never plays: 6 s, so the trip still goes on).
+  Checked: film playing at 0.6 s, trio at 4.0 s.
+- The card hid the road. Now it is a hologram at the top: see-through (the course shows through it), a thin cyan
+  frame, scanlines and a slow light passing down it, the preview small beside the title — about 150 px tall. The
+  road, the vanishing point and you stay clear.
+- Only 〔あとで見る〕 and 〔今すぐ見る〕. Nothing chosen: the card stays while Bati reads (up to 3.5 s waiting for the
+  voice) plus 3.2 s, then dissolves over 4 s (the scanlines open up, it thins and lifts, a line runs out) and the work
+  is passed — not kept. A touch on the card holds it. Flicking it away passes it at once.
+- Passed = a mild no on the server: trip_passes (new table, migration 0079), not offered on that member's trips for
+  14 days, nothing else (no hide, no slot, the lane lean unchanged). Postgres test added.
+- Bati's title voice: the voice for the work in your lane is now asked for while the trio is still coming (and again
+  on a lane change), so it is ready when the card opens, and the card waits for it. Possible reasons it was silent in
+  production, which the code cannot change: the phone's silent switch (the app's sound follows it, a decision from
+  M-R239) and 0 mana after the first journey (the server returns no voice by rule). The card now records what
+  happened (data-voice: playing / none = no voice came / blocked = the sound was not open) for checking on a phone.
+- The background is ONE film now: no clip swaps, no paint-over. course_build.py MASTER=1 joins the stretches
+  frame-exactly, evens them to one constant speed in the export, dissolves the last 1.2 s into the first frames (a
+  seamless loop), lanczos to 1080×1920, two-pass H.264 under 19 MB, faststart, poster. The app just loops it.

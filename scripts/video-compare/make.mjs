@@ -72,6 +72,13 @@ const sourceOf = async (id, file) => {
   urls[id] ??= upload(f);
   return urls[id];
 };
+// every task id is written down the moment it is sent (2026-12-13: a crash lost six paid clips whose ids were nowhere):
+// a later run can fetch a finished clip by its id (`fetchTask` items)
+const sent = existsSync(`${OUT}/tasks.json`) ? JSON.parse(readFileSync(`${OUT}/tasks.json`, 'utf8')) : {};
+const note = (id, taskUUID) => {
+  sent[id] = { taskUUID, at: new Date().toISOString() };
+  writeFileSync(`${OUT}/tasks.json`, JSON.stringify(sent, null, 1));
+};
 const poll = async (taskUUID) => {
   for (let k = 0; ; k++) {
     await new Promise((r) => setTimeout(r, 6000));
@@ -86,10 +93,12 @@ const upscale = async (x, model) => {
   const video = await sourceOf(x.upscaleFrom, x.videoFile);
   if (!video) throw new Error(`no clip ${x.upscaleFrom}`);
   const taskUUID = randomUUID();
+  note(x.id, taskUUID);
   await call([{ taskType: 'upscale', taskUUID, model, resolution: x.resolution ?? '1080p', inputs: { video }, outputFormat: 'MP4', outputQuality: x.outputQuality ?? 92, deliveryMethod: 'async', includeCost: true, ...(x.extra ?? {}) }]);
   return poll(taskUUID);
 };
 const run = async (x, model, sized) => {
+  if (x.fetchTask) return poll(x.fetchTask);
   if (x.upscaleFrom) return upscale(x, model);
   const taskUUID = randomUUID();
   // round 2: the newer models take their pictures and clips under `inputs` (Runware's schema); a video-edit item names the
@@ -104,6 +113,7 @@ const run = async (x, model, sized) => {
       ? { referenceImages: x.refImages.map(dataUri) }
       : { frameImages: frames.map((f) => ({ image: f.inputImage, frame: f.frame })) };
   if (x.videoFrom && !video) throw new Error(`no clip ${x.videoFrom}`);
+  note(x.id, taskUUID);
   await call([
     {
       taskType: 'videoInference',
@@ -171,6 +181,12 @@ const one = async (x) => {
   // the repo keeps videos under 20 MB: a bigger one is re-encoded here (x264, near lossless at this size)
   for (const crf of [14, 17, 20, 23]) {
     if (bytes.length < 19.5e6) break;
+    try {
+      execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' });
+    } catch {
+      log.push(`  (${x.id}: ${bytes.length} bytes and no ffmpeg here — re-encode it before it goes in the app)`);
+      break;
+    }
     execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-an', `${file}.tmp.mp4`]);
     bytes = readFileSync(`${file}.tmp.mp4`);
     if (bytes.length < 19.5e6) {
@@ -182,13 +198,21 @@ const one = async (x) => {
   log.push(`- ${x.id}: ${model}, ${x.upscaleFrom ? `upscale of ${x.upscaleFrom} to ${x.resolution ?? '1080p'}` : `${x.duration ?? 'auto'} s`}, ${Math.round((Date.now() - t0) / 1000)} s wall, $${d.cost ?? '?'} (about ¥${Math.round((d.cost ?? 0) * 150)}), ${bytes.length} bytes`);
   return d;
 };
+const safe = async (x) => {
+  try {
+    return await one(x);
+  } catch (e) {
+    log.push(`- ${x.id}: FAILED after the call ${String(e).slice(0, 400)}`);
+    return null;
+  }
+};
 const todo = queue.items.filter((x) => !existsSync(`${OUT}/${x.id}.mp4`) || (queue.redo ?? []).includes(x.id));
 for (const x of todo) {
   // registered for all before any starts (the callback runs after this loop), so an item can wait on one listed later
   done[x.id] = Promise.resolve().then(async () => {
     const dep = x.upscaleFrom ?? x.videoFrom;
     if (dep && done[dep]) await done[dep];
-    return one(x);
+    return safe(x);
   });
 }
 await Promise.all(Object.values(done));
