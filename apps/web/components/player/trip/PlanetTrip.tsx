@@ -6,7 +6,7 @@ import { getApi } from '@/lib/api';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
-import { chapterOf, easeSpeed, farRate, isStoredWork, laneX, likeWork, readTripSpeed, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_SPEED_EVENT, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripSpeedTarget, tripSpoken, type TripPlanet } from '@/lib/player/trip';
+import { chapterOf, isStoredWork, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, type TripPlanet } from '@/lib/player/trip';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
@@ -23,8 +23,8 @@ import { filmCue, lessMotion } from '../MarsFilm';
  * Every TRIP_CHAPTER_PICKS picks the place changes (the climb, or a brush wipe). A 'harvest' planet keeps into
  * TRIP_SLOTS slots (watched or let go frees one; all full: 「格納庫がいっぱい」, 「今日の収穫」, 〔まとめて観る〕); an
  * 'instant' planet opens what you took full size at once (♡, 〔お気に入り〕, the maker's page) and goes on.
- * Speed (client 2026-12-13): a steady medium; the near motes and speed lines carry the rhythm — lean in as a trio comes,
- * slow while one is open, a boost on a new chapter, all eased; the bank at most TRIP_BANK_MAX, the horizon level. One background loop per chapter for all three lanes: a lane change is camera work only (the wide loop
+ * Speed (client 2026-12-13, round 2): ONE constant speed, always — no boost, no slowing, no speed choice; the bank at most
+ * TRIP_BANK_MAX, the horizon level. One background loop per chapter for all three lanes: a lane change is camera work only (the wide loop
  * pans, you bank, the near motes rush, the far stays) — no per-lane video, nothing to wait for.
  */
 
@@ -51,6 +51,10 @@ function BrushDefs() {
         <filter id="trip-brush" x="-10%" y="-10%" width="120%" height="120%">
           <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="7" result="n" />
           <feDisplacementMap in="SourceGraphic" in2="n" scale="7" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="trip-ink" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="4" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="9" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>
     </svg>
@@ -80,6 +84,7 @@ export function PlanetTrip({
   watched,
   onLeave,
   onOpenPerson,
+  duck,
 }: {
   cfg: TripPlanet;
   /** the show's people: the fallback when the server has no strangers for you */
@@ -97,19 +102,12 @@ export function PlanetTrip({
   onLeave?: () => void;
   /** instant: the maker's page */
   onOpenPerson?: (id: string) => void;
+  /** the planet's music under Bati reading a title (true: down, false: back) */
+  duck?: (on: boolean) => void;
 }) {
   const less = useMemo(() => lessMotion(), []);
   const harvest = cfg.mode === 'harvest';
-  // the tester's speed (ゆったり / ふつう / はやい): the trio comes sooner or later, the near layer runs faster or slower
-  const [userSpd, setUserSpd] = useState(1);
-  useEffect(() => {
-    setUserSpd(readTripSpeed());
-    const f = (e: Event) => setUserSpd((e as CustomEvent<number>).detail ?? readTripSpeed());
-    window.addEventListener(TRIP_SPEED_EVENT, f);
-    return () => window.removeEventListener(TRIP_SPEED_EVENT, f);
-  }, []);
-  const T0 = less ? TRIP_T_LESS : TRIP_T;
-  const T = useMemo(() => ({ ...T0, approach: Math.round(T0.approach / (less ? 1 : userSpd)) }), [T0, userSpd, less]);
+  const T = less ? TRIP_T_LESS : TRIP_T;
   const [phase, setPhase] = useState<Phase>('load');
   const [lane, setLane] = useState<TripLane>('recommended');
   const [bank, setBank] = useState(0);
@@ -144,6 +142,35 @@ export function PlanetTrip({
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const icons = useRef<Record<TripLane, HTMLDivElement | null>>({ trend: null, recommended: null, fresh: null });
+  // ink blooms (client 2026-12-13, round 2): a painted splash where something happens — a lane change at you, a pick at it
+  const [blooms, setBlooms] = useState<{ id: number; x: number; y: number; c: string; big?: boolean }[]>([]);
+  const bloomId = useRef(0);
+  const bloom = useCallback(
+    (x: number, y: number, c: string, big = false) => {
+      if (less) return;
+      const id = ++bloomId.current;
+      setBlooms((b) => [...b.slice(-4), { id, x, y, c, big }]);
+      setTimeout(() => setBlooms((b) => b.filter((z) => z.id !== id)), 900);
+    },
+    [less],
+  );
+  // the first trip on this device: how to choose a lane, until you do it once
+  const [hint, setHint] = useState(false);
+  useEffect(() => {
+    try {
+      if (localStorage.getItem('obolo.trip.hinted') !== '1') setHint(true);
+    } catch {
+      /* blocked storage: no hint */
+    }
+  }, []);
+  const hinted = useCallback(() => {
+    setHint(false);
+    try {
+      localStorage.setItem('obolo.trip.hinted', '1');
+    } catch {
+      /* this visit only */
+    }
+  }, []);
   const voice = useRef<Clip | null>(null);
 
   // ═══ the lists ═══
@@ -232,6 +259,7 @@ export function PlanetTrip({
     const w = trio[at]!;
     playSample('pickup');
     buzz('land');
+    bloom(50 + laneX(at) * 100, 62, cfg.ink.trail, true);
     setTaken({ w, lane: at });
     const t = setTimeout(() => setPhase('open'), less ? 120 : 620);
     return () => clearTimeout(t);
@@ -244,11 +272,13 @@ export function PlanetTrip({
     let live = true;
     void batiVoiceUrl(tripSpoken(taken.w)).then(async (u) => {
       if (!live || !u) return;
-      voice.current = await playClip(u, { volume: 0.9 });
+      duck?.(true);
+      voice.current = await playClip(u, { volume: 0.95 });
       if (!live) voice.current?.stop();
     });
     return () => {
       live = false;
+      duck?.(false);
       voice.current?.stop(120);
       voice.current = null;
     };
@@ -335,8 +365,10 @@ export function PlanetTrip({
     setLane(to);
     playSample('tap', 0.6);
     buzz('tap');
+    hinted();
+    bloom(50 + laneX(to) * 100, 84, ownColour);
     setTimeout(() => setBank(0), 520);
-  }, []);
+  }, [hinted, bloom, ownColour]);
   const steerable = phase === 'fly' || phase === 'load';
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -367,37 +399,8 @@ export function PlanetTrip({
     }
   };
 
-  // ═══ speed (client 2026-12-13): eased toward the phase's target; the far loop takes a little, the near motes all ═══
+  // one constant speed (client 2026-12-13, round 2): the near motes run at it too
   const spdRef = useRef(1);
-  const farRef = useRef<HTMLDivElement | null>(null);
-  const phaseRef = useRef(phase);
-  phaseRef.current = phase;
-  useEffect(() => {
-    let raf = 0;
-    let last = performance.now();
-    let applied = 0;
-    const step = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
-      last = now;
-      const flyP = flyT.current / Math.max(1, T.approach);
-      const target = less ? 0.8 : tripSpeedTarget(phaseRef.current, flyP, false) * userSpd;
-      spdRef.current = less ? 0.8 : easeSpeed(spdRef.current, target, dt);
-      const rate = farRate(cfg.rate, spdRef.current);
-      if (Math.abs(rate - applied) > 0.03 && farRef.current) {
-        applied = rate;
-        farRef.current.querySelectorAll<HTMLVideoElement>('video[data-testid="trip-loop"]').forEach((v) => {
-          try {
-            v.playbackRate = rate;
-          } catch {
-            /* a browser without playbackRate: the loop's own rate */
-          }
-        });
-      }
-      raf = requestAnimationFrame(step);
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [T.approach, less, userSpd, cfg.rate]);
 
   // instant: ♡ and 〔お気に入り〕 on the one open (a fresh state for each)
   const [liked, setLiked] = useState(false);
@@ -420,9 +423,9 @@ export function PlanetTrip({
     <div className="absolute inset-0 overflow-hidden" style={{ overflow: 'clip' }} onPointerDown={onDown} onPointerUp={onUp} data-testid="planet-trip" data-phase={phase} data-lane={lane} data-chapter={ch.id}>
       <BrushDefs />
       {/* ═══ the place: one loop per chapter, wider than the screen, panned for a lane change ═══ */}
-      <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }} ref={farRef}>
+      <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }}>
         {cfg.chapters.map((c, i) => (
-          <ChapterLoop key={c.id} src={c.loop} poster={c.poster} on={i === chapter || i === wipe} top={i === wipe} rate={cfg.rate * (less ? 0.8 : userSpd)} paused={paused} wipeMs={T.wipe} />
+          <ChapterLoop key={c.id} src={c.loop} poster={c.poster} on={i === chapter || i === wipe} top={i === wipe} rate={tripRate(cfg.rate, less)} paused={paused} wipeMs={T.wipe} />
         ))}
         {moveSrc && (
           <video
@@ -450,10 +453,17 @@ export function PlanetTrip({
           />
         )}
       </div>
-      {/* the grade: the planet's sunset, a vignette, the light of the chapter */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse at 50% 38%, transparent 40%, ${ink.paper}cc 100%), linear-gradient(180deg, ${ch.glow}22, transparent 40%, ${ink.deep}55)`, mixBlendMode: 'multiply' }} />
+      {/* the grade (round 2): a painted vignette in the planet's deep ink, the chapter's light leaking in from the sun ahead, and
+          a canvas grain over everything — the video and what flies over it in one painting */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 85% 70% at 50% 40%, transparent 45%, ${ink.paper}d9 100%), linear-gradient(180deg, transparent 55%, ${ink.deep}66)`, mixBlendMode: 'multiply', zIndex: 1 }} />
+      <div className="pointer-events-none absolute inset-0 transition-[background] duration-1000" style={{ background: `radial-gradient(ellipse 60% 30% at 50% 36%, ${ch.glow}55, transparent 70%)`, mixBlendMode: 'screen', zIndex: 1 }} />
+      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: CANVAS, backgroundSize: '320px 320px', mixBlendMode: 'overlay', opacity: 0.22, zIndex: 6 }} aria-hidden />
       {/* near paint motes rush past, shifted more than the far (parallax on a lane change) */}
       {!less && <Motes colour={ch.rim} trail={ink.trail} shift={-laneX(lane) * 60} speed={spdRef} />}
+      {blooms.map((b) => (
+        <InkBloom key={b.id} x={b.x} y={b.y} colour={b.c} light={ch.rim} big={b.big} />
+      ))}
+      {hint && (phase === 'fly' || phase === 'load') && <LaneHint ink={ink} glow={ch.glow} onDone={hinted} />}
 
       {/* ═══ the trio ═══ */}
       {(phase === 'fly' || phase === 'take') &&
@@ -484,7 +494,7 @@ export function PlanetTrip({
               data-testid={`trip-icon-${l}`}
               data-work={w.id}
             >
-              <TripIcon w={w} lane={l} cfg={cfg} rim={ch.rim} glow={ch.glow} near={l === lane} paid={forSale(w)} />
+              <TripIcon w={w} lane={l} cfg={cfg} rim={ch.rim} glow={ch.glow} near={l === lane} paid={forSale(w)} less={less} />
             </div>
           );
         })}
@@ -495,13 +505,18 @@ export function PlanetTrip({
         <img src={ownIcon} alt="" className="relative w-full" draggable={false} style={{ filter: `drop-shadow(0 0 10px ${ch.glow}aa) drop-shadow(0 6px 10px rgba(0,0,0,.45))` }} />
       </div>
 
-      {/* the lanes, painted at the foot */}
-      <div className="pointer-events-none absolute inset-x-0 flex justify-center gap-[3vw]" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 2vh)', zIndex: 5 }}>
-        {TRIP_LANES.map((l) => (
-          <span key={l} className="rounded-full px-2.5 py-0.5 text-[11px] tracking-[0.14em] transition-all duration-500" style={{ fontFamily: MAGIC_SERIF, color: l === lane ? '#fff7e8' : 'rgba(255,240,220,.5)', background: l === lane ? `linear-gradient(90deg, transparent, ${ink.deep}cc 18%, ${ink.deep}cc 82%, transparent)` : 'transparent', textShadow: l === lane ? `0 0 8px ${ch.glow}` : '0 1px 2px rgba(0,0,0,.6)' }} data-testid={`trip-lane-${l}`} data-on={l === lane ? '1' : '0'}>
-            {TRIP_LANE_LABEL[l]}
-          </span>
-        ))}
+      {/* the lanes, painted at the foot (round 2): one brush band, the three names on it, yours lit and underlined in gold */}
+      <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 1.6vh)', zIndex: 5 }}>
+        <div className="relative flex items-stretch px-3 py-1" style={{ background: `linear-gradient(90deg, transparent, ${ink.paper}cc 12%, ${ink.paper}cc 88%, transparent)` }}>
+          {TRIP_LANES.map((l) => (
+            <span key={l} className="relative px-[3.2vw] py-1 text-center text-[12.5px] tracking-[0.12em] transition-all duration-500 sm:px-5" style={{ fontFamily: MAGIC_SERIF, color: l === lane ? '#fff7e8' : 'rgba(255,240,220,.62)', textShadow: l === lane ? `0 0 10px ${ch.glow}, 0 1px 2px rgba(0,0,0,.8)` : '0 1px 2px rgba(0,0,0,.85)', fontWeight: l === lane ? 700 : 400 }} data-testid={`trip-lane-${l}`} data-on={l === lane ? '1' : '0'}>
+              {TRIP_LANE_LABEL[l]}
+              <svg className="absolute inset-x-[10%] -bottom-[2px] h-[6px] w-[80%] transition-opacity duration-500" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden style={{ opacity: l === lane ? 1 : 0, filter: 'url(#trip-brush)' }}>
+                <path d="M2 4 C30 1.5, 70 1.5, 98 3.6" stroke={ink.frame} strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              </svg>
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* ポーチ (behind its switch): the glowing bag, top left under the lanes — tap to open */}
@@ -559,7 +574,10 @@ export function PlanetTrip({
                 )}
               </div>
               <div className="mt-2.5 flex items-center gap-2.5 px-1">
-                <img src={cfg.icon(taken.w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(taken.w)))} alt="" className="h-11 w-11 shrink-0 object-contain" draggable={false} />
+                <div className="relative h-14 w-14 shrink-0 -mt-6" style={{ filter: `drop-shadow(0 0 8px ${ch.glow}aa)` }}>
+                  <img src={cfg.icon(taken.w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(taken.w)))} alt="" className="h-full w-full object-contain" draggable={false} />
+                  {cfg.iconRider?.(taken.w) && <img src={cfg.iconRider(taken.w)!} alt="" className="absolute left-1/2 top-[2%] w-[46%] -translate-x-1/2 object-contain" draggable={false} />}
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="text-[10px] tracking-[0.22em]" style={{ color: ink.frame, fontFamily: MAGIC_SERIF }}>
                     {TRIP_LANE_LABEL[taken.lane]}
@@ -664,6 +682,8 @@ export function PlanetTrip({
             if (isStoredWork(w.id)) void getApi().savePlanetWork(w.kind, w.id, false).catch(() => undefined);
           }}
           onPlayAll={(ws) => onTheater({ person: personOf(ws[0]), work: ws[0] }, ws)}
+          iconOf={(w) => cfg.icon(w)}
+          poster={ch.poster}
           onMore={() => {
             // the slots stay (they are yours until watched or let go): only a fresh set of lists
             refetched.current = false;
@@ -680,14 +700,21 @@ export function PlanetTrip({
         @keyframes trip-mask { from { -webkit-mask-size: 8% 8%; mask-size: 8% 8% } to { -webkit-mask-size: 520% 520%; mask-size: 520% 520% } }
         @keyframes trip-bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4%) } }
         [data-near="1"] .trip-mark { opacity: 1; transform: translateX(-50%) scale(1.06) }
+        @keyframes trip-bloom { 0% { transform: translate(-50%,-50%) scale(.15) rotate(0deg); opacity: 0 } 18% { opacity: .95 } 100% { transform: translate(-50%,-50%) scale(1) rotate(24deg); opacity: 0 } }
+        @keyframes trip-hint { 0%,100% { transform: translateX(0); opacity: .55 } 50% { transform: translateX(var(--hx)); opacity: 1 } }
+        @keyframes trip-rise { from { transform: translateY(18px); opacity: 0 } to { transform: none; opacity: 1 } }
       `}</style>
     </div>
   );
 }
 
-/** one chapter's loop: playing while shown; a chapter coming in over the old one is revealed by a brush mask */
+/**
+ * one chapter's loop: playing while shown; a chapter coming in over the old one is revealed by a brush mask. Poster first
+ * (round 2): the painted still is always under it, and the video shows only once it really plays — never a black frame.
+ */
 function ChapterLoop({ src, poster, on, top, rate, paused, wipeMs }: { src: string; poster: string; on: boolean; top: boolean; rate: number; paused: boolean; wipeMs: number }) {
   const v = useRef<HTMLVideoElement | null>(null);
+  const [playing, setPlaying] = useState(false);
   useEffect(() => {
     const el = v.current;
     if (!el) return;
@@ -696,40 +723,113 @@ function ChapterLoop({ src, poster, on, top, rate, paused, wipeMs }: { src: stri
     else el.pause();
   }, [on, paused, rate]);
   const mask = top ? `url("data:image/svg+xml,${encodeURIComponent(BRUSH_MASK)}")` : undefined;
+  const masked = mask ? { WebkitMaskImage: mask, maskImage: mask, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', animation: `trip-mask ${wipeMs}ms ease-in forwards` } : {};
   return (
-    <video
-      ref={v}
-      className="absolute inset-0 h-full w-full object-cover"
-      src={src}
-      poster={poster}
-      muted
-      loop
-      playsInline
-      preload="auto"
-      style={{
-        opacity: on ? 1 : 0,
-        zIndex: top ? 2 : 1,
-        transition: top ? undefined : 'opacity 400ms',
-        ...(mask ? { WebkitMaskImage: mask, maskImage: mask, WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', animation: `trip-mask ${wipeMs}ms ease-in forwards` } : {}),
-      }}
-      data-testid="trip-loop"
-    />
+    <div className="absolute inset-0" style={{ opacity: on ? 1 : 0, zIndex: top ? 2 : 1, transition: top ? undefined : 'opacity 400ms', ...masked }}>
+      <img src={poster} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+      <video
+        ref={v}
+        className="absolute inset-0 h-full w-full object-cover"
+        src={src}
+        muted
+        loop
+        playsInline
+        preload={on ? 'auto' : 'metadata'}
+        onPlaying={() => setPlaying(true)}
+        style={{ opacity: playing ? 1 : 0, transition: 'opacity 300ms' }}
+        data-testid="trip-loop"
+      />
+    </div>
   );
 }
 /** a fat painted stroke (the wipe grows it until it covers the screen) */
 const BRUSH_MASK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter><path filter="url(#r)" d="M8 58 C40 30, 80 70, 110 44 S170 30, 192 52 L188 70 C150 82, 120 60, 90 78 S30 86, 10 74 Z" fill="#fff"/></svg>`;
 
-/** one of the trio: the maker's planet icon, its paint trail, its lane mark */
-function TripIcon({ w, lane, cfg, rim, glow, near, paid = false }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; rim: string; glow: string; near: boolean; /** ポーチ: for sale (the gold 8, from the start) */ paid?: boolean }) {
-  const colour = cfg.colour(w);
-  const tilt = laneX(lane) * 40;
+/** a canvas grain (an SVG noise tile): laid over the whole trip in overlay, the video and the overlays read as one painting */
+const CANVAS = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.6 -.3"/></filter><rect width="320" height="320" filter="url(#n)"/></svg>')}")`;
+
+/** a painted splash of light (a lane change at you, a pick at it): a rough ink blot blooming open and fading */
+function InkBloom({ x, y, colour, light, big = false }: { x: number; y: number; colour: string; light: string; big?: boolean }) {
+  const size = big ? 'min(78vw, 520px)' : 'min(46vw, 300px)';
   return (
-    <div className="relative" style={{ animation: 'trip-bob 2.4s ease-in-out infinite' }}>
-      {/* the paint trail back to where it came from */}
-      <div className="pointer-events-none absolute left-1/2 top-[30%] h-[22%] w-[110%] origin-left rounded-full" style={{ transform: `rotate(${180 + 24 - tilt}deg)`, background: `linear-gradient(90deg, ${cfg.ink.trail}cc, ${colour}55 40%, transparent)`, filter: 'blur(5px)', opacity: 0.85 }} />
-      <div className="pointer-events-none absolute inset-[6%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}66, transparent 65%)`, filter: 'blur(8px)' }} />
-      <img src={cfg.icon(w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(colour))} alt={`${w.author.name}の${cfg.iconName}`} className="relative w-full" draggable={false} style={{ filter: `drop-shadow(0 -2px 0 ${rim}99) drop-shadow(0 0 ${near ? 14 : 6}px ${near ? rim : glow}aa)` }} />
-      <span className="trip-mark absolute left-1/2 top-full mt-1 whitespace-nowrap rounded-full px-2 py-px text-[10px] tracking-[0.16em] opacity-70 transition-all duration-300" style={{ transform: 'translateX(-50%)', fontFamily: MAGIC_SERIF, color: '#fff6e6', background: `${cfg.ink.deep}bb`, boxShadow: near ? `0 0 10px ${rim}88` : undefined }}>
+    <div className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, zIndex: 4, mixBlendMode: 'screen', animation: `trip-bloom ${big ? 900 : 700}ms cubic-bezier(.2,.7,.3,1) forwards` }} aria-hidden data-testid="trip-bloom">
+      <svg viewBox="0 0 100 100" className="h-full w-full" style={{ filter: 'url(#trip-ink)' }}>
+        <defs>
+          <radialGradient id={`tb-${colour.replace('#', '')}`}>
+            <stop offset="0" stopColor={light} stopOpacity=".95" />
+            <stop offset=".45" stopColor={colour} stopOpacity=".6" />
+            <stop offset="1" stopColor={colour} stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <circle cx="50" cy="50" r="44" fill={`url(#tb-${colour.replace('#', '')})`} />
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
+          const a = (i / 7) * Math.PI * 2 + 0.4;
+          return <ellipse key={i} cx={50 + Math.cos(a) * 30} cy={50 + Math.sin(a) * 30} rx="9" ry="3.2" transform={`rotate(${(a * 180) / Math.PI} ${50 + Math.cos(a) * 30} ${50 + Math.sin(a) * 30})`} fill={light} opacity=".55" />;
+        })}
+      </svg>
+    </div>
+  );
+}
+
+/** the first trip on this device: how to choose — two painted chevrons swaying out, the words under; gone after a lane change */
+function LaneHint({ ink, glow, onDone }: { ink: TripPlanet['ink']; glow: string; onDone: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 9000);
+    return () => clearTimeout(t);
+  }, [onDone]);
+  const chev = (dir: 1 | -1) => (
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden style={{ ['--hx' as string]: `${dir * 10}px`, animation: 'trip-hint 1.4s ease-in-out infinite', filter: `drop-shadow(0 0 6px ${glow})` }}>
+      <path d={dir < 0 ? 'M15 4 L7 12 L15 20' : 'M9 4 L17 12 L9 20'} stroke={ink.frame} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+  return (
+    <div className="pointer-events-none absolute inset-x-0 flex flex-col items-center" style={{ top: '64%', zIndex: 8 }} data-testid="trip-hint">
+      <div className="flex w-[78%] max-w-[420px] items-center justify-between">
+        {chev(-1)}
+        {chev(1)}
+      </div>
+      <div className="mt-1 rounded-full px-4 py-1.5 text-center text-[13px] leading-snug tracking-[0.06em]" style={{ fontFamily: MAGIC_SERIF, color: '#fff7e8', background: `linear-gradient(90deg, transparent, ${ink.paper}e6 14%, ${ink.paper}e6 86%, transparent)`, textShadow: `0 0 8px ${glow}` }}>
+        左右にスワイプか、画面の左右をタップで
+        <br />
+        ほしい列にうつれるよ
+      </div>
+    </div>
+  );
+}
+
+/**
+ * one of the trio: the maker's planet icon (Mars: their ムーフォー; an empty one of their colour carries their chibi on the
+ * seat), a painted light trail streaming back to where it came from, its lane mark
+ */
+function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; rim: string; glow: string; near: boolean; /** ポーチ: for sale (the gold 8, from the start) */ paid?: boolean; less?: boolean }) {
+  const colour = cfg.colour(w);
+  const rider = cfg.iconRider?.(w) ?? null;
+  // the trail points back up toward the vanishing point: straight up for the centre lane, leaning in for the sides
+  const tilt = -laneX(lane) * 70;
+  return (
+    <div className="relative" style={{ animation: less ? undefined : 'trip-bob 2.4s ease-in-out infinite' }}>
+      {!less && (
+        <svg className="pointer-events-none absolute left-1/2 top-[38%] h-[120%] w-[46%] -translate-x-1/2 -translate-y-full" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden style={{ transform: `translate(-50%, -100%) rotate(${tilt}deg)`, transformOrigin: '50% 100%', mixBlendMode: 'screen', filter: 'url(#trip-ink)', opacity: near ? 0.95 : 0.7 }}>
+          <defs>
+            <linearGradient id={`tt-${lane}`} x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor={rim} stopOpacity=".95" />
+              <stop offset=".35" stopColor={cfg.ink.trail} stopOpacity=".55" />
+              <stop offset="1" stopColor={cfg.ink.trail} stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M20 100 C8 80, 14 50, 19 0 L21 0 C26 50, 32 80, 20 100 Z" fill={`url(#tt-${lane})`} />
+          <path d="M12 96 C6 70, 10 40, 13 8" stroke={rim} strokeOpacity=".5" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          <path d="M28 96 C34 72, 30 44, 27 12" stroke={rim} strokeOpacity=".4" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+        </svg>
+      )}
+      <div className="pointer-events-none absolute inset-[4%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}55, transparent 62%)`, filter: 'blur(8px)' }} />
+      <div className="relative">
+        <img src={cfg.icon(w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(colour))} alt={`${w.author.name}の${cfg.iconName}`} className="relative w-full" draggable={false} style={{ filter: `drop-shadow(0 -1px 0 ${rim}aa) drop-shadow(0 0 ${near ? 16 : 7}px ${near ? rim : glow}99)` }} />
+        {rider && (
+          <img src={rider} alt="" className="absolute left-1/2 top-[2%] w-[46%] -translate-x-1/2 rounded-[40%] object-contain" draggable={false} style={{ filter: `drop-shadow(0 0 4px ${rim}aa)` }} />
+        )}
+      </div>
+      <span className="trip-mark absolute left-1/2 top-full mt-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] tracking-[0.14em] opacity-80 transition-all duration-300" style={{ transform: 'translateX(-50%)', fontFamily: MAGIC_SERIF, color: '#fff6e6', background: `${cfg.ink.deep}d9`, boxShadow: near ? `0 0 0 1px ${cfg.ink.frame}aa, 0 0 12px ${rim}88` : `0 0 0 1px ${cfg.ink.frame}44`, textShadow: '0 1px 2px rgba(0,0,0,.7)' }}>
         {TRIP_LANE_LABEL[lane]}
       </span>
       {paid && <Mark8 size={24} className="absolute right-[6%] top-[4%]" style={{ filter: `drop-shadow(0 0 6px ${glow})` }} />}
@@ -824,20 +924,23 @@ function Motes({ colour, trail, shift, speed }: { colour: string; trail: string;
  * 今日の収穫 (client 2026-12-13): what fills your slots, a tap to let one go (its slot frees), 〔まとめて観る〕 (all of them
  * back to back); a full hangar: 〔あとで〕 (out of the trip), else 〔もっと旅する〕
  */
-function Harvest({ kept, full, slotName, ink, glow, onDrop, onPlayAll, onMore, onLater, empty }: { kept: HomeWork[]; full: boolean; slotName: string; ink: TripPlanet['ink']; glow: string; onDrop: (w: HomeWork) => void; onPlayAll: (ws: HomeWork[]) => void; onMore: () => void; onLater?: () => void; empty: boolean }) {
+function Harvest({ kept, full, slotName, ink, glow, onDrop, onPlayAll, onMore, onLater, empty, iconOf, poster }: { kept: HomeWork[]; full: boolean; slotName: string; ink: TripPlanet['ink']; glow: string; onDrop: (w: HomeWork) => void; onPlayAll: (ws: HomeWork[]) => void; onMore: () => void; onLater?: () => void; empty: boolean; iconOf?: (w: HomeWork) => string; poster?: string }) {
   const title = full ? `${slotName}がいっぱい` : empty && !kept.length ? '今日はここまで' : '今日の収穫';
   const sub = full ? 'まとめて観ると、また旅に出られるよ' : empty && !kept.length ? 'また新しい作品が届いたら、旅に出よう' : 'タップで「いらない」にできるよ';
   return (
-    <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-8 pt-[calc(env(safe-area-inset-top)+80px)]" style={{ zIndex: 10, background: `radial-gradient(ellipse at 50% 20%, ${glow}33, ${ink.paper}f0 60%)` }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} data-testid="trip-harvest" data-full={full ? '1' : '0'}>
+    <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+32px)] pt-[calc(env(safe-area-inset-top)+80px)]" style={{ zIndex: 10, background: `radial-gradient(ellipse at 50% 18%, ${glow}40, ${ink.paper}e6 58%), ${poster ? `url(${poster}) center/cover` : ink.paper}` }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} data-testid="trip-harvest" data-full={full ? '1' : '0'}>
       <div className="text-[clamp(22px,6vw,34px)] tracking-[0.24em]" style={{ fontFamily: MAGIC_SERIF, color: ink.frame, textShadow: `0 0 18px ${glow}` }} data-testid="trip-harvest-title">
         {title}
       </div>
       <div className="mt-1 text-[12px] text-white/70">{sub}</div>
       <div className="mt-5 grid w-full max-w-[520px] grid-cols-2 gap-3 sm:grid-cols-4">
-        {kept.map((w) => (
-          <BrushFrame key={w.id} ink={ink.frame} deep={ink.deep} className="rounded-[10px]" testId="trip-harvest-item">
+        {kept.map((w, i) => (
+          <BrushFrame key={w.id} ink={ink.frame} deep={ink.deep} className="rounded-[10px]" style={{ background: `${ink.paper}cc`, animation: `trip-rise 520ms ${i * 70}ms cubic-bezier(.2,.9,.3,1.1) both` }} testId="trip-harvest-item">
             <button type="button" onClick={() => onDrop(w)} className="block w-full text-left" aria-label={`${w.title || w.author.name}をいらないにする`}>
-              <div className="aspect-video w-full overflow-hidden rounded-t-[10px] bg-black">{w.thumbUrl ? <img src={w.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</div>
+              <div className="relative aspect-video w-full overflow-hidden rounded-t-[10px] bg-black">
+                {w.thumbUrl ? <img src={w.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : null}
+                {iconOf && <img src={iconOf(w)} alt="" className="absolute -bottom-1 right-0.5 h-[46%] w-auto object-contain" draggable={false} style={{ filter: `drop-shadow(0 0 6px ${glow})` }} />}
+              </div>
               <div className="truncate px-2 py-1.5 text-[12px] text-[#fff6e6]">{w.title || w.text || w.author.name}</div>
             </button>
           </BrushFrame>

@@ -1,7 +1,8 @@
 import { TRIP_CHAPTER_PICKS, TRIP_LANE_PLACE, type HomePlanet, type HomeWork, type TripLane } from '@obolo/shared';
 import { getApi } from '@/lib/api';
-import { emptyDiscPicture, marsColourOfWork, marsRiderPicture } from './marsRoom';
-import { MARS_LOOP_GRADE, MARS_LOOP_LEVELS, marsLoopMove } from './marsFilm';
+import { MARS_COLOURS } from '@obolo/shared';
+import { MARS_CAST_COLOURS, marsColourOfWork, marsRiderPicture } from './marsRoom';
+import { MARS_LOOP_GRADE } from './marsFilm';
 
 /**
  * 旅 (client 2026-12-13) — the template every planet reuses (design/style-ac/trip/notes.md). A planet only gives:
@@ -38,11 +39,49 @@ export interface TripPlanet {
   /** the climb clip from chapter i to i+1 (the reward between two chapters); none: a brush wipe */
   move?: (from: number, to: number) => string | null;
   icon: (w: HomeWork) => string;
+  /**
+   * who rides the icon when the icon is an empty one of their colour (Mars: an empty ムーフォー — their chibi, else their
+   * face, sits on its seat); null: the icon already shows them (a painted one), or nobody to show
+   */
+  iconRider?: (w: HomeWork) => string | null;
   colour: (w: HomeWork) => string;
   /** brush colours: the frame, its shadow, the trail */
   ink: { frame: string; deep: string; trail: string; paper: string };
   /** the loops' playback rate */
   rate: number;
+}
+
+/**
+ * Mars (client 2026-12-13, round 2): the trip's own key frames and loops (design/style-ac/tripq — painted in the AC look,
+ * repainted twice, made into constant-speed loops); the ムーフォー are the chibi-on-a-little-movie-UFO (the cast painted,
+ * a member: an empty ムーフォー of their colour with their chibi on the seat).
+ */
+export const TRIP_MARS_DIR = '/planets/mars-trip';
+const MARS_TRIP_CHAPTERS: readonly TripChapter[] = [
+  { id: 'canyon', ja: '峡谷', grade: 'low' },
+  { id: 'mesa', ja: '台地の上', grade: 'mid' },
+  { id: 'cloud', ja: '雲の上', grade: 'high' },
+].map((c) => ({
+  id: c.id,
+  ja: c.ja,
+  // until the trip's own constant-speed loops are made (waiting on the client's OK of the new key frames): the film mode's
+  // loops, re-cut at one constant speed (tools/loopify.py)
+  loop: `${TRIP_MARS_DIR}/loop-${c.id}.mp4`,
+  poster: `${TRIP_MARS_DIR}/loop-${c.id}.webp`,
+  rim: MARS_LOOP_GRADE[c.grade as 'low'].rim,
+  glow: MARS_LOOP_GRADE[c.grade as 'low'].glow,
+}));
+const castOf = (w: HomeWork): string | null => {
+  const u = marsRiderPicture(w.author.id, w);
+  const m = /\/cast-([a-z]+)\.webp$/.exec(u);
+  return m && m[1] in MARS_CAST_COLOURS ? m[1] : null;
+};
+/** a ムーフォー: the cast's painted one, else the empty one of their colour (their chibi rides it: iconRider) */
+export function marsMufo(w: HomeWork): string {
+  const cast = castOf(w);
+  if (cast) return `${TRIP_MARS_DIR}/mufo/cast-${cast}.webp`;
+  const c = marsColourOfWork(w.author.id, w);
+  return `${TRIP_MARS_DIR}/mufo/empty-${MARS_COLOURS.includes(c) ? c : 'red'}.webp`;
 }
 
 export const TRIP_PLANETS: Partial<Record<HomePlanet, TripPlanet>> = {
@@ -51,17 +90,18 @@ export const TRIP_PLANETS: Partial<Record<HomePlanet, TripPlanet>> = {
     mode: 'harvest',
     slotName: '格納庫',
     iconName: 'ムーフォー',
-    chapters: MARS_LOOP_LEVELS.map((l) => ({ id: l.id, ja: l.ja, loop: l.loop, poster: l.poster, rim: MARS_LOOP_GRADE[l.id].rim, glow: MARS_LOOP_GRADE[l.id].glow })),
-    move: (from, to) => (to === from + 1 ? (marsLoopMove(from, to)?.src ?? null) : null),
-    icon: (w) => marsRiderPicture(w.author.id, w),
+    chapters: MARS_TRIP_CHAPTERS,
+    // client 2026-12-13 (round 2): one constant speed — a new place comes by the ink bloom, never a climb at another speed
+    icon: marsMufo,
+    iconRider: (w) => (castOf(w) ? null : (w.author.chibi ?? w.author.pic ?? null)),
     colour: (w) => marsColourOfWork(w.author.id, w),
     ink: { frame: '#f2c879', deep: '#5a1a10', trail: '#ffb36b', paper: '#2a0d0a' },
-    rate: 1.15,
+    rate: 1,
   },
 };
 
 /** the empty disc of a colour (an icon not painted yet) */
-export const tripFallbackIcon = (colour: string) => emptyDiscPicture(colour);
+export const tripFallbackIcon = (colour: string) => `${TRIP_MARS_DIR}/mufo/empty-${MARS_COLOURS.includes(colour) ? colour : 'red'}.webp`;
 
 /** the trio's timing (ms): fly in from the horizon, arrive (the pick), the others pass; the detail's keep countdown */
 export const TRIP_T = { approach: 3000, pass: 900, keepMs: 4000, firstDelay: 900, wipe: 1100 } as const;
@@ -96,57 +136,15 @@ export function tripSpoken(w: HomeWork): string {
 }
 
 /**
- * client 2026-12-13 — the trip's speed (a steady medium; the feel of speed comes from the near motes, the speed lines and
- * what passes, not the far loop):
- *  - a short boost as each trio comes close (anticipation), slow while the detail is open (focus), a boost on a new chapter;
- *  - every change eased over TRIP_EASE_S (never a jump); reduced motion: one slow steady speed, no boost.
- * The tester's speed (ゆったり / ふつう / はやい, or the slider) multiplies it all.
+ * client 2026-12-13 (round 2): the trip moves at ONE constant speed — no boost, no slowing, no speed choice. The loops are
+ * made constant (design/style-ac/tripq/tools/loopify.py: measured optical flow evened out, the seam a crossfade, never a
+ * pinned frame that eases) and played at the planet's `rate`; the near motes run at one speed too.
  */
 export type TripPhaseName = 'load' | 'fly' | 'take' | 'open' | 'move' | 'full' | 'harvest' | 'empty';
-export const TRIP_EASE_S = 0.65;
-export function tripSpeedTarget(phase: TripPhaseName, flyP: number, less: boolean): number {
-  if (less) return 0.8;
-  if (phase === 'open' || phase === 'full' || phase === 'harvest' || phase === 'empty') return 0.55;
-  if (phase === 'move') return 1.6;
-  if (phase === 'fly' && flyP > 0.55) return 1.35; // the trio is close: lean in
-  if (phase === 'take') return 1.2;
-  return 1;
-}
-/** one step of the ease toward the target (time constant TRIP_EASE_S / 3: about there in TRIP_EASE_S) */
-export function easeSpeed(cur: number, target: number, dtS: number): number {
-  const k = 1 - Math.exp(-dtS / (TRIP_EASE_S / 3));
-  return cur + (target - cur) * k;
-}
-/** the far loop moves only a little with the rhythm (a steady background); the near layer takes all of it */
-export const farRate = (base: number, spd: number) => Math.max(0.5, Math.min(2, base * (1 + (spd - 1) * 0.3)));
 /** the bank into a lane, at most this (degrees; the horizon stays level) */
-export const TRIP_BANK_MAX = 6;
-
-export const TRIP_SPEEDS = [
-  { id: 'slow', ja: 'ゆったり', v: 0.75 },
-  { id: 'normal', ja: 'ふつう', v: 1 },
-  { id: 'fast', ja: 'はやい', v: 1.35 },
-] as const;
-const SPEED_KEY = 'obolo.trip.speed';
-export const TRIP_SPEED_EVENT = 'obolo:trip-speed';
-/** the tester's speed (0.5–1.8; ふつう 1 when unset or unreadable) */
-export function readTripSpeed(): number {
-  try {
-    const v = Number(localStorage.getItem(SPEED_KEY));
-    return Number.isFinite(v) && v >= 0.5 && v <= 1.8 ? v : 1;
-  } catch {
-    return 1;
-  }
-}
-export function setTripSpeed(v: number): void {
-  const c = Math.max(0.5, Math.min(1.8, Math.round(v * 100) / 100));
-  try {
-    localStorage.setItem(SPEED_KEY, String(c));
-  } catch {
-    /* blocked storage: this visit only */
-  }
-  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(TRIP_SPEED_EVENT, { detail: c }));
-}
+export const TRIP_BANK_MAX = 5;
+/** reduced motion: the loop a little slower, still steady */
+export const tripRate = (base: number, less: boolean) => (less ? base * 0.7 : base);
 
 /** the slots as small icons: filled count of TRIP_SLOTS (for the 8 marks drawn during the trip) */
 export const slotMarks = (n: number, of: number) => Array.from({ length: of }, (_, i) => i < n);

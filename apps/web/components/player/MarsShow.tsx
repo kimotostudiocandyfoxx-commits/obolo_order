@@ -524,7 +524,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
         >
           {/* client 2026-12-13: in the film mode the ride is the 旅 (three lanes, ムーフォー, 今日の収穫) — the template every planet reuses */}
           {phase === 'chase' && film && !jump.away && (
-            <PlanetTrip key={jump.rideKey} cfg={TRIP_PLANETS.mars!} people={jump.people} ownIcon={ownRider} ownColour={ownColour} paused={paused || held || jump.busy} onTheater={openTheater} watched={watched} onLeave={leave} onOpenPerson={onOpenPerson ? (id) => (onClose(), onOpenPerson(id)) : undefined} />
+            <PlanetTrip key={jump.rideKey} cfg={TRIP_PLANETS.mars!} people={jump.people} ownIcon={ownRider} ownColour={ownColour} paused={paused || held || jump.busy} onTheater={openTheater} watched={watched} onLeave={leave} onOpenPerson={onOpenPerson ? (id) => (onClose(), onOpenPerson(id)) : undefined} duck={(on) => beat.current?.to(on ? 0.25 : 1, on ? 0.15 : 0.5)} />
           )}
           {phase === 'chase' && !film && !jump.away && screen.current && beat.current && (
             <UfoChase key={jump.rideKey} film={film} carry={jump.carry} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />

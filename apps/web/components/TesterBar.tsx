@@ -1,7 +1,6 @@
 'use client';
 
 import { isMarsFilm, setMarsFilm } from '@/lib/player/marsFilm';
-import { readTripSpeed, setTripSpeed, TRIP_SPEEDS } from '@/lib/player/trip';
 import Link from 'next/link';
 import { ARC_JA, CHAPTERS, chapter as chapterAt, chapterOf, opensBefore, type DachiThreadView, type Me } from '@obolo/shared';
 import { useEffect, useState } from 'react';
@@ -60,13 +59,6 @@ export function TesterBar() {
   const pouchMine = me?.story?.['sys.pouch'] === '1';
   const [marsFilm, setMarsFilmState] = useState(false);
   useEffect(() => setMarsFilmState(isMarsFilm()), []);
-  // client 2026-12-13: the trip's speed, to feel on a real phone (this device only; ふつう by default)
-  const [tripSpd, setTripSpd] = useState(1);
-  useEffect(() => setTripSpd(readTripSpeed()), []);
-  const putTripSpd = (v: number) => {
-    setTripSpeed(v);
-    setTripSpd(readTripSpeed());
-  };
   useEffect(() => {
     if (!open || !tester) return;
     let alive = true;
@@ -242,19 +234,7 @@ export function TesterBar() {
                 火星へ
               </Link>
             </div>
-            <p className="mt-1 text-[10px] leading-relaxed text-white/45">火星の席（ドライブインシアター）と乗り物（UFOチェイス）を、映画のような1まいの絵と光で見せます。この端末だけ。オフでいつもの絵にもどります</p>
-            {/* client 2026-12-13: 旅の速さ — ゆったり / ふつう / はやい and a fine slider (this device only) */}
-            <div className="mt-2" data-testid="tester-trip-speed">
-              <div className="text-[11px] text-white/70">旅の速さ：{tripSpd.toFixed(2)}</div>
-              <div className="mt-1 flex gap-1.5">
-                {TRIP_SPEEDS.map((p) => (
-                  <button key={p.id} onClick={() => putTripSpd(p.v)} className={`${btn} flex-1 ${Math.abs(tripSpd - p.v) < 0.01 ? 'bg-amber-200 text-black' : 'bg-white/10'}`} data-testid={`tester-trip-speed-${p.id}`}>
-                    {p.ja}
-                  </button>
-                ))}
-              </div>
-              <input type="range" min={0.5} max={1.8} step={0.05} value={tripSpd} onChange={(e) => putTripSpd(Number(e.target.value))} className="mt-1.5 w-full" aria-label="旅の速さ" data-testid="tester-trip-speed-slider" />
-            </div>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/45">火星の席（ドライブインシアター）と、乗り物の「旅」（3体のムーフォーから選ぶ）をためせます。この端末だけ。オフでいつもの絵にもどります</p>
           </div>
 
           {/* client 2026-12-11 (AC art, step 2): the new home template filled with the 8 sample personas, this device only */}
