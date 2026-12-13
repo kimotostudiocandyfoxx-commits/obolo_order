@@ -12,7 +12,7 @@ from geom import best_face, yaw  # noqa: E402
 C7 = Path('design/style-ac/persona-system/concepts7')
 # per mask: width in eye distances, and where the eye line sits (fraction of the cropped mask height from its top);
 # the veil hangs below the eyes, so its top edge is placed a little under the eye line instead
-FIT = {'kitsune': (2.9, 0.46), 'masquerade': (2.6, 0.5), 'veil': (2.5, -0.30), 'society': (2.6, 0.42), 'oni': (2.9, 0.58)}
+FIT = {'kitsune': (2.7, 0.52), 'masquerade': (2.6, 0.5), 'veil': (2.2, -0.22), 'society': (2.6, 0.42), 'oni': (2.8, 0.58)}
 
 
 def cut():
@@ -41,7 +41,9 @@ def cut():
 
 def wear(src, mask, dst):
     im = cv2.imread(src)
-    f = best_face(im, top=0.5)
+    from geom import faces
+    fs = faces(im, scale=3.0, top=0.5) or faces(im, scale=4.0, top=0.35)
+    f = max(fs, key=lambda r: (r[14] >= 0.8, r[14])) if fs else None
     if f is None:
         print('no face'); return False
     rex, rey, lex, ley = f[4:8]
