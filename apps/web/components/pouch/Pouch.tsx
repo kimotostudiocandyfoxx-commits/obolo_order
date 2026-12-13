@@ -15,7 +15,7 @@ import { MAGIC_SERIF } from '../player/controls';
 
 /** the palette of the pouch: the AC night and its gold */
 export const POUCH_INK = { night: '#0d1430', navy: '#16204a', gold: '#f2c66d', goldDeep: '#b9802f', cream: '#fff4dc', glow: '#ffd98a' } as const;
-export const POUCH_ART = { closed: '/pouch/pouch-closed.png', open: '/pouch/pouch-open.png', coin: '/pouch/coin.png', mark8: '/pouch/mark8.png', sheet: '/pouch/sheet.jpg' } as const;
+export const POUCH_ART = { closed: '/pouch/pouch-closed.webp', open: '/pouch/pouch-open.webp', coin: '/pouch/coin.webp', mark8: '/pouch/mark8.webp', sheet: '/pouch/sheet.webp' } as const;
 /** the pouch changed (a buy, a charge): every pouch on the screen reads it again */
 export const POUCH_EVENT = 'obolo:pouch';
 export const pouchChanged = () => window.dispatchEvent(new Event(POUCH_EVENT));
@@ -197,7 +197,7 @@ export function PouchSheet({ view, onClose, onChange, tester = false }: { view: 
           <Art src={POUCH_ART.open} className="relative h-full w-full object-contain" fallback={<span className="relative flex h-full w-full items-center justify-center"><DrawnBag size={120} open /></span>} />
         </div>
         <div className="relative overflow-hidden rounded-[18px] px-5 pb-5 pt-12" style={{ background: `linear-gradient(175deg, ${POUCH_INK.navy}, ${POUCH_INK.night} 70%)`, boxShadow: `0 0 0 1.5px ${POUCH_INK.gold}aa, 0 0 0 5px ${POUCH_INK.night}, 0 0 0 6px ${POUCH_INK.goldDeep}66, 0 20px 60px rgba(0,0,0,.6)` }}>
-          <img src={POUCH_ART.sheet} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
+          <img src={POUCH_ART.sheet} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-fill opacity-95" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
           <div className="relative text-center">
             <div className="text-[12px] tracking-[0.5em]" style={{ fontFamily: MAGIC_SERIF, color: POUCH_INK.gold }}>
               {POUCH_WORDS.name}
