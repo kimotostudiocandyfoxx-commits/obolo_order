@@ -87,11 +87,11 @@ function Lab() {
   // motes drifting up around the speakers and the paint-over sweep on the mood swap
   const brush = useBrush();
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!fx) return;
-    brush.motes({ dir: -Math.PI / 2, rate: 2.2, speed: 16 });
-    return () => brush.motes(null);
-  }, [fx, brush]);
+  // (the motes now come from the chat itself: TalkScene's 筆 room — components/talk/BrushRoomMotes)
+  // ?mix=1: a mock of "each member picks their own 書体" — two of the speakers write in 佑字 舞 instead of 肅
+  const mix = q.get('mix') === '1';
+  // ?bw=0.032 — the thickness of the brush words (em); the comparison for the client
+  const bw = q.get('bw');
 
   const beat = mood ? { key: 'b', who: speaker.id, ms: 1e9, recipe: { ...beatRecipe(last?.text ?? '', { level: { show: 'strong', gag: 'strong' }, ladder: 'L2', rand: () => 0.5 }), backdrop: { kind: mood, variant: 'a' } } } : null;
 
@@ -102,6 +102,8 @@ function Lab() {
       <style>{`
         .cb { font-family: ${U.family}, 'Zen Maru Gothic', sans-serif; }
         .cb [data-testid="log-lyric"], .cb [data-testid="log-lyric"] * { font-family: ${F.family}, 'Shippori Mincho', serif !important; font-weight: ${F.weight} !important; }
+        ${bw != null ? `.cb .blBox { --bw: ${Number(bw)}em; }` : ''}
+        ${mix ? `.cb [data-ink="${COLORS[1]}"] .blText, .cb [data-ink="${COLORS[1]}"] .blText *, .cb [data-ink="#f2d9a8"] .blText, .cb [data-ink="#f2d9a8"] .blText * { font-family: 'Yuji Mai', serif !important; }` : ''}
       `}</style>
       <div className="relative flex min-h-0 flex-1 flex-col">
         <TalkScene

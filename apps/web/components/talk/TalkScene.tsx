@@ -10,6 +10,7 @@ import { mangaRuns, type MoodShape, type TypeLevel } from '@/lib/talk/mangaType'
 import type { SpiralRow } from '@/components/finds/SpiralList';
 import { BRUSH_PLACE, SELF_TONES, TONES, toneOf, type TalkTone } from '@/lib/talk/looks';
 import { BrushLyric } from './BrushLyric';
+import { BrushRoomMotes } from './BrushRoomMotes';
 import { CAMERA, type Direction, type Move } from '@/lib/talk/direction';
 import { Subtitle, SubtitleScrim, SUBTITLE_CSS, subtitleStyle } from '@/components/story/Subtitle';
 import { subtitlePieces } from '@/lib/story/subtitles';
@@ -2229,6 +2230,8 @@ export function TalkScene({
         <SparkBurst key={p.key} k={p.key} x={p.x} y={p.y} colour={p.colour} />
       ))}
 
+      {/* client 2026-12-13: the 筆 room's air — brush motes drifting up behind the people */}
+      {brushRoom && !reduced && <BrushRoomMotes zIndex={5} />}
       {/* the people, side by side (you at the right), standing low; the camera moves in toward the one speaking (the
           directed scene: the line's shot — framed on a face, cut or moved — and a slow drift inside it) */}
       {/* round 2: the mood's sky tint and the god rays sit behind the people (never a haze over the faces or the words) */}
@@ -3069,11 +3072,40 @@ function TalkLog<U>({ top, bottom, units, keyOf, render, live, onReachTop }: { o
   const selfScrollUntil = useRef(0);
   /** when the reader last touched / wheeled the log */
   const touched = useRef(-1e9);
+  // client 2026-12-13 (「カタカタ」): a smooth follow is one glide that re-aims at the newest bottom each frame (a line
+  // typing in, a picture loading) — never a browser smooth-scroll restarted every tick, which stutters
+  const glide = useRef(0);
+  useEffect(() => () => cancelAnimationFrame(glide.current), []);
   const toEnd = (smooth: boolean) => {
     const el = box.current;
     if (!el) return;
-    selfScrollUntil.current = performance.now() + (smooth ? 700 : 80);
-    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+    if (!smooth || (typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      cancelAnimationFrame(glide.current);
+      glide.current = 0;
+      selfScrollUntil.current = performance.now() + 80;
+      el.scrollTop = el.scrollHeight;
+      return;
+    }
+    selfScrollUntil.current = performance.now() + 700;
+    if (glide.current) return;
+    let last = 0;
+    const step = (t: number) => {
+      const e = box.current;
+      if (!e) return void (glide.current = 0);
+      const dt = last ? Math.min(50, t - last) : 16;
+      last = t;
+      const goal = e.scrollHeight - e.clientHeight;
+      const gap = goal - e.scrollTop;
+      if (Math.abs(gap) < 0.6 || !atEndRef.current) {
+        if (atEndRef.current) e.scrollTop = goal;
+        glide.current = 0;
+        return;
+      }
+      selfScrollUntil.current = performance.now() + 120;
+      e.scrollTop += gap * (1 - Math.exp(-dt / 110));
+      glide.current = requestAnimationFrame(step);
+    };
+    glide.current = requestAnimationFrame(step);
   };
   // the first paint at the newest; then it follows while you are at the bottom
   useLayoutEffect(() => toEnd(false), []);
@@ -3085,9 +3117,13 @@ function TalkLog<U>({ top, bottom, units, keyOf, render, live, onReachTop }: { o
   useEffect(() => {
     const el = inner.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
+    // client 2026-12-13 (「カタカタ」): after the first paint, growth (a new line, a picture loading) glides to the bottom
+    // instead of jumping there
+    let first = true;
     const ro = new ResizeObserver(() => {
       if (box.current) setRoom(box.current.clientHeight);
-      if (atEndRef.current) toEnd(false);
+      if (atEndRef.current) toEnd(!first);
+      first = false;
     });
     ro.observe(el);
     // the log's own box changes too (the keyboard up and down, the bar's height): stay at the newest
@@ -3306,7 +3342,9 @@ function StyledLyric({ who, text, name, colour, level, headAt, style, ms, msPerC
         const r0 = root.getBoundingClientRect();
         const r = fig.getBoundingClientRect();
         // the pictures keep headroom: the head's top a little over its centre line (headAt), the bust well under it
-        const next = { headTop: Math.round(r.top - r0.top + r.height * Math.max(0, headAt - 0.09)), bust: Math.round(r.top - r0.top + r.height * (headAt + 0.3)), cx: Math.round(r.left - r0.left + r.width / 2), w: Math.round(r0.width) };
+        // client 2026-12-13 (「カタカタ」): sub-pixel (a tenth), so words riding a moving figure glide instead of stepping a pixel
+        const q = (v: number) => Math.round(v * 10) / 10;
+        const next = { headTop: q(r.top - r0.top + r.height * Math.max(0, headAt - 0.09)), bust: q(r.top - r0.top + r.height * (headAt + 0.3)), cx: q(r.left - r0.left + r.width / 2), w: Math.round(r0.width) };
         const key = `${next.headTop},${next.bust},${next.cx},${next.w}`;
         if (key !== last) {
           last = key;

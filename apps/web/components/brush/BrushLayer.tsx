@@ -69,8 +69,13 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
     const g = c?.getContext('2d');
     const a = atlas.current;
     if (!c || !g || !a) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // client 2026-12-13 (「カタカタ」): the canvas's own pixels per CSS pixel (its size was rounded), so sprites land
+    // where the field puts them; smooth sub-pixel sampling
+    const dpr = field.w > 0 ? c.width / field.w : Math.min(2, window.devicePixelRatio || 1);
+    const dpy = field.h > 0 ? c.height / field.h : dpr;
+    g.setTransform(dpr, 0, 0, dpy, 0, 0);
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
     g.clearRect(0, 0, field.w, field.h);
     for (const p of field.particles) {
       const img = a.tint(p.frame, p.colour);
@@ -86,7 +91,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       g.translate(p.x, p.y);
       g.rotate(p.rot);
       drawPart(g, img, p, alpha, -w * (0.5 + p.anchor * 0.5), -h / 2, w, h);
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.setTransform(dpr, 0, 0, dpy, 0, 0);
     }
     g.globalAlpha = 1;
     g.globalCompositeOperation = 'source-over';
@@ -94,7 +99,8 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
 
   const tick = useCallback(
     (now: number) => {
-      const dt = last.current ? ((now - last.current) / 1000) * timeScale : 0;
+      // (capped: after a stall or a hidden tab the effects carry on from where they were — never a leap)
+      const dt = last.current ? (Math.min(50, now - last.current) / 1000) * timeScale : 0;
       last.current = now;
       field.step(dt);
       draw();

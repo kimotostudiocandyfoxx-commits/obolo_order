@@ -110,4 +110,6 @@ export function arcNudge(arc: number, elapsedMs: number, ms: number, w: number):
   return arc * w * 0.05 * Math.sin((Math.PI * elapsedMs) / ms);
 }
 
-export const camCss = (c: Cam) => `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px) scale(${c.s.toFixed(4)})`;
+/** client 2026-12-13 (「カタカタ」): sub-pixel steps (0.01 px, 1e-5 scale) and a 3D translate, so a slow drift glides on
+ *  the compositor instead of stepping a tenth of a pixel at a time */
+export const camCss = (c: Cam) => `translate3d(${c.x.toFixed(2)}px, ${c.y.toFixed(2)}px, 0) scale(${c.s.toFixed(5)})`;
