@@ -29,7 +29,21 @@ const redo = new Set(queue.redo ?? []);
 // credit (concurrentRequestLimitExceeded, 2026-10-28); the rest stays for the next run
 const todo = queue.items.filter((x) => redo.has(x.id) || !existsSync(join(OUT, `${x.id}.jpg`))).slice(0, Number(process.env.MAX_PICTURES ?? 40));
 
-const refsOf = (x) => (x.refs ?? queue.refs ?? []).filter(existsSync);
+// `zoomFrom: { id, scale, vpy }` (client 2026-12-13, the course's horizon chain): the item's first reference is a crop of
+// the picture `id` painted earlier (in this run or before) around its vanishing point (scale of the frame, vanishing point
+// at vpy of the height), scaled back to the item's w×h — "the view a few seconds later on the same flight"
+const zoomSrc = (x) => join(OUT, `${x.id}-src.jpg`);
+const zoomReady = (x) => {
+  if (!x.zoomFrom) return true;
+  if (existsSync(zoomSrc(x))) return true;
+  const from = join(OUT, `${x.zoomFrom.id}.jpg`);
+  if (!existsSync(from)) return false;
+  const s = x.zoomFrom.scale ?? 0.65;
+  const v = x.zoomFrom.vpy ?? 0.32;
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', from, '-vf', `crop=iw*${s}:ih*${s}:(iw-iw*${s})/2:ih*${v}-ih*${s}*${v},scale=${x.w}:${x.h}:flags=lanczos`, '-q:v', '2', zoomSrc(x)]);
+  return true;
+};
+const refsOf = (x) => [...(x.zoomFrom && zoomReady(x) ? [zoomSrc(x)] : []), ...(x.refs ?? queue.refs ?? [])].filter(existsSync);
 
 // a picture still being made: ask for it by its task until it is there (the answer came with no picture and
 // "processing" — 2026-10-29: about half a run failed as "Failed to parse URL from undefined")
@@ -184,7 +198,7 @@ const spent = [];
 const retry = (x, n) => paint(x).catch((e) => (n > 0 && !late() && /504|Timeout|timeout|abort|concurrentRequestLimitExceeded/i.test(String(e)) ? new Promise((r) => setTimeout(r, 8000)).then(() => retry(x, n - 1)) : Promise.reject(e)));
 // in passes: a picture that edits one painted in this run (its ref still missing) waits for the next pass
 // (an edit of a transparent picture names its <id>.alpha.png: it waits the same way)
-const waits = (x) => (x.refs ?? []).some((r) => !existsSync(r) && todo.some((y) => y !== x && [join(OUT, `${y.id}.jpg`), join(OUT, `${y.id}.alpha.png`)].includes(r)));
+const waits = (x) => (x.zoomFrom && !zoomReady(x) && todo.some((y) => y.id === x.zoomFrom.id)) || (x.refs ?? []).some((r) => !existsSync(r) && todo.some((y) => y !== x && [join(OUT, `${y.id}.jpg`), join(OUT, `${y.id}.alpha.png`)].includes(r)));
 let left = todo;
 while (left.length) {
   const batch = left.filter((x) => !waits(x));

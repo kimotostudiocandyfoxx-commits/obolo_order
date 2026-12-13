@@ -1,9 +1,9 @@
 {
- "note": "依頼主 2026-12-13：火星の旅の新コース（近未来・ネオン、田舎は短く都市を長く）。地平線の鎖：前の絵の消失点を拡大して数秒先として描き直す。",
+ "note": "依頼主 2026-12-13：火星の旅の新コース（近未来・ネオン、田舎は短く都市を長く、最後は高層ビルの間をすり抜けて中央広場へ）。地平線の鎖：前の絵の消失点まわりを拡大（zoomFrom）して、数秒先として描き直す。9枚を1回で順番に。",
  "dir": "../../../design/style-ac/trip/cont",
  "png": false,
  "always": "",
- "maxYen": 25,
+ "maxYen": 170,
  "expectYen": 17,
  "redo": [],
  "ledger": "design/style-ac/costs.md",
@@ -26,6 +26,198 @@
     "design/style-ac/tripq/ref/misako-lantern.jpg"
    ],
    "prompt": "A single frame from a cinematic anime film: a low, fast forward flight in strong one-point perspective, vanishing point at the centre, horizon about one third from the top, an open flight corridor straight ahead. The scene: The Martian red-earth outskirts at sunset: the camera flies low and fast along a straight glowing cyan irrigation channel between rows of hydroponic farm domes and greenhouse terraces lit from inside with magenta and cyan grow-lights; red ochre earth and rocks; a few slim antenna towers with blinking lights. Far ahead, straight down the channel on the horizon, the skyline of a near-future neon city glows under the setting sun. Sunset: the sun low behind the city, gold and peach sky turning violet above. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n1-suburb",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n0-outskirts",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: The suburbs at the edge of the city at sunset: the channel becomes a glowing cyan road; on both sides rise slender suburban residential towers with lit windows, rooftop gardens and vertical neon signs in magenta and cyan; overhead, a maglev rail on tall pylons starts to run alongside, heading toward the city. The city skyline ahead is now larger and closer. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n2-maglev",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n1-suburb",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: Flying alongside an elevated maglev rail and curving skyways between mid-rise towers at dusk: a sleek maglev train streaks past on the left leaving a long streak of light, glass skyway bridges cross overhead, holographic billboards glow on tower walls. Ahead, the dense high-rise core of the city stands tall, its towers lit with neon. The sun has just set: deep violet sky with the last gold on the horizon. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n3-gateway",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n2-maglev",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: The entrance to the dense city canyon at twilight: two colossal skyscrapers form a gateway, linked high above by an arched light-bridge; huge vertical holo-signs in magenta and cyan hang on their walls; the canyon of towers continues straight ahead, deeper and brighter. First stars in a deep indigo sky. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n4-canyon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n3-gateway",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: Deep inside the city canyon at night: towering skyscrapers on both sides with thousands of lit windows, neon signs, holographic koi and abstract light sculptures floating between buildings; traffic light-streaks flowing far below; the camera flies fast down the middle of the canyon. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n5-weave",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n4-canyon",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: Weaving between skyscrapers at night: the canyon breaks into a forest of towers of different heights; the flight path bends around a tower corner very close to the camera, glass facades reflecting neon; more towers ahead with gaps to fly through. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n6-underbridge",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n5-weave",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: Flying under a massive multi-level sky bridge at night between towers: the underside of the bridge lined with rows of gold and cyan lights passes just overhead, hanging holo-banners glow; beyond the bridge the towers open up. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n7-approach",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n6-underbridge",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: Approaching the central plaza at night: a great ring of the tallest towers opens ahead around an enormous open circular plaza far below, at its centre a soaring spire of light; holo-signs and light-bridges frame the view; the flight starts to descend. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
+  },
+  {
+   "id": "n8-plaza",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "zoomFrom": {
+    "id": "n7-approach",
+    "scale": 0.65,
+    "vpy": 0.32
+   },
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous fast forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, the vanishing point at the centre, the same layout of the land, buildings, sky and light, so the previous frame flies seamlessly into this one with no cut. What was in the distance in the crop is now nearer and more detailed. The scene now: Arriving at the grand central plaza of the neon Mars city at night: a vast circular plaza paved with glowing patterns, a central spire of gold light shooting into the night sky, surrounded by a ring of skyscrapers covered in neon and holo-signs, light-bridges arching overhead; the camera glides low over the plaza toward the spire. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos. Near-future neon Mars: the painted gold light is joined by glowing neon accents in hot magenta, electric cyan and gold — neon tubes, holographic signs and light lines rendered as bold luminous brush strokes with painted glow, never clean vector graphics. Any signs carry only abstract glowing shapes and symbols, never readable letters."
   }
  ]
 }
