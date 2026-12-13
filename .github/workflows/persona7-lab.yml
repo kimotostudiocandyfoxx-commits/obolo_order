@@ -40,12 +40,29 @@ jobs:
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           cd apps/api && npx --yes tsx@4.19.2 scripts/persona7-lab.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: persona7-lab
+          path: |
+            design/style-ac/persona-system/p7app/lab
+            apps/web/public/look/p7/demo
       - name: Save to the branch
         if: always()
         run: |
           git config user.name "persona7-lab"
           git config user.email "persona7-lab@users.noreply.github.com"
-          git add -f design/style-ac/persona-system/p7app/lab apps/web/public/look/p7/demo design/style-ac/costs.md 2>/dev/null || true
+          # the ledger lines are added after the pull (other runs write the same file)
+          git diff -U0 design/style-ac/costs.md | grep '^+|' | sed 's/^+//' > /tmp/costs-lines || true
+          git checkout -- design/style-ac/costs.md
+          git add -f design/style-ac/persona-system/p7app/lab apps/web/public/look/p7/demo 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -m "Persona7 lab: 2 synthetic people [skip ci]"
-          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
+          for i in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}" && git rebase FETCH_HEAD || { git rebase --abort; sleep $((i * 5)); continue; }
+            if [ -s /tmp/costs-lines ] && ! grep -qF "$(head -1 /tmp/costs-lines)" design/style-ac/costs.md; then
+              cat /tmp/costs-lines >> design/style-ac/costs.md && git add design/style-ac/costs.md && git commit -m "Persona7 lab: costs [skip ci]"
+            fi
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done
