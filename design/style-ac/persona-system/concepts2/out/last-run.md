@@ -1,0 +1,25 @@
+# UI art — 2026-12-13T03:09:21.159Z
+
+openai:gpt-image@2.5-sunburst / 21枚 / 約0円
+
+- ❌ c01-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c02-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c03-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c04-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c05-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c06-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c07-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c08-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c09-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c10-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c11-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c12-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c13-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c14-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c15-m: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ c16-f: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ e-monocle: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ e-round: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ e-roundsun: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ e-shades: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+- ❌ e-visor: TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
