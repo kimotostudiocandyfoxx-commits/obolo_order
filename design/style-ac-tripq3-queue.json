@@ -1,0 +1,72 @@
+{
+ "note": "依頼主 2026-12-13：火星の旅のキー絵を MISAKO 編の背景の筆（太い斜めの筆・金の光と青紫の影）に。GPT で一番大きく（1920×2880・high）。スマホで筆がぼやけないか、今の1024の拡大とくらべる。",
+ "dir": "../../../design/style-ac/tripq/out",
+ "png": false,
+ "always": "",
+ "maxYen": 150,
+ "expectYen": 40,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "key3-canyon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key2-canyon.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every cliff, arch, terrace, cloud bank and its position, the camera angle, the one-point perspective toward the centre and the open flight corridor straight ahead exactly. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Higher contrast and darker, richer shadows than the first image; keep the warm sunset glow at the vanishing point. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key3-mesa",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key2-mesa.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every cliff, arch, terrace, cloud bank and its position, the camera angle, the one-point perspective toward the centre and the open flight corridor straight ahead exactly. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Higher contrast and darker, richer shadows than the first image; keep the warm sunset glow at the vanishing point. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key3-cloud",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key2-cloud.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every cliff, arch, terrace, cloud bank and its position, the camera angle, the one-point perspective toward the centre and the open flight corridor straight ahead exactly. Repaint it completely in the painting style of the OTHER reference frames (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Higher contrast and darker, richer shadows than the first image; keep the warm sunset glow at the vanishing point. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
