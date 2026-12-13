@@ -80761,11 +80761,104 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. Morning class: YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks) sits at her desk with her cheek resting on one hand, her elbow on the desk, turned toward the boy at the desk beside her (his blurred shoulder in the near foreground on frame LEFT). Her expression is only a LITTLE annoyed, light and playful, not angry at all: half-lidded eyes with a sideways glance at him, eyebrows just slightly lowered, lips in a small pout, the corner of her mouth almost about to smile - the face of a girl teasing a friend with 'what's that supposed to mean~'. Subtle and natural, NOT exaggerated, no frown lines, no glare. One cheek a tiny bit puffed. A close shot at seated eye level, Yui from the shoulders up, sharp; the classroom behind her in soft bokeh; golden morning sun from the windows on frame RIGHT, a warm halo around her ponytail. The SECOND reference image shows this classroom and its light (match the room and style, not the face).  MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described. Every skirt is knee-length and the camera never looks up a skirt. Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-05b-listen2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-06-walk.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: The man is the SAME man as in the FIRST reference image (same face, hair, grey trench coat, tie, bag, white earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE STREET is EXACTLY the quiet residential side street of the FIRST reference image: the same low stone-block walls, the dark wooden gate, the ivy and small trees, the old lanterns and street lamps, the utility poles and wires, the wet glistening paving, the orange-violet sunset sky with distant city towers. NOBODY else is in the street. He walks toward the camera along this street listening to a song on his earphones with a happy, gentle smile, eyes closed, enjoying it, one hand on his bag strap, the other in his coat pocket (no phone yet); a medium shot from the waist up, eye level. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-08-type2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-06-walk.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/intro2-08-type.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: The man is the SAME man as in the FIRST reference image (same face, hair, grey trench coat, tie, bag, white earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE STREET is EXACTLY the quiet residential side street of the FIRST reference image: the same low stone-block walls, the dark wooden gate, the ivy and small trees, the old lanterns and street lamps, the utility poles and wires, the wet glistening paving, the orange-violet sunset sky with distant city towers. NOBODY else is in the street. A close shot of his face and hands, as in the SECOND reference image: his expression has turned harsh and furious, brows knotted, jaw tight, thumbs hammering on his phone as if typing an angry comment; the phone screen is turned away from the camera (never visible). Faint black-violet sparkles cling around his head. The street behind him is soft and blurred. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-10-uturn2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-06-walk.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/intro2-10-uturn.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: The man is the SAME man as in the FIRST reference image (same face, hair, grey trench coat, tie, bag, white earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. THE STREET is EXACTLY the quiet residential side street of the FIRST reference image: the same low stone-block walls, the dark wooden gate, the ivy and small trees, the old lanterns and street lamps, the utility poles and wires, the wet glistening paving, the orange-violet sunset sky with distant city towers. NOBODY else is in the street. Seen from behind, as in the SECOND reference image: he has turned around and walks away down this narrow street, alone, head bowed over his glowing phone, carried along by the FLOW that runs down the street like a river around his ankles. A wide shot down the street. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-gate-mystic",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-hq-gate.jpg",
+        "design/mv-art/out/mikiemv/look/cs-gatekeeper.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: THE GATEKEEPER: a tall figure in a long black hooded robe with fine dark-gold embroidery (as in the gatekeeper reference); the hood is deep and his face is NEVER visible - only darkness inside the hood. Night: a colossal ancient gate stands alone in a sea of mist under a vast starry sky, its huge closed doors carved with faint glowing patterns; the GATEKEEPER stands motionless before it, small against the gate, seen from the front at a distance, the hood dark. Pale moonlight, slow drifting mist, tiny motes of golden light rising around the gate; sacred, silent, awe-inspiring. A wide, symmetrical shot. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-gate-sinister",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/look/loc-hq-gate.jpg",
+        "design/mv-art/out/mikiemv/look/cs-gatekeeper.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: THE GATEKEEPER: a tall figure in a long black hooded robe with fine dark-gold embroidery (as in the gatekeeper reference); the hood is deep and his face is NEVER visible - only darkness inside the hood. Deep night: an old towering gate looms out of black-violet fog, its doors shut, thin threads of eerie violet light leaking through the gap between them; the GATEKEEPER stands before it, a tall dark silhouette, two faint golden glints deep inside the hood, one gloved hand resting on a long staff; crooked lanterns with cold green-white flames, crows on the gate roof, long shadows. Unsettling and suspicious, not gory. A low-ish wide shot. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/intro2-05b-listen2",
+    "mikiemv/ac/raw/intro2-08-type2",
+    "mikiemv/ac/raw/intro2-10-uturn2",
+    "mikiemv/ac/raw/intro2-gate-mystic",
+    "mikiemv/ac/raw/intro2-gate-sinister"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-s1-d16-meh2-a",
-    "mikiemv/ac/raw/hw-s1-d16-meh2-b"
+    "mikiemv/ac/raw/intro2-05b-listen2",
+    "mikiemv/ac/raw/intro2-08-type2",
+    "mikiemv/ac/raw/intro2-10-uturn2",
+    "mikiemv/ac/raw/intro2-gate-mystic",
+    "mikiemv/ac/raw/intro2-gate-sinister"
   ]
 }
