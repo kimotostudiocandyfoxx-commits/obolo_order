@@ -68,14 +68,17 @@ STY = {
  'B': dict(font=('BebasNeue.ttf', 290, None), track=40, gap=190, mat='chrome', star='pink', extrude=12, ext_col=(14, 22, 40), glow=(120, 170, 255),
            bg='tb-b-steel', fl=(170, 205, 255), rules=False, shear=0),
  'C': dict(font=('Cinzel.ttf', 150, 'Regular'), track=64, gap=170, mat='pearl', star='pink', extrude=0, ext_col=(0, 0, 0), glow=(255, 190, 220),
-           bg='tb-c-sakura', fl=(255, 225, 240), rules=True, shear=0, bevel=3, spec=25),
+           bg='tb-c-sakura', fl=(255, 225, 240), rules=True, shear=0, flat=True, vscale=1.18),
  'D': dict(font=('Orbitron.ttf', 176, 'Black'), track=16, gap=170, mat='chrome', star='pink', extrude=18, ext_col=(60, 0, 34), glow=(255, 60, 160),
            bg='tb-d-drill', fl=(255, 170, 220), rules=False, shear=.18),
 }
-def card(W=1920, H=1080, style='A'):
+def card(W=1920, H=1080, style='C'):
     s = STY[style]; f = font(*s['font']); cy = H * .5
     m, sx, (t0, t1), total = layout(W, H, ['MIKIE', 'DRILL'], f, s['track'], s['gap'], cy)
     sm = Image.new('L', (W, H)); R = (t1 - t0) * .62; ImageDraw.Draw(sm).polygon(star(sx, cy, R, R * .4), fill=255)
+    if s.get('vscale'):   # letters a little taller (no 3D): stretch the lettering only, around the title's centre line
+        v = s['vscale']; aff = (1, 0, 0, 0, 1 / v, cy - cy / v); m = m.transform((W, H), Image.AFFINE, aff, Image.BICUBIC)
+        sm = sm.transform((W, H), Image.AFFINE, aff, Image.BICUBIC); t0, t1 = int(cy - (cy - t0) * v), int(cy + (t1 - cy) * v)
     if s['shear']:   # italic action lean
         aff = (1, s['shear'], -s['shear'] * cy, 0, 1, 0); m = m.transform((W, H), Image.AFFINE, aff, Image.BICUBIC); sm = sm.transform((W, H), Image.AFFINE, aff, Image.BICUBIC)
     mk, smk = np.asarray(m, float) / 255, np.asarray(sm, float) / 255
@@ -87,6 +90,19 @@ def card(W=1920, H=1080, style='A'):
     for i in range(s['extrude'], 0, -1):
         sh = np.roll(np.maximum(mk, smk), (i, int(i * .35)), axis=(0, 1)); k = .55 + .45 * (1 - i / s['extrude'])
         img = img * (1 - sh[..., None]) + sh[..., None] * np.array(s['ext_col']) * k
+    if s.get('flat'):   # flat, elegant lettering: soft pearl-to-champagne fill, no bevel, no outline, no extrusion
+        yy = np.arange(H)[:, None]; tt = np.clip((yy - t0) / max(1, t1 - t0), 0, 1)
+        fill = np.dstack([255 - 18 * tt, 248 - 40 * tt, 236 - 70 * tt]) * np.ones((1, W, 1))
+        img = img * (1 - mk[..., None]) + fill * mk[..., None]
+        pinkf = np.array([255, 150, 205]) * np.ones((H, W, 1)); img = img * (1 - smk[..., None]) + pinkf * smk[..., None]
+        yy, xx = np.mgrid[0:H, 0:W]
+        img = screen(img, flare(W, H, sx, cy, s['fl'], k=.85))
+        if s['rules']:
+            for yr in (t0 - 72, t1 + 72):
+                r = np.exp(-((xx - W / 2) / (total * .42)) ** 2) * np.exp(-((yy - yr) / 1.0) ** 2) * 150
+                img = screen(img, r[..., None] * np.array([1, .86, .7]))
+        grain = np.random.default_rng(3).normal(0, 2.0, (H, W, 1))
+        return Image.fromarray(np.clip(img + grain, 0, 255).astype(np.uint8))
     # dark outline then metal faces
     ol = np.asarray(Image.fromarray((np.maximum(mk, smk) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(5)), float) / 255
     img = img * (1 - ol[..., None]) + ol[..., None] * np.array([12, 8, 6])
