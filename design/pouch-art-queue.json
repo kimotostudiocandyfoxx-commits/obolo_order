@@ -1,6 +1,6 @@
 {
- "note": "ポーチ（client 2026-12-13, design/pouch/DESIGN.md）: 魔法の袋のアイコン・開いた袋・コイン・8のメダル枠・ポーチの紙。AC の作り方（LOOK_AC.md ②、adStyle、手本2枚）。切り抜きは cut（removeBackground）で <id>.png。",
- "dir": "pouch",
+ "note": "ポーチ（client 2026-12-13, design/pouch/DESIGN.md）: 魔法の袋のアイコン・開いた袋・コイン・8のメダル枠・ポーチの紙。AC の作り方（LOOK_AC.md ②、adStyle、手本2枚）。切り抜きは cut（removeBackground）で <id>.png。 2026-12-13: 1回目は apps/web/public/pouch に描いて保存されなかった（約33円）。保存される design/style-ac/pouch/out に描き、webp にしてアプリに入れる。",
+ "dir": "../../../design/style-ac/pouch/out",
  "png": false,
  "always": "",
  "maxYen": 90,
