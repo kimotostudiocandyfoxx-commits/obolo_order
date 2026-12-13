@@ -200,12 +200,13 @@ OPHW = ['op-hw-01-estate', 'op-hw-02-gate', 'op-hw-03-silhouette', 'op-hw-04-tra
         'op-hw-23-gym-hero', 'op-hw-24-line', 'op-hw-25-drill', 'op-hw-26-pose', 'op-hw-27-gate']
 if os.environ.get('OPHW', '0') == '1': OPSHOTS = [(st, hw[3:]) for (st, _), hw in zip(OPSHOTS, OPHW)]
 # M-R524 one-story MV (night garden -> Hokkaido -> neon -> ballroom -> Monday -> dawn run -> crowd), default on; OPSTORY=0 = old list
-OPSTORY = [(0.0, 'hw2-01-aerial'), (2.40, 'hw2-02-car-n'), (4.43, 'hw2-04-tracking-n3-arm'), (5.10, 'hw2-05-hero-walk-n-arm'), (5.77, 'TITLE'),
-           (6.80, 'hw2-02-gate-n-arm'), (7.50, 'hw2-07-hokkaido'), (10.40, 'hw-08-neon-crane-arm'), (11.80, 'hw-09-neon-low-arm'),
-           (14.16, 'hw2-party-b-k-arm'), (16.63, 'hw2-16-party-in-arm'), (18.93, 'hw-12-necklace'), (20.00, 'hw2-19-monday-a-k2'),
-           (21.36, 'hw-13-drive'), (23.00, 'hw2-14-leap-k'), (25.30, 'hw-16-run-k'), (26.63, 'hw2-26-run3'), (28.10, 'hw-19-gym-top-arm'),
-           (29.50, 'hw2-28-run4-k'), (33.10, 'hw-24-line-arm'), (34.73, 'hw-23-gym-hero-v2'), (35.90, 'hw-22-park-arm'), (38.28, 'hw2-38-lead-arm'),
-           (40.10, 'hw-26-pose-arm'), (43.20, 'hw-27-gate-arm')]
+OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3-arm'),(5.26,'hw2-05-hero-walk-n-arm'),(6.00,'hw2-02-gate-n-arm'),
+  (7.25,'TITLE'),(8.70,'hw-08-neon-crane-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-13-drive'),
+  (19.50,'hw-12-necklace'),(21.40,'hw2-party-b-k-arm'),(21.94,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.92,'hw2-14-leap-k'),
+  (26.50,'hw-16-run-k'),(27.74,'hw2-26-run3'),(28.90,'hw-19-gym-top-arm'),(30.02,'hw2-28-run4-k'),(31.50,'hw-23-gym-hero-v2'),
+  (33.36,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(37.20,'hw2-38-lead-arm'),(38.26,'hw-27-gate-arm'),(39.10,'hw-26-pose-arm')]
+# M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
+# Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
 def opimg(nm):
     if nm == 'TITLE': return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'title_card.py')  # title card is drawn (title_card.py), not a picture file

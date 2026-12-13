@@ -80939,10 +80939,64 @@
         "design/mv-art/out/mikiemv/ac/raw/s1-d09-girl-k.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the DISTANCE between the two desks in the front row of the picture only: the boy's desk (frame LEFT) and the girl's desk (frame RIGHT) are separate single desks with a clear AISLE between them, about as wide as one desk (like a normal Japanese classroom where every desk stands apart). Move the girl, her chair and her desk to the RIGHT so there is this wide gap of open floor between the two desks; she still leans a little toward him and points at him with the same teasing grin, but she stays seated at her own desk. Her skirt is KNEE-LENGTH (covering her knees); both sit facing the camera at their own desks. Keep both faces, poses, the classroom and the light unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d12b-teacher-call-c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d12b-teacher-call.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the teacher's POSITION only: he stands BEHIND the teacher's desk (the lectern) in the CENTRE of the front of the room, directly in front of the middle of the long green chalkboard - always the same spot. Move the TEACHER (the same man as in the SECOND reference image: grey hair, white shirt, beige sweater vest, brown tie, grey trousers) there (remove him from where he stands now, filling that place with the chalkboard and wall behind). Behind the lectern he turns toward the front sliding door at the RIGHT end of the front wall and calls toward it with an open hand gesture. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-01-door-i-c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-p1-01-door-i.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the teacher's POSITION only: he stands BEHIND the teacher's desk (the lectern) in the CENTRE of the front of the room, directly in front of the middle of the long green chalkboard - always the same spot. ADD the TEACHER (the same man as in the SECOND reference image: grey hair, white shirt, beige sweater vest, brown tie, grey trousers) there, small in the distance at the far end of the room, behind the lectern, turning his head toward the blazing open door on the right where the silhouette stands. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d23-walk-c",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d23-walk-arm.jpg",
+        "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the teacher's POSITION only: he stands BEHIND the teacher's desk (the lectern) in the CENTRE of the front of the room, directly in front of the middle of the long green chalkboard - always the same spot. Move the TEACHER (the same man as in the SECOND reference image: grey hair, white shirt, beige sweater vest, brown tie, grey trousers) (holding his book) there, behind the lectern in the centre (remove him from the left side, filling that place with the chalkboard). The woman walking in front of the chalkboard stays exactly as she is (same pose, same gatling on her RIGHT forearm, hook on her LEFT, drill leg, knee-length skirt), walking toward the lectern from the right. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-s1-d12b-teacher-call-c",
+    "mikiemv/ac/raw/hw-p1-01-door-i-c",
+    "mikiemv/ac/raw/hw-s1-d23-walk-c"
+  ],
   "only": [
-    "mikiemv/ac/raw/s1-d09-girl-k3"
+    "mikiemv/ac/raw/hw-s1-d12b-teacher-call-c",
+    "mikiemv/ac/raw/hw-p1-01-door-i-c",
+    "mikiemv/ac/raw/hw-s1-d23-walk-c"
   ]
 }
