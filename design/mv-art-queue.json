@@ -81143,11 +81143,46 @@
         "design/mv-art/out/mikiemv/ac/raw/p1-05-r06c-glasses-on.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the FRAMING: re-shoot this moment as a BUST SHOT - the woman from the chest up (no legs, no skirt, no lap in the picture), centred, the rooftop fence and sky behind her. Same face, smile, round black sunglasses, hair, blazer, pink blouse and necklace; her LEFT chrome hook raised touching the temple of her sunglasses, and the top of the big gatling on her RIGHT wrist visible at the lower edge of the frame. The gear is BIG and chunky, as large as in the SECOND reference image: the gunmetal GATLING on her RIGHT wrist is a heavy multi-barrel gun with sauce tanks, clearly longer than a forearm; the chrome J-HOOK on her LEFT wrist sits in a thick metal cuff and is about the size of a big hand. Both start AT THE WRIST (the blazer sleeves reach the wrists). Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-point-sore",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r09-point-b.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/s7-26-lenses.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/s7-24-mikiefront.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the SETTING only: she is no longer on the rooftop - she now sits at the wooden table inside the warm cafe of the SECOND and THIRD reference images (amber pendant lamps, bottle shelves and espresso machine behind her, big sunny window with the street on one side, teal booth seat). Keep her exact pose, face, round black sunglasses, hair, navy blazer, pink blouse and necklace: her LEFT chrome J-hook, in its thick cuff at the wrist, points straight toward the camera (toward the girl sitting across from her), the big gatling resting on her RIGHT wrist at the lower left. The glass with the pink drink stands on the table in front of her. Calm, cool expression, mouth closed. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-yui-eh",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s7-27-soften.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: her EXPRESSION only: a small, genuine 'huh?' surprise - eyes opened a little wider, eyebrows slightly raised, lips just parted, as if she did not expect that answer. Not exaggerated, not scared. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/c6-point-sore",
+    "mikiemv/ac/raw/c6-yui-eh"
+  ],
   "only": [
-    "mikiemv/ac/raw/p1-05-r01c-profile-sit3",
-    "mikiemv/ac/raw/p1-05-r06c-glasses-on3"
+    "mikiemv/ac/raw/c6-point-sore",
+    "mikiemv/ac/raw/c6-yui-eh"
   ]
 }
