@@ -79686,15 +79686,79 @@
         1024
       ],
       "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-19-monday-a.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman in sunglasses: her head turns toward the phone and she looks straight at its screen; she sits upright with both knees together side by side (legs NOT crossed), her floral skirt fully covering her knees and thighs down to the knees. Her right lower leg stays the metal drill, her gear, clothes, face, the man, the phone with the word MONDAY, the room and the light stay identical. No text anywhere except the single word MONDAY that is already on the phone screen; no other letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-19-monday-a-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-19-monday-b.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman in sunglasses: her head turns toward the phone and she looks straight at its screen; she sits upright with both knees together side by side (legs NOT crossed), her floral skirt fully covering her knees and thighs down to the knees. Her right lower leg stays the metal drill, her gear, clothes, face, the man, the phone with the word MONDAY, the room and the light stay identical. No text anywhere except the single word MONDAY that is already on the phone screen; no other letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-19-monday-b-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-19-monday-c.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman in sunglasses: her head turns toward the phone and she looks straight at its screen; she sits upright with both knees together side by side (legs NOT crossed), her floral skirt fully covering her knees and thighs down to the knees. Her right lower leg stays the metal drill, her gear, clothes, face, the man, the phone with the word MONDAY, the room and the light stay identical. No text anywhere except the single word MONDAY that is already on the phone screen; no other letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-19-monday-c-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-04-tracking-n2.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's RIGHT lower leg (the leg on the viewer's left) becomes the big spiral metal DRILL exactly as on the second reference image (from below the knee down to a sharp drill point touching the ground instead of a foot); her left leg keeps the navy sock and white sneaker. Her natural walking pose, clothes, face, gear, the garden, the light and the camera stay identical. No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-04-tracking-n3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/op-hw2-19-monday-a-k",
+    "mikiemv/ac/raw/op-hw2-19-monday-b-k",
+    "mikiemv/ac/raw/op-hw2-19-monday-c-k",
+    "mikiemv/ac/raw/op-hw2-04-tracking-n3"
+  ],
   "only": [
-    "mikiemv/ac/raw/op-hw2-04-tracking-n2",
-    "mikiemv/ac/raw/op-hw-16-run-k",
-    "mikiemv/ac/raw/op-hw2-26-run3",
-    "mikiemv/ac/raw/op-hw2-19-monday-a",
-    "mikiemv/ac/raw/op-hw2-19-monday-b",
-    "mikiemv/ac/raw/op-hw2-19-monday-c"
+    "mikiemv/ac/raw/op-hw2-19-monday-a-k",
+    "mikiemv/ac/raw/op-hw2-19-monday-b-k",
+    "mikiemv/ac/raw/op-hw2-19-monday-c-k",
+    "mikiemv/ac/raw/op-hw2-04-tracking-n3"
   ]
 }
