@@ -81111,13 +81111,46 @@
         "design/mv-art/out/mikiemv/ac/raw/c6-mikie-back2.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ADD one person: in the booth directly BEHIND the girl's booth (back-to-back with her, on the other side of her high booth backrest), on the RIGHT half of that booth, a woman sits facing AWAY from the camera - only the back of her head (wavy, shoulder-length dark brown-black hair) and the top of her shoulders in a navy blazer show above the backrest, exactly like the woman behind the girl in the SECOND reference image. She is still and quiet; her face is not visible. Every schoolgirl's skirt is KNEE-LENGTH (covering the knees). Everything else unchanged (the girl's face, pose, the cafe, the light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r01c-profile-sit3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r01c-profile-sit2.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r01c-profile-sit.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the SIZE of her gear only. The gear is BIG and chunky, as large as in the SECOND reference image: the gunmetal GATLING on her RIGHT wrist is a heavy multi-barrel gun with sauce tanks, clearly longer than a forearm; the chrome J-HOOK on her LEFT wrist sits in a thick metal cuff and is about the size of a big hand. Both start AT THE WRIST (the blazer sleeves reach the wrists). Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r06c-glasses-on3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r06c-glasses-on2.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r06c-glasses-on.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the FRAMING: re-shoot this moment as a BUST SHOT - the woman from the chest up (no legs, no skirt, no lap in the picture), centred, the rooftop fence and sky behind her. Same face, smile, round black sunglasses, hair, blazer, pink blouse and necklace; her LEFT chrome hook raised touching the temple of her sunglasses, and the top of the big gatling on her RIGHT wrist visible at the lower edge of the frame. The gear is BIG and chunky, as large as in the SECOND reference image: the gunmetal GATLING on her RIGHT wrist is a heavy multi-barrel gun with sauce tanks, clearly longer than a forearm; the chrome J-HOOK on her LEFT wrist sits in a thick metal cuff and is about the size of a big hand. Both start AT THE WRIST (the blazer sleeves reach the wrists). Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p1-05-r01c-profile-sit3",
+    "mikiemv/ac/raw/p1-05-r06c-glasses-on3"
+  ],
   "only": [
-    "mikiemv/ac/raw/c6-leave-g2",
-    "mikiemv/ac/raw/c6-yui-alone2",
-    "mikiemv/ac/raw/c6-yui-sketch2",
-    "mikiemv/ac/raw/s7-12-drawface2"
+    "mikiemv/ac/raw/p1-05-r01c-profile-sit3",
+    "mikiemv/ac/raw/p1-05-r06c-glasses-on3"
   ]
 }
