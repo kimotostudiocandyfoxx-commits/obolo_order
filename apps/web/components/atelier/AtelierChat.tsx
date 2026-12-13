@@ -2739,7 +2739,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
   // talk; a line with a card, a picture, a spell record or choices keeps its bubble (they live in it). Not on a story day.
   const fxNow = story ? null : readFxSettings(null);
   const calmMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const items0 = fxNow?.show === 'strong' && !calmMotion ? clustered.map((it) => (it.text && !it.card && !it.extra && !it.chips?.length && !it.relics?.length ? { ...it, lyric: true, lyricGag: fxNow.gag !== 'calm' } : it)) : clustered;
+  // client 2026-12-13 (吹き出しはなし、文字は大きく): the words land big at every 演出 level; the gags only at つよめ
+  const items0 = clustered.map((it) => (it.text && !it.card && !it.extra && !it.chips?.length && !it.relics?.length ? { ...it, lyric: true, lyricGag: fxNow?.show === 'strong' && !calmMotion && fxNow.gag !== 'calm' } : it));
   // client 2026-12-09: the 演出ディレクター in {bati}'s hall too — each line one cut; the words reflect in the bowl's water
   const cutsNow = fxNow
     ? planTalk(
@@ -2863,6 +2864,8 @@ export function AtelierChat({ first, talk, story, onList, unread, onBack, welcom
         voice={speaking ?? undefined}
         log
         framing="ots"
+        // client 2026-12-13: the big moon mic covered most of {bati}'s body — the pair stands above it, as in a ダチ talk
+        dock={story || typingBati ? undefined : 150}
         listening={talkState.listening}
         keyboard={talkState.keyboard}
         // R9 (client): {bati} in the Moon temple, before the water bowl — R11: in a story day's making too (the client's

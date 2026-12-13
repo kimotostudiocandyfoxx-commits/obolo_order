@@ -714,6 +714,14 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
           data-active={mode !== 'idle' ? '' : undefined}
         >
           {/* client 2026-12-08 (R59): always the whole {bati} on its glowing disc — never cropped into a circle */}
+          {/* client 2026-12-13: Bati always floats over its own glowing 錬成陣 (painted once, turned and breathed in code) */}
+          <span className={s.circle} aria-hidden>
+            <span className={s.circleSpin}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={MAGIC_CIRCLE} alt="" draggable={false} />
+            </span>
+            <span className={s.circleGlow} />
+          </span>
           <span className={s.base} />
           {docked && (
             <>
@@ -753,6 +761,9 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
 
 /** how high Bati stands over a show's bottom controls (a show can say its own: ShowReg.batiLift) */
 export const SHOW_BATI_LIFT = 96;
+
+/** the 錬成陣 under Bati (client 2026-12-13): one painting, design/style-ac-batic-queue.json */
+const MAGIC_CIRCLE = '/bati/magic-circle.webp';
 
 type Spot = { planet: AssistPlanet; cmd: NavCmd };
 

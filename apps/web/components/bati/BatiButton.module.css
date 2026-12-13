@@ -34,21 +34,68 @@
   -webkit-touch-callout: none;
 }
 .base {
+  /* the light Bati sheds on its circle (a soft pool under the floating figure) */
   position: absolute;
   left: 50%;
-  bottom: 2px;
-  width: 64px;
-  height: 18px;
+  bottom: 4px;
+  width: 44px;
+  height: 12px;
   transform: translateX(-50%);
   border-radius: 50%;
-  background: radial-gradient(ellipse at center, var(--c) 0%, color-mix(in srgb, var(--c) 40%, transparent) 45%, transparent 72%);
-  box-shadow: 0 0 18px 4px color-mix(in srgb, var(--c) 55%, transparent);
+  background: radial-gradient(ellipse at center, rgba(255, 236, 190, 0.85) 0%, color-mix(in srgb, var(--c) 45%, transparent) 50%, transparent 75%);
   animation: basePulse 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+/* client 2026-12-13: the 錬成陣 at Bati's feet, seen from a low angle (a flattened, slowly turning, breathing circle) */
+.circle {
+  position: absolute;
+  left: 50%;
+  bottom: -44px;
+  width: 108px;
+  height: 108px;
+  margin-left: -54px;
+  transform: scaleY(0.34);
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
+.circleSpin {
+  position: absolute;
+  inset: 0;
+  animation: circleTurn 28s linear infinite;
+}
+.circleSpin img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0.92;
+}
+.circleGlow {
+  position: absolute;
+  inset: 14%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 226, 150, 0.5) 0%, rgba(178, 140, 255, 0.28) 45%, transparent 70%);
+  animation: circleBreath 3.8s ease-in-out infinite;
+}
+@keyframes circleTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes circleBreath {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
 }
 .figure {
   position: absolute;
   left: 50%;
-  bottom: 9px;
+  bottom: 16px;
   width: 66px;
   height: 72px;
   transform: translateX(-50%);
@@ -292,7 +339,7 @@
     transform: translateX(-50%) translateY(0);
   }
   50% {
-    transform: translateX(-50%) translateY(-3px);
+    transform: translateX(-50%) translateY(-6px);
   }
 }
 @keyframes leanIn {
@@ -489,6 +536,15 @@
 .docked .base {
   display: none;
 }
+.docked .circle {
+  width: 84px;
+  height: 84px;
+  margin-left: -42px;
+  bottom: -36px;
+}
+.docked .pedestal {
+  display: none;
+}
 .halo {
   position: absolute;
   left: 50%;
@@ -530,7 +586,7 @@
 .docked .figure {
   width: 56px;
   height: 62px;
-  bottom: 8px;
+  bottom: 14px;
   filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 8px rgba(200, 215, 255, 0.25));
   animation: dockBob 4.2s ease-in-out infinite;
 }
@@ -787,4 +843,11 @@
   background: linear-gradient(145deg, #23307e, #0b1140);
   box-shadow: 0 0 0 1px #e2b964, 0 0 10px rgba(233, 196, 111, 0.55);
   color: #f6dc93;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .circleSpin,
+  .circleGlow {
+    animation: none;
+  }
 }

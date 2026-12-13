@@ -49,8 +49,9 @@ function Lab() {
   const LINES: Record<1 | 2 | 3, string> = { 1: 'みんな、今日の新曲きいた？サビがほんとに良くて', 2: 'えっ、それ本当に!? すごすぎる!', 3: 'まかせて、ぜったい届けるから!' };
   const prev = others.find((p) => p.id !== speaker) ?? me;
   const items: TalkItem[] = [
-    { id: 'l0', who: prev.id, text: 'おはよう、今日はなにしてた？', ...(styleOf[prev.id] ? { lyric: true, styleLevel: 1 as const } : {}) },
-    { id: 'l1', who: speaker, text: LINES[lv], ...(styleOf[speaker] ? { lyric: true, styleLevel: lv } : {}) },
+    // client 2026-12-13 (吹き出しはなし、文字は大きく): the anime lines land big without a bubble too
+    { id: 'l0', who: prev.id, text: 'おはよう、今日はなにしてた？', lyric: true, ...(styleOf[prev.id] ? { styleLevel: 1 as const } : {}) },
+    { id: 'l1', who: speaker, text: LINES[lv], lyric: true, ...(styleOf[speaker] ? { styleLevel: lv } : {}) },
   ];
   const sp = people.find((p) => p.id === speaker)!;
   const mood = q.get('mood');

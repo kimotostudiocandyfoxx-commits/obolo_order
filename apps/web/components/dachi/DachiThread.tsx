@@ -681,9 +681,10 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       ...voicePartOf(m),
       // client 2026-12-09: spoken words sound in the sender's mini voice, made on this phone (this viewer's 演出)
       ...(m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
-      // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics; reduced
-      // motion keeps the bubble
-      ...(!day && chatFx.settings.show === 'strong' && !reduced && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm' } : {}),
+      // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics
+      // client 2026-12-13 (吹き出しはなし、文字は大きく): every level lands the words big without a bubble — the 演出 dial
+      // only sets how much moves (the gags at つよめ; reduced motion keeps the type still: ChatLyric's own CSS)
+      ...(!day && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.show === 'strong' && !reduced && chatFx.settings.gag !== 'calm' } : {}),
       // client 2026-12-13: 神々しい / バトル漫画 — every line with words stands framed around its speaker, at its level (3 = the cut-in's special move)
       ...(styleOf[who] && words && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm', styleLevel: fxOf[dispId(m)]?.special ? (3 as const) : lineLevel(words, cuts.get(m.id)) } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
