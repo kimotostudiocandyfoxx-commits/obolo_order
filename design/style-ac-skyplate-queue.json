@@ -1,0 +1,108 @@
+{
+ "note": "依頼主 2026-12-13（空の雲が本当に流れるように）：惑星ごとの雲のない空（雲を切り抜いて動かす下地）。GPT のマスク修正。土星は空のレコードも消す。1 枚 約10〜20円、全部で 約150円まで。",
+ "dir": "../../../design/style-ac/skyplate/out",
+ "png": false,
+ "always": "",
+ "quality": "medium",
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "maxYen": 160,
+ "items": [
+  {
+   "id": "saturn",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the picture ONLY inside the white area of the mask; keep everything outside it exactly as it is. Inside the mask, repaint the area as CLEAR OPEN SKY WITH NO CLOUDS AT ALL: continue the sky's own colour gradient and light from around the mask (the same hues, the same brightness, the glow near the sun or moon), keep the stars where the sky is starry, and paint it with the SAME visible painterly brush strokes and texture as the rest of the painting (not smooth, not photographic). No clouds, no mist, no fog banks, no new objects, no birds, no text. Also remove the vinyl record disc floating in the sky (paint sky where it was).",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/skyplate/src/saturn.jpg"
+   ],
+   "mask": "design/style-ac/skyplate/src/saturn-mask.png",
+   "always": false
+  },
+  {
+   "id": "jupiter",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the picture ONLY inside the white area of the mask; keep everything outside it exactly as it is. Inside the mask, repaint the area as CLEAR OPEN SKY WITH NO CLOUDS AT ALL: continue the sky's own colour gradient and light from around the mask (the same hues, the same brightness, the glow near the sun or moon), keep the stars where the sky is starry, and paint it with the SAME visible painterly brush strokes and texture as the rest of the painting (not smooth, not photographic). No clouds, no mist, no fog banks, no new objects, no birds, no text.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/skyplate/src/jupiter.jpg"
+   ],
+   "mask": "design/style-ac/skyplate/src/jupiter-mask.png",
+   "always": false
+  },
+  {
+   "id": "mars",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the picture ONLY inside the white area of the mask; keep everything outside it exactly as it is. Inside the mask, repaint the area as CLEAR OPEN SKY WITH NO CLOUDS AT ALL: continue the sky's own colour gradient and light from around the mask (the same hues, the same brightness, the glow near the sun or moon), keep the stars where the sky is starry, and paint it with the SAME visible painterly brush strokes and texture as the rest of the painting (not smooth, not photographic). No clouds, no mist, no fog banks, no new objects, no birds, no text.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/skyplate/src/mars.jpg"
+   ],
+   "mask": "design/style-ac/skyplate/src/mars-mask.png",
+   "always": false
+  },
+  {
+   "id": "venus",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the picture ONLY inside the white area of the mask; keep everything outside it exactly as it is. Inside the mask, repaint the area as CLEAR OPEN SKY WITH NO CLOUDS AT ALL: continue the sky's own colour gradient and light from around the mask (the same hues, the same brightness, the glow near the sun or moon), keep the stars where the sky is starry, and paint it with the SAME visible painterly brush strokes and texture as the rest of the painting (not smooth, not photographic). No clouds, no mist, no fog banks, no new objects, no birds, no text.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/skyplate/src/venus.jpg"
+   ],
+   "mask": "design/style-ac/skyplate/src/venus-mask.png",
+   "always": false
+  },
+  {
+   "id": "uranus",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the picture ONLY inside the white area of the mask; keep everything outside it exactly as it is. Inside the mask, repaint the area as CLEAR OPEN SKY WITH NO CLOUDS AT ALL: continue the sky's own colour gradient and light from around the mask (the same hues, the same brightness, the glow near the sun or moon), keep the stars where the sky is starry, and paint it with the SAME visible painterly brush strokes and texture as the rest of the painting (not smooth, not photographic). No clouds, no mist, no fog banks, no new objects, no birds, no text.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/skyplate/src/uranus.jpg"
+   ],
+   "mask": "design/style-ac/skyplate/src/uranus-mask.png",
+   "always": false
+  },
+  {
+   "id": "pluto",
+   "model": "openai:gpt-image@2.5-flare",
+   "prompt": "Edit the picture ONLY inside the white area of the mask; keep everything outside it exactly as it is. Inside the mask, repaint the area as CLEAR OPEN SKY WITH NO CLOUDS AT ALL: continue the sky's own colour gradient and light from around the mask (the same hues, the same brightness, the glow near the sun or moon), keep the stars where the sky is starry, and paint it with the SAME visible painterly brush strokes and texture as the rest of the painting (not smooth, not photographic). No clouds, no mist, no fog banks, no new objects, no birds, no text.",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/skyplate/src/pluto.jpg"
+   ],
+   "mask": "design/style-ac/skyplate/src/pluto-mask.png",
+   "always": false
+  }
+ ]
+}
