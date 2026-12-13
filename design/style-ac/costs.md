@@ -1375,3 +1375,35 @@
 | 2026-12-13T00:49 | marsufo3d tex sd-a（保存先のまちがいで消えた分） | 約15.4円 |
 | 2026-12-13T01:02 | marsufo3d tex gpt-a | 約5.5円 |
 | 2026-12-13T01:02 | marsufo3d tex sd-a（採用） | 約15.4円 |
+| 2026-12-13T01:30 | palm/moonshade-m | 約6.1円 |
+| 2026-12-13T01:30 | palm/ashscribe-m | 約6.1円 |
+| 2026-12-13T01:30 | palm/moonshade-f | 約6.1円 |
+| 2026-12-13T01:30 | palm/ashscribe-f | 約6.1円 |
+| 2026-12-13T01:30 | palm/starreader-f | 約6.1円 |
+| 2026-12-13T01:30 | palm/nightcrow-f | 約6.1円 |
+| 2026-12-13T01:30 | palm/nightcrow-m | 約6.1円 |
+| 2026-12-13T01:30 | palm/starreader-m | 約6.1円 |
+| 2026-12-13T01:31 | palm/mossenvoy-f | 約6.1円 |
+| 2026-12-13T01:31 | palm/silveroath-f | 約9.6円 |
+| 2026-12-13T01:31 | palm/silveroath-m | 約9.6円 |
+| 2026-12-13T01:31 | palm/mossenvoy-m | 約9.6円 |
+| 2026-12-13T01:31 | palm/bellkeeper-f | 約6.1円 |
+| 2026-12-13T01:31 | palm/bellkeeper-m | 約6.1円 |
+| 2026-12-13T01:31 | palm/cityshade-m | 約6.1円 |
+| 2026-12-13T01:31 | palm/cityshade-f | 約9.6円 |
+| 2026-12-13T01:31 | stand/ashscribe-m | 約3.0円 |
+| 2026-12-13T01:31 | stand/moonshade-m | 約3.0円 |
+| 2026-12-13T01:31 | stand/moonshade-f | 約3.0円 |
+| 2026-12-13T01:31 | stand/ashscribe-f | 約3.0円 |
+| 2026-12-13T01:32 | stand/nightcrow-f | 約3.0円 |
+| 2026-12-13T01:32 | stand/starreader-m | 約3.0円 |
+| 2026-12-13T01:32 | stand/nightcrow-m | 約3.0円 |
+| 2026-12-13T01:32 | stand/starreader-f | 約3.0円 |
+| 2026-12-13T01:32 | stand/silveroath-f | 約3.0円 |
+| 2026-12-13T01:32 | stand/silveroath-m | 約3.0円 |
+| 2026-12-13T01:32 | stand/mossenvoy-m | 約3.0円 |
+| 2026-12-13T01:32 | stand/mossenvoy-f | 約3.0円 |
+| 2026-12-13T01:32 | stand/bellkeeper-f | 約3.0円 |
+| 2026-12-13T01:32 | stand/bellkeeper-m | 約3.0円 |
+| 2026-12-13T01:33 | stand/cityshade-m | 約3.0円 |
+| 2026-12-13T01:33 | stand/cityshade-f | 約3.0円 |
