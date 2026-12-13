@@ -1,6 +1,5 @@
-# UI art — 2026-12-13T05:39:01.430Z
+# UI art — 2026-12-13T05:52:08.683Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約34円
+openai:gpt-image@2.5-sunburst / 1枚 / 約18円
 
-- ✅ key4-canyon-b (39.2s, 約17.0円)
-- ✅ key4-canyon-c (38.2s, 約17.0円)
+- ✅ key4-canyon-zoom (35.7s, 約18.4円)
