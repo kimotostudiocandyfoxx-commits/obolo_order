@@ -1,0 +1,102 @@
+{
+ "note": "ポーチ（client 2026-12-13, design/pouch/DESIGN.md）: 魔法の袋のアイコン・開いた袋・コイン・8のメダル枠・ポーチの紙。AC の作り方（LOOK_AC.md ②、adStyle、手本2枚）。切り抜きは cut（removeBackground）で <id>.png。",
+ "dir": "pouch",
+ "png": false,
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "pouch-closed",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "cut": true,
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single small magical drawstring pouch, centred, three-quarter view, deep midnight-blue velvet with fine gold thread embroidery of stars and a crescent, a gold cord tied in a bow, a soft warm golden glow leaking from the top seam and a few drifting gold sparkles around it. Plain flat dark navy background, the whole pouch in frame with space around it. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "pouch-open",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    640,
+    640
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "cut": true,
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The same kind of magical drawstring pouch, deep midnight-blue velvet with gold star embroidery, now open from above at a slight angle: warm golden light pours up out of it like a little fountain, small gold coins and paint-like sparkles rising and swirling in the light. Plain flat dark navy background, the whole pouch and its light in frame. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "coin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    256,
+    256
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "cut": true,
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. One single thick old gold coin seen straight on, slightly worn, an engraved eight-pointed star in the middle and a ring of tiny engraved dots near the rim, warm highlights, painterly brush strokes. Plain flat dark navy background, the coin centred with space around it. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mark8",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    192,
+    192
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "cut": true,
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. One small round gold medallion badge seen straight on: a polished gold ring frame with tiny engraved stars around it and a smooth EMPTY deep navy enamel centre (nothing written in it), a soft warm glow. Plain flat dark navy background, centred with space around it. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    720,
+    1080
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "cut": false,
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. An ornate painted panel for a magical item menu: a deep night-blue sheet of old paper-like canvas with a hand-painted gold brush-stroke border, small gold star ornaments in the corners, a faint starry sky texture and soft warm glow toward the top. The centre is calm, plain and dark, with no objects, for words to sit on. Seen straight on, filling the frame. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
