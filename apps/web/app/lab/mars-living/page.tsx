@@ -12,8 +12,8 @@ import { LivingPainting, type LivingFrame } from '@/components/player/LivingPain
 
 const FRAMES: LivingFrame[] = [
   { src: '/lab/mars-living/canyon-a.webp', depth: '/lab/mars-living/canyon-a-depth.webp', vanish: [0.5, 0.39] },
-  { src: '/lab/mars-living/canyon-b.webp', depth: '/lab/mars-living/canyon-b-depth.webp', vanish: [0.5, 0.39] },
-  { src: '/lab/mars-living/canyon-c.webp', depth: '/lab/mars-living/canyon-c-depth.webp', vanish: [0.5, 0.39] },
+  { src: '/lab/mars-living/canyon-b.webp', depth: '/lab/mars-living/canyon-b-depth.webp', vanish: [0.5, 0.41] },
+  { src: '/lab/mars-living/canyon-c.webp', depth: '/lab/mars-living/canyon-c-depth.webp', vanish: [0.52, 0.45] },
 ];
 
 export default function Page() {

@@ -1,0 +1,162 @@
+{
+ "seedance25_fl": {
+  "frames": 121,
+  "fps": 24.0,
+  "detail_start": 7432,
+  "detail_mid": 4128,
+  "detail_end": 6289,
+  "detail_min": 3978,
+  "detail_ratio_min": 0.54,
+  "detail_ratio_end": 0.85,
+  "speed_px_s_thirds": [
+   19.4,
+   19.2,
+   17.4
+  ],
+  "speed_cv": 0.08
+ },
+ "veo31fast_fl": {
+  "frames": 144,
+  "fps": 24.0,
+  "detail_start": 9653,
+  "detail_mid": 10394,
+  "detail_end": 8933,
+  "detail_min": 8725,
+  "detail_ratio_min": 0.9,
+  "detail_ratio_end": 0.93,
+  "speed_px_s_thirds": [
+   17.4,
+   16.8,
+   15.6
+  ],
+  "speed_cv": 0.05
+ },
+ "wan30": {
+  "frames": 150,
+  "fps": 30.0,
+  "detail_start": 10940,
+  "detail_mid": 4435,
+  "detail_end": 2974,
+  "detail_min": 2566,
+  "detail_ratio_min": 0.23,
+  "detail_ratio_end": 0.27,
+  "speed_px_s_thirds": [
+   28.9,
+   58.7,
+   73.9
+  ],
+  "speed_cv": 0.63
+ },
+ "hailuo23": {
+  "frames": 141,
+  "fps": 24.0,
+  "detail_start": 4233,
+  "detail_mid": 2829,
+  "detail_end": 2621,
+  "detail_min": 2178,
+  "detail_ratio_min": 0.51,
+  "detail_ratio_end": 0.62,
+  "speed_px_s_thirds": [
+   24.3,
+   22.4,
+   20.7
+  ],
+  "speed_cv": 0.09
+ },
+ "seedance25_r1": {
+  "frames": 121,
+  "fps": 24.0,
+  "detail_start": 7676,
+  "detail_mid": 1428,
+  "detail_end": 1208,
+  "detail_min": 1174,
+  "detail_ratio_min": 0.15,
+  "detail_ratio_end": 0.16,
+  "speed_px_s_thirds": [
+   40.6,
+   30.8,
+   35.1
+  ],
+  "speed_cv": 0.14
+ },
+ "living": {
+  "frames": 120,
+  "fps": 24.0,
+  "detail_start": 15792,
+  "detail_mid": 15343,
+  "detail_end": 14309,
+  "detail_min": 13293,
+  "detail_ratio_min": 0.84,
+  "detail_ratio_end": 0.91,
+  "speed_px_s_thirds": [
+   4.5,
+   4.6,
+   4.7
+  ],
+  "speed_cv": 0.04
+ },
+ "v2v_pruna": {
+  "frames": 126,
+  "fps": 25.0,
+  "detail_start": 3616,
+  "detail_mid": 2850,
+  "detail_end": 3200,
+  "detail_min": 2769,
+  "detail_ratio_min": 0.77,
+  "detail_ratio_end": 0.89,
+  "speed_px_s_thirds": [
+   19.4,
+   19.7,
+   17.6
+  ],
+  "speed_cv": 0.39
+ },
+ "v2v_flux": {
+  "frames": 121,
+  "fps": 24.0,
+  "detail_start": 5108,
+  "detail_mid": 5034,
+  "detail_end": 4112,
+  "detail_min": 3834,
+  "detail_ratio_min": 0.75,
+  "detail_ratio_end": 0.8,
+  "speed_px_s_thirds": [
+   20.0,
+   19.7,
+   18.3
+  ],
+  "speed_cv": 0.29
+ },
+ "sd25fl_graded": {
+  "frames": 121,
+  "fps": 24.0,
+  "detail_start": 5237,
+  "detail_mid": 2655,
+  "detail_end": 3908,
+  "detail_min": 2423,
+  "detail_ratio_min": 0.46,
+  "detail_ratio_end": 0.75,
+  "speed_px_s_thirds": [
+   18.9,
+   18.7,
+   17.0
+  ],
+  "speed_cv": 0.08
+ },
+ "living_chain": {
+  "frames": 432,
+  "fps": 24.0,
+  "detail_start": 356,
+  "detail_mid": 14358,
+  "detail_end": 242,
+  "detail_min": 240,
+  "detail_ratio_min": 0.68,
+  "detail_ratio_end": 0.68,
+  "speed_px_s_thirds": [
+   4.3,
+   4.9,
+   4.4
+  ],
+  "speed_cv": 0.81
+ }
+}
