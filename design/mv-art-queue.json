@@ -80626,13 +80626,7 @@
       "prompt": "The scene: The man is the SAME man as in the FIRST reference image (same face, hair, clothes, earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. Seen from behind: he has turned around and walks back the way he came, carried along by the FLOW that runs down the empty street like a river, alone, head bowed over his glowing phone. NO other people anywhere. A wide shot down the street. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/intro2-06-walk",
-    "mikiemv/ac/raw/intro2-07-seep",
-    "mikiemv/ac/raw/intro2-08-type",
-    "mikiemv/ac/raw/intro2-09-surge",
-    "mikiemv/ac/raw/intro2-10-uturn"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/intro2-06-walk",
     "mikiemv/ac/raw/intro2-07-seep",
