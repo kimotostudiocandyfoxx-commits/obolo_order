@@ -25,6 +25,28 @@ S = {
      "chalkboard, the teacher beside her on frame RIGHT; the whole wide room visible, light shafts from the windows on frame LEFT. " + WIDE,
      ['teacher', 'classmates']),
 }
+# Round 2 (user): keep the composition of hw-s1-d22c-backs (over the backs of Souta (frame RIGHT) and Yui (frame LEFT) in the near
+# foreground, the aisle down the middle, Mikie at the lectern with the teacher on her right-hand side of frame) - only the push-in changes.
+KEEPC = ("The FIRST reference image is the approved composition: keep the SAME camera direction and layout exactly - the backs of two students' "
+         "heads big and blurred in the near foreground (a girl with a long ponytail on frame LEFT, a boy with messy hair on frame RIGHT), the "
+         "aisle between the desks running down the middle toward the front, the windows with light shafts on frame LEFT, MIKIE standing behind "
+         "the lectern in the centre facing the class, the teacher standing beside her on frame RIGHT with his hands folded. ")
+LK = {
+ 's1-d25-intro-lock-a': "Push in a little: a slightly longer lens from the same spot, so Mikie and the teacher appear about one and a half times "
+     "larger than in the reference (Mikie from the thighs up above the lectern), the two foreground heads still at the bottom corners, blurred. ",
+ 's1-d25-intro-lock-b': "Push in further: a long lens (about 100mm) from the same spot, Mikie from the waist up, centred and sharp, the teacher "
+     "partly in frame on the RIGHT, the two foreground heads only as soft dark shapes in the bottom corners. ",
+}
+def queue_lock(names):
+    q = json.load(open(Q)); ids = []
+    for k in names:
+        refs = [R + 'hw-s1-d22c-backs.jpg', CS('mikie'), g.FACE, CS('teacher'), CS('souta'), CS('yui'), g.STYLE]
+        p = (KEEPC + LK[k] + BASE + SLIM + g.MIKIE + g.SAFE + " Every skirt is knee-length and the camera never looks up a skirt. " + g.ST + g.END)
+        it = {"id": f"mikiemv/ac/raw/hw-{k}", "model": "openai:gpt-image@2.5-sunburst", "w": 1536, "h": 1024, "size": [1536, 1024],
+              "always": False, "refs": refs, "prompt": p}
+        q['items'][:] = [x for x in q['items'] if x['id'] != it['id']] + [it]; ids.append(it['id'])
+    q['only'] = ids; q['redo'] = ids
+    open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued')
 def queue(names):
     q = json.load(open(Q)); ids = []
     for k in names:
@@ -38,4 +60,5 @@ def queue(names):
     q['only'] = ids; q['redo'] = ids
     open(Q, 'w').write(json.dumps(q, ensure_ascii=False, indent=2) + '\n'); print(len(ids), 'queued')
 if __name__ == '__main__':
-    queue(sys.argv[1:] or list(S))
+    a = sys.argv[1:] or list(S)
+    (queue_lock if a[0] in LK else queue)(a)
