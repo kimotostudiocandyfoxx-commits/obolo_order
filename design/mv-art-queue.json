@@ -79141,10 +79141,27 @@
         "design/mv-art/out/mikiemv/ac/raw/hw-s1-d16-meh.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ponytail girl's facial expression ONLY: she is NOT angry. Her eyebrows are relaxed and slightly raised in the middle (not knitted, no frown lines), her eyes half-lidded in an exasperated, fond 'oh, come on...' sideways glance, her cheeks a little puffed and her lips in a small pout, like a friend who is mildly fed up but affectionate. Her head, hair, pose, clothes, the classroom, people and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d16-meh-k2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d16-meh.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ponytail girl's facial expression ONLY, to a playful, exasperated 'geez, you again...' look: one cheek slightly puffed out, lips pushed into a small pout with the corner of the mouth curling into a tiny wry half-smile, eyebrows relaxed and slightly raised (no frown, no knitted brows, not sad, not angry), eyes half-lidded and glancing sideways with a teasing, fond look. Light-hearted and cute. Her head, hair, pose, clothes, the classroom, people and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-s1-d16-meh-k2"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-s1-d16-meh-k"
+    "mikiemv/ac/raw/hw-s1-d16-meh-k2"
   ]
 }
