@@ -504,7 +504,7 @@ export function PlanetTrip({
 
       {/* ポーチ (behind its switch): the glowing bag, top left under the lanes — tap to open */}
       {pouch.view?.on && (
-        <PouchButton view={pouch.view} onOpen={() => setPouchOpen(true)} className="absolute left-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 54px)', zIndex: 8 }} />
+        <PouchButton view={pouch.view} onOpen={() => setPouchOpen(true)} className="absolute left-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 54px)', zIndex: 10 }} />
       )}
       {pouchOpen && pouch.view && <PouchSheet view={pouch.view} onClose={() => setPouchOpen(false)} onChange={pouch.setView} tester />}
 

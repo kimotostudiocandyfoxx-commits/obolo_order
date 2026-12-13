@@ -61,7 +61,7 @@ export default function Page() {
         ))}
       </div>
 
-      {view && <PouchButton view={view} onOpen={() => setOpen(true)} className="absolute left-3" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 8 }} />}
+      {view && <PouchButton view={view} onOpen={() => setOpen(true)} className="absolute left-3" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 10 }} />}
 
       {/* a ムーフォー for sale, flying in (the gold 8 from the start) */}
       {!detail && (
@@ -116,7 +116,7 @@ export default function Page() {
       )}
 
       {/* lab only: the other screens */}
-      <div className="absolute right-3 flex flex-col gap-1.5" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 8 }}>
+      <div className="absolute right-3 flex flex-col gap-1.5" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 10 }}>
         <button type="button" onClick={() => setTab('sales')} className="rounded-full px-3 py-1.5 text-[11px] text-white/80" style={{ background: 'rgba(0,0,0,.45)' }} data-testid="lab-pouch-sales">
           売上ページ
         </button>
