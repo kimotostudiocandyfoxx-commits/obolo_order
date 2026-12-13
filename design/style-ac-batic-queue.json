@@ -1,0 +1,46 @@
+{
+ "note": "依頼主 2026-12-13：バティの足元の錬成陣（透明）と、お祝いの背景の床（灰色の月の地面→神殿の床）",
+ "dir": "../../../design/style-ac/batic/out",
+ "png": true,
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "magic-circle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg"
+   ],
+   "prompt": "A single glowing magic transmutation circle seen exactly from straight above, perfectly round and centred, filling the frame edge to edge, on a fully TRANSPARENT background (nothing else in the picture: no ground, no scene, no person, no text, no letters of any real alphabet). Intricate concentric rings of invented runic glyphs, star polygons, small orbiting circles, fine filigree. Lines drawn as luminous painted light: warm gold inner lines and soft violet outer glow, with visible bold painterly brush strokes and glittering gold highlights like a hand-painted anime film background (take only the painting touch from the reference image). Bright light lines with soft glow edges, open gaps between lines so it reads as light, not a solid disc. High detail, crisp, symmetrical."
+  },
+  {
+   "id": "bg-celebrate",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/batic/src/bg-celebrate.webp",
+    "apps/web/public/ui/chatfx/bg-love.webp"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its upper half (the heavenly golden cloud palace, the light rays, the moon, the petals) and its camera angle and colours. Replace ONLY the grey rocky moon-ground in the lower half with a polished dark-blue temple floor of smooth stone with inlaid golden rune circles and long warm reflections of the light above, exactly like the floor in the SECOND reference image, so that standing people would look naturally grounded on it. The floor should run flat to the horizon with a low balustrade far away. Same painterly anime film background touch as the references, no people, no text."
+  }
+ ]
+}
