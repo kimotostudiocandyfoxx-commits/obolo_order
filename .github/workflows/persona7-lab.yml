@@ -32,11 +32,10 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Build shared and ai
+      - name: Build the packages
         run: |
           pnpm install --frozen-lockfile
-          pnpm --filter @obolo/shared build
-          pnpm --filter @obolo/ai build
+          pnpm build:packages
       - name: Make the personas
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
