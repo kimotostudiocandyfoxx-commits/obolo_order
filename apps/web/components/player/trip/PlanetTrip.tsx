@@ -620,7 +620,7 @@ export function PlanetTrip({
       <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 26% at 50% ${segVanish(courseSeg) * 100}%, ${ch.glow}26, transparent 70%), radial-gradient(ellipse 90% 75% at 50% 42%, transparent 55%, ${ink.paper}8c 100%), linear-gradient(180deg, transparent 62%, ${ink.deep}55)`, zIndex: 1 }} />
       {course && (
         <>
-          <BrushLayer ref={brush.ref} planet="mars" zIndex={3} />
+          <BrushLayer ref={brush.ref} planet="mars" zIndex={3} dprCap={1.5} />
           {sweep > 0 && <BrushSweep run={sweep} planet="mars" colour={courseSeg?.night || sweepTo.current > 0 ? '#1b1450' : undefined} onCovered={courseRestart} zIndex={8} />}
         </>
       )}
@@ -1105,9 +1105,17 @@ function DomeMufo({ dome, chibi, tint, grade, lane, near, alt }: { dome: MufoDom
       const pose = { yaw: -laneX(lane) * 1.6, pitch: 0.3, bank: laneX(lane) * 0.5, grade, tint, far: 0, t: 1.2, glass: false };
       const body = copyOf(dome.draw({ ...pose, chibi: null }));
       const whole = copyOf(dome.draw({ ...pose, chibi }));
-      const url = paintMufo(body, whole, grade);
-      domeBaked.set(key, url);
-      setPic(url);
+      // encoded off the main thread (toBlob), so a new trio never stalls a frame
+      paintMufo(body, whole, grade).toBlob(
+        (b) => {
+          if (!b) return;
+          const url = URL.createObjectURL(b);
+          domeBaked.set(key, url);
+          if (live) setPic(url);
+        },
+        'image/webp',
+        0.92,
+      );
     };
     bake();
     return () => {
@@ -1130,7 +1138,7 @@ const copyOf = (c: HTMLCanvasElement) => {
   return o;
 };
 /** the 3D picture → a still painting (see DomeMufo): glow behind, oil daubs, grain, gold rim strokes; the chibi kept clean */
-function paintMufo(src: HTMLCanvasElement, whole: HTMLCanvasElement, grade: LoopGrade): string {
+function paintMufo(src: HTMLCanvasElement, whole: HTMLCanvasElement, grade: LoopGrade): HTMLCanvasElement {
   const W = MUFO_DOME_W;
   const H = MUFO_DOME_H;
   const base = document.createElement('canvas');
@@ -1145,7 +1153,7 @@ function paintMufo(src: HTMLCanvasElement, whole: HTMLCanvasElement, grade: Loop
   b.save();
   b.globalCompositeOperation = 'source-atop';
   b.lineCap = 'round';
-  for (let i = 0; i < 2600; i++) {
+  for (let i = 0; i < 1600; i++) {
     const x = rnd() * W;
     const y = rnd() * H;
     const o = (((y | 0) * W + (x | 0)) << 2);
@@ -1155,7 +1163,7 @@ function paintMufo(src: HTMLCanvasElement, whole: HTMLCanvasElement, grade: Loop
     const lift = rnd() < 0.5 ? 26 : -20; // lighter and darker strokes, like a loaded brush
     const c = (v: number) => Math.max(0, Math.min(255, v + lift));
     b.strokeStyle = `rgba(${c(px[o])},${c(px[o + 1])},${c(px[o + 2])},0.62)`;
-    b.lineWidth = 1.4 + rnd() * 2.2;
+    b.lineWidth = 1.8 + rnd() * 2.6;
     b.beginPath();
     b.moveTo(x - Math.cos(a) * len, y - Math.sin(a) * len);
     b.quadraticCurveTo(x, y + (rnd() - 0.5) * 2, x + Math.cos(a) * len, y + Math.sin(a) * len);
@@ -1243,7 +1251,7 @@ function paintMufo(src: HTMLCanvasElement, whole: HTMLCanvasElement, grade: Loop
     }
   }
   g.globalAlpha = 1;
-  return out.toDataURL('image/webp', 0.92);
+  return out;
 }
 
 /** the ink trail behind one of the trio: a bristle stroke drawn once per colour (an image, no SVG filter or blend per frame) */
@@ -1284,7 +1292,8 @@ function trailPic(rim: string, ink: string): string {
     g.ellipse(W / 2 + (rnd() - 0.5) * 44, H * (0.25 + rnd() * 0.6), 0.8 + rnd() * 1.8, 1.2 + rnd() * 2.6, rnd() * 3, 0, Math.PI * 2);
     g.fill();
   }
-  const url = c.toDataURL('image/webp', 0.9);
+  // a data URL for the first paint (small: 80×220), then the same picture as a blob for the rest
+  const url = c.toDataURL('image/png');
   trailBaked.set(key, url);
   return url;
 }
