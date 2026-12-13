@@ -311,10 +311,11 @@ export class ChibiBackfillController {
    * `limit` members at a time (default 20, at most 200), `after` = the last member id of the run before. Refused balls
    * are listed and marked; POST /admin/figures-repaint paints every ball of an older prompt again (version 7, checked).
    *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/kororin-scan?limit=50"
+   * `free=1`: the free local face detector only (¥0, no vision model) — a first pass over every ball.
    */
   @Post('kororin-scan')
   @HttpCode(200)
-  async kororinScan(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('limit') limit?: string, @Query('after') after?: string) {
+  async kororinScan(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('limit') limit?: string, @Query('after') after?: string, @Query('free') free?: string) {
     await rateLimit(this.kv, `admin:${ip}`, 120, 600);
     assertAdmin(this.cfg, token);
     const n = Math.max(1, Math.min(200, Number(limit) || 20));
@@ -326,7 +327,7 @@ export class ChibiBackfillController {
       .limit(n);
     const out = { members: rows.length, checked: 0, flagged: [] as { id: string; reason: string }[], last: rows.at(-1)?.id ?? null };
     for (const r of rows) {
-      const got = await costScope.run({ feature: 'figures', userId: r.id }, () => this.figures.scanBall(r.id)).catch(() => null);
+      const got = await costScope.run({ feature: 'figures', userId: r.id }, () => this.figures.scanBall(r.id, free === '1')).catch(() => null);
       if (!got) continue;
       out.checked += got.checked;
       if (got.flagged) out.flagged.push({ id: r.id, reason: got.flagged });

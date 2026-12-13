@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { PAINTED_PLANET_FIGURES, type PlanetFigure } from '@obolo/shared';
+import type { ImageProvider } from '@obolo/ai';
 import { costScope, type CostCtx } from '../wallet/cost-scope';
 import { featureOfJob } from '../wallet/cost-scope';
 import { FIGURE_RUN_TRIES, FIGURE_TRIES, PlanetFiguresService, figuresOf, figuresToMake, triesKey, type FigureStore } from './figures.service';
@@ -419,6 +420,22 @@ describe('client 2026-12-13: a Saturn kororin ball never shows a person', () => 
     await s.make({ userId: 'u1', origin: 'https://api' });
     expect(painted.filter((p) => p.f === 'saturnBall')).toHaveLength(1);
   });
+  it('the face detector refuses a small face peeking out even when the vision model says OK; the next ball passes', async () => {
+    const row = { avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null as FigureStore | null };
+    const { s, painted } = make(row);
+    let looked = 0;
+    const ball = (s as unknown as { ballPainter: ImageProvider }).ballPainter;
+    Object.assign(s, {
+      llm: { perceive: async (_img: unknown, prompt: string) => (QA.test(prompt) ? 'OK' : 'unclear') },
+      // the first ball: a head 10% of the side (MIKIE's hair of 2026-12-12); the second: the big soft mascot face only
+      // a real picture to look into (the fake painter's bytes are not one)
+      ballPainter: { ...ball, generate: async (...a: Parameters<ImageProvider['generate']>) => ({ ...(await ball.generate(...a)), data: await sharp({ create: { width: 64, height: 64, channels: 3, background: '#4060e0' } }).png().toBuffer() }) },
+      faces: { face: async (_px: Uint8Array, W: number) => (looked++ === 0 ? { x: 0, y: 0, w: W * 0.1, h: W * 0.1, score: 0.8, lm: [] } : { x: 0, y: 0, w: W * 0.4, h: W * 0.4, score: 0.63, lm: [] }) },
+    });
+    await s.make({ userId: 'u1', origin: 'https://api' });
+    expect(painted.filter((p) => p.f === 'saturnBall')).toHaveLength(2);
+    expect(looked).toBe(2);
+  });
 });
 
 describe('client 2026-12-13: the stored ball scan (POST /admin/kororin-scan, read only)', () => {
@@ -432,6 +449,13 @@ describe('client 2026-12-13: the stored ball scan (POST /admin/kororin-scan, rea
     expect(await s.scanBall('u1')).toEqual({ checked: 1, flagged: null });
     expect(row.planetFigures[LOOK]['saturnBall#human']).toBe('');
     expect(painted).toHaveLength(0);
+    // free=1: the face detector only, the vision model is not asked
+    (s as unknown as { media: { bytesByUrl: unknown } }).media.bytesByUrl = async () => sharp({ create: { width: 64, height: 64, channels: 3, background: '#4060e0' } }).png().toBuffer();
+    let asked = 0;
+    Object.assign(s, { llm: { perceive: async () => (asked++, 'OK') }, faces: { face: async (_px: Uint8Array, W: number) => ({ x: 0, y: 0, w: W * 0.06, h: W * 0.06, score: 0.9, lm: [] }) } });
+    expect((await s.scanBall('u1', true)).flagged).toMatch(/^a face 6% of the side/);
+    expect(row.planetFigures[LOOK]['saturnBall#human']).toMatch(/^face: /);
+    expect(asked).toBe(0);
     const none = make({ avatarUrl: LOOK, chibiPicUrl: null, planetFigures: null });
     expect(await none.s.scanBall('u1')).toEqual({ checked: 0, flagged: null });
   });
