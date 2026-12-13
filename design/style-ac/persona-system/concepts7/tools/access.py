@@ -17,7 +17,7 @@ FIT = {'kitsune': (2.9, 0.46), 'masquerade': (2.6, 0.5), 'veil': (2.5, -0.30), '
 
 def cut():
     (C7 / 'access').mkdir(exist_ok=True)
-    for sheet in sorted((C7 / 'out/mask').glob('*.png')):
+    for sheet in sorted((C7 / 'out/mask').glob('*.alpha.png')):
         im = cv2.imread(str(sheet), cv2.IMREAD_UNCHANGED)
         if im.shape[2] < 4:
             print('no alpha', sheet); continue
@@ -35,7 +35,7 @@ def cut():
             ys, xs = np.where(p[..., 3] > 10)
             if len(xs) == 0:
                 continue
-            cv2.imwrite(str(C7 / f'access/{sheet.stem}-{v}.png'), p[ys.min(): ys.max() + 1, xs.min(): xs.max() + 1])
+            cv2.imwrite(str(C7 / f'access/{sheet.name.split(".")[0]}-{v}.png'), p[ys.min(): ys.max() + 1, xs.min(): xs.max() + 1])
         print('cut', sheet.stem)
 
 
