@@ -81261,9 +81261,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the DRINKS only: replace the glass of iced tea with Yui's drink - a tall clear glass of iced fizzy soda shading from pink at the top to violet and blue at the bottom, with ice and a thin pink straw, exactly like the drink in the SECOND reference image - and remove the white cup: the girl's hands rest loosely around the base of that soda glass instead. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/c6-r02-two-window2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/c6-r02-two-window2"
   ]
