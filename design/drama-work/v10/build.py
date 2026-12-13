@@ -204,7 +204,7 @@ OPSTORY = [(0.0, 'hw2-01-aerial'), (2.40, 'hw2-02-car-n'), (4.43, 'hw2-04-tracki
            (6.80, 'hw2-02-gate-n-arm'), (7.50, 'hw2-07-hokkaido'), (10.40, 'hw-08-neon-crane-arm'), (11.80, 'hw-09-neon-low-arm'),
            (14.16, 'hw2-party-b-k-arm'), (16.63, 'hw2-16-party-in-arm'), (18.93, 'hw-12-necklace'), (20.00, 'hw2-19-monday-a-k2'),
            (21.36, 'hw-13-drive'), (23.00, 'hw2-14-leap-k'), (25.30, 'hw-16-run-k'), (26.63, 'hw2-26-run3'), (28.10, 'hw-19-gym-top-arm'),
-           (29.50, 'hw2-28-run4-k'), (33.10, 'hw-24-line-arm'), (34.73, 'hw-23-gym-hero-arm'), (35.90, 'hw-22-park-arm'), (38.28, 'hw2-38-lead-arm'),
+           (29.50, 'hw2-28-run4-k'), (33.10, 'hw-24-line-arm'), (34.73, 'hw-23-gym-hero-v2'), (35.90, 'hw-22-park-arm'), (38.28, 'hw2-38-lead-arm'),
            (40.10, 'hw-26-pose-arm'), (43.20, 'hw-27-gate-arm')]
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
 def opimg(nm):
