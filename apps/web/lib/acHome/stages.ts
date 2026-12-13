@@ -95,6 +95,10 @@ export type AcStage = {
   motion?: { loops: readonly { mp4: string; webm?: string; mask: string }[] };
   /** client 2026-12-13: tiny brush motes and glints drifting over the painting (components/brush, the planet's palette) — sparse, slow, never over the UI */
   motes?: { planet: 'moon' | 'mars'; dir: number; rate: number; speed: number };
+  /** client 2026-12-13 (夜空・雲がゆっくりじわっと動く): the painting's own sky drifting slowly in WebGL — a two-phase flow-map
+   *  nudge of the still inside `mask` (white = sky; the planet, spires, Earth stay), `dir` radians (0 = to the right), `amp`
+   *  picture pixels per cycle, `period` seconds per cycle, `twinkle` star strength — components/acHome/AcSkyDrift.tsx */
+  sky?: { mask: string; dir: number; amp: number; period: number; twinkle: number };
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -140,6 +144,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.17], live: true,
     motion: { loops: [{ mp4: '/ac/motion/moon-2.mp4', webm: '/ac/motion/moon-2.webm', mask: '/ac/motion/moon-2-mask.png' }] },
     motes: { planet: 'moon', dir: -Math.PI / 2 - 0.25, rate: 3, speed: 9 },
+    sky: { mask: '/ac/motion/moon-sky.png', dir: 0.15, amp: 18, period: 24, twinkle: 0.55 },
     // client 2026-12-12: the glass sits in the lancet window painted on the left wall (its light falls down to the right)
     portrait: { form: 'stained', box: { x: 0.0801, y: 0.1276, w: 0.1465, h: 0.2318 }, quad: [[0.1592, 0.1276], [0.2266, 0.1393], [0.1641, 0.3594], [0.0801, 0.3216]] },
     item: { glyph: 'crystal', glow: '#b9c8ff' }, rim: '#c8d7ff',
@@ -198,6 +203,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // remade from this still on Veo 3.1 (Fast came out nearly frozen): the waterfalls pour down the cliffs, the rest stays
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
     motion: { loops: [{ mp4: '/ac/motion/mars-2.mp4', webm: '/ac/motion/mars-2.webm', mask: '/ac/motion/mars-2-mask.png' }] },
+    sky: { mask: '/ac/motion/mars-sky.png', dir: 0.35, amp: 30, period: 22, twinkle: 0.4 },
     depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
