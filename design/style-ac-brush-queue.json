@@ -1,0 +1,193 @@
+{
+  "note": "依頼主 2026-12-13：この世界の筆の線と色味を再現するエフェクトの素材（白で描いてコードで色付け）。GPT-Image high・透明背景・シートで描いて切り分け",
+  "dir": "../../../design/style-ac/brush/out",
+  "png": false,
+  "always": "",
+  "maxYen": 200,
+  "expectYen": 14,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "brush/bold-long",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Four long bold diagonal brush strokes, each one a single confident swipe of a wide flat brush, running from lower left to upper right at about 30 degrees, of different lengths and widths, stacked with space between them. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/bold-mid",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Six medium diagonal palette-knife strokes, short and chunky, each a single slanted swipe from lower left to upper right, varied widths, laid out in a 3 by 2 grid with space between. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/thin",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Eight thin fast diagonal brush flicks (like speed lines painted with a small brush), tapering at both ends, varied lengths, laid out in two columns with space between. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/dry",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Five dry-brush scrapes: a nearly empty bristle brush dragged diagonally, broken and streaky with many gaps, each a separate scrape, spaced apart. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/glitter",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "About sixteen small glittering painted dabs and specks of light: tiny thick paint dots with a bright core, little cross-shaped glints, scattered with clear space between each one. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/motes",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "About fourteen soft round paint motes: small dabs of thick paint, slightly irregular blobs of different sizes (from tiny to coin-sized), each separate, scattered with space between. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/bloom",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Four ink blooms: watery paint dropped onto wet paper, spreading outward in an irregular soft-edged round shape with feathered fringes and a denser centre, each a separate bloom in its own quarter of the canvas. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/sweep",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "One single huge sweeping brush stroke for a screen wipe: a very wide flat brush dragged diagonally across the whole canvas from lower left to upper right, dense in the middle, ragged bristle trails and dry broken edges at both ends, filling most of the canvas but not touching the edges. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/stars",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Ten small painted sparkle stars: four-pointed light glints painted with thick quick strokes, with a bright core and soft halo, varied sizes, scattered with space between. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/rim",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Five curved rim-light strokes: thin crescent-shaped arcs of light painted with one quick brush stroke each, like the bright edge light along a figure's shoulder, varied curvature and length, spaced apart. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/knife",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Four wide palette-knife smears: flat squarish smears of thick paint with crisp straight knife edges and scraped texture inside, slanted diagonally, spaced apart. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/trail",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "background": "transparent",
+      "prompt": "Three long wavy paint trails, like the path a comet leaves: start thick and dense on the right with a round head, then thin out and break into dry bristle streaks and a few flecks towards the left, each trail separate. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+    },
+    {
+      "id": "brush/canvas",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "quality": "high",
+      "prompt": "A seamless square texture of a painted canvas surface, entirely mid grey (no colour): overlapping bold diagonal oil-paint brush strokes and palette-knife marks all running from lower left to upper right, visible bristle ridges and canvas weave, even overall density with no focal point and no vignette, evenly lit, flat, no objects, no text. The texture must tile seamlessly."
+    }
+  ]
+}
