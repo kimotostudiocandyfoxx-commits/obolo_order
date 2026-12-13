@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  TRIP_PASS_DAYS,
   autoRecordColour,
   DAY2_COLOUR_KEY,
   CHILD_AGE,
@@ -235,6 +236,9 @@ const TRIP_WEEK_MS = 7 * 86400_000;
 /** not already kept in your Bluena */
 export const notKept = (s: Store, viewerId: string, kind: PlanetWorkKind): SQL =>
   sql`NOT EXISTS (SELECT 1 FROM bluena_saves k WHERE k.user_id = ${viewerId} AND k.kind = ${kind} AND k.post_id = ${s.id})`;
+/** not passed on a trip lately (polish round 2: taken, nothing chosen — a mild no for TRIP_PASS_DAYS) */
+export const notPassed = (s: Store, viewerId: string, kind: PlanetWorkKind, now: Date): SQL =>
+  sql`NOT EXISTS (SELECT 1 FROM trip_passes p WHERE p.user_id = ${viewerId} AND p.kind = ${kind} AND p.post_id = ${s.id} AND p.created_at > ${new Date(now.getTime() - TRIP_PASS_DAYS * 86400_000)})`;
 /** いま流行り: ☆ and Bluena keeps in the last week (a keep weighs double), then the newest */
 export const trendOrder = (s: Store, kind: PlanetWorkKind, now: Date): SQL => {
   const week = new Date(now.getTime() - TRIP_WEEK_MS);
@@ -375,7 +379,7 @@ export class PlanetHomeService {
     if (!s || !kind) return { planet, young, trend: [], recommended: [], fresh: [], lean: null, slots: [] };
     const since = new Date(now.getTime() - TRIP_SINCE_DAYS * 86400_000);
     const strangers = cfg.far && !young;
-    const base = sql`(${strangers ? farWhere(s, viewerId, kind, since) : aroundWhere(s, viewerId, kind, since)} AND ${notKept(s, viewerId, kind)})`;
+    const base = sql`(${strangers ? farWhere(s, viewerId, kind, since) : aroundWhere(s, viewerId, kind, since)} AND ${notKept(s, viewerId, kind)} AND ${notPassed(s, viewerId, kind, now)})`;
     const rel: HomeRel = strangers ? 'stranger' : 'oshi';
     // client 2026-12-13: the lane you keep from most (trip keeps, every planet) and this planet's slots (kept, not watched)
     const [laneRows, slotRows] = await Promise.all([

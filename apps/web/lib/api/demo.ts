@@ -702,6 +702,13 @@ export class DemoApi implements Api {
     return { saved: on };
   }
 
+  /** 旅 (polish round 2): passed works, not offered again in this browser's trips */
+  private tripPassed = new Set<string>();
+  async passTripWork(_kind: PlanetWorkKind, id: string, _trip: { planet: HomePlanet; lane: string }) {
+    this.tripPassed.add(id);
+    return { passed: true };
+  }
+
   async watchedPlanetWork(_kind: PlanetWorkKind, id: string) {
     let freed = false;
     for (const p of Object.keys(this.tripSlots) as HomePlanet[]) {

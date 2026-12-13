@@ -22,31 +22,47 @@ export interface TripChapter {
   glow: string;
 }
 /**
- * client 2026-12-13 (neon course): one long flight instead of chapter loops — clips played back to back, each ending on
- * the very frame the next begins with (design/style-ac/trip/course.md, method A), so the swap is invisible. A pick no
- * longer changes the place: the course moves on by itself at one speed, about one clip per pick (TRIP pick ≈ 7.6 s).
+ * client 2026-12-13 (neon course): one long flight instead of chapter loops. Polish round 2: ONE film — the whole course
+ * joined frame-exactly offline, evened to one constant speed in the export and looped seamlessly (its end flows into its
+ * start), played as a single file (design/style-ac/trip/tools/course_build.py). No clip swaps, no paint-over, no speed
+ * tricks at runtime. Its stretches are only marks on its timeline: the light on what flies, the neon, the road's end.
  */
 export interface TripCourseSeg {
-  src: string;
-  poster: string;
+  /** where this stretch starts in the film (seconds) */
+  at: number;
   /** the light of this stretch on what flies (rim, glow) and its neon (signs passing at the sides) */
   rim: string;
   glow: string;
   neon: readonly string[];
   /** after dark: stars, stronger neon */
   night?: boolean;
-  /** where the road meets the sky at the clip's start and end (fraction of the height; the flight tilts a little) */
+  /** where the road meets the sky at the stretch's start and end (fraction of the height; the flight tilts a little) */
   vy?: readonly [number, number];
-  /** reached by a brush paint-over, not flown into (the clip before it does not end where this one starts) */
-  cut?: boolean;
 }
 export interface TripCourse {
+  /** the film (faststart MP4, looped) and its first frame */
+  film: string;
+  poster: string;
+  /** its length (seconds) and when the plaza is reached (the arrival's light) */
+  duration: number;
+  arrive: number;
+  /** the film's width / height (the window fills the height and slides a little for a lane) */
+  aspect: number;
   segs: readonly TripCourseSeg[];
-  /** the place at the end (the plaza): reached, it is the arrival — then back to the start under a brush paint-over */
-  arrival: string;
-  /** the clips' width / height (the window fills the height and slides a little for a lane); default 3:4 */
-  aspect?: number;
 }
+/** the stretch at film time t */
+export const courseSegAt = (c: { segs: readonly { at: number }[] }, t: number): number => {
+  let i = 0;
+  while (i + 1 < c.segs.length && c.segs[i + 1].at <= t) i++;
+  return i;
+};
+/** how far through its stretch film time t is (0…1) */
+export const courseSegFrac = (c: { segs: readonly { at: number }[]; duration: number }, t: number): number => {
+  const i = courseSegAt(c, t);
+  const a = c.segs[i].at;
+  const b = i + 1 < c.segs.length ? c.segs[i + 1].at : c.duration;
+  return b > a ? Math.max(0, Math.min(1, (t - a) / (b - a))) : 0;
+};
 export interface TripPlanet {
   planet: HomePlanet;
   /** the neon course (Mars): when set, it replaces the chapter loops */
@@ -105,26 +121,39 @@ const MARS_TRIP_CHAPTERS: readonly TripChapter[] = [
   glow: MARS_LOOP_GRADE[c.grade as 'low'].glow,
 }));
 /**
- * Mars' neon course (client 2026-12-13): the red-earth outskirts at dusk to the plaza at night, made as 6 clips of one
- * flight, each 10 s at one even speed (design/style-ac/trip/tools/course_build.py). n3 → n4 (the turn into the night
- * city) is a brush paint-over, the plaza (n8) the painted arrival.
+ * Mars' neon course (client 2026-12-13; polish round 2: one film): the red-earth outskirts at dusk to the plaza at night —
+ * 8 stretches of one flight (n0 → n8, the night corridor repainted open to the road's end), joined and evened offline
+ * (design/style-ac/trip/tools/course_build.py writes the marks below: course/course.json).
  */
 const NEON = { magenta: '#ff4fd8', cyan: '#4fe8ff', gold: '#ffc46b', violet: '#a56bff' } as const;
-const MARS_COURSE_SEGS: readonly TripCourseSeg[] = [
+const MARS_COURSE_LIGHT: readonly Omit<TripCourseSeg, 'at' | 'vy'>[] = [
   { rim: '#ffb46b', glow: '#ff9a4c', neon: [NEON.cyan, NEON.magenta] },
   { rim: '#ffc46b', glow: '#ff7a6c', neon: [NEON.magenta, NEON.cyan, NEON.gold] },
   { rim: '#ffc46b', glow: '#e86cff', neon: [NEON.cyan, NEON.magenta, NEON.gold] },
-  { rim: '#ffd08a', glow: '#b06cff', neon: [NEON.magenta, NEON.cyan, NEON.violet], cut: true },
+  { rim: '#ffd08a', glow: '#b06cff', neon: [NEON.magenta, NEON.cyan, NEON.violet] },
   { rim: '#9fe8ff', glow: '#6c7cff', neon: [NEON.cyan, NEON.magenta, NEON.violet], night: true },
+  { rim: '#b8f0ff', glow: '#7c6cff', neon: [NEON.cyan, NEON.magenta, NEON.gold], night: true },
   { rim: '#ffe6a6', glow: '#ff6ce0', neon: [NEON.gold, NEON.magenta, NEON.cyan], night: true },
-].map((c, i) => ({ ...c, src: `${TRIP_MARS_DIR}/course/s${i}.mp4`, poster: `${TRIP_MARS_DIR}/course/s${i}.webp` }));
-export const MARS_COURSE: TripCourse = { segs: MARS_COURSE_SEGS, arrival: `${TRIP_MARS_DIR}/course/arrival.webp` };
+  { rim: '#ffe6a6', glow: '#ffc46b', neon: [NEON.gold, NEON.magenta, NEON.cyan], night: true },
+];
+/** the film's marks (course_build.py: each stretch's start and the road's end at its start and end) */
+const MARS_COURSE_MARKS = { duration: 56, arrive: 52, aspect: 9 / 16, at: [0, 7, 14, 21, 28, 35, 42, 49], vy: [[0.5, 0.55], [0.55, 0.62], [0.62, 0.64], [0.64, 0.71], [0.71, 0.75], [0.75, 0.83], [0.83, 0.72], [0.72, 0.61]] } as const;
+export const MARS_COURSE: TripCourse = {
+  film: `${TRIP_MARS_DIR}/course/course.mp4`,
+  poster: `${TRIP_MARS_DIR}/course/course.webp`,
+  duration: MARS_COURSE_MARKS.duration,
+  arrive: MARS_COURSE_MARKS.arrive,
+  aspect: MARS_COURSE_MARKS.aspect,
+  segs: MARS_COURSE_LIGHT.map((c, i) => ({ ...c, at: MARS_COURSE_MARKS.at[i], vy: MARS_COURSE_MARKS.vy[i] })),
+};
 
 /**
  * where a trip starts on the course: a hangar already holding n of TRIP_SLOTS starts that far along, so the last pick
  * comes about when the plaza does (8 picks ≈ 60 s ≈ the 6 clips)
  */
 export const courseStart = (kept: number, segs: number, slots = 8) => Math.max(0, Math.min(segs - 1, Math.floor((kept * segs) / slots)));
+/** the first trio comes only once the flight is visibly under way (client 2026-12-13: not before the course moves) */
+export const TRIP_FIRST_AFTER_MOVING_MS = 2600;
 
 const colourHex = (id: string): string | null => GACHA_PALETTE.find((c) => c.id === id)?.hex ?? null;
 
@@ -171,8 +200,8 @@ export const TRIP_PLANETS: Partial<Record<HomePlanet, TripPlanet>> = {
 export const tripFallbackIcon = (colour: string) => `${TRIP_MARS_DIR}/mufo/empty-${MARS_COLOURS.includes(colour) ? colour : 'red'}.webp`;
 
 /** the trio's timing (ms): fly in from the horizon, arrive (the pick), the others pass; the detail's keep countdown */
-export const TRIP_T = { approach: 3000, pass: 900, keepMs: 4000, firstDelay: 900, wipe: 1100 } as const;
-export const TRIP_T_LESS = { approach: 1600, pass: 300, keepMs: 6000, firstDelay: 300, wipe: 300 } as const;
+export const TRIP_T = { approach: 3000, pass: 900, keepMs: 3200, fadeMs: 4000, firstDelay: 900, wipe: 1100 } as const;
+export const TRIP_T_LESS = { approach: 1600, pass: 300, keepMs: 6000, fadeMs: 1500, firstDelay: 300, wipe: 300 } as const;
 
 /** a lane → its x on the screen, as a fraction of the width from the centre */
 export const laneX = (lane: TripLane, spread = 0.3) => TRIP_LANE_PLACE[lane] * spread;

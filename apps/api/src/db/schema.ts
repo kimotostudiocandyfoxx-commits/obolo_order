@@ -1010,6 +1010,25 @@ export const userReports = pgTable(
 );
 
 /**
+ * 旅 (client 2026-12-13, polish round 2): a work taken on a trip and let pass — nothing chosen, its card faded away.
+ * A mild no: it is not offered again on this viewer's trips for TRIP_PASS_DAYS, and nothing else changes (unlike a hide).
+ */
+export const tripPasses = pgTable(
+  'trip_passes',
+  {
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    kind: text('kind').notNull(),
+    postId: uuid('post_id').notNull(),
+    planet: text('planet').notNull(),
+    lane: text('lane'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.kind, t.postId] }), index('trip_passes_user_idx').on(t.userId, t.createdAt)],
+);
+
+/**
  * M-R213: a planet work someone chose 〔見えなくする〕 on (a stranger's work on a planet's wide place). Per viewer and
  * kept; the work stays for everyone else. kind: saturn_post | jupiter_post | planet_post | radio_show.
  */

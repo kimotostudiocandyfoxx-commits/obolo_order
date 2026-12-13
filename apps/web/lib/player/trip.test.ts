@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeWork } from '@obolo/shared';
-import { chapterOf, courseStart, isStoredWork, laneX, marsMufo, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_PLANETS, tripRate, tripSpoken, TRIP_VANISH_Y } from './trip';
+import { chapterOf, courseStart, isStoredWork, laneX, marsMufo, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_PLANETS, tripRate, tripSpoken, TRIP_VANISH_Y, courseSegAt, courseSegFrac, TRIP_FIRST_AFTER_MOVING_MS, TRIP_T } from './trip';
 
 const w = (over: Partial<HomeWork> = {}): HomeWork => ({ id: 'x', kind: 'planet_post', author: { id: 'a', name: 'あお' }, rel: 'stranger', text: '', url: null, flownAt: '2026-12-13T00:00:00Z', ...over });
 
@@ -76,8 +76,30 @@ describe('火星の neon course and the dome ムーフォー (client 2026-12-13)
     expect(courseStart(4, 6)).toBe(3);
     expect(courseStart(7, 6)).toBe(5);
     expect(courseStart(12, 6)).toBe(5);
-    expect(TRIP_PLANETS.mars!.course!.segs).toHaveLength(6);
-    expect(TRIP_PLANETS.mars!.course!.segs.filter((s) => s.cut)).toHaveLength(1);
+  });
+  it('polish round 2: ONE looped film — 8 stretches marked on its timeline in order, the plaza near its end, portrait', () => {
+    const c = TRIP_PLANETS.mars!.course!;
+    expect(c.film).toMatch(/\/course\/course\.mp4$/);
+    expect(c.segs).toHaveLength(8);
+    expect(c.segs[0].at).toBe(0);
+    for (let i = 1; i < c.segs.length; i++) expect(c.segs[i].at).toBeGreaterThan(c.segs[i - 1].at);
+    expect(c.arrive).toBeGreaterThan(c.segs[c.segs.length - 1].at);
+    expect(c.arrive).toBeLessThan(c.duration);
+    expect(c.aspect).toBeCloseTo(9 / 16);
+    expect(c.segs.slice(4).every((s) => s.night)).toBe(true);
+  });
+  it('the stretch at a film time, and how far through it', () => {
+    const c = { duration: 30, segs: [{ at: 0 }, { at: 10 }, { at: 20 }] };
+    expect(courseSegAt(c, 0)).toBe(0);
+    expect(courseSegAt(c, 9.9)).toBe(0);
+    expect(courseSegAt(c, 10)).toBe(1);
+    expect(courseSegAt(c, 29)).toBe(2);
+    expect(courseSegFrac(c, 15)).toBeCloseTo(0.5);
+    expect(courseSegFrac(c, 25)).toBeCloseTo(0.5);
+  });
+  it('the first trio waits for the flight to be under way; an untouched card dissolves for a few seconds', () => {
+    expect(TRIP_FIRST_AFTER_MOVING_MS).toBeGreaterThanOrEqual(2000);
+    expect(TRIP_T.fadeMs).toBeGreaterThanOrEqual(3000);
   });
   it('the dome rides the member’s own cut-out chibi (the cast: their sample chibi); a face photo alone: the flat icon', () => {
     const d = TRIP_PLANETS.mars!.dome!;
