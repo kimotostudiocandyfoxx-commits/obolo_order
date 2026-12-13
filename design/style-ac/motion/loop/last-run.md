@@ -1,4 +1,4 @@
-# home loops — 2026-12-13T07:33:08.373Z
+# home loops — 2026-12-13T07:41:06.066Z
 
 - search "veo": google:3@2 — Veo 3.1 3.1
 - search "veo": google:3@3 — Veo 3.1 Fast 3.1
@@ -14,8 +14,6 @@
 
 default model: bytedance:seedance@2.5
 
-- mars-v31-8: google:3@2, 8 s, 66 s wall, $3.2 (about ¥480), 1313797 bytes
-- mars-v31f-8: google:3@3, 8 s, 59 s wall, $0.8 (about ¥120), 1403801 bytes
-- moon-v31f-8: google:3@3, 8 s, 60 s wall, $0.8 (about ¥120), 1603916 bytes
+- moon-v31-8: google:3@2, 8 s, 70 s wall, $3.2 (about ¥480), 1449611 bytes
 
-total: $4.800 (about ¥720)
+total: $3.200 (about ¥480)
