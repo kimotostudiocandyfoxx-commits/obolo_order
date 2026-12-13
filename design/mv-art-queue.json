@@ -80987,12 +80987,78 @@
         "design/mv-art/out/mikiemv/look/cs-teacher.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the teacher's POSITION only: he stands BEHIND the teacher's desk (the lectern) in the CENTRE of the front of the room, directly in front of the middle of the long green chalkboard - always the same spot. Move the TEACHER (the same man as in the SECOND reference image: grey hair, white shirt, beige sweater vest, brown tie, grey trousers) (holding his book) there, behind the lectern in the centre (remove him from the left side, filling that place with the chalkboard). The woman walking in front of the chalkboard stays exactly as she is (same pose, same gatling on her RIGHT forearm, hook on her LEFT, drill leg, knee-length skirt), walking toward the lectern from the right. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-13b-eyes-k2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-13b-eyes-k.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: her ARMS only: her arms hang relaxed down at her sides, OUT OF THE FRAME - NO gatling, NO hook and no mechanical parts are visible anywhere in the picture; only her shoulders in the blazer. Fill the places where the gear was with the rooftop background (fence, sky, the stairwell hut). Everything else unchanged (faces, sunglasses, clothes, background, light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r01c-profile-sit2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r01c-profile-sit.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: her ARMS only. Her arms are NATURAL human arms in the navy blazer sleeves all the way down to the WRIST; the mechanical gear is attached only AT THE WRIST in place of the hand: on her RIGHT wrist the gunmetal gatling (a bit longer than a hand would be), on her LEFT wrist the chrome J-hook (about the length of a hand). The gear must NOT start at the elbow or the shoulder. In this pose her forearms rest on her knees: show the blazer sleeves continuing past the elbows down to the wrists, and the gatling and hook starting there. Everything else unchanged (faces, sunglasses, clothes, background, light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-r06c-glasses-on2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-r06c-glasses-on.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: her LEGS and ARMS only. She sits calmly and modestly with her knees TOGETHER, both legs straight down in front of her (not spread, not one knee raised); the knee-length floral skirt covers her knees. Her RIGHT lower leg (on frame LEFT) below the knee is the chrome DRILL, pointing straight down to the ground; her LEFT leg (frame RIGHT) is a normal leg with a navy sock and a white sneaker. No extra legs. Her arms are NATURAL human arms in the navy blazer sleeves all the way down to the WRIST; the mechanical gear is attached only AT THE WRIST in place of the hand: on her RIGHT wrist the gunmetal gatling (a bit longer than a hand would be), on her LEFT wrist the chrome J-hook (about the length of a hand). The gear must NOT start at the elbow or the shoulder. Her left hook is raised touching the temple of her sunglasses as now. Everything else unchanged (faces, sunglasses, clothes, background, light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p1-05-16-envelope-g2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-16-envelope-g.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ENVELOPE and her hook arm only. The envelope is a normal, undistorted letter envelope with natural proportions (about 1.6 times as wide as it is tall, flat and straight, not stretched), white with a red wax seal; a small silver chain loop is attached to one corner of the envelope and her chrome hook is caught through that loop, so she is handing the envelope over on the hook; the boy takes the envelope with his hand. Her arms are NATURAL human arms in the navy blazer sleeves all the way down to the WRIST; the mechanical gear is attached only AT THE WRIST in place of the hand: on her RIGHT wrist the gunmetal gatling (a bit longer than a hand would be), on her LEFT wrist the chrome J-hook (about the length of a hand). The gear must NOT start at the elbow or the shoulder. Everything else unchanged (faces, sunglasses, clothes, background, light).  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p1-05-13b-eyes-k2",
+    "mikiemv/ac/raw/p1-05-r01c-profile-sit2",
+    "mikiemv/ac/raw/p1-05-r06c-glasses-on2",
+    "mikiemv/ac/raw/p1-05-16-envelope-g2"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-s1-d12b-teacher-call-c",
-    "mikiemv/ac/raw/hw-p1-01-door-i-c",
-    "mikiemv/ac/raw/hw-s1-d23-walk-c"
+    "mikiemv/ac/raw/p1-05-13b-eyes-k2",
+    "mikiemv/ac/raw/p1-05-r01c-profile-sit2",
+    "mikiemv/ac/raw/p1-05-r06c-glasses-on2",
+    "mikiemv/ac/raw/p1-05-16-envelope-g2"
   ]
 }
