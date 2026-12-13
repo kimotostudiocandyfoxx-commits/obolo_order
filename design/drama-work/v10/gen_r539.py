@@ -34,5 +34,9 @@ g.S.update({
      "a tall dark silhouette, two faint golden glints deep inside the hood, one gloved hand resting on a long staff; crooked lanterns with "
      "cold green-white flames, crows on the gate roof, long shadows. Unsettling and suspicious, not gory. A low-ish wide shot."),
 })
+# round 2b: 07 and 09 still had a bluer sky and other buildings - re-shoot them in the same street too (composition from the old take).
+for k in ('intro2-07-seep', 'intro2-09-surge'):
+    refs, scene = g.S[k]
+    g.S[k + '2'] = ([ST06, R + k + '.jpg', STYLE], STREET + "Keep the composition, pose and action of the SECOND reference image. " + scene)
 if __name__ == '__main__':
     g.queue(sys.argv[1:] or ['intro2-05b-listen2', 'intro2-08-type2', 'intro2-10-uturn2', 'intro2-gate-mystic', 'intro2-gate-sinister'])

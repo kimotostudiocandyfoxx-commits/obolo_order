@@ -80845,14 +80845,48 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The scene: THE GATEKEEPER: a tall figure in a long black hooded robe with fine dark-gold embroidery (as in the gatekeeper reference); the hood is deep and his face is NEVER visible - only darkness inside the hood. Deep night: an old towering gate looms out of black-violet fog, its doors shut, thin threads of eerie violet light leaking through the gap between them; the GATEKEEPER stands before it, a tall dark silhouette, two faint golden glints deep inside the hood, one gloved hand resting on a long staff; crooked lanterns with cold green-white flames, crows on the gate roof, long shadows. Unsettling and suspicious, not gory. A low-ish wide shot. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-07-seep2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-06-walk.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/intro2-07-seep.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: THE STREET is EXACTLY the quiet residential side street of the FIRST reference image: the same low stone-block walls, the dark wooden gate, the ivy and small trees, the old lanterns and street lamps, the utility poles and wires, the wet glistening paving, the orange-violet sunset sky with distant city towers. NOBODY else is in the street. Keep the composition, pose and action of the SECOND reference image. The man is the SAME man as in the FIRST reference image (same face, hair, clothes, earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. A close shot: from his smartphone's screen (the screen faces away from us, only its glow is seen) a thin trickle of the FLOW pours out and winds through the air into his chest and up toward his eyes; his face, lit by the glow, goes blank. The quiet empty street behind him, nobody else around. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-09-surge2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/intro2-06-walk.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/intro2-09-surge.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: THE STREET is EXACTLY the quiet residential side street of the FIRST reference image: the same low stone-block walls, the dark wooden gate, the ivy and small trees, the old lanterns and street lamps, the utility poles and wires, the wet glistening paving, the orange-violet sunset sky with distant city towers. NOBODY else is in the street. Keep the composition, pose and action of the SECOND reference image. The man is the SAME man as in the FIRST reference image (same face, hair, clothes, earphones). The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. In the quiet empty side street (he is the only person there), a huge wave of the FLOW surges along the ground toward him and wraps around his legs and body up to the chest, swirling like a rapid river; he does not resist, still staring at his phone. Nobody else is in the street. A dramatic wide low-ish shot. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/intro2-07-seep2",
+    "mikiemv/ac/raw/intro2-09-surge2"
+  ],
   "only": [
-    "mikiemv/ac/raw/intro2-05b-listen2",
-    "mikiemv/ac/raw/intro2-08-type2",
-    "mikiemv/ac/raw/intro2-10-uturn2",
-    "mikiemv/ac/raw/intro2-gate-mystic",
-    "mikiemv/ac/raw/intro2-gate-sinister"
+    "mikiemv/ac/raw/intro2-07-seep2",
+    "mikiemv/ac/raw/intro2-09-surge2"
   ]
 }
