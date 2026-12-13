@@ -147,19 +147,37 @@ describe('brush unfolding (client 2026-12-13: never all at once)', () => {
     expect(revealWindow(p)!.a).toBeGreaterThan(0);
   });
 
-  it('a glyph circle is traced round, and the rays of a descent fan out one by one', async () => {
-    const { arcAngle } = await import('./field');
+  it('the glyph circle: its rim is painted round as a chain of small strokes (never a clipped sprite), the diamonds come last', () => {
     const f = field();
-    f.preset('magic.cast', 195, 400);
-    const ring = f.particles.find((p) => p.arc > 0)!;
-    expect(arcAngle(ring)).toBe(0);
-    f.step(Math.min(0.1, ring.arc / 2));
-    expect(arcAngle(ring)!).toBeGreaterThan(0);
-    expect(arcAngle(ring)!).toBeLessThan(Math.PI * 2);
+    f.setFrames({ ...MOOD, thin: ['th0'], mid: ['mi0'], trail: ['tr0'], dry: ['dr0'], star: ['st0'] });
+    f.preset('magic.cast', 195, 400, 120);
+    // no part is traced by clipping (the old straight radial cut)
+    expect(f.particles.every((p) => p.arc === 0)).toBe(true);
+    const rim = f.particles.filter((p) => ['th0', 'mi0', 'tr0', 'dr0'].includes(p.frame) && p.reveal > 0);
+    expect(rim.length).toBeGreaterThan(20);
+    // laid one after another round the ring
+    expect(new Set(rim.map((p) => p.delay.toFixed(3))).size).toBeGreaterThan(15);
+    const stars = f.particles.filter((p) => p.frame === 'st0' && p.size >= 18);
+    expect(stars.length).toBeGreaterThan(0);
+    const rimDone = Math.max(...rim.map((p) => p.delay));
+    expect(Math.min(...stars.map((p) => p.delay))).toBeGreaterThan(rimDone);
+    // and the diamonds pop one by one
+    expect(new Set(stars.map((p) => p.delay.toFixed(3))).size).toBe(stars.length);
+  });
+
+  it('big shapes are many small strokes: a descent\'s rays and a halo are chains, a long stroke is segments', () => {
     const g = field();
+    g.setFrames({ ...MOOD, thin: ['th0'], trail: ['tr0'], mid: ['mi0'] });
     g.preset('divine.descend', 195, 400);
-    const rays = g.particles.filter((p) => p.reveal > 0 && p.anchor === 1);
-    expect(new Set(rays.map((p) => p.delay)).size).toBeGreaterThan(1);
+    const rays = g.particles.filter((p) => p.reveal > 0 && p.comp === 'lighter');
+    expect(rays.length).toBeGreaterThan(30);
+    expect(new Set(rays.map((p) => p.delay.toFixed(3))).size).toBeGreaterThan(10);
+    // no stroke is asked to be huge
+    expect(Math.max(...g.particles.map((p) => p.size))).toBeLessThan(200);
+    const s = field();
+    s.stroke(10, 400, 380, 360, { glints: false });
+    expect(s.particles.length).toBeGreaterThan(2);
+    expect(Math.max(...s.particles.map((p) => p.size))).toBeLessThan(200);
   });
 
   it('a waiting part shows nothing and does not move until its turn', () => {

@@ -20,6 +20,7 @@ import type { BrushKind } from '@/lib/brush/atlas';
 import { drawBristled, drawTraced } from './bristle';
 import { arcAngle, BrushField, particleAlpha, revealWindow, type BrushParticle, type BrushPreset, type MotesOpts, type StreaksOpts } from '@/lib/brush/field';
 import { brushPalette, type BrushPlanet } from '@/lib/brush/palette';
+import { spriteScale } from '@/lib/brush/paintover';
 
 export interface BrushHandle {
   trail: (x: number, y: number, colour?: string) => void;
@@ -77,8 +78,9 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       if (!img || !f) continue;
       const alpha = particleAlpha(p);
       if (alpha <= 0.01) continue;
-      const sc = p.size / f.w;
-      const w = f.w * sc * p.stretch;
+      // client 2026-12-13 (4): uniform scale only, capped so a sprite stays crisp (never stretched, never blown up)
+      const sc = spriteScale(p.size, f.w, dpr);
+      const w = f.w * sc;
       const h = f.h * sc;
       g.globalCompositeOperation = p.comp;
       g.translate(p.x, p.y);

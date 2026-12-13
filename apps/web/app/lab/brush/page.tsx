@@ -8,6 +8,9 @@
  * client 2026-12-13 (3): the moving head is a rounded, ragged bristle front, never a straight line. ?close=1 plays the strokes,
  * the traced circle and the wipe in slow motion (?slow=0.35) for a close look at their heads.
  * ?demo=1 plays them one after another (for the recording). /lab/brush
+ * client 2026-12-13 (4): big effects and the wipe are made of MANY small strokes (Van Gogh-like) — never one sprite stretched.
+ * ?wipe=1 plays the new paint-over wipe (canyon → Moon temple and back), the descent and the glyph circle, then slow close-ups.
+ * ?fps=1 counts frames into window.__brushFps (for the throttled performance check); ?noswap=1 keeps the scene.
  */
 import { useEffect, useRef, useState } from 'react';
 import { BrushLayer, BrushSweep, PaintGrade, RimStroke, useBrush } from '@/components/brush';
@@ -34,6 +37,9 @@ export default function Page() {
   const ufo = useRef<HTMLImageElement>(null);
   const S = SCENES[scene];
   const [slow, setSlow] = useState(1);
+  // ?noswap=1: the wipe plays without swapping the scene under it (the performance check measures the wipe alone)
+  const [noSwap, setNoSwap] = useState(false);
+  useEffect(() => setNoSwap(new URLSearchParams(location.search).has('noswap')), []);
   useEffect(() => {
     const v = Number(new URLSearchParams(location.search).get('slow'));
     if (v > 0 && v <= 1) setSlow(v);
@@ -117,6 +123,46 @@ export default function Page() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // ?wipe=1: the new paint-over wipe and the rebuilt big effects, then slow close-ups (for the recording)
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    if (!q.has('wipe')) return;
+    const steps: [number, string, () => void][] = [
+      [700, '筆でぬりかえ（小さな筆の線がうずを巻いて画面をうめる）', () => setSweep((n) => n + 1)],
+      [3600, '筆でぬりかえ（月の神殿から火星へ）', () => setSweep((n) => n + 1)],
+      [3600, '神々しい：降臨（短い光の筆を順番に重ねる）', () => mood('divine.descend', 0.5, 0.55, 140)],
+      [3800, '魔法的：詠唱（円のふちを筆でなぞる→ルーン→ひし形の光は最後）', () => mood('magic.cast', 0.5, 0.45, 150)],
+      [3800, '神々しい：光の輪', () => mood('divine.halo', 0.5, 0.5, 130)],
+      [3000, 'インクのにじみ（小さな筆の花びら）', () => doBloom()],
+      [2400, '一筆の線（短い筆をつないで描く）', () => doStroke()],
+      [2800, 'スロー：筆でぬりかえ', () => (setSlow(0.35), setSweep((n) => n + 1))],
+      [6200, 'スロー：魔法陣', () => mood('magic.cast', 0.5, 0.45, 160)],
+      [5600, '', () => undefined],
+    ];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let t = 0;
+    for (const [wait, name, fn] of steps) {
+      t += wait;
+      timers.push(setTimeout(() => (setLabel(name), fn()), t));
+    }
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ?fps=1: count frames (the throttled performance check reads window.__brushFps)
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('fps')) return;
+    let raf = 0;
+    const w = window as unknown as { __brushFps?: number[] };
+    w.__brushFps = [];
+    const go = (now: number) => {
+      w.__brushFps!.push(now);
+      raf = requestAnimationFrame(go);
+    };
+    raf = requestAnimationFrame(go);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   // ?demo=1: one effect after another, with its name on screen
   useEffect(() => {
     if (!new URLSearchParams(location.search).has('demo')) return;
@@ -184,7 +230,7 @@ export default function Page() {
           <img ref={ufo} src="/planets/mars-rider/cast-mikie-s.webp" alt="" style={{ position: 'absolute', left: 0, top: 0, width: 72, zIndex: 6, pointerEvents: 'none' }} />
         )}
         <BrushLayer ref={brush.ref} planet={S.id} timeScale={slow} />
-        <BrushSweep run={sweep} planet={S.id} ms={1100 / slow} onCovered={() => setScene((s) => (s + 1) % SCENES.length)} />
+        <BrushSweep run={sweep} planet={S.id} ms={1500 / slow} onCovered={() => !noSwap && setScene((s) => (s + 1) % SCENES.length)} />
       </div>
       {label && (
         <div style={{ position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', left: 0, right: 0, textAlign: 'center', font: `700 15px ${MAGIC_SERIF}`, color: '#fff3d6', textShadow: '0 1px 6px rgba(0,0,0,0.8)', zIndex: 50, pointerEvents: 'none' }}>{label}</div>

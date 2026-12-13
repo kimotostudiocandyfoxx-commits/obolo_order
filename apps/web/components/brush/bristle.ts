@@ -4,12 +4,31 @@
  * ragged zone near the head and the tail is drawn lane by lane — thin bands across the stroke's width, each cropped to its
  * own length, with a short feathered fade at its tip. No masks, no filters: crops of the same tinted sprite.
  */
-import { bristleLanes, ringLanes } from '@/lib/brush/field';
+import { bristleLanes, hash01, ringLanes } from '@/lib/brush/field';
 
-/** bristle lanes across a stroke's width */
-const LANES = 9;
-/** fade slices at a bristle's tip (and at its lifting tail), strongest first */
-const TIP = [0.72, 0.42, 0.16];
+/**
+ * client 2026-12-13 (4): the lanes must never read as rectangular bands. Each stroke gets its own uneven lane widths (some
+ * bristles thicker than others) and a slightly different strength per lane, so the boundaries between lanes wander and no
+ * two neighbouring bands end in a clean step.
+ */
+function laneBands(seed: number, n: number): { v0: number; v1: number; k: number }[] {
+  const ws = Array.from({ length: n }, (_, i) => 0.65 + 0.7 * hash01(seed + 0.19, i));
+  const sum = ws.reduce((a, b) => a + b, 0);
+  let v = 0;
+  return ws.map((w, i) => {
+    const v0 = v;
+    v += w / sum;
+    return { v0, v1: i === n - 1 ? 1 : v, k: 0.86 + 0.14 * hash01(seed + 0.83, i) };
+  });
+}
+
+/** bristle lanes across a stroke's width: client 2026-12-13 (4) — as many as its drawn thickness needs (about one per 7 CSS
+ *  px, 2 → 9), so the many small strokes of a big effect stay cheap and a wide stroke still gets a ragged head */
+const lanesFor = (thickPx: number) => Math.max(2, Math.min(9, Math.round(thickPx / 7)));
+/** fade slices at a bristle's tip (and at its lifting tail), strongest first: fewer on small strokes */
+const TIP_WIDE = [0.8, 0.55, 0.3, 0.1];
+const TIP_SMALL = [0.6, 0.22];
+let TIP = TIP_WIDE;
 
 export interface BristleRun {
   /** the destination rectangle (in the current transform): the stroke lies along x when !upright, along y when upright */
@@ -42,6 +61,8 @@ export function drawBristled(g: CanvasRenderingContext2D, img: HTMLCanvasElement
   const feather = head * 0.55;
   const lifting = r.a > 0.0005;
   if (!r.moving && !lifting) return crop(g, img, r, 0, 1, 0, 1, r.alpha);
+  const LANES = lanesFor(Math.abs(thick));
+  TIP = LANES <= 4 ? TIP_SMALL : TIP_WIDE;
   const lanes = bristleLanes(r.seed, LANES, r.a, r.b, r.t, r.moving ? head : 0, ragged);
   let minB = 1;
   let maxA = 0;
@@ -52,21 +73,20 @@ export function drawBristled(g: CanvasRenderingContext2D, img: HTMLCanvasElement
   const solidFrom = lifting ? maxA + feather : 0;
   const solidTo = r.moving ? minB - feather : r.b;
   if (solidTo > solidFrom) crop(g, img, r, solidFrom, solidTo, 0, 1, r.alpha);
-  const band = 1 / LANES;
+  const bands = laneBands(r.seed, LANES);
   lanes.forEach((l, i) => {
-    const v0 = i * band;
-    const v1 = v0 + band;
+    const { v0, v1, k: laneK } = bands[i];
     const shimmer = 0.86 + 0.14 * Math.sin(r.t * 37 + i * 1.7 + r.seed * 9);
     // the lane's own stretch: its tail (lifting) zone and its head zone, or all of it when the plain body is empty
     const from = solidTo > solidFrom ? [l.a, solidTo] : [l.a, l.b];
     if (solidTo > solidFrom) {
-      tail(g, img, r, l.a, Math.min(solidFrom, l.b), v0, v1, lifting ? feather : 0);
-      tip(g, img, r, Math.max(solidTo, l.a), l.b, v0, v1, r.moving ? feather : 0, shimmer);
+      tail(g, img, r, l.a, Math.min(solidFrom, l.b), v0, v1, lifting ? feather : 0, laneK);
+      tip(g, img, r, Math.max(solidTo, l.a), l.b, v0, v1, r.moving ? feather : 0, shimmer * laneK);
     } else {
       // a short stroke: the lane whole, with its tail and tip feathered
       const mid0 = lifting ? Math.min(l.b, l.a + feather) : l.a;
-      tail(g, img, r, from[0], mid0, v0, v1, lifting ? feather : 0);
-      tip(g, img, r, mid0, from[1], v0, v1, r.moving ? feather : 0, shimmer);
+      tail(g, img, r, from[0], mid0, v0, v1, lifting ? feather : 0, laneK);
+      tip(g, img, r, mid0, from[1], v0, v1, r.moving ? feather : 0, shimmer * laneK);
     }
   });
 }
@@ -75,21 +95,21 @@ export function drawBristled(g: CanvasRenderingContext2D, img: HTMLCanvasElement
 function tip(g: CanvasRenderingContext2D, img: HTMLCanvasElement, r: BristleRun, u0: number, u1: number, v0: number, v1: number, feather: number, shimmer: number) {
   if (u1 <= u0) return;
   const f = Math.min(feather, u1 - u0);
-  if (u1 - f > u0) crop(g, img, r, u0, u1 - f, v0, v1, r.alpha);
+  if (u1 - f > u0) crop(g, img, r, u0, u1 - f, v0, v1, r.alpha * Math.min(1, shimmer / 0.86));
   if (f <= 0) return;
   const step = f / TIP.length;
   TIP.forEach((k, i) => crop(g, img, r, u1 - f + i * step, u1 - f + (i + 1) * step, v0, v1, r.alpha * k * shimmer));
 }
 
 /** a lane's lifting tail: fading in from its end, then plain */
-function tail(g: CanvasRenderingContext2D, img: HTMLCanvasElement, r: BristleRun, u0: number, u1: number, v0: number, v1: number, feather: number) {
+function tail(g: CanvasRenderingContext2D, img: HTMLCanvasElement, r: BristleRun, u0: number, u1: number, v0: number, v1: number, feather: number, laneK = 1) {
   if (u1 <= u0) return;
   const f = Math.min(feather, u1 - u0);
   if (f > 0) {
     const step = f / TIP.length;
-    [...TIP].reverse().forEach((k, i) => crop(g, img, r, u0 + i * step, u0 + (i + 1) * step, v0, v1, r.alpha * k));
+    [...TIP].reverse().forEach((k, i) => crop(g, img, r, u0 + i * step, u0 + (i + 1) * step, v0, v1, r.alpha * k * laneK));
   }
-  if (u1 > u0 + f) crop(g, img, r, u0 + f, u1, v0, v1, r.alpha);
+  if (u1 > u0 + f) crop(g, img, r, u0 + f, u1, v0, v1, r.alpha * laneK);
 }
 
 /** one crop of the sprite: u along the stroke (from where the brush started), v across it (0 → 1) */
