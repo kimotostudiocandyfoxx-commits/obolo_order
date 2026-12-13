@@ -81343,9 +81343,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the FRAMING: make it a SOLO CLOSE-UP of the woman - chest up, centred, her face large in the frame, the same face, cat-eye sunglasses, hair bun, burgundy coat, pearl necklaces and brooch, the same index finger to her lips in a 'shh' gesture, the same calm slight smile. Nobody else in the picture: no judges, no desk, no cameras. Behind her only the dark stage with blue and violet light beams and the glowing LED walls, softly out of focus. Head fully in frame. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p2-13-09-shh-solo"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p2-13-09-shh-solo"
   ]
