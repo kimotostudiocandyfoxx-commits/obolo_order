@@ -1,6 +1,6 @@
-# UI art — 2026-12-13T06:29:48.421Z
+# UI art — 2026-12-13T06:35:59.767Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約24円
+openai:gpt-image@2.5-sunburst / 2枚 / 約7円
 
-- ✅ mikiemv/ac/raw/intro2-07-seep2
-- ✅ mikiemv/ac/raw/intro2-09-surge2
+- ✅ mikiemv/ac/raw/intro2-gate-mystic-empty
+- ✅ mikiemv/ac/raw/intro2-gate-sinister-empty
