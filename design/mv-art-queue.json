@@ -80196,11 +80196,7 @@
       "always": false
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-04-follow-arm2",
-    "mikiemv/ac/raw/p1-05-r04b-ots-mist-arm2",
-    "mikiemv/ac/raw/c6-mikie-exit-arm2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-04-follow-arm2",
     "mikiemv/ac/raw/p1-05-r04b-ots-mist-arm2",
