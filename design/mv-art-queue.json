@@ -81049,12 +81049,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ENVELOPE and her hook arm only. The envelope is a normal, undistorted letter envelope with natural proportions (about 1.6 times as wide as it is tall, flat and straight, not stretched), white with a red wax seal; a small silver chain loop is attached to one corner of the envelope and her chrome hook is caught through that loop, so she is handing the envelope over on the hook; the boy takes the envelope with his hand. Her arms are NATURAL human arms in the navy blazer sleeves all the way down to the WRIST; the mechanical gear is attached only AT THE WRIST in place of the hand: on her RIGHT wrist the gunmetal gatling (a bit longer than a hand would be), on her LEFT wrist the chrome J-hook (about the length of a hand). The gear must NOT start at the elbow or the shoulder. Everything else unchanged (faces, sunglasses, clothes, background, light).  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/p1-05-13b-eyes-k2",
-    "mikiemv/ac/raw/p1-05-r01c-profile-sit2",
-    "mikiemv/ac/raw/p1-05-r06c-glasses-on2",
-    "mikiemv/ac/raw/p1-05-16-envelope-g2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/p1-05-13b-eyes-k2",
     "mikiemv/ac/raw/p1-05-r01c-profile-sit2",
