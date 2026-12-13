@@ -1,0 +1,299 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナの顔（タッチ・角度・髪の毛）の打開（架空の人だけ、本番は変えない）",
+ "dir": "../../../design/style-ac/persona-system/concepts6/out",
+ "always": "",
+ "maxYen": 170,
+ "expectYen": 14,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "swap/c09-f-hairless-p1",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c09-f-hairless.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p1-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c03-f-hairless-p1",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c03-f-hairless.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg",
+    "design/style-ac/persona-system/concepts5/out/canon/p1-gpt.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c09-f-hairless-p3",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c09-f-hairless.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p3-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c03-f-hairless-p3",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c03-f-hairless.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg",
+    "design/style-ac/persona-system/concepts5/out/canon/p3-gpt.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c09-f-hairless-p5",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c09-f-hairless.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p5-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c03-f-hairless-p5",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c03-f-hairless.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg",
+    "design/style-ac/persona-system/concepts5/out/canon/p5-gpt.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c09-f-hairless-p7",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c09-f-hairless.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p7-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a Japanese woman of about 72: short white hair, thin round metal glasses, gentle wrinkles. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c03-f-hairless-p7",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c03-f-hairless.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg",
+    "design/style-ac/persona-system/concepts5/out/canon/p7-gpt.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a Japanese woman of about 72: short white hair, thin round metal glasses, gentle wrinkles. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-hairless-p2",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-hairless.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p2-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a Black teenage boy, about 16, very dark brown skin, short tightly curled black hair. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-front-p2",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-front.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg",
+    "design/style-ac/persona-system/concepts5/out/canon/p2-gpt.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a Black teenage boy, about 16, very dark brown skin, short tightly curled black hair. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-hairless-p4",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-hairless.png",
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p4-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p4-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a Japanese man in his 20s, short spiky black hair, light skin. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-front-p4",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-front.png",
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p4-face.jpg",
+    "design/style-ac/persona-system/concepts5/out/canon/p4-gpt.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a Japanese man in his 20s, short spiky black hair, light skin. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-hairless-p6",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-hairless.png",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p6-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a white man in his 50s, short grey hair, a short grey beard, blue eyes, lined face. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-front-p6",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-front.png",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p6-f.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a white man in his 50s, short grey hair, a short grey beard, blue eyes, lined face. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-hairless-p8",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-hairless.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p8-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match the FOURTH picture's face and its angle. The person is a South Asian person in their 20s, brown skin, a short dark teal undercut, androgynous look. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  },
+  {
+   "id": "swap/c04-m-front-p8",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/crops/c04-m-front.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg",
+    "design/style-ac/persona-system/concepts6/out/canon/p8-f.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished hooded character painting (head and shoulders). Paint the face and hair of the real person below into it; the old face must disappear completely. The SECOND and THIRD pictures are the same real person (a photo and a face close-up), and the FOURTH picture is that same person already painted in this style, facing the viewer straight on — match the FOURTH picture's face and its angle. The person is a South Asian person in their 20s, brown skin, a short dark teal undercut, androgynous look. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. HAIR: only their own hair, and only inside the hood opening (fringe and side hair framing the face); nothing crosses the hood rim, nothing falls on the shoulders or chest, no stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and everything outside the face, hair and neck unchanged. Keep the head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — so head and body are one painting with no seam."
+  }
+ ]
+}

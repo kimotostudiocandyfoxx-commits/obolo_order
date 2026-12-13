@@ -91,7 +91,8 @@ def write(name, items, max_yen):
 # ---------------- round 2: swaps on the hairless bodies ----------------
 # head ellipses (cx, cy, rx, ry, neck half-width, neck bottom): the hairless edits keep the original geometry; the front
 # body is measured by hand after it is painted (H6 below is filled in then)
-H6 = {'c09-f-hairless': H['c09-f'], 'c03-f-hairless': H['c03-f'], 'c04-m-hairless': H['c04-m']}
+H6 = {'c09-f-hairless': H['c09-f'], 'c03-f-hairless': H['c03-f'], 'c04-m-hairless': H['c04-m'],
+      'c04-m-front': (502, 150, 64, 74, 30, 240)}
 PLAN6 = {p: [('c09-f-hairless', 'r'), ('c03-f-hairless', 'f')] for p in WOMEN}
 PLAN6.update({p: [('c04-m-hairless', 'r'), ('c04-m-front', 'f')] for p in MEN})
 
