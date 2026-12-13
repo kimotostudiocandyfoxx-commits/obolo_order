@@ -93,3 +93,12 @@ g.cam = lambda d: "" if d == 'door' else _cam(d)
 g.SHOTS['s1-d21-doorway'] = ('door',) + g.SHOTS['s1-d21-doorway'][1:]
 if __name__ == '__main__':
     g.queue(sys.argv[1:] or list(S))
+# Round 2 (user note): s1-d13 - Yui looked like she sat diagonally in front; she sits RIGHT BESIDE Souta in the same row.
+D13B = ('', "Morning class. SOUTA (seen from behind his RIGHT shoulder, his blurred messy hair and shoulder large in the near foreground on frame RIGHT) "
+    "and " + g.YU + " sit SIDE BY SIDE in the SAME ROW: her desk stands directly next to his desk on his LEFT, the two desks level with each other, their "
+    "front edges in one straight line, only a narrow aisle between them. Yui is at the SAME distance from the camera as Souta, so she is LARGE in the "
+    "frame (waist up, filling the left half); she sits sideways on her chair, turned toward Souta, chin on her palm, looking at him with a soft smile. "
+    "Both desks face INTO the frame, toward the front of the classroom (the long green chalkboard on the far wall ahead); the classmates in the rows "
+    "ahead of them are seen from behind, facing that far wall. The tall windows with green leaves run along the LEFT wall, right behind Yui. ", g.MORN,
+    "An over-the-shoulder shot from just behind and beside Souta at seated eye level, Yui in sharp focus, warm backlight from the windows behind her "
+    "making a halo around her ponytail, light shafts and dust.", ['souta', 'yui', 'classmates'], False)
