@@ -80621,10 +80621,7 @@
       "prompt": "The scene: THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. A wide high shot over a big city crossing and its streets at dusk: hundreds of people, all with glowing phones, walk swallowed waist-deep in the FLOW, drifting along with its current in the same direction like leaves on a river, faces blank; the glowing currents fill every street. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/intro2-05b-listen",
-    "mikiemv/ac/raw/intro2-10b-crowd"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/intro2-05b-listen",
     "mikiemv/ac/raw/intro2-10b-crowd"
