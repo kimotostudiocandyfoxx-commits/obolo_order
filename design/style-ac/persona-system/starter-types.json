@@ -1,0 +1,50 @@
+[
+ {
+  "id": "moonshade",
+  "ja": "月影の結社",
+  "outfit": "a deep charcoal hooded cloak with a soft rounded hood, an asymmetric half-cape thrown over ONE shoulder, a fitted dark tunic and trousers, tall soft boots, a crescent-moon clasp in brushed silver at the collarbone",
+  "accentPart": "the inner lining of the hood"
+ },
+ {
+  "id": "ashscribe",
+  "ja": "灰の書記",
+  "outfit": "a long ash-grey hooded robe with a tall structured stand-up collar under the hood, a straight elegant cut, a narrow belt, fine rune embroidery running down the front opening, dark slim trousers and boots",
+  "accentPart": "the rune embroidery thread down the front opening"
+ },
+ {
+  "id": "nightcrow",
+  "ja": "夜鴉",
+  "outfit": "a black layered shoulder mantle with a feather-like texture and a sharp pointed hood, a sleek fitted long black coat underneath with clean lines, black gloves-free bare hands, dark boots",
+  "accentPart": "thin piping along the inner edge of the hood and the coat front"
+ },
+ {
+  "id": "starreader",
+  "ja": "星詠み",
+  "outfit": "a midnight-blue hooded cloak with a wide soft hood drape, a fine star-chart pattern embroidered in pale silver along the hem, a fitted navy coat beneath and a wide cloth sash",
+  "accentPart": "the wide cloth sash at the waist"
+ },
+ {
+  "id": "silveroath",
+  "ja": "白銀の誓約",
+  "outfit": "a bone-white hooded cloak with structured squared shoulders, a fine silver chain clasp across the chest, a pale grey fitted tunic, white trousers and pale boots, crisp and ceremonial",
+  "accentPart": "a narrow vertical stripe band down the centre of the tunic"
+ },
+ {
+  "id": "mossenvoy",
+  "ja": "森の密使",
+  "outfit": "a moss-green hooded travel cloak of heavy wool, a dark brown leather harness with small brass buckles across the chest, a brass compass emblem on the harness, earthy fitted clothes and worn leather boots",
+  "accentPart": "the neck scarf under the hood"
+ },
+ {
+  "id": "bellkeeper",
+  "ja": "紫紺の鐘守",
+  "outfit": "a deep plum hooded cloak with a layered short capelet over the shoulders and a tall collar rising to the jaw (the face fully visible above it), a small dark bell emblem, a fitted dark coat and boots",
+  "accentPart": "the inner lining of the tall collar"
+ },
+ {
+  "id": "cityshade",
+  "ja": "影の都市",
+  "outfit": "a graphite-grey techwear hooded long coat with clean technical panels, an asymmetric diagonal zip, matte straps and pockets, slim dark trousers and modern black boots, sleek and urban",
+  "accentPart": "thin reflective tape lines on the sleeves and the straps"
+ }
+]

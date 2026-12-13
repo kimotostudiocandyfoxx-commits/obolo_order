@@ -1,0 +1,556 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナの新しい仕組み（v5）の最初のセット「秘密結社のフード」8種×女性・男性。手のひら（GPT）と立ち（Seedream flash で手だけ変える）。体はみんなで共通、顔はあとで貼る。本番は変えない。",
+ "dir": "../../../design/style-ac/persona-system/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 230,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "palm/moonshade-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a deep charcoal hooded cloak with a soft rounded hood, an asymmetric half-cape thrown over ONE shoulder, a fitted dark tunic and trousers, tall soft boots, a crescent-moon clasp in brushed silver at the collarbone. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the inner lining of the hood (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/moonshade-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a deep charcoal hooded cloak with a soft rounded hood, an asymmetric half-cape thrown over ONE shoulder, a fitted dark tunic and trousers, tall soft boots, a crescent-moon clasp in brushed silver at the collarbone. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the inner lining of the hood (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/ashscribe-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a long ash-grey hooded robe with a tall structured stand-up collar under the hood, a straight elegant cut, a narrow belt, fine rune embroidery running down the front opening, dark slim trousers and boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the rune embroidery thread down the front opening (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/ashscribe-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a long ash-grey hooded robe with a tall structured stand-up collar under the hood, a straight elegant cut, a narrow belt, fine rune embroidery running down the front opening, dark slim trousers and boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the rune embroidery thread down the front opening (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/nightcrow-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a black layered shoulder mantle with a feather-like texture and a sharp pointed hood, a sleek fitted long black coat underneath with clean lines, black gloves-free bare hands, dark boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on thin piping along the inner edge of the hood and the coat front (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/nightcrow-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a black layered shoulder mantle with a feather-like texture and a sharp pointed hood, a sleek fitted long black coat underneath with clean lines, black gloves-free bare hands, dark boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on thin piping along the inner edge of the hood and the coat front (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/starreader-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a midnight-blue hooded cloak with a wide soft hood drape, a fine star-chart pattern embroidered in pale silver along the hem, a fitted navy coat beneath and a wide cloth sash. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the wide cloth sash at the waist (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/starreader-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a midnight-blue hooded cloak with a wide soft hood drape, a fine star-chart pattern embroidered in pale silver along the hem, a fitted navy coat beneath and a wide cloth sash. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the wide cloth sash at the waist (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/silveroath-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a bone-white hooded cloak with structured squared shoulders, a fine silver chain clasp across the chest, a pale grey fitted tunic, white trousers and pale boots, crisp and ceremonial. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on a narrow vertical stripe band down the centre of the tunic (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/silveroath-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a bone-white hooded cloak with structured squared shoulders, a fine silver chain clasp across the chest, a pale grey fitted tunic, white trousers and pale boots, crisp and ceremonial. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on a narrow vertical stripe band down the centre of the tunic (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/mossenvoy-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a moss-green hooded travel cloak of heavy wool, a dark brown leather harness with small brass buckles across the chest, a brass compass emblem on the harness, earthy fitted clothes and worn leather boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the neck scarf under the hood (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/mossenvoy-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a moss-green hooded travel cloak of heavy wool, a dark brown leather harness with small brass buckles across the chest, a brass compass emblem on the harness, earthy fitted clothes and worn leather boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the neck scarf under the hood (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/bellkeeper-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a deep plum hooded cloak with a layered short capelet over the shoulders and a tall collar rising to the jaw (the face fully visible above it), a small dark bell emblem, a fitted dark coat and boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the inner lining of the tall collar (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/bellkeeper-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a deep plum hooded cloak with a layered short capelet over the shoulders and a tall collar rising to the jaw (the face fully visible above it), a small dark bell emblem, a fitted dark coat and boots. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on the inner lining of the tall collar (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/cityshade-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young woman, a member of a mysterious, elegant secret society: a graphite-grey techwear hooded long coat with clean technical panels, an asymmetric diagonal zip, matte straps and pockets, slim dark trousers and modern black boots, sleek and urban. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on thin reflective tape lines on the sleeves and the straps (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "palm/cityshade-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference picture is the person: keep this exact person's face, age, gender presentation and skin tone so they are clearly recognisable. The OTHER reference frames are ONLY for the painting style (brushwork, canvas texture, colour handling) — never copy their scenery, buildings, furniture or people. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light from the upper left with soft bounce. Clearly an illustration, never a photograph. Camera: at about waist height looking very slightly up, heroic but dignified, never lower than the knees and never looking up under any clothing; the face is clearly legible and not too small. The person, a young man, a member of a mysterious, elegant secret society: a graphite-grey techwear hooded long coat with clean technical panels, an asymmetric diagonal zip, matte straps and pockets, slim dark trousers and modern black boots, sleek and urban. The HOOD IS UP and frames the face: the face is FULLY visible, uncovered and clearly lit (the hood pushed slightly back so the forehead and the fringe show); the head faces STRAIGHT toward the viewer; the hair is tucked inside the hood — only the fringe and a little side hair at the cheeks are visible; NO hair on the shoulders or chest. No mask, no veil, no face covering, no shadow hiding the eyes. Main colours are the outfit's own deep or neutral colours. ONE accent colour, a clear aurora TEAL, ONLY on thin reflective tape lines on the sleeves and the straps (a small accent, not a one-colour costume); NO other teal or turquoise anywhere in the picture. Stylish, mysterious and genuinely good-looking, something a teenager would be proud to wear; never a costume-party look, never cheesy, never sinister or scary. HANDS (most important): both hands are EMPTY — nothing is held in either hand. The character's LEFT hand (it appears on the RIGHT side of the picture) is held out to the side at about waist-to-chest height, elbow gently bent, the OPEN PALM FACING STRAIGHT UP like presenting something, fingers relaxed and together, five fingers, anatomically clean and simple, clearly visible, away from the body and face. The palm is empty: nothing on it, no glow, no object. The other hand rests naturally at the side, also empty, with clean simple fingers. Confident, calm pose. Full-body figure from head to feet, the whole figure inside the frame with a small margin. ISOLATED character, NO background, NO scenery, NO floor, NO cast shadow: a fully transparent background. Fully covered, modest, tasteful outfit. Original design not resembling any existing character or brand. One person only."
+  },
+  {
+   "id": "stand/moonshade-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/moonshade-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/moonshade-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/moonshade-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/ashscribe-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/ashscribe-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/ashscribe-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/ashscribe-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/nightcrow-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/nightcrow-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/nightcrow-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/nightcrow-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/starreader-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/starreader-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/starreader-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/starreader-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/silveroath-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/silveroath-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/silveroath-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/silveroath-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/mossenvoy-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/mossenvoy-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/mossenvoy-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/mossenvoy-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/bellkeeper-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/bellkeeper-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/bellkeeper-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/bellkeeper-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/cityshade-f",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/cityshade-f.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "stand/cityshade-m",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "refs": [
+    "design/style-ac/persona-system/out/palm/cityshade-m.jpg"
+   ],
+   "prompt": "Edit this painting: the SAME character — keep the face, head, hood, hair, outfit, colours, accent colour, lighting, size, position and the painterly animated feature film style EXACTLY as they are, and keep the head in exactly the same place. Change ONLY the arms: the raised open-palm hand comes down and both arms now hang relaxed and natural at the sides (or one hand resting lightly on the belt), both hands EMPTY with clean simple five-finger hands. Calm, confident standing pose. Full body head to feet inside the frame. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  }
+ ]
+}
