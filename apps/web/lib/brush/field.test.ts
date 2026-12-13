@@ -153,8 +153,9 @@ describe('brush unfolding (client 2026-12-13: never all at once)', () => {
     f.preset('magic.cast', 195, 400, 120);
     // no part is traced by clipping (the old straight radial cut)
     expect(f.particles.every((p) => p.arc === 0)).toBe(true);
-    const rim = f.particles.filter((p) => ['th0', 'mi0', 'tr0', 'dr0'].includes(p.frame) && p.reveal > 0);
-    expect(rim.length).toBeGreaterThan(20);
+    // the rim strokes (the outer ring); the spirals and burst inside are chains too, but come after the diamonds
+    const rim = f.particles.filter((p) => ['th0', 'mi0', 'tr0', 'dr0'].includes(p.frame) && p.reveal > 0 && Math.hypot(p.x - 195, (p.y - 400) / 0.92) > 95);
+    expect(rim.length).toBeGreaterThan(18);
     // laid one after another round the ring
     expect(new Set(rim.map((p) => p.delay.toFixed(3))).size).toBeGreaterThan(15);
     const stars = f.particles.filter((p) => p.frame === 'st0' && p.size >= 18);
@@ -163,6 +164,36 @@ describe('brush unfolding (client 2026-12-13: never all at once)', () => {
     expect(Math.min(...stars.map((p) => p.delay))).toBeGreaterThan(rimDone);
     // and the diamonds pop one by one
     expect(new Set(stars.map((p) => p.delay.toFixed(3))).size).toBe(stars.length);
+  });
+
+  it('spirals are painted from the outer tip curling inward, never a spiral or burst sprite popping in (client 2026-12-13 (5))', () => {
+    const f = field();
+    f.setFrames({ ...MOOD, thin: ['th0'], mid: ['mi0'], trail: ['tr0'], dry: ['dr0'], star: ['st0'] });
+    f.preset('magic.cast', 195, 400, 120);
+    expect(f.particles.some((p) => p.frame === 'sp0' || p.frame === 'bu0')).toBe(false);
+    // one spiral: a chain laid along a curve whose distance to its centre shrinks as the delay grows (outer tip first)
+    const c = f.particles.filter((p) => p.reveal > 0 && p.delay > 1.2).sort((a, b) => a.delay - b.delay);
+    expect(c.length).toBeGreaterThan(30);
+    const t = new BrushField(BRUSH_PALETTES.mars, { seed: 3 });
+    t.setFrames({ ...MOOD, thin: ['th0'], mid: ['mi0'], trail: ['tr0'] });
+    t.spiralChain(200, 400, 40, 6, 0, 1.15, 1, 12, { kinds: ['thin'], colour: () => '#fff', size: [16, 20], dur: 0.5 });
+    const s = [...t.particles].sort((a, b) => a.delay - b.delay);
+    const d = s.map((p) => Math.hypot(p.x - 200, p.y - 400));
+    expect(d[0]).toBeGreaterThan(35);
+    expect(d[d.length - 1]).toBeLessThan(10);
+    for (let i = 1; i < d.length; i++) expect(d[i]).toBeLessThanOrEqual(d[i - 1] + 0.5);
+    // each part is drawn on from its own head (no part appears all at once), one after another
+    expect(s.every((p) => p.reveal > 0)).toBe(true);
+    expect(new Set(s.map((p) => p.delay.toFixed(3))).size).toBeGreaterThanOrEqual(s.length - 1);
+  });
+
+  it('magic.trail leaves small painted curls, not spiral sprites', () => {
+    const f = field();
+    f.setFrames({ ...MOOD, thin: ['th0'], trail: ['tr0'] });
+    f.preset('magic.trail', 100, 400, 60);
+    f.preset('magic.trail', 160, 400, 60);
+    expect(f.particles.some((p) => p.frame === 'sp0')).toBe(false);
+    expect(f.particles.filter((p) => p.reveal > 0).length).toBeGreaterThanOrEqual(5);
   });
 
   it('big shapes are many small strokes: a descent\'s rays and a halo are chains, a long stroke is segments', () => {

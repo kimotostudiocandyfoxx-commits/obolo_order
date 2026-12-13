@@ -242,7 +242,7 @@ export class BrushField {
   chain(
     at: (u: number) => { x: number; y: number; a: number },
     n: number,
-    o: { kinds: BrushKind[]; colour: (i: number) => string; size: [number, number]; dur: number; delay?: number; hold?: number; fadeOut?: number; alpha?: number; comp?: BrushComp; jitter?: number; turn?: number; reveal?: number; twinkle?: number; vy?: number },
+    o: { kinds: BrushKind[]; colour: (i: number) => string; size: [number, number]; dur: number; delay?: number; hold?: number; fadeOut?: number; alpha?: number; comp?: BrushComp; jitter?: number; turn?: number; reveal?: number; twinkle?: number; vx?: number; vy?: number },
   ) {
     for (let i = 0; i < n; i++) {
       const u = n === 1 ? 0.5 : i / (n - 1);
@@ -258,6 +258,7 @@ export class BrushField {
           ...this.base(f, o.colour(i)),
           x: p.x + this.r(-j, j),
           y: p.y + this.r(-j, j),
+          vx: this.reduced ? 0 : (o.vx ?? 0),
           vy: this.reduced ? 0 : (o.vy ?? 0),
           rot: p.a + this.r(-(o.turn ?? 0.1), o.turn ?? 0.1),
           size: this.r(o.size[0], o.size[1]),
@@ -284,6 +285,29 @@ export class BrushField {
         const tx = -Math.sin(a) * rx * Math.sign(sweep || 1);
         const ty = Math.cos(a) * ry * Math.sign(sweep || 1);
         return { x: x + Math.cos(a) * rx, y: y + Math.sin(a) * ry, a: Math.atan2(ty, tx) };
+      },
+      n,
+      o,
+    );
+  }
+
+  /**
+   * client 2026-12-13 (5): a spiral painted from its OUTER tip curling inward — a chain of small strokes along the curve,
+   * each tangent to it and drawn on from its own ragged, rounded head, so the swirl grows along its path (never one sprite
+   * popping in). It leaves in the same order: the outer tip lifts first, the curl last. turns: how many times it winds;
+   * dir: 1 clockwise, -1 counter-clockwise (screen space).
+   */
+  spiralChain(cx: number, cy: number, rOut: number, rIn: number, a0: number, turns: number, dir: 1 | -1, n: number, o: Parameters<BrushField['chain']>[2]) {
+    const sweep = dir * turns * Math.PI * 2;
+    this.chain(
+      (u) => {
+        const a = a0 + sweep * u;
+        const rr = rOut + (rIn - rOut) * u;
+        // the tangent of r(a) = rOut + (rIn - rOut) * (a - a0) / sweep, in the direction of travel
+        const dr = (rIn - rOut) / (sweep || 1);
+        const tx = (dr * Math.cos(a) - rr * Math.sin(a)) * Math.sign(sweep || 1);
+        const ty = (dr * Math.sin(a) + rr * Math.cos(a)) * Math.sign(sweep || 1);
+        return { x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr, a: Math.atan2(ty, tx) };
       },
       n,
       o,
@@ -445,7 +469,7 @@ export class BrushField {
    *     the outer one first, from the top, clockwise;
    *  2. the inner runes stroke in round the ring while the inner rim closes;
    *  3. the tall diamond / star accents pop in LAST, one by one round the ring, after it has closed;
-   *  4. spirals thrown out, the burst at the centre, glints radiating.
+   *  4. spirals painted from their outer tips curling inward (chains), the burst drawn outward from the centre, glints.
    */
   magicCast(x: number, y: number, r = 120) {
     const ink = MOOD_INKS.magic;
@@ -478,17 +502,52 @@ export class BrushField {
       const a = top + (i / nStar) * Math.PI * 2;
       this.add({ ...this.base(s, ink.glint), x: x + Math.cos(a) * ring, y: y + Math.sin(a) * ring * ry, size: this.r(18, 26), grow: still ? 0 : 0.15, alpha: 1, fadeIn: 0.08, fadeOut: 0.5, life: 1.1, comp: 'lighter', twinkle: still ? 0 : 3, delay: trace + 0.12 + i * 0.08 }, true);
     }
-    // 4. spirals thrown out, the burst at the centre, glints radiating
+    // 4. spirals, the burst at the centre, glints radiating
     const after = trace + 0.12 + nStar * 0.08;
+    // client 2026-12-13 (5): each spiral is painted from its outer tip curling inward (a chain of small strokes along the
+    // curve), drifting a little outward; the four start one after another and lift off tip-first in the same order
     for (let i = 0; i < 4; i++) {
-      const f = this.pick('spiral');
-      if (!f) break;
       const a = (i / 4) * Math.PI * 2 + this.r(-0.3, 0.3);
-      const v = still ? 0 : this.r(70, 130);
-      this.add({ ...this.base(f, i % 2 ? ink.main : ink.glint), x: x + Math.cos(a) * r * 0.3, y: y + Math.sin(a) * r * 0.3, vx: Math.cos(a) * v, vy: Math.sin(a) * v, keep: 0.3, rot: a, vr: still ? 0 : 2.2, size: r * this.r(0.4, 0.6), alpha: 0.85, fadeIn: 0.05, fadeOut: 0.6, life: 1.1, comp: 'lighter', reveal: 0.3, delay: after + i * 0.08 }, true);
+      const cx = x + Math.cos(a) * r * 0.42;
+      const cy = y + Math.sin(a) * r * 0.42 * ry;
+      const rOut = r * this.r(0.2, 0.26);
+      const drift = still ? 0 : this.r(16, 28);
+      const k = Math.max(14, Math.round(rOut / 2.3));
+      this.spiralChain(cx, cy, rOut, rOut * 0.14, a + Math.PI, 1.35, i % 2 ? 1 : -1, k, {
+        kinds: ['thin', 'dry'],
+        colour: (j) => (j % 3 === 2 ? ink.glint : i % 2 ? ink.main : ink.second),
+        size: [rOut * 0.42, rOut * 0.54],
+        dur: 0.55,
+        delay: after + i * 0.1,
+        hold: 0.5,
+        fadeOut: 0.55,
+        alpha: 0.95,
+        comp: 'lighter',
+        jitter: 0.6,
+        turn: 0.05,
+        vx: Math.cos(a) * drift,
+        vy: Math.sin(a) * drift,
+      });
     }
-    const b = this.pick('burst', 'star');
-    if (b) this.add({ ...this.base(b, ink.glint), x, y, size: r * 0.55, grow: still ? 0 : 0.6, alpha: 1, fadeIn: 0.04, fadeOut: 0.45, life: 0.6, comp: 'lighter', delay: after }, true);
+    // the burst at the centre: short light strokes drawn outward from the middle one after another (no big sprite popping)
+    const nb = 8;
+    const b0 = this.r(0, Math.PI * 2);
+    for (let i = 0; i < nb; i++) {
+      const a = b0 + (i / nb) * Math.PI * 2;
+      const len = r * this.r(0.22, 0.32);
+      this.chain((u) => ({ x: x + Math.cos(a) * len * (0.25 + 0.75 * u), y: y + Math.sin(a) * len * (0.25 + 0.75 * u), a }), 2, {
+        kinds: ['thin', 'trail'],
+        colour: (j) => (j ? ink.second : ink.glint),
+        size: [len * 0.5, len * 0.62],
+        dur: 0.14,
+        delay: after + 0.06 + (i % 2) * 0.05,
+        hold: 0.22,
+        fadeOut: 0.4,
+        alpha: 0.95,
+        comp: 'lighter',
+        turn: 0.03,
+      });
+    }
     this.glitterIn(x, y, 10, ink.glint, r, after);
   }
 
@@ -502,8 +561,10 @@ export class BrushField {
       this.lastTrail = last;
       return;
     }
-    const f = this.pick('spiral', 'trail');
-    if (f) this.add({ ...this.base(f, this.rnd() < 0.5 ? ink.main : ink.second), x, y, rot: this.r(0, Math.PI * 2), vr: this.r(-2, 2), size: size * this.r(0.7, 1.1), alpha: 0.8, fadeIn: 0.05, fadeOut: 0.5, life: 0.7, comp: 'lighter', reveal: 0.2 });
+    // client 2026-12-13 (5): a small curl painted from its outer tip inward (a short chain), never one spiral sprite popping in
+    const rOut = size * this.r(0.28, 0.38);
+    const c = this.rnd() < 0.5 ? ink.main : ink.second;
+    this.spiralChain(x, y, rOut, rOut * 0.2, this.r(0, Math.PI * 2), 0.9, this.rnd() < 0.5 ? 1 : -1, 5, { kinds: ['thin', 'trail'], colour: () => c, size: [rOut * 0.6, rOut * 0.75], dur: 0.22, hold: 0.18, fadeOut: 0.4, alpha: 0.8, comp: 'lighter', turn: 0.05 });
     const g = this.pick('glitter');
     if (g) this.add({ ...this.base(g, ink.glint), x: x + this.r(-10, 10), y: y + this.r(-10, 10), vy: this.r(10, 40), size: this.r(5, 10), alpha: 1, fadeOut: 0.4, life: 0.7, comp: 'lighter', twinkle: 6 });
   }

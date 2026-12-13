@@ -9,6 +9,7 @@
  * the traced circle and the wipe in slow motion (?slow=0.35) for a close look at their heads.
  * ?demo=1 plays them one after another (for the recording). /lab/brush
  * client 2026-12-13 (4): big effects and the wipe are made of MANY small strokes (Van Gogh-like) — never one sprite stretched.
+ * ?spiral=1 plays the glyph circle's spirals (painted from the outer tip) normal and slow, and the curling trail.
  * ?wipe=1 plays the new paint-over wipe (canyon → Moon temple and back), the descent and the glyph circle, then slow close-ups.
  * ?fps=1 counts frames into window.__brushFps (for the throttled performance check); ?noswap=1 keeps the scene.
  */
@@ -138,6 +139,26 @@ export default function Page() {
       [2800, 'スロー：筆でぬりかえ', () => (setSlow(0.35), setSweep((n) => n + 1))],
       [6200, 'スロー：魔法陣', () => mood('magic.cast', 0.5, 0.45, 160)],
       [5600, '', () => undefined],
+    ];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    let t = 0;
+    for (const [wait, name, fn] of steps) {
+      t += wait;
+      timers.push(setTimeout(() => (setLabel(name), fn()), t));
+    }
+    return () => timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // ?spiral=1 (client 2026-12-13 (5)): the spirals painted from their outer tips curling inward — the circle normal speed,
+  // then the curling ムーフォー trail, then the circle in slow motion (for the recording)
+  useEffect(() => {
+    if (!new URLSearchParams(location.search).has('spiral')) return;
+    const steps: [number, string, () => void][] = [
+      [600, '魔法的：詠唱（渦は先っぽから描かれて、先っぽから消える）', () => mood('magic.cast', 0.5, 0.45, 170)],
+      [4200, '魔法的：渦の跡（小さな渦を先っぽから描く）', () => (setSpiral(true), setMover(true))],
+      [3600, 'スロー：魔法陣と渦', () => (setMover(false), setSlow(0.3), mood('magic.cast', 0.5, 0.45, 190))],
+      [8600, '', () => undefined],
     ];
     const timers: ReturnType<typeof setTimeout>[] = [];
     let t = 0;
