@@ -1,0 +1,88 @@
+# 火星の旅: the neon course — round notes (2026-12-13)
+
+Checked at phone size (390×844) on `/lab/mars-trip?marsfilm=1`, judged as a 15–20 year old would.
+
+## ムーフォー: how to draw them (client's 4 options)
+
+Built side by side on the real course (`/lab/mufo-compare`, dusk s3 and night s6):
+
+- (a) the 2D as it is: the most vivid, but only the painted cast have one; a member gets an empty saucer with a flat chibi pasted on.
+- (b) 2D plus painted shading (cast shadow, AO, rim): only a little better than (a), and the AO made the colours muddy.
+- (c) the client's idea: a 3D UFO (Hunyuan 3D from a painted dome-less body) with a glass dome made in code
+  (fresnel edge, a highlight that sweeps over, a faint tint), and the member's own 2D chibi inside as a billboard
+  that always faces the camera. It reads as "my person in a UFO", for anyone.
+- (d) (c) plus the painting's grain on it and a thin rim of the scene's light: the 3D sits in the painted world.
+
+Chosen: **(d)**. Tweaks after the first look: chibi 2.0R → 2.6R tall (the face was too small), glass nearly clear
+in the middle (0.12 → 0.03 alpha), member colour on the body 0.22 → 0.34.
+
+## Round 1
+
+- The domes work: three members, faces readable behind the glass.
+- The ムーフォー read small at 390 wide (a face is ~25 px).
+- A magenta brush stroke floating in the sky looked like a smudge, not a neon sign going by.
+- Beige streaks in the air looked like dust.
+- The background is a still poster (the clips were still being made).
+
+Fixes: dome icons 30vw → 38vw; chibi 2.6R; the neon light now runs along the floor's rails, from the vanishing
+point (moved to 0.42 of the height, where the road meets the sky) toward the bottom corners, as short thin dashes.
+
+## Round 2
+
+- Bigger domes read well: hair, face and colour of each member are clear; the glass sweep catches the eye.
+- At 38vw the side ムーフォー overlap the middle one.
+- The rail dashes are now in the right place, but too thick: they look like paint blots on the road.
+
+Fixes: dome icons 34vw; rail dashes thinner (5/6 px) and quicker (0.4 s).
+
+## The course clips and the even speed
+
+The Seedance run stopped at its 60-minute limit with 5 of the 7 clips made (n3 → n4 failed, n7 → n8 was still being made).
+To stay under the ¥3,000 hard stop (and its unknowns: one cancelled run may have been charged) no more clips were bought.
+The course is now 6 clips in two chains, with the one missing join turned into a chapter change:
+
+- chain A: n0 → n1 → n2 → n3 (dusk, outskirts to the gateway)
+- a brush paint-over (deep violet): the turn into the night city
+- chain B: n4 → n5 → n6 → n7 (blue hour to night, canyon, the weave, under the bridge, the approach)
+- the plaza (n8, the night repaint) as the painted arrival: it fades in under the falling light and glides in,
+  then the paint-over goes back to the outskirts
+
+Speed: forward speed measured per frame as the median radial optical flow / distance from the vanishing point,
+smoothed over 0.5 s; each chain was retimed (flow-drawn in-betweens) so equal time = equal travel, and played 1.25×
+longer, so the 6 clips are 60 s together (10.1 / 13.6 / 6.3 / 11.6 / 9.3 / 9.1 s). The clips join frame-exactly (each
+starts on the last frame of the one before).
+
+| chain | variation before (cv) | after (cv) |
+|---|---|---|
+| A (dusk) | 0.58 | 0.12 |
+| B (night) | 0.30 | 0.05 |
+
+![speed before and after](speed-before-after.png)
+
+(The night chain measures lower in absolute numbers because dark frames give the flow less to hold on to. That is
+why each chain is evened on its own and the two meet at the paint-over.)
+
+## Round 3 (the real clips)
+
+- The flight now really goes somewhere: the outskirts, the gateway arch, the paint-over, the canyon of towers, the
+  bridge, the approach. It looks like one camera move and no longer slows down at the end of each clip.
+- The plaza never showed: the arrival picture restarted its fade-in on every render (an inline ref), so it stayed
+  invisible. Fixed: it is now a small component that animates once.
+- At night the ムーフォー get lost against the busy neon walls. Fixed: a thin dark halo inside the rim light.
+- The violet paint-over at the cut reads as "time passes", which is right for dusk → night.
+
+## Round 4
+
+- The plaza now arrives: the night plaza fades in under the falling light, the rays and the aurora, glides in for
+  four seconds, and the violet paint-over takes us back to the red outskirts. A clear "we made it" beat.
+- The wall-facing stretches of the night chain (the camera turns toward a tower face for a few seconds in n5 → n7)
+  are in the clips themselves; fixing them needs new clips, so they stay for now (noted for a later video budget).
+- The neon dashes during the plaza look like confetti, which suits the arrival.
+
+## Round 5 (smoothness and the gentle mode)
+
+- Frame rate at phone size in the test browser (software drawing, so slower than a real phone): 27 fps with three
+  3D ムーフォー, the worst frame 217 ms. The ムーフォー now redraw at most 30 times a second: 28 fps, worst 133 ms.
+- Reduced motion (or a failed 3D start): the flat ムーフォー come back, no 3D, no brush effects, and the course still
+  plays: checked.
+- A hangar that already holds 3 starts the course part-way (clip 1 of 6), so the 8th pick lands near the plaza.

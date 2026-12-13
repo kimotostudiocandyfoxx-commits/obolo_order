@@ -1,6 +1,6 @@
 import { TRIP_CHAPTER_PICKS, TRIP_LANE_PLACE, type HomePlanet, type HomeWork, type TripLane } from '@obolo/shared';
 import { getApi } from '@/lib/api';
-import { MARS_COLOURS } from '@obolo/shared';
+import { GACHA_PALETTE, MARS_COLOURS } from '@obolo/shared';
 import { MARS_CAST_COLOURS, marsColourOfWork, marsRiderPicture } from './marsRoom';
 import { MARS_LOOP_GRADE } from './marsFilm';
 
@@ -21,8 +21,32 @@ export interface TripChapter {
   rim: string;
   glow: string;
 }
+/**
+ * client 2026-12-13 (neon course): one long flight instead of chapter loops — clips played back to back, each ending on
+ * the very frame the next begins with (design/style-ac/trip/course.md, method A), so the swap is invisible. A pick no
+ * longer changes the place: the course moves on by itself at one speed, about one clip per pick (TRIP pick ≈ 7.6 s).
+ */
+export interface TripCourseSeg {
+  src: string;
+  poster: string;
+  /** the light of this stretch on what flies (rim, glow) and its neon (signs passing at the sides) */
+  rim: string;
+  glow: string;
+  neon: readonly string[];
+  /** after dark: stars, stronger neon */
+  night?: boolean;
+  /** reached by a brush paint-over, not flown into (the clip before it does not end where this one starts) */
+  cut?: boolean;
+}
+export interface TripCourse {
+  segs: readonly TripCourseSeg[];
+  /** the place at the end (the plaza): reached, it is the arrival — then back to the start under a brush paint-over */
+  arrival: string;
+}
 export interface TripPlanet {
   planet: HomePlanet;
+  /** the neon course (Mars): when set, it replaces the chapter loops */
+  course?: TripCourse;
   /**
    * client 2026-12-13 — how what you take is had:
    *  - 'harvest' (films, radio, anything long): kept into the trip's TRIP_SLOTS slots (Mars: a hangar of 8 ムーフォー),
@@ -44,6 +68,11 @@ export interface TripPlanet {
    * face, sits on its seat); null: the icon already shows them (a painted one), or nobody to show
    */
   iconRider?: (w: HomeWork) => string | null;
+  /**
+   * client 2026-12-13 (ムーフォー (d)): the icon as a real 3D UFO (glb) with a glass dome, the member's own 2D chibi
+   * sitting inside; chibi null → the flat icon is used for that one. tint: their colour on the body.
+   */
+  dome?: { glb: string; chibi: (w: HomeWork) => string | null; tint: (w: HomeWork) => string | null };
   colour: (w: HomeWork) => string;
   /** brush colours: the frame, its shadow, the trail */
   ink: { frame: string; deep: string; trail: string; paper: string };
@@ -71,6 +100,30 @@ const MARS_TRIP_CHAPTERS: readonly TripChapter[] = [
   rim: MARS_LOOP_GRADE[c.grade as 'low'].rim,
   glow: MARS_LOOP_GRADE[c.grade as 'low'].glow,
 }));
+/**
+ * Mars' neon course (client 2026-12-13): the red-earth outskirts at dusk to the plaza at night, made as 6 clips of one
+ * flight, each 10 s at one even speed (design/style-ac/trip/tools/course_build.py). n3 → n4 (the turn into the night
+ * city) is a brush paint-over, the plaza (n8) the painted arrival.
+ */
+const NEON = { magenta: '#ff4fd8', cyan: '#4fe8ff', gold: '#ffc46b', violet: '#a56bff' } as const;
+const MARS_COURSE_SEGS: readonly TripCourseSeg[] = [
+  { rim: '#ffb46b', glow: '#ff9a4c', neon: [NEON.cyan, NEON.magenta] },
+  { rim: '#ffc46b', glow: '#ff7a6c', neon: [NEON.magenta, NEON.cyan, NEON.gold] },
+  { rim: '#ffc46b', glow: '#e86cff', neon: [NEON.cyan, NEON.magenta, NEON.gold] },
+  { rim: '#ffd08a', glow: '#b06cff', neon: [NEON.magenta, NEON.cyan, NEON.violet], cut: true },
+  { rim: '#9fe8ff', glow: '#6c7cff', neon: [NEON.cyan, NEON.magenta, NEON.violet], night: true },
+  { rim: '#ffe6a6', glow: '#ff6ce0', neon: [NEON.gold, NEON.magenta, NEON.cyan], night: true },
+].map((c, i) => ({ ...c, src: `${TRIP_MARS_DIR}/course/s${i}.mp4`, poster: `${TRIP_MARS_DIR}/course/s${i}.webp` }));
+export const MARS_COURSE: TripCourse = { segs: MARS_COURSE_SEGS, arrival: `${TRIP_MARS_DIR}/course/arrival.webp` };
+
+/**
+ * where a trip starts on the course: a hangar already holding n of TRIP_SLOTS starts that far along, so the last pick
+ * comes about when the plaza does (8 picks ≈ 60 s ≈ the 6 clips)
+ */
+export const courseStart = (kept: number, segs: number, slots = 8) => Math.max(0, Math.min(segs - 1, Math.floor((kept * segs) / slots)));
+
+const colourHex = (id: string): string | null => GACHA_PALETTE.find((c) => c.id === id)?.hex ?? null;
+
 const castOf = (w: HomeWork): string | null => {
   const u = marsRiderPicture(w.author.id, w);
   const m = /\/cast-([a-z]+)\.webp$/.exec(u);
@@ -91,9 +144,19 @@ export const TRIP_PLANETS: Partial<Record<HomePlanet, TripPlanet>> = {
     slotName: '格納庫',
     iconName: 'ムーフォー',
     chapters: MARS_TRIP_CHAPTERS,
+    course: MARS_COURSE,
     // client 2026-12-13 (round 2): one constant speed — a new place comes by the ink bloom, never a climb at another speed
     icon: marsMufo,
     iconRider: (w) => (castOf(w) ? null : (w.author.chibi ?? w.author.pic ?? null)),
+    dome: {
+      glb: `${TRIP_MARS_DIR}/mufo/dome-ufo.glb`,
+      // a cut-out chibi only (a square face photo would show its square behind the glass)
+      chibi: (w) => {
+        const cast = castOf(w);
+        return cast ? `/planets/sample/chibi-${cast}.webp` : (w.author.chibi ?? null);
+      },
+      tint: (w) => colourHex(marsColourOfWork(w.author.id, w)),
+    },
     colour: (w) => marsColourOfWork(w.author.id, w),
     ink: { frame: '#f2c879', deep: '#5a1a10', trail: '#ffb36b', paper: '#2a0d0a' },
     rate: 1,

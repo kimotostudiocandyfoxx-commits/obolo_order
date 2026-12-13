@@ -6,13 +6,16 @@ import { getApi } from '@/lib/api';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
-import { chapterOf, isStoredWork, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, type TripPlanet } from '@/lib/player/trip';
+import { chapterOf, courseStart, isStoredWork, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, type TripPlanet, type TripCourseSeg } from '@/lib/player/trip';
+import { BrushLayer, BrushSweep, useBrush } from '../../brush';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
 import { MAGIC_SERIF } from '../controls';
 import { BuyButton, Mark8, PouchSheet, usePouch } from '../../pouch/Pouch';
 import { filmCue, lessMotion } from '../MarsFilm';
+import { loadMufoDome, MUFO_DOME_H, MUFO_DOME_W, type MufoDome } from '../mufoDome';
+import type { LoopGrade } from '@/lib/player/marsFilm';
 
 /**
  * 旅 (client 2026-12-13) — the trip every planet shares (lib/player/trip.ts; design/style-ac/trip/notes.md). You go
@@ -124,6 +127,127 @@ export function PlanetTrip({
   const keptN = useRef(0);
   keptN.current = kept.length;
   const [chapter, setChapter] = useState(0);
+  // the neon course (client 2026-12-13): where on the long flight we are, and the paint-over back to the start
+  const course = cfg.course ?? null;
+  const [seg, setSeg] = useState(0);
+  const [courseOn, setCourseOn] = useState(false);
+  const [sweep, setSweep] = useState(0);
+  const brush = useBrush();
+  const box = useRef<HTMLDivElement | null>(null);
+  const courseSeg: TripCourseSeg | null = course ? course.segs[seg] : null;
+  const segRef = useRef(seg);
+  segRef.current = seg;
+  // ムーフォー (d): one shared 3D renderer for the trio (a WebGL failure or less motion: the flat icons stay)
+  const [dome, setDome] = useState<MufoDome | null>(null);
+  const domeSrc = cfg.dome?.glb ?? null;
+  useEffect(() => {
+    if (!domeSrc || less) return;
+    let live = true;
+    let d: MufoDome | null = null;
+    void loadMufoDome(domeSrc)
+      .then((x) => {
+        d = x;
+        if (live) setDome(x);
+        else x.dispose();
+      })
+      .catch(() => undefined);
+    return () => {
+      live = false;
+      d?.dispose();
+      setDome(null);
+    };
+  }, [domeSrc, less]);
+  const domeGrade = useMemo<LoopGrade>(
+    () => (courseSeg?.night ? { shade: '#2a2a5a', shadeK: 0.26, rim: courseSeg.rim, glow: courseSeg.glow, streak: '190,230,255' } : { shade: '#8c6a58', shadeK: 0.18, rim: courseSeg?.rim ?? '#fff0d6', glow: courseSeg?.glow ?? '#ffc98e', streak: '255,234,204' }),
+    [courseSeg?.night, courseSeg?.rim, courseSeg?.glow],
+  );
+  const size = () => {
+    const r = box.current?.getBoundingClientRect();
+    return { w: r?.width ?? 390, h: r?.height ?? 844 };
+  };
+  // the arrival (the 8th pick, or the plaza reached): light descends on the plaza, rays fan, gold glitter
+  const finale = useCallback(() => {
+    if (!course || less) return;
+    const { w, h } = size();
+    brush.preset('divine.descend', w / 2, h * 0.34, Math.min(w, 560) * 0.85);
+    setTimeout(() => brush.preset('light.ray', w / 2, h * 0.3, Math.min(w, 560) * 0.7), 380);
+    setTimeout(() => brush.glitter(w / 2, h * 0.42, 40), 700);
+    setTimeout(() => brush.preset('aurora.ribbon', w / 2, h * 0.18, Math.min(w, 560) * 0.9), 900);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, less]);
+  // a clip ended: the next one goes on (its first frame is this one's last); the plaza reached: the arrival, then the
+  // paint-over back to the outskirts
+  const [arrived, setArrived] = useState(false);
+  const sweepTo = useRef(0);
+  const courseNext = useCallback(() => {
+    if (!course) return;
+    const i = segRef.current;
+    if (i + 1 < course.segs.length) {
+      // a cut in the course (the turn into the night city): painted over, and the next stretch is under the paint
+      if (course.segs[i + 1].cut && !less) {
+        sweepTo.current = i + 1;
+        return setSweep((n) => n + 1);
+      }
+      return setSeg(i + 1);
+    }
+    // the plaza: the painted arrival, the light coming down on it, then the paint-over back to the outskirts
+    setArrived(true);
+    finale();
+    sweepTo.current = 0;
+    setTimeout(() => setSweep((n) => n + 1), less ? 200 : 4200);
+  }, [course, finale, less]);
+  const courseRestart = useCallback(() => {
+    setArrived(false);
+    setSeg(sweepTo.current);
+  }, []);
+  // how far the wide course may slide for a lane (60 % of the room on each side)
+  const [coursePan, setCoursePan] = useState(0);
+  useEffect(() => {
+    if (!course) return;
+    const fit = () => {
+      const { w, h } = size();
+      setCoursePan(Math.max(0, (h * 0.75 - w) / 2) * 0.6);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course]);
+  // speed strokes rushing from the vanishing point, neon passing at the sides, stars after dark (all steady, one speed)
+  const flying = courseOn && !paused && (phase === 'fly' || phase === 'take' || phase === 'open' || phase === 'load');
+  useEffect(() => {
+    if (!course || less || !flying) {
+      brush.streaks(null);
+      return;
+    }
+    const { w, h } = size();
+    brush.streaks({ vanish: { x: w / 2, y: h * COURSE_VANISH }, rate: courseSeg?.night ? 7 : 5 });
+    return () => brush.streaks(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, less, flying, courseSeg?.night]);
+  useEffect(() => {
+    if (!course || less || !flying || !courseSeg) return;
+    let k = 0;
+    const tick = () => {
+      const { w, h } = size();
+      const cx = w / 2;
+      const cy = h * COURSE_VANISH;
+      // round 1: a floating stroke in the sky read as a smudge — the light now shoots out ALONG the floor's neon rails
+      // (vanishing point → the bottom corners), a short thin dash that rushes toward you like the rail light passing
+      const side = k % 2 ? 1 : -1;
+      const a = 0.12 + ((k * 0.37) % 1) * 0.3;
+      const b = a + 0.32;
+      const ex = cx + side * w * 0.62;
+      const ey = h * 0.86;
+      const c = courseSeg.neon[k % courseSeg.neon.length];
+      brush.stroke(cx + (ex - cx) * a, cy + (ey - cy) * a, cx + (ex - cx) * b, cy + (ey - cy) * b, { colour: c, width: courseSeg.night ? 6 : 5, seconds: 0.4, glints: true });
+      if (courseSeg.night && k % 3 === 0) brush.preset('star.sparkle', w * (0.15 + ((k * 0.61) % 0.7)), h * (0.06 + ((k * 0.29) % 0.16)), 60);
+      k++;
+    };
+    const id = setInterval(tick, courseSeg.night ? 900 : 1300);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, less, flying, seg]);
   const [moveSrc, setMoveSrc] = useState<string | null>(null);
   const [wipe, setWipe] = useState<number | null>(null);
   const [keepLeft, setKeepLeft] = useState(1);
@@ -200,6 +324,10 @@ export function PlanetTrip({
     for (const l of TRIP_LANES) if (t[l]) seen.current.add(t[l]!.id);
     setTrio(t);
     setPhase('fly');
+    setCourseOn((on) => {
+      if (!on && course) setSeg(courseStart(keptN.current, course.segs.length));
+      return true;
+    });
   }, [load, harvest]);
 
   useEffect(() => {
@@ -238,6 +366,8 @@ export function PlanetTrip({
         const a = trioAt(l, p, now / 380 + TRIP_LANES.indexOf(l) * 2);
         el.style.transform = `translate(-50%, -50%) translate(${a.x * 100}vw, ${a.y * 100}vh) scale(${a.s})`;
         el.style.opacity = String(a.o);
+        // depth: far off they sit soft in the haze, sharp as they come close (the course is a painting with depth)
+        if (course && !less) el.style.filter = a.s < 0.75 ? `blur(${((0.75 - a.s) * 4).toFixed(2)}px)` : '';
         el.dataset.near = l === laneRef.current ? '1' : '0';
       }
       if (p >= 1) {
@@ -248,7 +378,7 @@ export function PlanetTrip({
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [phase, T.approach]);
+  }, [phase, T.approach, course, less]);
 
   // ═══ arrived: yours is the one in your lane (a lane with none: the nearest one there is) ═══
   useEffect(() => {
@@ -260,6 +390,12 @@ export function PlanetTrip({
     playSample('pickup');
     buzz('land');
     bloom(50 + laneX(at) * 100, 62, cfg.ink.trail, true);
+    if (course && !less && box.current) {
+      const r = box.current.getBoundingClientRect();
+      const x = r.width * (0.5 + laneX(at));
+      brush.bloom(x, r.height * 0.62, Math.min(r.width, 520) * 0.5, courseSeg?.glow);
+      brush.glitter(x, r.height * 0.6, 18);
+    }
     setTaken({ w, lane: at });
     const t = setTimeout(() => setPhase('open'), less ? 120 : 620);
     return () => clearTimeout(t);
@@ -312,11 +448,12 @@ export function PlanetTrip({
         // 「格納庫がいっぱい」 a moment, then the harvest
         filmCue('climax');
         setPhase('full');
+        finale();
         setTimeout(() => setPhase((p) => (p === 'full' ? 'harvest' : p)), less ? 400 : 1800);
         return;
       }
       const next = chapterOf(n, cfg.chapters.length);
-      if (next !== chapter) {
+      if (!course && next !== chapter) {
         // a new place: the climb (the reward) when the planet has one between these two, else a brush wipe
         filmCue('climax');
         const src = less ? null : (cfg.move?.(chapter, next) ?? null);
@@ -334,7 +471,7 @@ export function PlanetTrip({
       }
       void dealTrio();
     },
-    [taken, kept, picks, chapter, cfg, less, onTheater, dealTrio, T.wipe, harvest, setKept],
+    [taken, kept, picks, chapter, cfg, less, onTheater, dealTrio, T.wipe, harvest, setKept, course, finale],
   );
 
   // the keep countdown (held while paused)
@@ -414,17 +551,29 @@ export function PlanetTrip({
   const [drag, setDrag] = useState(0);
   const dragFrom = useRef<number | null>(null);
 
-  const ch = cfg.chapters[chapter];
+  const chapterLight = cfg.chapters[chapter];
+  const ch = courseSeg ? { ...chapterLight, rim: courseSeg.rim, glow: courseSeg.glow } : chapterLight;
   const pan = -laneX(lane) * 22; // % of the wide loop
   const shownPanel = phase === 'open' && taken;
   const { ink } = cfg;
 
   return (
-    <div className="absolute inset-0 overflow-hidden" style={{ overflow: 'clip' }} onPointerDown={onDown} onPointerUp={onUp} data-testid="planet-trip" data-phase={phase} data-lane={lane} data-chapter={ch.id}>
+    <div ref={box} className="absolute inset-0 overflow-hidden" style={{ overflow: 'clip' }} onPointerDown={onDown} onPointerUp={onUp} data-testid="planet-trip" data-phase={phase} data-lane={lane} data-chapter={ch.id} data-seg={course ? seg : undefined}>
       <BrushDefs />
       {/* ═══ the place: one loop per chapter, wider than the screen, panned for a lane change ═══ */}
+      {course && (
+        // the course is wider than the phone (3:4): a lane change slides the window over it, eased, the flight unchanged
+        <div
+          className="absolute inset-y-0 left-1/2 h-full transition-transform ease-[cubic-bezier(.3,.7,.2,1)]"
+          style={{ aspectRatio: '3 / 4', minWidth: '100%', transform: `translateX(calc(-50% + ${(-laneX(lane) / 0.3) * coursePan}px))`, transitionDuration: less ? '200ms' : '1100ms' }}
+          data-testid="trip-course-window"
+        >
+          <CoursePlayer segs={course.segs} index={seg} started={courseOn} paused={paused} rate={tripRate(cfg.rate, less)} onEnded={courseNext} />
+          {arrived && <ArrivalStill src={course.arrival} />}
+        </div>
+      )}
       <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }}>
-        {cfg.chapters.map((c, i) => (
+        {course ? null : cfg.chapters.map((c, i) => (
           <ChapterLoop key={c.id} src={c.loop} poster={c.poster} on={i === chapter || i === wipe} top={i === wipe} rate={tripRate(cfg.rate, less)} paused={paused} wipeMs={T.wipe} />
         ))}
         {moveSrc && (
@@ -458,6 +607,12 @@ export function PlanetTrip({
       <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 85% 70% at 50% 40%, transparent 45%, ${ink.paper}d9 100%), linear-gradient(180deg, transparent 55%, ${ink.deep}66)`, mixBlendMode: 'multiply', zIndex: 1 }} />
       <div className="pointer-events-none absolute inset-0 transition-[background] duration-1000" style={{ background: `radial-gradient(ellipse 60% 30% at 50% 36%, ${ch.glow}55, transparent 70%)`, mixBlendMode: 'screen', zIndex: 1 }} />
       <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: CANVAS, backgroundSize: '320px 320px', mixBlendMode: 'overlay', opacity: 0.22, zIndex: 6 }} aria-hidden />
+      {course && (
+        <>
+          <BrushLayer ref={brush.ref} planet="mars" zIndex={3} />
+          {sweep > 0 && <BrushSweep run={sweep} planet="mars" colour={courseSeg?.night || sweepTo.current > 0 ? '#1b1450' : undefined} onCovered={courseRestart} zIndex={8} />}
+        </>
+      )}
       {/* near paint motes rush past, shifted more than the far (parallax on a lane change) */}
       {!less && <Motes colour={ch.rim} trail={ink.trail} shift={-laneX(lane) * 60} speed={spdRef} />}
       {blooms.map((b) => (
@@ -480,7 +635,8 @@ export function PlanetTrip({
               }}
               className="absolute left-1/2 top-0 cursor-pointer"
               style={{
-                width: 'min(30vw, 190px)',
+                // the 3D dome ones draw a wider canvas (the saucer plus the air around it): a little bigger to match
+                width: dome && cfg.dome?.chibi(w) ? 'min(34vw, 220px)' : 'min(30vw, 190px)',
                 transition: mine || passing ? `transform ${less ? 120 : 600}ms cubic-bezier(.5,0,.6,1), opacity ${less ? 120 : 600}ms` : undefined,
                 ...(mine ? { transform: `translate(-50%, -50%) translate(${laneX(lane) * 100}vw, 82vh) scale(0.5)`, opacity: 0 } : {}),
                 ...(passing ? { transform: `translate(-50%, -50%) translate(${laneX(l) * 230}vw, 70vh) scale(1.5)`, opacity: 0, filter: 'blur(3px)' } : {}),
@@ -494,7 +650,7 @@ export function PlanetTrip({
               data-testid={`trip-icon-${l}`}
               data-work={w.id}
             >
-              <TripIcon w={w} lane={l} cfg={cfg} rim={ch.rim} glow={ch.glow} near={l === lane} paid={forSale(w)} less={less} />
+              <TripIcon w={w} lane={l} cfg={cfg} rim={ch.rim} glow={ch.glow} near={l === lane} paid={forSale(w)} less={less} dome={dome} grade={domeGrade} />
             </div>
           );
         })}
@@ -709,6 +865,56 @@ export function PlanetTrip({
 }
 
 /**
+ * the neon course (client 2026-12-13): its clips back to back. Every clip ends on the very frame the next begins with, so
+ * the next is preloaded and paused at 0, starts when this one ends, and is shown only once it really plays — the old one's
+ * last frame stays on screen until then (no black, no jump). The painted poster is under the first one shown.
+ */
+function CoursePlayer({ segs, index, started, paused, rate, onEnded }: { segs: readonly TripCourseSeg[]; index: number; started: boolean; paused: boolean; rate: number; onEnded: () => void }) {
+  const els = useRef<(HTMLVideoElement | null)[]>([]);
+  const [shown, setShown] = useState(index);
+  const ended = useRef(onEnded);
+  ended.current = onEnded;
+  useEffect(() => {
+    const el = els.current[index];
+    if (!el) return;
+    el.playbackRate = rate;
+    if (!started || paused) return void el.pause();
+    if (el.ended || (index !== shown && el.currentTime > 0.05)) el.currentTime = 0;
+    void el.play().catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, started, paused, rate]);
+  // before the trip starts (and on a jump to a start part-way along) the picture is simply where we start
+  useEffect(() => {
+    if (!started) setShown(index);
+  }, [started, index]);
+  const near = (i: number) => i === index || i === shown || i === (index + 1) % segs.length;
+  return (
+    <div className="absolute inset-0" data-testid="trip-course" data-seg={index}>
+      <img src={segs[shown]?.poster} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
+      {segs.map((sg, i) =>
+        near(i) ? (
+          <video
+            key={sg.src}
+            ref={(v) => {
+              els.current[i] = v;
+            }}
+            className="absolute inset-0 h-full w-full object-cover"
+            src={sg.src}
+            muted
+            playsInline
+            preload="auto"
+            onPlaying={() => i === index && setShown(i)}
+            onEnded={() => i === index && ended.current()}
+            style={{ opacity: i === shown || (i === index && shown === index) ? 1 : 0, zIndex: i === index ? 2 : i === shown ? 1 : 0 }}
+            data-testid="trip-course-clip"
+          />
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+/**
  * one chapter's loop: playing while shown; a chapter coming in over the old one is revealed by a brush mask. Poster first
  * (round 2): the painted still is always under it, and the video shows only once it really plays — never a black frame.
  */
@@ -801,9 +1007,10 @@ function LaneHint({ ink, glow, onDone }: { ink: TripPlanet['ink']; glow: string;
  * one of the trio: the maker's planet icon (Mars: their ムーフォー; an empty one of their colour carries their chibi on the
  * seat), a painted light trail streaming back to where it came from, its lane mark
  */
-function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; rim: string; glow: string; near: boolean; /** ポーチ: for sale (the gold 8, from the start) */ paid?: boolean; less?: boolean }) {
+function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false, dome = null, grade }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; rim: string; glow: string; near: boolean; /** ポーチ: for sale (the gold 8, from the start) */ paid?: boolean; less?: boolean; dome?: MufoDome | null; grade?: LoopGrade }) {
   const colour = cfg.colour(w);
   const rider = cfg.iconRider?.(w) ?? null;
+  const chibi = dome && grade && cfg.dome ? cfg.dome.chibi(w) : null;
   // the trail points back up toward the vanishing point: straight up for the centre lane, leaning in for the sides
   const tilt = -laneX(lane) * 70;
   return (
@@ -823,16 +1030,82 @@ function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false }:
         </svg>
       )}
       <div className="pointer-events-none absolute inset-[4%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}55, transparent 62%)`, filter: 'blur(8px)' }} />
+      {chibi && dome && grade ? (
+        <DomeMufo dome={dome} chibi={chibi} tint={cfg.dome!.tint(w)} grade={grade} lane={lane} near={near} alt={`${w.author.name}の${cfg.iconName}`} />
+      ) : (
       <div className="relative">
         <img src={cfg.icon(w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(colour))} alt={`${w.author.name}の${cfg.iconName}`} className="relative w-full" draggable={false} style={{ filter: `drop-shadow(0 -1px 0 ${rim}aa) drop-shadow(0 0 ${near ? 16 : 7}px ${near ? rim : glow}99)` }} />
         {rider && (
           <img src={rider} alt="" className="absolute left-1/2 top-[2%] w-[46%] -translate-x-1/2 rounded-[40%] object-contain" draggable={false} style={{ filter: `drop-shadow(0 0 4px ${rim}aa)` }} />
         )}
       </div>
+      )}
       <span className="trip-mark absolute left-1/2 top-full mt-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] tracking-[0.14em] opacity-80 transition-all duration-300" style={{ transform: 'translateX(-50%)', fontFamily: MAGIC_SERIF, color: '#fff6e6', background: `${cfg.ink.deep}d9`, boxShadow: near ? `0 0 0 1px ${cfg.ink.frame}aa, 0 0 12px ${rim}88` : `0 0 0 1px ${cfg.ink.frame}44`, textShadow: '0 1px 2px rgba(0,0,0,.7)' }}>
         {TRIP_LANE_LABEL[lane]}
       </span>
       {paid && <Mark8 size={24} className="absolute right-[6%] top-[4%]" style={{ filter: `drop-shadow(0 0 6px ${glow})` }} />}
+    </div>
+  );
+}
+
+/** where the course's road meets the sky (fraction of the height, the window's crop of a 3:4 clip) */
+const COURSE_VANISH = 0.42;
+
+/** the plaza (the painted arrival): it comes in under the light and the camera keeps gliding in a little */
+function ArrivalStill({ src }: { src: string }) {
+  const r = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    // once (round 3: an inline ref re-ran this on every render, so the plaza never got past its first frame)
+    const a = r.current?.animate([{ opacity: 0, transform: 'scale(1.02)' }, { opacity: 1, transform: 'scale(1.06)', offset: 0.22 }, { opacity: 1, transform: 'scale(1.12)' }], { duration: 4600, easing: 'ease-out', fill: 'forwards' });
+    return () => a?.cancel();
+  }, []);
+  return <img ref={r} src={src} alt="" className="absolute inset-0 z-[3] h-full w-full object-cover opacity-0" draggable={false} data-testid="trip-arrival" />;
+}
+
+let grainPic: HTMLImageElement | null = null;
+/**
+ * ムーフォー (d): the 3D UFO with the glass dome and the member's chibi inside, drawn by the shared renderer into this
+ * icon's own canvas each frame, then the painting's canvas grain over it (source-atop) and a thin rim of the scene's
+ * light, so the 3D sits in the painted course. It turns toward the middle from the side lanes and sways as it flies.
+ */
+function DomeMufo({ dome, chibi, tint, grade, lane, near, alt }: { dome: MufoDome; chibi: string; tint: string | null; grade: LoopGrade; lane: TripLane; near: boolean; alt: string }) {
+  const c = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    if (!grainPic && typeof Image !== 'undefined') {
+      grainPic = new Image();
+      grainPic.src = '/brush/canvas.webp';
+    }
+    let raf = 0;
+    const t0 = performance.now();
+    const k = TRIP_LANES.indexOf(lane);
+    let drawn = 0;
+    const step = (now: number) => {
+      raf = requestAnimationFrame(step);
+      // round 5: three 3D draws and copies a frame cost a slow phone its smoothness — the sway is slow, 30 a second is plenty
+      if (now - drawn < 30) return;
+      drawn = now;
+      const t = (now - t0) / 1000 + k * 1.7;
+      const pic = dome.draw({ chibi, yaw: -laneX(lane) * 1.6 + Math.sin(t * 0.6) * 0.22, pitch: 0.3, bank: laneX(lane) * 0.5 + Math.sin(t * 0.9) * 0.07, grade, tint, far: 0, t });
+      const g = c.current?.getContext('2d');
+      if (g) {
+        g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, MUFO_DOME_W, MUFO_DOME_H);
+        g.drawImage(pic, 0, 0);
+        if (grainPic?.complete && grainPic.naturalWidth) {
+          g.globalCompositeOperation = 'source-atop';
+          g.globalAlpha = 0.22;
+          g.drawImage(grainPic, 0, 0, MUFO_DOME_W, MUFO_DOME_H);
+          g.globalAlpha = 1;
+          g.globalCompositeOperation = 'source-over';
+        }
+      }
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [dome, chibi, tint, grade, lane]);
+  return (
+    <div className="relative" style={{ filter: `drop-shadow(0 0 ${near ? 3 : 1.5}px ${grade.rim}) drop-shadow(0 0 5px rgba(8,4,24,.75)) drop-shadow(0 0 ${near ? 14 : 6}px ${grade.glow}88) drop-shadow(0 8px 12px rgba(10,4,30,.45))` }}>
+      <canvas ref={c} width={MUFO_DOME_W} height={MUFO_DOME_H} role="img" aria-label={alt} className="block w-full" data-testid="trip-dome" />
     </div>
   );
 }

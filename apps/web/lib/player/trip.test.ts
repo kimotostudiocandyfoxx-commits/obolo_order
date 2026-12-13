@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeWork } from '@obolo/shared';
-import { chapterOf, isStoredWork, laneX, marsMufo, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_PLANETS, tripRate, tripSpoken } from './trip';
+import { chapterOf, courseStart, isStoredWork, laneX, marsMufo, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_PLANETS, tripRate, tripSpoken } from './trip';
 
 const w = (over: Partial<HomeWork> = {}): HomeWork => ({ id: 'x', kind: 'planet_post', author: { id: 'a', name: 'あお' }, rel: 'stranger', text: '', url: null, flownAt: '2026-12-13T00:00:00Z', ...over });
 
@@ -54,5 +54,23 @@ describe('旅 template (client 2026-12-13)', () => {
     expect(tripRate(1, false)).toBe(1);
     expect(tripRate(1, true)).toBeLessThan(1);
     expect(TRIP_BANK_MAX).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('火星の neon course and the dome ムーフォー (client 2026-12-13)', () => {
+  it('a hangar holding n of 8 starts that far along the course, never past the last clip', () => {
+    expect(courseStart(0, 6)).toBe(0);
+    expect(courseStart(4, 6)).toBe(3);
+    expect(courseStart(7, 6)).toBe(5);
+    expect(courseStart(12, 6)).toBe(5);
+    expect(TRIP_PLANETS.mars!.course!.segs).toHaveLength(6);
+    expect(TRIP_PLANETS.mars!.course!.segs.filter((s) => s.cut)).toHaveLength(1);
+  });
+  it('the dome rides the member’s own cut-out chibi (the cast: their sample chibi); a face photo alone: the flat icon', () => {
+    const d = TRIP_PLANETS.mars!.dome!;
+    expect(d.chibi(w({ author: { id: 'k', name: 'キモリン', rider: { colour: 'yellow', url: '/planets/mars-rider/cast-kimorin.webp' } } }))).toBe('/planets/sample/chibi-kimorin.webp');
+    expect(d.chibi(w({ author: { id: 'a', name: 'あお', colour: 'sky', chibi: '/c.webp', rider: { colour: 'sky', url: null } } }))).toBe('/c.webp');
+    expect(d.chibi(w({ author: { id: 'b', name: 'そら', pic: '/face.jpg' } }))).toBeNull();
+    expect(d.tint(w({ author: { id: 'a', name: 'あお', colour: 'sky', rider: { colour: 'sky', url: null } } }))).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
 });
