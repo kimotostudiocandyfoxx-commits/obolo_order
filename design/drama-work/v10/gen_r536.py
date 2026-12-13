@@ -10,7 +10,9 @@ CITY, FOG, RIVER = R + 'p1-00-crossing.jpg', R + 'p1-05-14-city-fog.jpg', R + 'p
 NAG = ("THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - "
        "that moves like water. ")
 MAN = ("The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a "
-       "white shirt and dark tie, dark trousers, a black shoulder bag. ")
+       "white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. ")
+ME = R + 'intro2-05b-listen.jpg'   # the listener = the man who is swept away (identity reference for the later shots)
+SAME = "The man is the SAME man as in the FIRST reference image (same face, hair, clothes, earphones). " 
 S = {
  'intro2-01-yinyang': ([STYLE], "Abstract: in a black void, a stream of warm white light and a stream of deep black smoke spiral around each other into "
      "one perfectly balanced swirl, glowing particles at the edges. No symbols."),
@@ -22,21 +24,24 @@ S = {
      "golden light spreading over the rooftops and the river, a peaceful balanced morning."),
  'intro2-05-sing': ([STYLE], "In a small bedroom studio at night, a young woman sings into a microphone with closed eyes, headphones on, warm desk lamp "
      "light; a side medium shot. (Not any main character; anonymous.)"),
- 'intro2-05b-listen': ([CITY, STYLE], "On a night bus, a young man with earphones looks out of the window with a quiet smile, listening to a song, city "
-     "lights streaking past outside; a side medium shot. (Anonymous.)"),
- 'intro2-06-walk': ([CITY, STYLE], MAN + "Evening in a busy Japanese shopping street: he walks toward the camera among other passers-by and glances down "
-     "at his smartphone; a medium-wide eye-level shot, warm shop lights, cool dusk sky."),
- 'intro2-07-seep': ([FOG, CITY, STYLE], MAN + NAG + "A close shot: from his smartphone's screen (the screen faces away from us, only its glow is seen) a "
+ 'intro2-05b-listen': ([CITY, STYLE], MAN + "Evening in a busy Japanese shopping street: he walks along listening to a song on his earphones "
+     "with a happy, gentle smile, eyes half closed, enjoying it; a medium shot from the waist up, warm shop lights, cool dusk sky."),
+ 'intro2-06-walk': ([ME, CITY, STYLE], SAME + MAN + "The same shopping street: still walking and smiling, he takes out his smartphone and "
+     "glances down at it (the screen faces away from us); a medium-wide eye-level shot among other passers-by."),
+ 'intro2-07-seep': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "A close shot: from his smartphone's screen (the screen faces away from us, only its glow is seen) a "
      "thin trickle of the FLOW pours out and winds through the air into his chest and up toward his eyes; his face, lit by the glow, goes blank."),
- 'intro2-08-type': ([CITY, STYLE], MAN + "A close shot of his face and hands: his expression has turned harsh and furious, brows knotted, jaw tight, "
+ 'intro2-08-type': ([ME, CITY, STYLE], SAME + MAN + "A close shot of his face and hands: his expression has turned harsh and furious, brows knotted, jaw tight, "
      "thumbs hammering on his phone as if typing an angry comment; the phone screen is turned away from the camera (never visible). Faint "
      "black-violet sparkles cling around his head. Dusk street lights blurred behind."),
- 'intro2-09-surge': ([FOG, CITY, STYLE], MAN + NAG + "In the shopping street, a huge wave of the FLOW surges along the ground toward him and wraps around "
+ 'intro2-09-surge': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "In the shopping street, a huge wave of the FLOW surges along the ground toward him and wraps around "
      "his legs and body up to the chest, swirling like a rapid river; he does not resist, still staring at his phone; other passers-by are "
      "already knee-deep in it. A dramatic wide low-ish shot."),
- 'intro2-10-uturn': ([FOG, CITY, STYLE], MAN + NAG + "Seen from behind: he has turned around and walks back the way he came, carried along by the FLOW that "
+ 'intro2-10-uturn': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "Seen from behind: he has turned around and walks back the way he came, carried along by the FLOW that "
      "runs down the street like a river, together with many other people who all drift the same way looking at their glowing phones, their "
      "steps in unison. A wide shot down the street."),
+ 'intro2-10b-crowd': ([FOG, CITY, STYLE], NAG + "A wide high shot over a big city crossing and its streets at dusk: hundreds of people, all with "
+     "glowing phones, walk swallowed waist-deep in the FLOW, drifting along with its current in the same direction like leaves on a river, "
+     "faces blank; the glowing currents fill every street."),
  'intro2-11-converge': ([FOG, RIVER, STYLE], NAG + "A vast night aerial over the city: countless thin streams of the FLOW run through every street and "
      "join into one huge glowing river that winds away toward the far horizon, where the dark silhouette of an enormous ancient gate stands "
      "against the sky."),
