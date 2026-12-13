@@ -66,9 +66,13 @@ const run = async (x, model, sized) => {
     urls[x.videoFrom] = m?.mediaUUID ?? m?.mediaURL;
     log.push(`- uploaded ${x.videoFile} → ${urls[x.videoFrom]}`);
   }
+  // course (client 2026-12-13): `refImages` — the waypoint frames as Seedance reference images (the prompt names them
+  // @Image1…), for a clip that passes through several painted views; a reference clip may not take frame images
   const inputs = x.videoFrom
     ? { video: urls[x.videoFrom], ...(x.refs ? { referenceImages: x.refs.map(dataUri) } : {}) }
-    : { frameImages: frames.map((f) => ({ image: f.inputImage, frame: f.frame })) };
+    : x.refImages
+      ? { referenceImages: x.refImages.map(dataUri) }
+      : { frameImages: frames.map((f) => ({ image: f.inputImage, frame: f.frame })) };
   if (x.videoFrom && !urls[x.videoFrom]) throw new Error(`no clip ${x.videoFrom} in this run`);
   await call([
     {
