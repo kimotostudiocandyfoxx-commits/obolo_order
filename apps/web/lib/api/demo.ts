@@ -3513,8 +3513,11 @@ export class DemoApi implements Api {
     const set: P7Set = (body.set as P7Set | undefined) ?? p7DefaultSet('fem');
     const order = [2, 0, 5, 1, 7, 3, 6, 4];
     const bodies = p7BodiesOf(set);
-    const candidates = bodies.map((b, i) => ({ id: uid(), url: `/look/p7/demo/${b.id}.webp`, archetype: b.id, place: i }));
-    await Promise.all(order.map((k, n) => new Promise<void>((done) => setTimeout(() => (onLook?.(candidates[k]), done()), 2600 + n * 700))));
+    // a persona the lab's gate left out is left out here too (as in a real pull)
+    const have = await Promise.all(bodies.map((b) => fetch(`/look/p7/demo/${b.id}.webp`, { method: 'HEAD' }).then((r) => r.ok, () => false)));
+    const all = bodies.map((b, i) => ({ id: uid(), url: `/look/p7/demo/${b.id}.webp`, archetype: b.id, place: i }));
+    const candidates = all.filter((_, i) => have[i]);
+    await Promise.all(order.map((k, n) => new Promise<void>((done) => setTimeout(() => (have[k] && onLook?.(all[k]), done()), 2600 + n * 700))));
     this.lookCache = [...this.lookCache, ...candidates];
     this.saveRound('self', { ...EMPTY_LOOK_STEPS });
     return { candidates, pulls: 1, gen: 'p7', set };

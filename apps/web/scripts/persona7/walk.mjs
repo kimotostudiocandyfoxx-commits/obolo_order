@@ -24,9 +24,10 @@ page.on('pageerror', (e) => log('pageerror', String(e).slice(0, 200)));
 await page.goto(`${base}/lab/persona7?lookGen=p7`, { waitUntil: 'networkidle' });
 // the first-time consent (terms) as any new member sees it
 const agree = page.getByText('同意してはじめる');
-if (await agree.isVisible({ timeout: 8000 }).catch(() => false)) {
+if (await agree.waitFor({ timeout: 15000 }).then(() => true, () => false)) {
   await pause(1200);
   await agree.click();
+  await agree.waitFor({ state: 'detached', timeout: 15000 }).catch(() => undefined);
 }
 // 1. the face on the water
 await page.getByTestId('gacha-shutter').waitFor({ timeout: 30000 });
@@ -54,7 +55,8 @@ await shot('05-eight');
 log('8 personas');
 // the set toggle: the other set, then back
 await page.getByTestId('p7-set-cool').click();
-await page.waitForFunction(() => document.querySelectorAll('[data-testid="p7-card"]').length === 8, null, { timeout: 60000 });
+// (a persona the gate left out stays out: 7 or 8)
+await page.waitForFunction(() => document.querySelectorAll('[data-testid="p7-card"]').length >= 7 && !document.querySelector('[data-testid="p7-progress"]')?.textContent?.includes('/'), null, { timeout: 60000 });
 await pause(1200);
 await shot('06-cool');
 await page.getByTestId('p7-set-pretty').click();
