@@ -1,0 +1,622 @@
+{
+ "note": "火星の旅の仕上げ（2026-12-13）: ムーフォー（ミニキャラがのった小さな映画UFO）。キャストの21人＋あき機10色。AC の作り方（adStyle, medium, 切り抜き）。",
+ "dir": "../../../design/style-ac/tripq/mufo",
+ "png": false,
+ "always": "",
+ "maxYen": 200,
+ "expectYen": 7,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "mufo-kimorin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-kimorin.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in golden yellow with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-mikie",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-mikie.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in rose pink with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-misako",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-misako.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in crimson red with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-monban",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-monban.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in royal purple with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-croco",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-croco.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in golden yellow with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-onimonk",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-onimonk.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in tangerine orange with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-freezy",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-freezy.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in sky blue with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-kaiser",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-kaiser.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in emerald green with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-bossg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-bossg.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in tangerine orange with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-longg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-longg.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in deep blue with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-hatg",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-hatg.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in rose pink with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-hipokin",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-hipokin.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in royal purple with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-gari",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-gari.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in rose pink with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-ebi",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-ebi.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in crimson red with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-uni",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-uni.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in tangerine orange with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-ika",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-ika.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in pearl white with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-shari",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-shari.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in pearl white with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-kani",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-kani.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in crimson red with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-brother",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-brother.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in tangerine orange with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-sister",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-sister.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in rose pink with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-sapon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "apps/web/public/planets/mars-rider/cast-sapon.webp",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. The FIRST reference shows the character: keep exactly the same character — face, head, costume, colours and signature details — but drawn as a super-deformed chibi (about 2.5 heads tall, big head, small round body, cute and lively). The chibi sits on top of a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in sky blue with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it, flying toward the viewer at a slight three-quarter angle, waving one empty hand, a joyful expression. The whole chibi and saucer inside the frame with space around. Plain flat dark navy background. Take only the painting style from the other references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-yellow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in golden yellow with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-pink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in rose pink with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-red",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in crimson red with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-purple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in royal purple with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-orange",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in tangerine orange with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-sky",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in sky blue with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-green",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in emerald green with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-blue",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in deep blue with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-white",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in pearl white with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "mufo-empty-black",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "adStyle": true,
+   "quality": "medium",
+   "cut": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A single a small cute round flying saucer (a ムーフォー: a tiny movie UFO) in glossy black with a soft rim of warm glowing lights and a little glowing film-reel emblem on its front, a soft light beam glow under it with a small empty round seat on top, flying toward the viewer at a slight three-quarter angle, cute rounded toy-like shape. Plain flat dark navy background, the whole saucer in frame with space around. Take only the painting style from the references — no city, no classroom, no buildings. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
