@@ -81193,9 +81193,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ADD ONE PERSON on the RIGHT side of the frame: the woman from the SECOND reference image (Mikie - same face, wavy black hair, round black sunglasses, navy blazer, pink blouse, necklace), sitting in the booth directly behind the girl, back-to-back, but turned around toward her and leaning over the top of the teal booth backrest on the right, looking down at the girl, calm, mouth closed. Her forearms rest on the backrest as in the SECOND reference image: the big gunmetal gatling attached at her RIGHT wrist and the chrome J-hook in a thick cuff at her LEFT wrist, both resting on the backrest. Her head is fully in frame, not cropped. She is behind and slightly above the girl, on the right half of the picture. The girl, her pose, expression and the drink stay exactly as they are. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/c6-r06-yui-cup2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/c6-r06-yui-cup2"
   ]
