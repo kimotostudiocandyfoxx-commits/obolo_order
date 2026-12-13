@@ -1,0 +1,114 @@
+[
+ {
+  "n": 1,
+  "gender": "f",
+  "ja": "星屑テックシェル",
+  "outfit": "an OVERSIZED boxy waist-length techwear hooded shell jacket with a deep hood up (framing the face) with crossing straps and buckles, one glowing seam line running down the front, slim cargo trousers with strap details, chunky boots — a short, sharp, sporty silhouette",
+  "colours": "graphite black and charcoal with ONE bright neon cyan glowing seam"
+ },
+ {
+  "n": 2,
+  "gender": "m",
+  "ja": "紅の半マント",
+  "outfit": "an ASYMMETRIC half-cape covering only the left shoulder and arm, a tall stiff mask-collar standing up to the jaw (the face fully visible above it), a fitted black tunic, slim trousers, tall boots — a sharp lopsided silhouette",
+  "colours": "deep crimson cape, black tunic, thin gold trim"
+ },
+ {
+  "n": 3,
+  "gender": "f",
+  "ja": "夜桜の羽織",
+  "outfit": "a HAORI-style short open jacket with an attached hood (hood up loosely), a single occult crest embroidered on the back and chest, a fitted dark top, wide pleated hakama-like trousers, a wide obi-like sash — a Japanese-modern silhouette",
+  "colours": "deep indigo with sakura pink lining and gold crest"
+ },
+ {
+  "n": 4,
+  "gender": "m",
+  "ja": "呪紋ストリート",
+  "outfit": "an OVERSIZED white street hoodie (hood up, roomy) with a long ritual stole draped around the neck hanging down to the knees, printed with occult symbols, baggy trousers, chunky sneakers — a big relaxed street silhouette",
+  "colours": "clean white hoodie, deep violet stole with silver symbols"
+ },
+ {
+  "n": 5,
+  "gender": "f",
+  "ja": "白金の結社長",
+  "outfit": "a long tailored MILITARY greatcoat with a short hooded capelet over the shoulders (hood down on the capelet), a large order insignia medal on the chest, double-breasted gold buttons, tall boots — a commanding structured silhouette",
+  "colours": "pure white and gold, a touch of royal blue"
+ },
+ {
+  "n": 6,
+  "gender": "m",
+  "ja": "影のカウル",
+  "outfit": "a fitted dark bodysuit under a HUGE deep cowl hood that drapes in heavy folds over the shoulders into a short mantle to the chest (face fully visible), armoured gauntlets, fitted boots — a small body under a big dramatic cowl",
+  "colours": "midnight blue and black with silver lines"
+ },
+ {
+  "n": 7,
+  "gender": "f",
+  "ja": "祈りのヴェール",
+  "outfit": "a flowing sheer VEIL-hood falling from the crown to the waist, framing the face, with small gold ornaments and hanging gems, over a fitted high-neck dress with a long split skirt — an elegant vertical silhouette",
+  "colours": "white and pale gold with aqua gems"
+ },
+ {
+  "n": 8,
+  "gender": "m",
+  "ja": "ルーンの外套",
+  "outfit": "a wide geometric PONCHO-mantle reaching the hips, woven with bold geometric rune patterns, a hood down on the back, fitted trousers, wrapped boots — a wide triangular silhouette",
+  "colours": "sand beige and terracotta with teal rune pattern"
+ },
+ {
+  "n": 9,
+  "gender": "f",
+  "ja": "流星スカーフ",
+  "outfit": "an OVERSIZED cropped bomber jacket with a big detachable hood worn half up, a very long scarf trailing in the wind behind, a pleated short skirt over fitted leggings, platform boots — a dynamic, moving silhouette",
+  "colours": "cream bomber, crimson scarf, black"
+ },
+ {
+  "n": 10,
+  "gender": "m",
+  "ja": "白狼のマント",
+  "outfit": "a heavy shoulder MANTLE trimmed with thick white fur, hood down as a fur collar, a fitted dark coat underneath, a belt with a wolf-head buckle, tall boots — a broad-shouldered silhouette",
+  "colours": "charcoal and white fur with ice-blue accents"
+ },
+ {
+  "n": 11,
+  "gender": "f",
+  "ja": "浮遊する紋章",
+  "outfit": "a futuristic hood with a thin translucent VISOR band across the forehead (eyes fully visible below it), a smooth short cape, a loose layered long coat with soft panels, glowing sigils floating around her in the air (not held) — a sleek sci-fi silhouette",
+  "colours": "white and pearl with holographic lilac glow"
+ },
+ {
+  "n": 12,
+  "gender": "m",
+  "ja": "決闘者のコート",
+  "outfit": "a long, generously cut DUELIST frock coat with heavy skirts with a ONE-SHOULDER short cape on the right shoulder, high collar, many fine buttons, slim trousers, polished boots, a hood down on the cape — a tall elegant silhouette",
+  "colours": "wine red and black with gold"
+ },
+ {
+  "n": 13,
+  "gender": "f",
+  "ja": "仮面舞踏会",
+  "outfit": "a MASQUERADE-inspired hood (hood up) with an ornate half-mask hanging down at the neck on a ribbon (the face fully visible), a fitted bodice jacket with puffed shoulders, a high-low skirt, lace gloves — a theatrical silhouette",
+  "colours": "deep emerald and black with gold filigree"
+ },
+ {
+  "n": 14,
+  "gender": "m",
+  "ja": "白衣の結社",
+  "outfit": "a long white LAB coat worn open like a cloak, with an occult diagram printed inside the lining, a hood down at the back of the collar, a black turtleneck, slim trousers, sneakers — a clean, mysterious silhouette",
+  "colours": "white coat, black, teal diagram lining"
+ },
+ {
+  "n": 15,
+  "gender": "m",
+  "ja": "電脳の修行僧",
+  "outfit": "a CYBER monk: layered monk-style robes cut short at the knee over fitted techwear, prayer beads made of small glowing nodes across the chest, a soft hood down, wrapped forearms, light boots — a calm, layered silhouette",
+  "colours": "saffron orange and graphite with glowing white beads"
+ },
+ {
+  "n": 16,
+  "gender": "f",
+  "ja": "ゴシック・ケープ",
+  "outfit": "a GOTHIC lolita-inspired short hooded cape (hood up) with lace edges and ribbons, a corset-style bodice, a full bell-shaped knee-length skirt with layered petticoat, platform mary-janes — a doll-like voluminous silhouette",
+  "colours": "black and wine red with white lace"
+ }
+]

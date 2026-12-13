@@ -1,0 +1,268 @@
+{
+ "note": "依頼主 2026-12-13：秘密結社スターター、コンセプト第2回（16案、シルエットを全部ちがう形に）。本番は変えない。",
+ "dir": "../../../design/style-ac/persona-system/concepts2/out",
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 260,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "c01-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing an OVERSIZED boxy waist-length techwear hooded shell jacket with a deep hood up (framing the face) with crossing straps and buckles, one glowing seam line running down the front, slim cargo trousers with strap details, chunky boots — a short, sharp, sporty silhouette. Colours: graphite black and charcoal with ONE bright neon cyan glowing seam. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c02-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing an ASYMMETRIC half-cape covering only the left shoulder and arm, a tall stiff mask-collar standing up to the jaw (the face fully visible above it), a fitted black tunic, slim trousers, tall boots — a sharp lopsided silhouette. Colours: deep crimson cape, black tunic, thin gold trim. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c03-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing a HAORI-style short open jacket with an attached hood (hood up loosely), a single occult crest embroidered on the back and chest, a fitted dark top, wide pleated hakama-like trousers, a wide obi-like sash — a Japanese-modern silhouette. Colours: deep indigo with sakura pink lining and gold crest. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c04-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing an OVERSIZED white street hoodie (hood up, roomy) with a long ritual stole draped around the neck hanging down to the knees, printed with occult symbols, baggy trousers, chunky sneakers — a big relaxed street silhouette. Colours: clean white hoodie, deep violet stole with silver symbols. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c05-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing a long tailored MILITARY greatcoat with a short hooded capelet over the shoulders (hood down on the capelet), a large order insignia medal on the chest, double-breasted gold buttons, tall boots — a commanding structured silhouette. Colours: pure white and gold, a touch of royal blue. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c06-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing a fitted dark bodysuit under a HUGE deep cowl hood that drapes in heavy folds over the shoulders into a short mantle to the chest (face fully visible), armoured gauntlets, fitted boots — a small body under a big dramatic cowl. Colours: midnight blue and black with silver lines. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c07-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing a flowing sheer VEIL-hood falling from the crown to the waist, framing the face, with small gold ornaments and hanging gems, over a fitted high-neck dress with a long split skirt — an elegant vertical silhouette. Colours: white and pale gold with aqua gems. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c08-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing a wide geometric PONCHO-mantle reaching the hips, woven with bold geometric rune patterns, a hood down on the back, fitted trousers, wrapped boots — a wide triangular silhouette. Colours: sand beige and terracotta with teal rune pattern. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c09-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing an OVERSIZED cropped bomber jacket with a big detachable hood worn half up, a very long scarf trailing in the wind behind, a pleated short skirt over fitted leggings, platform boots — a dynamic, moving silhouette. Colours: cream bomber, crimson scarf, black. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c10-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing a heavy shoulder MANTLE trimmed with thick white fur, hood down as a fur collar, a fitted dark coat underneath, a belt with a wolf-head buckle, tall boots — a broad-shouldered silhouette. Colours: charcoal and white fur with ice-blue accents. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c11-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing a futuristic hood with a thin translucent VISOR band across the forehead (eyes fully visible below it), a smooth short cape, a loose layered long coat with soft panels, glowing sigils floating around her in the air (not held) — a sleek sci-fi silhouette. Colours: white and pearl with holographic lilac glow. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c12-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing a long, generously cut DUELIST frock coat with heavy skirts with a ONE-SHOULDER short cape on the right shoulder, high collar, many fine buttons, slim trousers, polished boots, a hood down on the cape — a tall elegant silhouette. Colours: wine red and black with gold. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c13-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing a MASQUERADE-inspired hood (hood up) with an ornate half-mask hanging down at the neck on a ribbon (the face fully visible), a fitted bodice jacket with puffed shoulders, a high-low skirt, lace gloves — a theatrical silhouette. Colours: deep emerald and black with gold filigree. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c14-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing a long white LAB coat worn open like a cloak, with an occult diagram printed inside the lining, a hood down at the back of the collar, a black turtleneck, slim trousers, sneakers — a clean, mysterious silhouette. Colours: white coat, black, teal diagram lining. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c15-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese man, about 18, wearing a CYBER monk: layered monk-style robes cut short at the knee over fitted techwear, prayer beads made of small glowing nodes across the chest, a soft hood down, wrapped forearms, light boots — a calm, layered silhouette. Colours: saffron orange and graphite with glowing white beads. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "c16-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "adStyle": true,
+   "w": 1024,
+   "h": 1536,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Strong anime and game CHARACTER DESIGN sensibility: a cool, stylish original character of a mysterious secret society that a 15–20 year old would think is genuinely cool and want to be; bold readable silhouette, clean shapes, vivid saturated colours (never muddy, never realistic), expressive but simple anime face. OVERSIZED and MYSTERIOUS: big, loose, generous proportions, deep hoods and heavy draping fabric, the inside of the hood in soft shadow while the face itself stays clearly lit and fully visible, an enigmatic, quietly powerful mood. NO glasses, NO sunglasses, NO eyewear of any kind. The character: a stylish young Japanese woman, about 18, wearing a GOTHIC lolita-inspired short hooded cape (hood up) with lace edges and ribbons, a corset-style bodice, a full bell-shaped knee-length skirt with layered petticoat, platform mary-janes — a doll-like voluminous silhouette. Colours: black and wine red with white lace. Original design, not resembling any existing character or brand; tasteful and fully covered. Both hands EMPTY. One hand held out to the side at about waist height, the OPEN PALM facing straight UP, fingers relaxed, five clean simple fingers; the other hand relaxed at the side or on the hip. Full body from head to feet, standing, slight three-quarter view, confident pose, camera at waist height, dignified; the face clearly visible and not too small, never hidden by the hood or a mask. Plain soft painted gradient background with a faint glow behind the figure, no scenery, no floor objects. One person only. "
+  },
+  {
+   "id": "e-round",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE design of eyewear ONLY (no face, no head, no person): thin round gold wire-rimmed glasses with clear lenses. Show the SAME eyewear three times in a row, evenly spaced, the same size, at eye level: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's left; RIGHT = turned three-quarters to the viewer's right. Temple arms short and simple. Painted in the same painterly touch with soft highlights on the rims and lenses; lenses slightly see-through where tinted. Fully transparent background, no shadow, no table, nothing else."
+  },
+  {
+   "id": "e-roundsun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE design of eyewear ONLY (no face, no head, no person): small round sunglasses with thin black metal rims and dark smoky lenses. Show the SAME eyewear three times in a row, evenly spaced, the same size, at eye level: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's left; RIGHT = turned three-quarters to the viewer's right. Temple arms short and simple. Painted in the same painterly touch with soft highlights on the rims and lenses; lenses slightly see-through where tinted. Fully transparent background, no shadow, no table, nothing else."
+  },
+  {
+   "id": "e-shades",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE design of eyewear ONLY (no face, no head, no person): slim narrow dark rectangular shades with a thin black frame, sleek and cool. Show the SAME eyewear three times in a row, evenly spaced, the same size, at eye level: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's left; RIGHT = turned three-quarters to the viewer's right. Temple arms short and simple. Painted in the same painterly touch with soft highlights on the rims and lenses; lenses slightly see-through where tinted. Fully transparent background, no shadow, no table, nothing else."
+  },
+  {
+   "id": "e-visor",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE design of eyewear ONLY (no face, no head, no person): a single curved tinted visor lens across both eyes, frameless, translucent violet-to-teal tint. Show the SAME eyewear three times in a row, evenly spaced, the same size, at eye level: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's left; RIGHT = turned three-quarters to the viewer's right. Temple arms short and simple. Painted in the same painterly touch with soft highlights on the rims and lenses; lenses slightly see-through where tinted. Fully transparent background, no shadow, no table, nothing else."
+  },
+  {
+   "id": "e-monocle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. A product-style sheet of ONE design of eyewear ONLY (no face, no head, no person): a single ornate round monocle for the right eye with a fine gold rim, tiny engraved runes and a thin gold chain hanging down. Show the SAME eyewear three times in a row, evenly spaced, the same size, at eye level: LEFT = seen straight from the front; MIDDLE = turned three-quarters to the viewer's left; RIGHT = turned three-quarters to the viewer's right. Temple arms short and simple. Painted in the same painterly touch with soft highlights on the rims and lenses; lenses slightly see-through where tinted. Fully transparent background, no shadow, no table, nothing else."
+  }
+ ]
+}
