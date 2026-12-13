@@ -306,6 +306,35 @@ export class ChibiBackfillController {
   }
 
   /**
+   * client 2026-12-13 (admin token only; read only — nothing is painted): the Saturn balls of the looks worn now checked
+   * for anything human (a face peeking out of the ball; look/kororinQa.ts, the vision model, about ¥0.1 a ball),
+   * `limit` members at a time (default 20, at most 200), `after` = the last member id of the run before. Refused balls
+   * are listed and marked; POST /admin/figures-repaint paints every ball of an older prompt again (version 7, checked).
+   *   curl -X POST -H "x-admin-token: …" "https://<api>/admin/kororin-scan?limit=50"
+   */
+  @Post('kororin-scan')
+  @HttpCode(200)
+  async kororinScan(@Headers('x-admin-token') token: string | undefined, @Ip() ip: string, @Query('limit') limit?: string, @Query('after') after?: string) {
+    await rateLimit(this.kv, `admin:${ip}`, 120, 600);
+    assertAdmin(this.cfg, token);
+    const n = Math.max(1, Math.min(200, Number(limit) || 20));
+    const rows = await this.db.read
+      .select({ id: users.id })
+      .from(users)
+      .where(and(isNotNull(users.avatarUrl), isNull(users.deletedAt), sql`(${users.planetFigures} -> ${users.avatarUrl}) ? 'saturnBall'`, after ? sql`${users.id} > ${after}` : sql`true`))
+      .orderBy(users.id)
+      .limit(n);
+    const out = { members: rows.length, checked: 0, flagged: [] as { id: string; reason: string }[], last: rows.at(-1)?.id ?? null };
+    for (const r of rows) {
+      const got = await costScope.run({ feature: 'figures', userId: r.id }, () => this.figures.scanBall(r.id)).catch(() => null);
+      if (!got) continue;
+      out.checked += got.checked;
+      if (got.flagged) out.flagged.push({ id: r.id, reason: got.flagged });
+    }
+    return out;
+  }
+
+  /**
    * M-R326, before the live planet screens become the new homes (docs/planets.md "新しい家への切り替え"): what of the
    * existing data is not ready yet — read only, admin token only. Every count should reach 0 (or be understood) by
    * running the backfills in the order docs/planets.md gives (.github/workflows/planets-backfill.yml).
