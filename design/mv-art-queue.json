@@ -79173,10 +79173,27 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The FIRST reference image is the shot just before this one (lunch break: the boy in the middle panics over his loud phone). This shot is a CLOSER SHOT of the classmates sitting in the LEFT BACKGROUND of that image, the same people and the same place: the girl with the low ponytail who sits sideways on her chair, and the boy with wavy black hair at the desk behind her eating from his bento, plus one or two classmates next to them. Now they lean their heads together and whisper and giggle about the panicking boy, one hand cupped beside the mouth, glancing sideways toward frame RIGHT (where he is, off screen) with amused, teasing looks; bento boxes and chopsticks on their desks. Behind them the same classroom corner as in the reference: the wood-framed windows of the corridor wall and the grey lockers and cork board of the back wall, warm midday light coming from frame RIGHT. Same uniforms (navy blazers, red ties, red ribbon bows). Shoot it like the poster moment of a Hollywood blockbuster: huge sense of scale and depth (foreground, middle ground, far background), an anamorphic widescreen feel with lens flares, volumetric light shafts, atmosphere (haze, petals, snow, rain or dust as the place calls for), a bold camera idea named below, dramatic backlight and rim light, rich contrast. The camera: a medium close shot at seated eye level with a long lens, the group waist up, a blurred desk edge and a bento in the near foreground, soft bokeh behind, rim light on their hair. Every skirt is knee-length and the camera never looks up a skirt. MIKIE IS NOT IN THIS SHOT: no woman with sunglasses, gatling arm, hook or drill leg anywhere; only the people described.Match the brush rendering of the LAST reference image (a style sample only, never copy its scene or people). Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-p1-04-whisper-b2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-p1-04-whisper-b.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the navy plaid skirt of the ponytail girl on the left: it is longer and modest, reaching down to cover her knees completely while she sits, no bare thigh visible; her navy socks below. Everything else stays identical. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-p1-04-whisper-b2"
+  ],
   "only": [
-    "mikiemv/ac/raw/hw-p1-04-whisper-b"
+    "mikiemv/ac/raw/hw-p1-04-whisper-b2"
   ]
 }
