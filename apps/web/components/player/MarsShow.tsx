@@ -64,7 +64,7 @@ import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, Fil
 import { depthOf, FILM_TRAFFIC, heroPace, HERO_SCALE, isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, MARS_UFO3D, mixGrade, trafficTurn, ufo3dOn, UFO3D_FIT, UFO3D_TINTS, type LoopGrade } from '@/lib/player/marsFilm';
 import { loadUfoSprite, type UfoSprite } from './ufo3dSprite';
 import { PlanetTrip } from './trip/PlanetTrip';
-import { TRIP_PLANETS } from '@/lib/player/trip';
+import { isStoredWork, TRIP_PLANETS } from '@/lib/player/trip';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -383,6 +383,14 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
   const [mode, setMode] = useState<MarsShowMode>(auto === 'play' ? 'chase' : 'drive');
   const [tilt, setTilt] = useState(false);
   const [theater, setTheater] = useState<ShowFilm | null>(null);
+  /** client 2026-12-13: the trip's 〔まとめて観る〕 — the kept films back to back (null: one film) */
+  const [theaterQueue, setTheaterQueue] = useState<HomeWork[] | null>(null);
+  /** films watched this visit (played to TRIP_WATCHED_SHARE): the trip's slots they took are free again */
+  const [watched, setWatched] = useState<ReadonlySet<string>>(() => new Set());
+  const onWatched = useCallback((w: HomeWork) => {
+    setWatched((s) => new Set(s).add(w.id));
+    if (isStoredWork(w.id)) void getApi().watchedPlanetWork(w.kind, w.id).catch(() => undefined);
+  }, []);
   /** a new number each time the digest screen comes back from the theater */
   const [gen, setGen] = useState(0);
   const screen = useRef<DigestScreen | null>(null);
@@ -465,7 +473,8 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
   };
 
   // the whole film in the theater; back from it, the show goes on where it was
-  const openTheater = useCallback((f: ShowFilm) => {
+  const openTheater = useCallback((f: ShowFilm, queue?: HomeWork[]) => {
+    setTheaterQueue(queue && queue.length > 1 ? queue : null);
     playSample('warp');
     buzz('land');
     screen.current?.suspend();
@@ -515,7 +524,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
         >
           {/* client 2026-12-13: in the film mode the ride is the 旅 (three lanes, ムーフォー, 今日の収穫) — the template every planet reuses */}
           {phase === 'chase' && film && !jump.away && (
-            <PlanetTrip key={jump.rideKey} cfg={TRIP_PLANETS.mars!} people={jump.people} ownIcon={ownRider} ownColour={ownColour} paused={paused || held || jump.busy} onTheater={openTheater} />
+            <PlanetTrip key={jump.rideKey} cfg={TRIP_PLANETS.mars!} people={jump.people} ownIcon={ownRider} ownColour={ownColour} paused={paused || held || jump.busy} onTheater={openTheater} watched={watched} onLeave={leave} onOpenPerson={onOpenPerson ? (id) => (onClose(), onOpenPerson(id)) : undefined} />
           )}
           {phase === 'chase' && !film && !jump.away && screen.current && beat.current && (
             <UfoChase key={jump.rideKey} film={film} carry={jump.carry} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
@@ -620,6 +629,8 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           start={theater.work}
           pool={people}
           filmOnly
+          queue={theaterQueue ?? undefined}
+          onWatched={onWatched}
           onBack={closeTheater}
           onVisit={
             onOpenPerson

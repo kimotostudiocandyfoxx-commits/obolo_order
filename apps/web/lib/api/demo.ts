@@ -51,6 +51,7 @@ import {
   type StartRadioLiveBody,
   isFlying,
   seesOnlyDachi,
+  TRIP_SLOTS,
   applyChange,
   kororinOf,
   CHANGEABLES,
@@ -684,9 +685,28 @@ export class DemoApi implements Api {
   async continentVisit(_planet: HomePlanet, _key: string): Promise<never> {
     return this.notInDemo();
   }
-  async savePlanetWork(_kind: PlanetWorkKind, _id: string, on: boolean) {
+  /** 旅's slots in this browser (client 2026-12-13): per planet, kept on a trip and not watched yet */
+  private tripSlots: Partial<Record<HomePlanet, { kind: PlanetWorkKind; id: string }[]>> = {};
+
+  async savePlanetWork(kind: PlanetWorkKind, id: string, on: boolean, trip?: { planet: HomePlanet; lane: string }) {
     await sleep(150);
+    if (!on) for (const p of Object.keys(this.tripSlots) as HomePlanet[]) this.tripSlots[p] = this.tripSlots[p]!.filter((x) => x.id !== id);
+    else if (trip) {
+      const l = this.tripSlots[trip.planet] ?? [];
+      if (l.length >= TRIP_SLOTS) throw new ApiError(409, 'TRIP_SLOTS_FULL', 'The trip slots are full');
+      if (!l.some((x) => x.id === id)) this.tripSlots[trip.planet] = [...l, { kind, id }];
+    }
     return { saved: on };
+  }
+
+  async watchedPlanetWork(_kind: PlanetWorkKind, id: string) {
+    let freed = false;
+    for (const p of Object.keys(this.tripSlots) as HomePlanet[]) {
+      const before = this.tripSlots[p]!.length;
+      this.tripSlots[p] = this.tripSlots[p]!.filter((x) => x.id !== id);
+      freed ||= this.tripSlots[p]!.length < before;
+    }
+    return { freed };
   }
 
   async hidePlanetWork(kind: PlanetWorkKind, id: string, on: boolean) {
@@ -707,7 +727,8 @@ export class DemoApi implements Api {
   /** 旅, demo: no strangers in this browser — the trip falls back to the show's own people */
   async planetTrip(planet: HomePlanet) {
     const u = this.s.users[this.uid()];
-    return { planet, young: seesOnlyDachi(u?.birthYear), trend: [], recommended: [], fresh: [] };
+    // the slots' works are the show's own (the trip keeps them itself in this browser): ids only here
+    return { planet, young: seesOnlyDachi(u?.birthYear), trend: [], recommended: [], fresh: [], lean: null, slots: [] };
   }
 
   /** M-R258 星のホーム, demo: Saturn's kororins through the same rules as the server (splitHome); other planets empty */

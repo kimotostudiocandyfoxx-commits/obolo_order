@@ -1,12 +1,12 @@
 'use client';
 
-import { nextTrio, TRIP_KEEP_GOAL, TRIP_LANE_LABEL, TRIP_LANES, laneStep, type HomeWork, type PlanetTripView, type TripLane, type TripTrio } from '@obolo/shared';
+import { nextTrio, TRIP_LANE_LABEL, TRIP_LANES, TRIP_SLOTS, laneStep, type HomeWork, type PlanetTripView, type TripLane, type TripTrio } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { getApi } from '@/lib/api';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
-import { chapterOf, isStoredWork, laneX, noteLane, trioAt, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripSpoken, type TripPlanet } from '@/lib/player/trip';
+import { chapterOf, easeSpeed, farRate, isStoredWork, laneX, likeWork, readTripSpeed, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_SPEED_EVENT, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripSpeedTarget, tripSpoken, type TripPlanet } from '@/lib/player/trip';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
@@ -19,12 +19,15 @@ import { filmCue, lessMotion } from '../MarsFilm';
  * centre あなたにおすすめ, right まだ知らない人 — and the one in your lane is yours when they arrive (centre at the start;
  * swipe, ← →, a tap on a side or on an icon moves you). Taken, it opens big: picture, title, maker, a moving preview, the
  * title read aloud; 〔あとで見る〕 (also after a few seconds by itself: kept in Bluena), 〔いらない〕 (hidden for you), 〔今見る〕.
- * Every TRIP_CHAPTER_PICKS picks the place changes (the climb, or a brush wipe); after TRIP_KEEP_GOAL kept,
- * 「今日の収穫」. One background loop per chapter for all three lanes: a lane change is camera work only (the wide loop
+ * Every TRIP_CHAPTER_PICKS picks the place changes (the climb, or a brush wipe). A 'harvest' planet keeps into
+ * TRIP_SLOTS slots (watched or let go frees one; all full: 「格納庫がいっぱい」, 「今日の収穫」, 〔まとめて観る〕); an
+ * 'instant' planet opens what you took full size at once (♡, 〔お気に入り〕, the maker's page) and goes on.
+ * Speed (client 2026-12-13): a steady medium; the near motes and speed lines carry the rhythm — lean in as a trio comes,
+ * slow while one is open, a boost on a new chapter, all eased; the bank at most TRIP_BANK_MAX, the horizon level. One background loop per chapter for all three lanes: a lane change is camera work only (the wide loop
  * pans, you bank, the near motes rush, the far stays) — no per-lane video, nothing to wait for.
  */
 
-type Phase = 'load' | 'fly' | 'take' | 'open' | 'move' | 'harvest' | 'empty';
+type Phase = 'load' | 'fly' | 'take' | 'open' | 'move' | 'full' | 'harvest' | 'empty';
 
 const EMPTY: Pick<PlanetTripView, TripLane> = { trend: [], recommended: [], fresh: [] };
 
@@ -73,6 +76,9 @@ export function PlanetTrip({
   ownColour,
   paused,
   onTheater,
+  watched,
+  onLeave,
+  onOpenPerson,
 }: {
   cfg: TripPlanet;
   /** the show's people: the fallback when the server has no strangers for you */
@@ -82,17 +88,40 @@ export function PlanetTrip({
   ownColour: string;
   /** the theater is open over it, or Bati is talking: everything holds */
   paused: boolean;
-  onTheater: (f: ShowFilm) => void;
+  /** one film, or (〔まとめて観る〕) the kept ones back to back */
+  onTheater: (f: ShowFilm, queue?: HomeWork[]) => void;
+  /** works watched this visit (their slots are free again) */
+  watched?: ReadonlySet<string>;
+  /** 〔あとで〕 on a full hangar: out of the trip */
+  onLeave?: () => void;
+  /** instant: the maker's page */
+  onOpenPerson?: (id: string) => void;
 }) {
   const less = useMemo(() => lessMotion(), []);
-  const T = less ? TRIP_T_LESS : TRIP_T;
+  const harvest = cfg.mode === 'harvest';
+  // the tester's speed (ゆったり / ふつう / はやい): the trio comes sooner or later, the near layer runs faster or slower
+  const [userSpd, setUserSpd] = useState(1);
+  useEffect(() => {
+    setUserSpd(readTripSpeed());
+    const f = (e: Event) => setUserSpd((e as CustomEvent<number>).detail ?? readTripSpeed());
+    window.addEventListener(TRIP_SPEED_EVENT, f);
+    return () => window.removeEventListener(TRIP_SPEED_EVENT, f);
+  }, []);
+  const T0 = less ? TRIP_T_LESS : TRIP_T;
+  const T = useMemo(() => ({ ...T0, approach: Math.round(T0.approach / (less ? 1 : userSpd)) }), [T0, userSpd, less]);
   const [phase, setPhase] = useState<Phase>('load');
   const [lane, setLane] = useState<TripLane>('recommended');
   const [bank, setBank] = useState(0);
   const [trio, setTrio] = useState<TripTrio>({ trend: null, recommended: null, fresh: null });
   const [taken, setTaken] = useState<{ w: HomeWork; lane: TripLane } | null>(null);
   const [picks, setPicks] = useState(0);
-  const [kept, setKept] = useState<HomeWork[]>([]);
+  const [kept, setKeptRaw] = useState<HomeWork[]>([]);
+  // what was watched in the theater leaves its slot
+  const setKept = setKeptRaw;
+  useEffect(() => {
+    if (!watched?.size) return;
+    setKeptRaw((k) => (k.some((w) => watched.has(w.id)) ? k.filter((w) => !watched.has(w.id)) : k));
+  }, [watched]);
   const keptN = useRef(0);
   keptN.current = kept.length;
   const [chapter, setChapter] = useState(0);
@@ -111,7 +140,7 @@ export function PlanetTrip({
 
   // ═══ the lists ═══
   const load = useCallback(async () => {
-    let v: Pick<PlanetTripView, TripLane> = EMPTY;
+    let v: Pick<PlanetTripView, TripLane> & Partial<PlanetTripView> = EMPTY;
     try {
       v = await getApi().planetTrip(cfg.planet);
     } catch {
@@ -119,6 +148,7 @@ export function PlanetTrip({
     }
     const none = !v.trend.length && !v.recommended.length && !v.fresh.length;
     lists.current = none ? fromPeople(people) : v;
+    return v as Partial<PlanetTripView>;
   }, [cfg.planet, people]);
 
   const dealTrio = useCallback(async () => {
@@ -129,17 +159,26 @@ export function PlanetTrip({
       t = nextTrio(lists.current, seen.current);
     }
     if (!t.trend && !t.recommended && !t.fresh) {
-      setPhase(keptN.current ? 'harvest' : 'empty');
+      setPhase(harvest && keptN.current ? 'harvest' : 'empty');
       return;
     }
     for (const l of TRIP_LANES) if (t[l]) seen.current.add(t[l]!.id);
     setTrio(t);
     setPhase('fly');
-  }, [load]);
+  }, [load, harvest]);
 
   useEffect(() => {
     let live = true;
-    void load().then(() => live && setTimeout(() => live && void dealTrio(), T.firstDelay));
+    void load().then((v) => {
+      if (!live) return;
+      // client 2026-12-13: the lane you keep from most is where you start; a full hangar shows itself, no trip
+      if (v.lean) setLane(v.lean);
+      if (harvest && v.slots?.length) {
+        setKept(v.slots);
+        if (v.slots.length >= TRIP_SLOTS) return setPhase('harvest');
+      }
+      setTimeout(() => live && void dealTrio(), T.firstDelay);
+    });
     return () => {
       live = false;
     };
@@ -183,7 +222,6 @@ export function PlanetTrip({
     const at = order.find((l) => trio[l]) ?? null;
     if (!at) return void dealTrio();
     const w = trio[at]!;
-    noteLane(at);
     playSample('pickup');
     buzz('land');
     setTaken({ w, lane: at });
@@ -209,26 +247,35 @@ export function PlanetTrip({
   }, [phase, taken]);
 
   const close = useCallback(
-    (how: 'keep' | 'drop' | 'watch') => {
+    (how: 'keep' | 'drop' | 'watch' | 'next') => {
       if (!taken) return;
       const w = taken.w;
       const stored = isStoredWork(w.id);
       if (how === 'drop') {
         playSample('tap');
         if (stored) void getApi().hidePlanetWork(w.kind, w.id, true).catch(() => undefined);
-      } else {
+      } else if (harvest) {
         playSample('confirm');
-        if (stored) void getApi().savePlanetWork(w.kind, w.id, true).catch(() => undefined);
+        if (stored)
+          void getApi()
+            .savePlanetWork(w.kind, w.id, true, { planet: cfg.planet, lane: taken.lane })
+            .catch((e: { code?: string }) => {
+              // the server says the hangar is full (kept on another device): show it full
+              if (e?.code === 'TRIP_SLOTS_FULL') setPhase('harvest');
+            });
       }
-      const nowKept = how === 'drop' ? kept : [...kept, w];
-      if (how !== 'drop') setKept(nowKept);
+      const nowKept = how === 'drop' || !harvest ? kept : [...kept, w];
+      if (nowKept !== kept) setKept(nowKept);
       if (how === 'watch') onTheater({ person: personOf(w), work: w });
       setTaken(null);
       const n = picks + 1;
       setPicks(n);
-      if (nowKept.length >= TRIP_KEEP_GOAL) {
+      if (harvest && nowKept.length >= TRIP_SLOTS) {
+        // 「格納庫がいっぱい」 a moment, then the harvest
         filmCue('climax');
-        return setPhase('harvest');
+        setPhase('full');
+        setTimeout(() => setPhase((p) => (p === 'full' ? 'harvest' : p)), less ? 400 : 1800);
+        return;
       }
       const next = chapterOf(n, cfg.chapters.length);
       if (next !== chapter) {
@@ -249,33 +296,34 @@ export function PlanetTrip({
       }
       void dealTrio();
     },
-    [taken, kept, picks, chapter, cfg, less, onTheater, dealTrio, T.wipe],
+    [taken, kept, picks, chapter, cfg, less, onTheater, dealTrio, T.wipe, harvest, setKept],
   );
 
   // the keep countdown (held while paused)
   useEffect(() => {
     if (phase !== 'open') return;
     setKeepLeft(1);
-    let left = T.keepMs;
+    const total = harvest ? T.keepMs : T.keepMs * 1.6;
+    let left = total;
     let last = performance.now();
     const id = setInterval(() => {
       const now = performance.now();
       if (!pausedRef.current) left -= now - last;
       last = now;
-      setKeepLeft(Math.max(0, left / T.keepMs));
+      setKeepLeft(Math.max(0, left / total));
       if (left <= 0) {
         clearInterval(id);
-        close('keep');
+        close(harvest ? 'keep' : 'next');
       }
     }, 100);
     return () => clearInterval(id);
-  }, [phase, close, T.keepMs]);
+  }, [phase, close, T.keepMs, harvest]);
 
   // ═══ steering: swipe, ← →, a tap on a side or on an icon ═══
   const go = useCallback((to: TripLane) => {
     if (to === laneRef.current) return;
     const d = Math.sign(laneX(to) - laneX(laneRef.current));
-    setBank(d * 11);
+    setBank(d * TRIP_BANK_MAX);
     setLane(to);
     playSample('tap', 0.6);
     buzz('tap');
@@ -285,7 +333,7 @@ export function PlanetTrip({
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
       if (phase === 'open') {
-        if (e.key === 'Enter') close('keep');
+        if (e.key === 'Enter') close(harvest ? 'keep' : 'next');
         if (e.key === 'Backspace' || e.key === 'Delete') close('drop');
         return;
       }
@@ -311,6 +359,46 @@ export function PlanetTrip({
     }
   };
 
+  // ═══ speed (client 2026-12-13): eased toward the phase's target; the far loop takes a little, the near motes all ═══
+  const spdRef = useRef(1);
+  const farRef = useRef<HTMLDivElement | null>(null);
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    let applied = 0;
+    const step = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const flyP = flyT.current / Math.max(1, T.approach);
+      const target = less ? 0.8 : tripSpeedTarget(phaseRef.current, flyP, false) * userSpd;
+      spdRef.current = less ? 0.8 : easeSpeed(spdRef.current, target, dt);
+      const rate = farRate(cfg.rate, spdRef.current);
+      if (Math.abs(rate - applied) > 0.03 && farRef.current) {
+        applied = rate;
+        farRef.current.querySelectorAll<HTMLVideoElement>('video[data-testid="trip-loop"]').forEach((v) => {
+          try {
+            v.playbackRate = rate;
+          } catch {
+            /* a browser without playbackRate: the loop's own rate */
+          }
+        });
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [T.approach, less, userSpd, cfg.rate]);
+
+  // instant: ♡ and 〔お気に入り〕 on the one open (a fresh state for each)
+  const [liked, setLiked] = useState(false);
+  const [faved, setFaved] = useState(false);
+  useEffect(() => {
+    setLiked(false);
+    setFaved(false);
+  }, [taken]);
+
   // the detail's swipe-away (いらない)
   const [drag, setDrag] = useState(0);
   const dragFrom = useRef<number | null>(null);
@@ -324,9 +412,9 @@ export function PlanetTrip({
     <div className="absolute inset-0 overflow-hidden" style={{ overflow: 'clip' }} onPointerDown={onDown} onPointerUp={onUp} data-testid="planet-trip" data-phase={phase} data-lane={lane} data-chapter={ch.id}>
       <BrushDefs />
       {/* ═══ the place: one loop per chapter, wider than the screen, panned for a lane change ═══ */}
-      <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) rotate(${bank * -0.12}deg) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }}>
+      <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }} ref={farRef}>
         {cfg.chapters.map((c, i) => (
-          <ChapterLoop key={c.id} src={c.loop} poster={c.poster} on={i === chapter || i === wipe} top={i === wipe} rate={cfg.rate} paused={paused} wipeMs={T.wipe} />
+          <ChapterLoop key={c.id} src={c.loop} poster={c.poster} on={i === chapter || i === wipe} top={i === wipe} rate={cfg.rate * (less ? 0.8 : userSpd)} paused={paused} wipeMs={T.wipe} />
         ))}
         {moveSrc && (
           <video
@@ -357,7 +445,7 @@ export function PlanetTrip({
       {/* the grade: the planet's sunset, a vignette, the light of the chapter */}
       <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse at 50% 38%, transparent 40%, ${ink.paper}cc 100%), linear-gradient(180deg, ${ch.glow}22, transparent 40%, ${ink.deep}55)`, mixBlendMode: 'multiply' }} />
       {/* near paint motes rush past, shifted more than the far (parallax on a lane change) */}
-      {!less && <Motes colour={ch.rim} trail={ink.trail} shift={-laneX(lane) * 60} />}
+      {!less && <Motes colour={ch.rim} trail={ink.trail} shift={-laneX(lane) * 60} speed={spdRef} />}
 
       {/* ═══ the trio ═══ */}
       {(phase === 'fly' || phase === 'take') &&
@@ -408,10 +496,23 @@ export function PlanetTrip({
         ))}
       </div>
 
-      {/* counter: kept of the goal */}
-      <div className="pointer-events-none absolute right-3 text-[11px] tracking-[0.2em] text-white/80" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 60px)', fontFamily: MAGIC_SERIF, textShadow: '0 1px 3px rgba(0,0,0,.7)', zIndex: 6 }} data-testid="trip-count">
-        {kept.length} / {TRIP_KEEP_GOAL}
-      </div>
+      {/* the slots (harvest): TRIP_SLOTS small ムーフォー, filled as you keep */}
+      {harvest && (
+        <div className="pointer-events-none absolute right-3 flex gap-[3px]" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 62px)', zIndex: 6 }} aria-label={`${cfg.slotName ?? 'スロット'} ${kept.length} / ${TRIP_SLOTS}`} data-testid="trip-slots" data-filled={kept.length}>
+          {slotMarks(kept.length, TRIP_SLOTS).map((on, i) => (
+            <span key={i} className="block h-[14px] w-[14px] overflow-hidden rounded-full transition-all duration-500" style={{ border: `1px solid ${on ? ink.frame : 'rgba(255,240,220,.35)'}`, background: on ? `${ink.deep}cc` : 'rgba(0,0,0,.25)', boxShadow: on ? `0 0 6px ${ch.glow}` : undefined }}>
+              {on && kept[i] ? <img src={cfg.icon(kept[i])} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(kept[i])))} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
+            </span>
+          ))}
+        </div>
+      )}
+      {phase === 'full' && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 9 }} data-testid="trip-full">
+          <div className="px-6 py-3 text-[clamp(20px,5.6vw,30px)] tracking-[0.24em]" style={{ fontFamily: MAGIC_SERIF, color: ink.frame, background: `linear-gradient(90deg, transparent, ${ink.deep}dd 15%, ${ink.deep}dd 85%, transparent)`, textShadow: `0 0 18px ${ch.glow}`, animation: less ? undefined : 'trip-open 520ms cubic-bezier(.2,.9,.3,1.15)' }}>
+            {cfg.slotName ?? 'スロット'}がいっぱい
+          </div>
+        </div>
+      )}
 
       {/* the brush wipe into a new chapter */}
       {wipe !== null && <div className="pointer-events-none absolute inset-0" style={{ zIndex: 7, background: `linear-gradient(100deg, transparent 0%, ${ink.trail}55 46%, ${ink.frame}aa 50%, ${ink.trail}55 54%, transparent 100%)`, backgroundSize: '300% 100%', animation: `trip-sweep ${T.wipe}ms ease-in-out forwards`, mixBlendMode: 'screen' }} />}
@@ -420,7 +521,7 @@ export function PlanetTrip({
       {shownPanel && taken && (
         <div className="absolute inset-0 flex items-end justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+5vh)] sm:items-center sm:pb-0" style={{ zIndex: 9, background: 'linear-gradient(180deg, transparent 0%, rgba(10,4,2,.55) 55%)' }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div
-            className="w-full max-w-[420px]"
+            className={`w-full ${harvest ? 'max-w-[420px]' : 'max-w-[560px]'}`}
             style={{ transform: `translateX(${drag}px) rotate(${drag / 40}deg)`, opacity: 1 - Math.min(0.8, Math.abs(drag) / 300), transition: dragFrom.current === null ? 'transform 300ms, opacity 300ms' : undefined, animation: less ? undefined : 'trip-open 520ms cubic-bezier(.2,.9,.3,1.15)' }}
             onPointerDown={(e) => {
               dragFrom.current = e.clientX;
@@ -437,7 +538,7 @@ export function PlanetTrip({
             data-work={taken.w.id}
           >
             <BrushFrame ink={ink.frame} deep={ink.deep} className="overflow-visible rounded-[14px] p-2.5" style={{ background: `linear-gradient(170deg, ${ink.paper}f2, #120604f2)` }}>
-              <Preview w={taken.w} />
+              <Preview w={taken.w} full={!harvest} />
               <div className="mt-2.5 flex items-center gap-2.5 px-1">
                 <img src={cfg.icon(taken.w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(taken.w)))} alt="" className="h-11 w-11 shrink-0 object-contain" draggable={false} />
                 <div className="min-w-0 flex-1">
@@ -450,18 +551,66 @@ export function PlanetTrip({
                   <div className="truncate text-[12px] text-white/70">{taken.w.author.name}</div>
                 </div>
               </div>
-              <div className="mt-3 flex items-center gap-2 px-1 pb-1">
-                <button type="button" onClick={() => close('drop')} className="min-h-[46px] flex-1 rounded-full text-[14px] text-white/80" style={{ border: '1px solid rgba(255,240,220,.28)' }} data-testid="trip-drop">
-                  いらない
-                </button>
-                <button type="button" onClick={() => close('keep')} className="relative min-h-[46px] flex-[1.4] overflow-hidden rounded-full text-[15px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-keep">
-                  <span className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${(1 - keepLeft) * 100}%` }} aria-hidden />
-                  <span className="relative">あとで見る</span>
-                </button>
-                <button type="button" onClick={() => close('watch')} className="min-h-[46px] rounded-full px-3 text-[12px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-watch">
-                  今見る
-                </button>
-              </div>
+              {harvest ? (
+                <div className="mt-3 flex items-center gap-2 px-1 pb-1">
+                  <button type="button" onClick={() => close('drop')} className="min-h-[46px] flex-1 rounded-full text-[14px] text-white/80" style={{ border: '1px solid rgba(255,240,220,.28)' }} data-testid="trip-drop">
+                    いらない
+                  </button>
+                  <button type="button" onClick={() => close('keep')} className="relative min-h-[46px] flex-[1.4] overflow-hidden rounded-full text-[15px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-keep">
+                    <span className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${(1 - keepLeft) * 100}%` }} aria-hidden />
+                    <span className="relative">あとで見る</span>
+                  </button>
+                  <button type="button" onClick={() => close('watch')} className="min-h-[46px] rounded-full px-3 text-[12px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-watch">
+                    今見る
+                  </button>
+                </div>
+              ) : (
+                <div className="mt-3 flex items-center gap-2 px-1 pb-1" data-testid="trip-instant">
+                  <button
+                    type="button"
+                    aria-pressed={liked}
+                    aria-label="いいね"
+                    onClick={() => {
+                      const on = !liked;
+                      setLiked(on);
+                      playSample(on ? 'confirm' : 'tap', 0.7);
+                      void likeWork(taken.w, cfg.planet, on).then(setLiked, () => setLiked(!on));
+                    }}
+                    className="flex min-h-[46px] min-w-[46px] items-center justify-center rounded-full"
+                    style={{ border: `1px solid ${ink.frame}66`, color: liked ? ink.trail : 'rgba(255,240,220,.85)', background: liked ? `${ink.deep}cc` : undefined }}
+                    data-testid="trip-like"
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden>
+                      <path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2 0 3.6 1.1 4.6 2.7 1-1.6 2.6-2.7 4.6-2.7 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z" fill={liked ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={faved}
+                    onClick={() => {
+                      const on = !faved;
+                      setFaved(on);
+                      playSample(on ? 'confirm' : 'tap', 0.7);
+                      // a light keep: in Bluena, no trip slot
+                      if (isStoredWork(taken.w.id)) void getApi().savePlanetWork(taken.w.kind, taken.w.id, on).catch(() => setFaved(!on));
+                    }}
+                    className="min-h-[46px] flex-1 rounded-full text-[13px]"
+                    style={{ border: `1px solid ${ink.frame}66`, color: faved ? ink.deep : 'rgba(255,240,220,.9)', background: faved ? `linear-gradient(180deg, ${ink.frame}, ${ink.trail})` : undefined }}
+                    data-testid="trip-fav"
+                  >
+                    お気に入り
+                  </button>
+                  {onOpenPerson && (
+                    <button type="button" onClick={() => onOpenPerson(taken.w.author.id)} className="min-h-[46px] rounded-full px-3 text-[12px] text-white/85" style={{ border: '1px solid rgba(255,240,220,.28)' }} data-testid="trip-maker">
+                      この人のページ
+                    </button>
+                  )}
+                  <button type="button" onClick={() => close('next')} className="relative min-h-[46px] overflow-hidden rounded-full px-4 text-[14px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-next">
+                    <span className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${(1 - keepLeft) * 100}%` }} aria-hidden />
+                    <span className="relative">つぎへ</span>
+                  </button>
+                </div>
+              )}
             </BrushFrame>
           </div>
         </div>
@@ -470,19 +619,21 @@ export function PlanetTrip({
       {/* ═══ 今日の収穫 ═══ */}
       {(phase === 'harvest' || phase === 'empty') && (
         <Harvest
-          kept={kept}
+          kept={harvest ? kept : []}
+          full={harvest && kept.length >= TRIP_SLOTS}
+          slotName={cfg.slotName ?? 'スロット'}
+          onLater={onLeave}
           ink={ink}
           glow={ch.glow}
           onDrop={(w) => {
             setKept((k) => k.filter((x) => x.id !== w.id));
             if (isStoredWork(w.id)) void getApi().savePlanetWork(w.kind, w.id, false).catch(() => undefined);
           }}
-          onWatch={(w) => onTheater({ person: personOf(w), work: w })}
+          onPlayAll={(ws) => onTheater({ person: personOf(ws[0]), work: ws[0] }, ws)}
           onMore={() => {
-            setKept([]);
-            keptN.current = 0;
+            // the slots stay (they are yours until watched or let go): only a fresh set of lists
             refetched.current = false;
-            void load().then(dealTrio);
+            void load().then(() => dealTrio());
           }}
           empty={phase === 'empty'}
         />
@@ -552,11 +703,13 @@ function TripIcon({ w, lane, cfg, rim, glow, near }: { w: HomeWork; lane: TripLa
 }
 
 /** the moving preview: a film's first two seconds, silent, round and round; else its picture */
-function Preview({ w }: { w: HomeWork }) {
+function Preview({ w, full = false }: { w: HomeWork; full?: boolean }) {
   const film = !!w.url && isFilmWork(w);
+  // instant (client 2026-12-13): the work itself, full size — a picture whole (contain), a film playing on
+  const pic = full && !film ? (w.url || w.thumbUrl) : w.thumbUrl;
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-[10px] bg-black" data-testid="trip-preview">
-      {w.thumbUrl && <img src={w.thumbUrl} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+    <div className={`relative w-full overflow-hidden rounded-[10px] bg-black ${full ? 'h-[min(58vh,560px)]' : 'aspect-video'}`} data-testid="trip-preview" data-full={full ? '1' : '0'}>
+      {pic && <img src={pic} alt="" className={`absolute inset-0 h-full w-full ${full ? 'object-contain' : 'object-cover'}`} draggable={false} />}
       {film && (
         <video
           className="absolute inset-0 h-full w-full object-cover"
@@ -564,7 +717,9 @@ function Preview({ w }: { w: HomeWork }) {
           muted
           playsInline
           autoPlay
+          loop={full}
           onTimeUpdate={(e) => {
+            if (full) return;
             const v = e.currentTarget;
             if (v.currentTime > 2.2) v.currentTime = 0.05;
           }}
@@ -575,34 +730,75 @@ function Preview({ w }: { w: HomeWork }) {
   );
 }
 
-/** near paint motes rushing out of the vanishing point (a few CSS spans: no canvas) */
-function Motes({ colour, trail, shift }: { colour: string; trail: string; shift: number }) {
+/**
+ * near paint motes and speed lines rushing out of the vanishing point — moved each frame by the trip's speed (the feel of
+ * speed lives here, not in the far loop); a few spans, no canvas, no React per frame
+ */
+function Motes({ colour, trail, shift, speed }: { colour: string; trail: string; shift: number; speed: { current: number } }) {
   const motes = useMemo(
     () =>
-      Array.from({ length: 16 }, (_, i) => {
-        const a = (i / 16) * Math.PI * 2 + (i % 3) * 0.4;
-        return { dx: Math.cos(a) * 70, dy: Math.sin(a) * 60 + 25, d: 1.6 + (i % 5) * 0.35, delay: (i * 0.23) % 2.2, s: 4 + (i % 4) * 3, c: i % 3 ? colour : trail };
+      Array.from({ length: 22 }, (_, i) => {
+        const a = (i / 22) * Math.PI * 2 + (i % 3) * 0.4;
+        const line = i % 4 === 0; // every fourth a speed line
+        return { dx: Math.cos(a) * 70, dy: Math.sin(a) * 60 + 25, a, life: 1.6 + (i % 5) * 0.35, t: (i * 0.23) % 1, s: line ? 2 : 4 + (i % 4) * 3, line, c: i % 3 ? colour : trail };
       }),
     [colour, trail],
   );
+  const els = useRef<(HTMLSpanElement | null)[]>([]);
+  useEffect(() => {
+    let raf = 0;
+    let last = performance.now();
+    const t = motes.map((m) => m.t);
+    const step = (now: number) => {
+      const dt = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      const v = speed.current;
+      motes.forEach((m, i) => {
+        t[i] = (t[i] + (dt * v) / m.life) % 1;
+        const el = els.current[i];
+        if (!el) return;
+        const p = t[i];
+        const e = p * p; // slow at the far point, fast near
+        const sc = 0.3 + 1.3 * e;
+        const len = m.line ? 1 + 14 * e * Math.max(0, v - 0.6) : 1;
+        el.style.transform = `translate(${m.dx * e}vw, ${m.dy * e}vh) rotate(${m.a}rad) scale(${sc * len}, ${sc})`;
+        el.style.opacity = String(p < 0.12 ? p / 0.12 : (1 - p) * (m.line ? 0.7 : 0.95));
+      });
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [motes, speed]);
   return (
-    <div className="pointer-events-none absolute left-1/2 top-[38%] transition-transform duration-700" style={{ transform: `translateX(${shift}px)`, zIndex: 2 }} aria-hidden>
+    <div className="pointer-events-none absolute left-1/2 top-[38%] transition-transform duration-700" style={{ transform: `translateX(${shift}px)`, zIndex: 2 }} aria-hidden data-testid="trip-motes">
       {motes.map((m, i) => (
-        <span key={i} className="absolute block rounded-full" style={{ width: m.s, height: m.s * 0.6, background: m.c, filter: 'blur(1px)', ['--dx' as string]: `${m.dx}vw`, ['--dy' as string]: `${m.dy}vh`, animation: `trip-mote ${m.d}s linear ${m.delay}s infinite` } as CSSProperties} />
+        <span
+          key={i}
+          ref={(el) => {
+            els.current[i] = el;
+          }}
+          className="absolute block rounded-full"
+          style={{ width: m.line ? 14 : m.s, height: m.line ? 1.5 : m.s * 0.6, background: m.c, filter: m.line ? undefined : 'blur(1px)', opacity: 0, transformOrigin: 'left center' }}
+        />
       ))}
     </div>
   );
 }
 
-/** 今日の収穫: what you kept, a tap to let one go, the theater, another trip */
-function Harvest({ kept, ink, glow, onDrop, onWatch, onMore, empty }: { kept: HomeWork[]; ink: TripPlanet['ink']; glow: string; onDrop: (w: HomeWork) => void; onWatch: (w: HomeWork) => void; onMore: () => void; empty: boolean }) {
+/**
+ * 今日の収穫 (client 2026-12-13): what fills your slots, a tap to let one go (its slot frees), 〔まとめて観る〕 (all of them
+ * back to back); a full hangar: 〔あとで〕 (out of the trip), else 〔もっと旅する〕
+ */
+function Harvest({ kept, full, slotName, ink, glow, onDrop, onPlayAll, onMore, onLater, empty }: { kept: HomeWork[]; full: boolean; slotName: string; ink: TripPlanet['ink']; glow: string; onDrop: (w: HomeWork) => void; onPlayAll: (ws: HomeWork[]) => void; onMore: () => void; onLater?: () => void; empty: boolean }) {
+  const title = full ? `${slotName}がいっぱい` : empty && !kept.length ? '今日はここまで' : '今日の収穫';
+  const sub = full ? 'まとめて観ると、また旅に出られるよ' : empty && !kept.length ? 'また新しい作品が届いたら、旅に出よう' : 'タップで「いらない」にできるよ';
   return (
-    <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-8 pt-[calc(env(safe-area-inset-top)+80px)]" style={{ zIndex: 10, background: `radial-gradient(ellipse at 50% 20%, ${glow}33, ${ink.paper}f0 60%)` }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} data-testid="trip-harvest">
-      <div className="text-[clamp(22px,6vw,34px)] tracking-[0.24em]" style={{ fontFamily: MAGIC_SERIF, color: ink.frame, textShadow: `0 0 18px ${glow}` }}>
-        {empty && !kept.length ? '今日はここまで' : '今日の収穫'}
+    <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-8 pt-[calc(env(safe-area-inset-top)+80px)]" style={{ zIndex: 10, background: `radial-gradient(ellipse at 50% 20%, ${glow}33, ${ink.paper}f0 60%)` }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} data-testid="trip-harvest" data-full={full ? '1' : '0'}>
+      <div className="text-[clamp(22px,6vw,34px)] tracking-[0.24em]" style={{ fontFamily: MAGIC_SERIF, color: ink.frame, textShadow: `0 0 18px ${glow}` }} data-testid="trip-harvest-title">
+        {title}
       </div>
-      <div className="mt-1 text-[12px] text-white/70">{empty && !kept.length ? 'また新しい作品が届いたら、旅に出よう' : 'タップで「いらない」にできるよ'}</div>
-      <div className="mt-5 grid w-full max-w-[520px] grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-1 text-[12px] text-white/70">{sub}</div>
+      <div className="mt-5 grid w-full max-w-[520px] grid-cols-2 gap-3 sm:grid-cols-4">
         {kept.map((w) => (
           <BrushFrame key={w.id} ink={ink.frame} deep={ink.deep} className="rounded-[10px]" testId="trip-harvest-item">
             <button type="button" onClick={() => onDrop(w)} className="block w-full text-left" aria-label={`${w.title || w.author.name}をいらないにする`}>
@@ -614,15 +810,22 @@ function Harvest({ kept, ink, glow, onDrop, onWatch, onMore, empty }: { kept: Ho
       </div>
       <div className="mt-6 flex w-full max-w-[360px] flex-col gap-2.5">
         {kept.length > 0 && (
-          <button type="button" onClick={() => onWatch(kept[0])} className="min-h-[50px] rounded-full text-[16px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-theater">
-            シアターで観る
+          <button type="button" onClick={() => onPlayAll(kept)} className="min-h-[50px] rounded-full text-[16px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-play-all">
+            まとめて観る
           </button>
         )}
-        <button type="button" onClick={onMore} className="min-h-[46px] rounded-full text-[14px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-more">
-          もっと旅する
-        </button>
+        {full ? (
+          onLater && (
+            <button type="button" onClick={onLater} className="min-h-[46px] rounded-full text-[14px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-later">
+              あとで
+            </button>
+          )
+        ) : (
+          <button type="button" onClick={onMore} className="min-h-[46px] rounded-full text-[14px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-more">
+            もっと旅する
+          </button>
+        )}
       </div>
     </div>
   );
 }
-

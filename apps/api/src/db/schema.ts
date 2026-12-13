@@ -772,8 +772,16 @@ export const bluenaSaves = pgTable(
     /** the work's id in that store (a planet post, a Jupiter post, a Saturn post, a radio show) */
     postId: uuid('post_id').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    /**
+     * client 2026-12-13 (旅): kept on a planet's trip — the planet whose slot it takes (TRIP_SLOTS a planet) and the lane
+     * it came from (trend | recommended | fresh, read as the member's lean); null = kept anywhere else
+     */
+    tripPlanet: text('trip_planet'),
+    tripLane: text('trip_lane'),
+    /** watched (played to TRIP_WATCHED_SHARE of its length): its trip slot is free again; it stays in Bluena */
+    watchedAt: timestamp('watched_at', { withTimezone: true }),
   },
-  (t) => [primaryKey({ columns: [t.userId, t.kind, t.postId] }), index('bluena_saves_user_idx').on(t.userId, t.createdAt)],
+  (t) => [primaryKey({ columns: [t.userId, t.kind, t.postId] }), index('bluena_saves_user_idx').on(t.userId, t.createdAt), index('bluena_saves_trip_idx').on(t.userId, t.tripPlanet)],
 );
 
 /**

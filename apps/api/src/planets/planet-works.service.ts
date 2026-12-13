@@ -23,6 +23,8 @@ import {
   type BluenaSendable,
   type DachiWorkCardView,
   keptSendable,
+  TRIP_SLOTS,
+  type TripLane,
 } from '@obolo/shared';
 import { and, desc, eq, inArray, isNull, sql, type SQL } from 'drizzle-orm';
 import { apiError } from '../common/errors';
@@ -272,7 +274,7 @@ export class PlanetWorksService {
   // --- 2-5 ☆ Bluena ------------------------------------------------------------------------------------------------
 
   /** ☆ (M-R309): someone else's work into your Bluena (a link); not your own, not a blocked person's, not a gone one */
-  async save(userId: string, kind: PlanetWorkKind, id: string, on: boolean): Promise<{ saved: boolean }> {
+  async save(userId: string, kind: PlanetWorkKind, id: string, on: boolean, trip?: { planet: HomePlanet; lane: TripLane }): Promise<{ saved: boolean }> {
     if (!on) {
       await this.db.write.delete(bluenaSaves).where(and(eq(bluenaSaves.userId, userId), eq(bluenaSaves.kind, kind), eq(bluenaSaves.postId, id)));
       return { saved: false };
@@ -280,8 +282,29 @@ export class PlanetWorksService {
     const f = await this.facts(kind, id);
     // M-R352: only a work this viewer may see by its scope
     if (!f || f.userId === userId || (await this.blockedWith(userId, f.userId)) || !(await this.canSee(userId, kind, id))) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found');
-    await this.db.write.insert(bluenaSaves).values({ userId, kind, postId: id }).onConflictDoNothing();
+    if (trip) {
+      // client 2026-12-13: a planet's trip holds TRIP_SLOTS kept works until they are watched or let go
+      const [n] = await this.db.read
+        .select({ n: sql<number>`count(*)::int` })
+        .from(bluenaSaves)
+        .where(and(eq(bluenaSaves.userId, userId), eq(bluenaSaves.tripPlanet, trip.planet), isNull(bluenaSaves.watchedAt)));
+      if ((n?.n ?? 0) >= TRIP_SLOTS) throw apiError(HttpStatus.CONFLICT, 'TRIP_SLOTS_FULL', 'The trip slots are full');
+    }
+    await this.db.write
+      .insert(bluenaSaves)
+      .values({ userId, kind, postId: id, tripPlanet: trip?.planet ?? null, tripLane: trip?.lane ?? null })
+      .onConflictDoNothing();
     return { saved: true };
+  }
+
+  /** client 2026-12-13 (旅): watched — the trip slot it took is free again (it stays kept in Bluena) */
+  async watched(userId: string, kind: PlanetWorkKind, id: string, now = new Date()): Promise<{ freed: boolean }> {
+    const out = await this.db.write
+      .update(bluenaSaves)
+      .set({ watchedAt: now })
+      .where(and(eq(bluenaSaves.userId, userId), eq(bluenaSaves.kind, kind), eq(bluenaSaves.postId, id), sql`${bluenaSaves.tripPlanet} IS NOT NULL`, isNull(bluenaSaves.watchedAt)))
+      .returning({ id: bluenaSaves.postId });
+    return { freed: out.length > 0 };
   }
 
   /** your ☆ works (newest first): kind + id, the planet UIs open them from their stores */

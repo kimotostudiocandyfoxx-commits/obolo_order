@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { HomeWork } from './planetHome';
-import { laneStep, nextTrio, TRIP_LANE_PLACE } from './planetTrip';
+import { laneStep, nextTrio, onePerMaker, tripLean, TRIP_LANE_PLACE } from './planetTrip';
 
 const w = (id: string, maker = id): HomeWork => ({ id, kind: 'planet_post', author: { id: maker, name: maker }, rel: 'stranger', text: '', url: null, flownAt: '2026-12-13T00:00:00Z' });
 
@@ -28,5 +28,16 @@ describe('旅 (client 2026-12-13)', () => {
     expect(laneStep('trend', -1)).toBe('trend');
     expect(laneStep('recommended', 1)).toBe('fresh');
     expect(laneStep('fresh', 1)).toBe('fresh');
+  });
+  it('lean: the lane kept from most, once there are enough picks and it stands out', () => {
+    expect(tripLean({ fresh: 5 })).toBeNull(); // too few
+    expect(tripLean({ fresh: 4, trend: 1, recommended: 1 })).toBe('fresh');
+    expect(tripLean({ fresh: 2, trend: 2, recommended: 2 })).toBeNull(); // nobody stands out
+    expect(tripLean({ trend: 3, recommended: 3, fresh: 0 })).toBe('trend'); // a tie: the first lane
+  });
+  it('one per maker keeps the order and the max', () => {
+    const l = [w('a', 'm'), w('b', 'm'), w('c', 'n'), w('d', 'o')];
+    expect(onePerMaker(l, 5).map((x) => x.id)).toEqual(['a', 'c', 'd']);
+    expect(onePerMaker(l, 2).map((x) => x.id)).toEqual(['a', 'c']);
   });
 });

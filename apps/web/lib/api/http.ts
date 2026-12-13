@@ -1209,8 +1209,11 @@ export class HttpApi implements Api {
   continentVisit(planet: Parameters<Api['continentVisit']>[0], key: string) {
     return this.req<{ ok: true }>('POST', `/planet-continents/${planet}/${encodeURIComponent(key)}/visit`);
   }
-  savePlanetWork(kind: Parameters<Api['savePlanetWork']>[0], id: string, on: boolean) {
-    return this.req<{ saved: boolean }>('PUT', `/planet-works/${kind}/${id}/save`, { on });
+  savePlanetWork(kind: Parameters<Api['savePlanetWork']>[0], id: string, on: boolean, trip?: Parameters<Api['savePlanetWork']>[3]) {
+    return this.req<{ saved: boolean }>('PUT', `/planet-works/${kind}/${id}/save`, trip ? { on, trip } : { on });
+  }
+  watchedPlanetWork(kind: Parameters<Api['watchedPlanetWork']>[0], id: string) {
+    return this.req<{ freed: boolean }>('POST', `/planet-works/${kind}/${id}/watched`);
   }
   hidePlanetWork(kind: Parameters<Api['hidePlanetWork']>[0], id: string, on: boolean) {
     return this.req<{ hidden: boolean }>('POST', `/planet-works/${kind}/${id}/hide`, { on });

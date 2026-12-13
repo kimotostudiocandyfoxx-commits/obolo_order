@@ -533,6 +533,13 @@
       "when": 1796956831249,
       "tag": "0075_half_moon",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1797126585552,
+      "tag": "0076_trip_slots",
+      "breakpoints": true
     }
   ]
 }

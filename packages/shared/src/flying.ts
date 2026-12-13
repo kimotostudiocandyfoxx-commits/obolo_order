@@ -53,6 +53,15 @@ export const PLANET_WORK_KINDS = ['saturn_post', 'jupiter_post', 'planet_post', 
 export type PlanetWorkKind = (typeof PLANET_WORK_KINDS)[number];
 export const PlanetWorkHideBody = z.object({ on: z.boolean() });
 export type PlanetWorkHideBody = z.infer<typeof PlanetWorkHideBody>;
+/**
+ * 〔ブルーナにしまう〕 — kept on a planet's trip (client 2026-12-13): `trip` says which planet's slot it takes and the lane
+ * it came from (a full set of slots: 409 TRIP_SLOTS_FULL)
+ */
+export const PlanetWorkSaveBody = z.object({
+  on: z.boolean(),
+  trip: z.object({ planet: z.enum(['saturn', 'jupiter', 'mercury', 'mars', 'venus', 'pluto', 'neptune', 'uranus']), lane: z.enum(['trend', 'recommended', 'fresh']) }).optional(),
+});
+export type PlanetWorkSaveBody = z.infer<typeof PlanetWorkSaveBody>;
 export const PlanetWorkReportBody = z.object({
   reason: z.enum(['mean', 'scary', 'other']),
   note: z.string().trim().max(200).optional(),

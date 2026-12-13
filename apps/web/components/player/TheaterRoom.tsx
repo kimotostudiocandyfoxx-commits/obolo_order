@@ -3,7 +3,7 @@
 import { FitText } from "./controls/FitText";
 import { STRIP_FADE } from "@/lib/player/stripFade";
 import type { HomeWork } from "@obolo/shared";
-import { marsColourHex, marsColourOf } from "@obolo/shared";
+import { marsColourHex, marsColourOf, TRIP_WATCHED_SHARE } from "@obolo/shared";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { holdMusic } from "@/lib/planetTemplate/sfx";
@@ -80,6 +80,8 @@ export function TheaterRoom({
   leaving = false,
   onShow,
   filmOnly = false,
+  queue,
+  onWatched,
 }: {
   personId: string;
   name: string;
@@ -110,6 +112,13 @@ export function TheaterRoom({
    * straight back to the show, as a book / game / goods / radio opened from the other planets' shows does
    */
   filmOnly?: boolean;
+  /**
+   * client 2026-12-13 (旅 〔まとめて観る〕): these works back to back, in order — ⏭ / ⏮ and the end card follow the queue
+   * (no one else's after the last); `start` is its first
+   */
+  queue?: readonly HomeWork[];
+  /** a film played to TRIP_WATCHED_SHARE of its length (or to its end): once per film */
+  onWatched?: (w: HomeWork) => void;
 }) {
   const [mounted, setMounted] = useState(false);
   const [size, setSize] = useState({ w: 390, h: 844 });
@@ -286,8 +295,14 @@ export function TheaterRoom({
   const stopRef = useRef(stop);
   stopRef.current = stop;
   const showChrome = chromeUi.show;
-  /** what plays after `cur`: the person's next film, else someone else's (a random one), else none */
+  const qNow = (w: HomeWork): Now => ({ work: w, makerId: w.author.id, maker: w.author.name });
+  const qAt = (cur: Now | null) => (queue && cur ? queue.findIndex((w) => w.id === cur.work.id) : -1);
+  /** what plays after `cur`: the queue's next (a queue: nothing after its last); else the person's next film, else someone else's (a random one), else none */
   const nextOf = (cur: Now): Now | null => {
+    if (queue) {
+      const k = qAt(cur);
+      return k >= 0 && k + 1 < queue.length ? qNow(queue[k + 1]) : null;
+    }
     const k = films.findIndex((w) => w.id === cur.work.id);
     if (cur.makerId === personId && k >= 0 && k + 1 < films.length) return { work: films[k + 1], makerId: personId, maker: name };
     const o = otherWork(pool, personId);
@@ -296,7 +311,23 @@ export function TheaterRoom({
     return null;
   };
   const visit = onVisit ?? (strip ? strip.onPick : null);
+  // client 2026-12-13: watched once played to TRIP_WATCHED_SHARE (the trip's slot frees up)
+  const watchedIds = useRef(new Set<string>());
+  const markWatched = (w: HomeWork) => {
+    if (!onWatched || watchedIds.current.has(w.id)) return;
+    watchedIds.current.add(w.id);
+    onWatched(w);
+  };
+  useEffect(() => {
+    if (now && duration && duration > 0 && sec >= duration * TRIP_WATCHED_SHARE) markWatched(now.work);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sec, duration, now]);
   const next = () => {
+    if (queue) {
+      const n = now ? nextOf(now) : null;
+      if (n) playFilm(n);
+      return;
+    }
     const o = otherWork(pool, personId);
     if (o) playFilm({ work: o.work, makerId: o.id, maker: o.name });
     else playOwn(films.findIndex((w) => w.id === now?.work.id) + 1);
@@ -305,6 +336,11 @@ export function TheaterRoom({
     const c = clock();
     if (c && c.currentTime > 3) {
       c.currentTime = 0;
+      return;
+    }
+    if (queue) {
+      const k = qAt(now);
+      if (k > 0) playFilm(qNow(queue[k - 1]));
       return;
     }
     if (now?.makerId !== personId) return playOwn(focus);
@@ -329,6 +365,7 @@ export function TheaterRoom({
   };
   function ended() {
     if (!now) return;
+    markWatched(now.work);
     signalTheater(true, now.work.id);
     // client 2026-12-06: the end card (もう一度 / 次の作品 / この人のシアターへ / もどる; the next by itself after 5 s)
     setPlaying(false);
@@ -372,8 +409,8 @@ export function TheaterRoom({
   const line = lyricWindow(lyrics, sec, 1, duration).lines[0] ?? "";
   const nowTitle = src?.title || now?.work.title || "";
   // the film that comes next (the person's next one while theirs plays; the one in front while none plays): it loads early
-  const upWork = now ? (now.makerId === personId ? films[films.findIndex((w) => w.id === now.work.id) + 1] : undefined) : films[focus];
-  const upcoming = upWork && upWork.id !== now?.work.id ? (theaterOf(upWork, name).video ?? null) : null;
+  const upWork = queue ? (now ? nextOf(now)?.work : queue[0]) : now ? (now.makerId === personId ? films[films.findIndex((w) => w.id === now.work.id) + 1] : undefined) : films[focus];
+  const upcoming = upWork && upWork.id !== now?.work.id ? (theaterOf(upWork, upWork.author?.name ?? name).video ?? null) : null;
 
   const controls = (
     <div className="flex w-full max-w-[340px] flex-col items-stretch gap-1" data-testid="theater-controls" onPointerDown={(e) => e.stopPropagation()}>
@@ -608,7 +645,11 @@ export function TheaterRoom({
           maker={now.maker}
           glow={glowHex}
           blocked={blocked}
-          upNext={films.map((w) => ({ key: w.id, pic: theaterOf(w, name).pic ?? w.thumbUrl ?? null, title: w.title ?? "", current: w.id === now.work.id, onPick: () => playFilm({ work: w, makerId: personId, maker: name }) }))}
+          upNext={
+            queue
+              ? queue.map((w) => ({ key: w.id, pic: theaterOf(w, w.author.name).pic ?? w.thumbUrl ?? null, title: w.title ?? "", current: w.id === now.work.id, onPick: () => playFilm(qNow(w)) }))
+              : films.map((w) => ({ key: w.id, pic: theaterOf(w, name).pic ?? w.thumbUrl ?? null, title: w.title ?? "", current: w.id === now.work.id, onPick: () => playFilm({ work: w, makerId: personId, maker: name }) }))
+          }
           onBack={stop}
           onPlay={() => {
             // inside the tap itself, so the browser lets the sound play

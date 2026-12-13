@@ -25,6 +25,8 @@ import {
   type PlanetPersonView,
   type PlanetTripView,
   TRIP_LIST_MAX,
+  TRIP_SLOTS,
+  tripLean,
   PERSON_WORKS_MAX,
   type PlanetWorkKind,
   isKororinPic,
@@ -34,11 +36,11 @@ import {
   WORK_SCOPES,
   type WorkScope,
 } from '@obolo/shared';
-import { and, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, or, sql, type SQL } from 'drizzle-orm';
 import { dachiOf, notHidden, notPersonHidden, scopePlanet, scopeSeen, viewerIsYoung } from '../common/child';
 import { apiError } from '../common/errors';
 import { Database } from '../db/db';
-import { books, follows, games, goods, jupiterPosts, planetHomes, planetPosts, planetWorkMeta, radioShows, saturnPosts, userBlocks, users } from '../db/schema';
+import { bluenaSaves, books, follows, games, goods, jupiterPosts, planetHomes, planetPosts, planetWorkMeta, radioShows, saturnPosts, userBlocks, users } from '../db/schema';
 import { decodeWings, WINGS_KEY } from '../look/figures';
 import { newestOfArt, newestOfSource, takeOutTwinsOfArt, takeOutTwinsOfSource } from './one-post';
 import { isPublicWork, metaView } from './planet-works.service';
@@ -238,12 +240,28 @@ export const trendOrder = (s: Store, kind: PlanetWorkKind, now: Date): SQL => {
   const week = new Date(now.getTime() - TRIP_WEEK_MS);
   return sql`((SELECT count(*) FROM star_events e WHERE e.target_type = ${kind} AND e.target_id = ${s.id} AND e.created_at > ${week}) + 2 * (SELECT count(*) FROM bluena_saves b WHERE b.kind = ${kind} AND b.post_id = ${s.id} AND b.created_at > ${week})) DESC, ${s.flownAt} DESC`;
 };
-/** あなたにおすすめ: a work whose main tag is one of the ones you kept first, then at random */
+/**
+ * あなたにおすすめ: a work whose main tag is one of the ones you kept first; a main tag you let go of twice or more on
+ * trips (いらない) and never kept goes last (client 2026-12-13); then at random
+ */
 export const tasteOrder = (s: Store, kind: PlanetWorkKind, viewerId: string): SQL =>
-  sql`(EXISTS (SELECT 1 FROM planet_work_meta m WHERE m.kind = ${kind} AND m.work_id = ${s.id} AND m.main IS NOT NULL AND m.main IN (SELECT km.main FROM bluena_saves k JOIN planet_work_meta km ON km.kind = k.kind AND km.work_id = k.post_id WHERE k.user_id = ${viewerId} AND km.main IS NOT NULL))) DESC, random()`;
+  sql`(EXISTS (SELECT 1 FROM planet_work_meta m WHERE m.kind = ${kind} AND m.work_id = ${s.id} AND m.main IS NOT NULL AND m.main IN (SELECT km.main FROM bluena_saves k JOIN planet_work_meta km ON km.kind = k.kind AND km.work_id = k.post_id WHERE k.user_id = ${viewerId} AND km.main IS NOT NULL))) DESC, (EXISTS (SELECT 1 FROM planet_work_meta m WHERE m.kind = ${kind} AND m.work_id = ${s.id} AND m.main IN (SELECT hm.main FROM work_hides h JOIN planet_work_meta hm ON hm.kind = h.kind AND hm.work_id = h.target_id WHERE h.user_id = ${viewerId} AND hm.main IS NOT NULL GROUP BY hm.main HAVING count(*) >= 2 EXCEPT SELECT km.main FROM bluena_saves k JOIN planet_work_meta km ON km.kind = k.kind AND km.work_id = k.post_id WHERE k.user_id = ${viewerId} AND km.main IS NOT NULL))) ASC, random()`;
 /** まだ知らない人: makers you never kept anything from */
 export const freshWhere = (s: Store, viewerId: string): SQL =>
   sql`${s.userId} NOT IN (SELECT km.user_id FROM bluena_saves k JOIN planet_work_meta km ON km.kind = k.kind AND km.work_id = k.post_id WHERE k.user_id = ${viewerId})`;
+
+/** one row per maker, in order (the lean-to-まだ知らない人 list) */
+export function onePerMakerRows<T extends { userId: string }>(rows: readonly T[], max: number): T[] {
+  const seen = new Set<string>();
+  const out: T[] = [];
+  for (const r of rows) {
+    if (seen.has(r.userId)) continue;
+    seen.add(r.userId);
+    out.push(r);
+    if (out.length >= max) break;
+  }
+  return out;
+}
 
 type Row = { id: string; userId: string; scope?: string | null; flownAt: Date | string; text: string | null; title: string | null; url: string | null; thumb: string | null; seconds: number | null; name: string; pic: string | null; chibi?: string | null; kPic?: number | null; figure?: string | null; ball?: string | null; wings?: string | null; shipRec?: string | null; miniRec?: string | null; riderRec?: string | null; look?: string | null; shipColour?: string | null; marsColour?: string | null; mcDay2?: string | null; mcRider?: string | null };
 
@@ -354,17 +372,36 @@ export class PlanetHomeService {
     const young = seesOnlyDachi((me.onboarding as { birthYear?: number } | null)?.birthYear ?? null, now);
     const s = storeOf(planet);
     const kind = cfg.store;
-    if (!s || !kind) return { planet, young, trend: [], recommended: [], fresh: [] };
+    if (!s || !kind) return { planet, young, trend: [], recommended: [], fresh: [], lean: null, slots: [] };
     const since = new Date(now.getTime() - TRIP_SINCE_DAYS * 86400_000);
     const strangers = cfg.far && !young;
     const base = sql`(${strangers ? farWhere(s, viewerId, kind, since) : aroundWhere(s, viewerId, kind, since)} AND ${notKept(s, viewerId, kind)})`;
     const rel: HomeRel = strangers ? 'stranger' : 'oshi';
-    const [trend, recommended, fresh] = await Promise.all([
+    // client 2026-12-13: the lane you keep from most (trip keeps, every planet) and this planet's slots (kept, not watched)
+    const [laneRows, slotRows] = await Promise.all([
+      this.db.read
+        .select({ lane: bluenaSaves.tripLane, n: sql<number>`count(*)::int` })
+        .from(bluenaSaves)
+        .where(and(eq(bluenaSaves.userId, viewerId), sql`${bluenaSaves.tripLane} IS NOT NULL`))
+        .groupBy(bluenaSaves.tripLane),
+      this.db.read
+        .select({ id: bluenaSaves.postId })
+        .from(bluenaSaves)
+        .where(and(eq(bluenaSaves.userId, viewerId), eq(bluenaSaves.tripPlanet, planet), eq(bluenaSaves.kind, kind), isNull(bluenaSaves.watchedAt)))
+        .orderBy(asc(bluenaSaves.createdAt))
+        .limit(TRIP_SLOTS),
+    ]);
+    const lean = tripLean(Object.fromEntries(laneRows.map((r) => [r.lane, r.n])));
+    const slotIds = slotRows.map((r) => r.id);
+    const [trend, recommended, freshAll, slots] = await Promise.all([
       this.rows(s, base, trendOrder(s, kind, now), TRIP_LIST_MAX, planet),
       this.rows(s, base, tasteOrder(s, kind, viewerId), TRIP_LIST_MAX, planet),
-      this.rows(s, sql`(${base} AND ${freshWhere(s, viewerId)})`, sql`${s.flownAt} DESC`, TRIP_LIST_MAX, planet),
+      // keeps from まだ知らない人 most: more people there (one work each), from a longer list
+      this.rows(s, sql`(${base} AND ${freshWhere(s, viewerId)})`, sql`${s.flownAt} DESC`, lean === 'fresh' ? TRIP_LIST_MAX * 3 : TRIP_LIST_MAX, planet),
+      slotIds.length ? this.rows(s, sql`${s.id} IN (${sql.join(slotIds.map((id) => sql`${id}`), sql`, `)})`, sql`${s.flownAt} DESC`, TRIP_SLOTS, planet) : Promise.resolve([] as Row[]),
     ]);
-    const ids = [...new Set([...trend, ...recommended, ...fresh].map((r) => r.id))];
+    const fresh = lean === 'fresh' ? onePerMakerRows(freshAll, TRIP_LIST_MAX) : freshAll;
+    const ids = [...new Set([...trend, ...recommended, ...fresh, ...slots].map((r) => r.id))];
     const metas = ids.length ? (((await this.db.read.select().from(planetWorkMeta).where(and(eq(planetWorkMeta.kind, kind), inArray(planetWorkMeta.workId, ids)))) ?? []) as (typeof planetWorkMeta.$inferSelect)[]) : [];
     const byId = new Map(metas.map((m) => [m.workId, m]));
     const out = (r: Row): HomeWork => {
@@ -373,7 +410,11 @@ export class PlanetHomeService {
       const tags = m ? readTags(m.main, m.moodsJson, m.bpm) : undefined;
       return tags ? { ...w, tags } : w;
     };
-    return { planet, young, trend: trend.map(out), recommended: recommended.map(out), fresh: fresh.map(out) };
+    const slotOrder = new Map(slotIds.map((id, i) => [id, i]));
+    const slotWorks = slots
+      .map(out)
+      .sort((a, b) => (slotOrder.get(a.id) ?? 0) - (slotOrder.get(b.id) ?? 0));
+    return { planet, young, trend: trend.map(out), recommended: recommended.map(out), fresh: fresh.map(out), lean, slots: slotWorks };
   }
 
   /**

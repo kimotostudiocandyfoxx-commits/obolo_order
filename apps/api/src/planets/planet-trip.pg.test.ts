@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { AppConfig } from '../config';
 import { Database } from '../db/db';
 import { PlanetHomeService } from './planet-home.service';
+import { PlanetWorksService } from './planet-works.service';
 
 /**
  * 旅 (client 2026-12-13) on a real Postgres with every migration applied: the three lanes are strangers' public Mars works,
@@ -25,7 +26,7 @@ describe.skipIf(!URL)('旅 lanes (Postgres)', () => {
   };
   const wipe = async () => {
     const mine = sql`(SELECT id FROM users WHERE email LIKE '%@trip.test')`;
-    for (const t of ['bluena_saves', 'star_events', 'planet_work_meta', 'planet_posts']) await db.write.execute(sql`DELETE FROM ${sql.raw(t)} WHERE user_id IN ${mine}`);
+    for (const t of ['bluena_saves', 'work_hides', 'star_events', 'planet_work_meta', 'planet_posts']) await db.write.execute(sql`DELETE FROM ${sql.raw(t)} WHERE user_id IN ${mine}`);
     await db.write.execute(sql`DELETE FROM follows WHERE follower_id IN ${mine} OR followee_id IN ${mine}`);
     await db.write.execute(sql`DELETE FROM users WHERE email LIKE '%@trip.test'`);
   };
@@ -78,5 +79,47 @@ describe.skipIf(!URL)('旅 lanes (Postgres)', () => {
     const v = await home.trip(kid, 'mars');
     expect(v.young).toBe(true);
     expect([...v.trend, ...v.recommended, ...v.fresh].filter((w) => w.rel === 'stranger')).toEqual([]);
+  });
+
+  // client 2026-12-13: 8 slots per planet (kept on a trip, freed when watched or let go) and the lane you keep from most
+  it('trip keeps fill the slots, watched or let go frees one; full → TRIP_SLOTS_FULL', async () => {
+    const works = Object.assign(Object.create(PlanetWorksService.prototype), { db }) as PlanetWorksService;
+    // the visibility checks are the works service's own (tested there): here only the slots
+    Object.assign(works, { facts: async () => ({ userId: 'someone-else' }), blockedWith: async () => false, canSee: async () => true });
+    const maker = await user('slotmaker');
+    const made: string[] = [];
+    for (let i = 0; i < 9; i++) made.push(await post(maker, `slot${i}`, 'ambient'));
+    const mine = await user('slotme');
+    for (let i = 0; i < 8; i++) await works.save(mine, 'planet_post', made[i], true, { planet: 'mars', lane: i < 6 ? 'fresh' : 'trend' });
+    let v = await home.trip(mine, 'mars');
+    expect(v.slots?.map((w) => w.id)).toEqual(made.slice(0, 8)); // oldest first
+    expect(v.lean).toBe('fresh'); // 6 of 8 from まだ知らない人
+    await expect(works.save(mine, 'planet_post', made[8], true, { planet: 'mars', lane: 'trend' })).rejects.toMatchObject({ response: { error: { code: 'TRIP_SLOTS_FULL' } } });
+    // other planets' slots are their own
+    expect((await home.trip(mine, 'jupiter')).slots ?? []).toEqual([]);
+    expect((await works.watched(mine, 'planet_post', made[0])).freed).toBe(true);
+    expect((await works.watched(mine, 'planet_post', made[0])).freed).toBe(false); // once
+    await works.save(mine, 'planet_post', made[1], false); // let go
+    v = await home.trip(mine, 'mars');
+    expect(v.slots?.map((w) => w.id)).toEqual(made.slice(2, 8));
+    await works.save(mine, 'planet_post', made[8], true, { planet: 'mars', lane: 'trend' });
+    expect((await home.trip(mine, 'mars')).slots).toHaveLength(7);
+    // a kept work outside a trip takes no slot and cannot be "watched" out of one
+    const other = await post(maker, 'plain', 'ambient');
+    await works.save(mine, 'planet_post', other, true);
+    expect((await home.trip(mine, 'mars')).slots).toHaveLength(7);
+    expect((await works.watched(mine, 'planet_post', other)).freed).toBe(false);
+  });
+
+  it('a main tag let go of twice (never kept) goes last in あなたにおすすめ', async () => {
+    const v0 = await user('tasteme');
+    const m = await user('tastemaker');
+    const d1 = await post(m, 'drop1', 'noise');
+    const d2 = await post(m, 'drop2', 'noise');
+    const n3 = await post(m, 'noise3', 'noise');
+    const ok = await post(m, 'calm', 'calm');
+    await q(sql`INSERT INTO work_hides (user_id, kind, target_id) VALUES (${v0}, 'planet_post', ${d1}), (${v0}, 'planet_post', ${d2})`);
+    const got = (await home.trip(v0, 'mars')).recommended.map((w) => w.id).filter((id) => id === n3 || id === ok);
+    expect(got).toEqual([ok, n3]);
   });
 });

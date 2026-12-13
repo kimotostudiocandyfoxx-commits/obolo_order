@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Headers, HttpCode, Inject, Ip, Param, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
-import { FavouriteBody, FavouritesBody, isHomePlanet, PLANET_WORK_KINDS, PlanetWorkHideBody, WorkVisibilityBody, WorkScopeBody, type HomePlanet, type PlanetWorkKind } from '@obolo/shared';
+import { FavouriteBody, FavouritesBody, isHomePlanet, PLANET_WORK_KINDS, PlanetWorkHideBody, PlanetWorkSaveBody, WorkVisibilityBody, WorkScopeBody, type HomePlanet, type PlanetWorkKind } from '@obolo/shared';
 import { assertAdmin } from '../admin/admin.guard';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
@@ -109,7 +109,16 @@ export class PlanetWorksController {
   @Put(':kind/:id/save')
   async save(@UserId() userId: string, @Param('kind') kind: string, @Param('id', new ParseUUIDPipe()) id: string, @Body() body: unknown) {
     await rateLimit(this.kv, `work-save:${userId}`, 120, 600);
-    return this.works.save(userId, kindOf(kind), id, parseBody(PlanetWorkHideBody, body).on);
+    const b = parseBody(PlanetWorkSaveBody, body);
+    return this.works.save(userId, kindOf(kind), id, b.on, b.trip);
+  }
+
+  /** client 2026-12-13 (旅): played to TRIP_WATCHED_SHARE of its length — its trip slot frees up (it stays in Bluena) */
+  @Post(':kind/:id/watched')
+  @HttpCode(200)
+  async watched(@UserId() userId: string, @Param('kind') kind: string, @Param('id', new ParseUUIDPipe()) id: string) {
+    await rateLimit(this.kv, `work-watched:${userId}`, 240, 600);
+    return this.works.watched(userId, kindOf(kind), id);
   }
 }
 
