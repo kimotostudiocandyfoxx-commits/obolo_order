@@ -43,7 +43,7 @@ describe('client 2026-11-25: the planet figures are the lab prompts (scripts/art
     expect(b).toContain('crystal-glass orb');
     expect(b).toContain('NO ring, NO band');
     expect(b).toContain('swirl like a tiny glowing galaxy');
-    expect(PLANET_FIGURE_PROMPT_VERSION.saturnBall).toBe(6);
+    expect(PLANET_FIGURE_PROMPT_VERSION.saturnBall).toBe(7);
     expect(planetFigurePrompt('mercury')).toContain('jellyfish-shaped boat');
     expect(PLANET_FIGURE_PROMPT_VERSION.mercury).toBe(3);
   });
@@ -86,5 +86,22 @@ describe('client 2026-12-12: the member own colour and feature words in the figu
       expect(figurePromptOf(f, 'green', 'green')).toContain(FIGURE_SLOTS.pattern);
     }
     expect(figurePromptOf('saturnBall', 'green', 'green', w)).toContain('short silver hair');
+  });
+});
+
+import { KORORIN_BALL, PLANET_FIGURE_LOOK_REF } from './prompts/planetFigures';
+describe('client 2026-12-13: the Saturn kororin ball never shows a person (version 7)', () => {
+  it('is painted without the member look — only the K1 master — and the other figures still take the look', () => {
+    expect(PLANET_FIGURE_LOOK_REF.saturnBall).toBe(false);
+    for (const f of ['saturnChibi', 'jupiter', 'mercury', 'mars', 'venus', 'uranus', 'pluto', 'neptune'] as const) expect(PLANET_FIGURE_LOOK_REF[f], f).toBe(true);
+  });
+  it('asks for no human at all, the mascot face as the only face, and never for features of "the character" sticking out', () => {
+    const b = planetFigurePrompt('saturnBall', 'pure red (#FF0000)', 'red', { pattern: 'emerald green and copper', accessory: 'round glasses', top: 'short silver hair' });
+    expect(b).toContain('ABSOLUTELY NO HUMAN');
+    expect(b).toContain('no human face');
+    expect(b).toContain('the ONLY face in the picture');
+    expect(b).not.toMatch(/FIRST reference|SECOND reference|stick OUT|instantly recognisable because/);
+    expect(b).toContain('emerald green and copper');
+    expect(KORORIN_BALL).toContain('{pattern}');
   });
 });
