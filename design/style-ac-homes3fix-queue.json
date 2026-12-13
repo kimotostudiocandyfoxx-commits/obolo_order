@@ -1,0 +1,32 @@
+{
+ "note": "依頼主 2026-12-13：天王星の後ろの気球と海王星の背景のシャボン玉を切り抜いて、コードでゆっくり動かす → 抜いたあとの空/水を GPT のマスク編集で埋める（白い所だけ描き直し）",
+ "dir": "../../../design/style-ac/homefx3/out",
+ "png": true,
+ "always": "",
+ "maxYen": 45,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "uranus-clean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024, "h": 1536, "size": [1024, 1536],
+   "always": false,
+   "quality": "high",
+   "refs": ["design/style-ac/homefx3/uranus-src.png"],
+   "mask": "design/style-ac/homefx3/uranus-mask.png",
+   "prompt": "The image is a painted anime-film background: a pastel sky town on Uranus with a big ringed planet, cumulus clouds, floating castles and many small hot-air balloons. Inside the masked areas ONLY, REMOVE the small distant hot-air balloons completely and paint what is behind them: the same blue sky, soft cream and peach clouds, the pale ringed planet and its rings continuing naturally, matching the surrounding bold painterly brush strokes, colours and light exactly. No balloons, no baskets, no ropes, no new objects in the masked areas. Everything outside the masked areas stays exactly the same, including the big foreground balloon on the left. No text, no people."
+  },
+  {
+   "id": "neptune-clean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024, "h": 1536, "size": [1024, 1536],
+   "always": false,
+   "quality": "high",
+   "refs": ["design/style-ac/homefx3/neptune-src.png"],
+   "mask": "design/style-ac/homefx3/neptune-mask.png",
+   "prompt": "The image is a painted anime-film background: an underwater palace on Neptune with light rays from the surface, castles, arches, jellyfish, corals and soap-bubble-like air bubbles. Inside the masked circles ONLY, REMOVE the free-floating round bubbles completely and paint what is behind them: the blue water with the slanted sun rays, the castle towers, rocks and corals continuing naturally, with the same bold painterly brush strokes, colours and light. No bubbles, no spheres, no rings, no new objects in the masked areas. Everything outside the masked areas stays exactly the same, including the large bubble dome around the little red house. No text, no people."
+  }
+ ]
+}
