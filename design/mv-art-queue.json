@@ -79466,12 +79466,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the time of day: it is deep NIGHT - a dark navy night sky with stars and a bright full moon instead of the golden sunset/sunrise sky; no sun; distant mountains are dark silhouettes; the stone lanterns and the gate glow warmly against the darkness, cool moonlight rim light on the woman and the petals. The woman, her pose, clothes, gear, the composition and everything else stay identical. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hw2-02-gate-n",
-    "mikiemv/ac/raw/op-hw2-04-tracking-n",
-    "mikiemv/ac/raw/op-hw2-05-hero-walk-n",
-    "mikiemv/ac/raw/op-hw2-06-waist-n"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hw2-02-gate-n",
     "mikiemv/ac/raw/op-hw2-04-tracking-n",
