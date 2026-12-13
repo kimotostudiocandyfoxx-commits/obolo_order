@@ -1,0 +1,32 @@
+{
+ "note": "依頼主 2026-12-13：Seedance の最初＋最後の1枚の試し用 — key3-canyon の中央72%を切り出して拡大した絵を、構図そのまま GPT で同じ筆に塗り直す（5秒先のカメラから見える絵）",
+ "dir": "../../../design/style-ac/tripq/out",
+ "png": false,
+ "always": "",
+ "maxYen": 30,
+ "expectYen": 20,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "key4-canyon-zoom",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key3-canyon-crop72.jpg",
+    "design/style-ac/tripq/out/key3-canyon.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg"
+   ],
+   "prompt": "The FIRST reference image is an enlarged centre crop of the SECOND reference image, so it is soft and blurry. Repaint the FIRST image at full sharpness: keep its composition, framing, every cliff, arch bridge, terrace, lantern, waterfall, cloud and their exact positions and sizes, the camera angle and the one-point perspective toward the low sun exactly as in the FIRST image — do not move, add or remove anything, do not zoom or reframe. Restore crisp detail and the exact painting technique, palette and brush handling of the SECOND image, as if the camera had simply flown forward a little. Paint it in the painting style of the SECOND image and the OTHER reference frames (stills from an anime film painted with a palette knife) (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Higher contrast and darker, richer shadows than the first image; keep the warm sunset glow at the vanishing point. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
