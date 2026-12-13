@@ -56,6 +56,8 @@ export function TesterBar() {
   const tester = !!me?.tester;
   const batiAc = me?.story?.['sys.batiAc'] === '1';
   const acPersona = me?.story?.['sys.acPersona'] === '1';
+  // client 2026-12-13: this tester's own ポーチ (the 8-yen market), until the client's OK for everyone
+  const pouchMine = me?.story?.['sys.pouch'] === '1';
   const [marsFilm, setMarsFilmState] = useState(false);
   useEffect(() => setMarsFilmState(isMarsFilm()), []);
   // client 2026-12-13: the trip's speed, to feel on a real phone (this device only; ふつう by default)
@@ -210,6 +212,19 @@ export function TesterBar() {
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">
             自分の姿を新しい世界の絵で作ります（立ち姿と飛ぶ姿、このアカウントだけ）。オンのあいだ、器の水の8つの姿も新しい世界の絵になります{me?.acPersona ? '（できています）' : ''}
           </p>
+
+          {/* client 2026-12-13: the ポーチ and the 8-yen market, this account only */}
+          <div className="mt-3 border-t border-white/10 pt-3">
+            <button
+              disabled={busy}
+              onClick={() => run(pouchMine ? 'ポーチをオフにした' : 'ポーチをオンにした', () => api.testerPouch(!pouchMine), 'stay', 'none')}
+              className={`${btn} w-full font-bold ${pouchMine ? 'bg-amber-300 text-black' : 'bg-white/10'}`}
+              data-testid="tester-pouch"
+            >
+              {pouchMine ? 'ポーチ：オン' : 'ポーチ'}
+            </button>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/45">お財布（ポーチ）と、作品を8円で売り買いする仕組みを試します（このアカウントだけ・チャージにお金はかかりません）</p>
+          </div>
 
           {/* client 2026-12-12: 火星の「映画みたい」ためし — the drive-in and the UFO chase drawn as a film, this device only */}
           <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-mars-film">

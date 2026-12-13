@@ -723,6 +723,18 @@ export interface Api {
   planetPerson(planet: HomePlanet, id: string): Promise<PlanetPersonView>;
   /** 旅 (client 2026-12-13): the three lanes — いま流行り / あなたにおすすめ / まだ知らない人 */
   planetTrip(planet: HomePlanet): Promise<import('@obolo/shared').PlanetTripView>;
+  /** client 2026-12-13 (ポーチ, design/pouch/DESIGN.md): the pouch — what is in it, your private 売上, the last moves */
+  pouch(): Promise<import('@obolo/shared').PouchView>;
+  /** 〔8円で観る〕 (confirm: the first time's yes, remembered) */
+  pouchBuy(kind: PlanetWorkKind, workId: string, confirm?: boolean): Promise<import('@obolo/shared').PouchBuyResult>;
+  /** testers: a gem's worth into the pouch with no money */
+  pouchTestCharge(gem: 'gem88' | 'gem888' | 'gem8888'): Promise<import('@obolo/shared').PouchView>;
+  /** the maker's PRIVATE 売上 page */
+  pouchSales(): Promise<import('@obolo/shared').PouchSalesView>;
+  /** the maker: on sale (8 yen) / free */
+  pouchSetPrice(kind: PlanetWorkKind, workId: string, paid: boolean): Promise<{ price: number }>;
+  /** a tester's own 〔ポーチ〕 */
+  testerPouch(on: boolean): Promise<Me>;
   /** M-R352 (D04-S007): the one who invited you — name, space look, note (null: nobody) */
   inviter(): Promise<import('@obolo/shared').InviterView | null>;
   /** client 2026-12-03: find the hands of your and your inviter's MV pose cut-outs made before (the pompoms); counts looked at */

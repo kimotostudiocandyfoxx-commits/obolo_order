@@ -1221,6 +1221,24 @@ export class HttpApi implements Api {
   reportPlanetWork(kind: Parameters<Api['reportPlanetWork']>[0], id: string, body: Parameters<Api['reportPlanetWork']>[2]) {
     return this.req<void>('POST', `/planet-works/${kind}/${id}/report`, body);
   }
+  pouch() {
+    return this.req<Awaited<ReturnType<Api['pouch']>>>('GET', '/pouch');
+  }
+  pouchBuy(kind: Parameters<Api['pouchBuy']>[0], workId: string, confirm?: boolean) {
+    return this.req<Awaited<ReturnType<Api['pouchBuy']>>>('POST', '/pouch/buy', { kind, workId, ...(confirm ? { confirm } : {}) });
+  }
+  pouchTestCharge(gem: Parameters<Api['pouchTestCharge']>[0]) {
+    return this.req<Awaited<ReturnType<Api['pouchTestCharge']>>>('POST', '/pouch/test-charge', { gem });
+  }
+  pouchSales() {
+    return this.req<Awaited<ReturnType<Api['pouchSales']>>>('GET', '/pouch/sales');
+  }
+  pouchSetPrice(kind: Parameters<Api['pouchSetPrice']>[0], workId: string, paid: boolean) {
+    return this.req<{ price: number }>('PUT', '/pouch/price', { kind, workId, paid });
+  }
+  testerPouch(on: boolean) {
+    return this.req<Me>('POST', '/pouch/tester', { on });
+  }
   planetTrip(planet: Parameters<Api['planetTrip']>[0]) {
     return this.req<Awaited<ReturnType<Api['planetTrip']>>>('GET', `/planet-home/${planet}/trip`);
   }

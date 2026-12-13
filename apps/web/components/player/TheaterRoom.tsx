@@ -21,6 +21,8 @@ import { GestureHint, useGestures } from "./useGestures";
 import { installMediaPrimer } from "@/lib/player/mediaPool";
 import { stageSize } from "@/lib/planetTemplate/viewport";
 import { useWideStage } from "./stage/wide";
+import { BuyButton, usePouch } from "../pouch/Pouch";
+import { POUCH_TRAILER_SECONDS } from "@obolo/shared";
 
 // client 2026-12-06 (iPhone の音): the first tap on the page unlocks the theater's kept media elements for sound
 installMediaPrimer();
@@ -318,7 +320,20 @@ export function TheaterRoom({
     watchedIds.current.add(w.id);
     onWatched(w);
   };
+  // client 2026-12-13 (ポーチ, behind its switch): a work for sale not bought plays its 予告 (POUCH_TRAILER_SECONDS), then
+  // stops on 〔8円で観る〕 — never a surprise: the gold 8 showed before it was taken
+  const pouch = usePouch();
+  const [boughtNow, setBoughtNow] = useState<ReadonlySet<string>>(new Set());
+  const locked = !!now && !!pouch.view?.on && (now.work.price ?? 0) > 0 && !now.work.owned && !boughtNow.has(now.work.id);
+  const gate = locked && sec >= POUCH_TRAILER_SECONDS;
   useEffect(() => {
+    if (!gate) return;
+    const c = src?.audio ? aud.current : vid.current;
+    c?.pause();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gate]);
+  useEffect(() => {
+    if (locked) return; // a trailer is not "watched"
     if (now && duration && duration > 0 && sec >= duration * TRIP_WATCHED_SHARE) markWatched(now.work);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sec, duration, now]);
@@ -838,6 +853,33 @@ export function TheaterRoom({
         </div>
       )}
 
+      {gate && now && (
+        <div className="absolute inset-0 flex items-center justify-center px-6" style={{ zIndex: 60, background: "radial-gradient(ellipse at 50% 45%, rgba(13,20,48,.55), rgba(4,4,14,.88))" }} onPointerDown={(e) => e.stopPropagation()} data-testid="theater-trailer-end">
+          <div className="w-full max-w-[340px] text-center">
+            <div className="text-[12px] tracking-[0.5em]" style={{ fontFamily: MAGIC_SERIF, color: "#f2c66d" }}>
+              予告ここまで
+            </div>
+            <div className="mt-2 truncate text-[18px] font-bold" style={{ fontFamily: MAGIC_SERIF }}>
+              {now.work.title || now.work.text || "（タイトルなし）"}
+            </div>
+            <div className="mb-4 text-[12px] text-white/60">{now.work.author.name}</div>
+            <BuyButton
+              kind={now.work.kind}
+              workId={now.work.id}
+              price={now.work.price}
+              className="w-full"
+              onOwned={() => {
+                setBoughtNow((o) => new Set([...o, now.work.id]));
+                const c = src?.audio ? aud.current : vid.current;
+                void c?.play().catch(() => undefined);
+              }}
+            />
+            <button type="button" onClick={() => next()} className="mt-3 text-[13px] text-white/60">
+              次の作品へ
+            </button>
+          </div>
+        </div>
+      )}
       {cheers.hearts}
       {now ? <GestureHint id="theater-film" text="下にスワイプで戻る・左右で次へ・ダブルタップで応援" bottom="30%" /> : films.length > 0 ? <GestureHint id="theater-room" text="作品をタップで上映・下にスワイプで閉じる" bottom="12%" /> : null}
       <style>{`

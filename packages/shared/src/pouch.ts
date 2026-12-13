@@ -21,6 +21,8 @@ export const WORK_PRICE_JPY = 8;
  * floored, so of 8 yen it is 0 — the maker gets all 8. Configurable: POUCH_FEE_BPS in the API's config.
  */
 export const POUCH_FEE_BPS_DEFAULT = 800;
+/** a work for sale not bought plays this many seconds as its 予告 (trailer), then stops on 〔8円で観る〕 */
+export const POUCH_TRAILER_SECONDS = 15;
 /** purchases a day per member (abuse guard; a real member never comes near it) */
 export const POUCH_BUYS_PER_DAY = 88;
 /** under 15 (by birth year): at most this much of the pouch on works a calendar month (Japan time) */

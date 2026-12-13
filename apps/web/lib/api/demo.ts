@@ -223,6 +223,7 @@ import {
 } from '@obolo/shared';
 import { findOrderPass, VIDEO_DEFAULTS, type MvProjectView, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
+import { POUCH_WORDS, WORK_PRICE_JPY } from '@obolo/shared';
 import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
 import { afterLearning, canLearnHalf, halfState } from '@obolo/shared';
 import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
@@ -722,6 +723,52 @@ export class DemoApi implements Api {
 
   async reportPlanetWork(_kind: PlanetWorkKind, _id: string, _body: PlanetWorkReportBody) {
     await sleep(300);
+  }
+
+  /** ポーチ, demo: a pouch in this browser only (the lab and the show) — nothing real is ever bought */
+  private pouchDemo: { yen: number; owned: Set<string>; confirmed: boolean; history: import('@obolo/shared').PouchHistoryRow[] } = { yen: 88, owned: new Set(), confirmed: false, history: [] };
+  private pouchViewDemo(): import('@obolo/shared').PouchView {
+    const p = this.pouchDemo;
+    // off in this browser's show: the pouch is a tester's switch until the client's OK (the lab draws its own)
+    return { on: false, yen: p.yen, earningsYen: 24, sales: 3, buyConfirmed: p.confirmed, monthLeftYen: null, history: p.history.slice(0, 20) };
+  }
+  async pouch() {
+    await sleep(120);
+    return this.pouchViewDemo();
+  }
+  async pouchBuy(kind: PlanetWorkKind, workId: string, confirm?: boolean) {
+    await sleep(260);
+    const p = this.pouchDemo;
+    const key = `${kind}:${workId}`;
+    if (p.owned.has(key)) return { yen: p.yen, owned: true as const, repeat: true };
+    if (!p.confirmed && !confirm) throw new ApiError(409, 'POUCH_CONFIRM', POUCH_WORDS.confirmFirst());
+    if (p.yen < WORK_PRICE_JPY) throw new ApiError(402, 'POUCH_SHORT', POUCH_WORDS.short);
+    p.yen -= WORK_PRICE_JPY;
+    p.owned.add(key);
+    p.confirmed = true;
+    p.history.unshift({ at: new Date().toISOString(), kind: 'buy', yen: -WORK_PRICE_JPY, label: '作品を買った' });
+    return { yen: p.yen, owned: true as const, repeat: false };
+  }
+  async pouchTestCharge(gem: 'gem88' | 'gem888' | 'gem8888') {
+    await sleep(200);
+    const yen = gem === 'gem88' ? 88 : gem === 'gem888' ? 888 : 8888;
+    this.pouchDemo.yen += yen;
+    this.pouchDemo.history.unshift({ at: new Date().toISOString(), kind: 'charge', yen, label: 'チャージ（テスト）' });
+    return this.pouchViewDemo();
+  }
+  async pouchSales(): Promise<import('@obolo/shared').PouchSalesView> {
+    await sleep(150);
+    const works = [
+      { kind: 'planet_post' as const, workId: 'demo-film-1', title: 'ゆうやけの谷を飛ぶ', thumbUrl: '/planets/mars-film/loop-low.webp', sold: 2, yen: 16, monthSold: 2, monthYen: 16 },
+      { kind: 'planet_post' as const, workId: 'demo-film-2', title: '雲の上のドライブ', thumbUrl: '/planets/mars-film/loop-high.webp', sold: 1, yen: 8, monthSold: 0, monthYen: 0 },
+    ];
+    return { month: new Date().toISOString().slice(0, 7), totalYen: 24, totalSold: 3, monthYen: 16, monthSold: 2, earningsYen: 24, works };
+  }
+  async pouchSetPrice(_kind: PlanetWorkKind, _workId: string, paid: boolean) {
+    return { price: paid ? WORK_PRICE_JPY : 0 };
+  }
+  async testerPouch(_on: boolean): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
 
   /** 旅, demo: no strangers in this browser — the trip falls back to the show's own people */

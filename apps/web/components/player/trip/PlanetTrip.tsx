@@ -11,6 +11,7 @@ import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
 import { MAGIC_SERIF } from '../controls';
+import { BuyButton, Mark8, PouchButton, PouchSheet, usePouch } from '../../pouch/Pouch';
 import { filmCue, lessMotion } from '../MarsFilm';
 
 /**
@@ -128,6 +129,11 @@ export function PlanetTrip({
   const [moveSrc, setMoveSrc] = useState<string | null>(null);
   const [wipe, setWipe] = useState<number | null>(null);
   const [keepLeft, setKeepLeft] = useState(1);
+  // client 2026-12-13 (ポーチ, behind its switch): the bag in the corner, and works for sale bought here
+  const pouch = usePouch();
+  const [pouchOpen, setPouchOpen] = useState(false);
+  const [ownedNow, setOwnedNow] = useState<ReadonlySet<string>>(new Set());
+  const forSale = (w: HomeWork) => !!pouch.view?.on && (w.price ?? 0) > 0 && !w.owned && !ownedNow.has(w.id);
   const lists = useRef<Pick<PlanetTripView, TripLane>>(EMPTY);
   const seen = useRef(new Set<string>());
   const refetched = useRef(false);
@@ -476,7 +482,7 @@ export function PlanetTrip({
               data-testid={`trip-icon-${l}`}
               data-work={w.id}
             >
-              <TripIcon w={w} lane={l} cfg={cfg} rim={ch.rim} glow={ch.glow} near={l === lane} />
+              <TripIcon w={w} lane={l} cfg={cfg} rim={ch.rim} glow={ch.glow} near={l === lane} paid={forSale(w)} />
             </div>
           );
         })}
@@ -495,6 +501,12 @@ export function PlanetTrip({
           </span>
         ))}
       </div>
+
+      {/* ポーチ (behind its switch): the glowing bag, top left under the lanes — tap to open */}
+      {pouch.view?.on && (
+        <PouchButton view={pouch.view} onOpen={() => setPouchOpen(true)} className="absolute left-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 54px)', zIndex: 8 }} />
+      )}
+      {pouchOpen && pouch.view && <PouchSheet view={pouch.view} onClose={() => setPouchOpen(false)} onChange={pouch.setView} tester />}
 
       {/* the slots (harvest): TRIP_SLOTS small ムーフォー, filled as you keep */}
       {harvest && (
@@ -538,7 +550,14 @@ export function PlanetTrip({
             data-work={taken.w.id}
           >
             <BrushFrame ink={ink.frame} deep={ink.deep} className="overflow-visible rounded-[14px] p-2.5" style={{ background: `linear-gradient(170deg, ${ink.paper}f2, #120604f2)` }}>
-              <Preview w={taken.w} full={!harvest} />
+              <div className="relative">
+                <Preview w={taken.w} full={!harvest && !forSale(taken.w)} />
+                {forSale(taken.w) && (
+                  <span className="absolute left-2 top-2 rounded-full px-2.5 py-0.5 text-[11px] tracking-[0.3em]" style={{ fontFamily: MAGIC_SERIF, color: '#fff4dc', background: 'rgba(13,20,48,.82)', boxShadow: '0 0 0 1px #f2c66d99' }} data-testid="trip-trailer">
+                    予告
+                  </span>
+                )}
+              </div>
               <div className="mt-2.5 flex items-center gap-2.5 px-1">
                 <img src={cfg.icon(taken.w)} onError={(e) => ((e.target as HTMLImageElement).src = tripFallbackIcon(cfg.colour(taken.w)))} alt="" className="h-11 w-11 shrink-0 object-contain" draggable={false} />
                 <div className="min-w-0 flex-1">
@@ -551,6 +570,21 @@ export function PlanetTrip({
                   <div className="truncate text-[12px] text-white/70">{taken.w.author.name}</div>
                 </div>
               </div>
+              {forSale(taken.w) && (
+                <div className="mt-3 px-1">
+                  <BuyButton
+                    kind={taken.w.kind}
+                    workId={taken.w.id}
+                    price={taken.w.price}
+                    className="w-full"
+                    onOwned={() => {
+                      setOwnedNow((o) => new Set([...o, taken.w.id]));
+                      close('watch');
+                    }}
+                    onShort={() => setPouchOpen(true)}
+                  />
+                </div>
+              )}
               {harvest ? (
                 <div className="mt-3 flex items-center gap-2 px-1 pb-1">
                   <button type="button" onClick={() => close('drop')} className="min-h-[46px] flex-1 rounded-full text-[14px] text-white/80" style={{ border: '1px solid rgba(255,240,220,.28)' }} data-testid="trip-drop">
@@ -686,7 +720,7 @@ function ChapterLoop({ src, poster, on, top, rate, paused, wipeMs }: { src: stri
 const BRUSH_MASK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter><path filter="url(#r)" d="M8 58 C40 30, 80 70, 110 44 S170 30, 192 52 L188 70 C150 82, 120 60, 90 78 S30 86, 10 74 Z" fill="#fff"/></svg>`;
 
 /** one of the trio: the maker's planet icon, its paint trail, its lane mark */
-function TripIcon({ w, lane, cfg, rim, glow, near }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; rim: string; glow: string; near: boolean }) {
+function TripIcon({ w, lane, cfg, rim, glow, near, paid = false }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; rim: string; glow: string; near: boolean; /** ポーチ: for sale (the gold 8, from the start) */ paid?: boolean }) {
   const colour = cfg.colour(w);
   const tilt = laneX(lane) * 40;
   return (
@@ -698,6 +732,7 @@ function TripIcon({ w, lane, cfg, rim, glow, near }: { w: HomeWork; lane: TripLa
       <span className="trip-mark absolute left-1/2 top-full mt-1 whitespace-nowrap rounded-full px-2 py-px text-[10px] tracking-[0.16em] opacity-70 transition-all duration-300" style={{ transform: 'translateX(-50%)', fontFamily: MAGIC_SERIF, color: '#fff6e6', background: `${cfg.ink.deep}bb`, boxShadow: near ? `0 0 10px ${rim}88` : undefined }}>
         {TRIP_LANE_LABEL[lane]}
       </span>
+      {paid && <Mark8 size={24} className="absolute right-[6%] top-[4%]" style={{ filter: `drop-shadow(0 0 6px ${glow})` }} />}
     </div>
   );
 }
