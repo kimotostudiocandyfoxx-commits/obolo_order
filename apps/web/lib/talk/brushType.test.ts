@@ -36,4 +36,7 @@ describe('brush glyph sizes (the アニメ order)', () => {
     expect(g.map((x) => x.text)).toEqual(['新曲', 'きいた', 'ムーフォー']);
     expect(g[0].scale).toBe(BRUSH_SCALE.han);
   });
+  it('each run carries its kind (the per-kind ink weight: light on kanji and hiragana loops, more on open katakana)', () => {
+    expect(brushGlyphs('魔法だネオン！').map((x) => x.kind)).toEqual(['han', 'hira', 'kata', 'bang']);
+  });
 });

@@ -197,7 +197,7 @@ export function BrushLyric({
             {phrases.map((p, i) => (
               <span key={i} className="blP" style={{ ['--i' as string]: String(i) } as CSSProperties}>
                 {brushGlyphs(p).map((g, k) => (
-                  <span key={k} style={{ fontSize: `${g.scale}em` }}>
+                  <span key={k} className={`blK blK-${g.kind}`} style={{ fontSize: `${g.scale}em` }}>
                     {g.text}
                   </span>
                 ))}
@@ -209,7 +209,7 @@ export function BrushLyric({
           {phrases.map((p, i) => (
             <span key={i} className="blP" style={{ ['--i' as string]: String(i) } as CSSProperties}>
               {brushGlyphs(p).map((g, k) => (
-                <span key={k} style={{ fontSize: `${g.scale}em` }}>
+                <span key={k} className={`blK blK-${g.kind}`} style={{ fontSize: `${g.scale}em` }}>
                   {g.text}
                 </span>
               ))}
@@ -237,9 +237,26 @@ const BRUSH_LYRIC_CSS = `
 .blBox { position: relative; width: fit-content; max-width: 86vw; margin: 0 auto; pointer-events: auto; font-family: ${BRUSH_DISPLAY}; font-weight: 400; color: #fffaf0; line-height: 1.18; letter-spacing: .03em; font-size: calc(clamp(26px, 7.6vw, 48px) * var(--fit, 1)); font-feature-settings: "palt" 1; backface-visibility: hidden; }
 /* client 2026-12-13 (「もう少し太く」): the brush font thickened by a stroke of its own ink (scaled to the size, painted
    under the fill), so it keeps its brush edges and reads on strong pictures */
-.blText { -webkit-text-stroke: var(--bw, .085em) #fffaf0; paint-order: stroke fill; text-shadow: none; }
+/* client 2026-12-13 (「太くしたら潰れて読みにくい」): the thickening is set per kind of character, in each run's own em —
+   measured on the font (counter area of dense kanji 曜魔議響驚輝鬱護, hiragana loops あぬめゆね, open katakana): a single
+   width either left kana thin or filled the kanji. Kanji and the hiragana loops take a light stroke (their counters
+   close fast), the open katakana and ！ take more — bolder overall, and no closed-up kanji (design/style-ac/chatbrush/weight.md) */
+.blBox { --bwHan: .045em; --bwHira: .045em; --bwKata: .075em; --bwBang: .065em; --bwPunct: .04em; --bwOther: .05em; }
+.blText { -webkit-text-stroke: 0 #fffaf0; paint-order: stroke fill; text-shadow: none; }
+.blText .blK { -webkit-text-stroke: var(--bwOther) #fffaf0; paint-order: stroke fill; }
+.blText .blK-han { -webkit-text-stroke-width: var(--bwHan); }
+.blText .blK-hira { -webkit-text-stroke-width: var(--bwHira); }
+.blText .blK-kata { -webkit-text-stroke-width: var(--bwKata); }
+.blText .blK-bang { -webkit-text-stroke-width: var(--bwBang); }
+.blText .blK-punct { -webkit-text-stroke-width: var(--bwPunct); }
+.blHalo .blK { -webkit-text-stroke: calc(var(--bwOther) + .08em) rgba(12,6,22,.88); paint-order: stroke fill; }
+.blHalo .blK-han { -webkit-text-stroke-width: calc(var(--bwHan) + .08em); }
+.blHalo .blK-hira { -webkit-text-stroke-width: calc(var(--bwHira) + .08em); }
+.blHalo .blK-kata { -webkit-text-stroke-width: calc(var(--bwKata) + .08em); }
+.blHalo .blK-bang { -webkit-text-stroke-width: calc(var(--bwBang) + .08em); }
+.blHalo .blK-punct { -webkit-text-stroke-width: calc(var(--bwPunct) + .08em); }
 /* the halo copy: dark ink a little wider than the letters, softly blurred — dark on dark, so no seam can show */
-.blHalo { position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none; color: rgba(12,6,22,.92); -webkit-text-stroke: calc(var(--bw, .085em) + .07em) rgba(12,6,22,.88); paint-order: stroke fill;
+.blHalo { position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none; color: rgba(12,6,22,.92); -webkit-text-stroke: 0 rgba(12,6,22,.88); paint-order: stroke fill;
   text-shadow: 0 0 6px rgba(12,6,22,.85), 0 2px 12px rgba(10,6,24,.7), 0 0 22px color-mix(in srgb, var(--c) 55%, transparent); text-wrap: balance; word-break: keep-all; overflow-wrap: normal; line-break: strict; }
 .blText { position: relative; z-index: 0; display: block; text-wrap: balance; word-break: keep-all; overflow-wrap: normal; line-break: strict; }
 /* each phrase lands like ink: it rises a touch and gathers (opacity and transform only — the compositor's, never a filter) */

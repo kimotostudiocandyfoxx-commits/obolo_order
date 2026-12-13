@@ -71,7 +71,7 @@ export type BrushKind = keyof typeof BRUSH_SCALE;
 export const brushKindOf = (c: string): BrushKind => (HAN.test(c) ? 'han' : KATA.test(c) ? 'kata' : HIRA.test(c) ? 'hira' : BANG.test(c) ? 'bang' : PUNCT.test(c) ? 'punct' : 'other');
 
 /** a phrase as runs of one size each (neighbouring characters of the same kind share a run) */
-export function brushGlyphs(phrase: string): { text: string; scale: number }[] {
+export function brushGlyphs(phrase: string): { text: string; scale: number; kind: BrushKind }[] {
   const out: { text: string; scale: number; k: BrushKind }[] = [];
   for (const c of phrase) {
     const k = brushKindOf(c);
@@ -79,5 +79,5 @@ export function brushGlyphs(phrase: string): { text: string; scale: number }[] {
     if (last && last.k === k) last.text += c;
     else out.push({ text: c, scale: BRUSH_SCALE[k], k });
   }
-  return out.map(({ text, scale }) => ({ text, scale }));
+  return out.map(({ text, scale, k }) => ({ text, scale, kind: k }));
 }
