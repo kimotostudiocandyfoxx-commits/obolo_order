@@ -83,10 +83,15 @@ export type TripTrio = Record<TripLane, HomeWork | null>;
 export function nextTrio(view: Pick<PlanetTripView, TripLane>, seen: ReadonlySet<string>): TripTrio {
   const used = new Set<string>();
   const makers = new Set<string>();
+  // client 2026-12-13 (ポーチ): at most one work for sale in a trio — the trip is not a shop
+  let paid = false;
   const take = (list: readonly HomeWork[], strict: boolean): HomeWork | null => {
     for (const w of list) {
       if (seen.has(w.id) || used.has(w.id)) continue;
       if (strict && makers.has(w.author.id)) continue;
+      const forSale = (w.price ?? 0) > 0 && !w.owned;
+      if (forSale && paid) continue;
+      if (forSale) paid = true;
       used.add(w.id);
       makers.add(w.author.id);
       return w;

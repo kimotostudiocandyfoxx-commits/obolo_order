@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Inject, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Inject, Optional, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
 import { isHomePlanet, PlanetHomeOrderBody, type HomePlanet } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
@@ -6,6 +6,7 @@ import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
+import { PouchService } from '../pouch/pouch.service';
 import { PlanetHomeService } from './planet-home.service';
 
 const planetOf = (p: string): HomePlanet => {
@@ -23,6 +24,7 @@ export class PlanetHomeController {
   constructor(
     private readonly homes: PlanetHomeService,
     @Inject(KV) private readonly kv: KvStore,
+    @Optional() private readonly pouch?: PouchService,
   ) {}
 
   @Get()
@@ -32,8 +34,11 @@ export class PlanetHomeController {
 
   /** 旅 (client 2026-12-13): the three lanes — いま流行り / あなたにおすすめ / まだ知らない人 */
   @Get('trip')
-  trip(@UserId() userId: string, @Param('planet') planet: string) {
-    return this.homes.trip(userId, planetOf(planet));
+  async trip(@UserId() userId: string, @Param('planet') planet: string) {
+    const view = await this.homes.trip(userId, planetOf(planet));
+    // client 2026-12-13 (ポーチ): the 「8」 mark on works for sale, and the ones you own — only while the pouch is on for you
+    if (this.pouch) await this.pouch.decorate(userId, [...view.trend, ...view.recommended, ...view.fresh, ...(view.slots ?? [])]);
+    return view;
   }
 
   /** 04 §3: a person's past works on this planet, for their profile (yourself, a dachi, or a 推し you may see) */

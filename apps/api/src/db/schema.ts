@@ -1428,6 +1428,8 @@ export const planetWorkMeta = pgTable(
     visibility: text('visibility'),
     /** unchecked | ok | held */
     checkState: text('check_state').notNull().default('unchecked'),
+    /** client 2026-12-13 (ポーチ): its maker put it on sale — WORK_PRICE_JPY; 0 = free (the default) */
+    priceJpy: integer('price_jpy').notNull().default(0),
     checkReason: text('check_reason'),
     checkedAt: timestamp('checked_at', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -1435,6 +1437,38 @@ export const planetWorkMeta = pgTable(
   },
   (t) => [primaryKey({ columns: [t.kind, t.workId] }), index('planet_work_meta_planet_idx').on(t.planet, t.createdAt), index('planet_work_meta_user_idx').on(t.userId)],
 );
+
+/**
+ * Client 2026-12-13 (ポーチ, design/pouch/DESIGN.md): a work bought — the buyer's right to play it in full, once and for
+ * all. The pouch side is mana_ledger 'work_purchase' (−price), the maker's side earnings_ledger 'work_sale' (+their share),
+ * all in one transaction. One row per buyer and work (never bought twice); the maker never buys their own.
+ */
+export const workPurchases = pgTable(
+  'work_purchases',
+  {
+    buyerId: uuid('buyer_id')
+      .notNull()
+      .references(() => users.id),
+    kind: text('kind').notNull(),
+    workId: uuid('work_id').notNull(),
+    makerId: uuid('maker_id')
+      .notNull()
+      .references(() => users.id),
+    priceJpy: integer('price_jpy').notNull(),
+    makerJpy: integer('maker_jpy').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.buyerId, t.kind, t.workId] }), index('work_purchases_maker_idx').on(t.makerId, t.createdAt), index('work_purchases_buyer_idx').on(t.buyerId, t.createdAt)],
+);
+
+/** the pouch's small per-member state: the yes to one-tap buying (asked once) */
+export const pouchState = pgTable('pouch_state', {
+  userId: uuid('user_id')
+    .primaryKey()
+    .references(() => users.id),
+  buyConfirmedAt: timestamp('buy_confirmed_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
 
 /**
  * 2-4 continents (M-R298 / M-R299): the places a planet's public works drift to, as data — the operator's now

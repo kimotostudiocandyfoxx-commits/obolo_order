@@ -108,6 +108,13 @@ const Env = z.object({
    * OK; on = every confirmed look gets one. A tester can turn it on for their own account (POST /me/tester/ac-persona).
    */
   AC_PERSONA: z.enum(['off', 'on']).default('off'),
+  /**
+   * Client 2026-12-13 (design/pouch/DESIGN.md): the ポーチ and the 8-yen market — off until the client's OK (and the lawyer
+   * / tax checks); a tester can turn it on for their own account (POST /me/tester/pouch). POUCH_FEE_BPS: OBOLO's share of
+   * a sale (floored: of 8 yen, 800 bps is 0 — the maker gets all 8).
+   */
+  POUCH: z.enum(['off', 'on']).default('off'),
+  POUCH_FEE_BPS: z.coerce.number().int().min(0).max(10_000).default(800),
   KORORIN_MODEL: z.string().default('runware:400@4'),
   /** client 2026-11-25 (art/lab/runware-planet-avatar): the member's planet figures — the Saturn chibi on FLUX.2 klein 4B, the Saturn ball and the seven planets' chibis on Qwen-Image 2.1 Turbo */
   SATURN_CHIBI_MODEL: z.string().default('runware:400@4'),

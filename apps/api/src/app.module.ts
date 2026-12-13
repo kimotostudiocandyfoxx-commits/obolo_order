@@ -143,6 +143,8 @@ import { CostService } from './wallet/cost.service';
 import { AccessService, SpendGate } from './wallet/access.service';
 import { ManaPricesController } from './wallet/mana-prices.controller';
 import { WalletController } from './wallet/wallet.controller';
+import { PouchController } from './pouch/pouch.controller';
+import { PouchService } from './pouch/pouch.service';
 
 import { StorageController } from './storage/storage.controller';
 import { StorageGate, StorageService } from './storage/storage.service';
@@ -164,6 +166,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     AccountController,
     TesterController,
     WalletController,
+    PouchController,
     ManaAdminController,
     BuddyController,
     // before MediaController: GET /media/files must not be read as GET /media/:id
@@ -233,6 +236,7 @@ import { StorageWorksService } from './storage/storage-works.service';
     HalfNotifyService,
     TesterService,
     LedgerService,
+    PouchService,
     ManaCheckService,
     CostService,
     AccessService,

@@ -48,6 +48,10 @@ export interface HomeWork {
   heldReason?: string | null;
   /** M-R352: who may see it (planet | dachi | mine); missing = planet */
   scope?: WorkScope;
+  /** client 2026-12-13 (ポーチ): for sale at WORK_PRICE_JPY (only while the pouch is on); missing / 0 = free */
+  price?: number;
+  /** a work for sale that this member already bought (or made) — it plays in full */
+  owned?: boolean;
 }
 
 export interface HomeOshi {

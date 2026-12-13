@@ -35,6 +35,8 @@ export const MANA_REASONS = [
   'usage',
   // R18: ふくろの魔法 — a month of Bluena's extra room (bought, then at the start of each month)
   'storage',
+  // client 2026-12-13 (ポーチ): 8 yen of the pouch for another member's work (OBOLO sells it; the maker's 売上 is Ledger B)
+  'work_purchase',
 ] as const;
 export type ManaReason = (typeof MANA_REASONS)[number];
 
@@ -45,6 +47,8 @@ export const EARNINGS_SOURCES = [
   'neptune_share',
   'tip_received',
   'mars_series',
+  // client 2026-12-13 (ポーチ): a work of yours bought by a member, paid by OBOLO (splitRevenue of WORK_PRICE_JPY)
+  'work_sale',
   'withdrawal',
   'conversion_to_mana',
   'admin_adjust',

@@ -11,6 +11,7 @@ import {
   batiRooms,
   batiTalkMessages,
   bluenaSaves,
+  pouchState,
   buddyMessages,
   buddyProfiles,
   callSessions,
@@ -72,6 +73,8 @@ export const DELETE_PLAN: { name: string; table: PgTable; cols: PgColumn[] }[] =
   { name: 'line_voices', table: lineVoices, cols: [lineVoices.userId] },
   { name: 'saturn_plaza_members', table: saturnPlazaMembers, cols: [saturnPlazaMembers.userId] },
   { name: 'bluena_saves', table: bluenaSaves, cols: [bluenaSaves.userId] },
+  // client 2026-12-13: the pouch's small state goes; work_purchases are money records and stay (like the ledgers)
+  { name: 'pouch_state', table: pouchState, cols: [pouchState.userId] },
   { name: 'star_events', table: starEvents, cols: [starEvents.userId] },
   { name: 'radio_messages', table: radioMessages, cols: [radioMessages.userId] },
   { name: 'planet_replies', table: planetReplies, cols: [planetReplies.userId] },
