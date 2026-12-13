@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAT_POSES_KEY, CHAT_STYLE_KEY, chatPoseMemberYen, chatPoseRecordOf, chatPoseRedo, chatPoseSetOf, chatPosesToMake, chatStyleStateOf } from './chatPoses';
+import { CHAT_POSES_KEY, CHAT_STYLE_KEY, chatStyleDefaultOf, chatPoseMemberYen, chatPoseRecordOf, chatPoseRedo, chatPoseSetOf, chatPosesToMake, chatStyleStateOf } from './chatPoses';
 import { MAKE_COST, chatStyleKind, chatStyleRepaintMana, isTenthMana, usageLineOf } from './manaPrice';
 
 describe('chat poses', () => {
@@ -47,5 +47,26 @@ describe('chat poses', () => {
       expect(chatStyleRepaintMana(s)).toBeLessThan(MAKE_COST[chatStyleKind(s)]);
     }
     expect(usageLineOf('chatStyleDivine')).toBe('usage:art');
+  });
+});
+
+describe('筆 (brush) — client 2026-12-13', () => {
+  it('is a free choice, kept when chosen', () => {
+    expect(chatStyleStateOf({ [CHAT_STYLE_KEY]: JSON.stringify({ style: 'brush', owned: [] }) })).toEqual({ style: 'brush', owned: [] });
+  });
+  it('is the default only where it is on (the flag or コスモス後); elsewhere アニメ stays', () => {
+    expect(chatStyleDefaultOf(null)).toBe('anime');
+    expect(chatStyleDefaultOf(null, true)).toBe('brush');
+    expect(chatStyleDefaultOf({ 'sys.cosmos': 'true' })).toBe('brush');
+    expect(chatStyleStateOf(null, chatStyleDefaultOf(null, true))).toEqual({ style: 'brush', owned: [] });
+  });
+  it('a member who picked アニメ themselves keeps it when 筆 becomes the default', () => {
+    const j = { [CHAT_STYLE_KEY]: JSON.stringify({ style: 'anime', owned: ['divine'] }) };
+    expect(chatStyleStateOf(j, chatStyleDefaultOf(j, true))).toEqual({ style: 'anime', owned: ['divine'] });
+  });
+  it('a member who never chose moves to 筆, a bought style they wear stays', () => {
+    const j = { [CHAT_STYLE_KEY]: JSON.stringify({ style: 'divine', owned: ['divine'] }) };
+    expect(chatStyleStateOf(j, 'brush').style).toBe('divine');
+    expect(chatStyleStateOf({}, 'brush').style).toBe('brush');
   });
 });

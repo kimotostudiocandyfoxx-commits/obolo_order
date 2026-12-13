@@ -88,6 +88,14 @@ export const PLACE_BG: Record<string, string> = {
 /** the place pictures' width / height (their cover fit on the talk stage) */
 export const PLACE_ASPECT: Record<string, number> = { moon: 1152 / 2048, moonChat: 1152 / 2048, moonPlaza: 1152 / 2048 };
 /** client 2026-12-09: where the walkable ground is in each place picture (0..1 of its height): the front row's feet go there */
+/**
+ * client 2026-12-13 — 「筆」: the chat places repainted in the brush touch (key3 / MISAKO recipe, design/style-ac/chatbrush),
+ * shown when the viewer chose 筆 (TalkScene brushRoom); same composition, so the floor and the people stay where they were
+ */
+export const BRUSH_PLACE: Record<string, string> = {
+  '/talk/bg-moon-chat.webp': '/talk/brush/bg-moon-chat.webp',
+  '/talk/bg-moon-plaza.webp': '/talk/brush/bg-moon-plaza.webp',
+};
 export const PLACE_FLOOR: Record<string, number> = { moon: 0.865, moonChat: 0.865, moonPlaza: 0.865 };
 /**
  * client 2026-12-12: the same place painted wide, for a screen wider than tall (iPad sideways) — the tall picture cut to

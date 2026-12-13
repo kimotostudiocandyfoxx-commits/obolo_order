@@ -1,6 +1,7 @@
 'use client';
 
 import { isMarsFilm, setMarsFilm } from '@/lib/player/marsFilm';
+import { brushChatOn, setBrushChat } from '@/lib/talk/chatStyle';
 import Link from 'next/link';
 import { ARC_JA, CHAPTERS, chapter as chapterAt, chapterOf, opensBefore, type DachiThreadView, type Me } from '@obolo/shared';
 import { useEffect, useState } from 'react';
@@ -59,6 +60,9 @@ export function TesterBar() {
   const pouchMine = me?.story?.['sys.pouch'] === '1';
   const [marsFilm, setMarsFilmState] = useState(false);
   useEffect(() => setMarsFilmState(isMarsFilm()), []);
+  // client 2026-12-13: 「筆」のチャット — this device's switch (〔コスモス後〕 has it on already)
+  const [brushChat, setBrushChatState] = useState(false);
+  useEffect(() => setBrushChatState(brushChatOn()), []);
   useEffect(() => {
     if (!open || !tester) return;
     let alive = true;
@@ -216,6 +220,20 @@ export function TesterBar() {
               {pouchMine ? 'ポーチ：オン' : 'ポーチ'}
             </button>
             <p className="mt-1 text-[10px] leading-relaxed text-white/45">お財布（ポーチ）と、作品を8円で売り買いする仕組みを試します（このアカウントだけ・チャージにお金はかかりません）</p>
+          </div>
+
+          {/* client 2026-12-13: 「筆」のチャット — the new free chat style (the default where it is on), this device only */}
+          <div className="mt-3 border-t border-white/10 pt-3" data-testid="tester-brush-chat">
+            <button
+              onClick={() => {
+                setBrushChat(!brushChat);
+                setBrushChatState(!brushChat);
+              }}
+              className={`${btn} w-full font-bold ${brushChat ? 'bg-amber-200 text-black' : 'bg-white/10'}`}
+            >
+              {brushChat ? '筆のチャット：オン' : '筆のチャット'}
+            </button>
+            <p className="mt-1 text-[10px] leading-relaxed text-white/45">チャットの演出に「筆」が増えて、はじめから「筆」になります（この端末だけ）</p>
           </div>
 
           {/* client 2026-12-12: 火星の「映画みたい」ためし — the drive-in and the UFO chase drawn as a film, this device only */}

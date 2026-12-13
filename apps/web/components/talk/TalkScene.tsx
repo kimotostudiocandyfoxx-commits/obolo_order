@@ -8,7 +8,8 @@ import { Figure, TALK_CSS, type FigureState } from './Figure';
 import { AppThreads, HereThreads, type TalkThread } from './TalkThreads';
 import { mangaRuns, type MoodShape, type TypeLevel } from '@/lib/talk/mangaType';
 import type { SpiralRow } from '@/components/finds/SpiralList';
-import { SELF_TONES, TONES, toneOf, type TalkTone } from '@/lib/talk/looks';
+import { BRUSH_PLACE, SELF_TONES, TONES, toneOf, type TalkTone } from '@/lib/talk/looks';
+import { BrushLyric } from './BrushLyric';
 import { CAMERA, type Direction, type Move } from '@/lib/talk/direction';
 import { Subtitle, SubtitleScrim, SUBTITLE_CSS, subtitleStyle } from '@/components/story/Subtitle';
 import { subtitlePieces } from '@/lib/story/subtitles';
@@ -344,6 +345,8 @@ export function TalkScene({
   moonLight = false,
   styleOf,
   stylePoses,
+  brushOf,
+  brushRoom,
   reactions,
   stageAmbience = false,
 }: {
@@ -371,6 +374,13 @@ export function TalkScene({
   styleOf?: Readonly<Record<string, 'divine' | 'manga'>>;
   /** the poses of the people in their own style (by their id here; a missing one: they stand in their own look) */
   stylePoses?: StylePoses;
+  /**
+   * client 2026-12-13 — 「筆」: who speaks in the brush style (their big lines in the brush face, phrase-broken, with a brush
+   * stroke drawn on under the words as they land — components/talk/BrushLyric). They stand in their own look (no poses).
+   */
+  brushOf?: Readonly<Record<string, true>>;
+  /** the viewer chose 筆: the place in its brush-touch painting where there is one (lib/talk/looks BRUSH_PLACE) */
+  brushRoom?: boolean;
   /** R10: the log scrolled to its top — older lines are asked for (they come in above, where you are reading stays) */
   onReachTop?: () => void;
   /** R9: where the partner stands in the over-the-shoulder framing (0..1 of the width) */
@@ -2065,7 +2075,7 @@ export function TalkScene({
             {/* client 2026-12-09: the camera leaning in toward the bowl while a work is waited for (placePush) */}
             <div className="absolute inset-0" data-place-push={pushK !== 1 ? pushK : undefined} style={{ transformOrigin: cover && placePush ? `${(cover.ox + placePush.u * cover.dw).toFixed(1)}px ${(cover.oy + placePush.v * cover.dh).toFixed(1)}px` : undefined, transform: pushK !== 1 ? `scale(${pushK})` : undefined, transition: `transform 1.6s cubic-bezier(.4,0,.2,1)` }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={place} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `center ${((cover?.py ?? 0.3) * 100).toFixed(2)}%` }} />
+            <img src={(brushRoom && BRUSH_PLACE[place]) || place} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `center ${((cover?.py ?? 0.3) * 100).toFixed(2)}%` }} />
             <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.55) 0%,rgba(7,11,36,0) 22%,rgba(7,11,36,0) 62%,rgba(7,11,36,.7) 100%)' }} />
             {placeFx && cover && (() => {
               // the same cover fit as the picture (object-cover, center 30%) in this box (the root, 4% wider each side and taller at the top)
@@ -2501,7 +2511,11 @@ export function TalkScene({
               const a = live ? 0 : (age ?? 0);
               return (
                 <div className="cursor-pointer select-none" style={{ ...lyricBox(x), ...(a > 0 ? { transform: `scale(${(1 - 0.09 * a).toFixed(2)})`, transformOrigin: x < 0.4 ? '0 100%' : x > 0.6 ? '100% 100%' : '50% 100%', opacity: 1 - 0.17 * a } : {}) }} data-lyric-age={a} {...linePress(it, () => (speech?.id === it.id && (it.mini || it.voice) ? finish() : say(it)))} data-testid="log-lyric">
-                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={a > 0 || (!newest && !live)} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} cut={cutOf(it)} />
+                  {brushOf?.[it.who] ? (
+                    <BrushLyric text={u.text} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={a > 0 || (!newest && !live)} newest={!(a > 0 || (!newest && !live))} />
+                  ) : (
+                    <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center'} faded={a > 0 || (!newest && !live)} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} cut={cutOf(it)} />
+                  )}
                 </div>
               );
             }
@@ -2544,7 +2558,11 @@ export function TalkScene({
             const x = spots.get(it.who)?.x ?? 0.5;
             return (
               <div key={u.key} className="pointer-events-auto select-none" style={lyricBox(x)} {...linePress(it, () => (speech?.id === it.id && it.mini ? finish() : say(it)))}>
-                <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} cut={cutOf(it)} />
+                {brushOf?.[it.who] ? (
+                  <BrushLyric text={u.text} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} newest={!(!newest)} />
+                ) : (
+                  <ChatLyric text={u.text} beats={u.beats} shown={live && outNow! < u.from + u.len ? Math.max(0, outNow! - u.from) : undefined} colour={who?.color ?? '#9fb2ff'} name={isGroup && u.first ? (it.name ?? who?.name) : undefined} align={wide ? 'center' : isGroup ? (x < 0.4 ? 'left' : x > 0.6 ? 'right' : 'center') : 'center'} faded={!newest} speaker={it.who} lineKey={u.key} gag={it.lyricGag !== false} cut={cutOf(it)} />
+                )}
               </div>
             );
           }

@@ -160,7 +160,7 @@ export default function ChatStyleLab() {
   const choose = (s: ChatStyle) => {
     saveChatStyle(s);
     setSetting(s);
-    if (s !== 'anime') {
+    if (s === 'divine' || s === 'manga') {
       setLook(s);
       setT(0);
       const u = new URL(window.location.href);

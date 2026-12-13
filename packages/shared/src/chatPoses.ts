@@ -7,6 +7,8 @@
  * (POST /me/chat-poses). Kept in users.onboarding_json under CHAT_POSES_KEY as one JSON record per look (a new look starts
  * again from nothing) and the choice under CHAT_STYLE_KEY.
  */
+import { isCosmosAfter } from './chapters';
+
 export type ChatPoseStyle = 'divine' | 'manga';
 export const CHAT_POSE_STYLES: readonly ChatPoseStyle[] = ['divine', 'manga'];
 export type ChatPoseLevel = 1 | 2 | 3;
@@ -27,22 +29,34 @@ export const CHAT_POSE_USD: Record<ChatPoseStyle, number> = { divine: 0.023, man
 /** yen a pose at the default 160 JPY/USD */
 export const CHAT_POSE_YEN: Record<ChatPoseStyle, number> = { divine: 3.7, manga: 3.1 };
 
-/** the 演出 a member chose (アニメ = the chat as it was, free) and the styles they bought */
-export type ChatStyleChoice = 'anime' | ChatPoseStyle;
-export const CHAT_STYLE_CHOICES: readonly ChatStyleChoice[] = ['anime', 'divine', 'manga'];
-export const isChatStyleChoice = (v: unknown): v is ChatStyleChoice => v === 'anime' || isChatPoseStyle(v);
+/**
+ * the 演出 a member chose and the styles they bought. Free: 筆 (brush — client 2026-12-13: the brush world's chat, the new
+ * default) and アニメ (the chat as it was). Bought: 神々しい / バトル漫画.
+ * 筆 is the default only where it is switched on (the API's CHAT_BRUSH=on, or the account is 〔コスモス後〕): elsewhere the
+ * default stays アニメ until the client approves. A member who picked アニメ themselves keeps it (their choice is stored).
+ */
+export type ChatFreeStyle = 'brush' | 'anime';
+export type ChatStyleChoice = ChatFreeStyle | ChatPoseStyle;
+export const CHAT_FREE_STYLES: readonly ChatFreeStyle[] = ['brush', 'anime'];
+export const CHAT_STYLE_CHOICES: readonly ChatStyleChoice[] = ['brush', 'anime', 'divine', 'manga'];
+export const isChatFreeStyle = (v: unknown): v is ChatFreeStyle => v === 'brush' || v === 'anime';
+export const isChatStyleChoice = (v: unknown): v is ChatStyleChoice => isChatFreeStyle(v) || isChatPoseStyle(v);
 export const CHAT_STYLE_KEY = 'look.chatstyle';
 export type ChatStyleState = { style: ChatStyleChoice; owned: ChatPoseStyle[] };
-/** the member's choice kept in onboarding_json (アニメ and nothing bought when none) */
-export function chatStyleStateOf(json: Record<string, unknown> | null | undefined): ChatStyleState {
+/** the default for a member who never chose: 筆 where it is on (the flag, or 〔コスモス後〕), else アニメ */
+export function chatStyleDefaultOf(json: Record<string, unknown> | null | undefined, brushOn = false): ChatFreeStyle {
+  return brushOn || isCosmosAfter(json as Record<string, string> | null | undefined) ? 'brush' : 'anime';
+}
+/** the member's choice kept in onboarding_json (the default and nothing bought when none) */
+export function chatStyleStateOf(json: Record<string, unknown> | null | undefined, def: ChatFreeStyle = 'anime'): ChatStyleState {
   const raw = json?.[CHAT_STYLE_KEY];
   try {
     const r = typeof raw === 'string' && raw ? (JSON.parse(raw) as Partial<ChatStyleState>) : null;
     const owned = Array.isArray(r?.owned) ? [...new Set(r!.owned.filter(isChatPoseStyle))] : [];
-    const style = isChatStyleChoice(r?.style) && (r!.style === 'anime' || owned.includes(r!.style)) ? r!.style : 'anime';
+    const style = isChatStyleChoice(r?.style) && (isChatFreeStyle(r!.style) || owned.includes(r!.style)) ? r!.style : def;
     return { style, owned };
   } catch {
-    return { style: 'anime', owned: [] };
+    return { style: def, owned: [] };
   }
 }
 

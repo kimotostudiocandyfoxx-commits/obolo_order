@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { getApi } from '@/lib/api';
 import type { ChatStyleView } from '@/lib/api/types';
-import { CHAT_STYLE_LABEL, CHAT_STYLE_NOTE, CHAT_STYLES, SAMPLE_PEOPLE, samplePoseUrl, saveChatStyle, type ChatStyle } from '@/lib/talk/chatStyle';
+import { CHAT_STYLE_LABEL, CHAT_STYLE_NOTE, chatStyleDefaultHere, chatStylesHere, isFreeChatStyle, SAMPLE_PEOPLE, samplePoseUrl, saveChatStyle, type ChatStyle } from '@/lib/talk/chatStyle';
 import { BigLyric, MANGA_FONT_HREF, MangaBackdrop } from '@/components/talk/StyleFx';
 import { FONT_HREF as RUNE_FONT_HREF } from '@/components/talk/RuneText';
 import { formatMana } from '@obolo/shared';
@@ -56,23 +56,23 @@ export function ChatStyleSettings() {
       setAsk(null);
     }
   };
-  const style = v?.style ?? 'anime';
+  const style = v?.style ?? chatStyleDefaultHere();
   return (
     <section className="mt-4 rounded-3xl border border-white/10 bg-white/5 p-4" data-testid="settings-chat-style">
       <h2 className="text-sm font-black">チャットの演出</h2>
       <p className="mt-1 text-[11px] leading-relaxed text-white/50">ダチやグループで、あなたがこの演出で登場します。みんなにも、あなたの言葉はこの演出で見えます。</p>
       <div className="mt-3 grid gap-2">
-        {CHAT_STYLES.map((s) => {
-          const owned = s === 'anime' || !!v?.owned.includes(s);
+        {chatStylesHere().map((s) => {
+          const paid = s === 'divine' || s === 'manga' ? s : null;
+          const owned = isFreeChatStyle(s) || (!!paid && !!v?.owned.includes(paid));
           const on = style === s;
-          const paid = s === 'anime' ? null : s;
           return (
             <div key={s} className={`rounded-2xl border p-3 ${on ? 'border-amber-200/70 bg-amber-100/10' : 'border-white/12 bg-white/[.03]'}`} data-testid={`chat-style-${s}`} data-on={on ? '1' : undefined}>
               <div className="flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-[14px] font-black">
                     {CHAT_STYLE_LABEL[s]}
-                    {s === 'anime' && <span className="ml-2 text-[11px] font-bold text-white/45">はじめから</span>}
+                    {isFreeChatStyle(s) && <span className="ml-2 text-[11px] font-bold text-white/45">{s === 'brush' ? 'はじめから・無料' : '無料'}</span>}
                   </p>
                   <p className="mt-0.5 text-[11px] text-white/55">{CHAT_STYLE_NOTE[s]}</p>
                 </div>

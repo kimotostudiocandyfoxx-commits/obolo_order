@@ -221,6 +221,7 @@ import {
   wordsAndLinks,
   onFirstTrip,
 } from '@obolo/shared';
+import { chatStyleDefaultHere } from '@/lib/talk/chatStyle';
 import { findOrderPass, VIDEO_DEFAULTS, type MvProjectView, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import { POUCH_WORDS, WORK_PRICE_JPY } from '@obolo/shared';
@@ -2735,9 +2736,10 @@ export class DemoApi implements Api {
    * preview's sample poses (synthetic people); the demo's other members each wear a style of their own (from their id),
    * in a sample person's poses — a room of mixed styles to look at
    */
-  private chatStyleOf(id: string): { style: 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] } {
-    const mine = (this.s as { chatStyles?: Record<string, { style: 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] }> }).chatStyles?.[id];
-    if (mine || id === this.uid()) return mine ?? { style: 'anime', owned: [] };
+  private chatStyleOf(id: string): { style: 'brush' | 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] } {
+    const mine = (this.s as { chatStyles?: Record<string, { style: 'brush' | 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] }> }).chatStyles?.[id];
+    // client 2026-12-13: 筆 is the default where it is on (the tester switch / 〔コスモス後〕 on this browser)
+    if (mine || id === this.uid()) return mine ?? { style: chatStyleDefaultHere() === 'brush' ? 'brush' : 'anime', owned: [] };
     const h = [...id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
     const style = (['anime', 'divine', 'manga'] as const)[h % 3];
     return { style, owned: style === 'anime' ? [] : [style] };
@@ -2748,10 +2750,10 @@ export class DemoApi implements Api {
     return { 1: `/talk/style/sample/${style}/${p}-l1.webp`, 2: `/talk/style/sample/${style}/${p}-l2.webp`, 3: `/talk/style/sample/${style}/${p}-l3.webp` };
   }
   async chatPoses(ids: string[]) {
-    const people: Record<string, { style: 'anime' | 'divine' | 'manga'; poses: Partial<Record<1 | 2 | 3, string>> }> = {};
+    const people: Record<string, { style: 'brush' | 'anime' | 'divine' | 'manga'; poses: Partial<Record<1 | 2 | 3, string>> }> = {};
     for (const i of ids) {
       const { style } = this.chatStyleOf(i);
-      people[i] = { style, poses: style === 'anime' ? {} : this.samplePoses(i, style) };
+      people[i] = { style, poses: style === 'anime' || style === 'brush' ? {} : this.samplePoses(i, style) };
     }
     return { people };
   }
@@ -2767,7 +2769,7 @@ export class DemoApi implements Api {
       price: { divine: { buy: MAKE_COST.chatStyleDivine, repaint: chatStyleRepaintMana('divine') }, manga: { buy: MAKE_COST.chatStyleManga, repaint: chatStyleRepaintMana('manga') } },
     };
   }
-  private setChatStyle(next: { style: 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] }) {
+  private setChatStyle(next: { style: 'brush' | 'anime' | 'divine' | 'manga'; owned: ('divine' | 'manga')[] }) {
     const s = this.s as { chatStyles?: Record<string, typeof next> };
     s.chatStyles = { ...(s.chatStyles ?? {}), [this.uid()]: next };
     this.save();
@@ -2775,9 +2777,9 @@ export class DemoApi implements Api {
   async chatStyleState() {
     return this.chatStyleView();
   }
-  async chooseChatStyle(style: 'anime' | 'divine' | 'manga') {
+  async chooseChatStyle(style: 'brush' | 'anime' | 'divine' | 'manga') {
     const st = this.chatStyleOf(this.uid());
-    if (style !== 'anime' && !st.owned.includes(style)) throw new ApiError(402, 'NOT_OWNED', 'This style is not bought yet');
+    if (style !== 'anime' && style !== 'brush' && !st.owned.includes(style)) throw new ApiError(402, 'NOT_OWNED', 'This style is not bought yet');
     this.setChatStyle({ ...st, style });
     return this.chatStyleView();
   }

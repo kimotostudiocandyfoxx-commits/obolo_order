@@ -2,6 +2,8 @@
  * client 2026-12-13 — the chat's 演出 style, chosen per user (「チャットの演出」) and shown PER SENDER: everyone sees each
  * speaker in the style that speaker chose (mixed styles in one room; the backdrop, words, sound and cut-in follow the one
  * speaking, with a film cut between styles):
+ *  - 'brush'   筆         — client 2026-12-13: the brush world's chat (a brush font for the big lines, ink effects, the
+ *                           brush-touch backgrounds); free, the default where it is on (BRUSH_CHAT below)
  *  - 'anime'   アニメ     — the chat as it is now (the manga-ish anime chat: cut-in bands, word FX, gag faces); free, default
  *  - 'divine'  神々しい   — painterly majestic poses, big framed words, melody talk sound, RPG cut-in
  *  - 'manga'   バトル漫画 — the same in a bold battle-manga touch (thick inks, screentone, speed lines, SFX)
@@ -11,27 +13,57 @@
  * (localStorage) so the chat can show the viewer's own style at once. Settings lists them in CHAT_STYLES' order with a
  * preview in sample poses (synthetic people, nothing painted). The story cast's poses are made in advance.
  */
-export type ChatStyle = 'divine' | 'manga' | 'anime';
+export type ChatStyle = 'brush' | 'divine' | 'manga' | 'anime';
+/** client 2026-12-13: 筆 → 神々しい → バトル漫画 → アニメ (アニメ the 4th choice) when 筆 is on; without it, as before */
+export const CHAT_STYLES_ALL: readonly ChatStyle[] = ['brush', 'divine', 'manga', 'anime'];
 export const CHAT_STYLES: readonly ChatStyle[] = ['anime', 'divine', 'manga'];
-export const CHAT_STYLE_LABEL: Record<ChatStyle, string> = { divine: '神々しい', manga: 'バトル漫画', anime: 'アニメ' };
+export const CHAT_STYLE_LABEL: Record<ChatStyle, string> = { brush: '筆', divine: '神々しい', manga: 'バトル漫画', anime: 'アニメ' };
 export const CHAT_STYLE_NOTE: Record<ChatStyle, string> = {
+  brush: 'この世界の筆のタッチで、ことばが墨のように咲く',
   divine: 'ふつうの会話も、神話の名場面みたいに',
   manga: '太い線と集中線で、ぜんぶが決戦',
-  anime: 'いまのチャット',
+  anime: 'いままでのチャット',
 };
+/** the free styles (no poses painted, nothing charged) */
+export const isFreeChatStyle = (s: ChatStyle): s is 'brush' | 'anime' => s === 'brush' || s === 'anime';
+/** the fallback before anything is known (production stays アニメ until the client approves 筆) */
 export const CHAT_STYLE_DEFAULT: ChatStyle = 'anime';
+/** this browser's tester switch 〔筆のチャット〕 (lib/talk/chatStyle) */
+export const BRUSH_CHAT_KEY = 'obolo.brushChat';
+/** is 筆 on here: the tester switch, or the account is 〔コスモス後〕 (lib/cosmosAfter) */
+export function brushChatOn(): boolean {
+  try {
+    if (typeof window === 'undefined') return false;
+    return localStorage.getItem(BRUSH_CHAT_KEY) === '1' || localStorage.getItem('obolo.cosmosAfter') === '1';
+  } catch {
+    return false;
+  }
+}
+export function setBrushChat(on: boolean) {
+  try {
+    if (on) localStorage.setItem(BRUSH_CHAT_KEY, '1');
+    else localStorage.removeItem(BRUSH_CHAT_KEY);
+    globalThis.dispatchEvent?.(new CustomEvent(CHAT_STYLE_CHANGED, { detail: null }));
+  } catch {
+    /* storage unavailable */
+  }
+}
+/** the styles offered here, in order */
+export const chatStylesHere = (): readonly ChatStyle[] => (brushChatOn() ? CHAT_STYLES_ALL : CHAT_STYLES);
+/** the default here (筆 when it is on, else アニメ) */
+export const chatStyleDefaultHere = (): ChatStyle => (brushChatOn() ? 'brush' : 'anime');
 export const CHAT_STYLE_KEY = 'obolo.chatStyle';
 export const CHAT_STYLE_CHANGED = 'obolo:chat-style';
 
 export function parseChatStyle(v: unknown): ChatStyle {
-  return typeof v === 'string' && (CHAT_STYLES as readonly string[]).includes(v) ? (v as ChatStyle) : CHAT_STYLE_DEFAULT;
+  return typeof v === 'string' && (CHAT_STYLES_ALL as readonly string[]).includes(v) ? (v as ChatStyle) : chatStyleDefaultHere();
 }
 
 export function readChatStyle(): ChatStyle {
   try {
     return parseChatStyle(globalThis.localStorage?.getItem(CHAT_STYLE_KEY));
   } catch {
-    return CHAT_STYLE_DEFAULT;
+    return chatStyleDefaultHere();
   }
 }
 
@@ -50,18 +82,18 @@ export function saveChatStyle(s: ChatStyle) {
 
 /** the preview's sample poses (synthetic people p1–p8, design/style-ac/chatposes-v3): nothing painted, nothing charged */
 export const SAMPLE_PEOPLE: readonly string[] = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
-export const samplePoseUrl = (s: ChatStyle, p: string, level: 1 | 2 | 3) => (s === 'anime' ? null : `/talk/style/sample/${s}/${p}-l${level}.webp`);
+export const samplePoseUrl = (s: ChatStyle, p: string, level: 1 | 2 | 3) => (isFreeChatStyle(s) ? null : `/talk/style/sample/${s}/${p}-l${level}.webp`);
 
 /** the pose levels a style paints for a member (anime uses the chat's existing stand / gag art: none) */
-export const STYLE_LEVELS: Record<ChatStyle, readonly (1 | 2 | 3)[]> = { divine: [1, 2, 3], manga: [1, 2, 3], anime: [] };
+export const STYLE_LEVELS: Record<ChatStyle, readonly (1 | 2 | 3)[]> = { divine: [1, 2, 3], manga: [1, 2, 3], anime: [], brush: [] };
 /** yen to paint one pose — divine on Sunburst, manga on Seedream 5.0 Flash (the lab's measured runs) */
-export const POSE_YEN: Record<ChatStyle, number> = { divine: 3.7, manga: 3.1, anime: 0 };
+export const POSE_YEN: Record<ChatStyle, number> = { divine: 3.7, manga: 3.1, anime: 0, brush: 0 };
 /** what a member's poses cost in a style, painted once on demand the first time a chat needs them */
 export const memberStyleYen = (s: ChatStyle) => Math.round(STYLE_LEVELS[s].length * POSE_YEN[s] * 10) / 10;
 
 /** the story cast in chats (kimorin / mikie / misako): their poses are made in advance, kept in the app */
 export const CAST_POSES: readonly string[] = ['kimorin', 'mikie', 'misako'];
-export const castPoseUrl = (s: ChatStyle, cast: string, level: 1 | 2 | 3) => (s === 'anime' || !CAST_POSES.includes(cast) ? null : `/talk/style/${s}/${cast}-l${level}.webp`);
+export const castPoseUrl = (s: ChatStyle, cast: string, level: 1 | 2 | 3) => (isFreeChatStyle(s) || !CAST_POSES.includes(cast) ? null : `/talk/style/${s}/${cast}-l${level}.webp`);
 
 /** the mood plates of the new styles (the lab's A / B pair, design/style-ac/chatstyle) — the chat's six moods */
 export const STYLE_MOODS: readonly string[] = ['celebrate', 'storm', 'love', 'surprise', 'magic', 'laugh'];
@@ -79,7 +111,7 @@ export function lineLevel(text: string, cut: { peak?: boolean; stinger?: boolean
 }
 
 /** where a member's pose for a style is kept (the media key the on-demand painter will write) */
-export const stylePoseKey = (s: ChatStyle, member: string, level: 1 | 2 | 3) => (s === 'anime' ? null : `chat-pose/${s}/${member}/l${level}.webp`);
+export const stylePoseKey = (s: ChatStyle, member: string, level: 1 | 2 | 3) => (isFreeChatStyle(s) ? null : `chat-pose/${s}/${member}/l${level}.webp`);
 
 /** a colour (#rgb / #rrggbb / hsl(...)) to its hue, for the styled words and cut-ins */
 export const hueOfColour = (c: string | undefined | null): number => {

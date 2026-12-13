@@ -114,6 +114,11 @@ const Env = z.object({
    * a sale — client 2026-12-13: 0, the maker gets all 8 yen.
    */
   POUCH: z.enum(['off', 'on']).default('off'),
+  /**
+   * Client 2026-12-13: the chat's new free style 筆 (brush) as the default for members who never chose — off until the
+   * client approves (〔コスモス後〕 accounts get it as their default already). 筆 can be chosen either way.
+   */
+  CHAT_BRUSH: z.enum(['off', 'on']).default('off'),
   POUCH_FEE_BPS: z.coerce.number().int().min(0).max(10_000).default(0),
   KORORIN_MODEL: z.string().default('runware:400@4'),
   /** client 2026-11-25 (art/lab/runware-planet-avatar): the member's planet figures — the Saturn chibi on FLUX.2 klein 4B, the Saturn ball and the seven planets' chibis on Qwen-Image 2.1 Turbo */

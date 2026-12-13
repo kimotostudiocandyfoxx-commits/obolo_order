@@ -6,7 +6,9 @@ import {
   chatPoseRedo,
   chatStyleKind,
   chatStyleRepaintMana,
+  chatStyleDefaultOf,
   chatStyleStateOf,
+  isChatFreeStyle,
   isChatStyleChoice,
   type ChatStyleChoice,
   type ChatStyleState,
@@ -30,6 +32,7 @@ import { apiError } from '../common/errors';
 import type { JobPayloads, JobQueue } from '../infra/queue';
 import { MARS_RIDER_IMAGES, PLANET_CHIBI_IMAGES, QUEUE } from '../infra/tokens';
 import { MediaService } from '../media/media.service';
+import { AppConfig, CONFIG } from '../config';
 import { greenKeyCut } from './mv-poses';
 import { LedgerService } from '../wallet/ledger.service';
 import { livePrices } from '../wallet/price-book';
@@ -57,8 +60,14 @@ export class ChatPosesService {
     @Optional() private readonly ledger?: LedgerService,
     @Optional() @Inject(MARS_RIDER_IMAGES) private readonly sunburst?: ImageProvider,
     @Optional() @Inject(PLANET_CHIBI_IMAGES) private readonly flash?: ImageProvider,
+    @Optional() @Inject(CONFIG) private readonly cfg?: AppConfig,
   ) {
     this.queue.register('look.chatposes', (p) => this.make(p));
+  }
+
+  /** a member's state with the default that applies to them (筆 where it is on, else アニメ) */
+  private stateOf(json: Record<string, unknown> | null | undefined) {
+    return chatStyleStateOf(json, chatStyleDefaultOf(json, this.cfg?.CHAT_BRUSH === 'on'));
   }
 
   private painter(s: ChatPoseStyle): ImageProvider | undefined {
@@ -102,8 +111,8 @@ export class ChatPosesService {
     const ok = await this.reachable(me, want);
     const out: Record<string, { style: ChatStyleChoice; poses: ChatPoseSet }> = {};
     for (const u of await this.rows(ok)) {
-      const { style } = chatStyleStateOf(u.onboarding_json);
-      out[u.id] = { style, poses: style === 'anime' ? {} : chatPoseSetOf(chatPoseRecordOf(u.onboarding_json), u.avatar_url, style) };
+      const { style } = this.stateOf(u.onboarding_json);
+      out[u.id] = { style, poses: isChatFreeStyle(style) ? {} : chatPoseSetOf(chatPoseRecordOf(u.onboarding_json), u.avatar_url, style) };
     }
     return { people: out };
   }
@@ -112,7 +121,7 @@ export class ChatPosesService {
   async state(me: string) {
     const u = await this.row(me);
     const j = (u?.onboardingJson ?? null) as Record<string, unknown> | null;
-    const st = chatStyleStateOf(j);
+    const st = this.stateOf(j);
     const r = chatPoseRecordOf(j);
     const prices = await livePrices().catch(() => null);
     const out = {
@@ -135,7 +144,7 @@ export class ChatPosesService {
   private async saveState(userId: string, change: (s: ChatStyleState) => ChatStyleState): Promise<void> {
     await this.db.write.transaction(async (tx) => {
       const [u] = await tx.select({ j: users.onboardingJson }).from(users).where(eq(users.id, userId)).for('update');
-      const next = change(chatStyleStateOf(u?.j as Record<string, unknown> | null));
+      const next = change(this.stateOf(u?.j as Record<string, unknown> | null));
       await tx
         .update(users)
         .set({ onboardingJson: sql`jsonb_set(coalesce(${users.onboardingJson}, '{}'::jsonb), ARRAY[${CHAT_STYLE_KEY}]::text[], to_jsonb(${JSON.stringify(next)}::text), true)`, updatedAt: new Date() })
@@ -143,12 +152,12 @@ export class ChatPosesService {
     });
   }
 
-  /** PUT /me/chat-style: wear アニメ or a style bought */
+  /** PUT /me/chat-style: wear 筆 / アニメ (free) or a style bought */
   async choose(me: string, style: unknown) {
-    if (!isChatStyleChoice(style)) throw apiError(HttpStatus.BAD_REQUEST, 'BAD_STYLE', 'style must be anime, divine or manga');
+    if (!isChatStyleChoice(style)) throw apiError(HttpStatus.BAD_REQUEST, 'BAD_STYLE', 'style must be brush, anime, divine or manga');
     const u = await this.row(me);
-    const st = chatStyleStateOf((u?.onboardingJson ?? null) as Record<string, unknown> | null);
-    if (style !== 'anime' && !st.owned.includes(style)) throw apiError(HttpStatus.PAYMENT_REQUIRED, 'NOT_OWNED', 'This style is not bought yet');
+    const st = this.stateOf((u?.onboardingJson ?? null) as Record<string, unknown> | null);
+    if (!isChatFreeStyle(style) && !st.owned.includes(style)) throw apiError(HttpStatus.PAYMENT_REQUIRED, 'NOT_OWNED', 'This style is not bought yet');
     await this.saveState(me, (x) => ({ ...x, style }));
     return this.state(me);
   }
@@ -170,7 +179,7 @@ export class ChatPosesService {
     if (!this.painter(style) || !this.ledger) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'NO_PAINTER', 'Not available now');
     const u = await this.row(me);
     if (!u?.avatarUrl) throw apiError(HttpStatus.CONFLICT, 'NO_LOOK', 'Make your look first');
-    const st = chatStyleStateOf((u.onboardingJson ?? null) as Record<string, unknown> | null);
+    const st = this.stateOf((u.onboardingJson ?? null) as Record<string, unknown> | null);
     if (st.owned.includes(style)) throw apiError(HttpStatus.CONFLICT, 'OWNED', 'Already bought');
     const fee = await this.ledger.charge(this.db, me, chatStyleKind(style), style);
     if (fee.repeat) return this.state(me);
@@ -194,7 +203,7 @@ export class ChatPosesService {
     const u = await this.row(me);
     if (!u?.avatarUrl) throw apiError(HttpStatus.CONFLICT, 'NO_LOOK', 'Make your look first');
     const j = (u.onboardingJson ?? null) as Record<string, unknown> | null;
-    if (!chatStyleStateOf(j).owned.includes(style)) throw apiError(HttpStatus.PAYMENT_REQUIRED, 'NOT_OWNED', 'This style is not bought yet');
+    if (!this.stateOf(j).owned.includes(style)) throw apiError(HttpStatus.PAYMENT_REQUIRED, 'NOT_OWNED', 'This style is not bought yet');
     const redo = chatPoseRedo(chatPoseRecordOf(j), u.avatarUrl, style);
     if (redo === 'none') throw apiError(HttpStatus.CONFLICT, 'NOTHING_TO_DO', 'The poses are already there');
     if (redo === 'retry') {

@@ -11,8 +11,9 @@ class TestPoses extends ChatPosesService {
     private readonly ok: string[],
     private readonly data: Row[],
     queue: JobQueue,
+    cfg?: { CHAT_BRUSH: 'on' | 'off' },
   ) {
-    super({} as never, {} as never, queue, undefined, { generate: async () => ({ data: Buffer.from(''), mime: 'image/png' }) } as never, {} as never);
+    super({} as never, {} as never, queue, undefined, { generate: async () => ({ data: Buffer.from(''), mime: 'image/png' }) } as never, {} as never, cfg as never);
   }
   protected override async reachable(_me: string, ids: string[]) {
     return ids.filter((i) => this.ok.includes(i));
@@ -53,6 +54,22 @@ describe('client 2026-12-13: the chat styles (アニメ free, 神々しい / バ
     await expect(new TestPoses([], [], q).buy('a', 'anime', 'o')).rejects.toThrow();
     await expect(new TestPoses([], [], q).buy('a', 'x', 'o')).rejects.toThrow();
     await expect(new TestPoses([], [], q).choose('a', 'x')).rejects.toThrow();
+  });
+  it('筆 (client 2026-12-13): a free choice; the default only with CHAT_BRUSH=on or for 〔コスモス後〕; an explicit アニメ stays', async () => {
+    const { q, jobs } = queue();
+    const rows: Row[] = [
+      { id: 'n', avatar_url: 'L', onboarding_json: null },
+      { id: 'k', avatar_url: 'L', onboarding_json: { 'sys.cosmos': 'true' } },
+      { id: 'x', avatar_url: 'L', onboarding_json: { [CHAT_STYLE_KEY]: chose('anime', []) } },
+      { id: 'b', avatar_url: 'L', onboarding_json: { [CHAT_STYLE_KEY]: chose('brush', []) } },
+    ];
+    const off = await new TestPoses(['n', 'k', 'x', 'b'], rows, q).ask('n', ['n', 'k', 'x', 'b']);
+    expect(Object.fromEntries(Object.entries(off.people).map(([k, v]) => [k, v.style]))).toEqual({ n: 'anime', k: 'brush', x: 'anime', b: 'brush' });
+    const on = await new TestPoses(['n', 'k', 'x', 'b'], rows, q, { CHAT_BRUSH: 'on' }).ask('n', ['n', 'k', 'x', 'b']);
+    expect(Object.fromEntries(Object.entries(on.people).map(([k, v]) => [k, v.style]))).toEqual({ n: 'brush', k: 'brush', x: 'anime', b: 'brush' });
+    expect(on.people.b.poses).toEqual({});
+    await expect(new TestPoses([], [], q).buy('a', 'brush', 'o')).rejects.toThrow();
+    expect(jobs).toEqual([]);
   });
   it('the prompt keeps the person, sets the touch and the pose, and paints on flat green with no letters', () => {
     for (const s of ['divine', 'manga'] as const)

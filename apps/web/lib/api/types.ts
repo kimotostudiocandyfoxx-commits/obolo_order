@@ -456,11 +456,11 @@ export interface Api {
   /**
    * client 2026-12-13: 「チャットの演出」 per sender — each person's chosen style and stored poses (never paints, never charges)
    */
-  chatPoses(ids: string[]): Promise<{ people: Record<string, { style: 'anime' | 'divine' | 'manga'; poses: Partial<Record<1 | 2 | 3, string>> }> }>;
+  chatPoses(ids: string[]): Promise<{ people: Record<string, { style: 'brush' | 'anime' | 'divine' | 'manga'; poses: Partial<Record<1 | 2 | 3, string>> }> }>;
   /** the viewer's own 演出: the choice, the styles bought, their poses, the prices (buy, and a repaint at cost) */
   chatStyleState(): Promise<ChatStyleView>;
   /** wear アニメ or a style bought */
-  chooseChatStyle(style: 'anime' | 'divine' | 'manga'): Promise<ChatStyleView>;
+  chooseChatStyle(style: 'brush' | 'anime' | 'divine' | 'manga'): Promise<ChatStyleView>;
   /** buy a style like a sticker set — its price paints the buyer's three poses */
   buyChatStyle(style: 'divine' | 'manga'): Promise<ChatStyleView>;
   /** the poses painted again (free after a pose gave up; the paintings' cost after a new look) */
@@ -768,7 +768,7 @@ export type DjBoothPrefsWire = { mode: 'easy' | 'normal' | 'pro'; done: number[]
 
 /** client 2026-12-13: the viewer's 「チャットの演出」 (GET /me/chat-style) */
 export interface ChatStyleView {
-  style: 'anime' | 'divine' | 'manga';
+  style: 'brush' | 'anime' | 'divine' | 'manga';
   owned: ('divine' | 'manga')[];
   poses: Partial<Record<'divine' | 'manga', Partial<Record<1 | 2 | 3, string>>>>;
   /** still being painted */

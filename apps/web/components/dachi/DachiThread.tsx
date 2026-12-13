@@ -577,7 +577,10 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     : [{ pid: 'them', ...(kind === 'dachi' ? { user: thread?.id ?? id } : { cast: kind }) }, ...people.filter((p) => p.id !== 'them' && p.id !== 'me').map((p) => ({ pid: p.id, cast: p.id })), { pid: 'me', user: me?.id ?? null }];
   const styles = useChatPoses(day ? 'anime' : ownStyle, poseWho);
   // the viewer's own lines follow their choice at once (the server's answer may be a moment behind)
-  const styleOf: Record<string, 'divine' | 'manga'> = day ? {} : Object.fromEntries(Object.entries({ ...styles.styleOf, me: ownStyle }).filter((e): e is [string, 'divine' | 'manga'] => e[1] !== 'anime'));
+  const styleOf: Record<string, 'divine' | 'manga'> = day ? {} : Object.fromEntries(Object.entries({ ...styles.styleOf, me: ownStyle }).filter((e): e is [string, 'divine' | 'manga'] => e[1] === 'divine' || e[1] === 'manga'));
+  // client 2026-12-13: who speaks in 筆 (the viewer's own lines follow their choice at once); the brush-touch backgrounds
+  // follow the VIEWER's own style (a steady room, not one flipping with every speaker)
+  const brushOf: Record<string, true> = day ? {} : { ...Object.fromEntries(Object.keys(styles.brushOf).filter((k) => k !== 'me').map((k) => [k, true as const])), ...(ownStyle === 'brush' ? { me: true as const } : {}) };
   const stylePoses = styles.poses;
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)
@@ -813,6 +816,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         key={id}
         people={people}
         styleOf={styleOf}
+        brushOf={brushOf}
+        brushRoom={!day && ownStyle === 'brush'}
         stylePoses={stylePoses}
         items={items}
         thinking={waiting ? (waitWho ?? 'them') : null}
