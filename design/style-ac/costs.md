@@ -1731,8 +1731,43 @@
 | 2026-12-13T10:27 | edit/h1-m-q3-B2 | 約7.2円 |
 | 2026-12-13T10:27 | edit/h1-m-q3-C | 約7.2円 |
 | 2026-12-13T10:32 | edit/h1-m-q3-B1 | 約7.2円 |
-| 2026-12-13T09:47 | marsufo3d dome-ufo（Hunyuan 3D 3.1 Rapid, the dome-less body for the glass-dome ムーフォー） | 約35円 |
-| 2026-12-13T09:40 | cont-w-s01 (Seedance 2.5, 8秒, 3:4 size check) | 約281円 |
-| 2026-12-13T10:49 | cont-w-s12, s23, s45, s56, s67 (Seedance 2.5, 8秒 ×5) | 約1,405円 |
-| 2026-12-13T10:49 | cont-w-s34 (failed) and cont-w-s78 (stopped at the 60-minute limit): no clip; charge not known, 0–約562円 | 0–約562円 |
-| 2026-12-13T09:20 | the 9:16 night queue run, cancelled after 2.5 minutes: no clip; charge not known | 0–約281円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-venice | 約7.2円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-greek | 約7.2円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-oni | 約7.2円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-kitsune | 約7.2円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-opera | 約7.2円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-lucha | 約7.2円 |
+| 2026-12-13T10:56 | edit/c03-f-hairless-p3-topeng | 約7.2円 |
+| 2026-12-13T10:57 | edit/c03-f-hairless-p3-kente | 約7.2円 |
+| 2026-12-13T10:57 | edit/c03-f-hairless-p3-fasnacht | 約7.2円 |
+| 2026-12-13T10:57 | edit/h1-f-p3-kitsune | 約7.2円 |
+| 2026-12-13T10:58 | edit/h1-f-p3-venice | 約7.2円 |
+| 2026-12-13T10:58 | edit/h1-f-p3-opera | 約7.2円 |
+| 2026-12-13T10:58 | edit/h1-f-p3-greek | 約7.2円 |
+| 2026-12-13T10:59 | edit/h1-f-p3-hahoe | 約7.2円 |
+| 2026-12-13T10:59 | edit/h1-f-p3-lucha | 約7.2円 |
+| 2026-12-13T10:59 | edit/h1-f-p3-topeng | 約7.2円 |
+| 2026-12-13T11:00 | edit/h1-f-p3-kente | 約7.2円 |
+| 2026-12-13T11:00 | edit/h1-f-p3-fasnacht | 約7.2円 |
+| 2026-12-13T11:01 | edit/c04-m-hairless-q3-oni | 約7.2円 |
+| 2026-12-13T11:01 | edit/c04-m-hairless-q3-kitsune | 約7.2円 |
+| 2026-12-13T11:01 | edit/c04-m-hairless-q3-greek | 約7.2円 |
+| 2026-12-13T11:02 | edit/c03-f-hairless-p3-hahoe | 約7.2円 |
+| 2026-12-13T11:02 | edit/c04-m-hairless-q3-venice | 約7.2円 |
+| 2026-12-13T11:02 | edit/c04-m-hairless-q3-opera | 約7.2円 |
+| 2026-12-13T11:02 | edit/c04-m-hairless-q3-lucha | 約7.2円 |
+| 2026-12-13T11:03 | edit/c04-m-hairless-q3-hahoe | 約7.2円 |
+| 2026-12-13T11:03 | edit/c04-m-hairless-q3-topeng | 約7.2円 |
+| 2026-12-13T11:03 | edit/c04-m-hairless-q3-kente | 約7.2円 |
+| 2026-12-13T11:03 | edit/h1-f-p3-oni | 約7.2円 |
+| 2026-12-13T11:03 | edit/h1-m-q3-venice | 約7.2円 |
+| 2026-12-13T11:04 | edit/h1-m-q3-kitsune | 約7.2円 |
+| 2026-12-13T11:04 | edit/c04-m-hairless-q3-fasnacht | 約7.2円 |
+| 2026-12-13T11:04 | edit/h1-m-q3-opera | 約7.2円 |
+| 2026-12-13T11:04 | edit/h1-m-q3-oni | 約7.2円 |
+| 2026-12-13T11:04 | edit/h1-m-q3-hahoe | 約7.2円 |
+| 2026-12-13T11:05 | edit/h1-m-q3-lucha | 約7.2円 |
+| 2026-12-13T11:05 | edit/h1-m-q3-topeng | 約7.2円 |
+| 2026-12-13T11:05 | edit/h1-m-q3-kente | 約7.2円 |
+| 2026-12-13T11:06 | edit/h1-m-q3-fasnacht | 約7.2円 |
+| 2026-12-13T11:08 | edit/h1-m-q3-greek | 約7.2円 |
