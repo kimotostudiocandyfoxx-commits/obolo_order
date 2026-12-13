@@ -30,7 +30,7 @@ export interface BrushHandle {
   motes: (o: MotesOpts | null) => void;
   streaks: (o: StreaksOpts | null) => void;
   /** a mood preset: 'mystic.aura' | 'mystic.veil' | 'magic.cast' | 'magic.trail' | 'divine.descend' | 'divine.halo' */
-  preset: (name: BrushPreset, x: number, y: number, size?: number) => void;
+  preset: (name: BrushPreset, x: number, y: number, size?: number, colour?: string) => void;
   stroke: (x1: number, y1: number, x2: number, y2: number, o?: { colour?: string; width?: number; seconds?: number; kind?: BrushKind; glints?: boolean }) => void;
 }
 
@@ -157,7 +157,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       bloom: (x, y, size, colour) => (field.bloom(x, y, size, colour), wake()),
       motes: (o) => (field.motes(o), wake()),
       streaks: (o) => (field.streaks(o), wake()),
-      preset: (name, x, y, size) => (field.preset(name, x, y, size), wake()),
+      preset: (name, x, y, size, colour) => (field.preset(name, x, y, size, colour), wake()),
       stroke: (x1, y1, x2, y2, o) => (field.stroke(x1, y1, x2, y2, o), wake()),
     }),
     [field, wake],
@@ -178,7 +178,7 @@ export function useBrush() {
       bloom: (x: number, y: number, size?: number, colour?: string) => ref.current?.bloom(x, y, size, colour),
       motes: (o: MotesOpts | null) => ref.current?.motes(o),
       streaks: (o: StreaksOpts | null) => ref.current?.streaks(o),
-      preset: (name: BrushPreset, x: number, y: number, size?: number) => ref.current?.preset(name, x, y, size),
+      preset: (name: BrushPreset, x: number, y: number, size?: number, colour?: string) => ref.current?.preset(name, x, y, size, colour),
       stroke: (x1: number, y1: number, x2: number, y2: number, o?: Parameters<BrushHandle['stroke']>[4]) => ref.current?.stroke(x1, y1, x2, y2, o),
     }),
     [],

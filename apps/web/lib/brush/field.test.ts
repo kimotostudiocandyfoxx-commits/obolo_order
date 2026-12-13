@@ -273,7 +273,7 @@ describe('bristle head (client 2026-12-13 (3): never a straight cut)', () => {
 describe('brush world elements (client 2026-12-13)', () => {
   it('each element paints with its own kind, or borrows a near stroke before its sprites are packed', async () => {
     const { BRUSH_PRESETS } = await import('./field');
-    const els = BRUSH_PRESETS.filter((n) => !/^(mystic|magic|divine)\./.test(n));
+    const els = BRUSH_PRESETS.filter((n) => !/^(mystic|magic|divine|ink)\./.test(n));
     expect(els).toEqual(['water.fall', 'water.ripple', 'fire.flame', 'ember.rise', 'sky.cloud', 'star.sparkle', 'light.ray', 'light.arc', 'mist.veil', 'weather.rain', 'weather.snow', 'aurora.ribbon', 'glitter.fall']);
     const own = { ...FRAMES, water: ['w0'], spray: ['s0'], flame: ['f0'], ember: ['e0'], cloud: ['c0'], sparkle: ['k0'], ray: ['r0'], veil: ['v0'], rain: ['n0'], snow: ['o0'], aurora: ['a0'], ripple: ['p0'] };
     for (const name of els) {
@@ -299,5 +299,24 @@ describe('brush world elements (client 2026-12-13)', () => {
     g.setFrames({ ...FRAMES, flame: ['f0'], ember: ['e0'] });
     g.preset('fire.flame', 100, 100, 30);
     expect(g.particles.filter((p) => p.frame === 'f0').every((p) => p.vy < 0)).toBe(true);
+  });
+});
+
+describe('ink magic for the homes (client 2026-12-13)', () => {
+  it('each ink mark paints in the given colour, painted over (not added light), and is gone after', async () => {
+    const { BRUSH_PRESETS } = await import('./field');
+    const inks = BRUSH_PRESETS.filter((n) => n.startsWith('ink.'));
+    expect(inks.length).toBe(9);
+    for (const name of inks) {
+      const f = new BrushField(BRUSH_PALETTES.moon, { seed: 7 });
+      f.setFrames(FRAMES);
+      f.resize(390, 844);
+      f.preset(name, 195, 500, 60, '#ff7ab6');
+      expect(f.particles.length, name).toBeGreaterThan(0);
+      expect(f.particles.some((p) => p.colour === '#ff7ab6'), name).toBe(true);
+      expect(f.particles.every((p) => p.comp === 'source-over'), name).toBe(true);
+      for (let i = 0; i < 200; i++) f.step(0.05);
+      expect(f.particles.length, name).toBe(0);
+    }
   });
 });

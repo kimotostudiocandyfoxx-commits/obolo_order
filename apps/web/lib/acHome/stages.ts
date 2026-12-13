@@ -118,7 +118,24 @@ export type AcStage = {
     pools?: readonly [number, number];
     /** snow drifting down (Pluto) */
     snow?: boolean;
+    /**
+     * client 2026-12-13 (ホームの魔法は光ではなく墨と筆で、ミニキャラも動いて墨がついてくる): each member's ink magic, following
+     * their motion (components/acHome/AcHomeBrush.tsx): `aura` the Moon (ink plumes rising, strokes dancing round, a
+     * brush-painted circle under each), `splash` Saturn (a splat on each kororin's landing, an arc over the hop), `wing`
+     * Jupiter (dabs off the wingtips, a trail behind the drift), `wake` Mercury (a V behind each ship), `drift` Venus and
+     * Uranus (small swirls behind), `bubble` Neptune (swirls and rings), `ice` Pluto (dry-brush frost flecks)
+     */
+    ink?: 'aura' | 'splash' | 'wing' | 'wake' | 'drift' | 'bubble' | 'ice';
+    /** dry-brush flecks drifting down from above (the brush's glitter) */
+    flecks?: boolean;
   };
+  /**
+   * client 2026-12-13 (ミニキャラ自体も動いて): each mini's own idle motion on its spot (CSS, time-based, under the drag) —
+   * `hop` a kororin's squash-and-stretch hop, `flutter` a butterfly wandering on gentle curves, `glide` a ship gliding
+   * and rocking, `sway` a cloud swaying, `balloon` a balloon rising and settling, `bubble` a bubble wobbling, `page` a book
+   * floating and tilting; `moonfloat` the Moon's flyers (a soft rise and fall, small drifts, a slow turn now and then)
+   */
+  idle?: 'hop' | 'flutter' | 'glide' | 'sway' | 'balloon' | 'bubble' | 'page';
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -163,7 +180,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // more motion, the strokes kept) — the light shafts, the sky round the Earth and the mirror floor shimmer; the pillars stay
     src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.17], live: true,
     flow: { mask: '/ac/flow/moon.png', drift: { dir: 0.15, amp: 18, period: 24, twinkle: 0.55 }, shimmer: { amp: 1.2, speed: 0.45 } },
-    fx: { sky: [0.02, 0.4], circles: true, arcs: true, sparkle: true, glitter: true, shafts: true },
+    fx: { sky: [0.02, 0.4], arcs: true, ink: 'aura', flecks: true },
     motes: { planet: 'moon', dir: -Math.PI / 2 - 0.25, rate: 3, speed: 9 },
     // client 2026-12-12: the glass sits in the lancet window painted on the left wall (its light falls down to the right)
     portrait: { form: 'stained', box: { x: 0.0801, y: 0.1276, w: 0.1465, h: 0.2318 }, quad: [[0.1592, 0.1276], [0.2266, 0.1393], [0.1641, 0.3594], [0.0801, 0.3216]] },
@@ -176,7 +193,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     depth: { hz: 0.5, near: 0.21, sky: [0.075, 0.055, 0.04] },
     // client 2026-12-12 (a cinemagraph): the pastel sky and the rings drift; the record floor, the arm and the palace stay
     flow: { mask: '/ac/flow/saturn.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { falls: [[0.228, 0.264, 0.358], [0.378, 0.313, 0.387], [0.825, 0.364, 0.48], [0.953, 0.431, 0.502]], sky: [0.02, 0.33], arcs: true, pools: [0.6, 0.95] },
+    idle: 'hop',
+    fx: { ink: 'splash', falls: [[0.228, 0.264, 0.358], [0.378, 0.313, 0.387], [0.825, 0.364, 0.48], [0.953, 0.431, 0.502]], sky: [0.02, 0.33], arcs: true, pools: [0.6, 0.95] },
     portraitOff: true, portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
@@ -191,7 +209,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     depth: { hz: 0.7, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and Jupiter, the far falls move; the great tree and its door stay
     flow: { mask: '/ac/flow/jupiter.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { falls: [[0.538, 0.353, 0.458], [0.475, 0.487, 0.591], [0.583, 0.642, 0.747], [0.85, 0.576, 0.68], [0.942, 0.287, 0.391]], flames: [[0.03, 0.64], [0.958, 0.64]], sky: [0.02, 0.2], pools: [0.85, 0.98] },
+    idle: 'flutter',
+    fx: { ink: 'wing', falls: [[0.538, 0.353, 0.458], [0.475, 0.487, 0.591], [0.583, 0.642, 0.747], [0.85, 0.576, 0.68], [0.942, 0.287, 0.391]], flames: [[0.03, 0.64], [0.958, 0.64]], sky: [0.02, 0.2], pools: [0.85, 0.98] },
     portraitOff: true, portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
     item: { glyph: 'leaf', glow: '#ffd889' }, rim: '#ffd696',
     floor: T({ cx: 0.769, feet: 1.101, h: 0.58 }, { cx: 0.33, feet: 0.86, h: 0.195 }, { cx: 0.62, feet: 0.74, h: 0.095 }),
@@ -209,7 +228,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
     // client 2026-12-12 (a cinemagraph): the aurora and the stars drift, the lights glitter on the rolling sea; the moon and the castle towns stay
     flow: { mask: '/ac/flow/mercury.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { sky: [0.02, 0.3], arcs: true, pools: [0.48, 0.95] },
+    idle: 'glide',
+    fx: { ink: 'wake', sky: [0.02, 0.3], arcs: true, pools: [0.48, 0.95] },
     depth: { hz: 0.42, near: 0.2, sky: [0.07, 0.05, 0.036] },
     portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
@@ -240,7 +260,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     depth: { hz: 0.64, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sunset sky and the sea of clouds drift; the palace stays
     flow: { mask: '/ac/flow/venus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { sky: [0.05, 0.6], arcs: true, pools: [0.82, 0.98] },
+    idle: 'sway',
+    fx: { ink: 'drift', sky: [0.05, 0.6], arcs: true, pools: [0.82, 0.98] },
     portraitOff: true, portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
     item: { glyph: 'spark', glow: '#ffd39a' }, rim: '#ffdca0',
     floor: T({ cx: 0.244, feet: 1.101, h: 0.568 }, { cx: 0.76, feet: 0.83, h: 0.178 }, { cx: 0.56, feet: 0.79, h: 0.08 }),
@@ -252,7 +273,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     depth: { hz: 0.62, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and the far waterfalls move; the big balloon, the shop and the path stay
     flow: { mask: '/ac/flow/uranus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { flames: [[0.072, 0.475]], sky: [0.02, 0.4], arcs: true, pools: [0.84, 0.98] },
+    idle: 'balloon',
+    fx: { ink: 'drift', flames: [[0.072, 0.475]], sky: [0.02, 0.4], arcs: true, pools: [0.84, 0.98] },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -265,7 +287,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (a cinemagraph): the aurora and the stars move, the snow mist at the bottom drifts; the giant
     // book, the library and the lanterns stay still
     flow: { mask: '/ac/flow/pluto.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { falls: [[0.787, 0.5, 0.572]], flames: [[0.075, 0.62], [0.95, 0.66]], sky: [0.02, 0.35], snow: true, pools: [0.88, 0.98] },
+    idle: 'page',
+    fx: { ink: 'ice', falls: [[0.787, 0.5, 0.572]], flames: [[0.075, 0.62], [0.95, 0.66]], sky: [0.02, 0.35], snow: true, pools: [0.88, 0.98] },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
@@ -280,7 +303,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     depth: { hz: 0.68, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the light rays, the water and the bubbles sway, the seabed shimmers; the castle, the arcade hut and the submarine stay
     flow: { mask: '/ac/flow/neptune.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
-    fx: { falls: [[0.375, 0.664, 0.791], [0.633, 0.72, 0.802]], sparkle: true, pools: [0.84, 0.98] },
+    idle: 'bubble',
+    fx: { ink: 'bubble', falls: [[0.375, 0.664, 0.791], [0.633, 0.72, 0.802]], pools: [0.84, 0.98] },
     portraitOff: true, portrait: { form: 'bubble', c: [0.47, 0.17], r: 0.15 },
     item: { glyph: 'drop', glow: '#8fe6ff' }, rim: '#a8e8ff',
     floor: T({ cx: 0.244, feet: 1.095, h: 0.568 }, { cx: 0.78, feet: 0.86, h: 0.178 }, { cx: 0.36, feet: 0.8, h: 0.089 }),

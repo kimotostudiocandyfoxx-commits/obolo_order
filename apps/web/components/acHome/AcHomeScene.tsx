@@ -123,7 +123,7 @@ export function AcHomeScene({
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
           if (stage.figures && stage.figures !== 'fullsize')
             return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} touch={touch(m.id)} tagDy={moved[m.id] ? 0 : shifts[i] ?? 0} dragging={touch.active === m.id} life={life} />;
-          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.aura} circle={!!stage.fx?.circles} touch={touch(m.id)} />;
+          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.fx?.ink ? undefined : stage.aura} circle={!!stage.fx?.circles} inkFloat={stage.fx?.ink === 'aura'} touch={touch(m.id)} />;
         })}
       {plan && things?.(plan, W, H)}
     </div>
@@ -141,6 +141,7 @@ function AcFigure({
   grade,
   aura,
   circle,
+  inkFloat,
   touch,
 }: {
   slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
@@ -153,6 +154,8 @@ function AcFigure({
   aura?: AcAura;
   /** client 2026-12-13: a small magic circle in the member's own colour under their feet (the Moon) */
   circle?: boolean;
+  /** client 2026-12-13 (月：浮いている人はふわふわ、墨のオーラ): a flyer floats with gentle variation (ac-moonfloat) */
+  inkFloat?: boolean;
   touch: TouchHandlers;
 }) {
   const pose: AcPose | null = m.persona ? (slot.role === 'fly' ? m.persona.fly ?? m.persona.stand : m.persona.stand) : null;
@@ -176,9 +179,10 @@ function AcFigure({
   return (
     <>
       <div
-        className={`pointer-events-none absolute ${slot.role === 'fly' ? 'ac-float' : ''}`}
-        style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-slot.tier * 2.3}s`, animationDuration: `${7 + slot.tier * 1.5}s` } as CSSProperties}
+        className={`pointer-events-none absolute ${slot.role === 'fly' ? (inkFloat ? 'ac-moonfloat' : 'ac-float') : ''}`}
+        style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-(slot.tier * 2.3 + slot.cx * 9)}s`, animationDuration: inkFloat && slot.role === 'fly' ? `${13 + slot.tier * 2}s` : `${7 + slot.tier * 1.5}s` } as CSSProperties}
         data-testid="ac-figure"
+        data-dot={m.dot}
         data-role={slot.role}
         data-tier={slot.tier}
         data-mirror={slot.mirror ? '1' : '0'}
@@ -472,11 +476,14 @@ function AcCrowdFigure({
         className={`pointer-events-none absolute ${float ? 'ac-float' : 'ac-bob'}`}
         style={{ left, top, width: w, height: h, zIndex: dragging ? 95 : slot.z, animationDelay: `${-(slot.cx * 7 + slot.tier) % 5}s`, animationDuration: float ? `${7 + slot.tier * 1.5}s` : `${3 + slot.tier * 0.6}s` } as CSSProperties}
         data-testid="ac-figure"
+        data-dot={m.dot}
         data-role={slot.role}
         data-tier={slot.tier}
         data-mode={stage.figures}
       >
-        <div className="ac-enter absolute inset-0"><div className={`absolute inset-0 ${dragging ? '' : `ac-life-${life}`}`} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, transformOrigin: '50% 90%' }}>
+        {/* client 2026-12-13 (ミニキャラ自体も動いて): the planet's own idle (stage.idle) in place of the old little life; held
+            by the finger: still */}
+        <div className="ac-enter absolute inset-0"><div className={`absolute inset-0 ${dragging ? '' : stage.idle ? `ac-idle-${stage.idle}` : `ac-life-${life}`}`} data-idle={stage.idle} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, animationDuration: stage.idle ? `${IDLE_SECONDS[stage.idle] * (1 + slot.tier * 0.12 + ((slot.cx * 7) % 1) * 0.2)}s` : undefined, transformOrigin: '50% 90%' }}>
         {m.node ? (
           <div className="absolute inset-0" style={{ filter: acCrowdFilter(stage, slot.tier) }}>{m.node}</div>
         ) : m.draw && src ? (
@@ -663,6 +670,9 @@ function useTouch(
   return Object.assign(make, { active });
 }
 
+/** client 2026-12-13: each idle's loop (seconds; a little longer the farther, varied per spot so no two move together) */
+const IDLE_SECONDS: Record<NonNullable<AcStage['idle']>, number> = { hop: 2.6, flutter: 21, glide: 12, sway: 9, balloon: 11, bubble: 10, page: 8 };
+
 const AC_CSS = `
 @keyframes ac-cspin{to{transform:rotate(360deg)}}
 @keyframes ac-cbreathe{0%,100%{opacity:.78}50%{opacity:1}}
@@ -713,5 +723,21 @@ const AC_CSS = `
 .ac-saucer{animation:ac-saucer 3.4s ease-in-out infinite}
 .ac-beam{animation:ac-beam 4.2s ease-in-out infinite}
 .ac-ripple{animation:ac-ripple 3s ease-out infinite;opacity:0}
-@media (prefers-reduced-motion: reduce){.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote{animation:none;opacity:0}}
+@keyframes ac-idle-hop{0%{transform:translateY(0) scale(1.12,.86)}9%{transform:translateY(0) scale(1,1)}55%{transform:translateY(0) scale(1,1)}63%{transform:translateY(0) scale(1.08,.92)}69%{transform:translateY(-4px) scale(.92,1.1)}84%{transform:translateY(-30%) scale(.97,1.04)}94%{transform:translateY(-5px) scale(.96,1.06)}100%{transform:translateY(0) scale(1.12,.86)}}
+@keyframes ac-idle-flutter{0%,100%{transform:translate(0,0) rotate(-3deg)}17%{transform:translate(38px,-22px) rotate(4deg)}33%{transform:translate(62px,6px) rotate(-2deg)}50%{transform:translate(24px,30px) rotate(3deg)}67%{transform:translate(-30px,14px) rotate(-4deg)}83%{transform:translate(-48px,-18px) rotate(2deg)}}
+@keyframes ac-idle-glide{0%,100%{transform:translate(-16px,0) rotate(-3deg)}25%{transform:translate(0,-5px) rotate(0)}50%{transform:translate(16px,0) rotate(3deg)}75%{transform:translate(0,4px) rotate(0)}}
+@keyframes ac-idle-sway{0%,100%{transform:translate(-10px,0) rotate(-2deg)}50%{transform:translate(10px,-6px) rotate(2deg)}}
+@keyframes ac-idle-balloon{0%,100%{transform:translate(0,0) rotate(-1.5deg)}30%{transform:translate(6px,-18px) rotate(1deg)}60%{transform:translate(-4px,-8px) rotate(2deg)}80%{transform:translate(-8px,-14px) rotate(-1deg)}}
+@keyframes ac-idle-bubble{0%,100%{transform:translate(0,0) scale(1,1)}25%{transform:translate(8px,-10px) scale(1.03,.97)}50%{transform:translate(-2px,-18px) scale(.97,1.03)}75%{transform:translate(-9px,-7px) scale(1.02,.98)}}
+@keyframes ac-idle-page{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes ac-moonfloat{0%,100%{transform:translate(0,0) rotate(-1deg)}20%{transform:translate(6px,-14px) rotate(1deg)}45%{transform:translate(-4px,-22px) rotate(2.5deg)}70%{transform:translate(-9px,-6px) rotate(-1.5deg)}85%{transform:translate(-3px,4px) rotate(-.5deg)}}
+.ac-idle-hop{animation:ac-idle-hop 2.6s linear infinite;transform-origin:50% 100%!important;will-change:transform}
+.ac-idle-flutter{animation:ac-idle-flutter 21s ease-in-out infinite;will-change:transform}
+.ac-idle-glide{animation:ac-idle-glide 12s ease-in-out infinite;will-change:transform}
+.ac-idle-sway{animation:ac-idle-sway 9s ease-in-out infinite;will-change:transform}
+.ac-idle-balloon{animation:ac-idle-balloon 11s ease-in-out infinite;will-change:transform}
+.ac-idle-bubble{animation:ac-idle-bubble 10s ease-in-out infinite;will-change:transform}
+.ac-idle-page{animation:ac-idle-page 8s ease-in-out infinite;will-change:transform}
+.ac-moonfloat{animation:ac-moonfloat 13s ease-in-out infinite;will-change:transform}
+@media (prefers-reduced-motion: reduce){.ac-idle-hop,.ac-idle-flutter,.ac-idle-glide,.ac-idle-sway,.ac-idle-balloon,.ac-idle-bubble,.ac-idle-page,.ac-moonfloat,.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote{animation:none;opacity:0}}
 `;
