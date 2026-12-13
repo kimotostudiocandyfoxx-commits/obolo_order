@@ -61,7 +61,8 @@ import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 import { EmptyState } from './stage/EmptyState';
 import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, filmPill, lessMotion, LoopSky } from './MarsFilm';
-import { depthOf, FILM_TRAFFIC, heroPace, HERO_SCALE, isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, type LoopGrade } from '@/lib/player/marsFilm';
+import { depthOf, FILM_TRAFFIC, heroPace, HERO_SCALE, isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, MARS_UFO3D, mixGrade, trafficTurn, ufo3dOn, UFO3D_FIT, UFO3D_TINTS, type LoopGrade } from '@/lib/player/marsFilm';
+import { loadUfoSprite, type UfoSprite } from './ufo3dSprite';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -1195,6 +1196,29 @@ function UfoChase({
     if (heightAt === l.to) return;
     light.current = { from: l.to, to: heightAt, at: performance.now() / 1000 };
   }, [heightAt]);
+  // the film look's traffic as the 3D model (client 2026-12-13): loaded only in film mode, never with reduced motion; a
+  // failure (no WebGL, the model will not load) leaves the lit pictures
+  const ufo3d = useRef<UfoSprite | null>(null);
+  const soft3d = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    if (!film || lessMotion() || !ufo3dOn(window.location.search)) return;
+    let live = true;
+    let made: UfoSprite | null = null;
+    loadUfoSprite(MARS_UFO3D.traffic)
+      .then((u) => {
+        made = u;
+        if (live) ufo3d.current = u;
+        else u.dispose();
+      })
+      .catch(() => {
+        /* the pictures stay */
+      });
+    return () => {
+      live = false;
+      ufo3d.current = null;
+      made?.dispose();
+    };
+  }, [film]);
   const input = useRef({ drag: null as null | { x: number; y: number }, keys: { l: false, r: false, u: false, d: false }, tiltX: 0, tiltY: 0 });
   // landed from a sky jump: back where you were across and up (the canyon starts again with that place's films first)
   const kept0 = carried<{ x: number; y: number } | null>(carry?.current, 'marsChase', null);
@@ -1738,6 +1762,36 @@ function UfoChase({
               const h = w * (img.height / img.width);
               const vx = W / 2 - cam.x * W * 0.1;
               const vy = H * 0.46;
+              // far and tiny (under ~28 px), the lit picture reads the same and costs nothing
+              const u3 = w * UFO3D_FIT >= 28 ? ufo3d.current : null;
+              if (u3) {
+                // the 3D model in its own turn and the height's light, drawn where the picture went (same size)
+                const turn = trafficTurn((p.sx - vx) / W, (p.sy - vy) / H, t * 0.6 + c.z0);
+                const g3 = lights.length > 1 ? mixGrade(MARS_LOOP_GRADE[MARS_LOOP_LEVELS[lt.from].id], MARS_LOOP_GRADE[MARS_LOOP_LEVELS[lt.to].id], lk) : G;
+                const pic = u3.draw({ ...turn, grade: g3, tint: UFO3D_TINTS[c.pic % UFO3D_TINTS.length], far: Math.min(1, dz / CHASE.far) });
+                const w3 = w * UFO3D_FIT;
+                const h3 = w3 / u3.aspect;
+                if (!still && dz < 26) {
+                  ctx.globalAlpha = a * 0.28;
+                  ctx.drawImage(pic, p.sx - (p.sx - vx) * 0.07 - w3 * 0.53, p.sy - (p.sy - vy) * 0.07 - h3 * 0.53, w3 * 1.06, h3 * 1.06);
+                }
+                if (d.soft < 1) {
+                  ctx.globalAlpha = a * (1 - d.soft);
+                  ctx.drawImage(pic, p.sx - w3 / 2, p.sy - h3 / 2, w3, h3);
+                }
+                if (d.soft > 0) {
+                  // soft: the same picture through a small canvas (a cheap blur)
+                  const sc = (soft3d.current ??= Object.assign(document.createElement('canvas'), { width: 80, height: 50 }));
+                  const sx = sc.getContext('2d');
+                  if (sx) {
+                    sx.clearRect(0, 0, sc.width, sc.height);
+                    sx.drawImage(pic, 0, 0, sc.width, sc.height);
+                    ctx.globalAlpha = a * d.soft;
+                    ctx.drawImage(sc, p.sx - w3 / 2, p.sy - h3 / 2, w3, h3);
+                  }
+                }
+                return;
+              }
               for (const [li, lw] of lights) {
                 const pic = L.discs[li][c.pic];
                 if (!pic?.sharp) continue;

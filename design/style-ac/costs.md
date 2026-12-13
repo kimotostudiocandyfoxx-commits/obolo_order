@@ -1371,3 +1371,7 @@
 | 2026-12-13T00:52 | E/p8/surprised | 約3.0円 |
 | 2026-12-13T00:52 | G/p7/mercury-navigator | 約6.1円 |
 | 2026-12-13T00:52 | G/p2/jupiter-ranger | 約6.1円 |
+| 2026-12-13T00:49 | marsufo3d tex gpt-a（保存先のまちがいで消えた分） | 約5.5円 |
+| 2026-12-13T00:49 | marsufo3d tex sd-a（保存先のまちがいで消えた分） | 約15.4円 |
+| 2026-12-13T01:02 | marsufo3d tex gpt-a | 約5.5円 |
+| 2026-12-13T01:02 | marsufo3d tex sd-a（採用） | 約15.4円 |

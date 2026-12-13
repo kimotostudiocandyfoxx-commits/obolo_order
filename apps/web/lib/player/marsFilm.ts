@@ -172,3 +172,49 @@ export function depthOf(dz: number): { soft: number; size: number } {
   return { soft, size: 1 - soft * 0.12 };
 }
 
+
+// ── 3D traffic (client 2026-12-13: 「その方向で一回火星の映画モードに UFO を入れてほしい」) ─────────────────────────────
+/**
+ * The film look's traffic UFOs are the 3D model (components/player/ufo3dSprite), lit per height in the cel look; your
+ * own UFO stays the painted picture (it is the biggest thing on screen, seen from behind, and the painting reads better
+ * close up). Off with reduced motion, when WebGL fails, or with ?ufo3d=0 (the pictures as before).
+ */
+export const MARS_UFO3D = { traffic: `${MARS_FILM_DIR}/ufo3d/traffic-ufo.glb` } as const;
+
+/** each traffic lane's colour (a tint over the painted hull): the first as painted, then cyan, then gold */
+export const UFO3D_TINTS: readonly (string | null)[] = [null, '#6fd6ff', '#ffc46b'];
+
+/**
+ * the share of the 3D picture's width the UFO takes vs the flat picture's (the model fills 80 % of its canvas, the
+ * painted disc ~68 % of its picture), so a 3D UFO stands exactly as big as the picture it replaces
+ */
+export const UFO3D_FIT = 0.68 / 0.8;
+
+export function ufo3dOn(search?: string): boolean {
+  return !/[?&]ufo3d=0(&|$)/.test(search ?? '');
+}
+
+const hex = (c: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) as [number, number, number];
+const toHex = (v: number[]) => `#${v.map((x) => Math.round(Math.max(0, Math.min(255, x))).toString(16).padStart(2, '0')).join('')}`;
+const mixHex = (a: string, b: string, k: number) => toHex(hex(a).map((x, i) => x + (hex(b)[i] - x) * k));
+
+/** two heights' light blended (a climb or a dive eases the light over ~0.7 s) */
+export function mixGrade(a: LoopGrade, b: LoopGrade, k: number): LoopGrade {
+  if (k <= 0) return a;
+  if (k >= 1) return b;
+  return { shade: mixHex(a.shade, b.shade, k), shadeK: a.shadeK + (b.shadeK - a.shadeK) * k, rim: mixHex(a.rim, b.rim, k), glow: mixHex(a.glow, b.glow, k), streak: k < 0.5 ? a.streak : b.streak };
+}
+
+/**
+ * A traffic UFO's turn as it flies (radians): it shows its side as it passes off-centre (`rx`: its screen x from the
+ * vanishing point, −0.5…0.5 of the width), you look down on it more the lower it is (`ry`: screen y below the horizon,
+ * share of the height), and it banks into its own weave (`phase` = the weave's angle, the same sine that moves it).
+ */
+export function trafficTurn(rx: number, ry: number, phase: number): { yaw: number; pitch: number; bank: number } {
+  const weave = Math.cos(phase);
+  return {
+    yaw: -0.35 + rx * 1.7 + weave * 0.18,
+    pitch: Math.max(0.04, Math.min(0.62, 0.2 + ry * 0.9)),
+    bank: -weave * 0.32 - rx * 0.25,
+  };
+}
