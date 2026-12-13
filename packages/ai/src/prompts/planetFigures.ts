@@ -55,7 +55,7 @@ export const PLANET_FIGURE_BACKGROUND: Record<PlanetFigureStyle, 'key' | 'white'
 // client 2026-12-12 (design/style-ac/satmer, mini test U2): every figure is painted with the member's own colour and
 // feature words (FIGURE_WORDS_PROMPT, once per look) and the planet minis on Seedream — version bumps for every figure
 // that takes the words
-export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 3, saturnBall: 6, saturnChibi: 2, jupiter: 2, venus: 2, uranus: 2, pluto: 2, neptune: 2 };
+export const PLANET_FIGURE_PROMPT_VERSION: Partial<Record<PlanetFigureStyle, number>> = { mars: 2, mercury: 3, saturnBall: 7, saturnChibi: 2, jupiter: 2, venus: 2, uranus: 2, pluto: 2, neptune: 2 };
 
 /** the lab's default slot words (runware_planet_avatar.py) — used when the member's own words could not be made */
 export const FIGURE_SLOTS = {
@@ -100,6 +100,25 @@ export function parseFigureWords(answer: string | null | undefined): FigureSlots
   }
 }
 
+
+/**
+ * client 2026-12-13 (version 7): the Saturn kororin ball — never a person. The words {pattern} / {top} / {accessory} are
+ * the member's (FIGURE_WORDS_PROMPT, made once from the look); the only picture sent is the K1 master.
+ */
+export const KORORIN_BALL = "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush — this simple mascot face is the ONLY face in the picture. Its colours and patterns: {pattern}. One or two tiny cute ornaments sit on top of the ball as part of the mascot itself, made of the same painted glass and soft paint, hinting at its owner: a small tuft or crest in the colours of {top}; {accessory} drawn small on the mascot face. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball. Keep the ornaments small, cute and attached to the ball. The glass orb, its swirling galaxy and its highlights are painted exactly like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: {pattern} — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the reference picture (copy only its glass, face and painting style, never its colours). Front view, centered, the ball AND every ornament fully inside the frame with a margin.";
+/** the figures painted with the member's look as the FIRST reference picture (the Saturn ball: not since version 7) */
+export const PLANET_FIGURE_LOOK_REF: Record<PlanetFigureStyle, boolean> = {
+  saturnChibi: true,
+  saturnBall: false,
+  jupiter: true,
+  mercury: true,
+  mars: true,
+  venus: true,
+  uranus: true,
+  pluto: true,
+  neptune: true,
+};
+
 const STYLE_2_4 =
   'In exactly the same art style as the 2nd-4th reference pictures (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean dark brown-black outlines around everything, sticker-like): ';
 const CHIBI_OF_FIRST =
@@ -135,21 +154,13 @@ function figurePrompt(style: PlanetFigureStyle, key: string, keyName: string, sl
     case 'saturnChibi':
       return saturnChibiPrompt(key);
     case 'saturnBall':
-      // client 2026-12-12 (version 6: the member's own words, no white rim) — (version 5): back to the colourful K1 of version 3 — the member's colours clearly visible inside a
-      // clear crystal-glass orb, NO ring (the understated version 4 looked washed out on the Saturn stage). Painted after
-      // the version-3 master (apps/api/assets/kororin-k1-master.png, Seedream) on the same cheap model (design/style-ac/satmer)
-      return (
-        "A round ball-shaped mascot that is a translucent painted crystal-glass orb: inside the clear glass, the member's colours swirl like a tiny glowing galaxy of soft paint and sparkles, with clean bright highlights. " +
-        'NO ring, NO band, NO belt and NO filigree around it — just one clean round crystal ball. ' +
-        // client 2026-12-12 (version 6): the whitish rim did not sit in the Saturn stage
-        "The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. " +
-        `The body is still a ROUND BALL first, about 62% of the frame wide, with the same simple kororin face as the SECOND reference picture painted on the front: two tiny shiny black dot eyes, a small ω-shaped cat mouth and soft round pink blush. ` +
-        `Its colours and patterns come from the character in the FIRST reference picture (${pattern}), and the character is instantly recognisable because ONE OR TWO of their signature features stick OUT of the ball: ${top}; ${accessory} on the face. ` +
-        'Keep the features small, cute and attached to the ball, no arms or legs. The glass orb, its swirling galaxy and its highlights are painted exactly like the SECOND reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). ' +
-        // client 2026-12-12 (version 6): the member's colours must fill the orb — the master's pale blue made balls pale
-        `COLOUR RULE: the swirling galaxy inside the glass is painted densely and MAINLY in these colours: ${pattern} — they fill most of the orb and are instantly visible; do NOT use the pale blue / lavender of the SECOND reference picture (copy only its glass, face and painting style, never its colours). ` +
-        `Front view, centered, the ball AND every protruding feature fully inside the frame with a margin. ${keyEnd(key, keyName)}`
-      );
+      // client 2026-12-13 (version 7): some balls showed a HUMAN FACE peeking out — the member's look was the first
+      // reference and the prompt asked for "their signature features sticking out". Now the look is NOT sent
+      // (PLANET_FIGURE_LOOK_REF): only the K1 master, with the member's colour and feature words (made once from the look)
+      // turned into small glass ornaments of the mascot; the mascot's dot-eye face is the only face. Checked after painting
+      // (apps/api look/kororinQa.ts: re-rolled, then a code-tinted K1 ball).
+      // (version 6: the member's own words, no white rim; version 5: the colourful K1, NO ring)
+      return KORORIN_BALL.replaceAll('{pattern}', pattern).replaceAll('{top}', top).replaceAll('{accessory}', accessory) + ' ' + keyEnd(key, keyName);
     case 'jupiter':
       return (
         "Draw the character from the FIRST reference picture as a cute super-deformed chibi, in exactly the same art style as the other reference pictures (soft hand-drawn kawaii chibi illustration, gentle muted watercolour-like colouring, clean brown-black outlines, sticker-like): the character is dressed up as a butterfly — keep the character's face, age, skin tone, hair style and hair colour and their signature items clearly recognisable, give it curly butterfly antennae on the head or hood, " +

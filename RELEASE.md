@@ -96,3 +96,4 @@
 - R92 2026-12-13T02:16Z 0123665e — Mars trip (tester switch): 3-lane discovery with planet icons, 8-slot harvest, play-all, lane-aware recommendations, speed rhythm and tester speed control
 - R93 2026-12-13T03:46Z f1170ad9 — Pouch at Bati's feet with a mystical glow (tester switch), tiered monthly caps 888/8,888 on each member's own cycle, legal page text
 - R94 2026-12-13T08:12Z 20278928 — Mars and Moon homes repainted in the brush touch with new loops and slow sky drift, Moon brush motes, Bati floats over its magic circle, chats without bubbles, celebrate floor
+- R95 2026-12-13T12:16Z 87fa0c52 — Homes without video (code motion, ink and brush effects on every planet), Mars 60 s neon course trip (tester switch / after Cosmos), 筆 chat style (tester switch), after-Cosmos: no story and newest features, cast-id person fix

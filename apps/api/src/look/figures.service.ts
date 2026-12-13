@@ -1,10 +1,11 @@
 import { Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { BUTTERFLY_STYLE_CELLS, FIGURE_WORDS_PROMPT, parseFigureWords, type FigureSlots, PLANET_FIGURE_BACKGROUND, PLANET_FIGURE_PROMPT_VERSION, PLANET_FIGURE_REFS, planetFigurePrompt, type BackgroundRemover, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
+import { BUTTERFLY_STYLE_CELLS, FIGURE_WORDS_PROMPT, parseFigureWords, type FigureSlots, PLANET_FIGURE_BACKGROUND, PLANET_FIGURE_LOOK_REF, PLANET_FIGURE_PROMPT_VERSION, PLANET_FIGURE_REFS, planetFigurePrompt, type BackgroundRemover, type GeneratedImage, type ImageProvider, type LlmProvider } from '@obolo/ai';
 import { FIGURE_PAINTER, type PlanetFigure } from '@obolo/shared';
 import { eq, sql } from 'drizzle-orm';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
+import { type AppConfig, CONFIG } from '../config';
 import { Database } from '../db/db';
 import { users } from '../db/schema';
 import type { JobPayloads, JobQueue } from '../infra/queue';
@@ -12,8 +13,10 @@ import { CUTOUT_MODEL, LLM, LOOK_IMAGES, PLANET_CHIBI_IMAGES, QUEUE, SATURN_BALL
 import { cutByModel, cutLadder, inspectCut, ladderRecord, llmCutJudge, recutStored, type CutBackground, type LadderResult, type Painting } from '../media/cutting';
 import { chooseKey, KEY_WORDS, KEYS, type KeyName } from '../media/keying';
 import { MediaService } from '../media/media.service';
+import { SkinFilter } from '../media/skin';
 import { costScope } from '../wallet/cost-scope';
 import { CUT_VERSION, WAS_WHITE, cutFailKey, cutKey, cutOptionsOf, FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_SIDE, FIGURE_TRIES, figuresOf, figuresToMake, figuresToRecut, figuresToRepaint, srcKey, triesKey, versionKey, wingsToMeasure, encodeWings, WINGS_KEY, WORDS_KEY, type FigureStore } from './figures';
+import { checkKororin, colourOfWords, type FaceFinder, HUMAN_KEY, tintedKororin } from './kororinQa';
 import { measureWings } from './wings';
 
 export { FIGURE_CONCURRENCY, FIGURE_RUN_TRIES, FIGURE_TRIES, figuresOf, figuresToMake, triesKey, type FigureStore };
@@ -50,6 +53,8 @@ async function pool<T>(items: T[], n: number, run: (x: T) => Promise<void>): Pro
 @Injectable()
 export class PlanetFiguresService {
   private readonly log = new Logger('Figures');
+  /** the kororin ball's face check (tests may set their own) */
+  faces: FaceFinder | null;
   constructor(
     private readonly db: Database,
     private readonly media: MediaService,
@@ -61,7 +66,10 @@ export class PlanetFiguresService {
     /** M-R326: the background-removal model (the shape check, the first retry) and the cheap vision model (the last check) */
     @Optional() @Inject(CUTOUT_MODEL) private readonly cutModel?: BackgroundRemover | null,
     @Optional() @Inject(LLM) private readonly llm?: LlmProvider,
+    @Optional() @Inject(CONFIG) cfg?: AppConfig,
   ) {
+    // client 2026-12-13: the look's free face detector (YuNet) also checks every kororin ball (none in the tests: no config)
+    this.faces = cfg ? new SkinFilter(cfg.LOOK_SKIN_MODEL_URL || undefined) : null;
     this.queue.register('look.figures', (p) => this.make(p));
     // M-R262: a Saturn mini figure task still in a queue makes the figures of the look worn now
     this.queue.register('look.chibi', ({ userId, origin }) => this.make({ userId, origin }));
@@ -120,9 +128,24 @@ export class PlanetFiguresService {
    */
   private async paint(f: PlanetFigure, look: GeneratedImage, key: KeyName, mayPaint: () => Promise<boolean>, slots?: FigureSlots): Promise<LadderResult> {
     const refs = PLANET_FIGURE_REFS[f] === 'bstyle' ? await bstyle() : PLANET_FIGURE_REFS[f] === 'kstyle' ? [await kstyle()] : [];
-    const one = async (onKey: boolean): Promise<Painting> => {
-      const img = await this.painter(f).generate(planetFigurePrompt(f, KEY_WORDS[key], key, slots, onKey), 0, [look, ...refs]);
+    // client 2026-12-13: the Saturn ball is painted WITHOUT the member's look (a face leaked into it) — words only
+    const pics = PLANET_FIGURE_LOOK_REF[f] ? [look, ...refs] : refs;
+    const draw = async (onKey: boolean): Promise<Painting> => {
+      const img = await this.painter(f).generate(planetFigurePrompt(f, KEY_WORDS[key], key, slots, onKey), 0, pics);
       return { ...img, background: onKey || PLANET_FIGURE_BACKGROUND[f] === 'key' ? key : 'plain' };
+    };
+    // client 2026-12-13: a Saturn ball with anything human in it is never cut or shown — painted again (the figure's
+    // tries), then the code-tinted K1 ball in the member's colour
+    const one = f !== 'saturnBall' ? draw : async (onKey: boolean): Promise<Painting> => {
+      for (let i = 0; ; i++) {
+        const p = await draw(onKey);
+        const v = await checkKororin(p, this.llm, KEYS[key], this.faces);
+        if (v.ok) return p;
+        this.log.warn(`kororin ball: refused (${v.by}: ${v.reason}, skin ${(v.skin * 100).toFixed(0)}%)`);
+        if (i >= 2 || !(await mayPaint())) break;
+      }
+      this.log.warn('kororin ball: the tinted K1 ball is used instead');
+      return { ...(await tintedKororin((await kstyle()).data, colourOfWords(slots?.pattern), KEYS[key])), background: key };
     };
     return cutLadder({
       first: await one(false),
@@ -293,6 +316,23 @@ export class PlanetFiguresService {
       out.repainted++;
     }
     return out;
+  }
+
+  /**
+   * client 2026-12-13 (read only, no painting): the Saturn ball of the look worn now checked for anything human
+   * (look/kororinQa.ts — the face detector, free, and the vision model, about ¥0.1 a ball; `free`: the detector only). A ball refused is marked 'saturnBall#human' (the reason)
+   * so the operators can see it; the repaint itself is POST /admin/figures-repaint (prompt version 7, checked again).
+   */
+  async scanBall(userId: string, free = false): Promise<{ checked: number; flagged: string | null }> {
+    const u = await this.row(userId);
+    const of = u?.avatarUrl;
+    const url = of ? u?.planetFigures?.[of]?.saturnBall : undefined;
+    if (!of || !url) return { checked: 0, flagged: null };
+    const data = await this.media.bytesByUrl(userId, url).catch(() => null);
+    if (!data) return { checked: 0, flagged: null };
+    const v = await checkKororin({ data, mime: 'image/png' }, free ? null : this.llm, undefined, this.faces);
+    await this.patch(userId, of, { [HUMAN_KEY]: v.ok ? '' : `${v.by}: ${v.reason}` });
+    return { checked: 1, flagged: v.ok ? null : v.reason };
   }
 
   /**
