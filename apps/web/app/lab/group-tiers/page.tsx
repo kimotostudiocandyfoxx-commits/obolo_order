@@ -24,7 +24,7 @@ function Lab() {
     color: '#9fe0c0',
   }));
   const people: TalkPerson[] = [...others, { id: 'me', name: 'わたし', look: { of: 'me', stand: '/talk/user/stand.webp' }, color: '#f2d9a8', self: true, views: { back: '/talk/user/back.webp' } }];
-  const items: TalkItem[] = [{ id: 'l1', who: `m${Math.min(say, n - 1)}`, text: 'みんな、今日の新曲きいた？' }];
+  const items: TalkItem[] = [{ id: 'l1', who: `m${Math.min(say, n - 1)}`, text: 'みんな、今日の新曲きいた？', lyric: true }];
   return (
     <div className="fixed inset-0 flex flex-col bg-black"><div className="relative flex min-h-0 flex-1 flex-col">
       <TalkScene

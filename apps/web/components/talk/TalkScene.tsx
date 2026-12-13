@@ -2462,10 +2462,10 @@ export function TalkScene({
         />
       )}
       {styleCut && (
-        // client 2026-12-13: a clean film cut between two speakers' styles — two black frames and a flash, then the new look
-        <div key={styleCut.key} aria-hidden data-testid="style-cut" data-to={styleCut.to} className="pointer-events-none absolute inset-0 z-[9]" style={{ animation: 'talk-style-cut .42s steps(1,end) both' }}>
-          <style href="talk-style-cut" precedence="default">{'@keyframes talk-style-cut{0%{background:#000;opacity:1}28%{background:#000;opacity:1}40%{background:#fff;opacity:.55}56%{opacity:0}100%{opacity:0}}'}</style>
-        </div>
+        // client 2026-12-13 (round 5, 「普段の会話と会話の間に画面全部が消えるのは挟まない」): no black frames or flash over
+        // the whole screen between two speakers' styles any more — each speaker's look simply arrives with their line (the
+        // marker stays for the tests and the cues)
+        <span key={styleCut.key} aria-hidden data-testid="style-cut" data-to={styleCut.to} className="hidden" />
       )}
       {chatStyle && styleItem?.text && byId.get(styleItem.who) && (
         <>
@@ -2491,6 +2491,7 @@ export function TalkScene({
       {staged && <div className="pointer-events-none absolute inset-0 z-[7]">{staged.node}</div>}
       {lines === 'bubbles' && log && (
         <TalkLog
+          quiet={!!(chatStyle && styleItem?.text)}
           onReachTop={onReachTop}
           top={barH + top + 4}
           bottom={bubbleBottom}
@@ -3047,7 +3048,7 @@ export function Marked({ text, upto, marks }: { text: string; upto?: number; /**
 /** room under the newest bubble for its soft shadow, so the scroll box never cuts it into a hard line (the box reaches this much lower, padded back up) */
 const SHADOW_ROOM = 30;
 
-function TalkLog<U>({ top, bottom, units, keyOf, render, live, onReachTop }: { onReachTop?: () => void; top: number; bottom: number; units: U[]; keyOf: (u: U) => string; render: (u: U, newest: boolean) => ReactNode; /** the characters out of the line being said (follows it while typed) */ live: number }) {
+function TalkLog<U>({ top, bottom, units, keyOf, render, live, onReachTop, quiet = false }: { /** client 2026-12-13 (audit): a styled line (神々しい / バトル漫画) stands over the speaker — the older lines step back so the two never collide */ quiet?: boolean; onReachTop?: () => void; top: number; bottom: number; units: U[]; keyOf: (u: U) => string; render: (u: U, newest: boolean) => ReactNode; /** the characters out of the line being said (follows it while typed) */ live: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [atEnd, setAtEnd] = useState(true);
   /** R12: the log's height — a relic is never taller than about half of it (the Bati chat's short log) */
@@ -3153,7 +3154,7 @@ function TalkLog<U>({ top, bottom, units, keyOf, render, live, onReachTop }: { o
           if (end !== atEnd) setAtEnd(end);
         }}
         className="no-scrollbar pointer-events-auto absolute inset-x-0 z-[8] overflow-y-auto overscroll-contain px-4"
-        style={{ top, bottom: Math.max(0, bottom - SHADOW_ROOM), ['--relic-room' as string]: room ? `${Math.round(Math.max(150, room * 0.56))}px` : undefined, // R13 fix (client, iPad): a short log (a song's lyric sheet over the bowl) fades only its top edge, not a third of it
+        style={{ top, bottom: Math.max(0, bottom - SHADOW_ROOM), opacity: quiet ? 0.28 : 1, transition: 'opacity .4s ease', ['--relic-room' as string]: room ? `${Math.round(Math.max(150, room * 0.56))}px` : undefined, // R13 fix (client, iPad): a short log (a song's lyric sheet over the bowl) fades only its top edge, not a third of it
           WebkitMaskImage: 'linear-gradient(to bottom, transparent 0, rgba(0,0,0,.25) max(8px, calc(9% - 12px)), #000 max(28px, calc(34% - 40px)))', maskImage: 'linear-gradient(to bottom, transparent 0, rgba(0,0,0,.25) max(8px, calc(9% - 12px)), #000 max(28px, calc(34% - 40px)))' }}
       >
         <div ref={inner} className="flex min-h-full flex-col justify-end gap-2.5 pt-[30%]" style={{ paddingBottom: 4 + SHADOW_ROOM }}>

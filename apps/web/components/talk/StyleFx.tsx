@@ -210,7 +210,7 @@ export function MangaCutIn({ p, pose, name, shout, hue, still = false }: { p: nu
       />
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={pose} alt="" className="absolute bottom-0 left-1/2 h-[96%] max-w-none select-none" style={{ transform: `translateX(-50%) scale(${zoom})`, transformOrigin: '50% 30%', filter: 'drop-shadow(0 0 0 #000) drop-shadow(3px 0 0 #000) drop-shadow(-3px 0 0 #000) drop-shadow(0 3px 0 #000) drop-shadow(0 -3px 0 #000) contrast(1.15)' }} />
-      <div className="absolute inset-0 bg-white" style={{ opacity: flash }} />
+      <div className="absolute inset-0 bg-white" style={{ opacity: flash * 0.5 }} />
       {/* the move's name */}
       <div className="absolute inset-x-0 top-[9%] flex flex-col items-center" style={{ opacity: banner, transform: `scale(${1.6 - 0.6 * banner}) rotate(-6deg)` }}>
         <div className="bg-black px-3 py-1 text-[15px] tracking-[0.3em] text-white" style={{ fontFamily: MANGA_HEAD }}>

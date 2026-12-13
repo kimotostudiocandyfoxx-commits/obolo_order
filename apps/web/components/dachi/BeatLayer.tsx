@@ -1,5 +1,6 @@
 'use client';
 
+import { BrushSweep } from '@/components/brush/BrushSweep';
 import { styleMoodPlate } from '@/lib/talk/chatStyle';
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { FxSettings } from '@/lib/talk/chatFx';
@@ -131,21 +132,43 @@ export function BeatLayer({ beat, onDone }: { beat: Beat | null; onDone: () => v
 }
 
 /** the backdrop under the people (TalkScene `behind`): painted when its picture exists, else drawn in code */
-export function BeatBackdrop({ beat, styled = false }: { beat: Beat | null; /** client 2026-12-13: 神々しい / バトル漫画 — the chat style's own mood plates */ styled?: boolean }) {
+export function BeatBackdrop({
+  beat,
+  styled = false,
+  brush = false,
+}: {
+  beat: Beat | null;
+  /** client 2026-12-13: 神々しい / バトル漫画 — the chat style's own mood plates */
+  styled?: boolean;
+  /** client 2026-12-13 (筆): the brush room — a dramatic beat (L3) brings its backdrop in under a paint-over of ink that
+   *  covers the BACKGROUND only (this layer sits under the people and the words), never the whole screen */
+  brush?: boolean;
+}) {
   const [out, setOut] = useState(false);
+  const [inked, setInked] = useState(0);
+  // reduced motion is read after mount (the server render cannot know it — reading it in render broke hydration)
+  const [still, setStill] = useState(true);
+  useEffect(() => setStill(reduced()), []);
+  const [shown, setShown] = useState(true);
   useEffect(() => {
     if (!beat) return;
     setOut(false);
-    const a = window.setTimeout(() => setOut(true), beat.ms - 600);
+    const ink = brush && beat.recipe.ladder === 'L3' && !reduced();
+    setShown(!ink);
+    if (ink) setInked((n) => n + 1);
+    const a = window.setTimeout(() => setOut(true), beat.ms - 900);
     return () => window.clearTimeout(a);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [beat?.key]);
   const b = beat?.recipe.backdrop;
   if (!beat || !b) return null;
   // the second look is its own painting when there is one (<id>-b), else the first one varied (VARIANT_LOOK)
   const art = (styled ? styleMoodPlate(b.kind, variantIndex(b.kind, b.variant) === 1) : null) ?? chatfxArt(`bg-${b.kind}`, variantIndex(b.kind, b.variant) === 1 ? 'b' : 'a');
   return (
-    <div className="absolute inset-0" style={{ opacity: out ? 0 : 1, transition: 'opacity .6s ease', animation: 'beat-in .45s ease-out both' }} data-testid="beat-backdrop" data-backdrop={`${b.kind}:${b.variant}`}>
+    // client 2026-12-13 (「背景が突然ふわっといい感じで変わった方がいい」): a soft cross-fade in and out, never a cut
+    <div className="absolute inset-0" style={{ opacity: out ? 0 : 1, transition: 'opacity .9s cubic-bezier(.4,0,.2,1)' }} data-testid="beat-backdrop" data-backdrop={`${b.kind}:${b.variant}`} data-inked={inked && !shown ? 1 : undefined}>
       <style href="beat-layer" precedence="default">{BEAT_CSS}</style>
+      <div className="absolute inset-0" style={{ opacity: shown ? 1 : 0, transition: shown ? 'opacity .35s ease' : 'none', animation: shown && !inked ? 'beat-soft .9s cubic-bezier(.4,0,.2,1) both' : undefined }}>
       {art ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -153,7 +176,7 @@ export function BeatBackdrop({ beat, styled = false }: { beat: Beat | null; /** 
           alt=""
           className="absolute inset-0 h-full w-full object-cover"
           // one painting, three looks: its own, mirrored with a warmer light, framed higher and cooler
-          style={{ objectPosition: VARIANT_LOOK[variantIndex(b.kind, b.variant)].pos, transform: VARIANT_LOOK[variantIndex(b.kind, b.variant)].flip ? 'scaleX(-1)' : undefined, filter: VARIANT_LOOK[variantIndex(b.kind, b.variant)].filter, animation: reduced() ? undefined : 'beat-push 4s ease-out both' }}
+          style={{ objectPosition: VARIANT_LOOK[variantIndex(b.kind, b.variant)].pos, transform: VARIANT_LOOK[variantIndex(b.kind, b.variant)].flip ? 'scaleX(-1)' : undefined, filter: VARIANT_LOOK[variantIndex(b.kind, b.variant)].filter, animation: still ? undefined : 'beat-push 4s ease-out both' }}
         />
       ) : (
         <div className={`absolute inset-0 bd-${b.kind} bd-${b.kind}-${b.variant}`} />
@@ -161,6 +184,8 @@ export function BeatBackdrop({ beat, styled = false }: { beat: Beat | null; /** 
       {/* the code-made life on it (rays turning, rain, a lightning flash, rising lights) */}
       <div className={`absolute inset-0 bdl-${b.kind}`} />
       <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.25),rgba(7,11,36,0) 30%,rgba(7,11,36,0) 60%,rgba(7,11,36,.55))' }} />
+      </div>
+      {brush && inked > 0 && <BrushSweep run={inked} planet="moon" ms={1300} zIndex={2} onCovered={() => setShown(true)} />}
     </div>
   );
 }
@@ -463,6 +488,7 @@ function playBeatSfx(kind: Sfx) {
 
 const BEAT_CSS = `
 @keyframes beat-in{from{opacity:0}to{opacity:1}}
+@keyframes beat-soft{from{opacity:0;transform:scale(1.025)}to{opacity:1;transform:scale(1)}}
 @keyframes beat-push{from{transform:scale(1.06)}to{transform:scale(1)}}
 @keyframes beat-pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1)}}
 @keyframes beat-boing{0%{transform:scale(.3) translateY(20%);opacity:0;filter:brightness(2)}60%{transform:scale(1.08);opacity:1;filter:brightness(1.2)}100%{transform:none;filter:none}}

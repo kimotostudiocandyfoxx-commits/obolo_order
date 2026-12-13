@@ -858,7 +858,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         group={isGroup && group ? { name: group.name, count: group.members.length } : undefined}
         noMute
         onCrowd={isGroup && group ? () => setGroupSheet('home') : undefined}
-        behind={<BeatBackdrop beat={beat.now} styled={!!beat.now && !!styleOf[beat.now.who]} />}
+        behind={<BeatBackdrop beat={beat.now} styled={!!beat.now && !!styleOf[beat.now.who]} brush={!day && ownStyle === 'brush'} />}
         keyboard={typing && keyboard}
         log
         onReachTop={day ? undefined : () => void loadOlder()}

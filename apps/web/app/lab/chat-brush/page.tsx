@@ -16,7 +16,7 @@ import { TalkScene, type TalkItem, type TalkPerson } from '@/components/talk/Tal
 import { BeatBackdrop } from '@/components/dachi/BeatLayer';
 import { PLACE_ASPECT, PLACE_BG, PLACE_FLOOR } from '@/lib/talk/looks';
 import { beatRecipe, type Backdrop } from '@/lib/talk/beatRecipe';
-import { BrushLayer, BrushSweep, useBrush } from '@/components/brush';
+import { BrushLayer, useBrush } from '@/components/brush';
 
 /** the brush-feel Japanese fonts on test (all Google Fonts, SIL Open Font License) — `zen` is today's chat font */
 const FONTS: Record<string, { label: string; family: string; weight: number; note: string }> = {
@@ -71,10 +71,12 @@ function Lab() {
     const t = setInterval(() => setShown((s) => (s >= SCRIPT.length ? s : s + 1)), 3400);
     return () => clearInterval(t);
   }, [play]);
-  // the mood swap mid-way through the play: a paint-over sweep, the backdrop changes under it
+  // the mood swaps mid-way through the play (client 2026-12-13: never a full-screen sweep any more): at line 4 a calm swap
+  // (a soft cross-fade), at line 5 a dramatic one (L3 — the ink paints over the BACKGROUND only, under people and words)
   useEffect(() => {
-    if (!play || shown !== 4) return;
-    setSweep((s) => s + 1);
+    if (!play) return;
+    if (shown === 4) setMood('magic');
+    if (shown === 5) (setMood('celebrate'), setSweep(3));
   }, [play, shown]);
 
   const items: TalkItem[] = SCRIPT.slice(0, shown).map((l, i) => ({ id: `l${i}`, who: l.who < 0 ? 'me' : `m${Math.min(l.who, n - 1)}`, text: l.text, lyric: true }));
@@ -93,7 +95,8 @@ function Lab() {
   // ?bw=0.032 — the thickness of the brush words (em); the comparison for the client
   const bw = q.get('bw');
 
-  const beat = mood ? { key: 'b', who: speaker.id, ms: 1e9, recipe: { ...beatRecipe(last?.text ?? '', { level: { show: 'strong', gag: 'strong' }, ladder: 'L2', rand: () => 0.5 }), backdrop: { kind: mood, variant: 'a' } } } : null;
+  const ladder = (q.get('ladder') as 'L2' | 'L3' | null) ?? (sweep === 3 ? 'L3' : 'L2');
+  const beat = mood ? { key: `b-${mood}`, who: speaker.id, ms: 1e9, recipe: { ...beatRecipe(last?.text ?? '', { level: { show: 'strong', gag: 'strong' }, ladder, rand: () => 0.5 }), ladder, backdrop: { kind: mood, variant: 'a' } } } : null;
 
   return (
     <div ref={root} className="cb fixed inset-0 flex flex-col bg-black">
@@ -122,11 +125,10 @@ function Lab() {
           placeFloor={PLACE_FLOOR[place]}
           group={n >= 2 ? { name: 'みんなの部屋', count: n + 1 } : undefined}
           bar={{ title: n >= 2 ? 'みんなの部屋' : NAMES[0] }}
-          behind={beat ? <BeatBackdrop beat={beat} styled={false} /> : undefined}
+          behind={beat ? <BeatBackdrop beat={beat} styled={false} brush={bgNew} /> : undefined}
           noMute
         />
         {fx && <BrushLayer ref={brush.ref} planet="moon" zIndex={6} />}
-        <BrushSweep run={sweep} planet="moon" ms={1500} onCovered={() => setMood('magic')} />
       </div>
       <div className="pointer-events-none absolute left-2 top-[max(52px,env(safe-area-inset-top))] z-[60] rounded bg-black/55 px-2 py-[2px] text-[11px] text-white/85">
         せりふ：{F.label} ／ その他：{U.label}

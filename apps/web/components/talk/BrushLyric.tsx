@@ -175,8 +175,8 @@ export function BrushLyric({
                     {
                       ['--li' as string]: String(li),
                       // wide enough for its words, and for a stroke as tall as the line (the sprite keeps its own aspect)
-                      left: `${(lineBox[li].x + lineBox[li].w / 2 - Math.max(lineBox[li].w * 1.14, lineBox[li].h * 6.2) / 2).toFixed(1)}px`,
-                      width: `${Math.max(lineBox[li].w * 1.14, lineBox[li].h * 6.2).toFixed(1)}px`,
+                      left: `${(lineBox[li].x + lineBox[li].w / 2 - Math.max(lineBox[li].w * 1.16, lineBox[li].h * 3.4) / 2).toFixed(1)}px`,
+                      width: `${Math.max(lineBox[li].w * 1.16, lineBox[li].h * 3.4).toFixed(1)}px`,
                       top: `${(lineBox[li].y + lineBox[li].h * 0.56).toFixed(1)}px`,
                       ['--sImg' as string]: s2.img,
                       ['--sSize' as string]: s2.size,
@@ -190,6 +190,22 @@ export function BrushLyric({
                 </span>
               );
             })}
+          {/* client 2026-12-13 (「もっと太く、でも中に黒い筋はなし」): the dark halo lives on its own copy of the words
+              under the light ones — the light letters carry no shadow, so a neighbour's shadow can never streak across a
+              thickened stroke; the copy wraps exactly like them (same box, same rules) */}
+          <span aria-hidden className="blHalo">
+            {phrases.map((p, i) => (
+              <span key={i} className="blP" style={{ ['--i' as string]: String(i) } as CSSProperties}>
+                {brushGlyphs(p).map((g, k) => (
+                  <span key={k} style={{ fontSize: `${g.scale}em` }}>
+                    {g.text}
+                  </span>
+                ))}
+              </span>
+            ))}
+            {/* the seal's room too (invisible), so the copy wraps and balances exactly like the light words */}
+            {loud && !faded && <span className="blSeal" style={{ visibility: 'hidden' }} />}
+          </span>
           {phrases.map((p, i) => (
             <span key={i} className="blP" style={{ ['--i' as string]: String(i) } as CSSProperties}>
               {brushGlyphs(p).map((g, k) => (
@@ -218,10 +234,13 @@ export function BrushLyric({
 }
 
 const BRUSH_LYRIC_CSS = `
-.blBox { position: relative; width: fit-content; max-width: 86vw; margin: 0 auto; pointer-events: auto; font-family: ${BRUSH_DISPLAY}; font-weight: 400; color: #fffaf0; line-height: 1.18; letter-spacing: .03em; font-size: calc(clamp(26px, 7.6vw, 48px) * var(--fit, 1)); font-feature-settings: "palt" 1; text-shadow: 0 0 2px rgba(12,6,22,.95), 0 0 7px rgba(12,6,22,.8), 0 2px 10px rgba(10,6,24,.7), 0 0 20px color-mix(in srgb, var(--c) 50%, transparent); backface-visibility: hidden; }
+.blBox { position: relative; width: fit-content; max-width: 86vw; margin: 0 auto; pointer-events: auto; font-family: ${BRUSH_DISPLAY}; font-weight: 400; color: #fffaf0; line-height: 1.18; letter-spacing: .03em; font-size: calc(clamp(26px, 7.6vw, 48px) * var(--fit, 1)); font-feature-settings: "palt" 1; backface-visibility: hidden; }
 /* client 2026-12-13 (「もう少し太く」): the brush font thickened by a stroke of its own ink (scaled to the size, painted
    under the fill), so it keeps its brush edges and reads on strong pictures */
-.blText { -webkit-text-stroke: var(--bw, .05em) #fffaf0; paint-order: stroke fill; }
+.blText { -webkit-text-stroke: var(--bw, .085em) #fffaf0; paint-order: stroke fill; text-shadow: none; }
+/* the halo copy: dark ink a little wider than the letters, softly blurred — dark on dark, so no seam can show */
+.blHalo { position: absolute; inset: 0; z-index: -1; display: block; pointer-events: none; color: rgba(12,6,22,.92); -webkit-text-stroke: calc(var(--bw, .085em) + .07em) rgba(12,6,22,.88); paint-order: stroke fill;
+  text-shadow: 0 0 6px rgba(12,6,22,.85), 0 2px 12px rgba(10,6,24,.7), 0 0 22px color-mix(in srgb, var(--c) 55%, transparent); text-wrap: balance; word-break: keep-all; overflow-wrap: normal; line-break: strict; }
 .blText { position: relative; z-index: 0; display: block; text-wrap: balance; word-break: keep-all; overflow-wrap: normal; line-break: strict; }
 /* each phrase lands like ink: it rises a touch and gathers (opacity and transform only — the compositor's, never a filter) */
 .blP { display: inline-block; white-space: nowrap; animation: blIn .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 90ms); }
@@ -247,7 +266,7 @@ const BRUSH_LYRIC_CSS = `
 @keyframes blWipeBack { from { transform: translate3d(100%,0,0); } to { transform: translate3d(0,0,0); } }
 @keyframes blIn { from { opacity: 0; transform: translate3d(0,.16em,0) scale(.94); } 60% { opacity: 1; } to { opacity: 1; transform: translate3d(0,0,0) scale(1); } }
 /* the 落款: the speaker's seal, stamped after a line said with force */
-.blSeal { display: inline-block; vertical-align: .55em; margin-left: .18em; width: 1.05em; height: 1.05em; line-height: 1.05em; font-size: .42em; text-align: center; color: #fff6ea; background: var(--c); border-radius: .14em; rotate: -7deg; text-shadow: none; box-shadow: inset 0 0 0 .07em rgba(255,246,234,.55), 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); opacity: .92; }
+.blSeal { display: inline-block; vertical-align: .55em; margin-left: .18em; width: 1.05em; height: 1.05em; line-height: 1.05em; font-size: .42em; text-align: center; color: color-mix(in srgb, var(--c) 22%, #1a0c06); background: var(--c); border-radius: .14em; -webkit-text-stroke: 0; rotate: -7deg; text-shadow: none; box-shadow: inset 0 0 0 .07em rgba(255,246,234,.55), 0 0 10px color-mix(in srgb, var(--c) 60%, transparent); opacity: .92; }
 .blSealIn { animation: blStamp .42s cubic-bezier(.3,1.6,.4,1) var(--d, 600ms) both; }
 @keyframes blStamp { from { opacity: 0; transform: scale(2.1); } 60% { opacity: .95; } to { opacity: .92; transform: scale(1); } }
 /* a few ink drops flicked off the end of a forceful line */
