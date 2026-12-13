@@ -11,7 +11,9 @@ import { celMaterial, loadUfoModel, setCelGrade, type CelUniforms } from './ufo3
  */
 export interface MufoDome {
   readonly aspect: number;
-  draw(o: { chibi: string | null; yaw: number; pitch: number; bank: number; grade: LoopGrade; tint: string | null; far: number; t: number }): HTMLCanvasElement;
+  draw(o: { chibi: string | null; yaw: number; pitch: number; bank: number; grade: LoopGrade; tint: string | null; far: number; t: number; /** the glass dome (default on); off = an open cockpit, the chibi sitting up out of it */ glass?: boolean }): HTMLCanvasElement;
+  /** the chibi's picture has loaded (a draw before that shows an empty seat) */
+  ready(chibi: string): boolean;
   dispose(): void;
 }
 
@@ -105,7 +107,7 @@ export async function loadMufoDome(src: string): Promise<MufoDome> {
     };
     return {
       aspect: MUFO_DOME_W / MUFO_DOME_H,
-      draw({ chibi: url, yaw, pitch, bank, grade, tint, far, t }) {
+      draw({ chibi: url, yaw, pitch, bank, grade, tint, far, t, glass: withGlass = true }) {
         for (const m of mats) {
           setCelGrade(m, grade);
           m.uniforms.uFar.value = far;
@@ -114,6 +116,7 @@ export async function loadMufoDome(src: string): Promise<MufoDome> {
             m.uniforms.uTintK.value = 0.34;
           } else m.uniforms.uTintK.value = 0;
         }
+        glass.visible = withGlass;
         glassMat.uniforms.uT.value = t;
         glassMat.uniforms.uRim.value.set(grade.rim);
         chibi.visible = !!url;
@@ -131,6 +134,10 @@ export async function loadMufoDome(src: string): Promise<MufoDome> {
         chibi.rotation.set(-pitch, -yaw, -bank, 'ZYX');
         renderer.render(scene, cam);
         return canvas;
+      },
+      ready(url) {
+        const img = want(url).image as { width?: number; complete?: boolean } | undefined;
+        return !!img?.width && img.complete !== false;
       },
       dispose() {
         for (const m of mats) m.dispose();

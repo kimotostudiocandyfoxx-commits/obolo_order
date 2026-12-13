@@ -6,7 +6,7 @@ import { getApi } from '@/lib/api';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
-import { chapterOf, courseStart, isStoredWork, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, type TripPlanet, type TripCourseSeg } from '@/lib/player/trip';
+import { chapterOf, courseStart, isStoredWork, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, TRIP_VANISH_Y, type TripPlanet, type TripCourseSeg } from '@/lib/player/trip';
 import { BrushLayer, BrushSweep, useBrush } from '../../brush';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
@@ -206,7 +206,7 @@ export function PlanetTrip({
     if (!course) return;
     const fit = () => {
       const { w, h } = size();
-      setCoursePan(Math.max(0, (h * 0.75 - w) / 2) * 0.6);
+      setCoursePan(Math.max(0, (h * (course.aspect ?? 0.75) - w) / 2) * 0.6);
     };
     fit();
     window.addEventListener('resize', fit);
@@ -221,17 +221,17 @@ export function PlanetTrip({
       return;
     }
     const { w, h } = size();
-    brush.streaks({ vanish: { x: w / 2, y: h * COURSE_VANISH }, rate: courseSeg?.night ? 7 : 5 });
+    brush.streaks({ vanish: { x: w / 2, y: h * segVanish(courseSeg) }, rate: courseSeg?.night ? 7 : 5 });
     return () => brush.streaks(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course, less, flying, courseSeg?.night]);
+  }, [course, less, flying, seg]);
   useEffect(() => {
     if (!course || less || !flying || !courseSeg) return;
     let k = 0;
     const tick = () => {
       const { w, h } = size();
       const cx = w / 2;
-      const cy = h * COURSE_VANISH;
+      const cy = h * segVanish(courseSeg);
       // round 1: a floating stroke in the sky read as a smudge — the light now shoots out ALONG the floor's neon rails
       // (vanishing point → the bottom corners), a short thin dash that rushes toward you like the rail light passing
       const side = k % 2 ? 1 : -1;
@@ -350,6 +350,9 @@ export function PlanetTrip({
 
   // ═══ the trio flying in: positions on the icons' own styles each frame (no React per frame) ═══
   const flyT = useRef(0);
+  // where the course's vanishing point is across the screen now (the window slides a little for a lane), a width fraction
+  const vxRef = useRef(0);
+  vxRef.current = course ? ((-laneX(lane) / 0.3) * coursePan) / Math.max(1, typeof window === 'undefined' ? 390 : window.innerWidth) : 0;
   useEffect(() => {
     if (phase !== 'fly') return;
     flyT.current = 0;
@@ -360,14 +363,22 @@ export function PlanetTrip({
       last = now;
       if (!pausedRef.current) flyT.current += dt;
       const p = flyT.current / T.approach;
+      // the road's end where the film has it now (each clip's own vanishing height, eased along the clip)
+      let vy = COURSE_VANISH;
+      const sg = course?.segs[segRef.current];
+      if (sg?.vy) {
+        const v = box.current?.querySelector<HTMLVideoElement>('video[data-cur="1"]');
+        const f = v && v.duration ? Math.min(1, v.currentTime / v.duration) : 0;
+        vy = sg.vy[0] + (sg.vy[1] - sg.vy[0]) * f;
+      }
       for (const l of TRIP_LANES) {
         const el = icons.current[l];
         if (!el) continue;
-        const a = trioAt(l, p, now / 380 + TRIP_LANES.indexOf(l) * 2);
-        el.style.transform = `translate(-50%, -50%) translate(${a.x * 100}vw, ${a.y * 100}vh) scale(${a.s})`;
+        // round 2 of the polish: from the far end of the road along its perspective (the vanishing point where the panned
+        // course has it); transform and opacity only — no per-frame filter (a blur a frame was what made it judder)
+        const a = trioAt(l, p, now / 380 + TRIP_LANES.indexOf(l) * 2, course ? vy : undefined, course ? vxRef.current : 0);
+        el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${(a.x * 100).toFixed(3)}vw, ${(a.y * 100).toFixed(3)}vh, 0) scale(${a.s.toFixed(4)})`;
         el.style.opacity = String(a.o);
-        // depth: far off they sit soft in the haze, sharp as they come close (the course is a painting with depth)
-        if (course && !less) el.style.filter = a.s < 0.75 ? `blur(${((0.75 - a.s) * 4).toFixed(2)}px)` : '';
         el.dataset.near = l === laneRef.current ? '1' : '0';
       }
       if (p >= 1) {
@@ -565,7 +576,7 @@ export function PlanetTrip({
         // the course is wider than the phone (3:4): a lane change slides the window over it, eased, the flight unchanged
         <div
           className="absolute inset-y-0 left-1/2 h-full transition-transform ease-[cubic-bezier(.3,.7,.2,1)]"
-          style={{ aspectRatio: '3 / 4', minWidth: '100%', transform: `translateX(calc(-50% + ${(-laneX(lane) / 0.3) * coursePan}px))`, transitionDuration: less ? '200ms' : '1100ms' }}
+          style={{ aspectRatio: `${course.aspect ?? 0.75}`, minWidth: '100%', transform: `translateX(calc(-50% + ${(-laneX(lane) / 0.3) * coursePan}px))`, transitionDuration: less ? '200ms' : '1100ms' }}
           data-testid="trip-course-window"
         >
           <CoursePlayer segs={course.segs} index={seg} started={courseOn} paused={paused} rate={tripRate(cfg.rate, less)} onEnded={courseNext} />
@@ -604,9 +615,9 @@ export function PlanetTrip({
       </div>
       {/* the grade (round 2): a painted vignette in the planet's deep ink, the chapter's light leaking in from the sun ahead, and
           a canvas grain over everything — the video and what flies over it in one painting */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 85% 70% at 50% 40%, transparent 45%, ${ink.paper}d9 100%), linear-gradient(180deg, transparent 55%, ${ink.deep}66)`, mixBlendMode: 'multiply', zIndex: 1 }} />
-      <div className="pointer-events-none absolute inset-0 transition-[background] duration-1000" style={{ background: `radial-gradient(ellipse 60% 30% at 50% 36%, ${ch.glow}55, transparent 70%)`, mixBlendMode: 'screen', zIndex: 1 }} />
-      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: CANVAS, backgroundSize: '320px 320px', mixBlendMode: 'overlay', opacity: 0.22, zIndex: 6 }} aria-hidden />
+      {/* round 2 of the polish: one plain layer (no blend modes over the playing film: each forced the whole screen to be
+          re-blended every frame) — the deep-ink vignette and the light ahead in a single gradient, no grain over the film */}
+      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 26% at 50% ${segVanish(courseSeg) * 100}%, ${ch.glow}26, transparent 70%), radial-gradient(ellipse 90% 75% at 50% 42%, transparent 55%, ${ink.paper}8c 100%), linear-gradient(180deg, transparent 62%, ${ink.deep}55)`, zIndex: 1 }} />
       {course && (
         <>
           <BrushLayer ref={brush.ref} planet="mars" zIndex={3} />
@@ -639,8 +650,9 @@ export function PlanetTrip({
                 width: dome && cfg.dome?.chibi(w) ? 'min(34vw, 220px)' : 'min(30vw, 190px)',
                 transition: mine || passing ? `transform ${less ? 120 : 600}ms cubic-bezier(.5,0,.6,1), opacity ${less ? 120 : 600}ms` : undefined,
                 ...(mine ? { transform: `translate(-50%, -50%) translate(${laneX(lane) * 100}vw, 82vh) scale(0.5)`, opacity: 0 } : {}),
-                ...(passing ? { transform: `translate(-50%, -50%) translate(${laneX(l) * 230}vw, 70vh) scale(1.5)`, opacity: 0, filter: 'blur(3px)' } : {}),
+                ...(passing ? { transform: `translate(-50%, -50%) translate(${laneX(l) * 230}vw, 70vh) scale(1.5)`, opacity: 0 } : {}),
                 zIndex: 3,
+                willChange: 'transform, opacity',
               }}
               onPointerUp={(e) => {
                 if (phase !== 'fly') return;
@@ -702,9 +714,11 @@ export function PlanetTrip({
 
       {/* ═══ the one you took, open ═══ */}
       {shownPanel && taken && (
-        <div className="absolute inset-0 flex items-end justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+5vh)] sm:items-center sm:pb-0" style={{ zIndex: 9, background: 'linear-gradient(180deg, transparent 0%, rgba(10,4,2,.55) 55%)' }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+        // client 2026-12-13 (round 2 of the polish): the one you took opens at the TOP — the road, the lanes and you stay
+        // in view below it (a short card; only the top is darkened behind it)
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+10px)]" style={{ zIndex: 9, background: 'linear-gradient(180deg, rgba(10,4,2,.6) 0%, rgba(10,4,2,.35) 70%, transparent 100%)' }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <div
-            className={`w-full ${harvest ? 'max-w-[420px]' : 'max-w-[560px]'}`}
+            className={`pointer-events-auto w-full ${harvest ? 'max-w-[400px]' : 'max-w-[520px]'}`}
             style={{ transform: `translateX(${drag}px) rotate(${drag / 40}deg)`, opacity: 1 - Math.min(0.8, Math.abs(drag) / 300), transition: dragFrom.current === null ? 'transform 300ms, opacity 300ms' : undefined, animation: less ? undefined : 'trip-open 520ms cubic-bezier(.2,.9,.3,1.15)' }}
             onPointerDown={(e) => {
               dragFrom.current = e.clientX;
@@ -850,10 +864,11 @@ export function PlanetTrip({
       )}
 
       <style>{`
-        @keyframes trip-open { from { transform: translateY(40px) scale(.86); opacity: 0 } to { transform: none; opacity: 1 } }
+        @keyframes trip-open { from { transform: translateY(-28px) scale(.9); opacity: 0 } to { transform: none; opacity: 1 } }
         @keyframes trip-sweep { from { background-position: 100% 0; opacity: 0 } 30% { opacity: 1 } to { background-position: 0% 0; opacity: 0 } }
         @keyframes trip-mote { from { transform: translate(0,0) scale(.3); opacity: 0 } 15% { opacity: .9 } to { transform: translate(var(--dx), var(--dy)) scale(1.6); opacity: 0 } }
         @keyframes trip-mask { from { -webkit-mask-size: 8% 8%; mask-size: 8% 8% } to { -webkit-mask-size: 520% 520%; mask-size: 520% 520% } }
+        @keyframes trip-sway { 0%,100% { transform: rotate(-2.2deg) translateY(0) } 50% { transform: rotate(2.2deg) translateY(-2.5%) } }
         @keyframes trip-bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4%) } }
         [data-near="1"] .trip-mark { opacity: 1; transform: translateX(-50%) scale(1.06) }
         @keyframes trip-bloom { 0% { transform: translate(-50%,-50%) scale(.15) rotate(0deg); opacity: 0 } 18% { opacity: .95 } 100% { transform: translate(-50%,-50%) scale(1) rotate(24deg); opacity: 0 } }
@@ -903,9 +918,17 @@ function CoursePlayer({ segs, index, started, paused, rate, onEnded }: { segs: r
             muted
             playsInline
             preload="auto"
-            onPlaying={() => i === index && setShown(i)}
+            // swapped on the first frame the new clip has really put on screen (requestVideoFrameCallback), so the seam
+            // never shows a frame of nothing or a jump; older browsers: on playing
+            onPlaying={(e) => {
+              if (i !== index) return;
+              const v = e.currentTarget as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+              if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(() => setShown(i));
+              else setShown(i);
+            }}
             onEnded={() => i === index && ended.current()}
             style={{ opacity: i === shown || (i === index && shown === index) ? 1 : 0, zIndex: i === index ? 2 : i === shown ? 1 : 0 }}
+            data-cur={i === index ? '1' : '0'}
             data-testid="trip-course-clip"
           />
         ) : null,
@@ -951,8 +974,6 @@ function ChapterLoop({ src, poster, on, top, rate, paused, wipeMs }: { src: stri
 /** a fat painted stroke (the wipe grows it until it covers the screen) */
 const BRUSH_MASK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter><path filter="url(#r)" d="M8 58 C40 30, 80 70, 110 44 S170 30, 192 52 L188 70 C150 82, 120 60, 90 78 S30 86, 10 74 Z" fill="#fff"/></svg>`;
 
-/** a canvas grain (an SVG noise tile): laid over the whole trip in overlay, the video and the overlays read as one painting */
-const CANVAS = `url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="11" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.6 -.3"/></filter><rect width="320" height="320" filter="url(#n)"/></svg>')}")`;
 
 /** a painted splash of light (a lane change at you, a pick at it): a rough ink blot blooming open and fading */
 function InkBloom({ x, y, colour, light, big = false }: { x: number; y: number; colour: string; light: string; big?: boolean }) {
@@ -1016,20 +1037,9 @@ function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false, d
   return (
     <div className="relative" style={{ animation: less ? undefined : 'trip-bob 2.4s ease-in-out infinite' }}>
       {!less && (
-        <svg className="pointer-events-none absolute left-1/2 top-[38%] h-[120%] w-[46%] -translate-x-1/2 -translate-y-full" viewBox="0 0 40 100" preserveAspectRatio="none" aria-hidden style={{ transform: `translate(-50%, -100%) rotate(${tilt}deg)`, transformOrigin: '50% 100%', mixBlendMode: 'screen', filter: 'url(#trip-ink)', opacity: near ? 0.95 : 0.7 }}>
-          <defs>
-            <linearGradient id={`tt-${lane}`} x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0" stopColor={rim} stopOpacity=".95" />
-              <stop offset=".35" stopColor={cfg.ink.trail} stopOpacity=".55" />
-              <stop offset="1" stopColor={cfg.ink.trail} stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path d="M20 100 C8 80, 14 50, 19 0 L21 0 C26 50, 32 80, 20 100 Z" fill={`url(#tt-${lane})`} />
-          <path d="M12 96 C6 70, 10 40, 13 8" stroke={rim} strokeOpacity=".5" strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          <path d="M28 96 C34 72, 30 44, 27 12" stroke={rim} strokeOpacity=".4" strokeWidth="1.1" fill="none" strokeLinecap="round" />
-        </svg>
+        <img src={trailPic(rim, cfg.ink.trail)} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-1/2 top-[40%] h-[120%] w-[46%]" style={{ transform: `translate(-50%, -100%) rotate(${tilt}deg)`, transformOrigin: '50% 100%', opacity: near ? 0.95 : 0.7 }} />
       )}
-      <div className="pointer-events-none absolute inset-[4%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}55, transparent 62%)`, filter: 'blur(8px)' }} />
+      <div className="pointer-events-none absolute inset-[4%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}44, ${glow}18 40%, transparent 66%)` }} />
       {chibi && dome && grade ? (
         <DomeMufo dome={dome} chibi={chibi} tint={cfg.dome!.tint(w)} grade={grade} lane={lane} near={near} alt={`${w.author.name}の${cfg.iconName}`} />
       ) : (
@@ -1048,8 +1058,10 @@ function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false, d
   );
 }
 
-/** where the course's road meets the sky (fraction of the height, the window's crop of a 3:4 clip) */
-const COURSE_VANISH = 0.42;
+/** where the course's road meets the sky (fraction of the height: the clip fills the height, its frames painted so) */
+const COURSE_VANISH = TRIP_VANISH_Y;
+/** a clip's road end, on the average (the speed strokes and the light ahead start there) */
+const segVanish = (sg: TripCourseSeg | null | undefined) => (sg?.vy ? (sg.vy[0] + sg.vy[1]) / 2 : COURSE_VANISH);
 
 /** the plaza (the painted arrival): it comes in under the light and the camera keeps gliding in a little */
 function ArrivalStill({ src }: { src: string }) {
@@ -1063,51 +1075,218 @@ function ArrivalStill({ src }: { src: string }) {
 }
 
 let grainPic: HTMLImageElement | null = null;
+const domeBaked = new Map<string, string>();
 /**
- * ムーフォー (d): the 3D UFO with the glass dome and the member's chibi inside, drawn by the shared renderer into this
- * icon's own canvas each frame, then the painting's canvas grain over it (source-atop) and a thin rim of the scene's
- * light, so the 3D sits in the painted course. It turns toward the middle from the side lanes and sways as it flies.
+ * ムーフォー (d), round 2 of the polish (client 2026-12-13: 「カタカタして重い」「筆のタッチで芸術的に」「ガラスから飛び出る」):
+ * the 3D UFO is drawn ONCE per member and lane (no 3D draw or GPU read-back per frame) and baked into a still painting —
+ *  - an open cockpit: no glass, the chibi sits up out of the seat (nothing pokes through a dome);
+ *  - painted over: short oil-paint daubs in the picture's own colours along one stroke direction, the canvas grain, and
+ *    the scene's gold rim laid on as two tapered brush strokes, its glow baked behind (no CSS filters on a moving thing);
+ * then it only moves by CSS transform (the sway is a keyframe on the compositor).
  */
 function DomeMufo({ dome, chibi, tint, grade, lane, near, alt }: { dome: MufoDome; chibi: string; tint: string | null; grade: LoopGrade; lane: TripLane; near: boolean; alt: string }) {
-  const c = useRef<HTMLCanvasElement>(null);
+  const key = `${chibi}|${tint}|${lane}|${grade.rim}|${grade.glow}`;
+  const [pic, setPic] = useState<string | null>(() => domeBaked.get(key) ?? null);
   useEffect(() => {
+    const had = domeBaked.get(key);
+    if (had) return void setPic(had);
     if (!grainPic && typeof Image !== 'undefined') {
       grainPic = new Image();
       grainPic.src = '/brush/canvas.webp';
     }
-    let raf = 0;
-    const t0 = performance.now();
-    const k = TRIP_LANES.indexOf(lane);
-    let drawn = 0;
-    const step = (now: number) => {
-      raf = requestAnimationFrame(step);
-      // round 5: three 3D draws and copies a frame cost a slow phone its smoothness — the sway is slow, 30 a second is plenty
-      if (now - drawn < 30) return;
-      drawn = now;
-      const t = (now - t0) / 1000 + k * 1.7;
-      const pic = dome.draw({ chibi, yaw: -laneX(lane) * 1.6 + Math.sin(t * 0.6) * 0.22, pitch: 0.3, bank: laneX(lane) * 0.5 + Math.sin(t * 0.9) * 0.07, grade, tint, far: 0, t });
-      const g = c.current?.getContext('2d');
-      if (g) {
-        g.globalCompositeOperation = 'source-over';
-        g.clearRect(0, 0, MUFO_DOME_W, MUFO_DOME_H);
-        g.drawImage(pic, 0, 0);
-        if (grainPic?.complete && grainPic.naturalWidth) {
-          g.globalCompositeOperation = 'source-atop';
-          g.globalAlpha = 0.22;
-          g.drawImage(grainPic, 0, 0, MUFO_DOME_W, MUFO_DOME_H);
-          g.globalAlpha = 1;
-          g.globalCompositeOperation = 'source-over';
-        }
-      }
+    let live = true;
+    let tries = 0;
+    const bake = () => {
+      if (!live) return;
+      // wait (a little) for the chibi's picture, so the seat is never baked empty
+      if (!dome.ready(chibi) && tries++ < 40) return void setTimeout(bake, 75);
+      // the craft alone (painted over), then the same pose with the chibi — the chibi's own pixels are laid back on
+      // untouched, so its face stays clean
+      const pose = { yaw: -laneX(lane) * 1.6, pitch: 0.3, bank: laneX(lane) * 0.5, grade, tint, far: 0, t: 1.2, glass: false };
+      const body = copyOf(dome.draw({ ...pose, chibi: null }));
+      const whole = copyOf(dome.draw({ ...pose, chibi }));
+      const url = paintMufo(body, whole, grade);
+      domeBaked.set(key, url);
+      setPic(url);
     };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [dome, chibi, tint, grade, lane]);
+    bake();
+    return () => {
+      live = false;
+    };
+  }, [dome, chibi, tint, grade, lane, key]);
+  const k = TRIP_LANES.indexOf(lane);
   return (
-    <div className="relative" style={{ filter: `drop-shadow(0 0 ${near ? 3 : 1.5}px ${grade.rim}) drop-shadow(0 0 5px rgba(8,4,24,.75)) drop-shadow(0 0 ${near ? 14 : 6}px ${grade.glow}88) drop-shadow(0 8px 12px rgba(10,4,30,.45))` }}>
-      <canvas ref={c} width={MUFO_DOME_W} height={MUFO_DOME_H} role="img" aria-label={alt} className="block w-full" data-testid="trip-dome" />
+    <div className="relative" style={{ aspectRatio: `${MUFO_DOME_W} / ${MUFO_DOME_H}`, animation: `trip-sway ${3.1 + k * 0.4}s ease-in-out ${-k * 0.7}s infinite` }}>
+      {pic && <img src={pic} alt={alt} role="img" className="block w-full" draggable={false} style={{ opacity: near ? 1 : 0.94 }} data-testid="trip-dome" />}
     </div>
   );
+}
+
+const copyOf = (c: HTMLCanvasElement) => {
+  const o = document.createElement('canvas');
+  o.width = c.width;
+  o.height = c.height;
+  o.getContext('2d')!.drawImage(c, 0, 0);
+  return o;
+};
+/** the 3D picture → a still painting (see DomeMufo): glow behind, oil daubs, grain, gold rim strokes; the chibi kept clean */
+function paintMufo(src: HTMLCanvasElement, whole: HTMLCanvasElement, grade: LoopGrade): string {
+  const W = MUFO_DOME_W;
+  const H = MUFO_DOME_H;
+  const base = document.createElement('canvas');
+  base.width = W;
+  base.height = H;
+  const b = base.getContext('2d', { willReadFrequently: true })!;
+  b.drawImage(src, 0, 0);
+  const px = b.getImageData(0, 0, W, H).data;
+  // the daubs: short strokes in the picture's own colour, all leaning one way (a painter's hand), on the solid parts only
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  b.save();
+  b.globalCompositeOperation = 'source-atop';
+  b.lineCap = 'round';
+  for (let i = 0; i < 2600; i++) {
+    const x = rnd() * W;
+    const y = rnd() * H;
+    const o = (((y | 0) * W + (x | 0)) << 2);
+    if (px[o + 3] < 200) continue;
+    const len = 3 + rnd() * 7;
+    const a = -0.55 + (rnd() - 0.5) * 0.5;
+    const lift = rnd() < 0.5 ? 26 : -20; // lighter and darker strokes, like a loaded brush
+    const c = (v: number) => Math.max(0, Math.min(255, v + lift));
+    b.strokeStyle = `rgba(${c(px[o])},${c(px[o + 1])},${c(px[o + 2])},0.62)`;
+    b.lineWidth = 1.4 + rnd() * 2.2;
+    b.beginPath();
+    b.moveTo(x - Math.cos(a) * len, y - Math.sin(a) * len);
+    b.quadraticCurveTo(x, y + (rnd() - 0.5) * 2, x + Math.cos(a) * len, y + Math.sin(a) * len);
+    b.stroke();
+  }
+  // the world's palette laid over it in one wash: gold light from above, blue-violet in the shade below (masked to the craft)
+  const wash = document.createElement('canvas');
+  wash.width = W;
+  wash.height = H;
+  const w = wash.getContext('2d')!;
+  const gr = w.createLinearGradient(0, H * 0.2, 0, H * 0.85);
+  gr.addColorStop(0, grade.rim);
+  gr.addColorStop(0.5, '#c58a5a');
+  gr.addColorStop(1, '#3b2f9a');
+  w.fillStyle = gr;
+  w.fillRect(0, 0, W, H);
+  w.globalCompositeOperation = 'destination-in';
+  w.drawImage(base, 0, 0);
+  b.globalCompositeOperation = 'overlay';
+  b.globalAlpha = 0.55;
+  b.drawImage(wash, 0, 0);
+  b.globalAlpha = 1;
+  if (grainPic?.complete && grainPic.naturalWidth) {
+    b.globalCompositeOperation = 'source-atop';
+    b.globalAlpha = 0.3;
+    b.drawImage(grainPic, 0, 0, W, H);
+    b.globalAlpha = 1;
+  }
+  b.restore();
+  // the chibi: where the picture with it differs from the craft alone
+  const wd = whole.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, W, H);
+  const painted = b.getImageData(0, 0, W, H);
+  for (let o = 0; o < wd.data.length; o += 4) {
+    const d = Math.abs(wd.data[o] - px[o]) + Math.abs(wd.data[o + 1] - px[o + 1]) + Math.abs(wd.data[o + 2] - px[o + 2]) + Math.abs(wd.data[o + 3] - px[o + 3]);
+    if (d > 24) {
+      painted.data[o] = wd.data[o];
+      painted.data[o + 1] = wd.data[o + 1];
+      painted.data[o + 2] = wd.data[o + 2];
+      painted.data[o + 3] = wd.data[o + 3];
+    }
+  }
+  b.putImageData(painted, 0, 0);
+  // the rim: where the solid ends at the top-left of each column (the light side), two tapered gold strokes along it
+  const edge: [number, number][] = [];
+  for (let x = 8; x < W - 8; x += 6) {
+    for (let y = 0; y < H; y++) {
+      if (px[((y * W + x) << 2) + 3] > 160) {
+        edge.push([x, y]);
+        break;
+      }
+    }
+  }
+  const out = document.createElement('canvas');
+  out.width = W;
+  out.height = H;
+  const g = out.getContext('2d')!;
+  // the glow, baked: the picture's shadow in the scene's light
+  g.shadowColor = grade.glow;
+  g.shadowBlur = 16;
+  g.drawImage(base, 0, 0);
+  g.shadowColor = 'rgba(8,4,24,.6)';
+  g.shadowBlur = 6;
+  g.shadowOffsetY = 4;
+  g.drawImage(base, 0, 0);
+  g.shadowColor = 'transparent';
+  g.shadowBlur = 0;
+  g.shadowOffsetY = 0;
+  g.lineCap = 'round';
+  for (const [pass, alpha, wide] of [
+    [0, 0.85, 2.6],
+    [1, 0.5, 1.2],
+  ] as const) {
+    g.strokeStyle = grade.rim;
+    g.globalAlpha = alpha;
+    for (let i = 1; i < edge.length; i++) {
+      const [x0, y0] = edge[i - 1];
+      const [x1, y1] = edge[i];
+      if (Math.abs(y1 - y0) > 14) continue;
+      const f = Math.sin((i / edge.length) * Math.PI); // tapered: thin at both ends
+      g.lineWidth = wide * f + 0.3;
+      g.beginPath();
+      g.moveTo(x0, y0 + 1.5 + pass * 3);
+      g.lineTo(x1, y1 + 1.5 + pass * 3);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  return out.toDataURL('image/webp', 0.92);
+}
+
+/** the ink trail behind one of the trio: a bristle stroke drawn once per colour (an image, no SVG filter or blend per frame) */
+const trailBaked = new Map<string, string>();
+function trailPic(rim: string, ink: string): string {
+  const key = `${rim}|${ink}`;
+  const had = trailBaked.get(key);
+  if (had) return had;
+  const W = 80;
+  const H = 220;
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const g = c.getContext('2d')!;
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  g.lineCap = 'round';
+  // many thin bristles from the craft's base up to a point, each its own wobble and fade (a dry brush flicked upward)
+  for (let i = 0; i < 46; i++) {
+    const off = (rnd() - 0.5) * 30;
+    const grad = g.createLinearGradient(0, H, 0, 0);
+    grad.addColorStop(0, i % 3 ? rim : ink);
+    grad.addColorStop(0.45, `${ink}88`);
+    grad.addColorStop(1, `${ink}00`);
+    g.strokeStyle = grad;
+    g.globalAlpha = 0.28 + rnd() * 0.4;
+    g.lineWidth = 0.8 + rnd() * 2.4;
+    g.beginPath();
+    g.moveTo(W / 2 + off, H - 4 - rnd() * 10);
+    g.bezierCurveTo(W / 2 + off * 0.9 + (rnd() - 0.5) * 8, H * 0.6, W / 2 + off * 0.35 + (rnd() - 0.5) * 6, H * 0.3, W / 2 + off * 0.08, H * (0.02 + rnd() * 0.25));
+    g.stroke();
+  }
+  // a few paint drops flung off the stroke
+  for (let i = 0; i < 9; i++) {
+    g.globalAlpha = 0.35 + rnd() * 0.4;
+    g.fillStyle = i % 2 ? rim : ink;
+    g.beginPath();
+    g.ellipse(W / 2 + (rnd() - 0.5) * 44, H * (0.25 + rnd() * 0.6), 0.8 + rnd() * 1.8, 1.2 + rnd() * 2.6, rnd() * 3, 0, Math.PI * 2);
+    g.fill();
+  }
+  const url = c.toDataURL('image/webp', 0.9);
+  trailBaked.set(key, url);
+  return url;
 }
 
 /** the moving preview: a film's first two seconds, silent, round and round; else its picture */
@@ -1116,7 +1295,7 @@ function Preview({ w, full = false }: { w: HomeWork; full?: boolean }) {
   // instant (client 2026-12-13): the work itself, full size — a picture whole (contain), a film playing on
   const pic = full && !film ? (w.url || w.thumbUrl) : w.thumbUrl;
   return (
-    <div className={`relative w-full overflow-hidden rounded-[10px] bg-black ${full ? 'h-[min(58vh,560px)]' : 'aspect-video'}`} data-testid="trip-preview" data-full={full ? '1' : '0'}>
+    <div className={`relative w-full overflow-hidden rounded-[10px] bg-black ${full ? 'h-[min(42vh,420px)]' : 'aspect-video'}`} data-testid="trip-preview" data-full={full ? '1' : '0'}>
       {pic && <img src={pic} alt="" className={`absolute inset-0 h-full w-full ${full ? 'object-contain' : 'object-cover'}`} draggable={false} />}
       {film && (
         <video
@@ -1186,7 +1365,7 @@ function Motes({ colour, trail, shift, speed }: { colour: string; trail: string;
             els.current[i] = el;
           }}
           className="absolute block rounded-full"
-          style={{ width: m.line ? 14 : m.s, height: m.line ? 1.5 : m.s * 0.6, background: m.c, filter: m.line ? undefined : 'blur(1px)', opacity: 0, transformOrigin: 'left center' }}
+          style={{ width: m.line ? 14 : m.s, height: m.line ? 1.5 : m.s * 0.6, background: m.line ? m.c : `radial-gradient(circle, ${m.c}, ${m.c}00 72%)`, opacity: 0, willChange: 'transform, opacity', transformOrigin: 'left center' }}
         />
       ))}
     </div>
