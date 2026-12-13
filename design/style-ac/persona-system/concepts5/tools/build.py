@@ -87,8 +87,8 @@ def swap_items(variants):
     return out
 
 
-CANON_PICK = 'sdpro'
-if __name__ == '__main__':
+CANON_PICK = "gpt"
+if __name__ == "__main__":
     mode = sys.argv[1]
     for d in ('crops', 'out'):
         __import__('os').makedirs(f'{C}/{d}', exist_ok=True)
