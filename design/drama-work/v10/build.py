@@ -63,7 +63,7 @@ HWCLS = {'p1-01-door-i': 'p1-01-door-i', 'p1-03-teacher-scold': 'p1-03-teacher-s
          's1-d12b-teacher-call': 's1-d12b-teacher-call',
          's1-d13-yui-pov-c': 's1-d13-yui-pov-c-b',
          's1-d15-dream': 's1-d15-dream',
-         's1-d16-meh': 's1-d16-meh-k2',
+         's1-d16-meh': 's1-d16-meh2-b',
          's1-d20-faces': 's1-d20-faces-k',
          's1-d21-doorway': 's1-d21-doorway',
          's1-d22c-backs': 's1-d22c-backs',
