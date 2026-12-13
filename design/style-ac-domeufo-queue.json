@@ -1,0 +1,28 @@
+{
+ "note": "依頼主 2026-12-13：ムーフォーの案(c)用。ガラスドームはコードで付けるので、ドームなし・座席だけの体を3D化する元の絵。",
+ "dir": "../../../design/style-ac/marsufo3d/src",
+ "png": false,
+ "always": "",
+ "maxYen": 25,
+ "expectYen": 17,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "dome-body",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/marsufo3d/src/disc-a.jpg"
+   ],
+   "prompt": "A single small personal flying saucer (a 'movie UFO' for one rider), seen from a three-quarter front view slightly from above, centred, whole object visible with margin, on a plain flat light grey studio background, no shadow on the ground. Design: a rounded chunky saucer body like a toy-like retro-futurist hover pod, a smooth upper deck with a ROUND OPEN COCKPIT RING on top (an empty circular seat well with a soft cushion inside, NO dome, NO glass, NO canopy, NO rider), a band of small round lights around the rim, two little fins at the back, a soft glowing underside. Mostly warm ivory white and soft champagne gold body with small cyan light accents (neutral so it can be tinted). Clean readable shapes for 3D modelling, painted in the same soft painterly anime style as the reference UFO. No people, no characters, no text, no logo."
+  }
+ ]
+}
