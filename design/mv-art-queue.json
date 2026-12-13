@@ -81310,11 +81310,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the BACKGROUND only: she is sitting on the teal upholstered booth sofa, so the tall teal tufted booth backrest is directly behind her shoulders and back, filling the width of the frame behind her, exactly like the SECOND reference image; above and beyond the backrest the cafe with amber pendant lamps, bottle shelves and espresso machines, and the sunny window on the right, as in the SECOND reference image. Keep her face, expression, hair, uniform and framing exactly. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/c6-point-sore3",
-    "mikiemv/ac/raw/c6-yui-eh2",
-    "mikiemv/ac/raw/s7-27-soften2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/c6-point-sore3",
     "mikiemv/ac/raw/c6-yui-eh2",
