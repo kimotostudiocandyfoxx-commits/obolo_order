@@ -1,0 +1,193 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナを世界中のだれにでも（髪・肌・かぶりもの）。架空の人だけ、本番は変えない",
+ "dir": "../../../design/style-ac/persona-system/concepts7/out",
+ "always": "",
+ "maxYen": 70,
+ "expectYen": 5,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "photo/q1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a West African woman of about 25 with very dark brown skin, high cheekbones, a broad nose, full lips, and a large voluminous natural black afro. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a Nordic woman of about 23 with very fair pale skin and many freckles across the nose and cheeks, light blue eyes, and very long straight platinum-blonde hair down to the waist. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a Black Caribbean man of about 32 with dark brown skin, a thin moustache, and long dreadlocks down to the middle of his back. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q4",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a Middle Eastern woman of about 30 with light olive skin, dark brown eyes, thick defined eyebrows and light makeup, wearing a deep green hijab that covers all her hair and neck. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q5",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a Sikh man of about 40 with warm brown skin, a navy blue dastar (turban), and a full long black beard reaching his chest. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q6",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a South Asian man of about 65 with warm brown skin, a completely bald head, deep wrinkles, and a long white beard reaching his chest. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q7",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a Latina woman of about 33 with medium brown skin and vitiligo: clear lighter patches around her eyes, mouth and on one cheek (keep them exactly), wavy brown hair pulled back in a high ponytail. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q8",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): an East Asian boy of about 15 with fair skin and dyed bright pink hair, a long side-swept fringe covering his left eye. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q9",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a European man of about 72 with very fair ruddy skin, deep wrinkles, a receding hairline with short white hair at the sides, clean-shaven, wearing a grey wool flat cap. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "photo/q10",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/personas/people/p3-woman-20s.jpg"
+   ],
+   "prompt": "A realistic, natural ID-style studio photograph of a FICTIONAL person (not any real or famous individual): a Black woman of about 24 with deep brown skin, bold winged eyeliner and dark lipstick, and long box braids down past her shoulders. Head and upper chest, facing the camera, relaxed neutral expression, plain light grey background, soft even light, a plain black T-shirt. Match only the framing, background and lighting of the reference photo; the person is completely different. Natural skin texture, no retouching, no filters."
+  },
+  {
+   "id": "body/h1-f",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg"
+   ],
+   "prompt": "Paint a NEW full-body character in exactly the same painting touch, background, light, framing, scale and three-quarter pose (turned toward the viewer's right) as the reference picture, standing, one hand forward with the palm up and open (empty), the other relaxed. A young woman, slim average build. Outfit: a secret-society night-blue fitted tunic-coat with gold rune trim, a wide open boat neckline that leaves the collarbones and shoulders bare, long sleeves, a sash belt, dark trousers and boots. NO HOOD, no hat, no scarf, no high collar: the neck, both shoulders and the upper back are clear and visible. The head is COMPLETELY BALD — a smooth bare scalp with no hair at all and no head covering (this is a template; hair is added later). Calm neutral face. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows."
+  },
+  {
+   "id": "body/h1-m",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg"
+   ],
+   "prompt": "Paint a NEW full-body character in exactly the same painting touch, background, light, framing, scale and three-quarter pose (turned toward the viewer's right) as the reference picture, standing, one hand forward with the palm up and open (empty), the other relaxed. A young man, average build. Outfit: a secret-society charcoal long coat with violet rune embroidery, open at the neck with a low V, no collar, the neck and the tops of the shoulders clear, a belt, dark trousers and boots. NO HOOD, no hat, no scarf, no high collar: the neck, both shoulders and the upper back are clear and visible. The head is COMPLETELY BALD — a smooth bare scalp with no hair at all and no head covering (this is a template; hair is added later). Calm neutral face. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows."
+  }
+ ]
+}
