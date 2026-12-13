@@ -15,14 +15,19 @@ wm = np.array(win) > 127
 # keep the window inside the figure, closed and a little grown (so no old face edge survives)
 wimg = Image.fromarray((wm & (a > 100)).astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.MinFilter(3))
 wm = np.array(wimg) > 127
-# the old face: its cheek row (the widest skin row in the upper part of the window) and width
-sk = skin(b) & wm
+# the old face: its skin colour from the middle of the window, the skin = window pixels near it; the cheek row (the
+# widest skin row in the upper part of the face) and the face width
+lab = to_lab(b[..., :3].astype(float))
+wy, wx = np.where(wm); cyw, cxw = np.median(wy), np.median(wx)
+core = wm & (np.abs(np.arange(H)[:, None] - (wy.min() + (wy.max() - wy.min()) * 0.55)) < (wy.max() - wy.min()) * 0.12) & (np.abs(np.arange(W)[None, :] - cxw) < (wx.max() - wx.min()) * 0.15)
+skinLab = np.median(lab[core], 0)
+sk = wm & (np.linalg.norm(lab - skinLab, axis=-1) < 20)
 rows = np.where(sk.sum(1) > 2)[0]
-r0, r1 = rows[0], rows[0] + int((rows[-1] - rows[0]) * 0.72)
-wid = [(np.where(sk[r])[0].ptp() if sk[r].any() else 0) for r in range(r0, r1)]
+r0, r1 = rows[0], rows[0] + int((rows[-1] - rows[0]) * 0.7)
+wid = [(np.ptp(np.where(sk[r])[0]) if sk[r].any() else 0) for r in range(r0, r1)]
 cy = r0 + int(np.argmax(wid)); xs = np.where(sk[cy])[0]
-face = {'cx': float((xs.min() + xs.max()) / 2), 'cy': float(cy), 'w': float(xs.ptp()), 'top': float(rows[0])}
-lab = to_lab(b[..., :3].astype(float)); skinLab = np.median(lab[sk], 0).round(2).tolist()
+face = {'cx': float((xs.min() + xs.max()) / 2), 'cy': float(cy), 'w': float(np.ptp(xs)), 'top': float(wy.min())}
+skinLab = skinLab.round(2).tolist()
 # the hood's dark inside: the darker pixels of the ring around the window
 ring = (np.array(Image.fromarray(wm.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(15))) > 127) & ~wm & (a > 200)
 rc = b[ring][:, :3].astype(float); lum = rc.mean(1); dark = rc[lum <= np.percentile(lum, 25)].mean(0) * 0.8
@@ -41,7 +46,7 @@ L = (b[..., :3].astype(float) @ np.array([0.299, 0.587, 0.114]))
 acc = np.zeros((H, W, 4), np.uint8); acc[..., 0] = acc[..., 1] = acc[..., 2] = np.clip(L, 0, 255); acc[..., 3] = np.clip(tw, 0, 255)
 Image.fromarray(acc).save(f'{out}/{name}.acc.webp', lossless=True)
 # bare skin outside the window (hands, wrists)
-hs = skin(b) & ~np.array(Image.fromarray(wm.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(21))).astype(bool)
-d = np.linalg.norm(lab - np.array(skinLab), axis=-1); hw = hs & (d < 26)
+hs = (a > 200) & ~np.array(Image.fromarray(wm.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(21))).astype(bool)
+d = np.linalg.norm(lab - np.array(skinLab), axis=-1); hw = hs & (d < 16)
 sa = np.zeros((H, W, 4), np.uint8); sa[..., :3] = 255; sa[..., 3] = np.array(Image.fromarray(hw.astype(np.uint8) * 255).filter(ImageFilter.GaussianBlur(1))); Image.fromarray(sa).save(f'{out}/{name}.skin.png', optimize=True)
 print(json.dumps({'name': name, 'w': W, 'h': H, 'face': face, 'skinLab': skinLab, 'accentPx': int(t.sum()), 'skinPx': int(hw.sum())}))
