@@ -1,0 +1,58 @@
+{
+ "p3-woman-20s": {
+  "set": "pretty",
+  "heads": {
+   "angles": [
+    "f",
+    "r",
+    "l"
+   ],
+   "yen": 31.7,
+   "s": 54
+  },
+  "eight": {
+   "shown": 8,
+   "passed": 8,
+   "yen": 80.6,
+   "s": 283
+  },
+  "fly": {
+   "made": true,
+   "yen": 8.9
+  },
+  "face": {
+   "stand": "face painted",
+   "yen": 7.5
+  },
+  "total": 128.7
+ },
+ "p4-man-20s": {
+  "set": "cool",
+  "heads": {
+   "angles": [
+    "f",
+    "r"
+   ],
+   "yen": 21.2,
+   "s": 53
+  },
+  "eight": {
+   "shown": 7,
+   "passed": 7,
+   "yen": 125.3,
+   "s": 214
+  },
+  "fly": {
+   "made": true,
+   "yen": 9
+  },
+  "face": {
+   "stand": "face failed",
+   "yen": 14.9
+  },
+  "total": 170.4
+ },
+ "yen": 299.1,
+ "usd": 1.93,
+ "yenPerUsd": 155
+}
