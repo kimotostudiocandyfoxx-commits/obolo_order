@@ -9,9 +9,12 @@ import type { AcStage } from '@/lib/acHome/stages';
  * kept about 40% of the brush detail where they showed, so the picture went soft the moment they faded in). Here every
  * pixel is the painting's own, nudged a few pixels and cross-blended so it loops with no seam, inside the stage's flow
  * mask (public/ac/flow/<planet>.png, scripts/home-flow/masks.py):
- *  R — a slow drift along a gently curving flow (sky, clouds, aurora), the stars twinkling;
+ *  R — a slow drift along a gently curving flow (open sky, clouds, aurora), the stars twinkling;
  *  G — falling water (a two-phase flow straight down, each streak on its own beat);
- *  B — a shimmer (wet floor, sea, light rays): a soft ripple sideways and a slow breathing of the light.
+ *  B — breathe (light shafts, sun and door glows): the light swells and settles, nothing is displaced;
+ *  A — ripple, stored as 1 − ripple (wet floor, sea, ice): a small sideways ripple.
+ * Client 2026-12-13 (川の揺らめきが川以外にもかかって歪む): the masks are drawn by hand per painting (round 2), so a planet,
+ * a rail, a rock or a building never moves; only displacement channels (R, G, A) nudge pixels, and only inside them.
  * Reduced motion, no WebGL, a hidden tab: nothing drawn / paused (the painting under it is the same picture). About 30
  * frames a second at most, pixel ratio capped for phones, one canvas per home.
  */
@@ -36,8 +39,9 @@ void main(){
  float s=max(res.x/isz.x,res.y/isz.y);vec2 dsz=isz*s;vec2 off=(res-dsz)*pos;
  vec2 uv=(fc-off)/dsz;
  if(uv.x<0.||uv.y<0.||uv.x>1.||uv.y>1.){gl_FragColor=vec4(0.);return;}
- vec3 m=texture2D(msk,uv).rgb;
- float wsum=m.r+m.g+m.b;
+ vec4 mk=texture2D(msk,uv);
+ vec3 m=mk.rgb;float rp=clamp((1.-mk.a)/.96,0.,1.);
+ float wsum=m.r+m.g+m.b+rp;
  if(wsum<0.004){gl_FragColor=vec4(0.);return;}
  vec4 base=texture2D(img,uv);
  vec3 acc=vec3(0.);float wa=0.;
@@ -64,13 +68,20 @@ void main(){
   acc+=c.rgb*m.g;wa+=m.g;
  }
  if(m.b>0.004){
-  // a shimmer: a soft ripple sideways (rows on their own phase), the light breathing slowly
+  // breathe: the painted light swells and settles on its own slow beat (no pixel moves)
+  float l=dot(base.rgb,vec3(.299,.587,.114));
+  vec3 c=base.rgb*(1.+0.11*smoothstep(.45,.9,l)*(0.5+0.5*sin(t*.55+uv.x*4.+uv.y*2.5)));
+  acc+=c*m.b;wa+=m.b;
+ }
+ if(rp>0.004){
+  // a ripple: a soft sideways shift, rows on their own phase, slower and smaller far away (up the floor)
   float row=uv.y*isz.y;
+  float near=smoothstep(.55,1.,uv.y)*.7+.3;
   float rip=sin(row*0.11+t*sspd+n(vec2(uv.x*3.,row*.02))*6.283)*0.6+sin(row*0.043-t*sspd*0.7)*0.4;
-  vec4 c=texture2D(img,uv+vec2(rip*samp/isz.x,0.));
+  vec4 c=texture2D(img,uv+vec2(rip*samp*near*rp/isz.x,0.));
   float l=dot(c.rgb,vec3(.299,.587,.114));
-  c.rgb*=1.+0.06*smoothstep(.5,.9,l)*sin(t*.9+uv.x*5.+uv.y*3.);
-  acc+=c.rgb*m.b;wa+=m.b;
+  c.rgb*=1.+0.05*smoothstep(.55,.9,l)*sin(t*.9+uv.x*5.+uv.y*3.);
+  acc+=c.rgb*rp;wa+=rp;
  }
  vec3 col=acc/max(wa,1e-4);
  float a=clamp(wsum,0.,1.);
@@ -117,6 +128,9 @@ export function AcStageFlow({ stage, pos, flow }: { stage: AcStage; pos: [number
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      // the flow mask keeps its RGB as drawn (its alpha is a fourth channel, not coverage)
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, unit === 1 ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     };
     const load = (src: string) =>
@@ -149,11 +163,20 @@ export function AcStageFlow({ stage, pos, flow }: { stage: AcStage; pos: [number
         gl.uniform1f(U('samp'), flow.shimmer?.amp ?? 0);
         gl.uniform1f(U('sspd'), flow.shimmer?.speed ?? 0.6);
         gl.clearColor(0, 0, 0, 0);
+        // client 2026-12-13 (カタつかない): on a slow device the painting's motion drops to a softer resolution and 20 frames a
+        // second before anything stutters (the frame time is watched while it runs)
+        let avg = 16.7;
+        let prevRaf = 0;
+        let slow = false;
         const frame = (now: number) => {
           raf = requestAnimationFrame(frame);
-          if (document.hidden || now - last < 33) return;
+          if (prevRaf && !document.hidden) avg = avg * 0.95 + Math.min(120, now - prevRaf) * 0.05;
+          prevRaf = now;
+          if (!slow && avg > 30) slow = true;
+          else if (slow && avg < 19) slow = false;
+          if (document.hidden || now - last < (slow ? 66 : 41)) return; // 24 fps (15 when slow): the motion is slow, so it reads as smooth
           last = now;
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * (slow ? 0.6 : 1);
           const w = Math.round(canvas.clientWidth * dpr);
           const h = Math.round(canvas.clientHeight * dpr);
           if (!w || !h) return;

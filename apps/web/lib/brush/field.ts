@@ -103,6 +103,8 @@ export const BRUSH_PRESETS = [
   'weather.rain',
   'weather.snow',
   'aurora.ribbon',
+  // client 2026-12-13 (月：キラキラ): bright glints drifting down from above, twinkling as they fall
+  'glitter.fall',
 ] as const;
 export type BrushPreset = (typeof BRUSH_PRESETS)[number];
 
@@ -482,6 +484,11 @@ export class BrushField {
     if (name === 'weather.snow') {
       for (let i = 0; i < 4; i++)
         add(['snow', 'mote', 'glitter'], { colour: P.glow, x: x + this.r(-1, 1) * size, y: y + this.r(-0.3, 0.3) * size, vx: this.r(-0.08, 0.08) * size, vy: size * this.r(0.15, 0.3), vr: this.r(-0.6, 0.6), size: this.r(5, 11), alpha: 0.8, fadeIn: 0.4, fadeOut: 0.8, life: this.r(4, 6), twinkle: 0.5, delay: this.r(0, 0.8) });
+      return;
+    }
+    if (name === 'glitter.fall') {
+      for (let i = 0; i < 3; i++)
+        add(['sparkle', 'glitter', 'star'], { colour: this.rnd() < 0.25 ? P.accent : P.glow, x: x + this.r(-1, 1) * size, y: y + this.r(-0.2, 0.2) * size, vx: this.r(-0.06, 0.06) * size, vy: size * this.r(0.35, 0.6), vr: this.r(-0.8, 0.8), size: this.r(7, 15), alpha: 1, fadeIn: 0.3, fadeOut: 1, life: this.r(4.5, 6.5), comp: 'lighter', twinkle: this.r(2, 3.5), delay: this.r(0, 0.6) });
       return;
     }
     if (name === 'aurora.ribbon')

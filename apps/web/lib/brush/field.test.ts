@@ -274,7 +274,7 @@ describe('brush world elements (client 2026-12-13)', () => {
   it('each element paints with its own kind, or borrows a near stroke before its sprites are packed', async () => {
     const { BRUSH_PRESETS } = await import('./field');
     const els = BRUSH_PRESETS.filter((n) => !/^(mystic|magic|divine)\./.test(n));
-    expect(els).toEqual(['water.fall', 'water.ripple', 'fire.flame', 'ember.rise', 'sky.cloud', 'star.sparkle', 'light.ray', 'light.arc', 'mist.veil', 'weather.rain', 'weather.snow', 'aurora.ribbon']);
+    expect(els).toEqual(['water.fall', 'water.ripple', 'fire.flame', 'ember.rise', 'sky.cloud', 'star.sparkle', 'light.ray', 'light.arc', 'mist.veil', 'weather.rain', 'weather.snow', 'aurora.ribbon', 'glitter.fall']);
     const own = { ...FRAMES, water: ['w0'], spray: ['s0'], flame: ['f0'], ember: ['e0'], cloud: ['c0'], sparkle: ['k0'], ray: ['r0'], veil: ['v0'], rain: ['n0'], snow: ['o0'], aurora: ['a0'], ripple: ['p0'] };
     for (const name of els) {
       const f = new BrushField(BRUSH_PALETTES.mars, { seed: 3 });

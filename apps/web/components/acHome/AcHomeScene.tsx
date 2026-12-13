@@ -183,7 +183,7 @@ function AcFigure({
         data-tier={slot.tier}
         data-mirror={slot.mirror ? '1' : '0'}
       >
-        {circle && slot.role === 'stand' && <AcMemberCircle colour={m.dot ?? aura?.ring ?? '#f0d796'} w={w} h={h} tier={slot.tier} seed={m.id} />}
+        {circle && <AcMemberCircle colour={m.dot ?? aura?.ring ?? '#f0d796'} w={w} h={h} tier={slot.tier} seed={m.id} fly={slot.role === 'fly'} />}
         {aura && <AcAuraFx aura={aura} slot={slot} w={w} h={h} seed={m.id} />}
         <div className="absolute inset-0" style={{ transform: slot.mirror ? 'scaleX(-1)' : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -231,25 +231,112 @@ function AcFigure({
 const brushPlanetOf = (stage: AcStage): BrushPlanet => (/stage\/(\w+)\.webp/.exec(stage.src)?.[1] ?? 'moon') as BrushPlanet;
 
 /**
- * Client 2026-12-13 (月のホームのユーザーの下にイメージカラーの錬成陣): Bati's painted magic circle, tinted to the member's
- * colour and laid flat under their feet (seen at a slant), turning slowly and breathing — faint, so the figure stays the
- * hero. The painted circle is a mask; the colour shows through it (no per-frame filter). Reduced motion: still.
+ * Client 2026-12-13 (月のホームのユーザーの下にイメージカラーの錬成陣 / 人が浮いてる時点で魔法なので、もっとド派手にキラキラ):
+ * a magic circle in the member's own colour under their feet (a standing member on the floor, a floating one in the air
+ * under them) — laid flat and seen at a slant. Layers, all static colours moved by CSS only (no per-frame filter):
+ *  · the outer ring (Bati's painted circle as a mask, the member's colour) turning one way;
+ *  · an inner ring (the same circle, smaller, moon-silver) turning the other way;
+ *  · eight rune glints round the ring lighting one after another;
+ *  · a soft pillar of light rising from the circle behind the figure, breathing;
+ *  · a few motes rising off it.
+ * Beautiful, not noisy: the far ones are fainter and lose the pillar. Reduced motion: the circle still, no glints or motes.
  */
-function AcMemberCircle({ colour, w, h, tier, seed }: { colour: string; w: number; h: number; tier: number; seed: string }) {
+function AcMemberCircle({ colour, w, h, tier, seed, fly }: { colour: string; w: number; h: number; tier: number; seed: string; fly?: boolean }) {
   let n = 0;
   for (const c of seed) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  const size = w * [1.25, 1.15, 1.05][tier];
+  const size = w * (fly ? [0.95, 0.9, 0.85] : [1.55, 1.35, 1.2])[tier];
+  const flat = 0.34;
   const mask = 'url(/bati/magic-circle.webp)';
+  const ring = (k: number, tint: string, dur: number, dir: 'normal' | 'reverse', op: number) => (
+    <span
+      className="ac-cspin absolute block"
+      style={{
+        left: (size * (1 - k)) / 2,
+        top: (size * (1 - k)) / 2,
+        width: size * k,
+        height: size * k,
+        background: `radial-gradient(circle, ${tint}cc 0%, ${tint} 62%, #fffaf0 100%)`,
+        WebkitMaskImage: mask,
+        maskImage: mask,
+        WebkitMaskSize: 'contain',
+        maskSize: 'contain',
+        WebkitMaskRepeat: 'no-repeat',
+        maskRepeat: 'no-repeat',
+        WebkitMaskPosition: 'center',
+        maskPosition: 'center',
+        opacity: op,
+        willChange: 'transform',
+        animationDuration: `${dur}s`,
+        animationDirection: dir,
+      }}
+    />
+  );
+  const fade = [1, 0.78, 0.6][tier];
+  const glints = tier < 2 ? 8 : 5;
+  const feet = fly ? h * 0.97 : h; // a floating figure: the circle just under their feet
   return (
-    <span aria-hidden className="pointer-events-none absolute block" style={{ left: (w - size) / 2, top: h - size * 0.17, width: size, height: size * 0.34, opacity: [0.62, 0.5, 0.4][tier] }}>
+    <span aria-hidden className="pointer-events-none absolute block" style={{ left: (w - size) / 2, top: feet - size * flat * 0.5, width: size, height: size * flat, opacity: fade }}>
+      {/* the pillar of light (behind the figure, which is drawn after this) */}
+      {tier < 2 && (
+        <span
+          className="ac-pillar absolute block"
+          style={{
+            left: size * 0.22,
+            width: size * 0.56,
+            bottom: size * flat * 0.5,
+            height: h * (fly ? 0.45 : 0.62),
+            background: `linear-gradient(to top, ${colour}66 0%, ${colour}22 45%, transparent 100%)`,
+            borderRadius: '50% 50% 0 0 / 30% 30% 0 0',
+            willChange: 'transform, opacity',
+            animationDelay: `${-(n % 40) / 10}s`,
+          }}
+        />
+      )}
       <span className="ac-cbreathe absolute inset-0 block" style={{ animationDelay: `${-(n % 50) / 10}s` }}>
-        <span className="absolute left-0 top-1/2 block" style={{ width: size, height: size, marginTop: -size / 2, transform: 'scaleY(0.34)' }}>
-          <span
-            className="ac-cspin absolute inset-0 block"
-            style={{ background: `radial-gradient(circle, ${colour} 0%, ${colour} 55%, #fff8e6 100%)`, WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', mixBlendMode: 'screen', filter: `drop-shadow(0 0 6px ${colour})`, animationDuration: `${36 + (n % 12)}s`, animationDirection: n % 2 ? 'reverse' : 'normal' }}
-          />
+        {/* the glow under the circle: a static soft ellipse (no filter on the turning rings — they stay on their own GPU layers) */}
+        <span className="absolute block rounded-[50%]" style={{ left: size * 0.04, right: size * 0.04, top: '8%', bottom: '8%', background: `radial-gradient(ellipse at center, ${colour}55 0%, ${colour}22 50%, transparent 72%)` }} />
+        <span className="absolute left-0 top-1/2 block" style={{ width: size, height: size, marginTop: -size / 2, transform: `scaleY(${flat})` }}>
+          {ring(1, colour, 34 + (n % 10), n % 2 ? 'reverse' : 'normal', fly ? 0.55 : 0.95)}
+          {ring(0.62, '#e8eeff', 22 + (n % 7), n % 2 ? 'normal' : 'reverse', fly ? 0.7 : 0.85)}
+          {/* the runes light one after another round the ring */}
+          {Array.from({ length: glints }, (_, i) => {
+            const a = (i / glints) * Math.PI * 2 + (n % 7);
+            return (
+              <i
+                key={i}
+                className="ac-glint absolute block rounded-full"
+                style={{
+                  left: size / 2 + Math.cos(a) * size * 0.43 - 4,
+                  top: size / 2 + Math.sin(a) * size * 0.43 - 4,
+                  width: 8,
+                  height: 8,
+                  background: '#fffaf0',
+                  boxShadow: `0 0 10px 3px ${colour}, 0 0 3px 1px #fff`,
+                  animationDelay: `${(i / glints) * 3.2 + (n % 13) / 10}s`,
+                }}
+              />
+            );
+          })}
         </span>
       </span>
+      {/* a few motes rising off the circle */}
+      {tier < 2 &&
+        Array.from({ length: tier ? 3 : 5 }, (_, i) => (
+          <i
+            key={i}
+            className="ac-cmote absolute block rounded-full"
+            style={{
+              left: size * (0.22 + ((n >> (i * 3)) % 56) / 100),
+              top: size * flat * 0.45,
+              width: 4,
+              height: 4,
+              background: '#fffaf0',
+              boxShadow: `0 0 8px 2px ${colour}`,
+              animationDelay: `${i * 1.1 + (n % 9) / 10}s`,
+              animationDuration: `${4.6 + (i % 3)}s`,
+            }}
+          />
+        ))}
     </span>
   );
 }
@@ -578,7 +665,13 @@ function useTouch(
 
 const AC_CSS = `
 @keyframes ac-cspin{to{transform:rotate(360deg)}}
-@keyframes ac-cbreathe{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes ac-cbreathe{0%,100%{opacity:.78}50%{opacity:1}}
+@keyframes ac-glint{0%,62%,100%{opacity:.12;transform:scale(.6)}8%{opacity:1;transform:scale(1.25)}22%{opacity:.35;transform:scale(.85)}}
+@keyframes ac-pillar{0%,100%{opacity:.45;transform:scaleX(.92)}50%{opacity:.85;transform:scaleX(1.04)}}
+@keyframes ac-cmote{0%{opacity:0;transform:translateY(0) scale(.8)}18%{opacity:1}100%{opacity:0;transform:translateY(-120px) scale(.4)}}
+.ac-glint{animation:ac-glint 3.2s ease-in-out infinite;opacity:.12}
+.ac-pillar{animation:ac-pillar 5.5s ease-in-out infinite;transform-origin:50% 100%}
+.ac-cmote{animation:ac-cmote 5s ease-out infinite;opacity:0}
 .ac-cspin{animation:ac-cspin 40s linear infinite}
 .ac-cbreathe{animation:ac-cbreathe 6s ease-in-out infinite}
 @keyframes ac-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
@@ -620,5 +713,5 @@ const AC_CSS = `
 .ac-saucer{animation:ac-saucer 3.4s ease-in-out infinite}
 .ac-beam{animation:ac-beam 4.2s ease-in-out infinite}
 .ac-ripple{animation:ac-ripple 3s ease-out infinite;opacity:0}
-@media (prefers-reduced-motion: reduce){.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple{animation:none;opacity:0}}
+@media (prefers-reduced-motion: reduce){.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote{animation:none;opacity:0}}
 `;
