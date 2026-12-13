@@ -1,0 +1,52 @@
+name: Persona7 lab
+
+# client 2026-12-13 (persona v7 in the app): the production pipeline (apps/api/src/look/p7) on 2 SYNTHETIC test people
+# (design/style-ac/personas/people — never a member's photo): each set's 8 personas, then 決定 (flying pose, a face item
+# painted in, the accent). apps/api/scripts/persona7-lab.ts; results in design/style-ac/persona-system/p7app/lab and the
+# web demo's pictures (apps/web/public/look/p7/demo). Dispatch only; about ¥250–350 of Runware a run.
+on:
+  workflow_dispatch: {}
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build shared and ai
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm --filter @obolo/shared build
+          pnpm --filter @obolo/ai build
+      - name: Make the personas
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          cd apps/api && npx --yes tsx@4.19.2 scripts/persona7-lab.ts
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "persona7-lab"
+          git config user.email "persona7-lab@users.noreply.github.com"
+          git add -f design/style-ac/persona-system/p7app/lab apps/web/public/look/p7/demo design/style-ac/costs.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Persona7 lab: 2 synthetic people [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

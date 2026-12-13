@@ -8,6 +8,7 @@ import { VoiceField } from '@/components/onboarding/StoryExtras';
 import { getApi } from '@/lib/api';
 import { spriteUrl } from '@/lib/onboarding/media';
 import { FixFilm, TemplePlate, type Bowl, type StepLine } from './LookSteps';
+import { P7Studio } from './P7Studio';
 
 /**
  * D03-S004 (client 2026-11-30 / 12-01; the rules are shared lookGacha.ts): one's own space look as a planet gacha, on the
@@ -65,7 +66,7 @@ export interface GachaFlags {
 
 /** a choice out of the planet's own 8 looks as made (presets): its id until it is stored */
 const PRESET = 'preset:';
-type Phase = 'camera' | 'words' | 'colour' | 'animal' | 'planet' | 'ritual' | 'failed' | 'forms' | 'tweak' | 'film' | 'reveal';
+type Phase = 'camera' | 'words' | 'colour' | 'animal' | 'planet' | 'ritual' | 'failed' | 'forms' | 'tweak' | 'film' | 'reveal' | 'p7' | 'camfail';
 
 /**
  * client 2026-12-08 (v2): small fixes after picking a look, before it is decided — the existing look-edit step (one step
@@ -271,6 +272,25 @@ export function LookGacha({
     }
   };
 
+  // client 2026-12-13 (persona v7): the 8 personas from the face, the accent, the face item, 決定 (P7Studio)
+  if (phase === 'p7' && photo && colour)
+    return (
+      <P7Studio
+        photo={photo}
+        colour={colour}
+        planet={planet}
+        guide={lines.pick}
+        onRetake={() => {
+          setPhoto(null);
+          setPhase('camera');
+        }}
+        onDone={(url, _me, card) => {
+          setPicked({ id: 'p7', url, archetype: 'p7' });
+          setPhase('reveal');
+          setTimeout(() => finish(url, { card }), 2800);
+        }}
+      />
+    );
   if (phase === 'forms')
     return (
       <NeoChooser
@@ -335,7 +355,8 @@ export function LookGacha({
               }}
               onLost={() => {
                 setCameraLost(true);
-                setPhase('words');
+                // persona v7 is made from the face: say why and offer the camera again (the words stay as the way out)
+                setPhase(gen === 'p7' ? 'camfail' : 'words');
               }}
             />
           )}
@@ -359,7 +380,7 @@ export function LookGacha({
               line={lines.colour}
               onPick={(c) => {
                 setColour(c.id);
-                setPhase(gen === 'v3' ? 'animal' : 'planet');
+                setPhase(gen === 'p7' && photo ? 'p7' : gen === 'v3' ? 'animal' : 'planet');
               }}
             />
           )}
@@ -389,6 +410,15 @@ export function LookGacha({
                 </button>
               ))}
             </div>
+          )}
+          {phase === 'camfail' && (
+            <>
+              <Bubble line={{ name: lines.camera.name, face: lines.camera.face, text: 'カメラが使えなかった……カメラを「許可」にしてから、もう一度ためしてね' }} />
+              <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col gap-2 px-6 pb-10" style={{ fontFamily: SERIF }} data-testid="p7-camfail">
+                <Gold onClick={() => setPhase('camera')}>もう一度</Gold>
+                <Plain onClick={() => setPhase('words')}>ことばで作る</Plain>
+              </div>
+            </>
           )}
           {phase === 'failed' && (
             <>

@@ -56,6 +56,7 @@ export function TesterBar() {
   const tester = !!me?.tester;
   const batiAc = me?.story?.['sys.batiAc'] === '1';
   const acPersona = me?.story?.['sys.acPersona'] === '1';
+  const persona7 = me?.story?.['sys.persona7'] === '1';
   // client 2026-12-13: this tester's own ポーチ (the 8-yen market), until the client's OK for everyone
   const pouchMine = me?.story?.['sys.pouch'] === '1';
   const [marsFilm, setMarsFilmState] = useState(false);
@@ -208,6 +209,17 @@ export function TesterBar() {
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">
             自分の姿を新しい世界の絵で作ります（立ち姿と飛ぶ姿、このアカウントだけ）。オンのあいだ、器の水の8つの姿も新しい世界の絵になります{me?.acPersona ? '（できています）' : ''}
           </p>
+
+          {/* client 2026-12-13 (persona v7): this tester's own Day 2 personas made from their face (on in 〔コスモス後〕 anyway) */}
+          <button
+            disabled={busy}
+            onClick={() => (persona7 ? run('新しいペルソナをオフにした', () => api.testerPersona7(false), 'stay', 'none') : run('新しいペルソナをオンにした', () => api.testerPersona7(true), 'stay', 'none'))}
+            className={`${btn} mt-2 w-full font-bold ${persona7 ? 'bg-sky-300 text-black' : 'bg-white/10'}`}
+            data-testid="tester-persona7"
+          >
+            {persona7 ? '新しいペルソナ：オン' : '新しいペルソナ'}
+          </button>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">月の2日目で、顔をうつすと8つのペルソナが生まれます（差し色・お面も選べる、このアカウントだけ。コスモス後はいつもオン）</p>
 
           {/* client 2026-12-13: the ポーチ and the 8-yen market, this account only */}
           <div className="mt-3 border-t border-white/10 pt-3">

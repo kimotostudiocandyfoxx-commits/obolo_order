@@ -426,6 +426,12 @@ export interface Api {
   lookGachaGen(): Promise<{ gen: import('@obolo/shared').LookGen }>;
   lookGacha(body: import('@obolo/shared').LookGachaBody, onLook?: (c: import('@obolo/shared').LookGachaCandidate) => void): Promise<import('@obolo/shared').LookGachaResult>;
   lookStepBase(mediaId: string): Promise<import('@obolo/shared').LookStepResult>;
+  /** client 2026-12-13 (persona v7): 決定 / a free switch — the persona dressed and worn (the member's look, decided) */
+  lookP7Wear(body: import('@obolo/shared').P7WearBody): Promise<import('@obolo/shared').P7WearResult & { me: Me }>;
+  /** the personas made so far and the one worn */
+  lookP7Made(): Promise<{ set: import('@obolo/shared').P7Set | null; made: { body: string; url: string }[]; wear: import('@obolo/shared').P7Record['wear'] | null }>;
+  /** tester 〔新しいペルソナ〕 (persona v7 at the Day 2 profile step, this account only) */
+  testerPersona7(on: boolean): Promise<Me>;
   /** 〔↶ ひとつ前の姿にもどす〕: the picture before the last step again (the count and the mana stay) */
   lookStepBack(who: import('@obolo/shared').LookStepWho): Promise<import('@obolo/shared').LookStepResult>;
   /** the round is decided: the picture is worn (one's own look is confirmed with it) */

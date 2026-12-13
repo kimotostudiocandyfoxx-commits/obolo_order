@@ -1011,6 +1011,15 @@ export class HttpApi implements Api {
     if (seen.length) return { candidates: seen, pulls: 0 };
     throw new ApiError(502, 'LOOK_STEP_FAILED', 'The pull was cut off');
   }
+  lookP7Wear(body: Parameters<Api['lookP7Wear']>[0]) {
+    return this.req<Awaited<ReturnType<Api['lookP7Wear']>>>('POST', '/me/look/p7/wear', body);
+  }
+  lookP7Made() {
+    return this.req<Awaited<ReturnType<Api['lookP7Made']>>>('GET', '/me/look/p7');
+  }
+  testerPersona7(on: boolean) {
+    return this.req<Me>('POST', '/me/tester/persona7', { on });
+  }
   lookStepBase(mediaId: string) {
     return this.req<Awaited<ReturnType<Api['lookStepBase']>>>('POST', '/me/look/steps/base', { mediaId });
   }
