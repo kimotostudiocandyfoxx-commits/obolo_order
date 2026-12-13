@@ -79158,9 +79158,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ponytail girl's facial expression ONLY, to a playful, exasperated 'geez, you again...' look: one cheek slightly puffed out, lips pushed into a small pout with the corner of the mouth curling into a tiny wry half-smile, eyebrows relaxed and slightly raised (no frown, no knitted brows, not sad, not angry), eyes half-lidded and glancing sideways with a teasing, fond look. Light-hearted and cute. Her head, hair, pose, clothes, the classroom, people and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-s1-d16-meh-k2"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-s1-d16-meh-k2"
   ]
