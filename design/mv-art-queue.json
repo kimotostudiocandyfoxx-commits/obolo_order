@@ -80488,22 +80488,6 @@
       "prompt": "The scene: In a small bedroom studio at night, a young woman sings into a microphone with closed eyes, headphones on, warm desk lamp light; a side medium shot. (Not any main character; anonymous.) Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     },
     {
-      "id": "mikiemv/ac/raw/intro2-05b-listen",
-      "model": "openai:gpt-image@2.5-sunburst",
-      "w": 1536,
-      "h": 1024,
-      "size": [
-        1536,
-        1024
-      ],
-      "always": false,
-      "refs": [
-        "design/mv-art/out/mikiemv/ac/raw/p1-00-crossing.jpg",
-        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
-      ],
-      "prompt": "The scene: On a night bus, a young man with earphones looks out of the window with a quiet smile, listening to a song, city lights streaking past outside; a side medium shot. (Anonymous.) Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
-    },
-    {
       "id": "mikiemv/ac/raw/intro2-06-walk",
       "model": "openai:gpt-image@2.5-sunburst",
       "w": 1536,
@@ -80602,21 +80586,47 @@
         "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
       ],
       "prompt": "The scene: THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. A vast night aerial over the city: countless thin streams of the FLOW run through every street and join into one huge glowing river that winds away toward the far horizon, where the dark silhouette of an enormous ancient gate stands against the sky. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-05b-listen",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-00-crossing.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: The man: an ordinary Japanese office worker in his late twenties (anonymous, not a real person), short black hair, a grey trench coat over a white shirt and dark tie, dark trousers, a black shoulder bag, small white wireless earphones in his ears. Evening in a busy Japanese shopping street: he walks along listening to a song on his earphones with a happy, gentle smile, eyes half closed, enjoying it; a medium shot from the waist up, warm shop lights, cool dusk sky. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
+    },
+    {
+      "id": "mikiemv/ac/raw/intro2-10b-crowd",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p1-05-14-city-fog.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p1-00-crossing.jpg",
+        "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
+      ],
+      "prompt": "The scene: THE FLOW: a dark glowing river of liquid light - deep black-violet, its edges shining electric blue-purple, full of tiny star-like sparkles - that moves like water. A wide high shot over a big city crossing and its streets at dusk: hundreds of people, all with glowing phones, walk swallowed waist-deep in the FLOW, drifting along with its current in the same direction like leaves on a river, faces blank; the glowing currents fill every street. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour), with blockbuster cinematic lighting: volumetric light, deep shadows with bounce light, atmospheric depth. Match the brush rendering of the LAST reference image (a style sample ONLY: never copy its scene, people or layout) exactly. Tasteful, dignified framing. Every person anonymous and ordinary; nobody's mouth is open.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border."
     }
   ],
-  "redo": [],
-  "only": [
-    "mikiemv/ac/raw/intro2-01-yinyang",
-    "mikiemv/ac/raw/intro2-02-sunmoon",
-    "mikiemv/ac/raw/intro2-03-shadow",
-    "mikiemv/ac/raw/intro2-04-dawn",
-    "mikiemv/ac/raw/intro2-05-sing",
+  "redo": [
     "mikiemv/ac/raw/intro2-05b-listen",
-    "mikiemv/ac/raw/intro2-06-walk",
-    "mikiemv/ac/raw/intro2-07-seep",
-    "mikiemv/ac/raw/intro2-08-type",
-    "mikiemv/ac/raw/intro2-09-surge",
-    "mikiemv/ac/raw/intro2-10-uturn",
-    "mikiemv/ac/raw/intro2-11-converge"
+    "mikiemv/ac/raw/intro2-10b-crowd"
+  ],
+  "only": [
+    "mikiemv/ac/raw/intro2-05b-listen",
+    "mikiemv/ac/raw/intro2-10b-crowd"
   ]
 }
