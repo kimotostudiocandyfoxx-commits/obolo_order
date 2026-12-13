@@ -1481,3 +1481,4 @@
 | 2026-12-13T04:13 | brush/ray | 約6.3円 |
 | 2026-12-13T04:14 | brush/halo | 約6.3円 |
 | 2026-12-13T04:14 | brush/feather | 約6.3円 |
+| 2026-12-13T05:16 | vidcmp/canyon-seedance（Seedance 2.5・5秒） | 約175円 |
