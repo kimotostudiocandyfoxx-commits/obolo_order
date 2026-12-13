@@ -17,7 +17,7 @@ b('intro2-09-surge2', ('K','流されて生きるか。'), sfx='whoosh')
 b('intro2-10-uturn2', d=1.6)
 b('intro2-10b-crowd', d=2.0)
 b('intro2-11-converge', ('K','ナガレを、作るか。'))
-b('intro2-gate-mystic', ('K','きっかけ。ひらめき。偶然。'), sfx='shine')
+b('intro2-gate-mystic-empty', ('K','きっかけ。ひらめき。偶然。'), sfx='shine')
 b('s0-08-phone', ('K','何かが、何かを生む。'), sfx='notifs')
 b('s0-07-sleep', ('K','――そして、突然、門は開く。'), bgm=('intro', 'stop'))
 # 1 late + transfer student
