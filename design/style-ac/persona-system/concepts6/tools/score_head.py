@@ -35,6 +35,20 @@ for f in sorted((C / 'final').glob((args[0] if args else '*') + '.jpg')):
     for g in (C / f'final/{stem}.raw.jpg', f):
         e = head_emb(g, box)
         out.append(None if e is None else round(float(score.rec.match(ref, e, cv2.FaceRecognizerSF_FR_COSINE)), 3))
-    checks.setdefault(stem, {}).update({'like_raw': out[0], 'like': out[1]})
+    pm = 'v4'
+    if out[1] is not None and out[0] is not None and out[1] < 0.48 <= out[0]:
+        # the paint-match took too much of the face: the lighter pass instead
+        import subprocess
+        tmp = C / f'final/{stem}.v4l.png'
+        subprocess.run([sys.executable, str(C / 'tools/paintmatch.py'), str(C / f'final/{stem}.raw.jpg'),
+                        str(C / f'crops/{bid}.mask.png'), str(tmp), 'v4l'], check=True, capture_output=True)
+        from PIL import Image
+        Image.open(tmp).convert('RGB').save(f, quality=90)
+        tmp.unlink()
+        e = head_emb(f, box)
+        out[1] = None if e is None else round(float(score.rec.match(ref, e, cv2.FaceRecognizerSF_FR_COSINE)), 3)
+        pm = 'v4l'
+    checks.setdefault(stem, {}).update({'like_raw': out[0], 'like': out[1], 'paintmatch': pm,
+                                        'pass': bool(out[1] is not None and out[1] >= 0.48)})
     print(stem, out)
 json.dump(checks, open(C / 'checks.json', 'w'), indent=1)

@@ -68,7 +68,7 @@ def features(box_u8):
 
 
 def run(comp_path, mask_path, out_path, variant='v2'):
-    if variant in ('v4', 'v5'):
+    if variant in ('v4', 'v4l', 'v5'):
         return run_soft(comp_path, mask_path, out_path, variant)
     img = cv2.imread(comp_path).astype(np.float32) / 255
     m = cv2.imread(mask_path, cv2.IMREAD_GRAYSCALE)
@@ -186,13 +186,13 @@ def run_soft(comp_path, mask_path, out_path, variant):
         tex += cv2.warpAffine(src, M, (W, H), borderMode=cv2.BORDER_REFLECT)
         acc += cv2.warpAffine(wts, M, (W, H), borderMode=cv2.BORDER_REFLECT)
     tex = np.clip(np.where(acc > 0.5, tex / np.maximum(acc, 1e-3), 0), -0.08, 0.08)
-    amt = 0.35 if variant == 'v4' else 0.6
+    amt = 0.6 if variant == 'v5' else 0.35
     planes = np.clip(planes + (tex * amt)[..., None], 0, 1)
     # features stay: crisp eyes/brows/mouth from the original, lightly toned (a touch of the same smoothing)
     feat = box * 0.8 + sm * 0.2
     k = keep[..., None]
     face = feat * k + planes * (1 - k)
-    strength = 0.85 if variant == 'v4' else 1.0
+    strength = {'v4': 0.85, 'v4l': 0.6}.get(variant, 1.0)
     er = cv2.erode(mb, np.ones((3, 3), np.uint8), iterations=max(1, int(3 * sc)))
     soft = np.clip(cv2.GaussianBlur(er.astype(np.float32), (0, 0), 6 * sc) * 1.25, 0, 1)[..., None] * strength
     box = box * (1 - soft) + face * soft
