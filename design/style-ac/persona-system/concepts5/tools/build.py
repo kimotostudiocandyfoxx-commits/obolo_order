@@ -97,9 +97,9 @@ if __name__ == '__main__':
             tight(b)
     if len(sys.argv) > 2:
         CANON_PICK = sys.argv[2]
-    items = canon_items() + swap_items(['tight']) if mode == 'canon' else swap_items(['canon', 'canonpro'])
+    items = canon_items() + swap_items(['tight']) if mode == 'canon' else swap_items(['tight', 'canon', 'canonpro'])
     q = {'note': '依頼主 2026-12-13：女性のペルソナが本人に似ない問題の打開（架空の人だけ、本番は変えない）',
-         'dir': '../../../' + C + '/out', 'always': '', 'maxYen': 200, 'expectYen': 8, 'redo': [],
+         'dir': '../../../' + C + '/out', 'always': '', 'maxYen': 120, 'expectYen': 9, 'redo': [],
          'ledger': 'design/style-ac/costs.md', 'items': items}
     json.dump(q, open(f'design/style-ac-like-{mode}-queue.json', 'w'), ensure_ascii=False, indent=1)
     print(len(items), 'items')

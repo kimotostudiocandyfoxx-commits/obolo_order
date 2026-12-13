@@ -27,6 +27,6 @@ def emb(path, crop_top=None):
 if __name__ == '__main__':
     ref = emb(sys.argv[2])
     for p in sys.argv[3:]:
-        e = emb(p, crop_top=0.45)
+        e = emb(p, crop_top=None if "canon" in p or "swap" in p else 0.45)
         s = None if e is None or ref is None else rec.match(ref, e, cv2.FaceRecognizerSF_FR_COSINE)
         print(f'{p.split("/")[-1]}\t{"noface" if s is None else f"{s:.3f}"}')
