@@ -1354,3 +1354,12 @@
 | 2026-12-12T09:50 | mars-loop-high (Seedance 2.5, 5秒) | 約176円 |
 | 2026-12-12T09:50 | mars-move-low-mid (Seedance 2.5, 5秒) | 約176円 |
 | 2026-12-12T09:50 | mars-move-mid-high (Seedance 2.5, 5秒) | 約176円 |
+| 2026-12-13T00:05 | A/p7/mercury-navigator | 約9.6円 |
+| 2026-12-13T00:05 | B/p7/mars-agent | 約11.2円 |
+| 2026-12-13T00:05 | B/p7/venus-royal | 約11.2円 |
+| 2026-12-13T00:05 | A/p7/jupiter-ranger | 約6.1円 |
+| 2026-12-13T00:05 | B/p7/jupiter-ranger | 約11.2円 |
+| 2026-12-13T00:05 | B/p7/mercury-navigator | 約29.7円 |
+| 2026-12-13T00:05 | A/p8/mercury-navigator | 約6.1円 |
+| 2026-12-13T00:06 | B/p8/venus-royal | 約11.2円 |
+| 2026-12-13T00:06 | B/p8/mercury-navigator | 約29.7円 |
