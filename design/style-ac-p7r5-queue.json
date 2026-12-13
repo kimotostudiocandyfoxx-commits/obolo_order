@@ -1,0 +1,119 @@
+{
+ "note": "依頼主 2026-12-13：ペルソナを世界中のだれにでも（髪・肌・かぶりもの）。架空の人だけ、本番は変えない",
+ "dir": "../../../design/style-ac/persona-system/concepts7/out",
+ "always": "",
+ "maxYen": 60,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "swap/h1-f-q7-rr",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts7/crops/h1-f.png",
+    "design/style-ac/persona-system/concepts7/out/photo/q7.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q7-face.jpg",
+    "design/style-ac/persona-system/concepts7/out/canon/q7-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real person below into it; the template face must disappear completely. The SECOND picture is a photo of that person, the THIRD a face close-up, and the LAST picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match its face, skin tone and angle. The person is a Latina woman of about 33 with medium brown skin and vitiligo: clear lighter patches around her eyes, mouth and on one cheek (keep them exactly), wavy brown hair pulled back in a high ponytail. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter or prettier, no generic anime face.  The template head is bald: paint the person's full real hairstyle with its true length, volume and texture: long hair falls naturally over the shoulders and down the back and chest; big hair (an afro) keeps its full volume around the head; braids and dreadlocks hang naturally; buns and ponytails sit where they really are; short or no hair stays short or bald; any beard keeps its full length. Keep the clothes, neckline and body unchanged except where hair or beard lies over them. Keep the head angle, tilt, size and position and the light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — one seamless painting."
+  },
+  {
+   "id": "swap/h1-f-q7-rr-2",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts7/crops/h1-f.png",
+    "design/style-ac/persona-system/concepts7/out/photo/q7.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q7-face.jpg",
+    "design/style-ac/persona-system/concepts7/out/canon/q7-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real person below into it; the template face must disappear completely. The SECOND picture is a photo of that person, the THIRD a face close-up, and the LAST picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match its face, skin tone and angle. The person is a Latina woman of about 33 with medium brown skin and vitiligo: clear lighter patches around her eyes, mouth and on one cheek (keep them exactly), wavy brown hair pulled back in a high ponytail. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter or prettier, no generic anime face.  The template head is bald: paint the person's full real hairstyle with its true length, volume and texture: long hair falls naturally over the shoulders and down the back and chest; big hair (an afro) keeps its full volume around the head; braids and dreadlocks hang naturally; buns and ponytails sit where they really are; short or no hair stays short or bald; any beard keeps its full length. Keep the clothes, neckline and body unchanged except where hair or beard lies over them. Keep the head angle, tilt, size and position and the light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — one seamless painting."
+  },
+  {
+   "id": "swap/c04-m-hairless-q8-rr",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts7/crops/c04-m-hairless.png",
+    "design/style-ac/persona-system/concepts7/out/photo/q8.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q8-face.jpg",
+    "design/style-ac/persona-system/concepts7/out/canon/q8-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real person below into it; the template face must disappear completely. The SECOND picture is a photo of that person, the THIRD a face close-up, and the LAST picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match its face, skin tone and angle. The person is an East Asian boy of about 15 with fair skin and dyed bright pink hair, a long side-swept fringe covering his left eye. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter or prettier, no generic anime face.  HAIR, true to its real length and texture: short hair stays inside the hood opening framing the face; LONG hair (straight, wavy, curly, braids, dreadlocks) comes out of the hood opening and falls naturally FORWARD over the front of the shoulders and down the chest (hair longer than the chest disappears naturally inside the front of the cloak), never cut off abruptly, never crossing the hood rim at the sides or top; very voluminous hair (an afro) is gently compressed inside the hood with its volume filling the opening; a ponytail or bun stays inside the hood; any beard keeps its full length over the chest. No stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and every part of the outfit not covered by hair unchanged. Keep the head angle, tilt, size and position and the light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — one seamless painting."
+  },
+  {
+   "id": "swap/c04-m-hairless-q8-rr-2",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts7/crops/c04-m-hairless.png",
+    "design/style-ac/persona-system/concepts7/out/photo/q8.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q8-face.jpg",
+    "design/style-ac/persona-system/concepts7/out/canon/q8-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real person below into it; the template face must disappear completely. The SECOND picture is a photo of that person, the THIRD a face close-up, and the LAST picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match its face, skin tone and angle. The person is an East Asian boy of about 15 with fair skin and dyed bright pink hair, a long side-swept fringe covering his left eye. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter or prettier, no generic anime face.  HAIR, true to its real length and texture: short hair stays inside the hood opening framing the face; LONG hair (straight, wavy, curly, braids, dreadlocks) comes out of the hood opening and falls naturally FORWARD over the front of the shoulders and down the chest (hair longer than the chest disappears naturally inside the front of the cloak), never cut off abruptly, never crossing the hood rim at the sides or top; very voluminous hair (an afro) is gently compressed inside the hood with its volume filling the opening; a ponytail or bun stays inside the hood; any beard keeps its full length over the chest. No stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and every part of the outfit not covered by hair unchanged. Keep the head angle, tilt, size and position and the light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — one seamless painting."
+  },
+  {
+   "id": "swap/c04-m-hairless-q9-rr",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts7/crops/c04-m-hairless.png",
+    "design/style-ac/persona-system/concepts7/out/photo/q9.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q9-face.jpg",
+    "design/style-ac/persona-system/concepts7/out/canon/q9-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real person below into it; the template face must disappear completely. The SECOND picture is a photo of that person, the THIRD a face close-up, and the LAST picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match its face, skin tone and angle. The person is a European man of about 72 with very fair ruddy skin, deep wrinkles, a receding hairline with short white hair at the sides, clean-shaven, wearing a grey wool flat cap. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter or prettier, no generic anime face. His flat cap is removed for this hooded outfit (a casual cap, not a religious covering): show his real receding hairline and short white side hair inside the hood. HAIR, true to its real length and texture: short hair stays inside the hood opening framing the face; LONG hair (straight, wavy, curly, braids, dreadlocks) comes out of the hood opening and falls naturally FORWARD over the front of the shoulders and down the chest (hair longer than the chest disappears naturally inside the front of the cloak), never cut off abruptly, never crossing the hood rim at the sides or top; very voluminous hair (an afro) is gently compressed inside the hood with its volume filling the opening; a ponytail or bun stays inside the hood; any beard keeps its full length over the chest. No stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and every part of the outfit not covered by hair unchanged. Keep the head angle, tilt, size and position and the light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — one seamless painting."
+  },
+  {
+   "id": "swap/c04-m-hairless-q9-rr-2",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts7/crops/c04-m-hairless.png",
+    "design/style-ac/persona-system/concepts7/out/photo/q9.jpg",
+    "design/style-ac/persona-system/concepts7/refs/q9-face.jpg",
+    "design/style-ac/persona-system/concepts7/out/canon/q9-r.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a crop of a finished character painting. Paint the face, hair and any beard of the real person below into it; the template face must disappear completely. The SECOND picture is a photo of that person, the THIRD a face close-up, and the LAST picture is that same person already painted in this style, turned about 30 degrees toward the viewer's RIGHT (a three-quarter view: the face's left cheek is the far side), eyes looking at the viewer — match its face, skin tone and angle. The person is a European man of about 72 with very fair ruddy skin, deep wrinkles, a receding hairline with short white hair at the sides, clean-shaven, wearing a grey wool flat cap. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone (exactly as dark or as fair as in the photo, with every freckle, patch, mark, wrinkle and any makeup kept) must be clearly recognisable; do not make them younger, lighter or prettier, no generic anime face. His flat cap is removed for this hooded outfit (a casual cap, not a religious covering): show his real receding hairline and short white side hair inside the hood. HAIR, true to its real length and texture: short hair stays inside the hood opening framing the face; LONG hair (straight, wavy, curly, braids, dreadlocks) comes out of the hood opening and falls naturally FORWARD over the front of the shoulders and down the chest (hair longer than the chest disappears naturally inside the front of the cloak), never cut off abruptly, never crossing the hood rim at the sides or top; very voluminous hair (an afro) is gently compressed inside the hood with its volume filling the opening; a ponytail or bun stays inside the hood; any beard keeps its full length over the chest. No stray strands of another colour. Keep the HOOD exactly (shape, rim, lining, shadow) and every part of the outfit not covered by hair unchanged. Keep the head angle, tilt, size and position and the light direction, and paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows — simplified painted planes on the face, not a realistic photographic face — one seamless painting."
+  }
+ ]
+}

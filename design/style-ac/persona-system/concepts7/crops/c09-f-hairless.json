@@ -15,13 +15,13 @@
  ],
  "yaw": -0.021530307829380035,
  "face_skin": [
-  70.98039245605469,
-  23.0,
-  32.0
+  69.01960754394531,
+  28.0,
+  34.0
  ],
  "kind": "hood",
  "ang": "r",
  "g": "f",
  "src": "design/style-ac/persona-system/concepts6/out/body/c09-f-hairless.jpg",
- "skin_px": 6041
+ "skin_px": 5566
 }

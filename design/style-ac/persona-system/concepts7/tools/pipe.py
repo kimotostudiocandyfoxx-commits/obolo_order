@@ -26,6 +26,10 @@ BODIES = {
 }
 OUT_SIZE = {'hood': (1024, 1536), 'bare': (1024, 1536)}
 LIKE_PASS, LEAK_MAX, CUT_MAX, CHROMA_MAX, YAW_MAX = 0.48, 0.35, 0.08, 9.0, 0.22
+SKIN_DRIFT_MAX = 10.0
+# each body's light darkens or lightens every face by about the same amount (measured once per body on the 16 test
+# people: median of painted-face L minus photo L) — the tone check is relative to it
+SKIN_SHIFT = {'c09-f-hairless': -7.4, 'c03-f-hairless': -6.7, 'c04-m-hairless': -3.9, 'c04-m-front': 0.0, 'h1-f': -11.0, 'h1-m': -11.8}
 
 
 def lab(bgr):
@@ -44,8 +48,8 @@ def cheek_mask(shape, f):
     ed = np.hypot(lex - rex, ley - rey)
     r = max(3, int(ed * 0.16))
     for (ex, ey), (mx, my) in (((rex, rey), (rmx, rmy)), ((lex, ley), (lmx, lmy))):
-        cv2.circle(m, (int((ex * 0.45 + mx * 0.55)), int((ey * 0.35 + my * 0.65))), r, 255, -1)
-    cv2.circle(m, (int((rmx + lmx) / 2), int((rmy + lmy) / 2 + ed * 0.45)), int(r * 0.8), 255, -1)
+        # upper cheek only (beards and moustaches never reach it; under-eye shadow is excluded by the percentile cut)
+        cv2.circle(m, (int((ex * 0.5 + mx * 0.5)), int((ey * 0.55 + my * 0.45))), r, 255, -1)
     return m > 0
 
 
@@ -211,6 +215,7 @@ def compose(pat='*'):
         crop = np.zeros(base.shape, bool); crop[y0:y1, x0:x1] = True
         # 1. tone-align the swap to the body on the untouched ring (crop minus zone), per Lab channel
         Lb, Ls = lab(body), lab(full)
+        Ls_raw = Ls.copy()  # pasted as painted: the alignment below is only for finding what changed (it lightened dark faces)
         ring = crop & ~cv2.dilate(zone.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool)
         if ring.sum() > 500:
             for c in range(3):
@@ -252,7 +257,7 @@ def compose(pat='*'):
         soft = (soft_extra if soft_extra is not None else cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3))[..., None]
         if soft_extra is not None:
             keep = keep | (soft_extra > 0.5)
-        out = unlab(Lb * (1 - soft) + Ls * soft)
+        out = unlab(Lb * (1 - soft) + Ls_raw * soft)
         # 3. skin: the body's bare skin recoloured to the member's face (lightness scaled, chroma shifted) — shading kept
         f = best_face(out[y0:y1, x0:x1])
         skin_q = None
@@ -305,11 +310,37 @@ def compose(pat='*'):
         if not faces_ok: fails.append('face')
         if yw is None or abs(yw - g['yaw']) > YAW_MAX: fails.append('pose')
         if skin_q and skin_q['chroma'] is not None and skin_q['chroma'] > CHROMA_MAX: fails.append('skin')
+        # skin tone drift: the painted face must stay as dark / as fair as the photo (the painting's light shifts every
+        # face by about the same amount: SKIN_SHIFT, measured on the 16 test people)
+        ph = cv2.imread(photo); pf = best_face(ph)
+        if skin_q and pf is not None:
+            pl = float(skin_of(lab(ph), cheek_mask(ph.shape, pf))[0])
+            q['skin_raw'] = round(skin_q['face'][0] - pl, 1)
+            q['skin_drift'] = round(q['skin_raw'] - SKIN_SHIFT.get(b, -5.0), 1)
+            if abs(q['skin_drift']) > SKIN_DRIFT_MAX: fails.append('tone')
         q['fails'] = fails; q['pass'] = not fails
         qa[stem] = q
         print(stem, 'PASS' if not fails else 'FAIL ' + ','.join(fails), {k: q[k] for k in ('like', 'leak', 'cut', 'yaw', 'body_yaw')}, skin_q and skin_q['chroma'])
     json.dump(qa, open(C7 / 'qa.json', 'w'), indent=1)
 
 
+def requalify():
+    """re-run the QA rules on stored measurements (no repaint, no recompose)"""
+    qa = json.load(open(C7 / 'qa.json'))
+    for stem, q in qa.items():
+        b = next(k for k in BODIES if stem.startswith(k + '-'))
+        if 'skin_drift' in q and 'skin_raw' not in q:
+            q['skin_raw'] = round(q['skin_drift'] - 2.0, 1)  # stored with the old flat -2 shift
+        if 'skin_raw' in q:
+            q['skin_drift'] = round(q['skin_raw'] - SKIN_SHIFT[b], 1)
+        f = [x for x in q['fails'] if x != 'tone']
+        if 'skin_drift' in q and abs(q['skin_drift']) > SKIN_DRIFT_MAX:
+            f.append('tone')
+        q['fails'], q['pass'] = f, not f
+    json.dump(qa, open(C7 / 'qa.json', 'w'), indent=1)
+
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'requalify':
+        requalify(); sys.exit()
     {'prep': lambda: prep(), 'compose': lambda: compose(sys.argv[2] if len(sys.argv) > 2 else '*')}[sys.argv[1]]()

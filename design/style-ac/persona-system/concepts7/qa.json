@@ -1,1308 +1,1700 @@
 {
  "c03-f-hairless-p1": {
-  "like_raw": 0.513,
-  "like": 0.477,
+  "like_raw": 0.48,
+  "like": 0.481,
   "pm": "v4l",
   "leak": 0.013,
   "cut": 0.007,
-  "yaw": -0.036,
+  "yaw": -0.032,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
-    72.9,
-    19.0,
-    25.0
+    71.8,
+    17.0,
+    17.0
    ],
    "hands": [
-    69.8,
-    19.0,
-    25.0
+    69.0,
+    16.0,
+    16.0
    ],
-   "chroma": 0.0
+   "chroma": 1.4
   },
   "cover": null,
   "like_line": 0.451,
+  "skin_drift": 0.5,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -6.2
  },
  "c03-f-hairless-p3": {
-  "like_raw": 0.633,
-  "like": 0.632,
+  "like_raw": 0.624,
+  "like": 0.633,
   "pm": "v4",
   "leak": 0.011,
   "cut": 0.01,
-  "yaw": -0.1,
-  "body_yaw": 0.024,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    67.5,
-    26.0,
-    32.0
-   ],
-   "hands": [
-    65.1,
-    25.0,
-    32.0
-   ],
-   "chroma": 1.0
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c03-f-hairless-p5": {
-  "like_raw": 0.793,
-  "like": 0.737,
-  "pm": "v4",
-  "leak": 0.012,
-  "cut": 0.012,
   "yaw": -0.079,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
-    68.2,
-    28.0,
-    34.0
+    65.5,
+    23.0,
+    29.0
    ],
    "hands": [
-    65.5,
-    27.0,
-    34.0
+    63.5,
+    21.0,
+    28.0
    ],
-   "chroma": 1.0
+   "chroma": 2.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -1.1,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -7.8
+ },
+ "c03-f-hairless-p5": {
+  "like_raw": 0.81,
+  "like": 0.76,
+  "pm": "v4",
+  "leak": 0.012,
+  "cut": 0.012,
+  "yaw": -0.083,
+  "body_yaw": 0.024,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    67.1,
+    23.0,
+    29.0
+   ],
+   "hands": [
+    65.1,
+    21.0,
+    28.0
+   ],
+   "chroma": 2.2
   },
   "cover": null,
   "like_line": 0.457,
+  "skin_drift": 5.6,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -1.1
  },
  "c03-f-hairless-p7": {
-  "like_raw": 0.762,
-  "like": 0.695,
+  "like_raw": 0.758,
+  "like": 0.706,
   "pm": "v4",
   "leak": 0.009,
   "cut": 0.0,
-  "yaw": 0.01,
+  "yaw": 0.011,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
-    73.3,
-    17.0,
-    29.0
+    76.5,
+    13.0,
+    24.0
    ],
    "hands": [
-    70.2,
-    17.0,
-    29.0
+    73.7,
+    12.0,
+    23.0
    ],
-   "chroma": 0.0
+   "chroma": 1.4
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": 8.3,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": 1.6
  },
  "c03-f-hairless-q1": {
   "like_raw": 0.576,
-  "like": 0.49,
+  "like": 0.481,
   "pm": "v4",
   "leak": 0.059,
   "cut": 0.017,
-  "yaw": -0.113,
+  "yaw": -0.151,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
-    32.9,
-    14.0,
-    10.0
+    26.7,
+    12.0,
+    7.0
    ],
    "hands": [
-    32.2,
-    14.0,
-    10.0
+    25.9,
+    10.0,
+    6.0
    ],
-   "chroma": 0.0
+   "chroma": 2.2
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": 0.5,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -6.2
  },
  "c03-f-hairless-q10": {
-  "like_raw": 0.528,
-  "like": 0.517,
-  "pm": "v4",
+  "like_raw": 0.545,
+  "like": 0.491,
+  "pm": "v4l",
   "leak": 0.033,
   "cut": 0.01,
-  "yaw": 0.005,
+  "yaw": -0.011,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
-    40.4,
-    23.0,
-    24.0
+    36.9,
+    21.0,
+    19.0
    ],
    "hands": [
-    39.2,
-    22.0,
-    24.0
+    36.1,
+    19.0,
+    18.0
    ],
-   "chroma": 1.0
+   "chroma": 2.2
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": -0.7,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -7.4
  },
  "c03-f-hairless-q2": {
-  "like_raw": 0.599,
-  "like": 0.601,
+  "like_raw": 0.624,
+  "like": 0.58,
   "pm": "v4",
   "leak": 0.011,
   "cut": 0.008,
-  "yaw": -0.041,
+  "yaw": -0.014,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
-    68.6,
-    17.0,
-    18.0
+    69.8,
+    15.0,
+    14.0
    ],
    "hands": [
-    66.3,
-    16.0,
-    18.0
+    67.8,
+    13.0,
+    13.0
    ],
-   "chroma": 1.0
+   "chroma": 2.2
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": -0.4,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -7.1
  },
  "c03-f-hairless-q4": {
-  "like_raw": 0.716,
-  "like": 0.681,
+  "like_raw": 0.706,
+  "like": 0.675,
   "pm": "v4",
   "leak": 0.011,
   "cut": 0.012,
-  "yaw": 0.01,
+  "yaw": 0.022,
+  "body_yaw": 0.024,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    64.7,
+    21.0,
+    20.0
+   ],
+   "hands": [
+    62.7,
+    19.0,
+    19.0
+   ],
+   "chroma": 2.2
+  },
+  "cover": "hijab",
+  "like_line": 0.48,
+  "skin_drift": -1.1,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -7.8
+ },
+ "c03-f-hairless-q7": {
+  "like_raw": 0.628,
+  "like": 0.584,
+  "pm": "v4",
+  "leak": 0.018,
+  "cut": 0.008,
+  "yaw": -0.045,
   "body_yaw": 0.024,
   "face_ok": true,
   "skin": {
    "face": [
     64.3,
     25.0,
-    25.0
+    27.0
    ],
    "hands": [
-    62.0,
-    24.0,
-    25.0
+    62.4,
+    23.0,
+    26.0
    ],
-   "chroma": 1.0
-  },
-  "cover": "hijab",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c03-f-hairless-q7": {
-  "like_raw": 0.616,
-  "like": 0.54,
-  "pm": "v4",
-  "leak": 0.018,
-  "cut": 0.008,
-  "yaw": -0.066,
-  "body_yaw": 0.024,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    65.9,
-    27.0,
-    32.0
-   ],
-   "hands": [
-    63.5,
-    26.0,
-    32.0
-   ],
-   "chroma": 1.0
+   "chroma": 2.2
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": 0.0,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -6.7
  },
  "c04-m-front-p2": {
-  "like_raw": 0.494,
-  "like": 0.473,
+  "like_raw": 0.484,
+  "like": 0.488,
   "pm": "v4l",
   "leak": 0.0,
   "cut": 0.0,
-  "yaw": 0.038,
+  "yaw": 0.057,
   "body_yaw": 0.14,
   "face_ok": true,
   "skin": {
    "face": [
-    55.7,
-    24.0,
-    34.0
+    52.2,
+    22.0,
+    30.0
    ],
    "hands": [
-    49.0,
-    28.0,
-    29.0
+    47.5,
+    24.0,
+    24.0
    ],
-   "chroma": 6.4
+   "chroma": 6.3
   },
   "cover": null,
   "like_line": 0.202,
+  "skin_drift": -7.4,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -7.4
  },
  "c04-m-front-p8": {
   "like_raw": 0.791,
-  "like": 0.692,
+  "like": 0.707,
   "pm": "v4",
   "leak": 0.0,
-  "cut": 0.0,
-  "yaw": 0.048,
-  "body_yaw": 0.14,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    64.3,
-    24.0,
-    40.5
-   ],
-   "hands": [
-    56.1,
-    28.0,
-    35.0
-   ],
-   "chroma": 6.8
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-front-q3": {
-  "like_raw": 0.648,
-  "like": 0.642,
-  "pm": "v4",
-  "leak": 0.044,
-  "cut": 0.016,
-  "yaw": 0.073,
-  "body_yaw": 0.14,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    39.6,
-    20.0,
-    21.5
-   ],
-   "hands": [
-    35.3,
-    24.0,
-    17.0
-   ],
-   "chroma": 6.0
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-front-q5": {
-  "like_raw": 0.655,
-  "like": 0.56,
-  "pm": "v4",
-  "leak": 0.163,
-  "cut": 0.027,
-  "yaw": 0.008,
-  "body_yaw": 0.14,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    67.1,
-    29.0,
-    38.0
-   ],
-   "hands": [
-    58.4,
-    33.0,
-    33.0
-   ],
-   "chroma": 6.4
-  },
-  "cover": "turban",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-front-q6": {
-  "like_raw": 0.631,
-  "like": 0.639,
-  "pm": "v4",
-  "leak": 0.016,
   "cut": 0.0,
   "yaw": 0.044,
   "body_yaw": 0.14,
   "face_ok": true,
   "skin": {
    "face": [
-    57.3,
-    27.0,
-    32.0
-   ],
-   "hands": [
-    50.2,
-    31.0,
-    27.0
-   ],
-   "chroma": 6.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-front-q8": {
-  "like_raw": 0.697,
-  "like": 0.673,
-  "pm": "v4",
-  "leak": 0.002,
-  "cut": 0.0,
-  "yaw": 0.087,
-  "body_yaw": 0.14,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    76.9,
-    21.0,
-    27.0
-   ],
-   "hands": [
-    67.1,
-    25.0,
-    22.0
-   ],
-   "chroma": 6.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-front-q9": {
-  "like_raw": 0.625,
-  "like": 0.593,
-  "pm": "v4",
-  "leak": 0.002,
-  "cut": 0.0,
-  "yaw": 0.007,
-  "body_yaw": 0.14,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    65.1,
-    36.0,
-    33.0
-   ],
-   "hands": [
-    56.9,
-    40.0,
-    28.0
-   ],
-   "chroma": 6.4
-  },
-  "cover": "cap",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-hairless-p2": {
-  "like_raw": 0.356,
-  "like": 0.323,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": 0.136,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    45.9,
-    18.0,
-    25.0
-   ],
-   "hands": [
-    41.6,
-    23.0,
-    27.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": null,
-  "like_line": 0.328,
-  "fails": [
-   "like"
-  ],
-  "pass": false
- },
- "c04-m-hairless-p8": {
-  "like_raw": 0.682,
-  "like": 0.637,
-  "pm": "v4",
-  "leak": 0.01,
-  "cut": 0.001,
-  "yaw": 0.188,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    57.6,
-    24.0,
-    32.0
-   ],
-   "hands": [
-    51.4,
-    29.0,
-    34.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-hairless-q3": {
-  "like_raw": 0.607,
-  "like": 0.571,
-  "pm": "v4",
-  "leak": 0.005,
-  "cut": 0.004,
-  "yaw": -0.079,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    34.5,
-    15.0,
-    16.0
-   ],
-   "hands": [
-    31.4,
-    20.0,
-    18.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-hairless-q5": {
-  "like_raw": 0.523,
-  "like": 0.542,
-  "pm": "v4",
-  "leak": 0.007,
-  "cut": 0.003,
-  "yaw": 0.029,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    44.7,
-    18.0,
-    22.0
-   ],
-   "hands": [
-    40.4,
-    23.0,
-    24.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": "turban",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-hairless-q6": {
-  "like_raw": 0.457,
-  "like": 0.446,
-  "pm": "v4",
-  "leak": 0.0,
-  "cut": 0.0,
-  "yaw": 0.16,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    55.3,
-    22.0,
-    25.0
-   ],
-   "hands": [
-    49.4,
-    27.0,
-    27.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [
-   "like"
-  ],
-  "pass": false
- },
- "c04-m-hairless-q8": {
-  "like_raw": 0.54,
-  "like": 0.518,
-  "pm": "v4",
-  "leak": 0.016,
-  "cut": 0.0,
-  "yaw": 0.235,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    75.7,
+    64.3,
     21.0,
     30.0
-   ],
-   "hands": [
-    67.5,
-    26.0,
-    32.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c04-m-hairless-q9": {
-  "like_raw": 0.632,
-  "like": 0.583,
-  "pm": "v4",
-  "leak": 0.002,
-  "cut": 0.0,
-  "yaw": 0.134,
-  "body_yaw": 0.105,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    52.5,
-    33.0,
-    20.0
-   ],
-   "hands": [
-    46.7,
-    38.0,
-    22.0
-   ],
-   "chroma": 5.4
-  },
-  "cover": "cap",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-p1": {
-  "like_raw": 0.652,
-  "like": 0.604,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": -0.072,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    70.6,
-    19.0,
-    26.0
-   ],
-   "hands": [
-    65.1,
-    22.0,
-    25.0
-   ],
-   "chroma": 3.2
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-p3": {
-  "like_raw": 0.641,
-  "like": 0.639,
-  "pm": "v4",
-  "leak": 0.0,
-  "cut": 0.0,
-  "yaw": -0.104,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    65.9,
-    25.0,
-    33.0
-   ],
-   "hands": [
-    60.8,
-    27.0,
-    32.0
-   ],
-   "chroma": 2.2
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-p5": {
-  "like_raw": 0.713,
-  "like": 0.687,
-  "pm": "v4",
-  "leak": 0.0,
-  "cut": 0.0,
-  "yaw": -0.035,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    66.7,
-    25.0,
-    33.0
-   ],
-   "hands": [
-    61.6,
-    27.0,
-    32.0
-   ],
-   "chroma": 2.2
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-p7": {
-  "like_raw": 0.676,
-  "like": 0.612,
-  "pm": "v4",
-  "leak": 0.0,
-  "cut": 0.0,
-  "yaw": 0.154,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    71.8,
-    21.0,
-    34.0
-   ],
-   "hands": [
-    65.9,
-    24.0,
-    33.0
-   ],
-   "chroma": 3.2
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-q1": {
-  "like_raw": 0.662,
-  "like": 0.571,
-  "pm": "v4",
-  "leak": 0.079,
-  "cut": 0.007,
-  "yaw": -0.051,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    39.4,
-    11.5,
-    14.0
-   ],
-   "hands": [
-    36.5,
-    14.0,
-    14.0
-   ],
-   "chroma": 2.5
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-q10": {
-  "like_raw": 0.474,
-  "like": 0.512,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": -0.162,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    39.2,
-    17.0,
-    25.0
-   ],
-   "hands": [
-    36.5,
-    20.0,
-    25.0
-   ],
-   "chroma": 3.0
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-q2": {
-  "like_raw": 0.706,
-  "like": 0.679,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": -0.065,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    71.4,
-    19.0,
-    23.0
-   ],
-   "hands": [
-    65.5,
-    22.0,
-    23.0
-   ],
-   "chroma": 3.0
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-q4": {
-  "like_raw": 0.72,
-  "like": 0.621,
-  "pm": "v4",
-  "leak": 0.08,
-  "cut": 0.03,
-  "yaw": -0.035,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    62.0,
-    36.0,
-    30.0
-   ],
-   "hands": [
-    57.3,
-    38.0,
-    29.0
-   ],
-   "chroma": 2.2
-  },
-  "cover": "hijab",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "c09-f-hairless-q7": {
-  "like_raw": 0.727,
-  "like": 0.649,
-  "pm": "v4",
-  "leak": 0.035,
-  "cut": 0.006,
-  "yaw": 0.064,
-  "body_yaw": -0.022,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    67.5,
-    25.0,
-    36.0
-   ],
-   "hands": [
-    62.0,
-    27.0,
-    35.0
-   ],
-   "chroma": 2.2
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-p1": {
-  "like_raw": 0.289,
-  "like": 0.296,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": -0.014,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    71.8,
-    22.0,
-    34.0
-   ],
-   "hands": [
-    65.9,
-    27.0,
-    33.0
-   ],
-   "chroma": 5.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [
-   "like"
-  ],
-  "pass": false
- },
- "h1-f-p3": {
-  "like_raw": 0.701,
-  "like": 0.609,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": -0.033,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    62.0,
-    27.0,
-    35.0
-   ],
-   "hands": [
-    55.3,
-    32.0,
-    34.0
-   ],
-   "chroma": 5.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-p5": {
-  "like_raw": 0.72,
-  "like": 0.671,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": 0.025,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    63.9,
-    25.0,
-    34.0
-   ],
-   "hands": [
-    56.9,
-    30.0,
-    33.0
-   ],
-   "chroma": 5.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-p7": {
-  "like_raw": 0.763,
-  "like": 0.735,
-  "pm": "v4",
-  "leak": 0.002,
-  "cut": 0.0,
-  "yaw": 0.06,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    70.2,
-    22.0,
-    35.0
-   ],
-   "hands": [
-    62.0,
-    27.0,
-    34.0
-   ],
-   "chroma": 5.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-q1": {
-  "like_raw": 0.647,
-  "like": 0.572,
-  "pm": "v4",
-  "leak": 0.012,
-  "cut": 0.003,
-  "yaw": 0.064,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    25.5,
-    10.0,
-    16.0
-   ],
-   "hands": [
-    22.0,
-    11.0,
-    15.0
-   ],
-   "chroma": 1.4
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-q10": {
-  "like_raw": 0.393,
-  "like": 0.396,
-  "pm": "v4",
-  "leak": 0.019,
-  "cut": 0.0,
-  "yaw": -0.043,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    34.1,
-    20.0,
-    25.0
-   ],
-   "hands": [
-    30.2,
-    25.0,
-    25.0
-   ],
-   "chroma": 5.0
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [
-   "like"
-  ],
-  "pass": false
- },
- "h1-f-q2": {
-  "like_raw": 0.767,
-  "like": 0.736,
-  "pm": "v4",
-  "leak": 0.002,
-  "cut": 0.0,
-  "yaw": -0.028,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    67.5,
-    19.0,
-    23.0
-   ],
-   "hands": [
-    60.0,
-    24.0,
-    22.0
-   ],
-   "chroma": 5.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-q4": {
-  "like_raw": 0.718,
-  "like": 0.659,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": -0.084,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    65.9,
-    27.0,
-    33.0
    ],
    "hands": [
     58.0,
-    31.0,
+    23.0,
+    24.0
+   ],
+   "chroma": 6.3
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 0.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": 0.0
+ },
+ "c04-m-front-q3": {
+  "like_raw": 0.647,
+  "like": 0.608,
+  "pm": "v4",
+  "leak": 0.044,
+  "cut": 0.016,
+  "yaw": 0.085,
+  "body_yaw": 0.14,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    36.7,
+    18.0,
+    18.0
+   ],
+   "hands": [
+    33.7,
+    20.0,
+    13.0
+   ],
+   "chroma": 5.4
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 3.8,
+  "fails": [],
+  "pass": true,
+  "skin_raw": 3.8
+ },
+ "c04-m-front-q5": {
+  "like_raw": 0.696,
+  "like": 0.615,
+  "pm": "v4",
+  "leak": 0.163,
+  "cut": 0.027,
+  "yaw": 0.033,
+  "body_yaw": 0.14,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    67.8,
+    26.0,
     32.0
    ],
-   "chroma": 4.1
-  },
-  "cover": "hijab",
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-f-q7": {
-  "like_raw": 0.517,
-  "like": 0.481,
-  "pm": "v4l",
-  "leak": 0.002,
-  "cut": 0.0,
-  "yaw": 0.025,
-  "body_yaw": 0.077,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    65.1,
-    26.0,
-    38.0
-   ],
    "hands": [
-    58.4,
-    30.0,
-    37.0
+    61.6,
+    28.0,
+    26.0
    ],
-   "chroma": 4.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-m-p2": {
-  "like_raw": 0.435,
-  "like": 0.413,
-  "pm": "v4",
-  "leak": 0.0,
-  "cut": 0.0,
-  "yaw": 0.168,
-  "body_yaw": 0.225,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    41.2,
-    21.0,
-    22.0
-   ],
-   "hands": [
-    37.3,
-    25.0,
-    22.0
-   ],
-   "chroma": 4.0
-  },
-  "cover": null,
-  "like_line": 0.328,
-  "fails": [],
-  "pass": true
- },
- "h1-m-p8": {
-  "like_raw": 0.584,
-  "like": 0.477,
-  "pm": "v4l",
-  "leak": 0.0,
-  "cut": 0.0,
-  "yaw": 0.128,
-  "body_yaw": 0.225,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    59.2,
-    26.0,
-    39.0
-   ],
-   "hands": [
-    52.9,
-    30.0,
-    38.0
-   ],
-   "chroma": 4.1
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [
-   "like"
-  ],
-  "pass": false
- },
- "h1-m-q3": {
-  "like_raw": 0.608,
-  "like": 0.503,
-  "pm": "v4l",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": 0.09,
-  "body_yaw": 0.225,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    28.6,
-    16.0,
-    14.0
-   ],
-   "hands": [
-    25.9,
-    20.0,
-    14.0
-   ],
-   "chroma": 4.0
-  },
-  "cover": null,
-  "like_line": 0.48,
-  "fails": [],
-  "pass": true
- },
- "h1-m-q5": {
-  "like_raw": 0.467,
-  "like": 0.538,
-  "pm": "v4",
-  "leak": 0.001,
-  "cut": 0.0,
-  "yaw": 0.081,
-  "body_yaw": 0.225,
-  "face_ok": true,
-  "skin": {
-   "face": [
-    24.3,
-    10.0,
-    11.0
-   ],
-   "hands": [
-    22.0,
-    14.0,
-    12.0
-   ],
-   "chroma": 4.1
+   "chroma": 6.3
   },
   "cover": "turban",
   "like_line": 0.48,
+  "skin_drift": 7.0,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": 7.0
  },
- "h1-m-q6": {
-  "like_raw": 0.604,
+ "c04-m-front-q6": {
+  "like_raw": 0.625,
   "like": 0.594,
   "pm": "v4",
-  "leak": 0.0,
+  "leak": 0.016,
   "cut": 0.0,
-  "yaw": 0.11,
-  "body_yaw": 0.225,
+  "yaw": 0.066,
+  "body_yaw": 0.14,
   "face_ok": true,
   "skin": {
    "face": [
+    56.1,
+    24.0,
+    29.0
+   ],
+   "hands": [
     51.0,
+    26.0,
+    23.0
+   ],
+   "chroma": 6.3
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 5.5,
+  "fails": [],
+  "pass": true,
+  "skin_raw": 5.5
+ },
+ "c04-m-front-q8": {
+  "like_raw": 0.674,
+  "like": 0.67,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": 0.104,
+  "body_yaw": 0.14,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    73.7,
+    20.0,
+    20.0
+   ],
+   "hands": [
+    66.7,
+    23.0,
+    14.0
+   ],
+   "chroma": 6.7
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -1.2,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -1.2
+ },
+ "c04-m-front-q9": {
+  "like_raw": 0.674,
+  "like": 0.61,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": 0.077,
+  "body_yaw": 0.14,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    61.6,
+    36.0,
+    29.0
+   ],
+   "hands": [
+    55.7,
+    38.0,
+    23.0
+   ],
+   "chroma": 6.3
+  },
+  "cover": "cap",
+  "like_line": 0.48,
+  "skin_drift": -1.1,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -1.1
+ },
+ "c04-m-hairless-p2-rr-2": {
+  "like_raw": 0.442,
+  "like": 0.419,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.092,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    49.4,
     21.0,
-    28.0
+    27.0
    ],
    "hands": [
     45.5,
     25.0,
     28.0
    ],
-   "chroma": 4.0
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.328,
+  "skin_drift": -6.3,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -10.2
+ },
+ "c04-m-hairless-p2-rr": {
+  "like_raw": 0.402,
+  "like": 0.343,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": 0.11,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    42.7,
+    22.0,
+    27.0
+   ],
+   "hands": [
+    39.6,
+    26.0,
+    28.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.328,
+  "skin_drift": -13.0,
+  "fails": [
+   "tone"
+  ],
+  "pass": false,
+  "skin_raw": -16.9
+ },
+ "c04-m-hairless-p2": {
+  "like_raw": 0.371,
+  "like": 0.365,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": 0.119,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    55.7,
+    22.0,
+    29.0
+   ],
+   "hands": [
+    51.0,
+    26.0,
+    30.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.328,
+  "skin_drift": 0.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -3.9
+ },
+ "c04-m-hairless-p8": {
+  "like_raw": 0.698,
+  "like": 0.644,
+  "pm": "v4",
+  "leak": 0.01,
+  "cut": 0.001,
+  "yaw": 0.168,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    56.5,
+    21.0,
+    26.0
+   ],
+   "hands": [
+    51.8,
+    25.0,
+    27.0
+   ],
+   "chroma": 4.1
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": -3.9,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -7.8
  },
- "h1-m-q8": {
-  "like_raw": 0.55,
-  "like": 0.528,
+ "c04-m-hairless-q3": {
+  "like_raw": 0.639,
+  "like": 0.606,
+  "pm": "v4",
+  "leak": 0.005,
+  "cut": 0.004,
+  "yaw": -0.053,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    30.6,
+    17.0,
+    15.0
+   ],
+   "hands": [
+    28.6,
+    21.0,
+    16.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 1.6,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -2.3
+ },
+ "c04-m-hairless-q5": {
+  "like_raw": 0.515,
+  "like": 0.559,
+  "pm": "v4",
+  "leak": 0.007,
+  "cut": 0.003,
+  "yaw": 0.03,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    59.6,
+    24.0,
+    31.0
+   ],
+   "hands": [
+    54.9,
+    28.0,
+    32.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": "turban",
+  "like_line": 0.48,
+  "skin_drift": 2.7,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -1.2
+ },
+ "c04-m-hairless-q6-rr-2": {
+  "like_raw": 0.591,
+  "like": 0.566,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.141,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    43.9,
+    22.0,
+    21.0
+   ],
+   "hands": [
+    40.4,
+    26.0,
+    22.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -2.8,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -6.7
+ },
+ "c04-m-hairless-q6-rr": {
+  "like_raw": 0.529,
+  "like": 0.523,
+  "pm": "v4",
+  "leak": 0.008,
+  "cut": 0.004,
+  "yaw": 0.128,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    49.4,
+    25.0,
+    29.0
+   ],
+   "hands": [
+    45.5,
+    29.0,
+    30.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 2.7,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -1.2
+ },
+ "c04-m-hairless-q6": {
+  "like_raw": 0.443,
+  "like": 0.465,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.134,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    54.1,
+    22.0,
+    32.0
+   ],
+   "hands": [
+    49.8,
+    26.0,
+    33.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 7.4,
+  "fails": [
+   "like"
+  ],
+  "pass": false,
+  "skin_raw": 3.5
+ },
+ "c04-m-hairless-q8": {
+  "like_raw": 0.523,
+  "like": 0.47,
   "pm": "v4l",
+  "leak": 0.016,
+  "cut": 0.0,
+  "yaw": 0.26,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    77.3,
+    17.0,
+    25.0
+   ],
+   "hands": [
+    71.0,
+    21.0,
+    26.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 6.3,
+  "fails": [
+   "like"
+  ],
+  "pass": false,
+  "skin_raw": 2.4
+ },
+ "c04-m-hairless-q9": {
+  "like_raw": 0.635,
+  "like": 0.574,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": 0.142,
+  "body_yaw": 0.105,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    48.2,
+    31.0,
+    19.0
+   ],
+   "hands": [
+    44.7,
+    35.0,
+    20.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": "cap",
+  "like_line": 0.48,
+  "skin_drift": -10.6,
+  "fails": [
+   "tone"
+  ],
+  "pass": false,
+  "skin_raw": -14.5
+ },
+ "c09-f-hairless-p1": {
+  "like_raw": 0.658,
+  "like": 0.625,
+  "pm": "v4",
   "leak": 0.001,
   "cut": 0.0,
-  "yaw": 0.284,
-  "body_yaw": 0.225,
+  "yaw": -0.04,
+  "body_yaw": -0.022,
   "face_ok": true,
   "skin": {
    "face": [
     72.5,
-    23.0,
-    32.0
+    17.0,
+    19.0
    ],
    "hands": [
-    64.7,
-    27.0,
-    32.0
+    68.2,
+    16.0,
+    17.0
+   ],
+   "chroma": 2.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 1.9,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -5.5
+ },
+ "c09-f-hairless-p3": {
+  "like_raw": 0.649,
+  "like": 0.674,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": -0.107,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    60.0,
+    24.0,
+    29.0
+   ],
+   "hands": [
+    56.9,
+    22.0,
+    26.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -5.9,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -13.3
+ },
+ "c09-f-hairless-p5": {
+  "like_raw": 0.732,
+  "like": 0.678,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": -0.02,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    65.5,
+    23.0,
+    26.0
+   ],
+   "hands": [
+    62.0,
+    22.0,
+    24.0
+   ],
+   "chroma": 2.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 4.7,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -2.7
+ },
+ "c09-f-hairless-p7": {
+  "like_raw": 0.679,
+  "like": 0.639,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.122,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    71.8,
+    19.0,
+    28.0
+   ],
+   "hands": [
+    67.5,
+    18.0,
+    25.0
+   ],
+   "chroma": 3.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 4.3,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -3.1
+ },
+ "c09-f-hairless-q1": {
+  "like_raw": 0.681,
+  "like": 0.625,
+  "pm": "v4",
+  "leak": 0.079,
+  "cut": 0.007,
+  "yaw": -0.045,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    25.5,
+    12.0,
+    10.0
+   ],
+   "hands": [
+    24.7,
+    10.0,
+    8.0
+   ],
+   "chroma": 2.8
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 0.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -7.4
+ },
+ "c09-f-hairless-q10": {
+  "like_raw": 0.516,
+  "like": 0.505,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": -0.174,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    32.2,
+    17.0,
+    19.0
+   ],
+   "hands": [
+    31.0,
+    15.0,
+    17.0
+   ],
+   "chroma": 2.8
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -4.7,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -12.1
+ },
+ "c09-f-hairless-q2": {
+  "like_raw": 0.718,
+  "like": 0.689,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": -0.017,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    65.5,
+    17.0,
+    15.0
+   ],
+   "hands": [
+    62.0,
+    16.0,
+    13.0
+   ],
+   "chroma": 2.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -4.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -11.4
+ },
+ "c09-f-hairless-q4": {
+  "like_raw": 0.746,
+  "like": 0.671,
+  "pm": "v4",
+  "leak": 0.08,
+  "cut": 0.03,
+  "yaw": -0.022,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    64.3,
+    21.0,
+    24.0
+   ],
+   "hands": [
+    60.8,
+    20.0,
+    22.0
+   ],
+   "chroma": 2.2
+  },
+  "cover": "hijab",
+  "like_line": 0.48,
+  "skin_drift": -0.8,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -8.2
+ },
+ "c09-f-hairless-q7": {
+  "like_raw": 0.728,
+  "like": 0.623,
+  "pm": "v4",
+  "leak": 0.035,
+  "cut": 0.006,
+  "yaw": 0.059,
+  "body_yaw": -0.022,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    66.3,
+    23.0,
+    28.0
+   ],
+   "hands": [
+    62.7,
+    22.0,
+    25.0
+   ],
+   "chroma": 3.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 2.7,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -4.7
+ },
+ "h1-f-p1-rr-2": {
+  "like_raw": 0.591,
+  "like": 0.544,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": -0.063,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    67.6,
+    18.0,
+    23.0
+   ],
+   "hands": [
+    61.6,
+    17.0,
+    19.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 0.6,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -10.4
+ },
+ "h1-f-p1-rr": {
+  "like_raw": 0.592,
+  "like": 0.533,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": -0.016,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    71.0,
+    19.0,
+    24.0
+   ],
+   "hands": [
+    65.1,
+    18.0,
+    20.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 4.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -7.0
+ },
+ "h1-f-p1": {
+  "like_raw": 0.289,
+  "like": 0.322,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": -0.03,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    67.1,
+    22.0,
+    29.0
+   ],
+   "hands": [
+    62.0,
+    20.0,
+    24.0
+   ],
+   "chroma": 5.4
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 0.1,
+  "fails": [
+   "like"
+  ],
+  "pass": false,
+  "skin_raw": -10.9
+ },
+ "h1-f-p3": {
+  "like_raw": 0.712,
+  "like": 0.631,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": -0.026,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    59.2,
+    24.0,
+    29.0
+   ],
+   "hands": [
+    52.9,
+    24.0,
+    25.0
    ],
    "chroma": 4.0
   },
   "cover": null,
   "like_line": 0.48,
+  "skin_drift": -3.1,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -14.1
  },
- "h1-m-q9": {
-  "like_raw": 0.697,
-  "like": 0.646,
+ "h1-f-p5": {
+  "like_raw": 0.736,
+  "like": 0.695,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": 0.02,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    62.4,
+    24.0,
+    29.0
+   ],
+   "hands": [
+    54.9,
+    24.0,
+    25.0
+   ],
+   "chroma": 4.0
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 5.2,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -5.8
+ },
+ "h1-f-p7": {
+  "like_raw": 0.762,
+  "like": 0.691,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": 0.092,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    72.9,
+    18.0,
+    28.0
+   ],
+   "hands": [
+    63.9,
+    17.0,
+    24.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 9.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -2.0
+ },
+ "h1-f-q1": {
+  "like_raw": 0.661,
+  "like": 0.628,
+  "pm": "v4",
+  "leak": 0.012,
+  "cut": 0.003,
+  "yaw": 0.028,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    17.6,
+    9.0,
+    7.0
+   ],
+   "hands": [
+    15.7,
+    7.0,
+    4.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -4.3,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -15.3
+ },
+ "h1-f-q10-rr-2": {
+  "like_raw": 0.505,
+  "like": 0.502,
+  "pm": "v4l",
+  "leak": 0.004,
+  "cut": 0.0,
+  "yaw": -0.122,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    31.0,
+    18.0,
+    21.0
+   ],
+   "hands": [
+    27.1,
+    17.0,
+    18.0
+   ],
+   "chroma": 3.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -2.3,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -13.3
+ },
+ "h1-f-q10-rr": {
+  "like_raw": 0.4,
+  "like": 0.39,
+  "pm": "v4",
+  "leak": 0.01,
+  "cut": 0.0,
+  "yaw": -0.081,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    28.2,
+    16.0,
+    20.0
+   ],
+   "hands": [
+    24.7,
+    16.0,
+    18.0
+   ],
+   "chroma": 2.0
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -5.1,
+  "fails": [
+   "like"
+  ],
+  "pass": false,
+  "skin_raw": -16.1
+ },
+ "h1-f-q10": {
+  "like_raw": 0.423,
+  "like": 0.428,
+  "pm": "v4",
+  "leak": 0.019,
+  "cut": 0.0,
+  "yaw": -0.054,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    32.2,
+    18.5,
+    22.0
+   ],
+   "hands": [
+    27.8,
+    17.0,
+    19.0
+   ],
+   "chroma": 3.4
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -1.1,
+  "fails": [
+   "like"
+  ],
+  "pass": false,
+  "skin_raw": -12.1
+ },
+ "h1-f-q2": {
+  "like_raw": 0.78,
+  "like": 0.74,
+  "pm": "v4",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": -0.003,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    63.1,
+    18.0,
+    18.0
+   ],
+   "hands": [
+    55.7,
+    17.0,
+    14.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -2.8,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -13.8
+ },
+ "h1-f-q4": {
+  "like_raw": 0.724,
+  "like": 0.67,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": -0.082,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    62.4,
+    22.0,
+    28.0
+   ],
+   "hands": [
+    54.1,
+    21.0,
+    24.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": "hijab",
+  "like_line": 0.48,
+  "skin_drift": 0.9,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -10.1
+ },
+ "h1-f-q7": {
+  "like_raw": 0.511,
+  "like": 0.459,
+  "pm": "v4l",
+  "leak": 0.002,
+  "cut": 0.0,
+  "yaw": 0.025,
+  "body_yaw": 0.077,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    60.0,
+    24.0,
+    32.0
+   ],
+   "hands": [
+    53.3,
+    23.0,
+    28.0
+   ],
+   "chroma": 4.1
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 0.0,
+  "fails": [
+   "like"
+  ],
+  "pass": false,
+  "skin_raw": -11.0
+ },
+ "h1-m-p2": {
+  "like_raw": 0.426,
+  "like": 0.44,
   "pm": "v4",
   "leak": 0.0,
   "cut": 0.0,
-  "yaw": 0.08,
+  "yaw": 0.158,
   "body_yaw": 0.225,
   "face_ok": true,
   "skin": {
    "face": [
-    52.9,
-    35.0,
-    23.0
+    52.7,
+    22.0,
+    27.0
    ],
    "hands": [
-    47.5,
-    39.0,
-    23.0
+    47.1,
+    25.0,
+    25.0
    ],
-   "chroma": 4.0
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.328,
+  "skin_drift": 4.9,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -6.9
+ },
+ "h1-m-p8-rr-2": {
+  "like_raw": 0.701,
+  "like": 0.621,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.094,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    58.4,
+    22.0,
+    35.0
+   ],
+   "hands": [
+    51.4,
+    25.0,
+    32.0
+   ],
+   "chroma": 4.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 5.9,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -5.9
+ },
+ "h1-m-p8-rr": {
+  "like_raw": 0.627,
+  "like": 0.582,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.098,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    49.0,
+    25.0,
+    31.0
+   ],
+   "hands": [
+    43.5,
+    28.0,
+    29.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -3.5,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -15.3
+ },
+ "h1-m-p8": {
+  "like_raw": 0.559,
+  "like": 0.483,
+  "pm": "v4l",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.1,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    52.5,
+    24.0,
+    35.0
+   ],
+   "hands": [
+    46.7,
+    27.0,
+    33.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 0.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -11.8
+ },
+ "h1-m-q3": {
+  "like_raw": 0.616,
+  "like": 0.53,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": 0.072,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    28.2,
+    18.0,
+    15.0
+   ],
+   "hands": [
+    25.5,
+    21.0,
+    14.0
+   ],
+   "chroma": 3.2
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 7.1,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -4.7
+ },
+ "h1-m-q5": {
+  "like_raw": 0.484,
+  "like": 0.538,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": 0.121,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    49.0,
+    25.0,
+    27.0
+   ],
+   "hands": [
+    43.5,
+    28.0,
+    25.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": "turban",
+  "like_line": 0.48,
+  "skin_drift": 0.0,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -11.8
+ },
+ "h1-m-q6": {
+  "like_raw": 0.598,
+  "like": 0.571,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.137,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    36.9,
+    19.0,
+    21.0
+   ],
+   "hands": [
+    32.9,
+    22.0,
+    19.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": -1.9,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -13.7
+ },
+ "h1-m-q8": {
+  "like_raw": 0.58,
+  "like": 0.495,
+  "pm": "v4",
+  "leak": 0.001,
+  "cut": 0.0,
+  "yaw": 0.218,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    71.4,
+    20.0,
+    28.0
+   ],
+   "hands": [
+    63.1,
+    23.0,
+    26.0
+   ],
+   "chroma": 3.6
+  },
+  "cover": null,
+  "like_line": 0.48,
+  "skin_drift": 8.3,
+  "fails": [],
+  "pass": true,
+  "skin_raw": -3.5
+ },
+ "h1-m-q9": {
+  "like_raw": 0.696,
+  "like": 0.665,
+  "pm": "v4",
+  "leak": 0.0,
+  "cut": 0.0,
+  "yaw": 0.051,
+  "body_yaw": 0.225,
+  "face_ok": true,
+  "skin": {
+   "face": [
+    48.6,
+    30.0,
+    18.0
+   ],
+   "hands": [
+    43.5,
+    33.0,
+    17.0
+   ],
+   "chroma": 3.2
   },
   "cover": "cap",
   "like_line": 0.48,
+  "skin_drift": -2.3,
   "fails": [],
-  "pass": true
+  "pass": true,
+  "skin_raw": -14.1
  }
 }

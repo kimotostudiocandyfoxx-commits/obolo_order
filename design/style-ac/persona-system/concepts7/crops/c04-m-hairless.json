@@ -15,13 +15,13 @@
  ],
  "yaw": 0.1054535061120987,
  "face_skin": [
-  77.64705657958984,
-  17.5,
-  33.0
+  75.686279296875,
+  19.0,
+  34.0
  ],
  "kind": "hood",
  "ang": "r",
  "g": "m",
  "src": "design/style-ac/persona-system/concepts6/out/body/c04-m-hairless.jpg",
- "skin_px": 6819
+ "skin_px": 6810
 }
