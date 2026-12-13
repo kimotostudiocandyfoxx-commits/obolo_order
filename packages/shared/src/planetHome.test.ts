@@ -61,3 +61,14 @@ describe('星のホーム: the feed rules (M-R258 / M-R257)', () => {
     expect(PLANET_HOMES.saturn.flown).toBe('{neo}のレコードと、ダチ・推してくれている人のレコードに降ったよ');
   });
 });
+
+describe('cast and demo people are not members (R94 logs: /person/cast-hatg 400s)', () => {
+  it('only a uuid is a member id', async () => {
+    const { isMemberId, emptyPersonView } = await import('./planetHome');
+    expect(isMemberId('3f2504e0-4f89-41d3-9a0c-0305e82c3301')).toBe(true);
+    expect(isMemberId('cast-hatg')).toBe(false);
+    expect(isMemberId('demo-1')).toBe(false);
+    expect(isMemberId('')).toBe(false);
+    expect(emptyPersonView('mars')).toEqual({ planet: 'mars', person: null, rel: null, works: [] });
+  });
+});

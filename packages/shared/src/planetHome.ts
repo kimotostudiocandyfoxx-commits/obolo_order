@@ -95,6 +95,18 @@ export interface PlanetPersonView {
   rel: HomeRel | null;
   works: HomeWork[];
 }
+/**
+ * R94 logs: story cast and demo people (ids like `cast-hatg`) fly in the trip and the shows when the server has no
+ * strangers. They are not members, so their profile is never asked of the server: a member id is a uuid.
+ */
+const MEMBER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export function isMemberId(id: string): boolean {
+  return MEMBER_ID.test(id);
+}
+/** the "anyone else" answer (no person, no works) — what a cast or demo id gets, with no lookup */
+export function emptyPersonView(planet: HomePlanet): PlanetPersonView {
+  return { planet, person: null, rel: null, works: [] };
+}
 /** how many past works a profile shows (the prototype piles 18 of your own kororins) */
 export const PERSON_WORKS_MAX = 24;
 

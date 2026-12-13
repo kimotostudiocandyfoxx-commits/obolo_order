@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Inject, Optional, Param, ParseUUIDPipe, Post, Put, UseGuards } from '@nestjs/common';
-import { isHomePlanet, PlanetHomeOrderBody, type HomePlanet } from '@obolo/shared';
+import { emptyPersonView, isHomePlanet, isMemberId, PlanetHomeOrderBody, type HomePlanet } from '@obolo/shared';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { apiError } from '../common/errors';
 import { rateLimit } from '../common/rate-limit';
@@ -47,8 +47,11 @@ export class PlanetHomeController {
 
   /** 04 §3: a person's past works on this planet, for their profile (yourself, a dachi, or a 推し you may see) */
   @Get('person/:id')
-  person(@UserId() userId: string, @Param('planet') planet: string, @Param('id', new ParseUUIDPipe()) id: string) {
-    return this.homes.person(userId, planetOf(planet), id);
+  person(@UserId() userId: string, @Param('planet') planet: string, @Param('id') id: string) {
+    const p = planetOf(planet);
+    // R94 logs: a cast or demo id (`cast-hatg`) is not a member — the "anyone else" answer, no lookup, no 400 warning
+    if (!isMemberId(id)) return emptyPersonView(p);
+    return this.homes.person(userId, p, id);
   }
 
   @Post('visit')

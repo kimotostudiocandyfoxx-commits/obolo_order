@@ -1,5 +1,5 @@
 import type { LookGachaCandidate, LookGachaResult, PlanetWorkKind, TalkReaction, TalkReactionKind, WorkScope } from '@obolo/shared';
-import { JOURNEY_ANSWER_MAX, liveWordsOf, peelTalkLead, talkWordsOnly } from '@obolo/shared';
+import { emptyPersonView, isMemberId, JOURNEY_ANSWER_MAX, liveWordsOf, peelTalkLead, talkWordsOnly } from '@obolo/shared';
 import type { BatiEggKind, InviteGiftPay, BatiRole, Me, MembersDay, LineVoicesBody, LineVoicesView, LineVoiceNowBody, LineVoiceNowView, MvProjectView, StoryResult, TimelinePlanet } from '@obolo/shared';
 import type { Api, BuddyChatOpts, ChatStyleView, Paid } from './types';
 import { ApiError } from './types';
@@ -1258,6 +1258,8 @@ export class HttpApi implements Api {
     return this.req<Awaited<ReturnType<Api['setWorkScope']>>>('PUT', `/planet-works/${kind}/${id}/scope`, { scope });
   }
   planetPerson(planet: Parameters<Api['planetPerson']>[0], id: string) {
+    // cast and demo people (`cast-*`) are not members: no request, the empty "anyone else" view (R94 logs)
+    if (!isMemberId(id)) return Promise.resolve(emptyPersonView(planet));
     return this.req<Awaited<ReturnType<Api['planetPerson']>>>('GET', `/planet-home/${planet}/person/${encodeURIComponent(id)}`);
   }
   planetHomeVisit(planet: Parameters<Api['planetHomeVisit']>[0]) {
