@@ -79359,18 +79359,44 @@
         1024
       ],
       "always": false
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-26-run2-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-26-run2.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the navy plaid skirts of the running schoolgirls: every skirt is longer and modest, reaching down to their knees (knee-length pleated skirts), no thighs visible. Everything else, including the woman in the middle, stays identical. No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/op-hw2-28-run4-k",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-28-run4.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the navy plaid skirts of the running schoolgirls: every skirt is longer and modest, reaching down to their knees (knee-length pleated skirts), no thighs visible. Everything else, including the woman in the middle, stays identical. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/op-hw2-26-run2-k",
+    "mikiemv/ac/raw/op-hw2-28-run4-k"
+  ],
   "only": [
-    "mikiemv/ac/raw/op-hw2-01-aerial",
-    "mikiemv/ac/raw/op-hw2-02-car",
-    "mikiemv/ac/raw/op-hw2-07-hokkaido",
-    "mikiemv/ac/raw/op-hw2-party-a",
-    "mikiemv/ac/raw/op-hw2-party-b",
-    "mikiemv/ac/raw/op-hw2-party-c",
-    "mikiemv/ac/raw/op-hw2-23-burst",
-    "mikiemv/ac/raw/op-hw2-26-run2",
-    "mikiemv/ac/raw/op-hw2-28-run4"
+    "mikiemv/ac/raw/op-hw2-26-run2-k",
+    "mikiemv/ac/raw/op-hw2-28-run4-k"
   ]
 }
