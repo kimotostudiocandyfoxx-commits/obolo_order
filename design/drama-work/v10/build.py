@@ -76,6 +76,7 @@ def find(name, part):
     if part != 'p2':  # M-R523: adopted classroom Hollywood stills (cut name -> ac/hw-<still>)
         names = [('hw-' + HWCLS[n]) if n in HWCLS else n for n in names] + names
     for n in names:
+        if os.path.exists(DA + n + '-arm.jpg'): return DA + n + '-arm.jpg'   # Mikie arm-length fix (gen_r533)
         for d in (DA, DH, D):
             if os.path.exists(d + n + '.jpg'): return d + n + '.jpg'
     raise FileNotFoundError(name)
