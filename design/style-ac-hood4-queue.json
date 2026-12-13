@@ -1,0 +1,419 @@
+{
+ "note": "依頼主 2026-12-13：秘密結社のペルソナ16体に架空の8人を入れた見本（1人3体ずつ、24枚）。架空の人だけ。本番は変えない。",
+ "dir": "../../../design/style-ac/persona-system/concepts4/out",
+ "always": "",
+ "maxYen": 140,
+ "expectYen": 4,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "swap/c01-f-p1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c01-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c05-f-p1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c05-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c11-f-p1",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c11-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c03-f-p3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c03-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c07-f-p3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c07-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c13-f-p3",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c13-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c09-f-p5",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c09-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c16-f-p5",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c16-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c01-f-p5",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c01-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c16-f-p7",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c16-f.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c07-f-p7",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c07-f.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c03-f-p7",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c03-f.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p7-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Likeness matters most: the old painted face in the first picture must be fully replaced by this person's face, not blended with it — keep the painting style, change the identity. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c04-m-p2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c04-m.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c17-m-p2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c17-m.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c21-m-p2",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c21-m.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p2-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c08-m-p4",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c08-m.png",
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p4-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head slightly turned. The character wears NO hood and NO hat: keep the head uncovered and keep the collar, scarf, shoulders, clothes and colours exactly as they are. Repaint ONLY the face, the hair and the neck. The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c18-m-p4",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c18-m.png",
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p4-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c20-m-p4",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c20-m.png",
+    "design/style-ac/personas/people/p4-man-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p4-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c19-m-p6",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c19-m.png",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c15-m-p6",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c15-m.png",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head slightly turned. The character wears NO hood and NO hat: keep the head uncovered and keep the collar, scarf, shoulders, clothes and colours exactly as they are. Repaint ONLY the face, the hair and the neck. The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c04-m-p6",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c04-m.png",
+    "design/style-ac/personas/people/p6-man-50s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p6-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c17-m-p8",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c17-m.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c20-m-p8",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c20-m.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head in a THREE-QUARTER or slightly turned angle. Keep the outfit, the HOOD (its shape, edge, lining and shadow), the collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the face, the hair visible inside the hood opening and the neck; the rest of the hair is tucked UNDER the hood (only the fringe and side hair show). The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  },
+  {
+   "id": "swap/c08-m-p8",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts4/crops/c08-m.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p8-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders), the head slightly turned. The character wears NO hood and NO hat: keep the head uncovered and keep the collar, scarf, shoulders, clothes and colours exactly as they are. Repaint ONLY the face, the hair and the neck. The SECOND and THIRD pictures are the SAME real person (a photo and a close-up of the face): paint THAT person — their exact face shape, eyes, eyebrows, nose, mouth, age, skin tone, hair colour and hair texture, clearly recognisable as them; do not make them younger, older, slimmer or prettier, and do not keep the old face of the first picture. Keep their own glasses if they wear glasses. Keep EXACTLY the same head angle, tilt and turn as the first picture — do not turn the face to the front. Paint the new face in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, simplified bold shapes, minimal line art, the same light from the same direction, so head and body read as ONE painting with no seam. Same head size and position, a calm confident expression. One person only, nothing else added."
+  }
+ ]
+}
