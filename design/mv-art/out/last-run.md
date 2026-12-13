@@ -1,5 +1,5 @@
-# UI art — 2026-12-13T00:24:42.854Z
+# UI art — 2026-12-13T00:32:05.621Z
 
-openai:gpt-image@2.5-sunburst / 1枚 / 約8円
+openai:gpt-image@2.5-sunburst / 1枚 / 約34円
 
-- ✅ mikiemv/ac/raw/hw-s1-d16-meh-k2
+- ✅ mikiemv/ac/raw/hw-s1-d13-yui-pov-c-b
