@@ -1,0 +1,42 @@
+{
+ "dir": "../../design/style-ac/marsufo3d/tex",
+ "maxYen": 40,
+ "expectYen": 6,
+ "items": [
+  {
+   "id": "gpt-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "quality": "medium",
+   "refs": [
+    "design/style-ac/marsufo3d/tex/atlas-1024.jpg",
+    "design/style-ac/marsufo3d/src/disc-a.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg"
+   ],
+   "prompt": "The FIRST reference image is the colour texture atlas (UV map) of a 3D flying saucer model. It is NOT a picture of a scene: keep every island, every edge, every seam, every shape and the position of every thin neon line EXACTLY where it is, pixel for pixel, with the same square framing; do not add, move, merge, rotate or redraw any shape, do not draw a saucer or any object. Only repaint the SURFACE of each island in the painting style of the OTHER reference frames: clearly visible gouache brush strokes and canvas grain, the hull panels in deep plum-violet and dark copper metal with crisp painted warm orange light streaks following the panel curves (as on the second reference, the painted saucer), the thin magenta-pink neon lines stay thin, bright and sharp, the round engine lights stay soft violet-white. Less pink haze, more contrast between dark metal and the bright streaks, no blur, no fog. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "sd-a",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 2048,
+   "h": 2048,
+   "size": [
+    2048,
+    2048
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/marsufo3d/tex/atlas-2048.jpg",
+    "design/style-ac/marsufo3d/src/disc-a.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg"
+   ],
+   "prompt": "The FIRST reference image is the colour texture atlas (UV map) of a 3D flying saucer model. It is NOT a picture of a scene: keep every island, every edge, every seam, every shape and the position of every thin neon line EXACTLY where it is, pixel for pixel, with the same square framing; do not add, move, merge, rotate or redraw any shape, do not draw a saucer or any object. Only repaint the SURFACE of each island in the painting style of the OTHER reference frames: clearly visible gouache brush strokes and canvas grain, the hull panels in deep plum-violet and dark copper metal with crisp painted warm orange light streaks following the panel curves (as on the second reference, the painted saucer), the thin magenta-pink neon lines stay thin, bright and sharp, the round engine lights stay soft violet-white. Less pink haze, more contrast between dark metal and the bright streaks, no blur, no fog. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
