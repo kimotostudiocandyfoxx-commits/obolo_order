@@ -199,21 +199,15 @@ OPHW = ['op-hw-01-estate', 'op-hw-02-gate', 'op-hw-03-silhouette', 'op-hw-04-tra
         'op-hw-23-gym-hero', 'op-hw-24-line', 'op-hw-25-drill', 'op-hw-26-pose', 'op-hw-27-gate']
 if os.environ.get('OPHW', '0') == '1': OPSHOTS = [(st, hw[3:]) for (st, _), hw in zip(OPSHOTS, OPHW)]
 # M-R524 one-story MV (night garden -> Hokkaido -> neon -> ballroom -> Monday -> dawn run -> crowd), default on; OPSTORY=0 = old list
-OPSTORY = [(0.0, 'hw2-01-aerial'), (2.40, 'hw2-02-car-n'), (4.43, 'hw2-04-tracking-n3-arm'), (5.10, 'hw2-05-hero-walk-n-arm'), (5.77, 'hw2-06-waist-n'),
-           (6.37, 'hw2-02-gate-n-arm'), (7.50, 'hw2-07-hokkaido'), (10.40, 'hw-08-neon-crane-arm'), (11.80, 'hw-09-neon-low-arm'),
+OPSTORY = [(0.0, 'hw2-01-aerial'), (2.40, 'hw2-02-car-n'), (4.43, 'hw2-04-tracking-n3-arm'), (5.10, 'hw2-05-hero-walk-n-arm'), (5.77, 'TITLE'),
+           (6.80, 'hw2-02-gate-n-arm'), (7.50, 'hw2-07-hokkaido'), (10.40, 'hw-08-neon-crane-arm'), (11.80, 'hw-09-neon-low-arm'),
            (14.16, 'hw2-party-b-k-arm'), (16.63, 'hw2-16-party-in-arm'), (18.93, 'hw-12-necklace'), (20.00, 'hw2-19-monday-a-k2'),
            (21.36, 'hw-13-drive'), (23.00, 'hw2-14-leap-k'), (25.30, 'hw-16-run-k'), (26.63, 'hw2-26-run3'), (28.10, 'hw-19-gym-top-arm'),
            (29.50, 'hw2-28-run4-k'), (33.10, 'hw-24-line-arm'), (34.73, 'hw-23-gym-hero-arm'), (35.90, 'hw-22-park-arm'), (38.28, 'hw2-38-lead-arm'),
            (40.10, 'hw-26-pose-arm'), (43.20, 'hw-27-gate-arm')]
-OPTITLE = (5.77, 7.50)   # "MIKIE DRILL" title over these slots (composited, never inside the picture)
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
-def op_title():
-    ov = Image.new('RGBA', (WW, HH), (0, 0, 0, 0)); g = Image.new('RGBA', (WW, HH), (0, 0, 0, 0)); t = 'MIKIE DRILL'; f = F(176)
-    d = ImageDraw.Draw(g); tw = d.textlength(t, font=f); x, y = (WW - tw) / 2, HH * 0.72
-    d.text((x, y), t, font=f, fill=(255, 120, 190, 200)); g = g.filter(ImageFilter.GaussianBlur(18))
-    ov.alpha_composite(g); d = ImageDraw.Draw(ov); d.text((x, y), t, font=f, fill=(255, 255, 255, 255), stroke_width=3, stroke_fill=(40, 10, 30, 255))
-    return ov
 def opimg(nm):
+    if nm == 'TITLE': return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'title_card.py')  # title card is drawn (title_card.py), not a picture file
     try: return find('op-' + nm, 'op')
     except FileNotFoundError: return find(nm, 'op')
 # ---------- pacing (M-R514): the silence before each line depends on what came before it
@@ -318,8 +312,8 @@ def beat_clips(s, part, f0, f1, first):
         parts = []
         for i, (st, nm) in enumerate(OPSHOTS):
             en = OPSHOTS[i + 1][0] if i + 1 < len(OPSHOTS) else OPLEN; n = round(en * FPS) - round(st * FPS); p = f'{CACHE}/{h}_{i}.mp4'
-            ttl = op_title() if OPSHOTS is OPSTORY and OPTITLE[0] <= st < OPTITLE[1] else None
-            still_clip(wide(Image.open(opimg(nm))), ttl, n, p, zoom=0.05); parts.append(p)
+            im = __import__('title_card').card(WW, HH) if nm == 'TITLE' else wide(Image.open(opimg(nm)))
+            still_clip(im, None, n, p, zoom=0.05); parts.append(p)
         concat(parts, out); return out
     imgs = [bt['img']] + list(bt.get('seq') or []); n = f1 - f0; parts = []
     for i, img in enumerate(imgs):
