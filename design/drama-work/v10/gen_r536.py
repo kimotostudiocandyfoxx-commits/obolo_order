@@ -26,19 +26,19 @@ S = {
      "light; a side medium shot. (Not any main character; anonymous.)"),
  'intro2-05b-listen': ([CITY, STYLE], MAN + "Evening in a busy Japanese shopping street: he walks along listening to a song on his earphones "
      "with a happy, gentle smile, eyes half closed, enjoying it; a medium shot from the waist up, warm shop lights, cool dusk sky."),
- 'intro2-06-walk': ([ME, CITY, STYLE], SAME + MAN + "The same shopping street: still walking and smiling, he takes out his smartphone and "
-     "glances down at it (the screen faces away from us); a medium-wide eye-level shot among other passers-by."),
+ 'intro2-06-walk': ([ME, CITY, STYLE], SAME + MAN + "He has turned into a quiet, empty side street at dusk - NOBODY else anywhere, he is completely alone: still walking and smiling, he takes out his smartphone and "
+     "glances down at it (the screen faces away from us); a medium-wide eye-level shot."),
  'intro2-07-seep': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "A close shot: from his smartphone's screen (the screen faces away from us, only its glow is seen) a "
-     "thin trickle of the FLOW pours out and winds through the air into his chest and up toward his eyes; his face, lit by the glow, goes blank."),
+     "thin trickle of the FLOW pours out and winds through the air into his chest and up toward his eyes; his face, lit by the glow, goes blank. The quiet empty street behind him, nobody else around."),
  'intro2-08-type': ([ME, CITY, STYLE], SAME + MAN + "A close shot of his face and hands: his expression has turned harsh and furious, brows knotted, jaw tight, "
      "thumbs hammering on his phone as if typing an angry comment; the phone screen is turned away from the camera (never visible). Faint "
-     "black-violet sparkles cling around his head. Dusk street lights blurred behind."),
- 'intro2-09-surge': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "In the shopping street, a huge wave of the FLOW surges along the ground toward him and wraps around "
-     "his legs and body up to the chest, swirling like a rapid river; he does not resist, still staring at his phone; other passers-by are "
-     "already knee-deep in it. A dramatic wide low-ish shot."),
+     "black-violet sparkles cling around his head. Dusk street lights of the empty street blurred behind; nobody else."),
+ 'intro2-09-surge': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "In the quiet empty side street (he is the only person there), a huge wave of the FLOW surges along the ground toward him and wraps around "
+     "his legs and body up to the chest, swirling like a rapid river; he does not resist, still staring at his phone. Nobody else is in the street. "
+     "A dramatic wide low-ish shot."),
  'intro2-10-uturn': ([ME, FOG, CITY, STYLE], SAME + MAN + NAG + "Seen from behind: he has turned around and walks back the way he came, carried along by the FLOW that "
-     "runs down the street like a river, together with many other people who all drift the same way looking at their glowing phones, their "
-     "steps in unison. A wide shot down the street."),
+     "runs down the empty street like a river, alone, head bowed over his glowing phone. NO other people anywhere. "
+     "A wide shot down the street."),
  'intro2-10b-crowd': ([FOG, CITY, STYLE], NAG + "A wide high shot over a big city crossing and its streets at dusk: hundreds of people, all with "
      "glowing phones, walk swallowed waist-deep in the FLOW, drifting along with its current in the same direction like leaves on a river, "
      "faces blank; the glowing currents fill every street."),

@@ -67,18 +67,30 @@ STY = {
            bg='tb-a-embers', fl=(255, 215, 170), rules=True, shear=0),
  'B': dict(font=('BebasNeue.ttf', 290, None), track=40, gap=190, mat='chrome', star='pink', extrude=12, ext_col=(14, 22, 40), glow=(120, 170, 255),
            bg='tb-b-steel', fl=(170, 205, 255), rules=False, shear=0),
- 'C': dict(font=('Cinzel.ttf', 150, 'Regular'), track=64, gap=170, mat='pearl', star='pink', extrude=0, ext_col=(0, 0, 0), glow=(255, 190, 220),
+ 'C': dict(font=('Cinzel.ttf', 150, 'Regular'), track=64, gap=300, mat='pearl', star='pink', extrude=0, ext_col=(0, 0, 0), glow=(255, 190, 220),
            bg='tb-c-sakura', fl=(255, 225, 240), rules=True, shear=0, flat=True, vscale=1.18),
+}
+# C-family: same flat sakura look, other thin elegant serif / display faces (all SIL OFL)
+for k, (fn, n, var, tr) in {'C1': ('Marcellus-Regular.ttf', 150, None, 60), 'C2': ('Cormorant.ttf', 170, 'Medium', 60),
+                            'C3': ('Forum-Regular.ttf', 170, None, 62), 'C4': ('Italiana-Regular.ttf', 160, None, 66),
+                            'C5': ('TenorSans-Regular.ttf', 140, None, 66), 'C6': ('PlayfairDisplaySC-Regular.ttf', 140, None, 50),
+                            'C7': ('CinzelDecorative-Regular.ttf', 140, None, 54)}.items():
+    STY[k] = dict(STY['C'], font=(fn, n, var), track=tr)
+STY.update({
  'D': dict(font=('Orbitron.ttf', 176, 'Black'), track=16, gap=170, mat='chrome', star='pink', extrude=18, ext_col=(60, 0, 34), glow=(255, 60, 160),
            bg='tb-d-drill', fl=(255, 170, 220), rules=False, shear=.18),
-}
+})
 def card(W=1920, H=1080, style='C'):
-    s = STY[style]; f = font(*s['font']); cy = H * .5
-    m, sx, (t0, t1), total = layout(W, H, ['MIKIE', 'DRILL'], f, s['track'], s['gap'], cy)
-    sm = Image.new('L', (W, H)); R = (t1 - t0) * .62; ImageDraw.Draw(sm).polygon(star(sx, cy, R, R * .4), fill=255)
+    s = STY[style]; fn, n, var = s['font']; cy = H * .5
+    while True:   # fit the whole title inside ~78% of the frame width
+        f = font(fn, n, var); k = n / s['font'][1]
+        m, sx, (t0, t1), total = layout(W, H, ['MIKIE', 'DRILL'], f, s['track'] * k, s['gap'] * k, cy)
+        if total <= W * .78 or n < 60: break
+        n -= 4
+    sm = Image.new('L', (W, H)); R = (t1 - t0) * .56; ImageDraw.Draw(sm).polygon(star(sx, cy, R, R * .4), fill=255)
     if s.get('vscale'):   # letters a little taller (no 3D): stretch the lettering only, around the title's centre line
         v = s['vscale']; aff = (1, 0, 0, 0, 1 / v, cy - cy / v); m = m.transform((W, H), Image.AFFINE, aff, Image.BICUBIC)
-        sm = sm.transform((W, H), Image.AFFINE, aff, Image.BICUBIC); t0, t1 = int(cy - (cy - t0) * v), int(cy + (t1 - cy) * v)
+        t0, t1 = int(cy - (cy - t0) * v), int(cy + (t1 - cy) * v)   # the star is NOT stretched (stays a regular star)
     if s['shear']:   # italic action lean
         aff = (1, s['shear'], -s['shear'] * cy, 0, 1, 0); m = m.transform((W, H), Image.AFFINE, aff, Image.BICUBIC); sm = sm.transform((W, H), Image.AFFINE, aff, Image.BICUBIC)
     mk, smk = np.asarray(m, float) / 255, np.asarray(sm, float) / 255
