@@ -7,8 +7,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gen_r526 as g
 from keep_fix import KEEP, END as KEND
 Q = g.Q; R = g.R
-WIDE = ("THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; seven columns of desks "
-        "stand side by side across the room from the window wall to the corridor wall; the side walls are far apart; use a wide lens so the room feels broad. ")
+WIDE = ("THE CLASSROOM IS WIDE, NOT NARROW: the green chalkboard is very long and spans most of the width of the front wall; exactly SIX columns of single desks "
+        "stand across the room from the window wall to the corridor wall, every desk separate with a clear walking aisle between each column (no desks pushed together); the side walls are far apart; use a wide lens so the room feels broad. ")
 g.SHOTS['p1-03-teacher-scold'] = g.SHOTS['p1-03-teacher-scold'][:2] + (g.SHOTS['p1-03-teacher-scold'][2] + WIDE,) + g.SHOTS['p1-03-teacher-scold'][3:]
 g.SHOTS['s1-d17-teacher-turn'] = ('front', g.TE + " stands in front of the long green chalkboard and turns his head toward the class with a sly grin, one "
     "eyebrow raised, announcing something. ", g.MORN + WIDE,
