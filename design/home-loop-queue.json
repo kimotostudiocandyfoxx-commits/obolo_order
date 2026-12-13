@@ -127,6 +127,16 @@
    "resolution": "720p",
    "inputs": true,
    "estUsd": 0.8
+  },
+  {
+   "id": "moon-v31-8",
+   "model": "google:3@2",
+   "first": "design/home-loop/frames/moon-916.jpg",
+   "prompt": "The camera is completely locked: no zoom, no pan, no tilt, no dolly, no cut, the frame stays exactly the same from the first to the last frame. Only slow, calm, natural ambient motion so the clip loops seamlessly. Motion: soft shafts of moonlight shimmer slowly between the crystal pillars, tiny dust motes and star sparkles float gently upward, the Earth in the sky glows softly, a thin silver mist drifts low over the mirror floor and the floor reflections shimmer. The crystal pillars, the arches, the stairs, the floor star and the Earth's shape stay perfectly still. Keep the painting exactly as it is: the same composition, colours and light, and above all the same bold diagonal palette-knife brush strokes and painted texture everywhere — do not smooth, sharpen or re-render anything into a clean or photographic look; it must stay a moving oil-and-gouache painting. Nothing new appears, nothing leaves, no people, no characters, no text.",
+   "duration": 8,
+   "resolution": "720p",
+   "inputs": true,
+   "estUsd": 3.2
   }
  ],
  "note": "依頼主 2026-12-12：ホームの動きはシネマグラフ（止まった絵の、動くべき所だけ動画）。まずは1つの星に1本だけ。この回：月・土星・海王星・木星・金星（5本・約880円）。水星・火星は合計が約1,500円をこえるので、OK をもらってから。 2026-12-12：水星・火星も OK（各1本）。 2026-12-12：火星の「映画みたい」ためしのドライブインシアター1本（mars-film-drive、約176円）。 2026-12-13：火星と月のホームを新しい絵（key3のタッチ・B）で描き直したので、ループも作り直し。いちばん良いモデルをくらべる（Veo 3.1／Veo 3.1 Fast／Seedance 2.5、8秒、最初＝最後＝新しい絵の9:16切り出し）。",
@@ -135,5 +145,5 @@
   "veo",
   "seedance"
  ],
- "maxYen": 750
+ "maxYen": 500
 }
