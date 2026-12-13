@@ -46,6 +46,7 @@ export * from './membership';
 export * from './pay';
 export * from './planetHomeConfig';
 export * from './planetHome';
+export * from './planetTrip';
 export * from './changeables';
 export * from './talkTone';
 export * from './clip';

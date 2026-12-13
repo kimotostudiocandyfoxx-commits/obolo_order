@@ -1218,6 +1218,9 @@ export class HttpApi implements Api {
   reportPlanetWork(kind: Parameters<Api['reportPlanetWork']>[0], id: string, body: Parameters<Api['reportPlanetWork']>[2]) {
     return this.req<void>('POST', `/planet-works/${kind}/${id}/report`, body);
   }
+  planetTrip(planet: Parameters<Api['planetTrip']>[0]) {
+    return this.req<Awaited<ReturnType<Api['planetTrip']>>>('GET', `/planet-home/${planet}/trip`);
+  }
   planetHome(planet: Parameters<Api['planetHome']>[0]) {
     return this.req<Awaited<ReturnType<Api['planetHome']>>>('GET', `/planet-home/${planet}`);
   }

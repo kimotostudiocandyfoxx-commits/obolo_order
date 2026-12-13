@@ -63,6 +63,8 @@ import { EmptyState } from './stage/EmptyState';
 import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, filmPill, lessMotion, LoopSky } from './MarsFilm';
 import { depthOf, FILM_TRAFFIC, heroPace, HERO_SCALE, isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, MARS_UFO3D, mixGrade, trafficTurn, ufo3dOn, UFO3D_FIT, UFO3D_TINTS, type LoopGrade } from '@/lib/player/marsFilm';
 import { loadUfoSprite, type UfoSprite } from './ufo3dSprite';
+import { PlanetTrip } from './trip/PlanetTrip';
+import { TRIP_PLANETS } from '@/lib/player/trip';
 
 /**
  * Mars's ショー (client 2026-12-07) — opened from 〔ショー〕 by マイシアター on the Mars home and inside your own theater:
@@ -488,7 +490,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
 
   // client 2026-12-08: Bati over the show — what it can do here; the show waits while the member talks to him
   const held = useShowHeld();
-  const label = phase === 'pick' ? 'ショー' : phase === 'drive' ? '空のドライブインシアター' : 'UFOチェイス';
+  const label = phase === 'pick' ? 'ショー' : phase === 'drive' ? '空のドライブインシアター' : film ? '火星の旅' : 'UFOチェイス';
   useShowBati(mounted && !theater ? { group: 'mars-show', planet: 'mars', mode: phase, label, kind: phase === 'chase' ? 'play' : 'watch', close: leave, beat: (m) => void beat.current?.swap(m), batiLift: phase === 'drive' ? '46vh' : 96 } : null);
   // client 2026-12-08 (ホームの設計): from the seat / the vehicle the chosen mode starts at once (the tap that started it
   // already unlocked the media: armShowStart); before the first paint, so the picker never shows
@@ -507,18 +509,22 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
       {createPortal(
         <div
           className="fixed inset-0 z-[1002] overflow-hidden bg-[#08030f] text-white select-none"
-          style={{ fontFamily: MAGIC_ROUND, touchAction: 'none', visibility: paused ? 'hidden' : undefined }}
+          style={{ fontFamily: MAGIC_ROUND, touchAction: 'none', visibility: paused ? 'hidden' : undefined, ...(film ? { overflow: 'clip' } : {}) }}
           data-testid="mars-show"
           data-phase={phase}
         >
-          {phase === 'chase' && !jump.away && screen.current && beat.current && (
+          {/* client 2026-12-13: in the film mode the ride is the 旅 (three lanes, ムーフォー, 今日の収穫) — the template every planet reuses */}
+          {phase === 'chase' && film && !jump.away && (
+            <PlanetTrip key={jump.rideKey} cfg={TRIP_PLANETS.mars!} people={jump.people} ownIcon={ownRider} ownColour={ownColour} paused={paused || held || jump.busy} onTheater={openTheater} />
+          )}
+          {phase === 'chase' && !film && !jump.away && screen.current && beat.current && (
             <UfoChase key={jump.rideKey} film={film} carry={jump.carry} films={films} screen={screen.current} gen={gen} paused={paused || held || jump.busy} beat={beat.current} disc={ownDisc} colour={ownColour} ov={ov} tilt={tilt} onTheater={openTheater} />
           )}
           {phase === 'drive' && screen.current && beat.current && (
             <DriveIn film={film} films={films} people={people} ownId={own?.id ?? null} ownRider={ownRider} screen={screen.current} gen={gen} paused={paused || held} beat={beat.current} ov={ov} onTheater={openTheater} onLeave={leave} />
           )}
 
-          {film && phase !== 'pick' && <FilmCurtain key={phase} title={phase === 'drive' ? '空のドライブインシアター' : 'UFOチェイス'} sub={phase === 'drive' ? 'みんなの映像が、夜空に映る' : '看板をくぐって、映像の中へ'} leaving={leaving} />}
+          {film && phase !== 'pick' && <FilmCurtain key={phase} title={phase === 'drive' ? '空のドライブインシアター' : '火星の旅'} sub={phase === 'drive' ? 'みんなの映像が、夜空に映る' : 'ムーフォーが、まだ見ぬ映像を運んでくる'} leaving={leaving} />}
 
           {/* top bar */}
           {film && phase !== 'pick' ? (
@@ -526,13 +532,9 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
               <button type="button" onClick={leave} aria-label="もどる" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full outline-none focus-visible:ring-1 focus-visible:ring-white/50" style={filmGlass} data-testid="show-back">
                 <FilmIcon name="back" />
               </button>
-              {phase === 'chase' ? <FilmTitle text="UFOチェイス" /> : <span className="sr-only">空のドライブインシアター</span>}
+              {phase === 'chase' ? <FilmTitle text="火星の旅" /> : <span className="sr-only">空のドライブインシアター</span>}
               <div className="flex items-center gap-2">
-                {phase === 'chase' && isDeviceOrientation() && !hoverMouse() && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full px-3 text-[11px] tracking-[0.2em]" style={tilt ? { ...filmPill, borderColor: FILM_GOLD } : filmPill} aria-pressed={tilt} data-testid="show-tilt">
-                    {tilt ? 'かたむけ：オン' : 'かたむけ'}
-                  </button>
-                )}
+                {/* the 旅 is steered by swipe and taps: no tilt */}
                 <SfxVolumeButton />
               </div>
             </div>

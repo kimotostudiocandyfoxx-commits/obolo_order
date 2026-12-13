@@ -704,6 +704,12 @@ export class DemoApi implements Api {
     await sleep(300);
   }
 
+  /** 旅, demo: no strangers in this browser — the trip falls back to the show's own people */
+  async planetTrip(planet: HomePlanet) {
+    const u = this.s.users[this.uid()];
+    return { planet, young: seesOnlyDachi(u?.birthYear), trend: [], recommended: [], fresh: [] };
+  }
+
   /** M-R258 星のホーム, demo: Saturn's kororins through the same rules as the server (splitHome); other planets empty */
   async planetHome(planet: HomePlanet): Promise<PlanetHomeView> {
     const me = this.uid();

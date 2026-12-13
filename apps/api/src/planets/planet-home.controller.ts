@@ -30,6 +30,12 @@ export class PlanetHomeController {
     return this.homes.feed(userId, planetOf(planet));
   }
 
+  /** 旅 (client 2026-12-13): the three lanes — いま流行り / あなたにおすすめ / まだ知らない人 */
+  @Get('trip')
+  trip(@UserId() userId: string, @Param('planet') planet: string) {
+    return this.homes.trip(userId, planetOf(planet));
+  }
+
   /** 04 §3: a person's past works on this planet, for their profile (yourself, a dachi, or a 推し you may see) */
   @Get('person/:id')
   person(@UserId() userId: string, @Param('planet') planet: string, @Param('id', new ParseUUIDPipe()) id: string) {

@@ -1,7 +1,7 @@
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { describe, expect, it } from 'vitest';
 import { flyingSince, PLANET_HOMES } from '@obolo/shared';
-import { aroundWhere, farWhere, ownWhere, personWhere, PlanetHomeService, storeOf, toWork } from './planet-home.service';
+import { aroundWhere, farWhere, freshWhere, notKept, ownWhere, personWhere, PlanetHomeService, storeOf, tasteOrder, toWork, trendOrder } from './planet-home.service';
 
 const render = (q: Parameters<PgDialect['sqlToQuery']>[0]) => new PgDialect().sqlToQuery(q);
 const now = new Date('2026-11-23T12:00:00Z');
@@ -51,6 +51,31 @@ describe('星のホーム feed SQL (M-R258 / M-R257)', () => {
     for (const p of Object.keys(PLANET_HOMES) as (keyof typeof PLANET_HOMES)[]) expect(!!storeOf(p)).toBe(!!PLANET_HOMES[p].store);
     expect(render(ownWhere(storeOf('mars')!, 'me')).params).toContain('mars');
     expect(render(ownWhere(storeOf('venus')!, 'me')).sql).toContain("\"radio_shows\".\"status\" = 'public'");
+  });
+});
+
+describe('旅 SQL (client 2026-12-13)', () => {
+  const mars = storeOf('mars')!;
+  it('never a work already kept in your Bluena', () => {
+    const q = render(notKept(mars, 'me', 'planet_post'));
+    expect(q.sql).toContain('NOT EXISTS (SELECT 1 FROM bluena_saves k WHERE k.user_id = $1 AND k.kind = $2');
+    expect(q.params).toEqual(['me', 'planet_post']);
+  });
+  it('いま流行り: ☆ and keeps of the last week (a keep weighs double), then newest', () => {
+    const q = render(trendOrder(mars, 'planet_post', now));
+    expect(q.sql).toContain('FROM star_events e WHERE e.target_type = $');
+    expect(q.sql).toContain('+ 2 * (SELECT count(*) FROM bluena_saves b');
+    expect(q.params).toContainEqual(new Date(now.getTime() - 7 * 86400_000));
+  });
+  it('あなたにおすすめ: the main tags of what you kept first, then random', () => {
+    const q = render(tasteOrder(mars, 'planet_post', 'me'));
+    expect(q.sql).toContain('m.main IN (SELECT km.main FROM bluena_saves k JOIN planet_work_meta km');
+    expect(q.sql).toContain('random()');
+  });
+  it('まだ知らない人: makers you never kept from', () => {
+    const q = render(freshWhere(mars, 'me'));
+    expect(q.sql).toContain('NOT IN (SELECT km.user_id FROM bluena_saves k JOIN planet_work_meta km');
+    expect(q.params).toEqual(['me']);
   });
 });
 

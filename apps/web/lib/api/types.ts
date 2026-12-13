@@ -719,6 +719,8 @@ export interface Api {
   planetHome(planet: HomePlanet): Promise<PlanetHomeView>;
   /** 04 §3: a person's past works on a planet for their profile (yourself, a dachi, a 推し you may see) */
   planetPerson(planet: HomePlanet, id: string): Promise<PlanetPersonView>;
+  /** 旅 (client 2026-12-13): the three lanes — いま流行り / あなたにおすすめ / まだ知らない人 */
+  planetTrip(planet: HomePlanet): Promise<import('@obolo/shared').PlanetTripView>;
   /** M-R352 (D04-S007): the one who invited you — name, space look, note (null: nobody) */
   inviter(): Promise<import('@obolo/shared').InviterView | null>;
   /** client 2026-12-03: find the hands of your and your inviter's MV pose cut-outs made before (the pompoms); counts looked at */
