@@ -60,10 +60,12 @@ export function LivingPainting({ frames, segMs = 9000, travel = 0.55, paused = f
   const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    const c = cv.current;
-    if (!c) return;
-    const gl = c.getContext('webgl', { antialias: false, premultipliedAlpha: false, preserveDrawingBuffer: true });
-    if (!gl) return setFallback(true);
+    const cvs = cv.current;
+    if (!cvs) return;
+    const ctx = cvs.getContext('webgl', { antialias: false, premultipliedAlpha: false });
+    if (!ctx) return setFallback(true);
+    const c: HTMLCanvasElement = cvs;
+    const gl: WebGLRenderingContext = ctx;
     const sh = (type: number, src: string) => {
       const s = gl.createShader(type)!;
       gl.shaderSource(s, src);
@@ -126,7 +128,7 @@ export function LivingPainting({ frames, segMs = 9000, travel = 0.55, paused = f
         if (!dead && !loaded.length) setFallback(true);
       }
     })();
-    const draw = (now: number) => {
+    function draw(now: number) {
       if (dead) return;
       const st = state.current;
       if (pausedRef.current) {
@@ -166,7 +168,7 @@ export function LivingPainting({ frames, segMs = 9000, travel = 0.55, paused = f
         setSweep((n) => n + 1);
       }
       raf = requestAnimationFrame(draw);
-    };
+    }
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
