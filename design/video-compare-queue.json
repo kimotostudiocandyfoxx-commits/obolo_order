@@ -1,6 +1,6 @@
 {
- "note": "依頼主 2026-12-13：火星の旅コース1章（0〜30秒）を Seedance 2.5 で1回で。くぎの絵5枚を見本の絵（@Image1〜5）として順番に通る。音なし、720×1280。",
- "maxYen": 1100,
+ "note": "依頼主 2026-12-13：コースの切れ目（ディゾルブ）をなくす試し B。最初の1枚だけ＋時間ごとの文章で、1本の飛行として12秒。",
+ "maxYen": 450,
  "strict": true,
  "search": [
   "seedance"
@@ -8,26 +8,13 @@
  "depth": [],
  "items": [
   {
-   "id": "course-ch1",
+   "id": "cont-b-text12",
    "model": "bytedance:seedance@2.5",
-   "refImages": [
-    "design/style-ac/trip/course/v-w0-farm.jpg",
-    "design/style-ac/trip/course/v-w1-dunes.jpg",
-    "design/style-ac/trip/course/v-w2-canyon.jpg",
-    "design/style-ac/trip/course/v-w3-ruins.jpg",
-    "design/style-ac/trip/course/v-w4-oasis.jpg"
-   ],
-   "duration": 30,
-   "width": 720,
-   "height": 1280,
-   "estUsd": 7.0,
-   "extra": {
-    "settings": {
-     "audio": false,
-     "operation": "reference"
-    }
-   },
-   "prompt": "Using @Image1 through @Image5 in order as keyframes of ONE continuous 30-second single-take forward flight over Mars. @Image1 is the exact first frame. @Image5 is the exact last frame. 0 s: start exactly on @Image1, dawn over the Martian countryside, flying low straight along the shining canal between terraced fields and glass greenhouse domes. About 7 s: the farmland gives way to a sea of golden sand dunes with half-buried colossal pillars and a broken stone arch, as in @Image2. About 15 s: the dunes rise into the mouth of a deep red canyon; fly straight down its centre under stone bridges, past waterfalls and cliff-top towers, as in @Image3. About 22 s: the canyon opens onto mesas crowned with ancient temple ruins and arched bridges, as in @Image4. 30 s: glide out low over a mirror-calm oasis lake blazing with sunset, the spires of the future city on the horizon, ending exactly on @Image5. Camera: one smooth forward dolly at the same constant speed for the whole 30 seconds, steady and level, horizon at the same height, only gentle drifts, never speeding up or slowing down. Style: every frame keeps the exact painting of the keyframes, a hand-painted anime-film background with bold, clearly visible diagonal palette-knife and brush strokes on every surface, warm molten gold light against deep cobalt and violet shadows, glittering painted highlights; it must look like a moving painting, never smooth CGI. Avoid: cuts, scene jumps, teleporting, morphing or melting shapes, style drift toward smooth 3D or photoreal, blur, people, characters, animals, vehicles, aircraft, UFOs, text, letters, logos."
+   "first": "design/style-ac/trip/course/v-w0-farm.jpg",
+   "duration": 12,
+   "resolution": "720p",
+   "estUsd": 2.9,
+   "prompt": "One continuous single-take forward flight low over Mars at dawn, starting exactly on this picture. The camera flies straight ahead toward the rising sun at one steady constant speed for all 12 seconds, level, horizon fixed at the same height, never slowing down, never stopping, still moving at full speed on the very last frame. 0 to 4 seconds: fly along the shining canal between terraced crimson fields and glass greenhouse domes, which pass under and beside the camera. 4 to 8 seconds: the fields end and the camera flies on, physically crossing over a sea of golden sand dunes with half-buried colossal stone pillars and a broken stone arch sliding past on both sides. 8 to 12 seconds: the dark mouth of a deep red canyon that was on the horizon grows closer and closer, and the camera flies straight into it between towering red cliffs. Keep the painting exactly as it is painted: the same bold diagonal oil-paint and palette-knife brush strokes on every surface, warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI, never photoreal, never blurry. One single unbroken shot: no cuts, no dissolves, no crossfades, no fades, no scene changes, no morphing, no teleporting. No people, no characters, no vehicles in view, no text."
   }
  ]
 }
