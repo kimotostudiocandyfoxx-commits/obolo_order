@@ -1,0 +1,22 @@
+{
+ "note": "依頼主 2026-12-13：海王星の大きなシャボン玉もコードで動かす → 1回目のマスク編集で大きな泡が残ったので、大きな泡だけもう一度消す（白い円の中だけ描き直し）",
+ "dir": "../../../design/style-ac/homefx3/out",
+ "png": true,
+ "always": "",
+ "maxYen": 20,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "neptune-clean2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024, "h": 1536, "size": [1024, 1536],
+   "always": false,
+   "quality": "high",
+   "refs": ["design/style-ac/homefx3/neptune2-src.png"],
+   "mask": "design/style-ac/homefx3/neptune2-mask.png",
+   "prompt": "The image is a painted anime-film background: an underwater palace on Neptune with bright sun rays streaming down from the surface at the top, castle towers on the right and jellyfish. In the masked circle in the upper middle there is a LARGE transparent soap bubble: REMOVE IT COMPLETELY. Paint only what is behind it: the deep blue water with the bright slanted sun rays fanning down from the glowing surface, a few tiny specks, with the same bold painterly brush strokes, colours and light as around it. There must be NO sphere, NO bubble, NO circle, NO ring, NO round outline and NO reflection left anywhere in the masked area. Everything outside the masked area stays exactly the same. No text, no people."
+  }
+ ]
+}
