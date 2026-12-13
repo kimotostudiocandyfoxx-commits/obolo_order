@@ -1,18 +1,22 @@
-# UI art — 2026-12-13T06:01:07.948Z
+# UI art — 2026-12-13T06:14:27.943Z
 
-bytedance:seedream@5.0-pro, openai:gpt-image@2.5-sunburst, bytedance:seedream@5.0-flash / 12枚 / 約60円
+bytedance:seedream@5.0-flash, bytedance:seedream@5.0-pro / 18枚 / 約87円
 
-**1枚の費用が見込みより高いので止めました（平均 約10.6円 / 見込み 約8円）**
-
-- ⏹ swap/c01-f-p1-tight: 止めたので次回
-- ⏹ swap/c03-f-p3-tight: 止めたので次回
-- ⏹ swap/c05-f-p1-tight: 止めたので次回
-- ⏹ swap/c07-f-p3-tight: 止めたので次回
-- ⏹ swap/c09-f-p5-tight: 止めたので次回
-- ⏹ swap/c16-f-p5-tight: 止めたので次回
-- ✅ canon/p1-gpt (42.7s, 約11.8円)
-- ✅ canon/p1-sdpro (127.6s, 約8.2円)
-- ✅ canon/p3-gpt (41.6s, 約11.8円)
-- ✅ canon/p3-sdpro (84.9s, 約8.2円)
-- ✅ canon/p5-gpt (43.4s, 約11.8円)
-- ✅ canon/p5-sdpro (36.3s, 約8.2円)
+- ✅ swap/c01-f-p1-canon (20.1s, 約2.9円)
+- ✅ swap/c01-f-p1-canonpro (39.1s, 約8.7円)
+- ✅ swap/c01-f-p1-tight (17.8s, 約2.9円)
+- ✅ swap/c03-f-p3-canon (16.8s, 約2.9円)
+- ✅ swap/c03-f-p3-canonpro (40.7s, 約8.7円)
+- ✅ swap/c03-f-p3-tight (16.3s, 約2.9円)
+- ✅ swap/c05-f-p1-canon (23.2s, 約2.9円)
+- ✅ swap/c05-f-p1-canonpro (35.8s, 約8.7円)
+- ✅ swap/c05-f-p1-tight (18.4s, 約2.9円)
+- ✅ swap/c07-f-p3-canon (20.7s, 約2.9円)
+- ✅ swap/c07-f-p3-canonpro (45.5s, 約8.7円)
+- ✅ swap/c07-f-p3-tight (17.0s, 約2.9円)
+- ✅ swap/c09-f-p5-canon (20.7s, 約2.9円)
+- ✅ swap/c09-f-p5-canonpro (38.1s, 約8.7円)
+- ✅ swap/c09-f-p5-tight (16.5s, 約2.9円)
+- ✅ swap/c16-f-p5-canon (18.6s, 約2.9円)
+- ✅ swap/c16-f-p5-canonpro (41.0s, 約8.7円)
+- ✅ swap/c16-f-p5-tight (25.0s, 約2.9円)
