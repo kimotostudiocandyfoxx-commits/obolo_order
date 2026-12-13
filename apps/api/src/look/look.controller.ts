@@ -1,10 +1,11 @@
-import { Body, Controller, Delete, Get, Headers, HttpCode, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Inject, Optional, Post, Req, Res, UseGuards } from '@nestjs/common';
 import { timingSafeEqual } from 'node:crypto';
-import { HalfBati2Body, HalfBati2NameBody, HalfBati2PickBody, BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookGachaBody, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody } from '@obolo/shared';
+import { HalfBati2Body, HalfBati2NameBody, HalfBati2PickBody, BatiForgetBody, BatiMemoryBody, BatiRoleBody, BatiEggBody, BatiIdBody, BatiPickBody, BatiNameBody, BatiNewHatchBody, BatiSpeechBody, BatiRestyleBody, BatiRestyleChooseBody, ChooseLookBody, LookBaseBody, LookGachaBody, LookRestoreBody, LookStepBody, LookWhoBody, ChoosePuniPicBody, NeoLookBody, PuniPicBody, RefineLookBody, StickerArtBody, P7WearBody } from '@obolo/shared';
 import type { Request, Response } from 'express';
 import { AuthGuard, UserId } from '../auth/auth.guard';
 import { rateLimit } from '../common/rate-limit';
 import { parseBody } from '../common/validate';
+import { apiError } from '../common/errors';
 import { AppConfig, CONFIG } from '../config';
 import type { KvStore } from '../infra/kv';
 import { KV } from '../infra/tokens';
@@ -12,6 +13,7 @@ import { lookEndpointGone } from './lock';
 import { LookService } from './look.service';
 import { BatiMemoryService } from './memory.service';
 import { LookStepsService } from './steps.service';
+import { Persona7Service } from './persona7.service';
 
 const origin = (req: Request) => `${req.protocol}://${req.get('host')}`;
 
@@ -24,6 +26,8 @@ export class LookController {
     private readonly steps: LookStepsService,
     @Inject(KV) private readonly kv: KvStore,
     @Inject(CONFIG) private readonly cfg: AppConfig,
+    /** client 2026-12-13: persona v7 */
+    @Optional() private readonly p7?: Persona7Service,
   ) {}
 
   /** The operator's admin token lifts the try limits (for testing the generation). */
@@ -112,6 +116,35 @@ export class LookController {
       clearInterval(beat);
       res.end();
     }
+  }
+
+  /** client 2026-12-13 (persona v7): the personas made so far and the one worn */
+  @Get('look/p7')
+  p7Made(@UserId() userId: string) {
+    if (!this.p7) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not here');
+    return this.p7.made(userId);
+  }
+
+  /**
+   * client 2026-12-13 (persona v7) 決定 / a later free switch: the persona dressed (accent, face item painted in once,
+   * the flying pose), made the member's look (the round's base, decided), its AC persona record written
+   */
+  @Post('look/p7/wear')
+  @HttpCode(200)
+  async p7Wear(@UserId() userId: string, @Body() body: unknown, @Req() req: Request, @Headers('x-admin-token') token?: string) {
+    const b = parseBody(P7WearBody, body);
+    if (!this.p7) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not here');
+    await rateLimit(this.kv, `look-p7:${userId}`, 6, 60);
+    const rec = await this.p7.record(userId);
+    const bodyId = b.body ?? Object.entries(rec?.ids ?? {}).find(([, id]) => id === b.id)?.[0];
+    if (!bodyId) throw apiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'That persona is not made');
+    const photo = b.photo ? { data: Buffer.from(b.photo.data, 'base64'), mime: b.photo.mime } : null;
+    const worn = await this.p7.wear(userId, origin(req), { body: bodyId, accent: b.accent, face: b.face ?? null, photo });
+    await this.steps.base(userId, worn.stand.id);
+    const fixed = await this.steps.fix(userId, 'self', origin(req), this.admin(token));
+    await this.p7.recordAc(userId, worn, bodyId);
+    const v = (p: { url: string; aspect: number; palm: [number, number] }) => ({ src: p.url, aspect: p.aspect, palm: p.palm });
+    return { ...worn, me: { ...fixed.me, acPersona: { stand: v(worn.stand), fly: worn.fly ? v(worn.fly) : null } } };
   }
 
   @Post('look/steps/base')

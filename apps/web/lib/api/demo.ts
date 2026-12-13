@@ -225,6 +225,7 @@ import { chatStyleDefaultHere } from '@/lib/talk/chatStyle';
 import { findOrderPass, VIDEO_DEFAULTS, type MvProjectView, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import { POUCH_WORDS, WORK_PRICE_JPY } from '@obolo/shared';
+import { p7Accent, p7BodiesOf, p7DefaultSet, p7Recolour, p7PreviewOf, P7_SWITCH_KEY, isCosmosAfter, type P7Set, type P7WearBody, type P7WearResult } from '@obolo/shared';
 import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
 import { afterLearning, canLearnHalf, halfState } from '@obolo/shared';
 import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
@@ -2367,6 +2368,9 @@ export class DemoApi implements Api {
   async testerBatiAc(_on: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
+  async testerPersona7(_on: boolean): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
   async testerAcPersona(_on: boolean, _again?: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
@@ -2484,7 +2488,7 @@ export class DemoApi implements Api {
     this.lookCache.push(...c);
     return { candidates: c, triesLeft: u.journeyDay < JOURNEY_DONE ? Math.max(0, 8 - Number(localStorage.getItem(`obolo.look.tries.${u.id}`) ?? 0)) : 99, refinesLeft: this.refinesLeft() };
   }
-  private lookCache: { id: string; url: string }[] = [];
+  private lookCache: { id: string; url: string; archetype?: string }[] = [];
 
   /** the day's key for Bati's room (like the API: a per-day counter, free on the first journey) */
   private roomKey(what: string) {
@@ -3488,8 +3492,65 @@ export class DemoApi implements Api {
    */
   /** the demo paints v2 (pictures made in advance); `?lookGen=v3` shows the v3 screen (the animal picker) */
   async lookGachaGen(): Promise<{ gen: LookGen }> {
-    const v3 = typeof location !== 'undefined' && new URLSearchParams(location.search).get('lookGen') === 'v3';
-    return { gen: v3 ? 'v3' : 'v2' };
+    const q = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('lookGen') : null;
+    // client 2026-12-13: persona v7 (`?lookGen=p7`, 〔コスモス後〕 or the tester's own switch)
+    const story = this.s.users[this.uid()]?.story ?? {};
+    if (q === 'p7' || isCosmosAfter(story) || story[P7_SWITCH_KEY] === '1') return { gen: 'p7' };
+    return { gen: q === 'v3' ? 'v3' : 'v2' };
+  }
+  /**
+   * persona v7 in the demo: the 8 of the set as the lab made them for a synthetic person (public/look/p7/demo — never a
+   * member's photo), streamed at staggered times like the real ones; the set from the toggle (first: きれい系)
+   */
+  private async lookGachaP7(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]): Promise<LookGachaResult> {
+    const set: P7Set = (body.set as P7Set | undefined) ?? p7DefaultSet('fem');
+    const order = [2, 0, 5, 1, 7, 3, 6, 4];
+    const bodies = p7BodiesOf(set);
+    const candidates = bodies.map((b, i) => ({ id: uid(), url: `/look/p7/demo/${b.id}.webp`, archetype: b.id, place: i }));
+    await Promise.all(order.map((k, n) => new Promise<void>((done) => setTimeout(() => (onLook?.(candidates[k]), done()), 2600 + n * 700))));
+    this.lookCache = [...this.lookCache, ...candidates];
+    this.saveRound('self', { ...EMPTY_LOOK_STEPS });
+    return { candidates, pulls: 1, gen: 'p7', set };
+  }
+  async lookP7Wear(body: P7WearBody): Promise<P7WearResult & { me: Me }> {
+    const c = this.lookCache.find((x) => x.id === body.id) ?? this.lookCache.find((x) => x.archetype === body.body);
+    if (!c) throw new ApiError(404, 'NOT_FOUND', 'That persona is not made');
+    // the accent recoloured in the browser exactly as the server does (shared p7Recolour on the body's accent mask)
+    let url = c.url;
+    try {
+      const load = (src: string) => new Promise<HTMLImageElement>((ok, no) => {
+        const i = new Image();
+        i.onload = () => ok(i);
+        i.onerror = no;
+        i.src = src;
+      });
+      const [img, mask] = await Promise.all([load(c.url), load(p7PreviewOf(c.archetype ?? "").accent)]);
+      const cv = document.createElement('canvas');
+      cv.width = mask.width;
+      cv.height = mask.height;
+      const g = cv.getContext('2d')!;
+      g.drawImage(mask, 0, 0);
+      const m = g.getImageData(0, 0, cv.width, cv.height).data;
+      const a = new Uint8Array(cv.width * cv.height);
+      for (let i = 0; i < a.length; i++) a[i] = m[i * 4 + 3];
+      g.clearRect(0, 0, cv.width, cv.height);
+      g.drawImage(img, 0, 0, cv.width, cv.height);
+      const px = g.getImageData(0, 0, cv.width, cv.height);
+      p7Recolour(px.data, a, p7Accent(body.accent));
+      g.putImageData(px, 0, 0);
+      url = cv.toDataURL('image/webp', 0.9);
+    } catch {
+      // the picture as made
+    }
+    const worn = { id: uid(), url, archetype: c.archetype ?? "" };
+    this.lookCache = [...this.lookCache, worn];
+    await this.lookStepBase(worn.id);
+    const r = await this.lookStepFix('self');
+    const stand = { id: worn.id, url, aspect: 2 / 3, palm: [0.72, 0.42] as [number, number] };
+    return { stand, fly: null, me: r.me };
+  }
+  async lookP7Made() {
+    return { set: null, made: [], wear: null };
   }
   async lookGachaPreset(archetype: string): Promise<LookGachaCandidate> {
     const c = { id: uid(), url: `/look/gacha/demo/${archetype}.webp`, archetype };
@@ -3498,6 +3559,7 @@ export class DemoApi implements Api {
   }
   async lookGacha(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]): Promise<LookGachaResult> {
     demoUnlocked(this.s.users[this.uid()]);
+    if (body.photo && (await this.lookGachaGen()).gen === 'p7') return this.lookGachaP7(body, onLook);
     const wish = (body.wish ?? '').trim();
     if (wish && !body.photo) {
       const why = ownLookWishCategory(wish);

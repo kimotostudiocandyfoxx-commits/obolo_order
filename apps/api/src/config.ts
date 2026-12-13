@@ -109,6 +109,14 @@ const Env = z.object({
    */
   AC_PERSONA: z.enum(['off', 'on']).default('off'),
   /**
+   * Client 2026-12-13 (persona v7, shared persona7.ts): the Day 2 profile step makes the member's 8 personas from their
+   * face on our painted bodies — off for members until the client's OK; on in 〔コスモス後〕 and for a tester's own
+   * 〔新しいペルソナ〕 (POST /me/tester/persona7) whatever this says.
+   */
+  PERSONA7: z.enum(['off', 'on']).default('off'),
+  /** persona v7's face-likeness model (SFace ONNX; a URL or an absolute path), empty = OpenCV Zoo's */
+  P7_SFACE_URL: z.string().optional(),
+  /**
    * Client 2026-12-13 (design/pouch/DESIGN.md): the ポーチ and the 8-yen market — off until the client's OK (and the lawyer
    * / tax checks); a tester can turn it on for their own account (POST /me/tester/pouch). POUCH_FEE_BPS: OBOLO's share of
    * a sale — client 2026-12-13: 0, the maker gets all 8 yen.

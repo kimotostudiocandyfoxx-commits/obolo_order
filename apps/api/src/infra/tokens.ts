@@ -29,6 +29,10 @@ export const MERCURY_SHIP_IMAGES = Symbol('MERCURY_SHIP_IMAGES');
 export const MARS_RIDER_IMAGES = Symbol('MARS_RIDER_IMAGES');
 /** client 2026-12-12 (AC art, step 3): the members' AC personas (shared AC_PERSONA_MODEL), behind AC_PERSONA */
 export const AC_PERSONA_IMAGES = Symbol('AC_PERSONA_IMAGES');
+/** client 2026-12-13 (persona v7): the member's painted heads (GPT high), the head swaps and the face items (Seedream pro) */
+export const P7_HEAD_IMAGES = Symbol('P7_HEAD_IMAGES');
+export const P7_SWAP_IMAGES = Symbol('P7_SWAP_IMAGES');
+export const P7_FACE_IMAGES = Symbol('P7_FACE_IMAGES');
 /** Bati's conversation: Claude Haiku 5.5 when its key is set, else the same chain as LLM */
 export const BUDDY_LLM = Symbol('BUDDY_LLM');
 /** client 2026-11-25: a book's chapters (NOVEL_MODEL) and a game's code (GAME_MODEL), each its own provider chain */

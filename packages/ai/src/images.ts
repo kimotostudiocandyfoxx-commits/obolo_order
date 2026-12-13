@@ -83,7 +83,7 @@ export type PictureSize = number | readonly [number, number];
 const dims = (size: PictureSize): [number, number] => (typeof size === 'number' ? [size, size] : [size[0], size[1]]);
 
 /** the Runware task of one picture on `model` (R17: any AIR id; includeCost always) */
-export function runwareImageTask(model: string, taskUUID: string, prompt: string, size: PictureSize, refs: GeneratedImage[]): Record<string, unknown> {
+export function runwareImageTask(model: string, taskUUID: string, prompt: string, size: PictureSize, refs: GeneratedImage[], quality: 'medium' | 'high' = 'medium'): Record<string, unknown> {
   const [width, height] = dims(size);
   const uri = (r: GeneratedImage) => `data:${r.mime};base64,${r.data.toString('base64')}`;
   const how = runwareRefMode(model);
@@ -105,7 +105,7 @@ export function runwareImageTask(model: string, taskUUID: string, prompt: string
     ...(sdxl ? { negativePrompt: SDXL_NEGATIVE, steps: 28, CFGScale: 5 } : {}),
     // OpenAI's GPT-Image models on Runware (client 2026-12-06: Mars / Mercury on GPT-Image-2.5 Sunburst, medium) take
     // their references under `inputs` (never an empty list: refused) and a quality tier
-    ...(openai ? { inputs: refs.length ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}, settings: { quality: 'medium' } } : {}),
+    ...(openai ? { inputs: refs.length ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}, settings: { quality } } : {}),
     ...(google && refs.length ? { inputs: { referenceImages: refs.slice(0, how.max).map(uri) } } : {}),
     ...(refs.length && how.mode === 'refs' && !openai && !google ? { referenceImages: refs.slice(0, how.max).map(uri) } : {}),
     ...(refs.length && how.mode === 'ip' ? { ipAdapters: [{ model: IP_ADAPTER, guideImage: uri(refs[0]), weight: 0.6 }] } : {}),
@@ -130,6 +130,8 @@ export class RunwareImageProvider implements ImageProvider {
     /** one picture's whole wait (2026-10-29: a look waited minutes and the screen sat on 「水盤が描いている」) */
     private readonly timeoutMs = 115_000,
     readonly model: string = SEEDREAM_MODEL,
+    /** OpenAI's GPT-Image tier (client 2026-12-13: the persona v7 canonical heads are painted 'high') */
+    private readonly quality: 'medium' | 'high' = 'medium',
   ) {
     this.name = model === SEEDREAM_MODEL ? 'seedream' : `runware:${model}`;
   }
@@ -179,7 +181,7 @@ export class RunwareImageProvider implements ImageProvider {
     const res = await fetch('https://api.runware.ai/v1', {
       method: 'POST',
       headers: { 'content-type': 'application/json', authorization: `Bearer ${this.apiKey}` },
-      body: JSON.stringify([runwareImageTask(this.model, taskUUID, prompt, this.side, refs)]),
+      body: JSON.stringify([runwareImageTask(this.model, taskUUID, prompt, this.side, refs, this.quality)]),
       signal: AbortSignal.timeout(this.timeoutMs),
     });
     const j = (await res.json().catch(() => ({}))) as { data?: { imageURL?: string; status?: string; cost?: number }[]; errors?: unknown[] };
@@ -273,9 +275,9 @@ export function createLookImageProvider(cfg: { runwareKey?: string; geminiApiKey
  * R17: the painter of one picture use from its config — a Gemini image model (gemini-…) on the Gemini key, anything else
  * a Runware AIR id on the Runware key. A Runware model without the Runware key falls back to Gemini (then the mock).
  */
-export function createPictureProvider(model: string, keys: { runwareKey?: string; geminiApiKey?: string }, size: PictureSize = 1024): ImageProvider {
+export function createPictureProvider(model: string, keys: { runwareKey?: string; geminiApiKey?: string }, size: PictureSize = 1024, quality: 'medium' | 'high' = 'medium'): ImageProvider {
   const m = model.trim();
-  if (!/^gemini/i.test(m) && keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, size, 12, 115_000, m);
+  if (!/^gemini/i.test(m) && keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, size, 12, 115_000, m, quality);
   // client 2026-12-08 (Google's prepaid credit ran out): a Gemini image model is painted by Gemini's image model on
   // Runware (Nano Banana), Google's own only without a Runware key
   if (keys.runwareKey) return new RunwareImageProvider(keys.runwareKey, size, 12, 115_000, runwareGeminiModelFor(m));
