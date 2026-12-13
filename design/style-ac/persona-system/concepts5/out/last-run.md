@@ -1,13 +1,8 @@
-# UI art — 2026-12-13T06:29:39.610Z
+# UI art — 2026-12-13T06:42:57.939Z
 
-openai:gpt-image@2.5-sunburst, bytedance:seedream@5.0-pro / 9枚 / 約96円
+bytedance:seedream@5.0-pro / 4枚 / 約35円
 
-- ✅ canon/p2-gpt (43.9s, 約11.7円)
-- ✅ canon/p4-gpt (41.2s, 約11.7円)
-- ✅ canon/p7-gpt (101.8s, 約11.7円)
-- ✅ swap/c01-f-p1-canonpro2 (42.3s, 約8.7円)
-- ✅ swap/c01-f-p1-canonpro3 (39.8s, 約8.7円)
-- ✅ swap/c01-f-p1-gptedit (37.0s, 約13.1円)
-- ✅ swap/c05-f-p1-canonpro2 (40.9s, 約8.7円)
-- ✅ swap/c05-f-p1-canonpro3 (39.9s, 約8.7円)
-- ✅ swap/c05-f-p1-gptedit (39.8s, 約13.1円)
+- ✅ swap/c04-m-p2-canonpro (52.2s, 約8.7円)
+- ✅ swap/c07-f-p7-canonpro (54.6s, 約8.7円)
+- ✅ swap/c16-f-p7-canonpro (46.0s, 約8.7円)
+- ✅ swap/c18-m-p4-canonpro (51.9s, 約8.7円)
