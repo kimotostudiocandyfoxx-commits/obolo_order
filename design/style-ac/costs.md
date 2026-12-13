@@ -1795,4 +1795,5 @@
 | 2026-12-13T12:48 | before/c03-q10 | 約2.2円 |
 | 2026-12-13T12:48 | after/c03-q4 | 約2.2円 |
 | 2026-12-13T12:49 | before/c03-q4 | 約2.2円 |
+| 2026-12-13T13:05 | before/p6-man-50s | 約2.2円 |
 | 2026-12-13T13:02 | Mars course portrait run (8 × Seedance 2.5 720p 7 s + the edit test 4 s; the run crashed — 2 clips kept, the rest paid and lost; estimate) | 約2,140円 |
