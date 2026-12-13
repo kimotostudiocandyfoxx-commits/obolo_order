@@ -83,7 +83,27 @@ export const BRUSH_MAX = 420;
 export const easeOut = (t: number) => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
 
 /** the mood presets (client 2026-12-13), named so any screen can ask for one: field.preset('magic.cast', x, y) */
-export const BRUSH_PRESETS = ['mystic.aura', 'mystic.veil', 'magic.cast', 'magic.trail', 'divine.descend', 'divine.halo'] as const;
+export const BRUSH_PRESETS = [
+  'mystic.aura',
+  'mystic.veil',
+  'magic.cast',
+  'magic.trail',
+  'divine.descend',
+  'divine.halo',
+  // the world's moving elements in the brush touch (client 2026-12-13): each call is one beat — a scene repeats it
+  'water.fall',
+  'water.ripple',
+  'fire.flame',
+  'ember.rise',
+  'sky.cloud',
+  'star.sparkle',
+  'light.ray',
+  'light.arc',
+  'mist.veil',
+  'weather.rain',
+  'weather.snow',
+  'aurora.ribbon',
+] as const;
 export type BrushPreset = (typeof BRUSH_PRESETS)[number];
 
 /** a small seeded random (mulberry32): the same seed gives the same scatter */
@@ -397,6 +417,75 @@ export class BrushField {
     if (name === 'magic.trail') return this.magicTrail(x, y, size);
     if (name === 'divine.descend') return this.divineDescend(x, y, size);
     if (name === 'divine.halo') return this.divineHalo(x, y, size);
+    return this.element(name, x, y, size);
+  }
+
+  /**
+   * client 2026-12-13 (ホームの動く部分も筆のエフェクトで): the world's moving elements drawn in the brush touch, one beat per
+   * call (a scene repeats them on its own rhythm). `size` is the element's rough length in CSS px. A kind whose sprites
+   * are not packed yet borrows the nearest existing stroke (water → thin, flame → feather…), so a screen never goes blank.
+   */
+  element(name: BrushPreset, x: number, y: number, size = 120) {
+    const P = this.palette;
+    const still = this.reduced;
+    const add = (kinds: BrushKind[], o: Partial<Omit<BrushParticle, 'age' | 'frame'>> & { colour: string }) => {
+      const f = this.pick(...kinds);
+      if (!f) return;
+      this.add({ ...this.base(f, o.colour), ...o, vx: still ? 0 : (o.vx ?? 0), vy: still ? 0 : (o.vy ?? 0), vr: still ? 0 : (o.vr ?? 0), twinkle: still ? 0 : (o.twinkle ?? 0) });
+    };
+    if (name === 'water.fall') {
+      // a few falling streaks down the fall, quicker at the foot, and a puff of spray where it lands
+      for (let i = 0; i < 3; i++)
+        add(['water', 'thin', 'trail'], { colour: i % 2 ? P.light : P.glow, x: x + this.r(-0.06, 0.06) * size, y: y + this.r(0, 0.5) * size, vy: size * this.r(0.55, 0.85), keep: 1.15, rot: Math.PI / 2 + this.r(-0.05, 0.05), size: size * this.r(0.18, 0.3), alpha: this.r(0.35, 0.6), fadeIn: 0.15, fadeOut: 0.35, life: this.r(0.8, 1.2), comp: 'lighter', delay: this.r(0, 0.4) });
+      add(['spray', 'mote', 'glitter'], { colour: P.glow, x: x + this.r(-0.08, 0.08) * size, y: y + size * this.r(0.92, 1), vy: -size * 0.08, vx: this.r(-0.1, 0.1) * size, size: size * this.r(0.12, 0.2), grow: 0.5, alpha: 0.35, fadeIn: 0.2, fadeOut: 0.6, life: 1.1, comp: 'lighter' });
+      return;
+    }
+    if (name === 'water.ripple')
+      return add(['ripple', 'halo'], { colour: P.light, x, y, size: size * 0.35, grow: 1.1, alpha: 0.35, fadeIn: 0.25, fadeOut: 1.2, life: 2.2, comp: 'lighter' });
+    if (name === 'fire.flame') {
+      // two licks rising off the wick and flickering, an ember now and then
+      for (let i = 0; i < 2; i++)
+        add(['flame', 'feather', 'smoke'], { colour: i ? '#ffd27a' : '#ff9a3c', x: x + this.r(-0.15, 0.15) * size, y, vy: -size * this.r(0.5, 0.8), rot: -Math.PI / 2 + this.r(-0.2, 0.2), vr: this.r(-0.6, 0.6), size: size * this.r(0.45, 0.7), grow: -0.3, alpha: this.r(0.55, 0.8), fadeIn: 0.08, fadeOut: 0.3, life: this.r(0.45, 0.7), comp: 'lighter', twinkle: 6, delay: i * 0.12 });
+      if (this.rnd() < 0.35) this.element('ember.rise', x, y, size);
+      return;
+    }
+    if (name === 'ember.rise')
+      return add(['ember', 'glitter', 'mote'], { colour: '#ffb45a', x: x + this.r(-0.2, 0.2) * size, y, vx: this.r(-0.3, 0.3) * size, vy: -size * this.r(1.2, 2), size: this.r(4, 8), alpha: 0.9, fadeIn: 0.1, fadeOut: 0.6, life: this.r(1, 1.8), comp: 'lighter', twinkle: 4 });
+    if (name === 'sky.cloud')
+      return add(['cloud', 'smoke', 'dry'], { colour: P.light, x, y, vx: size * this.r(0.04, 0.08), rot: this.r(-0.08, 0.08), size: size * this.r(0.8, 1.3), alpha: this.r(0.12, 0.22), fadeIn: 3, fadeOut: 4, life: this.r(12, 18), keep: 1 });
+    if (name === 'star.sparkle')
+      return add(['sparkle', 'star', 'glitter'], { colour: this.rnd() < 0.3 ? P.accent : P.glow, x, y, size: this.r(0.08, 0.16) * size, alpha: 0.9, fadeIn: 0.4, fadeOut: 0.8, life: this.r(1.6, 2.6), comp: 'lighter', twinkle: this.r(1.2, 2.4), vr: 0.2 });
+    if (name === 'light.ray') {
+      for (let i = 0; i < 3; i++)
+        add(['ray', 'thin'], { colour: P.glow, x, y, rot: Math.PI / 2 + (i - 1) * 0.18 + this.r(-0.05, 0.05), size: size * this.r(0.8, 1.1), alpha: this.r(0.1, 0.18), fadeIn: 2, fadeOut: 2.5, life: this.r(6, 8), comp: 'lighter', anchor: 1, delay: i * 0.6 });
+      return;
+    }
+    if (name === 'light.arc') {
+      // a slow, faint light stroke bowed across the sky from (x, y), `size` px wide — thin strokes laid along a gentle arc
+      const bow = size * 0.14;
+      const n = Math.max(6, Math.round(size / 45));
+      this.chain(
+        (u) => ({ x: x + size * u, y: y - Math.sin(u * Math.PI) * bow, a: Math.atan2(-Math.cos(u * Math.PI) * bow * Math.PI, size) }),
+        n,
+        { kinds: ['thin', 'trail', 'mid'], colour: (i) => (i % 3 ? P.glow : P.light), size: [size / n * 1.5, size / n * 1.9], dur: 2.2, hold: 0.8, fadeOut: 1.4, alpha: 0.38, comp: 'lighter', jitter: 2, turn: 0.04 },
+      );
+      for (const k of [0.25, 0.55, 0.85]) add(['sparkle', 'star', 'glitter'], { colour: P.glow, x: x + size * k, y: y - Math.sin(k * Math.PI) * bow, size: this.r(8, 14), alpha: 0.9, fadeIn: 0.2, fadeOut: 0.7, life: 1.4, comp: 'lighter', twinkle: 3, delay: 2.2 * k });
+      return;
+    }
+    if (name === 'mist.veil')
+      return add(['veil', 'smoke', 'dry'], { colour: P.light, x, y, vx: size * this.r(-0.05, 0.05), size: size * this.r(1, 1.4), alpha: this.r(0.1, 0.18), fadeIn: 3, fadeOut: 3.5, life: this.r(10, 14) });
+    if (name === 'weather.rain') {
+      for (let i = 0; i < 6; i++)
+        add(['rain', 'thin'], { colour: P.light, x: x + this.r(-1, 1) * size, y: y + this.r(-0.3, 0.3) * size, vx: -size * 0.25, vy: size * 2.2, rot: Math.PI / 2 + 0.25, size: this.r(18, 34), alpha: 0.35, fadeIn: 0.05, fadeOut: 0.2, life: 0.7, delay: this.r(0, 0.5) });
+      return;
+    }
+    if (name === 'weather.snow') {
+      for (let i = 0; i < 4; i++)
+        add(['snow', 'mote', 'glitter'], { colour: P.glow, x: x + this.r(-1, 1) * size, y: y + this.r(-0.3, 0.3) * size, vx: this.r(-0.08, 0.08) * size, vy: size * this.r(0.15, 0.3), vr: this.r(-0.6, 0.6), size: this.r(5, 11), alpha: 0.8, fadeIn: 0.4, fadeOut: 0.8, life: this.r(4, 6), twinkle: 0.5, delay: this.r(0, 0.8) });
+      return;
+    }
+    if (name === 'aurora.ribbon')
+      return add(['aurora', 'veil', 'smoke'], { colour: this.rnd() < 0.5 ? P.accent : '#7ff3d1', x, y, vx: size * this.r(-0.02, 0.02), size: size * this.r(0.9, 1.3), alpha: this.r(0.14, 0.24), fadeIn: 4, fadeOut: 5, life: this.r(14, 20), comp: 'lighter' });
   }
 
   /** 神秘的: violet ink smoke rising round a point — each plume a column of small smoke strokes laid upward one after another

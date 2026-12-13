@@ -95,6 +95,7 @@ describe('brush field (client 2026-12-13)', () => {
 });
 
 describe('brush mood presets (client 2026-12-13)', () => {
+  // 2026-12-13: the world elements (clouds, veils, aurora) live up to ~20 s, so the run is 25 s
   const MOOD = { ...FRAMES, smoke: ['sm0'], rune: ['r0'], spiral: ['sp0'], glyph: ['gl0'], burst: ['bu0'], ray: ['ra0'], halo: ['h0'], feather: ['fe0'] };
   it('every preset paints something, lives out and is gone', async () => {
     const { BRUSH_PRESETS } = await import('./field');
@@ -105,7 +106,7 @@ describe('brush mood presets (client 2026-12-13)', () => {
       f.preset(name, 195, 400);
       if (name === 'magic.trail') f.preset(name, 260, 400);
       expect(f.particles.length, name).toBeGreaterThan(0);
-      for (let i = 0; i < 200; i++) f.step(0.05);
+      for (let i = 0; i < 500; i++) f.step(0.05);
       expect(f.particles.length, name).toBe(0);
     }
   });
@@ -266,5 +267,37 @@ describe('bristle head (client 2026-12-13 (3): never a straight cut)', () => {
     const mid = ringLanes(0.5, 7, Math.PI, 0.4);
     expect(new Set(mid.map((a) => a.toFixed(3))).size).toBeGreaterThan(4);
     ringLanes(0.5, 7, Math.PI * 2, 2).forEach((a) => expect(a).toBeCloseTo(Math.PI * 2, 5));
+  });
+});
+
+describe('brush world elements (client 2026-12-13)', () => {
+  it('each element paints with its own kind, or borrows a near stroke before its sprites are packed', async () => {
+    const { BRUSH_PRESETS } = await import('./field');
+    const els = BRUSH_PRESETS.filter((n) => !/^(mystic|magic|divine)\./.test(n));
+    expect(els).toEqual(['water.fall', 'water.ripple', 'fire.flame', 'ember.rise', 'sky.cloud', 'star.sparkle', 'light.ray', 'light.arc', 'mist.veil', 'weather.rain', 'weather.snow', 'aurora.ribbon']);
+    const own = { ...FRAMES, water: ['w0'], spray: ['s0'], flame: ['f0'], ember: ['e0'], cloud: ['c0'], sparkle: ['k0'], ray: ['r0'], veil: ['v0'], rain: ['n0'], snow: ['o0'], aurora: ['a0'], ripple: ['p0'] };
+    for (const name of els) {
+      const f = new BrushField(BRUSH_PALETTES.mars, { seed: 3 });
+      f.setFrames(own);
+      f.resize(390, 844);
+      f.preset(name, 195, 300, 120);
+      expect(f.particles.length, name).toBeGreaterThan(0);
+      // borrowing: only the old kinds packed, still something is drawn
+      const g = new BrushField(BRUSH_PALETTES.mars, { seed: 3 });
+      g.setFrames({ ...FRAMES, smoke: ['sm0'], ray: ['ra0'], halo: ['h0'], feather: ['fe0'] });
+      g.resize(390, 844);
+      g.preset(name, 195, 300, 120);
+      expect(g.particles.length, `${name} (borrowed)`).toBeGreaterThan(0);
+    }
+  });
+  it('a falling stream moves down, a flame moves up', () => {
+    const f = new BrushField(BRUSH_PALETTES.mars, { seed: 5 });
+    f.setFrames({ ...FRAMES, water: ['w0'], spray: ['s0'], flame: ['f0'], ember: ['e0'] });
+    f.preset('water.fall', 100, 100, 200);
+    expect(f.particles.filter((p) => p.frame === 'w0').every((p) => p.vy > 0)).toBe(true);
+    const g = new BrushField(BRUSH_PALETTES.mars, { seed: 5 });
+    g.setFrames({ ...FRAMES, flame: ['f0'], ember: ['e0'] });
+    g.preset('fire.flame', 100, 100, 30);
+    expect(g.particles.filter((p) => p.frame === 'f0').every((p) => p.vy < 0)).toBe(true);
   });
 });

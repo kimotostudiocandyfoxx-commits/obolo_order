@@ -25,7 +25,20 @@ export type BrushKind =
   | 'burst'
   | 'ray'
   | 'halo'
-  | 'feather';
+  | 'feather'
+  // the world's moving elements (client 2026-12-13, ホームの動く部分も筆で): water, spray, flame, cloud, rain, snow, ember,
+  // ripple, sparkle, aurora, veil
+  | 'water'
+  | 'spray'
+  | 'flame'
+  | 'cloud'
+  | 'rain'
+  | 'snow'
+  | 'ember'
+  | 'ripple'
+  | 'sparkle'
+  | 'aurora'
+  | 'veil';
 
 export interface BrushFrame {
   /** which atlas sheet */
@@ -54,7 +67,7 @@ export interface BrushAtlas {
 
 export const BRUSH_BASE = '/brush';
 
-const KINDS: BrushKind[] = ['bold', 'mid', 'thin', 'dry', 'glitter', 'mote', 'bloom', 'sweep', 'star', 'rim', 'knife', 'trail', 'smoke', 'rune', 'spiral', 'glyph', 'burst', 'ray', 'halo', 'feather'];
+const KINDS: BrushKind[] = ['bold', 'mid', 'thin', 'dry', 'glitter', 'mote', 'bloom', 'sweep', 'star', 'rim', 'knife', 'trail', 'smoke', 'rune', 'spiral', 'glyph', 'burst', 'ray', 'halo', 'feather', 'water', 'spray', 'flame', 'cloud', 'rain', 'snow', 'ember', 'ripple', 'sparkle', 'aurora', 'veil'];
 
 /** the frame names grouped by kind, each list sorted so a seed picks the same sprite every time */
 export function groupByKind(frames: Record<string, BrushFrame>): Record<BrushKind, string[]> {

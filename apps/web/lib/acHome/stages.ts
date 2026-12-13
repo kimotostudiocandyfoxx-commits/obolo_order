@@ -92,13 +92,19 @@ export type AcStage = {
    *  (camera locked, warped back onto the painting, crossfaded) shows only where motion belongs — through its soft mask
    *  (`mask`: alpha = the painting stays; scripts/home-loop/cinemagraph.py). Several per planet, one picked per visit
    *  (only that one downloads) — components/acHome/AcStageMotion.tsx. The painting is the poster and the fallback. */
-  motion?: { loops: readonly { mp4: string; webm?: string; mask: string }[] };
   /** client 2026-12-13: tiny brush motes and glints drifting over the painting (components/brush, the planet's palette) — sparse, slow, never over the UI */
   motes?: { planet: 'moon' | 'mars'; dir: number; rate: number; speed: number };
   /** client 2026-12-13 (夜空・雲がゆっくりじわっと動く): the painting's own sky drifting slowly in WebGL — a two-phase flow-map
    *  nudge of the still inside `mask` (white = sky; the planet, spires, Earth stay), `dir` radians (0 = to the right), `amp`
    *  picture pixels per cycle, `period` seconds per cycle, `twinkle` star strength — components/acHome/AcSkyDrift.tsx */
-  sky?: { mask: string; dir: number; amp: number; period: number; twinkle: number };
+  /** client 2026-12-13 (ホームの動画はやめる): the painting's own motion in one WebGL canvas (AcStageFlow) — the flow mask
+   *  (public/ac/flow/<planet>.png: R drift, G falling water, B shimmer), the drift (`dir` radians, `amp` px, `period` s,
+   *  stars `twinkle`), the falls (`amp` px, `period` s), the shimmer (`amp` px, `speed`) */
+  flow?: { mask: string; drift?: { dir: number; amp: number; period: number; twinkle: number }; fall?: { amp: number; period: number }; shimmer?: { amp: number; speed: number } };
+  /** client 2026-12-13 (ホームにも芸術的なエフェクトを): the brush scene effects over the painting (AcHomeBrush) — the
+   *  moving elements drawn in the brush touch (falling-water strokes at `falls`, flame licks at `flames`, clouds and glints
+   *  in the sky band), a slow light-stroke arc now and then, and each standing member's magic circle in their colour */
+  fx?: { falls?: readonly [number, number, number][]; flames?: readonly [number, number][]; sky?: readonly [number, number]; circles?: boolean; arcs?: boolean };
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -142,9 +148,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // temple stays clean). Client 2026-12-13: the cinemagraph remade from this still on the best of Veo 3.1 / Veo 3.1 Fast (Fast:
     // more motion, the strokes kept) — the light shafts, the sky round the Earth and the mirror floor shimmer; the pillars stay
     src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.17], live: true,
-    motion: { loops: [{ mp4: '/ac/motion/moon-2.mp4', webm: '/ac/motion/moon-2.webm', mask: '/ac/motion/moon-2-mask.png' }] },
+    flow: { mask: '/ac/flow/moon.png', drift: { dir: 0.15, amp: 18, period: 24, twinkle: 0.55 }, shimmer: { amp: 1.6, speed: 0.5 } },
+    fx: { sky: [0.02, 0.4], circles: true, arcs: true },
     motes: { planet: 'moon', dir: -Math.PI / 2 - 0.25, rate: 3, speed: 9 },
-    sky: { mask: '/ac/motion/moon-sky.png', dir: 0.15, amp: 18, period: 24, twinkle: 0.55 },
     // client 2026-12-12: the glass sits in the lancet window painted on the left wall (its light falls down to the right)
     portrait: { form: 'stained', box: { x: 0.0801, y: 0.1276, w: 0.1465, h: 0.2318 }, quad: [[0.1592, 0.1276], [0.2266, 0.1393], [0.1641, 0.3594], [0.0801, 0.3216]] },
     item: { glyph: 'crystal', glow: '#b9c8ff' }, rim: '#c8d7ff',
@@ -155,7 +161,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/saturn.webp', ...P, figures: 'kororin', focus: [1, 0.4], focusWide: [0.8, 0.15], live: true,
     depth: { hz: 0.5, near: 0.21, sky: [0.075, 0.055, 0.04] },
     // client 2026-12-12 (a cinemagraph): the pastel sky and the rings drift; the record floor, the arm and the palace stay
-    motion: { loops: [{ mp4: '/ac/motion/saturn-1.mp4', webm: '/ac/motion/saturn-1.webm', mask: '/ac/motion/saturn-1-mask.png' }] },
+    flow: { mask: '/ac/flow/saturn.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     portraitOff: true, portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
@@ -169,7 +175,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/jupiter.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.12], live: true,
     depth: { hz: 0.7, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and Jupiter, the far falls move; the great tree and its door stay
-    motion: { loops: [{ mp4: '/ac/motion/jupiter-1.mp4', webm: '/ac/motion/jupiter-1.webm', mask: '/ac/motion/jupiter-1-mask.png' }] },
+    flow: { mask: '/ac/flow/jupiter.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     portraitOff: true, portrait: { form: 'constellation', box: { x: 0.44, y: 0.112, w: 0.18, h: 0.178 } },
     item: { glyph: 'leaf', glow: '#ffd889' }, rim: '#ffd696',
     floor: T({ cx: 0.769, feet: 1.101, h: 0.58 }, { cx: 0.33, feet: 0.86, h: 0.195 }, { cx: 0.62, feet: 0.74, h: 0.095 }),
@@ -186,7 +192,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // planetFigurePrompt 'mercury' v2) with the blending, in place of the dedicated DJ ships
     src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
     // client 2026-12-12 (a cinemagraph): the aurora and the stars drift, the lights glitter on the rolling sea; the moon and the castle towns stay
-    motion: { loops: [{ mp4: '/ac/motion/mercury-1.mp4', webm: '/ac/motion/mercury-1.webm', mask: '/ac/motion/mercury-1-mask.png' }] },
+    flow: { mask: '/ac/flow/mercury.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     depth: { hz: 0.42, near: 0.2, sky: [0.07, 0.05, 0.036] },
     portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',
@@ -202,8 +208,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-13: repainted in the Mars trip's key3 touch (B, design/style-ac/homekey), same layout; the cinemagraph
     // remade from this still on Veo 3.1 (Fast came out nearly frozen): the waterfalls pour down the cliffs, the rest stays
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
-    motion: { loops: [{ mp4: '/ac/motion/mars-2.mp4', webm: '/ac/motion/mars-2.webm', mask: '/ac/motion/mars-2-mask.png' }] },
-    sky: { mask: '/ac/motion/mars-sky.png', dir: 0.35, amp: 30, period: 22, twinkle: 0.4 },
+    flow: { mask: '/ac/flow/mars.png', drift: { dir: 0.35, amp: 30, period: 22, twinkle: 0.4 }, fall: { amp: 26, period: 2.2 }, shimmer: { amp: 2.2, speed: 0.7 } },
+    fx: { falls: [[0.166, 0.354, 0.58], [0.291, 0.496, 0.635], [0.564, 0.552, 0.669]], flames: [[0.925, 0.785], [0.036, 0.6], [0.83, 0.462], [0.894, 0.452]], sky: [0.02, 0.42], arcs: true },
     depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
@@ -216,7 +222,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/venus.webp', ...P, figures: 'mini', floaters: true, focus: [0.6, 0.4], focusWide: [0.5, 0.13], live: true,
     depth: { hz: 0.64, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sunset sky and the sea of clouds drift; the palace stays
-    motion: { loops: [{ mp4: '/ac/motion/venus-1.mp4', webm: '/ac/motion/venus-1.webm', mask: '/ac/motion/venus-1-mask.png' }] },
+    flow: { mask: '/ac/flow/venus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     portraitOff: true, portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
     item: { glyph: 'spark', glow: '#ffd39a' }, rim: '#ffdca0',
     floor: T({ cx: 0.244, feet: 1.101, h: 0.568 }, { cx: 0.76, feet: 0.83, h: 0.178 }, { cx: 0.56, feet: 0.79, h: 0.08 }),
@@ -227,7 +233,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/uranus.webp', ...P, figures: 'mini', floaters: true, focus: [0.1, 0.4], focusWide: [0.2, 0.18], live: true,
     depth: { hz: 0.62, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the sky and the far waterfalls move; the big balloon, the shop and the path stay
-    motion: { loops: [{ mp4: '/ac/motion/uranus-1.mp4', webm: '/ac/motion/uranus-1.webm', mask: '/ac/motion/uranus-1-mask.png' }] },
+    flow: { mask: '/ac/flow/uranus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
@@ -239,7 +245,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     depth: { hz: 0.68, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the aurora and the stars move, the snow mist at the bottom drifts; the giant
     // book, the library and the lanterns stay still
-    motion: { loops: [{ mp4: '/ac/motion/pluto-1.mp4', webm: '/ac/motion/pluto-1.webm', mask: '/ac/motion/pluto-1-mask.png' }] },
+    flow: { mask: '/ac/flow/pluto.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     portraitOff: true, portrait: { form: 'page', box: { x: 0.399, y: 0.16, w: 0.226, h: 0.154 } },
     item: { glyph: 'star', glow: '#c9d8ff' }, rim: '#d2e1ff',
     floor: T({ cx: 0.769, feet: 1.095, h: 0.568 }, { cx: 0.3, feet: 0.8, h: 0.189 }, { cx: 0.6, feet: 0.71, h: 0.089 }),
@@ -253,7 +259,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     src: '/ac/stage/neptune.webp', ...P, figures: 'mini', floaters: true, focus: [0.5, 0.4], focusWide: [0.5, 0.2], live: true,
     depth: { hz: 0.68, near: 0.23, sky: [0.085, 0.06, 0.042] },
     // client 2026-12-12 (a cinemagraph): the light rays, the water and the bubbles sway, the seabed shimmers; the castle, the arcade hut and the submarine stay
-    motion: { loops: [{ mp4: '/ac/motion/neptune-1.mp4', webm: '/ac/motion/neptune-1.webm', mask: '/ac/motion/neptune-1-mask.png' }] },
+    flow: { mask: '/ac/flow/neptune.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     portraitOff: true, portrait: { form: 'bubble', c: [0.47, 0.17], r: 0.15 },
     item: { glyph: 'drop', glow: '#8fe6ff' }, rim: '#a8e8ff',
     floor: T({ cx: 0.244, feet: 1.095, h: 0.568 }, { cx: 0.78, feet: 0.86, h: 0.178 }, { cx: 0.36, feet: 0.8, h: 0.089 }),

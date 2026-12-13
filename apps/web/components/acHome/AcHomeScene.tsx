@@ -1,15 +1,15 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { AcStageMotion } from './AcStageMotion';
-import { AcStageMotes } from './AcStageMotes';
-import { AcSkyDrift } from './AcSkyDrift';
+import { AcHomeBrush } from './AcHomeBrush';
+import { AcStageFlow } from './AcStageFlow';
 import { AC_MAX_SHOWN, acPlan, coverOf, horizonY, movedSlot, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
 export const specialHasPersona = (members: { persona: unknown }[], most = AC_MAX_SHOWN) => !!members[Math.min(members.length, most) - 1]?.persona;
 import { palmOf, type AcPersona, type AcPose } from '@/lib/acHome/personas';
 import type { AcStage } from '@/lib/acHome/stages';
+import type { BrushPlanet } from '@/lib/brush/palette';
 import { MoonLetter } from '@/components/dachi/MoonLetter';
 import { AcItem } from './AcItem';
 import { AcLit } from './AcLit';
@@ -107,17 +107,14 @@ export function AcHomeScene({
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
       <style>{AC_CSS}</style>
-      {stage.motion?.loops.length ? (
-        <AcStageMotion stage={stage} cover={cover} W={W} H={H} />
-      ) : (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
-      )}
-      {stage.sky && <AcSkyDrift stage={stage} sky={stage.sky} pos={cover ? [cover.f[0], cover.f[1]] : [stage.focus[0], 0.4]} />}
+      {/* client 2026-12-13 (ホームの動画はやめる): the painting, then its own motion in WebGL (no video: no load jump, full detail) */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
+      {stage.flow && <AcStageFlow stage={stage} flow={stage.flow} pos={cover ? [cover.f[0], cover.f[1]] : [stage.focus[0], 0.4]} />}
       {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
       {stage.record && cover && <AcRecord stage={stage} cover={cover} W={W} H={H} />}
-      {stage.motes && W > 0 && <AcStageMotes motes={stage.motes} />}
+      {(stage.fx || stage.motes) && cover && W > 0 && <AcHomeBrush stage={stage} cover={cover} W={W} H={H} planet={brushPlanetOf(stage)} />}
       {children}
       {plan && cover &&
         shown.map((m, i) => {
@@ -126,7 +123,7 @@ export function AcHomeScene({
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
           if (stage.figures && stage.figures !== 'fullsize')
             return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} touch={touch(m.id)} tagDy={moved[m.id] ? 0 : shifts[i] ?? 0} dragging={touch.active === m.id} life={life} />;
-          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.aura} touch={touch(m.id)} />;
+          return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.aura} circle={!!stage.fx?.circles} touch={touch(m.id)} />;
         })}
       {plan && things?.(plan, W, H)}
     </div>
@@ -143,6 +140,7 @@ function AcFigure({
   rim: rimColour,
   grade,
   aura,
+  circle,
   touch,
 }: {
   slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
@@ -153,6 +151,8 @@ function AcFigure({
   rim: string;
   grade?: AcGrade;
   aura?: AcAura;
+  /** client 2026-12-13: a small magic circle in the member's own colour under their feet (the Moon) */
+  circle?: boolean;
   touch: TouchHandlers;
 }) {
   const pose: AcPose | null = m.persona ? (slot.role === 'fly' ? m.persona.fly ?? m.persona.stand : m.persona.stand) : null;
@@ -183,6 +183,7 @@ function AcFigure({
         data-tier={slot.tier}
         data-mirror={slot.mirror ? '1' : '0'}
       >
+        {circle && slot.role === 'stand' && <AcMemberCircle colour={m.dot ?? aura?.ring ?? '#f0d796'} w={w} h={h} tier={slot.tier} seed={m.id} />}
         {aura && <AcAuraFx aura={aura} slot={slot} w={w} h={h} seed={m.id} />}
         <div className="absolute inset-0" style={{ transform: slot.mirror ? 'scaleX(-1)' : undefined }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -223,6 +224,33 @@ function AcFigure({
         {m.unread && <MoonLetter size={16} label="新しい便り" />}
       </span>
     </>
+  );
+}
+
+/** the brush palette for a stage (its painting's planet) */
+const brushPlanetOf = (stage: AcStage): BrushPlanet => (/stage\/(\w+)\.webp/.exec(stage.src)?.[1] ?? 'moon') as BrushPlanet;
+
+/**
+ * Client 2026-12-13 (月のホームのユーザーの下にイメージカラーの錬成陣): Bati's painted magic circle, tinted to the member's
+ * colour and laid flat under their feet (seen at a slant), turning slowly and breathing — faint, so the figure stays the
+ * hero. The painted circle is a mask; the colour shows through it (no per-frame filter). Reduced motion: still.
+ */
+function AcMemberCircle({ colour, w, h, tier, seed }: { colour: string; w: number; h: number; tier: number; seed: string }) {
+  let n = 0;
+  for (const c of seed) n = (n * 31 + c.charCodeAt(0)) >>> 0;
+  const size = w * [1.25, 1.15, 1.05][tier];
+  const mask = 'url(/bati/magic-circle.webp)';
+  return (
+    <span aria-hidden className="pointer-events-none absolute block" style={{ left: (w - size) / 2, top: h - size * 0.17, width: size, height: size * 0.34, opacity: [0.62, 0.5, 0.4][tier] }}>
+      <span className="ac-cbreathe absolute inset-0 block" style={{ animationDelay: `${-(n % 50) / 10}s` }}>
+        <span className="absolute left-0 top-1/2 block" style={{ width: size, height: size, marginTop: -size / 2, transform: 'scaleY(0.34)' }}>
+          <span
+            className="ac-cspin absolute inset-0 block"
+            style={{ background: `radial-gradient(circle, ${colour} 0%, ${colour} 55%, #fff8e6 100%)`, WebkitMaskImage: mask, maskImage: mask, WebkitMaskSize: 'contain', maskSize: 'contain', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat', WebkitMaskPosition: 'center', maskPosition: 'center', mixBlendMode: 'screen', filter: `drop-shadow(0 0 6px ${colour})`, animationDuration: `${36 + (n % 12)}s`, animationDirection: n % 2 ? 'reverse' : 'normal' }}
+          />
+        </span>
+      </span>
+    </span>
   );
 }
 
@@ -549,6 +577,10 @@ function useTouch(
 }
 
 const AC_CSS = `
+@keyframes ac-cspin{to{transform:rotate(360deg)}}
+@keyframes ac-cbreathe{0%,100%{opacity:.75}50%{opacity:1}}
+.ac-cspin{animation:ac-cspin 40s linear infinite}
+.ac-cbreathe{animation:ac-cbreathe 6s ease-in-out infinite}
 @keyframes ac-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-10px) rotate(1deg)}}
 @keyframes ac-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes ac-twinkle{0%,100%{opacity:.55}50%{opacity:1}}
@@ -588,5 +620,5 @@ const AC_CSS = `
 .ac-saucer{animation:ac-saucer 3.4s ease-in-out infinite}
 .ac-beam{animation:ac-beam 4.2s ease-in-out infinite}
 .ac-ripple{animation:ac-ripple 3s ease-out infinite;opacity:0}
-@media (prefers-reduced-motion: reduce){.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple{animation:none;opacity:0}}
+@media (prefers-reduced-motion: reduce){.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple{animation:none;opacity:0}}
 `;

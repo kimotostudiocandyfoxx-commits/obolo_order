@@ -24,17 +24,23 @@ SHEET = 2048
 KIND = {'bold-long': 'bold', 'bold-mid': 'mid', 'thin': 'thin', 'dry': 'dry', 'glitter': 'glitter', 'motes': 'mote', 'bloom': 'bloom',
         'sweep': 'sweep', 'stars': 'star', 'rim': 'rim', 'knife': 'knife', 'trail': 'trail',
         # the three moods (client 2026-12-13): 神秘的 / 魔法的 / 神々しい
-        'smoke': 'smoke', 'rune': 'rune', 'spiral': 'spiral', 'glyph': 'glyph', 'burst': 'burst', 'ray': 'ray', 'halo': 'halo', 'feather': 'feather'}
+        'smoke': 'smoke', 'rune': 'rune', 'spiral': 'spiral', 'glyph': 'glyph', 'burst': 'burst', 'ray': 'ray', 'halo': 'halo', 'feather': 'feather',
+        # the world's moving elements (client 2026-12-13): water, spray, flame, cloud, rain, snow, ember, ripple, sparkle, aurora, veil
+        'water': 'water', 'spray': 'spray', 'flame': 'flame', 'cloud': 'cloud', 'rain': 'rain', 'snow': 'snow', 'ember': 'ember',
+        'ripple': 'ripple', 'sparkle': 'sparkle', 'aurora': 'aurora', 'veil': 'veil'}
 # the longest side a sprite keeps (CSS draws them smaller; 2× for sharp phones)
 MAXSIDE = {'sweep': 768, 'bold': 400, 'trail': 400, 'bloom': 320, 'knife': 320, 'dry': 320, 'mid': 288, 'thin': 288, 'rim': 288,
            'glitter': 64, 'mote': 72, 'star': 96,
-           'smoke': 320, 'rune': 96, 'spiral': 320, 'glyph': 448, 'burst': 224, 'ray': 448, 'halo': 320, 'feather': 160}
+           'smoke': 320, 'rune': 96, 'spiral': 320, 'glyph': 448, 'burst': 224, 'ray': 448, 'halo': 320, 'feather': 160,
+           'water': 320, 'spray': 160, 'flame': 192, 'cloud': 384, 'rain': 96, 'snow': 48, 'ember': 48, 'ripple': 256,
+           'sparkle': 128, 'aurora': 448, 'veil': 448}
 # how far apart broken bits of one stroke may be and still count as one (px at the painted size)
-JOIN = {'glitter': 3, 'mote': 4, 'star': 6, 'sweep': 40, 'dry': 26, 'trail': 26, 'smoke': 24, 'rune': 10, 'glyph': 30, 'burst': 18, 'feather': 10, 'spiral': 22}
+JOIN = {'glitter': 3, 'mote': 4, 'star': 6, 'sweep': 40, 'dry': 26, 'trail': 26, 'smoke': 24, 'rune': 10, 'glyph': 30, 'burst': 18, 'feather': 10, 'spiral': 22,
+        'water': 24, 'spray': 14, 'flame': 14, 'cloud': 30, 'rain': 3, 'snow': 3, 'ember': 3, 'ripple': 18, 'sparkle': 8, 'aurora': 30, 'veil': 40}
 
 
 # strokes painted on a slant are turned level (their length along +x), so code's rotation means the stroke's direction
-LEVEL = {'bold', 'mid', 'thin', 'dry', 'sweep', 'trail', 'ray', 'knife'}
+LEVEL = {'bold', 'mid', 'thin', 'dry', 'sweep', 'trail', 'ray', 'knife', 'water', 'rain', 'flame'}
 
 
 def level(im):

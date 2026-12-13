@@ -5,7 +5,7 @@ import type { HomePerson } from '@/lib/planetTemplate/people';
 const CAST = ['kimorin', 'mikie', 'croco', 'freezy', 'kaiser', 'hatg', 'hipokin', 'ebi', 'gari', 'brother', 'bossg', 'kani'];
 const NAMES = ['そら', 'ミナト', 'ゆずは', 'レン', 'こはる', 'カイ', 'ひなた', 'ルイ', 'あおい', 'ジン', 'つむぎ', 'リク'];
 const TITLES = ['夜の峡谷をぬけて', '赤い砂の約束', '雲の上の映画館', 'ネオンと夕焼け', '最後のフィルム', 'ムーフォー日和', '星の通り道', 'さよならの台地', '光の柱', '火星の朝ごはん', '風の地図', 'はじめての上映会'];
-const CLIPS = ['/ac/motion/mars-2.mp4', '/planets/mars-film/drive-loop.mp4', '/planets/mars-film/loop-mid.mp4', '/planets/mars-film/loop-high.mp4'];
+const CLIPS = ['/planets/mars-trip/loop-canyon.mp4', '/planets/mars-film/drive-loop.mp4', '/planets/mars-film/loop-mid.mp4', '/planets/mars-film/loop-high.mp4'];
 const THUMBS = ['/planets/mars-film/drive-key.webp', '/planets/mars-film/loop-low.webp', '/planets/mars-film/loop-mid.webp', '/planets/mars-film/loop-high.webp', '/planets/mars-show/card-drive.webp', '/planets/mars-show/card-chase.webp'];
 
 export const PEOPLE: HomePerson[] = CAST.map((c, i) => {
