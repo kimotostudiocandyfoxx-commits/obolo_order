@@ -1,0 +1,26 @@
+{
+ "p2": {
+  "body": "stand-moonshade-m",
+  "expr": "neutral",
+  "leftEye": [
+   319,
+   107
+  ],
+  "rightEye": [
+   352.5,
+   107
+  ]
+ },
+ "p8": {
+  "body": "stand-starreader-f",
+  "expr": "neutral",
+  "leftEye": [
+   280,
+   80
+  ],
+  "rightEye": [
+   314,
+   80
+  ]
+ }
+}

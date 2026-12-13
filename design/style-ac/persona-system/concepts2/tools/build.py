@@ -46,7 +46,7 @@ def main():
         who = 'a stylish young Japanese woman, about 18' if g == 'f' else 'a stylish young Japanese man, about 18'
         p = (CALM + ' ' + LOOK + f"The character: {who}, wearing {outfit}. Colours: {colours}. Original design, not resembling "
              "any existing character or brand; tasteful and fully covered. " + HANDS + CAM + BG)
-        items.append({'id': f'c{n:02d}-{g}', 'model': MODEL, 'adStyle': True, 'w': 1024, 'h': 1536, 'refs': list(REFS), 'prompt': p})
+        items.append({'id': f'c{n:02d}-{g}', 'model': MODEL, 'adStyle': True, 'w': 1024, 'h': 1536, 'size': [1024, 1536], 'refs': list(REFS), 'prompt': p})
     # eyewear (client 2026-12-13): a SEPARATE add-on layer, never painted into bodies or heads. One transparent picture per
     # kind with the three angles side by side (front, 3/4 to the viewer's left, 3/4 to the viewer's right), cut in code.
     EYE = [
@@ -57,7 +57,7 @@ def main():
      ('monocle', '神秘のモノクル', 'a single ornate round monocle for the right eye with a fine gold rim, tiny engraved runes and a thin gold chain hanging down'),
     ]
     for eid, ja, desc in EYE:
-        items.append({'id': f'e-{eid}', 'model': MODEL, 'w': 1536, 'h': 1024, 'background': 'transparent', 'quality': 'default',
+        items.append({'id': f'e-{eid}', 'model': MODEL, 'w': 1536, 'h': 1024, 'size': [1536, 1024], 'background': 'transparent', 'quality': 'default',
                       'refs': list(REFS),
                       'prompt': (CALM + f" A product-style sheet of ONE design of eyewear ONLY (no face, no head, no person): {desc}. "
                                  "Show the SAME eyewear three times in a row, evenly spaced, the same size, at eye level: LEFT = "
