@@ -1,0 +1,32 @@
+{
+ "note": "依頼主 2026-12-13：コースの切れ目（ディゾルブ）をなくす試し A。前の絵の消失点まわりを拡大し、同じ構図のまま数秒先の景色として描き直す（地平線の上に次の場所が見えている鎖）。",
+ "dir": "../../../design/style-ac/trip/cont",
+ "png": false,
+ "always": "",
+ "maxYen": 60,
+ "expectYen": 17,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "f1-dunes",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/cont/f1-zoom-src.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is a zoomed-in crop of the previous frame of ONE continuous forward flight, taken around its vanishing point: it shows exactly where the camera is heading. Repaint it at full detail as the view a few seconds LATER on that same flight. Keep EXACTLY its composition: the same camera height, lens, horizon height, vanishing point at the centre, the same layout of the land, sky and light, so the previous frame flies seamlessly into this one with no cut. Only what is near the camera changes as described. The scene: the last terraced crimson farm fields and the shining canal end just below the camera; immediately ahead begins a sea of golden sand dunes with a few half-buried colossal stone pillars and a broken stone arch standing in the sand; the low dawn sun sits on the horizon in the same place; far away on the horizon, straight ahead, the dark mouth of a deep red canyon with tall cliff towers is clearly visible, the place the flight is heading next. Keep the dawn sky of the crop: pink, peach and gold, long violet shadows. Match the painting style and the light of the OTHER reference frames (stills from an anime film painted with a palette knife) and of the first image; take only the painting style and the light from the other frames, none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
