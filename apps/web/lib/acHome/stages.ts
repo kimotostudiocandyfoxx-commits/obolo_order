@@ -204,7 +204,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (a cinemagraph): the pastel sky and the rings drift; the record floor, the arm and the palace stay
     flow: { mask: '/ac/flow/saturn.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'hop',
-    fx: { ink: 'splash', falls: [[0.228, 0.264, 0.358], [0.378, 0.313, 0.387], [0.825, 0.364, 0.48], [0.953, 0.431, 0.502]], sky: [0.02, 0.33], arcs: true, pools: [0.6, 0.95] },
+    fx: { ink: 'splash', falls: [[0.228, 0.264, 0.358], [0.378, 0.313, 0.387], [0.825, 0.364, 0.48], [0.953, 0.431, 0.502]], sky: [0.02, 0.33], arcs: true },
+    // client 2026-12-13 (土星の床の光の輪はいらない): no rings of light open on the record floor (no pools)
     portraitOff: true, portrait: { form: 'label', c: [0.84, 0.173], r: 0.062 },
     item: { glyph: 'ring', glow: '#ffc9ea' }, rim: '#ffd7eb',
     floor: T({ cx: 0.756, feet: 1.089, h: 0.568 }, { cx: 0.36, feet: 0.69, h: 0.195 }, { cx: 0.62, feet: 0.575, h: 0.101 }),
