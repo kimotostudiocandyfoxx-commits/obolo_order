@@ -1,0 +1,222 @@
+{
+ "c03-f-hairless-p3-fasnacht": {
+  "maskShare": 0.297,
+  "outsideDiff": 1.02,
+  "pass": true
+ },
+ "c03-f-hairless-p3-greek": {
+  "maskShare": 0.273,
+  "outsideDiff": 1.07,
+  "pass": true
+ },
+ "c03-f-hairless-p3-hahoe": {
+  "maskShare": 0.295,
+  "outsideDiff": 0.97,
+  "pass": true
+ },
+ "c03-f-hairless-p3-kente": {
+  "maskShare": 0.23,
+  "outsideDiff": 1.12,
+  "pass": true
+ },
+ "c03-f-hairless-p3-kitsune": {
+  "maskShare": 0.303,
+  "outsideDiff": 1.17,
+  "pass": true
+ },
+ "c03-f-hairless-p3-lucha": {
+  "maskShare": 0.314,
+  "outsideDiff": 1.17,
+  "pass": true
+ },
+ "c03-f-hairless-p3-oni": {
+  "maskShare": 0.296,
+  "outsideDiff": 1.2,
+  "pass": true
+ },
+ "c03-f-hairless-p3-opera": {
+  "maskShare": 0.247,
+  "outsideDiff": 1.07,
+  "pass": true
+ },
+ "c03-f-hairless-p3-topeng": {
+  "maskShare": 0.256,
+  "outsideDiff": 1.09,
+  "pass": true
+ },
+ "c03-f-hairless-p3-veil": {
+  "maskShare": 0.28,
+  "outsideDiff": 1.33,
+  "pass": true
+ },
+ "c03-f-hairless-p3-venice": {
+  "maskShare": 0.143,
+  "outsideDiff": 1.17,
+  "pass": true
+ },
+ "c03-f-hairless-p3-visor": {
+  "maskShare": 0.245,
+  "outsideDiff": 0.91,
+  "pass": true
+ },
+ "c04-m-hairless-q3-fasnacht": {
+  "maskShare": 0.369,
+  "outsideDiff": 0.92,
+  "pass": true
+ },
+ "c04-m-hairless-q3-greek": {
+  "maskShare": 0.296,
+  "outsideDiff": 0.91,
+  "pass": true
+ },
+ "c04-m-hairless-q3-hahoe": {
+  "maskShare": 0.378,
+  "outsideDiff": 0.97,
+  "pass": true
+ },
+ "c04-m-hairless-q3-kente": {
+  "maskShare": 0.28,
+  "outsideDiff": 0.95,
+  "pass": true
+ },
+ "c04-m-hairless-q3-kitsune": {
+  "maskShare": 0.33,
+  "outsideDiff": 0.97,
+  "pass": true
+ },
+ "c04-m-hairless-q3-lucha": {
+  "maskShare": 0.298,
+  "outsideDiff": 0.97,
+  "pass": true
+ },
+ "c04-m-hairless-q3-oni": {
+  "maskShare": 0.196,
+  "outsideDiff": 0.93,
+  "pass": true
+ },
+ "c04-m-hairless-q3-opera": {
+  "maskShare": 0.296,
+  "outsideDiff": 0.88,
+  "pass": true
+ },
+ "c04-m-hairless-q3-topeng": {
+  "maskShare": 0.286,
+  "outsideDiff": 0.94,
+  "pass": true
+ },
+ "c04-m-hairless-q3-venice": {
+  "maskShare": 0.184,
+  "outsideDiff": 0.99,
+  "pass": true
+ },
+ "h1-f-p3-fasnacht": {
+  "maskShare": 0.515,
+  "outsideDiff": 1.35,
+  "pass": true
+ },
+ "h1-f-p3-greek": {
+  "maskShare": 0.306,
+  "outsideDiff": 1.32,
+  "pass": true
+ },
+ "h1-f-p3-hahoe": {
+  "maskShare": 0.285,
+  "outsideDiff": 1.16,
+  "pass": true
+ },
+ "h1-f-p3-kente": {
+  "maskShare": 0.352,
+  "outsideDiff": 1.1,
+  "pass": true
+ },
+ "h1-f-p3-kitsune": {
+  "maskShare": 0.313,
+  "outsideDiff": 1.21,
+  "pass": true
+ },
+ "h1-f-p3-lucha": {
+  "maskShare": 0.496,
+  "outsideDiff": 1.44,
+  "pass": true
+ },
+ "h1-f-p3-oni": {
+  "maskShare": 0.28,
+  "outsideDiff": 1.39,
+  "pass": true
+ },
+ "h1-f-p3-opera": {
+  "maskShare": 0.332,
+  "outsideDiff": 1.21,
+  "pass": true
+ },
+ "h1-f-p3-topeng": {
+  "maskShare": 0.289,
+  "outsideDiff": 1.19,
+  "pass": true
+ },
+ "h1-f-p3-venice": {
+  "maskShare": 0.145,
+  "outsideDiff": 1.24,
+  "pass": true
+ },
+ "h1-m-q3-fasnacht": {
+  "maskShare": 0.432,
+  "outsideDiff": 1.23,
+  "pass": true
+ },
+ "h1-m-q3-greek": {
+  "maskShare": 0.29,
+  "outsideDiff": 1.22,
+  "pass": true
+ },
+ "h1-m-q3-hahoe": {
+  "maskShare": 0.308,
+  "outsideDiff": 1.1,
+  "pass": true
+ },
+ "h1-m-q3-kente": {
+  "maskShare": 0.242,
+  "outsideDiff": 1.22,
+  "pass": true
+ },
+ "h1-m-q3-kitsune": {
+  "maskShare": 0.232,
+  "outsideDiff": 1.22,
+  "pass": true
+ },
+ "h1-m-q3-lucha": {
+  "maskShare": 0.317,
+  "outsideDiff": 1.14,
+  "pass": true
+ },
+ "h1-m-q3-oni": {
+  "maskShare": 0.141,
+  "outsideDiff": 1.14,
+  "pass": true
+ },
+ "h1-m-q3-opera": {
+  "maskShare": 0.26,
+  "outsideDiff": 1.12,
+  "pass": true
+ },
+ "h1-m-q3-topeng": {
+  "maskShare": 0.283,
+  "outsideDiff": 1.14,
+  "pass": true
+ },
+ "h1-m-q3-veil": {
+  "maskShare": 0.137,
+  "outsideDiff": 1.14,
+  "pass": true
+ },
+ "h1-m-q3-venice": {
+  "maskShare": 0.14,
+  "outsideDiff": 1.22,
+  "pass": true
+ },
+ "h1-m-q3-visor": {
+  "maskShare": 0.197,
+  "outsideDiff": 1.12,
+  "pass": true
+ }
+}
