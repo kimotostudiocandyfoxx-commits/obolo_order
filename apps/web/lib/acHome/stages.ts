@@ -93,6 +93,8 @@ export type AcStage = {
    *  (`mask`: alpha = the painting stays; scripts/home-loop/cinemagraph.py). Several per planet, one picked per visit
    *  (only that one downloads) — components/acHome/AcStageMotion.tsx. The painting is the poster and the fallback. */
   motion?: { loops: readonly { mp4: string; webm?: string; mask: string }[] };
+  /** client 2026-12-13: tiny brush motes and glints drifting over the painting (components/brush, the planet's palette) — sparse, slow, never over the UI */
+  motes?: { planet: 'moon' | 'mars'; dir: number; rate: number; speed: number };
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -131,9 +133,11 @@ const T = (near: AcTier, mid: AcTier, far: AcTier) => [near, mid, far] as const;
 export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // the crystal temple (client 2026-12-11: B) — design/style-ac/homes/stage/moon-a.jpg
   moon: {
+    // client 2026-12-13: repainted in the Mars trip's key3 touch (B, design/style-ac/homekey, the Earth made round), same layout.
+    // The cinemagraph (moon-1) was cut from the old still, so it is off until it is remade from this one; instead a few
+    // silver, pale-violet and gold brush motes drift slowly upward over the temple (the client: effects on top, the white temple stays clean)
     src: '/ac/stage/moon.webp', ...P, focus: [0, 0.4], focusWide: [0.3, 0.17], live: true,
-    // client 2026-12-12 (a cinemagraph): the moonlight shafts, the sky with the Earth and the mirror floor shimmer; the crystal pillars stay
-    motion: { loops: [{ mp4: '/ac/motion/moon-1.mp4', webm: '/ac/motion/moon-1.webm', mask: '/ac/motion/moon-1-mask.png' }] },
+    motes: { planet: 'moon', dir: -Math.PI / 2 - 0.25, rate: 3, speed: 9 },
     // client 2026-12-12: the glass sits in the lancet window painted on the left wall (its light falls down to the right)
     portrait: { form: 'stained', box: { x: 0.0801, y: 0.1276, w: 0.1465, h: 0.2318 }, quad: [[0.1592, 0.1276], [0.2266, 0.1393], [0.1641, 0.3594], [0.0801, 0.3216]] },
     item: { glyph: 'crystal', glow: '#b9c8ff' }, rim: '#c8d7ff',
@@ -188,9 +192,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   // client 2026-12-12: the ORIGINAL Mars home (the dark neon plaza under the red ringed planet, the crystal spires, the
   // far neon city, the glowing magenta rings in the floor) repainted in the AC touch (design/style-ac/stages3/mars-old-b.jpg)
   mars: {
+    // client 2026-12-13: repainted in the Mars trip's key3 touch (B, design/style-ac/homekey), same layout; the cinemagraph
+    // (mars-1) was cut from the old still, so it is off until it is remade from this one
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
-    // client 2026-12-12 (a cinemagraph): the red nebula sky, the far falls and the neon reflections on the wet floor move; the ringed planet, the spires and the rails stay
-    motion: { loops: [{ mp4: '/ac/motion/mars-1.mp4', webm: '/ac/motion/mars-1.webm', mask: '/ac/motion/mars-1-mask.png' }] },
     depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
