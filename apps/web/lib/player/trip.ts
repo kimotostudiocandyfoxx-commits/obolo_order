@@ -35,6 +35,8 @@ export interface TripCourseSeg {
   neon: readonly string[];
   /** after dark: stars, stronger neon */
   night?: boolean;
+  /** where the road meets the sky at the clip's start and end (fraction of the height; the flight tilts a little) */
+  vy?: readonly [number, number];
   /** reached by a brush paint-over, not flown into (the clip before it does not end where this one starts) */
   cut?: boolean;
 }
@@ -42,6 +44,8 @@ export interface TripCourse {
   segs: readonly TripCourseSeg[];
   /** the place at the end (the plaza): reached, it is the arrival — then back to the start under a brush paint-over */
   arrival: string;
+  /** the clips' width / height (the window fills the height and slides a little for a lane); default 3:4 */
+  aspect?: number;
 }
 export interface TripPlanet {
   planet: HomePlanet;
@@ -174,15 +178,23 @@ export const TRIP_T_LESS = { approach: 1600, pass: 300, keepMs: 6000, firstDelay
 export const laneX = (lane: TripLane, spread = 0.3) => TRIP_LANE_PLACE[lane] * spread;
 
 /**
- * where one of the trio is at progress p (0 the horizon … 1 arrived): it comes from the vanishing point, grows, and
- * swings out to its lane; a little bob. x as a fraction of the width from the centre, y of the height from the top.
+ * where one of the trio is at progress p (0 the horizon … 1 arrived). Client 2026-12-13 (round 2 of the polish): it comes
+ * head-on from the FAR END of the road, along the road's own perspective — the depth falls at one speed, so it is a dot at
+ * the vanishing point (vx, vy), slow and small far off, and rushes in as it nears, sliding out along its lane line exactly
+ * as the painted road does (x and y move with the same 1/z as its size). x as a fraction of the width from the centre,
+ * y of the height from the top; a little bob that grows as it nears.
  */
-export function trioAt(lane: TripLane, p: number, bob = 0): { x: number; y: number; s: number; o: number } {
-  const e = 1 - Math.pow(1 - Math.max(0, Math.min(1, p)), 2.2);
-  const x = laneX(lane) * e;
-  const y = 0.36 + 0.24 * e + Math.sin(bob) * 0.008 * e;
-  const s = 0.12 + 0.88 * Math.pow(e, 1.4);
-  const o = Math.min(1, p * 4);
+export const TRIP_VANISH_Y = 0.32;
+const TRIP_FAR = 7; // the depth it starts at, in arrival distances (its first size is 1/TRIP_FAR)
+const TRIP_NEAR_Y = 0.6;
+export function trioAt(lane: TripLane, p: number, bob = 0, vy = TRIP_VANISH_Y, vx = 0): { x: number; y: number; s: number; o: number } {
+  const q = Math.max(0, Math.min(1, p));
+  const z = TRIP_FAR + (1 - TRIP_FAR) * q;
+  const s = 1 / z;
+  const k = (s - 1 / TRIP_FAR) / (1 - 1 / TRIP_FAR); // 0 at the vanishing point … 1 arrived, along the perspective
+  const x = vx * (1 - k) + laneX(lane) * k;
+  const y = vy + (TRIP_NEAR_Y - vy) * k + Math.sin(bob) * 0.008 * k;
+  const o = Math.min(1, q * 5);
   return { x, y, s, o };
 }
 

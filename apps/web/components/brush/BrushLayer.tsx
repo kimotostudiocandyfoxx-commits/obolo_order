@@ -54,8 +54,8 @@ function drawPart(g: CanvasRenderingContext2D, img: HTMLCanvasElement, p: BrushP
 
 export const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: number; className?: string; style?: React.CSSProperties; zIndex?: number; /** slow motion for the lab (1: real time) */ timeScale?: number }>(function BrushLayer(
-  { planet = 'mars', max, className, style, zIndex = 5, timeScale = 1 },
+export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: number; className?: string; style?: React.CSSProperties; zIndex?: number; /** slow motion for the lab (1: real time) */ timeScale?: number; /** the pixel ratio cap (default 2); a full-screen layer over a film: lower */ dprCap?: number }>(function BrushLayer(
+  { planet = 'mars', max, className, style, zIndex = 5, timeScale = 1, dprCap = 2 },
   ref,
 ) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -132,7 +132,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       const c = canvas.current;
       if (!c) return;
       const r = c.getBoundingClientRect();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
       c.width = Math.max(1, Math.round(r.width * dpr));
       c.height = Math.max(1, Math.round(r.height * dpr));
       field.resize(r.width, r.height);
@@ -146,7 +146,7 @@ export const BrushLayer = forwardRef<BrushHandle, { planet?: BrushPlanet; max?: 
       cancelAnimationFrame(raf.current);
       raf.current = 0;
     };
-  }, [field, wake]);
+  }, [field, wake, dprCap]);
 
   useImperativeHandle(
     ref,
