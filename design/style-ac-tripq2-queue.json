@@ -1,0 +1,66 @@
+{
+ "note": "火星の旅：キー絵の塗りなおし（依頼主 2026-12-13：MISAKO の広告の背景くらい強い筆。GPT-Image）。1まい目 = 1回目のキー絵。",
+ "dir": "../../../design/style-ac/tripq/out",
+ "png": false,
+ "always": "",
+ "maxYen": 60,
+ "expectYen": 14,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "key2-canyon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key-canyon-a.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Repaint it as a bold expressive oil painting with a palette knife and a wide flat brush: big visible diagonal strokes EVERYWHERE — in the sky, on every cliff and wall, in the mist and clouds, and in the glowing reflections — each stroke a separate confident dab of pure colour, the canvas texture showing through, never smooth gradients, never airbrushed, never photographic. Strong contrast of warm molten gold and amber light against deep cobalt-blue and violet shadows; the shadows clearly blue-violet, not brown; glittering painted highlights like flakes of gold leaf on every lit edge and lantern; luminous bloom around the sun. Keep it clear and readable: the same composition, the one-point perspective toward the centre, the open flight corridor straight ahead. No people, no characters, no vehicles. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key2-mesa",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key-mesa-a.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Repaint it as a bold expressive oil painting with a palette knife and a wide flat brush: big visible diagonal strokes EVERYWHERE — in the sky, on every cliff and wall, in the mist and clouds, and in the glowing reflections — each stroke a separate confident dab of pure colour, the canvas texture showing through, never smooth gradients, never airbrushed, never photographic. Strong contrast of warm molten gold and amber light against deep cobalt-blue and violet shadows; the shadows clearly blue-violet, not brown; glittering painted highlights like flakes of gold leaf on every lit edge and lantern; luminous bloom around the sun. Keep it clear and readable: the same composition, the one-point perspective toward the centre, the open flight corridor straight ahead. No people, no characters, no vehicles. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key2-cloud",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key-cloud-a.jpg",
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Repaint it as a bold expressive oil painting with a palette knife and a wide flat brush: big visible diagonal strokes EVERYWHERE — in the sky, on every cliff and wall, in the mist and clouds, and in the glowing reflections — each stroke a separate confident dab of pure colour, the canvas texture showing through, never smooth gradients, never airbrushed, never photographic. Strong contrast of warm molten gold and amber light against deep cobalt-blue and violet shadows; the shadows clearly blue-violet, not brown; glittering painted highlights like flakes of gold leaf on every lit edge and lantern; luminous bloom around the sun. Keep it clear and readable: the same composition, the one-point perspective toward the centre, the open flight corridor straight ahead. No people, no characters, no vehicles. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
