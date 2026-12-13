@@ -11,7 +11,8 @@
  * `depth: [paths]` makes a depth map per picture (Runware's ControlNet depth preprocessor) for the browser's living painting.
  */
 import { randomUUID } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const KEY = process.env.RUNWARE_API_KEY;
 if (!KEY) throw new Error('RUNWARE_API_KEY is not set');
@@ -55,25 +56,54 @@ const pick = (x) => {
   return null;
 };
 const urls = {};
+// round 3 (client 2026-12-13, the course in portrait): every item is sent at once and polled together (a run of 8 clips fits
+// the workflow's hour); an item that edits or upscales another waits for it. A clip from an earlier run in the repo is
+// stored in Runware's media storage first and used by its UUID.
+const done = {};
+const upload = async (file) => {
+  const m = (await call([{ taskType: 'mediaStorage', taskUUID: randomUUID(), operation: 'upload', media: `data:video/mp4;base64,${readFileSync(file).toString('base64')}` }]))[0];
+  log.push(`- uploaded ${file} → ${m?.mediaUUID ?? m?.mediaURL}`);
+  return m?.mediaUUID ?? m?.mediaURL;
+};
+const sourceOf = async (id, file) => {
+  if (done[id]) return (await done[id])?.videoURL ?? null;
+  const f = file ?? `${OUT}/${id}.mp4`;
+  if (!existsSync(f)) return null;
+  urls[id] ??= upload(f);
+  return urls[id];
+};
+const poll = async (taskUUID) => {
+  for (let k = 0; ; k++) {
+    await new Promise((r) => setTimeout(r, 6000));
+    const d = (await call([{ taskType: 'getResponse', taskUUID }])).find((r) => r.taskUUID === taskUUID);
+    if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 500));
+    if (d?.videoURL) return d;
+    if (k > 500) throw new Error('timeout');
+  }
+};
+// `upscaleFrom: id` (Pruna P-Video-Upscale): the clip of item `id` (this run, or its file in out/) raised to `resolution`
+const upscale = async (x, model) => {
+  const video = await sourceOf(x.upscaleFrom, x.videoFile);
+  if (!video) throw new Error(`no clip ${x.upscaleFrom}`);
+  const taskUUID = randomUUID();
+  await call([{ taskType: 'upscale', taskUUID, model, resolution: x.resolution ?? '1080p', inputs: { video }, outputFormat: 'MP4', outputQuality: x.outputQuality ?? 92, deliveryMethod: 'async', includeCost: true, ...(x.extra ?? {}) }]);
+  return poll(taskUUID);
+};
 const run = async (x, model, sized) => {
+  if (x.upscaleFrom) return upscale(x, model);
   const taskUUID = randomUUID();
   // round 2: the newer models take their pictures and clips under `inputs` (Runware's schema); a video-edit item names the
   // clip made earlier in this run (`videoFrom`) and may add style references
   const frames = x.first ? [{ inputImage: dataUri(x.first), frame: 'first' }, ...(x.last ? [{ inputImage: dataUri(x.last), frame: 'last' }] : [])] : [];
-  // a clip from an earlier run (in the repo): stored in Runware's media storage first, then edited by its UUID
-  if (x.videoFile && !urls[x.videoFrom]) {
-    const m = (await call([{ taskType: 'mediaStorage', taskUUID: randomUUID(), operation: 'upload', media: `data:video/mp4;base64,${readFileSync(x.videoFile).toString('base64')}` }]))[0];
-    urls[x.videoFrom] = m?.mediaUUID ?? m?.mediaURL;
-    log.push(`- uploaded ${x.videoFile} → ${urls[x.videoFrom]}`);
-  }
+  const video = x.videoFrom ? await sourceOf(x.videoFrom, x.videoFile) : null;
   // course (client 2026-12-13): `refImages` — the waypoint frames as Seedance reference images (the prompt names them
   // @Image1…), for a clip that passes through several painted views; a reference clip may not take frame images
   const inputs = x.videoFrom
-    ? { video: urls[x.videoFrom], ...(x.refs ? { referenceImages: x.refs.map(dataUri) } : {}) }
+    ? { video, ...(x.refs ? { referenceImages: x.refs.map(dataUri) } : {}) }
     : x.refImages
       ? { referenceImages: x.refImages.map(dataUri) }
       : { frameImages: frames.map((f) => ({ image: f.inputImage, frame: f.frame })) };
-  if (x.videoFrom && !urls[x.videoFrom]) throw new Error(`no clip ${x.videoFrom} in this run`);
+  if (x.videoFrom && !video) throw new Error(`no clip ${x.videoFrom}`);
   await call([
     {
       taskType: 'videoInference',
@@ -89,13 +119,7 @@ const run = async (x, model, sized) => {
       ...(x.extra ?? {}),
     },
   ]);
-  for (let k = 0; ; k++) {
-    await new Promise((r) => setTimeout(r, 5000));
-    const d = (await call([{ taskType: 'getResponse', taskUUID }])).find((r) => r.taskUUID === taskUUID);
-    if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 500));
-    if (d?.videoURL) return d;
-    if (k > 240) throw new Error('timeout');
-  }
+  return poll(taskUUID);
 };
 for (const p of queue.depth ?? []) {
   const outP = `${OUT}/depth-${p.split('/').pop().replace(/\.[a-z]+$/i, '')}.png`;
@@ -116,20 +140,21 @@ if (queue.requireAll && missing.length) {
   log.push(`- STOPPED before any paid run: no Runware model for ${missing.map((x) => x.id).join(', ')} (requireAll)`);
   queue.items = [];
 }
-for (const x of queue.items) {
-  if (existsSync(`${OUT}/${x.id}.mp4`) && !(queue.redo ?? []).includes(x.id)) continue;
+const one = async (x) => {
   const model = pick(x);
   if (!model) {
-    log.push(`- ${x.id}: SKIPPED — no Runware model matches "${x.modelLike}"`);
-    continue;
+    log.push(`- ${x.id}: SKIPPED — no Runware model matches "${x.modelLike ?? x.model}"`);
+    return null;
   }
+  // the budget is held before the call (all go at once): the estimate first, the real cost once it is known
   if (usd + (x.estUsd ?? 0) > maxUsd) {
     log.push(`- ${x.id}: SKIPPED — budget reached ($${usd.toFixed(2)})`);
-    continue;
+    return null;
   }
+  usd += x.estUsd ?? 0;
   const t0 = Date.now();
   let d = null;
-  for (const sized of [true, false]) {
+  for (const sized of x.upscaleFrom ? [true] : [true, false]) {
     try {
       d = await run(x, model, sized);
       break;
@@ -137,13 +162,36 @@ for (const x of queue.items) {
       log.push(`- ${x.id} (${model}, ${sized ? 'sized' : 'unsized'}): FAILED ${String(e).slice(0, 500)}`);
     }
   }
-  if (!d) continue;
-  urls[x.id] = d.videoURL;
-  const bytes = Buffer.from(await (await fetch(d.videoURL)).arrayBuffer());
-  writeFileSync(`${OUT}/${x.id}.mp4`, bytes);
+  usd -= x.estUsd ?? 0;
+  if (!d) return null;
   usd += d.cost ?? 0;
-  log.push(`- ${x.id}: ${model}, ${x.duration ?? 5} s, ${Math.round((Date.now() - t0) / 1000)} s wall, $${d.cost ?? '?'} (about ¥${Math.round((d.cost ?? 0) * 150)}), ${bytes.length} bytes`);
+  let bytes = Buffer.from(await (await fetch(d.videoURL)).arrayBuffer());
+  const file = `${OUT}/${x.id}.mp4`;
+  writeFileSync(file, bytes);
+  // the repo keeps videos under 20 MB: a bigger one is re-encoded here (x264, near lossless at this size)
+  for (const crf of [14, 17, 20, 23]) {
+    if (bytes.length < 19.5e6) break;
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-c:v', 'libx264', '-preset', 'slow', '-crf', String(crf), '-pix_fmt', 'yuv420p', '-an', `${file}.tmp.mp4`]);
+    bytes = readFileSync(`${file}.tmp.mp4`);
+    if (bytes.length < 19.5e6) {
+      writeFileSync(file, bytes);
+      log.push(`  (${x.id}: re-encoded at crf ${crf} to stay under 20 MB)`);
+    }
+    rmSync(`${file}.tmp.mp4`);
+  }
+  log.push(`- ${x.id}: ${model}, ${x.upscaleFrom ? `upscale of ${x.upscaleFrom} to ${x.resolution ?? '1080p'}` : `${x.duration ?? 'auto'} s`}, ${Math.round((Date.now() - t0) / 1000)} s wall, $${d.cost ?? '?'} (about ¥${Math.round((d.cost ?? 0) * 150)}), ${bytes.length} bytes`);
+  return d;
+};
+const todo = queue.items.filter((x) => !existsSync(`${OUT}/${x.id}.mp4`) || (queue.redo ?? []).includes(x.id));
+for (const x of todo) {
+  // registered for all before any starts (the callback runs after this loop), so an item can wait on one listed later
+  done[x.id] = Promise.resolve().then(async () => {
+    const dep = x.upscaleFrom ?? x.videoFrom;
+    if (dep && done[dep]) await done[dep];
+    return one(x);
+  });
 }
+await Promise.all(Object.values(done));
 log.push('', `total: $${usd.toFixed(3)} (about ¥${Math.round(usd * 150)})`);
 writeFileSync(`${OUT}/last-run.md`, log.join('\n') + '\n');
 console.log(log.join('\n'));

@@ -1,0 +1,126 @@
+{
+ "note": "依頼主 2026-12-13（第2回の磨き）：切り取りすぎ — 横長の元絵（w-n*）をまるごと縦9:16に入れ、上下左右を同じ筆で描き足す（スマホで元絵の約8割が見える）。消失点の高さもそろえる。",
+ "dir": "../../../design/style-ac/trip/outp",
+ "png": false,
+ "always": "",
+ "maxYen": 130,
+ "expectYen": 17,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "o-n0-outskirts",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/outp/pad-n0-outskirts.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg"
+   ],
+   "mask": "design/style-ac/trip/outp/mask-n0-outskirts.png",
+   "prompt": "Extend this hand-painted oil painting outward into the blurred border so it fills the whole tall canvas: continue the scene naturally — more painted sky above, more of the glowing wet reflective road and floor below, more towers and buildings at both sides — in exactly the same bold diagonal oil-paint and palette-knife brush strokes and the same palette (warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents, glittering gold-leaf highlights). Keep the sharp central painting exactly as it is, same place, same light, same time of day. The road stays one straight road leading to the same vanishing point. The new edges are as sharp and detailed as the centre, never blurry. No text, no people, no vehicles, no frame, no border."
+  },
+  {
+   "id": "o-n1-suburb",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/outp/pad-n1-suburb.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg"
+   ],
+   "mask": "design/style-ac/trip/outp/mask-n1-suburb.png",
+   "prompt": "Extend this hand-painted oil painting outward into the blurred border so it fills the whole tall canvas: continue the scene naturally — more painted sky above, more of the glowing wet reflective road and floor below, more towers and buildings at both sides — in exactly the same bold diagonal oil-paint and palette-knife brush strokes and the same palette (warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents, glittering gold-leaf highlights). Keep the sharp central painting exactly as it is, same place, same light, same time of day. The road stays one straight road leading to the same vanishing point. The new edges are as sharp and detailed as the centre, never blurry. No text, no people, no vehicles, no frame, no border."
+  },
+  {
+   "id": "o-n2-maglev",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/outp/pad-n2-maglev.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg"
+   ],
+   "mask": "design/style-ac/trip/outp/mask-n2-maglev.png",
+   "prompt": "Extend this hand-painted oil painting outward into the blurred border so it fills the whole tall canvas: continue the scene naturally — more painted sky above, more of the glowing wet reflective road and floor below, more towers and buildings at both sides — in exactly the same bold diagonal oil-paint and palette-knife brush strokes and the same palette (warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents, glittering gold-leaf highlights). Keep the sharp central painting exactly as it is, same place, same light, same time of day. The road stays one straight road leading to the same vanishing point. The new edges are as sharp and detailed as the centre, never blurry. No text, no people, no vehicles, no frame, no border."
+  },
+  {
+   "id": "o-n3-gateway",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/outp/pad-n3-gateway.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg"
+   ],
+   "mask": "design/style-ac/trip/outp/mask-n3-gateway.png",
+   "prompt": "Extend this hand-painted oil painting outward into the blurred border so it fills the whole tall canvas: continue the scene naturally — more painted sky above, more of the glowing wet reflective road and floor below, more towers and buildings at both sides — in exactly the same bold diagonal oil-paint and palette-knife brush strokes and the same palette (warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents, glittering gold-leaf highlights). Keep the sharp central painting exactly as it is, same place, same light, same time of day. The road stays one straight road leading to the same vanishing point. The new edges are as sharp and detailed as the centre, never blurry. No text, no people, no vehicles, no frame, no border."
+  },
+  {
+   "id": "o-n4-canyon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/outp/pad-n4-canyon.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg"
+   ],
+   "mask": "design/style-ac/trip/outp/mask-n4-canyon.png",
+   "prompt": "Extend this hand-painted oil painting outward into the blurred border so it fills the whole tall canvas: continue the scene naturally — more painted sky above, more of the glowing wet reflective road and floor below, more towers and buildings at both sides — in exactly the same bold diagonal oil-paint and palette-knife brush strokes and the same palette (warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents, glittering gold-leaf highlights). Keep the sharp central painting exactly as it is, same place, same light, same time of day. The road stays one straight road leading to the same vanishing point. The new edges are as sharp and detailed as the centre, never blurry. No text, no people, no vehicles, no frame, no border."
+  },
+  {
+   "id": "o-n8-plaza-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/trip/outp/pad-n8-plaza-night.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg"
+   ],
+   "mask": "design/style-ac/trip/outp/mask-n8-plaza-night.png",
+   "prompt": "Extend this hand-painted oil painting outward into the blurred border so it fills the whole tall canvas: continue the scene naturally — more painted sky above, more of the glowing wet reflective road and floor below, more towers and buildings at both sides — in exactly the same bold diagonal oil-paint and palette-knife brush strokes and the same palette (warm molten gold light against deep cobalt, indigo and violet shadows, neon magenta and cyan accents, glittering gold-leaf highlights). Keep the sharp central painting exactly as it is, same place, same light, same time of day. The road stays one straight road leading to the same vanishing point. The new edges are as sharp and detailed as the centre, never blurry. No text, no people, no vehicles, no frame, no border."
+  }
+ ]
+}
