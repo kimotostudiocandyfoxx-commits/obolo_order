@@ -1,6 +1,6 @@
 {
- "note": "依頼主 2026-12-13：コースの切れ目（ディゾルブ）をなくす試し B。最初の1枚だけ＋時間ごとの文章で、1本の飛行として12秒。",
- "maxYen": 450,
+ "note": "依頼主 2026-12-13：新コース（ネオン）の最初の16秒を、方法A（地平線の鎖のくぎの絵、区間ごとに最初＋最後を固定、8秒×2）で。",
+ "maxYen": 600,
  "strict": true,
  "search": [
   "seedance"
@@ -8,13 +8,24 @@
  "depth": [],
  "items": [
   {
-   "id": "cont-b-text12",
+   "id": "cont-a-s01",
    "model": "bytedance:seedance@2.5",
-   "first": "design/style-ac/trip/course/v-w0-farm.jpg",
-   "duration": 12,
+   "first": "design/style-ac/trip/cont/v-n0-outskirts.jpg",
+   "last": "design/style-ac/trip/cont/v-n1-suburb.jpg",
+   "duration": 8,
    "resolution": "720p",
-   "estUsd": 2.9,
-   "prompt": "One continuous single-take forward flight low over Mars at dawn, starting exactly on this picture. The camera flies straight ahead toward the rising sun at one steady constant speed for all 12 seconds, level, horizon fixed at the same height, never slowing down, never stopping, still moving at full speed on the very last frame. 0 to 4 seconds: fly along the shining canal between terraced crimson fields and glass greenhouse domes, which pass under and beside the camera. 4 to 8 seconds: the fields end and the camera flies on, physically crossing over a sea of golden sand dunes with half-buried colossal stone pillars and a broken stone arch sliding past on both sides. 8 to 12 seconds: the dark mouth of a deep red canyon that was on the horizon grows closer and closer, and the camera flies straight into it between towering red cliffs. Keep the painting exactly as it is painted: the same bold diagonal oil-paint and palette-knife brush strokes on every surface, warm molten gold light against deep cobalt, indigo and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI, never photoreal, never blurry. One single unbroken shot: no cuts, no dissolves, no crossfades, no fades, no scene changes, no morphing, no teleporting. No people, no characters, no vehicles in view, no text."
+   "estUsd": 1.9,
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Skim low over the glowing cyan channel between the neon hydroponic farm domes on the red Martian earth; the slender suburban towers with neon signs that stand on the horizon grow closer and closer until they rise on both sides, and a maglev rail on pylons begins to run alongside overhead. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. Keep the painting exactly as it is painted: the same bold diagonal oil-paint and palette-knife brush strokes on every surface, warm molten gold light against deep cobalt, indigo and violet shadows, glowing neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI, never photoreal, never blurry. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no text."
+  },
+  {
+   "id": "cont-a-s12",
+   "model": "bytedance:seedance@2.5",
+   "first": "design/style-ac/trip/cont/v-n1-suburb.jpg",
+   "last": "design/style-ac/trip/cont/v-n2-maglev.jpg",
+   "duration": 8,
+   "resolution": "720p",
+   "estUsd": 1.9,
+   "prompt": "One continuous unbroken camera move flying fast and straight forward at one constant speed toward the vanishing point at the centre, from the first frame to the last frame. Fly on down the glowing road between the suburban towers; the elevated maglev rail and glass skyway bridges ahead come closer and closer and the camera flies under and alongside them, mid-rise towers with holographic billboards sliding past on both sides, the high-rise city core growing taller ahead. The camera never slows down and is still moving at full speed on the very last frame, which matches the last image exactly. Level, steady, horizon fixed at the same height. Keep the painting exactly as it is painted: the same bold diagonal oil-paint and palette-knife brush strokes on every surface, warm molten gold light against deep cobalt, indigo and violet shadows, glowing neon magenta and cyan accents painted as luminous brush strokes, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI, never photoreal, never blurry. One single unbroken camera move: no cuts, no dissolves, no crossfades, no fades, no morphing, no teleporting, nothing pops in or out. No people, no characters, no text."
   }
  ]
 }
