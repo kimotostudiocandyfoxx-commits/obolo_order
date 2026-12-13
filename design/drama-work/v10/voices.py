@@ -28,7 +28,7 @@ def one(k):
     sp, tx = lines[k]; out = f'{O}/{k}.wav'
     if os.path.exists(out): return k, None
     say = SAY.get(tx, tx).replace('ミキエドリル', 'ミキエ、ドリル'); best = None
-    for s in range(2):
+    for s in range(int(os.environ.get('TAKES', 2))):
         raw = f'{O}/{k}.t{s}.raw'
         if sp == 'Mi':
             fish.tts('(calm) ' + say, W + '/mikie/ref_a.wav', raw + '.wav', temp=0.7 + 0.05 * s); src = raw + '.wav'

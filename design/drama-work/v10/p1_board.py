@@ -3,9 +3,9 @@ B = []
 def b(img, *lines, d=0.0, note='', **kw): B.append(dict(img=img, lines=list(lines), d=d, note=note, **kw))
 # 0 intro (M-R525): the gatekeeper's narration over balance images -> the NAGARE (a dark glowing river) sweeps one listener away -> the whole city
 #   flows toward the gate -> "and suddenly, the gate opens" -> Souta asleep with his phone.
-b('black', d=0.8, bgm=('intro', 'start'))
+b('black', d=0.5, bgm=('intro', 'start'))
 b('intro2-01-yinyang', ('K','陰と、陽。'), pre=0.6)
-b('intro2-02-sunmoon', ('K','月と太陽。昼と、夜。'))
+b('intro2-02-sunmoon', ('K','月と、太陽。'))
 b('intro2-03-shadow', ('K','光と……影。'))
 b('intro2-04-dawn', ('K','すべては、釣り合いの上に成り立っている。'))
 b('intro2-05-sing', ('K','作る者がいて、'))
