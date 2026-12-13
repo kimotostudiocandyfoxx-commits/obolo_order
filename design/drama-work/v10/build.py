@@ -375,6 +375,9 @@ def audio(part, segs, total):
         for k in ([sf] if isinstance(sf, str) else sf):
             if os.path.exists(f'{SE}/{k}.mp3'): add(fx, rmsnorm(load(f'{SE}/{k}.mp3'), 0.07), s['t'], SEGAIN.get(k, 0.6))
             else: print('missing se', k)
+        if bt.get('nagare'):  # NAGARE crowd-voice bed (nagare_se.py, M-R527): faded slice of the given length
+            L = bt['nagare']; y = rmsnorm(load(f'{SE}/nagare.mp3'), 0.07); o = int((0.5 + (s['bi'] % 3) * 0.7) * SR); y = y[o:o + int(L * SR)]
+            tt = np.arange(len(y)) / SR; add(fx, y * np.clip(tt / 1.0, 0, 1) * np.clip((len(y) / SR - tt) / 1.2, 0, 1), s['t'], SEGAIN.get('nagare', 0.55))
         if bt.get('echo'):
             y = reverb(voice(*bt['echo'])); add(vox, y * 0.42 / (np.abs(y).max() + 1e-6), s['t'] + 0.1)
         if bt['img'] == 'op' and os.path.exists(SONG + '/op.mp3'):
