@@ -81325,10 +81325,28 @@
         "design/mv-art/out/mikiemv/ac/raw/s7-24-mikiefront2.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the FRAMING and the moment: move the camera closer for a MEDIUM TWO-SHOT from the side, waist-up, same side angle and same layout as this image: the girl on the LEFT sitting on the teal booth sofa, the woman on the RIGHT sitting on the dark wooden bentwood chair, the small wooden table between them by the big sunny window behind. On the table only the girl's drink (a tall glass of iced soda shading pink to blue with a pink straw, as in the SECOND reference image) and her open sketchbook. The woman leans a little toward the girl and asks her gently, calm small smile, mouth closed, round black sunglasses; the girl looks at her, a little shy. The woman's gear starts at her wrists: the big gunmetal gatling on her RIGHT wrist rests on her lap, and the chrome J-hook on her LEFT wrist rests lightly on the table edge near her - neither lies flat across the table. Both heads fully in frame. Knee-length skirts. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/p2-13-09-shh-solo",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/p2-x-13-09-shh.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/p2-12-04-close-st.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the FRAMING: make it a SOLO CLOSE-UP of the woman - chest up, centred, her face large in the frame, the same face, cat-eye sunglasses, hair bun, burgundy coat, pearl necklaces and brooch, the same index finger to her lips in a 'shh' gesture, the same calm slight smile. Nobody else in the picture: no judges, no desk, no cameras. Behind her only the dark stage with blue and violet light beams and the glowing LED walls, softly out of focus. Head fully in frame. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/p2-13-09-shh-solo"
+  ],
   "only": [
-    "mikiemv/ac/raw/c6-r02-two-window3"
+    "mikiemv/ac/raw/p2-13-09-shh-solo"
   ]
 }
