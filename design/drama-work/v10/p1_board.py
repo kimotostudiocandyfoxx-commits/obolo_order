@@ -1,18 +1,25 @@
 # MIKIE part storyboard data (script draft 12, part 1). v10: sfx= one name or a list; bgm=(cue, start|stop|pause|resume|duck[, gain]).
 B = []
 def b(img, *lines, d=0.0, note='', **kw): B.append(dict(img=img, lines=list(lines), d=d, note=note, **kw))
-# 0 intro: overlapping notifications -> news flood -> everyone in the mist -> river of mist -> asleep
-b('s0-08-phone', d=2.6, sfx='notifs', bgm=('intro', 'start'))
-b('UI:msg', d=1.8, sfx='ping')
-b('intro-a', d=2.2, sfx='news')
-b('intro-b', d=2.0, sfx='shutter')
-b('intro-c', d=2.0, sfx='shutter')
-b('p1-00-living', d=2.2)
-b('p1-00-train', d=2.2)
-b('p1-00-crossing', d=2.4, sfx='drone')
-b('p1-00-smoke', d=2.0, sfx='whoosh')
-b('p1-00-river', d=2.8)
-b('s0-07-sleep', d=3.0, bgm=('intro', 'stop'))
+# 0 intro (M-R525): the gatekeeper's narration over balance images -> the NAGARE (a dark glowing river) sweeps one listener away -> the whole city
+#   flows toward the gate -> "and suddenly, the gate opens" -> Souta asleep with his phone.
+b('black', d=0.8, bgm=('intro', 'start'))
+b('intro2-01-yinyang', ('K','陰と、陽。'), pre=0.6)
+b('intro2-02-sunmoon', ('K','月と太陽。昼と、夜。'))
+b('intro2-03-shadow', ('K','光と……影。'))
+b('intro2-04-dawn', ('K','すべては、釣り合いの上に成り立っている。'))
+b('intro2-05-sing', ('K','作る者がいて、'))
+b('intro2-05b-listen', ('K','受け取る者がいる。'))
+b('intro2-06-walk', d=1.4)
+b('intro2-07-seep', ('K','……だが今、人々は「ナガレ」に流されている。'), sfx='whoosh')
+b('intro2-08-type', d=1.6, sfx='drone')
+b('intro2-09-surge', ('K','流されて生きるか。'), sfx='whoosh')
+b('intro2-10-uturn', d=1.6)
+b('intro2-10b-crowd', d=2.0)
+b('intro2-11-converge', ('K','ナガレを、作るか。'))
+b('p2-19-07-light-sky', ('K','きっかけ。ひらめき。偶然。'), sfx='shine')
+b('s0-08-phone', ('K','何かが、何かを生む。'), sfx='notifs')
+b('s0-07-sleep', ('K','――そして、突然、門は開く。'), bgm=('intro', 'stop'))
 # 1 late + transfer student
 b('s0-09-eyes', d=0.9, sfx='ping'); b('p1-01-wake', ('S','やべぇ！'))
 b('s1-d02-gate', ('SN','俺の名前はソウタ。遅刻は、今月4回目'))
