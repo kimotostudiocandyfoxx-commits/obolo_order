@@ -1,0 +1,218 @@
+{
+ "note": "依頼主 2026-12-13：女性のペルソナが本人に似ない問題の打開（架空の人だけ、本番は変えない）",
+ "dir": "../../../design/style-ac/persona-system/concepts5/out",
+ "always": "",
+ "maxYen": 200,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "canon/p1-sdpro",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c05-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face. The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them; do not make them younger, slimmer or prettier, do not turn them into a generic anime face. One person only."
+  },
+  {
+   "id": "canon/p1-gpt",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c05-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face. The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them; do not make them younger, slimmer or prettier, do not turn them into a generic anime face. One person only."
+  },
+  {
+   "id": "canon/p3-sdpro",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c03-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face. The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them; do not make them younger, slimmer or prettier, do not turn them into a generic anime face. One person only."
+  },
+  {
+   "id": "canon/p3-gpt",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c03-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face. The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them; do not make them younger, slimmer or prettier, do not turn them into a generic anime face. One person only."
+  },
+  {
+   "id": "canon/p5-sdpro",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c09-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face. The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them; do not make them younger, slimmer or prettier, do not turn them into a generic anime face. One person only."
+  },
+  {
+   "id": "canon/p5-gpt",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c09-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Paint a head-and-shoulders portrait of the real person in the SECOND and THIRD pictures (a photo and a close-up of the same face), facing the viewer, calm, plain softly lit dark background, in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows. The FIRST picture is only the STYLE reference — do NOT copy its face. The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Likeness is the most important thing: their exact face shape, eye shape, nose, mouth, jaw, age, skin tone and hairstyle must be clearly recognisable as them; do not make them younger, slimmer or prettier, do not turn them into a generic anime face. One person only."
+  },
+  {
+   "id": "swap/c05-f-p1-tight",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c05-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished character painting (hooded head and shoulders). REPLACE the face entirely with the real person below — the old painted face must disappear, do not blend it. Keep the HOOD exactly (shape, edge, lining, shadow); the hair is tucked under it, only fringe and side hair show inside the hood opening. The SECOND and THIRD pictures are the same real person (a photo and a face close-up). The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. Keep the same head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, so head and body are one painting with no seam. Change nothing outside the face, hair and neck."
+  },
+  {
+   "id": "swap/c01-f-p1-tight",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c01-f.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p1-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished character painting (hooded head and shoulders). REPLACE the face entirely with the real person below — the old painted face must disappear, do not blend it. Keep the HOOD exactly (shape, edge, lining, shadow); the hair is tucked under it, only fringe and side hair show inside the hood opening. The SECOND and THIRD pictures are the same real person (a photo and a face close-up). The person is a Japanese girl of about 17: a soft round face, full cheeks, straight thick eyebrows, single-lidded slightly narrow eyes, a small low nose bridge, small lips, fair skin, long straight black hair with heavy blunt bangs down to the eyebrows. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. Keep the same head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, so head and body are one painting with no seam. Change nothing outside the face, hair and neck."
+  },
+  {
+   "id": "swap/c03-f-p3-tight",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c03-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished character painting (hooded head and shoulders). REPLACE the face entirely with the real person below — the old painted face must disappear, do not blend it. Keep the HOOD exactly (shape, edge, lining, shadow); the hair is tucked under it, only fringe and side hair show inside the hood opening. The SECOND and THIRD pictures are the same real person (a photo and a face close-up). The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. Keep the same head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, so head and body are one painting with no seam. Change nothing outside the face, hair and neck."
+  },
+  {
+   "id": "swap/c07-f-p3-tight",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c07-f.png",
+    "design/style-ac/personas/people/p3-woman-20s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p3-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished character painting (hooded head and shoulders). REPLACE the face entirely with the real person below — the old painted face must disappear, do not blend it. Keep the HOOD exactly (shape, edge, lining, shadow); the hair is tucked under it, only fringe and side hair show inside the hood opening. The SECOND and THIRD pictures are the same real person (a photo and a face close-up). The person is a Southeast Asian woman of about 28: a broad rounded face, a wide flat nose with a low bridge, full lips, warm brown eyes, thick dark eyebrows, warm tan-brown skin, a chin-length dark brown bob with a side part. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. Keep the same head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, so head and body are one painting with no seam. Change nothing outside the face, hair and neck."
+  },
+  {
+   "id": "swap/c09-f-p5-tight",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c09-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished character painting (hooded head and shoulders). REPLACE the face entirely with the real person below — the old painted face must disappear, do not blend it. Keep the HOOD exactly (shape, edge, lining, shadow); the hair is tucked under it, only fringe and side hair show inside the hood opening. The SECOND and THIRD pictures are the same real person (a photo and a face close-up). The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. Keep the same head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, so head and body are one painting with no seam. Change nothing outside the face, hair and neck."
+  },
+  {
+   "id": "swap/c16-f-p5-tight",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/style-ac/persona-system/concepts5/crops/c16-f.png",
+    "design/style-ac/personas/people/p5-woman-40s.jpg",
+    "design/style-ac/persona-system/concepts4/refs/p5-face.jpg"
+   ],
+   "prompt": "Edit the FIRST picture, a close crop of a finished character painting (hooded head and shoulders). REPLACE the face entirely with the real person below — the old painted face must disappear, do not blend it. Keep the HOOD exactly (shape, edge, lining, shadow); the hair is tucked under it, only fringe and side hair show inside the hood opening. The SECOND and THIRD pictures are the same real person (a photo and a face close-up). The person is a Latina woman of about 45: an oval face with defined cheekbones, olive skin with visible smile lines and nasolabial folds, dark brown eyes, a straight nose, a mature face (clearly in her mid forties, not young), shoulder-length wavy dark hair with grey strands. Their exact face shape, eye shape, nose, mouth, jaw, age and skin tone must be clearly recognisable; do not make them younger or prettier, no generic anime face. Keep the same head angle, tilt, size and position, the same light direction, and paint in the painterly animated feature-film touch of the FIRST picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, so head and body are one painting with no seam. Change nothing outside the face, hair and neck."
+  }
+ ]
+}
