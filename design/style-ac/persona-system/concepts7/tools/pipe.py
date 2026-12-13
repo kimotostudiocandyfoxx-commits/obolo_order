@@ -266,12 +266,18 @@ def compose(pat='*'):
             Lo = lab(out)
             face = skin_of(Lo, cheek_mask(out.shape, f))
             tmpl = np.array(g['face_skin'], np.float32)
-            skm = cv2.imread(str(C7 / f'crops/{b}.skin.png'), 0) > 127
+            skm = cv2.imread(str(C7 / f'crops/{b}.skin.png'), 0)
+            skm = cv2.morphologyEx(skm, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))  # small lit specks (finger gaps stay open)
+            ff_ = skm.copy(); h_, w_ = ff_.shape
+            cv2.floodFill(ff_, np.zeros((h_ + 2, w_ + 2), np.uint8), (0, 0), 255)
+            skm = cv2.dilate(skm | cv2.bitwise_not(ff_), np.ones((3, 3), np.uint8)) > 127  # holes filled, 1 px past the edge
             if face is not None and skm.any():
                 w = cv2.GaussianBlur(skm.astype(np.float32), (0, 0), 1.5)[..., None]
                 rec_L = Lo.copy()
-                rec_L[..., 0] = Lo[..., 0] * (face[0] / max(5, tmpl[0]))
-                rec_L[..., 1:] = Lo[..., 1:] + (face[1:] - tmpl[1:])
+                # the hand's own shading kept around the member's skin lightness (very dark skin keeps its form: the
+                # painted light/shadow range is scaled no lower than half)
+                rec_L[..., 0] = face[0] + (Lo[..., 0] - tmpl[0]) * max(0.5, face[0] / max(5, tmpl[0]))
+                rec_L[..., 1:] = face[1:] + 0.15 * (Lo[..., 1:] - tmpl[1:])  # the face's own hue and chroma, a little of the painted variation kept
                 out = unlab(Lo * (1 - w) + rec_L * w)
                 hand = skin_of(lab(out), skm)
                 skin_q = {'face': [round(float(v), 1) for v in face], 'hands': None if hand is None else [round(float(v), 1) for v in hand],
