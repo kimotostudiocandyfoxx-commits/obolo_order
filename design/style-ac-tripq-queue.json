@@ -1,0 +1,114 @@
+{
+ "note": "火星の旅の仕上げ（2026-12-13）: 3つの章のキー絵。AC の作り方（adStyle）→ このあと high で2回塗り直す（tripq2, tripq3）。",
+ "dir": "../../../design/style-ac/tripq/out",
+ "png": false,
+ "always": "",
+ "maxYen": 140,
+ "expectYen": 20,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "key-canyon-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. First-person view racing low through a deep winding red Mars canyon at golden dusk: towering sheer crimson cliffs on both sides carved with an ancient cliff city — tiers of arches, balconies with glowing amber lanterns, hanging gardens with teal leaves, slender stone bridges arching high overhead; a river of glowing golden mist far below; the canyon runs straight ahead toward a blazing low sun at the vanishing point; light shafts and drifting dust across the canyon. Vertical phone composition for a first-person flight that will become a seamless forward-flying video loop: a strong one-point perspective with the vanishing point exactly in the centre of the frame, the space symmetric enough left and right, a clear open flight corridor straight ahead, rich painted detail on both sides and above and below so a fast forward flight shows endless detail. Bold saturated painterly colour, luminous glowing accents, deep rich shadows; the brushwork big, confident and clearly visible everywhere, like a key frame of a top animated feature. No motion blur. No people, no characters, no vehicles, no aircraft. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key-canyon-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. First-person view racing low through a deep winding red Mars canyon at golden dusk: towering sheer crimson cliffs on both sides carved with an ancient cliff city — tiers of arches, balconies with glowing amber lanterns, hanging gardens with teal leaves, slender stone bridges arching high overhead; a river of glowing golden mist far below; the canyon runs straight ahead toward a blazing low sun at the vanishing point; light shafts and drifting dust across the canyon. Vertical phone composition for a first-person flight that will become a seamless forward-flying video loop: a strong one-point perspective with the vanishing point exactly in the centre of the frame, the space symmetric enough left and right, a clear open flight corridor straight ahead, rich painted detail on both sides and above and below so a fast forward flight shows endless detail. Bold saturated painterly colour, luminous glowing accents, deep rich shadows; the brushwork big, confident and clearly visible everywhere, like a key frame of a top animated feature. No motion blur. No people, no characters, no vehicles, no aircraft. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key-mesa-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. First-person view flying fast at mid altitude over an endless field of red Mars mesas at dusk: flat-topped mesas topped with glowing terraced towns and strings of gold lights, deep violet-shadowed gorges between them filled with warm haze, the horizon at the upper third under a huge low orange sun and two small moons, sweeping pink-gold clouds; giant mesas frame both sides of the flight path like gates. Vertical phone composition for a first-person flight that will become a seamless forward-flying video loop: a strong one-point perspective with the vanishing point exactly in the centre of the frame, the space symmetric enough left and right, a clear open flight corridor straight ahead, rich painted detail on both sides and above and below so a fast forward flight shows endless detail. Bold saturated painterly colour, luminous glowing accents, deep rich shadows; the brushwork big, confident and clearly visible everywhere, like a key frame of a top animated feature. No motion blur. No people, no characters, no vehicles, no aircraft. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key-mesa-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. First-person view flying fast at mid altitude over an endless field of red Mars mesas at dusk: flat-topped mesas topped with glowing terraced towns and strings of gold lights, deep violet-shadowed gorges between them filled with warm haze, the horizon at the upper third under a huge low orange sun and two small moons, sweeping pink-gold clouds; giant mesas frame both sides of the flight path like gates. Vertical phone composition for a first-person flight that will become a seamless forward-flying video loop: a strong one-point perspective with the vanishing point exactly in the centre of the frame, the space symmetric enough left and right, a clear open flight corridor straight ahead, rich painted detail on both sides and above and below so a fast forward flight shows endless detail. Bold saturated painterly colour, luminous glowing accents, deep rich shadows; the brushwork big, confident and clearly visible everywhere, like a key frame of a top animated feature. No motion blur. No people, no characters, no vehicles, no aircraft. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key-cloud-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. First-person view flying fast high above a sea of glowing golden-pink clouds over Mars at the edge of space: towering cloud pillars rising on both sides like canyon walls lit gold on their sun side and violet in shadow, a long open corridor of cloud leading to the centre, above it a deep violet-teal sky full of stars, a faint green aurora and two moons, the curved luminous horizon of the planet. Vertical phone composition for a first-person flight that will become a seamless forward-flying video loop: a strong one-point perspective with the vanishing point exactly in the centre of the frame, the space symmetric enough left and right, a clear open flight corridor straight ahead, rich painted detail on both sides and above and below so a fast forward flight shows endless detail. Bold saturated painterly colour, luminous glowing accents, deep rich shadows; the brushwork big, confident and clearly visible everywhere, like a key frame of a top animated feature. No motion blur. No people, no characters, no vehicles, no aircraft. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key-cloud-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "adStyle": true,
+   "refs": [
+    "design/style-ac/levelup/ref/loc-city.jpg",
+    "design/style-ac/levelup/ref/loc-classroom.jpg"
+   ],
+   "prompt": "Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, intense golden backlight with volumetric light shafts and floating dust, deep shadows with warm bounce light, atmospheric depth, painted lens flare, foreground elements framing the shot, the composition of a movie poster. First-person view flying fast high above a sea of glowing golden-pink clouds over Mars at the edge of space: towering cloud pillars rising on both sides like canyon walls lit gold on their sun side and violet in shadow, a long open corridor of cloud leading to the centre, above it a deep violet-teal sky full of stars, a faint green aurora and two moons, the curved luminous horizon of the planet. Vertical phone composition for a first-person flight that will become a seamless forward-flying video loop: a strong one-point perspective with the vanishing point exactly in the centre of the frame, the space symmetric enough left and right, a clear open flight corridor straight ahead, rich painted detail on both sides and above and below so a fast forward flight shows endless detail. Bold saturated painterly colour, luminous glowing accents, deep rich shadows; the brushwork big, confident and clearly visible everywhere, like a key frame of a top animated feature. No motion blur. No people, no characters, no vehicles, no aircraft. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
