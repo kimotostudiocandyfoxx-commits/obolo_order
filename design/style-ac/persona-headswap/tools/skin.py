@@ -29,9 +29,9 @@ sb, sr = skin_pixels(body, face), skin_pixels(res, face)
 if sb.sum() < 200 or sr.sum() < 200: print('few skin pixels', sb.sum(), sr.sum()); Image.fromarray(res).save(sys.argv[4]); sys.exit()
 mb, mr = np.median(lb[sb], 0), np.median(lr[sr], 0)
 # hands etc: outside the mask, in the body picture close to its old skin colour
-cand = (~mask) & (res[..., 3] > 200)
+cand = skin_pixels(res, ~mask)  # only skin-like pixels outside the head (hands, wrists), never a cream or white outfit
 d = np.linalg.norm(lr - mb, axis=-1)
-w = np.clip(1 - (d - 12) / 14, 0, 1) * cand
+w = np.clip(1 - (d - 8) / 8, 0, 1) * cand
 out = lr + w[..., None] * (mr - mb)
 rgb = res[..., :3] * (1 - w[..., None]) + from_lab(out) * w[..., None]
 res[..., :3] = rgb.astype(np.uint8)
