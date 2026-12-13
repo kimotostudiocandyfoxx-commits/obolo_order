@@ -79143,9 +79143,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ponytail girl's facial expression ONLY: she is NOT angry. Her eyebrows are relaxed and slightly raised in the middle (not knitted, no frown lines), her eyes half-lidded in an exasperated, fond 'oh, come on...' sideways glance, her cheeks a little puffed and her lips in a small pout, like a friend who is mildly fed up but affectionate. Her head, hair, pose, clothes, the classroom, people and light stay exactly as they are. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-s1-d16-meh-k"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-s1-d16-meh-k"
   ]
