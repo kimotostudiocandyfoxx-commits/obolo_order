@@ -1,21 +1,12 @@
 {
- "note": "依頼主 2026-12-13：筆のタッチを守る — 1回目はモデルの検索（実在するIDの確認、0円）と谷の深度マップだけ",
- "maxYen": 400,
+ "note": "依頼主 2026-12-13：筆のタッチを守る — 谷の続きの2枚の深度マップだけ（絵そのものを動かす試し用、ほぼ0円）",
+ "maxYen": 20,
  "strict": true,
- "search": [
-  "kling",
-  "veo",
-  "wan",
-  "hailuo",
-  "minimax",
-  "seedance",
-  "pixverse",
-  "vidu",
-  "ltx",
-  "runway"
- ],
+ "search": [],
  "depth": [
-  "design/style-ac/tripq/out/key3-canyon.jpg"
+  "design/style-ac/tripq/out/key3-canyon.jpg",
+  "design/style-ac/tripq/out/key4-canyon-b.jpg",
+  "design/style-ac/tripq/out/key4-canyon-c.jpg"
  ],
  "items": []
 }

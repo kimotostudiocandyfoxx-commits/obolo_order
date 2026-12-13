@@ -54,21 +54,29 @@ const pick = (x) => {
   }
   return null;
 };
+const urls = {};
 const run = async (x, model, sized) => {
   const taskUUID = randomUUID();
+  // round 2: the newer models take their pictures and clips under `inputs` (Runware's schema); a video-edit item names the
+  // clip made earlier in this run (`videoFrom`) and may add style references
+  const frames = [{ inputImage: dataUri(x.first ?? ''), frame: 'first' }, ...(x.last ? [{ inputImage: dataUri(x.last), frame: 'last' }] : [])];
+  const inputs = x.videoFrom
+    ? { video: urls[x.videoFrom], ...(x.refs ? { referenceImages: x.refs.map(dataUri) } : {}) }
+    : { frameImages: frames.map((f) => ({ image: f.inputImage, frame: f.frame })) };
+  if (x.videoFrom && !urls[x.videoFrom]) throw new Error(`no clip ${x.videoFrom} in this run`);
   await call([
     {
       taskType: 'videoInference',
       taskUUID,
       model,
       positivePrompt: x.prompt,
-      duration: x.duration ?? 5,
-      ...(sized && x.width ? { width: x.width, height: x.height } : {}),
+      ...(x.videoFrom ? {} : { duration: x.duration ?? 5 }),
+      ...(x.resolution ? { resolution: x.resolution } : sized && x.width ? { width: x.width, height: x.height } : {}),
       outputFormat: 'MP4',
       deliveryMethod: 'async',
       includeCost: true,
-      frameImages: [{ inputImage: dataUri(x.first), frame: 'first' }, ...(x.last ? [{ inputImage: dataUri(x.last), frame: 'last' }] : [])],
-      ...(x.providerSettings ? { providerSettings: x.providerSettings } : {}),
+      ...(x.inputsStyle === false ? { frameImages: frames } : { inputs }),
+      ...(x.extra ?? {}),
     },
   ]);
   for (let k = 0; ; k++) {
@@ -76,23 +84,9 @@ const run = async (x, model, sized) => {
     const d = (await call([{ taskType: 'getResponse', taskUUID }])).find((r) => r.taskUUID === taskUUID);
     if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 500));
     if (d?.videoURL) return d;
-    if (k > 200) throw new Error('timeout');
+    if (k > 240) throw new Error('timeout');
   }
 };
-for (const p of queue.depth ?? []) {
-  const outP = `${OUT}/depth-${p.split('/').pop().replace(/\.[a-z]+$/i, '')}.png`;
-  if (existsSync(outP)) continue;
-  try {
-    const d = (await call([{ taskType: 'imageControlNetPreProcess', taskUUID: randomUUID(), inputImage: dataUri(p), preProcessorType: 'depth', outputType: 'URL', outputFormat: 'PNG', includeCost: true }]))[0];
-    const url = d?.guideImageURL ?? d?.imageURL;
-    if (!url) throw new Error(JSON.stringify(d).slice(0, 300));
-    writeFileSync(outP, Buffer.from(await (await fetch(url)).arrayBuffer()));
-    usd += d.cost ?? 0;
-    log.push(`- depth ${p}: $${d.cost ?? '?'} → ${outP}`);
-  } catch (e) {
-    log.push(`- depth ${p}: FAILED ${String(e).slice(0, 400)}`);
-  }
-}
 const missing = queue.items.filter((x) => !pick(x));
 if (queue.requireAll && missing.length) {
   log.push(`- STOPPED before any paid run: no Runware model for ${missing.map((x) => x.id).join(', ')} (requireAll)`);
@@ -105,7 +99,7 @@ for (const x of queue.items) {
     log.push(`- ${x.id}: SKIPPED — no Runware model matches "${x.modelLike}"`);
     continue;
   }
-  if (usd >= maxUsd) {
+  if (usd + (x.estUsd ?? 0) > maxUsd) {
     log.push(`- ${x.id}: SKIPPED — budget reached ($${usd.toFixed(2)})`);
     continue;
   }
@@ -120,6 +114,7 @@ for (const x of queue.items) {
     }
   }
   if (!d) continue;
+  urls[x.id] = d.videoURL;
   const bytes = Buffer.from(await (await fetch(d.videoURL)).arrayBuffer());
   writeFileSync(`${OUT}/${x.id}.mp4`, bytes);
   usd += d.cost ?? 0;
