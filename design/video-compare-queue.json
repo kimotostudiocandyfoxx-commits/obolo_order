@@ -1,26 +1,21 @@
 {
- "note": "依頼主 2026-12-13：火星の旅（谷）の絵を動かす時、筆のタッチが崩れないのはどちらか — OpenAI の Sora と Seedance を同じ最初の1枚・同じ指示で5秒ずつ比べる",
- "maxYen": 600,
- "requireAll": true,
- "search": ["sora", "seedance"],
- "items": [
-  {
-   "id": "canyon-sora",
-   "modelLike": ["sora 2 pro", "sora-2-pro", "sora@2-pro", "sora 2", "sora"],
-   "first": "design/style-ac/vidcmp/canyon-720x1280.jpg",
-   "duration": 4,
-   "width": 720,
-   "height": 1280,
-   "prompt": "A smooth, constant-speed forward flight straight down the middle of this painted canyon, as if riding a small flying vehicle. The camera moves forward at one steady speed the whole time: no acceleration, no slowing down, no shake, no turning, no zoom pulse, no cut. The canyon walls glide past on both sides and the far end comes closer. Keep the painting exactly as it is: the same bold diagonal oil-paint brush strokes, palette-knife texture, warm gold light against deep blue and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI or photoreal. No people, no characters, no vehicles in view, no text, no new objects appear."
-  },
-  {
-   "id": "canyon-seedance",
-   "model": "bytedance:seedance@2.5",
-   "first": "design/style-ac/vidcmp/canyon-720x1280.jpg",
-   "duration": 5,
-   "width": 720,
-   "height": 1280,
-   "prompt": "A smooth, constant-speed forward flight straight down the middle of this painted canyon, as if riding a small flying vehicle. The camera moves forward at one steady speed the whole time: no acceleration, no slowing down, no shake, no turning, no zoom pulse, no cut. The canyon walls glide past on both sides and the far end comes closer. Keep the painting exactly as it is: the same bold diagonal oil-paint brush strokes, palette-knife texture, warm gold light against deep blue and violet shadows, glittering painted highlights. Every surface stays a hand-painted brushstroke painting in motion, never smooth CGI or photoreal. No people, no characters, no vehicles in view, no text, no new objects appear."
-  }
- ]
+ "note": "依頼主 2026-12-13：筆のタッチを守る — 1回目はモデルの検索（実在するIDの確認、0円）と谷の深度マップだけ",
+ "maxYen": 400,
+ "strict": true,
+ "search": [
+  "kling",
+  "veo",
+  "wan",
+  "hailuo",
+  "minimax",
+  "seedance",
+  "pixverse",
+  "vidu",
+  "ltx",
+  "runway"
+ ],
+ "depth": [
+  "design/style-ac/tripq/out/key3-canyon.jpg"
+ ],
+ "items": []
 }

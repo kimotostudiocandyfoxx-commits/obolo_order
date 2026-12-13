@@ -6,6 +6,9 @@
  * Queue design/video-compare-queue.json: { maxYen, search: [..], items: [{ id, model | modelLike, first, prompt, duration,
  * width?, height? }] }. `modelLike` picks the first Runware model whose AIR or name contains it (from modelSearch); when
  * nothing matches, the item is skipped and logged (no stand-in model). Clips and a report go to design/style-ac/vidcmp/out/.
+ * Round 2 (client 2026-12-13, keep the brush touch): `strict: true` runs an item only when its exact `model` AIR is listed by
+ * the queue's own model searches (no fuzzy stand-in, no paid call on a guess); an item may pin its `last` frame too; and
+ * `depth: [paths]` makes a depth map per picture (Runware's ControlNet depth preprocessor) for the browser's living painting.
  */
 import { randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -42,6 +45,7 @@ mkdirSync(OUT, { recursive: true });
 const maxUsd = (queue.maxYen ?? 650) / 150;
 let usd = 0;
 const pick = (x) => {
+  if (x.model && queue.strict) return found.some((m) => m.air === x.model) ? x.model : null;
   if (x.model) return x.model;
   for (const like of [x.modelLike].flat()) {
     const want = String(like).toLowerCase();
@@ -63,7 +67,8 @@ const run = async (x, model, sized) => {
       outputFormat: 'MP4',
       deliveryMethod: 'async',
       includeCost: true,
-      frameImages: [{ inputImage: dataUri(x.first), frame: 'first' }],
+      frameImages: [{ inputImage: dataUri(x.first), frame: 'first' }, ...(x.last ? [{ inputImage: dataUri(x.last), frame: 'last' }] : [])],
+      ...(x.providerSettings ? { providerSettings: x.providerSettings } : {}),
     },
   ]);
   for (let k = 0; ; k++) {
@@ -74,6 +79,20 @@ const run = async (x, model, sized) => {
     if (k > 200) throw new Error('timeout');
   }
 };
+for (const p of queue.depth ?? []) {
+  const outP = `${OUT}/depth-${p.split('/').pop().replace(/\.[a-z]+$/i, '')}.png`;
+  if (existsSync(outP)) continue;
+  try {
+    const d = (await call([{ taskType: 'imageControlNetPreProcess', taskUUID: randomUUID(), inputImage: dataUri(p), preProcessorType: 'depth', outputType: 'URL', outputFormat: 'PNG', includeCost: true }]))[0];
+    const url = d?.guideImageURL ?? d?.imageURL;
+    if (!url) throw new Error(JSON.stringify(d).slice(0, 300));
+    writeFileSync(outP, Buffer.from(await (await fetch(url)).arrayBuffer()));
+    usd += d.cost ?? 0;
+    log.push(`- depth ${p}: $${d.cost ?? '?'} → ${outP}`);
+  } catch (e) {
+    log.push(`- depth ${p}: FAILED ${String(e).slice(0, 400)}`);
+  }
+}
 const missing = queue.items.filter((x) => !pick(x));
 if (queue.requireAll && missing.length) {
   log.push(`- STOPPED before any paid run: no Runware model for ${missing.map((x) => x.id).join(', ')} (requireAll)`);

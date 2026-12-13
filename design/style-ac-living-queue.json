@@ -1,0 +1,52 @@
+{
+ "note": "依頼主 2026-12-13：火星の谷の「絵そのものを動かす」試しと、動画の最後の1枚用に、同じ谷を少し先へ進んだ絵を2枚（key3-canyon と同じ筆）",
+ "dir": "../../../design/style-ac/tripq/out",
+ "png": false,
+ "always": "",
+ "maxYen": 60,
+ "expectYen": 20,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "key4-canyon-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key3-canyon.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is a painted Martian canyon. Paint the SAME canyon, the same world and the same painting, seen from further forward along the flight path: the camera has flown about one third of the way toward the great arch bridge, so the near cliffs from the first image have slid out past the edges of the frame, the great arch bridge is now larger and closer near the top, and new cliff terraces, lanterns, vines and waterfalls fill the sides. The same one-point perspective toward the low sun at the centre, the same camera height and angle, the open flight corridor straight ahead, the same palette, light direction and brush handling as the first image, so the two pictures could be two frames of one continuous forward flight. Paint it in the painting style of the first image and the OTHER reference frames (stills from an anime film painted with a palette knife) (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Higher contrast and darker, richer shadows than the first image; keep the warm sunset glow at the vanishing point. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  },
+  {
+   "id": "key4-canyon-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1920,
+   "h": 2880,
+   "size": [
+    1920,
+    2880
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/tripq/out/key3-canyon.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg",
+    "design/style-ac/tripq/ref/misako-stagelight.jpg",
+    "design/style-ac/tripq/ref/misako-tower.jpg",
+    "design/style-ac/tripq/ref/misako-lantern.jpg"
+   ],
+   "prompt": "The FIRST reference image is a painted Martian canyon. Paint the SAME canyon, the same world and the same painting, seen from much further forward along the flight path: the camera is just about to fly under the great arch bridge, which now spans the top of the frame big and close, the second smaller bridge and the low sun beyond it are now in the middle distance, and fresh cliff walls with lit arcades, lanterns, vines and waterfalls line both sides. The same one-point perspective toward the low sun at the centre, the same camera height and angle, the open flight corridor straight ahead, the same palette, light direction and brush handling as the first image, so the two pictures could be two frames of one continuous forward flight. Paint it in the painting style of the first image and the OTHER reference frames (stills from an anime film painted with a palette knife) (stills from an anime film painted with a palette knife). Take only the painting style and the light from them — none of their buildings, rooms, stages, chairs, lanterns or objects. The look: a cinematic anime-film background painted with bold, visible diagonal palette-knife and flat-brush strokes on every surface — sky, cliffs, stone, mist, clouds and reflections — each stroke a separate confident dab, clearly readable, yet the forms stay crisp, detailed and believable like an anime film, never a blurry impasto mush. Dramatic dusk light: deep cobalt-blue, indigo and violet shadows filling most of the frame, and warm molten gold and amber light raking across the lit edges, windows, lamps and the low sun; glittering painted highlights like gold leaf on lit edges; soft volumetric light shafts with visible brush strokes inside them; wet, shining reflections where there is water or polished stone. Higher contrast and darker, richer shadows than the first image; keep the warm sunset glow at the vanishing point. Martian world: red-ochre rock warmed by gold light, cooled to violet in shadow. No people, no characters, no vehicles, no UFOs. No text, no labels, no letters, no numbers, no logos."
+  }
+ ]
+}
