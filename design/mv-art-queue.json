@@ -79406,9 +79406,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the time of day: it is deep NIGHT - a dark navy night sky with stars and a bright full moon instead of the sunrise; the mountains are dark silhouettes; the gate's lanterns and the warm light inside the gateway glow strongly against the night; moonlight rim on the red car. The gate, car, petals and composition stay identical. No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hw2-02-car-n"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hw2-02-car-n"
   ]
