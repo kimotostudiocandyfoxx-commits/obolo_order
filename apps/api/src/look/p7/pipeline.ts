@@ -38,7 +38,12 @@ export class P7Pipeline {
   /** the member's painted head at one angle (the style crop first, the photo) and their likeness line */
   async paintHead(photo: Photo, caption: string, angle: P7Angle, style: Buffer): Promise<{ img: GeneratedImage; line: number }> {
     if (!this.heads) throw new Error('no head painter');
-    const painted = await this.heads.generate(p7HeadPrompt(angle, caption), angle === 'f' ? 1 : 2, [{ data: style, mime: 'image/png' }, photo.img]);
+    // GPT high now and then runs past the painter's wait (lab 2026-12-13): asked once more
+    const ask = (n: number) => this.heads!.generate(p7HeadPrompt(angle, caption), (angle === 'f' ? 1 : 2) + n * 10, [{ data: style, mime: 'image/png' }, photo.img]);
+    const painted = await ask(0).catch((e) => {
+      this.log.warn(`head ${angle}: ${String(e).slice(0, 120)}, painted once more`);
+      return ask(1);
+    });
     // pipe.py like_line: 0.48, or 85 % of how alike their own painted head is (fair to every skin tone)
     const e = await this.faces.embed(painted.data).catch(() => null);
     return { img: painted, line: Math.min(0.48, 0.85 * (e ? cosine(photo.feature, e.feature) : 0.6)) };

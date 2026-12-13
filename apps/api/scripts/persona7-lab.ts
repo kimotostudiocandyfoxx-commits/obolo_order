@@ -64,7 +64,11 @@ async function main() {
     const angles = [...new Set([...assets.map((a) => a.meta.angle), fly.meta.angle])] as P7Angle[];
     const style = (await p7Asset('c09-f', 'stand')).crop;
     const heads = new Map<P7Angle, { img: { data: Buffer; mime: string }; line: number }>();
-    await Promise.all(angles.map(async (a) => heads.set(a, await pipe.paintHead(photo, caption, a, style))));
+    await Promise.all(angles.map(async (a) => heads.set(a, await pipe.paintHead(photo, caption, a, style).catch(() => null as never))));
+    for (const a of angles) if (!heads.get(a)) heads.delete(a);
+    if (!heads.size) throw new Error('no head painted');
+    // an angle whose head could not be painted borrows another (as the service does)
+    for (const a of angles) if (!heads.has(a)) heads.set(a, [...heads.values()][0]);
     for (const [a, h] of heads) await writeFile(resolve(dir, `head-${a}.jpg`), await sharp(h.img.data).jpeg({ quality: 88 }).toBuffer());
     const yHeads = yen();
     const tHeads = Date.now();
