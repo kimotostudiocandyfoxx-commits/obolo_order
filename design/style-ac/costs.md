@@ -1363,5 +1363,5 @@
 | 2026-12-13T00:05 | A/p8/mercury-navigator | 約6.1円 |
 | 2026-12-13T00:06 | B/p8/venus-royal | 約11.2円 |
 | 2026-12-13T00:06 | B/p8/mercury-navigator | 約29.7円 |
-| 2026-12-13T00:05 | mars-ufo3d traffic-ufo (Hunyuan 3D 3.1 Rapid, image-to-3d, no PBR) | 約35円 |
-| 2026-12-13T00:05 | mars-ufo3d own-ufo (Hunyuan 3D 3.1 Rapid, image-to-3d, no PBR) | 約35円 |
+| 2026-12-13T00:21 | A/p2/jupiter-ranger | 約9.5円 |
+| 2026-12-13T00:21 | B/p2/jupiter-ranger | 約11.2円 |
