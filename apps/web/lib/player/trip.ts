@@ -136,15 +136,27 @@ const MARS_COURSE_LIGHT: readonly Omit<TripCourseSeg, 'at' | 'vy'>[] = [
   { rim: '#ffe6a6', glow: '#ff6ce0', neon: [NEON.gold, NEON.magenta, NEON.cyan], night: true },
   { rim: '#ffe6a6', glow: '#ffc46b', neon: [NEON.gold, NEON.magenta, NEON.cyan], night: true },
 ];
-/** the film's marks (course_build.py: each stretch's start and the road's end at its start and end) */
-const MARS_COURSE_MARKS = { duration: 56, arrive: 52, aspect: 9 / 16, at: [0, 7, 14, 21, 28, 35, 42, 49], vy: [[0.5, 0.55], [0.55, 0.62], [0.62, 0.64], [0.64, 0.71], [0.71, 0.75], [0.75, 0.83], [0.83, 0.72], [0.72, 0.61]] } as const;
+/**
+ * the film's marks (seconds): each stretch's start, the road's end at its start and end, and which light it has.
+ * 2026-12-13: the film is the current course (n0 → n8, 3:4) made into one seamless loop (the turn into the night city a
+ * dissolve, the plaza flowing back into the outskirts); the portrait 8-stretch course replaces it (course_build.py
+ * MASTER=1 writes these numbers to course.json).
+ */
+const MARS_COURSE_MARKS = {
+  duration: 57.04,
+  arrive: 54.5,
+  aspect: 3 / 4,
+  at: [0, 8.93, 22.59, 28.13, 39.75, 49.08],
+  vy: [[0.33, 0.4], [0.4, 0.55], [0.55, 0.68], [0.9, 0.85], [0.83, 0.75], [0.75, 0.7]],
+  light: [0, 1, 2, 3, 5, 6],
+} as const;
 export const MARS_COURSE: TripCourse = {
   film: `${TRIP_MARS_DIR}/course/course.mp4`,
   poster: `${TRIP_MARS_DIR}/course/course.webp`,
   duration: MARS_COURSE_MARKS.duration,
   arrive: MARS_COURSE_MARKS.arrive,
   aspect: MARS_COURSE_MARKS.aspect,
-  segs: MARS_COURSE_LIGHT.map((c, i) => ({ ...c, at: MARS_COURSE_MARKS.at[i], vy: MARS_COURSE_MARKS.vy[i] })),
+  segs: MARS_COURSE_MARKS.at.map((at, i) => ({ ...MARS_COURSE_LIGHT[MARS_COURSE_MARKS.light[i]], at, vy: MARS_COURSE_MARKS.vy[i] })),
 };
 
 /**

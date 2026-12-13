@@ -141,3 +141,21 @@ cute and "art". Still: the film itself is soft, and it is zoomed in (only ~62 % 
 - The background is ONE film now: no clip swaps, no paint-over. course_build.py MASTER=1 joins the stretches
   frame-exactly, evens them to one constant speed in the export, dissolves the last 1.2 s into the first frames (a
   seamless loop), lanczos to 1080×1920, two-pass H.264 under 19 MB, faststart, poster. The app just loops it.
+
+## Round 3 (the film and the hologram, checked on the phone size)
+
+- One film: the current course made into a single seamless loop (the turn into the night city now a dissolve, the
+  plaza flowing back into the outskirts over 1.2 s — the seam measures the same as an ordinary frame step). 57 s,
+  834×1112, two-pass H.264, 18.2 MB, faststart. Six separate clips, the paint-over and the still arrival are gone.
+- Timeline checked: film moving at 0.5 s, trio dealt at 3.9 s, taken at 7.0 s, the hologram open at 7.8 s.
+- Critique (15–20): the flow finally feels like one ride, the hologram looks like a game HUD and does not block the
+  road. Still not there: the film itself is soft and zoomed in — that needs the portrait course (budget, see report).
+
+## Image quality (the client's test, and what went wrong)
+
+- The repainted frames (GPT-Image, MISAKO touch, about 12 円 each) are far sharper than the film's own frames: bold
+  strokes and clear edges (design/style-ac/trip/outp/v-f*.jpg vs design/style-ac/trip/v2v/f-*.jpg).
+- The video run with the 8 portrait stretches and the Seedance edit test crashed 3 minutes in (no ffmpeg on the
+  runner, the re-encode threw and ended the process). 2 stretches came back (tall-s23, tall-s67): the road runs
+  straight to its end, but mid-clip the brushwork softens like before. The other 6 and the edit test were paid and
+  could not be fetched (their ids were not written down). Fixed in the maker; waiting on a budget decision.
