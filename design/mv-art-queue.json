@@ -79747,13 +79747,297 @@
         1024
       ],
       "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-04-tracking-n3.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-04-tracking-n3-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-05-hero-walk-n.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-05-hero-walk-n-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-02-gate-n.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-02-gate-n-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-08-neon-crane.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-08-neon-crane-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-09-neon-low.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-09-neon-low-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-party-b-k.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-party-b-k-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-16-party-in.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-16-party-in-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-19-gym-top.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-19-gym-top-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-22-park.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-22-park-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-24-line.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-24-line-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-23-gym-hero.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-23-gym-hero-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-35-horizon-b.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-35-horizon-b-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-38-lead.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-38-lead-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-26-pose.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-26-pose-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw-27-gate.jpg",
+        "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the woman's ARM LENGTH only: both of her arms get natural adult proportions. Each arm has a normal-length upper arm from the shoulder down to the elbow (inside her sleeve), and the gear starts only at the ELBOW, replacing just the forearm. The chrome J-hook on her left arm (the viewer's right) is exactly as long as a natural forearm plus hand, so when that arm hangs down the curved hook tip reaches mid-thigh. The gatling gun on her right arm (the viewer's left) is a little longer than a natural forearm plus hand, so when that arm hangs down its muzzle reaches a little below mid-thigh. Nothing grows from her shoulder. The gear design, her pose direction, clothes, face, legs, the other people, the place, the light and the camera stay identical. (The second reference image is her model sheet for the gear design.) No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw-27-gate-arm",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
+    },
+    {
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/op-hw2-19-monday-a-k.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the smartphone: the man holds it with its SCREEN turned toward the woman, so the viewer sees only the plain dark BACK of the phone (no screen, no writing visible to us); a soft glow from the screen lights her face and sunglasses. Her arm proportions: normal upper arm to the elbow, the gear replacing only the forearm. Everything else stays identical. No text, no letters, no numbers, no logos, no watermark.",
+      "id": "mikiemv/ac/raw/op-hw2-19-monday-a-k2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/op-hw2-04-tracking-n3-arm",
+    "mikiemv/ac/raw/op-hw2-05-hero-walk-n-arm",
+    "mikiemv/ac/raw/op-hw2-02-gate-n-arm",
+    "mikiemv/ac/raw/op-hw-08-neon-crane-arm",
+    "mikiemv/ac/raw/op-hw-09-neon-low-arm",
+    "mikiemv/ac/raw/op-hw2-party-b-k-arm",
+    "mikiemv/ac/raw/op-hw2-16-party-in-arm",
+    "mikiemv/ac/raw/op-hw-19-gym-top-arm",
+    "mikiemv/ac/raw/op-hw-22-park-arm",
+    "mikiemv/ac/raw/op-hw-24-line-arm",
+    "mikiemv/ac/raw/op-hw-23-gym-hero-arm",
+    "mikiemv/ac/raw/op-hw2-35-horizon-b-arm",
+    "mikiemv/ac/raw/op-hw2-38-lead-arm",
+    "mikiemv/ac/raw/op-hw-26-pose-arm",
+    "mikiemv/ac/raw/op-hw-27-gate-arm",
+    "mikiemv/ac/raw/op-hw2-19-monday-a-k2"
+  ],
   "only": [
-    "mikiemv/ac/raw/op-hw2-19-monday-a-k",
-    "mikiemv/ac/raw/op-hw2-19-monday-b-k",
-    "mikiemv/ac/raw/op-hw2-19-monday-c-k",
-    "mikiemv/ac/raw/op-hw2-04-tracking-n3"
+    "mikiemv/ac/raw/op-hw2-04-tracking-n3-arm",
+    "mikiemv/ac/raw/op-hw2-05-hero-walk-n-arm",
+    "mikiemv/ac/raw/op-hw2-02-gate-n-arm",
+    "mikiemv/ac/raw/op-hw-08-neon-crane-arm",
+    "mikiemv/ac/raw/op-hw-09-neon-low-arm",
+    "mikiemv/ac/raw/op-hw2-party-b-k-arm",
+    "mikiemv/ac/raw/op-hw2-16-party-in-arm",
+    "mikiemv/ac/raw/op-hw-19-gym-top-arm",
+    "mikiemv/ac/raw/op-hw-22-park-arm",
+    "mikiemv/ac/raw/op-hw-24-line-arm",
+    "mikiemv/ac/raw/op-hw-23-gym-hero-arm",
+    "mikiemv/ac/raw/op-hw2-35-horizon-b-arm",
+    "mikiemv/ac/raw/op-hw2-38-lead-arm",
+    "mikiemv/ac/raw/op-hw-26-pose-arm",
+    "mikiemv/ac/raw/op-hw-27-gate-arm",
+    "mikiemv/ac/raw/op-hw2-19-monday-a-k2"
   ]
 }
