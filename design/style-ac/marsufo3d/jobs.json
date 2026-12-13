@@ -1,7 +1,20 @@
 {
-  "note": "Mars UFO 3D test (client 2026-12-12, about ¥200): the painted UFOs of the chase made into 3D by Hunyuan 3D 3.1 Rapid. pbr false = the painted colours baked into the texture (closest to the painted touch). At most 3 runs in all.",
-  "items": [
-    { "id": "traffic-ufo", "src": "disc-a.jpg", "pbr": false },
-    { "id": "own-ufo", "src": "ufo-back.jpg", "pbr": false }
-  ]
+ "note": "Mars UFO 3D test (client 2026-12-12, about ¥200): the painted UFOs of the chase made into 3D by Hunyuan 3D 3.1 Rapid. pbr false = the painted colours baked into the texture (closest to the painted touch). At most 3 runs in all. 2026-12-13: dome-ufo — the body of ムーフォー option (c) (open cockpit; the glass dome and the member's chibi are added in code).",
+ "items": [
+  {
+   "id": "traffic-ufo",
+   "src": "disc-a.jpg",
+   "pbr": false
+  },
+  {
+   "id": "own-ufo",
+   "src": "ufo-back.jpg",
+   "pbr": false
+  },
+  {
+   "id": "dome-ufo",
+   "src": "dome-body.jpg",
+   "pbr": false
+  }
+ ]
 }

@@ -12,7 +12,7 @@ const jobs = JSON.parse(readFileSync(`${DIR}/jobs.json`, 'utf8'));
 mkdirSync(`${DIR}/out`, { recursive: true });
 const LOG = `${DIR}/out/log.md`;
 const done = existsSync(LOG) ? (readFileSync(LOG, 'utf8').match(/^- run [^:]+: ok/gm) ?? []).length : 0;
-const MAX_RUNS = 3;
+const MAX_RUNS = 4; // client 2026-12-13: one more run for ムーフォー option (c)
 const todo = jobs.items.filter((j) => !existsSync(`${DIR}/out/${j.id}.glb`)).slice(0, Math.max(0, MAX_RUNS - done));
 
 const api = async (body) => {
