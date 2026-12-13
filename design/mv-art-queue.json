@@ -81047,13 +81047,82 @@
         "design/mv-art/out/mikiemv/ac/raw/p1-05-16-envelope-g.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the ENVELOPE and her hook arm only. The envelope is a normal, undistorted letter envelope with natural proportions (about 1.6 times as wide as it is tall, flat and straight, not stretched), white with a red wax seal; a small silver chain loop is attached to one corner of the envelope and her chrome hook is caught through that loop, so she is handing the envelope over on the hook; the boy takes the envelope with his hand. Her arms are NATURAL human arms in the navy blazer sleeves all the way down to the WRIST; the mechanical gear is attached only AT THE WRIST in place of the hand: on her RIGHT wrist the gunmetal gatling (a bit longer than a hand would be), on her LEFT wrist the chrome J-hook (about the length of a hand). The gear must NOT start at the elbow or the shoulder. Everything else unchanged (faces, sunglasses, clothes, background, light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-leave-g2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/c6-leave-g.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/c6-mikie-back2.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ADD one person: in the booth directly BEHIND the girl's booth (back-to-back with her, on the other side of her high booth backrest), on the RIGHT half of that booth, a woman sits facing AWAY from the camera - only the back of her head (wavy, shoulder-length dark brown-black hair) and the top of her shoulders in a navy blazer show above the backrest, exactly like the woman behind the girl in the SECOND reference image. She is still and quiet; her face is not visible. Every schoolgirl's skirt is KNEE-LENGTH (covering the knees). Everything else unchanged (the girl's face, pose, the cafe, the light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-yui-alone2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/c6-yui-alone.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/c6-mikie-back2.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ADD one person: in the booth directly BEHIND the girl's booth (back-to-back with her, on the other side of her high booth backrest), on the RIGHT half of that booth, a woman sits facing AWAY from the camera - only the back of her head (wavy, shoulder-length dark brown-black hair) and the top of her shoulders in a navy blazer show above the backrest, exactly like the woman behind the girl in the SECOND reference image. She is still and quiet; her face is not visible. Every schoolgirl's skirt is KNEE-LENGTH (covering the knees). Everything else unchanged (the girl's face, pose, the cafe, the light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/c6-yui-sketch2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/c6-yui-sketch.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/c6-mikie-back2.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ADD one person: in the booth directly BEHIND the girl's booth (back-to-back with her, on the other side of her high booth backrest), on the RIGHT half of that booth, a woman sits facing AWAY from the camera - only the back of her head (wavy, shoulder-length dark brown-black hair) and the top of her shoulders in a navy blazer show above the backrest, exactly like the woman behind the girl in the SECOND reference image. She is still and quiet; her face is not visible. Every schoolgirl's skirt is KNEE-LENGTH (covering the knees). Everything else unchanged (the girl's face, pose, the cafe, the light).  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/s7-12-drawface2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/s7-12-drawface.jpg",
+        "design/mv-art/out/mikiemv/ac/raw/c6-mikie-back2.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: ADD one person: in the booth directly BEHIND the girl's booth (back-to-back with her, on the other side of her high booth backrest), on the RIGHT half of that booth, a woman sits facing AWAY from the camera - only the back of her head (wavy, shoulder-length dark brown-black hair) and the top of her shoulders in a navy blazer show above the backrest, exactly like the woman behind the girl in the SECOND reference image. She is still and quiet; her face is not visible. Every schoolgirl's skirt is KNEE-LENGTH (covering the knees). Everything else unchanged (the girl's face, pose, the cafe, the light).  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/c6-leave-g2",
+    "mikiemv/ac/raw/c6-yui-alone2",
+    "mikiemv/ac/raw/c6-yui-sketch2",
+    "mikiemv/ac/raw/s7-12-drawface2"
+  ],
   "only": [
-    "mikiemv/ac/raw/p1-05-13b-eyes-k2",
-    "mikiemv/ac/raw/p1-05-r01c-profile-sit2",
-    "mikiemv/ac/raw/p1-05-r06c-glasses-on2",
-    "mikiemv/ac/raw/p1-05-16-envelope-g2"
+    "mikiemv/ac/raw/c6-leave-g2",
+    "mikiemv/ac/raw/c6-yui-alone2",
+    "mikiemv/ac/raw/c6-yui-sketch2",
+    "mikiemv/ac/raw/s7-12-drawface2"
   ]
 }
