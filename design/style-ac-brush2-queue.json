@@ -1,0 +1,166 @@
+{
+ "note": "依頼主 2026-12-13：ホームの動く部分も筆のエフェクトで（滝・しぶき・炎・雲・雨・雪・火の粉・波紋・きらめき・オーロラ・霧）。白で描いてコードで色付け。GPT-Image high・透明背景",
+ "dir": "../../../design/style-ac/brush/out",
+ "png": false,
+ "always": "",
+ "maxYen": 150,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "brush/water",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Six long vertical streams of falling water painted as tall narrow downward brush strokes, each a ribbon of several parallel bristle lines, wider and frothy at the top, tapering and breaking into thin strands at the bottom, different lengths. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/spray",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Eight small clouds of water spray and splash painted as clusters of tiny dabs and flicked droplets, round puffy mist bursts of different sizes. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/flame",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Eight upward flame licks painted as curling vertical brush strokes, each a tongue of fire with a rounded base and a flicking pointed tip that curls, different heights, some with two tips. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/cloud",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Six soft drifting cloud wisps painted with horizontal dry brush strokes and scumbled edges, long low cloud bands and small puffs, airy and broken, different widths. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/rain",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Twenty thin slanted rain streaks painted as fine quick single brush flicks at about 75 degrees, different lengths, some with a tiny drop at the end. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/snow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Thirty small snowflakes and soft snow dabs painted as round fluffy brush dots and a few simple six-armed painted flakes, different sizes. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/ember",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Twenty small glowing embers and sparks painted as tiny elongated brush flecks and dots with soft glow, some trailing a short streak upward. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/ripple",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Six concentric water ripple rings seen in perspective (flat wide ellipses), painted with broken brush strokes, some single rings and some double or triple rings. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/sparkle",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Twelve star sparkles painted as four-pointed and eight-pointed glints with long thin painted rays and a bright soft core, different sizes. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/aurora",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Four long wavy aurora ribbons painted as tall vertical curtains of soft vertical brush streaks, flowing in a gentle S-curve, bright at the lower edge and fading upward. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  },
+  {
+   "id": "brush/veil",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "background": "transparent",
+   "prompt": "Five wide soft mist veils painted with very dry translucent horizontal brush scumbles, feathered edges, low lying fog banks, thin and airy. Every element is isolated on a fully transparent background (alpha). Paint ONLY in pure white and very pale warm white, no other colour, so the elements can be tinted later. Thick oil paint and palette-knife texture: visible bristle ridges, impasto highlights, dry broken ragged edges, translucent thin parts at the tails, like the bold diagonal brushwork of a richly painted anime film background. Generous empty space between elements, nothing touches another element or the canvas edge. No text, no frame, no drop shadow, no background, no objects, no people."
+  }
+ ]
+}
