@@ -1,0 +1,128 @@
+{
+ "note": "依頼主 2026-12-13：首から上だけ描くやり方を安くできるかの試し（安い機械 Seedream flash／頭のまわりだけ切って送る／表情ちがい）。架空の人だけ。本番は変えない。",
+ "dir": "../../../design/style-ac/persona-headswap/out",
+ "png": false,
+ "always": "No text, no labels, no letters, no numbers, no logos.",
+ "maxYen": 38,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "F/p7/mercury-navigator",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-headswap/crops/mercury_f-navigator.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders). Keep the outfit, collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the head, face, hair and neck as the person in the SECOND picture — keep that exact person's face, age, gender presentation, skin tone, hair style, hair length, hair colour and glasses, clearly recognisable; do not make them younger or older. Paint the new head in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, canvas texture, simplified bold shapes, the same warm key light from the same direction, so head and body read as ONE painting with no seam. Same head size, position and angle, a calm confident expression. Where the new hair is shorter, continue the collar and shoulders naturally. Plain flat light grey background. One person only, nothing else added.",
+   "cut": true
+  },
+  {
+   "id": "F/p8/venus-royal",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-headswap/crops/venus_f-royal.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders). Keep the outfit, collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the head, face, hair and neck as the person in the SECOND picture — keep that exact person's face, age, gender presentation, skin tone, hair style, hair length, hair colour and glasses, clearly recognisable; do not make them younger or older. Paint the new head in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, canvas texture, simplified bold shapes, the same warm key light from the same direction, so head and body read as ONE painting with no seam. Same head size, position and angle, a calm confident expression. Where the new hair is shorter, continue the collar and shoulders naturally. Plain flat light grey background. One person only, nothing else added.",
+   "cut": true
+  },
+  {
+   "id": "F/p2/jupiter-ranger",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-headswap/crops/jupiter_m-ranger.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "Edit the FIRST picture: it is a crop of a finished character painting (head and shoulders). Keep the outfit, collar, shoulders, colours and the painting itself exactly as they are. Repaint ONLY the head, face, hair and neck as the person in the SECOND picture — keep that exact person's face, age, gender presentation, skin tone, hair style, hair length, hair colour and glasses, clearly recognisable; do not make them younger or older. Paint the new head in exactly the same painterly animated feature film style as the first picture: the same visible brush strokes, canvas texture, simplified bold shapes, the same warm key light from the same direction, so head and body read as ONE painting with no seam. Same head size, position and angle, a calm confident expression. Where the new hair is shorter, continue the collar and shoulders naturally. Plain flat light grey background. One person only, nothing else added.",
+   "cut": true
+  },
+  {
+   "id": "E/p8/smile",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-headswap/crops/p8-venus-royal-face.png"
+   ],
+   "prompt": "Edit this painting: the SAME person — keep the face identity, head, hair, angle, lighting, clothes and the painterly animated feature film style exactly as they are. Change ONLY the facial expression to a warm, open, happy smile showing a little teeth. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "E/p8/surprised",
+   "model": "bytedance:seedream@5.0-flash",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "refs": [
+    "design/style-ac/persona-headswap/crops/p8-venus-royal-face.png"
+   ],
+   "prompt": "Edit this painting: the SAME person — keep the face identity, head, hair, angle, lighting, clothes and the painterly animated feature film style exactly as they are. Change ONLY the facial expression to genuine surprise: eyebrows raised, eyes wide, mouth slightly open. Plain flat light grey background. One person only, nothing added.",
+   "cut": true,
+   "always": false
+  },
+  {
+   "id": "G/p7/mercury-navigator",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/persona-headswap/crops/mercury_f-navigator.png",
+    "design/style-ac/personas/people/p7-woman-70s.jpg"
+   ],
+   "mask": "design/style-ac/persona-headswap/crops/mercury_f-navigator.mask.png",
+   "prompt": "Edit the FIRST reference picture: a crop (head and shoulders) of a finished character painting. Keep EVERYTHING outside the masked area exactly as it is. Repaint ONLY the masked area: the head, face, hair and neck of the person in the SECOND reference picture — keep that exact person's face, age, gender presentation, skin tone, hair style, hair length, hair colour and glasses, clearly recognisable; do not make them younger or older. Paint the new head in exactly the same painterly animated feature film style as the rest of the first picture: the same visible brush strokes, canvas texture, simplified bold shapes, the same warm key light from the same direction, so it reads as ONE painting with no seam. Same head size, position and angle, a calm confident expression. Where the new hair is shorter, continue the collar and shoulders naturally. Fully transparent background, one person only."
+  },
+  {
+   "id": "G/p2/jupiter-ranger",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    512,
+    512
+   ],
+   "background": "transparent",
+   "quality": "default",
+   "refs": [
+    "design/style-ac/persona-headswap/crops/jupiter_m-ranger.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "mask": "design/style-ac/persona-headswap/crops/jupiter_m-ranger.mask.png",
+   "prompt": "Edit the FIRST reference picture: a crop (head and shoulders) of a finished character painting. Keep EVERYTHING outside the masked area exactly as it is. Repaint ONLY the masked area: the head, face, hair and neck of the person in the SECOND reference picture — keep that exact person's face, age, gender presentation, skin tone, hair style, hair length, hair colour and glasses, clearly recognisable; do not make them younger or older. Paint the new head in exactly the same painterly animated feature film style as the rest of the first picture: the same visible brush strokes, canvas texture, simplified bold shapes, the same warm key light from the same direction, so it reads as ONE painting with no seam. Same head size, position and angle, a calm confident expression. Where the new hair is shorter, continue the collar and shoulders naturally. Fully transparent background, one person only."
+  }
+ ]
+}
