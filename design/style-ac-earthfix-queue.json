@@ -1,0 +1,46 @@
+{
+ "note": "依頼主 2026-12-13：月のホームB案の地球がゆがんでいる → まん丸に（地球の部分だけGPTでマスク編集、2案）",
+ "dir": "../../../design/style-ac/homekey/earth/out",
+ "png": true,
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "earth-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/homekey/earth/moon-b-crop.png"
+   ],
+   "mask": "design/style-ac/homekey/earth/moon-b-mask.png",
+   "prompt": "The FIRST image is a crop of a painted anime-film background (a crystal moon temple at night) with the planet Earth in the sky behind the crystal pillars and arches. Repaint ONLY the planet Earth so it is a PERFECT, clean, geometrically round circle (a true sphere, not an egg or a lopsided shape): its outline is an exact circle whose top edge, left edge and right edge are where they are now; the lower-left part must not bulge outward. Keep the same Earth (the same continents, oceans, clouds, the bright moonlit rim on the upper right, the thin blue atmosphere glow) and the same bold diagonal palette-knife brush strokes, colours and light. The crystal pillar on the right, the pointed arch and the spire in front at the bottom stay EXACTLY as they are, in front of the Earth, partly hiding it. The starry night sky stays the same. Do not move or resize anything else. No text, no letters, no people."
+  },
+  {
+   "id": "earth-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "quality": "high",
+   "refs": [
+    "design/style-ac/homekey/earth/moon-b-crop.png"
+   ],
+   "mask": "design/style-ac/homekey/earth/moon-b-mask.png",
+   "prompt": "The FIRST image is a crop of a painted anime-film background (a crystal moon temple at night) with the planet Earth in the sky behind the crystal pillars and arches. Repaint ONLY the planet Earth so it is a PERFECT, clean, geometrically round circle (a true sphere, not an egg or a lopsided shape): its outline is an exact circle whose top edge, left edge and right edge are where they are now; the lower-left part must not bulge outward. Keep the same Earth (the same continents, oceans, clouds, the bright moonlit rim on the upper right, the thin blue atmosphere glow) and the same bold diagonal palette-knife brush strokes, colours and light. The crystal pillar on the right, the pointed arch and the spire in front at the bottom stay EXACTLY as they are, in front of the Earth, partly hiding it. The starry night sky stays the same. Do not move or resize anything else. No text, no letters, no people."
+  }
+ ]
+}
