@@ -272,6 +272,27 @@ export default function Page() {
         <button style={on(spiral && mover)} onClick={() => (setSpiral(true), setMover((v) => !v))}>魔法：渦の跡</button>
         <button style={btn} onClick={() => mood('divine.descend', 0.5, 0.55, 140)}>神々しい：降臨</button>
         <button style={btn} onClick={() => mood('divine.halo')}>神々しい：光の輪</button>
+        {/* client 2026-12-13: the world's moving elements in the brush touch (each tap = a few beats) */}
+        {(
+          [
+            ['water.fall', '滝', 0.3, 0.25, 260],
+            ['water.ripple', '波紋', 0.5, 0.8, 140],
+            ['fire.flame', '炎', 0.5, 0.7, 40],
+            ['ember.rise', '火の粉', 0.5, 0.7, 40],
+            ['sky.cloud', '雲', 0.2, 0.2, 260],
+            ['star.sparkle', '星のきらめき', 0.6, 0.15, 160],
+            ['light.ray', '光の筋', 0.5, 0.1, 360],
+            ['light.arc', '光の弧', 0.1, 0.3, 300],
+            ['mist.veil', '霧', 0.2, 0.75, 260],
+            ['weather.rain', '雨', 0.5, 0.2, 200],
+            ['weather.snow', '雪', 0.5, 0.2, 200],
+            ['aurora.ribbon', 'オーロラ', 0.2, 0.15, 300],
+          ] as const
+        ).map(([name, ja, fx, fy, size]) => (
+          <button key={name} style={btn} onClick={() => [0, 350, 700, 1050].forEach((d) => window.setTimeout(() => mood(name, fx, fy, size), d))}>
+            {ja}
+          </button>
+        ))}
       </div>
     </div>
   );
