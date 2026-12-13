@@ -80909,11 +80909,27 @@
         "design/mv-art/out/mikiemv/ac/raw/intro2-gate-sinister.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: REMOVE the hooded robed figure (the gatekeeper) completely - there is NO person or figure anywhere in the picture. Fill the place where he stood with what is naturally behind him (the mist, the wet stone ground, the gate and its light), so the gate stands alone and empty. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/ac/raw/hw-s1-d09-girl-k2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/mv-art/out/mikiemv/ac/raw/hw-s1-d09-girl-k.jpg"
+      ],
+      "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the DISTANCE between the two front desks only: the boy's desk (frame LEFT) and the girl's desk (frame RIGHT) are separate single desks with a clear AISLE between them, about as wide as one desk (like a normal Japanese classroom where every desk stands apart). Move the girl, her chair and her desk to the RIGHT so there is this wide gap of open floor between the two desks; she still leans a little toward him and points at him with the same teasing grin, but she stays seated at her own desk. Her skirt is KNEE-LENGTH (covering her knees). Keep both faces, poses, the classroom and the light unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/ac/raw/hw-s1-d09-girl-k2"
+  ],
   "only": [
-    "mikiemv/ac/raw/intro2-gate-mystic-empty",
-    "mikiemv/ac/raw/intro2-gate-sinister-empty"
+    "mikiemv/ac/raw/hw-s1-d09-girl-k2"
   ]
 }
