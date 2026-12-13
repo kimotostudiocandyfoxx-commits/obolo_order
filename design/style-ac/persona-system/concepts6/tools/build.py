@@ -149,6 +149,40 @@ def swap6_items(tries=1):
     return out
 
 
+
+# ---------------- round 3: re-rolls, and the two other hair methods for comparison ----------------
+def r3_items():
+    out = []
+    # the auto re-roll rule (likeness < 0.48 on the head crop): p4 on the 3/4 men's body, 2 more tries
+    b, ang, p = 'c04-m-hairless', 'r', 'p4'
+    refs = [f'{C}/crops/{b}.png', f'{PEOPLE}/{WHO[p]}.jpg', f'{C4}/refs/{p}-face.jpg', canon_of(p, ang)]
+    for t in (2, 3):
+        out.append({'id': f'swap/{b}-{p}-{t}', 'model': 'bytedance:seedream@5.0-pro', 'w': 1024, 'h': 1024, 'size': [1024, 1024],
+                    'always': False, 'refs': refs, 'prompt': swap_prompt6(p, ang)})
+    # (b) layered: the hood of the hairless women's body painted alone on transparent (laid over the finished swap,
+    # so no hair can ever cross the rim)
+    out.append({'id': 'hood/c03-f-hood', 'model': GPT, 'quality': 'high', 'w': 1024, 'h': 1536, 'size': [1024, 1536],
+                'always': False, 'background': 'transparent', 'refs': [f'{C}/out/body/c03-f-hairless.jpg'],
+                'prompt': ('From this character painting, keep ONLY the hood: its outer shell, the lining and the rim around '
+                           'the face opening, exactly as painted (same shape, position, size, colours and brush strokes). '
+                           'Everything else is fully transparent: the face, the face opening, the hair, the body, the '
+                           'clothes below the hood and the background. Do not add anything.')})
+    # (c) clean-up: the old way's leftover long hair on the shoulders painted out (a concepts5 result with dark strands)
+    m = head_mask('c07-f')
+    mk = Image.open(m).convert('L')
+    cx, cy, rx, ry, nw, nb = H['c07-f']
+    d = ImageDraw.Draw(mk)
+    d.ellipse([cx - rx * 1.05, cy - ry * 1.05, cx + rx * 1.05, cy + ry * 1.0], fill=0)  # the head stays
+    mk.save(f'{C}/masks/c07-f-shoulders.png')
+    out.append({'id': 'clean/c07-f-p7', 'model': GPT, 'quality': 'medium', 'w': 1024, 'h': 1536, 'size': [1024, 1536],
+                'always': False, 'refs': [f'{C5}/final/c07-f-p7-canonpro.jpg'], 'mask': f'{C}/masks/c07-f-shoulders.png',
+                'prompt': ('Edit only the white masked area: remove every strand of hair on the shoulders, chest and around '
+                           'the neck (they do not belong to this person, whose short white hair stays under the hood). '
+                           'Repaint the hood, collar and clothes there exactly as they would be without the hair, same '
+                           f'colours and light, in {STYLE}, seamless.')})
+    return out
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'r1':
         write('r1', body_items() + canon_items(), 230)
@@ -157,4 +191,7 @@ if __name__ == '__main__':
         for b in H6:
             crop6(b)
         write('r2', swap6_items(), 170)
+    elif sys.argv[1] == 'r3':
+        write('r3', r3_items(), 60)
+
 

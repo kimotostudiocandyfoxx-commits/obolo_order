@@ -1,0 +1,82 @@
+{
+ "c03-f-hairless-p1": {
+  "leak": 0.173,
+  "like_raw": 0.601,
+  "like": 0.493
+ },
+ "c03-f-hairless-p3": {
+  "leak": 0.204,
+  "like_raw": 0.654,
+  "like": 0.58
+ },
+ "c03-f-hairless-p5": {
+  "leak": 0.247,
+  "like_raw": 0.822,
+  "like": 0.694
+ },
+ "c03-f-hairless-p7": {
+  "leak": 0.123,
+  "like_raw": 0.743,
+  "like": 0.715
+ },
+ "c04-m-front-p2": {
+  "leak": 0.288,
+  "like_raw": 0.708,
+  "like": 0.667
+ },
+ "c04-m-front-p4": {
+  "leak": 0.066,
+  "like_raw": 0.567,
+  "like": 0.508
+ },
+ "c04-m-front-p6": {
+  "leak": 0.143,
+  "like_raw": 0.631,
+  "like": 0.587
+ },
+ "c04-m-front-p8": {
+  "leak": 0.096,
+  "like_raw": 0.646,
+  "like": 0.555
+ },
+ "c04-m-hairless-p2": {
+  "leak": 0.201,
+  "like_raw": 0.564,
+  "like": 0.538
+ },
+ "c04-m-hairless-p4": {
+  "leak": 0.023,
+  "like_raw": 0.217,
+  "like": 0.219
+ },
+ "c04-m-hairless-p6": {
+  "leak": 0.125,
+  "like_raw": 0.608,
+  "like": 0.556
+ },
+ "c04-m-hairless-p8": {
+  "leak": 0.029,
+  "like_raw": 0.525,
+  "like": 0.526
+ },
+ "c09-f-hairless-p1": {
+  "leak": 0.162,
+  "like_raw": 0.638,
+  "like": 0.551
+ },
+ "c09-f-hairless-p3": {
+  "leak": 0.153,
+  "like_raw": 0.648,
+  "like": 0.591
+ },
+ "c09-f-hairless-p5": {
+  "leak": 0.243,
+  "like_raw": 0.723,
+  "like": 0.701
+ },
+ "c09-f-hairless-p7": {
+  "leak": 0.184,
+  "like_raw": 0.739,
+  "like": 0.694
+ }
+}
