@@ -33,7 +33,8 @@ def best_face(im, top=None):
     fs = faces(im, top=top)
     if not fs:
         return None
-    return max(fs, key=lambda f: f[2] * f[3] * f[14])
+    good = [f for f in fs if f[14] >= 0.8] or fs
+    return max(good, key=lambda f: (f[14] >= 0.8, f[2] * f[3] * f[14]))
 
 
 def yaw(f):

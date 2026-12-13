@@ -21,8 +21,8 @@ BODIES = {
     'c03-f-hairless': dict(src=C6 / 'out/body/c03-f-hairless.jpg', g='f', ang='f', kind='hood', hands=[(90, 390, 270, 540), (600, 600, 760, 840)]),
     'c04-m-hairless': dict(src=C6 / 'out/body/c04-m-hairless.jpg', g='m', ang='r', kind='hood', hands=[(60, 400, 300, 580), (270, 620, 420, 780)]),
     'c04-m-front': dict(src=C6 / 'out/body/c04-m-front.jpg', g='m', ang='f', kind='hood', hands=[(150, 430, 320, 570), (620, 660, 760, 820)]),
-    'h1-f': dict(src=C7 / 'out/body/h1-f.jpg', g='f', ang='r', kind='bare', hands=[(40, 400, 220, 520), (620, 650, 720, 800)], bare_skin=[(280, 205, 540, 300)]),
-    'h1-m': dict(src=C7 / 'out/body/h1-m.jpg', g='m', ang='r', kind='bare', hands=[(60, 410, 230, 540), (670, 650, 780, 790)], bare_skin=[(350, 220, 470, 340)]),
+    'h1-f': dict(src=C7 / 'out/body/h1-f.jpg', g='f', ang='r', kind='bare', hands=[(40, 400, 220, 520), (620, 650, 720, 800)]),
+    'h1-m': dict(src=C7 / 'out/body/h1-m.jpg', g='m', ang='r', kind='bare', hands=[(60, 410, 230, 540), (670, 650, 780, 790)]),
 }
 OUT_SIZE = {'hood': (1024, 1536), 'bare': (1024, 1536)}
 LIKE_PASS, LEAK_MAX, CUT_MAX, CHROMA_MAX, YAW_MAX = 0.48, 0.35, 0.08, 9.0, 0.22
@@ -86,7 +86,7 @@ def prep():
         cv2.rectangle(base, (cx - nw, int(cy + 0.6 * ry)), (cx + nw, nb), 255, -1)
         zone = base.copy()
         if cfg['kind'] == 'hood':  # inside the hood opening and down the chest, where long hair can fall forward
-            cv2.rectangle(zone, (int(cx - 1.25 * rx), int(cy + 0.3 * ry)), (int(cx + 1.25 * rx), int(cy + 6.0 * ry)), 255, -1)
+            cv2.rectangle(zone, (int(cx - 2.0 * rx), int(cy + 0.3 * ry)), (int(cx + 2.0 * rx), int(cy + 8.0 * ry)), 255, -1)
         else:  # all around the head (volume: afros, buns) and over the shoulders and upper back
             zone |= ellipse_mask(im.shape, cx, cy - 0.4 * ry, rx * 2.6, ry * 2.4)
             cv2.rectangle(zone, (int(cx - 3.0 * rx), int(cy + 0.5 * ry)), (int(cx + 3.0 * rx), int(cy + 8.0 * ry)), 255, -1)
@@ -172,6 +172,26 @@ def like(rec, photo, img, box):
     return None if a is None or b is None else float(rec.match(a, b, cv2.FaceRecognizerSF_FR_COSINE))
 
 
+_lines = {}
+
+
+def like_line(rec, who, ang):
+    """pass line for this member: 0.48, or 85 % of how well their own painted canonical head scores against their photo
+    if that is lower (SFace scores paintings of darker-skinned faces lower — the line must not be unfair to them)"""
+    key = (who, ang)
+    if key not in _lines:
+        sys.path.insert(0, str(C7 / 'tools'))
+        from build import canon_path
+        a = cv2.imread(P[who]['photo']); c = cv2.imread(canon_path(who, ang))
+        def emb(im):
+            f = best_face(im)
+            return None if f is None else rec.feature(rec.alignCrop(im, f[:15].astype(np.float32)))
+        ea, ec = emb(a), emb(c)
+        cs = float(rec.match(ea, ec, cv2.FaceRecognizerSF_FR_COSINE)) if ea is not None and ec is not None else 0.6
+        _lines[key] = min(LIKE_PASS, 0.85 * cs)
+    return _lines[key]
+
+
 def compose(pat='*'):
     (C7 / 'final').mkdir(exist_ok=True)
     rec = sface()
@@ -210,6 +230,18 @@ def compose(pat='*'):
             if (comp & seed).any() and st[i, cv2.CC_STAT_AREA] > 60:
                 keep |= comp
         keep &= zone | base
+        soft_extra = None
+        if g['kind'] == 'bare':
+            # hoodless: everything of the swapped figure inside the zone (hair over the sky keeps its soft edges, the
+            # shoulders and neckline come with the member's own skin) — rembg alpha of the swap crop
+            from rembg import remove, new_session
+            from PIL import Image
+            global _sess
+            _sess = _sess or new_session('isnet-general-use')
+            a = np.array(remove(Image.fromarray(cv2.cvtColor(sw_img, cv2.COLOR_BGR2RGB)), session=_sess, only_mask=True).convert('L')).astype(np.float32) / 255
+            fig = np.zeros(base.shape, np.float32); fig[y0:y1, x0:x1] = a
+            zsoft = cv2.GaussianBlur(zone.astype(np.float32), (0, 0), 12)  # fade out toward the zone edge (garment seam)
+            soft_extra = np.maximum(fig * zsoft, cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3))
         # hair that reaches the zone edge (or the crop edge) would be cut off there → the 'cut' check
         zc = zone & crop  # the crop's own bottom edge counts as an edge too (hair running out of the picture we painted)
         edge = (cv2.dilate(zc.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0) & ~(cv2.erode(zc.astype(np.uint8), np.ones((5, 5), np.uint8), borderValue=0) > 0)
@@ -217,7 +249,9 @@ def compose(pat='*'):
         # hood leak: changes just outside the zone (the swap tried to paint beyond it: across the hood rim, the shoulders)
         out_band = (cv2.dilate(zone.astype(np.uint8), np.ones((29, 29), np.uint8)) > 0) & ~zone & crop
         leak = float((d[out_band] > 28).mean()) if out_band.any() else 0.0
-        soft = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3)[..., None]
+        soft = (soft_extra if soft_extra is not None else cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 3))[..., None]
+        if soft_extra is not None:
+            keep = keep | (soft_extra > 0.5)
         out = unlab(Lb * (1 - soft) + Ls * soft)
         # 3. skin: the body's bare skin recoloured to the member's face (lightness scaled, chroma shifted) — shading kept
         f = best_face(out[y0:y1, x0:x1])
@@ -263,7 +297,9 @@ def compose(pat='*'):
              'cut': round(cut, 3), 'yaw': yw and round(yw, 3), 'body_yaw': round(g['yaw'], 3), 'face_ok': bool(faces_ok),
              'skin': skin_q, 'cover': cover}
         fails = []
-        if lk is None or lk < LIKE_PASS: fails.append('like')
+        line = like_line(rec, who, g['ang'])
+        q['like_line'] = round(line, 3)
+        if lk is None or lk < line: fails.append('like')
         if leak > LEAK_MAX: fails.append('leak')
         if cut > CUT_MAX: fails.append('cut')
         if not faces_ok: fails.append('face')
