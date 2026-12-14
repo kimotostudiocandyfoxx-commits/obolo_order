@@ -1,6 +1,6 @@
 'use client';
 
-import { ShowBack } from './stage/ShowBack';
+import { ShowBack, ShowTilt, ShowTitle } from './stage/ShowBack';
 import { ShowLoading } from './stage/ShowLoading';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { HomeWork } from '@obolo/shared';
@@ -585,15 +585,15 @@ export function UranusShow({
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
             <ShowBack onClick={leave} testId="show-back" />
-            <div className={`min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest ${phase === 'runway' ? '[@media(max-height:520px)]:invisible' : ''}`} style={{ borderColor: tint(URANUS, 0.7), background: 'rgba(40,18,60,.5)', fontFamily: MAGIC_SERIF }}>
-              <span className="hidden sm:inline">天王星のショー ・ </span>
-              {phase === 'pick' ? 'ショー' : URANUS_MODE_LABEL[phase]}
-            </div>
+            <span className={phase === 'runway' ? '[@media(max-height:520px)]:invisible' : ''}>
+              <ShowTitle>
+                <span className="hidden sm:inline">天王星のショー ・ </span>
+                {phase === 'pick' ? 'ショー' : URANUS_MODE_LABEL[phase]}
+              </ShowTitle>
+            </span>
             <div className="flex items-center gap-2">
               {phase === 'walk' && tiltOffer && (
-                <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 bg-black/30 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
-                  {tilt ? 'かたむけ：オン' : 'かたむけ'}
-                </button>
+                <ShowTilt on={tilt} onPress={() => void askTilt()} />
               )}
               <SfxVolumeButton />
             </div>

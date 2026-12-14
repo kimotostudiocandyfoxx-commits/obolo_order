@@ -1,6 +1,6 @@
 'use client';
 
-import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowBack, ShowTitle, ShowTilt } from './stage/ShowBack';
 import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
@@ -520,9 +520,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
             </ShowTitle>
             <div className="flex items-center gap-2">
               {phase === 'sled' && isDeviceOrientation() && !hoverMouse() && (
-                <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 bg-black/35 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
-                  {tilt ? 'かたむけ：オン' : 'かたむけ'}
-                </button>
+                <ShowTilt on={tilt} onPress={() => void askTilt()} />
               )}
               <SfxVolumeButton />
             </div>

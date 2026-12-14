@@ -1,6 +1,6 @@
 'use client';
 
-import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowBack, ShowTitle, ShowTilt } from './stage/ShowBack';
 import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { scaled } from '@/lib/player/spriteCache';
@@ -225,9 +225,7 @@ export function MercuryShow({
         </ShowTitle>
         <div className="flex items-center gap-2">
           {phase === 'hop' && isDeviceOrientation() && !hoverMouse() && (
-            <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/20 bg-black/45 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
-              {tilt ? 'かたむけ：オン' : 'かたむけ'}
-            </button>
+            <ShowTilt on={tilt} onPress={() => void askTilt()} />
           )}
           <SfxVolumeButton />
         </div>

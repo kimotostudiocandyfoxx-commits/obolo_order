@@ -104,8 +104,10 @@
 }
 .by {
   display: block;
-  margin: 4px 0 0 auto;
-  padding: 0;
+  /* a 44 px reach round the small link (stage 1: the hit area was 22 px tall) */
+  margin: -6px -8px -12px auto;
+  padding: 10px 8px 12px;
+  min-height: 44px;
   border: 0;
   background: none;
   font: 700 calc(10px * var(--bu, 1)) 'Zen Maru Gothic', var(--font-sans);

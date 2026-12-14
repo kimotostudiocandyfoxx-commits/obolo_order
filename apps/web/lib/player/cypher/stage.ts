@@ -1,3 +1,4 @@
+import { phraseBreaks } from '@/lib/story/phrases';
 import type { CypherMode } from './modes';
 
 /**
@@ -162,7 +163,9 @@ export function titleTokens(text: string): LyricToken[] {
   const pieces = glued.flatMap((run) => {
     const chars = Array.from(run);
     if (chars.length <= 10) return [run];
-    const segs = Seg ? Array.from(new Seg('ja', { granularity: 'word' }).segment(run), (x) => x.segment) : chars;
+    // stage 1 of the polish (2026-12-14: 「KIMORINのだい / はつめい」): Japanese phrases (BudouX 文節) first — a word segmenter
+    // cut a kana word in two; the segmenter only where BudouX is not loaded
+    const segs = budouxPieces(run) ?? (Seg ? Array.from(new Seg('ja', { granularity: 'word' }).segment(run), (x) => x.segment) : chars);
     const out: string[] = [];
     let cur = '';
     for (const sg of segs) {
@@ -190,4 +193,21 @@ function hash(s: string): number {
   let h = 0;
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
   return h;
+}
+
+/** a run cut at its phrase (文節) breaks (lib/story/phrases), or null when that gives one piece only */
+function budouxPieces(run: string): string[] | null {
+  const chars = Array.from(run);
+  const br = phraseBreaks(run);
+  const out: string[] = [];
+  let cur = '';
+  chars.forEach((c, i) => {
+    cur += c;
+    if (br.has(i)) {
+      out.push(cur);
+      cur = '';
+    }
+  });
+  if (cur) out.push(cur);
+  return out.length > 1 ? out : null;
 }

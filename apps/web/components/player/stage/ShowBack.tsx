@@ -1,7 +1,7 @@
 'use client';
 
 import type { MouseEventHandler, ReactNode } from 'react';
-import { InkIconButton } from '@/components/brushui';
+import { InkButton, InkIconButton } from '@/components/brushui';
 import { BackGlyph, InkLine } from '@/components/planetTemplate/InkGlyphs';
 
 /**
@@ -25,5 +25,14 @@ export function ShowTitle({ children, testId }: { children: ReactNode; testId?: 
     <span className="min-w-0" style={{ display: 'inline-flex', justifyContent: 'center', maxWidth: '62vw' }} data-testid={testId}>
       <InkLine style={{ fontSize: 'calc(14px * var(--bu, 1))', whiteSpace: 'nowrap', padding: 'calc(7px * var(--bu, 1)) calc(20px * var(--bu, 1))' }}>{children}</InkLine>
     </span>
+  );
+}
+
+/** a show's 〔かたむけ〕 toggle (stage 1, C1: a dark glass pill per show): the kit's quiet button, lit when on */
+export function ShowTilt({ on, onPress }: { on: boolean; onPress: () => void }) {
+  return (
+    <InkButton variant={on ? 'primary' : 'secondary'} size="sm" strokeKey="show-tilt" aria-pressed={on} onClick={onPress} data-testid="show-tilt">
+      {on ? 'かたむけ：オン' : 'かたむけ'}
+    </InkButton>
   );
 }
