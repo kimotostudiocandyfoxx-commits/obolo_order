@@ -1,31 +1,327 @@
 {
- "note": "依頼主 2026-12-14：リグ試作の3回目（コーディネーターの追加テスト）：3Dモデルの絵をなぞって描き直すと、文字だけで描くより形がそろうか",
+ "note": "依頼主 2026-12-14：似せ方（①そっくり ②似顔絵デフォルメ ③しっかりデフォルメ ④キャラ化）×頭身の見比べ、フードの動物の耳（4種）。見本の人（実在しない人）3人",
  "dir": "../../../design/style-ac/rig/art",
  "always": "",
- "maxYen": 20,
- "expectYen": 12,
+ "maxYen": 200,
+ "expectYen": 10,
  "redo": [],
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
-   "id": "from3d-q3",
+   "id": "likeness/p1-s1",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg"
+   ],
+   "prompt": "Edit the first picture only inside the hood: repaint the face as the person in the second picture (a teenage girl): their own face shape, eyes, brows, nose, mouth, skin tone and age, as close a likeness as possible, facing the viewer straight on, calm neutral expression, eyes open, mouth closed, NO hair showing at all (the hood's dark inside around the face). Give her light freckles across the nose and cheeks and one small mole just under her left eye (keep them in every version). Keep everything else exactly as it is: the same hood, the same trim, the same framing, the same painting touch and the same warm light. The face painted in the same painterly animated-film style as the hood, not a photo."
+  },
+  {
+   "id": "likeness/p1-s2",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1024,
-   "h": 1536,
+   "h": 1024,
    "size": [
     1024,
-    1536
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a CARICATURE-CHIBI portrait of the person in the second picture (a teenage girl): instantly recognisable as THAT person, but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, their overall vibe and age feel. STYLISE: slightly bigger, clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder, softer face. Give her light freckles across the nose and cheeks and one small mole just under her left eye (keep them in every version). Facing the viewer straight on, calm friendly expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. NOT a photo, NOT 3D, NOT any existing game or film character."
+  },
+  {
+   "id": "likeness/p1-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a CLEARLY DEFORMED cute character version of the person in the second picture (a teenage girl), in the spirit of the character in the third picture: big simple round eyes with a clear highlight, tiny minimal nose (a small dot or soft shade), a small simple mouth, a round soft face with a little blush. The person is suggested mainly by their skin tone, their eyebrow shape and colour, and their eye shape. Give her light freckles across the nose and cheeks and one small mole just under her left eye (keep them in every version). Facing the viewer straight on, friendly calm expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. NOT a photo, NOT 3D, NOT any existing game or film character."
+  },
+  {
+   "id": "likeness/p1-s4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a FULL CARTOON CHARACTER, strongly stylised, bold and graphic: large expressive eyes in a simple bold shape, no nose or just a tiny mark, a simple line mouth, a very simple round face shape with flat clean painted colour areas and one soft shadow. Only a hint of the person in the second picture (a teenage girl) remains: their skin tone and eyebrow colour. Give her light freckles across the nose and cheeks and one small mole just under her left eye (keep them in every version). Facing the viewer straight on, cheerful calm expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Still painted with visible brush strokes like the hood (our painted world), not vector, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/p2-s1",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg"
+   ],
+   "prompt": "Edit the first picture only inside the hood: repaint the face as the person in the second picture (a teenage boy): their own face shape, eyes, brows, nose, mouth, skin tone and age, as close a likeness as possible, facing the viewer straight on, calm neutral expression, eyes open, mouth closed, NO hair showing at all (the hood's dark inside around the face). Keep his deep brown skin tone exactly. Keep everything else exactly as it is: the same hood, the same trim, the same framing, the same painting touch and the same warm light. The face painted in the same painterly animated-film style as the hood, not a photo."
+  },
+  {
+   "id": "likeness/p2-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a CARICATURE-CHIBI portrait of the person in the second picture (a teenage boy): instantly recognisable as THAT person, but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, their overall vibe and age feel. STYLISE: slightly bigger, clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder, softer face. Keep his deep brown skin tone exactly. Facing the viewer straight on, calm friendly expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. NOT a photo, NOT 3D, NOT any existing game or film character."
+  },
+  {
+   "id": "likeness/p2-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a CLEARLY DEFORMED cute character version of the person in the second picture (a teenage boy), in the spirit of the character in the third picture: big simple round eyes with a clear highlight, tiny minimal nose (a small dot or soft shade), a small simple mouth, a round soft face with a little blush. The person is suggested mainly by their skin tone, their eyebrow shape and colour, and their eye shape. Keep his deep brown skin tone exactly. Facing the viewer straight on, friendly calm expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. NOT a photo, NOT 3D, NOT any existing game or film character."
+  },
+  {
+   "id": "likeness/p2-s4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a FULL CARTOON CHARACTER, strongly stylised, bold and graphic: large expressive eyes in a simple bold shape, no nose or just a tiny mark, a simple line mouth, a very simple round face shape with flat clean painted colour areas and one soft shadow. Only a hint of the person in the second picture (a teenage boy) remains: their skin tone and eyebrow colour. Keep his deep brown skin tone exactly. Facing the viewer straight on, cheerful calm expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Still painted with visible brush strokes like the hood (our painted world), not vector, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/p8-s1",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg"
+   ],
+   "prompt": "Edit the first picture only inside the hood: repaint the face as the person in the second picture (a young person): their own face shape, eyes, brows, nose, mouth, skin tone and age, as close a likeness as possible, facing the viewer straight on, calm neutral expression, eyes open, mouth closed, NO hair showing at all (the hood's dark inside around the face). They wear thin round black-rimmed glasses (keep the glasses in every version). Keep their brown skin tone exactly. Keep everything else exactly as it is: the same hood, the same trim, the same framing, the same painting touch and the same warm light. The face painted in the same painterly animated-film style as the hood, not a photo."
+  },
+  {
+   "id": "likeness/p8-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a CARICATURE-CHIBI portrait of the person in the second picture (a young person): instantly recognisable as THAT person, but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, their overall vibe and age feel. STYLISE: slightly bigger, clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder, softer face. They wear thin round black-rimmed glasses (keep the glasses in every version). Keep their brown skin tone exactly. Facing the viewer straight on, calm friendly expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. NOT a photo, NOT 3D, NOT any existing game or film character."
+  },
+  {
+   "id": "likeness/p8-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a CLEARLY DEFORMED cute character version of the person in the second picture (a young person), in the spirit of the character in the third picture: big simple round eyes with a clear highlight, tiny minimal nose (a small dot or soft shade), a small simple mouth, a round soft face with a little blush. The person is suggested mainly by their skin tone, their eyebrow shape and colour, and their eye shape. They wear thin round black-rimmed glasses (keep the glasses in every version). Keep their brown skin tone exactly. Facing the viewer straight on, friendly calm expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. NOT a photo, NOT 3D, NOT any existing game or film character."
+  },
+  {
+   "id": "likeness/p8-s4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "mask": "design/style-ac/rig/src/likeness/face-mask.png",
+   "refs": [
+    "design/style-ac/rig/src/head-front-a.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "prompt": "Edit only the masked area (the face inside the hood) of the first picture. Repaint the face as a FULL CARTOON CHARACTER, strongly stylised, bold and graphic: large expressive eyes in a simple bold shape, no nose or just a tiny mark, a simple line mouth, a very simple round face shape with flat clean painted colour areas and one soft shadow. Only a hint of the person in the second picture (a young person) remains: their skin tone and eyebrow colour. They wear thin round black-rimmed glasses (keep the glasses in every version). Keep their brown skin tone exactly. Facing the viewer straight on, cheerful calm expression, eyes open, mouth closed, NO hair showing (the hood's dark inside around the face). The hood and everything outside the mask stay exactly the same. Still painted with visible brush strokes like the hood (our painted world), not vector, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/ears-fox",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
    ],
    "always": false,
    "cut": false,
    "background": "transparent",
    "refs": [
-    "design/style-ac/rig/lab/render-q3.png",
-    "design/style-ac/rig/views/a-front.png",
-    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+    "design/style-ac/rig/src/likeness/ears-src.png"
    ],
-   "prompt": "Repaint the first picture (a plain 3D render used only as the pose and shape guide) as the SAME character as the second picture, keeping EXACTLY the first picture's pose, turn, silhouette, proportions and the positions of the hood, sleeves, hands, brooch, hem and boots. Copy the second picture's colours, trim pattern, face and painting touch: the painterly animated feature-film style of the references, visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. A calm young face inside the hood, no hair showing. Full body, nothing cropped. Transparent background, nothing else in the picture."
+   "mask": "design/style-ac/rig/src/likeness/ears-mask.png",
+   "prompt": "Edit only the masked area of the picture: add two tall pointed fox ears with dark tips and soft cream inner fur on top of the deep-red velvet hood, as part of the hood itself (made of the same deep-red velvet on the outside, edged at the base by the hood's cream-white woven trim where they join), one ear on each side of the top of the hood, symmetric, standing up from the hood. Everything outside the mask stays exactly the same; the space around the ears stays transparent. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
+  },
+  {
+   "id": "likeness/ears-cat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/src/likeness/ears-src.png"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/ears-mask.png",
+   "prompt": "Edit only the masked area of the picture: add two neat triangular cat ears with soft pink-cream inner fur on top of the deep-red velvet hood, as part of the hood itself (made of the same deep-red velvet on the outside, edged at the base by the hood's cream-white woven trim where they join), one ear on each side of the top of the hood, symmetric, standing up from the hood. Everything outside the mask stays exactly the same; the space around the ears stays transparent. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
+  },
+  {
+   "id": "likeness/ears-rabbit",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/src/likeness/ears-src.png"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/ears-mask.png",
+   "prompt": "Edit only the masked area of the picture: add two long upright rabbit ears, slightly soft, the left one gently bent at the tip, cream inner lining on top of the deep-red velvet hood, as part of the hood itself (made of the same deep-red velvet on the outside, edged at the base by the hood's cream-white woven trim where they join), one ear on each side of the top of the hood, symmetric, standing up from the hood. Everything outside the mask stays exactly the same; the space around the ears stays transparent. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
+  },
+  {
+   "id": "likeness/ears-bear",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/src/likeness/ears-src.png"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/ears-mask.png",
+   "prompt": "Edit only the masked area of the picture: add two small round bear ears with cream inner lining on top of the deep-red velvet hood, as part of the hood itself (made of the same deep-red velvet on the outside, edged at the base by the hood's cream-white woven trim where they join), one ear on each side of the top of the hood, symmetric, standing up from the hood. Everything outside the mask stays exactly the same; the space around the ears stays transparent. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
   }
  ]
 }
