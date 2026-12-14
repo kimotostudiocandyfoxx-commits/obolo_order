@@ -42,3 +42,8 @@
   - runware:112@9 (others) BiRefNet Matting
   - jack:112@9 (others) BiRefNet matting epoch 100
 - search "layer decomposition": nothing
+- layered layers-a shape 0: failed (400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/docs/image-inference/api-reference","taskUUID":"48fa2b8e-aa88-4203-848b-d2b8f5c60c01"}])
+- layered layers-a shape 1: failed (400 [{"code":"unsupportedParameter","message":"Unsupported use of 'seedImage' parameter. This parameter is not supported for the selected model.","parameter":"seedImage","documentation":"https://runware.ai/docs/image-inference/api-reference","taskUUID":"87d045ab-715f-4f0d-a6d9-0f1bf7b39937"}])
+- layered layers-a shape 2: failed (400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/docs/image-inference/api-reference","taskUUID":"166e94f8-cf68-4f48-a220-0a14f08b51e3"}])
+- layered layers-a shape 3: failed (400 [{"code":"unsupportedParameter","message":"Unsupported use of 'seedImage' parameter. This parameter is not supported for the selected model.","parameter":"seedImage","documentation":"https://runware.ai/docs/image-inference/api-reference","taskUUID":"80e9f4d5-f565-458b-8890-efef809fdeb6"}])
+- layered layers-a shape 4: failed (400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/docs/image-inference/api-reference","taskUUID":"19be8a61-7c73-4bf7-a705-5c8ee12a903e"}])
