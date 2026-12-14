@@ -43,6 +43,13 @@ export interface U3Model {
   flip?: boolean;
   /** turn the model about y once (radians) so its painted side faces the viewer */
   face?: number;
+  /** keep only the model above this height (0..1 from its bottom): the rest stays painted in its plate (the shop's
+   *  stone platform); the painted front then spans the kept part's width */
+  cut?: number;
+  /** a standing prop painted by CAMERA PROJECTION: the colour of each point is the painting (this plate) where the
+   *  rest camera sees it — exact at rest, real parallax when the camera moves; the plate keeps its own painted part
+   *  behind it, so where the model and the painting disagree the painting shows */
+  project?: string;
 }
 
 export interface U3Member {
@@ -133,7 +140,7 @@ const CARD_FRAG = /* glsl */ `
   }`;
 
 /** the brushwork laid over a model: object-space strokes, 3 coloured light steps, ink at the silhouette */
-function propMaterial(THREE: T, map: import('three').Texture | null, front: import('three').Texture, field: import('three').Texture, wOverH: number) {
+function propMaterial(THREE: T, map: import('three').Texture | null, front: import('three').Texture, field: import('three').Texture, wOverH: number, cutY = -9, proj?: { tex: import('three').Texture; rest: { value: import('three').Vector3 }; aspect: number }) {
   return new THREE.ShaderMaterial({
     uniforms: {
       uMap: { value: map },
@@ -143,11 +150,18 @@ function propMaterial(THREE: T, map: import('three').Texture | null, front: impo
       uW: { value: wOverH },
       uInk: { value: 1 },
       uSmear: { value: 0 },
+      uCut: { value: cutY },
+      uProj: { value: proj?.tex ?? null },
+      uProjOn: { value: proj ? 1 : 0 },
+      uRest: proj?.rest ?? { value: new THREE.Vector3() },
+      uD: { value: D },
+      uAspect: { value: proj?.aspect ?? 1 },
     },
     vertexShader: /* glsl */ `
-      varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vOn; varying vec3 vV;
+      varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vOn; varying vec3 vV; varying vec3 vW;
       void main() {
         vUv = uv; vP = position; vOn = normal;
+        vW = (modelMatrix * vec4(position, 1.0)).xyz;
         vN = normalize(normalMatrix * normal);
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vV = normalize(-mv.xyz);
@@ -155,31 +169,45 @@ function propMaterial(THREE: T, map: import('three').Texture | null, front: impo
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap; uniform float uHasMap; uniform sampler2D uFront; uniform sampler2D uField; uniform float uW;
-      uniform float uInk; uniform float uSmear;
-      varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vOn; varying vec3 vV;
+      uniform float uInk; uniform float uSmear; uniform float uCut;
+      uniform sampler2D uProj; uniform float uProjOn; uniform vec3 uRest; uniform float uD; uniform float uAspect;
+      varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vOn; varying vec3 vV; varying vec3 vW;
       float field(vec3 p, vec3 n) {
         vec3 w = pow(abs(n), vec3(4.0)); w /= (w.x + w.y + w.z + 1e-4);
         return texture2D(uField, p.zy * 2.3).r * w.x + texture2D(uField, p.xz * 2.3 + 0.37).r * w.y + texture2D(uField, p.xy * 2.3 + 0.71).r * w.z;
       }
       void main() {
+        if (vP.y < uCut) discard;
         vec3 n = normalize(vOn);
         float f = field(vP, n);
         vec3 c = uHasMap > 0.5 ? texture2D(uMap, vUv).rgb : vec3(0.85, 0.78, 0.7);
         // the model's own colours pulled toward the painting: softer, warmer, less saturated
         float l = dot(c, vec3(0.299, 0.587, 0.114));
         c = mix(vec3(l), c, 0.78) * vec3(1.03, 0.99, 0.94);
-        // the painting from the front on what faces forward (model space x −w/2..w/2, y −0.5..0.5)
-        vec2 q = vec2(vP.x / uW + 0.5, vP.y + 0.5);
-        vec4 fr = texture2D(uFront, q);
-        float facing = smoothstep(0.05, 0.55, n.z + (f - 0.5) * 0.25);
-        c = mix(c, fr.rgb, fr.a * facing);
+        vec4 fr; float facing;
+        if (uProjOn > 0.5) {
+          // camera projection: where the rest camera sees this point on the painting (the floor plane z = 0)
+          float k = uD / (uD - vW.z);
+          vec2 p = uRest.xy + (vW.xy - uRest.xy) * k;
+          vec2 q = vec2(p.x + 0.5, 1.0 - (uAspect * 0.5 - p.y) / uAspect);
+          fr = texture2D(uProj, q);
+          if (fr.a < 0.35) discard;
+          facing = 1.0;
+          c = fr.rgb;
+        } else {
+          // the painting from the front on what faces forward (model space x −w/2..w/2, y −0.5..0.5)
+          vec2 q = vec2(vP.x / uW + 0.5, vP.y + 0.5);
+          fr = texture2D(uFront, q);
+          facing = smoothstep(0.05, 0.55, n.z + (f - 0.5) * 0.25);
+          c = mix(c, fr.rgb, fr.a * facing);
+        }
         // 3 soft painted light steps, their borders broken by the stroke field; shadows coloured, never black
         float d = dot(normalize(vN), normalize(vec3(-0.5, 0.6, 0.6))) + (f - 0.5) * 0.35;
         float s1 = smoothstep(-0.25, -0.05, d);
         float s2 = smoothstep(0.25, 0.45, d);
         vec3 shade = mix(vec3(0.66, 0.6, 0.8), vec3(0.93, 0.88, 0.92), s1);
         shade = mix(shade, vec3(1.05, 1.0, 0.95), s2);
-        c *= shade;
+        c *= mix(shade, vec3(1.0), uProjOn * 0.75);
         // brushwork on the sides the painting never saw: the stroke field shows as paint ridges
         float side = 1.0 - fr.a * facing;
         c *= 1.0 + (f - 0.5) * (0.16 + 0.22 * side) * (1.0 + uSmear);
@@ -275,7 +303,7 @@ export async function buildScene2(
   const restU = { value: rest };
   // the models' painting boxes become holes in the plates they were cut from
   const holes: Record<string, Box> = {};
-  for (const m of lay.models) if (m.id === 'lamp') holes.near = m.box;
+  for (const m of lay.models) if (m.id === 'lamp' && !m.project) holes.near = m.box;
 
   type Item = { obj: import('three').Object3D; z: number };
   const items: Item[] = [];
@@ -330,12 +358,36 @@ export async function buildScene2(
       if (!glbCache.has(md.src)) glbCache.set(md.src, gl.loadAsync(`${base}/${md.src}`).then((x) => x.scene));
       const src = await glbCache.get(md.src)!;
       const front = await tex(md.front);
+      const projTex = md.project ? await tex(md.project) : null;
+      if (projTex) projTex.flipY = true;
       const g = new THREE.Group();
       const box = new THREE.Box3().setFromObject(src);
       const size = box.getSize(new THREE.Vector3());
       const ctr = box.getCenter(new THREE.Vector3());
       const ms: import('three').ShaderMaterial[] = [];
       src.updateMatrixWorld(true);
+      // a cut model: the kept part's width (the painted front spans it) and its centre
+      const yCut = md.cut ? -0.5 + md.cut : -9;
+      let kx0 = Infinity;
+      let kx1 = -Infinity;
+      if (md.cut) {
+        const v = new THREE.Vector3();
+        src.traverse((o) => {
+          const mesh = o as import('three').Mesh;
+          if (!mesh.isMesh) return;
+          const pos = (mesh.geometry as import('three').BufferGeometry).attributes.position;
+          for (let i = 0; i < pos.count; i += 3) {
+            v.fromBufferAttribute(pos, i).applyMatrix4(mesh.matrixWorld);
+            const y = (v.y - ctr.y) / size.y;
+            if (y < yCut) continue;
+            const x = (v.x - ctr.x) / size.y;
+            kx0 = Math.min(kx0, x);
+            kx1 = Math.max(kx1, x);
+          }
+        });
+      }
+      const kw = md.cut && kx1 > kx0 ? kx1 - kx0 : size.x / size.y;
+      const kc = md.cut && kx1 > kx0 ? (kx0 + kx1) / 2 : 0;
       src.traverse((o) => {
         const mesh = o as import('three').Mesh;
         if (!mesh.isMesh) return;
@@ -343,13 +395,14 @@ export async function buildScene2(
         geo.applyMatrix4(mesh.matrixWorld);
         geo.translate(-ctr.x, -ctr.y, -ctr.z);
         geo.scale(1 / size.y, 1 / size.y, 1 / size.y);
+        if (kc) geo.translate(-kc, 0, 0);
         if (md.flip) geo.rotateZ(Math.PI);
         if (md.face) geo.rotateY(md.face);
         if (!geo.attributes.normal) geo.computeVertexNormals();
         tris += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
         const map = (mesh.material as import('three').MeshStandardMaterial).map ?? null;
         if (map) map.colorSpace = THREE.SRGBColorSpace;
-        const mat = propMaterial(THREE, map, front, field, size.x / size.y);
+        const mat = propMaterial(THREE, map, front, field, kw, yCut, projTex ? { tex: projTex, rest: restU, aspect } : undefined);
         ms.push(mat);
         const body = new THREE.Mesh(geo, mat);
         body.frustumCulled = false;
@@ -493,13 +546,13 @@ export async function buildScene2(
       const p = worldOf(mem, 0.58);
       // the window's centre moves onto the member's chest; the camera comes to 40% of the way in, a little to the side
       const s1 = 0.4;
-      const side = straight ? 0 : mem.at[0] < 0.5 ? 1 : -1;
+      const side = straight ? 0 : mem.at[0] < 0.5 ? -1 : 1;
       const s1x = straight ? 0.22 : s1;
       wx = win.cx + (p.x - win.cx) * e;
       wy = win.cy + (p.y - win.cy) * e;
       s = 1 + (s1x - 1) * e;
       cz = D * s;
-      cx = wx + drift[0] * s + side * 0.06 * e;
+      cx = wx + drift[0] * s + side * 0.045 * e;
       cy = wy + drift[1] * s + (straight ? 0 : 0.015 * e);
     }
     curMv = { x: cx, y: cy, z: cz, wx, wy, s };
