@@ -1,0 +1,216 @@
+{
+  "note": "依頼主 2026-12-14 第2弾：体の絵を拡大（全部の層を同じように）、フードを下ろした髪の描き直し（見本3人、頭の箱を上に広げた）。",
+  "dir": "../../../design/style-ac/rig/m43/art",
+  "always": "",
+  "maxYen": 60,
+  "expectYen": 12,
+  "redo": [
+    "hair-p1",
+    "hair-p2",
+    "hair-p8"
+  ],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "up-noarms",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/noarms.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-ears-fox",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/ears-fox.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-ears-cat",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/ears-cat.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-ears-rabbit",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/ears-rabbit.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-ears-bear",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/ears-bear.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-ears-hamster",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/ears-hamster.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-poses",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/poses.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-walk",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/walk.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-arms",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/arms.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down-noarms",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down-noarms.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down-ears-fox",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down-ears-fox.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down-ears-cat",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down-ears-cat.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down-ears-rabbit",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down-ears-rabbit.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down-ears-bear",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down-ears-bear.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "up-down-ears-hamster",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/down-ears-hamster.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    },
+    {
+      "id": "hair-p1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-down-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads-down.png",
+        "design/style-ac/personas/people/p1-teen-girl.jpg",
+        "design/style-ac/rig/m43/art/face-p1.alpha.png"
+      ],
+      "prompt": "The first picture shows the SAME character's head four times, hood down: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE person — the person in the second picture — with the caricature-chibi face of the third picture (the same face, already painted in this style) and THEIR OWN HAIR from the second picture: the same hairstyle, length, colour, parting and texture, seen correctly from each side — including the BACK of their hair on the fourth head. Long hair may fall down to the shoulders inside each box. Keep each head the same size, place and angle as in the first picture, neck and the red collar where they are. Calm neutral face, mouth closed, eyes open, head straight. Everything that is not head or hair stays plain light grey background. Painterly animated feature-film touch, warm key light from the upper left, no glow. NOT any existing character. Light freckles across the nose and cheeks and one small mole under the left eye."
+    },
+    {
+      "id": "hair-p2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-down-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads-down.png",
+        "design/style-ac/personas/people/p2-teen-boy.jpg",
+        "design/style-ac/rig/m43/art/face-p2.alpha.png"
+      ],
+      "prompt": "The first picture shows the SAME character's head four times, hood down: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE person — the person in the second picture — with the caricature-chibi face of the third picture (the same face, already painted in this style) and THEIR OWN HAIR from the second picture: the same hairstyle, length, colour, parting and texture, seen correctly from each side — including the BACK of their hair on the fourth head. Long hair may fall down to the shoulders inside each box. Keep each head the same size, place and angle as in the first picture, neck and the red collar where they are. Calm neutral face, mouth closed, eyes open, head straight. Everything that is not head or hair stays plain light grey background. Painterly animated feature-film touch, warm key light from the upper left, no glow. NOT any existing character."
+    },
+    {
+      "id": "hair-p8",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-down-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads-down.png",
+        "design/style-ac/personas/people/p8-nb-20s.jpg",
+        "design/style-ac/rig/m43/art/face-p8.alpha.png"
+      ],
+      "prompt": "The first picture shows the SAME character's head four times, hood down: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE person — the person in the second picture — with the caricature-chibi face of the third picture (the same face, already painted in this style) and THEIR OWN HAIR from the second picture: the same hairstyle, length, colour, parting and texture, seen correctly from each side — including the BACK of their hair on the fourth head. Long hair may fall down to the shoulders inside each box. Keep each head the same size, place and angle as in the first picture, neck and the red collar where they are. Calm neutral face, mouth closed, eyes open, head straight. Everything that is not head or hair stays plain light grey background. Painterly animated feature-film touch, warm key light from the upper left, no glow. NOT any existing character. Round thin-rimmed glasses on the front, 3/4 and side views."
+    }
+  ]
+}
