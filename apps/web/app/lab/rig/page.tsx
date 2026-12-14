@@ -64,14 +64,18 @@ function Lab({ q }: { q: URLSearchParams }) {
   const turn = (v: string) => {
     const s = state.current;
     if (v === s.view || !def?.views[v]) return;
-    const order = ['back', 'side', 'q3', 'front'];
+    const order = ['back', 'side', 'q3', 'front', 'point', 'sit', 'fly'];
     const dir = order.indexOf(v) > order.indexOf(s.view) ? 1 : -1;
     s.from = { view: s.view, t0: s.t, dir: dir as 1 | -1 };
     s.view = v;
     setView(v);
   };
+  // flying is its own painted pose: the figure turns into it (and back out of it) with the same brush wipe
   const pick = (c: Clip) => {
-    state.current.clip = c;
+    const s = state.current;
+    if (c === 'fly' && def?.views.fly) turn('fly');
+    else if (s.view === 'fly') turn('front');
+    s.clip = c;
     setClip(c);
   };
 
@@ -88,10 +92,14 @@ function Lab({ q }: { q: URLSearchParams }) {
     }
     let raf = 0;
     let dead = false;
-    const faces = face === 'none' ? undefined : Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` }));
     (async () => {
+      // the member's face pictures that exist (a view without one keeps the painted face)
+      const wanted = face === 'none' ? [] : Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` }));
+      const ok = await Promise.all(wanted.map((f) => fetch(f.src, { method: 'HEAD' }).then((x) => x.ok).catch(() => false)));
+      const faces = wanted.filter((_, i) => ok[i]);
       try {
-        await r.load(faces);
+        const at = faces ? await fetch(`${base}/faces/${face}.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined) : undefined;
+        await r.load(faces, at);
       } catch {
         await r.load(); // no face picture for this person: the painted face stays
       }
@@ -120,7 +128,7 @@ function Lab({ q }: { q: URLSearchParams }) {
         const figs: Figure[] = [];
         if (n === 1) {
           const fh = Math.min(h * 0.72, w * 1.25);
-          figs.push({ view: s.clip === 'fly' && def.views.fly ? 'fly' : s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1 });
+          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1 });
         } else {
           const cols = Math.ceil(Math.sqrt(n * (w / h)));
           const rows = Math.ceil(n / cols);
@@ -146,7 +154,7 @@ function Lab({ q }: { q: URLSearchParams }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def, base, n, face]);
 
-  const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back'].includes(v)) : [];
+  const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point'].includes(v)) : [];
   return (
     <main
       style={{

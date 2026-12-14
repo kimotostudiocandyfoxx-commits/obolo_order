@@ -157,28 +157,20 @@
      ],
      "under": [
       [
-       340,
+       300,
        250
       ],
       [
-       684,
+       724,
        250
       ],
       [
-       760,
-       500
+       900,
+       900
       ],
       [
-       806,
-       860
-      ],
-      [
-       218,
-       860
-      ],
-      [
-       264,
-       500
+       124,
+       900
       ]
      ],
      "behind": [
@@ -193,7 +185,8 @@
       "sleeve_l",
       "hand_r",
       "hand_l"
-     ]
+     ],
+     "under_src": "design/style-ac/rig/art/front-a-noarms.alpha.png"
     },
     {
      "id": "hand_r",
@@ -1064,6 +1057,244 @@
       [
        650,
        1290
+      ]
+     ]
+    }
+   ]
+  },
+  "fly": {
+   "src": "design/style-ac/rig/views/a-fly.png",
+   "alpha": "design/style-ac/rig/views/a-fly.png",
+   "scale": 0.6,
+   "ground": 1505,
+   "cx": 586,
+   "bones": [
+    {
+     "id": "root",
+     "x": 586,
+     "y": 1355
+    },
+    {
+     "id": "body",
+     "parent": "root",
+     "x": 586,
+     "y": 739,
+     "tx": 586,
+     "ty": 1355
+    }
+   ],
+   "parts": [
+    {
+     "id": "all",
+     "z": 1,
+     "grid": [
+      8,
+      12
+     ],
+     "bones": [
+      "body"
+     ],
+     "breathe": 423,
+     "sway": {
+      "amp": 10,
+      "from": "top",
+      "speed": 1.2
+     },
+     "poly": [
+      [
+       0,
+       0
+      ],
+      [
+       1204,
+       0
+      ],
+      [
+       1204,
+       1536
+      ],
+      [
+       0,
+       1536
+      ]
+     ]
+    }
+   ],
+   "hem": [
+    {
+     "bone": "body",
+     "pts": [
+      [
+       66,
+       440
+      ],
+      [
+       43,
+       833
+      ],
+      [
+       150,
+       600
+      ],
+      [
+       260,
+       820
+      ]
+     ]
+    }
+   ]
+  },
+  "sit": {
+   "src": "design/style-ac/rig/views/a-sit.png",
+   "alpha": "design/style-ac/rig/views/a-sit.png",
+   "scale": 0.6,
+   "ground": 1509,
+   "cx": 478,
+   "bones": [
+    {
+     "id": "root",
+     "x": 478,
+     "y": 1509
+    },
+    {
+     "id": "body",
+     "parent": "root",
+     "x": 478,
+     "y": 919,
+     "tx": 478,
+     "ty": 1509
+    }
+   ],
+   "parts": [
+    {
+     "id": "all",
+     "z": 1,
+     "grid": [
+      8,
+      12
+     ],
+     "bones": [
+      "body"
+     ],
+     "breathe": 629,
+     "sway": {
+      "amp": 5,
+      "from": "top",
+      "speed": 0.8
+     },
+     "poly": [
+      [
+       0,
+       0
+      ],
+      [
+       940,
+       0
+      ],
+      [
+       940,
+       1536
+      ],
+      [
+       0,
+       1536
+      ]
+     ]
+    }
+   ],
+   "hem": [
+    {
+     "bone": "body",
+     "pts": [
+      [
+       73,
+       1309
+      ],
+      [
+       478,
+       1349
+      ],
+      [
+       866,
+       1309
+      ]
+     ]
+    }
+   ]
+  },
+  "point": {
+   "src": "design/style-ac/rig/views/a-point.png",
+   "alpha": "design/style-ac/rig/views/a-point.png",
+   "scale": 0.6,
+   "ground": 1509,
+   "cx": 596,
+   "bones": [
+    {
+     "id": "root",
+     "x": 596,
+     "y": 1509
+    },
+    {
+     "id": "body",
+     "parent": "root",
+     "x": 596,
+     "y": 761,
+     "tx": 596,
+     "ty": 1509
+    }
+   ],
+   "parts": [
+    {
+     "id": "all",
+     "z": 1,
+     "grid": [
+      8,
+      12
+     ],
+     "bones": [
+      "body"
+     ],
+     "breathe": 313,
+     "sway": {
+      "amp": 5,
+      "from": "top",
+      "speed": 0.8
+     },
+     "poly": [
+      [
+       0,
+       0
+      ],
+      [
+       991,
+       0
+      ],
+      [
+       991,
+       1536
+      ],
+      [
+       0,
+       1536
+      ]
+     ]
+    }
+   ],
+   "hem": [
+    {
+     "bone": "body",
+     "pts": [
+      [
+       73,
+       1309
+      ],
+      [
+       596,
+       1349
+      ],
+      [
+       920,
+       1309
       ]
      ]
     }

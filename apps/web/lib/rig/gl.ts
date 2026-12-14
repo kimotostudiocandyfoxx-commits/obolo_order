@@ -5,7 +5,7 @@
  * cloth tips come from the shared brush atlas (lib/brush/atlas). View turns: the old view is drawn into an offscreen
  * picture and wiped away by a brush-shaped noise edge while the new one shows through.
  */
-import { buildMesh, deform, solve, apply, type Mat, type Mesh, type RigDef, type RigView } from './rig';
+import { buildMesh, deform, solve, apply, type Mat, type Mesh, type RigDef, type RigFace, type RigView } from './rig';
 import { frameAt, type Clip } from './anim';
 
 const VS = `#version 300 es
@@ -158,9 +158,11 @@ export class RigRenderer {
   }
 
   /** the parts' pictures, meshes, and the face's eyelid / mouth pictures; `face` swaps the face window's picture */
-  async load(face?: { view: string; part: string; src: string }[]): Promise<void> {
+  async load(face?: { view: string; part: string; src: string }[], faceAt?: Record<string, Partial<RigFace>>): Promise<void> {
     const gl = this.gl;
-    for (const view of Object.values(this.def.views)) {
+    for (const v0 of Object.values(this.def.views)) {
+      // a member's own face: its eyes and mouth where that face has them (landmarks found once)
+      const view: RigView = v0.face && faceAt?.[v0.id] ? { ...v0, face: { ...v0.face, ...faceAt[v0.id] } } : v0;
       const parts: GPart[] = [];
       for (const p of [...view.parts].sort((a, b) => a.z - b.z)) {
         const swap = face?.find((f) => f.view === view.id && f.part === p.id);

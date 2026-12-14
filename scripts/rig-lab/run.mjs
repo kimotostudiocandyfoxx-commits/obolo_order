@@ -60,4 +60,36 @@ for (const term of jobs.search ?? []) {
     appendFileSync(LOG, `- search "${term}": failed (${String(e.message ?? e).slice(0, 300)})\n`);
   }
 }
+
+// 3) Qwen-Image-Layered (found by the search): split the front painting into RGBA layers. The request shape is not
+// documented here, so a few shapes are tried in turn and every answer is logged.
+for (const job of jobs.layered ?? []) {
+  if (existsSync(`${DIR}/out/${job.id}-0.png`)) continue;
+  const img = `data:image/png;base64,${readFileSync(job.src).toString('base64')}`;
+  const shapes = [
+    { inputs: { image: img }, settings: { layers: job.layers ?? 4 } },
+    { seedImage: img, settings: { layers: job.layers ?? 4 } },
+    { inputs: { image: img } },
+    { seedImage: img },
+    { referenceImages: [img] },
+  ];
+  let done = false;
+  for (const [k, sh] of shapes.entries()) {
+    if (done) break;
+    const t0 = Date.now();
+    try {
+      const taskUUID = randomUUID();
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: 'alibaba:qwen-image@layered', positivePrompt: job.prompt, width: job.w, height: job.h, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true, ...sh }]);
+      const rows = (j.data ?? []).filter((r) => r.taskUUID === taskUUID);
+      const urls = rows.flatMap((r) => [r.imageURL, ...(r.outputs?.files ?? []).map((f) => f.url), ...(r.images ?? []).map((x) => x.imageURL ?? x.url)]).filter(Boolean);
+      let n = 0;
+      for (const u of urls) writeFileSync(`${DIR}/out/${job.id}-${n++}.png`, Buffer.from(await (await fetch(u)).arrayBuffer()));
+      const cost = rows.reduce((a, r) => a + (r.cost ?? 0), 0);
+      appendFileSync(LOG, `- layered ${job.id} shape ${k}: ok, ${n} pictures, $${cost} (about ¥${Math.round(cost * 155)}), ${Math.round((Date.now() - t0) / 1000)} s; keys ${JSON.stringify(Object.keys(rows[0] ?? {}))}\n`);
+      done = n > 0;
+    } catch (e) {
+      appendFileSync(LOG, `- layered ${job.id} shape ${k}: failed (${String(e.message ?? e).slice(0, 300)})\n`);
+    }
+  }
+}
 console.log(readFileSync(LOG, 'utf8'));

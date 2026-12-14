@@ -60,9 +60,11 @@ export function frameAt(clip: Clip, t: number, o: { seed?: number; level?: numbe
     }
     case 'wave': {
       const up = ease(t / 0.5);
-      pose[arm] = { rot: dir * 2.3 * up };
-      pose[fore] = { rot: dir * (0.5 + 0.35 * Math.sin(t * 7)) * up };
-      pose[hand] = { rot: dir * 0.2 * Math.sin(t * 7 + 0.5) * up };
+      // the upper arm out and up, the forearm bent back so the hand stands by the head (a bell sleeve held straight
+      // up reads as a tube); the hand sways from the elbow
+      pose[arm] = { rot: dir * 1.75 * up };
+      pose[fore] = { rot: dir * (0.55 + 0.22 * Math.sin(t * 6.5)) * up, sy: 1 - 0.12 * up };
+      pose[hand] = { rot: dir * 0.25 * Math.sin(t * 6.5 + 0.6) * up };
       pose.head = { rot: -dir * 0.05 * up, dy: -0.5 * br };
       f.sway = 1.4;
       break;

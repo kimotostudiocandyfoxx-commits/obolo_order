@@ -86,11 +86,19 @@ def main(spec_path):
                 keep = cv2.min(m, cv2.subtract(a, hole))
                 # push-pull: spread the part's own colours outward (never the empty backdrop), then a short inpaint
                 # inside the hole for texture
-                col = pushpull(col, keep >= 128)
-                todo = cv2.bitwise_and(cv2.bitwise_not((keep >= 128).astype(np.uint8) * 255), hole)
-                col = cv2.inpaint(col, todo, 5, cv2.INPAINT_TELEA)
-                col = grain(col, hole, seed=len(p['id']))
-                pa = cv2.max(pa, cv2.min(cv2.GaussianBlur(hole, (0, 0), 1.5), cv2.GaussianBlur(poly_mask(rgb.shape, p['under']), (0, 0), 1.5)))
+                if p.get('under_src'):
+                    # a painted hidden layer (the same picture repainted without the parts in front, aligned): its
+                    # colours and its own silhouette fill the hole
+                    u = cv2.imread(os.path.join(ROOT, p['under_src']), cv2.IMREAD_UNCHANGED)
+                    soft = cv2.GaussianBlur(hole, (0, 0), 2).astype(np.float32)[..., None] / 255
+                    col = (u[..., :3] * soft + col * (1 - soft)).astype(np.uint8)
+                    pa = cv2.max(pa, cv2.min(cv2.GaussianBlur(hole, (0, 0), 1.5), u[..., 3]))
+                else:
+                    col = pushpull(col, keep >= 128)
+                    todo = cv2.bitwise_and(cv2.bitwise_not((keep >= 128).astype(np.uint8) * 255), hole)
+                    col = cv2.inpaint(col, todo, 5, cv2.INPAINT_TELEA)
+                    col = grain(col, hole, seed=len(p['id']))
+                    pa = cv2.max(pa, cv2.min(cv2.GaussianBlur(hole, (0, 0), 1.5), cv2.GaussianBlur(poly_mask(rgb.shape, p['under']), (0, 0), 1.5)))
             ys, xs = np.where(pa > 6)
             if not len(xs):
                 print('empty part', vid, p['id'])
