@@ -1,0 +1,171 @@
+{
+ "note": "依頼主 2026-12-14：天王星の「歩いてショッピングする旅」を3Dで試す（/lab/uranus-walk3d）。空の通りの屋台・空・床・小物。天王星ホームの絵をタッチの見本に、明るく",
+ "dir": "../../../design/style-ac/uranus-walk3d/art",
+ "always": "",
+ "maxYen": 160,
+ "expectYen": 11,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "uwalk/sky",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A wide panoramic sky above a floating fashion town in the clouds: soft golden-pastel cumulus clouds, a huge pale ringed planet in the upper right, distant floating islands with domed white towers, arched stone bridges and thin waterfalls along the horizon, a few striped hot-air balloons far away, sun rays from the upper left. Only the sky and the far islands: no ground, no foreground objects, no people, no text. The horizon is about 62% down the picture; below it only soft clouds. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "uwalk/floor",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A seamless tileable top-down texture of a warm cream cobblestone street (rounded pale stones with soft golden light and lavender-tinted gaps, a few tiny white petals), seen from directly above, evenly lit, no perspective, no objects, no shadows of objects, edges wrap seamlessly. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "uwalk/stall-a",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small open-air fashion market stall on a sky island street, seen straight from the front at eye level, centred, full stall visible with margin all around: a rose-pink and cream striped scalloped awning on slim white posts. A wooden counter with neatly folded pastel clothes, little hats and ribbons, potted lavender and white daisies at its feet, two small brass lanterns hanging from the awning. In the middle of the back wall a large EMPTY plain cream-white rectangular display board with a thin gilded frame (nothing painted on it — a picture is added later). No people, no text, no letters, no signs with writing. Transparent background, nothing else in the picture. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "uwalk/stall-b",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small open-air fashion market stall on a sky island street, seen straight from the front at eye level, centred, full stall visible with margin all around: a mint-green and white striped awning with a small round sign-less medallion on top. A wooden counter with neatly folded pastel clothes, little hats and ribbons, potted lavender and white daisies at its feet, two small brass lanterns hanging from the awning. In the middle of the back wall a large EMPTY plain cream-white rectangular display board with a thin gilded frame (nothing painted on it — a picture is added later). No people, no text, no letters, no signs with writing. Transparent background, nothing else in the picture. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "uwalk/stall-c",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small open-air fashion market stall on a sky island street, seen straight from the front at eye level, centred, full stall visible with margin all around: a lavender canvas awning with gold fringe and a tiny domed white roof like a pavilion. A wooden counter with neatly folded pastel clothes, little hats and ribbons, potted lavender and white daisies at its feet, two small brass lanterns hanging from the awning. In the middle of the back wall a large EMPTY plain cream-white rectangular display board with a thin gilded frame (nothing painted on it — a picture is added later). No people, no text, no letters, no signs with writing. Transparent background, nothing else in the picture. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "uwalk/stall-d",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small open-air fashion market stall on a sky island street, seen straight from the front at eye level, centred, full stall visible with margin all around: a peach and cream striped awning, the stall built of pale stone with ivy climbing the side. A wooden counter with neatly folded pastel clothes, little hats and ribbons, potted lavender and white daisies at its feet, two small brass lanterns hanging from the awning. In the middle of the back wall a large EMPTY plain cream-white rectangular display board with a thin gilded frame (nothing painted on it — a picture is added later). No people, no text, no letters, no signs with writing. Transparent background, nothing else in the picture. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "uwalk/lamp",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single tall slender ornate brass street lamp with a glowing round lantern, ivy and small pink roses twining up the post, a little flower box at its foot, seen from the front, full height centred with margin. No people, no text. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "uwalk/bunting",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single long gently sagging string of small pastel pennant flags (rose, mint, lavender, peach, cream, sky blue) hanging across the whole width of the picture, both ends at the left and right edges, seen from the front. No poles, no people, no text. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "uwalk/planter",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single long low stone flower planter overflowing with lavender, white daisies and pink roses, seen from the front at eye level, centred with margin. No people, no text. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
