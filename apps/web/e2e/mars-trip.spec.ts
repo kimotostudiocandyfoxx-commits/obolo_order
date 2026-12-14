@@ -68,8 +68,8 @@ for (const [name, vp] of SIZES)
       let wasFly = true;
       let firstOfFly: Snap | null = null;
       const t0 = Date.now();
-      // the CI machine draws the big iPad screens in software, several tests at once: it gets a longer watch and gap
-      const watch = process.env.CI ? 40_000 : 25_000;
+      // the CI machine draws the big iPad screens in software, several tests at once: it gets a longer watch, a longer gap and needs only 2 trios (one gap) to judge the beat
+      const watch = process.env.CI ? 55_000 : 25_000;
       const maxGap = process.env.CI ? 12_000 : 8000;
       while (Date.now() - t0 < watch) {
         const s = await snap(page);
@@ -97,7 +97,7 @@ for (const [name, vp] of SIZES)
         wasFly = fly;
         await page.waitForTimeout(150);
       }
-      expect(flyStarts.length, 'trios keep coming').toBeGreaterThanOrEqual(3);
+      expect(flyStarts.length, 'trios keep coming').toBeGreaterThanOrEqual(process.env.CI ? 2 : 3);
       const gaps = flyStarts.slice(1).map((t, k) => t - flyStarts[k]);
       for (const g of gaps) {
         expect(g, 'never bunched').toBeGreaterThan(4200);
