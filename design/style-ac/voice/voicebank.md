@@ -73,3 +73,7 @@
 - バンク作り：`design/style-ac/voice/tools/build_bank.py`
 - 合成：`apps/web/lib/voicebank/kana.ts`、`synth.ts`（テスト `kana.test.ts`）
 - 見本ページ：`apps/web/app/lab/voicebank/page.tsx`、バンク `apps/web/public/lab/voicebank/*.mp3|json`
+
+## 2026-12-14 方針変更
+
+「自分の声」ではなく**うちで用意した8つの声**を使うことになった → `design/spec/voice-chat.md`。ここに書いた自分の声の道は保留（作っていない）。

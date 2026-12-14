@@ -2,7 +2,7 @@
 
 import { BubbleFx, BUBBLE_FX_ANIM } from './BubbleFx';
 import type { ChatTextFx, GagFx } from '@/lib/talk/chatFx';
-import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion, type MiniDial, type MiniVoiceSpec } from '@obolo/shared';
+import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion, type MiniDial, type MiniVoiceSpec, type BankVoiceView } from '@obolo/shared';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Figure, TALK_CSS, type FigureState } from './Figure';
 import { AppThreads, HereThreads, type TalkThread } from './TalkThreads';
@@ -20,6 +20,7 @@ import type { HaloSpec } from '@/components/story/Halo';
 import { unlockAudio } from '@/lib/onboarding/audio';
 import { playClip, stopClip, type Clip } from '@/lib/voice/webVoice';
 import { miniVoiceOf, playMiniVoice } from '@/lib/voice/miniVoice';
+import { charTimes, playBankVoice } from '@/lib/voicebank/play';
 import { zoomSpots } from '@/lib/talk/speakerZoom';
 import { GROUP_SPEAKER_MAX, groupSpots, type GroupSpot } from '@/lib/talk/groupLayout';
 import { freshPush, planPush, pushAt, pushFrame, PUSH, type PushMemory, type PushShot } from '@/lib/talk/speakerPush';
@@ -135,6 +136,11 @@ export type TalkItem = {
    * `dial`: this viewer's 演出 (ひかえめ softer and shorter).
    */
   mini?: { spec: MiniVoiceSpec; dial: MiniDial };
+  /**
+   * client 2026-12-14 (shared bankVoice.ts): the words in the sender's stock voice, made on this phone from the voice's
+   * bank (lib/voicebank) — preferred over the mini voice when a message has both
+   */
+  bank?: BankVoiceView;
   /** client 2026-12-09: 演出つよめ in an ordinary talk — no bubble, the words land like lyrics (ChatLyric); the log stays plain */
   lyric?: boolean;
   /** the lyric line's gags (the SFX word, sweat / vein / gloom): off when ギャグ is ひかえめ */
@@ -658,6 +664,19 @@ export function TalkScene({
           if (!clip) return;
           setSpeech((cur) => (cur?.id === it.id ? { ...cur, start: Date.now(), dur: clip.duration * 1000 + 150, level: clip.level, clip } : cur));
         })();
+      return;
+    }
+    if (it.bank && !streamed && base.len) {
+      // client 2026-12-14: the stock voice — the words start at once at a calm pace; when the voice is made (the bank is
+      // fetched once and cached) the words and the mouth follow it. Muted: the words only.
+      setSpeech({ ...base, start: Date.now(), dur: Math.max(900, base.len * 150), typed: true, mouth: true });
+      onPlayingChange?.(true);
+      if (!mutedRef.current)
+        void playBankVoice(it.bank).then((made) => {
+          if (!made?.clip || !alive.current) return;
+          const ms = made.plan.total * 1000;
+          setSpeech((cur) => (cur?.id === it.id ? { ...cur, start: Date.now(), times: charTimes(base.len, ms), dur: ms + 150, level: made.clip!.level, clip: made.clip! } : (made.clip!.stop(), cur)));
+        });
       return;
     }
     if (it.mini && !streamed && base.len) {

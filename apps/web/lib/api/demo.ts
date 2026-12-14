@@ -2384,6 +2384,9 @@ export class DemoApi implements Api {
   async testerP7Types(_on: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
+  async testerBankVoice(_on: boolean): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
   async testerAcPersona(_on: boolean, _again?: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
@@ -2843,7 +2846,7 @@ export class DemoApi implements Api {
             // the price it would cost
             { id: uid(), fromMe: true, character: null, kind: 'voice', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, createdAt: now(), cute: { mana: cuteVoiceMana(body.text) } }
         : 'text' in body
-          ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, ...(body.stage ? { stage: body.stage } : {}), ...(body.mini ? { mini: body.mini, faces: ruleBeats(body.text) } : {}), createdAt: now() }
+          ? { id: uid(), fromMe: true, character: null, kind: 'text', audioUrl: null, seconds: null, text: body.text, work: null, face: body.face ?? null, ...(body.stage ? { stage: body.stage } : {}), ...(body.mini ? { mini: body.mini, faces: ruleBeats(body.text) } : {}), ...(body.bank ? { bank: { spec: body.bank, reading: { kana: body.text } } } : {}), createdAt: now() }
           : 'fileId' in body
           ? { id: uid(), fromMe: true, character: null, kind: 'file', audioUrl: null, seconds: null, text: null, work: null, file: (this.s.clips ?? []).find((f) => f.id === body.fileId) ?? null, face: body.face ?? null, createdAt: now() }
           : 'kept' in body

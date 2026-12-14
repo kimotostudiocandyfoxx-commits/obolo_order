@@ -10,6 +10,7 @@ import type { ChatMood } from '@/lib/talk/chatFx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { usePartner } from '@/lib/partner';
 import { MiniVoiceSettings } from './MiniVoiceSettings';
+import { BankVoiceSettings } from './BankVoiceSettings';
 import { FX_CHANGED, FX_LEVEL_LABEL, FX_LEVELS, MOOD_COLOUR, MOOD_SHOUT, fullPlan, fxPlan, readFxSettings, saveFxSettings, type FxLevel, type FxMessage, type FxPlan, type FxSettings } from '@/lib/talk/chatFx';
 
 /**
@@ -398,6 +399,7 @@ export function ChatSettingsSheet({ chat, settings, onClose }: { chat: string; s
         {row('show', '演出')}
         {row('gag', 'ギャグ')}
         <MiniVoiceSettings />
+        <BankVoiceSettings />
         <button onClick={onClose} className="mt-1 min-h-[44px] w-full rounded-xl border border-[rgba(240,215,150,.3)] text-[14px] font-bold text-[#f1dfae]">
           できた
         </button>

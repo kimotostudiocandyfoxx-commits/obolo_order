@@ -49,6 +49,7 @@ import { castLook } from '@/lib/talk/demoLooks';
 import { typingBack } from '@/lib/talk/typingBack';
 import { CHARACTER_CALLS, CHARACTER_MINI, groupPlayOrder, isCharacterThread, ruleBeats, type DachiGroupView, type MiniVoiceSpec } from '@obolo/shared';
 import { playMiniVoice } from '@/lib/voice/miniVoice';
+import { bankVoiceOnFor, myBankVoice, useBankSend } from '@/lib/voicebank/play';
 import { isGroupThread } from '@/lib/dachi/groupThread';
 import { miniSpecOf, useMiniPrefs } from '@/lib/voice/miniVoicePrefs';
 import { DACHI_VOICE_SENDS_RECORDING, LOOK_ANIMAL_KEY } from '@obolo/shared';
@@ -130,6 +131,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const ownStyle = useChatStyle();
   const [styleCut, setStyleCut] = useState<string | null>(null);
   const miniPrefs = useMiniPrefs();
+  // client 2026-12-14 声のバンク: whether my stock voice is open for me, and my 〔声でおくる〕 on this phone
+  const bankOpen = bankVoiceOnFor(me);
+  const bankSend = useBankSend();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [quietHint, setQuietHint] = useState(false);
   const endQuietHint = useCallback(() => setQuietHint(false), []);
@@ -453,7 +457,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     try {
       // client 2026-11-27: a member who is not recorded — the words are read by the default cute voice (the switch on);
       // with no mana, or when it cannot be made, they go as words and one calm line says so (never an error)
-      const { cute: c, ...m } = await getApi().sendDachiMessage(id, { text, ...(cuteOn ? { spoken: true } : {}), ...(stage ? { stage } : {}) });
+      const { cute: c, ...m } = await getApi().sendDachiMessage(id, { text, ...(cuteOn ? { spoken: true } : bankBody()), ...(stage ? { stage } : {}) });
       if (c && 'miss' in c) setNote(cuteVoiceMissWords(c.miss));
       sent(m, tmp);
     } catch (e) {
@@ -468,6 +472,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
    * client 2026-12-09 (the mini voice): spoken words — sent as words with your mini voice spec (no recording); every
    * phone sounds them in your voice (shared miniVoice.ts). Errors go back to the composer (it shows them).
    */
+  /** client 2026-12-14 (shared bankVoice.ts): my stock voice with my words, when it is open for me and 〔声でおくる〕 is on */
+  const bankBody = () => (bankOpen && bankSend ? { bank: myBankVoice(me) } : {});
   const sendSpoken = async (text: string) => {
     setNote(null);
     const mini = miniSpecOf(me?.id ?? '', miniPrefs, me?.story?.[LOOK_ANIMAL_KEY]);
@@ -475,7 +481,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
     const tmp = showNow(text, mini);
     expectAnswer(text);
     try {
-      sent(await getApi().sendDachiMessage(id, { text, mini }), tmp);
+      sent(await getApi().sendDachiMessage(id, { text, mini, ...bankBody() }), tmp);
     } catch (e) {
       dropNow(tmp);
       setWaiting(false);
@@ -683,7 +689,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       // at 演出つよめ plays its voice by itself in time with the lyric words — no ▶ / waveform for a character's line
       ...voicePartOf(m),
       // client 2026-12-09: spoken words sound in the sender's mini voice, made on this phone (this viewer's 演出)
-      ...(m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
+      ...(m.bank ? { bank: m.bank } : m.mini ? { mini: { spec: m.mini, dial: chatFx.settings.show } } : {}),
       // client 2026-12-09: 演出つよめ — words only (no voice file, no relic): no bubble, they land like lyrics
       // client 2026-12-13 (吹き出しはなし、文字は大きく): every level lands the words big without a bubble — the 演出 dial
       // only sets how much moves (the gags at つよめ; reduced motion keeps the type still: ChatLyric's own CSS)

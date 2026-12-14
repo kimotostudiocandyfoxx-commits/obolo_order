@@ -58,6 +58,7 @@ export function TesterBar() {
   const acPersona = me?.story?.['sys.acPersona'] === '1';
   const persona7 = me?.story?.['sys.persona7'] === '1';
   const p7types = me?.story?.['sys.p7types'] === '1';
+  const bankVoice = me?.story?.['sys.bankvoice'] === '1';
   // client 2026-12-13: this tester's own ポーチ (the 8-yen market), until the client's OK for everyone
   const pouchMine = me?.story?.['sys.pouch'] === '1';
   const [marsFilm, setMarsFilmState] = useState(false);
@@ -231,6 +232,17 @@ export function TesterBar() {
             {p7types ? '8タイプ：オン' : '8タイプ'}
           </button>
           <p className="mt-1 text-[10px] leading-relaxed text-white/45">キモリンのフードのかわりに、8つのペルソナから選べます（あとで解放する予定のもの、このアカウントだけ）</p>
+
+          {/* client 2026-12-14 〔声のバンク〕: chat read aloud in our stock voices (shared bankVoice.ts), this account only */}
+          <button
+            disabled={busy}
+            onClick={() => (bankVoice ? run('声のバンクをオフにした', () => api.testerBankVoice(false), 'stay', 'none') : run('声のバンクをオンにした', () => api.testerBankVoice(true), 'stay', 'none'))}
+            className={`${btn} mt-2 w-full font-bold ${bankVoice ? 'bg-sky-300 text-black' : 'bg-white/10'}`}
+            data-testid="tester-bankvoice"
+          >
+            {bankVoice ? '声のバンク：オン' : '声のバンク'}
+          </button>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">チャットの言葉を、うちで用意した声で読み上げます（声と高さ・はやさ・キャラはチャットの設定で選べます）</p>
 
           {/* client 2026-12-13: the ポーチ and the 8-yen market, this account only */}
           <div className="mt-3 border-t border-white/10 pt-3">
