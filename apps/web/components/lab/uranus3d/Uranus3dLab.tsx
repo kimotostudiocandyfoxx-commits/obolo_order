@@ -6,6 +6,7 @@ import { SAMPLE_AC_PEOPLE, sampleFigure } from '@/lib/acHome/personas';
 import { AC_STAGES } from '@/lib/acHome/stages';
 import { isWide } from '@/lib/acHome/layout';
 import type { U3Layout } from './scene';
+import { World2 } from './World2';
 
 /**
  * /lab/uranus3d (client 2026-12-14, 天王星の背景を3Dにしてみる): the Uranus home with its painting rebuilt as a painted 3D
@@ -21,13 +22,23 @@ const COLOURS = ['#7fb8ff', '#ff7ab6', '#7ff3d1', '#ffcf6b', '#b48cff', '#ff8a5c
 
 export function Uranus3dLab() {
   const [q] = useState(() => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams()));
-  const [v, setV] = useState<'3d' | '2d'>(q.get('v') === '2d' ? '2d' : '3d');
+  // v2 (all 3D + restrained camera + tap to dolly in) is the default; ?v=3d is the first try (layers + one balloon), ?v=2d the home as it is
+  const [v, setV] = useState<'3d2' | '3d' | '2d'>(q.get('v') === '2d' ? '2d' : q.get('v') === '3d' ? '3d' : '3d2');
   const people = q.get('people') !== '0';
   const stage = AC_STAGES.uranus!;
   // the members over the 3D: the home's own scene with the painting and its 2D motion left out (the name keeps the
   // planet's palette: AcHomeScene reads the planet from the picture's file name)
   const over = useMemo(() => ({ ...stage, src: `${BASE}/blank/uranus.webp`, flow: undefined, bits: undefined, living: undefined }), [stage]);
   const members: AcMember[] = SAMPLE_AC_PEOPLE.map((s, i) => ({ id: s.id, name: s.name, persona: null, figure: sampleFigure(s.id, 'uranus'), dot: COLOURS[i % COLOURS.length] }));
+  if (v === '3d2')
+    return (
+      <main className="relative h-svh overflow-hidden bg-[#140f22]" data-testid="u3d-lab" data-view={v}>
+        <World2 q={q} />
+        <button type="button" onClick={() => setV('2d')} className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-[13px]" style={{ background: 'rgba(30,20,40,.62)', color: '#fff4e2', fontFamily: 'var(--font-brush, serif)' }} data-testid="u3d-toggle">
+          ぜんぶ3D（いまの2Dに切りかえ）
+        </button>
+      </main>
+    );
   return (
     <main className="relative h-svh overflow-hidden bg-[#140f22]" data-testid="u3d-lab" data-view={v}>
       {v === '3d' ? <World q={q} /> : null}
@@ -43,12 +54,12 @@ export function Uranus3dLab() {
       </div>
       <button
         type="button"
-        onClick={() => setV((x) => (x === '3d' ? '2d' : '3d'))}
+        onClick={() => setV((x) => (x === '2d' ? '3d2' : '2d'))}
         className="absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full px-4 py-2 text-[13px]"
         style={{ background: 'rgba(30,20,40,.62)', color: '#fff4e2', fontFamily: 'var(--font-brush, serif)' }}
         data-testid="u3d-toggle"
       >
-        {v === '3d' ? '3D（いまの2Dに切りかえ）' : 'いまの2D（3Dに切りかえ）'}
+        {v === '3d' ? '3D（いまの2Dに切りかえ）' : 'いまの2D（ぜんぶ3Dに切りかえ）'}
       </button>
     </main>
   );
