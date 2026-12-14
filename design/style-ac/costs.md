@@ -1856,3 +1856,5 @@
 | 2026-12-14T05:25 | likeness/ears-bear | 約9.2円 |
 | 2026-12-14T05:25 | likeness/ears-cat | 約9.3円 |
 | 2026-12-14T05:25 | likeness/ears-rabbit | 約9.3円 |
+| 2026-12-14T05:36 | likeness/emblem-moon | 約9.2円 |
+| 2026-12-14T05:36 | likeness/body-c-front | 約8.7円 |
