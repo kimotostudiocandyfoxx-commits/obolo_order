@@ -35,9 +35,9 @@ const STORY: Record<string, string[]> = {
 const LOOSE = /atelier|planet-moon/;
 /**
  * The living screens: the planets' homes (the brush engine's ink dabs), the homes in the story (the minis' idle motion)
- * and {bati} bobbing — these land a little differently each run (1–3 % of the pixels), so they get 3.5 %.
+ * and {bati} bobbing, the chat room's kororin (its idle mouth: 2.3 % in run 49221295358) — these land a little differently each run (1–3 % of the pixels), so they get 3.5 %.
  */
-const INKY = /^planet-(?!earth)|homestage|spellbook/;
+const INKY = /^planet-(?!earth)|homestage|spellbook|chatroom/;
 
 /**
  * The planets' name tags (AcNameTag) follow their figure's motion, which runs on the real clock: where they sit in the

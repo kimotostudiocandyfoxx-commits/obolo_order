@@ -135,7 +135,12 @@ export async function seedMember(page: Page, kind: Seed = 'member') {
 
 /** the audio unlock screen (「続きから / Sounds ON」) and other first taps: press it if it is there */
 export async function passAudioGate(page: Page) {
-  const gate = page.getByText(/続きから|はじめる|Sounds/).first();
+  // the story's own start (〔信号を受信する〕/〔続きから〕, Sounds ON) — never a screen's own 〔はじめる〕 such as the DJ booth's
+  // (story-7-atelier: clicking that one opened the console when the story gate was already gone, so the picture flipped)
+  const gate = page
+    .getByText(/続きから|はじめる|Sounds/)
+    .and(page.locator(':not([data-testid="booth-start"])'))
+    .first();
   if (await gate.isVisible().catch(() => false)) {
     await gate.click({ timeout: 2000 }).catch(() => undefined);
     await page.clock.runFor(2500);
