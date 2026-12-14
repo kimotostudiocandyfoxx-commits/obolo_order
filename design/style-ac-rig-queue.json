@@ -1,0 +1,91 @@
+{
+ "note": "依頼主 2026-12-14：コードで動かす試作（リグ）用。頭身を下げた（約5頭身）キモリンと同じフード姿。ターンアラウンドと正面（腕を体から離す）。頭の大きさ2案：-a＝約5頭身（控えめ）、-b＝約4頭身（もう少しデフォルメ）",
+ "dir": "../../../design/style-ac/rig/art",
+ "always": "",
+ "maxYen": 120,
+ "expectYen": 12,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "turn-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/charref/kimorin/front.jpg",
+    "apps/api/assets/persona7/kh/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "A character TURNAROUND model sheet of ONE young human, wearing the SAME hooded robe design as the hooded human in the second reference (and KIMORIN in the first): a long, loose deep-red velvet robe with wide bell sleeves, a DEEP rounded hood pulled up, the hood rim, the front opening and the hem edged with a cream-white band of woven geometric diamond pattern, a round blue gem brooch with a silver setting at the collarbone with two long blue tassels, a dark charcoal inner robe, loose dark trousers, plain dark leather boots. No animal ears, no fur, no tail, no glasses. PROPORTIONS (most important): a stylised animated-film character about FIVE heads tall: the head a little larger and the legs a little shorter than a realistic adult, cute and appealing but NOT a baby chibi; a young teenager's build hidden by the robe, neither clearly male nor female. Inside the hood a calm, neutral young human face with open eyes and a closed relaxed mouth, softly lit; NO HAIR visible at all, the inside of the hood a soft dark shadow around the face. Four full-body views of the SAME character side by side in one row, evenly spaced, all the same height and scale, feet on the same baseline, none overlapping: 1) front view facing the viewer, 2) three-quarter view turned to the viewer's right, 3) full side profile facing right, 4) back view (only the hood and robe seen from behind). Neutral relaxed standing pose in every view, arms hanging slightly away from the body so the sleeves do not touch the robe, hands open and empty. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background: only the character, no backdrop, no floor, no shadow on the ground, nothing else in the picture.",
+   "background": "transparent"
+  },
+  {
+   "id": "turn-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/charref/kimorin/front.jpg",
+    "apps/api/assets/persona7/kh/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "A character TURNAROUND model sheet of ONE young human, wearing the SAME hooded robe design as the hooded human in the second reference (and KIMORIN in the first): a long, loose deep-red velvet robe with wide bell sleeves, a DEEP rounded hood pulled up, the hood rim, the front opening and the hem edged with a cream-white band of woven geometric diamond pattern, a round blue gem brooch with a silver setting at the collarbone with two long blue tassels, a dark charcoal inner robe, loose dark trousers, plain dark leather boots. No animal ears, no fur, no tail, no glasses. PROPORTIONS (most important): a stylised animated-film character about FOUR heads tall: a clearly larger, cute head (the face big enough to read expressions on a small phone screen) and shorter legs, chibi-leaning but still a teenager, never a baby, cute and appealing but NOT a baby chibi; a young teenager's build hidden by the robe, neither clearly male nor female. Inside the hood a calm, neutral young human face with open eyes and a closed relaxed mouth, softly lit; NO HAIR visible at all, the inside of the hood a soft dark shadow around the face. Four full-body views of the SAME character side by side in one row, evenly spaced, all the same height and scale, feet on the same baseline, none overlapping: 1) front view facing the viewer, 2) three-quarter view turned to the viewer's right, 3) full side profile facing right, 4) back view (only the hood and robe seen from behind). Neutral relaxed standing pose in every view, arms hanging slightly away from the body so the sleeves do not touch the robe, hands open and empty. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background: only the character, no backdrop, no floor, no shadow on the ground, nothing else in the picture.",
+   "background": "transparent"
+  },
+  {
+   "id": "front-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/charref/kimorin/front.jpg",
+    "apps/api/assets/persona7/kh/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "A full-body painting of ONE young human standing facing the viewer straight on, wearing the SAME hooded robe design as the hooded human in the second reference (and KIMORIN in the first): a long, loose deep-red velvet robe with wide bell sleeves, a DEEP rounded hood pulled up, the hood rim, the front opening and the hem edged with a cream-white band of woven geometric diamond pattern, a round blue gem brooch with a silver setting at the collarbone with two long blue tassels, a dark charcoal inner robe, loose dark trousers, plain dark leather boots. No animal ears, no fur, no tail, no glasses. PROPORTIONS (most important): a stylised animated-film character about FIVE heads tall: the head a little larger and the legs a little shorter than a realistic adult, cute and appealing but NOT a baby chibi; a young teenager's build hidden by the robe, neither clearly male nor female. Inside the hood a calm, neutral young human face with open eyes and a closed relaxed mouth, softly lit; NO HAIR visible at all, the inside of the hood a soft dark shadow around the face. Pose for a 2D animation rig: a relaxed symmetrical standing pose, both arms hanging slightly away from the body in a soft A-pose so that a clear gap of backdrop shows between each sleeve and the robe, both hands open, empty and fully visible, feet slightly apart. Full body from hood tip to boots, nothing cropped, the figure centred and filling about 85% of the height. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background: only the character, no backdrop, no floor, no shadow on the ground, nothing else in the picture.",
+   "background": "transparent"
+  },
+  {
+   "id": "front-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "refs": [
+    "design/style-ac/charref/kimorin/front.jpg",
+    "apps/api/assets/persona7/kh/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "A full-body painting of ONE young human standing facing the viewer straight on, wearing the SAME hooded robe design as the hooded human in the second reference (and KIMORIN in the first): a long, loose deep-red velvet robe with wide bell sleeves, a DEEP rounded hood pulled up, the hood rim, the front opening and the hem edged with a cream-white band of woven geometric diamond pattern, a round blue gem brooch with a silver setting at the collarbone with two long blue tassels, a dark charcoal inner robe, loose dark trousers, plain dark leather boots. No animal ears, no fur, no tail, no glasses. PROPORTIONS (most important): a stylised animated-film character about FOUR heads tall: a clearly larger, cute head (the face big enough to read expressions on a small phone screen) and shorter legs, chibi-leaning but still a teenager, never a baby, cute and appealing but NOT a baby chibi; a young teenager's build hidden by the robe, neither clearly male nor female. Inside the hood a calm, neutral young human face with open eyes and a closed relaxed mouth, softly lit; NO HAIR visible at all, the inside of the hood a soft dark shadow around the face. Pose for a 2D animation rig: a relaxed symmetrical standing pose, both arms hanging slightly away from the body in a soft A-pose so that a clear gap of backdrop shows between each sleeve and the robe, both hands open, empty and fully visible, feet slightly apart. Full body from hood tip to boots, nothing cropped, the figure centred and filling about 85% of the height. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background: only the character, no backdrop, no floor, no shadow on the ground, nothing else in the picture.",
+   "background": "transparent"
+  }
+ ]
+}
