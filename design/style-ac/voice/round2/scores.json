@@ -1,0 +1,1094 @@
+[
+{
+"voice": "hoshi",
+"treat": "base",
+"cer": 0.024,
+"flux": 0.3968,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s13-p4-f",
+"cer": 0.152,
+"flux": 0.4086,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s13-p4-t",
+"cer": 0.092,
+"flux": 0.4331,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s13-p6-f",
+"cer": 0.216,
+"flux": 0.4242,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s13-p6-t",
+"cer": 0.116,
+"flux": 0.4712,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s13-p8-f",
+"cer": 0.116,
+"flux": 0.4077,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s13-p8-t",
+"cer": 0.387,
+"flux": 0.466,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s15-p4-f",
+"cer": 0.116,
+"flux": 0.4149,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s15-p4-t",
+"cer": 0.048,
+"flux": 0.4422,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s15-p6-f",
+"cer": 0.176,
+"flux": 0.4206,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s15-p6-t",
+"cer": 0.357,
+"flux": 0.4656,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s15-p8-f",
+"cer": 0.134,
+"flux": 0.4412,
+"n": 3
+},
+{
+"voice": "hoshi",
+"treat": "s15-p8-t",
+"cer": 0.417,
+"flux": 0.5063,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "base",
+"cer": 0.376,
+"flux": 0.3645,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s13-p4-f",
+"cer": 0.271,
+"flux": 0.3763,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s13-p4-t",
+"cer": 0.279,
+"flux": 0.4019,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s13-p6-f",
+"cer": 0.364,
+"flux": 0.3876,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s13-p6-t",
+"cer": 0.152,
+"flux": 0.4286,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s13-p8-f",
+"cer": 0.408,
+"flux": 0.3836,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s13-p8-t",
+"cer": 0.59,
+"flux": 0.4447,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s15-p4-f",
+"cer": 0.493,
+"flux": 0.3912,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s15-p4-t",
+"cer": 0.479,
+"flux": 0.4133,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s15-p6-f",
+"cer": 0.508,
+"flux": 0.3889,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s15-p6-t",
+"cer": 0.392,
+"flux": 0.434,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s15-p8-f",
+"cer": 0.587,
+"flux": 0.4059,
+"n": 3
+},
+{
+"voice": "kai",
+"treat": "s15-p8-t",
+"cer": 0.594,
+"flux": 0.4665,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "base",
+"cer": 0.048,
+"flux": 0.3604,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s13-p4-f",
+"cer": 0.11,
+"flux": 0.3664,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s13-p4-t",
+"cer": 0.193,
+"flux": 0.3905,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s13-p6-f",
+"cer": 0.136,
+"flux": 0.3785,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s13-p6-t",
+"cer": 0.399,
+"flux": 0.4243,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s13-p8-f",
+"cer": 0.217,
+"flux": 0.3619,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s13-p8-t",
+"cer": 0.306,
+"flux": 0.4199,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s15-p4-f",
+"cer": 0.327,
+"flux": 0.3737,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s15-p4-t",
+"cer": 0.364,
+"flux": 0.3974,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s15-p6-f",
+"cer": 0.257,
+"flux": 0.3758,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s15-p6-t",
+"cer": 0.286,
+"flux": 0.4178,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s15-p8-f",
+"cer": 0.259,
+"flux": 0.3927,
+"n": 3
+},
+{
+"voice": "mochi",
+"treat": "s15-p8-t",
+"cer": 0.53,
+"flux": 0.4547,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "base",
+"cer": 0.074,
+"flux": 0.3457,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s13-p4-f",
+"cer": 0.071,
+"flux": 0.3487,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s13-p4-t",
+"cer": 0.11,
+"flux": 0.3731,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s13-p6-f",
+"cer": 0.095,
+"flux": 0.3556,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s13-p6-t",
+"cer": 0.157,
+"flux": 0.4064,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s13-p8-f",
+"cer": 0.529,
+"flux": 0.3343,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s13-p8-t",
+"cer": 0.486,
+"flux": 0.3947,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s15-p4-f",
+"cer": 0.162,
+"flux": 0.3494,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s15-p4-t",
+"cer": 0.158,
+"flux": 0.3714,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s15-p6-f",
+"cer": 0.169,
+"flux": 0.3564,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s15-p6-t",
+"cer": 0.245,
+"flux": 0.4054,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s15-p8-f",
+"cer": 0.426,
+"flux": 0.3693,
+"n": 3
+},
+{
+"voice": "nemu",
+"treat": "s15-p8-t",
+"cer": 0.331,
+"flux": 0.4327,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "base",
+"cer": 0.024,
+"flux": 0.3957,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s13-p4-f",
+"cer": 0.379,
+"flux": 0.4031,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s13-p4-t",
+"cer": 0.274,
+"flux": 0.4281,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s13-p6-f",
+"cer": 0.264,
+"flux": 0.4126,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s13-p6-t",
+"cer": 0.385,
+"flux": 0.4609,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s13-p8-f",
+"cer": 0.129,
+"flux": 0.3986,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s13-p8-t",
+"cer": 0.792,
+"flux": 0.4611,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s15-p4-f",
+"cer": 0.427,
+"flux": 0.4072,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s15-p4-t",
+"cer": 0.433,
+"flux": 0.4356,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s15-p6-f",
+"cer": 0.474,
+"flux": 0.4148,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s15-p6-t",
+"cer": 0.558,
+"flux": 0.4618,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s15-p8-f",
+"cer": 0.34,
+"flux": 0.4293,
+"n": 3
+},
+{
+"voice": "pino",
+"treat": "s15-p8-t",
+"cer": 0.595,
+"flux": 0.4901,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "base",
+"cer": 0.249,
+"flux": 0.3157,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s13-p4-f",
+"cer": 0.233,
+"flux": 0.3275,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s13-p4-t",
+"cer": 0.352,
+"flux": 0.3498,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s13-p6-f",
+"cer": 0.37,
+"flux": 0.3331,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s13-p6-t",
+"cer": 0.323,
+"flux": 0.3764,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s13-p8-f",
+"cer": 0.501,
+"flux": 0.3315,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s13-p8-t",
+"cer": 0.368,
+"flux": 0.3858,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s15-p4-f",
+"cer": 0.26,
+"flux": 0.338,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s15-p4-t",
+"cer": 0.457,
+"flux": 0.36,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s15-p6-f",
+"cer": 0.456,
+"flux": 0.3388,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s15-p6-t",
+"cer": 0.269,
+"flux": 0.3792,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s15-p8-f",
+"cer": 0.208,
+"flux": 0.3522,
+"n": 3
+},
+{
+"voice": "riku",
+"treat": "s15-p8-t",
+"cer": 0.364,
+"flux": 0.4116,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "base",
+"cer": 0.064,
+"flux": 0.3753,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s13-p4-f",
+"cer": 0.229,
+"flux": 0.3904,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s13-p4-t",
+"cer": 0.181,
+"flux": 0.4116,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s13-p6-f",
+"cer": 0.203,
+"flux": 0.4028,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s13-p6-t",
+"cer": 0.22,
+"flux": 0.4495,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s13-p8-f",
+"cer": 0.451,
+"flux": 0.39,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s13-p8-t",
+"cer": 0.455,
+"flux": 0.4496,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s15-p4-f",
+"cer": 0.321,
+"flux": 0.3965,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s15-p4-t",
+"cer": 0.434,
+"flux": 0.4184,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s15-p6-f",
+"cer": 0.455,
+"flux": 0.4023,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s15-p6-t",
+"cer": 0.271,
+"flux": 0.4481,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s15-p8-f",
+"cer": 0.329,
+"flux": 0.4184,
+"n": 3
+},
+{
+"voice": "sorane",
+"treat": "s15-p8-t",
+"cer": 0.266,
+"flux": 0.4786,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "base",
+"cer": 0.021,
+"flux": 0.3905,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s13-p4-f",
+"cer": 0.024,
+"flux": 0.3898,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s13-p4-t",
+"cer": 0.086,
+"flux": 0.4149,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s13-p6-f",
+"cer": 0.195,
+"flux": 0.3948,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s13-p6-t",
+"cer": 0.186,
+"flux": 0.4444,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s13-p8-f",
+"cer": 0.155,
+"flux": 0.3817,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s13-p8-t",
+"cer": 0.357,
+"flux": 0.4391,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s15-p4-f",
+"cer": 0.268,
+"flux": 0.3979,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s15-p4-t",
+"cer": 0.216,
+"flux": 0.4226,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s15-p6-f",
+"cer": 0.352,
+"flux": 0.3979,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s15-p6-t",
+"cer": 0.28,
+"flux": 0.4451,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s15-p8-f",
+"cer": 0.305,
+"flux": 0.4117,
+"n": 3
+},
+{
+"voice": "yuki",
+"treat": "s15-p8-t",
+"cer": 0.421,
+"flux": 0.4745,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "base",
+"cer": 0.024,
+"flux": 0.4399,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s13-p4-f",
+"cer": 0.198,
+"flux": 0.4407,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s13-p4-t",
+"cer": 0.105,
+"flux": 0.4712,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s13-p6-f",
+"cer": 0.314,
+"flux": 0.4494,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s13-p6-t",
+"cer": 0.152,
+"flux": 0.5127,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s13-p8-f",
+"cer": 0.347,
+"flux": 0.4357,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s13-p8-t",
+"cer": 0.259,
+"flux": 0.5147,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s15-p4-f",
+"cer": 0.232,
+"flux": 0.4499,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s15-p4-t",
+"cer": 0.416,
+"flux": 0.4804,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s15-p6-f",
+"cer": 0.43,
+"flux": 0.4482,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s15-p6-t",
+"cer": 0.355,
+"flux": 0.5064,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s15-p8-f",
+"cer": 0.252,
+"flux": 0.4641,
+"n": 3
+},
+{
+"voice": "chiko",
+"treat": "s15-p8-t",
+"cer": 0.429,
+"flux": 0.5396,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "base",
+"cer": 0.071,
+"flux": 0.3897,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s13-p4-f",
+"cer": 0.286,
+"flux": 0.3943,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s13-p4-t",
+"cer": 0.282,
+"flux": 0.417,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s13-p6-f",
+"cer": 0.27,
+"flux": 0.4084,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s13-p6-t",
+"cer": 0.231,
+"flux": 0.4543,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s13-p8-f",
+"cer": 0.449,
+"flux": 0.394,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s13-p8-t",
+"cer": 0.523,
+"flux": 0.4563,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s15-p4-f",
+"cer": 0.21,
+"flux": 0.4057,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s15-p4-t",
+"cer": 0.286,
+"flux": 0.429,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s15-p6-f",
+"cer": 0.345,
+"flux": 0.4086,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s15-p6-t",
+"cer": 0.452,
+"flux": 0.4512,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s15-p8-f",
+"cer": 0.557,
+"flux": 0.4244,
+"n": 3
+},
+{
+"voice": "kira",
+"treat": "s15-p8-t",
+"cer": 0.524,
+"flux": 0.4894,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "base",
+"cer": 0.024,
+"flux": 0.3562,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s13-p4-f",
+"cer": 0.048,
+"flux": 0.3626,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s13-p4-t",
+"cer": 0.114,
+"flux": 0.3857,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s13-p6-f",
+"cer": 0.04,
+"flux": 0.3768,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s13-p6-t",
+"cer": 0.04,
+"flux": 0.4162,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s13-p8-f",
+"cer": 0.321,
+"flux": 0.3622,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s13-p8-t",
+"cer": 0.121,
+"flux": 0.4183,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s15-p4-f",
+"cer": 0.112,
+"flux": 0.3703,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s15-p4-t",
+"cer": 0.169,
+"flux": 0.395,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s15-p6-f",
+"cer": 0.236,
+"flux": 0.3767,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s15-p6-t",
+"cer": 0.064,
+"flux": 0.4214,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s15-p8-f",
+"cer": 0.193,
+"flux": 0.3882,
+"n": 3
+},
+{
+"voice": "momo",
+"treat": "s15-p8-t",
+"cer": 0.236,
+"flux": 0.4487,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "base",
+"cer": 0.34,
+"flux": 0.3644,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s13-p4-f",
+"cer": 0.34,
+"flux": 0.369,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s13-p4-t",
+"cer": 0.245,
+"flux": 0.3964,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s13-p6-f",
+"cer": 0.202,
+"flux": 0.3838,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s13-p6-t",
+"cer": 0.402,
+"flux": 0.4287,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s13-p8-f",
+"cer": 0.47,
+"flux": 0.3714,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s13-p8-t",
+"cer": 0.398,
+"flux": 0.4296,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s15-p4-f",
+"cer": 0.327,
+"flux": 0.3808,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s15-p4-t",
+"cer": 0.071,
+"flux": 0.4063,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s15-p6-f",
+"cer": 0.204,
+"flux": 0.386,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s15-p6-t",
+"cer": 0.204,
+"flux": 0.4304,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s15-p8-f",
+"cer": 0.218,
+"flux": 0.3994,
+"n": 3
+},
+{
+"voice": "popo",
+"treat": "s15-p8-t",
+"cer": 0.488,
+"flux": 0.4665,
+"n": 3
+}
+]

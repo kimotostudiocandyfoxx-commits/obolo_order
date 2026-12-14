@@ -1,4 +1,4 @@
-import type { BankReading, BankVoiceSpec } from '@obolo/shared';
+import { BANK_STYLE, type BankReading, type BankVoiceSpec } from '@obolo/shared';
 import { type Mora, type Vowel, toMorae, vowelOf } from './kana';
 
 /**
@@ -56,7 +56,10 @@ export function plan2(bank: Pick<BankIndex2, 'vcv' | 'tails' | 'plain' | 'words'
   const toks = toMorae(reading.kana);
   const nm = toks.filter((t) => t.k !== 'pause').length;
   const accent = ACCENT_SHAPING && reading.accent && reading.accent.length === nm ? reading.accent : null;
-  const speed = Math.min(1.2, Math.max(0.85, spec.speed || 1));
+  // round 2: the bank is made at BANK_STYLE (key, tempo); the member's own pitch / speed away from it is made here
+  // (pitch by playback rate — the toon way, small steps; speed by the pauses and the joins)
+  const speed = Math.min(1.3, Math.max(0.75, (spec.speed || BANK_STYLE.tempo) / BANK_STYLE.tempo));
+  const pitchOff = (spec.pitch ?? BANK_STYLE.key) - BANK_STYLE.key;
   type Raw = { u: U; jin: 'vowel' | 'onset'; jout: 'vowel' | 'end'; mi: number; pause: number; end: 'statement' | 'question' | 'exclaim' | null; vowel: Vowel | 'rest'; mora: string; cut?: number };
   const raw: Raw[] = [];
   let prevV: Vowel | null = null;
@@ -152,7 +155,7 @@ export function plan2(bank: Pick<BankIndex2, 'vcv' | 'tails' | 'plain' | 'words'
     if (accent && r.mi < accent.length) semis += 2.2 * accent[r.mi] - 0.8;
     if (r.end === 'question') semis += 3.5;
     if (r.end === 'exclaim') semis += 1.2;
-    const rate = r.u[2] * ST(semis + (spec.pitch || 0));
+    const rate = r.u[2] * ST(semis + pitchOff);
     const d = r.cut ?? r.u[1];
     const xf = r.jin === 'vowel' && k > 0 ? XF : 0;
     pos -= xf;

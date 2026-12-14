@@ -5,7 +5,10 @@ Units (each with its pitch-normalising rate, so joins meet at one pitch):
   tails  '<vowel>': from a vowel's middle to its end (before a pause, っ, or a word)
   plain  '<mora>': the mora alone (fallback)
   words  '<kana>': a whole chat word, with where its last vowel's middle is (to join a following mora inside it)
-The whole bank is lifted BANK_KEY_SEMITONES (+1.5, the key the client liked) with its formants kept (rubberband).
+The voice's style is baked into every unit (rubberband, unit by unit, so the index stays exact):
+  KEY semitones above the designed voice, TEMPO (faster), FORMANT 'preserved' (the same voice, higher) or 'shifted'
+  (the toon timbre: the voice gets smaller as it gets higher). Round 1 (2026-12-14): +1.5, 1.0, preserved.
+  Set with BANK_KEY / BANK_TEMPO / BANK_FORMANT (shared bankVoice.ts BANK_STYLE holds the chosen ones).
 usage: python3 stockbank.py <takes dir> <voice id> <out dir> [label]
 """
 import json, os, subprocess, sys
@@ -19,7 +22,24 @@ sys.path.insert(0, os.path.dirname(__file__))
 import intel  # noqa: E402
 
 SR = intel.SR
-KEY = 1.5
+KEY = float(os.environ.get('BANK_KEY', '1.5'))
+TEMPO = float(os.environ.get('BANK_TEMPO', '1.0'))
+FORMANT = os.environ.get('BANK_FORMANT', 'preserved')
+PAD = int(0.06 * SR)
+
+
+def styled(seg):
+    """one unit in the bank's style (padded so rubberband's edges stay out of it)"""
+    if abs(KEY) < 1e-3 and abs(TEMPO - 1) < 1e-3:
+        return seg
+    x = np.concatenate([np.zeros(PAD, np.float32), seg.astype(np.float32), np.zeros(PAD, np.float32)])
+    y = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
+                        f'rubberband=tempo={TEMPO}:pitch={2 ** (KEY / 12):.5f}:formant={FORMANT}:transients=crisp:pitchq=quality',
+                        '-f', 'f32le', '-ar', str(SR), '-'], input=x.tobytes(), capture_output=True, check=True).stdout
+    y = np.frombuffer(y, np.float32)
+    a = int(round(PAD / TEMPO))
+    n = int(round(len(seg) / TEMPO))
+    return y[a:a + n] if len(y) >= a + n else np.pad(y[a:], (0, max(0, a + n - len(y))))
 os.makedirs(out, exist_ok=True)
 bank = intel.build(vid, src)
 tg = bank['f0']
@@ -32,20 +52,67 @@ def rate_of(seg):
 
 gap = np.zeros(int(0.04 * SR), np.float32)
 pcm, pos = [gap], len(gap)
-idx = {'v': 2, 'id': vid, 'label': label, 'sr': SR, 'key': KEY, 'f0': round(tg * 2 ** (KEY / 12), 1), 'vcv': {}, 'tails': {}, 'plain': {}, 'words': {}}
+idx = {'v': 2, 'id': vid, 'label': label, 'sr': SR, 'key': KEY, 'tempo': TEMPO, 'formant': FORMANT, 'f0': round(tg * 2 ** (KEY / 12), 1), 'vcv': {}, 'tails': {}, 'plain': {}, 'words': {}}
+
+
+UNITS = []  # (seg, extra, rate) — styled in one batch below, then packed
 
 
 def put(seg, extra=None):
-    global pos
-    seg = seg.astype(np.float32).copy()
-    f = min(len(seg) // 6, int(0.002 * SR))
-    if f:
-        seg[:f] *= np.linspace(0, 1, f)
-        seg[-f:] *= np.linspace(1, 0, f)
-    rec = [round(pos / SR, 4), round(len(seg) / SR, 4), round(rate_of(seg), 4)] + (extra or [])
-    pcm.extend([seg, gap])
-    pos += len(seg) + len(gap)
+    """queue a unit; returns its index record, filled in when the bank is packed"""
+    rec = []
+    UNITS.append((seg.astype(np.float32), extra or [], rate_of(seg), rec))
     return rec
+
+
+def style_all():
+    """every unit in the bank's style in ONE rubberband pass: units laid apart by 0.25 s of silence, stretched together,
+    each cut back out at its scaled place (lined up by a short search so rubberband's latency does not matter)"""
+    if abs(KEY) < 1e-3 and abs(TEMPO - 1) < 1e-3:
+        return [u[0] for u in UNITS]
+    sep = int(0.25 * SR)
+    starts, parts, at = [], [], sep
+    parts.append(np.zeros(sep, np.float32))
+    for seg, *_ in UNITS:
+        starts.append(at)
+        parts += [seg, np.zeros(sep, np.float32)]
+        at += len(seg) + sep
+    x = np.concatenate(parts)
+    y = subprocess.run(['ffmpeg', '-v', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-af',
+                        f'rubberband=tempo={TEMPO}:pitch={2 ** (KEY / 12):.5f}:formant={FORMANT}:transients=crisp:pitchq=quality',
+                        '-f', 'f32le', '-ar', str(SR), '-'], input=x.tobytes(), capture_output=True, check=True).stdout
+    y = np.frombuffer(y, np.float32)
+    env = lambda a: np.convolve(np.abs(a), np.ones(96) / 96, 'same')
+    # one global latency: the shift that best lines the first 20 s of envelopes up (after scaling time)
+    n = min(len(y), int(20 * SR / TEMPO))
+    xs = np.interp(np.arange(n) * TEMPO, np.arange(len(x)), env(x))
+    ys = env(y[:n])
+    best, lag = -1, 0
+    for L in range(-1200, 1201, 12):
+        a = ys[max(0, L):n + min(0, L)]
+        b = xs[max(0, -L):n - max(0, L)]
+        c = float(np.dot(a - a.mean(), b - b.mean()))
+        if c > best:
+            best, lag = c, L
+    out = []
+    for (seg, *_), st in zip(UNITS, starts):
+        a = int(round(st / TEMPO)) + lag
+        m = int(round(len(seg) / TEMPO))
+        out.append(y[max(0, a):max(0, a) + m])
+    return out
+
+
+def pack_units():
+    global pos
+    for (seg0, extra, rate, rec), seg in zip(UNITS, style_all()):
+        seg = seg.astype(np.float32).copy()
+        f = min(len(seg) // 6, int(0.002 * SR))
+        if f:
+            seg[:f] *= np.linspace(0, 1, f)
+            seg[-f:] *= np.linspace(1, 0, f)
+        rec.extend([round(pos / SR, 4), round(len(seg) / SR, 4), round(rate, 4)] + extra)
+        pcm.extend([seg, gap])
+        pos += len(seg) + len(gap)
 
 
 for (pv, m), lst in sorted(bank['vcv'].items()):
@@ -69,7 +136,8 @@ def long_form(w):
 
 for w, lst in sorted(bank['words'].items()):
     audio, lastvm = lst[0]
-    idx['words'].setdefault(long_form(w), [put(audio, [round(lastvm / SR, 4)])])
+    idx['words'].setdefault(long_form(w), [put(audio, [round(lastvm / SR / TEMPO, 4)])])
+pack_units()
 allpcm = np.concatenate(pcm)
 peak = np.abs(allpcm).max() + 1e-6
 allpcm = allpcm / peak * 0.8
@@ -77,7 +145,6 @@ raw = f'{out}/{vid}.f32'
 allpcm.astype(np.float32).tofile(raw)
 mp3 = f'{out}/{vid}.mp3'
 subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw,
-                '-af', f'rubberband=pitch={2 ** (KEY / 12):.5f}:formant=preserved:transients=crisp',
                 '-c:a', 'libmp3lame', '-b:a', '40k', '-ar', str(SR), mp3], check=True)
 os.remove(raw)
 # line the index up with the encoded file (encoder delay, rubberband latency)

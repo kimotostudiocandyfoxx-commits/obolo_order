@@ -1,4 +1,199 @@
 {
+"chiko-a-base.mp3": {
+"flux": 0.4421,
+"wobble_db": 2.712,
+"rate": 6.99
+},
+"chiko-a-s13-p4-f.mp3": {
+"flux": 0.4291,
+"wobble_db": 3.332,
+"rate": 9.04
+},
+"chiko-a-s13-p4-t.mp3": {
+"flux": 0.4614,
+"wobble_db": 3.45,
+"rate": 9.09
+},
+"chiko-a-s13-p6-f.mp3": {
+"flux": 0.4367,
+"wobble_db": 2.878,
+"rate": 9.04
+},
+"chiko-a-s13-p6-t.mp3": {
+"flux": 0.5212,
+"wobble_db": 3.0,
+"rate": 9.09
+},
+"chiko-a-s13-p8-f.mp3": {
+"flux": 0.4233,
+"wobble_db": 2.778,
+"rate": 9.09
+},
+"chiko-a-s13-p8-t.mp3": {
+"flux": 0.5195,
+"wobble_db": 3.049,
+"rate": 9.14
+},
+"chiko-a-s15-p4-f.mp3": {
+"flux": 0.4342,
+"wobble_db": 3.289,
+"rate": 10.46
+},
+"chiko-a-s15-p4-t.mp3": {
+"flux": 0.4688,
+"wobble_db": 3.483,
+"rate": 10.46
+},
+"chiko-a-s15-p6-f.mp3": {
+"flux": 0.4336,
+"wobble_db": 3.325,
+"rate": 10.39
+},
+"chiko-a-s15-p6-t.mp3": {
+"flux": 0.4971,
+"wobble_db": 3.613,
+"rate": 10.46
+},
+"chiko-a-s15-p8-f.mp3": {
+"flux": 0.4464,
+"wobble_db": 3.361,
+"rate": 10.46
+},
+"chiko-a-s15-p8-t.mp3": {
+"flux": 0.5383,
+"wobble_db": 3.359,
+"rate": 10.46
+},
+"chiko-b-base.mp3": {
+"flux": 0.4016,
+"wobble_db": 2.065,
+"rate": 6.33
+},
+"chiko-b-s13-p4-f.mp3": {
+"flux": 0.4092,
+"wobble_db": 2.48,
+"rate": 8.24
+},
+"chiko-b-s13-p4-t.mp3": {
+"flux": 0.4309,
+"wobble_db": 2.556,
+"rate": 8.24
+},
+"chiko-b-s13-p6-f.mp3": {
+"flux": 0.4133,
+"wobble_db": 2.203,
+"rate": 8.24
+},
+"chiko-b-s13-p6-t.mp3": {
+"flux": 0.4649,
+"wobble_db": 2.443,
+"rate": 8.24
+},
+"chiko-b-s13-p8-f.mp3": {
+"flux": 0.405,
+"wobble_db": 2.529,
+"rate": 8.2
+},
+"chiko-b-s13-p8-t.mp3": {
+"flux": 0.4701,
+"wobble_db": 2.656,
+"rate": 8.24
+},
+"chiko-b-s15-p4-f.mp3": {
+"flux": 0.4223,
+"wobble_db": 2.848,
+"rate": 9.55
+},
+"chiko-b-s15-p4-t.mp3": {
+"flux": 0.447,
+"wobble_db": 2.783,
+"rate": 9.55
+},
+"chiko-b-s15-p6-f.mp3": {
+"flux": 0.4156,
+"wobble_db": 2.593,
+"rate": 9.55
+},
+"chiko-b-s15-p6-t.mp3": {
+"flux": 0.4695,
+"wobble_db": 2.81,
+"rate": 9.55
+},
+"chiko-b-s15-p8-f.mp3": {
+"flux": 0.4269,
+"wobble_db": 2.551,
+"rate": 9.49
+},
+"chiko-b-s15-p8-t.mp3": {
+"flux": 0.4924,
+"wobble_db": 2.842,
+"rate": 9.49
+},
+"chiko-c-base.mp3": {
+"flux": 0.4761,
+"wobble_db": 2.468,
+"rate": 8.12
+},
+"chiko-c-s13-p4-f.mp3": {
+"flux": 0.4838,
+"wobble_db": 2.658,
+"rate": 10.61
+},
+"chiko-c-s13-p4-t.mp3": {
+"flux": 0.5212,
+"wobble_db": 3.134,
+"rate": 10.61
+},
+"chiko-c-s13-p6-f.mp3": {
+"flux": 0.4982,
+"wobble_db": 2.528,
+"rate": 10.56
+},
+"chiko-c-s13-p6-t.mp3": {
+"flux": 0.552,
+"wobble_db": 2.959,
+"rate": 10.56
+},
+"chiko-c-s13-p8-f.mp3": {
+"flux": 0.4789,
+"wobble_db": 2.549,
+"rate": 10.56
+},
+"chiko-c-s13-p8-t.mp3": {
+"flux": 0.5544,
+"wobble_db": 2.992,
+"rate": 10.56
+},
+"chiko-c-s15-p4-f.mp3": {
+"flux": 0.4933,
+"wobble_db": 3.225,
+"rate": 12.26
+},
+"chiko-c-s15-p4-t.mp3": {
+"flux": 0.5254,
+"wobble_db": 3.455,
+"rate": 12.26
+},
+"chiko-c-s15-p6-f.mp3": {
+"flux": 0.4954,
+"wobble_db": 2.918,
+"rate": 12.18
+},
+"chiko-c-s15-p6-t.mp3": {
+"flux": 0.5527,
+"wobble_db": 3.431,
+"rate": 12.18
+},
+"chiko-c-s15-p8-f.mp3": {
+"flux": 0.5189,
+"wobble_db": 3.023,
+"rate": 12.18
+},
+"chiko-c-s15-p8-t.mp3": {
+"flux": 0.5881,
+"wobble_db": 3.363,
+"rate": 12.18
+},
 "hoshi-a-base.mp3": {
 "flux": 0.3961,
 "wobble_db": 2.05,
@@ -389,6 +584,201 @@
 "wobble_db": 3.371,
 "rate": 12.34
 },
+"kira-a-base.mp3": {
+"flux": 0.3554,
+"wobble_db": 1.992,
+"rate": 5.93
+},
+"kira-a-s13-p4-f.mp3": {
+"flux": 0.3696,
+"wobble_db": 2.862,
+"rate": 7.73
+},
+"kira-a-s13-p4-t.mp3": {
+"flux": 0.3897,
+"wobble_db": 2.655,
+"rate": 7.73
+},
+"kira-a-s13-p6-f.mp3": {
+"flux": 0.3783,
+"wobble_db": 2.541,
+"rate": 7.69
+},
+"kira-a-s13-p6-t.mp3": {
+"flux": 0.4221,
+"wobble_db": 2.778,
+"rate": 7.73
+},
+"kira-a-s13-p8-f.mp3": {
+"flux": 0.3625,
+"wobble_db": 2.633,
+"rate": 7.69
+},
+"kira-a-s13-p8-t.mp3": {
+"flux": 0.4235,
+"wobble_db": 2.48,
+"rate": 7.69
+},
+"kira-a-s15-p4-f.mp3": {
+"flux": 0.3755,
+"wobble_db": 2.886,
+"rate": 8.94
+},
+"kira-a-s15-p4-t.mp3": {
+"flux": 0.3925,
+"wobble_db": 3.054,
+"rate": 8.94
+},
+"kira-a-s15-p6-f.mp3": {
+"flux": 0.3811,
+"wobble_db": 3.09,
+"rate": 8.89
+},
+"kira-a-s15-p6-t.mp3": {
+"flux": 0.4237,
+"wobble_db": 3.353,
+"rate": 8.89
+},
+"kira-a-s15-p8-f.mp3": {
+"flux": 0.3923,
+"wobble_db": 2.693,
+"rate": 8.89
+},
+"kira-a-s15-p8-t.mp3": {
+"flux": 0.4546,
+"wobble_db": 2.655,
+"rate": 8.89
+},
+"kira-b-base.mp3": {
+"flux": 0.3635,
+"wobble_db": 2.005,
+"rate": 6.79
+},
+"kira-b-s13-p4-f.mp3": {
+"flux": 0.3627,
+"wobble_db": 2.196,
+"rate": 8.82
+},
+"kira-b-s13-p4-t.mp3": {
+"flux": 0.3895,
+"wobble_db": 2.068,
+"rate": 8.82
+},
+"kira-b-s13-p6-f.mp3": {
+"flux": 0.3727,
+"wobble_db": 2.184,
+"rate": 8.77
+},
+"kira-b-s13-p6-t.mp3": {
+"flux": 0.4203,
+"wobble_db": 2.123,
+"rate": 8.82
+},
+"kira-b-s13-p8-f.mp3": {
+"flux": 0.3608,
+"wobble_db": 2.452,
+"rate": 8.82
+},
+"kira-b-s13-p8-t.mp3": {
+"flux": 0.4253,
+"wobble_db": 2.492,
+"rate": 8.88
+},
+"kira-b-s15-p4-f.mp3": {
+"flux": 0.3766,
+"wobble_db": 2.693,
+"rate": 10.14
+},
+"kira-b-s15-p4-t.mp3": {
+"flux": 0.3998,
+"wobble_db": 2.637,
+"rate": 10.2
+},
+"kira-b-s15-p6-f.mp3": {
+"flux": 0.3773,
+"wobble_db": 2.546,
+"rate": 10.2
+},
+"kira-b-s15-p6-t.mp3": {
+"flux": 0.4221,
+"wobble_db": 2.519,
+"rate": 10.2
+},
+"kira-b-s15-p8-f.mp3": {
+"flux": 0.3923,
+"wobble_db": 2.157,
+"rate": 10.2
+},
+"kira-b-s15-p8-t.mp3": {
+"flux": 0.456,
+"wobble_db": 2.204,
+"rate": 10.2
+},
+"kira-c-base.mp3": {
+"flux": 0.4502,
+"wobble_db": 2.512,
+"rate": 7.48
+},
+"kira-c-s13-p4-f.mp3": {
+"flux": 0.4505,
+"wobble_db": 2.612,
+"rate": 9.74
+},
+"kira-c-s13-p4-t.mp3": {
+"flux": 0.4719,
+"wobble_db": 2.769,
+"rate": 9.74
+},
+"kira-c-s13-p6-f.mp3": {
+"flux": 0.4743,
+"wobble_db": 2.656,
+"rate": 9.74
+},
+"kira-c-s13-p6-t.mp3": {
+"flux": 0.5205,
+"wobble_db": 2.812,
+"rate": 9.74
+},
+"kira-c-s13-p8-f.mp3": {
+"flux": 0.4588,
+"wobble_db": 2.741,
+"rate": 9.74
+},
+"kira-c-s13-p8-t.mp3": {
+"flux": 0.5202,
+"wobble_db": 2.942,
+"rate": 9.74
+},
+"kira-c-s15-p4-f.mp3": {
+"flux": 0.4649,
+"wobble_db": 3.315,
+"rate": 11.31
+},
+"kira-c-s15-p4-t.mp3": {
+"flux": 0.4947,
+"wobble_db": 3.275,
+"rate": 11.31
+},
+"kira-c-s15-p6-f.mp3": {
+"flux": 0.4675,
+"wobble_db": 2.948,
+"rate": 11.24
+},
+"kira-c-s15-p6-t.mp3": {
+"flux": 0.5077,
+"wobble_db": 3.155,
+"rate": 11.24
+},
+"kira-c-s15-p8-f.mp3": {
+"flux": 0.4886,
+"wobble_db": 2.883,
+"rate": 11.24
+},
+"kira-c-s15-p8-t.mp3": {
+"flux": 0.5576,
+"wobble_db": 3.157,
+"rate": 11.24
+},
 "mochi-a-base.mp3": {
 "flux": 0.36,
 "wobble_db": 2.629,
@@ -583,6 +973,201 @@
 "flux": 0.4972,
 "wobble_db": 3.609,
 "rate": 11.8
+},
+"momo-a-base.mp3": {
+"flux": 0.3492,
+"wobble_db": 2.339,
+"rate": 5.93
+},
+"momo-a-s13-p4-f.mp3": {
+"flux": 0.3526,
+"wobble_db": 2.405,
+"rate": 7.73
+},
+"momo-a-s13-p4-t.mp3": {
+"flux": 0.3785,
+"wobble_db": 2.588,
+"rate": 7.73
+},
+"momo-a-s13-p6-f.mp3": {
+"flux": 0.3675,
+"wobble_db": 2.71,
+"rate": 7.69
+},
+"momo-a-s13-p6-t.mp3": {
+"flux": 0.4064,
+"wobble_db": 2.404,
+"rate": 7.69
+},
+"momo-a-s13-p8-f.mp3": {
+"flux": 0.3503,
+"wobble_db": 2.865,
+"rate": 7.69
+},
+"momo-a-s13-p8-t.mp3": {
+"flux": 0.4016,
+"wobble_db": 2.696,
+"rate": 7.69
+},
+"momo-a-s15-p4-f.mp3": {
+"flux": 0.3533,
+"wobble_db": 2.731,
+"rate": 8.94
+},
+"momo-a-s15-p4-t.mp3": {
+"flux": 0.3803,
+"wobble_db": 2.859,
+"rate": 8.94
+},
+"momo-a-s15-p6-f.mp3": {
+"flux": 0.3602,
+"wobble_db": 2.605,
+"rate": 8.89
+},
+"momo-a-s15-p6-t.mp3": {
+"flux": 0.4107,
+"wobble_db": 2.563,
+"rate": 8.89
+},
+"momo-a-s15-p8-f.mp3": {
+"flux": 0.382,
+"wobble_db": 3.065,
+"rate": 8.89
+},
+"momo-a-s15-p8-t.mp3": {
+"flux": 0.444,
+"wobble_db": 2.975,
+"rate": 8.89
+},
+"momo-b-base.mp3": {
+"flux": 0.3243,
+"wobble_db": 1.676,
+"rate": 6.3
+},
+"momo-b-s13-p4-f.mp3": {
+"flux": 0.3346,
+"wobble_db": 2.321,
+"rate": 8.2
+},
+"momo-b-s13-p4-t.mp3": {
+"flux": 0.3578,
+"wobble_db": 2.46,
+"rate": 8.2
+},
+"momo-b-s13-p6-f.mp3": {
+"flux": 0.3405,
+"wobble_db": 2.05,
+"rate": 8.2
+},
+"momo-b-s13-p6-t.mp3": {
+"flux": 0.3824,
+"wobble_db": 2.128,
+"rate": 8.2
+},
+"momo-b-s13-p8-f.mp3": {
+"flux": 0.3251,
+"wobble_db": 2.043,
+"rate": 8.15
+},
+"momo-b-s13-p8-t.mp3": {
+"flux": 0.3849,
+"wobble_db": 2.033,
+"rate": 8.2
+},
+"momo-b-s15-p4-f.mp3": {
+"flux": 0.3395,
+"wobble_db": 2.687,
+"rate": 9.43
+},
+"momo-b-s15-p4-t.mp3": {
+"flux": 0.3617,
+"wobble_db": 2.67,
+"rate": 9.43
+},
+"momo-b-s15-p6-f.mp3": {
+"flux": 0.3465,
+"wobble_db": 2.511,
+"rate": 9.49
+},
+"momo-b-s15-p6-t.mp3": {
+"flux": 0.3871,
+"wobble_db": 2.712,
+"rate": 9.43
+},
+"momo-b-s15-p8-f.mp3": {
+"flux": 0.3505,
+"wobble_db": 2.088,
+"rate": 9.43
+},
+"momo-b-s15-p8-t.mp3": {
+"flux": 0.4069,
+"wobble_db": 2.317,
+"rate": 9.43
+},
+"momo-c-base.mp3": {
+"flux": 0.3952,
+"wobble_db": 2.391,
+"rate": 7.42
+},
+"momo-c-s13-p4-f.mp3": {
+"flux": 0.4005,
+"wobble_db": 2.771,
+"rate": 9.6
+},
+"momo-c-s13-p4-t.mp3": {
+"flux": 0.4208,
+"wobble_db": 2.773,
+"rate": 9.6
+},
+"momo-c-s13-p6-f.mp3": {
+"flux": 0.4224,
+"wobble_db": 2.837,
+"rate": 9.6
+},
+"momo-c-s13-p6-t.mp3": {
+"flux": 0.4597,
+"wobble_db": 2.652,
+"rate": 9.64
+},
+"momo-c-s13-p8-f.mp3": {
+"flux": 0.4112,
+"wobble_db": 2.946,
+"rate": 9.64
+},
+"momo-c-s13-p8-t.mp3": {
+"flux": 0.4683,
+"wobble_db": 3.0,
+"rate": 9.64
+},
+"momo-c-s15-p4-f.mp3": {
+"flux": 0.4182,
+"wobble_db": 2.887,
+"rate": 11.11
+},
+"momo-c-s15-p4-t.mp3": {
+"flux": 0.4431,
+"wobble_db": 2.92,
+"rate": 11.11
+},
+"momo-c-s15-p6-f.mp3": {
+"flux": 0.4235,
+"wobble_db": 3.151,
+"rate": 11.11
+},
+"momo-c-s15-p6-t.mp3": {
+"flux": 0.4663,
+"wobble_db": 3.049,
+"rate": 11.11
+},
+"momo-c-s15-p8-f.mp3": {
+"flux": 0.4322,
+"wobble_db": 2.765,
+"rate": 11.11
+},
+"momo-c-s15-p8-t.mp3": {
+"flux": 0.4951,
+"wobble_db": 2.945,
+"rate": 11.11
 },
 "nemu-a-base.mp3": {
 "flux": 0.3183,
@@ -973,6 +1558,201 @@
 "flux": 0.5288,
 "wobble_db": 3.302,
 "rate": 12.26
+},
+"popo-a-base.mp3": {
+"flux": 0.3523,
+"wobble_db": 1.822,
+"rate": 5.61
+},
+"popo-a-s13-p4-f.mp3": {
+"flux": 0.357,
+"wobble_db": 2.22,
+"rate": 7.31
+},
+"popo-a-s13-p4-t.mp3": {
+"flux": 0.384,
+"wobble_db": 2.28,
+"rate": 7.31
+},
+"popo-a-s13-p6-f.mp3": {
+"flux": 0.3737,
+"wobble_db": 2.307,
+"rate": 7.27
+},
+"popo-a-s13-p6-t.mp3": {
+"flux": 0.4186,
+"wobble_db": 2.259,
+"rate": 7.27
+},
+"popo-a-s13-p8-f.mp3": {
+"flux": 0.3571,
+"wobble_db": 2.172,
+"rate": 7.27
+},
+"popo-a-s13-p8-t.mp3": {
+"flux": 0.4177,
+"wobble_db": 2.186,
+"rate": 7.27
+},
+"popo-a-s15-p4-f.mp3": {
+"flux": 0.3663,
+"wobble_db": 2.783,
+"rate": 8.42
+},
+"popo-a-s15-p4-t.mp3": {
+"flux": 0.3923,
+"wobble_db": 2.668,
+"rate": 8.47
+},
+"popo-a-s15-p6-f.mp3": {
+"flux": 0.3675,
+"wobble_db": 2.656,
+"rate": 8.42
+},
+"popo-a-s15-p6-t.mp3": {
+"flux": 0.409,
+"wobble_db": 2.571,
+"rate": 8.42
+},
+"popo-a-s15-p8-f.mp3": {
+"flux": 0.386,
+"wobble_db": 2.482,
+"rate": 8.42
+},
+"popo-a-s15-p8-t.mp3": {
+"flux": 0.4522,
+"wobble_db": 2.403,
+"rate": 8.42
+},
+"popo-b-base.mp3": {
+"flux": 0.344,
+"wobble_db": 1.666,
+"rate": 6.47
+},
+"popo-b-s13-p4-f.mp3": {
+"flux": 0.3469,
+"wobble_db": 2.149,
+"rate": 8.43
+},
+"popo-b-s13-p4-t.mp3": {
+"flux": 0.3737,
+"wobble_db": 2.181,
+"rate": 8.43
+},
+"popo-b-s13-p6-f.mp3": {
+"flux": 0.3514,
+"wobble_db": 1.74,
+"rate": 8.43
+},
+"popo-b-s13-p6-t.mp3": {
+"flux": 0.4,
+"wobble_db": 1.878,
+"rate": 8.43
+},
+"popo-b-s13-p8-f.mp3": {
+"flux": 0.3506,
+"wobble_db": 2.168,
+"rate": 8.38
+},
+"popo-b-s13-p8-t.mp3": {
+"flux": 0.4072,
+"wobble_db": 2.4,
+"rate": 8.38
+},
+"popo-b-s15-p4-f.mp3": {
+"flux": 0.357,
+"wobble_db": 2.25,
+"rate": 9.74
+},
+"popo-b-s15-p4-t.mp3": {
+"flux": 0.3856,
+"wobble_db": 2.297,
+"rate": 9.68
+},
+"popo-b-s15-p6-f.mp3": {
+"flux": 0.3609,
+"wobble_db": 2.271,
+"rate": 9.74
+},
+"popo-b-s15-p6-t.mp3": {
+"flux": 0.4083,
+"wobble_db": 2.392,
+"rate": 9.68
+},
+"popo-b-s15-p8-f.mp3": {
+"flux": 0.3728,
+"wobble_db": 2.168,
+"rate": 9.68
+},
+"popo-b-s15-p8-t.mp3": {
+"flux": 0.4376,
+"wobble_db": 2.219,
+"rate": 9.68
+},
+"popo-c-base.mp3": {
+"flux": 0.3968,
+"wobble_db": 1.933,
+"rate": 6.51
+},
+"popo-c-s13-p4-f.mp3": {
+"flux": 0.4032,
+"wobble_db": 2.511,
+"rate": 8.41
+},
+"popo-c-s13-p4-t.mp3": {
+"flux": 0.4316,
+"wobble_db": 2.477,
+"rate": 8.44
+},
+"popo-c-s13-p6-f.mp3": {
+"flux": 0.4264,
+"wobble_db": 2.039,
+"rate": 8.44
+},
+"popo-c-s13-p6-t.mp3": {
+"flux": 0.4676,
+"wobble_db": 2.23,
+"rate": 8.44
+},
+"popo-c-s13-p8-f.mp3": {
+"flux": 0.4064,
+"wobble_db": 2.708,
+"rate": 8.44
+},
+"popo-c-s13-p8-t.mp3": {
+"flux": 0.4638,
+"wobble_db": 2.748,
+"rate": 8.44
+},
+"popo-c-s15-p4-f.mp3": {
+"flux": 0.419,
+"wobble_db": 2.751,
+"rate": 9.74
+},
+"popo-c-s15-p4-t.mp3": {
+"flux": 0.441,
+"wobble_db": 2.765,
+"rate": 9.74
+},
+"popo-c-s15-p6-f.mp3": {
+"flux": 0.4296,
+"wobble_db": 2.925,
+"rate": 9.69
+},
+"popo-c-s15-p6-t.mp3": {
+"flux": 0.4739,
+"wobble_db": 2.782,
+"rate": 9.69
+},
+"popo-c-s15-p8-f.mp3": {
+"flux": 0.4395,
+"wobble_db": 2.409,
+"rate": 9.69
+},
+"popo-c-s15-p8-t.mp3": {
+"flux": 0.5098,
+"wobble_db": 2.741,
+"rate": 9.74
 },
 "riku-a-base.mp3": {
 "flux": 0.2972,

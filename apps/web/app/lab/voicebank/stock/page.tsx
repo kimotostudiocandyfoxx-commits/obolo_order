@@ -1,13 +1,14 @@
 'use client';
 
-import { BANK_VOICES, type BankReading, type BankVoiceId } from '@obolo/shared';
+import { BANK_STYLE, BANK_VOICES, type BankReading, type BankVoiceId } from '@obolo/shared';
 import { useRef, useState } from 'react';
 import { loadBank2, plan2, render2, mouthOf } from '@/lib/voicebank/bank2';
 
 /**
  * /lab/voicebank/stock (client 2026-12-14): chat lines in OUR stock voices (cute, slightly high; designed for the app, no
  * real person), made on this phone from each voice's bank — the clear style the client chose (「V6」: whole words, VCV
- * joins, clear onsets). The key: the banks are made +1.5 semitones; here +1 / +1.5 / +2 to compare. The readings are the
+ * joins, clear onsets). Round 2: the banks are made in BANK_STYLE (higher, faster); here a little lower / as made / a
+ * little higher to compare. The readings are the
  * server's (OpenJTalk) for these lines; in the app the server adds them to each spoken message.
  */
 const SAMPLES: { text: string; reading: BankReading }[] = [
@@ -23,16 +24,16 @@ const SAMPLES: { text: string; reading: BankReading }[] = [
   {"text": "週末は雨みたいだから、映画でも見に行かない？", "reading": {"kana": "シューマツワアメミタイダカラ、エーガデモミニイカナイ？", "accent": [0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 1, 0, 0, 1, 1, 1]}},
 ];
 const KEYS = [
-  { label: '+1', pitch: -0.5 },
-  { label: '+1.5', pitch: 0 },
-  { label: '+2', pitch: 0.5 },
+  { label: `+${BANK_STYLE.key - 2}`, pitch: BANK_STYLE.key - 2 },
+  { label: `+${BANK_STYLE.key}`, pitch: BANK_STYLE.key },
+  { label: `+${BANK_STYLE.key + 2}`, pitch: BANK_STYLE.key + 2 },
 ];
 
 export default function StockVoiceLab() {
   const ctxRef = useRef<AudioContext | null>(null);
   const [voice, setVoice] = useState<BankVoiceId>('hoshi');
   const [key, setKey] = useState(1);
-  const [speed, setSpeed] = useState(1);
+  const [speed, setSpeed] = useState<number>(BANK_STYLE.tempo);
   const [character, setCharacter] = useState(0);
   const [line, setLine] = useState(0);
   const [info, setInfo] = useState('');
@@ -76,7 +77,7 @@ export default function StockVoiceLab() {
       </div>
       <label style={{ display: 'block', fontSize: 13 }}>
         はやさ {speed.toFixed(2)}
-        <input type="range" min={0.85} max={1.2} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} style={{ width: '100%' }} />
+        <input type="range" min={1} max={1.6} step={0.05} value={speed} onChange={(e) => setSpeed(Number(e.target.value))} style={{ width: '100%' }} />
       </label>
       <label style={{ display: 'block', fontSize: 13 }}>
         キャラ（まるく ↔ きらっと） {character.toFixed(1)}

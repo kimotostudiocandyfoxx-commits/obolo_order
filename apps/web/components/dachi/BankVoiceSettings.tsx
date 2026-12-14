@@ -1,6 +1,6 @@
 'use client';
 
-import { BANK_PITCH_RANGE, BANK_SPEED_RANGE, BANK_VOICES, type BankVoiceSpec } from '@obolo/shared';
+import { BANK_PITCH_MAX, BANK_PITCH_MIN, BANK_SPEED_RANGE, BANK_VOICES, type BankVoiceSpec } from '@obolo/shared';
 import { useState } from 'react';
 import { useAuth } from '@/lib/auth';
 import { getApi } from '@/lib/api';
@@ -82,7 +82,7 @@ export function BankVoiceSettings() {
           </button>
         ))}
       </div>
-      {slider(BANK_SETTINGS_WORDS.pitch, 'pitch', -BANK_PITCH_RANGE, BANK_PITCH_RANGE, 0.5)}
+      {slider(BANK_SETTINGS_WORDS.pitch, 'pitch', BANK_PITCH_MIN, BANK_PITCH_MAX, 0.5)}
       {slider(BANK_SETTINGS_WORDS.speed, 'speed', BANK_SPEED_RANGE[0], BANK_SPEED_RANGE[1], 0.05)}
       {slider(BANK_SETTINGS_WORDS.character, 'character', -1, 1, 0.1, [BANK_SETTINGS_WORDS.round, BANK_SETTINGS_WORDS.bright])}
       <button onClick={() => void trySample(spec)} className="min-h-[36px] w-full rounded-xl border border-[rgba(240,215,150,.3)] text-[12.5px] text-[#f1dfae]" data-testid="bank-sample">
