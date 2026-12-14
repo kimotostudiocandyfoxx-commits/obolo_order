@@ -1799,3 +1799,9 @@
 | 2026-12-13T13:02 | Mars course portrait run (8 × Seedance 2.5 720p 7 s + the edit test 4 s; the run crashed — 2 clips kept, the rest paid and lost; estimate) | 約2,140円 |
 | 2026-12-13T13:31 | persona7-lab/p3-woman-20s | 約128.7円 |
 | 2026-12-13T13:31 | persona7-lab/p4-man-20s | 約170.4円 |
+| 2026-12-14T00:04 | venus | 約3.5円 |
+| 2026-12-14T00:04 | saturn | 約3.5円 |
+| 2026-12-14T00:04 | jupiter | 約3.5円 |
+| 2026-12-14T00:04 | mars | 約3.5円 |
+| 2026-12-14T00:04 | pluto | 約3.5円 |
+| 2026-12-14T00:04 | uranus | 約3.5円 |
