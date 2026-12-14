@@ -1,0 +1,215 @@
+{
+ "note": "依頼主 2026-12-14：ミニの第2弾。各惑星の今のホームのミニ（apps/web/public/ac/sample）に体つき・頭身・小物を合わせる。顔なし（顔はコードで描く）・キモリン風の赤フード。小物は別の絵で（色替え・動かすため）。木星の羽・火星の円盤・土星のコロリンは第1弾を使い回す",
+ "dir": "../../../design/style-ac/rig/minis2/art",
+ "always": "",
+ "maxYen": 220,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "minis2/jupiter-body",
+   "refs": [
+    "design/style-ac/rig/minis2/src/jupiter.png",
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "A single a super-cute chibi character with the exact same body proportions, head size, roundness and cuteness as the character in the first reference (a big round head, about 2.3 heads tall, small soft chubby body, short limbs, small hands), but wearing the exact same deep-red velvet hooded robe as the second reference (cream-white woven trim along the hood edge, the front opening and the hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers, small dark boots), the hood up and rounded, framing the face, no hair visible. FACELESS: the face is a smooth plain warm light skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth, NO blush (the face is added later), evenly lit. No animal ears, no crown, no jewellery other than the brooch. Pose like the first reference: floating in the air facing the viewer, legs dangling together, both small hands holding a small rolled parchment scroll in front of the chest. NO wings, NO staff. Full body centred with margin all around. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/neptune-body",
+   "refs": [
+    "design/style-ac/rig/minis2/src/neptune.png",
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "A single a super-cute chibi character with the exact same body proportions, head size, roundness and cuteness as the character in the first reference (a big round head, about 2.3 heads tall, small soft chubby body, short limbs, small hands), but wearing the exact same deep-red velvet hooded robe as the second reference (cream-white woven trim along the hood edge, the front opening and the hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers, small dark boots), the hood up and rounded, framing the face, no hair visible. FACELESS: the face is a smooth plain warm light skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth, NO blush (the face is added later), evenly lit. No animal ears, no crown, no jewellery other than the brooch. Pose like the first reference: standing facing the viewer, feet together, both small hands holding a small cream-and-gold game controller in front of the tummy. NO bubble around the character. Full body centred with margin all around. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/uranus-body",
+   "refs": [
+    "design/style-ac/rig/minis2/src/uranus.png",
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "A single a super-cute chibi character with the exact same body proportions, head size, roundness and cuteness as the character in the first reference (a big round head, about 2.3 heads tall, small soft chubby body, short limbs, small hands), but wearing the exact same deep-red velvet hooded robe as the second reference (cream-white woven trim along the hood edge, the front opening and the hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers, small dark boots), the hood up and rounded, framing the face, no hair visible. FACELESS: the face is a smooth plain warm light skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth, NO blush (the face is added later), evenly lit. No animal ears, no crown, no jewellery other than the brooch. Standing facing the viewer, feet together, the right hand (picture left) raised up beside the head, holding the ends of a few thin balloon strings that go straight up out of the picture's top (the balloons themselves are NOT in the picture), the other hand holding a small cream gift box with a gold ribbon at the side. Full body centred with margin all around, strings ending at the top edge. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/pluto-body",
+   "refs": [
+    "design/style-ac/rig/minis2/src/pluto.png",
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "A single a super-cute chibi character with the exact same body proportions, head size, roundness and cuteness as the character in the first reference (a big round head, about 2.3 heads tall, small soft chubby body, short limbs, small hands), but wearing the exact same deep-red velvet hooded robe as the second reference (cream-white woven trim along the hood edge, the front opening and the hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers, small dark boots), the hood up and rounded, framing the face, no hair visible. FACELESS: the face is a smooth plain warm light skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth, NO blush (the face is added later), evenly lit. No animal ears, no crown, no jewellery other than the brooch. Pose like the first reference: sitting on a flat surface facing the viewer, legs folded to one side, one hand resting on the lap, the other hand lifted a little with an open palm, as if sitting on a big open book (the book is NOT in the picture: the character sits on nothing, the bottom of the robe flat as if on a surface). Full body centred with margin all around. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/venus-body",
+   "refs": [
+    "design/style-ac/rig/minis2/src/venus.png",
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "A single a super-cute chibi character with the exact same body proportions, head size, roundness and cuteness as the character in the first reference (a big round head, about 2.3 heads tall, small soft chubby body, short limbs, small hands), but wearing the exact same deep-red velvet hooded robe as the second reference (cream-white woven trim along the hood edge, the front opening and the hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers, small dark boots), the hood up and rounded, framing the face, no hair visible. FACELESS: the face is a smooth plain warm light skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth, NO blush (the face is added later), evenly lit. No animal ears, no crown, no jewellery other than the brooch. Upper body only, from the waist up, facing the viewer, wearing big round cream-and-gold DJ headphones over the hood, both small hands forward and slightly down as if resting on a mixing desk just below the picture (hands cut at the bottom edge of the body area is fine), a happy lively posture. The figure's lower edge is a clean horizontal cut at the waist. Centred with margin above and at the sides. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/upper-body",
+   "refs": [
+    "design/style-ac/rig/minis2/src/mercury.png",
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "A single a super-cute chibi character with the exact same body proportions, head size, roundness and cuteness as the character in the first reference (a big round head, about 2.3 heads tall, small soft chubby body, short limbs, small hands), but wearing the exact same deep-red velvet hooded robe as the second reference (cream-white woven trim along the hood edge, the front opening and the hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers, small dark boots), the hood up and rounded, framing the face, no hair visible. FACELESS: the face is a smooth plain warm light skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth, NO blush (the face is added later), evenly lit. No animal ears, no crown, no jewellery other than the brooch. Upper body only, from the waist up, facing the viewer, both small hands resting forward on a rim just below (as if sitting in a boat), the figure's lower edge a clean horizontal cut at the waist. Centred with margin above and at the sides. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/neptune-bubble",
+   "refs": [
+    "design/style-ac/rig/minis2/src/neptune.png"
+   ],
+   "prompt": "Only one big clear soap bubble, a perfect circle seen from the front, delicate translucent rim with soft rainbow-cyan and pale gold glints and a soft white highlight at the upper left, the inside completely clear and transparent (empty). No character, no person, nothing else. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/uranus-balloons",
+   "refs": [
+    "design/style-ac/rig/minis2/src/uranus.png"
+   ],
+   "prompt": "Only a bunch of six round party balloons (cream-white and pale gold, glossy painted), seen from the front, tied together with thin strings that meet in one point at the very bottom centre of the picture. No character, no person, nothing else. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/pluto-book",
+   "refs": [
+    "design/style-ac/rig/minis2/src/pluto.png"
+   ],
+   "prompt": "Only one big open antique book lying flat, seen from the front and a little above, cream pages with soft gold page edges, a deep-red leather cover with gold ornament, the same book as in the reference but empty (nobody sitting on it). No character, no person, nothing else. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/venus-desk",
+   "refs": [
+    "design/style-ac/rig/minis2/src/venus.png"
+   ],
+   "prompt": "Only a small round cream-white and gold DJ mixing desk (a little keyboard and two small knobs on top, a small microphone on a stand at one side) standing on a fluffy soft white cloud, seen from the front, like the reference's desk and cloud but with nobody behind it. The desk's top edge is level. No character, no person, nothing else. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis2/mercury-boat",
+   "refs": [
+    "design/style-ac/rig/minis2/src/mercury.png"
+   ],
+   "prompt": "Only one translucent jellyfish boat: a round open bowl seen from the front and slightly above, its rim at the top, glowing pale cream-gold patterns on its translucent body, soft green and gold flowing tentacles hanging below, like the reference's boat but empty. No character, no person, nothing else. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
