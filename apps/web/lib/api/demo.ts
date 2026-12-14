@@ -966,7 +966,10 @@ export class DemoApi implements Api {
     if (u?.bati && u.journeyDay >= JOURNEY_DONE && !u.story?.['eggs.day9'])
       u = this.patchMe((x) => ({ story: { ...(x.story ?? {}), 'eggs.day9': new Date(Date.now() + 24 * 3_600_000).toISOString() } }));
     // the egg's day is worked out each time (it grows every day)
-    const m = withTalk(u?.bati ? { ...u, batiEgg: demoEggOf(u) } : u);
+    const m0 = withTalk(u?.bati ? { ...u, batiEgg: demoEggOf(u) } : u);
+    // shared layout round 2 (the sled showed a purple silhouette in the demo): a demo member after Cosmos who has not
+    // picked a look yet wears the start hood (everyone starts in it), so the rides show its painted back, not a shadow
+    const m = m0 && !m0.lookBack && isCosmosAfter(m0.story) ? { ...m0, lookBack: p7StartBackOf(null) } : m0;
     // D04-S005c: when the ダチ talk opened (オボロカード opens from it)
     return m ? { ...m, dachiAt: this.s.dachiAt ?? null } : m;
   }

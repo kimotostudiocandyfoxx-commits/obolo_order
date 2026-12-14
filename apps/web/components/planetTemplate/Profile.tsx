@@ -11,7 +11,7 @@ import { personRoom } from '@/lib/player/planetRooms';
 import s from './PlanetTemplate.module.css';
 import { ProfileRoom, roomShelfStyle, useElementSize } from './ProfileRoom';
 import { ScopeChips } from './ScopeChips';
-import { InkIconButton } from '@/components/brushui';
+import { InkIconButton, InkPanel } from '@/components/brushui';
 import { BackGlyph, InkLine } from './InkGlyphs';
 
 /** one person on the profile's top row (the first is always じぶん) */
@@ -100,6 +100,8 @@ export function Profile({
   // client 2026-12-06: on the six room planets the profile is the person's own room (a type in their member colour)
   const room = isRoomTypePlanet(planet) ? personRoom(planet, who.id, who.works[0] ?? null) : null;
   const shelf = room && isRoomTypePlanet(planet) && !full ? roomShelfStyle(planet, room, size) : undefined;
+  // the room stands on the left, sideways: the works go on a panel at its right
+  const side = !!room && size.w > size.h && planet !== 'saturn' && !full;
   // audit H2: a computer / big screen — the top row and the name grow (CSS .profBig), never tiny on 1080p
   const big = size.w >= 1000 && size.h >= 700;
   return (
@@ -133,7 +135,17 @@ export function Profile({
           ))}
         </div>
       </div>
-      <div className={`${s.profMid} ${full ? s.profFull : ''}`} style={shelf} data-gesture-skip>{middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })}</div>
+      <div className={`${s.profMid} ${full ? s.profFull : ''} ${side ? s.profSide : ''} ${side && !who.works.length ? s.profSideEmpty : ''}`} style={shelf} data-gesture-skip>
+        {side ? (
+          // shared layout round 2 (iPad sideways: the right half was only a dark blur): the works on a painted panel
+          // beside the room, and a word when there are none yet
+          <InkPanel title={who.mine ? 'じぶんの作品' : `${who.name}の作品`} appear={false} className={s.sidePanel} id={`side-${who.id}`}>
+            {who.works.length ? middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId }) : <p className={s.sideNone}>{who.mine ? `作ったら、ここに並ぶよ` : 'まだ作品がないよ'}</p>}
+          </InkPanel>
+        ) : (
+          middle({ planet, person: who, open: (w) => onOpen(who, w), current: openedId })
+        )}
+      </div>
       {/* M-R352: one's own works — who may see each (みんな / ダチ / 自分だけ), changed here */}
       {who.mine && <ScopeChips works={who.works} />}
       <div className={s.profWho}>
@@ -161,9 +173,14 @@ export function Profile({
           </button>
         )}
       </div>
-      {g.hearts}
+      {!who.mine && g.hearts}
       {/* below the top row (never over its names) */}
-      <GestureHint id="profile" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 104px)" />
+      {/* shared layout round 2: on one's own page there is no one to cheer — only the close */}
+      {who.mine ? (
+        <GestureHint id="profile-own" text="下にスワイプで閉じる" top="calc(env(safe-area-inset-top) + 104px)" />
+      ) : (
+        <GestureHint id="profile" text="下にスワイプで閉じる・ダブルタップで応援" top="calc(env(safe-area-inset-top) + 104px)" />
+      )}
     </div>
   );
 }

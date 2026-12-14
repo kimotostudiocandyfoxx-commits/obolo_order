@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { BRUSH_FONT_HREF, hand, loadStrokes, type StrokeCss } from '@/components/talk/BrushLyric';
+import { registerTag } from './tagLayout';
 
 /**
  * Client 2026-12-13 (名前タグがキャラと一緒に動くように、この世界に合う見た目に): a member's name on a home, written in the
@@ -49,54 +50,15 @@ export function AcNameTag({
       live = false;
     };
   }, [h]);
-  // every frame: hang from the figure's drawn box (relative to the scene)
-  const pos = useRef({ ax, ay, dy, H });
-  const corner = useRef<{ t: number; r: { l: number; t: number; r: number } | null }>({ t: -1e9, r: null });
-  pos.current = { ax, ay, dy, H };
+  // every frame: hang from the figure's drawn box (relative to the scene); where around it is chosen by the shared
+  // placer (lib/acHome/tagPlace.ts) among all the tags of this home — never on another tag, Bati's corner or off the screen
+  const pos = useRef({ ax, ay, dy, H, rank: z });
+  pos.current = { ax, ay, dy, H, rank: z };
   useLayoutEffect(() => {
     const el = tag.current;
     if (!el) return;
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    let raf = 0;
-    let last = '';
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
-      const f = follow.current;
-      const host = el.offsetParent as HTMLElement | null;
-      if (!f || !host) return;
-      const r = f.getBoundingClientRect();
-      if (!r.width) return;
-      const b = host.getBoundingClientRect();
-      const p = pos.current;
-      // stage 1 (2026-12-14, round 3): a tag never leaves the screen at the sides (KIMORIN⭐︎ at x −4 on an iPhone SE) and
-      // never sits under Bati's corner (the bottom-right keys): it slides in from the edge / rises above the corner
-      const tw = el.offsetWidth;
-      const th = el.offsetHeight;
-      let x = Math.min(Math.max(r.left - b.left + r.width * p.ax, tw / 2 + 6), b.width - tw / 2 - 6);
-      let y = Math.min(r.top - b.top + r.height * p.ay + p.dy, p.H - size * 2.1);
-      const now = performance.now();
-      if (now - corner.current.t > 500) {
-        const ba = document.querySelector('[data-testid=bati-assist]');
-        const q = ba?.getBoundingClientRect();
-        corner.current = { t: now, r: q && q.width ? { l: q.left - b.left, t: q.top - b.top, r: q.right - b.left } : null };
-      }
-      const c = corner.current.r;
-      if (c && x + tw / 2 > c.l - 4 && x - tw / 2 < c.r && y + th > c.t - 4) {
-        // first slide it left beside the corner (it stays on the figure's line, clear of the tags above); only when
-        // that would take it too far from its figure does it rise above the corner
-        const left = c.l - tw / 2 - 6;
-        if (left >= tw / 2 + 6 && x - left <= tw * 1.2) x = left;
-        else y = Math.max(0, c.t - th - 6);
-      }
-      const v = `${x.toFixed(1)},${y.toFixed(1)}`;
-      if (v === last) return;
-      last = v;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [follow, size]);
+    return registerTag({ el, follow, pos });
+  }, [follow]);
   return (
     <>
       <link rel="stylesheet" href={BRUSH_FONT_HREF} precedence="default" />

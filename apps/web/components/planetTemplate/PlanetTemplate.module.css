@@ -1628,3 +1628,39 @@
 @media (prefers-reduced-motion: reduce) {
   .bandFade { animation-duration: 0.3s; }
 }
+
+/* shared layout round 2: sideways, the works on a painted panel at the room's right (never an empty dark blur) */
+.profSide {
+  right: max(14px, env(safe-area-inset-right, 0px));
+  padding: 4px 0 8px;
+}
+.sidePanel {
+  box-sizing: border-box;
+  max-width: 560px;
+}
+.sideNone {
+  position: relative;
+  margin: 6px 0 0;
+  font-size: calc(15px * var(--bu, 1));
+  line-height: 1.6;
+  opacity: 0.92;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+/* shared layout round 2 (iPhone SE: the name row's buttons sat on the shelf's last row): the shelf ends above the name
+   row with room to spare, and fades out at its foot instead of being cut by the buttons */
+.profMid:not(.profFull) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 16px), transparent);
+}
+@media (max-height: 700px) {
+  .profMid:not(.profFull) {
+    bottom: 88px;
+  }
+}
+/* no works yet: the panel stands in the middle of the space beside the room, a placard, not a strip at the top */
+.profSideEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}

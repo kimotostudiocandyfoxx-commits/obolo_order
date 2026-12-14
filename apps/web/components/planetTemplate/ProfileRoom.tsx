@@ -85,7 +85,10 @@ export function ProfileRoom({ planet, room, size, work, onOpen, mine = false }: 
       {size.w > size.h && planet !== 'saturn' && (
         <i className="absolute inset-0 block" style={{ backgroundImage: `url(${room.src})`, backgroundSize: 'cover', backgroundPosition: 'center', filter: 'blur(18px) brightness(.55) saturate(1.1)', transform: 'scale(1.1)' }} />
       )}
-      <img src={room.src} alt="" draggable={false} className="absolute max-w-none select-none" style={{ left: box.left, top: box.top, width: box.width, height: box.height }} />
+      <img src={room.src} alt="" draggable={false} className="absolute max-w-none select-none" style={{ left: box.left, top: box.top, width: box.width, height: box.height, filter: planet === 'neptune' ? 'saturate(.74) brightness(.97)' : undefined }} />
+      {/* shared layout round 2 (海王星のゲーム部屋がピンクのネオンっぽい): the game room toned into the deep-sea ink — its neon
+          pinks calmed under a wash of teal-blue ink (the painting itself is kept) */}
+      {planet === 'neptune' && <i aria-hidden className="pointer-events-none absolute block" style={{ left: box.left, top: box.top, width: box.width, height: box.height, background: 'linear-gradient(180deg, rgba(18,52,78,.28), rgba(10,34,58,.36))', mixBlendMode: 'multiply' }} />}
       {display}
       {tap && (
         <button
@@ -186,8 +189,8 @@ function UranusStand({ stand, area, work, pic, glow, mine, empty, noun }: { stan
         <div className="pointer-events-none absolute flex flex-col items-center justify-end pb-[6%]" style={at(r)}>
           <i className="block rounded-[50%]" style={{ width: '46%', height: '12%', background: `radial-gradient(ellipse, ${glow}aa, transparent 70%)`, animation: 'roomBreath 3.6s ease-in-out infinite' }} />
           {mine && (
-            <span className="mt-[3%] text-center font-black leading-snug text-white" style={{ fontSize: Math.max(10, Math.min(14, r.width * 0.075)), textShadow: '0 1px 4px rgba(60,20,80,.8), 0 0 10px rgba(60,20,80,.5)' }} data-testid="profile-room-empty">
-              ここにあなたの{noun}が飾られるよ
+            <span className="mt-[3%] text-center font-black leading-snug text-white" style={{ fontSize: phraseFit(r.width * 0.84, noun, 14), textShadow: '0 1px 4px rgba(60,20,80,.8), 0 0 10px rgba(60,20,80,.5)' }} data-testid="profile-room-empty">
+              <Phrases parts={['ここに', `あなたの${noun}が`, '飾られるよ']} />
             </span>
           )}
         </div>
@@ -214,8 +217,8 @@ function FramedArt({ area, pic, glow, mine, empty, noun }: { area: Px; pic: stri
       <i className="absolute inset-0 block" style={{ background: 'repeating-linear-gradient(45deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px)', mixBlendMode: 'multiply' }} />
       <i className="absolute inset-0 block" style={{ boxShadow: `inset ${e}px ${e * 1.4}px ${e * 3}px rgba(20,10,0,.45), inset 0 0 ${e * 4}px rgba(20,10,0,.25)` }} />
       {empty && mine && (
-        <span className="absolute inset-0 flex items-center justify-center px-[10%] text-center font-black leading-snug" style={{ color: INK, opacity: 0.7, fontSize: Math.max(10, Math.min(15, area.width * 0.08)) }} data-testid="profile-room-empty">
-          ここにあなたの{noun}が飾られるよ
+        <span className="absolute inset-0 flex items-center justify-center px-[10%] text-center font-black leading-snug" style={{ color: INK, opacity: 0.7, fontSize: phraseFit(area.width * 0.8, noun, 15) }} data-testid="profile-room-empty">
+          <Phrases parts={['ここに', `あなたの${noun}が`, '飾られるよ']} />
         </span>
       )}
       {!pic && !empty && <i className="absolute inset-0 block" style={{ background: `radial-gradient(circle, ${glow}33, transparent 70%)` }} />}
@@ -247,8 +250,8 @@ function GlassScreen({ planet, area, work, pic, glow, mine, noun }: { planet: Ro
             <img src={emptyOf(planet).src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.55, filter: 'saturate(.9)' }} onError={(ev) => ((ev.currentTarget as HTMLImageElement).style.display = 'none')} />
             <i className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 45%, ${glow}44, transparent 75%)`, animation: 'roomBreath 4s ease-in-out infinite' }} />
             {!work && mine && (
-              <span className="absolute inset-x-[8%] top-1/2 -translate-y-1/2 text-center font-black leading-snug text-white" style={{ fontSize: Math.max(11, Math.min(16, Math.min(area.width, area.height) * 0.09)), textShadow: '0 0 8px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.85)' }} data-testid="profile-room-empty">
-                ここにあなたの{noun}が飾られるよ
+              <span className="absolute inset-x-[8%] top-1/2 -translate-y-1/2 text-center font-black leading-snug text-white" style={{ fontSize: phraseFit(area.width * 0.84, noun, Math.max(11, Math.min(16, Math.min(area.width, area.height) * 0.09))), textShadow: '0 0 8px rgba(0,0,0,.6), 0 2px 4px rgba(0,0,0,.85)' }} data-testid="profile-room-empty">
+                <Phrases parts={['ここに', `あなたの${noun}が`, '飾られるよ']} />
               </span>
             )}
           </>
@@ -264,3 +267,25 @@ function GlassScreen({ planet, area, work, pic, glow, mine, noun }: { planet: Ro
 }
 
 const ROOM_CSS = '@keyframes roomBreath{0%,100%{opacity:.55}50%{opacity:1}}@media (prefers-reduced-motion: reduce){[style*="roomBreath"]{animation:none!important}}';
+
+/**
+ * Shared layout round 2 (「ここにあなたのアー｜トが飾られるよ」 on the iPad): a short line that breaks only between its
+ * phrases, never inside a word.
+ */
+function Phrases({ parts }: { parts: string[] }) {
+  return (
+    <span style={{ display: 'block' }}>
+      {parts.map((p, i) => (
+        <span key={i} style={{ display: 'inline-block', whiteSpace: 'nowrap' }}>
+          {p}
+        </span>
+      ))}
+    </span>
+  );
+}
+
+/** the size at which the longest phrase of 「ここに / あなたの〇〇が / 飾られるよ」 fits the width (never under 7 px) */
+export function phraseFit(width: number, noun: string, max: number): number {
+  const longest = Math.max(4, `あなたの${noun}が`.length, '飾られるよ'.length);
+  return Math.max(7, Math.min(max, Math.floor(width / (longest * 1.06))));
+}

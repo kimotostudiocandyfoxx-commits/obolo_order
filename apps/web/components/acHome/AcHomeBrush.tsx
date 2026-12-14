@@ -301,8 +301,8 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
             }
             st.next = now + ((0.8 + Math.random() * 0.5) / k) * slow;
           } else if (mode === 'bubble') {
-            // Neptune: soft rings of dabs opening round the bubble, a few glints drifting up
-            orbit(fid, b.x, b.y, b.w * 0.5, b.w * 0.5, Math.random() * 6.28, st.dir * Math.PI * 2, cs, { dab: Math.max(7, b.w * 0.085), dur: 1, hold: 0.9, n: small ? 10 : 16, spread: Math.max(8, b.w * 0.2), glow: true });
+            // Neptune: soft rings of painted dabs opening round the bubble (ink, no added light), a few glints drifting up
+            orbit(fid, b.x, b.y, b.w * 0.5, b.w * 0.5, Math.random() * 6.28, st.dir * Math.PI * 2, cs, { dab: Math.max(7, b.w * 0.085), dur: 1, hold: 0.9, n: small ? 10 : 16, spread: Math.max(8, b.w * 0.2) });
             put(fid, 'back', 'ink.glint', b.x, b.top, b.w * 0.3, cs, { n: 3, dab: 6, vy: -14 });
             st.next = now + ((1.4 + Math.random() * 0.7) / k) * slow;
           } else if (mode === 'ice') {
@@ -347,7 +347,7 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
         const f = bubbles[Math.floor(Math.random() * bubbles.length)]!;
         const [x, y] = at(f.box[0] + f.box[2] / 2, f.box[1] + f.box[3] / 2);
         const r = f.box[2] * stage.iw * cover.s * 0.42;
-        brush.preset('ink.dabs', x, y, r, INK_PALETTES.neptune, { ry: r * 0.95, dab: Math.max(3, r * 0.12), n: 22, dur: 0.8, hold: 1.1, spread: r * 0.5, a0: Math.random() * 6.28, glow: true });
+        brush.preset('ink.dabs', x, y, r, INK_PALETTES.neptune, { ry: r * 0.95, dab: Math.max(3, r * 0.12), n: 22, dur: 0.8, hold: 1.1, spread: r * 0.5, a0: Math.random() * 6.28 });
       });
     // Pluto: as the book's page turns (AcStageBits), glints trail off its edge
     const book = stage.bits?.book;

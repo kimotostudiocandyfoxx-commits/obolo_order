@@ -8,7 +8,7 @@ import { AcInkLayers } from './AcInkLayers';
 import type { InkFigureBox } from '@/lib/acHome/inkBands';
 import { AcStageBits } from './AcStageBits';
 import { AcStageFlow } from './AcStageFlow';
-import { AC_MAX_SHOWN, acPlan, coverOf, horizonY, movedSlot, poseSize, tagShifts, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
+import { AC_MAX_SHOWN, acPlan, coverOf, horizonY, movedSlot, poseSize, type AcPlan, type AcSlot } from '@/lib/acHome/layout';
 
 /** does the member who would be the special one (the last of the most shown) have an AC persona */
 export const specialHasPersona = (members: { persona: unknown }[], most = AC_MAX_SHOWN) => !!members[Math.min(members.length, most) - 1]?.persona;
@@ -102,15 +102,7 @@ export function AcHomeScene({
   // the portrait (the last slot when there is one) shows the last member shown
   const shown = members.slice(0, slots.length);
   const cover = W > 0 ? coverOf(stage, W, H) : null;
-  // a crowd home: name tags side by side move up past each other (tagShifts)
-  const crowd = !!stage.figures && stage.figures !== 'fullsize';
-  const shifts = crowd && W > 0
-    ? tagShifts(shown.map((m, i) => {
-        const sl = slots[i];
-        if (!sl || sl.role === 'portrait') return { x: -999, y: -999, name: '' };
-        return { x: sl.cx * W, y: Math.min((sl.top + sl.h) * H - 6, H - 22), name: m.name };
-      }))
-    : [];
+  // (shared layout round 2: the name tags are placed together by AcNameTag's shared placer, lib/acHome/tagPlace.ts)
   const hz = W > 0 ? horizonY(stage, W, H) : 0;
   // a living home shows its clean plate (the traced elements taken out; AcLiving paints them again)
   const still = useMemo(() => (stage.living?.plate ? { ...stage, src: stage.living.plate } : stage), [stage]);
@@ -140,7 +132,7 @@ export function AcHomeScene({
           if (slot.role === 'portrait')
             return <AcPortrait key={m.id} stage={stage} at={plan.portraitAt} cover={cover} W={W} H={H} member={m} onOpen={() => onOpen(m.id)} />;
           if (stage.figures && stage.figures !== 'fullsize')
-            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} touch={touch(m.id)} tagDy={moved[m.id] ? 0 : shifts[i] ?? 0} dragging={touch.active === m.id} life={life} />;
+            return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} touch={touch(m.id)} dragging={touch.active === m.id} life={life} />;
           return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.fx?.ink ? undefined : stage.aura} circle={!!stage.fx?.circles} inkFloat={stage.fx?.ink === 'aura'} touch={touch(m.id)} />;
         })}
       {plan && things?.(plan, W, H)}
@@ -197,6 +189,7 @@ function AcFigure({
   const nameTop = top + h * (slot.role === 'fly' ? 0.42 : slot.tier === 0 ? 0.3 : 0.24);
   const nameLeft = slot.cx * W + (slot.mirror ? w * 0.06 : -w * 0.06);
   const hit = slot.role === 'fly' ? { l: 0.15, r: 0.15, t: 0.05, b: 0.1 } : { l: 0.22, r: 0.22, t: 0, b: 0 };
+  const tap = tapInside(left + w * hit.l, top + h * hit.t, w * (1 - hit.l - hit.r), Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), W, H);
   return (
     <>
       <div
@@ -232,12 +225,12 @@ function AcFigure({
           <AcItem glyph={item.glyph} glow={item.glow} size={itemSize} style={{ left: palm[0] * w - itemSize / 2, top: palm[1] * h - itemSize * 0.9 }} />
         )}
       </div>
-      {/* the tap: the figure's middle (its empty corners stay free for the ones behind) */}
+      {/* the tap: the figure's middle (its empty corners stay free for the ones behind), inside the screen, clear of Bati */}
       <button
         type="button"
         aria-label={m.name}
         className="absolute"
-        style={{ left: left + w * hit.l, top: top + h * hit.t, width: w * (1 - hit.l - hit.r), height: Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), zIndex: slot.z + 1, clipPath: clearOfBati(left + w * hit.l, top + h * hit.t, w * (1 - hit.l - hit.r), Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), W, H) }}
+        style={{ left: tap.x, top: tap.y, width: tap.w, height: tap.h, zIndex: slot.z + 1, clipPath: clearOfBati(tap.x, tap.y, tap.w, tap.h, W, H) }}
         {...touch}
         data-testid="ac-tap"
       />
@@ -457,12 +450,24 @@ export const acCrowdFilter = (stage: AcStage, depth: number) => {
  * Client 2026-12-12 (遠近法をがっつり): a far figure is drawn small, but its tap stays easy — at least 44×44 px around it
  * (centred on the figure, kept inside the screen).
  */
-export function hitBox(left: number, top: number, w: number, h: number, H: number, z: number): CSSProperties {
+export function hitBox(left: number, top: number, w: number, h: number, H: number, z: number, W = Infinity): CSSProperties {
   const bw = Math.max(44, w * 0.76);
   const bh = Math.max(44, Math.min(h * 0.9, H - top));
   const cx = left + w / 2;
   const cy = top + h * 0.53;
-  return { left: cx - bw / 2, top: Math.min(H - bh, cy - bh / 2), width: bw, height: bh, zIndex: z + 1 };
+  // shared layout round 2: kept inside the screen at the sides too (KIMORIN's ran past the left edge) and clear of Bati
+  const x = Math.min(Math.max(cx - bw / 2, 0), Math.max(0, W - bw));
+  const y = Math.min(H - bh, cy - bh / 2);
+  return { left: x, top: y, width: bw, height: bh, zIndex: z + 1, clipPath: Number.isFinite(W) ? clearOfBati(x, y, bw, bh, W, H) : undefined };
+}
+
+/** shared layout round 2: a figure's tap area cut to the screen (a figure standing half off the edge keeps its tap on it) */
+export function tapInside(x: number, y: number, w: number, h: number, W: number, H: number): { x: number; y: number; w: number; h: number } {
+  const l = Math.max(0, x);
+  const t = Math.max(0, y);
+  const r = Math.min(W, x + w);
+  const b = Math.min(H, y + h);
+  return { x: l, y: t, w: Math.max(0, r - l), h: Math.max(0, b - t) };
 }
 /** a name tag a little smaller and softer the farther its figure stands (still readable: the brush font reads small) */
 export const tagSize = (tier: number) => (tier >= 3 ? 10.5 : tier === 2 ? 11.5 : 13);
@@ -545,11 +550,20 @@ function AcCrowdFigure({
         )}
         </div></div>
       </div>
+      {/* shared layout round 2 (海王星：泡の中の人がタップできるように見えない): now and then a painted ink ring opens round a
+          bubble, one figure after another, so the people inside read as something to touch */}
+      {stage.idle === 'bubble' && !dragging && (
+        <i
+          aria-hidden
+          className="ac-tapring pointer-events-none absolute block rounded-full"
+          style={{ left: left + w / 2 - Math.max(w, h) * 0.55, top: top + h / 2 - Math.max(w, h) * 0.55, width: Math.max(w, h) * 1.1, height: Math.max(w, h) * 1.1, zIndex: slot.z + 1, animationDelay: `${1.5 + ((slot.cx * 23 + slot.tier * 5) % 9)}s` }}
+        />
+      )}
       <button
         type="button"
         aria-label={m.name}
         className="absolute"
-        style={hitBox(left, top, w, h, H, dragging ? 95 : slot.z)}
+        style={hitBox(left, top, w, h, H, dragging ? 95 : slot.z, W)}
         {...touch}
         data-testid="ac-tap"
       />
@@ -738,6 +752,8 @@ const AC_CSS = `
 @keyframes ac-life-floor{0%,100%{transform:translateX(-4px) rotate(-7deg)}50%{transform:translateX(4px) rotate(7deg)}}
 @keyframes ac-enter{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
 .ac-enter{animation:ac-enter .7s ease-out both}
+@keyframes ac-tapring{0%{opacity:0;transform:scale(.78) rotate(0deg)}4%{opacity:.75}16%{opacity:0;transform:scale(1.22) rotate(14deg)}100%{opacity:0;transform:scale(1.22) rotate(14deg)}}
+.ac-tapring{opacity:0;border:3px solid rgba(232,246,255,.9);border-left-color:rgba(160,214,232,.8);border-bottom-width:4px;animation:ac-tapring 9s cubic-bezier(.2,.7,.3,1) infinite;-webkit-mask-image:conic-gradient(from 20deg,#000 0 68deg,transparent 84deg 98deg,#000 112deg 236deg,rgba(0,0,0,.45) 250deg,transparent 268deg 284deg,#000 300deg);mask-image:conic-gradient(from 20deg,#000 0 68deg,transparent 84deg 98deg,#000 112deg 236deg,rgba(0,0,0,.45) 250deg,transparent 268deg 284deg,#000 300deg);filter:drop-shadow(0 1px 1px rgba(10,30,60,.55))}
 .ac-life-drift{animation:ac-life-drift 9s ease-in-out infinite}
 .ac-life-sail{animation:ac-life-sail 11s ease-in-out infinite}
 .ac-life-floor{animation:ac-life-floor 4.6s ease-in-out infinite}
@@ -770,7 +786,7 @@ const AC_CSS = `
 .ac-idle-bubble{animation:ac-idle-bubble 10s ease-in-out infinite;will-change:transform}
 .ac-idle-page{animation:ac-idle-page 8s ease-in-out infinite;will-change:transform}
 .ac-moonfloat{animation:ac-moonfloat 13s ease-in-out infinite;will-change:transform}
-@media (prefers-reduced-motion: reduce){.ac-idle-hop,.ac-idle-flutter,.ac-idle-glide,.ac-idle-sway,.ac-idle-balloon,.ac-idle-bubble,.ac-idle-page,.ac-moonfloat,.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote{animation:none;opacity:0}}
+@media (prefers-reduced-motion: reduce){.ac-idle-hop,.ac-idle-flutter,.ac-idle-glide,.ac-idle-sway,.ac-idle-balloon,.ac-idle-bubble,.ac-idle-page,.ac-moonfloat,.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote,.ac-tapring{animation:none;opacity:0}}
 `;
 
 /**
