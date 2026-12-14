@@ -5,6 +5,7 @@ import {
   type AcPersonaRecord,
   type LookGachaCandidate,
   P7_KEY,
+  P7_START_BODY,
   type P7AccentId,
   type P7Angle,
   type P7Record,
@@ -18,6 +19,7 @@ import {
   p7RecordOf,
   p7Recolour,
   persona7On,
+  p7TypesOn,
 } from '@obolo/shared';
 import { createHash } from 'node:crypto';
 import { eq, sql } from 'drizzle-orm';
@@ -30,7 +32,7 @@ import { LLM, P7_FACE_IMAGES, P7_HEAD_IMAGES, P7_SWAP_IMAGES } from '../infra/to
 import { MediaService } from '../media/media.service';
 import { isTester } from '../users/tester';
 import { acCutStored, acPalmFind } from './ac-persona';
-import { type P7Pose, p7Asset, p7AssetReady } from './p7/assets';
+import { type P7Pose, p7Asset, p7AssetReady, p7FaceLayer, p7LayFace } from './p7/assets';
 import { p7Webp } from './p7/compose';
 import { FaceId } from './p7/faceid';
 import { P7Pipeline, type Photo } from './p7/pipeline';
@@ -70,6 +72,14 @@ export class Persona7Service {
     if (!u || !this.pipe.canPaint) return false;
     const story = (u.onboardingJson ?? {}) as Record<string, string>;
     return persona7On({ tester: isTester(u), story }, this.cfg?.PERSONA7);
+  }
+  /** the 16 types unlocked for this member (else the start look: KIMORIN's hood) */
+  typesOn(u: User | null | undefined): boolean {
+    return p7TypesOn((u?.onboardingJson ?? {}) as Record<string, string>);
+  }
+  /** the start look's body is there (its art made and measured) */
+  startReady(): boolean {
+    return this.ready(P7_START_BODY.id, 'stand');
   }
   private ready(body: string, pose: P7Pose) {
     return p7AssetReady(body, pose, this.assetsDir);
@@ -124,7 +134,15 @@ export class Persona7Service {
    * The gacha's pull (generation 'p7'): the set's 8 bodies with the member's face, each streamed as it passes. Personas
    * already made from the same photo come back at once (nothing painted again).
    */
-  async pull(userId: string, origin: string, photoImg: GeneratedImage, wantSet: P7Set | undefined, onLook?: (c: LookGachaCandidate) => void): Promise<{ candidates: LookGachaCandidate[]; set: P7Set; fresh: number }> {
+  async pull(
+    userId: string,
+    origin: string,
+    photoImg: GeneratedImage,
+    wantSet: P7Set | undefined,
+    onLook?: (c: LookGachaCandidate) => void,
+    /** the start look (client 2026-12-14): only KIMORIN's hood, one picture */
+    start = false,
+  ): Promise<{ candidates: LookGachaCandidate[]; set: P7Set; fresh: number }> {
     const photo = await this.pipe.photoOf(photoImg);
     const hash = createHash('sha256').update(photoImg.data).digest('hex').slice(0, 16);
     let caption = '';
@@ -142,7 +160,7 @@ export class Persona7Service {
     const same = before && before.photo === hash ? before : null;
     const set = wantSet ?? same?.set ?? p7DefaultSet(presentation);
     let rec: P7Record = same ? { ...same, set } : { photo: hash, set, heads: {}, lines: {}, made: {}, fly: {}, faces: {} };
-    const bodies = p7BodiesOf(set).filter((b) => this.ready(b.id, 'stand'));
+    const bodies = (start ? [P7_START_BODY] : p7BodiesOf(set)).filter((b) => this.ready(b.id, 'stand'));
     if (!bodies.length) throw apiError(HttpStatus.SERVICE_UNAVAILABLE, 'P7_NOT_READY', 'The bodies are not ready');
     const assets = await Promise.all(bodies.map((b) => this.asset(b.id, 'stand')));
     // the heads this set needs (front / three-quarter), painted at once
@@ -222,7 +240,10 @@ export class Persona7Service {
     const asset = await this.asset(body, pose);
     const { w, h } = asset.meta;
     let rgba = await this.rgbaOf(userId, url, w, h);
-    if (face) {
+    // a face item painted once on the body itself: laid over in code (¥0, nothing stored)
+    const layer = face ? await p7FaceLayer(body, pose, face, w, h, this.assetsDir).catch(() => null) : null;
+    if (face && layer) p7LayFace(rgba, layer);
+    else if (face) {
       const key = p7FaceKey(body, pose, face);
       const have = rec.faces?.[key];
       if (have) rgba = await this.rgbaOf(userId, have, w, h);

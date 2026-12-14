@@ -1,0 +1,62 @@
+{
+ "tap": {
+  "src": "tap-3",
+  "ms": 240,
+  "gain_db": 3.3,
+  "peak_db": -6.0
+ },
+ "confirm": {
+  "src": "confirm-3",
+  "ms": 775,
+  "gain_db": 9.0,
+  "peak_db": -5.4
+ },
+ "cancel": {
+  "src": "cancel-3",
+  "ms": 600,
+  "gain_db": 12.2,
+  "peak_db": -6.8
+ },
+ "swipe": {
+  "src": "swipe-2",
+  "ms": 405,
+  "gain_db": 3.2,
+  "peak_db": -6.5
+ },
+ "appear": {
+  "src": "appear-2",
+  "ms": 780,
+  "gain_db": 5.7,
+  "peak_db": -13.7
+ },
+ "reward": {
+  "src": "reward-1",
+  "ms": 930,
+  "gain_db": -0.5,
+  "peak_db": -7.3
+ },
+ "cutin": {
+  "src": "cutin-1",
+  "ms": 855,
+  "gain_db": 4.9,
+  "peak_db": -5.3
+ },
+ "transition": {
+  "src": "transition-2",
+  "ms": 1014,
+  "gain_db": -3.1,
+  "peak_db": -4.1
+ },
+ "toast": {
+  "src": "toast-3",
+  "ms": 300,
+  "gain_db": 3.2,
+  "peak_db": -5.6
+ },
+ "error": {
+  "src": "error-2",
+  "ms": 390,
+  "gain_db": -4.0,
+  "peak_db": -5.4
+ }
+}

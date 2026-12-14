@@ -4,6 +4,7 @@ import {
   AC_PERSONA_SWITCH_KEY,
   BATI_AC_KEY,
   P7_SWITCH_KEY,
+  P7_TYPES_KEY,
   JOURNEY_DONE,
   JOURNEY_PAYMENT,
   LAP2_DONE,
@@ -134,6 +135,17 @@ export class TesterService {
     const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
     if (on) j[P7_SWITCH_KEY] = '1';
     else delete j[P7_SWITCH_KEY];
+    const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
+  }
+
+  /** client 2026-12-14 〔8タイプ〕: the 16 persona types unlocked for this tester (else the start look, KIMORIN's hood) */
+  async p7Types(userId: string, on: boolean): Promise<Me> {
+    const u = await this.guard(userId);
+    this.note(userId, 'p7types', on ? 'on' : 'off');
+    const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
+    if (on) j[P7_TYPES_KEY] = '1';
+    else delete j[P7_TYPES_KEY];
     const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return toMe(nu);
   }

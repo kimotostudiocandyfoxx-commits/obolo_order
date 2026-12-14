@@ -70,6 +70,14 @@ export class TesterController {
     return this.tester.persona7(userId, parseBody(TesterBatiAcBody, body).on);
   }
 
+  /** client 2026-12-14 〔8タイプ〕: { on } — the 16 persona types instead of the start look (KIMORIN's hood) */
+  @Post('p7-types')
+  @HttpCode(200)
+  async p7Types(@UserId() userId: string, @Body() body: unknown) {
+    await this.tester.guard(userId);
+    return this.tester.p7Types(userId, parseBody(TesterBatiAcBody, body).on);
+  }
+
   /** client 2026-12-12 〔ACペルソナ〕: { on, again? } — this tester's own AC persona (painted for the look worn now) */
   @Post('ac-persona')
   @HttpCode(200)

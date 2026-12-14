@@ -1,0 +1,157 @@
+{
+  "credits_used": 0,
+  "tier": "creator",
+  "character_limit": 123317,
+  "results": [
+    {
+      "file": "tap-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "tap-2.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "tap-3.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "confirm-1.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "confirm-2.mp3",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "file": "confirm-3.mp3",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "file": "cancel-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "cancel-2.mp3",
+      "ok": true,
+      "seconds": 1.2
+    },
+    {
+      "file": "cancel-3.mp3",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "file": "swipe-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "swipe-2.mp3",
+      "ok": true,
+      "seconds": 1.2
+    },
+    {
+      "file": "swipe-3.mp3",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "file": "appear-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "appear-2.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "appear-3.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "reward-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "reward-2.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "reward-3.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "cutin-1.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "cutin-2.mp3",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "file": "cutin-3.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "transition-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "transition-2.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "transition-3.mp3",
+      "ok": true,
+      "seconds": 1.2
+    },
+    {
+      "file": "toast-1.mp3",
+      "ok": true,
+      "seconds": 1.1
+    },
+    {
+      "file": "toast-2.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "toast-3.mp3",
+      "ok": true,
+      "seconds": 0.9
+    },
+    {
+      "file": "error-1.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "error-2.mp3",
+      "ok": true,
+      "seconds": 1
+    },
+    {
+      "file": "error-3.mp3",
+      "ok": true,
+      "seconds": 0.9
+    }
+  ]
+}

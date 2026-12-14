@@ -95,3 +95,53 @@ export function p7Asset(body: string, pose: P7Pose, dir = P7_ASSETS_DIR): Promis
   }
   return p;
 }
+
+/**
+ * A face item painted ONCE on a body (client 2026-12-14, the start look; start-hood/tools/layers.py): `<pose>.face-<id>.png`
+ * (RGBA, the body's full frame: the item itself) and `<pose>.shade-<id>.png` (grey: the item's shadow on the skin around
+ * it, the luminance ratio × 128). Laid over the member's composite in code, ¥0 per member.
+ */
+export type P7FaceLayer = { rgba: Uint8Array; shade: Uint8Array | null };
+const layers = new Map<string, Promise<P7FaceLayer | null>>();
+export function p7FaceLayerReady(body: string, pose: P7Pose, face: string, dir = P7_ASSETS_DIR): boolean {
+  return existsSync(join(dir, body, `${pose}.face-${face}.png`));
+}
+export function p7FaceLayer(body: string, pose: P7Pose, face: string, w: number, h: number, dir = P7_ASSETS_DIR): Promise<P7FaceLayer | null> {
+  const key = `${dir}|${body}|${pose}|${face}|${w}x${h}`;
+  let p = layers.get(key);
+  if (!p) {
+    p = (async () => {
+      if (!p7FaceLayerReady(body, pose, face, dir)) return null;
+      const d = join(dir, body);
+      const raw = await sharp(join(d, `${pose}.face-${face}.png`)).ensureAlpha().resize(w, h, { fit: 'fill' }).raw().toBuffer();
+      const sf = join(d, `${pose}.shade-${face}.png`);
+      return { rgba: new Uint8Array(raw.buffer, raw.byteOffset, raw.length), shade: existsSync(sf) ? await gray(sf, w, h) : null };
+    })();
+    p.catch(() => layers.delete(key));
+    layers.set(key, p);
+  }
+  return p;
+}
+
+/** a face layer over RGBA pixels (in place): the shade first (darkening the member's own skin as the item's shadow), then the item */
+export function p7LayFace(px: Uint8Array | Buffer, layer: P7FaceLayer): void {
+  const { rgba, shade } = layer;
+  for (let i = 0, n = rgba.length / 4; i < n; i++) {
+    const o = i * 4;
+    if (shade) {
+      const k = shade[i];
+      if (k !== 128) {
+        const f = k / 128;
+        px[o] = Math.min(255, Math.round(px[o] * f));
+        px[o + 1] = Math.min(255, Math.round(px[o + 1] * f));
+        px[o + 2] = Math.min(255, Math.round(px[o + 2] * f));
+      }
+    }
+    const a = rgba[o + 3];
+    if (!a) continue;
+    const t = a / 255;
+    px[o] = Math.round(px[o] * (1 - t) + rgba[o] * t);
+    px[o + 1] = Math.round(px[o + 1] * (1 - t) + rgba[o + 1] * t);
+    px[o + 2] = Math.round(px[o + 2] * (1 - t) + rgba[o + 2] * t);
+  }
+}

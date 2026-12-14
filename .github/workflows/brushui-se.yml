@@ -1,0 +1,53 @@
+name: Brush UI sound effects
+
+# Client 2026-12-14 (全惑星を本番レベルに): the brush UI kit's short effects (tap, confirm, cancel, swipe, appear, reward,
+# cut-in, transition, toast, error) — 3 takes each on ElevenLabs sound generation (scripts/brushui-se/run.mjs), uploaded
+# as one artifact to pick from and committed to design/quality/se-takes/ on the branch (the session cannot download
+# artifacts). Prints only status and credits, never a key. Well under ¥500.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/brushui-se.yml', 'scripts/brushui-se/run.mjs']
+
+concurrency:
+  group: brushui-se-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  takes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/brushui-se
+            design/quality
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the takes
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node scripts/brushui-se/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brushui-se
+          path: out/
+          retention-days: 14
+      - name: Keep the takes on the branch
+        if: always()
+        run: |
+          mkdir -p design/quality/se-takes
+          cp out/*.mp3 out/results.json design/quality/se-takes/ 2>/dev/null || true
+          git config user.name "brushui-se"
+          git config user.email "brushui-se@users.noreply.github.com"
+          git add design/quality/se-takes
+          git diff --cached --quiet && exit 0
+          git commit -m "Brush UI sound effects: the takes to pick from [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

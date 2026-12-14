@@ -2,11 +2,12 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'drizzle-orm';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { AC_PERSONA_KEY, COSMOS_AFTER_KEY, P7_KEY, acPersonaViewOf, p7RecordOf, type LookGachaCandidate } from '@obolo/shared';
+import { AC_PERSONA_KEY, COSMOS_AFTER_KEY, P7_KEY, P7_TYPES_KEY, acPersonaViewOf, p7RecordOf, type LookGachaCandidate } from '@obolo/shared';
 import type { AppConfig } from '../config';
 import { Database } from '../db/db';
 import { fakeFaces } from './p7/fake-faces';
 import { P7Pipeline } from './p7/pipeline';
+import { p7FaceLayerReady } from './p7/assets';
 import { Persona7Service } from './persona7.service';
 
 /**
@@ -146,4 +147,35 @@ describe.skipIf(!URL)('persona v7 jobs and QA on Postgres', () => {
     await expect(svc.pull(userId, 'https://api', await photo(), 'pretty')).rejects.toMatchObject({ status: 422, response: { error: { code: 'P7_NO_FACE' } } });
     noFace = false;
   });
+
+  it('the start look (client 2026-12-14): one picture on KIMORIN’s hood; the face item laid over from its layer (nothing painted); the types once unlocked', async () => {
+    const r2 = (await db.write.execute(
+      sql`INSERT INTO users (email, handle, display_name, onboarding_json) VALUES ('s@p7.test', 'p7_s', 'S', ${JSON.stringify({ [COSMOS_AFTER_KEY]: 'true' })}::jsonb) RETURNING id`,
+    )) as unknown as { rows: { id: string }[] };
+    const sid = r2.rows[0].id;
+    const row = async () => ((await db.write.execute(sql`SELECT onboarding_json AS j FROM users WHERE id = ${sid}`)) as unknown as { rows: { j: Record<string, unknown> }[] }).rows[0].j;
+    const u = { id: sid, email: 's@p7.test', onboardingJson: await row() };
+    expect(svc.startReady()).toBe(true);
+    expect(svc.typesOn(u)).toBe(false);
+    expect(svc.typesOn({ ...u, onboardingJson: { [P7_TYPES_KEY]: '1' } })).toBe(true);
+    const got: LookGachaCandidate[] = [];
+    const before = { ...calls };
+    const r = await svc.pull(sid, 'https://api', await photo(), undefined, (c) => got.push(c), true);
+    expect(r.candidates.map((c) => c.archetype)).toEqual(['kh']);
+    expect(got).toHaveLength(1);
+    expect(r.fresh).toBe(1);
+    // one head angle for the hood (stand and fly share it), one passing swap after the leak re-roll
+    expect(calls.heads - before.heads).toBe(1);
+    expect(calls.swaps - before.swaps).toBe(2);
+    // 決定 with a mask: laid over from the layer painted once on the body — no face item painted for the member
+    expect(p7FaceLayerReady('kh', 'stand', 'oni')).toBe(true);
+    const items0 = calls.items;
+    const w = await svc.wear(sid, 'https://api', { body: 'kh', accent: 'cobalt', face: 'oni', photo: await photo() });
+    expect(calls.items).toBe(items0);
+    expect(w.stand.url).toMatch(/^https:\/\/m\//);
+    expect(w.fly).not.toBeNull();
+    const rec = p7RecordOf((await row()) as Record<string, unknown>)!;
+    expect(rec.wear).toMatchObject({ body: 'kh', accent: 'cobalt', face: 'oni' });
+    expect(rec.faces ?? {}).toEqual({});
+  }, 240_000);
 });

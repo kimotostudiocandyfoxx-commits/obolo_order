@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { fakeFaces } from './fake-faces';
-import { p7Asset } from './assets';
+import { p7Asset, p7LayFace } from './assets';
 import { p7Compose } from './compose';
 import { alignFace, cosine, similarity, yawOf } from './faceid';
 import { close, components, dilate, ellipse, erode, gauss, kuwahara } from './ops';
@@ -89,4 +89,19 @@ describe('persona v7 composite on a real body (c03-f)', () => {
     const c = await p7Compose({ asset, swap: loud, faces: f.faces, photo: { feature: f.photo, skinL: null }, line: 0.48 });
     expect(c.qa.fails).toContain('leak');
   }, 30_000);
+  it('a face layer painted once on a body is laid over in code: its shadow darkens the skin around it, the item covers', () => {
+    // 3 pixels: untouched, in the item's shadow (×0.5), under the item (half opaque, white)
+    const px = new Uint8Array([100, 80, 60, 255, 100, 80, 60, 255, 100, 80, 60, 255]);
+    const rgba = new Uint8Array([0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 255, 128]);
+    const shade = new Uint8Array([128, 64, 128]);
+    p7LayFace(px, { rgba, shade });
+    expect([...px.slice(0, 3)]).toEqual([100, 80, 60]);
+    expect([...px.slice(4, 7)]).toEqual([50, 40, 30]);
+    expect(px[8]).toBeGreaterThan(170);
+    expect(px[8]).toBeLessThan(185);
+    // no shade picture: the item alone
+    const p2 = new Uint8Array([10, 10, 10, 255]);
+    p7LayFace(p2, { rgba: new Uint8Array([200, 0, 0, 255]), shade: null });
+    expect([...p2.slice(0, 3)]).toEqual([200, 0, 0]);
+  });
 });

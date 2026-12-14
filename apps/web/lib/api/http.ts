@@ -1020,6 +1020,9 @@ export class HttpApi implements Api {
   testerPersona7(on: boolean) {
     return this.req<Me>('POST', '/me/tester/persona7', { on });
   }
+  testerP7Types(on: boolean) {
+    return this.req<Me>('POST', '/me/tester/p7-types', { on });
+  }
   lookStepBase(mediaId: string) {
     return this.req<Awaited<ReturnType<Api['lookStepBase']>>>('POST', '/me/look/steps/base', { mediaId });
   }

@@ -4,10 +4,13 @@ import {
   P7_ACCENTS,
   P7_FACES,
   P7_SETS,
+  P7_START_FACES,
+  isP7Start,
   p7Accent,
   p7BackdropOf,
   p7Body,
   p7Face,
+  p7FaceLayerOf,
   p7PreviewOf,
   type LookGachaCandidate,
   type Me,
@@ -30,8 +33,13 @@ import type { StepLine } from './LookSteps';
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 /** the whole making's longest wait */
 const MAKE_MAX_MS = 240_000;
+/** the start look's usual making time (one painted head + one swap): its brush progress fills over this */
+const START_EXPECT_MS = 45_000;
 const LINES = {
   making: '筆が、あなたの姿を描いている……',
+  startMaking: '筆が、あなたの顔をフードの中に描いている……',
+  startReady: 'キモリンとおそろいのフード。色を選んでね',
+  hood: 'フードの色',
   pick: 'さあ、どの姿で生きる？',
   accent: '差し色を選ぼう',
   face: '顔をかくすものも、つけられるよ',
@@ -69,7 +77,29 @@ export function P7Studio({
   const [at, setAt] = useState(0);
   const [accent, setAccent] = useState<P7AccentId>('auto');
   const [face, setFace] = useState<string | null>(null);
+  /** client 2026-12-14: KIMORIN's hood first (one picture, straight to the colour); the 16 types only once unlocked */
+  const [start, setStart] = useState<boolean | null>(null);
+  const [t0, setT0] = useState(() => Date.now());
   const pullId = useRef(0);
+  useEffect(() => {
+    let live = true;
+    getApi()
+      .me()
+      .then((m) => live && setStart((cur) => cur ?? m.story?.['sys.p7types'] !== '1'))
+      .catch(() => live && setStart((cur) => cur ?? true));
+    return () => {
+      live = false;
+    };
+  }, []);
+  // the server has the last word: what it painted decides the screen
+  const seen = (c: LookGachaCandidate) => {
+    const s = isP7Start(c.archetype);
+    setStart(s);
+    if (s) {
+      setAt(0);
+      setView('dress');
+    }
+  };
 
   const pull = async (want?: P7Set) => {
     const me = ++pullId.current;
@@ -78,6 +108,7 @@ export function P7Studio({
     setCands([]);
     setMaking(true);
     setView('grid');
+    setT0(Date.now());
     let got = 0;
     const late = setTimeout(() => {
       if (!mine()) return;
@@ -89,10 +120,12 @@ export function P7Studio({
       const r = await getApi().lookGacha({ photo, via: 'camera', colour: colour as never, planet: planet as never, ...(want ? { set: want } : {}) }, (c) => {
         if (!mine()) return;
         got++;
+        seen(c);
         setCands((cs) => (cs.some((x) => x.id === c.id) ? cs : [...cs, c].sort((a, b) => (a.place ?? 0) - (b.place ?? 0))));
       });
       if (!mine()) return;
       if (r.set) setSet(r.set);
+      if (r.candidates[0]) seen(r.candidates[0]);
       setCands((cs) => [...cs, ...r.candidates.filter((c) => !cs.some((x) => x.id === c.id))].sort((a, b) => (a.place ?? 0) - (b.place ?? 0)));
       if (!r.candidates.length) setErr({ text: LINES.failed });
     } catch (e) {
@@ -131,14 +164,29 @@ export function P7Studio({
     }
   };
 
-  const line = err ? err.text : view === 'grid' ? (making ? LINES.making : LINES.pick) : view === 'pick' ? LINES.pick : view === 'saving' ? LINES.saving : LINES.accent;
+  const line = err
+    ? err.text
+    : start !== false && view === 'grid'
+      ? LINES.startMaking
+      : view === 'grid'
+        ? making
+          ? LINES.making
+          : LINES.pick
+        : view === 'pick'
+          ? LINES.pick
+          : view === 'saving'
+            ? LINES.saving
+            : start !== false
+              ? LINES.startReady
+              : LINES.accent;
+  const faces = start !== false ? P7_START_FACES : P7_FACES;
   return (
     <div className="absolute inset-0 z-[30] overflow-hidden bg-[#0b0a14] text-amber-50" data-testid="p7-studio" data-view={view} style={{ fontFamily: SERIF }}>
       <style>{P7_CSS}</style>
       <InkSky busy={making || view === 'saving'} />
       <Guide line={{ ...guide, text: line }} />
       {/* the set toggle: never a gender, switchable at any time */}
-      {(view === 'grid' || view === 'pick') && (
+      {start === false && (view === 'grid' || view === 'pick') && (
         <div className="absolute inset-x-0 top-[9.6rem] z-20 flex justify-center" data-testid="p7-sets">
           <div className="flex rounded-full border border-amber-200/40 bg-black/50 p-1 backdrop-blur-sm">
             {P7_SETS.map((s) => (
@@ -155,7 +203,10 @@ export function P7Studio({
           </div>
         </div>
       )}
-      {view === 'grid' && (
+      {view === 'grid' && start !== false && (
+        <StartMaking t0={t0} busy={making} err={err} onRetake={onRetake} onAgain={() => void pull()} />
+      )}
+      {view === 'grid' && start === false && (
         <div className="absolute inset-x-0 bottom-0 top-[13rem] z-10 overflow-y-auto px-3 pb-8">
           <div className="mx-auto grid max-w-md grid-cols-4 gap-2" data-testid="p7-grid">
             {Array.from({ length: 8 }, (_, i) => {
@@ -204,7 +255,7 @@ export function P7Studio({
               </div>
             </div>
           </div>
-          <p className="mt-2 text-[12px] tracking-widest text-amber-50/80">差し色</p>
+          <p className="mt-2 text-[12px] tracking-widest text-amber-50/80">{start !== false ? LINES.hood : '差し色'}</p>
           <div className="mt-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-1" data-testid="p7-accents">
             {P7_ACCENTS.map((a) => (
               <button key={a.id} type="button" disabled={view === 'saving'} aria-label={a.ja} data-testid={`p7-accent-${a.id}`} onClick={() => setAccent(a.id)} className={`flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full border-2 px-1 text-[10px] ${accent === a.id ? 'border-amber-100' : 'border-transparent'}`}>
@@ -214,7 +265,7 @@ export function P7Studio({
           </div>
           <p className="mt-2 text-[12px] tracking-widest text-amber-50/80">{LINES.face}</p>
           <div className="mt-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-1" data-testid="p7-faces">
-            {[null, ...P7_FACES].map((f) => (
+            {[null, ...faces].map((f) => (
               <button
                 key={f?.id ?? 'none'}
                 type="button"
@@ -231,7 +282,7 @@ export function P7Studio({
             <Btn gold onClick={() => void decide()} disabled={view === 'saving'} testId="p7-decide">
               {view === 'saving' ? '仕上げている……' : '決定'}
             </Btn>
-            {view === 'dress' && <Btn onClick={() => setView('pick')}>姿を選びなおす</Btn>}
+            {view === 'dress' && start === false && <Btn onClick={() => setView('pick')}>姿を選びなおす</Btn>}
           </div>
         </div>
       )}
@@ -255,6 +306,19 @@ export function Persona({ c, small, accent, face }: { c: LookGachaCandidate; sma
       live = false;
     };
   }, [face, prev.meta]);
+  const [layer, setLayer] = useState<string | null>(null);
+  useEffect(() => {
+    setLayer(null);
+    if (!face) return;
+    let live = true;
+    const url = p7FaceLayerOf(c.archetype, face);
+    const im = new Image();
+    im.onload = () => live && setLayer(url);
+    im.src = url;
+    return () => {
+      live = false;
+    };
+  }, [face, c.archetype]);
   const mask: CSSProperties = { WebkitMaskImage: `url(${prev.accent})`, maskImage: `url(${prev.accent})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', mixBlendMode: 'color', background: a.hex };
   const f = p7Face(face);
   return (
@@ -264,9 +328,18 @@ export function Persona({ c, small, accent, face }: { c: LookGachaCandidate; sma
       <div className="absolute inset-0" style={{ isolation: 'isolate' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={c.url} alt={p7Body(c.archetype)?.ja ?? ''} className="absolute inset-0 h-full w-full object-contain" />
+        {/* the face item painted once on this body: its shadow on the skin, then the item (the server lays the very same) */}
+        {layer && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={layer.replace(/\.webp$/, '.shade.webp')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain" style={{ mixBlendMode: 'multiply' }} onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={layer} alt="" aria-hidden data-testid="p7-face-layer" className="p7-face-in absolute inset-0 h-full w-full object-contain" />
+          </>
+        )}
         {a.id !== 'auto' && <span aria-hidden data-testid="p7-accent-layer" className="absolute inset-0" style={mask} />}
       </div>
-      {f && meta && <FaceShape f={f} meta={meta} />}
+      {f && meta && !layer && <FaceShape f={f} meta={meta} />}
     </div>
   );
 }
@@ -299,6 +372,60 @@ export function FaceShape({ f, meta }: { f: P7Face; meta: Meta }) {
         )}
       </g>
     </svg>
+  );
+}
+
+/**
+ * The start look's making (one painted head + one swap, about 45 s): KIMORIN's hood waits on its place as an
+ * underpainting (blurred, muted) that sharpens and warms with the usual time (never quite finished before the picture
+ * lands) while brush passes sweep over it, so the wait reads as painting, not loading.
+ */
+function StartMaking({ t0, busy, err, onRetake, onAgain }: { t0: number; busy: boolean; err: { text: string; retake?: boolean } | null; onRetake: () => void; onAgain: () => void }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!busy) return;
+    const id = setInterval(() => setNow(Date.now()), 400);
+    return () => clearInterval(id);
+  }, [busy]);
+  // eased so it slows near the end and never reaches the last stroke on its own
+  const k = Math.min(0.94, 1 - Math.exp(-((now - t0) / START_EXPECT_MS) * 2.2));
+  const N = 14;
+  return (
+    <div className="absolute inset-x-0 bottom-0 top-[11rem] z-10 flex flex-col items-center px-4 pb-8" data-testid="p7-start-making">
+      <div className="relative min-h-0 w-full max-w-sm flex-1">
+        <div className="absolute inset-0 flex items-center justify-center">
+          <div className="relative aspect-[2/3] h-full max-w-full overflow-hidden rounded-2xl border border-amber-200/25 bg-black/30">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={p7BackdropOf('kh')} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/look/p7/start/kh-wait.webp"
+              alt=""
+              className="absolute inset-0 h-full w-full object-contain transition-[filter] duration-700"
+              style={{ filter: `blur(${((1 - k) * 7).toFixed(1)}px) saturate(${(0.35 + 0.65 * k).toFixed(2)}) brightness(${(0.7 + 0.3 * k).toFixed(2)})` }}
+            />
+            {/* brush passes sweeping over it while it paints */}
+            {busy &&
+              Array.from({ length: N }, (_, i) => (
+                <span
+                  key={i}
+                  aria-hidden
+                  className="p7-dab absolute"
+                  style={{ left: `${4 + ((i * 37) % 62)}%`, top: `${8 + ((i * 53) % 76)}%`, rotate: `${-24 + ((i * 41) % 48)}deg`, animationDelay: `${(i * 0.83) % 7}s` }}
+                />
+              ))}
+          </div>
+        </div>
+      </div>
+      <div className="mt-4 h-[3px] w-48 overflow-hidden rounded-full bg-amber-100/15" aria-hidden>
+        <div className="h-full rounded-full bg-amber-200/80 transition-[width] duration-500" style={{ width: `${Math.round(k * 100)}%` }} />
+      </div>
+      {err && (
+        <div className="mt-4 flex w-full max-w-sm flex-col gap-2">
+          {err.retake ? <Btn gold onClick={onRetake}>撮りなおす</Btn> : <Btn gold onClick={onAgain}>もう一度</Btn>}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -351,5 +478,9 @@ const P7_CSS = `
 .p7-land{animation:p7land .7s ease-out both}
 @keyframes p7land{0%{opacity:0;filter:blur(8px) brightness(1.8)}100%{opacity:1;filter:none}}
 .p7-saving{animation:p7glow 1.6s ease-in-out infinite}
+.p7-wait{filter:saturate(.75) brightness(.92)}
+.p7-dab{width:40%;height:9%;border-radius:46% 54% 40% 60%/62% 38% 62% 38%;background:linear-gradient(100deg,rgba(30,20,52,0) 0%,rgba(46,30,80,.42) 22%,rgba(120,84,56,.32) 70%,rgba(30,20,52,0) 100%);opacity:0;transform-origin:left center;animation:p7dab 7s ease-in-out infinite;pointer-events:none}
+@keyframes p7dab{0%{opacity:0;transform:scaleX(.1)}12%{opacity:.8}30%{opacity:.6;transform:scaleX(1)}55%,100%{opacity:0;transform:scaleX(1.05)}}
+.p7-face-in{animation:p7land .45s ease-out both}
 @keyframes p7glow{0%,100%{box-shadow:0 0 10px rgba(255,210,140,.3)}50%{box-shadow:0 0 40px rgba(255,210,140,.8)}}
 `;

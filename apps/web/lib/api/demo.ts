@@ -225,7 +225,7 @@ import { chatStyleDefaultHere } from '@/lib/talk/chatStyle';
 import { findOrderPass, VIDEO_DEFAULTS, type MvProjectView, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import { POUCH_WORDS, WORK_PRICE_JPY } from '@obolo/shared';
-import { p7Accent, p7BodiesOf, p7DefaultSet, p7Recolour, p7PreviewOf, P7_SWITCH_KEY, isCosmosAfter, type P7Set, type P7WearBody, type P7WearResult } from '@obolo/shared';
+import { p7Accent, p7BodiesOf, p7DefaultSet, p7FaceLayerOf, p7Recolour, p7PreviewOf, p7TypesOn, P7_START_BODY, P7_SWITCH_KEY, isCosmosAfter, type P7Set, type P7WearBody, type P7WearResult } from '@obolo/shared';
 import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
 import { afterLearning, canLearnHalf, halfState } from '@obolo/shared';
 import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
@@ -2378,6 +2378,9 @@ export class DemoApi implements Api {
   async testerPersona7(_on: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
+  async testerP7Types(_on: boolean): Promise<Me> {
+    throw new ApiError(403, 'NOT_TESTER', 'Testers only');
+  }
   async testerAcPersona(_on: boolean, _again?: boolean): Promise<Me> {
     throw new ApiError(403, 'NOT_TESTER', 'Testers only');
   }
@@ -3511,6 +3514,17 @@ export class DemoApi implements Api {
    */
   private async lookGachaP7(body: Parameters<Api['lookGacha']>[0], onLook?: Parameters<Api['lookGacha']>[1]): Promise<LookGachaResult> {
     const set: P7Set = (body.set as P7Set | undefined) ?? p7DefaultSet('fem');
+    // client 2026-12-14: KIMORIN's hood first (one picture, the lab's synthetic person), the 16 types once unlocked;
+    // `?p7Wait=<seconds>` holds it back to see the making screen
+    if (!p7TypesOn(this.s.users[this.uid()]?.story) && (await fetch(`/look/p7/demo/${P7_START_BODY.id}.webp`, { method: 'HEAD' }).then((r) => r.ok, () => false))) {
+      const c = { id: uid(), url: `/look/p7/demo/${P7_START_BODY.id}.webp`, archetype: P7_START_BODY.id, place: 0 };
+      const q = typeof location !== 'undefined' ? Number(new URLSearchParams(location.search).get('p7Wait')) : 0;
+      await new Promise((ok) => setTimeout(ok, (q > 0 ? q : 6) * 1000));
+      onLook?.(c);
+      this.lookCache = [...this.lookCache, c];
+      this.saveRound('self', { ...EMPTY_LOOK_STEPS });
+      return { candidates: [c], pulls: 1, gen: 'p7', set };
+    }
     const order = [2, 0, 5, 1, 7, 3, 6, 4];
     const bodies = p7BodiesOf(set);
     // a persona the lab's gate left out is left out here too (as in a real pull)
@@ -3535,6 +3549,9 @@ export class DemoApi implements Api {
         i.src = src;
       });
       const [img, mask] = await Promise.all([load(c.url), load(p7PreviewOf(c.archetype ?? "").accent)]);
+      // a face item painted once on the body: laid over (its shadow multiplied, then the item) as the server does
+      const layer = body.face ? await load(p7FaceLayerOf(c.archetype ?? '', body.face)).catch(() => null) : null;
+      const shade = layer && body.face ? await load(p7FaceLayerOf(c.archetype ?? '', body.face).replace(/\.webp$/, '.shade.webp')).catch(() => null) : null;
       const cv = document.createElement('canvas');
       cv.width = mask.width;
       cv.height = mask.height;
@@ -3545,6 +3562,14 @@ export class DemoApi implements Api {
       for (let i = 0; i < a.length; i++) a[i] = m[i * 4 + 3];
       g.clearRect(0, 0, cv.width, cv.height);
       g.drawImage(img, 0, 0, cv.width, cv.height);
+      if (shade) {
+        g.globalCompositeOperation = 'multiply';
+        g.drawImage(shade, 0, 0, cv.width, cv.height);
+        g.globalCompositeOperation = 'destination-in';
+        g.drawImage(img, 0, 0, cv.width, cv.height);
+        g.globalCompositeOperation = 'source-over';
+      }
+      if (layer) g.drawImage(layer, 0, 0, cv.width, cv.height);
       const px = g.getImageData(0, 0, cv.width, cv.height);
       p7Recolour(px.data, a, p7Accent(body.accent));
       g.putImageData(px, 0, 0);
