@@ -123,7 +123,10 @@ def measure(rgb: np.ndarray, alpha: np.ndarray | None = None, eye_tol: float = 0
             raise ValueError(f'landmarks disagree (mouth {d:.3f}, eyes {e:.3f} of the face width)')
     # skin: cheeks; lips: the lip body; lash: the darkest of the upper lid line
     skin = np.median(sample(rgb, P[[50, 280, 101, 330, 205, 425]], 3), 0)
-    lid_skin = np.median(sample(rgb, (P[R_EYE_UP] * 0.6 + P[R_BROW_LO + [55] * 4] * 0.4)[:5].tolist() + (P[L_EYE_UP] * 0.6 + P[L_BROW_LO + [285] * 4] * 0.4)[:5].tolist(), 1), 0)
+    # the lid's skin: just above each upper lid (a tenth of the way to the brow) — the brow's dark hairs stay out
+    up_r, up_l = P[R_EYE_UP[2:7]], P[L_EYE_UP[2:7]]
+    lid_pts = (up_r - [0, fw * 0.035]).tolist() + (up_l - [0, fw * 0.035]).tolist()
+    lid_skin = skin * 0.96  # the lid is the face's own skin (sampled lids pick up lashes and creases: a brown flat lid)
     lips = np.median(sample(rgb, P[[0, 17, 37, 267, 84, 314]], 1), 0)
     lash = np.percentile(sample(rgb, P[R_EYE_UP[2:7] + L_EYE_UP[2:7]], 1), 10, axis=0)
     mouthline = np.percentile(sample(rgb, P[LIP_IN_UP[2:-2]], 1), 15, axis=0)
@@ -146,17 +149,17 @@ VISEMES = {
     # name: (open of the face height, corner pull (+ out / − in) of the mouth width, corner lift of the face height, upper-lip share, teeth, tongue)
     'rest': (0.0, 0.0, 0.0, 0.0, 0, 0),
     'm': (0.0, -0.03, 0.0, 0.0, 0, 0),      # m/b/p: lips pressed (a slightly fuller, darker line)
-    'i': (0.022, 0.07, 0.004, 0.3, 1, 0),
-    'e': (0.036, 0.04, 0.002, 0.3, 1, 0),
-    'a': (0.070, 0.0, 0.0, 0.3, 1, 1),
-    'o': (0.058, -0.22, 0.0, 0.35, 0, 1),
-    'u': (0.030, -0.30, 0.0, 0.35, 0, 0),
-    'wide': (0.030, 0.12, 0.012, 0.3, 1, 0),
+    'i': (0.032, 0.07, 0.004, 0.3, 1, 0),
+    'e': (0.052, 0.04, 0.002, 0.3, 1, 0),
+    'a': (0.100, 0.0, 0.0, 0.3, 1, 1),
+    'o': (0.082, -0.20, 0.0, 0.35, 0, 1),
+    'u': (0.042, -0.28, 0.0, 0.35, 0, 0),
+    'wide': (0.040, 0.12, 0.012, 0.3, 1, 0),
 }
 EXPRESSIONS = {
     # mouth (open, pull, lift, upper share, teeth, tongue), eyes: ('open' | 'happy' | 'sad' | 'wide')
     'smile': ((0.0, 0.08, 0.016, 0.0, 0, 0), 'happy'),
-    'surprise': ((0.064, -0.20, 0.0, 0.35, 0, 1), 'wide'),
+    'surprise': ((0.090, -0.20, 0.0, 0.35, 0, 1), 'wide'),
     'sad': ((0.0, -0.04, -0.012, 0.0, 0, 0), 'sad'),
 }
 BLINK = [0.34, 0.67, 1.0]
@@ -280,7 +283,8 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
             mm = Image.new('L', (W, H), 0)
             ImageDraw.Draw(mm).polygon(hole, fill=255)
             mm = _soft(mm, max(0.8, g['fw'] * 0.006))
-            inner = np.array(col['line'], np.float32) * 0.45 + np.array([40, 8, 10], np.float32) * 0.55
+            # the mouth's inside: a deep warm red-brown from the lips' own colour, darker at the back
+            inner = np.array(col['lips'], np.float32) * 0.22 + np.array([70, 12, 18], np.float32) * 0.78
             layer = np.zeros_like(img, np.float32) + inner
             ys = np.array([p[1] for p in hole])
             top, bot = ys.min(), ys.max()

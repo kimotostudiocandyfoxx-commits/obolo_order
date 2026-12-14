@@ -45,13 +45,19 @@ declare global { interface Window { __rig?: unknown; __cmd?: (c: { clip?: Clip; 
   let fixedT: number | null = q.get('t') != null ? Number(q.get('t')) : null;
   const t0 = performance.now();
   window.__cmd = (c) => {
-    if (c.clip) st.clip = c.clip;
+    if (c.clip) {
+      st.clip = c.clip;
+      const pv = ({ fly: 'fly', wave: 'wave', point: 'reach' } as Record<string, string>)[c.clip];
+      const to = pv && def.views[pv] ? pv : ['fly', 'wave', 'reach'].includes(st.view) ? 'front' : '';
+      if (to && to !== st.view) { st.from = { view: st.view, t0: st.t, dir: 1 }; st.view = to; }
+    }
     if (c.view && c.view !== st.view) { st.from = { view: st.view, t0: st.t, dir: 1 }; st.view = c.view; }
     if (c.say != null) st.line = { tr: track(LINES[c.say].text, LINES[c.say].dur, { seed: c.say + 1 }), t0: st.t };
     if (c.expr !== undefined) st.expr = (c.expr || undefined) as Figure['expr'];
     if (c.t != null) fixedT = c.t;
   };
   if (q.get('say')) window.__cmd({ say: Number(q.get('say')) });
+  if (q.get('clip')) { const c = q.get('clip') as Clip; st.clip = 'idle'; window.__cmd({ clip: c }); st.from = undefined; }
   const loop = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight;
     if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
@@ -65,8 +71,16 @@ declare global { interface Window { __rig?: unknown; __cmd?: (c: { clip?: Clip; 
     if (ln && lt > ln.tr.dur + 0.6) st.line = undefined;
     const speech = ln ? mouthAt(ln.tr, lt) : undefined;
     const nod = ln ? nodAt(ln.tr, lt) : 0;
-    const fh = zoom ? h * 2.4 : Math.min(h * 0.8, w * 1.6);
-    const fy = zoom ? h * 2.05 : h * 0.93;
+    // zoom: the front face window ~55 % of the width, its centre at 45 % of the height
+    const fv = def.views.front;
+    const fb = fv.parts.find((p) => p.id === 'face');
+    let fh = Math.min(h * 0.8, w * 1.6);
+    let fy = h * 0.93;
+    if (zoom && fb) {
+      const s = (w * 0.55) / fb.w;
+      fh = def.height * s;
+      fy = h * 0.45 + (fv.ground - (fb.y + fb.h / 2)) * s;
+    }
     const n = Number(q.get('n') || 1);
     const figs: Figure[] = [];
     if (n === 1) figs.push({ view: vw, clip: st.clip, x: w / 2, y: fy, height: fh, ink: false, from: st.from, seed: 1, speech, nod, expr: st.expr, robe: ROBE_COLOURS[q.get('robe') || 'red'] ?? undefined });

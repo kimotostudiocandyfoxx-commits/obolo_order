@@ -329,7 +329,7 @@ def main():
             if nm.startswith('walk') or nm in ('wave', 'reach'):
                 k = fh / max(1, fig.shape[0])  # standing figures: the master's height
             else:
-                k = fh * (0.92 if nm == 'fly' else 0.78 if nm == 'sit' else 1.0) / max(1, fig.shape[0])
+                k = fh * (0.6 if nm == 'fly' else 0.78 if nm == 'sit' else 1.0) / max(1, fig.shape[0])
             big = cv2.resize(fig, None, fx=k, fy=k, interpolation=cv2.INTER_LANCZOS4)
             Hh, Ww = big.shape[:2]
             pad = 40

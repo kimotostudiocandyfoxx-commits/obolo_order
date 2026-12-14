@@ -122,8 +122,9 @@ def states_atlas(rgb, g, vbox):
             if d.max() < 10:
                 continue
             # alpha: where the state differs from the painted face, feathered (so a crop never shows a hard box)
-            a = np.clip(d / 24.0, 0, 1).astype(np.float32)
-            a = cv2.GaussianBlur(cv2.dilate(a, np.ones((5, 5), np.uint8)), (0, 0), 1.5)
+            # full cover where the state changed anything (a partial alpha greys the dark mouth over the pink lips)
+            a = (d > 6).astype(np.float32)
+            a = cv2.GaussianBlur(cv2.dilate(a, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
             crop = np.dstack([img[b[1]:b[3], b[0]:b[2]], (np.clip(a, 0, 1) * 255).astype(np.uint8)])
             atlas[cy + oy:cy + oy + crop.shape[0], cx:cx + crop.shape[1]] = crop
             cell[key] = [cx, cy + oy]
