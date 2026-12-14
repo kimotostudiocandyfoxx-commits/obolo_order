@@ -39,12 +39,14 @@ jobs:
           cd scripts/voicebank && node words.mjs
           mkdir -p ../../design/style-ac/voice/bank-src/words && cp out-words/* ../../design/style-ac/voice/bank-src/words/
       - name: Stock voices, once (designed voices and their bank takes)
-        if: ${{ hashFiles('design/style-ac/voice/stock-src/stock.json') == '' }}
+        if: ${{ hashFiles('design/style-ac/voice/stock-src/stock.json') == '' || contains(github.event.head_commit.message, '[stock-more]') }}
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           MAX_CREDITS: '7000'
         run: |
-          cd scripts/voicebank && node stock.mjs
+          cd scripts/voicebank
+          if [ -f ../../design/style-ac/voice/stock-src/stock.json ]; then export PREV_STOCK=../../design/style-ac/voice/stock-src/stock.json; fi
+          node stock.mjs
           mkdir -p ../../design/style-ac/voice/stock-src && cp out-stock/* ../../design/style-ac/voice/stock-src/
       - name: Hear the clips
         if: ${{ hashFiles('design/style-ac/voice/intel/clips/*.mp3') != '' }}

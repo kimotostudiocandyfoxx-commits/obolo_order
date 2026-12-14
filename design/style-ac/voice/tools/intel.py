@@ -16,11 +16,11 @@ import json, os, subprocess, sys
 import numpy as np
 from scipy.signal import lfilter, fftconvolve
 
-SRC, OUT = sys.argv[1], sys.argv[2]
+SRC = sys.argv[1] if len(sys.argv) > 2 and __name__ == '__main__' else os.environ.get('BANK_SRC', '')
+OUT = sys.argv[2] if len(sys.argv) > 2 and __name__ == '__main__' else os.environ.get('BANK_OUT', '/tmp')
 SR = 24000
 KEY_ST = 1.5
 SMALL = 'ゃゅょぁぃぅぇぉ'
-os.makedirs(f'{OUT}/clips', exist_ok=True)
 rng = np.random.default_rng(7)
 
 
@@ -108,10 +108,19 @@ class Take:
         self.vm = [s + 0.62 * (e - s) for _, s, e, _ in self.ms]
 
 
-def build(vid):
-    meta = json.load(open(f'{SRC}/bank-src.json'))
-    v = next(v for v in meta['voices'] if v['id'] == vid)
-    takes = [Take(f"{SRC}/{t['file']}", t['text'], t['alignment']) for t in v['frames'] + v['carriers']]
+def build(vid, src=None):
+    src = src or SRC
+    if os.path.exists(f'{src}/stock.json'):
+        # a stock voice (scripts/voicebank/stock.mjs): carriers, frames and word lines in one place
+        v = next(v for v in json.load(open(f'{src}/stock.json'))['voices'] if v['id'] == vid)
+        takes = [Take(f"{src}/{t['file']}", t['text'], t['alignment']) for t in v['frames'] + v['carriers']]
+        wtakes = [(f"{src}/{t['file']}", t) for t in v['words']]
+    else:
+        v = next(v for v in json.load(open(f'{src}/bank-src.json'))['voices'] if v['id'] == vid)
+        takes = [Take(f"{src}/{t['file']}", t['text'], t['alignment']) for t in v['frames'] + v['carriers']]
+        wp = f'{src}/words/words.json'
+        wv = next((w for w in json.load(open(wp))['voices'] if w['id'] == vid), None) if os.path.exists(wp) else None
+        wtakes = [(f"{src}/words/{t['file']}", t) for t in (wv or {}).get('takes', [])]
     plain, vcv, tails = {}, {}, {}
     for tk in takes:
         x = tk.x
@@ -137,12 +146,9 @@ def build(vid):
                 if (b3 - a3) / SR >= 0.03:
                     tails.setdefault(vowel(m), []).append(x[a3:min(len(x), b3)])
     words = {}
-    wp = f'{SRC}/words/words.json'
-    if os.path.exists(wp):
-        wm = json.load(open(wp))
-        wv = next((w for w in wm['voices'] if w['id'] == vid), None)
-        for t in (wv or {}).get('takes', []):
-            tk = Take(f"{SRC}/words/{t['file']}", t['text'], t['alignment'])
+    if True:
+        for path, t in wtakes:
+            tk = Take(path, t['text'], t['alignment'])
             # words are separated by 、 → each run between pauses is one word
             runs, cur = [], []
             for j, row in enumerate(tk.ms):
@@ -453,14 +459,14 @@ def variant(bank, text, kana, v):
     if v == 'cur':
         y, fx = cur(bank, kana)
         return y, fx, []
-    hl = accent_hl(text) if v in ('v3', 'v5') else None
+    hl = accent_hl(text) if v in ('v3', 'v5') else None  # v6: v5 without the accent shaping
     if hl is not None:
         n = len([t for t in tokens(kana) if t[0] != 'pause'])
         if len(hl) != n:
             hl = None
-    use_vcv = v in ('v1', 'v5')
-    use_words = v in ('v2', 'v5')
-    keep = v in ('v4', 'v5')
+    use_vcv = v in ('v1', 'v5', 'v6')
+    use_words = v in ('v2', 'v5', 'v6')
+    keep = v in ('v4', 'v5', 'v6')
     segs, nm = build_segments(bank, kana, use_vcv, use_words, hl, keep)
     y, joins = assemble(segs, nm, hl, keep)
     fx = {'wet': 0.03, 'formant': 0.8, 'ratio': 2, 'tempo': 1.05} if keep else {'wet': 0.1, 'formant': 2.5, 'ratio': 4, 'tempo': 1.0}
@@ -479,37 +485,44 @@ def finish(y, fx, path):
     return load(path)
 
 
-LINES = json.load(open(f'{SRC}/bank-src.json'))['lines']
-# held-out lines (words the word list does not hold, kanji, longer): INTEL_LINES=held
-if os.environ.get('INTEL_LINES') == 'held':
-    LINES = [{'id': 'h1', 'text': 'あしたの放課後、図書館で待ち合わせしよう。'}, {'id': 'h2', 'text': '新しいスニーカーを買ったんだけど、色が派手すぎたかも。'},
-             {'id': 'h3', 'text': '駅前のパン屋さん、めっちゃおいしかった！'}, {'id': 'h4', 'text': '宿題終わった？数学の問題むずかしくない？'},
-             {'id': 'h5', 'text': '週末は雨みたいだから、映画でも見に行かない？'}]
-VARS = ['cur', 'v1', 'v2', 'v3', 'v4', 'v5']
-report = {'key': KEY_ST, 'lines': {}, 'joins': {}, 'rate': {}}
-for vid in ('kimorin', 'bati'):
-    bank = build(vid)
-    print(vid, 'f0', round(bank['f0']), 'plain', len(bank['plain']), 'vcv', len(bank['vcv']), 'words', len(bank['words']))
-    listen = []
-    gap = np.zeros(int(0.6 * SR), np.float32)
-    for ln in LINES:
-        kana = reading(ln['text'])
-        report['lines'][ln['id']] = {'text': ln['text'], 'kana': kana}
-        for v in VARS:
-            y, fx, joins = variant(bank, ln['text'], kana, v)
-            path = f"{OUT}/clips/{vid}-{ln['id']}-{v}.mp3"
-            z = finish(y, fx, path)
-            listen += [z, gap]
-            report['joins'].setdefault(v, []).extend(joins)
-            nm = len([t for t in tokens(kana) if t[0] != 'pause'])
-            report['rate'].setdefault(v, []).append(nm / (len(z) / SR))
-        listen.append(np.zeros(int(0.8 * SR), np.float32))
-    allz = np.concatenate(listen)
-    raw = f'{OUT}/listen-{vid}{os.environ.get('INTEL_SUFFIX', '')}.f32'
-    allz.tofile(raw)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '64k', f"{OUT}/listen-{vid}{os.environ.get('INTEL_SUFFIX', '')}.mp3"], check=True)
-    os.remove(raw)
-report['joins'] = {k: {'n': len(v), 'meanLevelJump': round(float(np.mean(v)), 4) if v else None} for k, v in report['joins'].items()}
-report['rate'] = {k: round(float(np.mean(v)), 2) for k, v in report['rate'].items()}
-json.dump(report, open(f"{OUT}/joins{os.environ.get('INTEL_SUFFIX', '')}.json", 'w'), ensure_ascii=False, indent=1)
-print(json.dumps(report['rate']), json.dumps(report['joins']))
+def main():
+    os.makedirs(f'{OUT}/clips', exist_ok=True)
+    global LINES
+    LINES = json.load(open(f'{SRC}/bank-src.json'))['lines']
+    # held-out lines (words the word list does not hold, kanji, longer): INTEL_LINES=held
+    if os.environ.get('INTEL_LINES') == 'held':
+        LINES = [{'id': 'h1', 'text': 'あしたの放課後、図書館で待ち合わせしよう。'}, {'id': 'h2', 'text': '新しいスニーカーを買ったんだけど、色が派手すぎたかも。'},
+                 {'id': 'h3', 'text': '駅前のパン屋さん、めっちゃおいしかった！'}, {'id': 'h4', 'text': '宿題終わった？数学の問題むずかしくない？'},
+                 {'id': 'h5', 'text': '週末は雨みたいだから、映画でも見に行かない？'}]
+    VARS = os.environ.get('INTEL_VARS', 'cur,v1,v2,v3,v4,v5').split(',')
+    report = {'key': KEY_ST, 'lines': {}, 'joins': {}, 'rate': {}}
+    for vid in ('kimorin', 'bati'):
+        bank = build(vid)
+        print(vid, 'f0', round(bank['f0']), 'plain', len(bank['plain']), 'vcv', len(bank['vcv']), 'words', len(bank['words']))
+        listen = []
+        gap = np.zeros(int(0.6 * SR), np.float32)
+        for ln in LINES:
+            kana = reading(ln['text'])
+            report['lines'][ln['id']] = {'text': ln['text'], 'kana': kana}
+            for v in VARS:
+                y, fx, joins = variant(bank, ln['text'], kana, v)
+                path = f"{OUT}/clips/{vid}-{ln['id']}-{v}.mp3"
+                z = finish(y, fx, path)
+                listen += [z, gap]
+                report['joins'].setdefault(v, []).extend(joins)
+                nm = len([t for t in tokens(kana) if t[0] != 'pause'])
+                report['rate'].setdefault(v, []).append(nm / (len(z) / SR))
+            listen.append(np.zeros(int(0.8 * SR), np.float32))
+        allz = np.concatenate(listen)
+        raw = f'{OUT}/listen-{vid}{os.environ.get('INTEL_SUFFIX', '')}.f32'
+        allz.tofile(raw)
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '64k', f"{OUT}/listen-{vid}{os.environ.get('INTEL_SUFFIX', '')}.mp3"], check=True)
+        os.remove(raw)
+    report['joins'] = {k: {'n': len(v), 'meanLevelJump': round(float(np.mean(v)), 4) if v else None} for k, v in report['joins'].items()}
+    report['rate'] = {k: round(float(np.mean(v)), 2) for k, v in report['rate'].items()}
+    json.dump(report, open(f"{OUT}/joins{os.environ.get('INTEL_SUFFIX', '')}.json", 'w'), ensure_ascii=False, indent=1)
+    print(json.dumps(report['rate']), json.dumps(report['joins']))
+
+
+if __name__ == '__main__':
+    main()
