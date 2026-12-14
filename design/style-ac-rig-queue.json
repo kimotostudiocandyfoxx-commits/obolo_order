@@ -1,5 +1,5 @@
 {
- "note": "依頼主 2026-12-14：似せ方（①そっくり ②似顔絵デフォルメ ③しっかりデフォルメ ④キャラ化）×頭身の見比べ、フードの動物の耳（4種）。見本の人（実在しない人）3人",
+ "note": "依頼主 2026-12-14：似せ方（①そっくり ②似顔絵デフォルメ ③しっかりデフォルメ ④キャラ化）×頭身の見比べ、フードの動物の耳（4種）。見本の人（実在しない人）3人／2回目：小さな紋章（耳の代わりの目印）と、体型C（約6.75頭身）の正面の描き直し（比較用・動かさない）",
  "dir": "../../../design/style-ac/rig/art",
  "always": "",
  "maxYen": 200,
@@ -322,6 +322,44 @@
    ],
    "mask": "design/style-ac/rig/src/likeness/ears-mask.png",
    "prompt": "Edit only the masked area of the picture: add two small round bear ears with cream inner lining on top of the deep-red velvet hood, as part of the hood itself (made of the same deep-red velvet on the outside, edged at the base by the hood's cream-white woven trim where they join), one ear on each side of the top of the hood, symmetric, standing up from the hood. Everything outside the mask stays exactly the same; the space around the ears stays transparent. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
+  },
+  {
+   "id": "likeness/emblem-moon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/src/likeness/ears-src.png"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/emblem-mask.png",
+   "prompt": "Edit only the masked area: on the side of the deep-red velvet hood, add one small round embroidered badge sewn onto the velvet: a cream-white crescent moon with one small gold star beside it, on a dark navy round patch with a thin gold stitched rim, following the hood's curve and lighting. Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the hood: visible brush strokes, simplified bold shapes, warm golden key light from the upper left, cool blue-violet shadows."
+  },
+  {
+   "id": "likeness/body-c-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/views/a-front.png",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "Repaint the first picture as the SAME hooded character with the SAME costume (the deep-red velvet robe with wide bell sleeves, the deep rounded hood, the cream-white woven diamond trim, the round blue gem brooch with two blue tassels, the dark charcoal inner robe, dark trousers, dark boots), the same front view, the same neutral standing pose with the arms slightly away from the body and open empty hands, but with DIFFERENT PROPORTIONS: a slender young teenager about SIX AND THREE-QUARTER heads tall: a slightly smaller head than the first picture (still a little larger than a real person's, with slightly large eyes), narrow modest shoulders about one and a half head-widths across, a slim torso about two heads from shoulder to hip, long slender legs about three and a half heads including the feet, slim arms reaching to mid-thigh, small hands. Calm neutral young face inside the hood, no hair showing. Painted in the painterly animated feature-film touch of the second picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, only the character, no floor or shadow."
   }
  ]
 }
