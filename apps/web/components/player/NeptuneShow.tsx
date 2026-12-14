@@ -65,6 +65,7 @@ import { sfxGain } from '@/lib/sfxVolume';
 import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { GameDemo } from './GameDemo';
+import { FitText } from './controls/FitText';
 import { CoverCard } from './NeptuneArcade';
 import { Place, placeGame } from './Place';
 import { loadDecoded } from './RaceView';
@@ -72,6 +73,9 @@ import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
 import { EmptyState } from './stage/EmptyState';
+import { BrushUi, InkButton, InkIconButton } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { NEPTUNE_INK, drawMark, inkHash, loadNeptuneInk, type NeptuneInkArt } from './NeptuneInk';
 import { carried, isHandoff, keepMarked, saveOnHandoff } from '@/lib/player/skyJump';
 
 /**
@@ -465,6 +469,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
           data-testid="neptune-show"
           data-phase={phase}
         >
+          <BrushUi planet="neptune" className="contents">
           {phase === 'aquarium' && voice.current && beat.current && <Aquarium cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onPlay={openGame} />}
           {phase === 'dive' && !jump.away && voice.current && beat.current && <Dive key={jump.rideKey} carry={jump.carry} cabinets={cabinets} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} figure={ownFigure} ov={ov} tilt={tilt} onPlay={openGame} />}
 
@@ -488,7 +493,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
               <img src={NEPTUNE_SHOW_PIC.deepWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(3,20,46,.1) 0%, rgba(3,14,36,.86) 82%)' }} />
               <div style={{ zoom: ov }} className="relative my-auto flex w-full max-w-[560px] flex-col items-center gap-3 sm:gap-4">
-                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: '#d8fbff', textShadow: `0 0 18px ${tint(NEPTUNE, 0.7)}, 0 2px 6px rgba(3,14,36,.6)` }}>
+                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: '#d8fbff', textShadow: '0 2px 6px rgba(3,14,36,.7)' }}>
                   海王星のショー
                 </div>
                 <div className="text-sm text-white/85 [@media(max-height:480px)]:hidden">深い海で、みんなのゲームに出会おう</div>
@@ -501,7 +506,7 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
                       aria-checked={mode === m.id}
                       onClick={() => (playSample('tap'), setMode(m.id))}
                       className="flex flex-col overflow-hidden rounded-2xl border text-left"
-                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.22)', background: mode === m.id ? tint(ownColour, 0.2) : 'rgba(3,20,46,.5)', boxShadow: mode === m.id ? `0 0 18px ${tint(ownColour, 0.4)}` : undefined }}
+                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.22)', borderWidth: mode === m.id ? 2 : 1, background: mode === m.id ? tint(ownColour, 0.2) : 'rgba(3,20,46,.5)' }}
                       data-testid={`show-mode-${m.id}`}
                     >
                       <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
@@ -517,18 +522,19 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={start} disabled={!cabinets.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.55)}` }} data-testid="show-go">
+                <InkButton variant="primary" size="lg" onClick={start} disabled={!cabinets.length} className="mt-2 w-full max-w-[320px] [@media(max-height:480px)]:mt-0" data-testid="show-go">
                   スタート
-                </button>
+                </InkButton>
                 {!cabinets.length && <EmptyState planet="neptune" compact />}
                 {mode === 'dive' && isDeviceOrientation() && !hoverMouse() && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
-                    {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-                  </button>
+                  <InkButton variant="quiet" size="sm" onClick={() => void askTilt()} data-testid="show-tilt-pick">
+                    {tilt ? 'かたむけ操作：オン' : 'かたむけて操作する'}
+                  </InkButton>
                 )}
               </div>
             </div>
           )}
+          </BrushUi>
         </div>,
         document.body,
       )}
@@ -729,6 +735,7 @@ type AquaArt = {
   figs: (HTMLImageElement | null)[];
   glow: HTMLCanvasElement | null;
   mote: HTMLCanvasElement | null;
+  ink: NeptuneInkArt | null;
 };
 
 type Slot = { i: number; k: number; phase: SwimPhase; t0: number } | null;
@@ -748,7 +755,7 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
   const [settled, setSettled] = useState(false);
   const [cut, setCut] = useState<{ k: number; i: number; out: boolean } | null>(null);
   const [hint, setHint] = useState(true);
-  const art = useRef<AquaArt>({ deep: null, deepWide: null, jellies: [], fish: null, manta: null, whale: null, far: [], frames: [], covers: [], figs: [], glow: null, mote: null });
+  const art = useRef<AquaArt>({ deep: null, deepWide: null, jellies: [], fish: null, manta: null, whale: null, far: [], frames: [], covers: [], figs: [], glow: null, mote: null, ink: null });
   const st = useRef({ cur: 0, slots: [null, null] as [Slot, Slot], W: 390, H: 844, dpr: 1, settledFor: -1, saidAt: 0, ducked: null as boolean | null, cutOut: false });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -805,6 +812,8 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
       A.far = cabinets.map((c, i) => cabinetSprite(c, A.frames[c.art] ?? null, bx.cabinets[c.art] ?? CABINET_BOX[0], A.covers[i], A.figs[i], 300));
       A.glow = glowSprite(NEPTUNE);
       A.mote = glowSprite('#cffcff', 32, 0.9);
+      A.ink = await loadNeptuneInk();
+      if (!live) return;
       setBoxes(bx);
       setReady(true);
     })();
@@ -1045,11 +1054,18 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
         if (x < -w || x > W + w) continue;
         ctx.globalAlpha = 0.32;
         ctx.drawImage(sp, Math.round((x - w / 2) * dpr) / dpr, Math.round((y - h / 2) * dpr) / dpr, w, h);
-        if (A.glow) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = 0.16;
-          ctx.drawImage(A.glow, x - w * 0.8, y - w * 0.8, w * 1.6, w * 1.6);
-          ctx.globalCompositeOperation = 'source-over';
+      }
+      // the current: long dry strokes of pale paint drifting through the water (Neptune's own ink, never additive)
+      if (A.ink?.currents.length) {
+        const cs = A.ink.currents;
+        for (let i = 0; i < 3; i++) {
+          const c = cs[i % cs.length];
+          const per = 26 + i * 9;
+          const ph = ((t + i * 8.3) % per) / per;
+          const size = Math.max(W, H) * (0.55 + 0.2 * inkHash(i + 3));
+          const x = -size / 2 + ph * (W + size);
+          const y = H * (0.3 + 0.45 * inkHash(i + 17)) + Math.sin(t * 0.4 + i * 2) * H * 0.03;
+          drawMark(ctx, c, x, y, size, -0.08 + 0.16 * inkHash(i + 5) + Math.sin(t * 0.3 + i) * 0.03, 0.13 * Math.sin(ph * Math.PI));
         }
       }
       // the manta gliding through
@@ -1090,26 +1106,28 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
         ctx.globalAlpha = 0.8 * Math.min(1, Math.sin(ph * Math.PI) * 2);
         ctx.drawImage(img, Math.round((x - w / 2) * dpr) / dpr, y, w, h * (2 - pulse));
       }
-      // the light under the cabinet in front
-      if (A.glow && a) {
+      // the cabinet in front: a pool of watery ink in its colour behind it (painted, not lit)
+      if (A.ink && a) {
         const L = aquaLayout(W, H, boxes.cabinets[cabinets[a.i].art] ?? CABINET_BOX[0]);
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = settledGlow(a, now);
-        const r = Math.min(W, H) * 0.45;
-        ctx.drawImage(A.glow, L.at * W - r, L.cy * H - r, r * 2, r * 2);
-        ctx.globalCompositeOperation = 'source-over';
+        const col = colourOf(cabinets[a.i].work);
+        const k = settledGlow(a, now);
+        const r = Math.min(W, H) * 0.42;
+        for (let j = 0; j < 3; j++) {
+          const b = A.ink.blot(j === 1 ? NEPTUNE_INK.teal : col, j);
+          if (b) drawMark(ctx, b, L.at * W + (j - 1) * r * 0.42, L.cy * H + (j === 1 ? -r * 0.18 : r * 0.08), r * (j === 1 ? 1.5 : 1.1), j * 2.1 + Math.sin(t * 0.25 + j) * 0.05, 0.22 * k);
+        }
       }
-      // motes and little bubbles rising
-      if (A.mote) {
-        ctx.globalCompositeOperation = 'lighter';
-        for (const m of motes) {
+      // bubbles rising: little brush rings of pearl and aqua paint (the far ones only flecks)
+      if (A.ink) {
+        const bs = A.ink.bubbles;
+        const fl = A.ink.flecks;
+        for (let i = 0; i < motes.length; i++) {
+          const m = motes[i];
           const y = (((m.y - t * 0.02 * m.z) % 1) + 1) % 1;
           const x = m.x + Math.sin(t * 0.6 + m.y * 9) * 0.01;
-          const r = 2 + m.z * 5;
-          ctx.globalAlpha = 0.35 * m.z;
-          ctx.drawImage(A.mote, x * W - r, y * H - r, r * 2, r * 2);
+          if (m.z > 0.55 && bs.length) drawMark(ctx, bs[i % bs.length], x * W, y * H, 5 + m.z * 12, i * 1.7, 0.55 * m.z);
+          else if (fl.length) drawMark(ctx, fl[i % fl.length], x * W, y * H, 3 + m.z * 5, i * 0.9, 0.4 * m.z);
         }
-        ctx.globalCompositeOperation = 'source-over';
       }
       ctx.globalAlpha = 1;
     };
@@ -1197,8 +1215,8 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
         <ShowLoading text="水族館をひらく準備中…" testId="show-load" z={9} />
       )}
       {ready && hint && (
-        <div className={`pointer-events-none absolute px-4 ${wide ? 'left-0' : 'left-0 right-0 text-center'}`} style={{ bottom: wide ? 'calc(env(safe-area-inset-bottom) + 18px)' : 'calc(env(safe-area-inset-bottom) + 150px)', zIndex: 8, zoom: ov, animation: 'nsHint 6s ease both' }}>
-          <span className="inline-block rounded-full bg-black/50 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">{hoverMouse() ? '← → で次のゲーム・筐体をクリックで遊ぶ' : '左右にスワイプで次のゲーム・筐体をタップで遊ぶ'}</span>
+        <div className={`pointer-events-none absolute px-4 ${wide ? 'left-0' : 'left-0 right-0 text-center'}`} style={{ bottom: wide ? 'calc(env(safe-area-inset-bottom) + 18px)' : 'calc(env(safe-area-inset-bottom) + 150px)', zIndex: 8, animation: 'nsHint 6s ease both' }}>
+          <InkLine testId="aqua-hint">{hoverMouse() ? '← → で次へ ・ 筐体をクリックであそぶ' : 'スワイプで次へ ・ 筐体をタップであそぶ'}</InkLine>
         </div>
       )}
       {cut && cutC && (
@@ -1223,41 +1241,45 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
           className={`absolute flex flex-col gap-2 ${wide ? 'items-start' : 'items-center'}`}
           style={
             wide
-              ? { right: 'max(20px, 3vw)', bottom: 'calc(env(safe-area-inset-bottom) + 16px)', width: 'min(36vw, 420px)', zIndex: 8, zoom: Math.min(1.3, ov) }
-              : { left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom) + 14px)', padding: '0 14px', zIndex: 8, zoom: Math.min(1.25, ov) }
+              ? { right: 'max(20px, 3vw)', bottom: 'calc(env(safe-area-inset-bottom) + 16px)', width: 'min(36vw, 420px)', zIndex: 8, zoom: Math.min(1.3, ov), ['--bu' as string]: 1 }
+              : { left: 0, right: 0, bottom: 'calc(env(safe-area-inset-bottom) + 14px)', padding: '0 14px', zIndex: 8, zoom: Math.min(1.25, ov), ['--bu' as string]: 1 }
           }
           data-testid="aqua-panel"
         >
-          <div className={`flex w-full max-w-[460px] items-center gap-3 rounded-2xl px-3 py-2 ${wide ? '' : 'mx-auto'}`} style={{ background: 'rgba(3,18,44,.78)', border: `1px solid ${tint(fCol, 0.7)}`, boxShadow: `0 0 22px ${tint(fCol, 0.35)}`, animation: 'nsCard .35s ease-out both' }}>
+          <div className={`flex w-full max-w-[460px] items-center gap-3 rounded-2xl px-3 py-2 ${wide ? '' : 'mx-auto'}`} style={{ background: 'rgba(3,18,44,.84)', borderLeft: `4px solid ${fCol}`, animation: 'nsCard .35s ease-out both' }}>
             <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-1.5 text-[11px] font-black tracking-widest text-white/80">
-                <i className="block h-2 w-2 rounded-full" style={{ background: settled ? '#5ff0a0' : '#ffd25f', animation: 'nsBlink 1.2s steps(2) infinite' }} />
-                {settled ? 'DEMO PLAY' : 'PRESS START'}
+              <div className="flex items-center gap-1.5 text-[11px] font-black tracking-widest text-white/80" data-testid="aqua-state">
+                <i className="block h-2 w-2 rounded-full" style={{ background: settled ? '#5ff0a0' : '#ffd25f' }} />
+                {settled ? 'デモ中' : 'あそべるよ'}
               </div>
-              <div className="truncate text-[16px] font-black" style={{ fontFamily: MAGIC_SERIF, color: '#fff', textShadow: `0 0 10px ${tint(fCol, 0.7)}` }} data-testid="aqua-title">
+              <div className="truncate text-[16px] font-black" style={{ fontFamily: MAGIC_SERIF, color: '#fff' }} data-testid="aqua-title">
                 {titleOf(fc)}
               </div>
               <div className="truncate text-[12px] font-bold" style={{ color: fCol }}>
                 {fc.person.name}のゲーム
               </div>
             </div>
-            <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => onPlay(fc)} className="min-h-[48px] shrink-0 rounded-full px-5 text-sm font-black" style={{ background: fCol, color: INK, boxShadow: `0 0 18px ${tint(fCol, 0.55)}` }} data-testid="aqua-play">
+            <InkButton variant="primary" size="md" onPointerDown={(e) => e.stopPropagation()} onClick={() => onPlay(fc)} className="shrink-0" data-testid="aqua-play">
               あそぶ
-            </button>
+            </InkButton>
           </div>
           {n > 1 && (
             <div className={`flex w-full max-w-[460px] items-center justify-between gap-2 ${wide ? '' : 'mx-auto'}`}>
-              <button type="button" aria-label="前のゲーム" onPointerDown={(e) => e.stopPropagation()} onClick={() => advance(-1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-lg font-bold" data-testid="aqua-prev">
-                ‹
-              </button>
+              <span onPointerDown={(e) => e.stopPropagation()}>
+                <InkIconButton label="前のゲーム" size={44} sound="swipe" onClick={() => advance(-1)} data-testid="aqua-prev">
+                  <span className="text-xl font-black">‹</span>
+                </InkIconButton>
+              </span>
               <div className="flex min-w-0 flex-1 flex-wrap justify-center gap-1.5">
                 {cabinets.map((c, i) => (
                   <i key={`${i}-${c.work.id}`} className="block h-1.5 rounded-full" style={{ width: i === front?.i ? 18 : 6, background: i === front?.i ? fCol : 'rgba(255,255,255,.35)', transition: 'width .3s' }} />
                 ))}
               </div>
-              <button type="button" aria-label="次のゲーム" onPointerDown={(e) => e.stopPropagation()} onClick={() => advance(1)} className="flex h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-black/40 text-lg font-bold" data-testid="aqua-next">
-                ›
-              </button>
+              <span onPointerDown={(e) => e.stopPropagation()}>
+                <InkIconButton label="次のゲーム" size={44} sound="swipe" onClick={() => advance(1)} data-testid="aqua-next">
+                  <span className="text-xl font-black">›</span>
+                </InkIconButton>
+              </span>
             </div>
           )}
         </div>
@@ -1378,10 +1400,12 @@ const FrontCabinet = ({
             marquee at the top and a frame of light in the maker's colour, so a few moving dots still read as a game */}
         {game && (
           <>
-            <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 truncate px-[6%] py-[2.5%] text-center text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 900, fontSize: Math.max(11, sw * w * 0.085), background: `linear-gradient(180deg, ${tint(colourOf(c.work), 0.55)}, rgba(4,10,40,0))`, textShadow: `0 0 8px ${colourOf(c.work)}, 0 1px 3px rgba(0,0,0,.8)` }} data-testid="aqua-demo-title">
-              {titleOf(c)}
-            </span>
-            <i aria-hidden className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 0 2px ${tint(colourOf(c.work), 0.9)}, inset 0 0 ${Math.max(10, sw * w * 0.08)}px ${tint(colourOf(c.work), 0.55)}` }} />
+            {/* a screen too small for a readable title (the cabinet far, a small phone) leaves it to the cut-in and the card */}
+            {sw * w >= 140 && <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 block px-[5%] py-[2.5%] text-center text-white" style={{ background: `linear-gradient(180deg, ${tint(colourOf(c.work), 0.6)}, rgba(4,10,40,0))` }}>
+              {/* the whole title, fitted to the marquee (never cut with …) */}
+              <FitText text={titleOf(c)} max={Math.max(11, sw * w * 0.085)} min={10} className="block w-full text-center text-white" style={{ fontFamily: MAGIC_SERIF, fontWeight: 900, textShadow: '0 1px 3px rgba(0,0,0,.85)' }} testId="aqua-demo-title" />
+            </span>}
+            <i aria-hidden className="pointer-events-none absolute inset-0" style={{ boxShadow: `inset 0 0 0 2px ${tint(colourOf(c.work), 0.9)}` }} />
           </>
         )}
         <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 40%), repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px)' }} />
@@ -1409,6 +1433,7 @@ type DiveArt = {
   mote: HTMLCanvasElement | null;
   cone: HTMLCanvasElement | null;
   hole: HTMLCanvasElement | null;
+  ink: NeptuneInkArt | null;
 };
 
 /** the reef shelf you start over: this wide (either side of x = 0), its top this deep */
@@ -1534,7 +1559,7 @@ function Dive({
   const [cut, setCut] = useState<{ k: number; i: number; out: boolean } | null>(null);
   const [zone, setZone] = useState<Zone>('sunlit');
   const [played, setPlayed] = useState<number[]>(keptPlayed);
-  const art = useRef<DiveArt>({ cabs: [], sub: null, seabed: null, reef: null, rocks: [], kelp: null, angler: null, whale: null, jellies: [], fish: null, glow: null, warm: null, mote: null, cone: null, hole: null });
+  const art = useRef<DiveArt>({ cabs: [], sub: null, seabed: null, reef: null, rocks: [], kelp: null, angler: null, whale: null, jellies: [], fish: null, glow: null, warm: null, mote: null, cone: null, hole: null, ink: null });
   const input = useRef({ hold: null as null | { x: number; y: number; t: number; moved: boolean }, keys: { l: false, r: false, u: false, d: false }, tx: 0, ty: 0, sonar: false });
   const st = useRef({
     sub: { x: 0, y: kept?.y ?? 14, vx: 0, vy: kept ? 0 : 2, face: kept?.face ?? 1 } as Sub,
@@ -1647,6 +1672,8 @@ function Dive({
       A.mote = glowSprite('#d8fbff', 32, 0.9);
       A.cone = coneSprite(0.32);
       A.hole = coneSprite(1, '0,0,0');
+      A.ink = await loadNeptuneInk();
+      if (!live) return;
       setReady(true);
     })();
     return () => {
@@ -2061,12 +2088,14 @@ function Dive({
           ctx.drawImage(D.rockA, px(x - rw / 2), px(y - rh * 0.12), rw, rh);
         }
         const awakeHere = i === s.near;
-        if (A.glow) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = (awakeHere ? 0.75 : 0.4) + 0.12 * Math.sin(t * 2 + i);
-          const r = cabH * (awakeHere ? 1.2 : 0.9);
-          ctx.drawImage(A.glow, x - r, y - cabH * 0.55 - r, r * 2, r * 2);
-          ctx.globalCompositeOperation = 'source-over';
+        if (A.ink) {
+          // its colour painted round it on the seabed's water (ink blots, not light)
+          const col = colourOf(cabinets[i].work);
+          const r = cabH * (awakeHere ? 1.15 : 0.85);
+          for (let j = 0; j < 2; j++) {
+            const b = A.ink.blot(j ? NEPTUNE_INK.teal : col, i + j);
+            if (b) drawMark(ctx, b, x + (j ? r * 0.2 : -r * 0.1), y - cabH * 0.55, r * (j ? 1.6 : 1.9), i * 1.3 + j * 2.4, ((awakeHere ? 0.42 : 0.24) + 0.05 * Math.sin(t * 2 + i)) * (j ? 0.6 : 1));
+          }
           ctx.globalAlpha = 1;
         }
         ctx.drawImage(img, px(x - w / 2), px(y - cabH + Math.sin(t * 1.1 + i) * (sp.ledge ? 0 : 1)), w, img.height / dpr);
@@ -2087,19 +2116,35 @@ function Dive({
         const w = D.angler.width / dpr;
         if (x > -w && x < W + w && y > -w && y < H + w) ctx.drawImage(D.angler, px(x - w / 2), px(y - w / 2), w, D.angler.height / dpr);
       }
+      // the current: long pale strokes of paint drifting through the sunlit water (fading as it gets dark)
+      if (A.ink?.currents.length) {
+        const lightK = 1 - darkAt(Math.max(0, s.camY));
+        if (lightK > 0.05) {
+          const cs = A.ink.currents;
+          for (let k = 0; k < 4; k++) {
+            const per = 22 + k * 7;
+            const ph = (((t + k * 6.1) % per) + per) % per / per;
+            const size = Math.max(W, H) * (0.5 + 0.25 * inkHash(k + 40));
+            const par = 0.25 + 0.15 * k;
+            const x = ((((ph * (W + size) - s.camX * ppm * par) % (W + size)) + (W + size)) % (W + size)) - size / 2;
+            const y = H * (0.12 + 0.22 * k) + Math.sin(t * 0.35 + k * 1.7) * H * 0.02 - (s.camY * ppm * par * 0.15) % H;
+            drawMark(ctx, cs[k % cs.length], x, y, size, -0.06 + 0.12 * inkHash(k + 9), 0.16 * lightK * Math.sin(ph * Math.PI));
+          }
+          ctx.globalAlpha = 1;
+        }
+      }
       // bubbles from the propeller
-      if (A.mote) {
-        ctx.globalCompositeOperation = 'lighter';
-        for (const b of s.bubs) {
+      if (A.ink?.bubbles.length) {
+        const bs = A.ink.bubbles;
+        for (let k = 0; k < s.bubs.length; k++) {
+          const b = s.bubs[k];
           b.life += dt;
           b.y += b.vy * dt;
           b.x += Math.sin(b.life * 6 + b.r * 10) * dt * 0.6;
           const r = b.r * ppm * (1 + b.life * 0.3);
-          ctx.globalAlpha = Math.max(0, 0.7 - b.life * 0.35);
-          ctx.drawImage(A.mote, toX(b.x) - r, toY(b.y) - r, r * 2, r * 2);
+          drawMark(ctx, bs[Math.floor(b.r * 97) % bs.length], toX(b.x), toY(b.y), r * 2.4, b.r * 31, Math.max(0, 0.75 - b.life * 0.37));
         }
         s.bubs = s.bubs.filter((b) => b.life < 2 && b.y > 0);
-        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
       }
       // the submarine: tipping with its climb and dive, turning to face where it goes
@@ -2120,28 +2165,25 @@ function Dive({
       // the lamp's light in the water
       const darkness = darkAt(Math.max(0, s.camY));
       if (A.cone && darkness > 0.05) {
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(1, darkness * 1.2);
+        // the lamp's beam: a pale wash over the water (source-over — light painted, not added)
+        ctx.globalAlpha = Math.min(0.85, darkness);
         ctx.save();
         ctx.translate(sx + sub.face * subW * 0.46, syS + subW * 0.04);
         ctx.rotate(lampA * sub.face);
         ctx.scale(sub.face, 1);
         ctx.drawImage(A.cone, 0, -subW * 0.9, subW * 3.6, subW * 1.8);
         ctx.restore();
-        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
       }
-      // marine snow in the deep
-      if (A.mote && darkness > 0.1) {
-        ctx.globalCompositeOperation = 'lighter';
-        for (const mo of motes) {
+      // marine snow in the deep: paint flecks
+      if (A.ink?.flecks.length && darkness > 0.1) {
+        const fl = A.ink.flecks;
+        for (let k = 0; k < motes.length; k++) {
+          const mo = motes[k];
           const x = ((((mo.x - s.camX * 0.004 * mo.z) % 1) + 1) % 1) * W;
           const y = ((((mo.y - s.camY * 0.006 * mo.z + t * 0.01 * mo.z) % 1) + 1) % 1) * H;
-          const r = 1 + mo.z * 2.6;
-          ctx.globalAlpha = 0.5 * mo.z * darkness;
-          ctx.drawImage(A.mote, x - r, y - r, r * 2, r * 2);
+          drawMark(ctx, fl[k % fl.length], x, y, 2.5 + mo.z * 5, k * 0.7, 0.55 * mo.z * darkness);
         }
-        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
       }
       // the darkness: a small layer with the lamp, the submarine's glow and the cabinets' light cut out, scaled up soft
@@ -2204,29 +2246,23 @@ function Dive({
       // the sonar's rings and the cabinets it found (over the dark: sound sees through it)
       if (s.rings.length) {
         fxDirty = true;
-        fx.globalCompositeOperation = 'lighter';
-        for (const r of s.rings) {
+        const rs = A.ink?.rings ?? [];
+        for (let k = 0; k < s.rings.length; k++) {
+          const r = s.rings[k];
           const age = t - r.t0;
           const rad = (age / DIVE.sonarS) * DIVE.sonarR * ppm;
-          fx.globalAlpha = Math.max(0, 0.7 * (1 - age / DIVE.sonarS));
-          fx.strokeStyle = '#7ff6ff';
-          fx.lineWidth = 3;
-          fx.beginPath();
-          fx.arc(toX(r.x), toY(r.y), rad, 0, Math.PI * 2);
-          fx.stroke();
-          fx.lineWidth = 1.2;
-          fx.globalAlpha *= 0.5;
-          fx.beginPath();
-          fx.arc(toX(r.x), toY(r.y), rad * 0.82, 0, Math.PI * 2);
-          fx.stroke();
+          const a = Math.max(0, 0.8 * (1 - age / DIVE.sonarS));
+          // the ping: a ring brushed round (and a fainter one inside), turning a little as it spreads
+          if (rs.length) {
+            drawMark(fx, rs[k % rs.length], toX(r.x), toY(r.y), rad * 2.25, r.t0 * 3 + age * 0.6, a);
+            drawMark(fx, rs[(k + 1) % rs.length], toX(r.x), toY(r.y), rad * 1.85, r.t0 * 5 - age * 0.4, a * 0.45);
+          }
         }
         s.rings = s.rings.filter((r) => t - r.t0 < DIVE.sonarS);
-        fx.globalCompositeOperation = 'source-over';
         fx.globalAlpha = 1;
       }
-      if (s.blips.length && A.glow) {
+      if (s.blips.length && A.ink) {
         fxDirty = true;
-        fx.globalCompositeOperation = 'lighter';
         for (const b of s.blips) {
           const age = t - b.t0;
           if (age < 0) continue;
@@ -2235,13 +2271,14 @@ function Dive({
           const y = toY(sp.y) - cabH * 0.55;
           const a = Math.max(0, 1 - age / 2.6);
           const r = cabH * (0.5 + age * 0.5);
-          fx.globalAlpha = a * 0.9;
-          fx.drawImage(A.glow, x - r, y - r, r * 2, r * 2);
+          // a found cabinet: a splash of its colour and a brushed ring round it
+          const bl = A.ink.blot(colourOf(cabinets[b.i].work), b.i);
+          if (bl) drawMark(fx, bl, x, y, r * 1.6, b.i * 1.9, a * 0.7);
+          if (A.ink.rings.length) drawMark(fx, A.ink.rings[b.i % A.ink.rings.length], x, y, r * 2.1, b.t0 * 2 + age, a * 0.9);
           // off the screen: a marker at its edge, pointing to it
           if (x < 0 || x > W || y < 0 || y > H) edgeMark(fx, x, y, W, H, a, colourOf(cabinets[b.i].work));
         }
         s.blips = s.blips.filter((b) => t - b.t0 < 2.6);
-        fx.globalCompositeOperation = 'source-over';
         fx.globalAlpha = 1;
       }
       // the nearest cabinet not played yet, when it is off the screen: a soft arrow at the edge (where to go)
@@ -2264,9 +2301,7 @@ function Dive({
           const y = syS + target.dy * ppm;
           if (x < 0 || x > W || y < 0 || y > H) {
             fxDirty = true;
-            fx.globalCompositeOperation = 'lighter';
-            edgeMark(fx, x, y, W, H, 0.45 + 0.2 * Math.sin(t * 3), colourOf(cabinets[target.i].work));
-            fx.globalCompositeOperation = 'source-over';
+            edgeMark(fx, x, y, W, H, 0.55 + 0.2 * Math.sin(t * 3), colourOf(cabinets[target.i].work));
             fx.globalAlpha = 1;
           }
         }
@@ -2336,7 +2371,7 @@ function Dive({
             <span className="text-white/70"> m</span>
           </div>
           <div className="relative h-[clamp(90px,24vh,190px)] w-2.5 overflow-hidden rounded-full" style={{ background: 'linear-gradient(#7fe0f4, #1676aa 30%, #0a2e68 60%, #040818)', boxShadow: '0 0 0 1px rgba(255,255,255,.3)' }}>
-            <i className="absolute left-1/2 block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white" style={{ top: 'calc(var(--d) * 100%)', background: colour, boxShadow: `0 0 8px ${colour}` }} />
+            <i className="absolute left-1/2 block h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white" style={{ top: 'calc(var(--d) * 100%)', background: colour }} />
           </div>
           <span ref={meterZone} className="rounded-full bg-black/45 px-2 py-0.5 text-[10px] font-black tracking-widest text-white/85" data-testid="dive-zone">
             {ZONE_LABEL[zone]}
@@ -2344,31 +2379,34 @@ function Dive({
         </div>
       )}
       {ready && hint > 0 && !nc && (
-        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 84px)', zIndex: 6, zoom: ov }} data-testid="dive-hint">
-          <span className="inline-block rounded-full bg-black/50 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">
-            {hint === 1 ? (hoverMouse() ? '矢印キーで潜ろう。スペースでソナー' : '行きたい方を押さえて潜ろう。タップでソナー') : '光る筐体のそばで止まるとドッキング'}
-          </span>
+        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 84px)', zIndex: 6 }} data-testid="dive-hint">
+          <InkLine>{hint === 1 ? (hoverMouse() ? '矢印キーで潜る ・ スペースでソナー' : '押さえた方へ潜る ・ タップでソナー') : '筐体のそばで止まるとドッキング'}</InkLine>
         </div>
       )}
       {/* the sonar button (a tap on the sea pings too) */}
       {ready && (
-        <button
-          type="button"
-          onClick={() => {
-            input.current.sonar = true;
-          }}
-          className="absolute flex h-14 w-14 flex-col items-center justify-center rounded-full border text-[11px] font-black"
-          style={{ left: 'max(14px, env(safe-area-inset-left))', bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 6, borderColor: tint(NEPTUNE, 0.7), background: 'rgba(3,20,46,.6)', boxShadow: `0 0 16px ${tint(NEPTUNE, 0.35)}`, zoom: Math.min(1.3, ov) }}
-          aria-label="ソナー"
-          data-testid="dive-sonar"
-        >
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke={NEPTUNE} strokeWidth="1.8" aria-hidden>
-            <circle cx="12" cy="12" r="2.2" fill={NEPTUNE} />
-            <circle cx="12" cy="12" r="6" opacity=".7" />
-            <circle cx="12" cy="12" r="10" opacity=".4" />
-          </svg>
-          ソナー
-        </button>
+        <div className="absolute flex flex-col items-center" style={{ left: 'max(12px, env(safe-area-inset-left))', bottom: 'calc(env(safe-area-inset-bottom) + 12px)', zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()}>
+          {/* on the bright shallows the ink blot alone was faint: a soft pool of night under it so the button always reads */}
+          <span aria-hidden className="pointer-events-none absolute left-1/2 top-[calc(30px*var(--bu,1))] h-[calc(76px*var(--bu,1))] w-[calc(76px*var(--bu,1))] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: 'radial-gradient(circle, rgba(3,20,46,.62) 0 46%, rgba(3,20,46,0) 70%)' }} />
+          <InkIconButton
+            label="ソナー"
+            size={60}
+            sound="appear"
+            onClick={() => {
+              input.current.sonar = true;
+            }}
+            data-testid="dive-sonar"
+          >
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+              <path d="M7.6 8.2a6 6 0 0 0 0 7.6M16.4 8.2a6 6 0 0 1 0 7.6" opacity=".8" />
+              <path d="M4.6 5.4a10 10 0 0 0 0 13.2M19.4 5.4a10 10 0 0 1 0 13.2" opacity=".5" />
+            </svg>
+          </InkIconButton>
+          <span className="pointer-events-none relative mt-0.5 text-[calc(12px*var(--bu,1))] font-black text-white" style={{ textShadow: '0 1px 3px rgba(3,14,36,.9)' }}>
+            ソナー
+          </span>
+        </div>
       )}
       {cut && cutC && (
         <AnimeCutIn
@@ -2390,20 +2428,20 @@ function Dive({
         <div
           key={nc.work.id}
           className="absolute inset-x-0 mx-auto flex items-end gap-3"
-          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 14px)', width: `min(${(94 / Math.min(1.25, ov)).toFixed(1)}vw, 480px)`, zIndex: 7, zoom: Math.min(1.25, ov), animation: 'nsCard .35s ease-out both' }}
+          style={{ bottom: 'calc(env(safe-area-inset-bottom) + 14px)', width: `min(${(94 / Math.min(1.25, ov)).toFixed(1)}vw, 480px)`, zIndex: 7, zoom: Math.min(1.25, ov), ['--bu' as string]: 1, animation: 'nsCard .35s ease-out both' }}
           data-testid="dive-near"
         >
-          <div className="relative shrink-0 overflow-hidden rounded-xl" style={{ width: demoW, height: demoH, border: `2px solid ${tint(nCol, 0.8)}`, boxShadow: `0 0 18px ${tint(nCol, 0.5)}`, background: '#061232' }}>
+          <div className="relative shrink-0 overflow-hidden rounded-xl" style={{ width: demoW, height: demoH, border: `2px solid ${tint(nCol, 0.8)}`, boxShadow: '0 6px 14px rgba(0,0,0,.45)', background: '#061232' }}>
             {(() => {
               const cv = coverOf(nc.work);
               return cv.kind === 'art' ? <img src={cv.src} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" /> : <CoverCard id={nc.work.id} title={nc.work.title ?? ''} figure={cv.figure} size={demoW} glow={nCol} />;
             })()}
             {ng && <DemoScreen game={ng} w={demoW} h={demoH} testId="dive-demo" />}
           </div>
-          <div className="min-w-0 flex-1 rounded-2xl px-3 py-2" style={{ background: 'rgba(3,18,44,.82)', border: `1px solid ${tint(nCol, 0.7)}` }}>
-            <div className="flex items-center gap-1.5 text-[11px] font-black tracking-widest text-white/80">
-              <i className="block h-2 w-2 rounded-full bg-[#5ff0a0]" style={{ animation: 'nsBlink 1.2s steps(2) infinite' }} />
-              {played.includes(near) ? 'もう一回あそべる' : 'DEMO PLAY'}
+          <div className="min-w-0 flex-1 rounded-2xl px-3 py-2" style={{ background: 'rgba(3,18,44,.86)', borderLeft: `4px solid ${nCol}` }}>
+            <div className="flex items-center gap-1.5 text-[11px] font-black tracking-widest text-white/80" data-testid="dive-state">
+              <i className="block h-2 w-2 rounded-full bg-[#5ff0a0]" />
+              {played.includes(near) ? 'もう一回あそべる' : 'デモ中'}
             </div>
             <div className="truncate text-[16px] font-black" style={{ fontFamily: MAGIC_SERIF }} data-testid="dive-title">
               {titleOf(nc)}
@@ -2417,17 +2455,17 @@ function Dive({
                   <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,.2)" strokeWidth="4" />
                   <circle ref={ringRef} cx="20" cy="20" r="16" fill="none" stroke={nCol} strokeWidth="4" strokeLinecap="round" pathLength={100} strokeDasharray="100" strokeDashoffset="100" />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-black">{docking ? 'OK' : 'DOCK'}</span>
+                <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black">{docking ? 'よし' : 'とまる'}</span>
               </div>
-              <button type="button" onClick={() => near >= 0 && dockNow(near)} className="min-h-[44px] flex-1 rounded-full px-3 text-sm font-black" style={{ background: nCol, color: INK, boxShadow: `0 0 14px ${tint(nCol, 0.5)}` }} data-testid="dive-play">
+              <InkButton variant="primary" size="sm" block onPointerDown={(e) => e.stopPropagation()} onClick={() => near >= 0 && dockNow(near)} className="flex-1" data-testid="dive-play">
                 あそぶ
-              </button>
+              </InkButton>
             </div>
           </div>
         </div>
       )}
       {docking && (
-        <div className="pointer-events-none absolute left-1/2 top-1/2 text-[clamp(28px,8vw,52px)] font-black" style={{ zIndex: 8, color: '#d8fbff', WebkitTextStroke: '0.08em rgba(3,20,46,.8)', paintOrder: 'stroke fill', textShadow: `0 0 18px ${tint(nCol, 0.9)}`, animation: 'nsDocked .6s ease-out both' }} data-testid="dive-docked">
+        <div className="pointer-events-none absolute left-1/2 top-1/2 text-[clamp(28px,8vw,52px)] font-black" style={{ zIndex: 8, color: '#d8fbff', WebkitTextStroke: '0.08em rgba(3,20,46,.85)', paintOrder: 'stroke fill', textShadow: '0 3px 0 rgba(3,20,46,.6)', animation: 'nsDocked .6s ease-out both' }} data-testid="dive-docked">
           ドッキング！
         </div>
       )}

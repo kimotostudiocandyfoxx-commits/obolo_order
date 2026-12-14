@@ -5,7 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { GameFrame, type GameOver } from '@/components/atelier/GamePlay';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { FitText } from './controls/FitText';
-import { GlowPill, PillGlyph } from './controls/GlowPill';
+import { PillGlyph } from './controls/GlowPill';
+import { BrushUi, InkButton } from '@/components/brushui';
 import { GestureHint, useGestures } from './useGestures';
 import { EndCard, IdleScreen, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea, WhereChip } from './stage';
 import { PLACES } from '@/lib/player/places';
@@ -15,6 +16,7 @@ import { arcadeLayout, ATTRACT_EVERY_MS, ATTRACT_IDLE_MS, cardColours, coverOf, 
 const ARCADE_CSS = `
 @keyframes arcadeIn { from { opacity: 0; transform: scale(1.04) } to { opacity: 1; transform: none } }
 @keyframes arcadeBlink { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+@keyframes arcadeBreathe { 0%,100% { opacity: .95 } 50% { opacity: .6 } }
 @keyframes arcadeMarquee { 0% { background-position: 0% 50% } 100% { background-position: 200% 50% } }
 @keyframes arcadeBubble { 0% { transform: translate3d(0,0,0); opacity: 0 } 15% { opacity: .8 } 100% { transform: translate3d(6px,-120px,0); opacity: 0 } }
 @keyframes arcadeBar { from { opacity: 1 } to { opacity: .28 } }
@@ -30,13 +32,13 @@ export function CoverCard({ id, title, figure, size, glow, template }: { id: str
       ))}
       {figure && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={figure} alt="" draggable={false} className="absolute bottom-[6%] left-1/2 h-[52%] -translate-x-1/2 object-contain" style={{ filter: `drop-shadow(0 0 ${size * 0.04}px ${tint(glow, 0.7)})` }} />
+        <img src={figure} alt="" draggable={false} className="absolute bottom-[6%] left-1/2 h-[52%] -translate-x-1/2 object-contain" style={{ filter: 'none' }} />
       )}
       <div className="absolute inset-x-[8%] top-[10%] flex flex-col items-center gap-1 text-center">
         <span className="tracking-[0.35em] text-white/80" style={{ fontSize: Math.max(9, size * 0.045), fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
           GAME
         </span>
-        <span className="leading-tight text-white" style={{ fontSize: Math.max(14, size * 0.1), fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 ${size * 0.04}px ${glow}, 0 2px 6px rgba(0,0,0,.6)`, ...(template ? { WebkitTextStroke: `${Math.max(1, size * 0.008)}px rgba(6,12,48,.85)`, paintOrder: 'stroke fill' } : {}), display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
+        <span className="leading-tight text-white" style={{ fontSize: Math.max(14, size * 0.1), fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: '0 2px 5px rgba(0,0,0,.7)', ...(template ? { WebkitTextStroke: `${Math.max(1, size * 0.008)}px rgba(6,12,48,.85)`, paintOrder: 'stroke fill' } : {}), display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
           {title || 'ゲーム'}
         </span>
       </div>
@@ -51,8 +53,8 @@ function Attract({ w, size, glow }: { w: HomeWork; size: number; glow: string })
     <div className="pointer-events-none absolute inset-0" data-testid="arcade-attract" data-cover={cover.kind}>
       {cover.kind === 'art' ? <IdleScreen size={size} jacket={cover.src} title={w.title ?? ''} glow={glow} planet="neptune" beam={false} testId="arcade" /> : <CoverCard id={w.id} title={w.title ?? ''} figure={cover.figure} size={size} glow={glow} template={coverTemplate(w)} />}
       {cover.kind === 'card' && (
-        <span className="absolute inset-x-0 bottom-[7%] text-center tracking-[0.3em] text-white" style={{ fontSize: Math.max(10, size * 0.05), fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: `0 0 10px ${glow}`, animation: 'arcadeBlink 1.2s steps(2) infinite' }}>
-          PRESS START
+        <span className="absolute inset-x-0 bottom-[7%] text-center tracking-[0.2em] text-white" style={{ fontSize: Math.max(10, size * 0.055), fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: '0 1px 4px rgba(0,0,0,.85)', animation: 'arcadeBreathe 2.4s ease-in-out infinite' }} data-testid="arcade-tap">
+          タップであそぶ
         </span>
       )}
     </div>
@@ -209,7 +211,7 @@ export function NeptuneArcade({
             data-preview={w.title || undefined}
             data-testid="arcade-game"
           >
-            <span className="relative block h-[84px] w-[64px] overflow-hidden rounded-lg bg-cover bg-center" style={{ backgroundImage: c.kind === 'art' ? `url(${c.src})` : `url(${coverTemplate(w)}), radial-gradient(circle at 30% 20%, ${col.a}, ${col.b} 72%)`, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
+            <span className="relative block h-[84px] w-[64px] overflow-hidden rounded-lg bg-cover bg-center" style={{ backgroundImage: c.kind === 'art' ? `url(${c.src})` : `url(${coverTemplate(w)}), radial-gradient(circle at 30% 20%, ${col.a}, ${col.b} 72%)`, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, transform: i === at ? 'translateY(-3px)' : undefined, transition: 'transform .2s' }}>
               {/* audit L4: a game with no cover is the drawn card here too (its title, the maker's figure), never a plain tile */}
               {c.kind === 'card' && <CoverCard id={w.id} title={w.title ?? ''} figure={c.figure} size={64} glow={glow} template={coverTemplate(w)} />}
             </span>
@@ -222,32 +224,38 @@ export function NeptuneArcade({
 
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden text-white" data-testid="game-center" data-mode={mode} data-orient={L.orient} onPointerDownCapture={() => (touched.current = performance.now())} onKeyDownCapture={() => (touched.current = performance.now())}>
+      <BrushUi planet="neptune" className="contents">
       <style>{ARCADE_CSS}</style>
       {/* ---- the arcade ---- */}
       <div className="absolute inset-0 touch-manipulation" {...arcadeG.bind}>
         <RoomBackdrop src={bg} area={area} w={size.w} h={size.h} fill={portrait ? (() => { const c = coverOf(now); return c.kind === 'art' ? c.src : null; })() : null /* audit 3: sideways / a computer — the room's own screen is a soft glow, not a second big cover */} glow={glow} base="#141a52" testId="arcade-room" />
         <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at ${portrait ? '50% 36%' : '28% 50%'}, ${tint(glow, 0.22)}, transparent 60%), linear-gradient(rgba(4,8,30,.55), rgba(4,8,30,.12) 35%, rgba(4,8,30,.72))` }} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: bar }}>
-          <button
-            type="button"
-            className="shrink-0 rounded-full px-4 py-2 text-[13px] text-white"
-            style={{ minHeight: 44, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${tint(glow, 0.55)}`, boxShadow: `0 0 12px ${tint(glow, 0.3)}`, backdropFilter: 'blur(8px)' }}
+          <InkButton
+            variant="secondary"
+            size="sm"
+            sound="cancel"
+            className="shrink-0"
             onClick={(e) => {
               e.stopPropagation();
               onBack();
             }}
             data-testid="place-back"
           >
-            ← もどる
-          </button>
-          {onShow && <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="game" size={18} />} onPress={onShow} testId="arcade-show" />}
+            もどる
+          </InkButton>
+          {onShow && (
+            <InkButton variant="quiet" size="sm" className="shrink-0" icon={<PillGlyph kind="game" size={18} />} onClick={(e) => (e.stopPropagation(), onShow())} data-testid="arcade-show">
+              ショー
+            </InkButton>
+          )}
           <div className="min-w-0 flex-1 pr-14 text-center">
             <WhereChip planet="neptune" label={name} glow={glow} />
           </div>
         </div>
         {/* the cabinet: the marquee (the name, never cut), the screen (the attract), a control deck */}
-        <div className="absolute rounded-[22px] p-3 pb-4" style={{ left: L.cabinet.x, top: L.cabinet.y, width: cw, background: 'linear-gradient(180deg,#22336e,#0f1640)', boxShadow: `0 0 0 3px #060a24, 0 0 ${cw * 0.1}px ${tint(glow, 0.7)}, inset 0 0 18px rgba(0,0,0,.6)`, animation: 'arcadeIn .5s both' }} data-testid="arcade-cabinet">
-          <div className="mb-2 rounded-lg px-3 py-1.5" style={{ background: `linear-gradient(90deg, ${glow}, #5ff0ff, #ff5fd2, ${glow})`, backgroundSize: '200% 100%', animation: 'arcadeMarquee 6s linear infinite', boxShadow: `0 0 14px ${tint(glow, 0.5)}` }} data-testid="arcade-marquee">
+        <div className="absolute rounded-[22px] p-3 pb-4" style={{ left: L.cabinet.x, top: L.cabinet.y, width: cw, background: 'linear-gradient(180deg,#22336e,#0f1640)', boxShadow: `0 0 0 3px #060a24, 0 0 0 5px ${tint(glow, 0.5)}, 0 16px 30px rgba(0,0,0,.5), inset 0 0 18px rgba(0,0,0,.6)`, animation: 'arcadeIn .5s both' }} data-testid="arcade-cabinet">
+          <div className="mb-2 rounded-lg px-3 py-1.5" style={{ background: `linear-gradient(90deg, ${tint(glow, 0.85)}, ${glow}, ${tint(glow, 0.85)})`, boxShadow: 'inset 0 -2px 0 rgba(0,0,0,.25)' }} data-testid="arcade-marquee">
             <FitText text={title} max={Math.max(14, cw * 0.06)} min={10} className="block w-full text-center text-white" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: '0 1px 3px rgba(0,0,0,.8)' }} testId="arcade-title" />
           </div>
           <button
@@ -268,8 +276,8 @@ export function NeptuneArcade({
             <span className="relative block rounded-full bg-[#1b2148] shadow-[inset_0_-3px_0_#000]" style={{ width: cw * 0.11, height: cw * 0.11 }}>
               <i className="absolute left-1/2 top-1/2 block -translate-x-1/2 -translate-y-[70%] rounded-full bg-[#e9eefc] shadow-[0_2px_0_#7b84a8]" style={{ width: cw * 0.06, height: cw * 0.06 }} />
             </span>
-            <span className="block rounded-full" style={{ width: cw * 0.075, height: cw * 0.075, background: '#ff5fd2', boxShadow: '0 0 8px #ff5fd2, inset 0 -3px 0 rgba(0,0,0,.3)' }} />
-            <span className="block rounded-full" style={{ width: cw * 0.075, height: cw * 0.075, background: '#5ff0ff', boxShadow: '0 0 8px #5ff0ff, inset 0 -3px 0 rgba(0,0,0,.3)' }} />
+            <span className="block rounded-full" style={{ width: cw * 0.075, height: cw * 0.075, background: '#ff5fd2', boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.3)' }} />
+            <span className="block rounded-full" style={{ width: cw * 0.075, height: cw * 0.075, background: '#5ff0ff', boxShadow: 'inset 0 -3px 0 rgba(0,0,0,.3)' }} />
           </div>
         </div>
         {/* the panel: upright under the cabinet; sideways beside it */}
@@ -279,7 +287,7 @@ export function NeptuneArcade({
               <span className="tracking-[0.3em] text-white/70" style={{ fontSize: 11 * k, fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
                 {maker} のゲーム
               </span>
-              <FitText text={title} max={26 * k} min={14} className="block w-full" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.04em', textShadow: `0 0 14px ${tint(glow, 0.7)}, 0 1px 4px #000` }} testId="arcade-panel-title" />
+              <FitText text={title} max={26 * k} min={14} className="block w-full" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.04em', textShadow: '0 1px 4px #000' }} testId="arcade-panel-title" />
               {g && g !== 'none' && g.howTo ? (
                 <p className="max-w-[460px] text-white/85" style={{ fontSize: 13 * k, fontFamily: MAGIC_ROUND, fontWeight: 700, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }} data-testid="arcade-howto">
                   {g.howTo}
@@ -287,7 +295,9 @@ export function NeptuneArcade({
               ) : null}
             </>
           )}
-          <GlowPill label={g === null ? 'じゅんびちゅう…' : 'あそぶ'} color={glow} icon={<PillGlyph kind="game" />} onPress={() => g && g !== 'none' && start()} testId="arcade-play" />
+          <InkButton variant="primary" size="lg" breathe={!!g && g !== 'none'} disabled={g === null} icon={<PillGlyph kind="game" />} onClick={(e) => (e.stopPropagation(), g && g !== 'none' && start())} data-testid="arcade-play">
+            {g === null ? 'じゅんびちゅう…' : 'あそぶ'}
+          </InkButton>
           {!portrait && games}
         </div>
         {arcadeG.hearts}
@@ -354,6 +364,7 @@ export function NeptuneArcade({
         const c = nx ? coverOf(nx) : null;
         return <Preload src={c && c.kind === 'art' ? c.src : null} kind="image" testId="arcade-preload" />;
       })()}
+      </BrushUi>
     </div>
   );
 }

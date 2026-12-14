@@ -321,10 +321,12 @@
   border-radius: 14px;
   background: #141428;
   padding: 10px;
+  /* stage 2 (海王星): a painted case, no glow — a dark lacquer edge and the game's colour as a thin inlay */
+  background: linear-gradient(160deg, #1d2a4a, #0d1630 70%);
   box-shadow:
-    0 18px 40px rgba(0, 0, 0, 0.6),
-    0 0 0 3px var(--glow),
-    0 0 30px color-mix(in srgb, var(--glow) 50%, transparent);
+    0 18px 34px rgba(0, 0, 0, 0.55),
+    0 0 0 2px color-mix(in srgb, var(--glow) 55%, #0d1630),
+    0 0 0 5px rgba(8, 14, 32, 0.9);
 }
 .case i {
   display: flex;
@@ -341,28 +343,19 @@
   font: 900 64px 'DotGothic16', var(--font-sans);
   font-style: normal;
   color: #fff;
-  text-shadow: 0 0 18px rgba(255, 255, 255, 0.7);
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
 }
 .case b {
   display: block;
   margin-top: 8px;
-  font: 900 10px var(--font-sans);
-  letter-spacing: 0.3em;
-  color: #7ff;
+  font: 700 12px var(--font-brush, var(--font-sans));
+  letter-spacing: 0.4em;
+  color: #cfeef6;
   text-align: center;
 }
 .start {
-  display: block;
-  margin: 14px auto 0;
-  border: 0;
-  background: none;
-  text-align: center;
-  font: 900 14px/1 var(--font-sans);
-  letter-spacing: 0.3em;
-  color: #fff;
-  text-shadow: 0 0 10px var(--glow);
-  animation: kdot 0.6s steps(2) infinite;
-  cursor: pointer;
+  display: flex;
+  margin: 12px auto 0;
 }
 
 /* 3-5 the profile's shelf (two columns, scrolling down) */

@@ -2,6 +2,7 @@
 
 import { phraseBreaks } from '@/lib/story/phrases';
 import { InkLine } from '../InkGlyphs';
+import { InkButton } from '@/components/brushui';
 import { OpenerKeep } from '../OpenerKeep';
 import type { GameView, HomeWork, WorkTags } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
@@ -235,12 +236,14 @@ export function FiveViewer({
     <div className={cls} style={style} data-testid="five-viewer" data-kind="game">
       <div className={f.case} data-testid="game-case">
         <i style={pic ? { backgroundImage: `url(${pic})` } : { backgroundImage: `radial-gradient(circle at 30% 25%, ${face.a}, ${face.b} 70%)` }}>{!pic && <em>{face.glyph}</em>}</i>
-        <b>OBOLO GAMES</b>
+        <b>ゲーム</b>
       </div>
       <FiveTitle kind="game" title={title} tags={work.tags} />
+      {/* stage 2 (client 2026-12-14, 海王星): no blinking English — a brush 〔あそぶ〕 where it starts here */}
       {onStart ? (
-        <button
-          type="button"
+        <InkButton
+          variant="primary"
+          size="md"
           className={f.start}
           onClick={(e) => {
             e.stopPropagation();
@@ -248,13 +251,9 @@ export function FiveViewer({
           }}
           data-testid="press-start"
         >
-          PRESS START
-        </button>
-      ) : (
-        <div className={f.start} data-testid="press-start">
-          PRESS START
-        </div>
-      )}
+          あそぶ
+        </InkButton>
+      ) : null /* the pop-up's own 〔ゲームセンターへ行く〕 says it; a second line under the title only crowded small phones */}
     </div>
   );
 }
