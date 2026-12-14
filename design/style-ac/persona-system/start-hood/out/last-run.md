@@ -1,6 +1,6 @@
-# UI art — 2026-12-14T02:56:41.422Z
+# UI art — 2026-12-14T03:04:21.406Z
 
-openai:gpt-image@2.5-sunburst / 2枚 / 約21円
+openai:gpt-image@2.5-sunburst / 2枚 / 約17円
 
-- ✅ stand-a (39.9s, 約10.7円)
-- ✅ stand-b (44.2s, 約10.7円)
+- ✅ fly-a (52.8s, 約8.7円)
+- ✅ fly-b (31.9s, 約8.7円)
