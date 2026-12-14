@@ -1,9 +1,9 @@
 {
- "note": "依頼主 2026-12-14：2日目の最初の姿＝キモリンと同じフード（全員共通の体・一度だけ）",
+ "note": "依頼主 2026-12-14：2日目の最初の姿＝キモリンと同じフード（全員共通の体・一度だけ） ／ 2026-12-14 後ろ姿（乗り物ショー・肩ごしの場面用、顔なし・全員共通）",
  "dir": "../../../design/style-ac/persona-system/start-hood/out",
  "always": "",
- "maxYen": 90,
- "expectYen": 9,
+ "maxYen": 40,
+ "expectYen": 10,
  "redo": [],
  "ledger": "design/style-ac/costs.md",
  "items": [
@@ -80,6 +80,42 @@
     "design/style-ac/tripq/ref/misako-cathedral.jpg"
    ],
    "prompt": "The SAME character as the first reference, the exact same deep-red hooded robe with the cream-white geometric trim, the blue gem brooch with blue tassels, dark trousers and boots, the hood up, now FLYING: floating in the air, body leaning gently forward, the robe and its wide sleeves flowing behind in the wind, legs relaxed and trailing, feet off the ground. One hand held out with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed. Nothing held in the hands. NO HAIR shows: all hair hidden inside the hood. A calm neutral face looking almost straight at the viewer, the same face and head size proportion. Dignified camera at chest height. Full body, nothing cropped, a transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows, seamless with the rest of the picture."
+  },
+  {
+   "id": "back-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "apps/api/assets/persona7/kh/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, seen from DIRECTLY BEHIND (a back view, the viewer looks at the back): the exact same deep-red velvet hooded robe with wide bell sleeves, the DEEP rounded hood pulled up and covering the whole head from behind (no face, no hair, no ears visible at all), the cream-white band of woven geometric diamond pattern along the hood rim and the hem, the long robe falling straight to the ankles, dark trousers and plain dark leather boots showing below the hem. Standing tall and calm, both arms relaxed down at the sides, the wide sleeves hanging, hands mostly hidden in the sleeves, nothing held. The figure faces straight away from the viewer, perfectly symmetrical back view, feet slightly apart. Dignified camera at chest height. Full body from the top of the hood to the boots, nothing cropped, the figure centred and filling about 90% of the height, the same body and head proportions as the first reference. A transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden light from the upper left against cool blue-violet shadows, seamless with the first reference."
+  },
+  {
+   "id": "back-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "background": "transparent",
+   "refs": [
+    "apps/api/assets/persona7/kh/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "The SAME character as the first reference, seen from DIRECTLY BEHIND (a back view, the viewer looks at the back): the exact same deep-red velvet hooded robe with wide bell sleeves, the DEEP rounded hood pulled up and covering the whole head from behind (no face, no hair, no ears visible at all), the cream-white band of woven geometric diamond pattern along the hood rim and the hem, the long robe falling straight to the ankles, dark trousers and plain dark leather boots showing below the hem. Standing tall and calm, both arms relaxed down at the sides, the wide sleeves hanging, hands mostly hidden in the sleeves, nothing held. The figure faces straight away from the viewer, perfectly symmetrical back view, feet slightly apart. Dignified camera at chest height. Full body from the top of the hood to the boots, nothing cropped, the figure centred and filling about 90% of the height, the same body and head proportions as the first reference. A transparent background, no ground, no shadow, no scenery. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden light from the upper left against cool blue-violet shadows, seamless with the first reference."
   }
  ]
 }
