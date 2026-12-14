@@ -1,0 +1,193 @@
+'use client';
+
+/**
+ * client 2026-12-14 — 「服と顔をコードで自由に動かす」: the painted rig prototype. A KIMORIN-hood member painted once per view,
+ * cut into parts and moved in code (lib/rig): breathing, cloth sway, blink, mouth, wave, point, walk, fly, view turns.
+ *   /lab/rig                      one figure, the buttons pick the motion and the view
+ *   ?char=member-a|member-b       which rig (a: about 5 heads, b: about 4 heads)
+ *   ?n=5|20                       that many figures (the benchmark: fps into window.__rig)
+ *   ?face=p1|p2|none              a synthetic person's face in the face window
+ *   ?bg=0                         no backdrop
+ */
+import { useEffect, useRef, useState } from 'react';
+import { loadBrushAtlas } from '@/lib/brush/atlas';
+import type { Clip } from '@/lib/rig/anim';
+import { RigRenderer, TURN_S, type Figure, type RigStats } from '@/lib/rig/gl';
+import type { RigDef } from '@/lib/rig/rig';
+
+declare global {
+  interface Window {
+    __rig?: RigStats & { ready: boolean; n: number };
+    __rigCmd?: (c: { clip?: Clip; view?: string }) => void;
+  }
+}
+
+const CLIPS: [Clip, string][] = [
+  ['idle', '立つ'],
+  ['talk', '話す'],
+  ['tilt', '首をかしげる'],
+  ['wave', '手をふる'],
+  ['point', '指さす'],
+  ['walk', '歩く'],
+  ['fly', '飛ぶ'],
+];
+const VIEW_NAMES: Record<string, string> = { front: '正面', q3: 'ななめ', side: '横', back: '後ろ', fly: '飛ぶ', sit: '座る', point: '指さし' };
+
+export default function Page() {
+  const [q, setQ] = useState<URLSearchParams | null>(null);
+  useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
+  return q ? <Lab q={q} /> : <main style={{ position: 'fixed', inset: 0, background: '#1a1530' }} />;
+}
+
+function Lab({ q }: { q: URLSearchParams }) {
+  const char = q.get('char') || 'member-a';
+  const n = Math.max(1, Math.min(40, Number(q.get('n')) || 1));
+  const face = q.get('face') || 'p1';
+  const bg = q.get('bg') !== '0';
+  const base = `/rig/${char}`;
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [def, setDef] = useState<RigDef | null>(null);
+  const [clip, setClip] = useState<Clip>((q.get('clip') as Clip) || 'idle');
+  const [view, setView] = useState(q.get('view') || 'front');
+  const [stats, setStats] = useState<RigStats | null>(null);
+  const [err, setErr] = useState('');
+  const state = useRef<{ clip: Clip; view: string; from?: Figure['from']; t: number }>({ clip, view, t: 0 });
+
+  useEffect(() => {
+    fetch(`${base}/rig.json`)
+      .then((r) => r.json())
+      .then(setDef)
+      .catch((e) => setErr(String(e)));
+  }, [base]);
+
+  // a view turn: remember the old view; the renderer wipes it away
+  const turn = (v: string) => {
+    const s = state.current;
+    if (v === s.view || !def?.views[v]) return;
+    const order = ['back', 'side', 'q3', 'front'];
+    const dir = order.indexOf(v) > order.indexOf(s.view) ? 1 : -1;
+    s.from = { view: s.view, t0: s.t, dir: dir as 1 | -1 };
+    s.view = v;
+    setView(v);
+  };
+  const pick = (c: Clip) => {
+    state.current.clip = c;
+    setClip(c);
+  };
+
+  useEffect(() => {
+    if (!def || !ref.current) return;
+    const canvas = ref.current;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    let r: RigRenderer;
+    try {
+      r = new RigRenderer(canvas, def, base);
+    } catch (e) {
+      setErr(String(e));
+      return;
+    }
+    let raf = 0;
+    let dead = false;
+    const faces = face === 'none' ? undefined : Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` }));
+    (async () => {
+      try {
+        await r.load(faces);
+      } catch {
+        await r.load(); // no face picture for this person: the painted face stays
+      }
+      try {
+        const atlas = await loadBrushAtlas();
+        const names = [...(atlas.byKind.thin ?? []), ...(atlas.byKind.dry ?? [])].slice(0, 6);
+        const ink = names.flatMap((nm, i) => atlas.tint(nm, i % 2 ? '#7a1f22' : '#efe2c6') ?? []);
+        r.setInk(ink);
+      } catch {
+        /* no ink sprites: the figure still moves */
+      }
+      if (dead) return;
+      const t0 = performance.now();
+      window.__rigCmd = (c) => {
+        if (c.clip) pick(c.clip);
+        if (c.view) turn(c.view);
+      };
+      const loop = () => {
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
+        if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
+        const s = state.current;
+        s.t = (performance.now() - t0) / 1000;
+        if (s.from && s.t - s.from.t0 > TURN_S) s.from = undefined;
+        const figs: Figure[] = [];
+        if (n === 1) {
+          const fh = Math.min(h * 0.72, w * 1.25);
+          figs.push({ view: s.clip === 'fly' && def.views.fly ? 'fly' : s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1 });
+        } else {
+          const cols = Math.ceil(Math.sqrt(n * (w / h)));
+          const rows = Math.ceil(n / cols);
+          const clips: Clip[] = ['idle', 'talk', 'wave', 'tilt', 'walk', 'point'];
+          for (let i = 0; i < n; i++) {
+            const c = i % cols;
+            const rr = Math.floor(i / cols);
+            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true });
+          }
+        }
+        r.render(figs, s.t, dpr);
+        window.__rig = { ...r.stats, ready: true, n };
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+    })();
+    const iv = setInterval(() => setStats({ ...r.stats }), 500);
+    return () => {
+      dead = true;
+      cancelAnimationFrame(raf);
+      clearInterval(iv);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [def, base, n, face]);
+
+  const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back'].includes(v)) : [];
+  return (
+    <main
+      style={{
+        position: 'fixed',
+        inset: 0,
+        background: bg ? 'radial-gradient(120% 80% at 50% 20%, #3b3566 0%, #1d1838 60%, #120f24 100%)' : 'transparent',
+        color: '#f3ead8',
+        fontFamily: 'serif',
+        overflow: 'hidden',
+      }}
+    >
+      <canvas ref={ref} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      {err && <p style={{ position: 'absolute', top: 8, left: 8, color: '#f99' }}>{err}</p>}
+      {n === 1 && (
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: 12, display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', padding: '0 12px' }}>
+          {CLIPS.map(([c, label]) => (
+            <button key={c} onClick={() => pick(c)} style={btn(c === clip)}>
+              {label}
+            </button>
+          ))}
+          {views.map((v) => (
+            <button key={v} onClick={() => turn(v)} style={btn(v === view)}>
+              {VIEW_NAMES[v] ?? v}
+            </button>
+          ))}
+        </div>
+      )}
+      {stats && (
+        <p style={{ position: 'absolute', top: 6, right: 10, margin: 0, fontSize: 11, opacity: 0.6 }} data-fps={stats.fps.toFixed(1)}>
+          {stats.fps.toFixed(0)} fps · {stats.ms.toFixed(1)} ms · {stats.draws} draws
+        </p>
+      )}
+    </main>
+  );
+}
+
+const btn = (on: boolean): React.CSSProperties => ({
+  padding: '7px 12px',
+  borderRadius: 4,
+  border: '1px solid rgba(243,234,216,0.4)',
+  background: on ? 'rgba(122,31,34,0.85)' : 'rgba(20,16,36,0.6)',
+  color: '#f3ead8',
+  fontSize: 13,
+});
