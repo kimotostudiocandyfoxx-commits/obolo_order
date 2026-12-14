@@ -38,8 +38,8 @@ def chibi(rgb, g, eye_k=1.25):
     r = g['fw'] * 0.09
     m = np.exp(-(((xx - nb[0]) / r) ** 2 + ((yy - (nb[1] - r * 0.8)) / (r * 1.6)) ** 2))[..., None] * 0.55
     out = (out * (1 - m) + skin * m).astype(np.uint8)
-    out = cv2.bilateralFilter(out, 9, 40, 9)
-    out = cv2.bilateralFilter(out, 9, 30, 9)
+    # light simplification only: freckles, moles and glasses must survive (identity at mini size)
+    out = cv2.bilateralFilter(out, 7, 18, 5)
     return out
 
 
