@@ -16345,5 +16345,495 @@
   "l3": "エ、ホントニ？アリガトウ。",
   "l4": "ドセイノライブ、イッショニイコウヨ。",
   "l5": "チョットマッテテ、スグモドルネ。"
+ },
+ "fish": {
+  "model": "s2.1-pro",
+  "voices": [
+   {
+    "id": "kimorin",
+    "refTextChars": 110,
+    "frames": [
+     {
+      "text": "あ、い、う、え、お。",
+      "file": "fish-kimorin-frame00.mp3"
+     },
+     {
+      "text": "か、き、く、け、こ。",
+      "file": "fish-kimorin-frame01.mp3"
+     },
+     {
+      "text": "さ、し、す、せ、そ。",
+      "file": "fish-kimorin-frame02.mp3"
+     },
+     {
+      "text": "た、ち、つ、て、と。",
+      "file": "fish-kimorin-frame03.mp3"
+     },
+     {
+      "text": "な、に、ぬ、ね、の。",
+      "file": "fish-kimorin-frame04.mp3"
+     },
+     {
+      "text": "は、ひ、ふ、へ、ほ。",
+      "file": "fish-kimorin-frame05.mp3"
+     },
+     {
+      "text": "ま、み、む、め、も。",
+      "file": "fish-kimorin-frame06.mp3"
+     },
+     {
+      "text": "や、ゆ、よ。",
+      "file": "fish-kimorin-frame07.mp3"
+     },
+     {
+      "text": "ら、り、る、れ、ろ。",
+      "file": "fish-kimorin-frame08.mp3"
+     },
+     {
+      "text": "わ、を、ん。",
+      "file": "fish-kimorin-frame09.mp3"
+     },
+     {
+      "text": "が、ぎ、ぐ、げ、ご。",
+      "file": "fish-kimorin-frame10.mp3"
+     },
+     {
+      "text": "ざ、じ、ず、ぜ、ぞ。",
+      "file": "fish-kimorin-frame11.mp3"
+     },
+     {
+      "text": "だ、で、ど。",
+      "file": "fish-kimorin-frame12.mp3"
+     },
+     {
+      "text": "ば、び、ぶ、べ、ぼ。",
+      "file": "fish-kimorin-frame13.mp3"
+     },
+     {
+      "text": "ぱ、ぴ、ぷ、ぺ、ぽ。",
+      "file": "fish-kimorin-frame14.mp3"
+     },
+     {
+      "text": "きゃ、きゅ、きょ。",
+      "file": "fish-kimorin-frame15.mp3"
+     },
+     {
+      "text": "しゃ、しゅ、しょ。",
+      "file": "fish-kimorin-frame16.mp3"
+     },
+     {
+      "text": "ちゃ、ちゅ、ちょ。",
+      "file": "fish-kimorin-frame17.mp3"
+     },
+     {
+      "text": "にゃ、にゅ、にょ。",
+      "file": "fish-kimorin-frame18.mp3"
+     },
+     {
+      "text": "ひゃ、ひゅ、ひょ。",
+      "file": "fish-kimorin-frame19.mp3"
+     },
+     {
+      "text": "みゃ、みゅ、みょ。",
+      "file": "fish-kimorin-frame20.mp3"
+     },
+     {
+      "text": "りゃ、りゅ、りょ。",
+      "file": "fish-kimorin-frame21.mp3"
+     },
+     {
+      "text": "ぎゃ、ぎゅ、ぎょ。",
+      "file": "fish-kimorin-frame22.mp3"
+     },
+     {
+      "text": "じゃ、じゅ、じょ。",
+      "file": "fish-kimorin-frame23.mp3"
+     },
+     {
+      "text": "びゃ、びゅ、びょ。",
+      "file": "fish-kimorin-frame24.mp3"
+     },
+     {
+      "text": "ぴゃ、ぴゅ、ぴょ。",
+      "file": "fish-kimorin-frame25.mp3"
+     },
+     {
+      "text": "ふぁ、ふぃ、ふぇ、ふぉ。",
+      "file": "fish-kimorin-frame26.mp3"
+     },
+     {
+      "text": "てぃ、でぃ。",
+      "file": "fish-kimorin-frame27.mp3"
+     },
+     {
+      "text": "うぃ、うぇ、うぉ。",
+      "file": "fish-kimorin-frame28.mp3"
+     }
+    ],
+    "carriers": [
+     {
+      "text": "あさひが のぼる まえに、みんなで うみへ いこう。",
+      "file": "fish-kimorin-carrier00.mp3"
+     },
+     {
+      "text": "きょうの ごはんは ぎゅうどんと ちゃわんむし だよ。",
+      "file": "fish-kimorin-carrier01.mp3"
+     },
+     {
+      "text": "しゃしんを とって、じゃんけんで きめよう。",
+      "file": "fish-kimorin-carrier02.mp3"
+     },
+     {
+      "text": "ぴかぴかの ぽすたーを ぺたっと はろう。",
+      "file": "fish-kimorin-carrier03.mp3"
+     },
+     {
+      "text": "ふぁんの みんなと ふぃなーれで あおうね。",
+      "file": "fish-kimorin-carrier04.mp3"
+     },
+     {
+      "text": "りゅうせいが ひゃっこも ながれた よる。",
+      "file": "fish-kimorin-carrier05.mp3"
+     },
+     {
+      "text": "にゃんこが にゅっと でてきて みゃあと ないた。",
+      "file": "fish-kimorin-carrier06.mp3"
+     },
+     {
+      "text": "ぎょうざと びょういんと ぴょんぴょん はねる うさぎ。",
+      "file": "fish-kimorin-carrier07.mp3"
+     },
+     {
+      "text": "ちゅうしゃじょうで じゅうにじに まってるね。",
+      "file": "fish-kimorin-carrier08.mp3"
+     },
+     {
+      "text": "ずっと ぞうさんの ぜんぶが すきなの。",
+      "file": "fish-kimorin-carrier09.mp3"
+     },
+     {
+      "text": "てぃーかっぷで でぃなーを たのしもう。",
+      "file": "fish-kimorin-carrier10.mp3"
+     },
+     {
+      "text": "ぬいぐるみと ねこが のはらで ねむる。",
+      "file": "fish-kimorin-carrier11.mp3"
+     },
+     {
+      "text": "へやの ほんを ふたつ ひろって ほしい。",
+      "file": "fish-kimorin-carrier12.mp3"
+     },
+     {
+      "text": "めだかと もみじと むしの こえ。",
+      "file": "fish-kimorin-carrier13.mp3"
+     },
+     {
+      "text": "わたしを ゆるして、れいせいに ろうかを はしる。",
+      "file": "fish-kimorin-carrier14.mp3"
+     },
+     {
+      "text": "ぶどうと べにいもと ばななと ぼうし。",
+      "file": "fish-kimorin-carrier15.mp3"
+     },
+     {
+      "text": "ぐるぐる まわる げーむで ごきげん。",
+      "file": "fish-kimorin-carrier16.mp3"
+     },
+     {
+      "text": "きゅうけいして きょうりゅうを みに いこう。",
+      "file": "fish-kimorin-carrier17.mp3"
+     },
+     {
+      "text": "しゅくだいは しょうがないね、せんせい。",
+      "file": "fish-kimorin-carrier18.mp3"
+     },
+     {
+      "text": "ひゅうっと かぜが ふいて、びゅんと とぶ。",
+      "file": "fish-kimorin-carrier19.mp3"
+     },
+     {
+      "text": "うぃんどうの そばで うぇーぶが うぉーって ゆれる。",
+      "file": "fish-kimorin-carrier20.mp3"
+     },
+     {
+      "text": "ざんねん、じかんが ないから そっちで まってて。",
+      "file": "fish-kimorin-carrier21.mp3"
+     },
+     {
+      "text": "ぎゃくに ぎゅっと だきしめて、りゃくして いいよ。",
+      "file": "fish-kimorin-carrier22.mp3"
+     },
+     {
+      "text": "ぷりんと ぺんと ぽっぷこーん、ぴったり ぱーてぃー。",
+      "file": "fish-kimorin-carrier23.mp3"
+     }
+    ],
+    "lines": [
+     {
+      "id": "l1",
+      "file": "fish-kimorin-l1.mp3"
+     },
+     {
+      "id": "l2",
+      "file": "fish-kimorin-l2.mp3"
+     },
+     {
+      "id": "l3",
+      "file": "fish-kimorin-l3.mp3"
+     },
+     {
+      "id": "l4",
+      "file": "fish-kimorin-l4.mp3"
+     },
+     {
+      "id": "l5",
+      "file": "fish-kimorin-l5.mp3"
+     }
+    ]
+   },
+   {
+    "id": "bati",
+    "refTextChars": 132,
+    "frames": [
+     {
+      "text": "あ、い、う、え、お。",
+      "file": "fish-bati-frame00.mp3"
+     },
+     {
+      "text": "か、き、く、け、こ。",
+      "file": "fish-bati-frame01.mp3"
+     },
+     {
+      "text": "さ、し、す、せ、そ。",
+      "file": "fish-bati-frame02.mp3"
+     },
+     {
+      "text": "た、ち、つ、て、と。",
+      "file": "fish-bati-frame03.mp3"
+     },
+     {
+      "text": "な、に、ぬ、ね、の。",
+      "file": "fish-bati-frame04.mp3"
+     },
+     {
+      "text": "は、ひ、ふ、へ、ほ。",
+      "file": "fish-bati-frame05.mp3"
+     },
+     {
+      "text": "ま、み、む、め、も。",
+      "file": "fish-bati-frame06.mp3"
+     },
+     {
+      "text": "や、ゆ、よ。",
+      "file": "fish-bati-frame07.mp3"
+     },
+     {
+      "text": "ら、り、る、れ、ろ。",
+      "file": "fish-bati-frame08.mp3"
+     },
+     {
+      "text": "わ、を、ん。",
+      "file": "fish-bati-frame09.mp3"
+     },
+     {
+      "text": "が、ぎ、ぐ、げ、ご。",
+      "file": "fish-bati-frame10.mp3"
+     },
+     {
+      "text": "ざ、じ、ず、ぜ、ぞ。",
+      "file": "fish-bati-frame11.mp3"
+     },
+     {
+      "text": "だ、で、ど。",
+      "file": "fish-bati-frame12.mp3"
+     },
+     {
+      "text": "ば、び、ぶ、べ、ぼ。",
+      "file": "fish-bati-frame13.mp3"
+     },
+     {
+      "text": "ぱ、ぴ、ぷ、ぺ、ぽ。",
+      "file": "fish-bati-frame14.mp3"
+     },
+     {
+      "text": "きゃ、きゅ、きょ。",
+      "file": "fish-bati-frame15.mp3"
+     },
+     {
+      "text": "しゃ、しゅ、しょ。",
+      "file": "fish-bati-frame16.mp3"
+     },
+     {
+      "text": "ちゃ、ちゅ、ちょ。",
+      "file": "fish-bati-frame17.mp3"
+     },
+     {
+      "text": "にゃ、にゅ、にょ。",
+      "file": "fish-bati-frame18.mp3"
+     },
+     {
+      "text": "ひゃ、ひゅ、ひょ。",
+      "file": "fish-bati-frame19.mp3"
+     },
+     {
+      "text": "みゃ、みゅ、みょ。",
+      "file": "fish-bati-frame20.mp3"
+     },
+     {
+      "text": "りゃ、りゅ、りょ。",
+      "file": "fish-bati-frame21.mp3"
+     },
+     {
+      "text": "ぎゃ、ぎゅ、ぎょ。",
+      "file": "fish-bati-frame22.mp3"
+     },
+     {
+      "text": "じゃ、じゅ、じょ。",
+      "file": "fish-bati-frame23.mp3"
+     },
+     {
+      "text": "びゃ、びゅ、びょ。",
+      "file": "fish-bati-frame24.mp3"
+     },
+     {
+      "text": "ぴゃ、ぴゅ、ぴょ。",
+      "file": "fish-bati-frame25.mp3"
+     },
+     {
+      "text": "ふぁ、ふぃ、ふぇ、ふぉ。",
+      "file": "fish-bati-frame26.mp3"
+     },
+     {
+      "text": "てぃ、でぃ。",
+      "file": "fish-bati-frame27.mp3"
+     },
+     {
+      "text": "うぃ、うぇ、うぉ。",
+      "file": "fish-bati-frame28.mp3"
+     }
+    ],
+    "carriers": [
+     {
+      "text": "あさひが のぼる まえに、みんなで うみへ いこう。",
+      "file": "fish-bati-carrier00.mp3"
+     },
+     {
+      "text": "きょうの ごはんは ぎゅうどんと ちゃわんむし だよ。",
+      "file": "fish-bati-carrier01.mp3"
+     },
+     {
+      "text": "しゃしんを とって、じゃんけんで きめよう。",
+      "file": "fish-bati-carrier02.mp3"
+     },
+     {
+      "text": "ぴかぴかの ぽすたーを ぺたっと はろう。",
+      "file": "fish-bati-carrier03.mp3"
+     },
+     {
+      "text": "ふぁんの みんなと ふぃなーれで あおうね。",
+      "file": "fish-bati-carrier04.mp3"
+     },
+     {
+      "text": "りゅうせいが ひゃっこも ながれた よる。",
+      "file": "fish-bati-carrier05.mp3"
+     },
+     {
+      "text": "にゃんこが にゅっと でてきて みゃあと ないた。",
+      "file": "fish-bati-carrier06.mp3"
+     },
+     {
+      "text": "ぎょうざと びょういんと ぴょんぴょん はねる うさぎ。",
+      "file": "fish-bati-carrier07.mp3"
+     },
+     {
+      "text": "ちゅうしゃじょうで じゅうにじに まってるね。",
+      "file": "fish-bati-carrier08.mp3"
+     },
+     {
+      "text": "ずっと ぞうさんの ぜんぶが すきなの。",
+      "file": "fish-bati-carrier09.mp3"
+     },
+     {
+      "text": "てぃーかっぷで でぃなーを たのしもう。",
+      "file": "fish-bati-carrier10.mp3"
+     },
+     {
+      "text": "ぬいぐるみと ねこが のはらで ねむる。",
+      "file": "fish-bati-carrier11.mp3"
+     },
+     {
+      "text": "へやの ほんを ふたつ ひろって ほしい。",
+      "file": "fish-bati-carrier12.mp3"
+     },
+     {
+      "text": "めだかと もみじと むしの こえ。",
+      "file": "fish-bati-carrier13.mp3"
+     },
+     {
+      "text": "わたしを ゆるして、れいせいに ろうかを はしる。",
+      "file": "fish-bati-carrier14.mp3"
+     },
+     {
+      "text": "ぶどうと べにいもと ばななと ぼうし。",
+      "file": "fish-bati-carrier15.mp3"
+     },
+     {
+      "text": "ぐるぐる まわる げーむで ごきげん。",
+      "file": "fish-bati-carrier16.mp3"
+     },
+     {
+      "text": "きゅうけいして きょうりゅうを みに いこう。",
+      "file": "fish-bati-carrier17.mp3"
+     },
+     {
+      "text": "しゅくだいは しょうがないね、せんせい。",
+      "file": "fish-bati-carrier18.mp3"
+     },
+     {
+      "text": "ひゅうっと かぜが ふいて、びゅんと とぶ。",
+      "file": "fish-bati-carrier19.mp3"
+     },
+     {
+      "text": "うぃんどうの そばで うぇーぶが うぉーって ゆれる。",
+      "file": "fish-bati-carrier20.mp3"
+     },
+     {
+      "text": "ざんねん、じかんが ないから そっちで まってて。",
+      "file": "fish-bati-carrier21.mp3"
+     },
+     {
+      "text": "ぎゃくに ぎゅっと だきしめて、りゃくして いいよ。",
+      "file": "fish-bati-carrier22.mp3"
+     },
+     {
+      "text": "ぷりんと ぺんと ぽっぷこーん、ぴったり ぱーてぃー。",
+      "file": "fish-bati-carrier23.mp3"
+     }
+    ],
+    "lines": [
+     {
+      "id": "l1",
+      "file": "fish-bati-l1.mp3"
+     },
+     {
+      "id": "l2",
+      "file": "fish-bati-l2.mp3"
+     },
+     {
+      "id": "l3",
+      "file": "fish-bati-l3.mp3"
+     },
+     {
+      "id": "l4",
+      "file": "fish-bati-l4.mp3"
+     },
+     {
+      "id": "l5",
+      "file": "fish-bati-l5.mp3"
+     }
+    ]
+   }
+  ],
+  "utf8Bytes": 5024
  }
 }
