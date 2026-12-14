@@ -1,0 +1,164 @@
+{
+  "note": "依頼主 2026-12-14：火星のホームも UFO サイズのミニに。試しの8人（架空）の火星ミニ（本番の作り方 design/style-ac/marsufo）を、ほかの星の見本と同じ AC の塗りなおし（restyle の people と同じ作り方）で。",
+  "dir": "../../../design/style-ac/marsmini",
+  "png": false,
+  "always": "",
+  "maxYen": 60,
+  "expectYen": 6,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "sample/mars/p1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p1-teen-girl__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p2-teen-boy__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p3-woman-20s__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p4",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p4-man-20s__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p5",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p5-woman-40s__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p6",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p6-man-50s__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p7",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p7-woman-70s__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    },
+    {
+      "id": "sample/mars/p8",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/marsufo/fig/p8-nb-20s__mars.png",
+        "design/style-ac/levelup/ref/loc-city.jpg",
+        "design/style-ac/levelup/ref/loc-classroom.jpg"
+      ],
+      "quality": "medium",
+      "prompt": "The FIRST reference image is the picture to repaint: keep its composition, layout, every object and its position, the camera angle and the proportions exactly, and keep its colour scheme; repaint it completely in the look of the OTHER reference frames. Take only the painting style from them — no city, no classroom, no streets, no school furniture, no buildings or objects from them. Painterly animated feature film look, exactly like the style reference frames: a moving oil/gouache painting with clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour, warm golden key light with soft bounce. Clearly an illustration, never a photograph. Keep every colour of the first reference exactly: the same hues, darkness and time of day — black stays black, night stays night, red neon stays red neon, dark robes stay dark; the warm golden light only as small accents, never a colour change. Transparent background: keep exactly the same silhouette and outline as the first reference, nothing added around it — no floor, no shadow, no glow, no halo, no other objects. Clean painted edges. Same character: the same face, body, colours, costume, props and details as in the first reference. A small figure of a person on a planet home: a cute chibi (about 2 heads tall) riding a small round flying saucer UFO, exactly as in the first reference — keep the chibi, the saucer, their colours and patterns. No light beam under the saucer. No text, no labels, no letters, no numbers, no logos.",
+      "background": "transparent"
+    }
+  ]
+}
