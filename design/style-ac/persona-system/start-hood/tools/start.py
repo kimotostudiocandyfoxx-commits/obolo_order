@@ -65,31 +65,42 @@ def robe(pose):
     face = np.zeros(alpha.shape, np.uint8)
     cv2.ellipse(face, (int(fx + fw / 2), int(fy + fh * 0.55)), (int(fw * 0.62), int(fh * 0.72)), 0, 0, 360, 1, -1)
     away = face == 0
-    noskin = cv2.dilate((skin > 0).astype(np.uint8), np.ones((9, 9), np.uint8)) == 0
-    red = sil & away & noskin & (((C > 16) & ((hue < 50) | (hue > 345))) | ((C > 9) & (L[..., 0] < 32) & ((hue < 50) | (hue > 345)))) & (L[..., 0] > 5)
-    m = cv2.morphologyEx(red.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
-    # the velvet's dark pockets: small holes inside the robe
-    inv = (1 - m).astype(np.uint8)
-    n, lb, st, _ = cv2.connectedComponentsWithStats(inv)
+    sk_lab = np.array(meta['skin'], np.float32)
+    sk_h = (np.degrees(np.arctan2(sk_lab[2], sk_lab[1])) + 360) % 360
+    # the hands: the prep's skin parts grown over their own skin-coloured neighbours (fingers, a lit palm)
+    near_skin = cv2.dilate((skin > 0).astype(np.uint8), np.ones((31, 31), np.uint8)).astype(bool)
+    skinny = near_skin & (np.abs(((hue - sk_h + 180) % 360) - 180) < 18) & (L[..., 0] > 30)
+    noskin = ~(cv2.dilate(((skin > 0) | skinny).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool))
+    warm = (hue < 72) | (hue > 345)
+    # 1 the robe's envelope: its deep-red body, closed and filled (it never reaches the boots, the trousers or the hands)
+    core = sil & away & noskin & (C > 16) & ((hue < 50) | (hue > 345)) & (L[..., 0] > 5)
+    env = cv2.morphologyEx(core.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    env = cv2.morphologyEx(env, cv2.MORPH_CLOSE, np.ones((25, 25), np.uint8))
+    n, lb, st, _ = cv2.connectedComponentsWithStats((1 - env).astype(np.uint8))
     for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] < 900:
-            m[lb == i] = 1
-    # the big robe parts only (no stray warm pixels on the boots or trousers)
-    n, lb, st, _ = cv2.connectedComponentsWithStats(m)
-    keep = np.zeros_like(m)
+        if st[i, cv2.CC_STAT_AREA] < 5000:
+            env[lb == i] = 1
+    n, lb, st, _ = cv2.connectedComponentsWithStats(env)
+    big = np.zeros_like(env)
     for i in range(1, n):
-        if st[i, cv2.CC_STAT_AREA] > 2500:
+        if st[i, cv2.CC_STAT_AREA] > 5000:
+            big[lb == i] = 1
+    env = big.astype(bool) & sil & away & noskin
+    # 2 inside it: the velvet (its red, its orange rim light, its dark red folds), never the cream trim, the blue brooch
+    # and tassels or the charcoal cloth showing through
+    # the cream trim: light and little colour, or light and yellowish (an orange rim light is redder and stronger)
+    trim = cv2.dilate((((L[..., 0] > 42) & (C < 30)) | ((L[..., 0] > 50) & (hue > 66) & (hue < 110))).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    blue = (hue > 200) & (hue < 320) & (C > 10)
+    velvet = env & ((warm & (C > 8)) | ((C > 9) & (L[..., 0] < 32) & ((hue < 50) | (hue > 345)))) & ~trim & ~blue
+    keep = cv2.morphologyEx(velvet.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, lb, st, _ = cv2.connectedComponentsWithStats((1 - keep).astype(np.uint8))
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < 300:
             keep[lb == i] = 1
-    # never the cream trim (light, little colour), nor the blue brooch and tassels, nor the charcoal cloth
-    trim = cv2.dilate(((L[..., 0] > 50) & ((C < 30) | ((hue > 55) & (hue < 110)))).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
-    blue = (hue > 220) & (hue < 320) & (C > 12)
-    char = (C < 7) & (L[..., 0] < 30)
-    keep = keep & ~trim & ~blue & ~(char & ~cv2.dilate(red.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool))
-    # the silhouette's warm rim (the sky's light on the hood and shoulders) and its soft edge belong to the robe too
-    near = cv2.dilate(keep.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
-    rim = near & (alpha > 16) & away & noskin & ~blue & (C > 8) & ((hue < 75) | (hue > 345)) & ~trim
-    keep = keep | rim
+    keep = keep.astype(bool) & env & ~trim & ~blue
+    # the silhouette's soft edge: the warm rim just outside the envelope
+    near = cv2.dilate(keep.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
+    keep = keep | (near & (alpha > 16) & away & noskin & ~blue & ~trim & warm & (C > 8) & ~cv2.dilate(env.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & cv2.dilate(env.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool))
     acc = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.1)
     # 90 %: a breath of the painted red stays under the new colour, so a vivid swatch on this much cloth stays painterly
     acc = (np.clip(acc, 0, 1) * 0.9 * 255).astype(np.uint8)
@@ -162,7 +173,8 @@ def queue(poses=POSES):
     """(re)writes the queue for these poses, keeping the other poses' items and boxes already queued"""
     from mask9 import COMMON
     (S / 'crops').mkdir(parents=True, exist_ok=True)
-    qf = Path('design/style-ac-starthood-faces-queue.json')
+    # one queue file per pose set (two runs side by side never write the same file)
+    qf = Path('design/style-ac-starthood-faces-queue.json' if 'stand' in poses else 'design/style-ac-starthood-flyfaces-queue.json')
     bf = S / 'crops/boxes.json'
     boxes = json.loads(bf.read_text()) if bf.exists() else {}
     items = [it for it in (json.loads(qf.read_text())['items'] if qf.exists() else []) if it['id'].split('/')[1].split('-')[0] not in poses]
