@@ -1,0 +1,39 @@
+name: Brush UI sound effects
+
+# Client 2026-12-14 (全惑星を本番レベルに): the brush UI kit's short effects (tap, confirm, cancel, swipe, appear, reward,
+# cut-in, transition, toast, error) — 3 takes each on ElevenLabs sound generation (scripts/brushui-se/run.mjs), uploaded
+# as one artifact to pick from. Prints only status and credits, never a key. Well under ¥500.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/brushui-se.yml', 'scripts/brushui-se/run.mjs']
+
+concurrency:
+  group: brushui-se-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  takes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: scripts/brushui-se
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the takes
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: node scripts/brushui-se/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: brushui-se
+          path: out/
+          retention-days: 14
