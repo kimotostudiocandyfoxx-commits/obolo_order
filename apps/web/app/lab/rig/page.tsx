@@ -12,6 +12,8 @@
  *   ?ears=fox|cat|rabbit|bear     animal ears on the hood (front view; their own bones twitch now and then)
  *   ?mark=star|moon               a small painted emblem on the hood (a "this is a character" marker, no ears)
  *   ?body=0.95,1.08               the body scaled in code about the feet (slimmer / longer), the head kept at ?head
+ *   ?swap=p1-s2                   any parts swapped from public/rig/<char>/swaps/<id>.json ({ parts: [{ view, part, src }], at })
+ *                                 — the hood-down member's own head and hair (body C, the likeness lab)
  *   ?face=p1-s2                   the likeness lab's faces: person p1|p2|p8, style s1 close … s4 full character
  */
 import { useEffect, useRef, useState } from 'react';
@@ -52,6 +54,7 @@ function Lab({ q }: { q: URLSearchParams }) {
   const head = Number(q.get('head')) || 1;
   // ?body=0.95,1.08 — a slimmer / longer body in code (the proportion lab's body C)
   const body = (q.get('body') || '1,1').split(',').map(Number).slice(0, 2) as [number, number];
+  const swap = q.get('swap') || '';
   const ears = q.get('ears') || q.get('mark') || '';
   const base = `/rig/${char}`;
   const ref = useRef<HTMLCanvasElement>(null);
@@ -115,9 +118,11 @@ function Lab({ q }: { q: URLSearchParams }) {
       // the member's face pictures that exist (a view without one keeps the painted face)
       const wanted = face === 'none' ? [] : Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` }));
       const ok = await Promise.all(wanted.map((f) => fetch(f.src, { method: 'HEAD' }).then((x) => x.ok).catch(() => false)));
-      const faces = wanted.filter((_, i) => ok[i]);
+      let faces = wanted.filter((_, i) => ok[i]);
+      const sw = swap ? await fetch(`${base}/swaps/${swap}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null) : null;
+      if (sw) faces = [...faces, ...sw.parts.map((p: { view: string; part: string; src: string }) => ({ ...p, src: `${base}/${p.src}` }))];
       try {
-        const at = faces ? await fetch(`${base}/faces/${face}.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined) : undefined;
+        const at = sw?.at ?? (faces.length ? await fetch(`${base}/faces/${face}.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined) : undefined);
         await r.load(faces, at);
       } catch {
         await r.load(); // no face picture for this person: the painted face stays
@@ -171,7 +176,7 @@ function Lab({ q }: { q: URLSearchParams }) {
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def, base, n, face, head, body[0], body[1]]);
+  }, [def, base, n, face, swap, head, body[0], body[1]]);
 
   const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point'].includes(v)) : [];
   return (
