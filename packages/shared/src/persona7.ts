@@ -232,6 +232,20 @@ export function p7RecordOf(json: Record<string, unknown> | null | undefined): P7
 }
 export const p7FaceKey = (body: string, pose: 'stand' | 'fly', face: string) => `${body}.${pose}.${face}`;
 
+/**
+ * client 2026-12-14: the start look's back view (rides, the over-the-shoulder shots, the walk to the rocket) — the hood
+ * body painted once from behind (no face: nobody's own), recoloured per hood colour exactly like the front (p7Recolour on
+ * its own hood mask) and served as a web picture: ¥0 per member, derived, so every start-look member has it at once.
+ * A square cut-out like every back view (1024, the figure about 94% of its height, centred).
+ */
+export const p7StartBackOf = (accent: string | null | undefined): string => `/look/p7/back/${P7_START_BODY.id}/${p7Accent(accent).id}.webp`;
+/** the back view of the look worn now when it is the start look (its wear record's standing picture is the look), else null */
+export function p7StartBack(json: Record<string, unknown> | null | undefined, avatarUrl: string | null | undefined): string | null {
+  if (!avatarUrl) return null;
+  const w = p7RecordOf(json)?.wear;
+  return w && isP7Start(w.body) && w.stand === avatarUrl ? p7StartBackOf(w.accent) : null;
+}
+
 /** the switch: PERSONA7=on for everyone, 〔コスモス後〕, or a tester's own 〔新しいペルソナ〕 */
 export function persona7On(u: { tester?: boolean | null; story?: Record<string, string> | null } | null | undefined, switchOn: string | undefined): boolean {
   if ((switchOn ?? '').trim().toLowerCase() === 'on') return true;

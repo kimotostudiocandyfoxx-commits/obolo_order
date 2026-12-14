@@ -1,5 +1,5 @@
 import { HttpStatus } from '@nestjs/common';
-import { BATI_LOOK_LOCKED_LINE, LOOK_LOCKED_LINE, lookConfirmed, profileLookLocked } from '@obolo/shared';
+import { BATI_LOOK_LOCKED_LINE, LOOK_LOCKED_LINE, lookConfirmed, p7StartBack, profileLookLocked } from '@obolo/shared';
 import { apiError } from '../common/errors';
 import type { users } from '../db/schema';
 import { activeMember } from '../users/tester';
@@ -63,5 +63,6 @@ export function lookEndpointGone() {
 /** the back view of the look worn now (made with the talk's pictures; none for another look) */
 export function lookBackOf(u: Row): string | null {
   const j = story(u);
-  return j['look.back'] && j['look.back.of'] === u.avatarUrl ? j['look.back'] : null;
+  // client 2026-12-14: the start look (KIMORIN's hood) has its own painted back, recoloured per hood colour (¥0)
+  return p7StartBack(j, u.avatarUrl) ?? (j['look.back'] && j['look.back.of'] === u.avatarUrl ? j['look.back'] : null);
 }

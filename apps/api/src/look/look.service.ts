@@ -37,7 +37,7 @@ import { BATI2_SPECIES_SYSTEM, bati2AcStyle, bati2BasePromptAc, bati2CardName, b
 import { isTester } from '../users/tester';
 import { AcPersonaService } from './ac-persona.service';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
-import { BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleFallback, bati2StyleOfScores, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
+import { p7StartBack, BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleFallback, bati2StyleOfScores, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
 import { halfOpen } from '../half/half.service';
 
 /**
@@ -1704,6 +1704,8 @@ export class LookService {
     if (!u.avatarUrl) return toMe(u);
     const j = (u.onboardingJson ?? {}) as Record<string, string>;
     if (j['look.back'] && j['look.back.of'] === u.avatarUrl) return toMe(u);
+    // client 2026-12-14: the start look (KIMORIN's hood) has its own back, painted once and recoloured: nothing to paint
+    if (p7StartBack(j, u.avatarUrl)) return toMe(u);
     // client 2026-11-27: a back view whose cut-out failed every retry for this look is not painted again and again
     if (cutFailsOf(j[LOOK_BACK_CUTFAIL], u.avatarUrl).back) return toMe(u);
     // client 2026-12-04: once per look (kept.ts)

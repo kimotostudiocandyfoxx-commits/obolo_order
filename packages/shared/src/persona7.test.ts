@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COSMOS_AFTER_KEY } from './chapters';
 import {
+  p7StartBack,
+  p7StartBackOf,
   P7_ACCENTS,
   P7_BODIES,
   P7_FACES,
@@ -113,5 +115,24 @@ describe('persona v7 (client 2026-12-13)', () => {
     expect(p7AccentOfColour('blue')).toBe('cobalt');
     expect(p7AccentOfColour('black')).toBe('auto');
     expect(p7AccentOfColour(null)).toBe('auto');
+  });
+});
+
+describe('the start look back view (client 2026-12-14)', () => {
+  const rec = (wear: Record<string, unknown> | undefined) => ({ 'look.p7': JSON.stringify({ photo: 'h', set: 'pretty', heads: {}, made: { kh: '/m/kh.png' }, ...(wear ? { wear } : {}) }) });
+  it('is the hood body painted once from behind, in the hood colour worn', () => {
+    expect(p7StartBackOf('teal')).toBe('/look/p7/back/kh/teal.webp');
+    expect(p7StartBackOf('nonsense')).toBe('/look/p7/back/kh/auto.webp');
+    expect(p7StartBack(rec({ body: 'kh', accent: 'cobalt', face: null, stand: '/m/worn.png', fly: null }), '/m/worn.png')).toBe('/look/p7/back/kh/cobalt.webp');
+  });
+  it('only while the start look is the look worn now', () => {
+    expect(p7StartBack(rec({ body: 'kh', accent: 'cobalt', face: null, stand: '/m/worn.png', fly: null }), '/m/other.png')).toBeNull();
+    expect(p7StartBack(rec({ body: 'c09-f', accent: 'cobalt', face: null, stand: '/m/worn.png', fly: null }), '/m/worn.png')).toBeNull();
+    expect(p7StartBack(rec(undefined), '/m/worn.png')).toBeNull();
+    expect(p7StartBack(null, '/m/worn.png')).toBeNull();
+    expect(p7StartBack(rec({ body: 'kh', accent: 'teal', face: null, stand: '/m/worn.png', fly: null }), null)).toBeNull();
+  });
+  it('has a picture for every hood colour', () => {
+    for (const a of P7_ACCENTS) expect(p7StartBackOf(a.id)).toBe(`/look/p7/back/kh/${a.id}.webp`);
   });
 });

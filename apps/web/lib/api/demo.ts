@@ -225,7 +225,7 @@ import { chatStyleDefaultHere } from '@/lib/talk/chatStyle';
 import { findOrderPass, VIDEO_DEFAULTS, type MvProjectView, NO_INVITER_NAME, MANA_BALANCE_MAX, MONTHLY_GRANT_MANA, ORDER_PASSES, passSpan, type PayCheckout, type PaymentView, type PayOptions } from '@obolo/shared';
 import { canInvite, INVITE_GIFT_MANA, oboloCardOpen, type CreatedInvite, type InviteGiftPay, type MyInviteView, type OboloCardAsk } from '@obolo/shared';
 import { POUCH_WORDS, WORK_PRICE_JPY } from '@obolo/shared';
-import { p7Accent, p7BodiesOf, p7DefaultSet, p7FaceLayerOf, p7Recolour, p7PreviewOf, p7TypesOn, P7_START_BODY, P7_SWITCH_KEY, isCosmosAfter, type P7Set, type P7WearBody, type P7WearResult } from '@obolo/shared';
+import { isP7Start, p7StartBackOf, p7Accent, p7BodiesOf, p7DefaultSet, p7FaceLayerOf, p7Recolour, p7PreviewOf, p7TypesOn, P7_START_BODY, P7_SWITCH_KEY, isCosmosAfter, type P7Set, type P7WearBody, type P7WearResult } from '@obolo/shared';
 import { applyVoiceFixes, fixRules, mergeFixPairs, type VoiceFixAiBody, type VoiceFixAiResult, type VoiceFixPair } from '@obolo/shared';
 import { afterLearning, canLearnHalf, halfState } from '@obolo/shared';
 import { addTalkReaction, isCharacterThread, type TalkReaction, type TalkReactionKind, type WorkScope } from '@obolo/shared';
@@ -3577,7 +3577,9 @@ export class DemoApi implements Api {
     await this.lookStepBase(worn.id);
     const r = await this.lookStepFix('self');
     const stand = { id: worn.id, url, aspect: 2 / 3, palm: [0.72, 0.42] as [number, number] };
-    return { stand, fly: null, me: r.me };
+    // client 2026-12-14: like the API, the start look's back is its own painted back in the hood's colour
+    const me = isP7Start(c.archetype) ? this.patchMe(() => ({ lookBack: p7StartBackOf(body.accent) })) : r.me;
+    return { stand, fly: null, me };
   }
   async lookP7Made() {
     return { set: null, made: [], wear: null };
@@ -3657,7 +3659,8 @@ export class DemoApi implements Api {
           const h = [...(u.lookHistory ?? [])];
           if (u.avatarUrl && !h.includes(u.avatarUrl)) h.push(u.avatarUrl);
           if (!h.includes(url)) h.push(url);
-          return { avatarUrl: url, lookHistory: h.slice(-LOOK_HISTORY_MAX) };
+          // a new look: the back of the one before is not this one's (the start look sets its own just after)
+          return { avatarUrl: url, lookHistory: h.slice(-LOOK_HISTORY_MAX), lookBack: null };
         });
       }
     }
