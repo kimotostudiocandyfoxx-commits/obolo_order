@@ -361,3 +361,12 @@ describe('client 2026-12-07 (土星のサイファー, cypher 3): the drop, the 
       }
   });
 });
+
+describe('splitWords phrase cuts (client 2026-12-14: 「ってい ます。」)', () => {
+  it('never cuts inside a word when there is no punctuation near', () => {
+    const parts = splitWords('私の発明はすべて大正解ですとピンポンが言っています', [1, 1]);
+    expect(parts.join('')).toBe('私の発明はすべて大正解ですとピンポンが言っています');
+    expect(parts[1].startsWith('ます')).toBe(false);
+    expect(parts[0].endsWith('言ってい')).toBe(false);
+  });
+});

@@ -35,6 +35,11 @@ import { SCREEN_KEYFRAMES, usePlaceAmbience, Warp, type WarpFrom } from './stage
 import { GestureHint, useGestures } from './useGestures';
 import { CypherView } from './CypherView';
 import { PillGlyph } from './controls/GlowPill';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { ShowBack } from './stage/ShowBack';
+import { BrushUi, InkButton, panelMask } from '@/components/brushui';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { spriteUrl } from '@/lib/brushui/sprites';
 
 /**
  * Client 2026-12-06 (Saturn as good as Mars): a person's マイレコード. No screen, no frame (the client's rule) — their room
@@ -358,7 +363,8 @@ export function RecordFloor({ person, works: given, load, glow, onBusy, paused =
       <i
         aria-hidden
         className="absolute block rounded-[50%]"
-        style={{ left: floor.cx - floor.rx, top: floor.cy - floor.ry, width: floor.rx * 2, height: floor.ry * 2, background: `radial-gradient(closest-side, ${tint(glow, 0.22)}, transparent 72%)`, mixBlendMode: 'screen', animation: 'recordGlow 3.2s ease-in-out infinite' }}
+        // stage 2 (2026-12-14, no glow): a thin wash of their colour laid on the record like paint, no screen blend
+        style={{ left: floor.cx - floor.rx, top: floor.cy - floor.ry, width: floor.rx * 2, height: floor.ry * 2, background: tint(glow, 0.16), WebkitMaskImage: `url(${spriteUrl('halo-1')})`, maskImage: `url(${spriteUrl('halo-1')})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', animation: 'recordGlow 3.2s ease-in-out infinite' }}
       />
       {gen > 0 &&
         balls.current.map((b) => (
@@ -399,8 +405,8 @@ export function RecordFloor({ person, works: given, load, glow, onBusy, paused =
               {/* eslint-disable-next-line @next/next/no-img-element */}
               {person.figure && <img src={person.figure} alt="" draggable={false} className="pointer-events-none h-full w-full object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,.35)]" />}
               {isNew && (
-                <span className="pointer-events-none absolute left-1/2 -top-3 -translate-x-1/2 rounded-full px-1.5 text-[9px] font-black text-white" style={{ background: glow, boxShadow: `0 0 8px ${glow}` }}>
-                  NEW
+                <span className="pointer-events-none absolute left-1/2 -top-3 -translate-x-1/2 whitespace-nowrap px-2 text-[10px]" style={{ fontFamily: BRUSH_FACE, color: '#2a1430', background: glow, ...panelMask('new-kororin') }}>
+                  あたらしい
                 </span>
               )}
             </div>
@@ -410,7 +416,7 @@ export function RecordFloor({ person, works: given, load, glow, onBusy, paused =
         <div key={popped.n} className="pointer-events-none absolute inset-0 z-[120]" data-testid="record-pop">
           {Array.from({ length: 12 }, (_, k) => {
             const a = (k / 12) * Math.PI * 2;
-            return <i key={k} aria-hidden className="absolute block h-2 w-2 rounded-full" style={{ left: at.x, top: at.y, background: tint(glow, 0.9), ['--dx' as string]: `${Math.cos(a) * 46}px`, ['--dy' as string]: `${Math.sin(a) * 46}px`, animation: 'recordDrop .55s ease-out both' }} />;
+            return <i key={k} aria-hidden className="absolute block h-3 w-3" style={{ left: at.x, top: at.y, background: tint(glow, 0.9), WebkitMaskImage: `url(${spriteUrl(`star-${k % 4}` as 'star-0')})`, maskImage: `url(${spriteUrl(`star-${k % 4}` as 'star-0')})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', ['--dx' as string]: `${Math.cos(a) * 46}px`, ['--dy' as string]: `${Math.sin(a) * 46}px`, animation: 'recordDrop .55s ease-out both' }} />;
           })}
           {/* the chibi sings: it bobs on the beat while its words are said */}
           <div className="absolute" style={{ left: at.x, top: at.y, height: chibiH, transform: 'translate(-50%, -78%)', animation: `recordSing ${TALK_BEAT_MS}ms ease-in-out infinite alternate` }} data-testid="record-chibi">
@@ -418,8 +424,8 @@ export function RecordFloor({ person, works: given, load, glow, onBusy, paused =
             {chibi && <img src={chibi} alt="" draggable={false} className="h-full w-auto drop-shadow-[0_6px_10px_rgba(0,0,0,.4)]" />}
           </div>
           <div
-            className="absolute max-w-[72vw] rounded-2xl px-3.5 py-2 text-center text-[14px] leading-snug text-[#3a2350]"
-            style={{ left: Math.min(Math.max(at.x, W * 0.36), W * 0.64), top: Math.max(84, at.y - chibiH * 0.78 - 12), transform: 'translate(-50%, -100%)', background: 'rgba(255,255,255,.94)', boxShadow: `0 4px 18px rgba(0,0,0,.25), 0 0 0 2px ${tint(glow, 0.55)}`, fontFamily: MAGIC_ROUND, fontWeight: 800, animation: 'recordBub .25s ease-out both' }}
+            className="absolute max-w-[72vw] px-4 py-2.5 text-center leading-snug"
+            style={{ left: Math.min(Math.max(at.x, W * 0.36), W * 0.64), top: Math.max(84, at.y - chibiH * 0.78 - 12), transform: 'translate(-50%, -100%)', background: 'rgba(28,12,40,.9)', color: '#fff8ee', ...panelMask(`rec-${popped.n}`), fontFamily: BRUSH_FACE, fontSize: 'calc(15px * var(--bu, 1))', WebkitTextStroke: '0.025em #fff8ee', animation: 'recordBub .25s ease-out both' }}
             data-testid="record-words"
           >
             {wordsOf(pw) ? `「${wordsOf(pw)}」` : '♪'}
@@ -427,8 +433,8 @@ export function RecordFloor({ person, works: given, load, glow, onBusy, paused =
         </div>
       )}
       {!shown.length && (
-        <div className="absolute inset-x-0 text-center text-sm text-white" style={{ top: '38%', fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: '0 1px 6px #000' }} data-testid="record-none">
-          まだ、ここにはコロリンがないよ
+        <div className="absolute inset-x-0 text-center" style={{ top: '38%' }} data-testid="record-none">
+          <InkLine>まだ、ここにはコロリンがないよ</InkLine>
         </div>
       )}
     </div>
@@ -521,6 +527,7 @@ export function SaturnRecordPlace({
     <>
     {wide.back}
     <div className="fixed inset-0 z-[1000] overflow-hidden bg-[#140a26] text-white touch-manipulation" style={wide.style} {...g.bind} onClick={(e) => e.stopPropagation()} data-testid="record-place" data-phase={phase}>
+      <BrushUi planet="saturn" className="absolute inset-0">
       <style>{SCREEN_KEYFRAMES}</style>
       {phase === 'trip' ? (
         <Warp dir="in" ms={ms} from={from} picture={person.figure} glow={glow} shape="record" anchor={0.55} phase="trip" onSkip={() => setPhase('in')} testId="saturn" />
@@ -529,45 +536,23 @@ export function SaturnRecordPlace({
           <RecordFloor person={person} works={works} load={load} glow={glow} onBusy={setTalking} paused={cypher} />
           {phase === 'leave' && <Warp dir="out" ms={WARP_LEAVE_MS} from={from} picture={person.figure} glow={glow} shape="record" anchor={0.55} phase="leave" testId="saturn" />}
           <div className="pointer-events-none absolute inset-x-0 top-0 z-[130] flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-6" style={{ background: 'linear-gradient(rgba(20,6,40,.55), transparent)' }}>
-            <button
-              type="button"
-              onClick={leave}
-              aria-label="もどる"
-              className="pointer-events-auto flex h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/40 px-3 text-base font-bold backdrop-blur-sm"
-              data-testid="record-back"
-            >
-              ←
-            </button>
-            <div
-              className="min-w-0 truncate rounded-full px-4 py-1.5 text-[15px]"
-              style={{
-                fontFamily: MAGIC_SERIF,
-                fontWeight: 800,
-                letterSpacing: '0.12em',
-                background: 'linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.04)), rgba(20,8,40,.45)',
-                border: `1px solid ${tint(glow, 0.6)}`,
-                boxShadow: `0 0 16px ${tint(glow, 0.35)}`,
-                backdropFilter: 'blur(8px)',
-                textShadow: `0 0 10px ${glow}, 0 1px 4px #000`,
-              }}
-              data-testid="record-name"
-            >
-              <img src="/planets/icon-saturn.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="saturn" />{" "}
-              {name}
-            </div>
+            {/* stage 2 (2026-12-14, C1): the kit's ← and buttons, the name on a stroke of night ink (no glass, no glow) */}
+            <span className="pointer-events-auto">
+              <ShowBack onClick={leave} testId="record-back" />
+            </span>
+            <span className="min-w-0" data-testid="record-name">
+              <InkLine style={{ whiteSpace: 'nowrap', maxWidth: '52vw', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                <img src="/planets/icon-saturn.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" data-testid="where-chip" data-planet="saturn" />{' '}
+                {name}
+              </InkLine>
+            </span>
             <div className="flex-1" />
             {works.length > 0 && (
-              <button
-                type="button"
-                onClick={() => setCypher(true)}
-                className="pointer-events-auto flex h-11 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[13px] font-bold backdrop-blur-sm"
-                style={{ borderColor: tint(glow, 0.7), background: tint(glow, 0.22), boxShadow: `0 0 14px ${tint(glow, 0.4)}` }}
-                aria-label="サイファー／レース"
-                data-testid="record-cypher"
-              >
-                <PillGlyph kind="record" size={20} />
-                サイファー／レース
-              </button>
+              <span className="pointer-events-auto">
+                <InkButton variant="primary" size="sm" strokeKey="record-cypher" icon={<PillGlyph kind="record" size={18} />} onClick={() => setCypher(true)} aria-label="サイファー／レース" data-testid="record-cypher">
+                  サイファー
+                </InkButton>
+              </span>
             )}
           </div>
           {cypher && (
@@ -578,9 +563,10 @@ export function SaturnRecordPlace({
             />
           )}
           {g.hearts}
-          <GestureHint id="saturn-record" text="タップで声・ドラッグで投げる・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />
+          <GestureHint id="saturn-record" text="タップで声 ・ ドラッグで投げる" compact top="calc(env(safe-area-inset-top) + 66px)" />
         </>
       )}
+      </BrushUi>
     </div>
     </>,
     document.body,

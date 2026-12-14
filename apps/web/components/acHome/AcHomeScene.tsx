@@ -1,5 +1,7 @@
 'use client';
 
+import { BATI_PAD, batiBox } from '@/lib/planetTemplate/viewport';
+
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AcHomeBrush } from './AcHomeBrush';
 import { AcInkLayers } from './AcInkLayers';
@@ -235,7 +237,7 @@ function AcFigure({
         type="button"
         aria-label={m.name}
         className="absolute"
-        style={{ left: left + w * hit.l, top: top + h * hit.t, width: w * (1 - hit.l - hit.r), height: Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), zIndex: slot.z + 1 }}
+        style={{ left: left + w * hit.l, top: top + h * hit.t, width: w * (1 - hit.l - hit.r), height: Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), zIndex: slot.z + 1, clipPath: clearOfBati(left + w * hit.l, top + h * hit.t, w * (1 - hit.l - hit.r), Math.min(h * (1 - hit.t - hit.b), H - top - h * hit.t), W, H) }}
         {...touch}
         data-testid="ac-tap"
       />
@@ -770,3 +772,21 @@ const AC_CSS = `
 .ac-moonfloat{animation:ac-moonfloat 13s ease-in-out infinite;will-change:transform}
 @media (prefers-reduced-motion: reduce){.ac-idle-hop,.ac-idle-flutter,.ac-idle-glide,.ac-idle-sway,.ac-idle-balloon,.ac-idle-bubble,.ac-idle-page,.ac-moonfloat,.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote{animation:none;opacity:0}}
 `;
+
+/**
+ * Stage 2 leftover (2026-12-14: the inviter stands under Bati's corner on every home): a figure's tap area never takes
+ * Bati's corner (the keys and Bati, lib/planetTemplate/viewport batiBox, with a small pad) — the corner is cut out of
+ * the area (clip-path also cuts where a touch lands), the rest of the figure stays tappable.
+ */
+export function clearOfBati(x: number, y: number, w: number, h: number, W: number, H: number): string | undefined {
+  const B = batiBox(W, H);
+  const pad = BATI_PAD;
+  const l = Math.max(x, B.l - pad) - x;
+  const t = Math.max(y, B.t - pad) - y;
+  const r = Math.min(x + w, W) - x;
+  const b = Math.min(y + h, H) - y;
+  if (l >= w || t >= h || r <= l || b <= t || B.l - pad >= x + w || B.t - pad >= y + h) return undefined;
+  // the corner reaches the area's right and bottom edges (it sits at the screen's bottom right): an L-shaped area
+  const px = (v: number) => `${Math.max(0, v).toFixed(1)}px`;
+  return `polygon(0 0, 100% 0, 100% ${px(t)}, ${px(l)} ${px(t)}, ${px(l)} 100%, 0 100%)`;
+}

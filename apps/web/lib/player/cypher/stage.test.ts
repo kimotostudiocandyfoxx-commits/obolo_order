@@ -96,3 +96,10 @@ describe('a title in the cut-in breaks only at its own breaks (client 2026-12-08
   });
   it('empty: nothing', () => expect(titleTokens('  ')).toEqual([]));
 });
+
+describe('lyricTokens by phrase (client 2026-12-14)', () => {
+  it('keeps a verb with its ending', () => {
+    const t = lyricTokens('そう言っています。').map((x) => x.text);
+    expect(t.some((x) => x.endsWith('言ってい'))).toBe(false);
+  });
+});

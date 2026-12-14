@@ -148,7 +148,7 @@
   padding: 6px 12px;
   border-radius: 14px;
   white-space: nowrap;
-  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
+  font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
   color: #fff;
   background: rgba(16, 12, 34, 0.72);
   border: 1px solid rgba(255, 255, 255, 0.28);

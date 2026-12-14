@@ -43,6 +43,11 @@ import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
 import { AnimeCutIn } from './stage/AnimeCutIn';
 import { SCENE_FADE_S, sceneIndex, scenesFor } from '@/lib/player/race/scenery';
 import { captionFor } from './LyricBurst';
+import { inkRing } from './raceDraw';
+import { BrushUi, InkButton } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { spriteUrl, type SpriteName } from '@/lib/brushui/sprites';
 import { useStageScale } from './stage';
 import { countAsked, countDone } from '@/lib/player/loadCount';
 import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
@@ -865,12 +870,12 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
           const px = s.x + s.w * row.xs[li];
           const py = s.y - size - bob;
           const chosen = near && li === myLane;
-          g.globalCompositeOperation = 'lighter';
-          g.fillStyle = chosen ? cache.tint(mode.colour, 0.55) : cache.tint(mode.colour, 0.28);
+          // client 2026-12-14 (光る輪はやめて筆に): a painted shadow pool under each, the lane's colour only when chosen
+          g.fillStyle = 'rgba(30,12,44,.42)';
           g.beginPath();
-          g.ellipse(px, s.y, size * 0.55, size * 0.13, 0, 0, Math.PI * 2);
+          g.ellipse(px, s.y, size * 0.5, size * 0.11, 0, 0, Math.PI * 2);
           g.fill();
-          g.globalCompositeOperation = 'source-over';
+          if (chosen) inkRing(g, px, s.y, size * 0.56, size * 0.14, cache.tint(mode.colour, 0.8), Math.max(2, size * 0.05), who);
           if (size < 60) {
             // far away: a light beam and a diamond marker so the row is seen early
             g.fillStyle = cache.tint(mode.colour, 0.16);
@@ -878,11 +883,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
             g.fillStyle = cache.tint(mode.colour, 0.3);
             g.fillRect(px - size * 0.04, py - size * 1.6, size * 0.08, size * 2.6);
             const d = Math.max(5, size * 0.18) * (1 + pulse * 0.25);
-            g.fillStyle = cache.tint(mode.colour, 0.45);
-            g.beginPath();
-            g.arc(px, py - size * 0.55 - d, d * 1.7, 0, Math.PI * 2);
-            g.fill();
-            g.fillStyle = '#fff';
+            g.fillStyle = '#fff8ee';
             g.beginPath();
             g.moveTo(px, py - size * 0.55 - d * 2);
             g.lineTo(px + d, py - size * 0.55 - d);
@@ -892,16 +893,9 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
             g.fill();
           }
           if (chosen) {
-            g.strokeStyle = cache.tint(mode.colour, 0.45);
-            g.lineWidth = Math.max(5, size * 0.14);
-            g.beginPath();
-            g.arc(px, py + size / 2, size * 0.62, 0, Math.PI * 2);
-            g.stroke();
-            g.strokeStyle = '#fff';
-            g.lineWidth = Math.max(2, size * 0.05);
-            g.beginPath();
-            g.arc(px, py + size / 2, size * 0.6, 0, Math.PI * 2);
-            g.stroke();
+            // a brushed circle round the chosen one (three loose strokes, never a neon ring)
+            inkRing(g, px, py + size / 2, size * 0.64, size * 0.64, 'rgba(30,12,44,.55)', Math.max(4, size * 0.11), who + 7);
+            inkRing(g, px, py + size / 2, size * 0.62, size * 0.62, cache.tint(mode.colour, 0.95), Math.max(2.5, size * 0.06), who);
           }
           const sprite = cache.figure(who, figures.current.get(who));
           if (sprite) g.drawImage(sprite, px - size / 2, py, size, size);
@@ -961,9 +955,8 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       }
       g.restore();
       if (T) T.push(['spark', performance.now()]);
-      // sparkles: spinning 4-point stars, additive
+      // sparkles: spinning 4-point ink stars (client 2026-12-14: painted, not added light)
       if (sparks.length) {
-        g.globalCompositeOperation = 'lighter';
         for (let s = sparks.length - 1; s >= 0; s--) {
           const p = sparks[s];
           p.life -= dt;
@@ -1078,6 +1071,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
   const ov = Math.min(1.6, stageK);
   return createPortal(
     <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#0b0612] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="race" data-phase={phase}>
+      <BrushUi planet="saturn" className="absolute inset-0">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
@@ -1098,27 +1092,27 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         >
           <div data-testid="race-mic">
             {mic && !cut ? (
-              <div className="inline-block rounded-2xl bg-black/60 px-4 py-1.5">
-                <div className={`text-[clamp(13px,3.6vw,19px)] font-black tracking-wider ${side ? 'max-w-[36vw] truncate whitespace-nowrap' : ''}`} style={{ color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}` }}>
-                  ON MIC ・ {mic.name}
-                  {engine.current && <span className="ml-2 rounded-full border px-2 py-0.5 text-[0.65em]" style={{ borderColor: tint(mode.colour, 0.7) }}>{PRESET_LABEL[engine.current.voices[onMic]]}</span>}
-                </div>
-              </div>
+              <InkLine style={{ whiteSpace: 'nowrap', maxWidth: side ? '36vw' : undefined, overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                マイク ・ {mic.name}
+                {engine.current && <span className="ml-2 opacity-80" style={{ fontSize: '0.85em' }}>〔{PRESET_LABEL[engine.current.voices[onMic]]}〕</span>}
+              </InkLine>
             ) : mic ? null : (
-              <div className="inline-block rounded-full bg-black/35 px-3 py-1 text-[clamp(12px,3.2vw,15px)] text-white/85">聴きたいコロリンのレーンに入ろう</div>
+              <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }}>聴きたいコロリンのレーンへ</InkLine>
             )}
           </div>
           {/* client 2026-12-08 (R59 on iPad): the row coming up — just each kororin's icon and name, no 「ひだり寄り」 words
               (the icons already stand where their lanes are), in a smaller panel */}
           {preview && (
-            <div className={`flex gap-1 rounded-xl bg-black/50 p-1 ${side ? 'flex-col' : 'items-stretch'}`} data-testid="race-preview">
+            <div className={`relative flex gap-1 px-2 py-1.5 ${side ? 'flex-col' : 'items-stretch'}`} data-testid="race-preview">
+              <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(28,12,40,.8)', ...blot('slab-5') }} />
               {preview.who.map((who, li) => {
                 const p = who == null ? null : singers[who];
                 const on = li === preview.lane;
                 return (
-                  <div key={li} className={side ? 'flex w-[104px] flex-row items-center gap-1 rounded-lg px-1 py-0.5 text-left' : 'flex w-[clamp(58px,15vw,84px)] flex-col items-center rounded-lg px-0.5 py-0.5'} style={{ background: on ? tint(mode.colour, 0.35) : 'rgba(255,255,255,.06)', boxShadow: on ? `0 0 0 2px ${mode.colour}` : undefined }}>
-                    {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="h-7 w-7 object-contain" /> : <div className="h-7 w-7 rounded-full bg-pink-200/60" />}
-                    <div className={`truncate text-[11px] font-bold leading-tight ${side ? 'min-w-0 flex-1' : 'w-full'}`}>{p?.name ?? ''}</div>
+                  <div key={li} className={side ? 'relative flex w-[104px] flex-row items-center gap-1 px-1 py-0.5 text-left' : 'relative flex w-[clamp(58px,15vw,84px)] flex-col items-center px-0.5 py-0.5'}>
+                    {on && <i aria-hidden className="pointer-events-none absolute inset-[-6%]" style={{ background: mode.colour, opacity: 0.7, ...blot('bloom-1') }} />}
+                    {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="relative h-7 w-7 object-contain" /> : <div className="relative h-7 w-7" style={{ background: '#ffd7ef', ...blot('bloom-0') }} />}
+                    <div className={`relative leading-tight ${side ? 'min-w-0 flex-1' : 'w-full text-center'}`} style={{ fontSize: 'calc(10px * var(--bu, 1))', color: on ? '#2a1430' : '#fff8ee', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p?.name ?? ''}</div>
                   </div>
                 );
               })}
@@ -1130,12 +1124,13 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
           straight again, and 「左右反対」 if this device reads tilt the other way round (kept for next time) */}
       {tilt && phase === 'play' && (
         <div className="absolute left-1/2 flex -translate-x-1/2 items-center gap-2" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 10px)', zIndex: 5, zoom: ov }} data-testid="race-tilt-ui">
-          <button type="button" onClick={() => tiltRef.current.recalibrate()} className="flex min-h-[44px] items-center gap-2 rounded-full bg-black/55 px-3 text-xs font-bold text-white/90" data-testid="race-tilt-center">
+          <button type="button" onClick={() => tiltRef.current.recalibrate()} className="bu-press relative flex min-h-[44px] items-center gap-2 px-4 text-xs" style={{ fontFamily: BRUSH_FACE }} data-testid="race-tilt-center">
+            <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(28,12,40,.82)', ...blot('slab-4') }} />
             <div ref={indicatorRef} className="relative h-2 w-20 rounded-full bg-white/20" style={{ ['--tilt' as string]: 0 } as React.CSSProperties}>
-              <div className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full" style={{ left: 'calc(50% + var(--tilt) * 40px - 7px)', background: mode.colour, boxShadow: `0 0 8px ${mode.colour}` }} />
+              <div className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2" style={{ left: 'calc(50% + var(--tilt) * 40px - 7px)', background: mode.colour, ...blot('bloom-2') }} />
               <div className="absolute left-1/2 top-[-3px] h-[14px] w-px bg-white/50" />
             </div>
-            まっすぐにする
+            <span className="relative">まっすぐにする</span>
           </button>
           <button
             type="button"
@@ -1148,16 +1143,19 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
                 /* private mode: this visit only */
               }
             }}
-            className="min-h-[44px] rounded-full bg-black/55 px-3 text-xs font-bold text-white/80"
+            className="bu-press relative min-h-[44px] px-4 text-xs"
+            style={{ fontFamily: BRUSH_FACE }}
             data-testid="race-tilt-flip"
           >
-            左右反対{tiltFlip ? '：オン' : ''}
+            <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(28,12,40,.82)', ...blot('slab-2') }} />
+            <span className="relative">左右反対{tiltFlip ? '：オン' : ''}</span>
           </button>
         </div>
       )}
       {tiltNote && (
-        <div className="absolute left-1/2 -translate-x-1/2 rounded-2xl bg-black/70 px-4 py-2 text-center text-sm text-white" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 64px)', zIndex: 7, maxWidth: '86vw' }} onClick={() => setTiltNote('')} data-testid="race-tilt-note">
-          {tiltNote}
+        <div className="bu-ink-in absolute left-1/2 -translate-x-1/2 px-5 py-3 text-center text-sm text-white" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 64px)', zIndex: 7, maxWidth: '86vw' }} onClick={() => setTiltNote('')} data-testid="race-tilt-note">
+          <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(28,12,40,.88)', ...blot('slab-3') }} />
+          <span className="relative">{tiltNote}</span>
         </div>
       )}
       {cut && phase === 'play' && (() => {
@@ -1183,7 +1181,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
         );
       })()}
       {callout && (
-        <div key={callout.k} className="pointer-events-none absolute left-0 right-0 text-center font-black" style={{ top: '58%', zIndex: 4, fontSize: 'clamp(22px,7vw,44px)', color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 2px 0 rgba(0,0,0,.5)`, animation: 'raceCallout .9s ease-out forwards' }} data-testid="race-callout">
+        <div key={callout.k} className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: '58%', zIndex: 4, fontFamily: BRUSH_FACE, fontSize: 'clamp(22px,7vw,40px)', color: '#fff8ee', WebkitTextStroke: '.12em rgba(30,12,44,.9)', paintOrder: 'stroke fill', textShadow: '0 3px 0 rgba(30,12,44,.6)', animation: 'raceCallout .9s ease-out forwards' }} data-testid="race-callout">
           {callout.text}
         </div>
       )}
@@ -1199,11 +1197,11 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
           <img src={scenes[0].src} alt="" className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-x-0 bottom-0 h-[46%]" style={{ background: 'linear-gradient(180deg, rgba(230,195,240,0) 0%, rgba(214,174,236,.85) 35%, #8f6cc0 100%)' }} />
           <div className="absolute left-1/2 -translate-x-1/2" style={{ bottom: '13%', width: 'min(94vw, 78vh, 820px)' }}>
-            <img src={RACE_GATE} alt="" className="block w-full" style={{ filter: `drop-shadow(0 0 22px ${tint(mode.colour, 0.45)})` }} />
+            <img src={RACE_GATE} alt="" className="block w-full" />
             {phase === 'ready' && autoGo && (
               <div className="absolute flex items-center justify-center" style={{ left: `${GATE_DISC[0] * 100}%`, top: `${GATE_DISC[1] * 100}%`, width: `${GATE_DISC[2] * 100}%`, aspectRatio: '1', transform: 'translate(-50%,-50%)' }} data-testid="race-count">
                 {/* (the pop animation's own transform sits on this inner box — on the outer one it undid the centring) */}
-                <div key={count} className="font-black" style={{ fontFamily: MAGIC_SERIF, fontSize: 'min(13vw, 11vh, 96px)', lineHeight: 1, color: '#5a3a8a', textShadow: `0 0 18px ${tint(mode.colour, 0.9)}, 0 2px 0 #fff`, animation: 'raceCallout .7s ease-out both' }}>
+                <div key={count} style={{ fontFamily: BRUSH_FACE, fontSize: 'min(13vw, 11vh, 96px)', lineHeight: 1, color: '#4a2a72', WebkitTextStroke: '.03em #4a2a72', textShadow: '0 2px 0 #fff8ee', animation: 'raceCallout .7s ease-out both' }}>
                   {count || ''}
                 </div>
               </div>
@@ -1213,64 +1211,72 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       )}
       {phase === 'ready' && autoGo && (
         <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 6, zoom: ov }}>
-          <div className="rounded-full bg-black/45 px-4 py-2 text-sm font-bold text-white/90">左右にスワイプ（← →）でハンドル</div>
+          <InkLine>左右にスワイプでハンドル</InkLine>
         </div>
       )}
       {phase === 'ready' && !autoGo && (
         <div className="absolute inset-x-0 flex flex-col items-center gap-3 px-6 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 70px)', zIndex: 6, zoom: ov }}>
-          <div className="text-[clamp(22px,6vw,40px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 2px 0 rgba(60,30,90,.6)` }}>
-            RECORD RACE
-          </div>
-          <div className="rounded-2xl bg-black/40 px-4 py-2 text-sm text-white/95">
-            聴きたいコロリンにぶつかると、ビートにのって歌うよ
+          <InkLine big>レコードレース</InkLine>
+          <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))' }}>
+            聴きたいコロリンにぶつかると歌うよ
             <br />
-            左右にスワイプ（パソコンは ← →）でハンドル
-          </div>
+            左右にスワイプでハンドル
+          </InkLine>
         </div>
       )}
       {phase === 'ready' && !autoGo && (
         <div className="absolute inset-x-0 flex flex-col items-center gap-2 px-6" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 18px)', zIndex: 6, zoom: ov }}>
-          <button type="button" onClick={go} className="min-h-[52px] w-full max-w-[300px] rounded-full text-lg font-black" style={{ background: mode.colour, color: '#1a0c24', boxShadow: `0 0 22px ${tint(mode.colour, 0.6)}` }} data-testid="race-go">
-            スタート
-          </button>
+          <div className="w-full max-w-[300px]">
+            <InkButton block size="lg" breathe onClick={go} data-testid="race-go">
+              スタート
+            </InkButton>
+          </div>
           {isDeviceOrientation() && !hoverMouse() && (
-            <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full bg-black/40 px-4 text-sm font-bold text-white/90" data-testid="race-tilt">
-              {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-            </button>
+            <InkButton variant="secondary" size="sm" onClick={() => void askTilt()} data-testid="race-tilt">
+              {tilt ? 'かたむけ操作：オン' : 'かたむけて操作する'}
+            </InkButton>
           )}
         </div>
       )}
       {phase === 'end' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6" style={{ zIndex: 6, zoom: ov }} data-testid="race-end">
-          <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
-            LAP CLEAR
-          </div>
-          <div className="text-sm text-white/80">マイクを渡した順番</div>
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6" style={{ zIndex: 6, zoom: ov, background: 'rgba(12,6,22,.55)' }} data-testid="race-end">
+          <InkLine big>ゴール！</InkLine>
+          <div style={{ fontSize: 'calc(13px * var(--bu, 1))', textShadow: '0 1px 3px rgba(10,4,20,.9)' }}>マイクを渡した順番</div>
           <div className="flex max-w-[560px] flex-wrap justify-center gap-2" data-testid="race-recap">
             {order.map((who, i) => {
               const p = singers[who];
               return (
-                <div key={i} className="flex w-[64px] flex-col items-center gap-0.5 rounded-xl bg-white/8 p-1">
-                  <div className="text-[10px] font-bold" style={{ color: mode.colour }}>
+                <div key={i} className="relative flex w-[64px] flex-col items-center gap-0.5 p-1">
+                  <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(28,12,40,.8)', ...blot('slab-0-v') }} />
+                  <div className="relative" style={{ fontFamily: BRUSH_FACE, fontSize: 'calc(13px * var(--bu, 1))', color: mode.colour }}>
                     {i + 1}
                   </div>
-                  {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="h-9 w-9 object-contain" /> : <div className="h-9 w-9 rounded-full bg-pink-200/60" />}
-                  <div className="w-full truncate text-center text-[10px] font-bold">{p?.name}</div>
+                  {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="relative h-9 w-9 object-contain" /> : <div className="relative h-9 w-9" style={{ background: '#ffd7ef', ...blot('bloom-0') }} />}
+                  <div className="relative w-full text-center leading-tight" style={{ fontSize: 'calc(10px * var(--bu, 1))', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p?.name}</div>
                 </div>
               );
             })}
           </div>
-          <button type="button" onClick={again} className="mt-1 min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="race-again">
-            もう1周（ちがうコース）
-          </button>
-          <button type="button" onClick={leave} className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75">
-            もどる
-          </button>
+          <div className="mt-1 flex w-full max-w-[320px] flex-col gap-2">
+            <InkButton block breathe onClick={again} data-testid="race-again">
+              ちがうコースでもう1周
+            </InkButton>
+            <InkButton block variant="quiet" sound="cancel" onClick={leave}>
+              もどる
+            </InkButton>
+          </div>
         </div>
       )}
+      </BrushUi>
     </div>,
     document.body,
   );
 }
 
 
+
+/** a brush shape of the kit (public/brushui) as a CSS mask, tinted by the element's own background */
+function blot(name: SpriteName): React.CSSProperties {
+  const u = `url(${spriteUrl(name)})`;
+  return { WebkitMaskImage: u, maskImage: u, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' };
+}

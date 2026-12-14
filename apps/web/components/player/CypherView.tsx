@@ -24,6 +24,10 @@ import { useStageScale } from './stage';
 import { RaceView } from './RaceView';
 import { useSkyJump } from './stage/SkyJump';
 import { captionFor, LyricBurst } from './LyricBurst';
+import { BrushUi, InkButton, useUiTokens } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { spriteUrl, type SpriteName } from '@/lib/brushui/sprites';
 export { captionOf } from './LyricBurst';
 
 /**
@@ -445,6 +449,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
       data-mode={mode.id}
     >
       <style>{CYPHER_CSS}</style>
+      <BrushUi planet="saturn" className="absolute inset-0">
       {/* the camera (client 2026-12-07 pick 1: like a music video): the stage and the ring move together — a hard cut
           to whoever takes the mic, then a slow push / tilt / low angle on each bar line, now and then wide again */}
       <div
@@ -468,7 +473,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
             <Beam side="R" colour={tint('#ffffff', 0.34)} dur={barSec * 2} />
             {/* the kick's flash round the ring: only its opacity changes each frame (compositor-only, no blend mode);
                 hidden between kicks so it costs nothing then */}
-            <div className="cyFlash absolute -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ left: ringX, top: ringY, width: 'min(118vmin, 900px)', height: 'min(118vmin, 900px)', background: `radial-gradient(closest-side, ${tint(mode.colour, 0.85)}, transparent)`, opacity: 'var(--flash, 0)', visibility: 'var(--flashOn, hidden)' as CSSProperties['visibility'], willChange: 'opacity' }} />
+            <div className="cyFlash absolute -translate-x-1/2 -translate-y-1/2" style={{ left: ringX, top: ringY, width: 'min(118vmin, 900px)', height: 'min(118vmin, 900px)', background: tint(mode.colour, 0.5), ...blot('halo-1'), opacity: 'calc(var(--flash, 0) * .8)', visibility: 'var(--flashOn, hidden)' as CSSProperties['visibility'], willChange: 'opacity' }} />
           </div>
         )}
       </div>
@@ -484,11 +489,10 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
 
       {phase === 'pick' && (
         <div className={`absolute inset-0 flex flex-col items-center overflow-y-auto px-4 ${side ? 'justify-start gap-2 pb-3' : 'justify-center gap-4'}`} style={side ? { paddingTop: 'calc(env(safe-area-inset-top) + 64px)', zoom: ov } : { zoom: ov }} data-testid="cypher-pick">
-          <div className="text-center" style={{ fontFamily: MAGIC_SERIF }}>
-            <div className={`${side ? 'text-[clamp(18px,4.2vh,28px)]' : 'text-[clamp(22px,6vw,40px)]'} font-bold tracking-[0.2em]`}>サイファーモード</div>
-            <div className="mt-1 text-[clamp(12px,3.4vw,16px)] text-white/75">どのビートで回す？</div>
+          <div className="text-center">
+            <InkLine big>どのビートで回す？</InkLine>
           </div>
-          <div className="flex rounded-full border border-white/25 bg-black/35 p-1" role="tablist" data-testid="cypher-kind">
+          <div className="flex gap-1" role="tablist" data-testid="cypher-kind">
             {([['ring', 'サイファー', '見て楽しむ'], ['race', 'レース', '動かして遊ぶ']] as const).map(([k, label, sub]) => (
               <button
                 key={k}
@@ -496,13 +500,14 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
                 role="tab"
                 aria-selected={kind === k}
                 onClick={() => setKind(k)}
-                className="flex min-h-[48px] min-w-[104px] flex-col items-center justify-center rounded-full px-4 text-sm font-black leading-tight tracking-wider transition-colors"
-                style={kind === k ? { background: mode.colour, color: '#1a0c24' } : { color: 'rgba(255,255,255,.8)' }}
+                className="bu-press relative flex min-h-[52px] min-w-[112px] flex-col items-center justify-center px-5 leading-tight"
+                style={{ fontFamily: BRUSH_FACE, fontSize: 'calc(16px * var(--bu, 1))', color: kind === k ? '#2a1430' : '#fff8ee' }}
                 data-testid={`cypher-kind-${k}`}
               >
-                {label}
+                <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: kind === k ? mode.colour : 'rgba(30,14,44,.82)', ...blot(kind === k ? 'slab-1' : 'dry-1') }} />
+                <span className="relative">{label}</span>
                 {/* audit 2: the same words as every other planet's picker */}
-                <span className="text-[11px] font-bold tracking-normal opacity-80">{sub}</span>
+                <span className="relative opacity-80" style={{ fontSize: 'calc(11px * var(--bu, 1))' }}>{sub}</span>
               </button>
             ))}
           </div>
@@ -512,18 +517,20 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
                 key={m.id}
                 type="button"
                 onClick={() => begin(m)}
-                className={`cyCard relative overflow-hidden rounded-2xl border p-3 text-left ${side ? 'min-h-[96px]' : 'min-h-[112px]'}`}
-                style={{ borderColor: tint(m.colour, 0.75), background: `linear-gradient(150deg, ${tint(m.colour, 0.38)}, ${tint(m.colour, 0.08)})`, boxShadow: `0 0 22px ${tint(m.colour, 0.35)}` } as CSSProperties}
+                className={`cyCard bu-press relative p-4 text-left ${side ? 'min-h-[96px]' : 'min-h-[112px]'}`}
+                style={{ color: '#fff8ee' } as CSSProperties}
                 data-testid={`cypher-mode-${m.id}`}
               >
+                <i aria-hidden className="pointer-events-none absolute inset-0" style={{ background: 'rgba(28,12,40,.86)', ...blot('slab-3') }} />
+                <i aria-hidden className="pointer-events-none absolute left-[8%] right-[30%] top-[10%] h-[34%]" style={{ background: m.colour, opacity: 0.85, ...blot('band-2') }} />
                 <Eq colour={m.colour} />
-                <div className="text-[clamp(17px,4.6vw,24px)] font-black tracking-wider">{m.label}</div>
-                <div className="mt-1 text-[clamp(11px,3vw,13px)] leading-snug text-white/80">{m.blurb}</div>
-                <div className="mt-2 text-[11px] font-bold tracking-widest text-white/60">{m.beat.bpm} BPM</div>
+                <div className="relative" style={{ fontFamily: BRUSH_FACE, fontSize: 'calc(clamp(17px,4.6vw,22px) * var(--bu, 1))', color: '#2a1430' }}>{m.label}</div>
+                <div className="relative mt-2 leading-snug" style={{ fontSize: 'calc(clamp(11px,3vw,13px) * var(--bu, 1))', opacity: 0.88 }}>{m.blurb}</div>
+                <div className="relative mt-1 opacity-60" style={{ fontSize: 'calc(11px * var(--bu, 1))' }}>テンポ {m.beat.bpm}</div>
               </button>
             ))}
           </div>
-          <div className="text-[12px] text-white/60">
+          <div className="text-center" style={{ fontSize: 'calc(12px * var(--bu, 1))', textShadow: '0 1px 3px rgba(10,4,20,.9)' }}>
             {kind === 'race' ? 'レコードのコースを走って、聴きたいコロリンを選ぶとマイクが回るよ' : `${ring}人のコロリンが順番にマイクを回すよ`}
           </div>
         </div>
@@ -540,11 +547,12 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
           <div ref={stageRef} className="pointer-events-auto absolute -translate-x-1/2 -translate-y-1/2" style={{ left: ringX, top: ringY, width: `${ringPx}px`, height: `${ringPx}px` }}>
             {painted ? (
               // the painted record is the stage: only a beat glow over it
-              <div className="absolute inset-[6%] rounded-full" style={{ boxShadow: `0 0 48px ${tint(mode.colour, 0.45)}, inset 0 0 36px ${tint(mode.colour, 0.35)}`, opacity: 0.45 }} data-cy="glow" />
+              // client 2026-12-14 (no glow): a painted ring of ink round the record, darker on the beat
+              <div className="absolute inset-[2%]" style={{ background: tint(mode.colour, 0.6), ...blot('halo-0'), opacity: 0.45 }} data-cy="glow" />
             ) : (
-              <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s`, boxShadow: `0 0 50px ${tint(mode.colour, 0.5)}` }} />
+              <div className="cyRecord absolute inset-0 rounded-full" style={{ animationDuration: `${(60 / mode.beat.bpm) * 8}s` }} />
             )}
-            <div className="absolute inset-[34%] rounded-full" style={{ background: `radial-gradient(circle, ${tint(mode.colour, 0.55)} 0%, ${tint(mode.colour, 0.12)} 60%, transparent 70%)`, transform: 'scale(1)' }} data-cy="core" />
+            <div className="absolute inset-[30%]" style={{ background: tint(mode.colour, 0.42), ...blot('bloom-2'), transform: 'scale(1)' }} data-cy="core" />
             {/* the ring turns (faster as the round goes on); each kororin turns back so it stays upright */}
             <div className="absolute inset-0" style={{ transform: 'rotate(0deg)' }} data-testid="cypher-ring" data-cy="ring">
             {singers.map((p, i) => {
@@ -573,7 +581,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
                   {/* client 2026-12-07 (smooth): no filter shadows on the moving pictures (they cost the most per frame) —
                       a soft painted shadow under each, and a plain glow disc behind whoever is up next */}
                   <i className="pointer-events-none absolute left-1/2 top-[86%] block h-[16%] w-[70%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side, rgba(0,0,0,.42), transparent)' }} aria-hidden />
-                  {!on && i === next && <i className="pointer-events-none absolute inset-[-10%] block rounded-full" style={{ background: `radial-gradient(closest-side, ${tint(mode.colour, 0.55)}, transparent 75%)` }} aria-hidden />}
+                  {!on && i === next && <i className="pointer-events-none absolute inset-[-14%] block" style={{ background: tint(mode.colour, 0.6), ...blot('bloom-0') }} aria-hidden />}
                   <div className="relative" style={{ willChange: 'transform' }} data-cy="hop" data-hop={on ? 'on' : i % 2 === 0 ? 'E' : 'O'}>
                     {on && p.chibi ? (
                       <img src={p.chibi} alt="" draggable={false} className="cyPop mx-auto w-full" />
@@ -585,7 +593,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
                   {!on && (
                     <div
                       className="pointer-events-none absolute left-1/2 top-full mt-0.5 w-[190%] -translate-x-1/2 text-center font-bold leading-tight text-white/90"
-                      style={{ fontSize: 'clamp(10px, 2.4vmin, 13px)', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere', textShadow: '0 1px 3px rgba(0,0,0,.85)' }}
+                      style={{ fontSize: 'calc(clamp(10px, 2.4vmin, 13px) * var(--bu, 1))', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', overflowWrap: 'anywhere', textShadow: '0 0 2px rgba(10,4,20,.95), 0 1px 3px rgba(10,4,20,.9)' }}
                       data-testid={`cypher-name-${i}`}
                     >
                       {p.name}
@@ -598,6 +606,11 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
           </div>
           </div>
 
+          {/* client 2026-12-14 (土星らしい筆のエフェクト): on each bar line a few splats of ink land round the record in the
+              mode's and the singer's colours and soak away — painted, never light (CSS only, at most 4 on screen) */}
+          {phase === 'play' && st && st.beat >= 0 && (
+            <InkSplats key={`splat-${Math.floor(st.beat / mode.beat.beatsPerBar)}`} bar={Math.floor(st.beat / mode.beat.beatsPerBar)} x={ringX} y={ringY} r={ringPx * 0.56} colours={[mode.colour, accents[active] ?? mode.colour]} />
+          )}
           {/* the crowd at the foot of the stage, bobbing on the beat (two rows half a beat apart); hands up on a streak */}
           <div ref={crowdRef} className="pointer-events-none absolute inset-x-0 bottom-0" style={{ height: 'clamp(56px, 11vh, 124px)', zIndex: 3 }} aria-hidden data-testid="cypher-crowd">
             <Crowd row={0} colour={mode.colour} hands={streakN >= 3} />
@@ -618,80 +631,83 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
               <>
                 {/* client 2026-12-07 pick 2: the words pop onto the screen as they are heard, big, on the beat */}
                 <div ref={lyricRef} className="mx-auto max-w-[620px]" style={{ ['--said' as string]: '0' } as CSSProperties}>
-                  <LyricBurst key={`${active}-${st?.phraseIdx ?? 0}`} text={cap.text} colour={mode.colour} accent={accents[active] ?? mode.colour} />
+                  <LyricBurst key={`${active}-${st?.phraseIdx ?? 0}`} text={cap.text} colour={mode.colour} accent={accents[active] ?? mode.colour} brush />
                 </div>
-                <div className="mt-1 text-[clamp(12px,3.2vw,16px)] font-black tracking-wider" style={{ zoom: ov, color: mode.colour, textShadow: `0 0 12px ${tint(mode.colour, 0.8)}, 0 2px 6px rgba(0,0,0,.7)` }}>
-                  ON MIC ・ {onMic.name}
-                  {mode.voices && engine.current && active >= 0 && <span className="ml-2 inline-block whitespace-nowrap rounded-full border px-2 py-0.5 align-middle text-[0.7em] font-bold" style={{ borderColor: tint(mode.colour, 0.7) }} data-testid="cypher-voice">{PRESET_LABEL[engine.current.voices[active]]}</span>}
+                <div className="mt-1" style={{ zoom: ov }}>
+                  <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }}>
+                    マイク ・ {onMic.name}
+                    {mode.voices && engine.current && active >= 0 && <span className="ml-2 whitespace-nowrap opacity-80" style={{ fontSize: '0.85em' }} data-testid="cypher-voice">〔{PRESET_LABEL[engine.current.voices[active]]}〕</span>}
+                  </InkLine>
                 </div>
               </>
             ) : (
               phase === 'play' &&
               next >= 0 && (
                 // audit (R54): the count-in's 「次は〇〇」 was a small grey line — a centred NEXT card
-                <div key={`next-${next}`} className="cyPop mx-auto inline-flex flex-col items-center rounded-2xl border px-6 py-2" style={{ zoom: ov, borderColor: tint(mode.colour, 0.7), background: 'rgba(10,4,20,.62)', boxShadow: `0 0 24px ${tint(mode.colour, 0.45)}` }} data-testid="cypher-next">
-                  <div className="text-[12px] font-black tracking-[0.45em]" style={{ color: mode.colour }}>NEXT</div>
-                  <div className="whitespace-nowrap text-[clamp(22px,6.4vw,36px)] font-black tracking-wider" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 0 14px ${tint(mode.colour, 0.8)}` }}>{singers[next]?.name}</div>
+                <div key={`next-${next}`} className="bu-ink-in mx-auto inline-flex flex-col items-center" style={{ zoom: ov }} data-testid="cypher-next">
+                  <InkLine big style={{ whiteSpace: 'nowrap' }}>
+                    <span className="block opacity-80" style={{ fontSize: '0.62em', letterSpacing: '0.3em' }}>つぎは</span>
+                    <span className="block" style={{ fontSize: `min(clamp(22px,6.4vw,34px), calc(${side ? '28vw' : '72vw'} / ${Math.max(4, Array.from(singers[next]?.name ?? '').length)} / ${ov.toFixed(3)}))` }}>{singers[next]?.name}</span>
+                  </InkLine>
                 </div>
               )
             )}
           </div>
           {/* the name call-out when someone takes the mic */}
           {onMic && (
-            <div key={`callout-${active}`} className="cyCallout pointer-events-none absolute left-1/2 -translate-x-1/2 text-center" style={{ top: side ? '14%' : 'calc(env(safe-area-inset-top) + 74px)', zIndex: 8, zoom: ov }} data-testid="cypher-callout">
-              <div className="inline-block rounded-full px-3 py-0.5 text-[13px] font-black tracking-[0.42em]" style={{ background: mode.colour, color: '#1a0c24', boxShadow: `0 0 18px ${tint(mode.colour, 0.8)}` }}>MIC CHECK</div>
-              <div className="whitespace-nowrap text-[clamp(26px,8vw,48px)] font-black tracking-wider" style={{ color: '#fff', textShadow: `0 0 18px ${mode.colour}, 0 4px 0 ${tint(mode.colour, 0.9)}`, fontFamily: MAGIC_SERIF }}>
-                {onMic.name}
+            // (a full-width row centres it: a zoomed box at left 50% slid off the left edge on phones)
+            <div key={`callout-${active}`} className="pointer-events-none absolute inset-x-0 flex justify-center px-3" style={{ top: side ? '14%' : 'calc(env(safe-area-inset-top) + 74px)', zIndex: 8 }} data-testid="cypher-callout">
+              <div className="cyCallout2" style={{ zoom: ov, maxWidth: '100%' }}>
+                <CalloutName colour={mode.colour} name={onMic.name} />
               </div>
             </div>
           )}
-          {phase === 'play' && <GestureHint id="saturn-cypher" text="タップでマイク・左右で次へ・下にスワイプでもどる" compact top="calc(env(safe-area-inset-top) + 66px)" />}
+          {phase === 'play' && <GestureHint id="saturn-cypher" text="タップでマイク ・ 左右で次へ" compact top="calc(env(safe-area-inset-top) + 66px)" />}
 
           {/* the intro countdown into the drop */}
           {phase === 'play' && !!st?.count && (
             <div key={`count-${st.count}`} className="cyCount pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 6 }} data-testid="cypher-count">
-              <div className="text-[clamp(80px,26vmin,220px)] font-black" style={{ color: '#fff', textShadow: `0 0 30px ${mode.colour}, 0 8px 0 ${tint(mode.colour, 0.85)}`, fontFamily: MAGIC_SERIF }}>
-                {st.count}
-              </div>
+              <CountBlot n={st.count} colour={mode.colour} />
             </div>
           )}
           {/* the beat cut before the last person */}
           {phase === 'play' && st?.cut && (
             <div className="cyCut pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 5, background: 'rgba(5,2,10,.55)' }} data-testid="cypher-cut">
               <div className="text-center">
-                <div className="text-[12px] font-bold tracking-[0.5em] text-white/70">LAST MIC</div>
-                <div className="mt-1 text-[clamp(22px,6vw,40px)] font-black tracking-wider" style={{ color: mode.colour, fontFamily: MAGIC_SERIF }}>
-                  {next >= 0 ? singers[next]?.name : ''}
-                </div>
+                <InkLine big style={{ whiteSpace: 'nowrap' }}>
+                  <span className="block opacity-80" style={{ fontSize: '0.62em', letterSpacing: '0.3em' }}>さいごのマイク</span>
+                  <span className="block" style={{ fontSize: 'clamp(22px,6vw,36px)' }}>{next >= 0 ? singers[next]?.name : ''}</span>
+                </InkLine>
               </div>
             </div>
           )}
           {/* a cheer streak */}
           {phase === 'play' && streakN >= 2 && (
             <div key={`streak-${streakN}`} className="cyStreak pointer-events-none absolute right-4 text-right" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 6 }} data-testid="cypher-streak">
-              <div className="text-[11px] font-bold tracking-[0.3em] text-white/75">CHEER</div>
-              <div className="text-[clamp(26px,7vw,40px)] font-black leading-none" style={{ color: mode.colour, textShadow: `0 0 14px ${tint(mode.colour, 0.8)}` }}>
-                ×{streakN}
-              </div>
+              <InkLine style={{ whiteSpace: 'nowrap' }}>
+                おうえん <span style={{ fontSize: '1.5em' }}>×{streakN}</span>
+              </InkLine>
             </div>
           )}
           {/* the 15-second clip */}
           {phase === 'play' && recordable && (
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                if (rec) recRun.current?.stop();
-                else startClip();
-              }}
-              className="absolute left-3 flex min-h-[44px] items-center gap-2 rounded-full border border-white/25 bg-black/45 px-3 text-[12px] font-black tracking-wider backdrop-blur"
-              style={{ bottom: 'calc(env(safe-area-inset-bottom) + 8px)', zIndex: 6 }}
-              aria-label={rec ? '録画をとめる' : '15秒の動画をとる'}
-              data-testid="cypher-rec"
-            >
-              <span className={rec ? 'cyRecDot h-3 w-3 rounded-full' : 'h-3 w-3 rounded-full'} style={{ background: '#ff3b5c' }} />
-              {rec ? `${Math.ceil(rec.left)}s` : 'REC 15s'}
-            </button>
+            <div className="absolute left-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 8px)', zIndex: 6 }}>
+              <InkButton
+                variant="secondary"
+                size="sm"
+                strokeKey="cypher-rec"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (rec) recRun.current?.stop();
+                  else startClip();
+                }}
+                aria-label={rec ? '録画をとめる' : '15秒の動画をとる'}
+                data-testid="cypher-rec"
+                icon={<span className={rec ? 'cyRecDot inline-block h-2.5 w-2.5' : 'inline-block h-2.5 w-2.5'} style={{ background: '#e8526a', ...blot('bloom-1') }} />}
+              >
+                {rec ? `のこり${Math.ceil(rec.left)}秒` : '15秒とる'}
+              </InkButton>
+            </div>
           )}
         </>
       )}
@@ -700,62 +716,58 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
       {confetti.length > 0 && (
         <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ zIndex: 7 }} aria-hidden>
           {confetti.map((c) => (
-            <i key={c.id} className="cyConfetto absolute block" style={{ left: `${c.x}%`, top: '-4%', width: c.size, height: c.size * 0.45, background: `hsl(${c.hue} 95% 62%)`, animationDelay: `${c.delay}s`, ['--spin' as string]: `${c.spin}deg` } as CSSProperties} />
+            <i key={c.id} className="cyConfetto absolute block" style={{ left: `${c.x}%`, top: '-4%', width: c.size * 1.3, height: c.size * 1.3, background: `hsl(${c.hue} 70% 72%)`, ...blot(`star-${c.id % 4}` as SpriteName), animationDelay: `${c.delay}s`, ['--spin' as string]: `${c.spin}deg` } as CSSProperties} />
           ))}
         </div>
       )}
 
       {/* the clip: share or save (made on the phone, never uploaded) */}
       {clip && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/70 px-6 backdrop-blur" style={{ zIndex: 9 }} data-testid="cypher-clip">
-          <div className="text-[clamp(18px,5vw,28px)] font-black tracking-[0.18em]" style={{ color: mode.colour, fontFamily: MAGIC_SERIF }}>
-            CLIP READY
+        <div className="bu-ink-in absolute inset-0 flex flex-col items-center justify-center gap-3 px-6" style={{ zIndex: 9, background: 'rgba(12,6,22,.82)' }} data-testid="cypher-clip">
+          <InkLine big>動画ができたよ</InkLine>
+          <video src={clip.url} className="max-h-[52vh] w-auto max-w-full" style={{ borderRadius: 6 }} controls playsInline loop />
+          <div className="flex w-full max-w-[320px] flex-col gap-2">
+            <InkButton block breathe onClick={() => void shareClip(clip.blob, clipName(mode.id, clip.blob))} data-testid="cypher-clip-share">
+              シェアする
+            </InkButton>
+            <InkButton block variant="secondary" onClick={() => saveClip(clip.blob, clipName(mode.id, clip.blob))}>
+              保存する
+            </InkButton>
+            <InkButton
+              block
+              variant="quiet"
+              sound="cancel"
+              onClick={() => {
+                URL.revokeObjectURL(clip.url);
+                setClip(null);
+              }}
+            >
+              とじる
+            </InkButton>
           </div>
-          <video src={clip.url} className="max-h-[52vh] w-auto max-w-full rounded-2xl border border-white/20" controls playsInline loop />
-          <button
-            type="button"
-            onClick={() => void shareClip(clip.blob, clipName(mode.id, clip.blob))}
-            className="min-h-[48px] w-full max-w-[320px] rounded-full font-black"
-            style={{ background: mode.colour, color: '#1a0c24' }}
-            data-testid="cypher-clip-share"
-          >
-            シェアする
-          </button>
-          <button type="button" onClick={() => saveClip(clip.blob, clipName(mode.id, clip.blob))} className="min-h-[46px] w-full max-w-[320px] rounded-full border border-white/40 bg-white/10 font-bold">
-            保存する
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              URL.revokeObjectURL(clip.url);
-              setClip(null);
-            }}
-            className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75"
-          >
-            とじる
-          </button>
         </div>
       )}
       {/* the canvas the clip is drawn on (never shown) */}
       {recordable && <canvas ref={canvasRef} width={720} height={1280} className="pointer-events-none absolute -left-[9999px] top-0 h-px w-px opacity-0" aria-hidden />}
 
       {phase === 'end' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/55 px-6 backdrop-blur-sm" style={{ zIndex: 6 }} data-testid="cypher-end">
-          <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: mode.colour }}>
-            ALL MIC'D UP
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6" style={{ zIndex: 6, background: 'rgba(12,6,22,.5)' }} data-testid="cypher-end">
+          <InkLine big>みんなマイクを回したよ</InkLine>
+          <div className="text-center" style={{ fontSize: 'calc(13px * var(--bu, 1))', textShadow: '0 1px 3px rgba(10,4,20,.9)' }}>次は、おうえんが多かった人から</div>
+          <div className="flex w-full max-w-[320px] flex-col gap-2">
+            <InkButton block breathe onClick={() => begin(mode, { again: true })} data-testid="cypher-again">
+              もう1周
+            </InkButton>
+            <InkButton block variant="secondary" onClick={() => (engine.current?.stop(), setPhase('pick'))} data-testid="cypher-modes">
+              ほかのビートで
+            </InkButton>
+            <InkButton block variant="quiet" sound="cancel" onClick={leave}>
+              もどる
+            </InkButton>
           </div>
-          <div className="text-sm text-white/80">みんなマイクを回したよ。次は応援が多かった人から</div>
-          <button type="button" onClick={() => begin(mode, { again: true })} className="min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: mode.colour, color: '#1a0c24' }} data-testid="cypher-again">
-            もう1周
-          </button>
-          <button type="button" onClick={() => (engine.current?.stop(), setPhase('pick'))} className="min-h-[46px] w-full max-w-[320px] rounded-full border border-white/40 bg-white/10 font-bold" data-testid="cypher-modes">
-            ほかのビートで
-          </button>
-          <button type="button" onClick={leave} className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75">
-            もどる
-          </button>
         </div>
       )}
+      </BrushUi>
       {g.hearts}
     </div>
     </>,
@@ -897,19 +909,8 @@ function Eq({ colour }: { colour: string }) {
 
 /** one light beam from the top, a soft triangle drawn once (only its rotation moves: compositor-only) */
 function Beam({ side, colour, dur }: { side: 'L' | 'R'; colour: string; dur: number }) {
-  const id = `cyBeamG${side}`;
-  return (
-    <svg className={`cyBeam cyBeam${side}`} viewBox="0 0 100 100" preserveAspectRatio="none" style={{ animationDuration: `${dur.toFixed(2)}s` }} aria-hidden>
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor={colour} />
-          <stop offset="0.6" stopColor={colour} stopOpacity="0.3" />
-          <stop offset="1" stopColor={colour} stopOpacity="0" />
-        </linearGradient>
-      </defs>
-      <polygon points="46,0 54,0 100,100 0,100" fill={`url(#${id})`} />
-    </svg>
-  );
+  // client 2026-12-14 (光るグローはやめて筆に): the stage light is a long dry stroke of thin paint, not a gradient cone
+  return <i className={`cyBeam cyBeam${side}`} style={{ animationDuration: `${dur.toFixed(2)}s`, background: colour, opacity: 0.5, ...blot('slab-2-v') }} aria-hidden />;
 }
 
 /** one row of the crowd: heads and shoulders as one drawn shape (cheap), a few hands up on a cheer streak */
@@ -942,6 +943,8 @@ function Crowd({ row, colour, hands }: { row: 0 | 1; colour: string; hands: bool
 
 const CYPHER_CSS = `
 .cyCallout { animation: cyCall 1.4s cubic-bezier(.2,1.2,.3,1) both; }
+.cyCallout2 { animation: cyCall2 1.4s cubic-bezier(.2,1.2,.3,1) both; }
+@keyframes cyCall2 { 0% { opacity: 0; transform: scale(1.3); } 14% { opacity: 1; transform: scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-8px) scale(.96); } }
 @keyframes cyCall { 0% { opacity: 0; transform: translate(-50%, 0) scale(1.6); } 14% { opacity: 1; transform: translate(-50%, 0) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px) scale(.96); } }
 .cyLine { animation: cyLineIn .22s ease-out both; }
 @keyframes cyLineIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
@@ -959,7 +962,11 @@ const CYPHER_CSS = `
 @keyframes cyFade { from { opacity: 0; } to { opacity: 1; } }
 .cyStreak { animation: cyStreakIn .35s cubic-bezier(.2,1.5,.3,1) both; }
 @keyframes cyStreakIn { from { transform: scale(1.6); opacity: 0; } to { transform: none; opacity: 1; } }
-.cyConfetto { animation: cyFall 1.9s cubic-bezier(.3,.6,.5,1) forwards; border-radius: 2px; }
+.cyConfetto { animation: cyFall 1.9s cubic-bezier(.3,.6,.5,1) forwards; }
+.cySplat { opacity: 0; animation: cySplatIn 1.1s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes cySplatIn { 0% { opacity: 0; transform: rotate(var(--r)) scale(.2); } 18% { opacity: .85; transform: rotate(var(--r)) scale(1.05); } 100% { opacity: 0; transform: rotate(var(--r)) scale(1.18); } }
+.cyBlot { animation: cyBlotIn .32s cubic-bezier(.2,.9,.3,1) both; }
+@keyframes cyBlotIn { from { transform: scale(.35) rotate(-14deg); opacity: 0; } to { transform: none; } }
 @keyframes cyFall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translateY(110vh) rotate(540deg); opacity: .9; } }
 .cyRecDot { animation: cyBlink 1s steps(2) infinite; }
 @keyframes cyBlink { 50% { opacity: .2; } }
@@ -971,5 +978,69 @@ const CYPHER_CSS = `
 .cyBeamR { right: 6%; transform-origin: 50% 0%; animation-direction: alternate-reverse; }
 @keyframes cySweep { from { transform: rotate(-22deg); } to { transform: rotate(14deg); } }
 [data-lite='1'] .cyBeam, [data-lite='2'] .cyBeam, [data-lite='2'] .cyFlash { display: none; }
-@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop, .cyLine, .cyBeam { animation: none; } .cyTok { transform: none; } .cyCallout { animation: cyCallFade 1.4s both; } @keyframes cyCallFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
+@media (prefers-reduced-motion: reduce) { .cyRecord, .cyEq, .cyPop, .cyLine, .cyBeam { animation: none; } .cyTok { transform: none; } .cyCallout, .cyCallout2 { animation: cyCallFade 1.4s both; } .cySplat { display: none; } @keyframes cyCallFade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } } }
 `;
+
+/** a brush shape of the kit (public/brushui) as a CSS mask: tinted by the element's own background (no glow, no filter) */
+function blot(name: SpriteName): CSSProperties {
+  const u = `url(${spriteUrl(name)})`;
+  return { WebkitMaskImage: u, maskImage: u, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', WebkitMaskRepeat: 'no-repeat', maskRepeat: 'no-repeat' };
+}
+
+/** client 2026-12-14 (ネオンの文字をやめて筆に): the name of whoever takes the mic, brushed in on a stroke of the mode's colour */
+function CalloutName({ colour, name }: { colour: string; name: string }) {
+  const t = useUiTokens();
+  return (
+    <div className="bu-ink-in relative inline-block px-8 py-2" style={{ fontFamily: BRUSH_FACE }}>
+      <i aria-hidden className="pointer-events-none absolute inset-x-0 top-[8%] bottom-[4%]" style={{ background: t.ink, opacity: 0.9, ...blot('band-2') }} />
+      <i aria-hidden className="pointer-events-none absolute left-[4%] top-[-6%] h-[38%]" style={{ width: 'calc(9.6em + 18px)', fontSize: 'calc(12px * var(--bu, 1))', background: colour, ...blot('band-1') }} />
+      <span className="relative block" style={{ fontSize: 'calc(12px * var(--bu, 1))', color: '#2a1430', letterSpacing: '0.3em', textAlign: 'left' }}>マイクチェック</span>
+      <span className="relative block whitespace-nowrap" style={{ fontSize: `min(clamp(26px,8vw,44px), calc((100vw - 90px) / ${Math.max(4, Array.from(name).length)}))`, color: t.text, WebkitTextStroke: `0.03em ${t.text}` }}>{name}</span>
+    </div>
+  );
+}
+
+/** the count-in: a big brush numeral on a fresh blot of the mode's ink (it splats in on each count) */
+function CountBlot({ n, colour }: { n: number; colour: string }) {
+  const t = useUiTokens();
+  return (
+    <div className="relative flex items-center justify-center" style={{ width: 'clamp(150px, 44vmin, 340px)', height: 'clamp(150px, 44vmin, 340px)' }}>
+      <i aria-hidden className="cyBlot absolute inset-0" style={{ background: t.ink, opacity: 0.82, ...blot(`bloom-${n % 4}` as SpriteName) }} />
+      <i aria-hidden className="cyBlot absolute inset-[14%]" style={{ background: colour, opacity: 0.55, ...blot('glyph-1'), animationDelay: '40ms' }} />
+      <span className="relative" style={{ fontFamily: BRUSH_FACE, fontSize: 'clamp(80px,26vmin,200px)', lineHeight: 1, color: t.text, WebkitTextStroke: `0.04em ${t.text}` }}>{n}</span>
+    </div>
+  );
+}
+
+/** a few ink splats round the ring for one bar (deterministic per bar: the same picture on every replay) */
+function InkSplats({ bar, x, y, r, colours }: { bar: number; x: string; y: string; r: number; colours: string[] }) {
+  const n = 4;
+  return (
+    <div className="pointer-events-none absolute inset-0" style={{ zIndex: 1 }} aria-hidden data-testid="cypher-splats">
+      {Array.from({ length: n }, (_, k) => {
+        const h = Math.abs(Math.sin((bar + 1) * 12.9898 + k * 78.233) * 43758.5453) % 1;
+        const a = (k / n) * Math.PI * 2 + h * 1.4;
+        const d = r * (0.9 + h * 0.35);
+        const size = r * (0.16 + h * 0.14);
+        return (
+          <i
+            key={k}
+            className="cySplat absolute block"
+            style={{
+              left: `calc(${x} + ${(Math.cos(a) * d).toFixed(1)}px)`,
+              top: `calc(${y} + ${(Math.sin(a) * d * 0.62).toFixed(1)}px)`,
+              width: size,
+              height: size,
+              marginLeft: -size / 2,
+              marginTop: -size / 2,
+              background: colours[k % colours.length],
+              ...blot(k % 2 ? (`star-${k % 4}` as SpriteName) : (`bloom-${(bar + k) % 4}` as SpriteName)),
+              animationDelay: `${k * 60}ms`,
+              ['--r' as string]: `${Math.round(h * 360)}deg`,
+            } as CSSProperties}
+          />
+        );
+      })}
+    </div>
+  );
+}

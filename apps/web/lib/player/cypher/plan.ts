@@ -1,4 +1,5 @@
 import { barSeconds, beatSeconds, downbeatOf, type CypherBeat } from './modes';
+import { phraseBreaks } from '@/lib/story/phrases';
 
 /**
  * Saturn サイファーモード's timing (client 2026-12-07: 「読み上げるタイミングもビートにぴったり」「長めの投稿はちゃんと
@@ -219,23 +220,25 @@ export function splitWords(words: string, voiced: number[]): string[] {
   const chars = Array.from(w);
   const N = chars.length;
   const breakAfter = (i: number) => i > 0 && i < N && /[。！？!?、,，\s]/.test(chars[i - 1]);
+  // client 2026-12-14 (「ってい ます。」): with no punctuation near, cut between phrases (文節, BudouX) — never inside a word
+  const phrases = phraseBreaks(w);
+  const phraseAfter = (i: number) => i > 0 && i < N && phrases.has(i - 1) && !/^[、。！？!?ー〜っ]/.test(chars[i] ?? '');
+  const nearest = (target: number, ok: (i: number) => boolean, reach: number) => {
+    for (let d = 0; d <= reach; d++) {
+      if (ok(target + d)) return target + d;
+      if (ok(target - d)) return target - d;
+    }
+    return -1;
+  };
   const cuts: number[] = [];
   let acc = 0;
   for (let k = 0; k < n - 1; k++) {
     acc += total > 0 ? Math.max(0, voiced[k]) / total : 1 / n;
     const target = Math.round(acc * N);
     const reach = Math.max(1, Math.round((N / n) * 0.3));
-    let best = target;
-    for (let d = 0; d <= reach; d++) {
-      if (breakAfter(target + d)) {
-        best = target + d;
-        break;
-      }
-      if (breakAfter(target - d)) {
-        best = target - d;
-        break;
-      }
-    }
+    let best = nearest(target, breakAfter, reach);
+    if (best < 0) best = nearest(target, phraseAfter, Math.max(reach, 6));
+    if (best < 0) best = target;
     const prev = cuts[cuts.length - 1] ?? 0;
     cuts.push(Math.min(N, Math.max(prev, best)));
   }

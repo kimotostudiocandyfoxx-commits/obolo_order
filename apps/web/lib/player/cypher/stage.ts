@@ -105,7 +105,11 @@ export function lyricTokens(text: string): LyricToken[] {
   if (!t) return [];
   let words: string[];
   const Seg = (Intl as unknown as { Segmenter?: new (l: string, o: { granularity: 'word' }) => { segment(s: string): Iterable<{ segment: string }> } }).Segmenter;
-  if (Seg) {
+  // client 2026-12-14 (「言ってい｜ます。」): phrases (文節, BudouX) first — a word splitter cuts verbs from their endings
+  const phrased = budouxPieces(t);
+  if (phrased) {
+    words = phrased.filter((s) => s.trim());
+  } else if (Seg) {
     words = Array.from(new Seg('ja', { granularity: 'word' }).segment(t), (s) => s.segment).filter((s) => s.trim());
   } else {
     words = t.split(/(?<=[、。！？!?,\s])/).filter((s) => s.trim());

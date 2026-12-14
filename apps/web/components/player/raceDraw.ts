@@ -441,10 +441,8 @@ export class RaceCache {
     const c = mk(tw * dpr, th * dpr);
     const g = c.getContext('2d')!;
     g.scale(dpr, dpr);
-    g.fillStyle = 'rgba(10,6,18,.62)';
-    g.beginPath();
-    g.roundRect(0, 0, tw, th, fs * 0.7);
-    g.fill();
+    // client 2026-12-14 (ピルはやめて筆に): a short stroke of night ink with ragged ends, not a rounded pill
+    brushBand(g, tw, th, name.length * 7 + fs, 'rgba(24,10,36,.78)');
     g.font = `bold ${fs}px ${MAGIC_ROUND}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -618,18 +616,10 @@ export function drawRecordRoad(g: CanvasRenderingContext2D, runs: Projected[][],
         const f = flash.get(a.seg.i) ?? 0;
         const lw = Math.max(2, a.w * 0.045);
         const cy = a.y - a.w * 0.5;
-        g.globalCompositeOperation = 'lighter';
-        g.strokeStyle = tint(colour, 0.22 + f * 0.4);
-        g.lineWidth = lw * (3.2 + f * 3);
-        g.beginPath();
-        g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
-        g.stroke();
-        g.strokeStyle = f > 0.5 ? '#ffffff' : tint(colour, 0.85);
-        g.lineWidth = lw * (1 + f * 0.8);
-        g.beginPath();
-        g.ellipse(a.x, cy, a.w * 1.22, a.w * 0.62, 0, 0, Math.PI * 2);
-        g.stroke();
-        g.globalCompositeOperation = 'source-over';
+        // client 2026-12-14 (ネオンの輪はやめて筆に): Saturn's ring painted in two loose strokes — a deep ink under, the
+        // label colour over (brighter as the kart passes through), never added light
+        inkRing(g, a.x, cy, a.w * 1.22, a.w * 0.62, 'rgba(40,18,60,.5)', lw * 2.6, a.seg.i);
+        inkRing(g, a.x, cy, a.w * 1.22, a.w * 0.62, tint(colour, 0.7 + f * 0.3), lw * (1.1 + f * 0.6), a.seg.i + 3);
       }
     }
   }
@@ -730,4 +720,54 @@ export function drawRoadside(g: CanvasRenderingContext2D, runs: Projected[][], h
       g.globalAlpha = 1;
     }
   }
+}
+
+/** a little deterministic noise in [0, 1) */
+function hash(n: number): number {
+  const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+/**
+ * A ring painted with a brush (client 2026-12-14: 光る輪はやめて筆に): three loose strokes that start and end at
+ * different places, each tapering at its ends, round an ellipse — never a closed neon line.
+ */
+export function inkRing(g: CanvasRenderingContext2D, x: number, y: number, rx: number, ry: number, colour: string, width: number, seed: number) {
+  g.save();
+  g.strokeStyle = colour;
+  g.lineCap = 'round';
+  for (let k = 0; k < 3; k++) {
+    const a0 = (k / 3) * Math.PI * 2 + hash(seed + k) * 0.8;
+    const len = Math.PI * 2 * (0.3 + hash(seed * 3 + k) * 0.12);
+    const steps = 4;
+    for (let i = 0; i < steps; i++) {
+      const t0 = a0 + (len * i) / steps;
+      const t1 = a0 + (len * (i + 1)) / steps;
+      const taper = Math.sin(((i + 0.5) / steps) * Math.PI);
+      g.lineWidth = Math.max(0.8, width * (0.45 + taper * 0.7));
+      const wob = 1 + (hash(seed + k * 9 + i) - 0.5) * 0.04;
+      g.beginPath();
+      g.ellipse(x, y, rx * wob, ry * wob, 0, t0, t1);
+      g.stroke();
+    }
+  }
+  g.restore();
+}
+
+/** a short horizontal stroke of paint with ragged ends filling (0,0)–(w,h): for name plates drawn once */
+export function brushBand(g: CanvasRenderingContext2D, w: number, h: number, seed: number, fill: string) {
+  g.fillStyle = fill;
+  g.beginPath();
+  const n = 10;
+  const inset = h * 0.35;
+  g.moveTo(inset * (0.4 + hash(seed) * 0.6), h * 0.12);
+  for (let i = 1; i <= n; i++) g.lineTo(inset + ((w - 2 * inset) * i) / n, h * (0.06 + hash(seed + i) * 0.1));
+  g.lineTo(w - inset * (0.2 + hash(seed + 31) * 0.5), h * 0.3);
+  g.lineTo(w - hash(seed + 32) * inset * 0.4, h * 0.55);
+  g.lineTo(w - inset * (0.3 + hash(seed + 33) * 0.6), h * 0.88);
+  for (let i = n; i >= 0; i--) g.lineTo(inset + ((w - 2 * inset) * i) / n, h * (0.86 + hash(seed + 50 + i) * 0.1));
+  g.lineTo(hash(seed + 34) * inset * 0.5, h * 0.62);
+  g.lineTo(inset * (0.2 + hash(seed + 35) * 0.4), h * 0.3);
+  g.closePath();
+  g.fill();
 }

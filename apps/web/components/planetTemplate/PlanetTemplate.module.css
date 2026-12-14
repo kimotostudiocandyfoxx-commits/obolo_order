@@ -90,7 +90,7 @@
   white-space: nowrap;
   padding: 3px 9px;
   border-radius: 999px;
-  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
+  font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
   font-size: 10.5px;
   letter-spacing: 0.12em;
   color: #fff6e0;
@@ -113,7 +113,7 @@
   min-height: 44px;
   padding: 0 14px 0 11px;
   border-radius: 999px;
-  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
+  font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -225,7 +225,7 @@
   display: block;
   top: calc(100% + 3px);
   padding: 0 4px 3px;
-  font: 900 13px/1.15 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  font: 900 13px/1.15 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
   letter-spacing: 0.04em;
   color: #fff;
   text-shadow:
@@ -296,7 +296,7 @@
   padding: 1px 7px 2px;
   border-radius: 999px;
   background: rgba(6, 12, 30, 0.62);
-  font: 900 12px/1.2 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  font: 900 12px/1.2 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
   color: #fff;
 }
 /* the tag rides its boat's scale (back 0.6×, front 1.25×): larger type at the back so every name reads at ~10 px or more */
@@ -452,7 +452,7 @@
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
 }
 .name {
-  font: 900 22px 'M PLUS Rounded 1c', var(--font-sans);
+  font: 900 22px 'Zen Maru Gothic', 'M PLUS Rounded 1c', var(--font-sans);
   letter-spacing: 0.04em;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
@@ -591,7 +591,7 @@
   background: radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.55) 0 7%, rgba(255, 255, 255, 0) 30%), linear-gradient(160deg, #ff5fa2, #8f7bff);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), 0 0 16px rgba(255, 95, 162, 0.45);
   color: #fff;
-  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
+  font-family: 'Zen Maru Gothic', 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.06em;
@@ -1034,10 +1034,15 @@
   margin-bottom: 10px;
 }
 .whoName {
-  font-weight: 900;
-  font-family: var(--font-sans);
-  line-height: 1.15;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  /* Saturn stage 2 (2026-12-14, bar 3/9): the owner's name in the brush face, outlined in night ink so it reads on the
+     brightest painting (it was thin white type with a soft shadow) */
+  font-weight: 400;
+  font-family: 'Yuji Syuku', 'Shippori Mincho B1', serif;
+  line-height: 1.2;
+  color: #fff8ee;
+  -webkit-text-stroke: 0.16em rgba(24, 10, 36, 0.88);
+  paint-order: stroke fill;
+  text-shadow: 0 2px 0 rgba(24, 10, 36, 0.55);
 }
 /* the rooms: one row, sideways scroll when there are many (the last one fades at the edge) */
 .whoRooms {
@@ -1529,7 +1534,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(4px);
   color: #fff;
-  font: 900 var(--nm-f, 12px) / 1.2 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
+  font: 900 var(--nm-f, 12px) / 1.2 'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', var(--font-sans);
   letter-spacing: 0.03em;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
   white-space: nowrap;

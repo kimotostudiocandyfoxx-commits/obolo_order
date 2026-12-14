@@ -5,6 +5,7 @@ import type { CypherEngine, CypherState } from '@/lib/player/cypher/engine';
 import { splitWords } from '@/lib/player/cypher/plan';
 import { lyricTokens, titleTokens } from '@/lib/player/cypher/stage';
 import { MAGIC_ROUND, tint } from './controls';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
 
 /**
  * The cypher's words that pop in on the beat — shared by the cypher ring and the record race's cut-in (client
@@ -46,7 +47,7 @@ export function captionOf(words: string, phrase: number, phrases: number): strin
  * type with a dark outline, each piece scaling/tilting into place; the big pieces in the singer's own colour. Which
  * pieces are in is pure CSS from the `--said` variable the frame loop writes on the parent (no React update per frame).
  */
-export function LyricBurst({ text, colour, accent, title = false, lines = 3 }: { text: string; colour: string; accent: string; /** a work's title: broken only at its own breaks (titleTokens) */ title?: boolean; /** it must fit in this many lines (the size steps down until it does) */ lines?: number }) {
+export function LyricBurst({ text, colour, accent, title = false, lines = 3, brush = false }: { text: string; colour: string; accent: string; /** a work's title: broken only at its own breaks (titleTokens) */ title?: boolean; /** it must fit in this many lines (the size steps down until it does) */ lines?: number; /** client 2026-12-14 (Saturn's cypher): the brush face with a night-ink edge, no glow */ brush?: boolean }) {
   const toks = useMemo(() => (title ? titleTokens(text) : lyricTokens(text)), [text, title]);
   const box = useRef<HTMLDivElement | null>(null);
   // audit (R54): words ran off the right edge / broke mid-word on phones — whole words wrap, and the size steps down
@@ -73,12 +74,12 @@ export function LyricBurst({ text, colour, accent, title = false, lines = 3 }: {
     <style href="lyric-burst" precedence="default">
       {LYRIC_CSS}
     </style>
-    <div ref={box} className="cyLyric" style={{ ['--n' as string]: String(toks.length), fontFamily: MAGIC_ROUND } as CSSProperties} data-testid="cypher-caption" data-pieces={toks.length}>
+    <div ref={box} className={brush ? 'cyLyric cyBrush' : 'cyLyric'} style={{ ['--n' as string]: String(toks.length), fontFamily: brush ? BRUSH_FACE : MAGIC_ROUND } as CSSProperties} data-testid="cypher-caption" data-pieces={toks.length}>
       {toks.map((t, i) => (
         <span
           key={i}
           className={t.big ? 'cyTok cyBig' : 'cyTok'}
-          style={{ ['--i' as string]: String(i), ['--r' as string]: String(t.rot), color: t.big ? accent : '#ffffff', textShadow: `0 0 18px ${tint(t.big ? accent : colour, 0.75)}, 0 4px 0 rgba(10,4,20,.55)` } as CSSProperties}
+          style={{ ['--i' as string]: String(i), ['--r' as string]: String(t.rot), color: t.big ? accent : '#fff8ee', textShadow: brush ? '0 3px 0 rgba(20,8,32,.6)' : `0 0 18px ${tint(t.big ? accent : colour, 0.75)}, 0 4px 0 rgba(10,4,20,.55)` } as CSSProperties}
         >
           {t.text}
         </span>
@@ -102,5 +103,7 @@ const LYRIC_CSS = `
   transform: translateY(calc((1 - var(--p)) * .42em)) rotate(calc(var(--r, 0) * var(--p) * 1deg)) scale(calc(.82 + var(--p) * .18 + (1 - var(--p)) * var(--p) * .9));
 }
 .cyBig { font-size: 1.24em; }
+.cyBrush { font-weight: 400; }
+.cyBrush .cyTok { -webkit-text-stroke: .14em rgba(20,8,32,.9); }
 @media (prefers-reduced-motion: reduce) { .cyTok { transform: none; } }
 `;
