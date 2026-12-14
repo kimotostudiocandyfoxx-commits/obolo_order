@@ -480,6 +480,11 @@ def finish(y, fx, path):
 
 
 LINES = json.load(open(f'{SRC}/bank-src.json'))['lines']
+# held-out lines (words the word list does not hold, kanji, longer): INTEL_LINES=held
+if os.environ.get('INTEL_LINES') == 'held':
+    LINES = [{'id': 'h1', 'text': 'あしたの放課後、図書館で待ち合わせしよう。'}, {'id': 'h2', 'text': '新しいスニーカーを買ったんだけど、色が派手すぎたかも。'},
+             {'id': 'h3', 'text': '駅前のパン屋さん、めっちゃおいしかった！'}, {'id': 'h4', 'text': '宿題終わった？数学の問題むずかしくない？'},
+             {'id': 'h5', 'text': '週末は雨みたいだから、映画でも見に行かない？'}]
 VARS = ['cur', 'v1', 'v2', 'v3', 'v4', 'v5']
 report = {'key': KEY_ST, 'lines': {}, 'joins': {}, 'rate': {}}
 for vid in ('kimorin', 'bati'):
@@ -500,11 +505,11 @@ for vid in ('kimorin', 'bati'):
             report['rate'].setdefault(v, []).append(nm / (len(z) / SR))
         listen.append(np.zeros(int(0.8 * SR), np.float32))
     allz = np.concatenate(listen)
-    raw = f'{OUT}/listen-{vid}.f32'
+    raw = f'{OUT}/listen-{vid}{os.environ.get('INTEL_SUFFIX', '')}.f32'
     allz.tofile(raw)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '64k', f'{OUT}/listen-{vid}.mp3'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', raw, '-c:a', 'libmp3lame', '-b:a', '64k', f"{OUT}/listen-{vid}{os.environ.get('INTEL_SUFFIX', '')}.mp3"], check=True)
     os.remove(raw)
 report['joins'] = {k: {'n': len(v), 'meanLevelJump': round(float(np.mean(v)), 4) if v else None} for k, v in report['joins'].items()}
 report['rate'] = {k: round(float(np.mean(v)), 2) for k, v in report['rate'].items()}
-json.dump(report, open(f'{OUT}/joins.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(report, open(f"{OUT}/joins{os.environ.get('INTEL_SUFFIX', '')}.json", 'w'), ensure_ascii=False, indent=1)
 print(json.dumps(report['rate']), json.dumps(report['joins']))

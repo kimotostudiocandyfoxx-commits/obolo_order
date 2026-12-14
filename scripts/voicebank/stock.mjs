@@ -37,7 +37,7 @@ export const VOICES = [
   { id: 'pino', ja: 'ぴの', desc: 'A lively, androgynous young Japanese voice, cute and bouncy, high and bright, cartoon-like but clear, studio quality.' },
   { id: 'kai', ja: 'かい', desc: 'A cool, confident young Japanese man with a clear, medium-high voice, relaxed and friendly, crisp diction, studio quality.' },
 ];
-const PREVIEW_TEXT = 'こんにちは！きょうも いっしょに あそぼうね。さっきの きょく、すごく よかったよ。また あとで はなそう。ありがとう、またね！';
+const PREVIEW_TEXT = 'こんにちは！きょうも いっしょに あそぼうね。さっきの きょく、すごく よかったよ。どせいの らいぶ、みんなで いこうよ。ちょっと まってて、すぐ もどるね。また あとで はなそう。ありがとう、またね！';
 const tts = async (vid, text) => {
   const body = { text, model_id: 'eleven_multilingual_v2', language_code: 'ja', voice_settings: { stability: 0.7, similarity_boost: 0.85, style: 0, speed: 0.9 } };
   let r;
@@ -86,4 +86,7 @@ for (const v of VOICES) {
 const end = await credits();
 if (start != null && end != null) meta.credits = end - start;
 console.log('credits used:', meta.credits ?? '?');
-writeFileSync(`${OUT}/stock.json`, JSON.stringify(meta));
+// stock.json only when at least one voice was made (the workflow runs this once: a failed run must be able to run again)
+const ok = meta.voices.filter((v) => !v.error).length;
+writeFileSync(`${OUT}/${ok ? 'stock.json' : 'stock-failed.json'}`, JSON.stringify(meta));
+console.log(`voices made: ${ok}`);
