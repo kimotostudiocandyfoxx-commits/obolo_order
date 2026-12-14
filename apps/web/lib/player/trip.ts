@@ -180,17 +180,24 @@ const MARS_COURSE_MARKS = {
   light: [0, 3, 5, 7],
   vp: [[0, 0.5, 0.539], [2, 0.5, 0.552], [4, 0.5, 0.57], [6, 0.5, 0.575], [8, 0.5, 0.582], [10, 0.5, 0.582], [12, 0.5, 0.576], [14, 0.5, 0.568], [16, 0.5, 0.569], [18, 0.5, 0.569], [20, 0.5, 0.573], [22, 0.5, 0.565], [24, 0.5, 0.567], [26.5, 0.5, 0.577]],
 } as const;
+/**
+ * the course film's version (client 2026-12-14: 「ところどころ古いかも」): the files keep their names, so a phone that held the
+ * round-2 film could play it again from its cache — a new film here gets a new value (round 3: one Seedance road)
+ */
+export const MARS_COURSE_V = 'r3-20261214';
+const courseFile = (f: string) => `${TRIP_MARS_DIR}/course/${f}?v=${MARS_COURSE_V}`;
+
 export const MARS_COURSE: TripCourse = {
-  film: `${TRIP_MARS_DIR}/course/course.mp4`,
-  hls: `${TRIP_MARS_DIR}/course/course.m3u8`,
-  poster: `${TRIP_MARS_DIR}/course/course.webp`,
+  film: courseFile('course.mp4'),
+  hls: courseFile('course.m3u8'),
+  poster: courseFile('course.webp'),
   duration: MARS_COURSE_MARKS.duration,
   arrive: MARS_COURSE_MARKS.arrive,
   aspect: MARS_COURSE_MARKS.aspect,
   segs: MARS_COURSE_MARKS.at.map((at, i) => ({ ...MARS_COURSE_LIGHT[MARS_COURSE_MARKS.light[i]], at, vy: MARS_COURSE_MARKS.vy[i] })),
   vp: MARS_COURSE_MARKS.vp,
   once: true,
-  end: `${TRIP_MARS_DIR}/course/course-end.webp`,
+  end: courseFile('course-end.webp'),
 };
 
 /**

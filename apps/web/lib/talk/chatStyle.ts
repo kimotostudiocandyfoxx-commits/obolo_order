@@ -1,3 +1,4 @@
+import { newestHere } from '@/lib/cosmosAfter';
 /**
  * client 2026-12-13 — the chat's 演出 style, chosen per user (「チャットの演出」) and shown PER SENDER: everyone sees each
  * speaker in the style that speaker chose (mixed styles in one room; the backdrop, words, sound and cut-in follow the one
@@ -34,7 +35,7 @@ export const BRUSH_CHAT_KEY = 'obolo.brushChat';
 export function brushChatOn(): boolean {
   try {
     if (typeof window === 'undefined') return false;
-    return localStorage.getItem(BRUSH_CHAT_KEY) === '1' || localStorage.getItem('obolo.cosmosAfter') === '1';
+    return localStorage.getItem(BRUSH_CHAT_KEY) === '1' || newestHere();
   } catch {
     return false;
   }

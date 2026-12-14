@@ -1,4 +1,4 @@
-import { cosmosAfterHere } from '@/lib/cosmosAfter';
+import { newestHere } from '@/lib/cosmosAfter';
 /**
  * 火星の「映画みたい」ためし (client 2026-12-12): the drive-in show and the UFO chase drawn as one painted key-art
  * scene each — a slow camera push, a cinemagraph loop, light passes, film cuts in and out, quiet glass-and-gold
@@ -68,7 +68,7 @@ export function isMarsFilm(): boolean {
   } catch {
     // blocked storage: the link and the build decide
   }
-  return marsFilmOn(window.location.search, stored, process.env.NEXT_PUBLIC_MARS_FILM, cosmosAfterHere());
+  return marsFilmOn(window.location.search, stored, process.env.NEXT_PUBLIC_MARS_FILM, newestHere());
 }
 
 export function setMarsFilm(on: boolean): void {

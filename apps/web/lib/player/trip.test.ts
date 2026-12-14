@@ -79,9 +79,9 @@ describe('火星の neon course and the dome ムーフォー (client 2026-12-13)
   });
   it('round 3: ONE continuous shot played once to the plaza — its stretches marked in order, the plaza near its end', () => {
     const c = TRIP_PLANETS.mars!.course!;
-    expect(c.film).toMatch(/\/course\/course\.mp4$/);
+    expect(c.film).toMatch(/\/course\/course\.mp4(\?v=[\w-]+)?$/);
     // plan A: the same film as HLS (1080p/720p) first, where the browser plays it
-    expect(c.hls).toMatch(/\/course\/course\.m3u8$/);
+    expect(c.hls).toMatch(/\/course\/course\.m3u8(\?v=[\w-]+)?$/);
     expect(c.once).toBe(true);
     expect(c.duration).toBeGreaterThanOrEqual(24);
     expect(c.vp?.length).toBeGreaterThan(3);
