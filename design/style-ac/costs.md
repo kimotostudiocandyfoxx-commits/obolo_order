@@ -1827,3 +1827,6 @@
 | 2026-12-14T03:15 | edit/fly-visor | 約7.2円 |
 | 2026-12-14T03:15 | edit/fly-shades-cloth | 約7.2円 |
 | 2026-12-14T03:15 | edit/fly-cloth | 約7.2円 |
+| 2026-12-14T03:22 | starthood-lab/p1-teen-girl | 約37.5円 |
+| 2026-12-14T03:22 | starthood-lab/p2-teen-boy | 約28.6円 |
+| 2026-12-14T03:22 | starthood-lab/p6-man-50s | 約37.6円 |
