@@ -22,11 +22,20 @@ import { loadBrushAtlas } from '@/lib/brush/atlas';
 import type { Clip } from '@/lib/rig/anim';
 import { RigRenderer, TURN_S, type Figure, type RigStats } from '@/lib/rig/gl';
 import type { RigDef } from '@/lib/rig/rig';
+import { mouthAt, nodAt, track, type LipTrack } from '@/lib/rig/lipsync';
+
+// member look 4.3 (client 2026-12-14): two lines to watch the lip sync — a calm one and an excited one (no audio here:
+// the voice's length is the line's natural Japanese pace, ~6.5 morae a second calm, ~7.5 excited)
+const LINES: { label: string; text: string; dur: number }[] = [
+  { label: '落ち着いて話す', text: 'こんばんは。きょうは、つきがきれいだね。いっしょに、すこしあるこうか。', dur: 4.6 },
+  { label: '元気に話す', text: 'すごい！ほんとうにできたよ！みんなに、はやくみせたいな！', dur: 3.2 },
+];
+const EXPRS = [['smile', '笑う'], ['surprise', '驚く'], ['sad', '悲しい']] as const;
 
 declare global {
   interface Window {
     __rig?: RigStats & { ready: boolean; n: number };
-    __rigCmd?: (c: { clip?: Clip; view?: string }) => void;
+    __rigCmd?: (c: { clip?: Clip; view?: string; say?: number; expr?: Figure['expr'] | '' }) => void;
   }
 }
 
@@ -39,7 +48,7 @@ const CLIPS: [Clip, string][] = [
   ['walk', '歩く'],
   ['fly', '飛ぶ'],
 ];
-const VIEW_NAMES: Record<string, string> = { front: '正面', q3: 'ななめ', side: '横', back: '後ろ', fly: '飛ぶ', sit: '座る', point: '指さし' };
+const VIEW_NAMES: Record<string, string> = { front: '正面', q3: 'ななめ', side: '横', back: '後ろ', fly: '飛ぶ', sit: '座る', point: '指さし', wave: '手をふる絵', reach: '指さしの絵' };
 
 export default function Page() {
   const [q, setQ] = useState<URLSearchParams | null>(null);
@@ -66,7 +75,17 @@ function Lab({ q }: { q: URLSearchParams }) {
   const [view, setView] = useState(q.get('view') || 'front');
   const [stats, setStats] = useState<RigStats | null>(null);
   const [err, setErr] = useState('');
-  const state = useRef<{ clip: Clip; view: string; from?: Figure['from']; t: number }>({ clip, view, t: 0 });
+  const [expr, setExpr] = useState<Figure['expr']>((q.get('expr') as Figure['expr']) || undefined);
+  const state = useRef<{ clip: Clip; view: string; from?: Figure['from']; t: number; line?: { tr: LipTrack; t0: number }; expr?: Figure['expr'] }>({ clip, view, t: 0 });
+  const say = (i: number) => {
+    const s = state.current;
+    const l = LINES[i];
+    s.line = { tr: track(l.text, l.dur, { seed: i + 1 }), t0: s.t };
+  };
+  const pickExpr = (e: Figure['expr']) => {
+    state.current.expr = state.current.expr === e ? undefined : e;
+    setExpr(state.current.expr);
+  };
 
   useEffect(() => {
     fetch(`${base}/rig.json`)
@@ -143,7 +162,10 @@ function Lab({ q }: { q: URLSearchParams }) {
       window.__rigCmd = (c) => {
         if (c.clip) pick(c.clip);
         if (c.view) turn(c.view);
+        if (c.say != null) say(c.say);
+        if (c.expr !== undefined) pickExpr(c.expr || undefined);
       };
+      if (q.get('say')) say(Number(q.get('say')));
       const loop = () => {
         const w = canvas.clientWidth;
         const h = canvas.clientHeight;
@@ -153,9 +175,18 @@ function Lab({ q }: { q: URLSearchParams }) {
         s.t = (performance.now() - t0) / 1000;
         if (s.from && s.t - s.from.t0 > TURN_S) s.from = undefined;
         const figs: Figure[] = [];
+        // the walk: the painted walk frames in turn (about 6 a second) while the clip bobs
+        let vw = s.view;
+        if (s.clip === 'walk' && def.views.walk1 && !s.from) vw = `walk${1 + (Math.floor(s.t * 6) % 4)}`;
+        const ln = s.line;
+        const lt = ln ? s.t - ln.t0 : 0;
+        if (ln && lt > ln.tr.dur + 0.6) s.line = undefined;
+        const speech = ln ? mouthAt(ln.tr, lt) : undefined;
+        const nod = ln ? nodAt(ln.tr, lt) : 0;
         if (n === 1) {
-          const fh = Math.min(h * 0.72, w * 1.25);
-          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1, head, body, limbs });
+          const fh = Math.min(h * (q.get('zoom') ? 2.2 : 0.72), w * (q.get('zoom') ? 3.2 : 1.25));
+          const fy = q.get('zoom') ? h * 1.75 : h * 0.88;
+          figs.push({ view: vw, clip: s.clip, x: w / 2, y: fy, height: fh, ink: true, from: s.from, seed: 1, head, body, limbs, speech, nod, expr: s.expr });
         } else {
           const cols = Math.ceil(Math.sqrt(n * (w / h)));
           const rows = Math.ceil(n / cols);
@@ -181,7 +212,7 @@ function Lab({ q }: { q: URLSearchParams }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [def, base, n, face, swap, head, body[0], body[1], limbs.arm, limbs.hand, limbs.neck]);
 
-  const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point'].includes(v)) : [];
+  const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point', 'wave', 'reach'].includes(v)) : [];
   return (
     <main
       style={{
@@ -199,6 +230,16 @@ function Lab({ q }: { q: URLSearchParams }) {
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: 12, display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', padding: '0 12px' }}>
           {CLIPS.map(([c, label]) => (
             <button key={c} onClick={() => pick(c)} style={btn(c === clip)}>
+              {label}
+            </button>
+          ))}
+          {LINES.map((l, i) => (
+            <button key={l.label} onClick={() => say(i)} style={btn(false)}>
+              {l.label}
+            </button>
+          ))}
+          {EXPRS.map(([e, label]) => (
+            <button key={e} onClick={() => pickExpr(e)} style={btn(expr === e)}>
               {label}
             </button>
           ))}
