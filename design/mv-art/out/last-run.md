@@ -1,5 +1,5 @@
-# UI art — 2026-12-14T00:15:51.147Z
+# UI art — 2026-12-14T00:21:48.906Z
 
-openai:gpt-image@2.5-sunburst / 1枚 / 約10円
+openai:gpt-image@2.5-sunburst / 1枚 / 約5円
 
-- ✅ mikiemv/ac/raw/hw-s1-d17-teacher-turn-f
+- ✅ mikiemv/ac/raw/op-hw-12-necklace-party

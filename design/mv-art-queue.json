@@ -81375,9 +81375,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the BACKGROUND only: replace the cherry-blossom school building behind her with the glamorous party ballroom of the SECOND reference image - golden crystal chandeliers, a mirror disco ball, blue and violet stage light beams, warm sparkling bokeh and drifting gold confetti, softly out of focus. No cherry blossoms, no school. Keep the close-up of the sparkling diamond necklace, her pink blouse, the floral jacket and framing exactly. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/op-hw-12-necklace-party"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/op-hw-12-necklace-party"
   ]
