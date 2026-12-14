@@ -68,9 +68,8 @@ for (const job of jobs.layered ?? []) {
   const img = `data:image/png;base64,${readFileSync(job.src).toString('base64')}`;
   const shapes = [
     { inputs: { image: img }, settings: { layers: job.layers ?? 4 } },
-    { seedImage: img, settings: { layers: job.layers ?? 4 } },
     { inputs: { image: img } },
-    { seedImage: img },
+    { inputs: { referenceImages: [img] } },
     { referenceImages: [img] },
   ];
   let done = false;
@@ -79,7 +78,7 @@ for (const job of jobs.layered ?? []) {
     const t0 = Date.now();
     try {
       const taskUUID = randomUUID();
-      const j = await api([{ taskType: 'imageInference', taskUUID, model: 'alibaba:qwen-image@layered', positivePrompt: job.prompt, width: job.w, height: job.h, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true, ...sh }]);
+      const j = await api([{ taskType: 'imageInference', taskUUID, model: 'alibaba:qwen-image@layered', positivePrompt: job.prompt, numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true, ...sh }]);
       const rows = (j.data ?? []).filter((r) => r.taskUUID === taskUUID);
       const urls = rows.flatMap((r) => [r.imageURL, ...(r.outputs?.files ?? []).map((f) => f.url), ...(r.images ?? []).map((x) => x.imageURL ?? x.url)]).filter(Boolean);
       let n = 0;
