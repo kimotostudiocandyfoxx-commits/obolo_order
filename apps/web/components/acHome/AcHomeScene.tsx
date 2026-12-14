@@ -716,7 +716,7 @@ function useTouch(
 }
 
 /** client 2026-12-13: each idle's loop (seconds; a little longer the farther, varied per spot so no two move together) */
-const IDLE_SECONDS: Record<NonNullable<AcStage['idle']>, number> = { hop: 2.6, flutter: 21, glide: 12, sway: 9, balloon: 11, bubble: 10, page: 8 };
+const IDLE_SECONDS: Record<NonNullable<AcStage['idle']>, number> = { hop: 2.6, flutter: 21, glide: 12, sway: 9, balloon: 11, bubble: 10, page: 8, hover: 7 };
 
 const AC_CSS = `
 @keyframes ac-cspin{to{transform:rotate(360deg)}}
@@ -777,6 +777,7 @@ const AC_CSS = `
 @keyframes ac-idle-balloon{0%,100%{transform:translate(0,0) rotate(-1.5deg)}30%{transform:translate(6px,-18px) rotate(1deg)}60%{transform:translate(-4px,-8px) rotate(2deg)}80%{transform:translate(-8px,-14px) rotate(-1deg)}}
 @keyframes ac-idle-bubble{0%,100%{transform:translate(0,0) scale(1,1)}25%{transform:translate(8px,-10px) scale(1.03,.97)}50%{transform:translate(-2px,-18px) scale(.97,1.03)}75%{transform:translate(-9px,-7px) scale(1.02,.98)}}
 @keyframes ac-idle-page{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes ac-idle-hover{0%,100%{transform:translate(0,0) rotate(-2.5deg)}22%{transform:translate(5px,-9px) rotate(-.5deg)}48%{transform:translate(8px,-3px) rotate(2.5deg)}70%{transform:translate(1px,-12px) rotate(1deg)}86%{transform:translate(-5px,-4px) rotate(-1.5deg)}}
 @keyframes ac-moonfloat{0%,100%{transform:translate(0,0) rotate(-1deg)}20%{transform:translate(6px,-14px) rotate(1deg)}45%{transform:translate(-4px,-22px) rotate(2.5deg)}70%{transform:translate(-9px,-6px) rotate(-1.5deg)}85%{transform:translate(-3px,4px) rotate(-.5deg)}}
 .ac-idle-hop{animation:ac-idle-hop 2.6s linear infinite;transform-origin:50% 100%!important;will-change:transform}
 .ac-idle-flutter{animation:ac-idle-flutter 21s ease-in-out infinite;will-change:transform}
@@ -785,8 +786,9 @@ const AC_CSS = `
 .ac-idle-balloon{animation:ac-idle-balloon 11s ease-in-out infinite;will-change:transform}
 .ac-idle-bubble{animation:ac-idle-bubble 10s ease-in-out infinite;will-change:transform}
 .ac-idle-page{animation:ac-idle-page 8s ease-in-out infinite;will-change:transform}
+.ac-idle-hover{animation:ac-idle-hover 7s ease-in-out infinite;will-change:transform}
 .ac-moonfloat{animation:ac-moonfloat 13s ease-in-out infinite;will-change:transform}
-@media (prefers-reduced-motion: reduce){.ac-idle-hop,.ac-idle-flutter,.ac-idle-glide,.ac-idle-sway,.ac-idle-balloon,.ac-idle-bubble,.ac-idle-page,.ac-moonfloat,.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote,.ac-tapring{animation:none;opacity:0}}
+@media (prefers-reduced-motion: reduce){.ac-idle-hop,.ac-idle-flutter,.ac-idle-glide,.ac-idle-sway,.ac-idle-balloon,.ac-idle-bubble,.ac-idle-page,.ac-idle-hover,.ac-moonfloat,.ac-pillar,.ac-cspin,.ac-cbreathe,.ac-enter,.ac-life-drift,.ac-life-sail,.ac-life-floor,.ac-float,.ac-bob,.ac-twinkle,.ac-spin,.ac-shimmer,.ac-rays,.ac-wave,.ac-flicker,.ac-aura,.ac-rune,.ac-saucer,.ac-beam{animation:none}.ac-rise,.ac-mote,.ac-ripple,.ac-glint,.ac-cmote,.ac-tapring{animation:none;opacity:0}}
 `;
 
 /**

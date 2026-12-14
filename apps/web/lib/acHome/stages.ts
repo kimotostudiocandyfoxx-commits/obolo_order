@@ -148,9 +148,9 @@ export type AcStage = {
    * client 2026-12-13 (ミニキャラ自体も動いて): each mini's own idle motion on its spot (CSS, time-based, under the drag) —
    * `hop` a kororin's squash-and-stretch hop, `flutter` a butterfly wandering on gentle curves, `glide` a ship gliding
    * and rocking, `sway` a cloud swaying, `balloon` a balloon rising and settling, `bubble` a bubble wobbling, `page` a book
-   * floating and tilting; `moonfloat` the Moon's flyers (a soft rise and fall, small drifts, a slow turn now and then)
+   * floating and tilting; `hover` a little UFO hovering — a slow bob with a gentle tilt and a small drift (Mars); `moonfloat` the Moon's flyers (a soft rise and fall, small drifts, a slow turn now and then)
    */
-  idle?: 'hop' | 'flutter' | 'glide' | 'sway' | 'balloon' | 'bubble' | 'page';
+  idle?: 'hop' | 'flutter' | 'glide' | 'sway' | 'balloon' | 'bubble' | 'page' | 'hover';
   /** client 2026-12-12 (Mars: the full-size riders, blended for a UFO): under each rider a glowing energy saucer in the
    *  neon palette, a faint tractor-beam light below it, a soft neon rim and its reflection on the wet floor
    *  (components/acHome/AcHomeScene.tsx AcHover) */
@@ -263,13 +263,15 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   mars: {
     // client 2026-12-13: repainted in the Mars trip's key3 touch (B, design/style-ac/homekey), same layout; the cinemagraph
     // remade from this still on Veo 3.1 (Fast came out nearly frozen): the waterfalls pour down the cliffs, the rest stays
-    src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
+    // client 2026-12-14 (火星も UFO サイズのミニ): the ~2-head minis riding their little UFOs (lib/acHome/marsHome.ts), like
+    // the other planets' minis, in place of the full-size riders on glowing discs (before: figures 'dedicated',
+    // figAspect 2 / 3, the `hover` saucer under each rider)
+    src: '/ac/stage/mars.webp', ...P, figures: 'mini', floaters: true, idle: 'hover', focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
     flow: { mask: '/ac/flow/mars.png', drift: { dir: 0.35, amp: 30, period: 22, twinkle: 0.4 }, fall: { amp: 26, period: 2.2 }, shimmer: { amp: 1.5, speed: 0.6 } },
     fx: { falls: [[0.166, 0.354, 0.58], [0.291, 0.496, 0.635], [0.564, 0.552, 0.669]], flames: [[0.925, 0.785], [0.036, 0.6], [0.83, 0.462], [0.894, 0.452]], sky: [0.02, 0.42], arcs: false /* stage 2 polish: no light arcs over the sky */, pools: [0.7, 0.95] },
-    depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
+    depth: { hz: 0.58, near: 0.19, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
-    hover: { neon: '#ff5fc8', core: '#ffd6f2', beam: '#c58cff' },
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.82, h: 0.189 }, { cx: 0.45, feet: 0.72, h: 0.095 }),
     fly: [{ cx: 0.2, cy: 0.33, h: 0.12 }, { cx: 0.8, cy: 0.5, h: 0.083 }, { cx: 0.6, cy: 0.28, h: 0.08 }],
     things: { seat: 'mid', ride: 0, mine: [-1, -1], rideAt: [0.24, 0.47] },

@@ -95,12 +95,13 @@ describe('acPlan — a planet (the slot swap)', () => {
 });
 
 describe('acPlan — a crowd planet (client 2026-12-11: kororins, ships, riders, minis)', () => {
-  it('each planet but the Moon has its figure mode: Saturn kororin, Mars dedicated (client 2026-12-12: Mercury jellyfish minis), the rest minis', () => {
+  it('each planet but the Moon has its figure mode: Saturn kororin (client 2026-12-12: Mercury jellyfish minis; 2026-12-14: Mars UFO minis), the rest minis', () => {
     expect(moon.figures ?? 'fullsize').toBe('fullsize');
     expect(AC_STAGES.saturn!.figures).toBe('kororin');
-    expect(AC_STAGES.mars!.figures).toBe('dedicated');
-    expect(AC_STAGES.mars!.hover).toBeTruthy();
-    for (const p of ['mercury', 'jupiter', 'venus', 'uranus', 'pluto', 'neptune'] as AcPlace[]) expect(AC_STAGES[p]!.figures).toBe('mini');
+    // client 2026-12-14: Mars no longer the full-size riders on glowing discs — the ~2-head minis in their little UFOs, hovering
+    expect(AC_STAGES.mars!.hover).toBeUndefined();
+    expect(AC_STAGES.mars!.idle).toBe('hover');
+    for (const p of ['mercury', 'mars', 'jupiter', 'venus', 'uranus', 'pluto', 'neptune'] as AcPlace[]) expect(AC_STAGES[p]!.figures).toBe('mini');
   });
   it('a phone shows more people than the full-size rule (at least 6), the things placed first, no mirroring', () => {
     for (const p of PLANETS) {
