@@ -1,284 +1,210 @@
 'use client';
 
 /**
- * client 2026-12-14 — the planet minis on the painted rig (lib/rig/mini.ts): each planet's mini body painted once, the
- * member's colour, ears, sunglasses and a small copy of their caricature face laid on in code (no cost per member).
- *   /lab/minis?p=jupiter|mars|saturn   the planet (default jupiter)
- *   ?n=3|10|30                         3: the three synthetic members big; 10 / 30: a home-scale crowd (fps in window.__minis)
- *   tap a mini: it reacts; a second tap on the same one (or ?open=1) wipes into its 4.3-head figure
+ * client 2026-12-14 — planet minis, round 2 (lib/rig/minis2.ts): every planet's mini matched to the mini its home shows
+ * today, a simple chibi face drawn in code from the member's ② face (¥0), the member's colour / ears / sunglasses or
+ * mask, and the whole home drawn in ONE instanced call. Round 1 stays at /lab/minis1.
+ *   /lab/minis?p=jupiter|mars|saturn|mercury|venus|uranus|neptune|pluto   the planet (default jupiter)
+ *   ?n=3|10|30     3: three members big; 10 / 30: a home-scale crowd (fps in window.__minis2)
+ *   ?all=1         every planet side by side, three members each (the review sheet)
+ *   tap a mini: it reacts (a hop, a happy face)
  */
 import { useEffect, useRef, useState } from 'react';
-import { BrushSweep } from '@/components/brush';
-import { RigRenderer, type Figure } from '@/lib/rig/gl';
-import { EAR_KINDS, MiniRenderer, type EarKind, type EarSet, type Member, type Mini, type MiniDef, type MiniFace } from '@/lib/rig/mini';
-import type { RigDef } from '@/lib/rig/rig';
+import { EAR_KINDS, MINI_PLANETS, MiniBatch, type ChibiSpec, type EarAtlas, type Member2, type Mini2, type MiniDef2, type MiniPlanet } from '@/lib/rig/minis2';
 
 declare global {
   interface Window {
-    __minis?: { fps: number; ms: number; draws: number; n: number; ready: boolean };
-    __minisTap?: (i: number) => void;
+    __minis2?: { fps: number; ms: number; draws: number; quads: number; n: number; ready: boolean };
+    __minis2Tap?: (i: number) => void;
   }
 }
 
-const PLANETS = [
-  ['jupiter', '木星・蝶'],
-  ['mars', '火星・ムーフォー'],
-  ['saturn', '土星・コロリン'],
-] as const;
-type Planet = (typeof PLANETS)[number][0];
-
-/** the three synthetic people of the likeness lab (② caricature faces), each with their own colour / ears / extras */
-const PEOPLE: { id: string; colour: [number, number, number]; ears: EarKind; acc: 'none' | 'sun'; glasses?: boolean }[] = [
-  { id: 'p1', colour: [178, 38, 44], ears: 'fox', acc: 'none' },
-  { id: 'p2', colour: [32, 138, 150], ears: 'cat', acc: 'sun' },
-  { id: 'p8', colour: [222, 168, 46], ears: 'hamster', acc: 'none', glasses: true },
-];
-const CROWD_COLOURS: [number, number, number][] = [
-  [178, 38, 44], [32, 138, 150], [222, 168, 46], [92, 64, 168], [40, 120, 70], [230, 120, 150], [40, 60, 120], [235, 235, 228], [30, 28, 34], [210, 96, 40],
-];
-
-const BG: Record<Planet, string> = {
+const NAMES: Record<MiniPlanet, string> = {
+  jupiter: '木星・蝶',
+  mars: '火星・ムーフォー',
+  saturn: '土星・コロリン',
+  mercury: '水星・くらげの舟',
+  venus: '金星・DJ',
+  uranus: '天王星・風船',
+  neptune: '海王星・泡',
+  pluto: '冥王星・本',
+};
+const BG: Record<MiniPlanet, string> = {
   jupiter: 'linear-gradient(#2f5a3a 0%, #6f9a55 55%, #c9c07a 100%)',
   mars: 'linear-gradient(#1b1030 0%, #5a2342 55%, #c0563a 100%)',
   saturn: 'linear-gradient(#141a3a 0%, #3b3a78 55%, #b98a5a 100%)',
+  mercury: 'linear-gradient(#0e1838 0%, #234a72 55%, #5f8fa0 100%)',
+  venus: 'linear-gradient(#3a1f3e 0%, #a8607a 55%, #f0c79a 100%)',
+  uranus: 'linear-gradient(#24365c 0%, #6c8fb8 55%, #e8d49a 100%)',
+  neptune: 'linear-gradient(#071a30 0%, #11506a 55%, #2f8a8a 100%)',
+  pluto: 'linear-gradient(#1a1430 0%, #4a3a68 55%, #9a7a90 100%)',
 };
-const FACE_PART = { x: 444, y: 86 };
+/** the synthetic members (② faces of the member-look lab, synthetic people only) with their choices */
+const PEOPLE: { face: string; colour: [number, number, number]; ears: Member2['ears']; acc: Member2['acc'] }[] = [
+  { face: 'p1', colour: [178, 38, 44], ears: 'fox', acc: 'none' },
+  { face: 's03', colour: [32, 138, 150], ears: 'bear', acc: 'none' },
+  { face: 'p8', colour: [222, 168, 46], ears: 'hamster', acc: 'none' },
+  { face: 's05', colour: [92, 64, 168], ears: 'cat', acc: 'none' },
+  { face: 's11', colour: [40, 120, 70], ears: 'rabbit', acc: 'sun' },
+  { face: 'p3', colour: [230, 120, 150], ears: 'fox', acc: 'mask' },
+  { face: 's06', colour: [40, 60, 120], ears: 'cat', acc: 'none' },
+  { face: 'p5', colour: [235, 235, 228], ears: 'rabbit', acc: 'none' },
+  { face: 's13', colour: [30, 28, 34], ears: 'bear', acc: 'none' },
+  { face: 'p2', colour: [210, 96, 40], ears: 'hamster', acc: 'sun' },
+  { face: 's16', colour: [120, 40, 90], ears: 'fox', acc: 'none' },
+  { face: 'p7', colour: [70, 150, 200], ears: 'cat', acc: 'none' },
+];
 
 export default function Page() {
   const [q, setQ] = useState<URLSearchParams | null>(null);
   useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
-  return q ? <Lab q={q} /> : <main style={{ position: 'fixed', inset: 0, background: '#1a1530' }} />;
+  if (!q) return <main style={{ position: 'fixed', inset: 0, background: '#1a1530' }} />;
+  if (q.get('all') === '1') return <All />;
+  return <Lab q={q} />;
 }
 
-async function faceOf(id: string, glasses = false): Promise<MiniFace | null> {
-  const j = await fetch(`/rig/member-a/faces/${id}-s2.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-  const f = j?.front;
-  if (!f) return null;
-  const src = `/rig/member-a/faces/${id}-s2-front.webp`;
-  const img = await fetch(src).then((r) => r.blob()).then((b) => createImageBitmap(b));
-  const out: MiniFace = {
-    src,
-    w: img.width,
-    h: img.height,
-    eyes: [
-      [f.eyes[0][0] - FACE_PART.x, f.eyes[0][1] - FACE_PART.y],
-      [f.eyes[1][0] - FACE_PART.x, f.eyes[1][1] - FACE_PART.y],
-    ],
-    eyeW: f.eyeW,
-    skin: f.skin,
-    glasses,
-  };
-  img.close();
-  return out;
+async function load(planet: MiniPlanet) {
+  const [def, ears, specs] = await Promise.all([
+    fetch(`/rig/minis2/${planet}/def.json`).then((r) => r.json() as Promise<MiniDef2>),
+    fetch('/rig/minis2/ears.json').then((r) => r.json() as Promise<EarAtlas>),
+    fetch('/rig/minis2/members.json').then((r) => r.json() as Promise<Record<string, ChibiSpec>>),
+  ]);
+  const members: Member2[] = PEOPLE.map((p, i) => ({ id: `m${i}`, colour: p.colour, ears: p.ears ?? EAR_KINDS[i % 5], acc: p.acc, spec: specs[p.face] }));
+  return { def, ears, members };
+}
+
+async function setup(canvas: HTMLCanvasElement, planet: MiniPlanet) {
+  const { def, ears, members } = await load(planet);
+  const batch = new MiniBatch(canvas);
+  await batch.setPlanet(def, `/rig/minis2/${planet}`);
+  await batch.setEars(ears, '/rig/minis2');
+  batch.setMembers(members);
+  return { batch, members, def };
 }
 
 function Lab({ q }: { q: URLSearchParams }) {
-  const planet = (PLANETS.find(([p]) => p === q.get('p'))?.[0] ?? 'jupiter') as Planet;
+  const planet = (MINI_PLANETS.find((p) => p === q.get('p')) ?? 'jupiter') as MiniPlanet;
   const n = Math.max(1, Math.min(40, Number(q.get('n')) || 3));
   const ref = useRef<HTMLCanvasElement>(null);
-  const minis = useRef<(Mini & { def: string })[]>([]);
-  const clock = useRef(0);
-  const [stats, setStats] = useState('');
+  const minis = useRef<Mini2[]>([]);
   const [err, setErr] = useState('');
-  const [open, setOpen] = useState<number | null>(null);
-  const [sweep, setSweep] = useState(0);
-  const pending = useRef<number | null>(null);
+  const [stat, setStat] = useState('');
 
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let r: MiniRenderer;
-    try {
-      r = new MiniRenderer(canvas);
-    } catch (e) {
-      setErr(String(e));
-      return;
-    }
+    const canvas = ref.current!;
     let raf = 0;
-    let dead = false;
-    (async () => {
-      try {
-        await r.prepare();
-        const base = `/rig/minis/${planet}`;
-        const def: MiniDef = await fetch(`${base}/rig.json`).then((x) => x.json());
-        await r.addDef(def, base);
-        const earBase = '/rig/minis/ears';
-        r.setEarBase(earBase);
-        const ears: Record<EarKind, EarSet> = await fetch(`${earBase}/ears.json`).then((x) => x.json());
-        for (const k of EAR_KINDS) if (ears[k]) await r.addEars(k, ears[k], earBase);
-        const faces = await Promise.all(PEOPLE.map((p) => faceOf(p.id, p.glasses)));
-        for (const f of faces) if (f) await r.texture(f.src);
-        const members: Member[] = [];
-        for (let i = 0; i < Math.max(n, 3); i++) {
-          const p = PEOPLE[i % 3];
-          members.push({
-            id: `${p.id}-${i}`,
-            colour: i < 3 ? p.colour : CROWD_COLOURS[i % CROWD_COLOURS.length],
-            ears: i < 3 ? p.ears : EAR_KINDS[i % EAR_KINDS.length],
-            acc: i < 3 ? p.acc : i % 4 === 1 ? 'sun' : 'none',
-            face: faces[i % 3],
-          });
-        }
-        const lay = () => {
-          const w = canvas.clientWidth;
-          const h = canvas.clientHeight;
-          const list: (Mini & { def: string })[] = [];
-          if (n <= 3) {
-            for (let i = 0; i < 3; i++) list.push({ def: def.id, member: members[i], x: ((i + 0.5) / 3) * w, y: h * 0.62, height: Math.min(w / (def.kind === 'mufo' ? 3.9 : def.kind === 'butterfly' ? 3 : 2.6), h * 0.34) * (def.kind === 'kororin' ? 0.78 : 1), seed: i * 5 + 1 });
-          } else {
-            // a home-scale crowd: scattered over the lower two thirds, farther = smaller
-            let s = 7;
-            const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-            for (let i = 0; i < n; i++) {
-              const depth = rnd();
-              const y = h * (0.42 + 0.5 * depth);
-              list.push({ def: def.id, member: members[i], x: w * (0.06 + 0.88 * rnd()), y, height: (def.kind === 'kororin' ? 46 : def.kind === 'mufo' ? 50 : 64) * (0.7 + 0.6 * depth) * (w > 600 ? 1.5 : 1), seed: i * 3 + 1, flip: rnd() < 0.5 });
-            }
+    let stop = false;
+    setup(canvas, planet)
+      .then(({ batch, members }) => {
+        if (stop) return;
+        const W = canvas.clientWidth;
+        const H = canvas.clientHeight;
+        const list: Mini2[] = [];
+        if (n <= 3) {
+          const h = Math.min(H * 0.34, (W / 3) * 1.05);
+          for (let i = 0; i < n; i++) list.push({ member: members[i], x: (W * (i + 0.5)) / n, y: H * 0.62, height: h, seed: i * 7 + 3 });
+        } else {
+          // a home: depth rows, smaller further back, a little jitter (deterministic)
+          let s = 9;
+          const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+          for (let i = 0; i < n; i++) {
+            const d = rnd();
+            const y = H * (0.3 + 0.6 * d);
+            list.push({ member: members[i % members.length], x: W * (0.08 + 0.84 * rnd()), y, height: 46 + 70 * d, seed: i * 13 + 1, flip: rnd() > 0.5 });
           }
-          minis.current = list;
-        };
-        lay();
-        window.addEventListener('resize', lay);
-        if (dead) return;
+        }
+        minis.current = list;
         const t0 = performance.now();
-        window.__minisTap = (i: number) => tapMini(i);
+        window.__minis2Tap = (i) => {
+          const m = minis.current[i];
+          if (m) m.tapAt = (performance.now() - t0) / 1000;
+        };
+        let last = 0;
         const loop = () => {
-          clock.current = (performance.now() - t0) / 1000;
-          r.draw(minis.current, clock.current);
-          window.__minis = { ...r.stats, n: minis.current.length, ready: true };
+          if (stop) return;
+          const t = (performance.now() - t0) / 1000;
+          batch.draw(minis.current, t);
+          const st = batch.stats;
+          window.__minis2 = { fps: st.fps, ms: st.ms, draws: st.draws, quads: st.quads, n: minis.current.length, ready: true };
+          if (t - last > 0.5) {
+            last = t;
+            setStat(`${st.fps.toFixed(0)} fps · ${st.ms.toFixed(1)} ms · ${st.draws} draw · ${st.quads} quads`);
+          }
           raf = requestAnimationFrame(loop);
         };
-        raf = requestAnimationFrame(loop);
-        if (q.get('open') === '1') setTimeout(() => tapMini(0, true), 600);
-      } catch (e) {
-        setErr(String(e));
-      }
-    })();
-    const iv = setInterval(() => setStats(`${r.stats.fps.toFixed(0)} fps · ${r.stats.ms.toFixed(1)} ms · ${r.stats.draws} draws`), 500);
+        loop();
+        canvas.onpointerdown = (e) => {
+          const r = canvas.getBoundingClientRect();
+          const i = batch.hit(minis.current, e.clientX - r.left, e.clientY - r.top);
+          if (i >= 0) window.__minis2Tap?.(i);
+        };
+      })
+      .catch((e) => setErr(String(e)));
     return () => {
-      dead = true;
+      stop = true;
       cancelAnimationFrame(raf);
-      clearInterval(iv);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planet, n]);
 
-  // a tap reacts; a second tap on the same mini (within 2 s) wipes into its 4.3-head figure
-  const last = useRef<{ i: number; t: number } | null>(null);
-  const tapMini = (i: number, force = false) => {
-    const m = minis.current[i];
-    if (!m) return;
-    const t = clock.current;
-    m.tapAt = t;
-    if (force || (last.current?.i === i && t - last.current.t < 2)) {
-      pending.current = i % 3;
-      setTimeout(() => setSweep((x) => x + 1), 350);
-      last.current = null;
-    } else last.current = { i, t };
-  };
-  const onTap = (e: React.PointerEvent) => {
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    let best = -1;
-    let bd = 1e9;
-    minis.current.forEach((m, i) => {
-      const d = Math.hypot(m.x - x, m.y - m.height * 0.5 - y);
-      if (d < m.height * 0.7 && d < bd) (bd = d), (best = i);
-    });
-    if (best >= 0) tapMini(best);
-  };
-
   return (
-    <main style={{ position: 'fixed', inset: 0, background: BG[planet], color: '#f3ead8', fontFamily: 'serif', overflow: 'hidden', touchAction: 'manipulation' }}>
-      <canvas ref={ref} onPointerDown={onTap} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
-      <nav style={{ position: 'absolute', top: 8, left: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-        {PLANETS.map(([p, label]) => (
-          <a key={p} href={`?p=${p}&n=${n}`} style={btn(p === planet)}>
-            {label}
+    <main style={{ position: 'fixed', inset: 0, background: BG[planet], overflow: 'hidden', touchAction: 'none' }} data-testid="minis2">
+      <canvas ref={ref} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <nav style={{ position: 'absolute', top: 8, left: 8, right: 8, display: 'flex', flexWrap: 'wrap', gap: 4 }}>
+        {MINI_PLANETS.map((p) => (
+          <a key={p} href={`?p=${p}&n=${n}`} style={{ font: '600 11px sans-serif', color: '#fff', background: p === planet ? '#7a2f2f' : 'rgba(0,0,0,.35)', padding: '4px 7px', borderRadius: 4, textDecoration: 'none' }}>
+            {NAMES[p]}
           </a>
         ))}
         {[3, 10, 30].map((k) => (
-          <a key={k} href={`?p=${planet}&n=${k}`} style={btn(k === n)}>
+          <a key={k} href={`?p=${planet}&n=${k}`} style={{ font: '600 11px sans-serif', color: '#fff', background: k === n ? '#7a2f2f' : 'rgba(0,0,0,.35)', padding: '4px 7px', borderRadius: 4, textDecoration: 'none' }}>
             {k}
           </a>
         ))}
       </nav>
-      {err && <p style={{ position: 'absolute', top: 48, left: 8, color: '#f99' }}>{err}</p>}
-      <p style={{ position: 'absolute', bottom: 8, right: 10, margin: 0, fontSize: 11, opacity: 0.65 }} data-stats={stats}>
-        {stats} · タップで反応、もう一度タップで大きい姿へ
-      </p>
-      {open !== null && <Figure43 person={open} onClose={() => setOpen(null)} />}
-      <BrushSweep
-        run={sweep}
-        planet={planet}
-        ms={1100}
-        onCovered={() => {
-          if (pending.current !== null) setOpen(pending.current);
-          pending.current = null;
-        }}
-      />
+      <p style={{ position: 'absolute', bottom: 8, left: 0, right: 0, textAlign: 'center', font: '11px sans-serif', color: 'rgba(255,255,255,.7)' }}>{err || `${stat} · タップで反応`}</p>
     </main>
   );
 }
 
-/** the member's 4.3-head figure (the likeness lab's choice: ② face, head ×1.25, ears) on its own canvas */
-function Figure43({ person, onClose }: { person: number; onClose: () => void }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const p = PEOPLE[person];
-  // the 4.3 figure has fox / cat / rabbit / bear ears so far (hamster comes with the production body)
-  const ears = p.ears === 'hamster' ? 'rabbit' : p.ears;
-  useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return;
-    let raf = 0;
-    let dead = false;
-    (async () => {
-      const base = '/rig/member-a';
-      const d: RigDef = await fetch(`${base}/rig.json`).then((x) => x.json());
-      const add = await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
-      for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
-        const v = d.views[vid];
-        if (v) d.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
-      }
-      const front = { front: d.views.front };
-      const r = new RigRenderer(canvas, { ...d, views: front }, base);
-      const at = await fetch(`${base}/faces/${p.id}-s2.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined);
-      await r.load([{ view: 'front', part: 'face', src: `${base}/faces/${p.id}-s2-front.webp` }], at);
-      if (dead) return;
-      const t0 = performance.now();
-      const dpr = Math.min(2, window.devicePixelRatio || 1);
-      const loop = () => {
-        const w = canvas.clientWidth;
-        const h = canvas.clientHeight;
-        if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
-        if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
-        const t = (performance.now() - t0) / 1000;
-        const fig: Figure = { view: 'front', clip: t < 2.6 ? 'wave' : 'idle', x: w / 2, y: h * 0.9, height: Math.min(h * 0.72, w * 1.3), seed: 2, head: 1.25 };
-        r.render([fig], t, dpr);
-        raf = requestAnimationFrame(loop);
-      };
-      raf = requestAnimationFrame(loop);
-    })();
-    return () => {
-      dead = true;
-      cancelAnimationFrame(raf);
-    };
-  }, [person, ears, p.id]);
+/** every planet, three members each — the review sheet */
+function All() {
   return (
-    <div onClick={onClose} style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 80% at 50% 25%, #3b3566 0%, #1d1838 65%, #120f24 100%)' }}>
-      <canvas ref={ref} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
-      <p style={{ position: 'absolute', bottom: 14, width: '100%', textAlign: 'center', margin: 0, fontSize: 13, opacity: 0.75 }}>タップでもどる</p>
-    </div>
+    <main style={{ position: 'fixed', inset: 0, display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gridTemplateRows: 'repeat(2, 1fr)', background: '#1a1530' }} data-testid="minis2-all">
+      {MINI_PLANETS.map((p) => (
+        <Cell key={p} planet={p} />
+      ))}
+    </main>
   );
 }
 
-const btn = (on: boolean): React.CSSProperties => ({
-  padding: '6px 10px',
-  borderRadius: 4,
-  border: '1px solid rgba(243,234,216,0.4)',
-  background: on ? 'rgba(122,31,34,0.85)' : 'rgba(20,16,36,0.55)',
-  color: '#f3ead8',
-  fontSize: 12,
-  textDecoration: 'none',
-});
+function Cell({ planet }: { planet: MiniPlanet }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current!;
+    let stop = false;
+    let raf = 0;
+    setup(canvas, planet).then(({ batch, members }) => {
+      const W = canvas.clientWidth;
+      const H = canvas.clientHeight;
+      const list: Mini2[] = [0, 1, 2].map((i) => ({ member: members[i + (planet.length % 3) * 3], x: (W * (i + 0.5)) / 3, y: H * 0.86, height: Math.min(H * 0.7, W / 3.1), seed: i * 5 + 2 }));
+      const t0 = performance.now();
+      const loop = () => {
+        if (stop) return;
+        batch.draw(list, (performance.now() - t0) / 1000);
+        raf = requestAnimationFrame(loop);
+      };
+      loop();
+      (window as unknown as { __minis2All?: number }).__minis2All = ((window as unknown as { __minis2All?: number }).__minis2All ?? 0) + 1;
+    });
+    return () => {
+      stop = true;
+      cancelAnimationFrame(raf);
+    };
+  }, [planet]);
+  return (
+    <div style={{ position: 'relative', background: BG[planet] }}>
+      <canvas ref={ref} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+      <span style={{ position: 'absolute', top: 6, left: 8, font: '600 12px sans-serif', color: '#fff', textShadow: '0 1px 2px #000' }}>{NAMES[planet]}</span>
+    </div>
+  );
+}
