@@ -278,7 +278,33 @@ def main():
                     fm |= (lab2 == i).astype(np.uint8)
             fm = cv2.morphologyEx(fm, cv2.MORPH_CLOSE, np.ones((int(fit['fw'] * 0.12) | 1,) * 2, np.uint8))
             fm = cv2.dilate(fm, np.ones((int(fit['fw'] * 0.06) | 1,) * 2, np.uint8))
-            fp = with_alpha(M, feather(fm, 2))
+            if not DOWN:
+                # round 3 (client 2026-12-14: 「話すとおでこに切れ目の線」): the window reaches up and out to the hood's own
+                # rim — everything inside the hood opening above the chin that is not the hood's cloth or trim — so its
+                # edge lies along the rim (a real edge in the painting), never across the forehead or the bangs
+                rgbf = M[..., :3].astype(np.float32)
+                r_, g_, b_ = rgbf[..., 0], rgbf[..., 1], rgbf[..., 2]
+                cloth = ((r_ > 85) & (r_ > g_ * 1.45) & (r_ > b_ * 1.45)) | ((r_ > 175) & (g_ > 150) & (b_ > 130) & (np.abs(r_ - g_) < 70))
+                opening = ((~cloth) & (a > 200)).astype(np.uint8)
+                ybot = int(fit['chin'][1] + fit['fh'] * 0.35)
+                opening[ybot:] = 0
+                opening[:max(0, int(fit['chin'][1] - fit['fh'] * 2.6))] = 0
+                opening = cv2.morphologyEx(opening, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+                n3, lab3, _, _ = cv2.connectedComponentsWithStats(opening)
+                touch = set(np.unique(lab3[cv2.dilate(fm, np.ones((5, 5), np.uint8)) > 0])) - {0}
+                for i in touch:
+                    fm |= (lab3 == i).astype(np.uint8)
+                fm = cv2.morphologyEx(fm, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+                # holes closed: no transparent spot can ever open inside the window (the 「目がくり抜かれた」 look)
+                cs_, _ = cv2.findContours(fm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                fm = np.zeros_like(fm)
+                cv2.drawContours(fm, cs_, -1, 1, -1)
+            fa_ = feather(fm, 2)
+            if not DOWN:
+                # the window's lower edge (in the hood's shadow under the chin) fades out over a fifth of the face height
+                yy_ = np.arange(H)[:, None].astype(np.float32)
+                fa_ = fa_ * np.clip((ybot - yy_) / (fit['fh'] * 0.2), 0, 1)
+            fp = with_alpha(M, fa_)
             fb = bbox(fp[..., 3])
             save(fp, OUT / vid / 'face.webp', fb)
             parts.append(dict(id='face', src=f'{vid}/face.webp', x=fb[0], y=fb[1], w=fb[2] - fb[0], h=fb[3] - fb[1], z=6, grid=[2, 2], bones=['head'], face=True))

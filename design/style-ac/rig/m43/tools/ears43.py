@@ -99,6 +99,13 @@ def main(pids):
                 comps = sorted([i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 60], key=lambda i: -st[i, cv2.CC_STAT_AREA])[:2]
                 bones, parts = [], []
                 ha = Hh[..., 3] > 128
+                def xr(mask, lim):
+                    rows = mask[:lim]
+                    cols = np.where(rows.any(0))[0]
+                    return (int(cols.min()), int(cols.max())) if len(cols) else (0, mask.shape[1])
+                lim_ = int(head_top + (neck - head_top) * 0.75)
+                shx0, shx1 = xr(a > 128, lim_)
+                mhx0, mhx1 = xr(ha, lim_)
                 for i in sorted(comps, key=lambda i: st[i, cv2.CC_STAT_LEFT]):
                     m = (lab == i).astype(np.uint8)
                     ys, xs = np.where(m > 0)
@@ -110,11 +117,15 @@ def main(pids):
                     side = 'r' if base_x < v['cx'] else 'l'
                     if any(b_['id'] == f'ear_{side}' for b_ in bones):
                         side = 'l' if side == 'r' else 'r'
-                    # the member's hair outline at the base's x: its top-most hair pixel (search a few px around)
-                    col = ha[:, max(0, base_x - 3):base_x + 4].any(1)
+                    # round 3 (「耳の位置・角度・大きさがずれている」): the ear keeps its place RELATIVE to the head — its base at
+                    # the same fraction across the member's head as across the shared head, scaled by the member's head
+                    # width over the shared one — then sunk onto the member's own hair outline there
+                    sh_w, mh_w = max(1, shx1 - shx0), max(1, mhx1 - mhx0)
+                    sc = float(np.clip(mh_w / sh_w, 0.85, 1.25))
+                    mbx = int(round(mhx0 + (base_x - shx0) / sh_w * mh_w))
+                    col = ha[:, max(0, mbx - 3):mbx + 4].any(1)
                     hy = np.where(col)[0]
-                    target = (int(hy.min()) if len(hy) else base_y) + int(eh * 0.28)
-                    dy = target - base_y
+                    target = (int(hy.min()) if len(hy) else base_y) + int(eh * sc * 0.28)
                     piece = np.zeros_like(E)
                     piece[..., :3] = E[..., :3]
                     piece[..., 3] = (cut43.feather(m, 1.0) * ea * 255).astype(np.uint8)
@@ -126,8 +137,18 @@ def main(pids):
                     cut43.save(piece, RIG / name, b)
                     top_y = int(ys.min())
                     tip_x = float(xs[ys < top_y + 10].mean())
-                    bones.append(dict(id=f'ear_{side}', parent='head', x=base_x, y=base_y + dy, tx=round(tip_x, 1), ty=top_y + dy))
-                    parts.append(dict(id=f'ear_{side}', src=name, x=b[0], y=b[1] + dy, w=b[2] - b[0], h=b[3] - b[1], z=4.8, bones=[f'ear_{side}'], grid=[3, 4]))
+                    px = mbx - (base_x - b[0]) * sc
+                    py = target - (base_y - b[1]) * sc
+                    bones.append(dict(id=f'ear_{side}', parent='head', x=mbx, y=target, tx=round(mbx + (tip_x - base_x) * sc, 1), ty=round(target - (base_y - top_y) * sc, 1)))
+                    parts.append(dict(id=f'ear_{side}', src=name, x=int(round(px)), y=int(round(py)), w=int(round((b[2] - b[0]) * sc)), h=int(round((b[3] - b[1]) * sc)), z=4.8, bones=[f'ear_{side}'], grid=[3, 4]))
+                if vid in ('front', 'back') and len(bones) == 2:
+                    # round 3: the two ears level with each other (an asymmetric hairline must not tilt the pair)
+                    ty_ = int(round((bones[0]['y'] + bones[1]['y']) / 2))
+                    for b_, p_ in zip(bones, parts):
+                        d_ = ty_ - b_['y']
+                        b_['y'] += d_
+                        b_['ty'] += d_
+                        p_['y'] += d_
                 out[vid] = dict(bones=bones, parts=parts, hair=[int(c) for c in hair])
             json.dump(out, open(RIG / 'faces' / f'{pid}-ears-{e}.json', 'w'), separators=(',', ':'))
             print(pid, e, {k: len(v['parts']) for k, v in out.items()})

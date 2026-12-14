@@ -164,6 +164,7 @@ def paste(pid):
         art = cv2.resize(art, (1536, 1024), interpolation=cv2.INTER_CUBIC)
     out = {}
     report = {}
+    report_zoom = {}
     (RIG / 'faces').mkdir(parents=True, exist_ok=True)
     for vid in VIEWS:
         v = rig['views'][vid]
@@ -174,12 +175,36 @@ def paste(pid):
         k = pl['k']
         X0, Y0 = fp['x'], fp['y']
         h, w = base.shape[:2]
-        xs = (np.arange(w) + X0 - pl['x0']) * k + pl['ox']
-        ys = (np.arange(h) + Y0 - pl['y0']) * k + pl['oy']
+        # round 3 (client 2026-12-14: 「顔が不自然に大きい人がいる」): the painted face is resized about its own centre so
+        # its width matches the shared turn3 face's (the spec'd face size for this body) — measured on the painting
+        fit0 = json.load(open(SRC / f'fit-{vid}.json'))
+        fcx, fcy = float(np.mean(np.array(fit0['oval'])[:, 0])), float(np.mean(np.array(fit0['oval'])[:, 1]))
+        zoom = 1.0
+        if vid == 'q3' and 'front' in report_zoom:
+            # the same painting, the same scale: the front's measure (a turned face's width is measured less surely)
+            zoom = report_zoom['front']
+        elif vid != 'side':
+            try:
+                cell = art[pl['oy']:pl['oy'] + 488, pl['ox']:pl['ox'] + 488, :3]
+                gm = facefit.measure(np.ascontiguousarray(cell), trust=True)
+                zoom = float(np.clip((gm['fw'] / k) / fit0['fw'], 0.8, 1.25))
+            except Exception:  # noqa: BLE001
+                zoom = 1.0
+        if abs(zoom - 1) < 0.02:
+            zoom = 1.0
+        report_zoom[vid] = round(zoom, 3)
+        X = (np.arange(w) + X0 - fcx) * zoom + fcx
+        Yv = (np.arange(h) + Y0 - fcy) * zoom + fcy
+        xs = (X - pl['x0']) * k + pl['ox']
+        ys = (Yv - pl['y0']) * k + pl['oy']
         mx, my = np.meshgrid(xs.astype(np.float32), ys.astype(np.float32))
         newrgb = cv2.remap(art[..., :3], mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
         part = base.copy()
-        part[..., :3] = newrgb
+        # round 3: outside the painted cell (the window now reaches the hood rim) the shared painting stays — a
+        # replicated cell edge drew a pale streak at the hood's inner edge; the two meet with a soft blend
+        inside = ((mx >= pl['ox'] + 2) & (mx < pl['ox'] + 486) & (my >= pl['oy'] + 2) & (my < pl['oy'] + 486)).astype(np.float32)
+        inside = cv2.GaussianBlur(cv2.erode(inside, np.ones((9, 9), np.uint8)), (0, 0), 4)[..., None]
+        part[..., :3] = (newrgb * inside + base[..., :3] * (1 - inside)).astype(np.uint8)
         cv2.imwrite(str(RIG / 'faces' / f'{pid}-{vid}.webp'), cv2.cvtColor(part, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 94])
         # the fit on the head as the app shows it (hood + the new face), in view px around the face part
         head = view_image(rig, vid)
@@ -236,6 +261,8 @@ def paste(pid):
             report[vid] = dict(ok=False, why=str(e))
             out[vid] = dict(fallback='all')
     json.dump(out, open(RIG / 'faces' / f'{pid}.json', 'w'), separators=(',', ':'))
+    for v_, z_ in report_zoom.items():
+        report.setdefault(v_, {})['zoom'] = z_
     return report
 
 
@@ -296,17 +323,44 @@ def paste_down(pid):
         # no half-transparent grey: alpha is either the painting or nothing (a soft 1 px edge)
         al = full[..., 3].astype(np.float32)
         full[..., 3] = np.where(al > 140, 255, 0).astype(np.uint8)
-        # round 2 (2026-12-14): no pale haze — below the neck line (over the collar) the painting's light, greyish
-        # pixels (the sheet's grey blended into the edge) are dropped, so the robe's own collar shows clean
+        # round 3 (2026-12-14: 「肩に変な線」): below the neck line the member's head layer keeps ONLY their hair and their
+        # skin (neck) — the painting's lowered hood / collar / grey there is dropped, so the robe's own painted collar
+        # shows under it with no strip and no see-through band; holes inside what is kept are closed
         neck = next((b['y'] for b in v['bones'] if b['id'] == 'head'), None)
         if neck is not None:
             ny = int(neck - hp['y'])
             rgbf = full[..., :3].astype(np.float32)
-            lum = rgbf.mean(2)
-            sat = rgbf.max(2) - rgbf.min(2)
-            hazy = (lum > 150) & (sat < 60)
-            hazy[:max(0, ny)] = False
-            full[..., 3] = np.where(hazy, 0, full[..., 3])
+            top_ = np.where((full[..., 3] > 200).any(1))[0]
+            t0_ = int(top_.min()) if len(top_) else 0
+            band_ = full[t0_:t0_ + max(4, int((ny - t0_) * 0.2))]
+            hp_px = band_[band_[..., 3] > 200][:, :3].astype(np.float32)
+            hairc = np.median(hp_px, 0) if len(hp_px) else np.array([60, 40, 30], np.float32)
+            fpart = next((p for p in v['parts'] if p['id'] == 'face'), None)
+            skinc = np.array([200, 150, 120], np.float32)
+            if fpart is not None:
+                fy0, fx0 = fpart['y'] - hp['y'], fpart['x'] - hp['x']
+                reg_ = full[max(0, fy0 + fpart['h'] // 2):fy0 + fpart['h'] * 3 // 4, max(0, fx0 + fpart['w'] // 3):fx0 + fpart['w'] * 2 // 3]
+                px_ = reg_[reg_[..., 3] > 200][:, :3].astype(np.float32)
+                if len(px_):
+                    skinc = np.median(px_, 0)
+            dh = np.sqrt(((rgbf - hairc) ** 2).sum(2))
+            ds = np.sqrt(((rgbf - skinc) ** 2).sum(2))
+            dark = rgbf.mean(2) < max(70, float(hairc.mean()) + 25)
+            keep = (dh < 70) | (ds < 55) | dark
+            keep = cv2.morphologyEx(keep.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0
+            below = np.zeros(keep.shape, bool)
+            below[max(0, ny - int(0.02 * full.shape[0])):] = True
+            a_ = full[..., 3].copy()
+            a_[below & ~keep] = 0
+            # close small holes inside what stays (no see-through dots in the hair)
+            solid = (a_ > 128).astype(np.uint8)
+            cs_, _ = cv2.findContours(solid, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_NONE)
+            filled = solid.copy()
+            for c_ in cs_:
+                if cv2.contourArea(c_) < 400:
+                    cv2.drawContours(filled, [c_], -1, 1, -1)
+            a_ = np.where((filled > 0) & (a_ < 128), 255, a_)
+            full[..., 3] = a_
         # and no light fringe round the hair: the edge pulled in by a pixel, its colour taken from just inside
         a8 = full[..., 3]
         inner = cv2.erode(a8, np.ones((3, 3), np.uint8))
@@ -323,7 +377,13 @@ def paste_down(pid):
             fw_ = rgba(ROOT / 'apps/web/public/rig/member-43d' / fp['src'])
             crop = full[max(0, fy):fy + fw_.shape[0], max(0, fx):fx + fw_.shape[1]].copy()
             if crop.shape[:2] == fw_.shape[:2]:
-                crop[..., 3] = np.minimum(crop[..., 3], fw_[..., 3])
+                # the window's own outline, holes filled (no eye-shaped holes: 「目がくり抜かれて見える」)
+                wa = (fw_[..., 3] > 20).astype(np.uint8)
+                cs2, _ = cv2.findContours(wa, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+                wf = np.zeros_like(wa)
+                cv2.drawContours(wf, cs2, -1, 255, -1)
+                wf = np.maximum(wf, fw_[..., 3]) if False else np.where(wf > 0, np.maximum(fw_[..., 3], np.where(cv2.erode(wf, np.ones((7, 7), np.uint8)) > 0, 255, fw_[..., 3])), 0)
+                crop[..., 3] = np.minimum(crop[..., 3], wf.astype(np.uint8))
                 cv2.imwrite(str(out / f'{pid}-{vid}.webp'), cv2.cvtColor(crop, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
     print('down', pid)
 
