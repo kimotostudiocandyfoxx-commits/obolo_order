@@ -246,7 +246,7 @@ export class GlBrush {
 
   private drawLayer(l: GlLayer, t: number) {
     const gl = this.gl;
-    const n = Math.min(l.count, Math.ceil(l.count * this.lod));
+    const n = Math.min(l.count, Math.ceil(l.count * Math.max(l.def.minLod ?? 0, this.lod)));
     if (n <= 0) return 0;
     const { w, h, s, ox, oy } = this.box;
     gl.useProgram(this.prog);

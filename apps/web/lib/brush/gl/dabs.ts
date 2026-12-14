@@ -49,6 +49,8 @@ export interface DabLayer {
   blend: DabBlend;
   /** redraws a second; under 60 the layer is drawn into its own texture that often and reused between (slow layers) */
   fps?: number;
+  /** adaptive density never draws less than this share of the layer (a traced element's paint: thinning it shows holes) */
+  minLod?: number;
   dabs: Dab[];
 }
 

@@ -47,7 +47,7 @@ export class CanvasDabs {
     let drawn = 0;
     for (const l of this.layers) {
       g.globalCompositeOperation = l.def.blend === 'add' ? 'lighter' : 'source-over';
-      const n = Math.ceil(l.def.dabs.length * this.lod);
+      const n = Math.ceil(l.def.dabs.length * Math.max(l.def.minLod ?? 0, this.lod));
       for (let i = 0; i < n; i++) {
         const d = l.def.dabs[i];
         const img = l.tints[i];

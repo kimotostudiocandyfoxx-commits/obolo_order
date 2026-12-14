@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AcHomeBrush } from './AcHomeBrush';
 import { AcInkLayers } from './AcInkLayers';
 import type { InkFigureBox } from '@/lib/acHome/inkBands';
@@ -21,6 +21,7 @@ import { AcPortrait } from './AcPortrait';
 import { AcRecord } from './AcRecord';
 import { AcNameTag } from './AcNameTag';
 import { AcSkyClouds } from './AcSkyClouds';
+import { AcLiving } from './AcLiving';
 import { SKY_CLOUDS } from '@/lib/acHome/skyClouds';
 
 /**
@@ -109,16 +110,20 @@ export function AcHomeScene({
       }))
     : [];
   const hz = W > 0 ? horizonY(stage, W, H) : 0;
+  // a living home shows its clean plate (the traced elements taken out; AcLiving paints them again)
+  const still = useMemo(() => (stage.living?.plate ? { ...stage, src: stage.living.plate } : stage), [stage]);
   const at = (id: string, sl: AcSlot) => (sl.role === 'portrait' || !moved[id] ? sl : movedSlot(sl, moved[id].dx, moved[id].dy, hz, W, H));
   return (
     <div ref={box} className={`${className} overflow-hidden`} data-testid={testId} data-ac-count={shown.length}>
       <style>{AC_CSS}</style>
       {/* client 2026-12-13 (ホームの動画はやめる): the painting, then its own motion in WebGL (no video: no load jump, full detail) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
-      {stage.flow && <AcStageFlow stage={stage} flow={stage.flow} pos={cover ? [cover.f[0], cover.f[1]] : [stage.focus[0], 0.4]} />}
+      <img src={still.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
+      {stage.flow && <AcStageFlow stage={still} flow={stage.flow} pos={cover ? [cover.f[0], cover.f[1]] : [stage.focus[0], 0.4]} />}
       {/* client 2026-12-13 (空の雲が本当に流れるように): the painting's own clouds drifting over a clean sky */}
       {cover && SKY_CLOUDS[brushPlanetOf(stage)] && <AcSkyClouds stage={stage} clouds={SKY_CLOUDS[brushPlanetOf(stage)]!} cover={cover} place={brushPlanetOf(stage)} />}
+      {/* client 2026-12-14 (生きている絵): the painting's traced elements painted again with the WebGL brush, and the added life */}
+      {stage.living && cover && <AcLiving living={stage.living} cover={cover} />}
       {stage.bits && cover && <AcStageBits stage={stage} cover={cover} />}
       {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
@@ -137,6 +142,8 @@ export function AcHomeScene({
           return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.fx?.ink ? undefined : stage.aura} circle={!!stage.fx?.circles} inkFloat={stage.fx?.ink === 'aura'} touch={touch(m.id)} />;
         })}
       {plan && things?.(plan, W, H)}
+      {/* the few living dabs that pass in front of the figures (falling leaves, snow): canvas2D, under the name tags */}
+      {stage.living?.layers.some((l) => l.kind !== 'traced' && l.front) && cover && <AcLiving living={stage.living} cover={cover} front z={55} />}
     </div>
   );
 }

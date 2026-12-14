@@ -8,15 +8,21 @@ import { AC_STAGES } from '@/lib/acHome/stages';
 /**
  * /lab/ac-home — an AC home with the sample people, for checking the motion (no video: the painting's own flow) and the
  * brush scene effects at phone width (not linked from the app). ?p=<planet>; ?acfx=calm|rich|sparse|off picks the effect
- * density; ?acflow=off stops the painting's motion.
+ * density; ?acflow=off stops the painting's motion; ?living=off shows the painting as it was (no living painting).
  */
 const COLOURS = ['#7fb8ff', '#ff7ab6', '#7ff3d1', '#ffcf6b', '#b48cff', '#ff8a5c', '#9ef07a', '#f4f1ff'];
 
 export default function AcHomeLab() {
   const [p, setP] = useState<string | null>(null);
-  useEffect(() => setP(new URLSearchParams(location.search).get('p') ?? 'moon'), []);
+  const [off, setOff] = useState(false);
+  useEffect(() => {
+    const q = new URLSearchParams(location.search);
+    setP(q.get('p') ?? 'moon');
+    setOff(q.get('living') === 'off');
+  }, []);
   if (!p) return <main className="h-svh bg-[#140f22]" />;
-  const stage = (AC_STAGES[p as keyof typeof AC_STAGES] ?? AC_STAGES.moon)!;
+  const base = (AC_STAGES[p as keyof typeof AC_STAGES] ?? AC_STAGES.moon)!;
+  const stage = off ? { ...base, living: undefined } : base;
   // client 2026-12-13 (ほかの惑星がミニキャラじゃなく等身大になっている): a crowd planet shows each sample person's planet
   // mini (/ac/sample/<planet>/), as the app does with the sample on — never their life-size persona picture
   const crowd = !!stage.figures && stage.figures !== 'fullsize';

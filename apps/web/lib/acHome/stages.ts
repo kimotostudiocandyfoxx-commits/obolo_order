@@ -1,5 +1,7 @@
 import type { HomePlanet } from '@obolo/shared';
 import { AC_AURAS, AC_GRADES, type AcAura, type AcGrade } from './grade';
+import type { Living } from '@/lib/brush/gl/living';
+import { LIVING } from './living';
 
 /**
  * Client 2026-12-11 (AC art, design/style-ac/LAYOUT.md): every home is one painted stage looked up at (the homes run,
@@ -110,6 +112,9 @@ export type AcStage = {
   /** client 2026-12-13 (ホームの動画はやめる): the painting's own motion in one WebGL canvas (AcStageFlow) — the flow mask
    *  (public/ac/flow/<planet>.png: R drift, G falling water, B shimmer), the drift (`dir` radians, `amp` px, `period` s,
    *  stars `twinkle`), the falls (`amp` px, `period` s), the shimmer (`amp` px, `speed`) */
+  /** client 2026-12-14 (生きている絵): the painting's elements traced, taken out (the clean `plate`) and painted again with the
+   *  WebGL brush, moving; and the life that only adds — lib/brush/gl/living.ts, lib/acHome/living.ts, components/acHome/AcLiving.tsx */
+  living?: Living;
   flow?: { mask: string; drift?: { dir: number; amp: number; period: number; twinkle: number; /** the sky's slow swirl, px of the painting (default 10; 0: none) */ swirl?: number }; fall?: { amp: number; period: number }; shimmer?: { amp: number; speed: number } };
   /** client 2026-12-13 (ホームにも芸術的なエフェクトを): the brush scene effects over the painting (AcHomeBrush) — the
    *  moving elements drawn in the brush touch (falling-water strokes at `falls`, flame licks at `flames`, clouds and glints
@@ -240,7 +245,9 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (a cinemagraph): the aurora and the stars drift, the lights glitter on the rolling sea; the moon and the castle towns stay
     flow: { mask: '/ac/flow/mercury.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'glide',
-    fx: { ink: 'wake', sky: [0.02, 0.3], arcs: true, pools: [0.48, 0.95] },
+    living: LIVING.mercury,
+    // client 2026-12-14: the sky is the living painting's now (no canvas sky strokes or arcs over the aurora)
+    fx: { ink: 'wake', pools: [0.48, 0.95] },
     depth: { hz: 0.42, near: 0.2, sky: [0.07, 0.05, 0.036] },
     portraitOff: true, portrait: { form: 'reflect', c: [0.62, 0.55], r: 0.1 },
     item: { glyph: 'note', glow: '#aef0ff' }, rim: '#9ff3e6',

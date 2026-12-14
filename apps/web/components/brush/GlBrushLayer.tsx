@@ -30,12 +30,18 @@ export interface GlBrushLayerProps {
   className?: string;
   style?: React.CSSProperties;
   onStats?: (s: GlBrushStats & { mode: 'gl' | 'canvas'; fps: number }) => void;
+  /** where the stage sits in the box (CSS px: scale and top-left), when it is not centred (a home's focus); default centred cover */
+  cover?: { s: number; x: number; y: number } | null;
 }
 
-export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprCap = 1.5, adaptive = true, mode = 'auto', fallbackMax = 600, timeScale = 1, className, style, onStats }: GlBrushLayerProps) {
+export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprCap = 1.5, adaptive = true, mode = 'auto', fallbackMax = 600, timeScale = 1, className, style, onStats, cover }: GlBrushLayerProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const statsCb = useRef(onStats);
   statsCb.current = onStats;
+  const coverRef = useRef(cover);
+  coverRef.current = cover;
+  const refit = useRef<() => void>(() => {});
+  useEffect(() => refit.current(), [cover?.s, cover?.x, cover?.y]);
 
   useEffect(() => {
     const c = ref.current;
@@ -64,9 +70,11 @@ export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprC
       const fit = () => {
         const b = c.getBoundingClientRect();
         const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
-        r?.resize(b.width, b.height, dpr, coverFit(b.width, b.height, stageW, stageH));
+        const cv = coverRef.current;
+        r?.resize(b.width, b.height, dpr, cv ? { s: cv.s, ox: cv.x, oy: cv.y } : coverFit(b.width, b.height, stageW, stageH));
       };
       fit();
+      refit.current = fit;
       ro = new ResizeObserver(fit);
       ro.observe(c);
 
