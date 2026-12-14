@@ -78,5 +78,22 @@
    "id": "islandB",
    "src": "design/style-ac/uranus3d/lab/out/islandB.png"
   }
+ ],
+ "upscale": [
+  {
+   "id": "up-sky",
+   "src": "design/style-ac/uranus3d/lab/src3/sky.jpg",
+   "factor": 2
+  },
+  {
+   "id": "up-mid",
+   "src": "design/style-ac/uranus3d/lab/src3/mid.jpg",
+   "factor": 2
+  },
+  {
+   "id": "up-near",
+   "src": "design/style-ac/uranus3d/lab/src3/near.jpg",
+   "factor": 2
+  }
  ]
 }

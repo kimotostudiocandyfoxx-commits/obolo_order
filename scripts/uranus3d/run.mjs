@@ -111,4 +111,24 @@ for (const job of jobs.models ?? []) {
     note(`3D ${job.id}: failed (${String(e.message ?? e).slice(0, 300)})`);
   }
 }
+// v3: 2× upscales of the graded plates (sharper when the camera dollies in close); alpha is put back in the lab build
+for (const job of jobs.upscale ?? []) {
+  const file = `${OUT}/${job.id}.png`;
+  if (existsSync(file)) continue;
+  if (spent * YEN > CAP) {
+    note(`${job.id}: skipped (cap)`);
+    continue;
+  }
+  try {
+    const taskUUID = randomUUID();
+    const j = await api([{ taskType: 'imageUpscale', taskUUID, inputImage: dataUri(job.src), upscaleFactor: job.factor ?? 2, outputType: 'URL', outputFormat: 'PNG', includeCost: true }]);
+    const d = (j.data ?? []).find((r) => r.taskUUID === taskUUID);
+    if (!d?.imageURL) throw new Error('no picture came back');
+    await save(d.imageURL, file);
+    spent += d.cost ?? 0;
+    note(`${job.id}: ok, $${d.cost ?? 0} (about ¥${Math.round((d.cost ?? 0) * YEN)})`);
+  } catch (e) {
+    note(`${job.id}: failed (${String(e.message ?? e).slice(0, 300)})`);
+  }
+}
 note(`run total: about ¥${Math.round(spent * YEN)}`);
