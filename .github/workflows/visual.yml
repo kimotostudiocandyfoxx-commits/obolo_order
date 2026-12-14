@@ -27,7 +27,7 @@ concurrency:
 jobs:
   screens:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
@@ -75,6 +75,8 @@ jobs:
           pnpm exec playwright test --trace off $SPECS
       - name: Playthrough (the story's days, demo)
         id: play
+        # not on the hand run that makes the approved pictures: the playthrough is long, and the pictures must get committed
+        if: inputs.update != true
         continue-on-error: true
         working-directory: apps/web
         run: pnpm exec playwright test --trace off e2e/playthrough.spec.ts
