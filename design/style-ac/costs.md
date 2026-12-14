@@ -1858,7 +1858,4 @@
 | 2026-12-14T05:25 | likeness/ears-rabbit | 約9.3円 |
 | 2026-12-14T05:36 | likeness/emblem-moon | 約9.2円 |
 | 2026-12-14T05:36 | likeness/body-c-front | 約8.7円 |
-| 2026-12-14T06:24 | minis/ears | 約8.9円 |
-| 2026-12-14T06:24 | minis/wings | 約8.9円 |
-| 2026-12-14T06:24 | minis/body | 約9.8円 |
-| 2026-12-14T06:25 | minis/body-noarms | 約9.2円 |
+| 2026-12-14T06:26 | turn | 約9.2円 |
