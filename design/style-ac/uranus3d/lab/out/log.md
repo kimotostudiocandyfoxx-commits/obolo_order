@@ -19,3 +19,4 @@
 - run total: about ¥7
 - run total: about ¥0
 - run total: about ¥0
+- run total: about ¥0
