@@ -72,7 +72,8 @@ export function AnimeCutIn({
   const tk = useUiTokens();
   const base = /^#[0-9a-f]{6}$/i.test(band?.c ?? colour) ? (band?.c ?? colour) : tk.light;
   const bandInk = band ? mix(base, '#0b0716', 0.66) : tk.ink;
-  const edgeInk = mix(base, '#fff8ea', 0.3);
+  // stage 3 (2026-12-14): the top edge is the member's own colour as paint (no cream-gold line across every cut-in)
+  const edgeInk = mix(base, '#0b0716', 0.12);
   const crop = bust ? bustCrop(head) : null;
   // a picture without its own cut-out (a member's photo face) gets a soft round vignette instead of standing on the band
   const [opaque, setOpaque] = useState(false);

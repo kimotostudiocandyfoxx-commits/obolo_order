@@ -30,14 +30,14 @@ export interface StageLook {
 }
 
 export const STAGE: Record<StagePlanet, StageLook> = {
-  mars: { shape: 'disc', motes: 'dust', ambience: 'theater', room: 'シアター', next: '次の作品', kicker: 'NOW SHOWING', soon: 'まもなく上映', emptyKicker: 'COMING SOON', emptySoon: '次の作品をおたのしみに' },
-  venus: { shape: 'dome', motes: 'sparkle', ambience: 'radio', room: 'ラジオ局', next: '次の番組', kicker: 'ON AIR', soon: 'まもなく放送', emptyKicker: 'OFF AIR', emptySoon: '次の番組をおたのしみに' },
+  mars: { shape: 'disc', motes: 'dust', ambience: 'theater', room: 'シアター', next: '次の作品', kicker: '上映中', soon: 'まもなく上映', emptyKicker: 'じゅんびちゅう', emptySoon: '次の作品をおたのしみに' },
+  venus: { shape: 'dome', motes: 'sparkle', ambience: 'radio', room: 'ラジオ局', next: '次の番組', kicker: '放送中', soon: 'まもなく放送', emptyKicker: 'おやすみ中', emptySoon: '次の番組をおたのしみに' },
   neptune: { shape: 'bubble', motes: 'bubbles', ambience: 'arcade', room: 'ゲームセンター', next: '次のゲーム', kicker: 'あそべるよ', soon: 'まもなくスタート', emptyKicker: 'じゅんびちゅう', emptySoon: '次のゲームをおたのしみに' },
-  pluto: { shape: 'door', motes: 'snow', ambience: 'library', room: '図書館', next: '次の本', kicker: 'NOW READING', soon: 'まもなくひらく', emptyKicker: 'COMING SOON', emptySoon: '次の本をおたのしみに' },
-  jupiter: { shape: 'tree', motes: 'petals', ambience: 'gallery', room: 'アトリエ', next: '次の作品', kicker: 'ON VIEW', soon: 'まもなく展示', emptyKicker: 'COMING SOON', emptySoon: '次の作品をおたのしみに' },
-  uranus: { shape: 'shop', motes: 'sparkle', ambience: 'shop', room: 'ショップ', next: '次のグッズ', kicker: 'NEW ARRIVAL', soon: 'まもなく入荷', emptyKicker: 'COMING SOON', emptySoon: '次のグッズをおたのしみに' },
-  saturn: { shape: 'record', motes: 'notes', ambience: 'record', room: 'マイレコード', next: '次の曲', kicker: 'NOW SPINNING', soon: 'まもなく再生', emptyKicker: 'COMING SOON', emptySoon: '次の曲をおたのしみに' },
-  mercury: { shape: 'record', motes: 'notes', ambience: 'harbour', room: 'アイランド', next: '次の曲', kicker: 'NOW PLAYING', soon: 'まもなく再生', emptyKicker: 'COMING SOON', emptySoon: '次の曲をおたのしみに' },
+  pluto: { shape: 'door', motes: 'snow', ambience: 'library', room: '図書館', next: '次の本', kicker: 'ひらいてるよ', soon: 'まもなくひらく', emptyKicker: 'じゅんびちゅう', emptySoon: '次の本をおたのしみに' },
+  jupiter: { shape: 'tree', motes: 'petals', ambience: 'gallery', room: 'アトリエ', next: '次の作品', kicker: '展示中', soon: 'まもなく展示', emptyKicker: 'じゅんびちゅう', emptySoon: '次の作品をおたのしみに' },
+  uranus: { shape: 'shop', motes: 'sparkle', ambience: 'shop', room: 'ショップ', next: '次のグッズ', kicker: '入荷したよ', soon: 'まもなく入荷', emptyKicker: 'じゅんびちゅう', emptySoon: '次のグッズをおたのしみに' },
+  saturn: { shape: 'record', motes: 'notes', ambience: 'record', room: 'マイレコード', next: '次の曲', kicker: '再生中', soon: 'まもなく再生', emptyKicker: 'じゅんびちゅう', emptySoon: '次の曲をおたのしみに' },
+  mercury: { shape: 'record', motes: 'notes', ambience: 'harbour', room: 'アイランド', next: '次の曲', kicker: '再生中', soon: 'まもなく再生', emptyKicker: 'じゅんびちゅう', emptySoon: '次の曲をおたのしみに' },
 };
 
 /** the end card's 〔この人の〇〇へ〕 (Saturn's room is already "マイレコード": 〔この人のレコードへ〕) */

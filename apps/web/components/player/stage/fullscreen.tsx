@@ -3,7 +3,12 @@
 import { type ReactNode, type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { CHROME_MS } from "@/lib/player/stage";
 import { holdFullscreen } from "@/lib/bati/assistNav";
-import { MAGIC_ROUND, MAGIC_SERIF, tint } from "../controls";
+import { CONTROL_INK, DAB, MAGIC_ROUND, paintOf, tint } from "../controls";
+import { InkSprite } from "@/components/brushui/InkStroke";
+import { pick } from "@/lib/brushui/sprites";
+import { playSe } from "@/lib/brushui/sound";
+import { haptic } from "@/lib/brushui/haptics";
+import { BRUSH_FACE } from "@/lib/brushui/tokens";
 
 type FsDoc = Document & { webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
 type FsEl = HTMLElement & { webkitRequestFullscreen?: () => void };
@@ -138,11 +143,26 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
   return (
     <div className="pointer-events-none absolute inset-0 z-[70]" style={{ animation: "theaterFade .25s both" }} data-testid={`${testId}-chrome`}>
       <div className="pointer-events-auto absolute inset-x-0 top-0 flex items-center gap-3 px-3 pt-[max(12px,env(safe-area-inset-top))] pb-8" style={{ background: "linear-gradient(rgba(5,2,12,.7), transparent)" }} onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" onClick={onBack} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-3 py-1.5 text-sm font-bold backdrop-blur-sm" data-testid={`${testId}-full-back`}>
-          ←
+        {/* stage 3 (2026-12-14): ← on an ink blot (no glass), the title in brush lettering with a dark edge (no glow) */}
+        <button
+          type="button"
+          onClick={() => {
+            playSe("cancel");
+            haptic("tap");
+            onBack();
+          }}
+          aria-label="もどる"
+          className="relative flex h-11 w-11 shrink-0 items-center justify-center text-[#fbf7ee] active:scale-90"
+          style={{ transition: "transform 60ms", touchAction: "manipulation" }}
+          data-testid={`${testId}-full-back`}
+        >
+          <span aria-hidden className="absolute inset-[3px] block" style={{ background: CONTROL_INK, opacity: 0.86, borderRadius: DAB, boxShadow: "inset 0 0 0 1.5px rgba(251,247,238,.24)", transform: "rotate(-8deg)" }} />
+          <svg className="relative" width="20" height="20" viewBox="0 0 24 24" aria-hidden>
+            <path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </button>
         <span className="flex min-w-0 flex-1 flex-col">
-          <b className="truncate text-base" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 1px 6px #000, 0 0 12px ${tint(glow, 0.6)}` }}>
+          <b className="truncate text-[17px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, WebkitTextStroke: ".02em currentColor", textShadow: "0 1px 4px #000, 0 0 2px rgba(10,4,24,.9)" }}>
             {title}
           </b>
           <span className="truncate text-[11px] text-white/75" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
@@ -153,18 +173,28 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
       {blocked && bigPlay ? (
         <button
           type="button"
-          className="pointer-events-auto absolute top-1/2 left-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full text-3xl"
-          style={{ background: "rgba(255,255,255,.12)", border: `2px solid ${glow}`, boxShadow: `0 0 26px ${tint(glow, 0.6)}`, backdropFilter: "blur(8px)" }}
+          className="pointer-events-auto absolute top-1/2 left-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center active:scale-90"
+          style={{ transition: "transform 60ms", touchAction: "manipulation", color: "#fbf7ee" }}
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={onPlay}
+          onClick={() => {
+            playSe("confirm");
+            haptic("confirm");
+            onPlay();
+          }}
           aria-label={playLabel}
           data-testid={`${testId}-full-play`}
         >
-          ▶
+          <span aria-hidden className="absolute inset-[-6%] block" style={{ background: CONTROL_INK, opacity: 0.8, borderRadius: DAB, transform: "rotate(-6deg)" }} />
+          <span aria-hidden className="absolute inset-[6%] block" style={{ background: paintOf(glow), borderRadius: DAB, boxShadow: `inset -4px -5px 0 rgba(20,12,34,.22)`, transform: "rotate(12deg)" }} />
+          <InkSprite sprite={pick("halo", playLabel)} w={0} colour="#fff8ea" opacity={0.3} style={{ position: "absolute", left: "-4%", top: "4%", width: "108%", height: "auto", aspectRatio: "1.45 / 1" }} />
+          <svg className="relative" width="30" height="30" viewBox="0 0 24 24" aria-hidden style={{ color: CONTROL_INK }}>
+            <path d="M8 4.9v14.2a1.1 1.1 0 0 0 1.68.94l11.2-7.1a1.1 1.1 0 0 0 0-1.88L9.68 3.96A1.1 1.1 0 0 0 8 4.9Z" fill="currentColor" />
+          </svg>
         </button>
       ) : null}
       <div className="pointer-events-auto absolute inset-x-0 bottom-0 flex justify-center px-6 pt-10 pb-[max(14px,env(safe-area-inset-bottom))]" style={{ background: "linear-gradient(transparent, rgba(5,2,12,.75) 50%)" }} onPointerDown={(e) => e.stopPropagation()}>
-        <div className="flex w-full flex-col items-center gap-3" style={k > 1 ? { transform: `scale(${k})`, transformOrigin: "50% 100%" } : undefined}>
+        {/* the chrome scales itself on a big screen (k): the kit's --bu is reset under it so the controls never grow twice */}
+        <div className="flex w-full flex-col items-center gap-3" style={{ ["--bu" as string]: 1, ...(k > 1 ? { transform: `scale(${k})`, transformOrigin: "50% 100%" } : {}) }}>
           {/* client 2026-12-07 (idea 3, a computer): what comes next, as a strip of pictures over the controls — a click plays it */}
           {strip && (
             <div className="flex max-w-[min(92vw,820px)] gap-2 overflow-x-auto px-1 pt-1 pb-1" style={{ maskImage: "linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent)" }} data-testid={`${testId}-upnext`}>
@@ -177,7 +207,7 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
                     it.onPick();
                   }}
                   className="stage-thumb relative block h-[54px] w-[54px] shrink-0 overflow-hidden rounded-lg bg-white/10 bg-cover bg-center"
-                  style={{ backgroundImage: it.pic ? `url(${it.pic})` : undefined, border: `2px solid ${it.current ? glow : "rgba(255,255,255,.3)"}`, boxShadow: it.current ? `0 0 12px ${tint(glow, 0.7)}` : undefined }}
+                  style={{ backgroundImage: it.pic ? `url(${it.pic})` : undefined, border: `2px solid ${it.current ? paintOf(glow) : "rgba(20,12,34,.7)"}`, outline: it.current ? `1px solid ${CONTROL_INK}` : undefined }}
                   aria-label={it.title || "作品"}
                   aria-current={it.current ? "true" : undefined}
                   data-preview={it.title || undefined}
@@ -194,11 +224,11 @@ export function FullscreenChrome({ title, maker, glow, blocked, onBack, onPlay, 
 }
 
 /** the line being sung / said under a fullscreen item, like a subtitle (higher while the controls show) */
-export function FullscreenLine({ line, glow, raised, testId = "theater" }: { line: string; glow: string; raised: boolean; testId?: string }) {
+export function FullscreenLine({ line, glow: _glow, raised, testId = "theater" }: { line: string; glow: string; raised: boolean; testId?: string }) {
   if (!line) return null;
   return (
     <div className="pointer-events-none absolute inset-x-0 z-[65] flex justify-center px-6" style={{ bottom: raised ? "calc(max(14px, env(safe-area-inset-bottom)) + 118px)" : "calc(max(14px, env(safe-area-inset-bottom)) + 26px)", transition: "bottom .3s" }}>
-      <span className="max-w-full truncate rounded-xl px-3 py-1 text-[17px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, background: "rgba(5,2,12,.35)", textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid={`${testId}-full-line`}>
+      <span className="max-w-full truncate rounded-xl px-3 py-1 text-[17px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, background: "rgba(5,2,12,.42)", textShadow: "0 1px 4px #000, 0 0 2px rgba(10,4,24,.9)" }} data-testid={`${testId}-full-line`}>
         {line}
       </span>
     </div>

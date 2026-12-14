@@ -1,13 +1,19 @@
 'use client';
 
 /**
- * Client 2026-12-05: the player's buttons, time and progress bar in the app's night-sea magic — glassy circles with a
- * soft inner glow and a thin luminous rim in the song's light colour, a ripple of starlight on a press, ⏯ morphing
- * smoothly and breathing while it plays; a slim glowing track whose playhead is a small orb with a halo (drag to seek);
- * tabular numerals. Shared by the Mercury player and mini-bar (and meant for the theater, the places and the island).
+ * Client 2026-12-05, repainted 2026-12-14 (全惑星を本番レベルに — the shared player, stage 3): the player's buttons,
+ * time and progress bar are painted ink, never glass or glow — each button an ink blot (the song's colour for ⏯, night
+ * ink for ⏮ ⏭) that sinks the moment a finger lands, with the kit's tap sound and buzz; the track a brushed line whose
+ * played part is the song's paint, the playhead a small blot (drag or tap anywhere on a 44 px band to seek). ⏯ still
+ * morphs smoothly; while it plays it breathes by size only. Tabular numerals. Shared by every planet's player.
  */
 
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { InkSprite } from '@/components/brushui/InkStroke';
+import { playSe } from '@/lib/brushui/sound';
+import { haptic } from '@/lib/brushui/haptics';
+import { pick } from '@/lib/brushui/sprites';
+import { luminance, mix } from '@/lib/brushui/tokens';
 
 /** the fonts the app already loads (app/layout.tsx): Shippori Mincho for the magic words, the rounded face for the rest */
 /**
@@ -19,12 +25,24 @@ export const MAGIC_SERIF = "'Shippori Mincho B1', 'Shippori Mincho', 'Hiragino M
 export const MAGIC_ROUND = "'Zen Maru Gothic', 'M PLUS Rounded 1c', 'Hiragino Maru Gothic ProN', 'Hiragino Sans', sans-serif";
 
 export const CONTROL_KEYFRAMES = `
-@keyframes ctlBreath{0%,100%{box-shadow:0 0 14px var(--glow-a),inset 0 0 12px var(--glow-b)}50%{box-shadow:0 0 26px var(--glow-a),inset 0 0 18px var(--glow-b)}}
+@keyframes ctlBreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 @keyframes ctlRipple{from{transform:scale(.4);opacity:.85}to{transform:scale(1.9);opacity:0}}
 @keyframes ctlSpark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
 @keyframes ctlShimmer{0%{transform:translateX(-120%)}100%{transform:translateX(220%)}}
-@keyframes ctlOrb{0%,100%{box-shadow:0 0 8px 2px var(--glow-a),0 0 18px 6px var(--glow-c)}50%{box-shadow:0 0 12px 3px var(--glow-a),0 0 26px 9px var(--glow-c)}}
+@keyframes ctlOrb{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
 `;
+
+/** a painted dab's outline: round, a little uneven, like a loaded brush pressed once */
+export const DAB = '49% 51% 47% 53% / 53% 46% 54% 47%';
+/** night ink under the controls (readable on any picture) */
+export const CONTROL_INK = '#140c22';
+/** the song's colour as paint that white or night writing reads on: a very light colour is deepened a little */
+export function paintOf(color: string): string {
+  const c = /^#?[0-9a-f]{6}$/i.test(color.trim()) ? (color.startsWith('#') ? color : `#${color}`) : '#9db7ff';
+  return luminance(c) > 0.72 ? mix(c, '#5b4a7a', 0.25) : c;
+}
+/** the writing on a paint: night on a light paint, white on a dark one */
+export const inkOn = (paint: string) => (luminance(paint) > 0.42 ? CONTROL_INK : '#fbf7ee');
 
 /** a hex colour with an alpha (0..1) */
 export function tint(hex: string, a: number): string {
@@ -72,11 +90,10 @@ export function PlayPauseIcon({ playing, size = 24 }: { playing: boolean; size?:
   );
 }
 
-type Burst = { id: number; x: number; y: number };
-
 /**
- * a glassy round button: translucent, an inner glow and a thin luminous rim in `color`, a ripple and a few sparks of
- * starlight from the point pressed; `breathing` makes its glow rise and fall (⏯ while a song plays)
+ * a round ink button (the name kept: every planet's player uses it): an ink blot — the song's colour when `primary`
+ * (⏯), night ink otherwise — that sinks at once under the finger, with the kit's tap sound and a buzz; `breathing`
+ * makes it swell a little (⏯ while a song plays). Never a glow, a glass or a blur. 44 px and up to tap.
  */
 export function GlowButton({
   label,
@@ -97,70 +114,52 @@ export function GlowButton({
   children: ReactNode;
   testId?: string;
 }) {
-  const [bursts, setBursts] = useState<Burst[]>([]);
-  const n = useRef(0);
-  const vars = {
-    '--glow-a': tint(color, primary ? 0.55 : 0.35),
-    '--glow-b': tint(color, primary ? 0.45 : 0.28),
-  } as CSSProperties;
+  const [down, setDown] = useState(false);
+  // ⏯ the song's paint; ⏮ ⏭ a night ink tinted by it, with a pale dry edge so it reads on a dark picture too
+  const paint = primary ? paintOf(color) : mix(paintOf(color), CONTROL_INK, 0.72);
+  const d = Math.max(44, size);
+  // a tablet: the kit's scale (--bu, set by BrushUi; 1 on every phone and outside the kit) so ⏮⏯⏭ grow with the screen
   const st: CSSProperties = {
-    ...vars,
-    width: Math.max(44, size),
-    height: Math.max(44, size),
-    color: '#fbfdff',
-    background: primary
-      ? `radial-gradient(circle at 35% 28%, rgba(255,255,255,.42), ${tint(color, 0.32)} 45%, rgba(10,18,44,.55) 100%)`
-      : `radial-gradient(circle at 35% 28%, rgba(255,255,255,.22), ${tint(color, 0.14)} 50%, rgba(8,14,36,.45) 100%)`,
-    border: `1px solid ${tint(color, primary ? 0.85 : 0.6)}`,
-    boxShadow: `0 0 ${primary ? 18 : 10}px ${tint(color, primary ? 0.5 : 0.3)}, inset 0 0 ${primary ? 14 : 10}px ${tint(color, 0.35)}, inset 0 1px 1px rgba(255,255,255,.5)`,
-    WebkitBackdropFilter: 'blur(6px)',
-    backdropFilter: 'blur(6px)',
-    animation: breathing ? 'ctlBreath 2.6s ease-in-out infinite' : undefined,
-    filter: `drop-shadow(0 0 6px ${tint(color, 0.35)})`,
+    width: `calc(${d}px * var(--bu, 1))`,
+    height: `calc(${d}px * var(--bu, 1))`,
+    color: primary ? inkOn(paint) : '#fbf7ee',
+    background: 'transparent',
+    border: 0,
+    padding: 0,
+    transform: down ? 'scale(.9)' : undefined,
+    transition: down ? 'transform 40ms ease-out' : 'transform 140ms cubic-bezier(.3,1.5,.5,1)',
+    touchAction: 'manipulation',
+    WebkitTapHighlightColor: 'transparent',
   };
   return (
     <button
       type="button"
       aria-label={label}
-      className="relative flex shrink-0 items-center justify-center rounded-full transition-transform duration-150 active:scale-90"
+      className="relative flex shrink-0 select-none items-center justify-center"
       style={st}
-      onPointerDown={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        const id = ++n.current;
-        setBursts((b) => [...b.slice(-2), { id, x: e.clientX - r.left, y: e.clientY - r.top }]);
-        setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 700);
-      }}
+      data-down={down ? '1' : undefined}
+      onPointerDown={() => setDown(true)}
+      onPointerUp={() => setDown(false)}
+      onPointerLeave={() => setDown(false)}
+      onPointerCancel={() => setDown(false)}
       onClick={(e) => {
         e.stopPropagation();
+        playSe('tap');
+        haptic('tap');
         onPress();
       }}
       data-testid={testId}
+      data-ink="1"
     >
-      <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
-        {bursts.map((b) => (
-          <span key={b.id}>
-            <span
-              className="absolute rounded-full"
-              style={{ left: b.x - size / 2, top: b.y - size / 2, width: size, height: size, background: `radial-gradient(circle, ${tint(color, 0.55)}, transparent 65%)`, animation: 'ctlRipple .6s ease-out forwards' }}
-            />
-          </span>
-        ))}
+      {/* the dab: a round, slightly uneven blot of paint (calm, not a splat), centred by its box — the breath animates an
+          inner layer so it never undoes the centring; ⏮ ⏭ get a dry pale rim so they read on a dark picture */}
+      <span aria-hidden className="pointer-events-none absolute" style={{ left: '50%', top: '50%', width: '92%', height: '92%', transform: `translate(-50%,-50%) rotate(${(label.length * 37) % 40 - 20}deg)` }}>
+        <span className="block h-full w-full" style={{ animation: breathing ? 'ctlBreath 2.6s ease-in-out infinite' : undefined }}>
+          <span className="absolute inset-0 block" style={{ background: paint, borderRadius: DAB, boxShadow: primary ? `inset -3px -4px 0 ${mix(paint, CONTROL_INK, 0.28)}` : `inset 0 0 0 1.5px rgba(251,247,238,.26)`, opacity: primary ? 1 : 0.94 }} />
+          <InkSprite sprite={pick('halo', label)} w={0} colour={primary ? mix(paint, '#fff8ea', 0.45) : '#fbf7ee'} opacity={primary ? 0.35 : 0.16} style={{ position: 'absolute', left: '-10%', top: '-6%', width: '120%', height: 'auto', aspectRatio: '1.45 / 1' }} />
+        </span>
       </span>
-      {bursts.map((b) =>
-        [0, 1, 2, 3, 4].map((k) => {
-          const a = (k / 5) * Math.PI * 2 + b.id;
-          return (
-            <span
-              key={`${b.id}-${k}`}
-              className="pointer-events-none absolute h-1 w-1 rounded-full bg-white"
-              style={{ left: b.x, top: b.y, boxShadow: `0 0 6px ${color}`, ['--dx' as string]: `${Math.cos(a) * size * 0.55}px`, ['--dy' as string]: `${Math.sin(a) * size * 0.55}px`, animation: 'ctlSpark .6s ease-out forwards' } as CSSProperties}
-            />
-          );
-        }),
-      )}
-      <span className="relative" style={{ filter: `drop-shadow(0 0 4px ${tint(color, 0.9)})` }}>
-        {children}
-      </span>
+      <span className="relative" style={{ transform: 'scale(var(--bu, 1))' }}>{children}</span>
     </button>
   );
 }
@@ -185,8 +184,9 @@ export function seekAt(x: number, left: number, width: number, duration: number)
 }
 
 /**
- * the progress bar: a slim track, the played part a gradient from the song's colour to moonlight white with a soft
- * shimmer passing along it, the playhead a small glowing orb; drag or tap to seek (no seek when `onSeek` is not given)
+ * the progress bar, in ink: a brushed line (night ink under a pale wash), the played part the song's paint, the playhead
+ * a small blot of it with a night rim; a 44 px band to tap or drag anywhere (pointer capture, so a scrub never also
+ * swipes the page); no seek when `onSeek` is not given
  */
 export function GlowProgress({
   sec,
@@ -215,6 +215,7 @@ export function GlowProgress({
   const d = duration && duration > 0 ? duration : 0;
   const shown = drag ?? sec;
   const pct = d ? Math.min(100, (shown / d) * 100) : 0;
+  const paint = paintOf(color);
   const at = (x: number) => {
     const r = bar.current?.getBoundingClientRect();
     return r ? seekAt(x, r.left, r.width, d) : 0;
@@ -222,12 +223,13 @@ export function GlowProgress({
   return (
     <div
       ref={bar}
-      className="relative h-6 w-full cursor-pointer"
-      style={{ touchAction: 'none', ['--glow-a' as string]: tint(color, 0.95), ['--glow-c' as string]: tint(color, 0.35) } as CSSProperties}
+      className="relative h-11 w-full cursor-pointer"
+      style={{ touchAction: 'none' }}
       onPointerDown={(e) => {
         e.stopPropagation();
         if (!onSeek || !d) return;
         e.currentTarget.setPointerCapture(e.pointerId);
+        haptic('tap');
         setDrag(at(e.clientX));
       }}
       onPointerMove={(e) => {
@@ -240,6 +242,7 @@ export function GlowProgress({
         e.stopPropagation();
         const t = at(e.clientX);
         setDrag(null);
+        playSe('swipe');
         onSeek?.(t);
       }}
       onPointerCancel={() => setDrag(null)}
@@ -250,26 +253,28 @@ export function GlowProgress({
       aria-valuemax={Math.round(d)}
       aria-valuenow={Math.round(shown)}
       data-testid={testId}
+      data-ink="1"
     >
-      <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full" style={{ background: 'rgba(255,255,255,.16)', boxShadow: 'inset 0 0 2px rgba(0,0,0,.5)' }} />
+      {/* the line: night ink with a pale wash over it, slightly uneven like a brushed stroke */}
+      <div className="absolute inset-x-0 top-1/2 h-[6px] -translate-y-1/2" style={{ background: 'rgba(20,12,34,.62)', borderRadius: '3px 4px 3px 5px / 3px 2px 4px 3px' }} />
+      <div className="absolute inset-x-[1px] top-1/2 h-[2px] -translate-y-1/2" style={{ background: 'rgba(251,247,238,.28)', borderRadius: 2 }} />
       <div
-        className="absolute left-0 top-1/2 h-[3px] -translate-y-1/2 overflow-hidden rounded-full"
-        style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${tint(color, 0.95)}, #f4f8ff)`, boxShadow: `0 0 8px ${tint(color, 0.8)}`, transition: drag == null ? 'width .25s linear' : undefined }}
-      >
-        {playing && <div className="absolute inset-y-0 w-1/3" style={{ background: 'linear-gradient(90deg, transparent, rgba(255,255,255,.85), transparent)', animation: 'ctlShimmer 2.4s ease-in-out infinite' }} />}
-      </div>
+        className="absolute left-0 top-1/2 h-[6px] -translate-y-1/2"
+        style={{ width: `${pct}%`, background: paint, borderRadius: '3px 2px 4px 3px / 2px 3px 3px 4px', boxShadow: `0 0 0 1px ${CONTROL_INK}`, transition: drag == null ? 'width .25s linear' : undefined }}
+      />
       <div
-        className="absolute top-1/2 rounded-full bg-white"
+        className="absolute top-1/2"
         style={{
           left: `${pct}%`,
-          width: drag != null ? 14 : 10,
-          height: drag != null ? 14 : 10,
+          width: drag != null ? 22 : 16,
           transform: 'translate(-50%,-50%)',
-          boxShadow: `0 0 8px 2px ${tint(color, 0.95)}, 0 0 18px 6px ${tint(color, 0.35)}`,
           animation: playing && drag == null ? 'ctlOrb 2.2s ease-in-out infinite' : undefined,
-          transition: drag == null ? 'left .25s linear, width .15s, height .15s' : 'width .15s, height .15s',
+          transition: drag == null ? 'left .25s linear, width .12s' : 'width .12s',
         }}
-      />
+      >
+        <span className="absolute block" style={{ inset: '-14%', background: CONTROL_INK, borderRadius: DAB }} />
+        <span className="relative block" style={{ width: '100%', aspectRatio: '1 / 1', background: paint, borderRadius: DAB }} />
+      </div>
     </div>
   );
 }
@@ -283,7 +288,7 @@ export function SeekBar({ sec, duration, color, onSeek, playing = false, testId,
   return (
     <div className={className}>
       <GlowProgress sec={sec} duration={duration} color={color} onSeek={onSeek} playing={playing} testId={testId} onScrub={setScrub} />
-      <TimeLabels sec={scrub ?? sec} duration={duration} className="-mt-1" />
+      <TimeLabels sec={scrub ?? sec} duration={duration} className="-mt-2.5" />
     </div>
   );
 }
@@ -307,7 +312,7 @@ export function TransportButtons({
   testIds?: { prev?: string; toggle?: string; next?: string };
 }) {
   return (
-    <div className={`flex items-center justify-center ${compact ? 'gap-2' : 'gap-7'}`}>
+    <div className="flex items-center justify-center" style={{ gap: `calc(${compact ? 8 : 28}px * var(--bu, 1))` }}>
       {onPrev && !compact && (
         <GlowButton label="前の曲" color={color} size={46} onPress={onPrev} testId={testIds.prev}>
           <PrevIcon size={18} />

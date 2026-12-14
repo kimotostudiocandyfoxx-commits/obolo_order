@@ -9,6 +9,11 @@ import { playSample } from "@/lib/planetTemplate/sfx";
 import { ScaledStroke, playSe, useUiTokens } from "@/components/brushui";
 import { pick } from "@/lib/brushui/sprites";
 import { BRUSH_FACE } from "@/lib/brushui/tokens";
+import { InkSprite } from "@/components/brushui/InkStroke";
+
+/** stage 3 (2026-12-14): the end card's word in Japanese — a planet that still passes an English one gets it translated */
+const KICKER_JA: Record<string, string> = { "THE END": "おしまい", "GAME OVER": "ゲームオーバー", "CLEAR!": "クリア！", "ALL HEARD": "ぜんぶ聴いたよ" };
+export const kickerWord = (k: string) => KICKER_JA[k] ?? k;
 
 export { END_NEXT_MS };
 /** client 2026-12-06 (火星のシアター): the film leader before a film (3·2·1), in ms */
@@ -31,7 +36,7 @@ function Mote({ kind, m }: { kind: Motes; m: (typeof MOTES)[number] }) {
   if (kind === "snow") return <i className="absolute block rounded-full bg-white" style={{ ...base, width: m.r * 2.6, height: m.r * 2.6, opacity: 0.8, filter: "blur(.4px)" }} />;
   const ch = kind === "notes" ? (m.x % 2 ? "♪" : "♫") : kind === "petals" ? "❀" : "✦";
   return (
-    <i className="absolute block not-italic leading-none text-white" style={{ ...base, fontSize: 6 + m.r * 4, opacity: 0.7, textShadow: "0 0 6px rgba(255,255,255,.8)" }}>
+    <i className="absolute block not-italic leading-none text-white" style={{ ...base, fontSize: 6 + m.r * 4, opacity: 0.7, textShadow: "0 1px 2px rgba(10,4,24,.6)" }}>
       {ch}
     </i>
   );
@@ -75,7 +80,7 @@ export function IdleScreen({
       {jacket ? (
         <>
           <img src={jacket} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" style={{ filter: "blur(12px) saturate(1.25)", transform: "scale(1.25)", opacity: 0.6, animation: "idleDrift 18s ease-in-out infinite alternate" }} />
-          <img src={jacket} alt="" draggable={false} className="absolute object-cover" style={{ left: "26%", top: "18%", width: "48%", height: "48%", borderRadius: size * 0.02, opacity: 0.88, boxShadow: `0 0 ${size * 0.08}px ${tint(glow, 0.55)}, 0 ${size * 0.02}px ${size * 0.05}px rgba(0,0,0,.6)`, animation: "idleBreath 6s ease-in-out infinite" }} />
+          <img src={jacket} alt="" draggable={false} className="absolute object-cover" style={{ left: "26%", top: "18%", width: "48%", height: "48%", borderRadius: size * 0.02, opacity: 0.88, boxShadow: `0 ${size * 0.02}px ${size * 0.05}px rgba(0,0,0,.6)`, outline: `${Math.max(2, size * 0.008)}px solid rgba(20,12,34,.75)`, animation: "idleBreath 6s ease-in-out infinite" }} />
         </>
       ) : (
         <>
@@ -90,21 +95,25 @@ export function IdleScreen({
       {beam && (
         <i
           className="absolute block"
-          style={{ left: "-10%", right: "-10%", bottom: "-5%", height: "120%", background: `linear-gradient(to top, rgba(255,240,220,.22), rgba(255,240,220,.04) 70%, transparent)`, clipPath: "polygon(44% 100%, 56% 100%, 100% 0, 0 0)", mixBlendMode: "screen", animation: "idleBeam 4.5s ease-in-out infinite" }}
+          style={{ left: "-10%", right: "-10%", bottom: "-5%", height: "120%", background: `linear-gradient(to top, rgba(255,240,220,.12), rgba(255,240,220,.03) 70%, transparent)`, clipPath: "polygon(44% 100%, 56% 100%, 100% 0, 0 0)", animation: "idleBeam 4.5s ease-in-out infinite" }}
         />
       )}
       {MOTES.map((m, i) => (
         <Mote key={i} kind={kind} m={m} />
       ))}
       {/* the marquee */}
-      <span className="absolute top-[5%] left-1/2 -translate-x-1/2 rounded-full px-[0.9em] py-[0.25em] whitespace-nowrap" style={{ fontSize: fs * 0.8, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.32em", color: "#ffe7a8", background: "rgba(10,4,24,.55)", border: `1px solid ${tint("#ffe7a8", 0.45)}`, boxShadow: `0 0 ${fs}px ${tint(glow, 0.45)}` }} data-testid={`${testId}-marquee`}>
-        {lamp && <i className="mr-[0.5em] inline-block rounded-full align-middle" style={{ width: fs * 0.55, height: fs * 0.55, background: "#ff3b5c", animation: "idleLamp 2.2s ease-in-out infinite" }} data-testid={`${testId}-lamp`} />}
-        {jacket ? look.kicker : look.emptyKicker}
+      {/* stage 3 (2026-12-14): the marquee is a stroke of night ink with brush lettering (Japanese), never a glowing pill */}
+      <span className="absolute top-[5%] left-1/2 -translate-x-1/2 px-[1.1em] py-[0.3em] whitespace-nowrap" style={{ fontSize: Math.max(12, fs * 0.9), fontFamily: BRUSH_FACE, letterSpacing: "0.18em", color: "#fff3d6" }} data-testid={`${testId}-marquee`}>
+        <InkSprite sprite={pick("band", look.kicker)} w={0} colour="#140c22" opacity={0.86} style={{ position: "absolute", left: "-6%", right: "-6%", top: "-10%", bottom: "-10%", width: "auto", height: "auto" }} />
+        <span className="relative">
+          {lamp && <i className="mr-[0.5em] inline-block rounded-full align-middle" style={{ width: fs * 0.5, height: fs * 0.5, background: "#e0485f", animation: "idleLamp 2.2s ease-in-out infinite" }} data-testid={`${testId}-lamp`} />}
+          {jacket ? look.kicker : look.emptyKicker}
+        </span>
       </span>
-      <span className="absolute inset-x-[6%] bottom-[6%] flex flex-col items-center text-center" style={{ textShadow: `0 1px 4px #000, 0 0 ${fs}px ${tint(glow, 0.7)}` }}>
-        <span style={{ fontSize: fs * 0.78, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.3em", color: "#ffd9f3" }}>{jacket ? look.soon : look.emptySoon}</span>
+      <span className="absolute inset-x-[6%] bottom-[6%] flex flex-col items-center text-center" style={{ textShadow: "0 1px 3px #000, 0 0 2px rgba(10,4,24,.9)" }}>
+        <span style={{ fontSize: Math.max(11, fs * 0.78), fontFamily: BRUSH_FACE, letterSpacing: "0.2em", color: "#ffe9f5" }}>{jacket ? look.soon : look.emptySoon}</span>
         {jacket && title ? (
-          <b className="max-w-full truncate" style={{ fontSize: fs * 1.35, fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em" }} data-testid={`${testId}-idle-title`}>
+          <b className="max-w-full truncate" style={{ fontSize: fs * 1.35, fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: "0.06em" }} data-testid={`${testId}-idle-title`}>
             {title}
           </b>
         ) : null}
@@ -151,7 +160,7 @@ export function EndCard({
   planet = "mars",
   testId = "theater-end",
   auto = true,
-  kicker = "THE END",
+  kicker = "おしまい",
   nextPic = null,
 }: {
   icon: string | null;
@@ -198,8 +207,8 @@ export function EndCard({
       <i className="absolute inset-0 block" style={{ background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.25)}, rgba(8,3,18,.82) 70%)` }} />
       <div className="relative flex flex-col items-center gap-3" style={k > 1 ? { transform: `scale(${k})` } : undefined} data-scale={k}>
       <div className="relative flex flex-col items-center gap-1">
-        <span className="text-[11px] tracking-[0.4em] text-white/70" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
-          {kicker}
+        <span className="text-[13px] tracking-[0.3em] text-white/80" style={{ fontFamily: BRUSH_FACE }} data-testid={`${testId}-kicker`}>
+          {kickerWord(kicker)}
         </span>
         <span className="mt-1 block h-[88px] w-[88px] overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.08)", border: `2px solid ${tint(glow, 0.85)}` }}>
           {icon ? <img src={icon} alt="" draggable={false} className="h-full w-full object-contain" /> : null}
@@ -270,8 +279,8 @@ function NextUp({ pic, label, glow: _glow, ring, onPress, testId }: { pic: strin
 export function PlaceholderPoster({ d, glow, planet = "mars", testId = "theater-placeholder" }: { d: number; glow: string; planet?: StagePlanet; testId?: string }) {
   const word = STAGE[planet].next.replace(/^次の/, "");
   return (
-    <span className="relative flex items-center justify-center text-center" style={{ width: d, height: d, borderRadius: d * 0.06, border: `${Math.max(1.5, d * 0.012)}px dashed ${tint(glow, 0.6)}`, background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.18)}, rgba(20,10,38,.55) 75%)`, boxShadow: `0 0 ${d * 0.12}px ${tint(glow, 0.25)}`, backdropFilter: "blur(3px)" }} data-testid={testId}>
-      <span className="px-[8%] leading-snug text-white/80" style={{ fontSize: Math.max(10, d * 0.085), fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: "0 1px 3px #000" }}>
+    <span className="relative flex items-center justify-center text-center" style={{ width: d, height: d, borderRadius: d * 0.06, border: `${Math.max(1.5, d * 0.012)}px dashed ${tint(glow, 0.6)}`, background: `radial-gradient(circle at 50% 40%, ${tint(glow, 0.18)}, rgba(20,10,38,.62) 75%)` }} data-testid={testId}>
+      <span className="px-[8%] leading-snug text-white/85" style={{ fontSize: Math.max(11, d * 0.085), fontFamily: BRUSH_FACE, textShadow: "0 1px 3px #000" }}>
         <span className="mb-[6%] block text-[1.6em] leading-none" style={{ color: tint(glow, 0.9), animation: "idleBreath 3s ease-in-out infinite" }}>
           ✦
         </span>
@@ -286,8 +295,8 @@ export function PlaceholderPoster({ d, glow, planet = "mars", testId = "theater-
 /** the keyframes the screens use (drawn once by the place that shows them) */
 export const SCREEN_KEYFRAMES = `
 @keyframes idleDrift { from { transform: scale(1.25) translate3d(-2%, -1%, 0) } to { transform: scale(1.32) translate3d(2%, 1%, 0) } }
-@keyframes idleBreath { 0%,100% { opacity: .82; filter: brightness(1) } 50% { opacity: 1; filter: brightness(1.12) } }
-@keyframes idleLamp { 0%,55%,100% { opacity: .35; box-shadow: none } 65%,85% { opacity: 1; box-shadow: 0 0 8px #ff3b5c, 0 0 2px #fff } }
+@keyframes idleBreath { 0%,100% { opacity: .86 } 50% { opacity: 1 } }
+@keyframes idleLamp { 0%,55%,100% { opacity: .35 } 65%,85% { opacity: 1 } }
 @keyframes idleBeam { 0%,100% { opacity: .75 } 50% { opacity: 1 } }
 @keyframes idleDust { 0% { transform: translate3d(0, 0, 0); opacity: 0 } 15% { opacity: .55 } 85% { opacity: .4 } 100% { transform: translate3d(14px, -40px, 0); opacity: 0 } }
 @keyframes idleBubble { 0% { transform: translate3d(0, 0, 0); opacity: 0 } 15% { opacity: .8 } 100% { transform: translate3d(6px, -70px, 0); opacity: 0 } }

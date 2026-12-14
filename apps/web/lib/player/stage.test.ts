@@ -11,7 +11,7 @@ describe('client 2026-12-06 (step 2): the shared stage — each planet only says
       expect(s.next.startsWith('次の'), p).toBe(true);
       expect(s.kicker && s.soon && s.emptyKicker && s.emptySoon, p).toBeTruthy();
     }
-    expect(STAGE.mars).toMatchObject({ shape: 'disc', motes: 'dust', ambience: 'theater', next: '次の作品', kicker: 'NOW SHOWING', soon: 'まもなく上映', emptyKicker: 'COMING SOON', emptySoon: '次の作品をおたのしみに' });
+    expect(STAGE.mars).toMatchObject({ shape: 'disc', motes: 'dust', ambience: 'theater', next: '次の作品', kicker: '上映中', soon: 'まもなく上映', emptyKicker: 'じゅんびちゅう', emptySoon: '次の作品をおたのしみに' });
     expect(END_NEXT_MS).toBe(5000);
     expect(WARP_LEAVE_MS).toBe(560);
   });
@@ -50,5 +50,8 @@ describe('client 2026-12-06 (step 2): the shared stage — each planet only says
     }
     // no figure: from the middle of the bottom
     expect(warpPath(null, 0.86, 390, 844).f).toEqual({ x: 115, y: 844 * 0.62, w: 160, h: 240 });
+  });
+  it('stage 3 (2026-12-14): every word on a stage is Japanese (no NOW SHOWING / ON AIR / COMING SOON)', () => {
+    for (const [p, s] of Object.entries(STAGE)) for (const w of [s.kicker, s.soon, s.emptyKicker, s.emptySoon, s.next]) expect(w, `${p}: ${w}`).not.toMatch(/[A-Za-z]{2,}/);
   });
 });
