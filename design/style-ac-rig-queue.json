@@ -1,5 +1,5 @@
 {
- "note": "依頼主 2026-12-14：似せ方（①そっくり ②似顔絵デフォルメ ③しっかりデフォルメ ④キャラ化）×頭身の見比べ、フードの動物の耳（4種）。見本の人（実在しない人）3人／2回目：小さな紋章（耳の代わりの目印）と、体型C（約6.75頭身）の正面の描き直し（比較用・動かさない）",
+ "note": "依頼主 2026-12-14：似せ方（①そっくり ②似顔絵デフォルメ ③しっかりデフォルメ ④キャラ化）×頭身の見比べ、フードの動物の耳（4種）。見本の人（実在しない人）3人／2回目：小さな紋章（耳の代わりの目印）と、体型C（約6.75頭身）の正面の描き直し（比較用・動かさない）／3回目：体型C（参考の比率に合わせた線の下書き c-guide.png から）、フードを下ろした姿、人ごとの顔と髪",
  "dir": "../../../design/style-ac/rig/art",
  "always": "",
  "maxYen": 200,
@@ -360,6 +360,316 @@
     "design/style-ac/tripq/ref/misako-cathedral.jpg"
    ],
    "prompt": "Repaint the first picture as the SAME hooded character with the SAME costume (the deep-red velvet robe with wide bell sleeves, the deep rounded hood, the cream-white woven diamond trim, the round blue gem brooch with two blue tassels, the dark charcoal inner robe, dark trousers, dark boots), the same front view, the same neutral standing pose with the arms slightly away from the body and open empty hands, but with DIFFERENT PROPORTIONS: a slender young teenager about SIX AND THREE-QUARTER heads tall: a slightly smaller head than the first picture (still a little larger than a real person's, with slightly large eyes), narrow modest shoulders about one and a half head-widths across, a slim torso about two heads from shoulder to hip, long slender legs about three and a half heads including the feet, slim arms reaching to mid-thigh, small hands. Calm neutral young face inside the hood, no hair showing. Painted in the painterly animated feature-film touch of the second picture: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, only the character, no floor or shadow."
+  },
+  {
+   "id": "likeness/c-up",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/src/likeness/c-guide.png",
+    "design/style-ac/rig/views/a-front.png",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "Paint ONE young teenage character standing in a front view, built EXACTLY on the grey proportion guide in the first picture: the head exactly the size and place of the grey head (one head = the distance between the red lines 0 and 1), the shoulders exactly as wide as the grey shoulders, the arms hanging relaxed exactly along the grey arms with the hands where the grey hands are (fingertips at mid-thigh), the legs exactly along the grey legs (the legs are half of the whole height), the feet on the grey feet. Do NOT draw the guide, the red lines or numbers. Dress the character in EXACTLY the costume of the second picture: the long loose deep-red velvet robe with wide bell sleeves, the DEEP rounded hood pulled UP over the head, the cream-white woven diamond trim on the hood rim, front opening, sleeve ends and hem, the round blue gem brooch with two long blue tassels, the dark charcoal inner robe, loose dark trousers and plain dark leather boots. The robe falls to mid-shin so the boots and lower legs show; the hands come out of the sleeves at mid-thigh, open and empty. Inside the hood a calm, neutral young face with open eyes, no hair showing. Slender build, modest narrow shoulders, natural relaxed balance. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character. Transparent background: only the character, no floor, no shadow, nothing else."
+  },
+  {
+   "id": "likeness/c-down",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-hood-mask.png",
+   "prompt": "Edit only the masked area of the picture: the hood is now LOWERED: it rests behind the neck and on the shoulders and upper back as soft folds of the same deep-red velvet with its cream-white woven trim visible, and the head is bare. Paint the bare head the same size and in the same place as before: a calm neutral young face, eyes open, mouth closed, with simple short dark hair close to the head. Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character. The background stays transparent."
+  },
+  {
+   "id": "likeness/c-noarms",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-arms-mask.png",
+   "prompt": "Edit only the masked area of this picture: the arms, sleeves and hands are GONE (not visible at all). In their place paint the sides of the same deep-red velvet robe body continuing naturally from the shoulders down: the robe's side edges falling to the hem, the same velvet texture and trim, the same golden rim light on the left and cool shadow on the right. Everything outside the mask stays exactly the same. The background stays transparent."
+  },
+  {
+   "id": "likeness/c-up-p1-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-face-mask.png",
+   "prompt": "Edit only the masked area (the face inside the raised hood) of the first picture. Repaint the face as a CARICATURE-CHIBI portrait: instantly recognisable as THAT person but drawn as a cute stylised character: keep their skin tone, eye and eyebrow shape, face outline, vibe and age feel; slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face, of the person in the second picture (a teenage girl). Give her light freckles across the nose and cheeks and one small mole just under her left eye. Facing the viewer, calm friendly expression, eyes open, mouth closed, no hair showing (the hood's dark inside around the face). Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-down-p1-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-down.alpha.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-head-mask.png",
+   "prompt": "Edit only the masked area (the bare head; the hood lies lowered behind the neck on the shoulders) of the first picture. Paint the head of the person in the second picture (a teenage girl) with her LONG straight black hair with bangs, falling over the front of the shoulders down to the chest, exactly the hairstyle, length and colour of the photo, painted in our brush style as simplified painted shapes. The face is a CARICATURE-CHIBI portrait: instantly recognisable as THAT person but drawn as a cute stylised character: keep their skin tone, eye and eyebrow shape, face outline, vibe and age feel; slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Give her light freckles across the nose and cheeks and one small mole just under her left eye. Same head size and place as the first picture, facing the viewer, calm friendly expression, eyes open, mouth closed. The lowered red hood with its cream trim stays visible behind the neck and shoulders. Everything outside the mask stays exactly the same; the background stays transparent. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-up-p1-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-face-mask.png",
+   "prompt": "Edit only the masked area (the face inside the raised hood) of the first picture. Repaint the face as a CLEARLY DEFORMED cute character version: big simple round eyes with a clear highlight, a tiny minimal nose, a small simple mouth, a round soft face with a little blush; the person suggested mainly by their skin tone, eyebrow shape and colour and eye shape, of the person in the second picture (a teenage girl). Give her light freckles across the nose and cheeks and one small mole just under her left eye. Facing the viewer, calm friendly expression, eyes open, mouth closed, no hair showing (the hood's dark inside around the face). Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-down-p1-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-down.alpha.png",
+    "design/style-ac/personas/people/p1-teen-girl.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-head-mask.png",
+   "prompt": "Edit only the masked area (the bare head; the hood lies lowered behind the neck on the shoulders) of the first picture. Paint the head of the person in the second picture (a teenage girl) with her LONG straight black hair with bangs, falling over the front of the shoulders down to the chest, exactly the hairstyle, length and colour of the photo, painted in our brush style as simplified painted shapes. The face is a CLEARLY DEFORMED cute character version: big simple round eyes with a clear highlight, a tiny minimal nose, a small simple mouth, a round soft face with a little blush; the person suggested mainly by their skin tone, eyebrow shape and colour and eye shape. Give her light freckles across the nose and cheeks and one small mole just under her left eye. Same head size and place as the first picture, facing the viewer, calm friendly expression, eyes open, mouth closed. The lowered red hood with its cream trim stays visible behind the neck and shoulders. Everything outside the mask stays exactly the same; the background stays transparent. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-up-p2-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-face-mask.png",
+   "prompt": "Edit only the masked area (the face inside the raised hood) of the first picture. Repaint the face as a CARICATURE-CHIBI portrait: instantly recognisable as THAT person but drawn as a cute stylised character: keep their skin tone, eye and eyebrow shape, face outline, vibe and age feel; slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face, of the person in the second picture (a teenage boy). Keep his deep brown skin tone exactly. Facing the viewer, calm friendly expression, eyes open, mouth closed, no hair showing (the hood's dark inside around the face). Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-down-p2-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-down.alpha.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-head-mask.png",
+   "prompt": "Edit only the masked area (the bare head; the hood lies lowered behind the neck on the shoulders) of the first picture. Paint the head of the person in the second picture (a teenage boy) with his short, tightly curled textured black hair, exactly the hairstyle, volume and colour of the photo, painted in our brush style as simplified painted shapes. The face is a CARICATURE-CHIBI portrait: instantly recognisable as THAT person but drawn as a cute stylised character: keep their skin tone, eye and eyebrow shape, face outline, vibe and age feel; slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Keep his deep brown skin tone exactly. Same head size and place as the first picture, facing the viewer, calm friendly expression, eyes open, mouth closed. The lowered red hood with its cream trim stays visible behind the neck and shoulders. Everything outside the mask stays exactly the same; the background stays transparent. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-up-p2-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-face-mask.png",
+   "prompt": "Edit only the masked area (the face inside the raised hood) of the first picture. Repaint the face as a CLEARLY DEFORMED cute character version: big simple round eyes with a clear highlight, a tiny minimal nose, a small simple mouth, a round soft face with a little blush; the person suggested mainly by their skin tone, eyebrow shape and colour and eye shape, of the person in the second picture (a teenage boy). Keep his deep brown skin tone exactly. Facing the viewer, calm friendly expression, eyes open, mouth closed, no hair showing (the hood's dark inside around the face). Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-down-p2-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-down.alpha.png",
+    "design/style-ac/personas/people/p2-teen-boy.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-head-mask.png",
+   "prompt": "Edit only the masked area (the bare head; the hood lies lowered behind the neck on the shoulders) of the first picture. Paint the head of the person in the second picture (a teenage boy) with his short, tightly curled textured black hair, exactly the hairstyle, volume and colour of the photo, painted in our brush style as simplified painted shapes. The face is a CLEARLY DEFORMED cute character version: big simple round eyes with a clear highlight, a tiny minimal nose, a small simple mouth, a round soft face with a little blush; the person suggested mainly by their skin tone, eyebrow shape and colour and eye shape. Keep his deep brown skin tone exactly. Same head size and place as the first picture, facing the viewer, calm friendly expression, eyes open, mouth closed. The lowered red hood with its cream trim stays visible behind the neck and shoulders. Everything outside the mask stays exactly the same; the background stays transparent. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-up-p8-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-face-mask.png",
+   "prompt": "Edit only the masked area (the face inside the raised hood) of the first picture. Repaint the face as a CARICATURE-CHIBI portrait: instantly recognisable as THAT person but drawn as a cute stylised character: keep their skin tone, eye and eyebrow shape, face outline, vibe and age feel; slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face, of the person in the second picture (a young person). They wear thin round black-rimmed glasses. Keep their brown skin tone exactly. Facing the viewer, calm friendly expression, eyes open, mouth closed, no hair showing (the hood's dark inside around the face). Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-down-p8-s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-down.alpha.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-head-mask.png",
+   "prompt": "Edit only the masked area (the bare head; the hood lies lowered behind the neck on the shoulders) of the first picture. Paint the head of the person in the second picture (a young person) with their SHORT undercut hair with the longer dark-teal top swept to one side, exactly the hairstyle and colour of the photo, painted in our brush style as simplified painted shapes. The face is a CARICATURE-CHIBI portrait: instantly recognisable as THAT person but drawn as a cute stylised character: keep their skin tone, eye and eyebrow shape, face outline, vibe and age feel; slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. They wear thin round black-rimmed glasses. Keep their brown skin tone exactly. Same head size and place as the first picture, facing the viewer, calm friendly expression, eyes open, mouth closed. The lowered red hood with its cream trim stays visible behind the neck and shoulders. Everything outside the mask stays exactly the same; the background stays transparent. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-up-p8-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-up.alpha.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-face-mask.png",
+   "prompt": "Edit only the masked area (the face inside the raised hood) of the first picture. Repaint the face as a CLEARLY DEFORMED cute character version: big simple round eyes with a clear highlight, a tiny minimal nose, a small simple mouth, a round soft face with a little blush; the person suggested mainly by their skin tone, eyebrow shape and colour and eye shape, of the person in the second picture (a young person). They wear thin round black-rimmed glasses. Keep their brown skin tone exactly. Facing the viewer, calm friendly expression, eyes open, mouth closed, no hair showing (the hood's dark inside around the face). Everything outside the mask stays exactly the same. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
+  },
+  {
+   "id": "likeness/c-down-p8-s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/art/likeness/c-down.alpha.png",
+    "design/style-ac/personas/people/p8-nb-20s.jpg",
+    "design/style-ac/charref/kimorin/front.jpg"
+   ],
+   "mask": "design/style-ac/rig/src/likeness/c-head-mask.png",
+   "prompt": "Edit only the masked area (the bare head; the hood lies lowered behind the neck on the shoulders) of the first picture. Paint the head of the person in the second picture (a young person) with their SHORT undercut hair with the longer dark-teal top swept to one side, exactly the hairstyle and colour of the photo, painted in our brush style as simplified painted shapes. The face is a CLEARLY DEFORMED cute character version: big simple round eyes with a clear highlight, a tiny minimal nose, a small simple mouth, a round soft face with a little blush; the person suggested mainly by their skin tone, eyebrow shape and colour and eye shape. They wear thin round black-rimmed glasses. Keep their brown skin tone exactly. Same head size and place as the first picture, facing the viewer, calm friendly expression, eyes open, mouth closed. The lowered red hood with its cream trim stays visible behind the neck and shoulders. Everything outside the mask stays exactly the same; the background stays transparent. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Not a photo, not 3D, not any existing game or film character."
   }
  ]
 }
