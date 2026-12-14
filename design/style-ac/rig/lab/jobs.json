@@ -1,20 +1,6 @@
 {
- "note": "リグ試作のラボ（2026-12-14）：3Dは形の参考用だけ（アプリには出さない）。検索はレイヤー分け・切り分けのモデル探し（無料）。",
- "models": [
-  {
-   "id": "member-a",
-   "src": "design/style-ac/rig/lab/front-a-cut.png"
-  }
- ],
+ "note": "リグ試作のラボ（2026-12-14）：3Dは形の参考用だけ（アプリには出さない）。検索はレイヤー分け・切り分けのモデル探し（無料）。 2026-12-14：テスト済み（結果は notes.md）。もう一度作る時だけ項目を足す。",
+ "models": [],
  "search": [],
- "layered": [
-  {
-   "id": "layers-a",
-   "src": "design/style-ac/rig/lab/front-a-cut.png",
-   "w": 768,
-   "h": 1152,
-   "layers": 4,
-   "prompt": "a hooded figure in a red robe: separate layers for the hood and head, the left sleeve and hand, the right sleeve and hand, and the robe body"
-  }
- ]
+ "layered": []
 }
