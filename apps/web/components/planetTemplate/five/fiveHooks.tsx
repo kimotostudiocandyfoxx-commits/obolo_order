@@ -298,7 +298,8 @@ function useClose(onClosed: () => void, after: number) {
  */
 function useActsPlace(box: RefObject<HTMLDivElement | null>, on: boolean) {
   const ref = useRef<HTMLDivElement>(null);
-  const [place, setPlace] = useState<{ x: number; y: number; side: 'under' | 'beside' } | null>(null);
+  const [place, setPlace] = useState<{ x: number; y: number; side: 'under' | 'beside'; tight?: boolean } | null>(null);
+  const fullH = useRef(0);
   useEffect(() => {
     if (!on) return;
     const measure = () => {
@@ -314,11 +315,16 @@ function useActsPlace(box: RefObject<HTMLDivElement | null>, on: boolean) {
       const ah = a.offsetHeight;
       const side: 'under' | 'beside' = W > H && H < 600 ? 'beside' : 'under';
       const edge = 12;
+      // stage 1 (2026-12-14, red flag 5: on an iPhone SE 〔ラジオ局へ行く〕 sat on the title's second line): a column that does
+      // not fit under the viewer lays its quiet buttons side by side (one row less). Decided on the column's full height
+      // (kept from when it stood in one column), so the choice never flips back and forth
+      if (a.dataset.tight !== '1') fullH.current = ah;
+      const tight = side === 'under' && r.bottom - B.top + 20 + fullH.current > H - 16;
       const next =
         side === 'under'
-          ? { side, x: Math.min(Math.max(r.left - B.left + r.width / 2, aw / 2 + edge), W - aw / 2 - edge), y: Math.min(r.bottom - B.top + 20, H - ah - 16) }
+          ? { side, tight, x: Math.min(Math.max(r.left - B.left + r.width / 2, aw / 2 + edge), W - aw / 2 - edge), y: Math.min(r.bottom - B.top + 20, H - ah - 16) }
           : { side, x: Math.min(r.right - B.left + 32, W - aw - edge), y: Math.min(Math.max(r.top - B.top + r.height / 2, ah / 2 + edge), H - ah / 2 - edge) };
-      setPlace((p) => (p && p.side === next.side && Math.abs(p.x - next.x) < 1 && Math.abs(p.y - next.y) < 1 ? p : next));
+      setPlace((p) => (p && p.side === next.side && !!p.tight === !!(next as { tight?: boolean }).tight && Math.abs(p.x - next.x) < 1 && Math.abs(p.y - next.y) < 1 ? p : next));
     };
     measure();
     // the viewer bounces in (0.45 s) and its picture / title font may load late: measure again as it settles
@@ -338,10 +344,10 @@ function useActsPlace(box: RefObject<HTMLDivElement | null>, on: boolean) {
   }, [box, on]);
   const style: CSSProperties | undefined = place
     ? place.side === 'under'
-      ? { left: place.x, top: place.y, transform: 'translateX(-50%)' }
+      ? { left: place.x, top: place.y, transform: 'translateX(-50%)', ...(place.tight ? { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', width: 'min(92vw, 360px)', rowGap: 6, columnGap: 8 } : {}) }
       : { left: place.x, top: place.y, transform: 'translateY(-50%)' }
     : undefined;
-  return { ref, style, side: place?.side ?? 'under', ready: !!place };
+  return { ref, style, side: place?.side ?? 'under', ready: !!place, tight: !!place?.tight };
 }
 
 const at = (p: { x: number; y: number }) => `translate3d(${p.x * 100}cqw, ${p.y * 100}cqh, 0)`;
@@ -417,6 +423,7 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
           className={f.theaterActs}
           style={actsPlace.style}
           data-side={actsPlace.side}
+          data-tight={actsPlace.tight ? '1' : undefined}
           data-ready={actsPlace.ready ? '1' : '0'}
           data-testid="theater-acts"
         >

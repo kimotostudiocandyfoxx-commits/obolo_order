@@ -59,8 +59,9 @@
   /* client 2026-12-06: the name is the way to their profile (a tap) — a wide reach, underlined in their colour */
   background: none;
   border: 0;
-  padding: 10px 12px;
-  margin-top: -10px;
+  padding: 14px 12px;
+  margin-top: -14px;
+  min-height: 44px;
   text-decoration: underline;
   text-decoration-color: var(--who, rgba(255, 255, 255, 0.6));
   text-decoration-thickness: 2px;
