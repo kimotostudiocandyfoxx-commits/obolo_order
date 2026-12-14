@@ -1,7 +1,27 @@
-# UI art — 2026-12-14T07:19:41.191Z
+# UI art — 2026-12-14T07:46:22.730Z
 
-openai:gpt-image@2.5-sunburst / 3枚 / 約34円
+openai:gpt-image@2.5-sunburst, imageUpscale / 23枚 / 約200円
 
-- ✅ hair-p1 (30.9s, 約11.3円)
-- ✅ hair-p2 (29.1s, 約11.3円)
-- ✅ hair-p8 (30.3s, 約11.3円)
+- ✅ face-p1 (31.8s, 約10.7円)
+- ✅ face-p2 (30.9s, 約10.7円)
+- ✅ face-p3 (28.5s, 約10.7円)
+- ✅ face-p4 (30.2s, 約10.7円)
+- ✅ face-p5 (28.7s, 約10.7円)
+- ✅ face-p6 (32.2s, 約10.7円)
+- ✅ face-p7 (31.1s, 約10.7円)
+- ✅ face-p8 (32.6s, 約10.7円)
+- ✅ mask-cloth (31.1s, 約8.2円)
+- ✅ mask-fasnacht (31.9s, 約8.2円)
+- ✅ mask-greek (33.1s, 約8.2円)
+- ✅ mask-hahoe (32.8s, 約8.2円)
+- ✅ mask-kente (31.7s, 約8.2円)
+- ✅ mask-kitsune (29.3s, 約8.2円)
+- ✅ mask-lucha (32.8s, 約8.2円)
+- ✅ mask-oni (32.8s, 約8.2円)
+- ✅ mask-opera (31.9s, 約8.2円)
+- ✅ mask-shades (32.0s, 約8.2円)
+- ✅ mask-shades-cloth (29.9s, 約8.2円)
+- ✅ mask-topeng (38.1s, 約8.2円)
+- ✅ mask-venice (30.9s, 約8.2円)
+- ✅ mask-visor (31.7s, 約8.2円)
+- ✅ up-turn3 (10.1s, 約0.1円)

@@ -4,16 +4,7 @@
   "always": "",
   "maxYen": 300,
   "expectYen": 12,
-  "redo": [
-    "face-p1",
-    "face-p2",
-    "face-p8",
-    "face-p3",
-    "face-p4",
-    "face-p5",
-    "face-p6",
-    "face-p7"
-  ],
+  "redo": [],
   "ledger": "design/style-ac/costs.md",
   "items": [
     {
