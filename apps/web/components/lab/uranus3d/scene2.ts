@@ -112,12 +112,14 @@ const VERT = /* glsl */ `
   }`;
 
 const FRAG = /* glsl */ `
-  uniform sampler2D uMap; uniform float uAlpha; uniform vec4 uHole; uniform float uHoleOn;
+  uniform sampler2D uMap; uniform float uAlpha; uniform vec4 uHole; uniform float uHoleOn; uniform float uPuMap;
   varying vec2 vUv; varying vec2 vPu;
   void main() {
     // a small negative mip bias: the plates are shown a little smaller than their pixels, and plain trilinear filtering
     // blurred the brushwork (the 2D home's browser scaling is sharper)
-    vec4 c = texture2D(uMap, vUv, -0.5);
+    // the sky reaches past the painting's edges (mirrored), so a camera that steps aside never sees past it
+    vec2 tuv = uPuMap > 0.5 ? vec2(vPu.x, 1.0 - vPu.y) : vUv;
+    vec4 c = texture2D(uMap, tuv, -0.5);
     // a part now standing as a 3D model is cut out of its plate (soft edged)
     if (uHoleOn > 0.5) {
       vec2 q = (vPu - uHole.xy) / uHole.zw;
@@ -343,6 +345,10 @@ export async function buildScene2(
       const depth = l.depth ? await tex(l.depth, false) : null;
       const seg = l.depth ? (hi ? 96 : 48) : 1;
       const geo = new THREE.PlaneGeometry(1, 1, seg, Math.round(seg * (l.box[3] / l.box[2]) * aspect) || 1);
+      // the farthest plate is drawn bigger than the painting, its picture mirrored past the edges
+      const ext = l.id === 'sky' ? 0.4 : 0;
+      if (ext) map.wrapS = map.wrapT = THREE.MirroredRepeatWrapping;
+      const box: Box = ext ? [l.box[0] - ext, l.box[1] - ext, l.box[2] + 2 * ext, l.box[3] + 2 * ext] : (l.box as Box);
       const hole = holes[l.id];
       const m = new THREE.ShaderMaterial({
         uniforms: {
@@ -355,9 +361,10 @@ export async function buildScene2(
           uZ: { value: l.z },
           uOff: { value: new THREE.Vector2() },
           uScale: { value: 1 },
-          uBox: { value: new THREE.Vector4(...l.box) },
+          uBox: { value: new THREE.Vector4(...box) },
           uAspect: { value: aspect },
           uAlpha: { value: l.opacity ?? 1 },
+          uPuMap: { value: ext ? 1 : 0 },
           uHole: { value: new THREE.Vector4(...(hole ?? [0, 0, 0, 0])) },
           uHoleOn: { value: hole ? 1 : 0 },
         },
@@ -565,8 +572,8 @@ export async function buildScene2(
     rest.set(win.cx, win.cy, D);
     renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
-    // the brush pass is soft by nature: it runs at about 60% resolution and is scaled up (a quarter of the work)
-    const rs = hi ? 0.65 : 0.5;
+    // the brush pass runs a little under full resolution and is scaled up
+    const rs = hi ? 0.8 : 0.6;
     rt.setSize(Math.round(w * pr * rs), Math.round(h * pr * rs));
     bgRT.setSize(Math.round(w * pr), Math.round(h * pr));
     bgAge = 99;
@@ -688,7 +695,8 @@ export async function buildScene2(
     atlasTex.needsUpdate = true;
     // the brush pass: none at rest (the rest view is the painting itself, crisp), heavier while the camera moves (it
     // hides the CG sides and the close-up softness)
-    const k = opts.post ? Math.min(0.62, moving * 0.9 + e * 0.14) : 0;
+    // (kept light: a heavy smear read as a coarse, blotchy picture)
+    const k = opts.post ? Math.min(0.32, moving * 0.45 + e * 0.1) : 0;
     // the far world: refreshed every 3rd frame at rest, every frame while the camera moves fast
     bgAge++;
     if (bgAge >= (moving > 0.03 || (dolly > 0 && dolly < 1) ? 1 : 3)) {
