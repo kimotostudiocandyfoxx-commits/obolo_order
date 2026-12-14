@@ -17,3 +17,4 @@
 - run total: about ¥189
 - plate-midnoshop: ok 1024x1536, $0.048 (about ¥7), 98 s
 - run total: about ¥7
+- run total: about ¥0
