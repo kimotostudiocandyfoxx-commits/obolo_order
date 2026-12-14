@@ -115,7 +115,9 @@ const FRAG = /* glsl */ `
   uniform sampler2D uMap; uniform float uAlpha; uniform vec4 uHole; uniform float uHoleOn;
   varying vec2 vUv; varying vec2 vPu;
   void main() {
-    vec4 c = texture2D(uMap, vUv);
+    // a small negative mip bias: the plates are shown a little smaller than their pixels, and plain trilinear filtering
+    // blurred the brushwork (the 2D home's browser scaling is sharper)
+    vec4 c = texture2D(uMap, vUv, -0.5);
     // a part now standing as a 3D model is cut out of its plate (soft edged)
     if (uHoleOn > 0.5) {
       vec2 q = (vPu - uHole.xy) / uHole.zw;
@@ -156,12 +158,16 @@ function propMaterial(THREE: T, map: import('three').Texture | null, front: impo
       uRest: proj?.rest ?? { value: new THREE.Vector3() },
       uD: { value: D },
       uAspect: { value: proj?.aspect ?? 1 },
+      uRestM: { value: new THREE.Matrix4() },
     },
     vertexShader: /* glsl */ `
+      uniform mat4 uRestM;
       varying vec2 vUv; varying vec3 vN; varying vec3 vP; varying vec3 vOn; varying vec3 vV; varying vec3 vW;
       void main() {
         vUv = uv; vP = position; vOn = normal;
-        vW = (modelMatrix * vec4(position, 1.0)).xyz;
+        // the projection reads the point where it stands AT REST (object space): a bobbing or turning model carries
+        // the painting on its surface instead of sliding under it
+        vW = (uRestM * vec4(position, 1.0)).xyz;
         vN = normalize(normalMatrix * normal);
         vec4 mv = modelViewMatrix * vec4(position, 1.0);
         vV = normalize(-mv.xyz);
@@ -190,8 +196,8 @@ function propMaterial(THREE: T, map: import('three').Texture | null, front: impo
           float k = uD / (uD - vW.z);
           vec2 p = uRest.xy + (vW.xy - uRest.xy) * k;
           vec2 q = vec2(p.x + 0.5, 1.0 - (uAspect * 0.5 - p.y) / uAspect);
-          fr = texture2D(uProj, q);
-          if (fr.a < 0.35) discard;
+          fr = texture2D(uProj, q, -0.5);
+          if (fr.a < 0.06) discard;
           facing = 1.0;
           c = fr.rgb;
         } else {
@@ -207,17 +213,19 @@ function propMaterial(THREE: T, map: import('three').Texture | null, front: impo
         float s2 = smoothstep(0.25, 0.45, d);
         vec3 shade = mix(vec3(0.66, 0.6, 0.8), vec3(0.93, 0.88, 0.92), s1);
         shade = mix(shade, vec3(1.05, 1.0, 0.95), s2);
-        c *= mix(shade, vec3(1.0), uProjOn * 0.75);
+        // a projected prop is the painting itself at rest: no extra shading on it (that darkened it)
+        c *= mix(shade, vec3(1.0), uProjOn);
         // brushwork on the sides the painting never saw: the stroke field shows as paint ridges
         float side = 1.0 - fr.a * facing;
-        c *= 1.0 + (f - 0.5) * (0.16 + 0.22 * side) * (1.0 + uSmear);
+        // (on the painting's own surface only a whisper at rest — it made the picture look rough — more while moving)
+        c *= 1.0 + (f - 0.5) * mix(0.16 + 0.22 * side, 0.03 + 0.2 * uSmear, uProjOn) * (1.0 + uSmear);
         // ink strokes where the surface turns away (object-space field so they stay on the surface)
         float rim = 1.0 - abs(dot(normalize(vN), normalize(vV)));
-        float ink = smoothstep(0.62, 0.86, rim + (f - 0.5) * 0.5) * uInk;
+        float ink = smoothstep(0.62, 0.86, rim + (f - 0.5) * 0.5) * uInk * mix(1.0, 0.25 + 0.75 * uSmear, uProjOn);
         c = mix(c, vec3(0.24, 0.15, 0.22), ink * 0.75);
         // a warm rim of light on edges turned to the sun
-        c += vec3(1.0, 0.82, 0.55) * smoothstep(0.55, 0.85, rim) * smoothstep(0.1, 0.6, d) * 0.12;
-        gl_FragColor = vec4(c, 1.0);
+        c += vec3(1.0, 0.82, 0.55) * smoothstep(0.55, 0.85, rim) * smoothstep(0.1, 0.6, d) * 0.12 * (1.0 - uProjOn * (1.0 - uSmear));
+        gl_FragColor = vec4(c, uProjOn > 0.5 ? smoothstep(0.06, 0.5, fr.a) : 1.0);
         #include <colorspace_fragment>
       }`,
     transparent: true,
@@ -229,7 +237,7 @@ function propMaterial(THREE: T, map: import('three').Texture | null, front: impo
 
 /** the painted post pass: Kuwahara-like smear (4 sectors), ink edges from the image, paper grain */
 const POST_FRAG = /* glsl */ `
-  uniform sampler2D uImg; uniform vec2 uPx; uniform float uK; uniform float uR; uniform sampler2D uGrain; uniform vec2 uGrainS;
+  uniform sampler2D uImg; uniform vec2 uPx; uniform float uK; uniform float uR; uniform sampler2D uGrain; uniform vec2 uGrainS; uniform float uInk;
   varying vec2 vUv;
   vec3 sector(vec2 dir1, vec2 dir2, out float var) {
     vec3 m = vec3(0.0); vec3 s = vec3(0.0); float n = 0.0;
@@ -264,10 +272,13 @@ const POST_FRAG = /* glsl */ `
     float l3 = dot(texture2D(uImg, vUv + vec2(0.0, uPx.y)).rgb, vec3(0.333));
     float e = length(vec2(l1 - l0, l3 - l2));
     float g = texture2D(uGrain, vUv * uGrainS).r;
-    col = mix(col, col * vec3(0.55, 0.45, 0.52), smoothstep(0.08, 0.22, e) * (0.25 + 0.35 * uK) * (0.6 + 0.8 * g));
-    // the canvas: a light grain, a touch stronger while moving
-    col *= 0.97 + (g - 0.5) * (0.06 + 0.05 * uK);
+    // (the image is read back linear: the sRGB render target decodes it — so the ink and grain work on light, and the
+    // output is encoded once at the end; without that the whole home showed linear values as sRGB: far too dark)
+    col = mix(col, col * vec3(0.62, 0.55, 0.6), smoothstep(0.06, 0.2, e) * uInk * (0.7 + 0.6 * g));
+    // the canvas: a light grain around 1 (never darkens on average), a touch stronger while moving
+    col *= 1.0 + (g - 0.5) * (0.035 + 0.05 * uK);
     gl_FragColor = vec4(col, 1.0);
+    #include <colorspace_fragment>
   }`;
 
 export async function buildScene2(
@@ -277,23 +288,41 @@ export async function buildScene2(
   lay: U3Layout2,
   focus: V2,
   atlas: HTMLCanvasElement,
-  opts: { still: boolean; over: number; quality: Quality; post: boolean },
+  opts: { still: boolean; over: number; quality: Quality; post: boolean; people?: boolean; adapt?: boolean },
 ): Promise<U3Scene2> {
   const hi = opts.quality === 'hi';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' });
-  const pr = Math.min(window.devicePixelRatio, hi ? 1.5 : 1);
+  // the pixel ratio adapts to the phone (measured frame time, below): starts at a sharp setting, steps down while
+  // frames are slow and back up when there is room
+  const prMax = Math.min(window.devicePixelRatio, hi ? 2 : 1.25);
+  const prMin = hi ? 0.85 : 0.6;
+  let pr = Math.min(prMax, hi ? 1.5 : 1);
   renderer.setPixelRatio(pr);
+  renderer.autoClear = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // two scenes: the far world (sky, far islands, clouds, small balloons: everything 4+ behind the floor) is drawn into a
+  // cached picture and only refreshed every few frames or while the camera moves fast (it moves a fraction of a pixel
+  // between refreshes); the near world is drawn every frame over it
+  const BACK_Z = 4;
+  const backScene = new THREE.Scene();
   const scene = new THREE.Scene();
+  const sceneOf = (z: number) => (z >= BACK_Z ? backScene : scene);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.02, 400);
   const aspect = lay.ih / lay.iw;
   const loader = new THREE.TextureLoader();
-  const tex = async (src: string, colour = true) => {
+  // one GPU texture per file (eight balloons share one projection picture)
+  const texCache = new Map<string, Promise<import('three').Texture>>();
+  const tex = (src: string, colour = true) => {
+    const key = `${src}|${colour}`;
+    if (!texCache.has(key)) texCache.set(key, tex1(src, colour));
+    return texCache.get(key)!;
+  };
+  const tex1 = async (src: string, colour: boolean) => {
     const t = await loader.loadAsync(`${base}/${src}`);
     t.colorSpace = colour ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.minFilter = THREE.LinearMipmapLinearFilter;
     t.generateMipmaps = true;
-    t.anisotropy = 2;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     return t;
   };
   const { makeStrokeField } = await import('../paint3d/paintLook');
@@ -340,7 +369,7 @@ export async function buildScene2(
       });
       const mesh = new THREE.Mesh(geo, m);
       mesh.frustumCulled = false;
-      scene.add(mesh);
+      sceneOf(l.z).add(mesh);
       items.push({ obj: mesh, z: l.z });
       mats.push({ m, l });
     }),
@@ -392,6 +421,15 @@ export async function buildScene2(
         const mesh = o as import('three').Mesh;
         if (!mesh.isMesh) return;
         const geo = (mesh.geometry as import('three').BufferGeometry).clone();
+        // the models ship quantized (16-bit positions, KHR_mesh_quantization — half the download); baking the transform
+        // needs float attributes (a normalised int attribute would clamp)
+        for (const name of ['position', 'normal', 'uv'] as const) {
+          const a = geo.getAttribute(name) as import('three').BufferAttribute | undefined;
+          if (!a || a.array instanceof Float32Array) continue;
+          const f = new Float32Array(a.count * a.itemSize);
+          for (let i = 0; i < a.count; i++) for (let c = 0; c < a.itemSize; c++) f[i * a.itemSize + c] = a.getComponent(i, c);
+          geo.setAttribute(name, new THREE.BufferAttribute(f, a.itemSize));
+        }
         geo.applyMatrix4(mesh.matrixWorld);
         geo.translate(-ctr.x, -ctr.y, -ctr.z);
         geo.scale(1 / size.y, 1 / size.y, 1 / size.y);
@@ -408,7 +446,7 @@ export async function buildScene2(
         body.frustumCulled = false;
         g.add(body);
       });
-      scene.add(g);
+      sceneOf(md.z).add(g);
       props.push({ g, m: md, mats: ms, aspectWH: size.x / size.y });
       items.push({ obj: g, z: md.z });
     }),
@@ -422,7 +460,7 @@ export async function buildScene2(
   const slots = lay.members.map((m) => m.id);
   const cards: { mesh: import('three').Mesh; mem: U3Member; m: import('three').ShaderMaterial }[] = [];
   const cardAspect = atlas.height / (atlas.width / Math.max(1, slots.length)); // h / w of one slot
-  lay.members.forEach((mem, i) => {
+  (opts.people === false ? [] : lay.members).forEach((mem, i) => {
     const w = mem.height / cardAspect;
     // the card's painting box: feet at `at`, the figure's height above them (y down)
     const box: Box = [mem.at[0] - w / 2, mem.at[1] - mem.height / aspect, w, mem.height / aspect];
@@ -485,9 +523,10 @@ export async function buildScene2(
       uImg: { value: rt.texture },
       uPx: { value: new THREE.Vector2(1, 1) },
       uK: { value: 0 },
-      uR: { value: hi ? 3 : 2 },
+      uR: { value: 2 },
       uGrain: { value: grain },
       uGrainS: { value: new THREE.Vector2(1, 1) },
+      uInk: { value: 0 },
     },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: POST_FRAG,
@@ -499,6 +538,21 @@ export async function buildScene2(
   postQuad.frustumCulled = false;
   postScene.add(postQuad);
   const postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  // the cached far world, and the quad that lays it under the near world
+  const bgRT = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false });
+  bgRT.texture.colorSpace = THREE.SRGBColorSpace;
+  const bgMat = new THREE.ShaderMaterial({
+    uniforms: { uImg: { value: bgRT.texture } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform sampler2D uImg; varying vec2 vUv; void main(){ gl_FragColor = texture2D(uImg, vUv); \n#include <colorspace_fragment>\n }',
+    depthTest: false,
+    depthWrite: false,
+  });
+  const bgScene = new THREE.Scene();
+  const bgQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), bgMat);
+  bgQuad.frustumCulled = false;
+  bgScene.add(bgQuad);
+  let bgAge = 99;
 
   let W = 1;
   let H = 1;
@@ -509,8 +563,13 @@ export async function buildScene2(
     renderer.setSize(w, h, false);
     win = restWindow(lay.iw, lay.ih, w, h, focus, opts.over);
     rest.set(win.cx, win.cy, D);
-    const rs = hi ? 1 : 0.75;
+    renderer.setPixelRatio(pr);
+    renderer.setSize(w, h, false);
+    // the brush pass is soft by nature: it runs at about 60% resolution and is scaled up (a quarter of the work)
+    const rs = hi ? 0.65 : 0.5;
     rt.setSize(Math.round(w * pr * rs), Math.round(h * pr * rs));
+    bgRT.setSize(Math.round(w * pr), Math.round(h * pr));
+    bgAge = 99;
     postMat.uniforms.uPx.value.set(1 / (w * pr * rs), 1 / (h * pr * rs));
     postMat.uniforms.uGrainS.value.set((w * pr) / 256, (h * pr) / 256);
   };
@@ -523,7 +582,15 @@ export async function buildScene2(
     return new THREE.Vector3(rest.x + (px - rest.x) * k, rest.y + (py - rest.y) * k, -mem.z);
   };
 
+  const restPos = new THREE.Vector3();
+  const restScale = new THREE.Vector3();
+  const restQ = new THREE.Quaternion();
   let lastCam = new THREE.Vector3();
+  let lastMoveT = performance.now();
+  let lastNow = performance.now();
+  let lastAdapt = lastNow;
+  let ft = 16;
+  let lastPost = false;
   let moving = 0;
   let curMv = { x: 0, y: 0, z: D, wx: 0, wy: 0, s: 1 };
   const draw = (t: number, drift: V2, dolly: number, target: string | null) => {
@@ -567,9 +634,14 @@ export async function buildScene2(
     cam.projectionMatrix.makePerspective(((L - cx) * n) / cz, ((R - cx) * n) / cz, ((Tp - cy) * n) / cz, ((B - cy) * n) / cz, n, cam.far);
     cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
     // how fast the camera moves (drives the brush cover-up)
-    const v = cam.position.distanceTo(lastCam);
-    lastCam = cam.position.clone();
-    moving += (Math.min(1, v * 60) - moving) * 0.08;
+    // (per SECOND, from the frame clock: per frame it fed back — a slow phone's long frames read as fast moves and
+    // switched on the heavy brush pass, which made it slower still)
+    const tNow = performance.now();
+    const fdt = Math.max(1 / 240, Math.min(0.25, (tNow - lastMoveT) / 1000));
+    lastMoveT = tNow;
+    const v = cam.position.distanceTo(lastCam) / fdt;
+    lastCam.copy(cam.position);
+    moving += (Math.min(1, v * 2) - moving) * Math.min(1, fdt * 5);
 
     for (const { m, l } of mats) {
       const u = m.uniforms;
@@ -598,6 +670,11 @@ export async function buildScene2(
       const sway = opts.still ? 0 : (p.m.bob ?? 0) * 0.6 * Math.sin((t / (per * 2.3)) * Math.PI * 2 + ph * 4);
       p.g.position.set(rest.x + (px + sway - rest.x) * k, rest.y + (py + bob - rest.y) * k, -z);
       p.g.scale.setScalar(bh * aspect * k);
+      if (p.m.project) {
+        restPos.set(rest.x + (px - rest.x) * k, rest.y + (py - rest.y) * k, -z);
+        restScale.setScalar(bh * aspect * k);
+        for (const m of p.mats) (m.uniforms.uRestM.value as import('three').Matrix4).compose(restPos, restQ, restScale);
+      }
       const yaw = opts.still ? 0 : (p.m.spin ? p.m.spin * t : (p.m.yaw ?? 0) * Math.sin(t * 0.11 + ph * 3));
       const tilt = opts.still || !p.m.bob ? 0 : 0.025;
       p.g.rotation.set(tilt * Math.sin(t * 0.4 + ph), yaw, tilt * Math.sin(t * 0.33 + 1 + ph));
@@ -609,16 +686,43 @@ export async function buildScene2(
       c.m.uniforms.uAlpha.value = 1;
     }
     atlasTex.needsUpdate = true;
-    // the brush pass: light at rest, heavier while the camera moves (it hides the CG sides and the close-up softness)
-    const k = opts.post ? Math.min(0.62, 0.12 + moving * 0.8 + e * 0.12) : 0;
-    if (opts.post) {
-      renderer.setRenderTarget(rt);
-      renderer.render(scene, cam);
+    // the brush pass: none at rest (the rest view is the painting itself, crisp), heavier while the camera moves (it
+    // hides the CG sides and the close-up softness)
+    const k = opts.post ? Math.min(0.62, moving * 0.9 + e * 0.14) : 0;
+    // the far world: refreshed every 3rd frame at rest, every frame while the camera moves fast
+    bgAge++;
+    if (bgAge >= (moving > 0.03 || (dolly > 0 && dolly < 1) ? 1 : 3)) {
+      renderer.setRenderTarget(bgRT);
+      renderer.clear();
+      renderer.render(backScene, cam);
+      bgAge = 0;
+    }
+    // the brush pass only runs while it shows (moving / close in); at rest the picture goes straight to the screen
+    const inkK = Math.min(0.4, moving * 0.9 + e * 0.25);
+    const post = opts.post && (k > 0.02 || inkK > 0.02);
+    renderer.setRenderTarget(post ? rt : null);
+    renderer.clear();
+    renderer.render(bgScene, postCam);
+    renderer.render(scene, cam);
+    if (post) {
       renderer.setRenderTarget(null);
       postMat.uniforms.uK.value = k;
+      postMat.uniforms.uInk.value = inkK;
       renderer.render(postScene, postCam);
-    } else {
-      renderer.render(scene, cam);
+    }
+    lastPost = post;
+    // adapt the pixel ratio to the frame time (a phone that can't keep up steps down; one with room steps up)
+    const now = performance.now();
+    const dt = now - lastNow;
+    lastNow = now;
+    if (dt > 0 && dt < 500) ft += (dt - ft) * 0.05;
+    if (opts.adapt !== false && now - lastAdapt > 1500) {
+      const next = ft > 26 ? Math.max(prMin, pr - 0.25) : ft < 14 ? Math.min(prMax, pr + 0.25) : pr;
+      if (next !== pr) {
+        pr = next;
+        resize(W, H);
+      }
+      lastAdapt = now;
     }
   };
 
@@ -646,11 +750,12 @@ export async function buildScene2(
     draw,
     pick,
     slots,
-    info: () => `${mats.length} layers + ${props.length} models (${Math.round(tris / 1000)}k tris) + ${cards.length} members · ${opts.quality}${opts.post ? ' · post' : ''} · ${W}×${H}`,
+    info: () => `${mats.length} layers + ${props.length} models (${Math.round(tris / 1000)}k tris) + ${cards.length} members · ${opts.quality}${opts.post ? ' · post' : ''} · ${W}×${H} · px ${pr.toFixed(2)}${lastPost ? ' · brush' : ''}`,
     stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
     dispose: () => {
       renderer.dispose();
       rt.dispose();
+      bgRT.dispose();
     },
   };
 }

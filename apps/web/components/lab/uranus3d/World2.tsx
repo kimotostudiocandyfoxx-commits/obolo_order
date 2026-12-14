@@ -58,7 +58,7 @@ export function World2({ q }: { q: URLSearchParams }) {
       const H0 = el.clientHeight;
       const focus = (isWide(W0, H0) ? stage.focusWide : stage.focus) as [number, number];
       const quality: Quality = q.get('q') === 'lo' ? 'lo' : 'hi';
-      const sc = await buildScene2(THREE, canvas, BASE, lay, focus, atlas, { still: q.get('still') === '1', over: OVER, quality, post: q.get('post') !== '0' });
+      const sc = await buildScene2(THREE, canvas, BASE, lay, focus, atlas, { still: q.get('still') === '1', over: OVER, quality, post: q.get('post') !== '0', people: q.get('people') !== '0', adapt: q.get('manual') !== '1' && q.get('px') == null });
       dispose = sc.dispose;
       sc.resize(W0, H0);
       const ro = new ResizeObserver(() => sc.resize(el.clientWidth, el.clientHeight));
