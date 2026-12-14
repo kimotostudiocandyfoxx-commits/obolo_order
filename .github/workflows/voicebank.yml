@@ -1,0 +1,54 @@
+name: Voice bank source
+
+# Client 2026-12-14 (チャットを自分の声で無料で読み上げ): an Instant Voice Clone of voices we own (KIMORIN, Bati),
+# the mora bank read in carrier sentences and kana-table frames with character timestamps, the 5 sample chat lines,
+# and their kana readings (scripts/voicebank/run.mjs). The clones are deleted at the end. Committed to
+# design/style-ac/voice/bank-src/ (the session cannot download artifacts). Prints only status and counts, never a key.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/voicebank.yml', 'scripts/voicebank/run.mjs']
+
+concurrency:
+  group: voicebank-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  bank:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            scripts/voicebank
+            design/style-ac/voice
+            apps/web/public/planets/cast/kimorin
+            apps/web/public/bati/quick/moon
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the bank source
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          export REPO_ROOT="$GITHUB_WORKSPACE"
+          cd scripts/voicebank && npm init -y >/dev/null && npm i --no-audit --no-fund kuromoji@0.1.2 >/dev/null && cd ../..
+          cp scripts/voicebank/run.mjs scripts/voicebank/run-now.mjs
+          (cd scripts/voicebank && node run-now.mjs) && mv scripts/voicebank/out out
+      - name: Keep the source on the branch
+        if: always()
+        run: |
+          mkdir -p design/style-ac/voice/bank-src
+          cp out/*-frame*.mp3 out/*-carrier*.mp3 out/*-eleven.mp3 out/*-sample.mp3 out/bank-src.json design/style-ac/voice/bank-src/ 2>/dev/null || true
+          git config user.name "voicebank"
+          git config user.email "voicebank@users.noreply.github.com"
+          git add design/style-ac/voice/bank-src
+          git diff --cached --quiet && exit 0
+          git commit -m "Voice bank: carrier and frame takes from test clones of our own voices [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
