@@ -244,10 +244,11 @@ function Parts({ planet, only }: { planet: UiPlanet; only: string | null }) {
           ))}
         </div>
       </Section>
-      {/* a show's anime cut-in with the gold storm (?part=anime; ?part=anime-out shows it leaving) */}
-      {(only === 'anime' || only === 'anime-out') && (
+      {/* a show's everyday anime cut-in (?part=anime; ?part=anime-out shows it leaving); ?part=anime-special: a special
+          moment's, opening with the gold storm (chat climaxes only: design/quality/kit.md) */}
+      {(only === 'anime' || only === 'anime-out' || only === 'anime-special') && (
         <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
-          <AnimeCutIn out={only === 'anime-out'} name="ミナト★" face="/talk/user/stand.webp" colour="#e0a040" words="ゲート・オブ・マーズ" wordsKey="demo" style={{ top: '30%', left: 0, height: 'clamp(150px,30vh,300px)' }} testId="demo-anime" />
+          <AnimeCutIn special={only === 'anime-special'} out={only === 'anime-out'} name="ミナト★" face="/talk/user/stand.webp" colour="#e0a040" words="ゲート・オブ・マーズ" wordsKey="demo" style={{ top: '30%', left: 0, height: 'clamp(150px,30vh,300px)' }} testId="demo-anime" />
         </div>
       )}
       {/* the gold storm cut-in (client 2026-12-14); ?only=cutin-ink shows the quieter ink one (the reduced-motion fallback) */}

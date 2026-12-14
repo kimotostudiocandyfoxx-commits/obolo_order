@@ -32,6 +32,7 @@ export function AnimeCutIn({
   rap = false,
   bust = false,
   band,
+  special = false,
 }: {
   out: boolean;
   name: string;
@@ -55,6 +56,11 @@ export function AnimeCutIn({
   bust?: boolean;
   /** client 2026-12-08 (chat): the band's colours and decoration by the mood (over the planet's) */
   band?: CutBand;
+  /**
+   * client 2026-12-14: a SPECIAL moment (a chat's climax, a big reveal): opens with the gold brush-storm. Off for every
+   * everyday cut-in (shows, ordinary chat lines) — design/quality/kit.md 「特別な瞬間のカットイン」
+   */
+  special?: boolean;
 }) {
   // client 2026-12-08: the band's dark ends and edge lines in the open show's planet colours (none known: gold-and-violet)
   const planetLook = lookOf(useShowPlanet());
@@ -111,11 +117,11 @@ export function AnimeCutIn({
     const k = window.setTimeout(() => setAllIn(true), 1400);
     return () => window.clearTimeout(k);
   }, [rap, wordsKey]);
-  // client 2026-12-14 (「カットインはもっと迫力を」): a show's cut-in (no chat mood band) opens with the gold brush-storm —
-  // thousands of small gold strokes piled up as focus lines towards the character — which breaks away after ~0.8 s as the
-  // band narrows to its strip, leaving the calm night-ink plate under the name. A chat mood keeps its own colour; reduced
-  // motion keeps the plain slab.
-  const gold = !band && !reducedMotionNow();
+  // client 2026-12-14: the gold brush-storm (thousands of small gold strokes piled up as focus lines towards the character,
+  // breaking away after ~0.8 s as the band narrows to its strip) is for SPECIAL moments only — `special` (a chat's climax,
+  // design/quality/kit.md). Everyday cut-ins (shows, ordinary chat lines) keep the plain slab (client: 「普段使いには派手すぎ」);
+  // reduced motion keeps the plain slab too.
+  const gold = !!special && !reducedMotionNow();
   const [goldRun] = useState(() => Date.now() % 100000 || 1);
   const [goldOut, setGoldOut] = useState(false);
   useEffect(() => {
