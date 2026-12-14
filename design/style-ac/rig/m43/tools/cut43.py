@@ -18,10 +18,15 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 ROOT = HERE.parents[4]
 ART = HERE.parent / 'art'
-OUT = ROOT / 'apps/web/public/rig/member-43'
+# `python3 cut43.py down` cuts the hood-down set (down, down-noarms, down-ears-<k>) into member-43d
+DOWN = len(sys.argv) > 1 and sys.argv[1] == 'down'
+SUFFIX = '-down' if DOWN else ''
+OUT = ROOT / ('apps/web/public/rig/member-43d' if DOWN else 'apps/web/public/rig/member-43')
+MASTER, NOARMS, EARP = ('down', 'down-noarms', 'down-ears-') if DOWN else ('turn3', 'noarms', 'ears-')
 S = 2.0          # sheet px -> view px
 VIEWS = ['front', 'q3', 'side', 'back']
 EARS = ['fox', 'cat', 'rabbit', 'bear', 'hamster']
+CHECKS = {}
 
 
 def load(name):
@@ -89,16 +94,16 @@ def with_alpha(rgba, keep):
 
 
 def main():
-    master = load('turn3')
-    noarms = load('noarms')
+    master = load(MASTER)
+    noarms = load(NOARMS)
     segs = columns(master[..., 3], 4)
-    sheets = {k: load(k) for k in ['turn3', 'noarms'] + [f'ears-{e}' for e in EARS]}
+    sheets = {k: load(k) for k in [MASTER, NOARMS] + [f'{EARP}{e}' for e in EARS]}
     # the shared top: the tallest thing above the figures (rabbit ears) over all sheets
     tops = [bbox(s[..., 3])[1] for s in sheets.values() if s is not None]
     y_top = max(0, min(tops) - 12)
     y_bot = min(1024, bbox(master[..., 3])[3] + 8)
     import facefit
-    rig = {'id': 'member-43', 'height': 0, 'views': {}}
+    rig = {'id': OUT.name, 'height': 0, 'views': {}}
     ears_out = {e: {} for e in EARS}
     fits = {}
     for vi, vid in enumerate(VIEWS):
@@ -179,6 +184,20 @@ def main():
             save(sl, OUT / vid / f'arm_{side}.webp', b)
             parts.append(dict(id=f'arm_{side}', src=f'{vid}/arm_{side}.webp', x=b[0], y=b[1], w=b[2] - b[0], h=b[3] - b[1], z=3, grid=[4, 8],
                               bones=[f'arm_{side}', f'fore_{side}', f'hand_{side}'], sway=dict(amp=2.5, **{'from': 'top'})))
+        # check: no lowered sleeve baked into the body — where an arm rests, the body part must be the armless painting,
+        # not the master's sleeve (the lab bug of 2026-12-14). Share of the arm's rest area where the body still looks
+        # like the sleeve (close to the master, far from the armless painting); must be ≤ 2 %.
+        if arm_masks:
+            leftover = []
+            for m in arm_masks:
+                r = (m > 0) & (a > 128)
+                bm = body[..., :3].astype(np.float32)
+                dm = np.abs(bm - M[..., :3].astype(np.float32)).sum(2)
+                dn = np.abs(bm - N[..., :3].astype(np.float32)).sum(2)
+                differs = np.abs(M[..., :3].astype(np.float32) - N[..., :3].astype(np.float32)).sum(2) > 60
+                bad = r & differs & (body[..., 3] > 128) & (dm < dn)
+                leftover.append(round(float(bad.sum()) / max(1, int((r & differs).sum())), 4))
+            CHECKS.setdefault('arms', {})[vid] = leftover
         # the head: the hood and face above the neck, with an overlap that hides the seam when it tilts
         head_keep = np.clip(((neck_y + 0.035 * H) - yy) / (0.025 * H), 0, 1)
         head = with_alpha(M, head_keep)
@@ -232,7 +251,7 @@ def main():
             rig['height'] = int(ground - bbox(a)[1])
         # ears: on the ear sheet, outside the master's hood (the ears) + where the hood itself was repainted (the cap)
         for e in EARS:
-            s = sheets.get(f'ears-{e}')
+            s = sheets.get(f'{EARP}{e}')
             if s is None:
                 continue
             E = crop(s)
@@ -272,7 +291,7 @@ def main():
         print(vid, W, H, 'ground', ground, 'neck', neck_y, 'arms', len(arm_masks), 'face', bool(fit))
     # poses and walk: whole-figure views on their own sheets, scaled to the master's figure height
     fh = rig['height']
-    for sheet, names in [('poses', ['fly', 'sit', 'point']), ('walk', ['walk1', 'walk2', 'walk3', 'walk4']), ('arms', ['wave', 'reach'])]:
+    for sheet, names in ([] if DOWN else [('poses', ['fly', 'sit', 'point']), ('walk', ['walk1', 'walk2', 'walk3', 'walk4']), ('arms', ['wave', 'reach'])]):
         P = load(sheet)
         if P is None:
             continue
@@ -305,8 +324,10 @@ def main():
         if d:
             json.dump(d, open(OUT / 'ears' / f'{e}.json', 'w'), separators=(',', ':'))
     (HERE.parent / 'src').mkdir(exist_ok=True)
+    json.dump(CHECKS, open(HERE.parent / 'src' / f'checks{SUFFIX}.json', 'w'), indent=1)
+    print('checks', CHECKS)
     for vid, f in fits.items():
-        json.dump({k: v for k, v in f.items()}, open(HERE.parent / 'src' / f'fit-{vid}.json', 'w'))
+        json.dump({k: v for k, v in f.items()}, open(HERE.parent / 'src' / f'fit{SUFFIX}-{vid}.json', 'w'))
 
 
 if __name__ == '__main__':

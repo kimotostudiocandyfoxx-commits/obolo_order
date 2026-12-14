@@ -5,7 +5,7 @@
  * cloth tips come from the shared brush atlas (lib/brush/atlas). View turns: the old view is drawn into an offscreen
  * picture and wiped away by a brush-shaped noise edge while the new one shows through.
  */
-import { buildMesh, deform, solve, apply, type Mat, type Mesh, type RigDef, type RigFace, type RigView } from './rig';
+import { buildMesh, deform, solve, apply, type Mat, type Mesh, type RigDef, type RigFace, type RigView, type Vec } from './rig';
 import { frameAt, type Clip } from './anim';
 
 const VS = `#version 300 es
@@ -13,8 +13,19 @@ in vec2 a_pos; in vec2 a_uv; uniform vec2 u_res; uniform vec3 u_place; out vec2 
 void main(){ vec2 p = a_pos * u_place.z + u_place.xy; v_uv = a_uv;
   gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0); }`;
 const FS = `#version 300 es
-precision mediump float; in vec2 v_uv; uniform sampler2D u_tex; uniform float u_alpha; uniform vec4 u_tint; out vec4 o;
-void main(){ vec4 c = texture(u_tex, v_uv); c.rgb = mix(c.rgb, u_tint.rgb * c.a, u_tint.a); o = c * u_alpha; }`;
+precision mediump float; in vec2 v_uv; uniform sampler2D u_tex; uniform float u_alpha; uniform vec4 u_tint; uniform vec4 u_recol; out vec4 o;
+vec3 rgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));
+  vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); float e=1e-10;
+  return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
+vec3 hsv2rgb(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
+void main(){ vec4 c = texture(u_tex, v_uv);
+  // the robe's colour (member look 4.3): the saturated reds (hue -25°..12°) move to u_recol.x keeping their value; trim,
+  // skin, brooch and boots stay (low saturation or other hues). u_recol.w = 0: off
+  if (u_recol.w > 0.5 && c.a > 0.0) { vec3 rgb = c.rgb / c.a; vec3 h = rgb2hsv(rgb); float hd = h.x > 0.5 ? h.x - 1.0 : h.x;
+    float k = smoothstep(-0.075, -0.06, hd) * (1.0 - smoothstep(0.028, 0.04, hd)) * smoothstep(0.38, 0.5, h.y);
+    vec3 n = hsv2rgb(vec3(fract(u_recol.x + hd * 0.6), clamp(h.y * u_recol.y, 0., 1.), clamp(h.z * u_recol.z, 0., 1.)));
+    c.rgb = mix(rgb, n, k) * c.a; }
+  c.rgb = mix(c.rgb, u_tint.rgb * c.a, u_tint.a); o = c * u_alpha; }`;
 // the turn wipe: the old view (offscreen) shown where a brushy noise is above the wipe edge
 const WFS = `#version 300 es
 precision mediump float; in vec2 v_uv; uniform sampler2D u_tex; uniform float u_k; uniform float u_dir; out vec4 o;
@@ -98,6 +109,9 @@ export interface Figure {
   expr?: 'smile' | 'surprise' | 'sad';
   /** head nod (radians) added to the head, e.g. lipsync nodAt */
   nod?: number;
+  /** the robe's colour (member look 4.3): the painted reds moved to this hue (0..1) with saturation / value scales —
+   *  see robeColour() for the 9 start colours */
+  robe?: { hue: number; sat?: number; val?: number };
 }
 
 export interface InkSprite {
@@ -139,7 +153,7 @@ export class RigRenderer {
     this.prog = program(gl, FS);
     this.wipe = program(gl, WFS);
     const loc = (p: WebGLProgram, ks: string[]) => Object.fromEntries(ks.map((k) => [k, gl.getUniformLocation(p, k)]));
-    this.u = loc(this.prog, ['u_res', 'u_place', 'u_tex', 'u_alpha', 'u_tint']);
+    this.u = loc(this.prog, ['u_res', 'u_place', 'u_tex', 'u_alpha', 'u_tint', 'u_recol']);
     this.uw = loc(this.wipe, ['u_res', 'u_place', 'u_tex', 'u_k', 'u_dir']);
     const vao = gl.createVertexArray()!;
     gl.bindVertexArray(vao);
@@ -296,6 +310,8 @@ export class RigRenderer {
     gl.uniform3f(this.u.u_place, place[0], place[1], place[2]);
     gl.uniform1i(this.u.u_tex, 0);
     gl.uniform4f(this.u.u_tint, 0, 0, 0, 0);
+    const rc = f.robe;
+    const robeOn = (on: boolean) => gl.uniform4f(this.u.u_recol, rc?.hue ?? 0, rc?.sat ?? 1, rc?.val ?? 1, on && rc ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0);
     const face = gv.view.face;
     for (const p of gv.parts) {
@@ -304,6 +320,7 @@ export class RigRenderer {
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, p.buf);
       gl.bindVertexArray(p.vao);
       gl.bindTexture(gl.TEXTURE_2D, p.tex);
+      robeOn(!p.mesh.part.face);
       gl.uniform1f(this.u.u_alpha, alpha);
       gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
       this.stats.draws++;
@@ -312,6 +329,7 @@ export class RigRenderer {
         const hm = world.get(face.bone);
         if (!hm) continue;
         const st = face.states;
+        robeOn(false);
         if (st && gv.states) {
           // fitted states: eyes (blink stages or an expression), then the mouth (two visemes blended)
           const b = fr.blink;
@@ -486,3 +504,16 @@ export function mouthPicture(): HTMLCanvasElement {
   g.fill();
   return c;
 }
+
+/** the start look's 9 robe colours as robe recolours (hue 0..1, saturation and value scales); 'red' = as painted */
+export const ROBE_COLOURS: Record<string, { hue: number; sat: number; val: number } | null> = {
+  red: null,
+  cobalt: { hue: 0.6, sat: 0.95, val: 0.95 },
+  teal: { hue: 0.49, sat: 0.9, val: 0.85 },
+  green: { hue: 0.36, sat: 0.8, val: 0.8 },
+  gold: { hue: 0.12, sat: 0.95, val: 1.1 },
+  violet: { hue: 0.77, sat: 0.8, val: 0.9 },
+  pink: { hue: 0.92, sat: 0.6, val: 1.15 },
+  black: { hue: 0.0, sat: 0.15, val: 0.42 },
+  white: { hue: 0.08, sat: 0.12, val: 1.6 },
+};

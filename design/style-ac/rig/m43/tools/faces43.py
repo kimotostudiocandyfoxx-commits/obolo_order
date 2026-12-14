@@ -141,7 +141,7 @@ def paste(pid):
         art = cv2.resize(art, (1536, 1024), interpolation=cv2.INTER_CUBIC)
     out = {}
     report = {}
-    (RIG / 'faces' / pid).mkdir(parents=True, exist_ok=True)
+    (RIG / 'faces').mkdir(parents=True, exist_ok=True)
     for vid in VIEWS:
         v = rig['views'][vid]
         fp = next(p for p in v['parts'] if p['id'] == 'face')
@@ -157,7 +157,7 @@ def paste(pid):
         newrgb = cv2.remap(art[..., :3], mx, my, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
         part = base.copy()
         part[..., :3] = newrgb
-        cv2.imwrite(str(RIG / 'faces' / pid / f'{vid}.webp'), cv2.cvtColor(part, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 94])
+        cv2.imwrite(str(RIG / 'faces' / f'{pid}-{vid}.webp'), cv2.cvtColor(part, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 94])
         # the fit on the head as the app shows it (hood + the new face), in view px around the face part
         head = view_image(rig, vid)
         a = part[..., 3:].astype(np.float32) / 255
@@ -174,8 +174,8 @@ def paste(pid):
             q = facefit.qa(rgb, g)
             ok = all(r['ok'] for r in q.values())
             atlas, meta = states_atlas(rgb, g, (bx0, by0))
-            cv2.imwrite(str(RIG / 'faces' / pid / f'{vid}-states.webp'), cv2.cvtColor(atlas, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
-            meta['src'] = f'faces/{pid}/{vid}-states.webp'
+            cv2.imwrite(str(RIG / 'faces' / f'{pid}-{vid}-states.webp'), cv2.cvtColor(atlas, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
+            meta['src'] = f'faces/{pid}-{vid}-states.webp'
             eyes = [[float(np.mean([p[0] for p in e['up'] + e['lo']])) + bx0, float(np.mean([p[1] for p in e['up'] + e['lo']])) + by0] for e in g['eyes']]
             out[vid] = dict(states=meta, eyes=eyes, mouth=[(g['corners'][0][0] + g['corners'][1][0]) / 2 + bx0, (g['corners'][0][1] + g['corners'][1][1]) / 2 + by0],
                             mouthW=float(np.linalg.norm(np.array(g['corners'][1]) - np.array(g['corners'][0]))), skin=[int(c) for c in g['colours']['skin']])
