@@ -296,6 +296,24 @@ def paste_down(pid):
         # no half-transparent grey: alpha is either the painting or nothing (a soft 1 px edge)
         al = full[..., 3].astype(np.float32)
         full[..., 3] = np.where(al > 140, 255, 0).astype(np.uint8)
+        # round 2 (2026-12-14): no pale haze — below the neck line (over the collar) the painting's light, greyish
+        # pixels (the sheet's grey blended into the edge) are dropped, so the robe's own collar shows clean
+        neck = next((b['y'] for b in v['bones'] if b['id'] == 'head'), None)
+        if neck is not None:
+            ny = int(neck - hp['y'])
+            rgbf = full[..., :3].astype(np.float32)
+            lum = rgbf.mean(2)
+            sat = rgbf.max(2) - rgbf.min(2)
+            hazy = (lum > 150) & (sat < 60)
+            hazy[:max(0, ny)] = False
+            full[..., 3] = np.where(hazy, 0, full[..., 3])
+        # and no light fringe round the hair: the edge pulled in by a pixel, its colour taken from just inside
+        a8 = full[..., 3]
+        inner = cv2.erode(a8, np.ones((3, 3), np.uint8))
+        edge = (a8 > 0) & (inner < 255)
+        fill = cv2.dilate(np.where(inner[..., None] == 255, full[..., :3], 0).astype(np.uint8), np.ones((5, 5), np.uint8))
+        full[..., :3] = np.where(edge[..., None] & (fill.sum(2, keepdims=True) > 0), fill, full[..., :3])
+        full[..., 3] = inner
         full[..., 3] = cv2.GaussianBlur(full[..., 3], (0, 0), 0.7)
         cv2.imwrite(str(out / f'{pid}-{vid}-hood.webp'), cv2.cvtColor(full, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
         # the face window part shows the same painted face (else the shared body's face would sit on top of it)

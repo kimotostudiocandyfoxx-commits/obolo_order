@@ -53,7 +53,8 @@ def tint(ear, hair):
     out = np.clip(hair[None, None, :] * k, 0, 255)
     # the inner ear (pinkish, lighter than the rim): a soft pink-tinted hair tone
     r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
-    inner = ((r - g) > 25) & (lum[..., 0] > ref * 1.05)
+    core = cv2.erode((ear[..., 3] > 128).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0
+    inner = ((r - g) > 40) & (lum[..., 0] > ref * 1.1) & core
     pink = np.clip(out * 0.55 + np.array([236, 170, 170], np.float32) * 0.45 * k, 0, 255)
     out = np.where(inner[..., None], pink, out)
     return np.dstack([out.astype(np.uint8), ear[..., 3]])

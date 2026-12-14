@@ -50,16 +50,23 @@ def window():
         ys, xs = np.where(a > 40)
         top = ys.min()
         hh = int((ys.max() - top) * 0.42)
+        # the head's own columns (a stretched arm must not widen the search box)
+        hc = np.where((a[top:top + int(hh * 0.45)] > 40).any(0))[0]
+        hx0, hx1 = int(hc.min()), int(hc.max())
+        pad_ = int((hx1 - hx0) * 0.35)
+        xs = np.array([max(0, hx0 - pad_), min(a.shape[1] - 1, hx1 + pad_)])
         # the head: the topmost part of the figure (a pose may be wide: search the whole width in the top band)
         g = None
-        for k in (3.0, 2.0, 4.0):
+        tries = [(rgb, k) for k in (3.0, 2.0, 4.0, 1.5, 5.0)] + [(cv2.GaussianBlur(rgb, (0, 0), 1.2), k) for k in (2.0, 3.0, 4.0)]
+        for rgb_, k in tries:
+            rgb = rgb_
             try:
                 g = facefit.measure_in(rgb, (xs.min(), top, xs.max(), top + hh), k)
                 break
             except ValueError as e:
                 g = None
                 err = str(e)
-                if 'disagree' in err:
+                if True:  # any miss: MediaPipe alone (YuNet often misses a small painted face)
                     # the witnesses disagree (a small or turned painted face): MediaPipe alone
                     x0_, y0_ = int(xs.min()), int(top)
                     big = cv2.resize(rgb[y0_:top + hh, x0_:int(xs.max())], None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
@@ -131,7 +138,7 @@ def paste(pid):
     for vid in POSES:
         fj = SRC / f'fit-pose-{vid}.json'
         v = rig['views'].get(vid)
-        if not fj.exists() or not v:
+        if not fj.exists() or not v or not any(p['id'] == 'face' for p in v['parts']):
             continue
         f = json.load(open(fj))
         dst = np.array(f['anchors'], np.float32)

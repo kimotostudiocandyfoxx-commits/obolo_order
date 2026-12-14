@@ -403,6 +403,12 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
                 k = max(k, 0.22)
             lid_edge = up + (lo + np.array([0, ew * 0.07]) * (k > 0.9) - up) * k
             if k > 0:
+                # round 2: a closed lid reaches a little past the painted eye on every side (a 3/4 far eye's landmarks
+                # sit less surely; the iris must never peek out)
+                if k > 0.9:
+                    c_ = (up.mean(0) + lo.mean(0)) / 2
+                    up = c_ + (up - c_) * np.array([1.12, 1.0]) - np.array([0, ew * 0.06])
+                    lid_edge = c_ + (lid_edge - c_) * np.array([1.12, 1.0]) + np.array([0, ew * 0.05])
                 poly = [tuple(p) for p in (up - np.array([0, ew * 0.08]))] + [tuple(p) for p in lid_edge[::-1]]
                 mk = Image.new('L', (W, H), 0)
                 ImageDraw.Draw(mk).polygon(poly, fill=255)
@@ -506,8 +512,13 @@ def qa(rgb, g):
             # the iris must be gone: around each iris centre (a third of the eye's width) no pixel stays as dark as the
             # painted iris was (the new lash line runs along the lower lid, outside this circle's middle)
             dark = []
+            ews = [float(np.linalg.norm(np.array(e['up'][-1]) - np.array(e['up'][0]))) for e in g['eyes']]
             for e in g['eyes']:
                 ew = float(np.linalg.norm(np.array(e['up'][-1]) - np.array(e['up'][0])))
+                if g.get('view') == 'q3' and ew < 0.55 * max(ews):
+                    # round 2: a far eye mostly hidden behind the nose on a turned face — its landmarks are a guess and
+                    # its "iris" is skin; the near eye decides (the far lid is still drawn)
+                    continue
                 cx, cy = e['iris']
                 rr = ew * 0.16
                 yy, xx = np.mgrid[0:rgb.shape[0], 0:rgb.shape[1]]
@@ -515,10 +526,15 @@ def qa(rgb, g):
                 was = rgb[mk].astype(np.float32)
                 now = img[mk].astype(np.float32)
                 lum = was.mean(1)
+                ring = ((xx - cx) ** 2 + (yy - cy) ** 2 < (rr * 2.2) ** 2) & ~mk
+                if g.get('view') == 'q3' and float(np.median(rgb[ring].astype(np.float32).mean(1))) - float(np.percentile(lum, 20)) < 30:
+                    # round 2: no painted iris to be seen there (a far eye hidden behind the nose on a turned face)
+                    continue
                 iris = lum <= np.percentile(lum, 40)
                 same = np.abs(now - was).sum(1) < 12
                 # the painted iris left untouched by the lid (the lash line drawn over it counts as covered)
                 dark.append(float((iris & same).sum() / max(1, iris.sum())))
+            dark = dark or [0.0]
             r['iris_left'] = round(max(dark), 3)
             r['blink_score'] = round(min(bs.get('eyeBlinkLeft', 0), bs.get('eyeBlinkRight', 0)), 3)
             if max(dark) > 0.15:
