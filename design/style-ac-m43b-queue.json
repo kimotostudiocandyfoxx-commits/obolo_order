@@ -1,0 +1,433 @@
+{
+  "note": "依頼主 2026-12-14 第2弾：顔の窓を広げた顔の描き直し（見本8人）、お面・グラサン14種類を新しい頭に1回ずつ（全員共通）、絵の拡大のテスト。",
+  "dir": "../../../design/style-ac/rig/m43/art",
+  "always": "",
+  "maxYen": 300,
+  "expectYen": 12,
+  "redo": [
+    "face-p1",
+    "face-p2",
+    "face-p8",
+    "face-p3",
+    "face-p4",
+    "face-p5",
+    "face-p6",
+    "face-p7"
+  ],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "face-p1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p1-teen-girl.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. Give them light freckles across the nose and cheeks and one small mole just under their left eye."
+    },
+    {
+      "id": "face-p2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p2-teen-boy.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "face-p8",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p8-nb-20s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. They wear round thin-rimmed glasses: paint the glasses on all three views."
+    },
+    {
+      "id": "face-p3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p3-woman-20s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "face-p4",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p4-man-20s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "face-p5",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p5-woman-40s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "face-p6",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p6-man-50s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "face-p7",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p7-woman-70s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "mask-kitsune",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a white lacquered fox (kitsune) half-mask covering the forehead, eyes and nose down to the upper lip, with BOLD, clearly visible vermilion red and gold painted markings: red flame-shaped strokes over the brows and around the eyes, red-tipped pointed ears, gold lines along the snout; narrow eye slits; the mouth and chin stay visible. The red and gold must be strong and saturated, not faint. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-oni",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a festival oni mask in deep red lacquer with two small horns, golden eyes, carved brows and small tusks, playful-fierce, covering the whole face. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-venice",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a Venetian carnival colombina half-mask in gold and ivory with painted swirls, small pearls and a short spray of dark feathers at one side, covering the eyes and upper cheeks; nose tip, mouth and chin stay visible. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-greek",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears an ancient Greek theatre mask inspired by the comedy mask, in pale marble-white with soft gold trim, wide almond eye holes and an open smiling mouth shape, covering the whole face, elegant and stylised. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-opera",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a mask painted in the style of Peking opera face painting: bold red, black and white symmetrical patterns with curved brows and gold accents, a thin lacquered mask covering the whole face. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-hahoe",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a wooden Korean mask dance (talchum) inspired festival mask, warm natural wood tone, gently smiling crescent eyes and a kind carved smile, a separate hinged chin, covering the whole face; an original design inspired by the style, not a replica. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-lucha",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a Mexican lucha libre wrestling mask in deep blue fabric with bold gold and white flame patterns around the eyes, eye and mouth openings with gold trim, fitting the head; mouth and chin visible through the opening. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-topeng",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a Balinese topeng dance inspired mask, carved wood painted warm gold with refined features, arched brows, a serene expression and fine painted details, covering the upper face to the upper lip; an original design inspired by the dance theatre. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-kente",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a contemporary carved wooden art mask decorated with bold geometric patterns inspired by West African kente textile (gold, green, red and black stripes and blocks), a modern decorative design, not a ritual object, covering the whole face with eye slits. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-fasnacht",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a Swiss Basel Fasnacht carnival larve mask, a playful oversized papier-mache face with rosy painted cheeks, a long nose and a mischievous grin, painted in bright colours, covering the whole face. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-visor",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a sleek cyber visor-mask, a single curved dark glass band across the eyes with a thin thin painted cyan line (paint, not light), joined to a smooth matte black lower-face plate; the whole face is hidden, high-tech and clean. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-shades",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears bold dark wrap-around sunglasses, a single curved smoky lens with a cool violet-gold reflection, wide enough to hide the eyes and brows completely, thin metal arms going back under the hair or hood. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-cloth",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears a sleek matte black techwear cloth face mask covering the nose, mouth and chin, softly folded fabric with a small faint silver rune stitched on one side; the eyes stay visible. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "mask-shades-cloth",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/mask-faces.png",
+      "refs": [
+        "design/style-ac/rig/m43/art/turn3.alpha.png"
+      ],
+      "always": false,
+      "prompt": "Edit ONLY the masked areas of the picture (the faces of the first three views: FRONT, THREE-QUARTER and SIDE PROFILE). On each of the three faces the character now wears bold dark wrap-around sunglasses with a single curved smoky lens hiding the eyes and brows, AND a sleek matte black cloth face mask covering the nose, mouth and chin, so the face is hidden but the head shape, hair and skin tone stay; a mysterious secret-society look. Fit it to each face's own angle (front, three-quarter, profile) so the three views show the SAME item from three sides; it sits on the face under the hood's rim (the hood's edge stays in front of it), lit by the same warm light from the upper left, painted in the same painterly touch as the hood and robe: visible brush strokes, simplified bold shapes, no glow, no shine. Everything outside the masks stays exactly the same: the hood, the robe, the fourth (back) view, the places and sizes. Transparent background."
+    },
+    {
+      "id": "up-turn3",
+      "upscaleFrom": "design/style-ac/rig/m43/src/up/turn3.jpg",
+      "factor": 2,
+      "size": [
+        3072,
+        2048
+      ]
+    }
+  ]
+}

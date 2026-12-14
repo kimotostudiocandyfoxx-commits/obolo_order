@@ -75,6 +75,17 @@ def sheet():
         fm = np.zeros((1024, 1536), np.uint8)
         pts = ((ov - [x0, y0]) * k + [ox, oy]).astype(np.int32)
         cv2.fillPoly(fm, [pts], 255)
+        # round 2 (2026-12-14): the editable area is the rig's whole face WINDOW (its face part's alpha), not just the
+        # landmark oval — on the 3/4 view the oval cuts off the far eye and cheek, which then stayed the shared body's
+        fp = next((p for p in rig['views'][vid]['parts'] if p['id'] == 'face'), None)
+        if fp is not None:
+            fa = rgba(RIG / fp['src'])[..., 3]
+            win = np.zeros(img.shape[:2], np.uint8)
+            win[fp['y']:fp['y'] + fa.shape[0], fp['x']:fp['x'] + fa.shape[1]] = (fa > 60).astype(np.uint8) * 255
+            wc = np.zeros((int(side), int(side)), np.uint8)
+            wc[sy0 - y0:sy1 - y0, sx0 - x0:sx1 - x0] = win[sy0:sy1, sx0:sx1]
+            wc = cv2.resize(wc, (CELL - 24, CELL - 24), interpolation=cv2.INTER_NEAREST)
+            fm[oy:oy + wc.shape[0], ox:ox + wc.shape[1]] |= wc
         fm = cv2.dilate(fm, np.ones((int(fit['fw'] * k * 0.05) | 1,) * 2, np.uint8))
         M[fm > 0] = 255
         place[vid] = dict(x0=x0, y0=y0, k=k, ox=ox, oy=oy)

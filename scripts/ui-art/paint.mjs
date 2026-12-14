@@ -66,6 +66,26 @@ async function waitFor(taskUUID) {
 }
 
 async function paint(x) {
+  // upscaleFrom: a picture already made, only enlarged by Runware's upscaler (no painting): saved as <id>.jpg
+  // (client 2026-12-14, the member look's sheets: the same painting, sharper, every layer enlarged alike so they still line up)
+  if (x.upscaleFrom) {
+    const taskUUID = randomUUID();
+    const res = await fetch('https://api.runware.ai/v1', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${KEY}` },
+      body: JSON.stringify([{ taskType: 'imageUpscale', taskUUID, inputImage: dataUri(x.upscaleFrom), upscaleFactor: x.factor ?? 2, outputType: 'URL', outputFormat: 'PNG', includeCost: true, ...(x.upscaleModel ? { model: x.upscaleModel } : {}) }]),
+      signal: AbortSignal.timeout(180_000),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (j.errors?.length || !res.ok) throw new Error(`upscale ${res.status} ${JSON.stringify(j.errors ?? j).slice(0, 300)}`);
+    const d = j.data?.[0]?.imageURL ? j.data[0] : await waitFor(taskUUID);
+    mkdirSync(dirname(join(OUT, x.id)), { recursive: true });
+    const raw = join(OUT, `${x.id}.raw.png`);
+    writeFileSync(raw, Buffer.from(await (await fetch(d.imageURL, { signal: AbortSignal.timeout(60_000) })).arrayBuffer()));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', raw, '-q:v', '2', join(OUT, `${x.id}.jpg`)]);
+    rmSync(raw);
+    return d.cost ?? 0;
+  }
   // cutFrom: a picture that already exists, only cut out (no painting): copied as <id>.jpg, cut to <id>.png
   // (client 2026-12-07: the Uranus residents' goods photos, so they turn on the pedestal like members' goods)
   if (x.cutFrom) {
@@ -247,7 +267,7 @@ for (const x of left) {
 }
 // redo is done once: keep only what was not painted (failed, waiting, out of time)
 if ((queue.redo ?? []).length) writeFileSync(QUEUE, JSON.stringify({ ...queue, redo: (queue.redo ?? []).filter((id) => failed.has(id)) }, null, 2) + '\n');
-const report = [`# UI art — ${new Date().toISOString()}`, '', `${[...new Set(todo.map((x) => (x.cutFrom ? 'runware:109@1 (cut only)' : (x.model ?? 'bytedance:seedream@5.0-pro'))))].join(', ')} / ${todo.length}枚 / 約${Math.round(yen)}円`, ...(stopped ? ['', `**${stopped}**`] : []), '', ...log.sort(), ''].join('\n');
+const report = [`# UI art — ${new Date().toISOString()}`, '', `${[...new Set(todo.map((x) => (x.cutFrom ? 'runware:109@1 (cut only)' : x.upscaleFrom ? 'imageUpscale' : (x.model ?? 'bytedance:seedream@5.0-pro'))))].join(', ')} / ${todo.length}枚 / 約${Math.round(yen)}円`, ...(stopped ? ['', `**${stopped}**`] : []), '', ...log.sort(), ''].join('\n');
 writeFileSync(join(OUT, 'last-run.md'), report);
 if (queue.ledger && spent.length) {
   const head = existsSync(queue.ledger) ? readFileSync(queue.ledger, 'utf8') : '# 止め絵の費用（1枚ごと）\n\n| 日時 (UTC) | 絵 | 費用 |\n|---|---|---|\n';
