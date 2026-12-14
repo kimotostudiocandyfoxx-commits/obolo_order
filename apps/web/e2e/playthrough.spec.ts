@@ -56,18 +56,37 @@ function fakes() {
   (window as unknown as Record<string, unknown>).SpeechRecognition = FakeRec;
 }
 
-async function tapOn(page: Page): Promise<string> {
+/**
+ * One move, like a visitor: type a name into an empty field; else press a button of this screen not pressed yet (the
+ * review bar's own buttons left out) — so a pair of check buttons both get pressed; else tap the middle of the screen
+ * (the next line).
+ */
+async function tapOn(page: Page, done: Set<string>): Promise<string> {
   const field = page.locator('input:visible, textarea:visible').first();
   if ((await field.count()) && !(await field.inputValue().catch(() => 'x'))) {
     await field.fill('テスト').catch(() => undefined);
     await page.keyboard.press('Enter').catch(() => undefined);
     return 'typed';
   }
-  const buttons = page.locator('button[data-reply]:visible, main button:visible, form button:visible, div.flex-col > button:visible');
-  const n = await buttons.count();
-  if (n > 0 && n < 6) {
-    await buttons
-      .first()
+  const pick = page.locator('select:visible').first();
+  if ((await pick.count()) && !(await pick.inputValue().catch(() => 'x'))) {
+    // a 15-year-old's birth year, or else the 8th choice
+    const opts = await pick.locator('option').allTextContents();
+    const year = opts.findIndex((o) => o.startsWith(String(new Date().getFullYear() - 15)));
+    await pick.selectOption({ index: year > 0 ? year : Math.min(8, opts.length - 1) }).catch(() => undefined);
+    return 'picked';
+  }
+  const all = page.getByRole('button').filter({ visible: true });
+  const n = await all.count();
+  for (let i = 0; i < Math.min(n, 12); i++) {
+    const label = ((await all.nth(i).getAttribute('aria-label').catch(() => null)) || (await all.nth(i).innerText().catch(() => ''))).trim();
+    if (!label || /確認用|メモ|テスター|とじる|^←$|日目|✎|音の大きさ|音を消す|音を出す|ミュート|スキップ/.test(label) || done.has(label)) continue;
+    // a check already on stays on; a button not ready yet is tried again later
+    if ((await all.nth(i).getAttribute('aria-pressed').catch(() => null)) === 'true') continue;
+    if (!(await all.nth(i).isEnabled().catch(() => false))) continue;
+    done.add(label);
+    await all
+      .nth(i)
       .click({ timeout: 1500 })
       .catch(() => undefined);
     return 'button';
@@ -82,6 +101,12 @@ for (const day of DAYS)
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message.slice(0, 200)));
     await page.addInitScript(fakes);
+    // the review player's own note bar is not part of the story (a stray tap would open it over the scene)
+    await page.addInitScript(() => {
+      const css = document.createElement('style');
+      css.textContent = 'button[aria-label="確認用のメモ"]{display:none !important}';
+      document.addEventListener('DOMContentLoaded', () => document.head.appendChild(css));
+    });
     await page.goto(`/kakunin-5798f28713/play?day=${day}&look=1`, { waitUntil: 'load' });
     await page.waitForTimeout(1200);
     await page.mouse.click(195, 420); // the start tap (sound on)
@@ -89,6 +114,7 @@ for (const day of DAYS)
     let still = 0;
     let ended = false;
     const seen = new Set<string>();
+    const pressed = new Set<string>();
     for (let k = 0; k < 900; k++) {
       await page.waitForTimeout(700);
       const t = (await page.locator('body').innerText().catch(() => '')).replace(/\s+/g, ' ').trim();
@@ -103,9 +129,12 @@ for (const day of DAYS)
       else {
         still = 0;
         last = t;
+        pressed.clear();
       }
       if (still >= 40) break;
-      await tapOn(page);
+      // the same screen for a while: its buttons may be pressed again
+      if (still > 0 && still % 6 === 0) pressed.clear();
+      await tapOn(page, pressed);
     }
     test.info().annotations.push({ type: 'scenes', description: [...seen].join(' ') });
     expect(errors, `page errors on day ${day}`).toEqual([]);

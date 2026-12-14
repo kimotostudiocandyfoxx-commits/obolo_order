@@ -33,8 +33,11 @@ const STORY: Record<string, string[]> = {
  * a moved button, a new picture or a missing part is still far more than that.
  */
 const LOOSE = /atelier|planet-moon/;
-/** the planets' homes: the ink dabs of the brush engine land a little differently each run (≈1 % of the pixels) */
-const INKY = /^planet-(?!earth)/;
+/**
+ * The living screens: the planets' homes (the brush engine's ink dabs), the homes in the story (the minis' idle motion)
+ * and {bati} bobbing — these land a little differently each run (1–3 % of the pixels), so they get 3.5 %.
+ */
+const INKY = /^planet-(?!earth)|homestage|spellbook/;
 
 /**
  * The planets' name tags (AcNameTag) follow their figure's motion, which runs on the real clock: where they sit in the
@@ -45,7 +48,7 @@ const HIDE = '[data-testid="ac-name"]{visibility:hidden !important}';
 async function shot(page: Page, name: string, ms = 4000, after = 1000) {
   await settle(page, ms, after);
   await page.addStyleTag({ content: HIDE });
-  await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false, ...(LOOSE.test(name) ? { maxDiffPixelRatio: 0.04 } : INKY.test(name) ? { maxDiffPixelRatio: 0.025 } : {}) });
+  await expect(page).toHaveScreenshot(`${name}.png`, { fullPage: false, ...(LOOSE.test(name) ? { maxDiffPixelRatio: 0.04 } : INKY.test(name) ? { maxDiffPixelRatio: 0.035 } : {}) });
 }
 
 test.describe('story', () => {
