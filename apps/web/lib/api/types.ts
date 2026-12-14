@@ -432,6 +432,7 @@ export interface Api {
   lookP7Made(): Promise<{ set: import('@obolo/shared').P7Set | null; made: { body: string; url: string }[]; wear: import('@obolo/shared').P7Record['wear'] | null }>;
   /** tester 〔新しいペルソナ〕 (persona v7 at the Day 2 profile step, this account only) */
   testerPersona7(on: boolean): Promise<Me>;
+  testerP7Types(on: boolean): Promise<Me>;
   /** 〔↶ ひとつ前の姿にもどす〕: the picture before the last step again (the count and the mana stay) */
   lookStepBack(who: import('@obolo/shared').LookStepWho): Promise<import('@obolo/shared').LookStepResult>;
   /** the round is decided: the picture is worn (one's own look is confirmed with it) */

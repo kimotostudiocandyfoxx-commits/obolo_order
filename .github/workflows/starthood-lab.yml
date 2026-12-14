@@ -1,0 +1,75 @@
+name: Start hood lab
+
+# client 2026-12-14 (the start look: KIMORIN's hood for everyone on Moon Day 2): the production pipeline on 3
+# SYNTHETIC test people (design/style-ac/personas/people — never a member's photo): the head, the hood's stand + fly,
+# colours and face layers laid over. apps/api/scripts/starthood-lab.ts; results in
+# design/style-ac/persona-system/start-hood/lab and apps/web/public/look/p7/demo/kh.webp. Dispatch only; about ¥100 a run.
+on:
+  workflow_dispatch:
+    inputs:
+      people:
+        description: 'synthetic people (comma separated), empty = p1-teen-girl,p2-teen-boy,p6-man-50s'
+        required: false
+        default: ''
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Build the packages
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build:packages
+      - name: Make the start looks
+        env:
+          PEOPLE: ${{ github.event.inputs.people }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          cd apps/api && npx --yes tsx@4.19.2 scripts/starthood-lab.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: starthood-lab
+          path: |
+            design/style-ac/persona-system/start-hood/lab
+            apps/web/public/look/p7/demo/kh.webp
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "starthood-lab"
+          git config user.email "starthood-lab@users.noreply.github.com"
+          # the ledger lines are added after the pull (other runs write the same file)
+          git diff -U0 design/style-ac/costs.md | grep '^+|' | sed 's/^+//' > /tmp/costs-lines || true
+          git checkout -- design/style-ac/costs.md
+          git add -f design/style-ac/persona-system/start-hood/lab apps/web/public/look/p7/demo/kh.webp 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -m "Start hood lab: synthetic people [skip ci]"
+          for i in 1 2 3 4; do
+            git fetch origin "${GITHUB_REF_NAME}" && git rebase FETCH_HEAD || { git rebase --abort; sleep $((i * 5)); continue; }
+            if [ -s /tmp/costs-lines ] && ! grep -qF "$(head -1 /tmp/costs-lines)" design/style-ac/costs.md; then
+              cat /tmp/costs-lines >> design/style-ac/costs.md && git add design/style-ac/costs.md && git commit -m "Start hood lab: costs [skip ci]"
+            fi
+            git push origin "HEAD:${GITHUB_REF_NAME}" && break
+            sleep $((i * 5))
+          done

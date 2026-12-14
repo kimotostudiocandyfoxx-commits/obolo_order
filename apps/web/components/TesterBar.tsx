@@ -57,6 +57,7 @@ export function TesterBar() {
   const batiAc = me?.story?.['sys.batiAc'] === '1';
   const acPersona = me?.story?.['sys.acPersona'] === '1';
   const persona7 = me?.story?.['sys.persona7'] === '1';
+  const p7types = me?.story?.['sys.p7types'] === '1';
   // client 2026-12-13: this tester's own ポーチ (the 8-yen market), until the client's OK for everyone
   const pouchMine = me?.story?.['sys.pouch'] === '1';
   const [marsFilm, setMarsFilmState] = useState(false);
@@ -219,7 +220,17 @@ export function TesterBar() {
           >
             {persona7 ? '新しいペルソナ：オン' : '新しいペルソナ'}
           </button>
-          <p className="mt-1 text-[10px] leading-relaxed text-white/45">月の2日目で、顔をうつすと8つのペルソナが生まれます（差し色・お面も選べる、このアカウントだけ。コスモス後はいつもオン）</p>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">月の2日目で、顔をうつすとキモリンと同じフード姿が生まれます（フードの色・お面も選べる、このアカウントだけ。コスモス後はいつもオン）</p>
+          {/* client 2026-12-14: the 16 persona types (kept for a later unlock) instead of the start look */}
+          <button
+            disabled={busy}
+            onClick={() => (p7types ? run('8タイプをオフにした', () => api.testerP7Types(false), 'stay', 'none') : run('8タイプをオンにした', () => api.testerP7Types(true), 'stay', 'none'))}
+            className={`${btn} mt-2 w-full font-bold ${p7types ? 'bg-sky-300 text-black' : 'bg-white/10'}`}
+            data-testid="tester-p7types"
+          >
+            {p7types ? '8タイプ：オン' : '8タイプ'}
+          </button>
+          <p className="mt-1 text-[10px] leading-relaxed text-white/45">キモリンのフードのかわりに、8つのペルソナから選べます（あとで解放する予定のもの、このアカウントだけ）</p>
 
           {/* client 2026-12-13: the ポーチ and the 8-yen market, this account only */}
           <div className="mt-3 border-t border-white/10 pt-3">

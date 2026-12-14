@@ -5,8 +5,15 @@ import {
   P7_BODIES,
   P7_FACES,
   P7_KEY,
+  P7_START_BODY,
+  P7_START_FACES,
   P7_SWITCH_KEY,
+  P7_TYPES_KEY,
   P7WearBody,
+  isP7Start,
+  p7Body,
+  p7FaceLayerOf,
+  p7TypesOn,
   labToRgb,
   p7Accent,
   p7BodiesOf,
@@ -87,5 +94,19 @@ describe('persona v7 (client 2026-12-13)', () => {
   it('決定’s body: accent from the 9, a face item optional', () => {
     expect(P7WearBody.safeParse({ id: 'x', accent: 'teal', face: 'kitsune' }).success).toBe(true);
     expect(P7WearBody.safeParse({ id: 'x', accent: 'pink' }).success).toBe(false);
+  });
+  it('the start look (client 2026-12-14): KIMORIN’s hood, never in a set of 8; the types behind their unlock', () => {
+    expect(p7Body('kh')).toBe(P7_START_BODY);
+    expect(isP7Start('kh')).toBe(true);
+    expect(isP7Start('c03-f')).toBe(false);
+    for (const s of ['cool', 'pretty'] as const) expect(p7BodiesOf(s).some((b) => b.id === 'kh')).toBe(false);
+    expect(p7TypesOn({})).toBe(false);
+    expect(p7TypesOn(null)).toBe(false);
+    expect(p7TypesOn({ [P7_TYPES_KEY]: '1' })).toBe(true);
+  });
+  it('the start look’s face items: every catalogue item but the see-through veil, each with its painted layer', () => {
+    expect(P7_START_FACES.map((f) => f.id)).not.toContain('veil');
+    expect(P7_START_FACES).toHaveLength(P7_FACES.length - 1);
+    expect(p7FaceLayerOf('kh', 'oni')).toBe('/look/p7/face/kh/oni.webp');
   });
 });

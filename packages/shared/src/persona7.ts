@@ -25,7 +25,7 @@ export const P7_SETS: readonly { id: P7Set; ja: string }[] = [
   { id: 'pretty', ja: 'きれい系' },
 ];
 export type P7BodyId = string;
-export type P7Body = { id: P7BodyId; set: P7Set; ja: string };
+export type P7Body = { id: P7BodyId; set: P7Set | 'start'; ja: string };
 /** the initial 16 (concept types 1–21: the pretty set 1, 3, 5, 7, 9, 11, 13, 16, all hood up; the cool set 4, 8, 15, 17–21) */
 export const P7_BODIES: readonly P7Body[] = [
   { id: 'c01-f', set: 'pretty', ja: '星屑テックシェル' },
@@ -45,7 +45,15 @@ export const P7_BODIES: readonly P7Body[] = [
   { id: 'c20-m', set: 'cool', ja: '深淵のスタジャン' },
   { id: 'c21-m', set: 'cool', ja: '月蝕の修道服' },
 ];
-export const p7Body = (id: string | null | undefined): P7Body | undefined => P7_BODIES.find((b) => b.id === id);
+/**
+ * Client 2026-12-14 (the start look): on Moon Day 2 everyone first wears the SAME hood as KIMORIN — one shared painted
+ * body, the member's face painted into it once, the hood colour picked (recoloured in code) and, if wanted, a mask or
+ * sunglasses (painted once per pose on the body itself and laid over: no painting per member). The 16 types above stay in
+ * the code behind their unlock (`p7TypesOn`: later a story milestone or 着がえる with mana; for now a tester's own switch).
+ */
+export const P7_START_BODY: P7Body = { id: 'kh', set: 'start', ja: 'キモリンのフード' };
+export const isP7Start = (id: string | null | undefined): boolean => id === P7_START_BODY.id;
+export const p7Body = (id: string | null | undefined): P7Body | undefined => (isP7Start(id) ? P7_START_BODY : P7_BODIES.find((b) => b.id === id));
 export const p7BodiesOf = (set: P7Set): readonly P7Body[] => P7_BODIES.filter((b) => b.set === set);
 export const isP7Set = (s: unknown): s is P7Set => s === 'cool' || s === 'pretty';
 /** the first set from the photo's look (never asked, never shown as a gender): a masculine look → かっこいい系, else きれい系 */
@@ -54,6 +62,10 @@ export const p7DefaultSet = (presentation: 'masc' | 'fem' | 'neutral' | null | u
 export const p7BackdropOf = (body: string): string => `/look/p7/backdrop/${body}.webp`;
 /** the web overlay data of a body (accent mask, face points) for the live previews */
 export const p7PreviewOf = (body: string): { accent: string; meta: string } => ({ accent: `/look/p7/accent/${body}.png`, meta: `/look/p7/meta/${body}.json` });
+
+/** the 16 types' unlock: a tester's own 〔8タイプ〕 for now (`sys.p7types` = '1') */
+export const P7_TYPES_KEY = 'sys.p7types';
+export const p7TypesOn = (story: Record<string, string> | null | undefined): boolean => story?.[P7_TYPES_KEY] === '1';
 
 // ---------- the outfit accent (recoloured in code) ----------
 
@@ -175,6 +187,10 @@ export const P7_FACES: readonly P7Face[] = [
   { id: 'shades-cloth', kind: 'cloth', ja: 'グラサン＋布マスク', from: '', region: 'full', colours: ['#121218', '#17171b'], item: 'bold dark wrap-around sunglasses with a single curved smoky lens hiding the eyes and brows, AND a sleek matte black cloth face mask covering the nose, mouth and chin, so the face is hidden but the head shape, hair and skin tone stay; a mysterious secret-society look.' },
 ];
 export const p7Face = (id: string | null | undefined): P7Face | undefined => (id ? P7_FACES.find((f) => f.id === id) : undefined);
+/** the start look's face items: painted once on the shared body and laid over (the see-through veil would show the body's own face, so it is left out) */
+export const P7_START_FACES: readonly P7Face[] = P7_FACES.filter((f) => f.id !== 'veil');
+/** the web picture of a face item painted on a body (the live preview is the very layer the server lays over) */
+export const p7FaceLayerOf = (body: string, face: string): string => `/look/p7/face/${body}/${face}.webp`;
 
 // ---------- the member's record (users.onboarding_json `look.p7`) ----------
 

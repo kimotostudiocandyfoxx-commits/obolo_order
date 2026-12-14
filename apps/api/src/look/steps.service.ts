@@ -294,7 +294,10 @@ export class LookStepsService {
     // client 2026-12-13 (persona v7): the set's 8 bodies with the member's face (a photo is needed: no face, no persona)
     if (refs.length && this.p7?.on(u)) {
       const t0p = Date.now();
-      const r = await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, () => this.p7!.pull(userId, origin, refs[0], body.set as P7Set | undefined, onLook));
+      const r = await costScope.run({ ...costScope.get(), userId, feature: 'lookGachaFirst', kind: undefined, paid: false }, () =>
+        // client 2026-12-14: KIMORIN's hood first for everyone; the 16 types only once unlocked
+        this.p7!.pull(userId, origin, refs[0], body.set as P7Set | undefined, onLook, !this.p7!.typesOn(u) && this.p7!.startReady()),
+      );
       this.log.log(`look gacha p7 of ${userId} (${r.set}): ${r.candidates.length} (${r.fresh} new) in ${((Date.now() - t0p) / 1000).toFixed(1)} s`);
       if (!r.candidates.length) return { candidates: [], pulls, gen: 'p7', set: r.set };
       // a pull that only showed the personas already made is not counted
