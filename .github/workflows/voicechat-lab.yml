@@ -48,7 +48,8 @@ jobs:
         run: |
           git config user.name "voicechat-lab"
           git config user.email "voicechat-lab@users.noreply.github.com"
-          git add design/style-ac/voice/bank-src/words design/style-ac/voice/intel/stt.json 2>/dev/null || true
+          # each path on its own: a missing path must not stop the other from being kept
+          for p in design/style-ac/voice/bank-src/words design/style-ac/voice/intel/stt.json; do if [ -e "$p" ]; then git add "$p"; fi; done
           git diff --cached --quiet && exit 0
           git commit -m "Voice chat lab: word units / speech-to-text of the listening clips [skip ci]"
           for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
