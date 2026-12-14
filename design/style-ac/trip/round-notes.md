@@ -159,3 +159,26 @@ cute and "art". Still: the film itself is soft, and it is zoomed in (only ~62 % 
   runner, the re-encode threw and ended the process). 2 stretches came back (tall-s23, tall-s67): the road runs
   straight to its end, but mid-clip the brushwork softens like before. The other 6 and the edit test were paid and
   could not be fetched (their ids were not written down). Fixed in the maker; waiting on a budget decision.
+
+## Plan A (client 2026-12-13: 「なくした6本を作り直し、高画質で」)
+
+- Remade: tall-s01, s12, s34, s45, s56, s78 (Seedance 2.5, portrait 720p, 7 s, first/last = the q-* key frames);
+  tall-s23 and s67 kept from before. All 8 upscaled to 1080×1920 with Pruna (prunaai:p-video@upscale).
+  Run 1 lost s01 to the provider's audio copyright check (Seedance 2.5 makes sound unless settings.audio=false — now
+  set on every Seedance item) and 6 upscales to the balance reserve (all sent at once; not charged); run 2 did them.
+  Every task id is in vidcmp/out/tasks.json and in the job log.
+- The film: course_build.py MASTER=1 KEEP_RAW=1 STRETCH=1.1 VPY=0.6 on the 8 HD clips — 60.5 s, joins frame-exact
+  (the seams measure ~6/255 mean difference, the same as a frame step), one constant speed (cv 0.78 → 0.20), no
+  dissolve at the night turn (only the 1.2 s loop seam). 9:16, so the lane pan is the slight one (the phone shows the
+  middle ~82 % of the width; the pan moves it ~25 px).
+- Encoding (tools/film_encode.sh): HLS, 1080p ~7 Mbps + 720p ~3.5 Mbps, 4 s fMP4 segments (≤ 4.6 MB each; .ts would
+  be read as TypeScript by tsc/Next), closed 4 s GOPs; fallback MP4 1080p two-pass 18.3 MB. Safari and Chrome play the
+  HLS themselves (checked in Chromium: 1080 rendition, ready state 4); others get the MP4.
+- Polish 1: at phone size the encode is transparent (master vs 7 Mbps look the same), the softness was the upscale
+  itself → an unsharp mask (5×5, 0.7) baked into the export: window lights and brush edges come back. Polish 2: light
+  film grain tried and left off (costs bit rate, adds noise, not brush).
+- Critique (15–20, phone size): sharp enough for production — buildings, windows and neon crisp, a much wider view
+  than before. The brush touch holds as bold mosaic strokes in the skies; it is Seedance's own way of moving the
+  painting, so where the camera moves fast (the road) the strokes become motion streaks. That is the limit of plan A.
+- The Seedance edit test (plan B's question) was NOT run: after plan A the total is ~¥3,954 and the 4 s edit plus its
+  Pruna twin (~¥150) would pass the ¥4,100 hard stop. Held in the queue's "later".

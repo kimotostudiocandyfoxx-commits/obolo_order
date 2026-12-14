@@ -80,6 +80,8 @@ describe('火星の neon course and the dome ムーフォー (client 2026-12-13)
   it('polish round 2: ONE looped film — its stretches marked on its timeline in order, the plaza near its end', () => {
     const c = TRIP_PLANETS.mars!.course!;
     expect(c.film).toMatch(/\/course\/course\.mp4$/);
+    // plan A: the same film as HLS (1080p/720p) first, where the browser plays it
+    expect(c.hls).toMatch(/\/course\/course\.m3u8$/);
     expect(c.segs.length).toBeGreaterThanOrEqual(6);
     expect(c.segs[0].at).toBe(0);
     for (let i = 1; i < c.segs.length; i++) expect(c.segs[i].at).toBeGreaterThan(c.segs[i - 1].at);

@@ -987,14 +987,18 @@ function CourseFilm({ course, from, started, paused, rate, onSeg, onArrive, onMo
     <video
       ref={v}
       className="absolute inset-0 h-full w-full object-cover"
-      src={course.film}
       poster={course.poster}
       muted
       loop
       playsInline
       preload="auto"
       data-testid="trip-course-film"
-    />
+    >
+      {/* plan A (client 2026-12-13: production sharpness): HLS 1080p/720p where the browser plays it itself (Safari,
+          Chrome), else the faststart MP4 */}
+      {course.hls && <source src={course.hls} type="application/vnd.apple.mpegurl" />}
+      <source src={course.film} type="video/mp4" />
+    </video>
   );
 }
 

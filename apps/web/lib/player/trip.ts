@@ -42,6 +42,8 @@ export interface TripCourseSeg {
 export interface TripCourse {
   /** the film (faststart MP4, looped) and its first frame */
   film: string;
+  /** the same film as HLS (1080p and 720p renditions), tried first where the browser plays HLS itself; else `film` */
+  hls?: string;
   poster: string;
   /** its length (seconds) and when the plaza is reached (the arrival's light) */
   duration: number;
@@ -138,20 +140,21 @@ const MARS_COURSE_LIGHT: readonly Omit<TripCourseSeg, 'at' | 'vy'>[] = [
 ];
 /**
  * the film's marks (seconds): each stretch's start, the road's end at its start and end, and which light it has.
- * 2026-12-13: the film is the current course (n0 → n8, 3:4) made into one seamless loop (the turn into the night city a
- * dissolve, the plaza flowing back into the outskirts); the portrait 8-stretch course replaces it (course_build.py
- * MASTER=1 writes these numbers to course.json).
+ * Plan A (client 2026-12-13): the portrait course — 8 Seedance stretches n0 → n8, each upscaled to 1080p, joined
+ * frame-exactly at one constant speed (course_build.py MASTER=1 writes these numbers to course.json); no dissolve at
+ * the night turn, only the plaza flowing back into the outskirts for the loop.
  */
 const MARS_COURSE_MARKS = {
-  duration: 57.04,
-  arrive: 54.5,
-  aspect: 3 / 4,
-  at: [0, 8.93, 22.59, 28.13, 39.75, 49.08],
-  vy: [[0.33, 0.4], [0.4, 0.55], [0.55, 0.68], [0.9, 0.85], [0.83, 0.75], [0.75, 0.7]],
-  light: [0, 1, 2, 3, 5, 6],
+  duration: 60.458,
+  arrive: 59,
+  aspect: 9 / 16,
+  at: [0, 2.792, 14.708, 22.875, 32.75, 38.125, 45.167, 58.167],
+  vy: [[0.58, 0.55], [0.55, 0.57], [0.57, 0.6], [0.6, 0.62], [0.62, 0.66], [0.66, 0.72], [0.72, 0.66], [0.66, 0.6]],
+  light: [0, 1, 2, 3, 4, 5, 6, 7],
 } as const;
 export const MARS_COURSE: TripCourse = {
   film: `${TRIP_MARS_DIR}/course/course.mp4`,
+  hls: `${TRIP_MARS_DIR}/course/course.m3u8`,
   poster: `${TRIP_MARS_DIR}/course/course.webp`,
   duration: MARS_COURSE_MARKS.duration,
   arrive: MARS_COURSE_MARKS.arrive,

@@ -194,7 +194,8 @@ def master(out_dir, out_frame, pos, anchors, meta, w, h):
     for x in os.listdir(out_dir):
         if x.startswith('x264pass'):
             os.remove(os.path.join(out_dir, x))
-    os.remove(raw)
+    if not os.environ.get('KEEP_RAW'):
+        os.remove(raw)  # KEEP_RAW=1 keeps the CRF 8 master for film_encode.sh (HLS renditions)
     cv2.imwrite(os.path.join(out_dir, 'course.webp'), cv2.resize(first, (W, H), interpolation=cv2.INTER_LANCZOS4), [cv2.IMWRITE_WEBP_QUALITY, 86])
     at = [max(0.0, (a - xf) / FPS) for a in anchors[:-1]]
     marks = {'duration': round(secs, 3), 'at': [round(x, 3) for x in at], 'arrive': round(max(at[-1], secs - 2.5), 3), 'size': size, 'bitrate': rate,

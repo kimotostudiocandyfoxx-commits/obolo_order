@@ -1799,3 +1799,5 @@
 | 2026-12-13T13:02 | Mars course portrait run (8 × Seedance 2.5 720p 7 s + the edit test 4 s; the run crashed — 2 clips kept, the rest paid and lost; estimate) | 約2,140円 |
 | 2026-12-13T13:31 | persona7-lab/p3-woman-20s | 約128.7円 |
 | 2026-12-13T13:31 | persona7-lab/p4-man-20s | 約170.4円 |
+| 2026-12-13T23:49 | Mars course plan A run 1 (tall-s12/s34/s45/s56/s78 Seedance 2.5 720p 7 s + s45/s78 Pruna 1080p; s01 stopped by the provider's audio check, 6 upscales refused for the balance reserve — not charged) | 約1,263円 |
+| 2026-12-14T00:06 | Mars course plan A run 2 (tall-s01 again, audio off + 6 Pruna 1080p upscales) | 約371円 |
