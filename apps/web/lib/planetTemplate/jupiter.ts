@@ -57,8 +57,8 @@ export function wingParts([L, R]: WingCut): WingParts {
 export const flapSeconds = (i: number) => Math.round((0.26 + (((i * 7) % 5) + 5) % 5 * 0.03) * 1000) / 1000;
 /** a wing folds to this much of its width at the top of the beat (wflap) */
 export const WING_FOLD = 0.3;
-/** the body only floats a little, up and down (bodybob: 3 px, 0.6 s) */
-export const BODY_BOB = { px: 3, s: 0.6 } as const;
+/** the body only floats a little, up and down (bodybob: 3 px, 1.2 s — client 2026-12-14: calmer, a butterfly not a buzz) */
+export const BODY_BOB = { px: 3, s: 1.2 } as const;
 
 // --- §2 the art in a hanging scroll (M-R284〜M-R286, M-R310) --------------------------------------------------------
 

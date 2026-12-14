@@ -270,7 +270,8 @@ export const jupiterAtelier: ProfileMiddleSlot = ({ person, open, current }) =>
         );
       })}
     </div>
-  ) : (
+  ) : person.mine ? null : (
+    // your own empty atelier already says it in the painted frame (「ここにあなたのアートが飾られるよ」): one line, not two
     <div className={j.none}>
       <InkLine>まだ、ここにはアートがないよ</InkLine>
     </div>

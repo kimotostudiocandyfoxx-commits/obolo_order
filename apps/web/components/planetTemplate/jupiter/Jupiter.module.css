@@ -5,9 +5,23 @@
   position: relative;
   width: 104px;
   height: 104px;
-  filter: drop-shadow(0 0 6px rgba(255, 250, 210, 0.55)) drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3));
-  animation: bodybob 0.6s ease-in-out infinite alternate;
+  /* client 2026-12-14 (木星を本番レベルに): no white glow and no drop-shadow filter — a filter over flapping wings was
+     re-rasterised every frame for every butterfly (the home's heaviest DOM cost). The contact is a painted ink blot under
+     the body instead (::after, never redrawn). */
+  animation: bodybob 1.2s ease-in-out infinite alternate;
+  will-change: transform;
   pointer-events: none;
+}
+.wg::after {
+  content: '';
+  position: absolute;
+  left: 30%;
+  right: 30%;
+  bottom: -3%;
+  height: 9%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 50%, rgba(40, 26, 14, 0.34), rgba(40, 26, 14, 0) 70%);
+  z-index: -1;
 }
 .fill {
   width: 100%;
@@ -21,16 +35,27 @@
   object-fit: contain;
   pointer-events: none;
 }
+/* a butterfly's rhythm, not a buzz: three beats and a glide (wings held open), each butterfly on its own beat (--fl) */
 .wl,
 .wr {
-  animation: wflap var(--fl, 0.3s) ease-in-out infinite alternate;
+  animation: wflap calc(var(--fl, 0.3s) * 8) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
 }
 @keyframes wflap {
-  from {
+  0%,
+  25%,
+  50%,
+  75%,
+  100% {
     transform: scaleX(1);
   }
-  to {
+  12.5%,
+  37.5%,
+  62.5% {
     transform: scaleX(0.3);
+  }
+  82% {
+    transform: scaleX(0.92);
   }
 }
 @keyframes bodybob {
@@ -39,6 +64,13 @@
   }
   to {
     transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg,
+  .wl,
+  .wr {
+    animation: none;
   }
 }
 

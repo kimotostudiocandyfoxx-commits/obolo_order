@@ -59,7 +59,10 @@ import { blitH, blitV, drawFlyer, framedThumb, glowSprite, hStrip, makerSprite, 
 import { loadDecoded } from './RaceView';
 import { star } from './raceDraw';
 import { useStageScale } from './stage';
-import { ArtReveal, SHOW_ASSET as ASSET, SHOW_CSS, ShowBeat, type ShowArt } from './jupiterShared';
+import { InkLabel } from '@/components/jupiter/showInk';
+import { BrushUi, InkButton, InkStroke } from '@/components/brushui';
+import { pick as pickStroke } from '@/lib/brushui/sprites';
+import { ArtReveal, FRAME_PIC, SHOW_ASSET as ASSET, SHOW_CSS, ShowBeat, type ShowArt } from './jupiterShared';
 import { JupiterParty } from './JupiterParty';
 import { EmptyState } from './stage/EmptyState';
 
@@ -934,6 +937,9 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
     );
   return createPortal(
     <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#1c1408] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="jupiter-show" data-phase={phase} data-mode={play} data-sec={secChip?.sec}>
+      {/* the kit's ink for Jupiter inside the show's own root (body > [data-testid=jupiter-show] stays the portal's child:
+          the race cover hides every other child of body) */}
+      <BrushUi planet="jupiter" className="contents">
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
 
       {/* top bar */}
@@ -951,18 +957,18 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
 
       {phase === 'play' && hint && !reveal && (
         <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full bg-black/55 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">
+          <InkLabel h={36} size="clamp(12px,3.4vw,16px)" seed="journey-hint">
             {hoverMouse() ? '← ↑ → ↓ で飛んで、網で蝶をつかまえよう' : 'ドラッグで飛んで、網で蝶をつかまえよう'}
-          </span>
+          </InkLabel>
         </div>
       )}
 
       {/* the stretch's name, for a moment when the journey moves on */}
       {phase === 'play' && secChip && !reveal && (
         <div key={secChip.k} className="jsSec pointer-events-none absolute left-0 right-0 text-center" style={{ top: '34%', zIndex: 4, zoom: ov }} data-testid="show-sec">
-          <span className="inline-block rounded-full px-6 py-2 text-[clamp(20px,6vw,34px)] font-black tracking-[0.14em]" style={{ fontFamily: MAGIC_SERIF, color: col, background: 'rgba(30,18,4,.55)', textShadow: '0 2px 10px rgba(0,0,0,.6)' }}>
-            {SECTION_LABEL[secChip.sec]}
-          </span>
+          <InkLabel h={58} size="clamp(20px,6vw,34px)" font={MAGIC_SERIF} color={col} seed={`sec-${secChip.sec}`}>
+            <span className="tracking-[0.14em]">{SECTION_LABEL[secChip.sec]}</span>
+          </InkLabel>
         </div>
       )}
 
@@ -984,15 +990,15 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
                   role="radio"
                   aria-checked={play === m.id}
                   onClick={() => setPlay(m.id)}
-                  className="min-h-[104px] rounded-2xl border p-3 text-left"
-                  style={{ borderColor: play === m.id ? col : 'rgba(255,255,255,.18)', background: play === m.id ? tint(col, 0.22) : 'rgba(255,255,255,.05)' }}
+                  className="relative min-h-[104px] p-3 text-left"
                   data-testid={`show-mode-${m.id}`}
                 >
-                  <div className="text-base font-black" style={{ color: play === m.id ? col : '#fff' }}>
+                  <InkStroke sprite={pickStroke('slab', `mode-${m.id}`)} h={104} colour={play === m.id ? tint(col, 0.5) : '#2b1d0c'} opacity={play === m.id ? 0.95 : 0.8} style={{ inset: 0, width: '100%', height: '100%', marginTop: 0 }} />
+                  <div className="relative text-base font-black" style={{ color: '#fff6e0' }}>
                     {m.label}
                   </div>
-                  <div className="text-[11px] font-bold text-white/60">{m.sub}</div>
-                  <div className="mt-1 text-[12px] leading-snug text-white/75">{m.blurb}</div>
+                  <div className="relative text-[11px] font-bold text-white/70">{m.sub}</div>
+                  <div className="relative mt-1 text-[12px] leading-snug text-white/85">{m.blurb}</div>
                 </button>
               ))}
             </div>
@@ -1005,26 +1011,26 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
                   role="radio"
                   aria-checked={beatId === b.id}
                   onClick={() => setBeatId(b.id)}
-                  className="min-h-[72px] rounded-2xl border p-2 text-left"
-                  style={{ borderColor: beatId === b.id ? b.colour : 'rgba(255,255,255,.18)', background: beatId === b.id ? tint(b.colour, 0.22) : 'rgba(255,255,255,.05)' }}
+                  className="relative min-h-[72px] p-2 text-left"
                   data-testid={`show-beat-${b.id}`}
                 >
-                  <div className="text-sm font-black" style={{ color: beatId === b.id ? b.colour : '#fff' }}>
+                  <InkStroke sprite={pickStroke('slab', `beat-${b.id}`)} h={72} colour={beatId === b.id ? tint(b.colour, 0.5) : '#2b1d0c'} opacity={beatId === b.id ? 0.95 : 0.8} style={{ inset: 0, width: '100%', height: '100%', marginTop: 0 }} />
+                  <div className="relative text-sm font-black" style={{ color: '#fff6e0' }}>
                     {b.label}
                   </div>
-                  <div className="mt-0.5 text-[11px] leading-snug text-white/70">{b.blurb}</div>
-                  <div className="mt-0.5 text-[10px] text-white/45">{b.mode.beat.bpm} BPM</div>
+                  <div className="relative mt-0.5 text-[11px] leading-snug text-white/80">{b.blurb}</div>
+                  <div className="relative mt-0.5 text-[10px] text-white/60">{b.mode.beat.bpm} BPM</div>
                 </button>
               ))}
             </div>
-            <button type="button" onClick={() => void start()} disabled={!arts.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40" style={{ background: col, color: '#2a1a04' }} data-testid="show-go">
+            <InkButton onClick={() => void start()} disabled={!arts.length} className="mt-2" size="lg" data-testid="show-go" sound="confirm">
               スタート
-            </button>
+            </InkButton>
             {!arts.length && <EmptyState planet="jupiter" compact />}
             {play === 'journey' && isDeviceOrientation() && !hoverMouse() && (
-              <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt">
+              <InkButton variant="secondary" onClick={() => void askTilt()} size="sm" data-testid="show-tilt">
                 {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-              </button>
+              </InkButton>
             )}
           </div>
         </div>
@@ -1035,27 +1041,33 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
       {phase === 'end' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-6 text-center" style={{ zIndex: 6 }} data-testid="show-end">
           <div style={{ zoom: ov }} className="flex w-full max-w-[560px] flex-col items-center gap-3">
-            <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: col }}>
+            <InkLabel h={64} size="clamp(20px,5.6vw,34px)" font={MAGIC_SERIF} color={col} seed="journey-end">
               ぜんぶ見たよ！
-            </div>
+            </InkLabel>
             <div className="flex flex-wrap justify-center gap-2" data-testid="show-recap">
               {seen.map((a, i) => {
                 const it = arts[a];
                 const src = it ? galleryPic('jupiter', it.work) : null;
-                return src ? <img key={i} src={src} alt={it ? artTitleOf(it.work) : ''} className="h-14 w-14 rounded-lg border-2 object-cover" style={{ borderColor: '#d9a43a' }} /> : null;
+                return src ? (
+                  <span key={i} className="relative inline-block h-16 w-16">
+                    <img src={src} alt={it ? artTitleOf(it.work) : ''} className="absolute left-[18%] top-[18%] h-[62%] w-[64%] object-cover" />
+                    <img src={FRAME_PIC} alt="" className="absolute inset-0 h-full w-full object-contain" />
+                  </span>
+                ) : null;
               })}
             </div>
-            <button type="button" onClick={again} className="mt-1 min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: col, color: '#2a1a04' }} data-testid="show-again">
+            <InkButton onClick={again} className="mt-2" data-testid="show-again" sound="confirm">
               もう一回
-            </button>
-            <button type="button" onClick={leave} className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75">
+            </InkButton>
+            <InkButton variant="quiet" onClick={leave} sound="cancel">
               もどる
-            </button>
+            </InkButton>
           </div>
         </div>
       )}
       <style>{SHOW_CSS + SEC_CSS}</style>
       {jump.node}
+      </BrushUi>
     </div>,
     document.body,
   );

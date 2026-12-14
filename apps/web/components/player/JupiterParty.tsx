@@ -14,9 +14,12 @@ import { playSample } from '@/lib/planetTemplate/sfx';
 import { buzz } from '@/lib/player/haptics';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
-import { ArtReveal, SHOW_ASSET, ShowBeat, Sunglasses, type ShowArt } from './jupiterShared';
+import { ArtReveal, FRAME_PIC, SHOW_ASSET, ShowBeat, Sunglasses, type ShowArt } from './jupiterShared';
 import { loadDecoded } from './RaceView';
 import { useStageScale } from './stage';
+import { InkLabel, PaintedBeam, confettiSprites, useBrushAtlas } from '@/components/jupiter/showInk';
+import { BrushUi, InkButton } from '@/components/brushui';
+import { PARTY_CONFETTI } from '@/lib/player/jupiter/ink';
 
 /**
  * Jupiter ショータイム 「パーティー」 (client 2026-12-07 after R55: 「見て楽しむモード…自分は森の豪華な椅子に座っていて、
@@ -30,7 +33,9 @@ import { useStageScale } from './stage';
  */
 
 const PIC = { party: `${SHOW_ASSET}/party.webp`, throne: `${SHOW_ASSET}/throne.webp` };
-const CONFETTI = ['#ffd36b', '#ff7eb6', '#7fe3ff', '#b9ff7a', '#ffffff', '#ff9f43'];
+// client 2026-12-14 (木星を本番レベルに): painted bits in the forest's colours (no neon rectangles); the beams' inks
+const CONFETTI = PARTY_CONFETTI;
+const BEAM_INKS = ['#e98aa8', 'beat', '#fff0cc', '#8fbf55'] as const;
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 type Stage = 'run' | 'flip' | 'reveal';
@@ -52,6 +57,8 @@ interface Bit {
   vr: number;
   w: number;
   c: string;
+  /** which painted bit (an index into the tinted sprites; -1 while the atlas loads) */
+  s: number;
   life: number;
 }
 
@@ -71,6 +78,11 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
   const lights = useRef<HTMLDivElement | null>(null);
   const confetti = useRef<HTMLCanvasElement | null>(null);
   const t0 = useRef(0);
+  const atlas = useBrushAtlas();
+  const bitSprites = useRef<HTMLCanvasElement[]>([]);
+  useEffect(() => {
+    if (atlas) bitSprites.current = confettiSprites(atlas, CONFETTI);
+  }, [atlas]);
 
   useEffect(() => {
     const f = () => setWide(window.innerWidth > window.innerHeight * 1.15);
@@ -148,7 +160,7 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
       for (let k = 0; k < n; k++) {
         const a = up ? -Math.PI / 2 + (rnd() - 0.5) * 1.6 : rnd() * Math.PI * 2;
         const s = (up ? 420 : 160) + rnd() * 320;
-        bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rnd() * 6, vr: (rnd() - 0.5) * 14, w: 5 + rnd() * 6, c: CONFETTI[Math.floor(rnd() * CONFETTI.length)], life: 2.4 + rnd() * 1.2 });
+        bits.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: rnd() * 6, vr: (rnd() - 0.5) * 14, w: 5 + rnd() * 6, c: CONFETTI[Math.floor(rnd() * CONFETTI.length)], s: Math.floor(rnd() * 1e6), life: 2.4 + rnd() * 1.2 });
       }
       if (bits.length > 260) bits.splice(0, bits.length - 260);
     };
@@ -271,10 +283,19 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
           b.r += b.vr * dt;
           if (b.life <= 0) continue;
           ctx.globalAlpha = Math.min(1, b.life);
-          ctx.fillStyle = b.c;
           const w = b.w * dpr;
-          ctx.setTransform(Math.cos(b.r), Math.sin(b.r) * 0.5, -Math.sin(b.r), Math.cos(b.r), b.x, b.y);
-          ctx.fillRect(-w / 2, -w * 0.3, w, w * 0.6 * Math.abs(Math.cos(b.r * 1.7)) + 1);
+          const sp = bitSprites.current;
+          if (sp.length) {
+            // a painted bit (glitter, a mote, a leaf), turning as it flutters; its flutter is a turn, never a squash
+            const img = sp[b.s % sp.length];
+            const k = (w * 2.2) / Math.max(img.width, img.height);
+            ctx.setTransform(Math.cos(b.r) * k, Math.sin(b.r) * k, -Math.sin(b.r) * k, Math.cos(b.r) * k, b.x, b.y);
+            ctx.drawImage(img, -img.width / 2, -img.height / 2);
+          } else {
+            ctx.fillStyle = b.c;
+            ctx.setTransform(Math.cos(b.r), Math.sin(b.r) * 0.5, -Math.sin(b.r), Math.cos(b.r), b.x, b.y);
+            ctx.fillRect(-w / 2, -w * 0.3, w, w * 0.6 * Math.abs(Math.cos(b.r * 1.7)) + 1);
+          }
         }
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.globalAlpha = 1;
@@ -312,6 +333,7 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
   const runnerStyle: CSSProperties = { transform: view?.stage === 'run' ? `translate3d(${view.from === 'l' ? -70 : 70}vw,0,0)` : undefined };
 
   return (
+    <BrushUi planet="jupiter" className="contents">
     <div className="fixed inset-0 z-[1002] overflow-hidden text-white select-none" style={{ fontFamily: MAGIC_ROUND, background: '#160d1e' }} data-testid="party">
       {/* the party clearing at dusk (painted; a gradient while it loads or if it is missing) */}
       <div
@@ -323,10 +345,10 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
       />
       {/* party lights on the beat */}
       <div ref={lights} className="jpLights absolute inset-0" style={{ ['--c' as string]: col } as CSSProperties} aria-hidden>
-        <i />
-        <i />
-        <i />
-        <i />
+        {/* client 2026-12-14: painted strokes of light (gold, rose, cream, leaf), not gradient beams */}
+        {BEAM_INKS.map((c, k) => (
+          <PaintedBeam key={k} colour={c === 'beat' ? col : c} seed={11 + k} />
+        ))}
       </div>
 
       {/* the throne and you on it, in sunglasses */}
@@ -351,6 +373,7 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
             <div className="jpBackFace" />
             <div className="jpFrontFace">
               <img src={galleryPic('jupiter', a.work)!} alt={artTitleOf(a.work)} draggable={false} />
+              <img src={FRAME_PIC} alt="" draggable={false} className="jpGold" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
             </div>
           </div>
         </div>
@@ -369,9 +392,9 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
         </ShowTitle>
         <div className="flex items-center gap-2">
           {phase === 'play' && (
-            <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="show-count">
+            <InkLabel h={30} size="13px" testId="show-count" seed="party-count">
               {seen}/{arts.length}
-            </div>
+            </InkLabel>
           )}
           <SfxVolumeButton />
         </div>
@@ -383,32 +406,33 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
       {phase === 'end' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/45 px-6 text-center" style={{ zIndex: 8 }} data-testid="show-end">
           <div style={{ zoom: ov }} className="flex w-full max-w-[560px] flex-col items-center gap-3">
-            <div className="text-[clamp(20px,5.6vw,34px)] font-black tracking-[0.18em]" style={{ fontFamily: MAGIC_SERIF, color: col }}>
+            <InkLabel h={64} size="clamp(20px,5.6vw,34px)" font={MAGIC_SERIF} color={col} seed="party-end">
               パーティーおしまい！
-            </div>
-            <button type="button" onClick={again} className="mt-1 min-h-[48px] w-full max-w-[320px] rounded-full font-bold" style={{ background: col, color: '#2a1a04' }} data-testid="show-again">
+            </InkLabel>
+            <InkButton onClick={again} className="mt-2" data-testid="show-again" sound="confirm">
               もう一回
-            </button>
-            <button type="button" onClick={leave} className="min-h-[44px] w-full max-w-[320px] rounded-full font-bold text-white/75">
+            </InkButton>
+            <InkButton variant="quiet" onClick={leave} sound="cancel">
               もどる
-            </button>
+            </InkButton>
           </div>
         </div>
       )}
       <style>{PARTY_CSS}</style>
     </div>
+    </BrushUi>
   );
 }
 
 const PARTY_CSS = `
-.jpLights{pointer-events:none;mix-blend-mode:screen}
-.jpLights[data-lite="1"]{mix-blend-mode:normal;opacity:.55}
-.jpLights i{position:absolute;top:-20vh;width:46vmax;height:120vh;transform-origin:50% 0;opacity:.18;will-change:opacity;
- background:linear-gradient(to bottom,var(--c),transparent 85%);-webkit-mask:linear-gradient(to right,transparent,#000 45%,#000 55%,transparent);mask:linear-gradient(to right,transparent,#000 45%,#000 55%,transparent)}
-.jpLights i:nth-child(1){left:-12vmax;transform:rotate(-28deg);background:linear-gradient(to bottom,#ff7eb6,transparent 85%)}
-.jpLights i:nth-child(2){left:18%;transform:rotate(-10deg)}
-.jpLights i:nth-child(3){right:18%;transform:rotate(10deg);background:linear-gradient(to bottom,#7fe3ff,transparent 85%)}
-.jpLights i:nth-child(4){right:-12vmax;transform:rotate(28deg);background:linear-gradient(to bottom,#b9ff7a,transparent 85%)}
+.jpLights{pointer-events:none}
+.jpLights[data-lite="1"]{opacity:.7}
+.jpLights i{position:absolute;top:-6vh;width:30vmax;height:96vh;transform-origin:50% 0;opacity:.18;will-change:opacity;
+ -webkit-mask:linear-gradient(to bottom,#000 35%,transparent 92%);mask:linear-gradient(to bottom,#000 35%,transparent 92%)}
+.jpLights i:nth-child(1){left:-6vmax;transform:rotate(-24deg)}
+.jpLights i:nth-child(2){left:22%;transform:rotate(-8deg)}
+.jpLights i:nth-child(3){right:22%;transform:rotate(8deg)}
+.jpLights i:nth-child(4){right:-6vmax;transform:rotate(24deg)}
 .jpThrone{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 16vh);width:min(74vw,42vh,440px);aspect-ratio:1;transform:translateX(-50%);z-index:2}
 .jpThrone.jpWide{left:30%;bottom:calc(env(safe-area-inset-bottom) + 2vh);width:min(40vw,62vh,520px)}
 .jpSeat{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -423,9 +447,9 @@ const PARTY_CSS = `
 .jpNoFace{width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#d9a43a;color:#2a1a04;font-size:3rem;font-weight:900}
 .jpCard{position:absolute;left:50%;top:52%;width:44%;aspect-ratio:1;margin-left:-22%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.3,1.5,.5,1);transform:perspective(900px) rotateY(180deg)}
 .jpCard.jpTurn{transform:perspective(900px) rotateY(0deg) scale(1.12)}
-.jpBackFace,.jpFrontFace{position:absolute;inset:0;border-radius:6px;-webkit-backface-visibility:hidden;backface-visibility:hidden;border:6px solid #d9a43a;box-shadow:0 6px 16px rgba(0,0,0,.45)}
-.jpBackFace{transform:rotateY(180deg);border:0;border-radius:0;box-shadow:none;background:url(${SHOW_ASSET}/gift.webp) 50% 60%/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45)) drop-shadow(0 0 18px rgba(255,214,120,.45))}
-.jpFrontFace{background:#20140a}
-.jpFrontFace img{width:100%;height:100%;object-fit:contain}
+.jpBackFace,.jpFrontFace{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.jpBackFace{transform:rotateY(180deg);border:0;border-radius:0;box-shadow:none;background:url(${SHOW_ASSET}/gift.webp) 50% 60%/contain no-repeat;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.jpFrontFace > img:first-child{position:absolute;left:18%;top:18%;width:65%;height:60%;object-fit:contain;background:#20140a;border-radius:3px}
+.jpGold{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 @media (prefers-reduced-motion: reduce){.jpCard{transition:none}}
 `;

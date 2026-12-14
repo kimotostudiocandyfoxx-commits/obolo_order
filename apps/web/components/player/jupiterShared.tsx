@@ -11,6 +11,7 @@ import type { Shades } from '@/lib/player/jupiter/shades';
 import { artTitleOf } from '@/lib/planetTemplate/jupiter';
 import type { FigureWings, HomeWork } from '@obolo/shared';
 import { AnimeCutIn } from './stage';
+import { LeafBurst, SHOW_INK_CSS } from '@/components/jupiter/showInk';
 
 /** shared by Jupiter's 森の旅 (JupiterShow) and パーティー (JupiterParty) */
 
@@ -161,7 +162,8 @@ export function ArtReveal({
   if (!pic) return null;
   return (
     <div key={k} className={`${out ? 'jsReveal jsOut' : 'jsReveal'}${wide ? ' jsWide' : ''}`} style={{ zIndex: 4 }} data-testid="show-reveal">
-      <div className="jsRays" style={{ ['--c' as string]: colour } as CSSProperties} aria-hidden />
+      {/* client 2026-12-14: painted rays and drifting leaves (the forest's ink) in place of the conic sunburst */}
+      <LeafBurst colour={colour} seed={k + 3} />
       <div className="jsFrame" style={frameStyle}>
         <img className="jsArt" src={pic} alt={artTitleOf(art.work)} draggable={false} />
         <img className="jsGold" src={FRAME_PIC} alt="" draggable={false} onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
@@ -188,11 +190,6 @@ body[data-race-cover] > *:not([data-testid=race]):not([data-testid=jupiter-show]
 .jsReveal.jsOut{animation:jsAway .36s ease-in both}
 @keyframes jsFade{from{opacity:0}to{opacity:1}}
 @keyframes jsAway{to{opacity:0}}
-.jsRays{position:absolute;left:50%;top:42%;width:170vmax;height:170vmax;margin:-85vmax 0 0 -85vmax;border-radius:50%;
- background:repeating-conic-gradient(from 0deg,rgba(255,236,170,.34) 0deg 6deg,rgba(255,236,170,0) 6deg 18deg);
- -webkit-mask:radial-gradient(circle,#000 0%,#000 18%,transparent 60%);mask:radial-gradient(circle,#000 0%,#000 18%,transparent 60%);
- animation:jsSpin 14s linear infinite}
-@keyframes jsSpin{to{transform:rotate(360deg)}}
 .jsFrame{position:relative;width:min(74vw,52vh,520px);aspect-ratio:1;margin-top:-14vh;animation:jsBurst .5s cubic-bezier(.2,1.4,.35,1) both}
 @keyframes jsBurst{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
 .jsArt{position:absolute;left:18%;top:18%;width:65%;height:60%;object-fit:contain;background:#20140a;border-radius:4px}
@@ -200,6 +197,7 @@ body[data-race-cover] > *:not([data-testid=race]):not([data-testid=jupiter-show]
 /* sideways: the frame on the right, the cut-in band on the left */
 .jsWide{justify-content:flex-end}
 .jsWide .jsFrame{width:min(72vh,42vw,600px);margin:0 6vw 0 0}
-.jsWide .jsRays{left:72%}
-@media (prefers-reduced-motion: reduce){.jsRays{animation:none}.jsFrame{animation:jsFade .2s both}}
+.jsWide .jiBurst{left:72%}
+@media (prefers-reduced-motion: reduce){.jsFrame{animation:jsFade .2s both}}
+${SHOW_INK_CSS}
 `;
