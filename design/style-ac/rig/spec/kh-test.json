@@ -1,0 +1,36 @@
+{
+ "id": "kh-test", "height": 1450,
+ "views": {
+  "front": {
+   "src": "apps/api/assets/persona7/kh/stand.jpg", "alpha": "apps/api/assets/persona7/kh/stand.alpha.png",
+   "scale": 0.5, "ground": 1480, "cx": 512,
+   "bones": [
+    {"id":"root","x":512,"y":1480},
+    {"id":"body","parent":"root","x":512,"y":900,"tx":512,"ty":1400},
+    {"id":"chest","parent":"body","x":512,"y":520,"tx":512,"ty":300},
+    {"id":"head","parent":"chest","x":490,"y":250,"tx":485,"ty":60},
+    {"id":"arm_r","parent":"chest","x":380,"y":310,"tx":300,"ty":560},
+    {"id":"fore_r","parent":"arm_r","x":300,"y":560,"tx":220,"ty":460},
+    {"id":"hand_r","parent":"fore_r","x":240,"y":450,"tx":170,"ty":450},
+    {"id":"arm_l","parent":"chest","x":610,"y":320,"tx":700,"ty":620},
+    {"id":"fore_l","parent":"arm_l","x":700,"y":620,"tx":740,"ty":720},
+    {"id":"hand_l","parent":"fore_l","x":715,"y":735,"tx":715,"ty":810}
+   ],
+   "parts": [
+    {"id":"robe","z":1,"grid":[6,12],"bones":["body","chest"],"breathe":420,"sway":{"amp":7,"from":"top","speed":0.8},
+     "poly":[[300,250],[720,250],[760,700],[900,1150],[920,1330],[640,1420],[640,1530],[380,1530],[330,1430],[60,1330],[80,1100],[250,700]],
+     "under":[[330,250],[700,250],[740,700],[290,700]], "behind":["sleeve_r","sleeve_l","hood"]},
+    {"id":"sleeve_r","z":3,"grid":[5,6],"bones":["arm_r","fore_r"],"sway":{"amp":3,"from":"top","phase":1},
+     "poly":[[395,280],[330,300],[260,420],[185,470],[190,700],[330,710],[365,560],[400,420]]},
+    {"id":"hand_r","z":4,"grid":[2,2],"bones":["hand_r"],"poly":[[150,410],[285,410],[285,500],[150,500]]},
+    {"id":"sleeve_l","z":3,"grid":[4,6],"bones":["arm_l","fore_l"],"sway":{"amp":3,"from":"top","phase":2},
+     "poly":[[600,290],[650,300],[720,520],[770,700],[740,760],[660,770],[610,500]]},
+    {"id":"hand_l","z":4,"grid":[2,2],"bones":["hand_l"],"poly":[[675,700],[745,700],[745,830],[675,830]]},
+    {"id":"hood","z":5,"grid":[3,4],"bones":["head"],"poly":[[470,20],[560,30],[610,140],[620,270],[560,300],[420,300],[345,250],[360,120]]},
+    {"id":"face","z":6,"grid":[2,2],"bones":["head"],"face":true,"poly":[[440,95],[540,95],[545,225],[440,225]]}
+   ],
+   "face": {"eyes":[[479,133],[518,140]],"eyeW":22,"mouth":[491,178],"mouthW":24,"skin":[232,196,176],"bone":"head"},
+   "hem": [{"bone":"body","pts":[[110,1300],[250,1360],[420,1400],[600,1410],[780,1360],[880,1290]]}]
+  }
+ }
+}
