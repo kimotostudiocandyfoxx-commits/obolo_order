@@ -1,0 +1,203 @@
+{
+ "note": "依頼主 2026-12-14：口と目の当てはめのストレステスト用の見本の人（実在しない人、FLUX.2 klein、写真風）16人。既存の8人と合わせて24人。",
+ "dir": "../../../design/style-ac/rig/m43/art",
+ "always": "",
+ "maxYen": 20,
+ "expectYen": 1,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "people/s01",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a smiling teenage boy (16) with a WIDE open-mouthed grin showing upper teeth, East Asian, short black hair. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s02",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young woman (19) with a very small narrow mouth and a calm closed-lip expression, light skin, red hair. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s03",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young man (20) with a full dark beard and moustache, South Asian, brown skin. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s04",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a teenage girl (15) smiling with metal braces visible on her teeth, Latina, dark wavy hair. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s05",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young man (18) with thick black-rimmed glasses, light skin, blond hair. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s06",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young woman (20) with very dark skin, natural afro hair, neutral expression. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s07",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a teenage boy (17) with very pale skin and many freckles, ginger hair, slight smile. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s08",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young woman (19) caught mid-sentence, mouth half open talking, Middle Eastern, dark hair. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s09",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a teenage girl (16) with her head clearly TILTED to one side, laughing, Southeast Asian. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s10",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young man (20) with a thin moustache only, Black, short hair, serious. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s11",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young woman (18) wearing round sunglasses that hide her eyes, light brown skin. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s12",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a teenage boy (15) who looks young for his age, round chubby face, East Asian. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s13",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young woman (20) with a long narrow face and full lips, Black, braids. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s14",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young man (19) with noticeably asymmetric features (one eye a bit smaller, a small scar on the eyebrow), white. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s15",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young woman (19) with a broad big smile with dimples, Pacific Islander. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  },
+  {
+   "id": "people/s16",
+   "model": "runware:400@4",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "prompt": "Photorealistic head-and-shoulders portrait photo of a young man (20) with a goatee and a nose ring, Latino, slight smirk. Plain light grey studio background, soft even light, looking at the camera, sharp focus on the face, natural skin texture. A fictional person, not a celebrity."
+  }
+ ]
+}
