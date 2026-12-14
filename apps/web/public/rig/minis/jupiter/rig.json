@@ -1,0 +1,191 @@
+{
+ "id": "jupiter",
+ "kind": "butterfly",
+ "w": 640,
+ "h": 562,
+ "height": 491.0,
+ "ground": 542.0,
+ "cx": 320.0,
+ "bones": [
+  {
+   "id": "root",
+   "x": 320.0,
+   "y": 542.0
+  },
+  {
+   "id": "body",
+   "parent": "root",
+   "x": 320.0,
+   "y": 390.0,
+   "tx": 320.0,
+   "ty": 260.0
+  },
+  {
+   "id": "head",
+   "parent": "body",
+   "x": 320.0,
+   "y": 260.0,
+   "tx": 320.0,
+   "ty": 100.0
+  },
+  {
+   "id": "arm_r",
+   "parent": "body",
+   "x": 245.0,
+   "y": 290.0,
+   "tx": 205.0,
+   "ty": 410.0
+  },
+  {
+   "id": "arm_l",
+   "parent": "body",
+   "x": 395.0,
+   "y": 290.0,
+   "tx": 435.0,
+   "ty": 410.0
+  },
+  {
+   "id": "wing_r",
+   "parent": "body",
+   "x": 314.0,
+   "y": 267.5
+  },
+  {
+   "id": "wing_l",
+   "parent": "body",
+   "x": 326.0,
+   "y": 267.5
+  }
+ ],
+ "parts": [
+  {
+   "id": "torso",
+   "src": "torso.webp",
+   "x": 199.5,
+   "y": 228,
+   "w": 244,
+   "h": 318,
+   "z": 2,
+   "bones": [
+    "body"
+   ],
+   "grid": [
+    6,
+    8
+   ],
+   "paint": "robe",
+   "sway": {
+    "amp": 3,
+    "from": "top",
+    "speed": 0.8
+   },
+   "breathe": 280.0
+  },
+  {
+   "id": "arm_r",
+   "src": "arm_r.webp",
+   "x": 188.5,
+   "y": 284,
+   "w": 72,
+   "h": 123,
+   "z": 3,
+   "bones": [
+    "arm_r"
+   ],
+   "grid": [
+    3,
+    5
+   ],
+   "paint": "robe"
+  },
+  {
+   "id": "arm_l",
+   "src": "arm_l.webp",
+   "x": 381.5,
+   "y": 281,
+   "w": 70,
+   "h": 125,
+   "z": 3,
+   "bones": [
+    "arm_l"
+   ],
+   "grid": [
+    3,
+    5
+   ],
+   "paint": "robe"
+  },
+  {
+   "id": "head",
+   "src": "head.webp",
+   "x": 192.5,
+   "y": 47,
+   "w": 254,
+   "h": 228,
+   "z": 6,
+   "bones": [
+    "head"
+   ],
+   "grid": [
+    4,
+    4
+   ],
+   "paint": "robe"
+  },
+  {
+   "id": "wing_r",
+   "src": "wing_r.webp",
+   "x": 95.0,
+   "y": 62.8,
+   "w": 228,
+   "h": 411,
+   "z": 1,
+   "bones": [
+    "wing_r"
+   ],
+   "grid": [
+    4,
+    4
+   ]
+  },
+  {
+   "id": "wing_l",
+   "src": "wing_l.webp",
+   "x": 317.0,
+   "y": 61.8,
+   "w": 227,
+   "h": 413,
+   "z": 1,
+   "bones": [
+    "wing_l"
+   ],
+   "grid": [
+    4,
+    4
+   ]
+  }
+ ],
+ "face": {
+  "x": 319.3,
+  "y": 176.4,
+  "rx": 78.9,
+  "ry": 54.5,
+  "bone": "head",
+  "z": 6.5
+ },
+ "ears": {
+  "l": [
+   261.0,
+   102.2
+  ],
+  "r": [
+   379.0,
+   110.7
+  ],
+  "size": 92,
+  "z": 5.5,
+  "tiltL": -0.28,
+  "tiltR": 0.28,
+  "bone": "head"
+ }
+}

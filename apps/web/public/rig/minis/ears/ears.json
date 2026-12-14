@@ -1,0 +1,67 @@
+{
+ "fox": {
+  "l": {
+   "src": "fox-l.webp",
+   "w": 108,
+   "h": 189
+  },
+  "r": {
+   "src": "fox-r.webp",
+   "w": 110,
+   "h": 188
+  },
+  "ref": 189
+ },
+ "cat": {
+  "l": {
+   "src": "cat-l.webp",
+   "w": 102,
+   "h": 111
+  },
+  "r": {
+   "src": "cat-r.webp",
+   "w": 97,
+   "h": 111
+  },
+  "ref": 189
+ },
+ "rabbit": {
+  "l": {
+   "src": "rabbit-l.webp",
+   "w": 89,
+   "h": 237
+  },
+  "r": {
+   "src": "rabbit-r.webp",
+   "w": 90,
+   "h": 235
+  },
+  "ref": 189
+ },
+ "bear": {
+  "l": {
+   "src": "bear-l.webp",
+   "w": 101,
+   "h": 90
+  },
+  "r": {
+   "src": "bear-r.webp",
+   "w": 103,
+   "h": 88
+  },
+  "ref": 189
+ },
+ "hamster": {
+  "l": {
+   "src": "hamster-l.webp",
+   "w": 73,
+   "h": 58
+  },
+  "r": {
+   "src": "hamster-r.webp",
+   "w": 73,
+   "h": 58
+  },
+  "ref": 189
+ }
+}
