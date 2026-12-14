@@ -83,6 +83,8 @@ export interface Figure {
   from?: { view: string; t0: number; dir: 1 | -1 };
   /** the ink strokes at the cloth tips */
   ink?: boolean;
+  /** head size in code (1 = as painted): a cuter, bigger head for free */
+  head?: number;
 }
 
 export interface InkSprite {
@@ -225,6 +227,10 @@ export class RigRenderer {
   private drawView(gv: GView, f: Figure, t: number, dpr: number, alpha: number) {
     const gl = this.gl;
     const fr = frameAt(f.clip, t, { seed: f.seed, level: f.level, side: f.side });
+    if (f.head && f.head !== 1) {
+      const h = fr.pose.head ?? {};
+      fr.pose.head = { ...h, sx: (h.sx ?? 1) * f.head, sy: (h.sy ?? 1) * f.head };
+    }
     const world = solve(gv.view.bones, fr.pose);
     const place = this.place(gv.view, f, dpr);
     gl.useProgram(this.prog);

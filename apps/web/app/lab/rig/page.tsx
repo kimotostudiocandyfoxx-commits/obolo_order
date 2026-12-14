@@ -8,6 +8,7 @@
  *   ?n=5|20                       that many figures (the benchmark: fps into window.__rig)
  *   ?face=p1|p2|none              a synthetic person's face in the face window
  *   ?bg=0                         no backdrop
+ *   ?head=1.15                    the head scaled in code (a bigger, cuter head at no cost)
  */
 import { useEffect, useRef, useState } from 'react';
 import { loadBrushAtlas } from '@/lib/brush/atlas';
@@ -44,6 +45,7 @@ function Lab({ q }: { q: URLSearchParams }) {
   const n = Math.max(1, Math.min(40, Number(q.get('n')) || 1));
   const face = q.get('face') || 'p1';
   const bg = q.get('bg') !== '0';
+  const head = Number(q.get('head')) || 1;
   const base = `/rig/${char}`;
   const ref = useRef<HTMLCanvasElement>(null);
   const [def, setDef] = useState<RigDef | null>(null);
@@ -128,7 +130,7 @@ function Lab({ q }: { q: URLSearchParams }) {
         const figs: Figure[] = [];
         if (n === 1) {
           const fh = Math.min(h * 0.72, w * 1.25);
-          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1 });
+          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1, head });
         } else {
           const cols = Math.ceil(Math.sqrt(n * (w / h)));
           const rows = Math.ceil(n / cols);
@@ -136,7 +138,7 @@ function Lab({ q }: { q: URLSearchParams }) {
           for (let i = 0; i < n; i++) {
             const c = i % cols;
             const rr = Math.floor(i / cols);
-            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true });
+            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true, head });
           }
         }
         r.render(figs, s.t, dpr);
@@ -152,7 +154,7 @@ function Lab({ q }: { q: URLSearchParams }) {
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def, base, n, face]);
+  }, [def, base, n, face, head]);
 
   const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point'].includes(v)) : [];
   return (
