@@ -164,14 +164,19 @@ describe.skipIf(!URL)('persona v7 jobs and QA on Postgres', () => {
     expect(r.candidates.map((c) => c.archetype)).toEqual(['kh']);
     expect(got).toHaveLength(1);
     expect(r.fresh).toBe(1);
-    // one head angle for the hood (stand and fly share it), one passing swap after the leak re-roll
+    // one head angle for the hood (stand and fly share it); the standing and the flying pose painted side by side, each
+    // one passing swap after the leak re-roll
     expect(calls.heads - before.heads).toBe(1);
-    expect(calls.swaps - before.swaps).toBe(2);
+    expect(calls.swaps - before.swaps).toBe(4);
+    expect(p7RecordOf((await row()) as Record<string, unknown>)!.fly?.kh).toBeTruthy();
     // 決定 with a mask: laid over from the layer painted once on the body — no face item painted for the member
     expect(p7FaceLayerReady('kh', 'stand', 'oni')).toBe(true);
     const items0 = calls.items;
+    const swaps0 = calls.swaps;
     const w = await svc.wear(sid, 'https://api', { body: 'kh', accent: 'cobalt', face: 'oni', photo: await photo() });
     expect(calls.items).toBe(items0);
+    // the flying pose was ready: 決定 paints nothing at all
+    expect(calls.swaps).toBe(swaps0);
     expect(w.stand.url).toMatch(/^https:\/\/m\//);
     expect(w.fly).not.toBeNull();
     const rec = p7RecordOf((await row()) as Record<string, unknown>)!;

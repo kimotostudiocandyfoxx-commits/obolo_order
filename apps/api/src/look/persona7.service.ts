@@ -49,6 +49,8 @@ type User = { id: string; email: string; onboardingJson: unknown };
 @Injectable()
 export class Persona7Service {
   private readonly log = new Logger('Persona7');
+  /** flying poses being painted (one per member and body at a time: the start look begins it right after the standing one) */
+  private readonly flying = new Map<string, Promise<string | null>>();
   readonly faces: FaceId;
   readonly pipe: P7Pipeline;
   constructor(
@@ -178,6 +180,8 @@ export class Persona7Service {
     if (!heads.size) throw apiError(HttpStatus.BAD_GATEWAY, 'LOOK_STEP_FAILED', 'The heads could not be painted');
     rec = { ...rec, heads: { ...rec.heads, ...Object.fromEntries([...heads].map(([k, v]) => [k, v.url])) }, lines: { ...rec.lines, ...Object.fromEntries([...heads].map(([k, v]) => [k, v.line])) } };
     rec = await this.save(userId, () => rec);
+    // the start look: its flying pose painted at the same time as the standing one, so 決定 does not wait for it
+    const flyAhead = start && assets.length === 1 ? this.fly(userId, origin, rec, assets[0].body, photoImg).catch((e) => (this.log.warn(`p7 fly ahead of ${userId}: ${String(e).slice(0, 200)}`), null)) : null;
     const candidates: LookGachaCandidate[] = [];
     let fresh = 0;
     await Promise.all(
@@ -207,6 +211,8 @@ export class Persona7Service {
       }),
     );
     candidates.sort((a, b) => (a.place ?? 0) - (b.place ?? 0));
+    // the start look's flying pose, painted side by side with the standing one (the standing one is already on the screen)
+    if (flyAhead) await flyAhead;
     return { candidates, set, fresh };
   }
 
@@ -216,8 +222,17 @@ export class Persona7Service {
   }
 
   /** the flying composite of a body: painted (the swap on the flying body) when there is a photo, else the standing head moved over */
-  private async fly(userId: string, origin: string, rec: P7Record, body: string, photoImg: GeneratedImage | null): Promise<string | null> {
-    if (rec.fly?.[body]) return rec.fly[body];
+  private fly(userId: string, origin: string, rec: P7Record, body: string, photoImg: GeneratedImage | null): Promise<string | null> {
+    if (rec.fly?.[body]) return Promise.resolve(rec.fly[body]);
+    const key = `${userId}|${body}`;
+    let p = this.flying.get(key);
+    if (!p) {
+      p = this.flyPaint(userId, origin, rec, body, photoImg).finally(() => this.flying.delete(key));
+      this.flying.set(key, p);
+    }
+    return p;
+  }
+  private async flyPaint(userId: string, origin: string, rec: P7Record, body: string, photoImg: GeneratedImage | null): Promise<string | null> {
     if (!this.ready(body, 'fly')) return null;
     const asset = await this.asset(body, 'fly');
     let photo: Photo | null = null;

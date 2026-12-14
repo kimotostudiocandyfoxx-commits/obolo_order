@@ -63,12 +63,15 @@ def robe(pose):
     meta = json.load(open(API / f'{pose}.json'))
     fx, fy, fw, fh = meta['face']
     face = np.zeros(alpha.shape, np.uint8)
-    cv2.ellipse(face, (int(fx + fw / 2), int(fy + fh * 0.55)), (int(fw * 0.62), int(fh * 0.72)), 0, 0, 360, 1, -1)
+    cv2.ellipse(face, (int(fx + fw / 2), int(fy + fh * 0.5)), (int(fw * 0.56), int(fh * 0.62)), 0, 0, 360, 1, -1)
     away = face == 0
     sk_lab = np.array(meta['skin'], np.float32)
     sk_h = (np.degrees(np.arctan2(sk_lab[2], sk_lab[1])) + 360) % 360
     # the hands: the prep's skin parts grown over their own skin-coloured neighbours (fingers, a lit palm)
-    near_skin = cv2.dilate((skin > 0).astype(np.uint8), np.ones((31, 31), np.uint8)).astype(bool)
+    # (and the neck and jaw under the face: skin-coloured pixels near it; the robe's red collar is a deeper hue)
+    jaw = face.copy()
+    jaw[: int(fy + fh * 0.6)] = 0
+    near_skin = cv2.dilate(((skin > 0) | (jaw > 0)).astype(np.uint8), np.ones((41, 41), np.uint8)).astype(bool)
     skinny = near_skin & (np.abs(((hue - sk_h + 180) % 360) - 180) < 18) & (L[..., 0] > 30)
     noskin = ~(cv2.dilate(((skin > 0) | skinny).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool))
     warm = (hue < 72) | (hue > 345)
@@ -99,8 +102,8 @@ def robe(pose):
             keep[lb == i] = 1
     keep = keep.astype(bool) & env & ~trim & ~blue
     # the silhouette's soft edge: the warm rim just outside the envelope
-    near = cv2.dilate(keep.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(bool)
-    keep = keep | (near & (alpha > 16) & away & noskin & ~blue & ~trim & warm & (C > 8) & ~cv2.dilate(env.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool) & cv2.dilate(env.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool))
+    band = cv2.dilate(env.astype(np.uint8), np.ones((15, 15), np.uint8)).astype(bool)
+    keep = keep | (band & (alpha > 16) & away & noskin & ~blue & ~trim & warm & (C > 8))
     acc = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.1)
     # 90 %: a breath of the painted red stays under the new colour, so a vivid swatch on this much cloth stays painterly
     acc = (np.clip(acc, 0, 1) * 0.9 * 255).astype(np.uint8)

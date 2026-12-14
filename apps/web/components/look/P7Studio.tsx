@@ -33,8 +33,8 @@ import type { StepLine } from './LookSteps';
 const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif';
 /** the whole making's longest wait */
 const MAKE_MAX_MS = 240_000;
-/** the start look's usual making time (one painted head + one swap): its brush progress fills over this */
-const START_EXPECT_MS = 45_000;
+/** the start look's usual making time (one painted head, then the swap; lab 2026-12-14: 100–110 s): its brush progress fills over this */
+const START_EXPECT_MS = 100_000;
 const LINES = {
   making: '筆が、あなたの姿を描いている……',
   startMaking: '筆が、あなたの顔をフードの中に描いている……',
@@ -376,7 +376,7 @@ export function FaceShape({ f, meta }: { f: P7Face; meta: Meta }) {
 }
 
 /**
- * The start look's making (one painted head + one swap, about 45 s): KIMORIN's hood waits on its place as an
+ * The start look's making (one painted head, then the swap: about 100 s): KIMORIN's hood waits on its place as an
  * underpainting (blurred, muted) that sharpens and warms with the usual time (never quite finished before the picture
  * lands) while brush passes sweep over it, so the wait reads as painting, not loading.
  */
