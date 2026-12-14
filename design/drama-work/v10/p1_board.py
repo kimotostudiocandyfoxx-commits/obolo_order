@@ -2,25 +2,23 @@
 B = []
 def b(img, *lines, d=0.0, note='', **kw): B.append(dict(img=img, lines=list(lines), d=d, note=note, **kw))
 # 0 intro (M-R525): the gatekeeper's narration over balance images -> the NAGARE (a dark glowing river) sweeps one listener away -> the whole city
-#   flows toward the gate -> "and suddenly, the gate opens" -> Souta asleep with his phone.
+#   flows toward the gate -> (no narration) -> Souta asleep with his phone.
 b('black', d=0.5, bgm=('intro', 'start'))
 b('intro2-01-yinyang', ('K','陰と、陽。'), pre=0.6)
 b('intro2-02-sunmoon', ('K','月と、太陽。'))
 b('intro2-03-shadow', ('K','光と……影。'))
-b('intro2-04-dawn', ('K','すべては、釣り合いの上に成り立っている。'))
 b('intro2-05-sing', ('K','作る者がいて、'))
 b('intro2-05b-listen2', ('K','受け取る者がいる。'))
 b('intro2-06-walk', d=1.1)
-b('intro2-07-seep2', ('K','……だが今、人々は「ナガレ」に流されている。'), sfx='whoosh', nagare=9.0)
+b('intro2-07-seep2', ('K','人は、ナガレに流される生き物。'), sfx='whoosh', nagare=9.0)
 b('intro2-08-type2', d=1.2, sfx='drone')
 b('intro2-09-surge2', ('K','流されて生きるか。'), sfx='whoosh')
 b('intro2-10-uturn2', d=1.2)
 b('intro2-10b-crowd', d=1.5)
 b('intro2-11-converge', ('K','ナガレを、作るか。'))
-b('intro2-gate-sinister-empty', ('K','きっかけ。ひらめき。偶然。'), sfx='shine')
-b('s0-08-phone', ('K','何かが、何かを生む。'), sfx='notifs')
-b('intro2-gate-sinister-empty', ('K','――そして、突然、門は開く。'), bgm=('intro', 'stop'), note='寝顔カットはやめ、門をもう一度長めに')
-b('intro2-gate-sinister-empty', d=1.0)
+b('intro2-gate-sinister-empty', ('K','何かの欲望。何かの閃き。何かの偶然。'), sfx='shine')
+b('s0-08-phone', ('K','いつだって、何かによって、何かが生まれる。'), sfx='notifs')
+b('intro2-gate-sinister-empty', d=1.8, bgm=('intro', 'stop'), note='門をもう一度長めに。「門は開く」のナレーションはなし（M-R529）')
 # 1 late + transfer student
 b('s0-09-eyes', d=0.9, sfx='ping'); b('p1-01-wake', ('S','やべぇ！'))
 b('s1-d02-gate', ('SN','俺の名前はソウタ。遅刻は、今月4回目'))
