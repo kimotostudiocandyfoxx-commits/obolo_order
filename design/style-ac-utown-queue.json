@@ -1,0 +1,147 @@
+{
+ "note": "依頼主 2026-12-14：天王星の街を自由に歩いてお店に入る（/lab/uranus-town）。広場の噴水、お店の外観6種、お店の中1種",
+ "dir": "../../../design/style-ac/uranus-town/art",
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 7,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "utown/shop-a",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small two-storey boutique shop front in a floating fashion town in the sky, seen straight from the front at eye level, centred, the whole building visible with margin all around: rose-pink and cream walls with a scalloped striped awning; the shop window shows plain pastel T-shirts and tote bags on hangers (no prints). A wide open arched doorway at the bottom centre (the entrance, warm light inside), a blank cream signboard above the door with NO lettering, flower boxes under the windows. No people, no text, no letters, no logos. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/shop-b",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small two-storey boutique shop front in a floating fashion town in the sky, seen straight from the front at eye level, centred, the whole building visible with margin all around: mint-green walls with white trim and a round turret; the window shows jars of round badges and sheets of plain stickers in pastel colours. A wide open arched doorway at the bottom centre (the entrance, warm light inside), a blank cream signboard above the door with NO lettering, flower boxes under the windows. No people, no text, no letters, no logos. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/shop-c",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small two-storey boutique shop front in a floating fashion town in the sky, seen straight from the front at eye level, centred, the whole building visible with margin all around: lavender walls with a small gold-edged dome; the window shows shelves of plain pastel mugs and teacups. A wide open arched doorway at the bottom centre (the entrance, warm light inside), a blank cream signboard above the door with NO lettering, flower boxes under the windows. No people, no text, no letters, no logos. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/shop-d",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small two-storey boutique shop front in a floating fashion town in the sky, seen straight from the front at eye level, centred, the whole building visible with margin all around: peach walls, a round toy-shop tower with a little striped cone roof; the window shows clear acrylic stands and small toys. A wide open arched doorway at the bottom centre (the entrance, warm light inside), a blank cream signboard above the door with NO lettering, flower boxes under the windows. No people, no text, no letters, no logos. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/shop-e",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small two-storey boutique shop front in a floating fashion town in the sky, seen straight from the front at eye level, centred, the whole building visible with margin all around: pale stone gallery with slim gold columns and a glass roof lantern; the window shows a few empty picture frames on easels. A wide open arched doorway at the bottom centre (the entrance, warm light inside), a blank cream signboard above the door with NO lettering, flower boxes under the windows. No people, no text, no letters, no logos. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/shop-f",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single small two-storey boutique shop front in a floating fashion town in the sky, seen straight from the front at eye level, centred, the whole building visible with margin all around: sky-blue walls with cream timber, a small striped hot-air balloon tied to the roof; the window shows folded pastel scarves and little bags. A wide open arched doorway at the bottom centre (the entrance, warm light inside), a blank cream signboard above the door with NO lettering, flower boxes under the windows. No people, no text, no letters, no logos. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/fountain",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "A single round plaza fountain for a floating sky town, seen from the front at eye level, centred with margin: a tiered cream stone basin with gentle water, a small statue of a pale ringed planet on top, a ring of lavender and pink flower beds around its foot, three small striped balloons tied to it floating above. No people, no text. Transparent background. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  },
+  {
+   "id": "utown/interior",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "The inside of a small cozy boutique shop in a floating sky town, seen from just inside the doorway at eye level, a portrait composition: a back wall with three long EMPTY light-wood shelves (nothing on them at all), on the left an EMPTY clothes rail with a few bare wooden hangers, in the middle front a small EMPTY round display table with a lace cloth, on the right a little wooden counter with a bell and a potted plant, a big arched window at the top showing pastel clouds and a ringed planet, warm golden light, cream walls with soft rose and mint accents, a patterned rug. Everything is empty so goods can be placed later. No people, no text, no letters. Paint in the painterly animated feature-film touch of the reference (the Uranus home painting): visible soft brush strokes, simplified bold shapes, minimal line art, bright pastel palette — cream, rose pink, peach, mint, lavender, sky blue — warm golden sunlight from the upper left, airy cool blue-violet shadows, luminous and cheerful, never dark or muddy.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false
+  }
+ ]
+}
