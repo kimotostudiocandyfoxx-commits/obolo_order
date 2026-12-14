@@ -160,6 +160,10 @@ def main():
         # the body: the armless robe below the neck (a soft cut, overlapped by the head)
         yy = np.arange(H)[:, None].repeat(W, 1)
         body_keep = np.clip((yy - (neck_y - 0.03 * H)) / (0.02 * H), 0, 1)
+        if DOWN:
+            # round 2 (2026-12-14, the grey band at the shoulders): the robe is fully opaque well above where the head's
+            # soft lower edge fades out, so that fade lies over painted collar, never over nothing
+            body_keep = np.clip((yy - (neck_y - 0.09 * H)) / (0.02 * H), 0, 1)
         body = with_alpha(body_src, body_keep)
         bb = bbox(body[..., 3])
         save(body, OUT / vid / 'robe.webp', bb)
@@ -209,7 +213,8 @@ def main():
             # hood down: the head part's box is grown (sides and down to the shoulders) so a member's own longer hair
             # painted later fits in the same box (the renderer swaps a part's picture at the part's box)
             gw, gh = hb[2] - hb[0], hb[3] - hb[1]
-            hb = (max(0, hb[0] - int(gw * 0.3)), max(0, hb[1] - int(gh * 0.05)), min(W, hb[2] + int(gw * 0.3)), min(H, hb[3] + int(gh * 0.6)))
+            # round 2: grown upward too (a member's hair is often fuller than the shared head; its top was cut flat)
+            hb = (max(0, hb[0] - int(gw * 0.3)), max(0, hb[1] - int(gh * 0.22)), min(W, hb[2] + int(gw * 0.3)), min(H, hb[3] + int(gh * 0.6)))
             head[..., 3] = np.where(yy > neck_y + 0.035 * H, 0, head[..., 3])
         save(head, OUT / vid / 'hood.webp', hb)
         parts.append(dict(id='hood', src=f'{vid}/hood.webp', x=hb[0], y=hb[1], w=hb[2] - hb[0], h=hb[3] - hb[1], z=5, grid=[3, 3], bones=['head']))

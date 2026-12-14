@@ -113,6 +113,14 @@ def states_atlas(rgb, g, vbox):
                 eb = nb
             else:
                 mb = nb
+    # round 2 (2026-12-14): every mouth cell covers the SAME area — the union of all states' tight mouth masks — fully,
+    # so the app can lay one shape over another (and fade the next one in) without the painted lips ghosting through,
+    # and nothing outside the mouth ever changes
+    union = np.zeros((H, W), np.float32)
+    for n, s_ in st.items():
+        vis = s_['vis']
+        if vis != facefit.VISEMES['rest']:
+            union = np.maximum(union, facefit.mouth_mask(g, facefit._mouth_target(g, vis), W, H)[..., 0])
     clamp = lambda b: (max(0, int(b[0]) - 3), max(0, int(b[1]) - 3), min(W, int(b[2]) + 3), min(H, int(b[3]) + 3))
     mb, eb = clamp(mb), clamp(eb)
     mw, mh = mb[2] - mb[0], mb[3] - mb[1]
@@ -134,8 +142,11 @@ def states_atlas(rgb, g, vbox):
                 continue
             # alpha: where the state differs from the painted face, feathered (so a crop never shows a hard box)
             # full cover where the state changed anything (a partial alpha greys the dark mouth over the pink lips)
-            a = (d > 6).astype(np.float32)
-            a = cv2.GaussianBlur(cv2.dilate(a, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
+            if key == 'm':
+                a = union[b[1]:b[3], b[0]:b[2]]
+            else:
+                a = (d > 6).astype(np.float32)
+                a = cv2.GaussianBlur(cv2.dilate(a, np.ones((5, 5), np.uint8)), (0, 0), 1.2)
             crop = np.dstack([img[b[1]:b[3], b[0]:b[2]], (np.clip(a, 0, 1) * 255).astype(np.uint8)])
             atlas[cy + oy:cy + oy + crop.shape[0], cx:cx + crop.shape[1]] = crop
             cell[key] = [cx, cy + oy]

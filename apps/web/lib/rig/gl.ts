@@ -339,7 +339,9 @@ export class RigRenderer {
           if (f.speech) {
             const ca = f.speech.a !== 'rest' ? st.cells[`v_${f.speech.a}`]?.m : undefined;
             const cb = f.speech.b !== 'rest' ? st.cells[`v_${f.speech.b}`]?.m : undefined;
-            if (ca) this.drawCell(hm, st.mouth, gv.states, ca, alpha * (1 - f.speech.k));
+            // round 2 (2026-12-14): the first shape fully, the next one faded in over it — a cross-fade of two
+            // half-transparent mouths let the painted closed lips show through between them (a ghost mouth)
+            if (ca) this.drawCell(hm, st.mouth, gv.states, ca, cb ? alpha : alpha * (1 - f.speech.k));
             if (cb) this.drawCell(hm, st.mouth, gv.states, cb, alpha * f.speech.k);
           } else if (f.expr && st.cells[`x_${f.expr}`]?.m) this.drawCell(hm, st.mouth, gv.states, st.cells[`x_${f.expr}`].m!, alpha);
           continue;

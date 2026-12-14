@@ -170,7 +170,7 @@ def _poly(pts):
 
 
 def _soft(mask: Image.Image, r: float) -> Image.Image:
-    return mask.filter(ImageFilter.GaussianBlur(r))
+    return mask.filter(ImageFilter.GaussianBlur(float(np.max(r))))
 
 
 def _mouth_target(g, vis):
@@ -215,6 +215,14 @@ def _warp_lower(rgb, g, t, box):
     d = np.where(~below, -t['up'] * rise, d)
     # sideways: the measured half-width rescaled to the target's, fading out away from the mouth line
     hw = np.linalg.norm(np.array(g['corners'][1]) - np.array(g['corners'][0])) / 2
+    # round 2 (2026-12-14): along the lip line the opening fades out toward the corners — the crease at the corners
+    # and the cheeks beside them do not split (it drew dark slits running out past the corners); the chin below
+    # still drops over its whole width
+    thw0 = np.linalg.norm(t['c'][1] - t['c'][0]) / 2
+    hx = np.clip((1.05 * thw0 - np.abs(X - mid[0])) / (0.5 * thw0), 0, 1)
+    hx = hx * hx * (3 - 2 * hx)
+    line = np.exp(-((Y - my) / max(1.0, g['fh'] * 0.09)) ** 2)
+    d = d * (hx * line + (1 - line))
     thw = np.linalg.norm(t['c'][1] - t['c'][0]) / 2
     sx = thw / max(1e-6, hw)
     near = np.exp(-((Y - my) / max(1.0, g['fh'] * 0.07)) ** 2) * np.exp(-((X - mid[0]) / max(1.0, hw * 1.6)) ** 4)
@@ -254,6 +262,46 @@ def _mouth_hole(g, t):
     return place(up, -t['up'], rnd) + place(lo, t['down'], rnd)[::-1]
 
 
+def mouth_mask(g, t, W, H):
+    """round 2 (client 2026-12-14: 「口の外に影が出る」): the TIGHT area a mouth state may change — the target's outer lip
+    outline (upper lip raised, lower lip lowered, corners at the target's) grown a little, feathered. Everything outside it
+    stays the painted face pixel for pixel (no jaw / chin / cheek patch)."""
+    c0, c1 = np.array(g['corners'][0]), np.array(g['corners'][1])
+    hw = np.linalg.norm(c1 - c0) / 2
+    thw = np.linalg.norm(t['c'][1] - t['c'][0]) / 2
+    sx = max(thw, hw) / max(1e-6, hw)
+    mid = t['mid']
+    lift = float(np.mean([t['c'][0][1], t['c'][1][1]]) - mid[1])
+
+    def place(line, dy):
+        out = []
+        n = len(line)
+        for i, p in enumerate(line):
+            u = i / (n - 1)
+            bell = math.sin(math.pi * u)
+            out.append((mid[0] + (p[0] - mid[0]) * sx, p[1] + dy * bell + lift * (1 - bell)))
+        return out
+
+    poly = place(np.array(g['lips']['outUp'], np.float32), -t['up']) + place(np.array(g['lips']['outLo'], np.float32), t['down'])[::-1]
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).polygon(poly, fill=255)
+    grow = max(2, int(round(g['fw'] * 0.035)))
+    m = m.filter(ImageFilter.MaxFilter(2 * grow + 1))
+    m = m.filter(ImageFilter.GaussianBlur(float(max(1.0, g['fw'] * 0.012))))
+    return np.array(m, np.float32)[..., None] / 255
+
+
+def leak(rgb, img, g, t):
+    """the largest colour change (ΔE, Lab) OUTSIDE the tight mouth mask grown by 2 px — must be ~0"""
+    H, W = rgb.shape[:2]
+    m = mouth_mask(g, t, W, H)[..., 0]
+    out = cv2.dilate((m > 0.01).astype(np.uint8), np.ones((5, 5), np.uint8)) == 0
+    la = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB).astype(np.float32)
+    lb = cv2.cvtColor(img, cv2.COLOR_RGB2LAB).astype(np.float32)
+    d = np.sqrt(((la - lb) ** 2).sum(2))
+    return float(d[out].max()) if out.any() else 0.0
+
+
 def draw_state(rgb, g, vis, eyes='open', blink=0.0):
     """the face with this state applied (full image) and the changed region's box"""
     img = rgb.copy()
@@ -283,28 +331,50 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
             mm = Image.new('L', (W, H), 0)
             ImageDraw.Draw(mm).polygon(hole, fill=255)
             mm = _soft(mm, max(0.8, g['fw'] * 0.006))
-            # the mouth's inside: a deep warm red-brown from the lips' own colour, darker at the back
-            inner = np.array(col['lips'], np.float32) * 0.22 + np.array([70, 12, 18], np.float32) * 0.78
-            layer = np.zeros_like(img, np.float32) + inner
-            ys = np.array([p[1] for p in hole])
-            top, bot = ys.min(), ys.max()
-            # tongue: a soft warm shape at the bottom; teeth: a pale band under the upper lip
+            # the mouth's inside (round 2, 2026-12-14): a deep warm red-brown, darkest at the back; the opening's ends taper
+            # off softly (no dark slits running out past the corners); tongue and teeth as simple painted shapes
+            lips = np.array(col['lips'], np.float32)
+            deep = np.array([62, 12, 20], np.float32) * 0.85 + lips * 0.15
+            near = np.array([128, 38, 44], np.float32) * 0.7 + lips * 0.3
+            ys = np.array([p[1] for p in hole], np.float32)
+            xs_ = np.array([p[0] for p in hole], np.float32)
+            top, bot = float(ys.min()), float(ys.max())
+            hh = float(max(1.0, bot - top))
+            yy_, xx_ = np.mgrid[0:H, 0:W].astype(np.float32)
+            mw = float(max(1.0, (xs_.max() - xs_.min()) / 2))
+            r = np.clip(np.sqrt(((xx_ - t['mid'][0]) / mw) ** 2 + ((yy_ - (top + hh * 0.35)) / (hh * 0.8)) ** 2), 0, 1)[..., None]
+            layer = deep * (1 - r * 0.8) + near * r * 0.8
             if vis[5]:
                 tg = Image.new('L', (W, H), 0)
-                cx = t['mid'][0]
-                tw = np.linalg.norm(t['c'][1] - t['c'][0]) * 0.32
-                ImageDraw.Draw(tg).ellipse([cx - tw, bot - (bot - top) * 0.45, cx + tw, bot + (bot - top) * 0.25], fill=200)
-                tg = np.array(_soft(tg, 2), np.float32)[..., None] / 255
-                layer = layer * (1 - tg) + np.array([170, 70, 72], np.float32) * tg
-            if vis[4]:
+                cx = float(t['mid'][0])
+                tw = mw * 0.62
+                ImageDraw.Draw(tg).ellipse([cx - tw, bot - hh * 0.5, cx + tw, bot + hh * 0.3], fill=245)
+                tg = np.array(_soft(tg, max(1.2, hh * 0.07)), np.float32)[..., None] / 255
+                tcol = np.array([206, 96, 104], np.float32) * 0.75 + lips * 0.25
+                hl = np.clip(1 - np.abs(yy_ - (bot - hh * 0.38)) / (hh * 0.14), 0, 1)[..., None] * np.clip(1 - np.abs(xx_ - cx) / (tw * 0.55), 0, 1)[..., None]
+                layer = layer * (1 - tg) + (tcol + (np.array([240, 160, 162], np.float32) - tcol) * hl * 0.5) * tg
+            if vis[4] and hh > 3:
                 tb = Image.new('L', (W, H), 0)
                 up = [(x, y - t['up']) for x, y in g['lips']['inUp']]
-                band = up + [(x, y + (bot - top) * 0.22) for x, y in up[::-1]]
-                ImageDraw.Draw(tb).polygon(band, fill=150)
-                tb = np.array(_soft(tb, 1.2), np.float32)[..., None] / 255
-                layer = layer * (1 - tb) + np.array([236, 226, 214], np.float32) * tb
+                th = max(1.5, hh * 0.24)
+                band = up + [(x, y + th) for x, y in up[::-1]]
+                ImageDraw.Draw(tb).polygon(band, fill=235)
+                tb = np.array(_soft(tb, max(0.7, hh * 0.035)), np.float32)[..., None] / 255
+                side = np.clip(np.abs(xx_ - t['mid'][0]) / mw, 0, 1)[..., None]
+                tooth = np.array([248, 242, 234], np.float32) * (1 - side * 0.18) + np.array([200, 176, 168], np.float32) * side * 0.18
+                layer = layer * (1 - tb) + tooth * tb
+            # the ends of the opening fade out softly (a painted mouth, not a slit)
+            ends = np.clip((mw * 1.02 - np.abs(xx_ - t["mid"][0])) / (mw * 0.1), 0, 1)
+            mm = Image.fromarray((np.array(mm, np.float32) * ends).astype(np.uint8))
             a2 = np.array(mm, np.float32)[..., None] / 255
             img = (img * (1 - a2) + layer * a2).astype(np.uint8)
+            # a soft painted light on the (moved-down) lower lip's middle
+            lo_y = bot + max(1.0, g['fh'] * 0.012)
+            hlm = Image.new('L', (W, H), 0)
+            ImageDraw.Draw(hlm).ellipse([t['mid'][0] - mw * 0.32, lo_y - hh * 0.06, t['mid'][0] + mw * 0.32, lo_y + max(1.5, hh * 0.1)], fill=70)
+            hlm = np.array(_soft(hlm, max(1.0, hh * 0.06)), np.float32)[..., None] / 255
+            hlm = hlm * (1 - a2)
+            img = (img * (1 - hlm) + np.array([250, 226, 214], np.float32) * hlm).astype(np.uint8)
         elif vis == VISEMES['m'] or vis[2] != 0:
             # pressed lips / smile / sad: a soft painted line along the (moved) inner lip line
             ln = Image.new('L', (W, H), 0)
@@ -313,6 +383,12 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
             ImageDraw.Draw(ln).line(pts, fill=230, width=max(1, round(g['fw'] * (0.012 if vis == VISEMES['m'] else 0.009))), joint='curve')
             ln = np.array(_soft(ln, 0.8), np.float32)[..., None] / 255
             img = (img * (1 - ln * 0.85) + np.array(col['line'], np.float32) * ln * 0.85).astype(np.uint8)
+        # only the mouth itself changes: everything outside the tight lip/opening mask is the painted face, unchanged
+        mm_ = mouth_mask(g, t, W, H)
+        img = np.clip(np.rint(rgb * (1 - mm_) + img * mm_), 0, 255).astype(np.uint8)
+        ys_, xs_ = np.where(mm_[..., 0] > 0.01)
+        if len(xs_):
+            box = (int(xs_.min()), int(ys_.min()), int(xs_.max()) + 1, int(ys_.max()) + 1)
         boxes.append(box)
     # eyes
     for e in g['eyes']:
@@ -337,13 +413,20 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
                 ln = np.array(_soft(ln, 0.6), np.float32)[..., None] / 255
                 img = (img * (1 - ln * 0.9) + np.array(g['colours']['lash'], np.float32) * ln * 0.9).astype(np.uint8)
             if eyes == 'happy' and blink == 0:
-                # the lower lid rises (a smiling eye): skin from below up to 35 % of the eye
-                rise = lo + (up - lo) * 0.35
-                poly = [tuple(p) for p in (lo + np.array([0, ew * 0.08]))] + [tuple(p) for p in rise[::-1]]
+                # a smiling closed eye (round 2): the eye covered with the lid's colour and a soft upward arc of lashes
+                poly = [tuple(p) for p in (up - np.array([0, ew * 0.06]))] + [tuple(p) for p in (lo + np.array([0, ew * 0.06]))[::-1]]
                 mk = Image.new('L', (W, H), 0)
                 ImageDraw.Draw(mk).polygon(poly, fill=255)
-                mk = np.array(_soft(mk, max(0.6, ew * 0.03)), np.float32)[..., None] / 255
-                img = (img * (1 - mk) + np.array(g['colours']['skin'], np.float32) * mk).astype(np.uint8)
+                mk = np.array(_soft(mk, max(1.0, ew * 0.08)), np.float32)[..., None] / 255
+                lidc = np.array(g['colours']['lid'], np.float32) * 0.4 + np.array(g['colours']['skin'], np.float32) * 0.6
+                img = (img * (1 - mk) + lidc * mk).astype(np.uint8)
+                mid = (up + lo) / 2 if len(up) == len(lo) else up
+                n = len(mid)
+                arc = [(float(mid[i][0]), float(mid[i][1] + ew * 0.10 - ew * 0.15 * math.sin(math.pi * i / max(1, n - 1)))) for i in range(n)]
+                ln = Image.new('L', (W, H), 0)
+                ImageDraw.Draw(ln).line(arc, fill=255, width=max(1, round(ew * 0.08)), joint='curve')
+                ln = np.array(_soft(ln, 0.7), np.float32)[..., None] / 255
+                img = (img * (1 - ln * 0.9) + np.array(g['colours']['lash'], np.float32) * ln * 0.9).astype(np.uint8)
             pad = ew * 0.25
             xs, ys = [p[0] for p in e['up'] + e['lo']], [p[1] for p in e['up'] + e['lo']]
             boxes.append((int(min(xs) - pad), int(min(ys) - pad), int(max(xs) + pad), int(max(ys) + pad)))
@@ -367,7 +450,7 @@ def clip_to_face(rgb, img, g, grow=2):
     hard = np.array(m.filter(ImageFilter.MaxFilter(2 * grow + 1)), np.float32) / 255
     soft = np.array(m.filter(ImageFilter.MaxFilter(2 * grow - 1 if grow > 1 else 1)).filter(ImageFilter.GaussianBlur(1)), np.float32) / 255
     a = (np.minimum(hard, np.maximum(soft, hard * 0.0)) * hard)[..., None]
-    return (rgb * (1 - a) + img * a).astype(np.uint8)
+    return np.clip(np.rint(rgb * (1 - a) + img * a), 0, 255).astype(np.uint8)
 
 
 def states(g):
@@ -394,6 +477,12 @@ def qa(rgb, g):
         r['outside'] = int((diff & ~skin).sum())
         if r['outside'] > 0:
             r['ok'] = False
+        # round 2 (client 2026-12-14): nothing changes outside the tight mouth mask (the eyes' own areas aside)
+        if st['vis'] != VISEMES['rest']:
+            mouth_only = draw_state(rgb, g, st['vis'], 'open', 0)[0]
+            r['leak_dE'] = round(leak(rgb, mouth_only, g, _mouth_target(g, st['vis'])), 2)
+            if r['leak_dE'] > 2.0:
+                r['ok'] = False
         m = mesh(img)
         if m is None:
             r['ok'], r['why'] = False, 'face lost'
