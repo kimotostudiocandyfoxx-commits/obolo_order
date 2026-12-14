@@ -1,0 +1,60 @@
+name: Uranus 3D lab
+
+# Uranus home as a painted 3D scene (client 2026-12-14, 天王星を3Dで試す, ≤ ¥600): scripts/uranus3d/run.mjs makes the
+# plates, painted clouds and the balloon model on Runware from design/style-ac/uranus3d/lab/jobs.json; scripts/uranus3d/
+# depth.py estimates each picture's depth (Depth Anything V2 Base, CPU). Results are committed back to the branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/uranus3d/**', 'design/style-ac/uranus3d/lab/jobs.json']
+
+concurrency:
+  group: uranus3d-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Make the pictures and the model
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          node scripts/uranus3d/run.mjs
+      - name: Depth of the pictures
+        run: |
+          pip install --quiet "onnxruntime==1.19.2" "numpy<2" pillow
+          curl -sSL -o /tmp/depth.onnx https://huggingface.co/onnx-community/depth-anything-v2-base/resolve/main/onnx/model.onnx
+          O=design/style-ac/uranus3d/lab/out
+          python scripts/uranus3d/depth.py /tmp/depth.onnx "$O" apps/web/public/ac/stage/clean/uranus.webp $(ls $O/plate-*.png 2>/dev/null)
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "uranus3d-lab"
+          git config user.email "uranus3d-lab@users.noreply.github.com"
+          [ -d design/style-ac/uranus3d/lab/out ] && git add -f design/style-ac/uranus3d/lab/out
+          git diff --cached --quiet && exit 0
+          git commit -m "Uranus 3D lab: plates, clouds, balloon, depth [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

@@ -1,0 +1,28 @@
+{
+  "capYen": 450,
+  "edits": [
+    {
+      "id": "plate-sky",
+      "refs": ["apps/web/public/ac/stage/clean/uranus.webp"],
+      "prompt": "Edit this exact painting. Keep its painting style, brushwork, palette and warm light exactly. Remove everything except the open sky: remove every hot-air balloon, every cloud, the tree branches and leaves at the top left, all floating islands, castles, towers, waterfalls and bridges, the shop with the striped awning, the lamp, the stone pillars, the plants and flowers and the stone floor. Keep the big ringed planet in the upper right exactly where it is, and keep the soft diagonal light rays. Paint clear blue sky in the same brushwork filling the whole picture, warming to a pale golden haze toward the bottom edge. No clouds, no objects, no text."
+    },
+    {
+      "id": "plate-far",
+      "refs": ["apps/web/public/ac/stage/clean/uranus.webp"],
+      "prompt": "Edit this exact painting. Keep its painting style, brushwork, palette and light exactly and keep the sky, the ringed planet, the clouds and all the distant floating islands, castles, waterfalls and arched bridges exactly as they are. Remove only the near things: the big hot-air balloon, the shop building with the striped awning and its dome, the stone stairs, the lamp post, the stone pillars and walls with flowers at the left and right, the tree branches at the top left, the near plants and the stone floor. Where they were, continue the distant scenery naturally: more floating islands with small castles and waterfalls, soft clouds and golden haze, in the same brushwork. No people, no text."
+    },
+    {
+      "id": "plate-mid",
+      "refs": ["apps/web/public/ac/stage/clean/uranus.webp"],
+      "prompt": "Edit this exact painting. Keep everything exactly as it is, the same painting style, brushwork and light, including the shop with the striped awning, the dome, the stairs, the stone floor, the distant islands and the sky. Remove only these near things: the lamp post and the stone pillar with lavender and flowers at the left edge, the stone wall with flowers at the right edge, the tree branches and leaves at the top left, and the big hot-air balloon at the upper left. Paint what would be behind them: the garden and grass, the distant floating islands and waterfalls, the clouds and the sky, matching the surroundings seamlessly. No text."
+    }
+  ],
+  "paint": [
+    {
+      "id": "clouds-sheet",
+      "refs": ["apps/web/public/ac/stage/clean/uranus.webp"],
+      "prompt": "Using exactly the painting style, brushwork, palette and warm sunlit light of the reference painting's clouds, paint a sheet of 8 separate fluffy cumulus clouds of different sizes and shapes (some tall and billowing, some long and flat, some small wisps), lit from the upper left with golden-cream highlights and soft lavender-blue shadows, arranged in a loose grid with wide empty space between them so none touch. The background must be one flat plain solid dark teal colour (#1f5f66) with no texture, no gradient, no sky, no objects. No text."
+    }
+  ],
+  "models": [{ "id": "balloon", "src": "design/style-ac/uranus3d/lab/src/balloon-white.png" }]
+}
