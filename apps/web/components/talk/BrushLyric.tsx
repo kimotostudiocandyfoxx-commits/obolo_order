@@ -22,9 +22,9 @@ export const BRUSH_FONT_HREF = 'https://fonts.googleapis.com/css2?family=Yuji+Sy
 /** the stroke sprites under a line (the brush library's atlas, read at run time so a repack never misplaces them);
  *  each speaker gets their own one of them — the same font for everyone, a personal hand in the stroke */
 const STROKES = ['bold-bold-long-0', 'bold-bold-long-1', 'bold-bold-long-2', 'bold-bold-long-3'];
-type StrokeCss = { img: string; size: string; pos: string; aspect: string };
+export type StrokeCss = { img: string; size: string; pos: string; aspect: string };
 let strokeCss: Promise<StrokeCss[]> | null = null;
-function loadStrokes(): Promise<StrokeCss[]> {
+export function loadStrokes(): Promise<StrokeCss[]> {
   strokeCss ??= fetch('/brush/atlas.json')
     .then((r) => r.json())
     .then((m: { sheets: { src: string; w: number; h: number }[]; frames: Record<string, { s: number; x: number; y: number; w: number; h: number }> }) =>
@@ -41,7 +41,7 @@ function loadStrokes(): Promise<StrokeCss[]> {
   return strokeCss;
 }
 /** a small stable hash of a speaker (their colour and name) → which stroke, which tilt */
-function hand(key: string): number {
+export function hand(key: string): number {
   let h = 2166136261;
   for (const ch of key) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
   return (h >>> 0) / 4294967296;
