@@ -1,0 +1,84 @@
+{
+ "note": "依頼主 2026-12-14：惑星ごとのデフォルメ（ミニ）を同じ仕組み（リグ）で。共通のちびの体（腕あり・腕なし）、木星の蝶の羽、耳5種（狐・猫・うさぎ・くま・ハムスター）。火星のムーフォー・土星のコロリンは今ある絵を使う（0円）",
+ "dir": "../../../design/style-ac/rig/minis/art",
+ "always": "",
+ "maxYen": 120,
+ "expectYen": 13,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "minis/body",
+   "refs": [
+    "design/style-ac/rig/art/front-a.alpha.png",
+    "design/style-ac/rig/minis/src/jupiter-sample.png"
+   ],
+   "prompt": "A single super-cute chibi character, about 2 heads tall (a big round head and a small soft body), standing straight and facing the viewer, wearing the exact same deep-red velvet hooded robe as the first reference (cream-white woven trim along the hood edge and the robe's front opening and hem, a round deep-blue brooch at the collar with two small blue tassels, dark trousers and small dark boots), the hood up and rounded, framing the face. The face: a gentle cute chibi face with big round dark eyes, small nose, small closed smile, light skin, no hair visible. Both arms hang loosely a little away from the body with open small hands, nothing in the hands, feet together. Front view, symmetric, full body centred with margin all around. The second reference shows only the chibi proportion and cuteness level wanted (ignore its clothes, wings and props). No animal ears, no wings, no props. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis/body-noarms",
+   "refs": [
+    "design/style-ac/rig/minis/art/minis/body.alpha.png"
+   ],
+   "prompt": "Repaint the exact same chibi character in the exact same pose, framing, size and position, but WITHOUT arms and sleeves: the robe's sides continue down smoothly where the arms were (the same deep-red velvet with the same folds and light), as if the arms were removed for animation. Everything else (head, hood, face, brooch, trim, legs, boots) stays exactly the same. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis/wings",
+   "refs": [
+    "design/style-ac/rig/minis/src/jupiter-sample.png"
+   ],
+   "prompt": "Only a pair of butterfly wings, fully spread, seen from the front, perfectly symmetric left and right, upper wings larger and lower wings smaller, joined at a thin vertical centre line (no body, no character, nothing between them). Wing colours like the reference's wings: warm cream and pale gold with soft gold edges and a few small painted stars, delicate translucent feel. The two wings touch only at the centre. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "minis/ears",
+   "refs": [
+    "design/style-ac/rig/art/front-a.alpha.png"
+   ],
+   "prompt": "A sheet of five separate pairs of small animal ears made of the same deep-red velvet as the hood in the reference (outside), each pair shown upright side by side as if standing on top of a hood, with nothing below them (cut off flat at the base), spread out in one row with clear empty space between the pairs: 1) tall pointed fox ears with dark tips and cream inner fur, 2) cat ears, triangular with pink inner fur, 3) long rabbit ears with pale pink inside, 4) small round bear ears with tan inside, 5) tiny round hamster ears, very small and low with pale pink inside. Front view. Paint in the painterly animated feature-film touch of the reference: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. Transparent background, nothing else in the picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
