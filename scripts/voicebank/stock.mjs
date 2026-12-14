@@ -36,6 +36,11 @@ export const VOICES = [
   { id: 'riku', ja: 'りく', desc: 'A friendly young Japanese man with a light, gentle, slightly high tenor voice, warm and easygoing, clear diction, studio quality.' },
   { id: 'nemu', ja: 'ねむ', desc: 'A dreamy, soft young Japanese woman with a sweet, slightly high, breathy but clear voice, relaxed and cute, studio quality.' },
   { id: 'pino', ja: 'ぴの', desc: 'A lively adult Japanese voice with a bouncy, bright, slightly high tone, gender-neutral and expressive, clear diction, studio quality.' },
+  // client 2026-12-14 (round 2: 「不気味の谷」 → cute stylised voices): four brighter, mascot-like voices, adult wording
+  { id: 'kira', ja: 'きら', desc: 'A bright, light, playful adult female voice with a high, sparkly, animated-mascot style tone, bouncy and cheerful, very clear Japanese diction, studio quality.' },
+  { id: 'popo', ja: 'ぽぽ', desc: 'A sweet, bubbly adult voice with a high, round, toy-like mascot timbre, playful and expressive, clear Japanese diction, studio quality.' },
+  { id: 'chiko', ja: 'ちこ', desc: 'An energetic adult voice with a light, high, bright video-game mascot character tone, cheerful and quick, clear Japanese diction, studio quality.' },
+  { id: 'momo', ja: 'もも', desc: 'A soft, cute adult voice with a high, airy, gentle animated-character tone, warm and smiley, clear Japanese diction, studio quality.' },
   { id: 'kai', ja: 'かい', desc: 'A cool, confident young Japanese man with a clear, medium-high voice, relaxed and friendly, crisp diction, studio quality.' },
 ];
 const PREVIEW_TEXT = 'こんにちは！きょうも いっしょに あそぼうね。さっきの きょく、すごく よかったよ。どせいの らいぶ、みんなで いこうよ。ちょっと まってて、すぐ もどるね。また あとで はなそう。ありがとう、またね！';
