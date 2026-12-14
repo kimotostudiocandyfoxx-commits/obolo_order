@@ -1,0 +1,50 @@
+name: Rig lab
+
+# Mars UFO as a real 3D model (client 2026-12-12, about ¥200 test): scripts/ufo3d/make.mjs turns the painted UFOs in
+# design/style-ac/marsufo3d/jobs.json into GLB models with Hunyuan 3D 3.1 Rapid on Runware (at most 3 runs in all).
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/rig-lab/**', 'design/style-ac/rig/lab/jobs.json']
+
+concurrency:
+  group: rig-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the rig lab
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          node scripts/rig-lab/run.mjs
+      - name: Save the models to the branch
+        if: always()
+        run: |
+          git config user.name "rig-lab"
+          git config user.email "rig-lab@users.noreply.github.com"
+          [ -d design/style-ac/rig/lab/out ] && git add -f design/style-ac/rig/lab/out
+          git diff --cached --quiet && exit 0
+          git commit -m "Rig lab: 3D and search [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

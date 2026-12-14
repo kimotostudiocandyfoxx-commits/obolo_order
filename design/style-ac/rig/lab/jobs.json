@@ -1,0 +1,5 @@
+{
+ "note": "リグ試作のラボ（2026-12-14）：3Dは形の参考用だけ（アプリには出さない）。検索はレイヤー分け・切り分けのモデル探し（無料）。",
+ "models": [{ "id": "member-a", "src": "design/style-ac/rig/lab/front-a-cut.png" }],
+ "search": ["layered", "qwen image layered", "segment", "sam", "matting", "layer decomposition"]
+}
