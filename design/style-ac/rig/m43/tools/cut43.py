@@ -89,10 +89,10 @@ def with_alpha(rgba, keep):
 
 
 def main():
-    master = load('turn2')
+    master = load('turn3')
     noarms = load('noarms')
     segs = columns(master[..., 3], 4)
-    sheets = {k: load(k) for k in ['turn2', 'noarms'] + [f'ears-{e}' for e in EARS]}
+    sheets = {k: load(k) for k in ['turn3', 'noarms'] + [f'ears-{e}' for e in EARS]}
     # the shared top: the tallest thing above the figures (rabbit ears) over all sheets
     tops = [bbox(s[..., 3])[1] for s in sheets.values() if s is not None]
     y_top = max(0, min(tops) - 12)
@@ -117,7 +117,9 @@ def main():
             rgb = M[..., :3].copy()
             rgb[a < 30] = 40
             try:
-                fit = facefit.measure(rgb)
+                top = bbox(a)[1]
+                hh = int((ground - top) * 0.38)
+                fit = facefit.measure_in(rgb, (cx - hh, top, cx + hh, top + hh), 3.0)
             except ValueError as e:
                 print(vid, 'face:', e)
         if fit:
@@ -188,6 +190,26 @@ def main():
         parts.append(dict(id='hood', src=f'{vid}/hood.webp', x=hb[0], y=hb[1], w=hb[2] - hb[0], h=hb[3] - hb[1], z=5, grid=[3, 3], bones=['head']))
         # the face window: the painted face oval (grown a little), its own part so a member's face replaces it
         face = None
+        if not fit and vid == 'side' and 'front' in fits:
+            # a profile has no landmarks: the window is the skin-coloured area inside the hood (the front's skin colour)
+            sk = np.array(fits['front']['colours']['skin'], np.float32)
+            d = np.abs(M[..., :3].astype(np.float32) - sk).sum(2)
+            m = ((d < 70) & (a > 200)).astype(np.uint8)
+            m[neck_y + 10:] = 0
+            n, lab, st, _ = cv2.connectedComponentsWithStats(m)
+            if n > 1:
+                i = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))
+                fm = cv2.morphologyEx((lab == i).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+                fm = cv2.dilate(fm, np.ones((9, 9), np.uint8))
+                fp = with_alpha(M, feather(fm, 2))
+                fb = bbox(fp[..., 3])
+                save(fp, OUT / vid / 'face.webp', fb)
+                parts.append(dict(id='face', src=f'{vid}/face.webp', x=fb[0], y=fb[1], w=fb[2] - fb[0], h=fb[3] - fb[1], z=6, grid=[2, 2], bones=['head'], face=True))
+                ys, xs = np.where(fm > 0)
+                cs, _ = cv2.findContours(fm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+                cnt = max(cs, key=cv2.contourArea)[:, 0, :]
+                fits['side'] = dict(profile=True, box=list(fb), oval=[[float(x), float(y)] for x, y in cnt],
+                                    fw=float(xs.max() - xs.min()), fh=float(ys.max() - ys.min()), chin=[float(xs.mean()), float(ys.max())], colours=fits['front']['colours'])
         if fit:
             fm = np.zeros((H, W), np.uint8)
             cv2.fillPoly(fm, [np.array(fit['oval'], np.int32)], 1)

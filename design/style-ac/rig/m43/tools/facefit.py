@@ -421,3 +421,24 @@ if __name__ == '__main__':
         sheet.paste(t, (x, y + 18))
         ImageDraw.Draw(sheet).text((x + 4, y + 3), n + ('' if n == 'painted' else (' OK' if q[n]['ok'] else ' NG')), fill=(255, 230, 180))
     sheet.save(out / 'states.jpg', quality=85)
+
+
+def _map(g, k, ox, oy):
+    """geometry measured on a crop scaled by k at (ox, oy) → the full picture's px"""
+    f = lambda p: [p[0] / k + ox, p[1] / k + oy]
+    out = dict(g)
+    out['fw'], out['fh'] = g['fw'] / k, g['fh'] / k
+    out['oval'] = [f(p) for p in g['oval']]
+    out['eyes'] = [{'up': [f(p) for p in e['up']], 'lo': [f(p) for p in e['lo']], 'iris': f(e['iris'])} for e in g['eyes']]
+    out['lips'] = {n: [f(p) for p in v] for n, v in g['lips'].items()}
+    out['corners'] = [f(p) for p in g['corners']]
+    out['noseBase'], out['chin'] = f(g['noseBase']), f(g['chin'])
+    return out
+
+
+def measure_in(rgb: np.ndarray, box, k: float = 3.0) -> dict:
+    """measure a small face: crop `box` (x0, y0, x1, y1), upscale by k, measure, map back"""
+    x0, y0, x1, y1 = [int(v) for v in box]
+    crop = rgb[max(0, y0):y1, max(0, x0):x1]
+    big = cv2.resize(crop, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+    return _map(measure(big), k, max(0, x0), max(0, y0))
