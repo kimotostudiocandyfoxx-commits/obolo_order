@@ -16,6 +16,7 @@
  */
 import type { HomeWork } from '@obolo/shared';
 import type { HomePerson } from '@/lib/planetTemplate/people';
+import { brushPhrases } from '@/lib/talk/brushType';
 
 export type VenusShowMode = 'dial' | 'surf';
 
@@ -156,13 +157,30 @@ export const pointerAngle = (px: number, py: number, cx: number, cy: number) => 
 
 /** the words of a show popped in one at a time: its text split into short phrases (else its title) */
 export function popWords(text: string | null | undefined, title: string, max = 6): string[] {
+  // stage 2 polish (client 2026-12-14: 文が途中で切れない): a long sentence is no longer cut at 13 letters with 「…」 — it is
+  // split into whole phrases (文節, BudouX) of at most ~14 letters, so every word that pops is a whole word
   const parts = (text ?? '')
     .split(/[\n。！？!?、,]+/)
     .map((s) => s.trim())
     .filter((s) => s.length > 1)
-    .map((s) => (s.length > 14 ? s.slice(0, 13) + '…' : s));
+    .flatMap((s) => (s.length > 14 ? chunkPhrases(s, 14) : [s]));
   const out = parts.length ? parts : title ? [title] : [];
   return out.slice(0, max);
+}
+
+/** a sentence cut into runs of whole phrases, each at most `max` letters (a single longer phrase stays whole) */
+export function chunkPhrases(s: string, max: number): string[] {
+  const out: string[] = [];
+  let cur = '';
+  for (const ph of brushPhrases(s)) {
+    if (cur && [...cur].length + [...ph].length > max) {
+      out.push(cur.trim());
+      cur = '';
+    }
+    cur += ph;
+  }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
 }
 
 // ── 雲のサーフィン ─────────────────────────────────────────────────────────────────────────────────────────────────

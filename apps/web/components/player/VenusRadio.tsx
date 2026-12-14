@@ -2,15 +2,22 @@
 
 import type { HomeWork } from '@obolo/shared';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from './controls';
+import { CONTROL_KEYFRAMES, MAGIC_ROUND, SeekBar, TransportButtons, tint } from './controls';
 import { FitText } from './controls/FitText';
-import { GlowPill, PillGlyph } from './controls/GlowPill';
+import { PillGlyph } from './controls/GlowPill';
+import { phraseWrap } from '@/lib/player/plutoShow';
 import { GestureHint, useGestures } from './useGestures';
 import { BlurFill, EndCard, FullscreenChrome, IdleScreen, PooledMedia, Preload, useChrome, useFullscreen, usePlaceAmbience, useStageScale, RoomBackdrop, type BackdropArea, WhereChip } from './stage';
 import { PLACES, radioOf } from '@/lib/player/places';
 import { STAGE } from '@/lib/player/stage';
 import { installMediaPrimer } from '@/lib/player/mediaPool';
 import { ONAIR_LEAD_MS, onAirLayout, radioWords, WAVE_BARS, wordAt } from '@/lib/player/venusRadio';
+import { BrushUi, InkButton } from '@/components/brushui';
+import { BackGlyph } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+
+/** stage 2 polish (client 2026-12-14, グローなし): words lifted off the picture by a dark shade, never a coloured glow */
+const SHADE = '0 2px 4px rgba(10,4,16,.85), 0 0 1px rgba(10,4,16,.9)';
 
 installMediaPrimer();
 
@@ -19,22 +26,21 @@ const SILENT_SHOW_S = 6;
 
 const VENUS_CSS = `
 @keyframes venusWave { from { transform: scaleY(.25) } to { transform: scaleY(1) } }
-@keyframes venusOnAir { 0%,100% { opacity: 1; box-shadow: 0 0 10px #ff3b5c } 50% { opacity: .55; box-shadow: 0 0 2px #ff3b5c } }
+@keyframes venusOnAir { 0%,100% { opacity: 1 } 50% { opacity: .45 } }
 @keyframes venusLine { from { opacity: 0; transform: translateY(6px) } to { opacity: 1; transform: none } }
 @keyframes venusIn { from { opacity: 0; transform: scale(1.04) } to { opacity: 1; transform: none } }
-@keyframes venusRing { 0% { transform: scale(1); opacity: .55 } 100% { transform: scale(1.12); opacity: 0 } }
 `;
 
-/** the red ON AIR light with its words */
+/** the red 「放送中」 light with whose station it is (stage 2 polish: Japanese, on night ink, no glow) */
 function OnAirBadge({ maker, size = 12 }: { maker?: string; size?: number }) {
   return (
-    <span className="inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1" style={{ background: 'rgba(20,6,16,.55)', border: '1px solid rgba(255,90,120,.55)', backdropFilter: 'blur(8px)' }} data-testid="radio-onair-badge">
-      <i className="block h-2.5 w-2.5 shrink-0 rounded-full bg-[#ff3b5c]" style={{ animation: 'venusOnAir 1.4s ease-in-out infinite' }} />
-      <b className="shrink-0 tracking-[0.3em] text-[#ffd7de]" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, fontSize: size }}>
-        ON AIR
+    <span className="inline-flex max-w-full items-center gap-2 rounded-full px-3 py-1" style={{ background: 'rgba(20,6,16,.62)' }} data-testid="radio-onair-badge">
+      <i className="block h-2.5 w-2.5 shrink-0 rounded-full bg-[#e8344f]" style={{ animation: 'venusOnAir 1.4s ease-in-out infinite' }} />
+      <b className="shrink-0 tracking-[0.2em] text-[#ffe2e6]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, fontSize: size * 1.15 }}>
+        放送中
       </b>
       {maker ? (
-        <span className="min-w-0 truncate text-white/80" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, fontSize: size * 0.95 }}>
+        <span className="min-w-0 truncate text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, fontSize: size * 0.95 }}>
           {maker}
         </span>
       ) : null}
@@ -53,8 +59,7 @@ function Waveform({ color, playing, height }: { color: string; playing: boolean;
           style={{
             maxWidth: 6,
             height: `${b.base * 100}%`,
-            background: `linear-gradient(${tint(color, 0.95)}, ${tint(color, 0.45)})`,
-            boxShadow: `0 0 8px ${tint(color, 0.55)}`,
+            background: `linear-gradient(${tint(color, 0.95)}, ${tint(color, 0.6)})`,
             transformOrigin: '50% 50%',
             animation: `venusWave ${b.ms}ms ease-in-out ${b.delay}ms infinite alternate`,
             animationPlayState: playing ? 'running' : 'paused',
@@ -239,37 +244,44 @@ export function VenusRadio({
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden text-white" data-testid="radio-station" data-mode={mode} data-orient={portrait ? 'portrait' : 'landscape'}>
       <style>{VENUS_CSS + CONTROL_KEYFRAMES}</style>
+      <BrushUi planet="venus" className="contents">
       {/* ---- the station ---- */}
       <div className="absolute inset-0 touch-manipulation" {...stationG.bind}>
         <RoomBackdrop src={bg} area={area} w={size.w} h={size.h} fill={src.pic} glow={glow} base="#2a1020" testId="radio-room" />
-        <div aria-hidden className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 38%, ${tint(glow, 0.22)}, transparent 60%), linear-gradient(rgba(10,4,16,.55), rgba(10,4,16,.15) 35%, rgba(10,4,16,.7))` }} />
+        <div aria-hidden className="absolute inset-0" style={{ background: 'linear-gradient(rgba(10,4,16,.55), rgba(10,4,16,.15) 35%, rgba(10,4,16,.7))' }} />
         <div className="absolute inset-x-0 z-[10] flex items-center gap-2 px-3" style={{ top: barTop }}>
-          <button
-            type="button"
-            className="shrink-0 rounded-full px-4 py-2 text-[13px] text-white"
-            style={{ minHeight: 44, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.1em', background: 'rgba(255,255,255,.08)', border: `1px solid ${tint(glow, 0.55)}`, boxShadow: `0 0 12px ${tint(glow, 0.3)}`, backdropFilter: 'blur(8px)' }}
+          <InkButton
+            variant="secondary"
+            size="sm"
+            sound="cancel"
+            icon={<BackGlyph size={18} />}
             onClick={(e) => {
               e.stopPropagation();
               onBack();
             }}
             data-testid="place-back"
           >
-            ← もどる
-          </button>
-          {onShow && <GlowPill label="ショー" color={glow} compact icon={<PillGlyph kind="record" size={18} />} onPress={onShow} testId="radio-show" />}
+            もどる
+          </InkButton>
+          {onShow && (
+            <InkButton variant="secondary" size="sm" icon={<PillGlyph kind="record" size={18} />} onClick={onShow} data-testid="radio-show">
+              ショー
+            </InkButton>
+          )}
           <div className="min-w-0 flex-1 pr-14 text-center">
             <WhereChip planet="venus" label={name} glow={glow} />
           </div>
         </div>
         <div className={`absolute flex ${portrait ? 'flex-col items-center' : 'flex-row items-center'} gap-5`} style={stationCol}>
           {/* the monitor: the show in front, never plain */}
-          <div className="relative shrink-0 overflow-hidden" style={{ width: mon, height: mon, borderRadius: mon * 0.06, border: `2px solid ${tint(glow, 0.75)}`, boxShadow: `0 0 ${mon * 0.12}px ${tint(glow, 0.45)}, inset 0 0 20px rgba(0,0,0,.6)`, animation: 'venusIn .5s both' }} data-testid="radio-monitor">
+          <div className="relative shrink-0 overflow-hidden" style={{ width: mon, height: mon, borderRadius: mon * 0.06, border: `2px solid ${tint(glow, 0.75)}`, boxShadow: '0 10px 30px rgba(10,4,16,.55), inset 0 0 20px rgba(0,0,0,.6)', animation: 'venusIn .5s both' }} data-testid="radio-monitor">
             <IdleScreen size={mon} jacket={src.pic} title={src.title} glow={glow} planet="venus" beam={false} lamp testId="radio" />
-            {auto && <i className="pointer-events-none absolute inset-0 block rounded-[inherit]" style={{ border: `3px solid ${glow}`, animation: 'venusRing 1.1s ease-out infinite' }} />}
           </div>
           <div className={`flex min-w-0 flex-col items-center gap-3 ${portrait ? 'w-full' : 'flex-1'}`}>
-            <FitText text={src.title} max={portrait ? 18 : 20} min={12} className="block w-full text-center" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.04em', textShadow: `0 0 12px ${tint(glow, 0.7)}, 0 1px 4px #000` }} testId="radio-station-title" />
-            <GlowPill label={auto ? 'まもなく放送' : ended ? 'もう一度聴く' : resume.current > 0 ? '続きを聴く' : '放送を聴く'} color={glow} icon={<PillGlyph kind="radio" />} onPress={() => onAir()} testId="radio-listen" />
+            <FitText text={src.title} max={portrait ? 20 : 22} min={12} className="block w-full text-center" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: '0.04em', textShadow: SHADE }} testId="radio-station-title" />
+            <InkButton breathe icon={<PillGlyph kind="radio" />} onClick={() => onAir()} data-testid="radio-listen">
+              {auto ? 'まもなく放送' : ended ? 'もう一度聴く' : resume.current > 0 ? '続きを聴く' : '放送を聴く'}
+            </InkButton>
             {list.length > 1 && (
               <div className="flex max-w-full gap-3 overflow-x-auto px-1 pb-1" style={{ maskImage: 'linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)' }} data-testid="radio-shows">
                 {list.map((w, i) => {
@@ -287,7 +299,7 @@ export function VenusRadio({
                       data-preview={s.title || undefined}
                       data-testid="radio-show"
                     >
-                      <span className="block h-[64px] w-[64px] overflow-hidden rounded-xl bg-[#3a1830] bg-cover bg-center" style={{ backgroundImage: s.pic ? `url(${s.pic})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? `0 0 12px ${tint(glow, 0.6)}` : undefined }} />
+                      <span className="block h-[64px] w-[64px] overflow-hidden rounded-xl bg-[#3a1830] bg-cover bg-center" style={{ backgroundImage: s.pic ? `url(${s.pic})` : undefined, border: `2px solid ${i === at ? glow : 'rgba(255,255,255,.25)'}`, boxShadow: i === at ? '0 4px 10px rgba(10,4,16,.6)' : undefined }} />
                       <FitText text={s.title || '番組'} max={12} min={10} className="block w-full text-center text-white/85" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }} />
                     </button>
                   );
@@ -302,7 +314,7 @@ export function VenusRadio({
       {mode === 'onair' && (
         <div ref={air} className="absolute inset-0 z-[40] touch-manipulation overflow-hidden bg-[#140818]" style={{ animation: 'venusIn .35s both' }} {...airG.bind} data-testid="radio-onair" data-orient={L.orient}>
           <BlurFill src={src.pic} />
-          <i aria-hidden className="absolute inset-0 block" style={{ background: `radial-gradient(circle at ${L.orient === 'portrait' ? '50% 38%' : '28% 50%'}, ${tint(glow, 0.3)}, transparent 55%), linear-gradient(rgba(12,4,18,.55), rgba(12,4,18,.25) 40%, rgba(12,4,18,.8))` }} />
+          <i aria-hidden className="absolute inset-0 block" style={{ background: 'linear-gradient(rgba(12,4,18,.55), rgba(12,4,18,.25) 40%, rgba(12,4,18,.8))' }} />
           {/* audit 3: hidden while the controls' title bar is up (they overlapped at the top) */}
           {L.orient === 'portrait' && !((chrome.shown || blocked) && !ended) && (
             <div className="pointer-events-none absolute inset-x-0 flex justify-center px-4" style={{ top: 'calc(env(safe-area-inset-top, 0px) + 18px)' }}>
@@ -311,10 +323,9 @@ export function VenusRadio({
           )}
           {/* the show's picture, big */}
           <div className="absolute" style={{ left: L.art.x, top: L.art.y, width: L.art.w, height: L.art.h }}>
-            <i aria-hidden className="absolute inset-0 block rounded-[6%]" style={{ border: `2px solid ${glow}`, animation: playing ? 'venusRing 2.4s ease-out infinite' : undefined }} />
             {src.pic ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={src.pic} alt="" draggable={false} className="absolute inset-0 h-full w-full rounded-[6%] object-cover" style={{ boxShadow: `0 0 ${L.art.w * 0.12}px ${tint(glow, 0.5)}, 0 12px 40px rgba(0,0,0,.6)` }} data-testid="radio-art" />
+              <img src={src.pic} alt="" draggable={false} className="absolute inset-0 h-full w-full rounded-[6%] object-cover" style={{ boxShadow: '0 12px 40px rgba(0,0,0,.6)', outline: `2px solid ${tint(glow, 0.7)}`, outlineOffset: -2 }} data-testid="radio-art" />
             ) : (
               <IdleScreen size={L.art.w} jacket={null} title={src.title} glow={glow} planet="venus" beam={false} testId="radio-art" />
             )}
@@ -324,7 +335,7 @@ export function VenusRadio({
             {L.orient === 'landscape' && (
               <>
                 <OnAirBadge maker={maker} size={12 * k} />
-                <FitText text={src.title} max={28 * k} min={14} className="block w-full" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: '0.04em', textShadow: `0 0 14px ${tint(glow, 0.7)}, 0 1px 4px #000` }} testId="radio-onair-title" />
+                <FitText text={src.title} max={28 * k} min={14} className="block w-full" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: '0.04em', textShadow: SHADE }} testId="radio-onair-title" />
               </>
             )}
             <div className="w-full" style={{ maxWidth: L.orient === 'portrait' ? Math.min(L.art.w, 520) : 520 }}>
@@ -333,10 +344,10 @@ export function VenusRadio({
             {(L.orient === 'portrait' || line !== src.title) && <p
               key={line}
               className={`w-full ${L.orient === 'portrait' ? 'text-center' : 'text-left'} leading-relaxed`}
-              style={{ fontSize: Math.min(22, Math.max(15, Math.min(size.w, size.h) * 0.042)) * (k > 1 ? 1.15 : 1), fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 12px ${glow}, 0 1px 6px #000`, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', animation: 'venusLine .45s both' }}
+              style={{ fontSize: Math.min(22, Math.max(15, Math.min(size.w, size.h) * 0.042)) * (k > 1 ? 1.15 : 1), fontFamily: BRUSH_FACE, fontWeight: 400, textShadow: SHADE, wordBreak: 'keep-all', overflowWrap: 'break-word', display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden', animation: 'venusLine .45s both' }}
               data-testid="radio-line"
             >
-              {line}
+              {phraseWrap(line)}
             </p>}
             {L.orient === 'landscape' && line === src.title && (
               <span className="text-white/75" style={{ fontSize: 13 * k, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: '0.12em' }}>
@@ -371,7 +382,7 @@ export function VenusRadio({
           {airG.hearts}
           {stationG.hearts}
           {/* the first-time hint under the ON AIR light (never over the end card: gone once the show ends) */}
-          {!ended && <GestureHint id="venus-onair" text="タップで操作・左右で次の番組・下にスワイプでもどる" top="calc(env(safe-area-inset-top, 0px) + 74px)" compact />}
+          {!ended && <GestureHint id="venus-onair" text="タップで操作 ・ 左右で次の番組" top="calc(env(safe-area-inset-top, 0px) + 74px)" compact />}
           {ended && (
             <EndCard
               planet="venus"
@@ -390,6 +401,7 @@ export function VenusRadio({
           )}
         </div>
       )}
+      </BrushUi>
       <Preload src={up?.audio} kind="audio" testId="radio-preload" />
       <Preload src={up?.pic} kind="image" />
       <Preload src={src.pic} kind="image" />

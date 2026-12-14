@@ -280,7 +280,10 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (a cinemagraph): the sunset sky and the sea of clouds drift; the palace stays
     flow: { mask: '/ac/flow/venus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'sway',
-    fx: { ink: 'drift', sky: [0.05, 0.6], arcs: true, pools: [0.82, 0.98] },
+    // stage 2 (金星, 2026-12-14, グローなし): no light arcs over the sunset and no rings of light on the clouds (they are not
+    // water) — the sky keeps its wisps and sparkles, gilt flecks of paint drift down like the swirls' leaf, the members
+    // leave small swirls of their ink behind
+    fx: { ink: 'drift', sky: [0.05, 0.6], flecks: true },
     portraitOff: true, portrait: { form: 'light', box: { x: 0.31, y: 0.118, w: 0.2, h: 0.33 } },
     item: { glyph: 'spark', glow: '#ffd39a' }, rim: '#ffdca0',
     floor: T({ cx: 0.244, feet: 1.101, h: 0.568 }, { cx: 0.76, feet: 0.83, h: 0.178 }, { cx: 0.56, feet: 0.79, h: 0.08 }),

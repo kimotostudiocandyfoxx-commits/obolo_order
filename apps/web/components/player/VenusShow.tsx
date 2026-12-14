@@ -7,7 +7,7 @@ import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import type { HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
-import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject, type PointerEvent as RPointerEvent, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import type { ProfilePerson } from '@/components/planetTemplate/Profile';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
@@ -68,6 +68,11 @@ import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
 import { EmptyState } from './stage/EmptyState';
 import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
+import { BrushUi, InkButton, InkIconButton, panelMask, playSe } from '@/components/brushui';
+import { phraseWrap } from '@/lib/player/plutoShow';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { InkTrail, VENUS_INK, flecks, loadVenusInk, paintLine, strokesIn } from './VenusInk';
 
 /**
  * Venus's ショー (client 2026-12-07) — opened from 〔ショー〕 on the Venus home and in マイラジオ局:
@@ -519,6 +524,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
           data-testid="venus-show"
           data-phase={phase}
         >
+          <BrushUi planet="venus" className="contents">
           {phase === 'dial' && voice.current && beat.current && noise.current && (
             <DialRadio stations={stations} voice={voice.current} beat={beat.current} noise={noise.current} gen={gen} paused={paused || held} ov={ov} onAir={openOnAir} />
           )}
@@ -546,7 +552,7 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
               <img src={VENUS_SHOW_PIC.dialSkyWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-70" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(58,22,48,.15) 0%, rgba(42,15,34,.86) 82%)' }} />
               <div style={{ zoom: ov }} className="relative my-auto flex w-full max-w-[560px] flex-col items-center gap-3 sm:gap-4">
-                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: '#ffe2b8', textShadow: `0 0 18px ${tint(VENUS, 0.7)}, 0 2px 6px rgba(42,15,34,.6)` }}>
+                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, color: '#ffe2b8', WebkitTextStroke: '0.03em #ffe2b8', textShadow: '0 2px 6px rgba(42,15,34,.7)' }}>
                   金星のショー
                 </div>
                 <div className="text-sm text-white/85 [@media(max-height:480px)]:hidden">夕焼けの雲の上で、みんなのラジオを楽しもう</div>
@@ -557,9 +563,9 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
                       type="button"
                       role="radio"
                       aria-checked={mode === m.id}
-                      onClick={() => (playSample('tap'), setMode(m.id))}
-                      className="flex flex-col overflow-hidden rounded-2xl border text-left"
-                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.22)', background: mode === m.id ? tint(ownColour, 0.2) : 'rgba(42,15,34,.45)', boxShadow: mode === m.id ? `0 0 18px ${tint(ownColour, 0.4)}` : undefined }}
+                      onClick={() => (playSe('tap'), setMode(m.id))}
+                      className="bu-press flex flex-col overflow-hidden rounded-2xl border text-left"
+                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.22)', background: mode === m.id ? tint(ownColour, 0.2) : 'rgba(42,15,34,.62)' }}
                       data-testid={`show-mode-${m.id}`}
                     >
                       <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
@@ -575,18 +581,19 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={start} disabled={!stations.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.55)}` }} data-testid="show-go">
+                <InkButton breathe size="lg" onClick={start} disabled={!stations.length} className="mt-2" data-testid="show-go">
                   スタート
-                </button>
+                </InkButton>
                 {!stations.length && <EmptyState planet="venus" compact />}
                 {mode === 'surf' && isDeviceOrientation() && !hoverMouse() && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
+                  <InkButton variant="quiet" onClick={() => void askTilt()} data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-                  </button>
+                  </InkButton>
                 )}
               </div>
             </div>
           )}
+          </BrushUi>
         </div>,
         document.body,
       )}
@@ -823,7 +830,6 @@ function DialRadio({
   const needle = useRef<HTMLDivElement | null>(null);
   const readout = useRef<HTMLSpanElement | null>(null);
   const fuzz = useRef<HTMLCanvasElement | null>(null);
-  const glow = useRef<HTMLDivElement | null>(null);
   const wordsRef = useRef<HTMLDivElement | null>(null);
   const dialEl = useRef<HTMLDivElement | null>(null);
   const freqs = useMemo(() => stations.map((s) => s.freq), [stations]);
@@ -835,8 +841,29 @@ function DialRadio({
   // while a station plays, the radio's glow breathing with it (stage/Motes; driven by the dial's one loop)
   const motesCv = useRef<HTMLCanvasElement | null>(null);
   const motes = useRef<Motes | null>(null);
-  const halo = useRef<HTMLDivElement | null>(null);
+  // stage 2 polish (client 2026-12-14, グローなし): the radio's sound is painted — petals of rose, peach and cream paint and
+  // gilt flecks curling up from the speaker on the beat (VenusInk), a ring of paint thrown out when a station comes in
+  const inkCv = useRef<HTMLCanvasElement | null>(null);
+  const ink = useRef<InkTrail>(new InkTrail(null, 160));
+  const inkDirty = useRef(false);
   const geo = useRef({ x: 0, y: 0, w: 0, beat: -1, colour: '' });
+  useEffect(() => {
+    let live = true;
+    void loadVenusInk(VENUS_INK.rose).then((a) => live && ink.current.setArt(a));
+    const cv = inkCv.current;
+    const fit = () => {
+      if (!cv) return;
+      const d = Math.min(1.5, window.devicePixelRatio || 1);
+      cv.width = Math.round(window.innerWidth * d);
+      cv.height = Math.round(window.innerHeight * d);
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => {
+      live = false;
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
   useEffect(() => {
     const cv = motesCv.current;
     if (!cv) return;
@@ -965,6 +992,8 @@ function DialRadio({
         if (tunedNow >= 0) {
           s.saidAt = now + 0.35;
           buzz('tap');
+          // the station comes in: a ring of paint and gilt thrown out of the speaker
+          if (geo.current.w > 0) ink.current.burst(geo.current.x, geo.current.y, geo.current.w * 0.16, 18);
         }
         setTuned((t) => ({ i: tunedNow, k: tunedNow >= 0 ? t.k + 1 : t.k }));
       }
@@ -976,11 +1005,9 @@ function DialRadio({
       saySaid(wordsRef.current, (now - s.saidAt) / 3.2);
       if (needle.current) needle.current.style.transform = `translate(-50%, -100%) rotate(${angleOf(s.freq)}rad)`;
       if (readout.current && frame % 3 === 0) readout.current.textContent = fm(s.freq);
-      if (glow.current) glow.current.style.opacity = String(0.25 + sig * 0.75);
       {
         const c = audioCtx();
         const pulse = c && beat.t0 > 0 ? beatPulse(c.currentTime, beat.t0, beat.beat.bpm, 4) : beatPulse(now, 0, 84, 4) * 0.5;
-        if (halo.current) halo.current.style.opacity = ((0.35 + sig * 0.4) * (0.75 + pulse * 0.35)).toFixed(3);
         const m = motes.current;
         if (m) {
           const st0 = stations[tunedNow >= 0 ? tunedNow : s.cur];
@@ -997,9 +1024,25 @@ function DialRadio({
               // from the speaker's sides, drifting out (the space above the radio is the cut-in's)
               const side = bt % 4 === 0 ? -1 : 1;
               if (bt % 2 === 0) m.burst(geo.current.x + side * geo.current.w * 0.36, geo.current.y, 1 + (bt % 8 === 0 ? 1 : 0), now, 20, side * 55);
+              // painted petals curling up from both sides of the speaker, more on the bar's first beat
+              const pw = geo.current.w * 0.12;
+              for (let k = 0; k < (bt % 4 === 0 ? 3 : 1); k++)
+                for (const sd of [-1, 1]) ink.current.drift(geo.current.x + sd * geo.current.w * (0.3 + Math.random() * 0.12), geo.current.y + (Math.random() - 0.5) * pw, pw * (1.1 + sig * 0.4));
             }
           }
           m.frame(now, dt, pulse * (0.4 + sig * 0.6));
+        }
+        const icv = inkCv.current;
+        if (icv && (ink.current.count || inkDirty.current)) {
+          const ix = icv.getContext('2d');
+          if (ix) {
+            const d = icv.width / Math.max(1, window.innerWidth);
+            ix.setTransform(1, 0, 0, 1, 0, 0);
+            ix.clearRect(0, 0, icv.width, icv.height);
+            ix.setTransform(d, 0, 0, d, 0, 0);
+            ink.current.draw(ix, Math.min(dt, 0.05));
+            inkDirty.current = ink.current.count > 0;
+          }
         }
       }
       // the screen's snow: as strong as the static, a fresh grain every other frame
@@ -1105,45 +1148,41 @@ function DialRadio({
   const fig = shown ? figureOf(shown.person) : null;
   const sky = wide ? VENUS_SHOW_PIC.dialSkyWide : VENUS_SHOW_PIC.dialSky;
   const [sx, sy, sw, sh] = box.screen;
+  // stage 2 polish: the card and its buttons leave Bati's corner (bottom right, ~78 px × --bu) free on every size
   const cardStyle: CSSProperties = wide
-    ? { left: rx + rw + Math.max(16, W * 0.03), right: 'max(16px, env(safe-area-inset-right))', bottom: 'calc(env(safe-area-inset-bottom) + 14px)' }
-    : { left: 16, right: 16, bottom: 'calc(env(safe-area-inset-bottom) + 14px)' };
+    ? { left: rx + rw + Math.max(16, W * 0.03), right: BATI_ROOM, bottom: 'calc(env(safe-area-inset-bottom) + 14px)' }
+    : { left: 16, right: BATI_ROOM, bottom: 'calc(env(safe-area-inset-bottom) + 14px)' };
   return (
     <div className="absolute inset-0" data-testid="show-dial" data-stations={n} data-tuned={tuned.i}>
       <style>{SHOW_CSS}</style>
       <img src={sky} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" draggable={false} />
       <CloudStrip src={VENUS_SHOW_PIC.cloudMid} aspect={CLOUD_MID_ASPECT} h={H * (wide ? 0.24 : 0.16)} w={W} style={{ bottom: wide ? '22%' : '26%', opacity: 0.95 }} seconds={140} />
-      {/* the radio's warm glow on the clouds, breathing with the beat while a station plays */}
-      {ready && <div ref={halo} aria-hidden className="pointer-events-none absolute" style={{ left: rx - rw * 0.35, top: ry - rh * 0.1, width: rw * 1.7, height: rh * 1.25, background: `radial-gradient(closest-side, ${tint(col, 0.55)}, ${tint(col, 0.18)} 55%, transparent)`, opacity: 0.35, zIndex: 1 }} />}
       <canvas ref={motesCv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 3 }} data-testid="dial-motes" />
+      <canvas ref={inkCv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 3 }} data-testid="dial-ink" />
       {!ready && (
         <ShowLoading text="ラジオを出す準備中…" testId="show-load" z={3} />
       )}
       {ready && (
         <div className="absolute" style={{ left: rx, top: ry, width: rw, height: rh, animation: 'vsBob 5s ease-in-out infinite', willChange: 'transform', zIndex: 2 }} data-testid="dial-radio">
-          {/* the waves of sound rising from the radio while a station plays */}
-          {cur && [0, 1].map((i) => <i key={`${tuned.k}-${i}`} aria-hidden className="pointer-events-none absolute block rounded-full" style={{ left: '50%', top: `${(sy + sh / 2) * 100}%`, width: rw * 0.8, height: rw * 0.8, border: `3px solid ${tint(col, 0.75)}`, animation: `vsRing 3.2s ease-out ${i * 1.6}s infinite`, willChange: 'transform, opacity' }} />)}
           {/* the screen (behind the radio's see-through screen): the show's picture, the maker's figure, the snow */}
-          <button type="button" className="absolute overflow-hidden" style={{ left: `${sx * 100}%`, top: `${sy * 100}%`, width: `${sw * 100}%`, height: `${sh * 100}%`, background: `linear-gradient(180deg, ${tint(col, 0.5)}, #3a1630)` }} onClick={() => shown && onAir(shown)} aria-label="この番組を ON AIR で聴く" data-cut-focus="" data-testid="dial-screen">
+          <button type="button" className="absolute overflow-hidden" style={{ left: `${sx * 100}%`, top: `${sy * 100}%`, width: `${sw * 100}%`, height: `${sh * 100}%`, background: `linear-gradient(180deg, ${tint(col, 0.5)}, #3a1630)` }} onClick={() => shown && onAir(shown)} aria-label="この番組を聴く" data-cut-focus="" data-testid="dial-screen">
             {pic && <img src={pic} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.55 }} draggable={false} />}
             <div className="absolute inset-0" style={{ background: `radial-gradient(circle at 50% 70%, ${tint(col, 0.35)}, transparent 70%), linear-gradient(180deg, rgba(58,22,48,.1), rgba(58,22,48,.55))` }} />
             {fig && cur && <img key={tuned.k} src={fig} alt="" className="absolute bottom-0 left-1/2 h-[92%] w-auto max-w-none -translate-x-1/2 object-contain" style={{ animation: 'vsFig .5s ease-out both' }} draggable={false} data-testid="dial-figure" />}
             <canvas ref={fuzz} width={96} height={64} className="absolute inset-0 h-full w-full" style={{ imageRendering: 'pixelated', opacity: 1, mixBlendMode: 'normal' }} />
             <div className="absolute inset-0" style={{ background: 'repeating-linear-gradient(180deg, rgba(255,255,255,.05) 0 1px, transparent 1px 3px), linear-gradient(160deg, rgba(255,255,255,.22), transparent 40%)' }} />
             {cur && (
-              <span className="absolute left-[8%] top-[10%] inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[clamp(9px,2.6vw,13px)] font-black tracking-widest text-white" style={{ background: 'rgba(42,15,34,.6)' }}>
+              <span className="absolute left-[8%] top-[10%] inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[clamp(10px,2.8vw,14px)] tracking-widest text-white" style={{ background: 'rgba(42,15,34,.6)', fontFamily: BRUSH_FACE }}>
                 <i className="block h-2 w-2 rounded-full bg-[#ff3b5c]" style={{ animation: 'vsOnAir 1.4s ease-in-out infinite' }} />
-                ON AIR
+                放送中
               </span>
             )}
           </button>
           {/* the dial's face (behind the radio's see-through window) */}
           <canvas ref={face} aria-hidden className="pointer-events-none absolute" style={{ left: dcx - dR, top: dcy - dR, width: dR * 2, height: dR * 2, borderRadius: '50%' }} />
           <img src={VENUS_SHOW_PIC.radio} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" draggable={false} />
-          {/* the dial's light: brighter the clearer the station */}
-          <div ref={glow} aria-hidden className="pointer-events-none absolute rounded-full" style={{ left: dcx - dR * 1.25, top: dcy - dR * 1.25, width: dR * 2.5, height: dR * 2.5, background: `radial-gradient(circle, ${tint('#ffe7b0', 0.45)} 0%, ${tint(col, 0.22)} 45%, transparent 70%)` }} />
           {/* the needle and its cap, turned by the loop */}
-          <div ref={needle} aria-hidden className="pointer-events-none absolute" style={{ left: dcx, top: dcy, width: Math.max(3, dR * 0.05), height: dR * 0.84, transformOrigin: '50% 100%', transform: 'translate(-50%, -100%)', background: 'linear-gradient(180deg, #ff4d5e, #b0182c)', borderRadius: 4, boxShadow: '0 0 8px rgba(255,80,96,.8)' }} />
+          <div ref={needle} aria-hidden className="pointer-events-none absolute" style={{ left: dcx, top: dcy, width: Math.max(3, dR * 0.05), height: dR * 0.84, transformOrigin: '50% 100%', transform: 'translate(-50%, -100%)', background: 'linear-gradient(180deg, #e0404f, #8c1424)', borderRadius: 4, boxShadow: '0 1px 2px rgba(42,15,34,.55)' }} />
           <i aria-hidden className="pointer-events-none absolute block rounded-full" style={{ left: dcx - dR * 0.11, top: dcy - dR * 0.11, width: dR * 0.22, height: dR * 0.22, background: 'radial-gradient(circle at 35% 30%, #fff4c8, #d4a64a 55%, #7a5418)', boxShadow: '0 2px 6px rgba(0,0,0,.4)' }} />
           {/* the dial is a handle: drag it round */}
           <div ref={dialEl} className="absolute cursor-grab rounded-full" style={{ left: dcx - dR * 1.2, top: dcy - dR * 1.2, width: dR * 2.4, height: dR * 2.4, touchAction: 'none' }} onPointerDown={onDialDown} onPointerMove={onDialMove} onPointerUp={onDialUp} onPointerCancel={onDialUp} aria-label="ダイヤル（まわして選局）" role="slider" aria-valuemin={FM_LO} aria-valuemax={FM_HI} aria-valuenow={shown?.freq ?? FM_LO} data-testid="dial-knob" />
@@ -1151,8 +1190,10 @@ function DialRadio({
       )}
       <CloudStrip src={VENUS_SHOW_PIC.cloudFront} aspect={CLOUD_FRONT_ASPECT} h={H * (wide ? 0.13 : 0.19)} w={W} style={{ bottom: 0, zIndex: 3 }} seconds={90} flip />
       {ready && hint && !cur && (
-        <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 5, zoom: ov }}>
-          <span className="inline-block rounded-full bg-black/45 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">ダイヤルがひとりでに回るよ。まわして選んでも OK</span>
+        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 70px)', zIndex: 5 }}>
+          <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="dial-hint">
+            ダイヤルはひとりでに回るよ ・ まわしてもOK
+          </InkLine>
         </div>
       )}
       {cur && (
@@ -1173,35 +1214,95 @@ function DialRadio({
       {/* the station card and its buttons */}
       {ready && shown && (
         <div className="absolute flex flex-col items-center gap-2" style={{ ...cardStyle, zIndex: 7 }}>
-          <div key={`${st.current.cur}-${tuned.k}`} className="flex w-full max-w-[460px] items-center gap-3 rounded-2xl px-3 py-2" style={{ background: 'rgba(42,15,34,.78)', border: `1px solid ${tint(col, 0.65)}`, boxShadow: `0 0 20px ${tint(col, 0.35)}`, animation: 'vsCard .35s ease-out both', zoom: Math.min(1.3, ov) }} data-testid="dial-station">
-            <div className="shrink-0 text-center" style={{ minWidth: 64 }}>
-              <div className="text-[10px] font-black tracking-[0.25em] text-white/70">FM</div>
-              <div className="text-[22px] font-black leading-none" style={{ color: '#ffe2b8', textShadow: `0 0 10px ${tint(col, 0.8)}` }}>
-                <span ref={readout}>{fm(shown.freq)}</span>
-              </div>
-            </div>
-            <div className="min-w-0 flex-1 text-left">
-              <div className="truncate text-[15px] font-black" style={{ color: col }}>
-                {shown.person.name}のラジオ局
-              </div>
-              <div className="truncate text-[12px] font-bold text-white/85">{titleOf(shown)}</div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2" style={{ zoom: Math.min(1.3, ov) }}>
-            <button type="button" onClick={() => skip(-1)} aria-label="まえの局" className="min-h-[46px] min-w-[46px] rounded-full border border-white/30 bg-black/35 text-lg font-black" data-testid="dial-prev">
-              ‹
-            </button>
-            <button type="button" onClick={() => onAir(shown)} className="min-h-[48px] rounded-full px-6 text-sm font-black" style={{ background: col, color: INK, boxShadow: `0 0 18px ${tint(col, 0.55)}` }} data-testid="dial-stop">
-              ここで止める
-            </button>
-            <button type="button" onClick={() => skip(1)} aria-label="つぎの局" className="min-h-[46px] min-w-[46px] rounded-full border border-white/30 bg-black/35 text-lg font-black" data-testid="dial-next">
-              ›
-            </button>
+          <StationInk key={`${st.current.cur}-${tuned.k}`} station={shown} colour={col} testId="dial-station" readout={readout} />
+          <div className="flex items-center gap-2">
+            <InkIconButton label="まえの局" onClick={() => skip(-1)} data-testid="dial-prev">
+              <Arrow dir={-1} />
+            </InkIconButton>
+            <InkButton breathe strokeKey="venus-listen" onClick={() => onAir(shown)} data-testid="dial-stop">
+              この局を聴く
+            </InkButton>
+            <InkIconButton label="つぎの局" onClick={() => skip(1)} data-testid="dial-next">
+              <Arrow dir={1} />
+            </InkIconButton>
           </div>
         </div>
       )}
     </div>
   );
+}
+
+/** a brush arrow (‹ ›) for the stations' ink buttons */
+function Arrow({ dir }: { dir: 1 | -1 }) {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: dir < 0 ? 'scaleX(-1)' : undefined }}>
+      <path d="M8.6 4.8c2.6 2.4 5 4.7 7.2 7.3-2.3 2.4-4.7 4.6-7 7.1" />
+    </svg>
+  );
+}
+
+/**
+ * A station on a stroke of night ink (stage 2 polish, client 2026-12-14): FM in the brush face, whose station, the show's
+ * title; never glass, never a glow. The title wraps by phrase over at most two lines instead of being cut off.
+ */
+function StationInk({ station, colour, testId, readout, pic }: { station: Station; colour: string; testId: string; readout?: RefObject<HTMLSpanElement | null>; pic?: string | null }) {
+  return (
+    <div className="bu-ink-in relative flex w-full max-w-[calc(460px*var(--bu,1))] items-center gap-3 px-4 py-2.5" data-testid={testId}>
+      <span aria-hidden className="pointer-events-none absolute inset-0" style={{ background: '#2a0f22', opacity: 0.86, ...panelMask(`venus-station-${station.person.id}`) }} />
+      {pic !== undefined && (
+        <span className="relative h-[calc(52px*var(--bu,1))] w-[calc(52px*var(--bu,1))] shrink-0 overflow-hidden rounded-[10px]" style={{ background: tint(colour, 0.4) }}>
+          {pic && <img src={pic} alt="" className="h-full w-full object-cover" draggable={false} />}
+        </span>
+      )}
+      {pic === undefined && (
+      <span className="relative shrink-0 text-center" style={{ minWidth: 'calc(58px * var(--bu, 1))', fontFamily: BRUSH_FACE }}>
+        <span className="block tracking-[0.2em] text-white/75" style={{ fontSize: 'calc(11px * var(--bu, 1))' }}>
+          FM
+        </span>
+        <span className="block leading-none" style={{ fontSize: 'calc(22px * var(--bu, 1))', color: '#ffe2b8', WebkitTextStroke: '0.02em #ffe2b8' }}>
+          <span ref={readout}>{fm(station.freq)}</span>
+        </span>
+      </span>
+      )}
+      <span className="relative min-w-0 flex-1 text-left">
+        {pic !== undefined && (
+          <span className="block tracking-[0.12em] text-white/80" style={{ fontFamily: BRUSH_FACE, fontSize: 'calc(11.5px * var(--bu, 1))' }}>
+            FM {fm(station.freq)}
+          </span>
+        )}
+        <span className="block truncate" style={{ fontFamily: BRUSH_FACE, fontSize: `calc(${nameFont(`${station.person.name}のラジオ局`, pic !== undefined ? 200 : 210)}px * var(--bu, 1))`, color: lift(colour), WebkitTextStroke: `0.02em ${lift(colour)}` }}>
+          {station.person.name}のラジオ局
+        </span>
+        <span className="block font-bold text-white/90" style={{ fontSize: 'calc(12.5px * var(--bu, 1))', lineHeight: 1.35, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', wordBreak: 'keep-all', overflowWrap: 'break-word' }}>
+          {phraseWrap(titleOf(station))}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** the station name's size (px at --bu 1): 16, smaller for a long name so it fits the card's `room` px on one line */
+function nameFont(text: string, room: number): number {
+  const ems = [...text].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.62 : 1), 0);
+  return Math.max(11, Math.min(16, Math.floor((room / ems) * 10) / 10));
+}
+
+/** a maker's colour lifted toward cream until it reads on night ink (dark colours would vanish) */
+function lift(hex: string): string {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
+  if (!m) return '#ffe2b8';
+  const n = parseInt(m[1], 16);
+  let r = (n >> 16) & 255;
+  let g = (n >> 8) & 255;
+  let b = n & 255;
+  const lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+  if (lum < 0.55) {
+    const k = Math.min(0.75, (0.62 - lum) / 0.62 + 0.25);
+    r = Math.round(r + (255 - r) * k);
+    g = Math.round(g + (242 - g) * k);
+    b = Math.round(b + (226 - b) * k);
+  }
+  return `rgb(${r}, ${g}, ${b})`;
 }
 
 // ═══ 雲のサーフィン ════════════════════════════════════════════════════════════════════════════════════════════════
@@ -1348,12 +1449,7 @@ function bubbleOf(s: Station, fig: HTMLImageElement | null): HTMLCanvasElement {
   const R = S / 2 - 10;
   const cx = S / 2;
   const cy = S / 2;
-  const halo = x.createRadialGradient(cx, cy, R * 0.8, cx, cy, R + 10);
-  halo.addColorStop(0, tint(col, 0));
-  halo.addColorStop(0.6, tint(col, 0.55));
-  halo.addColorStop(1, tint(col, 0));
-  x.fillStyle = halo;
-  x.fillRect(0, 0, S, S);
+  // (stage 2 polish: no glowing halo round the bubble — its rim is painted below)
   const inner = x.createRadialGradient(cx, cy * 0.8, R * 0.1, cx, cy, R);
   inner.addColorStop(0, 'rgba(255,248,230,.55)');
   inner.addColorStop(1, tint(col, 0.35));
@@ -1371,36 +1467,52 @@ function bubbleOf(s: Station, fig: HTMLImageElement | null): HTMLCanvasElement {
     x.drawImage(fig, cx - ((b.l + b.r) / 2) * k, cy + R * 0.92 - b.b * k, fig.naturalWidth * k, fig.naturalHeight * k);
     x.restore();
   }
-  // the glass: a rim of the colour and a white glint
-  x.lineWidth = 7;
-  x.strokeStyle = col;
-  x.beginPath();
-  x.arc(cx, cy, R - 3, 0, Math.PI * 2);
-  x.stroke();
+  // the glass: a rim of the colour painted in brush dabs (a flat ring when the atlas is not there) and a white glint
+  const rim = strokesIn(col);
+  if (rim.length) {
+    const ring: { x: number; y: number }[] = [];
+    for (let k = 0; k <= 24; k++) ring.push({ x: cx + Math.cos((k / 24) * Math.PI * 2) * (R - 4), y: cy + Math.sin((k / 24) * Math.PI * 2) * (R - 4) });
+    paintLine(x, ring, rim, 9, 0.95, s.freq * 10);
+  } else {
+    x.lineWidth = 7;
+    x.strokeStyle = col;
+    x.beginPath();
+    x.arc(cx, cy, R - 3, 0, Math.PI * 2);
+    x.stroke();
+  }
   x.lineWidth = 3;
   x.strokeStyle = 'rgba(255,255,255,.85)';
   x.beginPath();
   x.arc(cx, cy, R - 12, Math.PI * 1.08, Math.PI * 1.42);
   x.stroke();
-  // FM 00.0 under it
-  x.fillStyle = 'rgba(42,15,34,.78)';
-  const lw = 132;
-  x.beginPath();
-  x.roundRect(cx - lw / 2, S + 4, lw, 40, 20);
-  x.fill();
-  x.strokeStyle = tint(col, 0.9);
-  x.lineWidth = 2;
-  x.stroke();
+  // FM 00.0 under it, on a stroke of night ink (it was a pill)
+  const band = strokesIn('#2a0f22', 200);
+  if (band.length) {
+    const b0 = band[0];
+    const bw = 170;
+    const bh = Math.min(52, bw * (b0.height / b0.width) * 1.6);
+    x.globalAlpha = 0.9;
+    x.drawImage(b0, cx - bw / 2, S + 24 - bh / 2, bw, bh);
+    x.globalAlpha = 1;
+  } else {
+    x.fillStyle = 'rgba(42,15,34,.78)';
+    x.beginPath();
+    x.roundRect(cx - 66, S + 4, 132, 40, 20);
+    x.fill();
+  }
   x.fillStyle = '#ffe2b8';
-  x.font = `900 24px ${MAGIC_ROUND}`;
+  x.font = `24px ${BRUSH_FACE}`;
   x.textAlign = 'center';
   x.textBaseline = 'middle';
   x.fillText(`FM ${fm(s.freq)}`, cx, S + 25);
   return c;
 }
 
-/** the big digest panel in the surf: below the cut-in once it narrowed (its top 64 px + ~68 % of its height) */
-const PANEL_TOP = 'calc(env(safe-area-inset-top) + 64px + clamp(150px, 30vh, 300px) * 0.7)';
+/** room kept at the right for Bati's corner (its figure and keys sit bottom right on every planet screen) */
+const BATI_ROOM = 'max(16px, calc(78px * var(--bu, 1)), env(safe-area-inset-right))';
+/** the big digest panel in the surf: below the cut-in once it narrowed (stage 2 polish: lower — the cut-in's figure sat
+ *  on the card on the bigger phones) */
+const PANEL_TOP = 'calc(env(safe-area-inset-top) + 64px + clamp(150px, 30vh, 300px) * 0.98)';
 
 interface Spark {
   x: number;
@@ -1483,7 +1595,7 @@ function CloudSurf({
     let live = true;
     void (async () => {
       const P = VENUS_SHOW_PIC;
-      const [sky, skyWide, boardNew, boardOld, beaconA, beaconB, me, ...rest] = await Promise.all([
+      const [sky, skyWide, boardNew, boardOld, beaconA, beaconB, me, , ...rest] = await Promise.all([
         loadDecoded(P.surfSky),
         loadDecoded(P.surfSkyWide),
         loadDecoded(P.board),
@@ -1491,6 +1603,8 @@ function CloudSurf({
         loadDecoded(P.beacons[0]),
         loadDecoded(P.beacons[1]),
         myBack().then(async (b) => ({ b, img: b ? await loadDecoded(b) : null })),
+        // the brush atlas for the sea's painted waves, glints and spray (no glow sprites: stage 2 polish)
+        loadVenusInk(colour).then(() => null),
         ...P.puffs.map((u) => loadDecoded(u)),
         ...P.waves.map((u) => loadDecoded(u)),
         ...P.isles.map((u) => loadDecoded(u)),
@@ -1594,6 +1708,16 @@ function CloudSurf({
     let raf = 0;
     let last = performance.now();
     const t0 = last;
+    // stage 2 polish: the painted strokes (VenusInk, loaded with the pictures), tinted once per colour
+    const strokeCache = new Map<string, HTMLCanvasElement[]>();
+    const strokesOf = (c: string) => {
+      let v = strokeCache.get(c);
+      if (!v || !v.length) strokeCache.set(c, (v = strokesIn(c)));
+      return v;
+    };
+    const fl = flecks();
+    let sprayArt: HTMLCanvasElement[] | null = null;
+    const sprayOf = () => sprayArt ?? (sprayArt = [...strokesIn(VENUS_INK.cream, 48), ...strokesIn(VENUS_INK.rose, 48), ...strokesIn(VENUS_INK.peach, 48)]);
     // the shared adaptive quality (client 2026-12-08: 「旅の重くてカタカタする部分」)
     const q = adaptiveQuality('venus-surf', { maxPx: 2.4e6 });
     let frames = 0;
@@ -1725,9 +1849,9 @@ function CloudSurf({
       }
       ctx.globalAlpha = 1;
 
-      // the cloud sea's light: gold glints on the swells rushing towards you
-      ctx.globalCompositeOperation = 'lighter';
-      if (A.gold) {
+      // the cloud sea's light: flecks of gilt and cream paint on the swells rushing towards you (stage 2 polish: painted,
+      // each fleck at its own shape — never a stretched glow added on top)
+      if (fl.length) {
         const g = 2.4;
         for (let i = Math.floor(camZ / g); i * g < camZ + 30; i++) {
           const dz = i * g - camZ;
@@ -1736,14 +1860,15 @@ function CloudSurf({
             const hx = (hash(i * 3 + j) - 0.5) * 7;
             const p = surfProject(hx, 0, dz, camX, W, H);
             if (!p) continue;
-            const w = 1.6 * p.s * xk;
+            const img = fl[(i * 3 + j) % fl.length];
+            const w = Math.max(3, 0.32 * p.s * xk);
+            const h = w * (img.height / img.width);
             const fade = Math.min(1, (30 - dz) / 10) * Math.min(1, (dz - 0.6) / 2);
-            ctx.globalAlpha = 0.42 * fade;
-            ctx.drawImage(A.gold, p.sx - w / 2, p.sy - w * 0.07, w, w * 0.14);
+            ctx.globalAlpha = 0.6 * fade * (0.7 + 0.3 * Math.sin(t * 3 + i + j));
+            ctx.drawImage(img, p.sx - w / 2, p.sy - h / 2, w, h);
           }
         }
       }
-      ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
 
       // what is on the sea, far to near
@@ -1812,30 +1937,31 @@ function CloudSurf({
               const far = dz > SURF.far ? Math.max(0, 1 - (dz - SURF.far) / SURF.beaconBeyond) : 1;
               const fade = far * (dz < 1.6 ? Math.max(0, dz / 1.6) : 1);
               const top = p.sy - h;
-              // the beam: its maker's colour, from the beacon's top up and out of the sky
-              ctx.globalCompositeOperation = 'lighter';
-              const bw = Math.max(3, w * 0.16);
-              const g = ctx.createLinearGradient(0, top, 0, 0);
-              g.addColorStop(0, tint(col, 0.5 * fade));
-              g.addColorStop(1, tint(col, 0));
-              ctx.globalAlpha = 0.55 + Math.sin(t * 2.4 + r.n) * 0.15;
-              ctx.fillStyle = g;
-              ctx.fillRect(p.sx - bw / 2, 0, bw, Math.max(0, top + h * 0.12));
-              if (A.glow) {
-                ctx.globalAlpha = fade * (0.5 + Math.sin(t * 3 + r.n) * 0.12);
-                ctx.drawImage(A.glow, p.sx - w * 0.7, top - w * 0.45, w * 1.4, w * 1.1);
+              // stage 2 polish: no beam of light — a pennant of its maker's paint flutters from the beacon's top instead
+              const pen = strokesOf(col);
+              if (pen.length) {
+                const pw = Math.max(6, w * 0.55);
+                const ph = pw * 0.42;
+                ctx.globalAlpha = 0.92 * fade;
+                ctx.save();
+                ctx.translate(p.sx + pw * 0.42, top + ph * 0.2);
+                ctx.rotate(Math.sin(t * 2.6 + r.n) * 0.12);
+                ctx.drawImage(pen[r.n % pen.length], -pw / 2, -ph / 2, pw, ph);
+                ctx.restore();
               }
-              // the line from the beacon's top third to the bubble (the station hangs from it)
-              if (pb && dz < SURF.far) {
-                ctx.globalAlpha = 0.55 * fade;
-                ctx.strokeStyle = tint(col, 0.9);
-                ctx.lineWidth = Math.max(1, p.s * 0.025);
-                ctx.beginPath();
-                ctx.moveTo(p.sx, top + h * 0.3);
-                ctx.quadraticCurveTo((p.sx + pb.sx) / 2, (top + h * 0.3 + pb.sy) / 2 + h * 0.06, pb.sx, pb.sy);
-                ctx.stroke();
+              // the line from the beacon's top third to the bubble (the station hangs from it): a brush line of its paint
+              if (pb && dz < SURF.far && pen.length) {
+                const ax = p.sx;
+                const ay = top + h * 0.3;
+                const mx = (p.sx + pb.sx) / 2;
+                const my = (ay + pb.sy) / 2 + h * 0.06;
+                const line: { x: number; y: number }[] = [];
+                for (let k = 0; k <= 6; k++) {
+                  const u = k / 6;
+                  line.push({ x: (1 - u) * (1 - u) * ax + 2 * (1 - u) * u * mx + u * u * pb.sx, y: (1 - u) * (1 - u) * ay + 2 * (1 - u) * u * my + u * u * pb.sy });
+                }
+                paintLine(ctx, line, pen, Math.max(1.5, p.s * 0.03), 0.6 * fade, r.n + 3);
               }
-              ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = Math.max(0.35, fade);
               ctx.drawImage(img, p.sx - w / 2, top + Math.sin(t * 1.3 + r.n) * h * 0.01, w, h);
               ctx.globalAlpha = 1;
@@ -1860,32 +1986,29 @@ function CloudSurf({
             if (pts.length < 2) return;
             const p0 = surfProject(0, 0.22, dz, camX, W, H);
             const lw = Math.max(1.5, (p0?.s ?? 10) * 0.05);
-            ctx.globalCompositeOperation = 'lighter';
-            for (const [wk, a, c] of [
-              [2.6, 0.45, col],
-              [0.8, 0.9, '#fff6e0'],
-            ] as const) {
-              ctx.globalAlpha = a * fade;
-              ctx.strokeStyle = c;
-              ctx.lineWidth = lw * wk;
+            // stage 2 polish: the sound wave is painted — a line of brush dabs in its maker's colour with a thinner cream
+            // stroke riding on it (it was two glowing lines added on top)
+            if (lw < 2.2) {
+              // far away a wave is a hair: one plain stroke of its paint (dabs would be sub-pixel)
+              ctx.globalAlpha = 0.7 * fade;
+              ctx.strokeStyle = col;
+              ctx.lineWidth = lw * 1.6;
               ctx.beginPath();
               ctx.moveTo(pts[0].x, pts[0].y);
               for (let k = 1; k < pts.length; k++) ctx.lineTo(pts[k].x, pts[k].y);
               ctx.stroke();
+            } else {
+              const clip = { w: W, h: H };
+              paintLine(ctx, pts, strokesOf(col), lw * 2.2, 0.85 * fade, r.n + 1, clip);
+              // the cream crest only on the near waves
+              if (lw > 4) paintLine(ctx, pts, strokesOf(VENUS_INK.cream), lw * 0.8, 0.7 * fade, r.n + 2, clip);
             }
-            ctx.globalCompositeOperation = 'source-over';
             // the bubble carrying the station, bobbing on the wave
             const bub = A.bubbles[r.station];
             const p = surfProject(r.x, 0.62 + Math.sin(t * 2 + r.n) * 0.05, dz, camX, W, H);
             if (bub && p) {
               const w = 1.25 * p.s * xk;
               const h = w * (bub.height / bub.width);
-              if (A.glow) {
-                ctx.globalCompositeOperation = 'lighter';
-                ctx.globalAlpha = fade * 0.45;
-                ctx.drawImage(A.glow, p.sx - w, p.sy - w, w * 2, w * 2);
-                ctx.globalCompositeOperation = 'source-over';
-              }
               ctx.globalAlpha = fade;
               ctx.drawImage(bub, p.sx - w / 2, p.sy - w / 2, w, h);
             }
@@ -1905,21 +2028,29 @@ function CloudSurf({
         const air = jk < 1 ? Math.sin(jk * Math.PI) : 0;
         const y = Math.min(H - h * 0.04, H * 0.97) - air * h * 0.28 + Math.sin(t * 2.4) * h * 0.012;
         const lean = Math.max(-0.35, Math.min(0.35, sf.h * 0.42));
-        ctx.globalCompositeOperation = 'lighter';
-        if (A.glow) {
-          ctx.globalAlpha = 0.5 + Math.sin(t * 5) * 0.06;
-          ctx.drawImage(A.glow, p.sx - w * 0.8, y - h * 0.14, w * 1.6, h * 0.3);
+        // stage 2 polish: under the board a soft plum shadow of paint (it was a glow); off the tail, cream and rose paint
+        // thrown out of the turn (it was a glowing spray) — each dab at its own shape
+        const shade = strokesOf('#5a1f45');
+        if (shade.length) {
+          const sw = w * 1.15;
+          const sh = sw * (shade[0].height / shade[0].width);
+          ctx.globalAlpha = 0.32;
+          ctx.drawImage(shade[0], p.sx - sw / 2, y - sh * 0.45, sw, sh);
         }
-        // the cloud spray off the tail, thrown out of the turn
-        if (A.gold) {
-          for (let k = 0; k < 7; k++) {
-            const ph = (t * 2.2 + k / 7) % 1;
-            ctx.globalAlpha = (1 - ph) * 0.45;
-            const r0 = w * (0.12 + ph * 0.35);
-            ctx.drawImage(A.gold, p.sx - lean * w * 0.9 * ph - r0 / 2 + (k % 2 ? 1 : -1) * w * 0.12 * ph, y - h * 0.03 + ph * h * 0.12 - r0 / 2, r0, r0);
+        const spray = sprayOf();
+        if (spray.length)
+          for (let k = 0; k < 9; k++) {
+            const ph = (t * 2.2 + k / 9) % 1;
+            const img = spray[k % spray.length];
+            const r0 = w * (0.1 + ph * 0.22);
+            const rh = r0 * (img.height / img.width);
+            ctx.globalAlpha = (1 - ph) * 0.7;
+            ctx.save();
+            ctx.translate(p.sx - lean * w * 0.9 * ph + (k % 2 ? 1 : -1) * w * 0.14 * ph, y - h * 0.03 + ph * h * 0.12);
+            ctx.rotate(k * 1.7 + ph);
+            ctx.drawImage(img, -r0 / 2, -rh / 2, r0, rh);
+            ctx.restore();
           }
-        }
-        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
         if (A.surfer) {
           ctx.save();
@@ -1933,19 +2064,26 @@ function CloudSurf({
       }
 
       // sparkles (tricks and catches)
-      if (s.sparks.length && A.gold) {
-        ctx.globalCompositeOperation = 'lighter';
-        for (const sp of s.sparks) {
+      // (stage 2 polish: gilt and paint flecks, drawn plainly — they were additive glows)
+      if (s.sparks.length && fl.length) {
+        for (let i = 0; i < s.sparks.length; i++) {
+          const sp = s.sparks[i];
           sp.life += dt;
           sp.x += sp.vx * dt;
           sp.y += sp.vy * dt;
           sp.vy += 220 * dt;
           const a = Math.max(0, 1 - sp.life / sp.max);
+          const img = sp.col === '#fff2c8' ? fl[i % fl.length] : (strokesOf(sp.col)[i % 4] ?? fl[i % fl.length]);
+          const w = sp.size * 2.2;
+          const h = w * (img.height / img.width);
           ctx.globalAlpha = a;
-          ctx.drawImage(A.gold, sp.x - sp.size, sp.y - sp.size, sp.size * 2, sp.size * 2);
+          ctx.save();
+          ctx.translate(sp.x, sp.y);
+          ctx.rotate(i * 2.1);
+          ctx.drawImage(img, -w / 2, -h / 2, w, h);
+          ctx.restore();
         }
         s.sparks = s.sparks.filter((sp) => sp.life < sp.max);
-        ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1;
       }
     };
@@ -1997,14 +2135,14 @@ function CloudSurf({
         <ShowLoading text="雲のボードを出す準備中…" testId="show-load" z={3} />
       )}
       {ready && hint && (
-        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full bg-black/45 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">
-            {hoverMouse() ? '← → でカーブ、スペースでトリック。光る玉をくぐろう' : '指を置いた方へカーブするよ。光る玉をくぐろう・タップでトリック'}
-          </span>
+        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 70px)', zIndex: 4 }}>
+          <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="surf-hint">
+            {hoverMouse() ? '← → でカーブ ・ 玉をくぐろう' : '指の方へカーブ ・ 玉をくぐろう'}
+          </InkLine>
         </div>
       )}
       {nice && (
-        <div key={nice.k} className="pointer-events-none absolute left-1/2 text-[clamp(26px,7vw,44px)] font-black" style={{ bottom: '36%', zIndex: 5, color: '#fff2c8', WebkitTextStroke: '0.08em rgba(42,15,34,.8)', paintOrder: 'stroke fill', textShadow: `0 0 18px ${tint(colour, 0.9)}`, animation: 'vsNice 1s ease-out both' }} onAnimationEnd={() => setNice(null)} data-testid="surf-nice">
+        <div key={nice.k} className="pointer-events-none absolute left-1/2 text-[clamp(26px,7vw,44px)] font-black" style={{ bottom: '36%', zIndex: 5, color: '#fff2c8', fontFamily: BRUSH_FACE, fontWeight: 400, WebkitTextStroke: '0.1em #2a0f22', paintOrder: 'stroke fill', textShadow: '0 3px 0 rgba(42,15,34,.55)', animation: 'vsNice 1s ease-out both' }} onAnimationEnd={() => setNice(null)} data-testid="surf-nice">
           {nice.text}
         </div>
       )}
@@ -2023,32 +2161,20 @@ function CloudSurf({
           testId="surf-card"
         />
       )}
-      {/* the station caught: its picture, FM, title, the ON AIR light (the board keeps surfing under it) */}
+      {/* the station caught: its picture, FM, title on a stroke of night ink (the board keeps surfing under it) */}
       {burst && bs && !burst.out && (
-        <div className="pointer-events-none absolute left-1/2 flex w-[min(92vw,440px)] -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2" style={{ top: PANEL_TOP, zIndex: 5, background: 'rgba(42,15,34,.78)', border: `1px solid ${tint(bCol, 0.7)}`, boxShadow: `0 0 22px ${tint(bCol, 0.4)}`, animation: 'vsCard .35s ease-out both', zoom: Math.min(1.25, ov) }} data-testid="surf-station">
-          <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl" style={{ background: tint(bCol, 0.4) }}>
-            {picOf(bs) && <img src={picOf(bs)!} alt="" className="h-full w-full object-cover" draggable={false} />}
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 text-[11px] font-black tracking-widest text-white/80">
-              <i className="block h-2 w-2 rounded-full bg-[#ff3b5c]" style={{ animation: 'vsOnAir 1.4s ease-in-out infinite' }} />
-              FM {fm(bs.freq)}
-            </div>
-            <div className="truncate text-[15px] font-black" style={{ color: bCol }}>
-              {bs.person.name}のラジオ局
-            </div>
-            <div className="truncate text-[12px] font-bold text-white/85">{titleOf(bs)}</div>
-          </div>
+        <div className="pointer-events-none absolute flex justify-center" style={{ top: PANEL_TOP, left: 12, right: BATI_ROOM, zIndex: 5 }}>
+          <StationInk station={bs} colour={bCol} testId="surf-station" pic={picOf(bs) ?? null} />
         </div>
       )}
       {burst && bs && !burst.out && (
-        <div className="absolute inset-x-0 flex justify-center gap-2 px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 7, zoom: Math.min(1.3, ov) }}>
-          <button type="button" onClick={() => onAir(bs)} className="min-h-[48px] rounded-full px-5 text-sm font-black" style={{ background: bCol, color: INK, boxShadow: `0 0 18px ${tint(bCol, 0.55)}` }} data-testid="surf-onair">
-            ON AIR で聴く
-          </button>
-          <button type="button" onClick={endBurst} className="min-h-[48px] rounded-full border border-white/30 bg-black/40 px-4 text-sm font-bold" data-testid="surf-resume">
+        <div className="absolute flex justify-center gap-2" style={{ left: 12, right: BATI_ROOM, bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 7 }}>
+          <InkButton breathe strokeKey="venus-listen" onClick={() => onAir(bs)} data-testid="surf-onair">
+            この局を聴く
+          </InkButton>
+          <InkButton variant="secondary" sound="cancel" onClick={endBurst} data-testid="surf-resume">
             すべりつづける
-          </button>
+          </InkButton>
         </div>
       )}
     </div>

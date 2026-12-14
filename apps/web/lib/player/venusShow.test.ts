@@ -22,6 +22,7 @@ import {
   nearestStation,
   onBeat,
   pointerAngle,
+  chunkPhrases,
   popWords,
   puffsIn,
   ribbonAhead,
@@ -142,6 +143,22 @@ describe('the dial', () => {
     expect(popWords('こんばんは。今日はね、雲の話！', 't')).toEqual(['こんばんは', '今日はね', '雲の話']);
     expect(popWords('', 'タイトル')).toEqual(['タイトル']);
     expect(popWords(null, '')).toEqual([]);
+  });
+  it('never cuts a long sentence in the middle of a word (stage 2 polish): whole phrases, no 「…」', () => {
+    const long = 'ぼくの研究室ではまいにちだいはつめいが生まれているんだよ';
+    const words = popWords(long, 't');
+    expect(words.join('')).toBe(long);
+    for (const w of words) {
+      expect(w).not.toContain('…');
+      expect([...w].length).toBeLessThanOrEqual(16);
+    }
+  });
+});
+
+describe('chunkPhrases', () => {
+  it('keeps a single overlong phrase whole and joins short ones up to the limit', () => {
+    expect(chunkPhrases('あいうえおかきくけこさしすせそたちつてと', 5).join('')).toBe('あいうえおかきくけこさしすせそたちつてと');
+    expect(chunkPhrases('今日は 雲の 上で', 20)).toEqual(['今日は 雲の 上で']);
   });
 });
 
