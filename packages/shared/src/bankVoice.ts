@@ -16,7 +16,7 @@ import { isCosmosAfter } from './chapters';
 export const BANK_VOICES = [
   { id: 'hoshi', ja: 'ほし', note: 'あかるい・キラキラ' },
   { id: 'mochi', ja: 'もち', note: 'やわらかい・ふんわり' },
-  { id: 'sora', ja: 'そら', note: 'げんき・少年っぽい' },
+  { id: 'sorane', ja: 'そら', note: 'げんき・少年っぽい' },
   { id: 'yuki', ja: 'ゆき', note: 'おちついた・すずしい' },
   { id: 'riku', ja: 'りく', note: 'やさしい・おにいさん' },
   { id: 'nemu', ja: 'ねむ', note: 'ゆめごこち・あまい' },

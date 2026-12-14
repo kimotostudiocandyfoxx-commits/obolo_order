@@ -8,7 +8,7 @@ import { expect, test } from '@playwright/test';
 test('every stock voice loads and reads a line, the key and the speed change the plan', async ({ page }) => {
   await page.goto('/lab/voicebank/stock');
   const play = page.getByTestId('stock-play');
-  for (const v of ['hoshi', 'mochi', 'sora', 'yuki', 'riku', 'nemu', 'pino', 'kai']) {
+  for (const v of ['hoshi', 'mochi', 'sorane', 'yuki', 'riku', 'nemu', 'pino', 'kai']) {
     await page.getByTestId(`stock-voice-${v}`).click();
     await play.click();
     await expect(play).not.toHaveAttribute('data-segs', '0', { timeout: 20_000 });
