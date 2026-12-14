@@ -4,11 +4,7 @@
   "always": "",
   "maxYen": 60,
   "expectYen": 12,
-  "redo": [
-    "hair-p1",
-    "hair-p2",
-    "hair-p8"
-  ],
+  "redo": [],
   "ledger": "design/style-ac/costs.md",
   "items": [
     {
