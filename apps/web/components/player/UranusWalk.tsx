@@ -1,5 +1,6 @@
 'use client';
 
+import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { scaled } from '@/lib/player/spriteCache';
 import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react';
@@ -1104,11 +1105,7 @@ export function UranusWalk({
       <style>{WALK_CSS}</style>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" style={{ touchAction: 'none' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} data-testid="walk-canvas" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3, background: '#3a1f52' }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(URANUS, 0.25), borderTopColor: URANUS }} />
-          <div className="text-sm text-white/90">さんぽの準備中…</div>
-          <LoadProgress colour={URANUS} />
-        </div>
+        <ShowLoading text="さんぽの準備中…" z={3} />
       )}
       {/* the first moments: where to press, and what to do */}
       {ready && hint && (

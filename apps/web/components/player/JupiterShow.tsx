@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
@@ -936,13 +938,11 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
-        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-4 text-sm font-bold" data-testid="show-back">
-          ←
-        </button>
-        <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(col, 0.7), background: 'rgba(40,24,6,.55)', fontFamily: MAGIC_SERIF }}>
-          <span className="hidden sm:inline">SHOWTIME ・ </span>
+        <ShowBack onClick={leave} testId="show-back" />
+        <ShowTitle>
+          <span className="hidden sm:inline">木星のショー ・ </span>
           {SHOW_MODES.find((m) => m.id === play)?.label}
-        </div>
+        </ShowTitle>
         <div className="flex items-center gap-2">
           {/* client 2026-12-08: no 0/12 counter on the journey (no scores — the butterflies are the thing) */}
           <SfxVolumeButton />
@@ -1030,10 +1030,7 @@ export function JupiterShow({ arts: allArts, pilot: pilotIn, back: backIn, onClo
         </div>
       )}
       {phase === 'load' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 6 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(col, 0.25), borderTopColor: col }} />
-          <div className="text-sm text-white/80">森へ飛びたつ準備中…</div>
-        </div>
+        <ShowLoading text="森へ飛びたつ準備中…" testId="show-load" z={6} />
       )}
       {phase === 'end' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/50 px-6 text-center" style={{ zIndex: 6 }} data-testid="show-end">

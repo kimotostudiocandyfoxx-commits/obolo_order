@@ -399,18 +399,22 @@
   right: 0;
 }
 .edgeGlow {
+  /* stage 1 (2026-12-14): a vertical stroke of the planet's light paint follows the finger in from the edge (not a glow) */
   position: absolute;
-  top: 18%;
-  bottom: 24%;
-  width: 60px;
+  top: 22%;
+  bottom: 28%;
+  width: calc(26px * var(--bu, 1));
   z-index: 19;
   pointer-events: none;
+  background: var(--bu-light, #f3e6c8);
+  -webkit-mask: url(/brushui/slab-2-v.webp) center / 100% 100% no-repeat;
+  mask: url(/brushui/slab-2-v.webp) center / 100% 100% no-repeat;
 }
 .edgeGlow.edgeL {
-  background: radial-gradient(ellipse at left center, rgba(220, 230, 255, 0.55), transparent 70%);
+  left: 0;
 }
 .edgeGlow.edgeR {
-  background: radial-gradient(ellipse at right center, rgba(220, 230, 255, 0.55), transparent 70%);
+  right: 0;
 }
 .dim .edge {
   pointer-events: none;
@@ -814,19 +818,28 @@
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5), 0 0 0 3px rgba(255, 255, 255, 0.85);
 }
 .workTitle {
+  /* stage 1 (2026-12-14, C9): the brush face, as every title */
   margin-top: 14px;
-  font: 900 20px 'M PLUS Rounded 1c', var(--font-sans);
+  font-family: 'Yuji Syuku', 'Shippori Mincho B1', serif;
+  font-size: calc(22px * var(--bu, 1));
+  -webkit-text-stroke: 0.03em currentColor;
+  letter-spacing: 0.05em;
   text-align: center;
   text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
 }
 .workWords {
+  /* stage 1 (C1): words on the planet's night ink, not a white rounded card */
   margin-top: 16px;
-  max-width: 300px;
+  max-width: calc(300px * var(--bu, 1));
   padding: 14px 18px;
-  border-radius: 20px;
-  background: rgba(255, 255, 255, 0.92);
-  color: #2a1630;
-  font: 900 18px var(--font-sans);
+  border-radius: 6px;
+  background: var(--bu-ink, #22163a);
+  color: var(--bu-text, #fff8ea);
+  font-family: 'Yuji Syuku', 'Shippori Mincho B1', serif;
+  font-size: calc(18px * var(--bu, 1));
+  -webkit-text-stroke: 0.03em currentColor;
+  line-height: 1.5;
+  word-break: auto-phrase;
   text-align: center;
 }
 .by {
@@ -880,18 +893,8 @@
   background: linear-gradient(rgba(30, 10, 50, 0.55), transparent);
 }
 .profBack {
+  /* stage 1 (2026-12-14): the kit's InkIconButton (an ink blot, a drawn arrow) — only its place in the row is set here */
   flex: 0 0 auto;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  background: rgba(30, 10, 50, 0.35);
-  color: #fff;
-  font: 900 18px var(--font-sans);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  cursor: pointer;
-  position: relative;
   z-index: 2;
   touch-action: manipulation;
 }
@@ -1088,45 +1091,13 @@
 .profList button.rest img {
   filter: grayscale(0.7);
 }
-/* client 2026-11-28: ☆ a resident's work into Bluena, over the work opened (home or profile) */
+/* client 2026-11-28: 〔Bluenaにしまう〕 of a resident's work. Stage 1 (2026-12-14): it lives in the opener's button column
+   (OpenerKeep); this box only holds it for an opener without one — top right, under the safe area, never over 〔とじる〕 */
 .castStar {
   position: absolute;
-  right: 18px;
-  bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  right: max(12px, env(safe-area-inset-right, 0px));
+  top: calc(max(12px, env(safe-area-inset-top, 0px)) + 56px * var(--bu, 1));
   z-index: 58;
-  /* M-R360: 〔Bluenaにしまう〕 — a word pill, not a ☆ */
-  height: 52px;
-  padding: 0 20px;
-  border-radius: 26px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  background: rgba(10, 16, 40, 0.6);
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-}
-.castStar.on {
-  color: #3a2a00;
-}
-.castStar svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: #fff;
-  stroke-width: 1.8;
-  stroke-linejoin: round;
-}
-.castStar.on {
-  background: #f7c23a;
-  border-color: #fff1c4;
-  box-shadow: 0 0 16px rgba(247, 194, 58, 0.7);
-}
-.castStar.on svg {
-  fill: #fff;
 }
 .grid {
   display: grid;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { loadCount } from '@/lib/player/loadCount';
+import { InkProgress } from '@/components/brushui';
 
 /**
  * audit 2: a thin bar under a show's loading spinner — the share of the pictures asked for since the screen came up that
@@ -26,9 +27,11 @@ export function LoadProgress({ colour }: { colour: string }) {
     };
   }, []);
   if (!shown) return null;
+  // stage 1 of the polish (client 2026-12-14): the kit's painted bar (a dry scrape the planet's light paints across)
+  void colour;
   return (
-    <div className="h-1.5 w-40 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p * 100)} data-testid="show-load-bar">
-      <i className="block h-full rounded-full transition-[width] duration-300" style={{ width: `${Math.round(6 + p * 94)}%`, background: colour }} />
+    <div style={{ width: 'calc(180px * var(--bu, 1))' }} data-testid="show-load-bar">
+      <InkProgress value={0.06 + p * 0.94} h={18} />
     </div>
   );
 }

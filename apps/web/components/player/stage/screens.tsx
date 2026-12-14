@@ -6,6 +6,9 @@ import { GlowPill } from "../controls/GlowPill";
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from "../controls";
 import { useStageScale } from "./fullscreen";
 import { playSample } from "@/lib/planetTemplate/sfx";
+import { ScaledStroke, playSe, useUiTokens } from "@/components/brushui";
+import { pick } from "@/lib/brushui/sprites";
+import { BRUSH_FACE } from "@/lib/brushui/tokens";
 
 export { END_NEXT_MS };
 /** client 2026-12-06 (火星のシアター): the film leader before a film (3·2·1), in ms */
@@ -198,14 +201,14 @@ export function EndCard({
         <span className="text-[11px] tracking-[0.4em] text-white/70" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>
           {kicker}
         </span>
-        <span className="mt-1 block h-[88px] w-[88px] overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.08)", border: `2px solid ${glow}`, boxShadow: `0 0 22px ${tint(glow, 0.6)}` }}>
+        <span className="mt-1 block h-[88px] w-[88px] overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.08)", border: `2px solid ${tint(glow, 0.85)}` }}>
           {icon ? <img src={icon} alt="" draggable={false} className="h-full w-full object-contain" /> : null}
         </span>
-        <b className="max-w-[80vw] truncate text-lg" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, textShadow: `0 0 12px ${tint(glow, 0.6)}` }} data-testid={`${testId}-maker`}>
+        <b className="max-w-[80vw] truncate text-lg" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, WebkitTextStroke: ".03em currentColor", textShadow: "0 2px 6px rgba(0,0,0,.6)" }} data-testid={`${testId}-maker`}>
           {maker}
         </b>
         {title && (
-          <span className="max-w-[80vw] truncate text-[15px] text-white/85" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700 }}>
+          <span className="max-w-[80vw] truncate text-[15px] text-white/85" style={{ fontFamily: BRUSH_FACE }}>
             『{title}』
           </span>
         )}
@@ -231,7 +234,8 @@ export function EndCard({
  * 〔次の…〕 with the next item on it (client 2026-12-07, idea 4): its picture in a round window, the countdown drawn as
  * a ring that closes round it in END_NEXT_MS, the words beside it. One button (≥ 52 px tall), the member colour.
  */
-function NextUp({ pic, label, glow, ring, onPress, testId }: { pic: string; label: string; glow: string; ring: boolean; onPress: () => void; testId: string }) {
+function NextUp({ pic, label, glow: _glow, ring, onPress, testId }: { pic: string; label: string; glow: string; ring: boolean; onPress: () => void; testId: string }) {
+  const tk = useUiTokens();
   const R = 22;
   const C = 2 * Math.PI * R;
   return (
@@ -241,19 +245,23 @@ function NextUp({ pic, label, glow, ring, onPress, testId }: { pic: string; labe
         e.stopPropagation();
         onPress();
       }}
-      className="flex items-center gap-3 rounded-full py-1.5 pr-5 pl-1.5 text-white active:scale-95"
-      style={{ minHeight: 52, background: `linear-gradient(135deg, ${tint(glow, 0.55)}, ${tint(glow, 0.28)})`, border: `1px solid ${tint(glow, 0.9)}`, boxShadow: `0 0 22px ${tint(glow, 0.5)}, inset 0 1px 0 rgba(255,255,255,.35)`, fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.06em" }}
+      className="bu-press relative flex items-center gap-3 py-1.5 pr-6 pl-1.5"
+      style={{ minHeight: 52, background: "transparent", border: 0, color: tk.textOnLight, fontFamily: BRUSH_FACE, letterSpacing: "0.06em", WebkitTextStroke: `.03em ${tk.textOnLight}` }}
       data-testid={testId}
     >
       <style>{"@keyframes endRing{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:0}}"}</style>
+      {/* stage 1 (2026-12-14, C1): a stroke of the planet's light behind it (the kit's primary button), no glowing pill */}
+      <span aria-hidden style={{ position: "absolute", left: "-4%", right: "-4%", top: "50%", height: 62, transform: "translateY(-50%) rotate(-0.8deg)" }}>
+        <ScaledStroke sprite={pick("slab", label)} colour={tk.light} h={62} opacity={1} />
+      </span>
       <span className="relative block h-[48px] w-[48px] shrink-0">
         <img src={pic} alt="" draggable={false} className="absolute inset-[4px] h-[40px] w-[40px] rounded-full object-cover" />
         <svg viewBox="0 0 48 48" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden>
           <circle cx="24" cy="24" r={R} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="3" />
-          {ring && <circle cx="24" cy="24" r={R} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray={C} style={{ animation: `endRing ${END_NEXT_MS}ms linear both`, ["--c" as string]: `${C}` }} data-testid={`${testId}-ring`} />}
+          {ring && <circle cx="24" cy="24" r={R} fill="none" stroke={tk.ink} strokeWidth="3" strokeLinecap="round" strokeDasharray={C} style={{ animation: `endRing ${END_NEXT_MS}ms linear both`, ["--c" as string]: `${C}` }} data-testid={`${testId}-ring`} />}
         </svg>
       </span>
-      <span className="text-[15px]">{label}</span>
+      <span className="relative text-[16px]">{label}</span>
     </button>
   );
 }

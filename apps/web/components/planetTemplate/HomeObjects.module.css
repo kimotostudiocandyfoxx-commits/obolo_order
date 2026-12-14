@@ -182,36 +182,47 @@
 .tour {
   position: absolute;
   inset: 0;
-  /* above the AC home's name tags (60 + their slot's layer) */
+  /* above the AC home's name tags (60 + their slot's layer). Stage 1 (2026-12-14, C13): the hint never takes the screen —
+     the home stays lit and touchable; only the words and 〔とじる〕 catch a tap (tapping the thing itself works too) */
   z-index: 200;
-  cursor: pointer;
+  pointer-events: none;
   animation: nameIn 0.3s ease-out both;
 }
 .spot {
   position: absolute;
   border-radius: 50%;
-  box-shadow: 0 0 0 200vmax rgba(6, 4, 18, 0.62), 0 0 24px 6px rgba(255, 236, 170, 0.55) inset;
+  /* a ring of the planet's light painted round the thing (no dimming of the screen, no glow) */
+  border: calc(3px * var(--bu, 1)) solid var(--bu-light, #ffe8b0);
+  opacity: 0.9;
   transition: left 0.42s cubic-bezier(0.4, 0, 0.2, 1), top 0.42s cubic-bezier(0.4, 0, 0.2, 1), width 0.42s, height 0.42s;
+  animation: spotBreath 1.6s ease-in-out infinite;
   pointer-events: none;
+}
+@keyframes spotBreath {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
 }
 .say {
   position: absolute;
-  max-width: min(80vw, 300px);
+  max-width: min(80vw, calc(320px * var(--bu, 1)));
   margin: 0;
-  padding: 12px 18px 10px;
-  border-radius: 18px;
+  padding: calc(14px * var(--bu, 1)) calc(22px * var(--bu, 1)) calc(12px * var(--bu, 1));
   text-align: center;
-  font-family: 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
-  font-size: calc(16px * var(--ui, 1));
-  font-weight: 900;
+  /* stage 1 (C1): the words in the brush face on a block of the planet's night ink with brush edges (InkPanel's mask) */
+  font-family: 'Yuji Syuku', 'Shippori Mincho B1', serif;
+  font-size: calc(17px * var(--bu, 1));
+  font-weight: 400;
+  -webkit-text-stroke: 0.03em var(--bu-text, #fff8ea);
+  letter-spacing: 0.05em;
   line-height: 1.45;
-  color: #2a1d3d;
-  background: #fffaf0;
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.35);
+  color: var(--bu-text, #fff8ea);
+  background: var(--bu-ink, #1a1230);
   width: max-content;
   transform: translateX(-50%);
   word-break: auto-phrase;
   line-break: strict;
+  pointer-events: auto;
+  cursor: pointer;
   animation: sayIn 0.32s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
 .say[data-at='above'] {
@@ -219,23 +230,18 @@
 }
 .step {
   display: block;
-  margin-top: 4px;
-  font-size: calc(11px * var(--ui, 1));
+  margin-top: calc(4px * var(--bu, 1));
+  font-family: 'Zen Maru Gothic', system-ui, sans-serif;
+  -webkit-text-stroke: 0;
+  font-size: calc(11px * var(--bu, 1));
   font-weight: 700;
-  color: rgba(42, 29, 61, 0.55);
+  color: var(--bu-text-dim, rgba(255, 248, 234, 0.7));
 }
 .skip {
   position: absolute;
-  top: calc(env(safe-area-inset-top, 0px) + 14px * var(--ui, 1));
+  top: calc(env(safe-area-inset-top, 0px) + 14px * var(--bu, 1));
   right: calc(env(safe-area-inset-right, 0px) + 12px);
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  background: rgba(255, 255, 255, 0.14);
-  color: #fff;
-  font: 800 calc(13px * var(--ui, 1)) / 1 'M PLUS Rounded 1c', var(--font-rounded, system-ui), sans-serif;
-  cursor: pointer;
+  pointer-events: auto;
 }
 
 @keyframes objBob {

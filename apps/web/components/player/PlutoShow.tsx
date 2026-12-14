@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
@@ -511,13 +513,11 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
-            <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/25 bg-black/35 px-4 text-sm font-bold" data-testid="show-back">
-              ←
-            </button>
-            <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(PLUTO, 0.6), background: 'rgba(14,10,40,.5)', fontFamily: MAGIC_SERIF }}>
+            <ShowBack onClick={leave} testId="show-back" />
+            <ShowTitle>
               <span className="hidden sm:inline">冥王星のショー ・ </span>
               {phase === 'pick' ? 'ショー' : PLUTO_SHOW_MODES.find((m) => m.id === phase)?.label}
-            </div>
+            </ShowTitle>
             <div className="flex items-center gap-2">
               {phase === 'sled' && isDeviceOrientation() && !hoverMouse() && (
                 <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 bg-black/35 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
@@ -1176,11 +1176,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
       <img src={vp.w > vp.h * 1.05 ? PLUTO_SHOW_PIC.skyWide : PLUTO_SHOW_PIC.sky} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" draggable={false} />
       <canvas ref={canvas} className="pointer-events-none absolute inset-0 h-full w-full" data-testid="meteor-canvas" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(PLUTO, 0.25), borderTopColor: PLUTO }} />
-          <div className="text-sm text-white/90">星空を広げる準備中…</div>
-          <LoadProgress colour={PLUTO} />
-        </div>
+        <ShowLoading text="星空を広げる準備中…" testId="show-load" z={3} />
       )}
       {ready && b && d && (
         <>
@@ -2005,11 +2001,7 @@ function SnowSled({
       <style>{SHOW_CSS}</style>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} data-testid="sled-canvas" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(colour, 0.25), borderTopColor: colour }} />
-          <div className="text-sm text-white/90">そりを出す準備中…</div>
-          <LoadProgress colour={colour} />
-        </div>
+        <ShowLoading text="そりを出す準備中…" testId="show-load" z={3} />
       )}
       {ready && hint && (
         <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>

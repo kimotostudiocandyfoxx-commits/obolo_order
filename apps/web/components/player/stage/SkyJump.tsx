@@ -6,6 +6,9 @@ import type { HomePlanet, HomeWork } from '@obolo/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MAGIC_ROUND } from '@/components/player/controls';
+import { InkSprite, ScaledStroke, playSe, useUiTokens } from '@/components/brushui';
+import { pick } from '@/lib/brushui/sprites';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
 import { audioCtx } from '@/lib/onboarding/audio';
 import { isShowHeld, useShowBati } from '@/lib/bati/showBati';
 import type { HomePerson } from '@/lib/planetTemplate/people';
@@ -167,32 +170,15 @@ export function useSkyJump<P extends { id: string } = HomePerson>(o: {
   return { busy: phase !== 'idle', away, people: base, rideKey, carry, landed, node };
 }
 
-/** the cloud button: the same on every ride (right edge, above the middle — clear of the top chips, the PiP and Bati) */
-export function SkyButton({ planet, onPress, beckon = false, quiet = false }: { planet: HomePlanet; onPress: () => void; /** M-R421: the story's spotlight — the screen dimmed but for the button, two rings, a finger, 「タップ！」 */ beckon?: boolean; /** a thin line cloud on a soft dark halo, melting into the picture (the story's spotlight keeps the bright one) */ quiet?: boolean }) {
-  const g = LIFT[planet].glow;
-  if (quiet && !beckon)
-    return (
-      <button
-        type="button"
-        data-show-over=""
-        data-testid="sky-jump-button"
-        data-quiet="1"
-        aria-label="上空へ"
-        onPointerDown={(e) => e.stopPropagation()}
-        onClick={(e) => {
-          e.stopPropagation();
-          onPress();
-        }}
-        className="fixed flex flex-col items-center justify-center"
-        style={{ right: 'calc(env(safe-area-inset-right) + 6px)', top: '38%', zIndex: 1005, width: 60, minHeight: 60, border: 0, padding: 0, touchAction: 'manipulation', fontFamily: MAGIC_ROUND, color: 'rgba(255,246,232,.92)', background: 'radial-gradient(circle at 50% 42%, rgba(12,6,4,.34) 0%, rgba(12,6,4,.14) 46%, rgba(12,6,4,0) 72%)', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.6))' }}
-      >
-        <svg width="30" height="24" viewBox="0 0 34 26" aria-hidden>
-          <path d="M9 22h17a6 6 0 0 0 .8-11.95A8.5 8.5 0 0 0 10.4 8.3 6.9 6.9 0 0 0 9 22z" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
-          <path d="M17 18V10m0 0-3.2 3M17 10l3.2 3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        </svg>
-        <span style={{ marginTop: 2, fontSize: 10, letterSpacing: '.28em', paddingLeft: '.28em', opacity: 0.85 }}>上空へ</span>
-      </button>
-    );
+/**
+ * The sky button: the same on every ride (right edge, above the middle — clear of the top chips, the PiP and Bati).
+ * Stage 1 of the polish (client 2026-12-14, C6: the cloud with ↑ read as 「雲にアップロード」): a brush stroke rising out
+ * of a band of cloud towards two small stars — "up into the sky" — on a blot of the planet's night ink (the brush kit),
+ * 「上空へ」 in the brush face under it on its own stroke of ink. `quiet` (Mars's film mode) is the same, lighter.
+ */
+export function SkyButton({ planet: _planet, onPress, beckon = false, quiet = false }: { planet: HomePlanet; onPress: () => void; /** M-R421: the story's spotlight — the screen dimmed but for the button, two rings, a finger, 「タップ！」 */ beckon?: boolean; /** lighter: the blot see-through, melting into the picture (the story's spotlight keeps the full one) */ quiet?: boolean }) {
+  const t = useUiTokens();
+  const soft = quiet && !beckon;
   return (
     <>
     {beckon && <SkySpotlight />}
@@ -200,28 +186,50 @@ export function SkyButton({ planet, onPress, beckon = false, quiet = false }: { 
       type="button"
       data-show-over=""
       data-testid="sky-jump-button"
+      data-quiet={soft ? '1' : undefined}
       aria-label="上空へ"
-      onPointerDown={(e) => e.stopPropagation()}
+      className="bu-press"
+      onPointerDown={(e) => {
+        e.stopPropagation();
+        e.currentTarget.dataset.down = '1';
+      }}
+      onPointerUp={(e) => delete e.currentTarget.dataset.down}
+      onPointerLeave={(e) => delete e.currentTarget.dataset.down}
       onClick={(e) => {
         e.stopPropagation();
+        playSe('swipe');
         onPress();
       }}
-      className="fixed flex flex-col items-center justify-center"
-      style={{ right: 'calc(env(safe-area-inset-right) + 10px)', top: '38%', zIndex: 1005, width: 64, minHeight: 64, border: 0, background: 'transparent', padding: 0, touchAction: 'manipulation', fontFamily: MAGIC_ROUND }}
+      style={{ position: 'fixed', right: 'calc(env(safe-area-inset-right) + 6px)', top: '38%', zIndex: 1005, width: 'calc(68px * var(--bu, 1))', minHeight: 'calc(76px * var(--bu, 1))', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: 0, padding: 0, background: 'transparent', touchAction: 'manipulation', color: t.text, cursor: 'pointer' }}
     >
-      <span
-        className="flex items-center justify-center rounded-full"
-        style={{ width: 56, height: 56, background: 'radial-gradient(circle at 50% 38%, rgba(255,255,255,.96), rgba(214,236,255,.88) 62%, rgba(160,200,255,.82))', boxShadow: `0 0 0 2px rgba(255,255,255,.75), 0 0 18px ${g}, 0 6px 16px rgba(0,0,0,.35)`, animation: 'skyjump-bob 2.6s ease-in-out infinite' }}
-      >
-        <svg width="34" height="26" viewBox="0 0 34 26" aria-hidden>
-          <path d="M9 22h17a6 6 0 0 0 .8-11.95A8.5 8.5 0 0 0 10.4 8.3 6.9 6.9 0 0 0 9 22z" fill="#fff" stroke="#6b8fd6" strokeWidth="1.6" />
-          <path d="M17 17V9m0 0-3.6 3.4M17 9l3.6 3.4" stroke="#4a6fc4" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        </svg>
+      <span aria-hidden style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center', width: 'calc(54px * var(--bu, 1))', height: 'calc(54px * var(--bu, 1))', animation: soft ? undefined : 'skyjump-bob 2.6s ease-in-out infinite' }} className="bu-anim">
+        <span style={{ position: 'absolute', left: '50%', top: '50%', width: '124%', transform: 'translate(-50%, -50%) rotate(-8deg)' }}>
+          <InkSprite sprite={pick('bloom', 'sky-jump')} w={0} colour={t.ink} opacity={soft ? 0.55 : 0.9} style={{ width: '100%', height: 'auto', aspectRatio: '1.25 / 1' }} />
+        </span>
+        <SkyGlyph colour={t.text} glint={t.light} />
       </span>
-      <span style={{ marginTop: 3, fontSize: 12, fontWeight: 800, color: '#fff', textShadow: '0 1px 3px rgba(0,0,0,.7)', letterSpacing: '.04em' }}>上空へ</span>
-      <style>{`@keyframes skyjump-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@media (prefers-reduced-motion: reduce){[data-testid=sky-jump-button] span{animation:none!important}}`}</style>
+      <span style={{ position: 'relative', marginTop: 'calc(2px * var(--bu, 1))', padding: '0 calc(10px * var(--bu, 1))', fontFamily: BRUSH_FACE, fontSize: 'calc(13px * var(--bu, 1))', letterSpacing: '0.1em', WebkitTextStroke: `0.03em ${t.text}` }}>
+        <span aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: 'calc(26px * var(--bu, 1))', transform: 'translateY(-50%)' }}>
+          <ScaledStroke sprite={pick('band', 'sky-jump-label')} colour={t.ink} h={26} opacity={soft ? 0.6 : 0.85} />
+        </span>
+        <span style={{ position: 'relative' }}>上空へ</span>
+      </span>
+      <style>{`@keyframes skyjump-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}`}</style>
     </button>
     </>
+  );
+}
+
+/** a brush stroke rising out of a band of cloud towards two small stars (the sky above this place) */
+function SkyGlyph({ colour, glint }: { colour: string; glint: string }) {
+  return (
+    <svg width="64%" height="64%" viewBox="0 0 32 32" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ position: 'relative' }}>
+      <path d="M3.5 25.2c2.2-1.9 4.6-1.9 6.6-.3 1.6-2.4 4.9-2.6 6.6-.6 1.9-1.6 4.6-1.4 6 .4 1.9-.6 3.6.1 5 1.2" stroke={colour} strokeWidth={2.1} opacity={0.85} />
+      <path d="M15.6 22.2c.3-5.2.9-9.6 2.4-14.4" stroke={colour} strokeWidth={2.8} />
+      <path d="M13.2 11.6c1.9-1.5 3.4-3 4.8-4.8 1.2 1.9 2.3 3.6 4 5.2" stroke={colour} strokeWidth={2.6} />
+      <path d="M25.5 4.2l.7 1.6 1.7.4-1.4 1 .3 1.7-1.3-1-1.4.8.4-1.6-1.2-1.1 1.7-.2z" fill={glint} stroke="none" />
+      <circle cx="7.6" cy="8.4" r="1.15" fill={glint} />
+    </svg>
   );
 }
 

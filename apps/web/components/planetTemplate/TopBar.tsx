@@ -4,6 +4,7 @@ import type { HomePlanet } from '@obolo/shared';
 import { useRef, useState } from 'react';
 import { SWITCH_ORDER } from '@/lib/planetTemplate/layout';
 import s from './PlanetTemplate.module.css';
+import { playSe } from '@/lib/brushui/sound';
 
 /** a slide from a side edge this far (px), mostly sideways, moves to the next planet */
 export const EDGE_SWIPE_PX = 64;
@@ -52,7 +53,11 @@ export function TopBar({ planet, onSwitch }: { planet: HomePlanet; onSwitch?: (p
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
         const inward = side === 'left' ? dx : -dx;
-        if (inward >= EDGE_SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.2) onSwitch(planetAfterSwipe(planet, side));
+        if (inward >= EDGE_SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.2) {
+          // stage 1 (C11): the brush kit's swipe sound as the next planet comes
+          playSe('swipe');
+          onSwitch(planetAfterSwipe(planet, side));
+        }
       }}
       onPointerCancel={() => {
         drag.current = null;
@@ -64,7 +69,7 @@ export function TopBar({ planet, onSwitch }: { planet: HomePlanet; onSwitch?: (p
     <>
       {zone('left')}
       {zone('right')}
-      {pull && pull.d > 0 && <div className={`${s.edgeGlow} ${pull.side === 'left' ? s.edgeL : s.edgeR}`} style={{ opacity: 0.25 + pull.d * 0.6 }} aria-hidden />}
+      {pull && pull.d > 0 && <div className={`${s.edgeGlow} ${pull.side === 'left' ? s.edgeL : s.edgeR}`} style={{ opacity: 0.35 + pull.d * 0.6, transform: `scaleX(${0.4 + pull.d * 0.8})`, transformOrigin: pull.side === 'left' ? '0 50%' : '100% 50%' }} aria-hidden />}
     </>
   );
 }

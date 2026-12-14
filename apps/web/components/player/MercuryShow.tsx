@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { scaled } from '@/lib/player/spriteCache';
 import { TIERS, adaptiveQuality } from '@/lib/player/adaptiveQuality';
@@ -216,13 +218,11 @@ export function MercuryShow({
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
-        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-4 text-sm font-bold" data-testid="show-back">
-          ←
-        </button>
-        <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(MERCURY, 0.6), background: 'rgba(3,10,30,.55)', fontFamily: MAGIC_SERIF }}>
+        <ShowBack onClick={leave} testId="show-back" />
+        <ShowTitle>
           <span className="hidden sm:inline">水星のショー ・ </span>
           {phase === 'pick' ? 'ショー' : MERCURY_SHOW_MODES.find((m) => m.id === phase)?.label}
-        </div>
+        </ShowTitle>
         <div className="flex items-center gap-2">
           {phase === 'hop' && isDeviceOrientation() && !hoverMouse() && (
             <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/20 bg-black/45 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
@@ -1484,10 +1484,7 @@ function IslandHop({
     <div className="absolute inset-0" data-testid="show-hop" data-isles={isles.length} data-near={near?.isle.id ?? ''}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (input.current.drag = null)} data-testid="hop-canvas" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(MERCURY, 0.25), borderTopColor: MERCURY }} />
-          <div className="text-sm text-white/80">船を出す準備中…</div>
-        </div>
+        <ShowLoading text="船を出す準備中…" testId="show-load" z={3} />
       )}
       {ready && hint && (
         <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>

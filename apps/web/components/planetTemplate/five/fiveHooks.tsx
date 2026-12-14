@@ -1,5 +1,8 @@
 'use client';
 
+import { phraseBreaks } from '@/lib/story/phrases';
+import { InkLine } from '../InkGlyphs';
+import { OpenerKeep } from '../OpenerKeep';
 import type { GameView, HomeWork, WorkTags } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from 'react';
 import { GameFull } from '@/components/atelier/GamePlay';
@@ -63,6 +66,24 @@ function useNextFrame() {
 }
 
 /** the title under the work, in the work's own font (05 共通), letter by letter; no label, no by (M-R310) */
+/** the title's letters in phrases (lib/story/phrases): each group is kept on one line */
+function titlePhrases(title: string): { at: number; chars: string[] }[] {
+  const chars = [...title];
+  const breaks = phraseBreaks(title);
+  const out: { at: number; chars: string[] }[] = [];
+  let cur: string[] = [];
+  let at = 0;
+  chars.forEach((ch, i) => {
+    cur.push(ch);
+    if (breaks.has(i) || i === chars.length - 1) {
+      out.push({ at, chars: cur });
+      at = i + 1;
+      cur = [];
+    }
+  });
+  return out;
+}
+
 export function FiveTitle({ kind, title, tags, className = '' }: { kind: FiveKind; title: string; tags?: WorkTags | null; className?: string }) {
   const st = fiveTitleStyle(kind, title, tags);
   useTitleFont(st.family, title);
@@ -83,10 +104,19 @@ export function FiveTitle({ kind, title, tags, className = '' }: { kind: FiveKin
       data-testid="five-title"
       data-lines={fit.lines}
     >
-      {[...title].map((ch, i) => (
-        <span key={i} className={f[letterKind(ch)]} style={{ animationDelay: `${(0.25 + i * 0.05).toFixed(2)}s` }}>
-          {ch === ' ' ? ' ' : ch}
-        </span>
+      {/* stage 1 (2026-12-14, C3/red flag 4: 「KIMORINの / 、発明…」): the letters grouped by phrase (BudouX) — a line breaks only
+          between phrases, so a comma never starts a line and a word is never split */}
+      {titlePhrases(title).map((ph) => (
+        <i key={ph.at} style={{ display: 'inline-block', whiteSpace: 'nowrap', fontStyle: 'normal' }}>
+          {ph.chars.map((ch, k) => {
+            const i = ph.at + k;
+            return (
+              <span key={i} className={f[letterKind(ch)]} style={{ animationDelay: `${(0.25 + i * 0.05).toFixed(2)}s` }}>
+                {ch === ' ' ? ' ' : ch}
+              </span>
+            );
+          })}
+        </i>
       ))}
     </div>
   );
@@ -398,6 +428,7 @@ function HomeOpen({ planet, o, deps }: { planet: FivePlanet; o: OpenWork; deps: 
             onPress={() => (spot ? goPlace() : goTheater())}
             testId={spot ? 'place-go' : 'theater-go'}
           />
+          <OpenerKeep />
           <GlowPill label="とじる" color={actsColour} ghost onPress={c.close} testId="theater-close" />
         </div>
       )}
@@ -496,7 +527,9 @@ export function fiveShelf(planet: FivePlanet): ProfileMiddleSlot {
         })}
       </div>
     ) : (
-      <div className={f.none}>{SHELF[kind].none}</div>
+      <div className={f.none}>
+        <InkLine>{SHELF[kind].none}</InkLine>
+      </div>
     );
   return Shelf;
 }

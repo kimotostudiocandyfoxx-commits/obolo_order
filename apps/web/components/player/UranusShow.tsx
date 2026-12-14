@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { HomeWork } from '@obolo/shared';
 import { marsColourHex } from '@obolo/shared';
@@ -582,9 +584,7 @@ export function UranusShow({
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
-            <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/30 bg-black/30 px-4 text-sm font-bold" data-testid="show-back">
-              ←
-            </button>
+            <ShowBack onClick={leave} testId="show-back" />
             <div className={`min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest ${phase === 'runway' ? '[@media(max-height:520px)]:invisible' : ''}`} style={{ borderColor: tint(URANUS, 0.7), background: 'rgba(40,18,60,.5)', fontFamily: MAGIC_SERIF }}>
               <span className="hidden sm:inline">天王星のショー ・ </span>
               {phase === 'pick' ? 'ショー' : URANUS_MODE_LABEL[phase]}
@@ -1169,11 +1169,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
       <img src={wide ? URANUS_SHOW_PIC.runwayWide : URANUS_SHOW_PIC.runway} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `50% ${runwayAnchorY(vp.w, vp.h) * 100}%` }} draggable={false} />
       <canvas ref={beamCv} className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 1 }} data-testid="runway-beams" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(URANUS, 0.25), borderTopColor: URANUS }} />
-          <div className="text-sm text-white/90">ショーの準備中…</div>
-          <LoadProgress colour={URANUS} />
-        </div>
+        <ShowLoading text="ショーの準備中…" testId="show-load" z={3} />
       )}
       {ready && g && d && (
         <>
@@ -1696,11 +1692,7 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
       <style>{SHOW_CSS}</style>
       <img src={vp.w > vp.h * 1.05 ? URANUS_SHOW_PIC.roomWide : URANUS_SHOW_PIC.room} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover" draggable={false} />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(URANUS, 0.25), borderTopColor: URANUS }} />
-          <div className="text-sm text-white/90">ガチャの準備中…</div>
-          <LoadProgress colour={URANUS} />
-        </div>
+        <ShowLoading text="ガチャの準備中…" testId="show-load" z={3} />
       )}
       {ready && (
         <>

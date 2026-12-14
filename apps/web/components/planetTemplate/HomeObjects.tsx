@@ -1,5 +1,6 @@
 'use client';
 
+import { InkButton, panelMask } from '@/components/brushui';
 import type { HomePlanet } from '@obolo/shared';
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent as RMouseEvent, type PointerEvent as RPointerEvent } from 'react';
 import {
@@ -104,7 +105,12 @@ export function HomeObjects({
   }, [named]);
 
   const act = (kind: HomeObjectKind) => {
-    if (scene || tour !== null) return;
+    if (scene) return;
+    // stage 1 (C13): the first-visit hint never blocks — touching a thing ends the hint and does what it does
+    if (tour !== null) {
+      markIntroSeen();
+      setTour(null);
+    }
     setNamed(null);
     if (kind === 'mine') {
       playSample('tap', 0.7);
@@ -224,7 +230,7 @@ export function HomeObjects({
         </button>
       ))}
       {/* each thing's core, above the residents and their name tags (a tag drifting over the boat must not take its tap) */}
-      {!hidden && !scene && tour === null && !still &&
+      {!hidden && !scene && !still &&
         boxes.map(({ kind, b }) => (
           <button
             key={`core-${kind}`}
@@ -238,15 +244,17 @@ export function HomeObjects({
           />
         ))}
       {tourBox && tourKind && (
-        <div className={s.tour} onClick={nextTour} role="dialog" aria-label="つかいかた" data-testid="home-objects-tour">
+        <div className={s.tour} role="dialog" aria-label="つかいかた" data-testid="home-objects-tour">
           <i
             className={s.spot}
             style={{ left: tourBox.cx - Math.max(tourBox.w, tourBox.h) * 0.62, top: tourBox.t + tourBox.h / 2 - Math.max(tourBox.w, tourBox.h) * 0.62, width: Math.max(tourBox.w, tourBox.h) * 1.24, height: Math.max(tourBox.w, tourBox.h) * 1.24 }}
           />
           <p
             className={s.say}
+            onClick={nextTour}
             data-at={tourBox.t + tourBox.h / 2 > H * 0.55 ? 'above' : 'below'}
             style={{
+              ...panelMask(`tour-${tourKind}`),
               left: W < 340 ? W / 2 : Math.min(Math.max(tourBox.cx, 160), W - 160),
               top: tourBox.t + tourBox.h / 2 > H * 0.55 ? tourBox.t - 14 : tourBox.b + 14,
             }}
@@ -256,17 +264,20 @@ export function HomeObjects({
               {(tour ?? 0) + 1} / 3 ・ タップでつぎへ
             </span>
           </p>
-          <button
-            type="button"
-            className={s.skip}
-            onClick={(e) => {
-              e.stopPropagation();
-              endTour();
-            }}
-            data-testid="home-objects-tour-skip"
-          >
-            とじる
-          </button>
+          <div className={s.skip}>
+            <InkButton
+              variant="secondary"
+              size="sm"
+              sound="cancel"
+              onClick={(e) => {
+                e.stopPropagation();
+                endTour();
+              }}
+              data-testid="home-objects-tour-skip"
+            >
+              とじる
+            </InkButton>
+          </div>
         </div>
       )}
     </>

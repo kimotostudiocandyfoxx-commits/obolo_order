@@ -3,6 +3,8 @@
   right: calc(12px + env(safe-area-inset-right));
   bottom: calc(14px + env(safe-area-inset-bottom));
   z-index: 70;
+  /* stage 1 (C8): Bati's corner grows with the brush kit's size scale on a tablet (1 on a phone) */
+  zoom: var(--bu, 1);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -153,21 +155,10 @@
   align-self: flex-end;
 }
 .keys {
+  /* stage 1 (2026-12-14, C1/C14): the kit's InkIconButton (an ink blot) — only its place beside Bati is set here */
   position: relative;
   z-index: 2;
-  width: 40px;
-  height: 40px;
   margin-right: -14px;
-  border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--c, #fff) 55%, rgba(255, 255, 255, 0.3));
-  box-shadow: 0 0 10px color-mix(in srgb, var(--c, #fff) 35%, transparent), 0 2px 6px rgba(0, 0, 0, 0.4);
-  background: rgba(14, 12, 26, 0.72);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #fff;
-  display: grid;
-  place-items: center;
-  cursor: pointer;
   margin-bottom: 4px;
 }
 .keys:focus-visible,

@@ -1,5 +1,7 @@
 'use client';
 
+import { InkLine } from '../InkGlyphs';
+import { OpenerKeep } from '../OpenerKeep';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
 import { marsColourHex, type FigureWings, type HomeWork, type WorkTags } from '@obolo/shared';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
@@ -194,6 +196,7 @@ function HomeOpen({ o }: { o: OpenWork }) {
         >
           <style>{CONTROL_KEYFRAMES}</style>
           <GlowPill label={PLACES.jupiter.go} color={actsColour} icon={<PillGlyph kind="art" />} onPress={goPlace} testId="place-go" />
+          <OpenerKeep />
           <GlowPill label="とじる" color={actsColour} ghost onPress={() => void s.close()} testId="theater-close" />
         </div>
       )}
@@ -268,7 +271,9 @@ export const jupiterAtelier: ProfileMiddleSlot = ({ person, open, current }) =>
       })}
     </div>
   ) : (
-    <div className={j.none}>まだ、ここにはアートがないよ</div>
+    <div className={j.none}>
+      <InkLine>まだ、ここにはアートがないよ</InkLine>
+    </div>
   );
 
 /** 木星's hooks for the common template (handoff 03): the butterflies' wings (§1), the scroll (§2 / §3 / §4) and the atelier (§4) */

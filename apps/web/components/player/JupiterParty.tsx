@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { audioCtx } from '@/lib/onboarding/audio';
@@ -361,12 +363,10 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 7 }}>
-        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-4 text-sm font-bold" data-testid="show-back">
-          ←
-        </button>
-        <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(col, 0.7), background: 'rgba(40,16,40,.55)', fontFamily: MAGIC_SERIF }}>
-          <span className="hidden sm:inline">SHOWTIME ・ </span>パーティー
-        </div>
+        <ShowBack onClick={leave} testId="show-back" />
+        <ShowTitle>
+          <span className="hidden sm:inline">木星のショー ・ </span>パーティー
+        </ShowTitle>
         <div className="flex items-center gap-2">
           {phase === 'play' && (
             <div className="min-w-[44px] rounded-full bg-black/40 px-3 py-1 text-center text-xs font-bold" data-testid="show-count">
@@ -378,10 +378,7 @@ export function JupiterParty({ arts, pilot, beat, onAgain, onLeave }: { arts: Sh
       </div>
 
       {phase === 'load' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 8, background: 'rgba(16,8,20,.7)' }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(col, 0.25), borderTopColor: col }} />
-          <div className="text-sm text-white/80">パーティーの準備中…</div>
-        </div>
+        <ShowLoading text="パーティーの準備中…" z={8} />
       )}
       {phase === 'end' && (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/45 px-6 text-center" style={{ zIndex: 8 }} data-testid="show-end">

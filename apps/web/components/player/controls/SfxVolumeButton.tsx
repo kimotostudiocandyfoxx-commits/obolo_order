@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { InkIconButton } from '@/components/brushui';
+import { PLAIN_FACE } from '@/lib/brushui/tokens';
 import { getSfxVolume, nextSfxVolume, onSfxVolume, setSfxVolume, SFX_VOLUME_LABEL, type SfxVolume } from '@/lib/sfxVolume';
 
 /**
@@ -14,18 +16,20 @@ export function SfxVolumeButton({ className = '' }: { className?: string }) {
     return onSfxVolume(setV);
   }, []);
   const label = SFX_VOLUME_LABEL[v];
+  // stage 1 of the polish (client 2026-12-14, C1): an ink blot of the kit, the level written small under the speaker
   return (
-    <button
-      type="button"
+    <InkIconButton
+      label={`効果音の音量: ${label}（タップで切りかえ）`}
+      size={46}
       onClick={() => setSfxVolume(nextSfxVolume(v))}
-      aria-label={`効果音の音量: ${label}（タップで切りかえ）`}
-      title={`効果音: ${label}`}
-      className={`flex min-h-[44px] min-w-[44px] items-center justify-center gap-1 rounded-full border border-white/20 bg-black/40 px-2.5 text-[11px] font-bold backdrop-blur ${className}`}
+      className={className}
       data-testid="sfx-volume"
     >
-      <SpeakerGlyph level={v} />
-      <span>{label}</span>
-    </button>
+      <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', lineHeight: 1, gap: 1 }}>
+        <SpeakerGlyph level={v} />
+        <span style={{ fontSize: 'calc(9px * var(--bu, 1))', fontWeight: 700, fontFamily: PLAIN_FACE }}>{label}</span>
+      </span>
+    </InkIconButton>
   );
 }
 

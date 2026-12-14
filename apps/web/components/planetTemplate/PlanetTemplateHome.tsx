@@ -53,6 +53,8 @@ import { SkyJumpProvider } from "@/components/player/stage/SkyJump";
 import { ShowPlanetProvider } from "@/components/player/stage/showPlanet";
 import { ModeTitle } from "@/components/player/stage/ModeTitle";
 import { GlassBubble } from "./GlassBubble";
+import { BrushUi, type UiPlanet } from "@/components/brushui";
+import { OpenerKeep, OpenerKeepProvider } from "./OpenerKeep";
 import type { SkySource } from "@/lib/planetTemplate/sky";
 import { SAMPLE_OWN_FIGURE } from "@/lib/planetTemplate/sample";
 import { nameFont, saturnHomeBox, shadesOf } from "@/lib/planetTemplate/saturn";
@@ -1042,8 +1044,29 @@ export function PlanetTemplateHome({
     "--ui": uiScale(size.W, size.H),
   } as CSSProperties;
   const picOf = (p: HomePerson) => p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
+  // 〔Bluenaにしまう〕 (a cast work): handed to the opener's button column through OpenerKeep
+  const [keepClaimed, setKeepClaimed] = useState(false);
+  const keep = useMemo(
+    () =>
+      opened && cast && castSaved !== null
+        ? {
+            saved: castSaved,
+            label: castSaved ? KEEP_LABEL.done : KEEP_LABEL.keep,
+            claim: setKeepClaimed,
+            toggle: () => {
+              cast.setSaved(opened.work.id, !castSaved);
+              if (!castSaved) snd.current.cue(planet, "skyKeep");
+              toast(castSaved ? castToast.unsaved : castToast.saved);
+            },
+          }
+        : null,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [opened, cast, castSaved, planet],
+  );
   return (
-    <>
+    // stage 1 of the polish (client 2026-12-14): the brush UI kit's root — this planet's ink colours, the size scale (--bu)
+    // and the kit's CSS for everything on the home, its shows, places and openers (display: contents, no box of its own)
+    <BrushUi planet={planet as UiPlanet} style={{ display: "contents" }}>
     {stage && (
       <div
         className={s.wideBack}
@@ -1556,7 +1579,10 @@ export function PlanetTemplateHome({
         />
       )}
       {/* a work opened from the profile shows over it; closed, the profile is still there */}
+      {/* a work opened from the profile shows over it; closed, the profile is still there. 〔Bluenaにしまう〕 of a cast work
+          goes into the opener's own button column (OpenerKeep), never floating over 〔とじる〕 (stage 1, C2) */}
       {opened && (
+        <OpenerKeepProvider value={keep}>
         <div className={profile ? s.over : undefined}>
           {opener({
             person: opened.person,
@@ -1569,25 +1595,12 @@ export function PlanetTemplateHome({
             people,
           })}
         </div>
-      )}
-      {/* client 2026-11-28 / M-R360: 〔Bluenaにしまう〕 a cast work (as any member's work in the sky); no report for the cast */}
-      {opened && cast && castSaved !== null && (
-        <button
-          type="button"
-          className={`${s.castStar} ${castSaved ? s.on : ""}`}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            cast.setSaved(opened.work.id, !castSaved);
-            if (!castSaved) snd.current.cue(planet, "skyKeep");
-            toast(castSaved ? castToast.unsaved : castToast.saved);
-          }}
-          aria-label={castSaved ? KEEP_LABEL.undo : KEEP_LABEL.keep}
-          aria-pressed={castSaved}
-          data-testid="cast-save"
-        >
-          {castSaved ? KEEP_LABEL.done : KEEP_LABEL.keep}
-        </button>
+        {keep && !keepClaimed && (
+          <div className={s.castStar}>
+            <OpenerKeep standalone />
+          </div>
+        )}
+        </OpenerKeepProvider>
       )}
       {sky && hooks.sky?.({ close: () => setSky(false), toast, onLand: (key) => onEventRef.current?.("land", key) })}
       {hooks.overlay}
@@ -1598,7 +1611,7 @@ export function PlanetTemplateHome({
         </div>
       )}
     </div>
-    </>
+    </BrushUi>
   );
 }
 

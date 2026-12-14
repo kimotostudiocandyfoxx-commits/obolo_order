@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
@@ -468,13 +470,11 @@ export function NeptuneShow({ people, own, onClose, auto }: { people: HomePerson
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
-            <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/25 bg-black/35 px-4 text-sm font-bold" data-testid="show-back">
-              ←
-            </button>
-            <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(NEPTUNE, 0.6), background: 'rgba(3,20,46,.5)', fontFamily: MAGIC_SERIF }}>
+            <ShowBack onClick={leave} testId="show-back" />
+            <ShowTitle>
               <span className="hidden sm:inline">海王星のショー ・ </span>
               {phase === 'pick' ? 'ショー' : NEPTUNE_SHOW_MODES.find((m) => m.id === phase)?.label}
-            </div>
+            </ShowTitle>
             <div className="flex items-center gap-2">
               {phase === 'dive' && isDeviceOrientation() && !hoverMouse() && (
                 <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 bg-black/35 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
@@ -1196,11 +1196,7 @@ function Aquarium({ cabinets, voice, beat, gen, paused, ov, onPlay }: { cabinets
       {/* the glass tunnel around you */}
       <img src={wide ? NEPTUNE_SHOW_PIC.tunnelH : NEPTUNE_SHOW_PIC.tunnelV} alt="" aria-hidden draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ zIndex: 2 }} />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 9 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(NEPTUNE, 0.25), borderTopColor: NEPTUNE }} />
-          <div className="text-sm text-white/90">水族館をひらく準備中…</div>
-          <LoadProgress colour={NEPTUNE} />
-        </div>
+        <ShowLoading text="水族館をひらく準備中…" testId="show-load" z={9} />
       )}
       {ready && hint && (
         <div className={`pointer-events-none absolute px-4 ${wide ? 'left-0' : 'left-0 right-0 text-center'}`} style={{ bottom: wide ? 'calc(env(safe-area-inset-bottom) + 18px)' : 'calc(env(safe-area-inset-bottom) + 150px)', zIndex: 8, zoom: ov, animation: 'nsHint 6s ease both' }}>
@@ -2330,11 +2326,7 @@ function Dive({
       <canvas ref={darkRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" style={{ opacity: 0 }} data-testid="dive-dark" />
       <canvas ref={fxRef} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" data-testid="dive-fx" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 9 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(colour, 0.25), borderTopColor: colour }} />
-          <div className="text-sm text-white/90">潜水艦を出す準備中…</div>
-          <LoadProgress colour={colour} />
-        </div>
+        <ShowLoading text="潜水艦を出す準備中…" testId="show-load" z={9} />
       )}
       {/* the depth meter: a slim gauge on the right, the zone's name */}
       {ready && (

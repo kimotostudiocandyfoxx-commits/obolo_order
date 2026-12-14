@@ -11,6 +11,8 @@ import { personRoom } from '@/lib/player/planetRooms';
 import s from './PlanetTemplate.module.css';
 import { ProfileRoom, roomShelfStyle, useElementSize } from './ProfileRoom';
 import { ScopeChips } from './ScopeChips';
+import { InkIconButton } from '@/components/brushui';
+import { BackGlyph, InkLine } from './InkGlyphs';
 
 /** one person on the profile's top row (the first is always じぶん) */
 export interface ProfilePerson {
@@ -53,7 +55,9 @@ export const defaultProfileMiddle: ProfileMiddleSlot = ({ person, open }) =>
       })}
     </div>
   ) : (
-    <div className={s.empty}>まだ、ここには何もないよ</div>
+    <div className={s.empty}>
+      <InkLine>まだ、ここには何もないよ</InkLine>
+    </div>
   );
 
 /**
@@ -104,21 +108,22 @@ export function Profile({
       <div className={s.profTop}>
         {/* M-R344: one press always goes back — it answers the first touch (the click after it is swallowed so it cannot
             land on the home underneath), and the button's reach is wider than its circle; the click stays for keyboards */}
-        <button
-          type="button"
+        <InkIconButton
+          label="もどる"
+          size={40}
+          sound="cancel"
           className={s.profBack}
-          onPointerDown={(e) => {
+          onPointerDownCapture={(e) => {
             if (e.button > 0) return;
             e.stopPropagation();
             swallowNextClick();
             onBack();
           }}
           onClick={onBack}
-          aria-label="もどる"
           data-testid="profile-back"
         >
-          ←
-        </button>
+          <BackGlyph />
+        </InkIconButton>
         <div className={s.profList}>
           {people.map((p) => (
             <button key={p.id} type="button" className={`${p.id === who.id ? s.cur : ''} ${p.rest ? s.rest : ''}`} onClick={() => onPick(p.id)} aria-current={p.id === who.id} data-rest={p.rest ? '1' : undefined}>

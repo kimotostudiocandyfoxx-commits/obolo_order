@@ -1,8 +1,10 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { LyricBurst } from '../LyricBurst';
-import { MAGIC_SERIF } from '../controls';
+import { InkStroke, useUiTokens } from '@/components/brushui';
+import { pick } from '@/lib/brushui/sprites';
+import { BRUSH_FACE, mix } from '@/lib/brushui/tokens';
 import { lookOf, useShowPlanet } from './showPlanet';
 import { bustCrop, useHead } from '@/lib/talk/figureBox';
 
@@ -58,6 +60,13 @@ export function AnimeCutIn({
   const planetLook = lookOf(useShowPlanet());
   const look = band ? { b0: band.b0, b1: band.b1, edge: band.edge } : planetLook;
   const head = useHead(bust ? face : null);
+  // the band's paint: the member's (or the mood's) colour pushed towards night ink, its edge the colour itself lightened
+  // stage 1: the band is the planet's night ink (the kit's tokens: the same paint as every button and panel there), its
+  // top edge the member's colour — a chat mood (band) keeps its own colour, pushed to night
+  const tk = useUiTokens();
+  const base = /^#[0-9a-f]{6}$/i.test(band?.c ?? colour) ? (band?.c ?? colour) : tk.light;
+  const bandInk = band ? mix(base, '#0b0716', 0.66) : tk.ink;
+  const edgeInk = mix(base, '#fff8ea', 0.3);
   const crop = bust ? bustCrop(head) : null;
   // a picture without its own cut-out (a member's photo face) gets a soft round vignette instead of standing on the band
   const [opaque, setOpaque] = useState(false);
@@ -95,6 +104,13 @@ export function AnimeCutIn({
   const [early, setEarly] = useState(false);
   // leaving early: every word is put in at once first, so the title is never cut short (Mars stopped at 「ゲート・」)
   const [allIn, setAllIn] = useState(false);
+  // stage 1 (C3, 「KIMORINの、」 left hanging when the show's beat clock stalls — no sound, a silent phone): a work's title
+  // is always whole after 1.4 s, whatever the caller's --said says (a rap line keeps following the beat)
+  useEffect(() => {
+    if (rap) return;
+    const k = window.setTimeout(() => setAllIn(true), 1400);
+    return () => window.clearTimeout(k);
+  }, [rap, wordsKey]);
   const [moveTop, setMoveTop] = useState<number | null>(null);
   const [moveH, setMoveH] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -175,8 +191,12 @@ export function AnimeCutIn({
         data-testid={testId}
         aria-live="polite"
       >
-        <div className="rcFlash" aria-hidden />
-        <div className="rcBand" aria-hidden />
+        {/* stage 1 of the polish (client 2026-12-14, C3): the band is a slab of paint (the brush kit's stroke) in the
+            member's colour pushed to night ink, a light stroke riding its top edge — no flat ribbon, no rays, no flash */}
+        <div className="rcBand" aria-hidden>
+          <InkStroke sprite={pick('slab', name)} h={220} colour={bandInk} opacity={0.94} style={{ top: '8%', marginTop: 0, height: '84%' }} />
+          <InkStroke sprite={pick('band', `${name}-edge`)} h={24} colour={edgeInk} opacity={0.95} style={{ top: 'calc(8% - 8px)', marginTop: 0, left: '6%', width: '82%' }} />
+        </div>
         {band && <div className={`rcDeco rcDeco-${band.deco}`} aria-hidden />}
         <div className="rcBody" style={{ zoom }}>
           <div className={`rcFace${opaque ? ' rcRound' : ''}${crop && !opaque ? ' rcBust' : ''}`}>
@@ -195,7 +215,7 @@ export function AnimeCutIn({
             )}
           </div>
           <div className="rcText">
-            <div ref={nameRef} className="rcName" style={{ fontFamily: MAGIC_SERIF }}>{name}</div>
+            <div ref={nameRef} className="rcName" style={{ fontFamily: BRUSH_FACE }}>{name}</div>
             <div ref={wordsRef} className="rcWords" style={{ ['--said' as string]: '0' } as CSSProperties}>
               <LyricBurst key={wordsKey} text={words} colour={colour} accent="#ffffff" title={!rap} lines={rap ? 3 : 2} />
             </div>
@@ -233,14 +253,11 @@ const CUT_CSS = `
 .rcCut.rcOut{animation:rcAway .36s cubic-bezier(.6,0,.8,.4) both}
 @keyframes rcIn{from{transform:translateX(-112%)}to{transform:none}}
 @keyframes rcAway{from{transform:none;opacity:1}to{transform:translateX(112%);opacity:.6}}
-.rcBand{position:absolute;inset:0 -6%;transform:skewY(-6deg);transform-origin:50% 0;border-top:3px solid var(--ed,#fff);border-bottom:3px solid var(--ed,#fff);
- background:repeating-conic-gradient(from 0deg at 24% 50%,rgba(255,255,255,.2) 0deg 1.2deg,rgba(255,255,255,0) 1.2deg 6.5deg),
- linear-gradient(100deg,var(--b0,#07030d) 0%,color-mix(in srgb,var(--c) 78%,#000) 42%,var(--b1,#140820) 100%);
- box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 55%,transparent),0 14px 40px rgba(0,0,0,.55);
+.rcBand{position:absolute;inset:0 -6%;transform:skewY(-6deg);transform-origin:50% 0;
  animation:rcShake .3s steps(6) both,rcStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards;will-change:transform}
 @keyframes rcStrip{to{transform:skewY(-6deg) scaleY(.62)}}
 @keyframes rcShake{0%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}100%{translate:0 0}}
-.rcFlash{position:fixed;inset:0;background:#fff;opacity:0;animation:rcFlashA .28s ease-out both}
+.rcFlash{display:none}
 @keyframes rcFlashA{0%{opacity:.55}100%{opacity:0}}
 .rcBody{position:absolute;inset:0;display:flex;align-items:center;gap:3%;padding:0 4%;transform-origin:0 0;animation:rcBodyStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes rcBodyStrip{to{transform:scale(.62)}}
@@ -249,11 +266,11 @@ const CUT_CSS = `
    edge, only its feet fade out where they meet the band's lower edge; a soft round glow in their colour sits behind */
 .rcFace{position:relative;flex:0 0 auto;align-self:stretch;width:min(40%,32vh);margin-right:2%;overflow:visible}
 .rcFace::before{content:"";position:absolute;left:-18%;right:-18%;top:-6%;bottom:-6%;
- background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 62%,#fff) 0%,color-mix(in srgb,var(--c) 45%,transparent) 48%,transparent 100%);opacity:.85}
+ background:radial-gradient(closest-side,color-mix(in srgb,var(--c) 55%,#fff8ea) 0%,color-mix(in srgb,var(--c) 30%,transparent) 50%,transparent 100%);opacity:.5}
 .rcFace img{position:absolute;left:50%;bottom:0;height:128%;width:auto;max-width:108%;object-fit:contain;object-position:50% 100%;
  transform:translateX(-50%) scale(1);transform-origin:50% 100%;animation:rcZoom 3.2s ease-out both;will-change:transform;
  -webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);mask-image:linear-gradient(to bottom,#000 78%,transparent 100%);
- filter:drop-shadow(0 0 3px #fff) drop-shadow(0 6px 10px rgba(0,0,0,.45))}
+ filter:drop-shadow(0 6px 10px rgba(0,0,0,.45))}
 @keyframes rcZoom{from{transform:translateX(-50%) scale(.96)}to{transform:translateX(-50%) scale(1.06)}}
 /* client 2026-12-08 (chat): the bust-up — the picture placed by its crop, free above the band, clipped clean at its bottom */
 .rcBust{clip-path:inset(-60% -45% 0 -45%)}
@@ -266,15 +283,15 @@ const CUT_CSS = `
 @keyframes rcTw{from{opacity:.45}to{opacity:1}}
 .rcDeco-speed{background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 22px,rgba(220,250,255,.55) 22px 24px,rgba(255,255,255,0) 24px 61px);animation:rcSpd .35s linear infinite}
 @keyframes rcSpd{from{background-position:0 0}to{background-position:-61px 0}}
-.rcDeco-glow{background:radial-gradient(60% 120% at 30% 50%,color-mix(in srgb,var(--c) 45%,transparent),transparent 70%);animation:rcTw 2.2s ease-in-out infinite alternate}
+.rcDeco-glow{display:none}
 .rcDeco-pop{background:radial-gradient(circle at 20% 30%,rgba(255,255,255,.5) 0 5px,transparent 6px),radial-gradient(circle at 75% 65%,rgba(255,255,255,.4) 0 7px,transparent 8px),radial-gradient(circle at 55% 25%,rgba(255,240,180,.5) 0 4px,transparent 5px);background-size:120px 90px;animation:rcSpd 1.2s linear infinite}
 .rcDeco-rune{background:radial-gradient(closest-side,transparent 72%,rgba(220,235,255,.5) 73% 74%,transparent 75%) 22% 50%/180px 180px no-repeat,radial-gradient(closest-side,transparent 60%,rgba(220,235,255,.35) 61% 62%,transparent 63%) 22% 50%/130px 130px no-repeat;animation:rcTw 1.8s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){.rcDeco{animation:none!important}.rcBust img{animation:none}}
 .rcRound img{height:100%;bottom:0;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);mask-image:radial-gradient(closest-side,#000 70%,transparent 100%);filter:none}
 .rcNoFace{position:absolute;inset:12% 8%;border-radius:50%;background:#ffd7ef}
 .rcText{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;align-items:flex-start;gap:.2em}
-.rcName{font-weight:900;color:#fff;font-size:clamp(26px,7vw,52px);line-height:1.05;letter-spacing:.04em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
- -webkit-text-stroke:.08em color-mix(in srgb,var(--c) 85%,#000);paint-order:stroke fill;text-shadow:0 4px 0 rgba(0,0,0,.45)}
+.rcName{font-weight:400;color:#fff8ea;font-size:clamp(26px,7vw,52px);line-height:1.1;letter-spacing:.06em;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+ -webkit-text-stroke:.04em #fff8ea;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .rcWords{width:100%}
 .rcAll .cyTok{--p:1}
 .rcWords .cyLyric{justify-content:flex-start;max-width:100%;font-size:max(18px,calc(clamp(20px,5.4vw,40px) * var(--fit,1)))}

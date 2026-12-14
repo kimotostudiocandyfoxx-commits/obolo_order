@@ -77,18 +77,24 @@
 .bub,
 .bubo {
   position: absolute;
-  /* the prototype's .bub: a long line wraps (never off the edge, never cut): at most 62% of the screen, centred */
-  font: 900 12px/1.45 var(--font-sans);
-  background: rgba(255, 255, 255, 0.95);
-  color: #2a1630;
-  border-radius: 14px;
-  padding: 6px 10px;
+  /* the prototype's .bub: a long line wraps (never off the edge, never cut): at most 62% of the screen, centred.
+     Stage 1 (2026-12-14, C1: a white rounded bubble): the words in the brush face on a block of the planet's night ink */
+  font-family: 'Yuji Syuku', 'Shippori Mincho B1', serif;
+  font-size: calc(14px * var(--bu, 1));
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  -webkit-text-stroke: 0.025em var(--bu-text, #fff8ea);
+  background: var(--bu-ink, #22163a);
+  color: var(--bu-text, #fff8ea);
+  border-radius: 6px;
+  padding: calc(9px * var(--bu, 1)) calc(14px * var(--bu, 1));
   white-space: normal;
   text-wrap: balance;
+  word-break: auto-phrase;
+  line-break: strict;
   width: max-content;
   max-width: 62cqw;
   text-align: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   pointer-events: auto;
 }
 .bub {
@@ -98,16 +104,17 @@
 }
 .by {
   display: block;
-  margin: 2px 0 0 auto;
+  margin: 4px 0 0 auto;
   padding: 0;
   border: 0;
   background: none;
-  font: 800 9px var(--font-sans);
-  color: #8a6a9a;
+  font: 700 calc(10px * var(--bu, 1)) 'Zen Maru Gothic', var(--font-sans);
+  -webkit-text-stroke: 0;
+  color: var(--bu-text-dim, rgba(255, 248, 234, 0.75));
   text-align: right;
   letter-spacing: 0.02em;
   text-decoration: underline;
-  text-decoration-color: rgba(138, 106, 154, 0.4);
+  text-decoration-color: rgba(255, 248, 234, 0.4);
   cursor: pointer;
 }
 @keyframes fadein {

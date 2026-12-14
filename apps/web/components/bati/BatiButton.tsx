@@ -10,6 +10,7 @@ import { hear, type Hearing } from '@/lib/mic/hear';
 import { micAdvice, nextMisses, offerTyping, type MicFault } from '@/lib/mic/core';
 import { currentEnv } from '@/lib/mic/env';
 import { buzz } from '@/lib/player/haptics';
+import { InkIconButton } from '@/components/brushui';
 import { speakChain, voiceParts } from '@/lib/voice/batiQuick';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { STAGE } from '@/lib/player/stage';
@@ -695,9 +696,9 @@ export function BatiButton({ planet: homePlanet, fixed = false, lift = 0 }: { pl
           </span>
         )}
         {mode !== 'typing' && !small && (
-          <button type="button" className={s.keys} aria-label="文字で打つ" onClick={() => (setTyped(''), setMode('typing'))} data-testid="bati-keys">
+          <InkIconButton label="文字で打つ" size={40} className={s.keys} onClick={() => (setTyped(''), setMode('typing'))} data-testid="bati-keys">
             <KeysIcon />
-          </button>
+          </InkIconButton>
         )}
         <button
           ref={btn}

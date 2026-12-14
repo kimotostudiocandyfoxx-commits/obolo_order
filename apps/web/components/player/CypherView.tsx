@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
 import { gachaColour, type HomeWork } from '@obolo/shared';
@@ -473,12 +475,10 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
 
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
-        <button type="button" onClick={phase === 'pick' || auto ? () => (engine.current?.stop(), leave()) : () => (engine.current?.stop(), setPhase('pick'))} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/40 px-4 text-sm font-bold backdrop-blur" data-testid="cypher-back">
-          ←
-        </button>
-        <div className="rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.18), fontFamily: MAGIC_SERIF }}>
-          SATURN CYPHER{phase !== 'pick' ? ` ・ ${mode.label}` : ''}
-        </div>
+        <ShowBack onClick={phase === 'pick' || auto ? () => (engine.current?.stop(), leave()) : () => (engine.current?.stop(), setPhase('pick'))} testId="cypher-back" />
+        <ShowTitle>
+          {phase !== 'pick' ? `サイファー ・ ${mode.label}` : '土星のサイファー'}
+        </ShowTitle>
         <SfxVolumeButton />
       </div>
 
@@ -530,10 +530,7 @@ export function CypherView({ people, onClose, picture, auto }: { people: CypherP
       )}
 
       {phase === 'load' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" data-testid="cypher-load">
-          <div className="cySpin h-14 w-14 rounded-full border-4" style={{ borderColor: tint(mode.colour, 0.25), borderTopColor: mode.colour }} />
-          <div className="text-sm text-white/80">{mode.label}のビートを準備中…</div>
-        </div>
+        <ShowLoading text={`${mode.label}のビートを準備中…`} testId="cypher-load" z={1} />
       )}
 
       {(phase === 'play' || phase === 'end') && (

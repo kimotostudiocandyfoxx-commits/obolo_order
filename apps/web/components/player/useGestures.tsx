@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type WheelEvent as ReactWheelEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { buzz } from '@/lib/player/haptics';
+import { ScaledStroke, useUiTokens } from '@/components/brushui';
+import { pick } from '@/lib/brushui/sprites';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
 import { CHEER_HEARTS, cheerHeart, DOUBLE_TAP_MS, DoubleTap, strokeOf } from '@/lib/player/gestures';
 import { PinchTracker, type Pinch } from '@/lib/planetTemplate/pinch';
 
@@ -290,6 +293,7 @@ const pointerFine = () => typeof window !== 'undefined' && !!window.matchMedia?.
 
 export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_TOP_SLOT, left, times = 1, delayMs = 0, compact = false }: { id: string; text: string; bottom?: string; top?: string; /** the hint's centre (default: the middle of the screen) */ left?: string; times?: number; delayMs?: number; /** smaller letters (a busy screen: the Mercury ship) */ compact?: boolean }) {
   const [on, setOn] = useState(false);
+  const tk = useUiTokens();
   useEffect(() => {
     const key = `obolo.hint.${id}`;
     try {
@@ -316,16 +320,37 @@ export function GestureHint({ id, text, bottom, top = bottom ? undefined : HINT_
     return () => clearTimeout(t);
   }, [id]);
   if (!on) return null;
+  // stage 1 of the polish (client 2026-12-14): a stroke of the planet's night ink with the words in the brush face (not a
+  // dark rounded pill), and never more than two short phrases (C10: the long 「タップで…・左右で…・下に…」 lines)
+  const t = shortHint(pointerFine() ? hintForPointer(text) : text);
+  const h = compact ? 40 : 46;
   return (
     <div
-      className={`pointer-events-none absolute left-1/2 z-[60] whitespace-nowrap rounded-full font-bold text-white ${compact ? 'px-3 py-1.5 text-[11px]' : 'px-4 py-2 text-[12px]'}`}
-      style={{ ...(top ? { top } : { bottom }), ...(left ? { left } : {}), background: 'rgba(8,6,20,.86)', border: '1px solid rgba(255,255,255,.28)', boxShadow: '0 4px 14px rgba(0,0,0,.45)', textShadow: '0 1px 2px rgba(0,0,0,.6)', backdropFilter: 'blur(8px)', letterSpacing: '0.08em', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
+      className="pointer-events-none absolute left-1/2 z-[60] whitespace-nowrap"
+      style={{ ...(top ? { top } : { bottom }), ...(left ? { left } : {}), padding: `calc(${compact ? 8 : 10}px * var(--bu, 1)) calc(26px * var(--bu, 1))`, color: 'var(--bu-text, #fff8ea)', fontFamily: BRUSH_FACE, fontSize: `calc(${compact ? 14 : 15}px * var(--bu, 1))`, letterSpacing: '0.06em', WebkitTextStroke: '0.025em var(--bu-text, #fff8ea)', animation: `gestureHint ${HINT_MS}ms ease-out both` }}
       data-testid="gesture-hint"
     >
       <style href="gesture-cheer" precedence="default">
         {CHEER_CSS}
       </style>
-      {pointerFine() ? hintForPointer(text) : text}
+      <span aria-hidden style={{ position: 'absolute', left: '-2%', right: '-2%', top: '50%', height: `calc(${h}px * var(--bu, 1))`, transform: 'translateY(-50%) rotate(-0.8deg)' }}>
+        <ScaledStroke sprite={pick('band', t)} colour={tk.ink} h={h} opacity={0.88} />
+      </span>
+      <span style={{ position: 'relative' }}>{t}</span>
     </div>
   );
+}
+
+
+/**
+ * A hint kept short (stage 1, C10): at most two phrases of 「A・B・C」, no bracketed aside (「（長くおすと走る）」).
+ */
+export function shortHint(text: string): string {
+  const plain = text.replace(/[（(][^）)]*[）)]/g, '').trim();
+  return plain
+    .split('・')
+    .map((x) => x.trim())
+    .filter(Boolean)
+    .slice(0, 2)
+    .join('・');
 }

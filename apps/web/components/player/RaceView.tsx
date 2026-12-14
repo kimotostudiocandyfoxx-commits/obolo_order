@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { SfxVolumeButton } from '@/components/player/controls/SfxVolumeButton';
 import { createPortal } from 'react-dom';
@@ -1079,12 +1081,10 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp} />
       {/* top bar */}
       <div className="absolute left-0 right-0 flex items-center justify-between px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 5 }}>
-        <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/55 px-4 text-sm font-bold" data-testid="race-back">
-          ←
-        </button>
-        <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(mode.colour, 0.7), background: tint(mode.colour, 0.2), fontFamily: MAGIC_SERIF }}>
-          RECORD RACE ・ {mode.label}
-        </div>
+        <ShowBack onClick={leave} testId="race-back" />
+        <ShowTitle>
+          レコードレース ・ {mode.label}
+        </ShowTitle>
         <div className="flex items-center gap-2">
           <SfxVolumeButton />
         </div>
@@ -1190,10 +1190,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
       <style>{`body[data-race-cover] > *:not([data-testid=race]):not([data-show-over]){visibility:hidden!important}@keyframes raceCallout{0%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:scale(1.08)}70%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translateY(-18px) scale(1)}}`}</style>
 
       {phase === 'load' && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 6 }} data-testid="race-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(mode.colour, 0.25), borderTopColor: mode.colour }} />
-          <div className="rounded-full bg-black/35 px-3 py-1 text-sm text-white/90">コースを準備中…</div>
-        </div>
+        <ShowLoading text="コースを準備中…" testId="race-load" z={6} />
       )}
       {/* quality pass 2026-12-08: the start is a pastel start gate under Saturn's sky (it was a black screen) — the
           3・2・1 shows in the gate's round display; the gate itself is passed under on the road a moment later */}

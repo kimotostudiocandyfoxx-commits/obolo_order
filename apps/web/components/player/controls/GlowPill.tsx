@@ -7,8 +7,8 @@
  * 44px and up to tap. Needs CONTROL_KEYFRAMES on the page.
  */
 
-import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { MAGIC_ROUND, tint } from './index';
+import type { ReactNode } from 'react';
+import { InkButton } from '@/components/brushui';
 
 export type PillIcon = 'theater' | 'radio' | 'game' | 'book' | 'island' | 'art' | 'goods' | 'record';
 
@@ -89,11 +89,16 @@ export function PillGlyph({ kind, size = 20 }: { kind: PillIcon; size?: number }
   );
 }
 
-type Burst = { id: number; x: number; y: number };
-
+/**
+ * Stage 1 of the polish (client 2026-12-14: 全惑星のUIを筆のタッチで): the glass pill is now the brush kit's InkButton —
+ * a stroke of paint behind the words in the planet's colours (the nearest BrushUi), sinking the instant the finger lands,
+ * with the kit's sounds. The API is kept so every caller changed at once: the main one (〔シアターで観る〕〔〇〇へ行く〕) is
+ * the primary stroke, `ghost` (〔とじる〕〔もう一度〕) a night-ink stroke that stays readable on a bright painting. `color`
+ * (a member's colour) no longer tints the button: the planet's palette does (one look per planet, never neon).
+ */
 export function GlowPill({
   label,
-  color,
+  color: _color,
   icon,
   ghost = false,
   compact = false,
@@ -104,83 +109,28 @@ export function GlowPill({
   color: string;
   icon?: ReactNode;
   ghost?: boolean;
-  /** the main pill a size smaller (44 px), for a place with little room (水星の船のプレイヤー's 〔〇〇の島へ行く〕) */
+  /** the main pill a size smaller, for a place with little room (水星の船のプレイヤー's 〔〇〇の島へ行く〕) */
   compact?: boolean;
   onPress: () => void;
   testId?: string;
 }) {
-  const [bursts, setBursts] = useState<Burst[]>([]);
-  const n = useRef(0);
-  const h = ghost || compact ? 44 : 56;
-  const st: CSSProperties = ghost
-    ? {
-        height: h,
-        minWidth: 116,
-        padding: '0 24px',
-        color: 'rgba(255,255,255,.92)',
-        font: `700 14px/1 ${MAGIC_ROUND}`,
-        letterSpacing: '.14em',
-        background: 'linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.05)), rgba(12,10,28,.42)',
-        border: '1px solid rgba(255,255,255,.34)',
-        boxShadow: 'inset 0 1px 1px rgba(255,255,255,.35), 0 4px 14px rgba(0,0,0,.35)',
-        textShadow: '0 1px 2px rgba(0,0,0,.6)',
-        WebkitBackdropFilter: 'blur(10px)',
-        backdropFilter: 'blur(10px)',
-      }
-    : ({
-        '--glow-a': tint(color, 0.55),
-        '--glow-b': tint(color, 0.45),
-        height: h,
-        minWidth: compact ? 0 : 224,
-        maxWidth: '100%',
-        padding: compact ? '0 22px 0 16px' : '0 30px 0 24px',
-        color: '#fff',
-        font: `800 ${compact ? 15 : 17}px/1 ${MAGIC_ROUND}`,
-        letterSpacing: '.08em',
-        background: `linear-gradient(180deg, rgba(255,255,255,.3) 0%, ${tint(color, 0.58)} 50%, ${tint(color, 0.36)} 100%), rgba(14,10,32,.5)`,
-        border: `1px solid ${tint(color, 0.95)}`,
-        boxShadow: `0 0 20px ${tint(color, 0.55)}, inset 0 0 16px ${tint(color, 0.45)}, inset 0 1px 1px rgba(255,255,255,.65)`,
-        textShadow: `0 0 10px ${tint(color, 0.95)}, 0 1px 2px rgba(0,0,0,.55)`,
-        WebkitBackdropFilter: 'blur(10px)',
-        backdropFilter: 'blur(10px)',
-        animation: 'ctlBreath 2.6s ease-in-out infinite',
-      } as CSSProperties);
+  const close = ghost && /とじる|もどる|あとで/.test(label);
   return (
-    <button
-      type="button"
+    <InkButton
+      variant={ghost ? 'secondary' : 'primary'}
+      size={ghost || compact ? 'sm' : 'md'}
+      sound={close ? 'cancel' : undefined}
+      strokeKey={label}
+      icon={icon}
       aria-label={label}
-      className="relative inline-flex shrink-0 items-center justify-center gap-2.5 overflow-hidden whitespace-nowrap rounded-full transition-transform duration-150 active:scale-95"
-      style={st}
-      onPointerDown={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        const id = ++n.current;
-        setBursts((b) => [...b.slice(-2), { id, x: e.clientX - r.left, y: e.clientY - r.top }]);
-        setTimeout(() => setBursts((b) => b.filter((x) => x.id !== id)), 700);
-      }}
+      data-testid={testId}
+      style={{ flexShrink: 0, maxWidth: '100%' }}
       onClick={(e) => {
         e.stopPropagation();
         onPress();
       }}
-      data-testid={testId}
     >
-      {!ghost && (
-        <span className="pointer-events-none absolute inset-0 overflow-hidden rounded-full">
-          <span className="absolute inset-y-0 left-0 w-1/3" style={{ background: 'linear-gradient(100deg, rgba(255,255,255,0) 10%, rgba(255,255,255,.28) 50%, rgba(255,255,255,0) 90%)', animation: 'ctlShimmer 3.8s ease-in-out 1s infinite' }} />
-        </span>
-      )}
-      {bursts.map((b) => (
-        <span
-          key={b.id}
-          className="pointer-events-none absolute rounded-full"
-          style={{ left: b.x - h, top: b.y - h, width: h * 2, height: h * 2, background: `radial-gradient(circle, ${ghost ? 'rgba(255,255,255,.4)' : tint(color, 0.6)}, transparent 65%)`, animation: 'ctlRipple .6s ease-out forwards' }}
-        />
-      ))}
-      {icon && (
-        <span className="relative flex" style={{ filter: ghost ? undefined : `drop-shadow(0 0 4px ${tint(color, 0.95)})` }}>
-          {icon}
-        </span>
-      )}
-      <span className="relative">{label}</span>
-    </button>
+      {label}
+    </InkButton>
   );
 }

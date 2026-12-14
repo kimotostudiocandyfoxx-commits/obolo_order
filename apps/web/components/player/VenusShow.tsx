@@ -1,5 +1,7 @@
 'use client';
 
+import { ShowBack, ShowTitle } from './stage/ShowBack';
+import { ShowLoading } from './stage/ShowLoading';
 import { storyPlay } from '@/lib/onboarding/storyPlay';
 import { adaptiveQuality } from '@/lib/player/adaptiveQuality';
 import type { ShowAuto } from '@/lib/player/showStart';
@@ -526,13 +528,11 @@ export function VenusShow({ people, own, onClose, auto }: { people: HomePerson[]
 
           {/* top bar */}
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
-            <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/25 bg-black/35 px-4 text-sm font-bold" data-testid="show-back">
-              ←
-            </button>
-            <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(VENUS, 0.6), background: 'rgba(42,15,34,.5)', fontFamily: MAGIC_SERIF }}>
+            <ShowBack onClick={leave} testId="show-back" />
+            <ShowTitle>
               <span className="hidden sm:inline">金星のショー ・ </span>
               {phase === 'pick' ? 'ショー' : VENUS_SHOW_MODES.find((m) => m.id === phase)?.label}
-            </div>
+            </ShowTitle>
             <div className="flex items-center gap-2">
               {phase === 'surf' && isDeviceOrientation() && !hoverMouse() && (
                 <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 bg-black/35 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
@@ -1119,11 +1119,7 @@ function DialRadio({
       {ready && <div ref={halo} aria-hidden className="pointer-events-none absolute" style={{ left: rx - rw * 0.35, top: ry - rh * 0.1, width: rw * 1.7, height: rh * 1.25, background: `radial-gradient(closest-side, ${tint(col, 0.55)}, ${tint(col, 0.18)} 55%, transparent)`, opacity: 0.35, zIndex: 1 }} />}
       <canvas ref={motesCv} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" style={{ zIndex: 3 }} data-testid="dial-motes" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(VENUS, 0.25), borderTopColor: VENUS }} />
-          <div className="text-sm text-white/90">ラジオを出す準備中…</div>
-          <LoadProgress colour={VENUS} />
-        </div>
+        <ShowLoading text="ラジオを出す準備中…" testId="show-load" z={3} />
       )}
       {ready && (
         <div className="absolute" style={{ left: rx, top: ry, width: rw, height: rh, animation: 'vsBob 5s ease-in-out infinite', willChange: 'transform', zIndex: 2 }} data-testid="dial-radio">
@@ -2000,11 +1996,7 @@ function CloudSurf({
       <style>{SHOW_CSS}</style>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={() => (input.current.drag = null)} data-testid="surf-canvas" />
       {!ready && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3" style={{ zIndex: 3 }} data-testid="show-load">
-          <div className="h-14 w-14 animate-spin rounded-full border-4" style={{ borderColor: tint(colour, 0.25), borderTopColor: colour }} />
-          <div className="text-sm text-white/90">雲のボードを出す準備中…</div>
-          <LoadProgress colour={colour} />
-        </div>
+        <ShowLoading text="雲のボードを出す準備中…" testId="show-load" z={3} />
       )}
       {ready && hint && (
         <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>

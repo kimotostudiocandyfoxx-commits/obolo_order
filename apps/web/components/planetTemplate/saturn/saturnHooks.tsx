@@ -1,5 +1,7 @@
 'use client';
 
+import { OpenerKeep } from '../OpenerKeep';
+import { panelMask } from '@/components/brushui';
 import { marsColourHex, type HomeWork } from '@obolo/shared';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
@@ -148,7 +150,7 @@ function KororinPop({ o, deps }: { o: OpenWork; deps?: SaturnDeps }) {
         <img src={chibiOf(o.person)} alt="" draggable={false} />
       </div>
       {phase === 'talk' && (
-        <div ref={bub} className={m.bub} style={{ left: bubX ?? `clamp(24%, ${at.x}px, 76%)`, top: at.y - 118 }} data-testid="pop-words">
+        <div ref={bub} className={m.bub} style={{ ...panelMask(`pop-${o.work.id}`), left: bubX ?? `clamp(24%, ${at.x}px, 76%)`, top: at.y - 118 }} data-testid="pop-words">
           {words ? `「${words}」` : '♪'}
           <button
             type="button"
@@ -166,7 +168,7 @@ function KororinPop({ o, deps }: { o: OpenWork; deps?: SaturnDeps }) {
       {phase !== 'away' && visit === false && (
         <div
           data-pop-by
-          className="absolute z-[60] flex justify-center"
+          className="absolute z-[60] flex flex-col items-center gap-3"
           style={{ left: '50%', transform: 'translateX(-50%)', bottom: 'calc(max(18px, env(safe-area-inset-bottom)) + 56px)', pointerEvents: 'auto' }}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => e.stopPropagation()}
@@ -185,6 +187,7 @@ function KororinPop({ o, deps }: { o: OpenWork; deps?: SaturnDeps }) {
             }}
             testId="place-go"
           />
+          <OpenerKeep />
         </div>
       )}
       {visit !== false && (
