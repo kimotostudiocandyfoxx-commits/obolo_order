@@ -1,0 +1,26 @@
+# Staging API (design/launch/staging.md): every push to the working branch that touches the API goes to the staging
+# Cloud Run service (obolo-api-staging), with its own database / Redis / admin token / media bucket and demo payments.
+# Off until the repository variable STAGING_ENABLED is "true" (after the one-time setup in staging.md is done).
+# Production is untouched: it still deploys only from release commits (deploy-api.yml).
+name: Deploy API (staging)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/solar-system-home-planets-ew766y]
+    paths: ['apps/api/**', 'packages/**', 'pnpm-lock.yaml']
+
+concurrency:
+  group: deploy-api-staging-caller
+  cancel-in-progress: true
+
+jobs:
+  staging:
+    if: ${{ vars.STAGING_ENABLED == 'true' }}
+    permissions:
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/deploy-api.yml
+    with:
+      target: staging
+    secrets: inherit

@@ -7,32 +7,45 @@ name: Deploy API
 
 on:
   workflow_dispatch:
+  # design/launch/staging.md: deploy-api-staging.yml calls this with target=staging (only once STAGING_ENABLED=true).
+  # Production (a push, or a manual run) never passes it, so everything below stays as it was for production.
+  workflow_call:
+    inputs:
+      target:
+        type: string
+        default: production
   push:
     branches: [main, claude/solar-system-home-planets-ew766y]
     paths: ['apps/api/**', 'packages/**', 'pnpm-lock.yaml', 'RELEASE.md']
 
 concurrency:
-  group: deploy-api
+  group: deploy-api-${{ inputs.target || 'production' }}
   cancel-in-progress: false
 
 env:
   REGION: asia-northeast1
-  SERVICE: obolo-api
+  # staging (design/launch/staging.md): its own service, database, Redis, admin token, media bucket and web address;
+  # the AI keys are shared. STAGE is 'production' unless deploy-api-staging.yml called with target=staging.
+  STAGE: ${{ inputs.target == 'staging' && 'staging' || 'production' }}
+  SERVICE: ${{ inputs.target == 'staging' && (vars.STAGING_SERVICE || 'obolo-api-staging') || 'obolo-api' }}
   REPO: obolo
   WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
   DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
   RUNTIME_SA: ${{ vars.GCP_RUNTIME_SA || format('obolo-api-runtime@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
-  CLOUDSQL_INSTANCE: ${{ vars.CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-pg', vars.GCP_PROJECT_ID) }}
+  CLOUDSQL_INSTANCE: ${{ inputs.target == 'staging' && (vars.STAGING_CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-pg-staging', vars.GCP_PROJECT_ID)) || vars.CLOUDSQL_INSTANCE || format('{0}:asia-northeast1:obolo-pg', vars.GCP_PROJECT_ID) }}
+  # Secret Manager names that differ on staging (DATABASE_URL, REDIS_URL, ADMIN_TOKEN)
+  SM: ${{ inputs.target == 'staging' && 'obolo-staging' || 'obolo' }}
   # client 2026-12-01: the app moves to obolo.life (and www) — allowed beside the Vercel addresses
   # entries split by ';' (never ',': the deploy action cuts env_vars at commas, R30 lost the domain that way)
-  CORS_ORIGINS: ${{ vars.CORS_ORIGINS || '/^https://obolo[a-z0-9-]*[.]vercel[.]app$/;https://obolo.life;https://www.obolo.life' }}
+  CORS_ORIGINS: ${{ inputs.target == 'staging' && (vars.STAGING_CORS_ORIGINS || '/^https://obolo[a-z0-9-]*[.]vercel[.]app$/;https://staging.obolo.life') || vars.CORS_ORIGINS || '/^https://obolo[a-z0-9-]*[.]vercel[.]app$/;https://obolo.life;https://www.obolo.life' }}
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     # The launch version is pinned (2026-11-23): a push deploys only when its last commit says [release]
     # (made by scripts/release.sh), or when run by hand. Set the variable RELEASE_GATE=off to deploy every push again.
-    if: ${{ vars.GCP_PROJECT_ID != '' && (github.event_name != 'push' || vars.RELEASE_GATE == 'off' || (startsWith(github.event.head_commit.message, 'Release R') && contains(github.event.head_commit.message, '[release]'))) }}
+    # staging: deploy-api-staging.yml already checked STAGING_ENABLED, and staging takes every push (no release gate)
+    if: ${{ vars.GCP_PROJECT_ID != '' && (inputs.target == 'staging' || github.event_name != 'push' || vars.RELEASE_GATE == 'off' || (startsWith(github.event.head_commit.message, 'Release R') && contains(github.event.head_commit.message, '[release]'))) }}
     permissions:
       contents: read
       id-token: write
@@ -65,8 +78,8 @@ jobs:
           KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           KEY_SECRET: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           ACCOUNT: ${{ vars.R2_ACCOUNT_ID }}
-          BUCKET: ${{ vars.R2_BUCKET }}
-          BASE: ${{ vars.R2_PUBLIC_BASE }}
+          BUCKET: ${{ env.STAGE == 'staging' && vars.STAGING_R2_BUCKET || vars.R2_BUCKET }}
+          BASE: ${{ env.STAGE == 'staging' && vars.STAGING_R2_PUBLIC_BASE || vars.R2_PUBLIC_BASE }}
         run: |
           put() {
             if ! gcloud secrets describe "$1" >/dev/null 2>&1; then
@@ -144,8 +157,8 @@ jobs:
         run: |
           {
             echo 'list<<EOF'
-            echo 'DATABASE_URL=obolo-database-url:latest'
-            echo 'REDIS_URL=obolo-redis-url:latest'
+            echo "DATABASE_URL=${SM}-database-url:latest"
+            echo "REDIS_URL=${SM}-redis-url:latest"
             echo 'GEMINI_API_KEY=obolo-gemini-api-key:latest'
             echo 'BUNNY_STORAGE_KEY=obolo-bunny-storage-key:latest'
             # Cloudflare R2 (the step "R2 keys" above)
@@ -153,7 +166,7 @@ jobs:
               echo 'R2_ACCESS_KEY_ID=obolo-r2-access-key-id:latest'
               echo 'R2_SECRET_ACCESS_KEY=obolo-r2-secret-access-key:latest'
             fi
-            echo 'ADMIN_TOKEN=obolo-admin-token:latest'
+            echo "ADMIN_TOKEN=${SM}-admin-token:latest"
             # the looks and the Bati are painted by Seedream (client decision 2026-10-25)
             echo 'LOOK_RUNWARE_KEY=obolo-seedream-api-key:latest'
             # R17: songs are sung on Runware (ACE-Step 1.5 XL SFT; the secret spell: MiniMax Music 2.6) with the same key.
@@ -199,12 +212,12 @@ jobs:
             # (e.g. "OBOLO ORDER <no-reply@your-domain>", a domain verified at Resend), after the key was stored
             # as obolo-resend-api-key. Then the code is no longer shown on the screen.
             # (or, without Google Cloud console access: the GitHub Actions secret RESEND_API_KEY, passed below)
-            if [ -n "${{ vars.EMAIL_FROM }}" ] && [ -z "${{ secrets.RESEND_API_KEY }}" ]; then
+            if [ "$STAGE" = production ] && [ -n "${{ vars.EMAIL_FROM }}" ] && [ -z "${{ secrets.RESEND_API_KEY }}" ]; then
               echo 'RESEND_API_KEY=obolo-resend-api-key:latest'
             fi
             # (or, without Google Cloud console access: the GitHub Actions secrets STRIPE_SECRET_KEY and
             # STRIPE_WEBHOOK_SECRET, passed below)
-            if [ -n "${{ vars.STRIPE_PUBLISHABLE_KEY }}" ] && [ -z "${{ secrets.STRIPE_SECRET_KEY }}" ]; then
+            if [ "$STAGE" = production ] && [ -n "${{ vars.STRIPE_PUBLISHABLE_KEY }}" ] && [ -z "${{ secrets.STRIPE_SECRET_KEY }}" ]; then
               echo 'STRIPE_SECRET_KEY=obolo-stripe-secret-key:latest'
               echo 'STRIPE_WEBHOOK_SECRET=obolo-stripe-webhook-secret:latest'
             fi
@@ -217,8 +230,8 @@ jobs:
       - name: Testers
         id: testers
         env:
-          EMAILS: ${{ vars.TESTER_EMAILS }}
-          IDS: ${{ vars.TESTER_ACCOUNT_IDS }}
+          EMAILS: ${{ env.STAGE == 'staging' && vars.STAGING_TESTER_EMAILS || vars.TESTER_EMAILS }}
+          IDS: ${{ env.STAGE == 'staging' && vars.STAGING_TESTER_ACCOUNT_IDS || vars.TESTER_ACCOUNT_IDS }}
         run: |
           clean() { printf '%s' "$1" | tr ',\n\r\t ' ';;;;;' | tr -s ';' | sed 's/^;//; s/;$//' | tr -cd 'A-Za-z0-9@._+;-'; }
           echo "emails=$(clean "$EMAILS")" >> "$GITHUB_OUTPUT"
@@ -234,27 +247,28 @@ jobs:
             --allow-unauthenticated
             --service-account=${{ env.RUNTIME_SA }}
             --add-cloudsql-instances=${{ env.CLOUDSQL_INSTANCE }}
-            --cpu=2 --memory=2Gi --concurrency=80 --min-instances=0 --max-instances=20
+            --cpu=2 --memory=2Gi --concurrency=80 --min-instances=0 --max-instances=${{ env.STAGE == 'staging' && '3' || '20' }}
             --timeout=900
           env_vars: |
             NODE_ENV=production
             MIGRATE_ON_START=true
             # background jobs (songs, MVs): Cloud Tasks once scripts/jobs-setup.sh made the queue and the
             # CLOUD_TASKS_QUEUE variable is set; until then they run in-process (inline)
-            QUEUE_DRIVER=${{ vars.CLOUD_TASKS_QUEUE && 'cloudtasks' || 'inline' }}
-            CLOUD_TASKS_QUEUE=${{ vars.CLOUD_TASKS_QUEUE }}
+            QUEUE_DRIVER=${{ (env.STAGE == 'staging' && vars.STAGING_CLOUD_TASKS_QUEUE || env.STAGE != 'staging' && vars.CLOUD_TASKS_QUEUE) && 'cloudtasks' || 'inline' }}
+            CLOUD_TASKS_QUEUE=${{ env.STAGE == 'staging' && vars.STAGING_CLOUD_TASKS_QUEUE || env.STAGE != 'staging' && vars.CLOUD_TASKS_QUEUE || '' }}
             JOBS_TARGET_URL=${{ format('https://{0}-{1}.{2}.run.app', env.SERVICE, vars.GCP_PROJECT_NUMBER, env.REGION) }}
             JOBS_INVOKER_SA=${{ env.RUNTIME_SA }}
             CORS_ORIGINS=${{ env.CORS_ORIGINS }}
-            WEB_ORIGIN=${{ vars.WEB_ORIGIN || 'https://www.obolo.life' }}
-            AUTH_DEMO_SHOW_CODE=${{ vars.AUTH_DEMO_SHOW_CODE || (vars.EMAIL_FROM && 'false') || 'true' }}
-            EMAIL_DRIVER=${{ vars.EMAIL_FROM && 'resend' || 'console' }}
+            WEB_ORIGIN=${{ env.STAGE == 'staging' && (vars.STAGING_WEB_ORIGIN || 'https://staging.obolo.life') || vars.WEB_ORIGIN || 'https://www.obolo.life' }}
+            # staging: no email — the login code is shown on the screen (the test bots read it there)
+            AUTH_DEMO_SHOW_CODE=${{ env.STAGE == 'staging' && 'true' || vars.AUTH_DEMO_SHOW_CODE || (vars.EMAIL_FROM && 'false') || 'true' }}
+            EMAIL_DRIVER=${{ env.STAGE != 'staging' && vars.EMAIL_FROM && 'resend' || 'console' }}
             EMAIL_FROM=${{ vars.EMAIL_FROM || 'Obolo Order <no-reply@example.com>' }}
-            ${{ secrets.RESEND_API_KEY != '' && format('RESEND_API_KEY={0}', secrets.RESEND_API_KEY) || 'EMAIL_KEY_SOURCE=secret-manager' }}
+            ${{ env.STAGE != 'staging' && secrets.RESEND_API_KEY != '' && format('RESEND_API_KEY={0}', secrets.RESEND_API_KEY) || 'EMAIL_KEY_SOURCE=secret-manager' }}
             BUDDY_OVERAGE_ENABLED=false
-            BUNNY_STORAGE_ZONE=${{ vars.BUNNY_STORAGE_ZONE }}
+            BUNNY_STORAGE_ZONE=${{ env.STAGE != 'staging' && vars.BUNNY_STORAGE_ZONE || '' }}
             BUNNY_STORAGE_ENDPOINT=${{ vars.BUNNY_STORAGE_ENDPOINT || 'sg.storage.bunnycdn.com' }}
-            BUNNY_CDN_HOST=${{ vars.BUNNY_CDN_HOST }}
+            BUNNY_CDN_HOST=${{ env.STAGE != 'staging' && vars.BUNNY_CDN_HOST || '' }}
             # Cloudflare R2 (docs/media.md): new files go to R2 when these and the keys are there; R2_MIGRATE=true copies
             # the Bunny files over in the background (also POST /admin/media/r2/move or the workflow "Media to R2")
             R2_ACCOUNT_ID=${{ vars.R2_ACCOUNT_ID }}
@@ -262,23 +276,24 @@ jobs:
             ${{ steps.r2.outputs.mode == 'env' && format('R2_SECRET_ACCESS_KEY={0}', secrets.R2_SECRET_ACCESS_KEY) || '# R2_SECRET_ACCESS_KEY: Secret Manager or off' }}
             ${{ steps.eleven.outputs.mode == 'env' && format('ELEVENLABS_API_KEY={0}', secrets.ELEVENLABS_API_KEY) || '# ELEVENLABS_API_KEY: Secret Manager or off' }}
             KORORIN_VOICE=${{ vars.KORORIN_VOICE || 'elevenlabs' }}
-            R2_BUCKET=${{ vars.R2_BUCKET }}
-            R2_PUBLIC_BASE=${{ vars.R2_PUBLIC_BASE }}
-            R2_MIGRATE=${{ vars.R2_MIGRATE || 'false' }}
+            R2_BUCKET=${{ env.STAGE == 'staging' && vars.STAGING_R2_BUCKET || env.STAGE != 'staging' && vars.R2_BUCKET || '' }}
+            R2_PUBLIC_BASE=${{ env.STAGE == 'staging' && vars.STAGING_R2_PUBLIC_BASE || env.STAGE != 'staging' && vars.R2_PUBLIC_BASE || '' }}
+            R2_MIGRATE=${{ env.STAGE != 'staging' && vars.R2_MIGRATE || 'false' }}
             R2_MIGRATE_BATCH=${{ vars.R2_MIGRATE_BATCH || '25' }}
-            STRIPE_PUBLISHABLE_KEY=${{ vars.STRIPE_PUBLISHABLE_KEY }}
+            # staging: payments in demo mode (never the live keys)
+            STRIPE_PUBLISHABLE_KEY=${{ env.STAGE != 'staging' && vars.STRIPE_PUBLISHABLE_KEY || '' }}
             STRIPE_PRICE_ID=${{ vars.STRIPE_PRICE_ID }}
             STRIPE_INVITE_PRICE_ID=${{ vars.STRIPE_INVITE_PRICE_ID }}
-            ${{ secrets.STRIPE_SECRET_KEY != '' && format('STRIPE_SECRET_KEY={0}', secrets.STRIPE_SECRET_KEY) || 'STRIPE_KEY_SOURCE=secret-manager' }}
-            ${{ secrets.STRIPE_SECRET_KEY != '' && format('STRIPE_WEBHOOK_SECRET={0}', secrets.STRIPE_WEBHOOK_SECRET || 'PLACEHOLDER') || 'STRIPE_WEBHOOK_SOURCE=secret-manager' }}
+            ${{ env.STAGE != 'staging' && secrets.STRIPE_SECRET_KEY != '' && format('STRIPE_SECRET_KEY={0}', secrets.STRIPE_SECRET_KEY) || 'STRIPE_KEY_SOURCE=secret-manager' }}
+            ${{ env.STAGE != 'staging' && secrets.STRIPE_SECRET_KEY != '' && format('STRIPE_WEBHOOK_SECRET={0}', secrets.STRIPE_WEBHOOK_SECRET || 'PLACEHOLDER') || 'STRIPE_WEBHOOK_SOURCE=secret-manager' }}
             # client 2026-11-29: the one-time payments' Stripe methods, separated by spaces (the action splits on commas);
             # 'dynamic' = the Dashboard's dynamic methods
             STRIPE_ONE_TIME_METHODS=${{ vars.STRIPE_ONE_TIME_METHODS || 'card paypay konbini customer_balance' }}
             # KOMOJU (client 2026-11-29): carrier billing, e-money … for one-time payments — on once the GitHub Actions
             # secrets KOMOJU_SECRET_KEY and KOMOJU_WEBHOOK_SECRET are set (the publishable key is a variable)
-            ${{ secrets.KOMOJU_SECRET_KEY != '' && format('KOMOJU_SECRET_KEY={0}', secrets.KOMOJU_SECRET_KEY) || '# KOMOJU_SECRET_KEY: off' }}
-            ${{ secrets.KOMOJU_WEBHOOK_SECRET != '' && format('KOMOJU_WEBHOOK_SECRET={0}', secrets.KOMOJU_WEBHOOK_SECRET) || '# KOMOJU_WEBHOOK_SECRET: off' }}
-            KOMOJU_PUBLISHABLE_KEY=${{ vars.KOMOJU_PUBLISHABLE_KEY }}
+            ${{ env.STAGE != 'staging' && secrets.KOMOJU_SECRET_KEY != '' && format('KOMOJU_SECRET_KEY={0}', secrets.KOMOJU_SECRET_KEY) || '# KOMOJU_SECRET_KEY: off' }}
+            ${{ env.STAGE != 'staging' && secrets.KOMOJU_WEBHOOK_SECRET != '' && format('KOMOJU_WEBHOOK_SECRET={0}', secrets.KOMOJU_WEBHOOK_SECRET) || '# KOMOJU_WEBHOOK_SECRET: off' }}
+            KOMOJU_PUBLISHABLE_KEY=${{ env.STAGE != 'staging' && vars.KOMOJU_PUBLISHABLE_KEY || '' }}
             COMMS_MEMBERS_ONLY=${{ vars.COMMS_MEMBERS_ONLY || 'true' }}
             AGORA_APP_ID=${{ vars.AGORA_APP_ID }}
             FIREBASE_PROJECT_ID=${{ vars.FIREBASE_PROJECT_ID }}
@@ -303,7 +318,7 @@ jobs:
             TESTER_ACCOUNT_IDS=${{ steps.testers.outputs.ids }}
             # the payment providers' review login (/review, username obolo-review): on while the GitHub Actions secret
             # REVIEW_LOGIN_PASSWORD is set (letters, digits and symbols, no commas: the action splits env_vars on them)
-            ${{ secrets.REVIEW_LOGIN_PASSWORD != '' && format('REVIEW_LOGIN_PASSWORD={0}', secrets.REVIEW_LOGIN_PASSWORD) || '# REVIEW_LOGIN_PASSWORD: off' }}
+            ${{ env.STAGE != 'staging' && secrets.REVIEW_LOGIN_PASSWORD != '' && format('REVIEW_LOGIN_PASSWORD={0}', secrets.REVIEW_LOGIN_PASSWORD) || '# REVIEW_LOGIN_PASSWORD: off' }}
             FISH_DEFAULT_VOICE_ID=${{ vars.FISH_DEFAULT_VOICE_ID }}
             # M-R342 (client 2026-11-27): {bati}'s fixed Fish voice 「活発なマスコットキャラ」 — the same for the Moon egg and
             # the Sun egg for now (ids, not secrets; another voice for an egg = the variable of the same name)
