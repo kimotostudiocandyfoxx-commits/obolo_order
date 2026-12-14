@@ -97,3 +97,4 @@
 - R93 2026-12-13T03:46Z f1170ad9 — Pouch at Bati's feet with a mystical glow (tester switch), tiered monthly caps 888/8,888 on each member's own cycle, legal page text
 - R94 2026-12-13T08:12Z 20278928 — Mars and Moon homes repainted in the brush touch with new loops and slow sky drift, Moon brush motes, Bati floats over its magic circle, chats without bubbles, celebrate floor
 - R95 2026-12-13T12:16Z 87fa0c52 — Homes without video (code motion, ink and brush effects on every planet), Mars 60 s neon course trip (tester switch / after Cosmos), 筆 chat style (tester switch), after-Cosmos: no story and newest features, cast-id person fix
+- R96 2026-12-14T01:29Z 8b0d9480 — Mars trip 1080p single film (HLS), hologram panel and later/now buttons, homes: minis restored, drifting cloud layers, brush name tags, Saturn sky record and floor ring removed, round-3 ink, kororin face guard, 筆 chat weight, Day 2 persona v7 (after-Cosmos/testers)
