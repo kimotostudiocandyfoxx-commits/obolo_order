@@ -19,6 +19,9 @@ import { AcLit } from './AcLit';
 import { gradeFilter, type AcAura, type AcGrade } from '@/lib/acHome/grade';
 import { AcPortrait } from './AcPortrait';
 import { AcRecord } from './AcRecord';
+import { AcNameTag } from './AcNameTag';
+import { AcSkyClouds } from './AcSkyClouds';
+import { SKY_CLOUDS } from '@/lib/acHome/skyClouds';
 
 /**
  * Client 2026-12-11 (step 2 of the AC art, design/style-ac/LAYOUT.md): one home template for the Moon's great hall and
@@ -114,6 +117,8 @@ export function AcHomeScene({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={stage.src} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ objectPosition: cover ? `${cover.f[0] * 100}% ${cover.f[1] * 100}%` : `${stage.focus[0] * 100}% 40%` }} draggable={false} />
       {stage.flow && <AcStageFlow stage={stage} flow={stage.flow} pos={cover ? [cover.f[0], cover.f[1]] : [stage.focus[0], 0.4]} />}
+      {/* client 2026-12-13 (空の雲が本当に流れるように): the painting's own clouds drifting over a clean sky */}
+      {cover && SKY_CLOUDS[brushPlanetOf(stage)] && <AcSkyClouds stage={stage} clouds={SKY_CLOUDS[brushPlanetOf(stage)]!} cover={cover} place={brushPlanetOf(stage)} />}
       {stage.bits && cover && <AcStageBits stage={stage} cover={cover} />}
       {/* the top and the foot a little darker, so the bars and the dock read (the middle keeps the painting) */}
       <div className="pointer-events-none absolute inset-0" style={{ background: 'linear-gradient(to bottom,rgba(7,11,36,.5) 0%,rgba(7,11,36,0) 20%,rgba(7,11,36,0) 70%,rgba(7,11,36,.45) 100%)' }} />
@@ -166,6 +171,7 @@ function AcFigure({
 }) {
   const pose: AcPose | null = m.persona ? (slot.role === 'fly' ? m.persona.fly ?? m.persona.stand : m.persona.stand) : null;
   const [aspect, setAspect] = useState(pose?.aspect ?? 0.5);
+  const body = useRef<HTMLDivElement>(null);
   const src = pose?.src ?? m.fallback ?? null;
   if (!src) return null;
   // a look of before (no AC persona yet) is drawn a quarter smaller, its feet where they were (they are stockier pictures)
@@ -185,6 +191,7 @@ function AcFigure({
   return (
     <>
       <div
+        ref={body}
         className={`pointer-events-none absolute ${slot.role === 'fly' ? (inkFloat ? 'ac-moonfloat' : 'ac-float') : ''}`}
         style={{ left, top, width: w, height: h, zIndex: slot.z, animationDelay: `${-(slot.tier * 2.3 + slot.cx * 9)}s`, animationDuration: inkFloat && slot.role === 'fly' ? `${13 + slot.tier * 2}s` : `${7 + slot.tier * 1.5}s` } as CSSProperties}
         data-testid="ac-figure"
@@ -225,15 +232,10 @@ function AcFigure({
         {...touch}
         data-testid="ac-tap"
       />
-      <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] px-2 py-[3px] text-[12px] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
-        style={{ left: nameLeft, top: nameTop, zIndex: 60 + slot.z }}
-        data-testid="ac-name"
-      >
-        <i className="h-[7px] w-[7px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />
-        {m.name}
+      {/* client 2026-12-13 (名前タグがキャラと一緒に動く): under the head of the figure as drawn now (its float) */}
+      <AcNameTag follow={body} at={{ x: nameLeft, y: nameTop }} ax={(nameLeft - left) / w} ay={(nameTop - top) / h} name={m.name} dot={m.dot} size={13.5} z={60 + slot.z} H={H}>
         {m.unread && <MoonLetter size={16} label="新しい便り" />}
-      </span>
+      </AcNameTag>
     </>
   );
 }
@@ -453,9 +455,9 @@ export function hitBox(left: number, top: number, w: number, h: number, H: numbe
   const cy = top + h * 0.53;
   return { left: cx - bw / 2, top: Math.min(H - bh, cy - bh / 2), width: bw, height: bh, zIndex: z + 1 };
 }
-/** a name tag a little smaller and softer the farther its figure stands (still readable) */
-export const tagLook = (tier: number): CSSProperties =>
-  tier >= 3 ? { fontSize: 9, padding: '1px 6px', opacity: 0.82 } : tier === 2 ? { fontSize: 10, padding: '1px 7px', opacity: 0.9 } : { fontSize: 11, padding: '2px 8px' };
+/** a name tag a little smaller and softer the farther its figure stands (still readable: the brush font reads small) */
+export const tagSize = (tier: number) => (tier >= 3 ? 10.5 : tier === 2 ? 11.5 : 13);
+export const tagOpacity = (tier: number) => (tier >= 3 ? 0.86 : tier === 2 ? 0.93 : 1);
 
 /** a member on a crowd planet: their planet figure (or the planet's own drawing of them), small, in rows of depth */
 function AcCrowdFigure({
@@ -483,6 +485,7 @@ function AcCrowdFigure({
 }) {
   const src = m.node ? null : m.figure ?? m.fallback ?? null;
   const [aspect, setAspect] = useState(stage.figAspect ?? 1);
+  const body = useRef<HTMLDivElement>(null);
   if (!src && !m.node) return null;
   const h = slot.h * H;
   const w = h * (m.node ? stage.figAspect ?? 1 : aspect);
@@ -507,7 +510,7 @@ function AcCrowdFigure({
       >
         {/* client 2026-12-13 (ミニキャラ自体も動いて): the planet's own idle (stage.idle) in place of the old little life; held
             by the finger: still */}
-        <div className="ac-enter absolute inset-0"><div className={`absolute inset-0 ${dragging ? '' : stage.idle ? `ac-idle-${stage.idle}` : `ac-life-${life}`}`} data-idle={stage.idle} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, animationDuration: stage.idle ? `${IDLE_SECONDS[stage.idle] * (1 + slot.tier * 0.12 + ((slot.cx * 7) % 1) * 0.2)}s` : undefined, transformOrigin: '50% 90%' }}>
+        <div className="ac-enter absolute inset-0"><div ref={body} className={`absolute inset-0 ${dragging ? '' : stage.idle ? `ac-idle-${stage.idle}` : `ac-life-${life}`}`} data-idle={stage.idle} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, animationDuration: stage.idle ? `${IDLE_SECONDS[stage.idle] * (1 + slot.tier * 0.12 + ((slot.cx * 7) % 1) * 0.2)}s` : undefined, transformOrigin: '50% 90%' }}>
         {m.node ? (
           <div className="absolute inset-0" style={{ filter: acCrowdFilter(stage, slot.tier) }}>{m.node}</div>
         ) : m.draw && src ? (
@@ -541,15 +544,10 @@ function AcCrowdFigure({
         {...touch}
         data-testid="ac-tap"
       />
-      <span
-        className="pointer-events-none absolute flex -translate-x-1/2 items-center gap-1 whitespace-nowrap rounded-full border border-[rgba(240,215,150,.32)] bg-[rgba(10,14,44,.62)] font-bold text-[#f4f1ff] shadow-[0_0_10px_rgba(0,0,0,.35)] backdrop-blur-[4px]"
-        style={{ left: slot.cx * W, top: Math.min(top + h - 6, H - 22) - tagDy, zIndex: 60 + slot.z, ...tagLook(slot.tier) }}
-        data-testid="ac-name"
-      >
-        <i className="h-[6px] w-[6px] rounded-full" style={{ background: m.dot ?? '#f0d796' }} />
-        {m.name}
+      {/* client 2026-12-13 (名前タグがキャラと一緒に動く): hung under the feet of the figure as drawn now (its idle, float and drag) */}
+      <AcNameTag follow={body} at={{ x: slot.cx * W, y: top + h + 1 - tagDy }} dy={1 - tagDy} name={m.name} dot={m.dot} size={tagSize(slot.tier)} opacity={tagOpacity(slot.tier)} z={60 + slot.z} H={H}>
         {m.unread && <MoonLetter size={14} label="新しい便り" />}
-      </span>
+      </AcNameTag>
     </>
   );
 }
