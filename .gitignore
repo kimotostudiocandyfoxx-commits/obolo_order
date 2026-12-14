@@ -20,3 +20,6 @@ __pycache__/
 # cut-out review intermediates (scripts/cutouts/merge.py): large, rebuilt from design/story/out
 design/cutouts/merged/
 design/cutouts/rebg/
+
+# Playwright screen tests: run output (the approved pictures are in apps/web/e2e/__screenshots__)
+apps/web/e2e/.results/

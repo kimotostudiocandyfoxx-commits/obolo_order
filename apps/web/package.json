@@ -8,7 +8,9 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
-    "build": "node scripts/asset-versions.mjs && next build"
+    "build": "node scripts/asset-versions.mjs && next build",
+    "e2e": "playwright test --trace off",
+    "e2e:visual": "playwright test --trace off e2e/visual.spec.ts"
   },
   "dependencies": {
     "@fontsource/orbitron": "5.3.0",
@@ -28,6 +30,7 @@
     "web-audio-beat-detector": "8.2.39"
   },
   "devDependencies": {
+    "@playwright/test": "1.63.0",
     "@tailwindcss/postcss": "^4.1.0",
     "@types/qrcode": "1.5.5",
     "@types/react": "^19.2.0",

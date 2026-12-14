@@ -1,0 +1,103 @@
+name: Visual
+
+# The screen tests (design/spec/README.md §7): the built web app in demo mode (no server, no secrets), every screen
+# compared with its approved picture in apps/web/e2e/__screenshots__, plus the playthrough of the story's days.
+# - On a push: a changed screen fails this run, and the before / after page is put on the branch at
+#   design/visual/report/index.html for the client to look at.
+# - Run by hand with update = true (only after the client's OK): the approved pictures are made again and committed.
+on:
+  push:
+    branches: ['claude/**']
+    paths:
+      - 'apps/web/**'
+      - 'packages/shared/**'
+      - 'pnpm-lock.yaml'
+      - '.github/workflows/visual.yml'
+  workflow_dispatch:
+    inputs:
+      update:
+        description: 'Make the approved pictures again (after the client OK)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' }}
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      NEXT_PUBLIC_API_URL: ''
+      CI: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:packages
+      - name: Build web (demo mode)
+        run: pnpm --filter @obolo/web build
+      - name: Chromium
+        run: pnpm --filter @obolo/web exec playwright install --with-deps chromium
+      - name: Screens
+        id: screens
+        continue-on-error: true
+        working-directory: apps/web
+        run: |
+          # no approved pictures yet: nothing to compare with (run this workflow by hand with update = true first)
+          if [ "${{ inputs.update }}" != "true" ] && ! ls e2e/__screenshots__/*.png >/dev/null 2>&1; then
+            echo "::warning::No approved pictures yet — run Visual with update = true"; exit 0
+          fi
+          if [ "${{ inputs.update }}" = "true" ]; then
+            pnpm exec playwright test --trace off e2e/visual.spec.ts --update-snapshots
+          else
+            pnpm exec playwright test --trace off e2e/visual.spec.ts
+          fi
+      - name: Before / after page
+        if: steps.screens.outcome == 'failure' && inputs.update != true
+        run: node apps/web/scripts/visual-report.mjs --results apps/web/e2e/.results --out design/visual/report
+      - name: Playthrough (the story's days, demo)
+        id: play
+        continue-on-error: true
+        working-directory: apps/web
+        run: pnpm exec playwright test --trace off e2e/playthrough.spec.ts
+      - name: Commit pictures or the report
+        if: always()
+        run: |
+          git config user.name "obolo-visual-bot"
+          git config user.email "visual-bot@users.noreply.github.com"
+          if [ "${{ inputs.update }}" = "true" ]; then
+            [ "${{ steps.screens.outcome }}" = "success" ] || exit 0
+            git add apps/web/e2e/__screenshots__
+            rm -rf design/visual/report && git add -A design/visual/report 2>/dev/null || true
+            MSG="Visual: approved screen pictures made again (run ${{ github.run_id }})"
+          elif [ "${{ steps.screens.outcome }}" = "failure" ]; then
+            git add -A design/visual/report
+            MSG="Visual: screens changed, before/after page (run ${{ github.run_id }})"
+          else
+            # all screens as approved again: an old before/after page goes
+            [ -d design/visual/report ] || exit 0
+            git rm -rq design/visual/report
+            MSG="Visual: screens match the approved pictures again (run ${{ github.run_id }})"
+          fi
+          git diff --cached --quiet && { echo "nothing to commit"; exit 0; }
+          git commit -q -m "$MSG"
+          for i in 1 2 3 4; do
+            git pull -q --rebase origin "${GITHUB_REF_NAME}" && git push -q origin "HEAD:${GITHUB_REF_NAME}" && exit 0
+            sleep $((i * 5))
+          done
+          exit 1
+      - name: Result
+        run: |
+          echo "screens: ${{ steps.screens.outcome }}  playthrough: ${{ steps.play.outcome }}"
+          if [ "${{ steps.screens.outcome }}" != "success" ]; then echo "::error::Screens changed or failed — see design/visual/report/index.html on the branch"; exit 1; fi
+          # the screen playthrough is new: it warns until it has passed reliably for a while (then make this an error)
+          if [ "${{ steps.play.outcome }}" != "success" ]; then echo "::warning::The screen playthrough did not finish every day — see the Playthrough step"; fi
