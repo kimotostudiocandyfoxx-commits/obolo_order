@@ -81373,10 +81373,25 @@
         "design/mv-art/out/mikiemv/ac/raw/op-hw2-16-party-in-arm.jpg"
       ],
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: the BACKGROUND only: replace the cherry-blossom school building behind her with the glamorous party ballroom of the SECOND reference image - golden crystal chandeliers, a mirror disco ball, blue and violet stage light beams, warm sparkling bokeh and drifting gold confetti, softly out of focus. No cherry blossoms, no school. Keep the close-up of the sparkling diamond necklace, her pink blouse, the floral jacket and framing exactly. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
+    },
+    {
+      "id": "mikiemv/misc/letter-paper",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1536,
+      "size": [
+        1024,
+        1536
+      ],
+      "always": false,
+      "refs": [],
+      "prompt": "A single sheet of very old magical letter paper, seen straight on, filling a PORTRAIT frame. Painterly animated feature film look like a moving oil/gouache painting: visible brush strokes and canvas texture, warm rich colour. Aged parchment with soft torn and slightly burnt edges, faint tea-coloured stains, a delicate gold filigree border with tiny stars and moon phases in the corners, faint glowing celestial runes and constellations drawn very lightly along the margins, a small dark-red wax seal with a star at the bottom right, a few drifting golden sparkles of magic light around the paper, the paper lying on a dark wooden desk lit by warm candlelight. The large central writing area of the paper is EMPTY and clean (plain parchment, evenly lit, nothing written on it) so text can be added later. No text, no letters, no numbers, no symbols that look like writing, no logos, no watermark."
     }
   ],
-  "redo": [],
+  "redo": [
+    "mikiemv/misc/letter-paper"
+  ],
   "only": [
-    "mikiemv/ac/raw/op-hw-12-necklace-party"
+    "mikiemv/misc/letter-paper"
   ]
 }
