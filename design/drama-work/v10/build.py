@@ -46,7 +46,7 @@ def wide(im):
     bg = ImageEnhance.Brightness(im.resize((WW, HH)).filter(ImageFilter.GaussianBlur(40))).enhance(0.45)
     bg.paste(sq, ((WW - sq.width) // 2, 0)); return bg
 HWCLS = {'p1-01-door-i': 'p1-01-door-i-c', 'p1-03-teacher-scold': 'p1-03-teacher-scold', 'p1-04-pan': 'p1-04-pan',
-         's1-d17-teacher-turn': 's1-d17-teacher-turn',
+         's1-d17-teacher-turn': 's1-d17-teacher-turn-f',
          'p1-03-gap-g3': 'p1-03-gap-g3-k',
          'p1-03-my-bust': 'p1-03-my-bust',
          'p1-03-sm-bust': 'p1-03-sm-bust',
