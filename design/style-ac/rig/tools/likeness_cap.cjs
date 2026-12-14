@@ -5,7 +5,7 @@ const list = JSON.parse(listJson);
 (async () => {
   const b = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   for (const it of list) {
-    const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 1, ...(mode === 'video' ? { recordVideo: { dir: out + '/raw', size: { width: 360, height: 640 } } } : {}) });
+    const ctx = await b.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: Number(process.env.DSF||1), ...(mode === 'video' ? { recordVideo: { dir: out + '/raw', size: { width: 360, height: 640 } } } : {}) });
     const p = await ctx.newPage();
     await p.goto(`http://localhost:3961/lab/rig?${it.q}`, { waitUntil: 'load', timeout: 180000 });
     await p.waitForFunction(() => window.__rig && window.__rig.ready, null, { timeout: 120000 });

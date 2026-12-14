@@ -88,6 +88,8 @@ export interface Figure {
   /** body proportion in code (likeness lab): the whole figure scaled about the feet, the head kept at `head` —
    *  [sx, sy] e.g. [0.95, 1.08] = a slimmer, longer body (more heads tall) */
   body?: [number, number];
+  /** limb lengths in code (likeness lab, body C): the whole arm (sleeve + hand) and the hands alone, 1 = as painted */
+  limbs?: { arm?: number; hand?: number; neck?: number };
 }
 
 export interface InkSprite {
@@ -234,6 +236,21 @@ export class RigRenderer {
     if (bx !== 1 || by !== 1) {
       const r = fr.pose.root ?? {};
       fr.pose.root = { ...r, sx: (r.sx ?? 1) * bx, sy: (r.sy ?? 1) * by };
+    }
+    const la = f.limbs?.arm ?? 1;
+    const lh = f.limbs?.hand ?? 1;
+    if (la !== 1 || lh !== 1)
+      for (const side of ['l', 'r']) {
+        // a longer arm: the upper arm stretched along its length (its children follow); bigger hands on top
+        const a = fr.pose[`arm_${side}`] ?? {};
+        fr.pose[`arm_${side}`] = { ...a, sy: (a.sy ?? 1) * la, sx: (a.sx ?? 1) * (1 + (la - 1) * 0.3) };
+        const h = fr.pose[`hand_${side}`] ?? {};
+        fr.pose[`hand_${side}`] = { ...h, sx: ((h.sx ?? 1) * lh) / (1 + (la - 1) * 0.3), sy: ((h.sy ?? 1) * lh) / la };
+      }
+    if (f.limbs?.neck) {
+      // a shorter neck: the head set down on the shoulders (view px)
+      const h = fr.pose.head ?? {};
+      fr.pose.head = { ...h, dy: (h.dy ?? 0) + f.limbs.neck };
     }
     const hs = f.head ?? 1;
     if (hs !== 1 || bx !== 1 || by !== 1) {

@@ -12,6 +12,7 @@
  *   ?ears=fox|cat|rabbit|bear     animal ears on the hood (front view; their own bones twitch now and then)
  *   ?mark=star|moon               a small painted emblem on the hood (a "this is a character" marker, no ears)
  *   ?body=0.95,1.08               the body scaled in code about the feet (slimmer / longer), the head kept at ?head
+ *   ?arm=1.1&hand=1.3&neck=24     longer arms / bigger hands / a shorter neck (head set down, view px) in code
  *   ?swap=p1-s2                   any parts swapped from public/rig/<char>/swaps/<id>.json ({ parts: [{ view, part, src }], at })
  *                                 — the hood-down member's own head and hair (body C, the likeness lab)
  *   ?face=p1-s2                   the likeness lab's faces: person p1|p2|p8, style s1 close … s4 full character
@@ -55,6 +56,8 @@ function Lab({ q }: { q: URLSearchParams }) {
   // ?body=0.95,1.08 — a slimmer / longer body in code (the proportion lab's body C)
   const body = (q.get('body') || '1,1').split(',').map(Number).slice(0, 2) as [number, number];
   const swap = q.get('swap') || '';
+  // ?arm=1.1&hand=1.3 — longer arms / bigger hands in code (body C against the measured proportions)
+  const limbs = { arm: Number(q.get('arm')) || 1, hand: Number(q.get('hand')) || 1, neck: Number(q.get('neck')) || 0 };
   const ears = q.get('ears') || q.get('mark') || '';
   const base = `/rig/${char}`;
   const ref = useRef<HTMLCanvasElement>(null);
@@ -152,7 +155,7 @@ function Lab({ q }: { q: URLSearchParams }) {
         const figs: Figure[] = [];
         if (n === 1) {
           const fh = Math.min(h * 0.72, w * 1.25);
-          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1, head, body });
+          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1, head, body, limbs });
         } else {
           const cols = Math.ceil(Math.sqrt(n * (w / h)));
           const rows = Math.ceil(n / cols);
@@ -160,7 +163,7 @@ function Lab({ q }: { q: URLSearchParams }) {
           for (let i = 0; i < n; i++) {
             const c = i % cols;
             const rr = Math.floor(i / cols);
-            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true, head, body });
+            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true, head, body, limbs });
           }
         }
         r.render(figs, s.t, dpr);
@@ -176,7 +179,7 @@ function Lab({ q }: { q: URLSearchParams }) {
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def, base, n, face, swap, head, body[0], body[1]]);
+  }, [def, base, n, face, swap, head, body[0], body[1], limbs.arm, limbs.hand, limbs.neck]);
 
   const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point'].includes(v)) : [];
   return (

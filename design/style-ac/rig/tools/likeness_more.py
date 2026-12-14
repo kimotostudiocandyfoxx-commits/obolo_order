@@ -35,21 +35,22 @@ for r, p in enumerate(PPL):
         d.text((160 + j * (C + 10) + 6, y + C + 4), f'{v:.2f}' if v is not None else '—', font=f2, fill=(200, 190, 220))
 sh.save(f'{OUT}/likeness-faces.jpg', quality=88)
 
-# 2) markers
-MK = [('none', 'なし'), ('fox', 'きつね耳'), ('cat', 'ねこ耳'), ('rabbit', 'うさぎ耳'), ('bear', 'くま耳'), ('moon', '月の紋章')]
-W2, H2 = 200, 300
-sh = Image.new('RGB', (20 + len(MK) * (W2 + 8) + 190, 60 + 2 * (H2 + 30)), BG)
-d = ImageDraw.Draw(sh)
-d.text((14, 12), '「デフォルメしたキャラだよ」の目印（耳はフードの一部。耳はときどきピクッと動く）', font=f1, fill=(243, 234, 216))
-for r, (f, lab) in enumerate([('p1-s2', '② 似顔絵デフォルメ'), ('p2-s3', '③ しっかりデフォルメ')]):
-    y = 50 + r * (H2 + 30)
-    d.text((14, y + H2 // 2), lab, font=f2, fill=(230, 200, 150))
-    for j, (m, name) in enumerate(MK):
-        im = cv2.imread(f'{LAB}/mk/{f}-{m}.png')[0:420, 80:280]
-        sh.paste(pil(cv2.resize(im, (W2, int(420 * W2 / 200)))[:H2]), (190 + j * (W2 + 8), y))
-        if r == 1:
-            d.text((190 + j * (W2 + 8) + 4, y + H2 + 4), name, font=f2, fill=(200, 190, 220))
-sh.save(f'{OUT}/likeness-marks.jpg', quality=88)
+# 2) markers (only when the marker shots are there)
+if os.path.isdir(f'{LAB}/mk'):
+    MK = [('none', 'なし'), ('fox', 'きつね耳'), ('cat', 'ねこ耳'), ('rabbit', 'うさぎ耳'), ('bear', 'くま耳'), ('moon', '月の紋章')]
+    W2, H2 = 200, 300
+    sh = Image.new('RGB', (20 + len(MK) * (W2 + 8) + 190, 60 + 2 * (H2 + 30)), BG)
+    d = ImageDraw.Draw(sh)
+    d.text((14, 12), '「デフォルメしたキャラだよ」の目印（耳はフードの一部。耳はときどきピクッと動く）', font=f1, fill=(243, 234, 216))
+    for r, (f, lab) in enumerate([('p1-s2', '② 似顔絵デフォルメ'), ('p2-s3', '③ しっかりデフォルメ')]):
+        y = 50 + r * (H2 + 30)
+        d.text((14, y + H2 // 2), lab, font=f2, fill=(230, 200, 150))
+        for j, (m, name) in enumerate(MK):
+            im = cv2.imread(f'{LAB}/mk/{f}-{m}.png')[0:420, 80:280]
+            sh.paste(pil(cv2.resize(im, (W2, int(420 * W2 / 200)))[:H2]), (190 + j * (W2 + 8), y))
+            if r == 1:
+                d.text((190 + j * (W2 + 8) + 4, y + H2 + 4), name, font=f2, fill=(200, 190, 220))
+    sh.save(f'{OUT}/likeness-marks.jpg', quality=88)
 
 # 3) bodies: each scaled to the same figure height
 def cut(im):
@@ -66,14 +67,13 @@ def onbg(im, h):
     c[HH - h + 10:HH + 10, x0:x0 + im.shape[1]] = (im[..., :3] * a + c[HH - h + 10:HH + 10, x0:x0 + im.shape[1]] * (1 - a)).astype(np.uint8)
     return c
 def shot(name):
-    return cv2.imread(f'{LAB}/{name}.png')[40:590, 40:320]
+    return cv2.imread(f'{LAB}/{name}.png')[25:575, 40:320]
 cols = [
     (onbg(cv2.imread(KH, cv2.IMREAD_UNCHANGED), HH), '今の本番のフード姿'),
-    (cv2.resize(shot('body-a1'), (280 * (HH + 20) // 550, HH + 20)), '体A そのまま 約5.4頭身'),
-    (cv2.resize(shot('body-a48'), (280 * (HH + 20) // 550, HH + 20)), 'A 頭×1.12 約4.8頭身'),
-    (cv2.resize(shot('body-a43'), (280 * (HH + 20) // 550, HH + 20)), 'A 頭×1.25 約4.3頭身'),
-    (cv2.resize(shot('body-c'), (280 * (HH + 20) // 550, HH + 20)), 'C コードで 約6.7頭身'),
-    (onbg(cv2.imread(os.path.join(ROOT, 'design/style-ac/rig/art/likeness/body-c-front.alpha.png'), cv2.IMREAD_UNCHANGED), HH), 'C 描き直し 約6.7頭身'),
+    (cv2.resize(shot('body-a48'), (280 * (HH + 20) // 550, HH + 20)), '体A 頭×1.12 約4.8頭身'),
+    (cv2.resize(shot('body-c'), (280 * (HH + 20) // 550, HH + 20)), '体Aをコードで細長く（旧C）'),
+    (cv2.resize(shot('hd/p1-s2-up'), (280 * (HH + 20) // 550, HH + 20)), '新C フードあり 約6.7頭身'),
+    (cv2.resize(shot('hd/p1-s2-down'), (280 * (HH + 20) // 550, HH + 20)), '新C フードなし 約6.7頭身'),
 ]
 Wt = 20 + sum(c.shape[1] + 12 for c, _ in cols)
 sh = Image.new('RGB', (max(Wt, 1300), HH + 120), BG)
