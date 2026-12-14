@@ -2,7 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react';
 import { LyricBurst } from '../LyricBurst';
-import { InkStroke, useUiTokens } from '@/components/brushui';
+import { GoldStorm, InkStroke, useUiTokens, warmGoldStorm } from '@/components/brushui';
 import { pick } from '@/lib/brushui/sprites';
 import { BRUSH_FACE, mix } from '@/lib/brushui/tokens';
 import { lookOf, useShowPlanet } from './showPlanet';
@@ -111,6 +111,19 @@ export function AnimeCutIn({
     const k = window.setTimeout(() => setAllIn(true), 1400);
     return () => window.clearTimeout(k);
   }, [rap, wordsKey]);
+  // client 2026-12-14 (「カットインはもっと迫力を」): a show's cut-in (no chat mood band) opens with the gold brush-storm —
+  // thousands of small gold strokes piled up as focus lines towards the character — which breaks away after ~0.8 s as the
+  // band narrows to its strip, leaving the calm night-ink plate under the name. A chat mood keeps its own colour; reduced
+  // motion keeps the plain slab.
+  const gold = !band && !reducedMotionNow();
+  const [goldRun] = useState(() => Date.now() % 100000 || 1);
+  const [goldOut, setGoldOut] = useState(false);
+  useEffect(() => {
+    if (!gold) return;
+    warmGoldStorm();
+    const k = window.setTimeout(() => setGoldOut(true), 900);
+    return () => window.clearTimeout(k);
+  }, [gold]);
   const [moveTop, setMoveTop] = useState<number | null>(null);
   const [moveH, setMoveH] = useState<number | null>(null);
   useLayoutEffect(() => {
@@ -193,9 +206,14 @@ export function AnimeCutIn({
       >
         {/* stage 1 of the polish (client 2026-12-14, C3): the band is a slab of paint (the brush kit's stroke) in the
             member's colour pushed to night ink, a light stroke riding its top edge — no flat ribbon, no rays, no flash */}
+        {gold && (
+          <div className="rcGold" aria-hidden data-testid={testId ? `${testId}-gold` : undefined}>
+            <GoldStorm run={goldRun} focus={[0.22, 0.5]} clear={[0.12, 0.26]} out={out || early || goldOut} formS={0.26} bleed={false} />
+          </div>
+        )}
         <div className="rcBand" aria-hidden>
-          <InkStroke sprite={pick('slab', name)} h={220} colour={bandInk} opacity={0.94} style={{ top: '8%', marginTop: 0, height: '84%' }} />
-          <InkStroke sprite={pick('band', `${name}-edge`)} h={24} colour={edgeInk} opacity={0.95} style={{ top: 'calc(8% - 8px)', marginTop: 0, left: '6%', width: '82%' }} />
+          <InkStroke sprite={pick('slab', name)} h={220} colour={bandInk} opacity={0.94} style={gold ? { top: '14%', marginTop: 0, height: '72%', left: '30%', width: '72%' } : { top: '8%', marginTop: 0, height: '84%' }} />
+          <InkStroke sprite={pick('band', `${name}-edge`)} h={24} colour={edgeInk} opacity={0.95} style={gold ? { top: 'calc(14% - 8px)', marginTop: 0, left: '34%', width: '62%' } : { top: 'calc(8% - 8px)', marginTop: 0, left: '6%', width: '82%' }} />
         </div>
         {band && <div className={`rcDeco rcDeco-${band.deco}`} aria-hidden />}
         <div className="rcBody" style={{ zoom }}>
@@ -225,6 +243,8 @@ export function AnimeCutIn({
     </>
   );
 }
+
+const reducedMotionNow = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Whether a loaded picture has no transparency at its corners (a square photo, not a cut-out). A picture the page may
@@ -258,6 +278,8 @@ const CUT_CSS = `
 @keyframes rcStrip{to{transform:skewY(-6deg) scaleY(.62)}}
 @keyframes rcShake{0%{translate:0 0}25%{translate:-6px 3px}50%{translate:5px -3px}75%{translate:-3px 2px}100%{translate:0 0}}
 .rcFlash{display:none}
+/* the gold brush-storm: wider and taller than the band, skewed with it, never squashed by the strip (uniform strokes) */
+.rcGold{position:absolute;inset:-28% -8%;transform:skewY(-6deg);transform-origin:50% 0;pointer-events:none}
 @keyframes rcFlashA{0%{opacity:.55}100%{opacity:0}}
 .rcBody{position:absolute;inset:0;display:flex;align-items:center;gap:3%;padding:0 4%;transform-origin:0 0;animation:rcBodyStrip .42s .8s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes rcBodyStrip{to{transform:scale(.62)}}

@@ -8,6 +8,7 @@ import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
 import { chapterOf, courseSegAt, courseStart, courseVpAt, filmFrame, filmToScreen, isStoredWork, lanePanPx, laneSpreadPx, laneX, likeWork, panelTop, TRIP_FIRST_AFTER_MOVING_MS, slotMarks, trioPath, TRIP_BANK_MAX, TRIP_GAP_MS, TRIP_T, TRIP_T_LESS, TRIP_ZOOM, tripFallbackIcon, tripRate, tripSpoken, TRIP_VANISH_Y, type TripPlanet, type TripCourse, type TripCourseSeg } from '@/lib/player/trip';
 import { BrushLayer, useBrush } from '../../brush';
+import { GoldStorm, warmGoldStorm } from '../../brushui/GoldStorm';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
@@ -120,6 +121,8 @@ export function PlanetTrip({
   const [kept, setKeptRaw] = useState<HomeWork[]>([]);
   // what was watched in the theater leaves its slot
   const setKept = setKeptRaw;
+  // the cut-in's gold painter and brush sheets made on an idle moment of the ride, so the first tap opens it at once
+  useEffect(() => warmGoldStorm(), []);
   useEffect(() => {
     if (!watched?.size) return;
     setKeptRaw((k) => (k.some((w) => watched.has(w.id)) ? k.filter((w) => !watched.has(w.id)) : k));
@@ -1397,6 +1400,8 @@ function CutIn({ w, lane, cfg, wide, less, voiceBusy, harvest, onKeep, onWatch, 
     }, 100);
     return () => clearInterval(id);
   }, [voiceBusy, back]);
+  // one gold storm per opening (its plan is seeded by this)
+  const [goldRun] = useState(() => (Date.now() % 100000) || 1);
   const meta = [TRIP_LANE_LABEL[lane], KIND_JA(w), lengthJa(w.seconds)].filter(Boolean).join('　·　');
   const words = (w.title ? w.text : '').trim();
   return (
@@ -1412,19 +1417,9 @@ function CutIn({ w, lane, cfg, wide, less, voiceBusy, harvest, onKeep, onWatch, 
       data-testid="trip-cutin"
       data-work={w.id}
     >
-      {/* manga focus lines (集中線) in ink: tapered wedges from the screen's edge toward the middle, stopping short of it */}
-      {!less && (
-        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden style={{ animation: out ? undefined : 'trip-cut-hatch 420ms ease-out both' }}>
-          {Array.from({ length: 44 }, (_, i) => {
-            const a = (i / 44) * Math.PI * 2 + ((i * 7) % 5) * 0.012;
-            const far = 75;
-            const near = 34 + ((i * 13) % 9) + (i % 2) * 5;
-            const half = 0.012 + ((i * 11) % 4) * 0.004;
-            const p = (r: number, d: number) => `${(50 + Math.cos(a + d) * r).toFixed(2)},${(50 + Math.sin(a + d) * r * 1.15).toFixed(2)}`;
-            return <polygon key={i} points={`${p(far, -half)} ${p(far, half)} ${p(near, 0)}`} fill={i % 5 ? ink.deep : ink.trail} fillOpacity={i % 5 ? 0.62 : 0.4} />;
-          })}
-        </svg>
-      )}
+      {/* client 2026-12-14 (「カットインはもっと迫力を」): the focus lines are the gold brush-storm — thousands of small strokes
+          in many golds piled up in a blink towards the card, breaking away outward when it closes (less motion: none) */}
+      {!less && <GoldStorm run={goldRun} focus={[0.5, 0.5]} clear={wide ? [0.3, 0.27] : [0.47, 0.3]} out={out} formS={0.28} testId="trip-cutin-gold" />}
       <div
         className="pointer-events-auto relative w-[min(94vw,640px)]"
         style={{ animation: less ? undefined : out ? 'trip-cut-out 260ms cubic-bezier(.5,0,.8,.4) forwards' : 'trip-cut-in 380ms cubic-bezier(.18,.9,.25,1.08) both' }}

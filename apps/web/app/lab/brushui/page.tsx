@@ -1,5 +1,6 @@
 'use client';
 
+import { AnimeCutIn } from '@/components/player/stage/AnimeCutIn';
 import { useEffect, useRef, useState } from 'react';
 import {
   BrushUi,
@@ -7,6 +8,7 @@ import {
   InkChips,
   InkCoach,
   InkCutIn,
+  InkGoldCutIn,
   InkIconButton,
   InkPanel,
   InkProgress,
@@ -242,7 +244,18 @@ function Parts({ planet, only }: { planet: UiPlanet; only: string | null }) {
           ))}
         </div>
       </Section>
-      <InkCutIn run={only === 'cutin' ? 1 : cut} title="ミナト★の新作" sub={`${NAMES[planet]}で、いま上映中`} image="/talk/user/stand.webp" ms={only === 'cutin' ? 600000 : 2400} />
+      {/* a show's anime cut-in with the gold storm (?part=anime; ?part=anime-out shows it leaving) */}
+      {(only === 'anime' || only === 'anime-out') && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 60 }}>
+          <AnimeCutIn out={only === 'anime-out'} name="ミナト★" face="/talk/user/stand.webp" colour="#e0a040" words="ゲート・オブ・マーズ" wordsKey="demo" style={{ top: '30%', left: 0, height: 'clamp(150px,30vh,300px)' }} testId="demo-anime" />
+        </div>
+      )}
+      {/* the gold storm cut-in (client 2026-12-14); ?only=cutin-ink shows the quieter ink one (the reduced-motion fallback) */}
+      {only === 'cutin-ink' ? (
+        <InkCutIn run={1} title="ミナト★の新作" sub={`${NAMES[planet]}で、いま上映中`} image="/talk/user/stand.webp" ms={600000} />
+      ) : (
+        <InkGoldCutIn run={only === 'cutin' || only === 'cutin-text' ? 1 : cut} title="ミナト★の新作" sub={`${NAMES[planet]}で、いま上映中`} image={only === 'cutin-text' ? undefined : '/talk/user/stand.webp'} ms={only === 'cutin' || only === 'cutin-text' ? 600000 : 2400} />
+      )}
       <InkTransition run={sweep} planet={planet === 'earth' ? 'moon' : planet} />
     </>
   );

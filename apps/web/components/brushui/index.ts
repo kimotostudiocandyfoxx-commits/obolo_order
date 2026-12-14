@@ -10,6 +10,8 @@ export { InkChips, type InkChip } from './InkChips';
 export { InkPanel, panelMask } from './InkPanel';
 export { InkToastHost, inkToast, toastMs } from './InkToast';
 export { InkCutIn } from './InkCutIn';
+export { InkGoldCutIn, GOLD_PLATE, GOLD_INK } from './InkGoldCutIn';
+export { GoldStorm, warmGoldStorm } from './GoldStorm';
 export { InkProgress, InkSpinner } from './InkProgress';
 export { InkCoach } from './InkCoach';
 export { InkTransition } from './InkTransition';
