@@ -7,6 +7,7 @@ import { VOICE_SOUNDS, type VoiceSound } from './voiceSound';
 import type { CuteVoiceMiss } from './cuteVoice';
 import type { VoiceCleanInfo, VoiceVersion } from './voiceVersion';
 import { MiniVoiceSpec } from './miniVoice';
+import { BankVoiceSpec, type BankVoiceView } from './bankVoice';
 
 /**
  * ダチの声のメッセージ (client decision M-R212). After {name} becomes dachi with {inviter} on Saturn (day 3,
@@ -301,6 +302,11 @@ export interface DachiMessageView {
    * recording; `kind` stays 'text', so an older page shows the words)
    */
   mini?: MiniVoiceSpec | null;
+  /**
+   * client 2026-12-14 (bankVoice.ts): the words in the sender's stock voice — their settings and the reading made at the
+   * send; each phone sounds it from the voice's bank (no recording, ¥0)
+   */
+  bank?: BankVoiceView | null;
   /** M-R239: heard already (yours always are): opening the thread plays the last heard one and every unheard one */
   read?: boolean;
   createdAt: string;
@@ -354,6 +360,8 @@ export const SendDachiMessageBody = z.union([
     stage: SendStage,
     // client 2026-12-09 (miniVoice.ts): the words were spoken — each phone sounds them in the sender's mini voice
     mini: MiniVoiceSpec.optional(),
+    // client 2026-12-14 (bankVoice.ts): read aloud in the sender's stock voice — each phone sounds it from the bank
+    bank: BankVoiceSpec.optional(),
   }),
   // M-R360 〔Bluenaから送る〕: someone else's work kept in Bluena (the server builds its card and checks who may see it)
   z.object({ kept: KeptWorkRef, face: SendFace }),

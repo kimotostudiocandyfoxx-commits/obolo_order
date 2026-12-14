@@ -104,3 +104,4 @@ export * from './chapters';
 export * from './halfMake';
 export * from './halfSound';
 export * from './halfGameCraft';
+export * from './bankVoice';

@@ -70,6 +70,14 @@ export class TesterController {
     return this.tester.persona7(userId, parseBody(TesterBatiAcBody, body).on);
   }
 
+  /** client 2026-12-14 〔声のバンク〕: { on } — chat read aloud in our stock voices (shared bankVoice.ts) */
+  @Post('bank-voice')
+  @HttpCode(200)
+  async bankVoice(@UserId() userId: string, @Body() body: unknown) {
+    await this.tester.guard(userId);
+    return this.tester.bankVoice(userId, parseBody(TesterBatiAcBody, body).on);
+  }
+
   /** client 2026-12-14 〔8タイプ〕: { on } — the 16 persona types instead of the start look (KIMORIN's hood) */
   @Post('p7-types')
   @HttpCode(200)

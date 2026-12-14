@@ -4,6 +4,7 @@ import {
   AC_PERSONA_SWITCH_KEY,
   BATI_AC_KEY,
   P7_SWITCH_KEY,
+  BANK_VOICE_SWITCH_KEY,
   P7_TYPES_KEY,
   JOURNEY_DONE,
   JOURNEY_PAYMENT,
@@ -135,6 +136,17 @@ export class TesterService {
     const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
     if (on) j[P7_SWITCH_KEY] = '1';
     else delete j[P7_SWITCH_KEY];
+    const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
+    return toMe(nu);
+  }
+
+  /** client 2026-12-14 〔声のバンク〕: chat read aloud in our stock voices for this tester (sys.bankvoice) */
+  async bankVoice(userId: string, on: boolean): Promise<Me> {
+    const u = await this.guard(userId);
+    this.note(userId, 'bankvoice', on ? 'on' : 'off');
+    const j = { ...((u.onboardingJson ?? {}) as Record<string, string>) };
+    if (on) j[BANK_VOICE_SWITCH_KEY] = '1';
+    else delete j[BANK_VOICE_SWITCH_KEY];
     const [nu] = await this.db.write.update(users).set({ onboardingJson: j, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     return toMe(nu);
   }

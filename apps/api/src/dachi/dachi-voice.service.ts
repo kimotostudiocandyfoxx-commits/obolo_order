@@ -56,6 +56,9 @@ import { DachiVoiceDraftService } from './voice-draft.service';
 import { CuteVoiceService } from './cute-voice.service';
 import { talkLookOf } from '../look/talk';
 import { PlanetWorksService } from '../planets/planet-works.service';
+import { BankReading as BankReadingSchema, BankVoiceSpec as BankSpecSchema, bankVoiceOn, type BankVoiceView } from '@obolo/shared';
+import { BankReader } from '../voice/bank-reading';
+import { isTester } from '../users/tester';
 
 type Row = typeof dachiMessages.$inferSelect;
 /** M-R234: the sender's expression kept beside the card (or alone, for a voice) */
@@ -69,6 +72,17 @@ const miniOf = (j: unknown): MiniVoiceSpec | null => {
   const v = j && typeof j === 'object' ? (j as { mini?: unknown }).mini : null;
   return isMiniVoiceSpec(v) ? v : null;
 };
+/** client 2026-12-14 (shared bankVoice.ts): the words in the sender's stock voice — their settings and the reading */
+const bankOf = (j: unknown): BankVoiceView | null => {
+  const v = j && typeof j === 'object' ? (j as { bank?: { spec?: unknown; reading?: unknown } }).bank : null;
+  if (!v) return null;
+  const spec = BankSpecSchema.safeParse(v.spec);
+  const reading = BankReadingSchema.safeParse(v.reading);
+  return spec.success && reading.success ? { spec: spec.data, reading: reading.data } : null;
+};
+/** one reader per process (its OpenJTalk helper loads the dictionary once) */
+let bankReader: BankReader | null = null;
+const reader = () => (bankReader ??= new BankReader());
 const keptFacesOf = (j: unknown): TalkBeat[] | null => {
   const v = j && typeof j === 'object' ? (j as { faces?: unknown }).faces : null;
   return Array.isArray(v) && v.length ? readBeats(v, v.length) : null;
@@ -150,7 +164,7 @@ export class DachiVoiceService {
     /** the text messages' check (client 2026-11-24): the same moderation as Saturn's words */
     @Optional() @Inject(LLM) private readonly llm?: LlmProvider,
     /** R9: the Fish key for KIMORIN⭐︎'s voice */
-    @Optional() @Inject(CONFIG) private readonly cfg?: Pick<AppConfig, 'FISH_API_KEY' | 'FISH_MODEL'>,
+    @Optional() @Inject(CONFIG) private readonly cfg?: Pick<AppConfig, 'FISH_API_KEY' | 'FISH_MODEL'> & Partial<Pick<AppConfig, 'BANK_VOICE'>>,
     /** client 2026-11-27: the sound mixed into a voice message (the trial) */
     @Optional() private readonly mixer?: DachiVoiceDraftService,
     /** client 2026-11-27: the default cute voice that reads the words of a member who is not recorded */
@@ -167,6 +181,14 @@ export class DachiVoiceService {
   }
 
   // ── small lookups (stubbed in tests) ──
+
+  /** client 2026-12-14 声のバンク: open for this sender (BANK_VOICE=on, 〔コスモス後〕, or a tester's 〔声のバンク〕) */
+  protected async bankOn(userId: string): Promise<boolean> {
+    if (this.cfg?.BANK_VOICE === 'on') return true;
+    const [u] = await this.db.read.select({ id: users.id, email: users.email, flags: users.onboardingJson }).from(users).where(eq(users.id, userId));
+    if (!u) return false;
+    return bankVoiceOn({ tester: isTester({ id: u.id, email: u.email ?? '' }), story: (u.flags ?? null) as Record<string, string> | null }, this.cfg?.BANK_VOICE);
+  }
 
   protected async journey(userId: string) {
     const [u] = await this.db.read
@@ -475,8 +497,22 @@ export class DachiVoiceService {
       // sounds them. Their sentences' faces are decided once here (one small call, the rules when it is slow), so the
       // voice's feeling is the same on every phone.
       const mini = body.mini && !body.spoken ? body.mini : null;
-      const faces = mini ? await talkBeats(this.llm, body.text, { timeoutMs: 2500 }).catch(() => ruleBeats(body.text)) : null;
-      row = { ...base, kind: 'text', workJson: { text: body.text, ...(body.face ? { face: body.face } : {}), ...(body.stage ? { stage: body.stage } : {}), ...(mini ? { mini, faces } : {}) } };
+      // client 2026-12-14 (bankVoice.ts): read aloud in the sender's stock voice — the reading is made here once (no
+      // dictionary on any phone); when the voice is not open for the sender, or nothing could be read, the words go alone
+      const bank = body.bank && !body.spoken && (await this.bankOn(userId)) ? await reader().read(body.text).catch(() => null) : null;
+      const faces = mini || bank ? await talkBeats(this.llm, body.text, { timeoutMs: 2500 }).catch(() => ruleBeats(body.text)) : null;
+      row = {
+        ...base,
+        kind: 'text',
+        workJson: {
+          text: body.text,
+          ...(body.face ? { face: body.face } : {}),
+          ...(body.stage ? { stage: body.stage } : {}),
+          ...(mini ? { mini } : {}),
+          ...(bank && body.bank ? { bank: { spec: body.bank, reading: bank } } : {}),
+          ...(faces ? { faces } : {}),
+        },
+      };
       // client 2026-11-27 (shared/cuteVoice.ts, voiceVersion.ts): a voice was asked for — the checked words are read
       // (mana) and sent as a voice message with the words as its caption: by the default cute voice for a member who
       // is not recorded ('cute'), in their own voice model (else the cute voice) for a recorded member's 「きれい」
@@ -612,6 +648,7 @@ export class DachiVoiceService {
       // M-R238: a line with words gets its sentences' faces by the rules (no call: the characters' lines are fixed)
       ...(line?.text ? { faces: ruleBeats(line.text) } : keptFacesOf(r.workJson) ? { faces: keptFacesOf(r.workJson)! } : textOf(r.workJson) ? { faces: ruleBeats(textOf(r.workJson)!) } : {}),
       ...(miniOf(r.workJson) ? { mini: miniOf(r.workJson) } : {}),
+      ...(bankOf(r.workJson) ? { bank: bankOf(r.workJson) } : {}),
       read: r.recipientId !== userId || !!r.readAt,
       createdAt: r.createdAt.toISOString(),
     };

@@ -114,6 +114,8 @@ const Env = z.object({
    * 〔新しいペルソナ〕 (POST /me/tester/persona7) whatever this says.
    */
   PERSONA7: z.enum(['off', 'on']).default('off'),
+  /** client 2026-12-14 声のバンク (shared bankVoice.ts): chat read aloud in our stock voices for everyone; off = testers (〔声のバンク〕) and 〔コスモス後〕 */
+  BANK_VOICE: z.enum(['off', 'on']).default('off'),
   /** persona v7's face-likeness model (SFace ONNX; a URL or an absolute path), empty = OpenCV Zoo's */
   P7_SFACE_URL: z.string().optional(),
   /**
