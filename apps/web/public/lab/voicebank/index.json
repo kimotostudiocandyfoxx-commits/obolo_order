@@ -1,0 +1,1 @@
+{"banks": [{"id": "eleven-kimorin", "label": "KIMORIN（ElevenLabs 声のコピー・時刻つき）"}, {"id": "rec-kimorin", "label": "KIMORIN（読み上げを自前で切り分け）"}, {"id": "eleven-bati", "label": "バティ（ElevenLabs 声のコピー・時刻つき）"}, {"id": "rec-bati", "label": "バティ（読み上げを自前で切り分け）"}, {"id": "fish-kimorin", "label": "KIMORIN（Fish・見本を毎回送る）"}, {"id": "fish-bati", "label": "バティ（Fish・見本を毎回送る）"}]}
