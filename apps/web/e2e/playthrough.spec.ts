@@ -91,9 +91,28 @@ async function tapOn(page: Page, done: Set<string>): Promise<string> {
       .catch(() => undefined);
     return 'button';
   }
+  // the camera step (器の水に、顔を映せ): the shutter, 〔これでいい〕, a colour at the water bowl (as start-look.spec.ts)
+  for (const sel of ['[data-testid="gacha-shutter"]:enabled', 'text=これでいい', '[data-testid^="gacha-orb-"]', '[data-testid="p7-decide"]']) {
+    const el = page.locator(sel).first();
+    if (await el.isVisible().catch(() => false)) {
+      await el.click({ timeout: 1500 }).catch(() => undefined);
+      return 'camera';
+    }
+  }
+  // a settings sheet opened by a stray tap (音の大きさ …): close it
+  if (await page.getByText('音の大きさ').first().isVisible().catch(() => false)) {
+    await page.getByText('とじる').first().click({ timeout: 1500 }).catch(() => undefined);
+    return 'closed';
+  }
   await page.mouse.click(195, 420);
   return 'tap';
 }
+
+// the camera steps (器の水に、顔を映せ): Chromium's fake camera, allowed without asking
+test.use({
+  permissions: ['camera', 'microphone'],
+  launchOptions: { args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] },
+});
 
 for (const day of DAYS)
   test(`playthrough day ${day}`, async ({ page }) => {
