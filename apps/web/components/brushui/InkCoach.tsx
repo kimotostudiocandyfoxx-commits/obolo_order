@@ -40,9 +40,9 @@ export function InkCoach({ text, step, total, at, point = 90, onNext, style }: {
         ) : null}
       </span>
       {/* the brush trail pointing at what to touch, nudging towards it */}
-      <span aria-hidden className="bu-anim" style={{ position: 'absolute', left: '50%', top: '100%', width: 'calc(54px * var(--bu, 1))', transformOrigin: '0 50%', transform: `rotate(${point}deg)`, ['--nx' as string]: '0px' }}>
+      <span aria-hidden className="bu-anim" style={{ position: 'absolute', left: '50%', top: '100%', width: 'calc(78px * var(--bu, 1))', transformOrigin: '0 50%', transform: `rotate(${point}deg)`, ['--nx' as string]: '0px' }}>
         <span className="bu-anim" style={{ display: 'block', animation: 'bu-nudge 1.4s ease-in-out infinite', ['--nx' as string]: '6px', ['--ny' as string]: '0px' } as CSSProperties}>
-          <InkSprite sprite={pick('trail', text)} w={54} colour={t.light} opacity={0.95} style={{ width: '100%', height: 'auto', aspectRatio: '5 / 1' }} />
+          <InkSprite sprite={pick('trail', text)} w={78} colour={t.light} opacity={1} style={{ width: '100%', height: 'auto', aspectRatio: '5 / 1' }} />
         </span>
       </span>
     </button>

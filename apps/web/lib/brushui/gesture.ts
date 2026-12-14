@@ -28,10 +28,10 @@ export interface GestureRules {
 }
 
 /**
- * Tuned on phones (Apple's own feel): 10 px of slop, a swipe from 48 px or a 22 px flick at 0.35 px/ms — a small thumb flick
+ * Tuned on phones (Apple's own feel): 10 px of slop, a swipe from 48 px or a 22 px flick at 0.25 px/ms — a small thumb flick
  * on an iPhone SE counts, a slow wobble while tapping does not.
  */
-export const GESTURE_RULES: GestureRules = { tapSlop: 10, tapMs: 450, swipeMin: 48, flickSpeed: 0.35, swipeFlickMin: 22, axisRatio: 1.3, holdMs: 520 };
+export const GESTURE_RULES: GestureRules = { tapSlop: 10, tapMs: 450, swipeMin: 48, flickSpeed: 0.25, swipeFlickMin: 22, axisRatio: 1.3, holdMs: 520 };
 
 export interface Track {
   x0: number;
@@ -40,20 +40,28 @@ export interface Track {
   x: number;
   y: number;
   t: number;
-  /** a recent point (≈ 80 ms back), for the lift speed */
-  xr: number;
-  yr: number;
-  tr: number;
+  /** the last few points (for the lift speed): [x, y, t], newest last */
+  hist: [number, number, number][];
 }
 
 export function startTrack(x: number, y: number, t: number): Track {
-  return { x0: x, y0: y, t0: t, x, y, t, xr: x, yr: y, tr: t };
+  return { x0: x, y0: y, t0: t, x, y, t, hist: [[x, y, t]] };
 }
 
-/** a move: the recent point trails ≈ 80 ms behind, so the lift speed is the flick's, not the whole drag's average */
 export function moveTrack(k: Track, x: number, y: number, t: number): Track {
-  const keep = t - k.tr > 80;
-  return { ...k, x, y, t, xr: keep ? k.x : k.xr, yr: keep ? k.y : k.yr, tr: keep ? k.t : k.tr };
+  const hist = [...k.hist, [x, y, t] as [number, number, number]].slice(-12);
+  return { ...k, x, y, t, hist };
+}
+
+/** how far back the lift speed looks (ms): the flick, not the whole drag's average */
+export const SPEED_WINDOW_MS = 70;
+
+/** the speed at the lift (px/ms): from the newest point back to the last point at least SPEED_WINDOW_MS old (or the start) */
+export function liftSpeed(k: Track): number {
+  let ref: [number, number, number] = [k.x0, k.y0, k.t0];
+  for (const p of k.hist) if (k.t - p[2] >= SPEED_WINDOW_MS) ref = p;
+  const dt = Math.max(1, k.t - ref[2]);
+  return Math.hypot(k.x - ref[0], k.y - ref[1]) / dt;
 }
 
 /** what the finger did, once lifted */
@@ -69,8 +77,7 @@ export function classify(k: Track, rules: GestureRules = GESTURE_RULES): Gesture
   const main = horizontal ? ax : ay;
   const other = horizontal ? ay : ax;
   if (main < other * rules.axisRatio) return { kind: 'none' };
-  const rdt = Math.max(1, k.t - k.tr);
-  const speed = Math.hypot(k.x - k.xr, k.y - k.yr) / rdt;
+  const speed = liftSpeed(k);
   const swiped = main >= rules.swipeMin || (main >= rules.swipeFlickMin && speed >= rules.flickSpeed);
   if (!swiped) return { kind: 'none' };
   const dir: SwipeDir = horizontal ? (dx < 0 ? 'left' : 'right') : dy < 0 ? 'up' : 'down';

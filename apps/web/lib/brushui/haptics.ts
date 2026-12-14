@@ -19,6 +19,9 @@ export const HAPTIC_PATTERN: Record<Haptic, number | number[]> = {
 export function haptic(kind: Haptic): void {
   if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return;
   if (getSfxVolume() === 'off') return;
+  // never before the visitor has touched the page (the browser refuses it and logs a warning)
+  const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
+  if (ua && !ua.hasBeenActive) return;
   if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   try {
     navigator.vibrate(HAPTIC_PATTERN[kind]);

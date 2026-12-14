@@ -209,7 +209,7 @@ function Parts({ planet, only }: { planet: UiPlanet; only: string | null }) {
         </div>
       </Section>
       <Section id="gesture" only={only} title="スワイプ（左右でレーン移動）">
-        <div ref={pad} style={{ position: 'relative', height: 'calc(170px * var(--bu, 1))', borderRadius: 14, background: 'rgba(0,0,0,.25)', overflow: 'hidden', userSelect: 'none' }}>
+        <div ref={pad} data-pad style={{ position: 'relative', height: 'calc(170px * var(--bu, 1))', borderRadius: 14, background: 'rgba(0,0,0,.25)', overflow: 'hidden', userSelect: 'none' }}>
           <div style={{ position: 'absolute', inset: 0, display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', opacity: 0.35, pointerEvents: 'none' }}>
             {[0, 1, 2].map((i) => (
               <div key={i} style={{ borderRight: i < 2 ? '1px dashed rgba(255,255,255,.5)' : undefined }} />

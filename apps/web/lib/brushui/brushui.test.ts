@@ -30,6 +30,14 @@ describe('brush UI kit — gestures (client 2026-12-14: スワイプに対応、
     expect(classify(finger(200, 400, 204, 330, 200))).toMatchObject({ kind: 'swipe', dir: 'up' });
     expect(classify(finger(200, 400, 198, 470, 200))).toMatchObject({ kind: 'swipe', dir: 'down' });
   });
+  it('a flick still counts when the events come slowly (a busy phone: 6 moves over 120 ms)', () => {
+    expect(classify(finger(200, 400, 165, 402, 120))).toMatchObject({ kind: 'swipe', dir: 'left' });
+  });
+  it('a long slow drag that ends in a quick flick is a swipe; one that ends still is not', () => {
+    let k = finger(100, 300, 130, 300, 900, 9);
+    k = moveTrack(k, 175, 300, 960);
+    expect(classify(k)).toMatchObject({ kind: 'swipe', dir: 'right' });
+  });
   it('a slow short drag and a diagonal scribble are not swipes', () => {
     expect(classify(finger(200, 400, 230, 400, 900)).kind).toBe('none');
     expect(classify(finger(200, 400, 250, 450, 120)).kind).toBe('none');

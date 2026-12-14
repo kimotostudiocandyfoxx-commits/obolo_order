@@ -67,7 +67,7 @@ export function InkCutIn({ run, title, sub, image, ms = 2200, tone = 'ink', onDo
         )}
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', gap: 'calc(14px * var(--bu, 1))', padding: '0 calc(9% + 8px)', transform: 'rotate(7deg)' }}>
           {image && (
-            <img src={image} alt="" style={{ height: `calc(${band * 1.25}px * var(--bu, 1))`, width: 'auto', objectFit: 'contain', flex: 'none', marginTop: `calc(-${band * 0.25}px * var(--bu, 1))`, filter: 'drop-shadow(0 6px 10px rgba(0,0,0,.35))' }} />
+            <img src={image} alt="" style={{ height: `calc(${band * 1.6}px * var(--bu, 1))`, width: 'auto', objectFit: 'contain', flex: 'none', marginTop: `calc(-${band * 0.55}px * var(--bu, 1))`, filter: 'drop-shadow(0 6px 10px rgba(0,0,0,.35))' }} />
           )}
           <div style={{ minWidth: 0, color: words, transform: 'rotate(-7deg)' }}>
             <div style={{ fontFamily: BRUSH_FACE, fontSize: `calc(min(30px, 7.4vw) * var(--bu, 1))`, letterSpacing: '0.04em', lineHeight: 1.15, WebkitTextStroke: `0.04em ${words}`, display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</div>
