@@ -94,7 +94,13 @@ export interface TraceFile {
 }
 const COLS = 9;
 
-const STROKE: BrushKind[] = ['knife', 'knife', 'knife', 'bold'];
+// client 2026-12-14 (オーロラが安っぽい — 筆が縦横に伸び縮みして見える): every dab keeps its sprite's own shape (uniform
+// scale only), so the strokes are the ones whose shape is a painted stroke already (knife, mid, dry: 2–3.7 : 1)
+const STROKE: BrushKind[] = ['dry', 'mid', 'dry', 'knife'];
+
+/** a smooth field 0..1 over the painting (a few slow sines): neighbouring strokes get nearly the same value, far ones differ */
+const field = (x: number, y: number, k: number) =>
+  0.5 + 0.25 * Math.sin(x * 0.0071 + k * 1.7) * Math.cos(y * 0.0093 - k) + 0.25 * Math.sin((x + y * 0.6) * 0.0043 + k * 2.9);
 
 export interface BuildCtx {
   byKind: Record<string, string[]>;
@@ -165,9 +171,14 @@ export function tracedLayers(s: TracedSpec, ctx: BuildCtx, seed: number): DabLay
   /** the motion each stroke of the element shares (so the element moves as one piece) */
   const motion = (x: number, y: number): Partial<Dab> => {
     switch (s.motion) {
-      case 'aurora':
-        // the curtain sways as one long wave; a slower second wave is folded in through the phase of each stroke's height
-        return { amp: 11 * mv, freq: 0.0062, speed: 0.36, phase: 0.0025 * x, shimmer: 0.32, hue, huePhase: x * 0.0004 + y * 0.0003 };
+      case 'aurora': {
+        // client 2026-12-14 (オーロラ全体が同じ動き): each part of the curtain sways on its own rhythm — speed, depth and timing
+        // come from a smooth field, so a fold travels along the curtain (phase grows with x) while the next curtain over
+        // moves to another beat; neighbours stay close (no tears), far parts never move together
+        const sp = 0.22 + 0.34 * field(x, y, 1);
+        const am = (5 + 9 * field(x, y, 2)) * mv;
+        return { amp: am, freq: 0.0045 + 0.004 * field(x, y, 3), speed: sp, phase: -0.006 * x + 6.283 * field(x * 0.6, y, 4), shimmer: 0.32, hue, huePhase: x * 0.0004 + y * 0.0003 };
+      }
       case 'light':
         return { amp: 3 * mv, freq: 0.004, speed: 0.22, phase: 0, shimmer: 0.4 * mv, hue, huePhase: R() * 0.1 };
       case 'water':
@@ -183,39 +194,70 @@ export function tracedLayers(s: TracedSpec, ctx: BuildCtx, seed: number): DabLay
 
   const d = tf.d;
   const n = Math.floor(d.length / COLS);
+  // the aurora's hem: the lowest strokes of each 40 px column (ripples run along it, it glints)
+  const hem = new Map<number, number>();
+  if (s.motion === 'aurora')
+    for (let i = 0; i < n; i++) {
+      const col = Math.floor(d[i * COLS] / 40);
+      hem.set(col, Math.max(hem.get(col) ?? -1e9, d[i * COLS + 1]));
+    }
+  const rays: Dab[] = [];
   for (let i = 0; i < n; i++) {
     if (dens < 1 && R() > dens) continue;
     const o = i * COLS;
     const x = d[o];
     const y = d[o + 1];
     const len = d[o + 2];
-    const rot = d[o + 3] / 100;
+    // the aurora's curtains hang in vertical streaks (the painting's own): its strokes lean most of the way to upright
+    const rot0 = d[o + 3] / 100;
+    const up = Math.round((rot0 - Math.PI / 2) / Math.PI) * Math.PI + Math.PI / 2;
+    const rot = s.motion === 'aurora' ? rot0 + (up - rot0) * 0.72 : rot0;
     const c: Rgb = [d[o + 4] / 255, d[o + 5] / 255, d[o + 6] / 255];
     const st = d[o + 7] / 100;
     const lum = d[o + 8] / 100;
-    const m = motion(x, y);
+    let m = motion(x, y);
+    const atHem = s.motion === 'aurora' && y > (hem.get(Math.floor(x / 40)) ?? 1e9) - 34;
+    // the hem ripples: a quicker, smaller wave running sideways along it (the y part of the sway reads x)
+    if (atHem) m = { ...m, amp: 7 * mv, freq: 0.024, speed: 1.1 + 0.5 * field(x, y, 5), phase: 6.283 * field(x, y, 6) };
     // body: the painting's own stroke, its own colour (lifted a little: the sprite's ridges darken it), in two coats —
     // the darker strokes under, the lighter over, as the painting was laid; a few slow lives so the paint seems to breathe
     const coat = lum < 0.42 ? under : body;
     const bc = lift(c, 1.22);
     // the paint itself does not flicker: no bands on it (the light layer carries them), only the motion
     const paint = { ...m, shimmer: 0 };
-    coat.push({ frame: pick(brush), x, y, w: len, h: len * 0.36, rot, colour: [...bc, Math.min(1, 0.7 + st * 0.4)], ...paint });
+    // (the aurora's dark under-coat holds still — it is the ground the bright curtains sway over, and a still coat is
+    // painted once instead of every frame)
+    const still = s.motion === 'aurora' && coat === under;
+    coat.push({ frame: pick(brush), x, y, w: len, rot, colour: [...bc, Math.min(1, 0.7 + st * 0.4)], ...(still ? {} : paint) });
+    // the hem's bright, crisp edge (the painting's jagged light-green border): a smaller, lighter stroke over it
+    if (atHem && lum > 0.4) body.push({ frame: pick(['dry', 'knife']), x, y: y + 2, w: len * 0.62, rot, colour: [...lift(mixc(c, [1, 1, 0.92], 0.28), 1.28), 0.92], ...paint });
     // a second, offset copy where the element is strong, so the cover builds up as in the painting
-    if (st > 0.7 && R() < 0.2) coat.push({ frame: pick(brush), x: x + (R() - 0.5) * 5, y: y + (R() - 0.5) * 8, w: len * 0.8, h: len * 0.34, rot: rot + (R() - 0.5) * 0.08, colour: [...bc, 0.75 * st], ...paint, t0: R() * 30, period: 14 + R() * 10, fadeIn: 0.3, fadeOut: 0.3 });
+    if (!still && st > 0.7 && R() < 0.2) coat.push({ frame: pick(brush), x: x + (R() - 0.5) * 5, y: y + (R() - 0.5) * 8, w: len * 0.8, rot: rot + (R() - 0.5) * 0.08, colour: [...bc, 0.75 * st], ...paint, t0: R() * 30, period: 14 + R() * 10, fadeIn: 0.3, fadeOut: 0.3 });
     if (gK > 0 && st > 0.5 && R() < 0.07) glow.push({ frame: pick(['smoke', 'veil', 'bloom']), x, y, w: 70 + R() * 70, rot: rot + Math.PI / 2, colour: [...lift(c, 1.15), 0.07 * gK * st], ...m, shimmer: 0.2, t0: R() * 20, period: 9 + R() * 8, fadeIn: 0.4, fadeOut: 0.4 });
     if (lK > 0 && lum > 0.45 && st > 0.4 && R() < 0.55) {
       const up = s.motion === 'aurora' ? { vx: Math.cos(rot) * 3, vy: Math.sin(rot) * 3 } : {};
-      light.push({ frame: pick(s.motion === 'water' ? ['thin', 'trail'] : ['ray', 'thin']), x, y, w: len * (1.1 + R() * 0.8), h: 4 + R() * 5, rot, colour: [...lift(mixc(c, [1, 1, 1], 0.25), 1.2), (0.12 + R() * 0.16) * lK * st], ...m, ...up, shimmer: 0.85, t0: R() * 20, period: 4 + R() * 5, fadeIn: 0.3, fadeOut: 0.45 });
+      light.push({ frame: pick(s.motion === 'water' ? ['thin', 'trail'] : ['ray', 'thin']), x, y, w: len * (1.1 + R() * 0.8), rot, colour: [...lift(mixc(c, [1, 1, 1], 0.25), 1.2), (0.12 + R() * 0.16) * lK * st], ...m, ...up, shimmer: 0.85, t0: R() * 20, period: 4 + R() * 5, fadeIn: 0.3, fadeOut: 0.45 });
     }
-    if (st > 0.5 && lum > 0.5 && R() < 0.035) glints.push({ frame: pick(R() < 0.3 ? ['sparkle'] : ['mote', 'glitter']), x: x + (R() - 0.5) * 10, y, w: 5 + R() * 8, rot: R() * 6.28, spin: (R() - 0.5) * 0.5, colour: [...lift(mixc(c, [1, 1, 1], 0.5), 1.1), 0.5 + R() * 0.3], amp: m.amp, freq: m.freq, speed: m.speed, phase: m.phase, vy: s.motion === 'aurora' ? -4 : -1.5, t0: R() * 20, period: 2.5 + R() * 3.5, fadeIn: 0.35, fadeOut: 0.5 });
+    // client 2026-12-14 (細かい粒がきらきら): many fine painted glints over the bright strokes, each on its own short beat
+    // (small, uniform, modest alpha: sparkle, not a neon bloom); thicker on the hem
+    if (s.motion === 'aurora' && lum > 0.42 && R() < (atHem ? 0.3 : 0.09)) {
+      const big = R() < 0.18;
+      glints.push({ frame: pick(big ? ['sparkle', 'star'] : ['glitter', 'mote']), x: x + (R() - 0.5) * len, y: y + (R() - 0.5) * 6, w: big ? 6 + R() * 6 : 2.5 + R() * 3.5, rot: R() * 6.28, spin: (R() - 0.5) * 0.8, colour: [...lift(mixc(c, [1, 1, 1], 0.55), 1.12), 0.45 + R() * 0.4], amp: m.amp, freq: m.freq, speed: m.speed, phase: m.phase, vy: atHem ? 0 : -2.5, t0: R() * 30, period: 1.6 + R() * 3.2, fadeIn: 0.3, fadeOut: 0.55 });
+    }
+    // rays: thin vertical shafts rising from the bright upper strokes, each brightening and fading on its own
+    if (s.motion === 'aurora' && !atHem && lum > 0.5 && st > 0.55 && R() < 0.022)
+      rays.push({ frame: pick(['ray']), x, y: y - 30 - R() * 40, w: 70 + R() * 90, rot: -Math.PI / 2 + (R() - 0.5) * 0.12, colour: [...lift(mixc(c, [1, 1, 1], 0.3), 1.1), 0.1 + R() * 0.12], ...m, shimmer: 0, vy: -3, t0: R() * 40, period: 5 + R() * 6, fadeIn: 0.4, fadeOut: 0.45 });
+    if (s.motion !== 'aurora' && st > 0.5 && lum > 0.5 && R() < 0.035) glints.push({ frame: pick(R() < 0.3 ? ['sparkle'] : ['mote', 'glitter']), x: x + (R() - 0.5) * 10, y, w: 5 + R() * 8, rot: R() * 6.28, spin: (R() - 0.5) * 0.5, colour: [...lift(mixc(c, [1, 1, 1], 0.5), 1.1), 0.5 + R() * 0.3], amp: m.amp, freq: m.freq, speed: m.speed, phase: m.phase, vy: -1.5, t0: R() * 20, period: 2.5 + R() * 3.5, fadeIn: 0.35, fadeOut: 0.5 });
   }
   const id = s.id;
+  // client 2026-12-14 (水星が重い): the paint's two coats share one texture redrawn 24 times a second (the sway is slow); the
+  // glow is slower (20); the light and the rays share one at 30; the fine glints are drawn live (they are tiny)
   return [
-    ...(glow.length ? [{ id: `${id}:glow`, blend: 'add' as const, dabs: glow }] : []),
-    { id: `${id}:under`, blend: 'normal' as const, minLod: 0.85, fps: 30, dabs: under },
-    { id: `${id}:body`, blend: 'normal' as const, minLod: 0.85, fps: 30, dabs: body },
-    ...(light.length ? [{ id: `${id}:light`, blend: 'add' as const, dabs: light }] : []),
+    ...(glow.length ? [{ id: `${id}:glow`, blend: 'add' as const, fps: 20, dabs: glow }] : []),
+    { id: `${id}:under`, blend: 'normal' as const, minLod: 0.85, ...(s.motion === 'aurora' ? { fps: 0.2 } : { fps: 24, share: `${id}:paint` }), dabs: under },
+    { id: `${id}:body`, blend: 'normal' as const, minLod: 0.85, fps: 24, share: `${id}:paint`, dabs: body },
+    ...(rays.length ? [{ id: `${id}:rays`, blend: 'add' as const, fps: 30, share: `${id}:light`, dabs: rays }] : []),
+    ...(light.length ? [{ id: `${id}:light`, blend: 'add' as const, fps: 30, share: `${id}:light`, dabs: light }] : []),
     ...(glints.length ? [{ id: `${id}:glints`, blend: 'add' as const, dabs: glints }] : []),
   ];
 }

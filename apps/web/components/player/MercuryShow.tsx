@@ -57,6 +57,8 @@ import { ParadeFx, type BoatNow } from './mercuryParadeFx';
 import { SHIP_HALF, SHIP_WL, SHIP_X, SceneGL, ShipFx, probeImage, sceneBox, type Probe, type SceneBox, type Spot } from './paradeScene';
 import { VinylDisc } from './VinylDisc';
 import { EmptyState } from './stage/EmptyState';
+import { BrushUi, InkButton, InkIconButton, panelMask } from '@/components/brushui';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
 
 /**
  * Mercury's ショー (client 2026-12-07) — opened from 〔ショー〕 next to ▶ on the Mercury home and on your own island:
@@ -211,6 +213,7 @@ export function MercuryShow({
 
   if (!mounted) return null;
   return createPortal(
+    <BrushUi planet="mercury">
     <div className="fixed inset-0 z-[1002] overflow-hidden bg-[#030817] text-white select-none" style={{ fontFamily: MAGIC_ROUND, touchAction: 'none' }} data-testid="mercury-show" data-phase={phase}>
       {phase === 'parade' && deck.current && <ParadeView songs={songs} deck={deck.current} songOf={songOf} ov={ov} onOpen={openIsland} onLeave={leave} />}
       {phase === 'hop' && !jump.away && deck.current && <IslandHop key={jump.rideKey} paused={jump.busy} songs={songs} own={own} deck={deck.current} songOf={songOf} ov={ov} tilt={tilt} onOpen={openIsland} />}
@@ -236,7 +239,8 @@ export function MercuryShow({
           <img src={SHOW_PIC.harbourWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45" draggable={false} />
           <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(3,8,23,.25) 0%, rgba(3,8,23,.88) 80%)' }} />
           <div style={{ zoom: ov }} className="relative flex w-full max-w-[560px] flex-col items-center gap-4">
-            <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em]" style={{ fontFamily: MAGIC_SERIF, color: MERCURY, textShadow: `0 0 18px ${tint(MERCURY, 0.6)}` }}>
+            {/* stage 2 (水星): the brush title, no glow */}
+            <div className="text-[clamp(26px,7vw,44px)] tracking-[0.12em]" style={{ fontFamily: BRUSH_FACE, color: 'var(--bu-text)', WebkitTextStroke: '0.03em currentColor', textShadow: '0 2px 0 rgba(3,8,23,.55)' }}>
               水星のショー
             </div>
             <div className="text-sm text-white/80">夜の海で、みんなの曲を楽しもう</div>
@@ -248,8 +252,8 @@ export function MercuryShow({
                   role="radio"
                   aria-checked={mode === m.id}
                   onClick={() => (playSample('tap'), setMode(m.id))}
-                  className="flex min-h-[176px] flex-col overflow-hidden rounded-2xl border text-left"
-                  style={{ borderColor: mode === m.id ? MERCURY : 'rgba(255,255,255,.18)', background: mode === m.id ? tint(MERCURY, 0.18) : 'rgba(255,255,255,.05)', boxShadow: mode === m.id ? `0 0 18px ${tint(MERCURY, 0.35)}` : undefined }}
+                  className="bu-press relative flex min-h-[176px] flex-col overflow-hidden text-left"
+                  style={{ ...panelMask(`show-mode-${m.id}`), background: mode === m.id ? 'var(--bu-ink-lift)' : 'var(--bu-ink)', outline: 'none', transform: mode === m.id ? 'translateY(-2px)' : undefined, transition: 'transform .2s, background .2s' }}
                   data-testid={`show-mode-${m.id}`}
                 >
                   <div className="relative h-[72px] w-full overflow-hidden">
@@ -257,8 +261,10 @@ export function MercuryShow({
                     {m.id === 'hop' && <img src={SHOW_PIC.isle.c} alt="" aria-hidden className="absolute left-1/2 top-1/2 h-[120%] -translate-x-1/2 -translate-y-1/2" draggable={false} />}
                   </div>
                   <div className="p-3">
-                    <div className="text-base font-black" style={{ color: mode === m.id ? MERCURY : '#fff' }}>
-                      {m.label}
+                    {/* the chosen one: a stroke of Mercury's light under its name (no glowing frame) */}
+                    <div className="relative inline-block text-[17px]" style={{ fontFamily: BRUSH_FACE, color: 'var(--bu-text)' }}>
+                      {mode === m.id && <span aria-hidden className="absolute -inset-x-2 bottom-0 h-[0.42em]" style={{ ...panelMask(`show-mode-u-${m.id}`), background: 'var(--bu-light)', opacity: 0.55 }} />}
+                      <span className="relative">{m.label}</span>
                     </div>
                     <div className="text-[11px] font-bold text-white/60">{m.sub}</div>
                     <div className="mt-1 text-[12px] leading-snug text-white/75">{m.blurb}</div>
@@ -266,21 +272,22 @@ export function MercuryShow({
                 </button>
               ))}
             </div>
-            <button type="button" onClick={start} disabled={!songs.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40" style={{ background: MERCURY, color: '#04223a', boxShadow: `0 0 22px ${tint(MERCURY, 0.5)}` }} data-testid="show-go">
+            <InkButton size="lg" breathe onClick={start} disabled={!songs.length} className="mt-2 w-full max-w-[320px]" data-testid="show-go">
               スタート
-            </button>
+            </InkButton>
             {!songs.length && <EmptyState planet="mercury" compact />}
             {mode === 'hop' && isDeviceOrientation() && !hoverMouse() && (
-              <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt-pick">
-                {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-              </button>
+              <InkButton variant="secondary" size="sm" onClick={() => void askTilt()} data-testid="show-tilt-pick">
+                {tilt ? 'かたむけ操作：オン' : 'かたむけて操作する'}
+              </InkButton>
             )}
           </div>
         </div>
       )}
 
       {warp && <Warp dir="in" ms={900} from={warp.from} picture={warp.picture || null} glow={warp.colour} shape="record" anchor={0.62} testId="show-warp" />}
-    </div>,
+    </div>
+    </BrushUi>,
     document.body,
   );
 }
@@ -804,8 +811,11 @@ function ParadeView({
       {/* the words being sung */}
       {lyric && (
         <div className="pointer-events-none absolute px-4" style={{ ...lyricAt, zIndex: 4, zoom: ov }} data-testid="parade-lyric">
-          <span key={lyric} className="msLyric inline-block max-w-full rounded-2xl px-4 py-1.5 text-[clamp(15px,4.2vw,24px)] font-black" style={{ background: 'rgba(3,10,30,.5)', textShadow: `0 0 14px ${tint(colour, 0.8)}, 0 2px 0 rgba(0,0,0,.5)` }}>
-            {lyric}
+          {/* stage 2 (水星): the sung words on a stroke of night ink in the brush face (no glow) */}
+          <span key={lyric} className="msLyric relative inline-block max-w-full px-5 py-1.5 text-[clamp(16px,4.4vw,26px)]" style={{ fontFamily: BRUSH_FACE, color: 'var(--bu-text)', WebkitTextStroke: '0.025em currentColor', letterSpacing: '0.06em' }}>
+            <span aria-hidden className="absolute inset-0" style={{ ...panelMask(`lyric-${lyric.length % 5}`), background: 'var(--bu-ink)', opacity: 0.82 }} />
+            <span aria-hidden className="absolute bottom-[10%] left-[8%] h-[3px] w-[38%]" style={{ ...panelMask('lyric-u'), background: colour, opacity: 0.8 }} />
+            <span className="relative">{lyric}</span>
           </span>
         </div>
       )}
@@ -835,24 +845,36 @@ function ParadeView({
         data-testid="parade-controls"
         data-side={side ? '1' : undefined}
       >
-        <div className="h-[3px] w-full max-w-[520px] overflow-hidden rounded-full bg-white/15">
+        {/* how far this ship's song is: a stroke of its colour painted along a faint brush line */}
+        <div className="relative h-[5px] w-full max-w-[520px] overflow-hidden" style={{ ...panelMask('parade-bar'), background: 'rgba(255,255,255,.14)' }}>
           <div ref={barRef} className="h-full w-full origin-left" style={{ background: colour, transform: 'scaleX(0)' }} />
         </div>
         <div className="flex w-full max-w-[520px] items-center justify-between gap-2" style={{ zoom: Math.min(1.3, ov) }}>
-          <button type="button" onClick={() => skip(-1)} disabled={n < 2} aria-label="まえの船" className="min-h-[48px] min-w-[48px] rounded-full border border-white/20 bg-black/45 text-lg disabled:opacity-30" data-testid="parade-prev">
-            ⏮
-          </button>
-          <button type="button" onClick={(e) => onOpen(now.person.id, e.currentTarget, look)} className={side ? "min-h-[48px] min-w-0 flex-1 rounded-full px-3 text-[12px] font-black leading-tight [overflow-wrap:anywhere]" : "min-h-[48px] min-w-0 flex-1 truncate rounded-full px-4 text-sm font-black"} style={{ background: tint(colour, 0.85), color: '#06142a' }} data-testid="parade-island">
-            {now.person.name}の島へ
-          </button>
-          <button type="button" onClick={() => skip(1)} disabled={n < 2} aria-label="つぎの船" className="min-h-[48px] min-w-[48px] rounded-full border border-white/20 bg-black/45 text-lg disabled:opacity-30" data-testid="parade-next">
-            ⏭
-          </button>
+          <InkIconButton label="まえの船" size={48} sound="swipe" onClick={() => skip(-1)} disabled={n < 2} style={n < 2 ? { opacity: 0.35 } : undefined} data-testid="parade-prev">
+            <SkipGlyph back />
+          </InkIconButton>
+          <InkButton block size="md" onClick={(e) => onOpen(now.person.id, e.currentTarget, look)} className="min-w-0 flex-1" style={side ? { fontSize: 'calc(14px * var(--bu, 1))' } : undefined} data-testid="parade-island">
+            <span className="truncate">{now.person.name}の島へ</span>
+          </InkButton>
+          <InkIconButton label="つぎの船" size={48} sound="swipe" onClick={() => skip(1)} disabled={n < 2} style={n < 2 ? { opacity: 0.35 } : undefined} data-testid="parade-next">
+            <SkipGlyph />
+          </InkIconButton>
         </div>
-        {next && <div className="max-w-full truncate text-[11px] font-bold text-white/60" data-testid="parade-upnext">つぎの船：{next.person.name}</div>}
+        {next && <div className="max-w-full truncate text-[12px] font-bold" style={{ color: 'var(--bu-text-dim)', textShadow: '0 1px 3px rgba(3,8,23,.8)' }} data-testid="parade-upnext">つぎの船：{next.person.name}</div>}
       </div>
       <style>{PARADE_CSS}</style>
     </div>
+  );
+}
+
+/** ⏮ / ⏭ as two brush chevrons and a bar (the unicode signs read as a system font) */
+function SkipGlyph({ back = false }: { back?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden style={{ transform: back ? 'scaleX(-1)' : undefined }}>
+      <path d="M4.5 5.2c2.6 2.1 5 4.3 7.2 6.8-2.3 2.4-4.7 4.6-7.2 6.8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M11 5.2c2.6 2.1 5 4.3 7.2 6.8-2.3 2.4-4.7 4.6-7.2 6.8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" opacity=".75" />
+      <path d="M20.2 5.4c.2 4.4.2 8.8 0 13.2" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+    </svg>
   );
 }
 
@@ -1486,27 +1508,34 @@ function IslandHop({
       )}
       {ready && hint && (
         <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full bg-black/55 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">
-            {hoverMouse() ? '← ↑ → ↓ で船を動かして、島をめぐろう' : '指の方へ船が進むよ。島に近づくとサビが聞こえる'}
+          {/* stage 2 (水星): the hint on a stroke of night ink, short */}
+          <span className="relative inline-block px-5 py-1.5 text-[clamp(13px,3.6vw,17px)]" style={{ fontFamily: BRUSH_FACE, color: 'var(--bu-text)', WebkitTextStroke: '0.02em currentColor' }}>
+            <span aria-hidden className="absolute inset-0" style={{ ...panelMask('hop-hint'), background: 'var(--bu-ink)', opacity: 0.85 }} />
+            <span className="relative">{hoverMouse() ? '矢印キーで船を動かそう' : '指の方へ船が進むよ'}</span>
           </span>
         </div>
       )}
       {/* docking: a small bar fills while you rest by the pier */}
-      <div className="pointer-events-none absolute left-1/2 h-[6px] w-[120px] -translate-x-1/2 overflow-hidden rounded-full bg-white/20 transition-opacity" style={{ top: '64%', opacity: 0, zIndex: 4 }} aria-hidden>
+      <div className="pointer-events-none absolute left-1/2 h-[6px] w-[120px] -translate-x-1/2 overflow-hidden transition-opacity" style={{ ...panelMask('hop-dock'), background: 'rgba(255,255,255,.22)', top: '64%', opacity: 0, zIndex: 4 }} aria-hidden>
         <div ref={dockRef} className="h-full w-full origin-left" style={{ background: MERCURY, transform: 'scaleX(0)' }} />
       </div>
       {near && nearSong && nearLook && (
         <div key={near.isle.id} className="msCard absolute inset-x-0 flex justify-center px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 14px)', zIndex: 5 }} data-testid="hop-near">
-          <div className="flex w-full max-w-[460px] items-center gap-3 rounded-2xl border p-2.5" style={{ zoom: Math.min(1.3, ov), borderColor: tint(nearLook.colour, 0.7), background: 'rgba(4,12,32,.8)', boxShadow: `0 0 20px ${tint(nearLook.colour, 0.35)}` }}>
-            <img src={nearLook.src} alt="" className="h-12 w-12 shrink-0 object-contain" draggable={false} />
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-black" style={{ color: nearLook.colour }}>
+          {/* stage 2 (水星): the island's card is a stroke of night ink (no glowing frame), the island's colour as a brush mark */}
+          <div className="relative flex w-full max-w-[460px] items-center gap-3 p-2.5 pl-3" style={{ zoom: Math.min(1.3, ov) }}>
+            <span aria-hidden className="absolute inset-0" style={{ ...panelMask(`hop-card-${near.isle.id.length % 4}`), background: 'var(--bu-ink)', opacity: 0.9 }} />
+            <span aria-hidden className="absolute bottom-[14%] left-[4%] top-[14%] w-[4px]" style={{ ...panelMask('hop-card-mark'), background: nearLook.colour }} />
+            <img src={nearLook.src} alt="" className="relative h-12 w-12 shrink-0 object-contain" draggable={false} />
+            <div className="relative min-w-0 flex-1">
+              <div className="truncate text-[15px]" style={{ fontFamily: BRUSH_FACE, color: 'var(--bu-text)', WebkitTextStroke: '0.02em currentColor' }}>
                 {nearSong.person.name}
               </div>
-              <div className="truncate text-xs text-white/75">♪ {near.title || nearSong.work.title || ''}</div>
+              <div className="truncate text-xs" style={{ color: 'var(--bu-text-dim)' }}>{near.title || nearSong.work.title || ''}</div>
             </div>
-            <button
-              type="button"
+            <InkButton
+              variant={isLater ? 'secondary' : 'quiet'}
+              size="sm"
+              sound={null}
               onClick={() => {
                 playSample('pop');
                 const next = toggleLater(laterRef.current, nearSong.work.id);
@@ -1514,16 +1543,15 @@ function IslandHop({
                 setLater(next);
               }}
               aria-pressed={isLater}
-              className="min-h-[44px] shrink-0 rounded-full border px-3 text-xs font-bold"
-              style={{ borderColor: isLater ? '#ff7fb4' : 'rgba(255,255,255,.3)', color: isLater ? '#ff7fb4' : '#fff' }}
+              className="relative shrink-0"
               data-testid="hop-later"
               data-on={isLater ? '1' : '0'}
             >
-              {isLater ? '♥ あとで聞く' : '♡ あとで聞く'}
-            </button>
-            <button type="button" onClick={(e) => onOpen(near.isle.id, e.currentTarget, nearLook)} className="min-h-[44px] shrink-0 rounded-full px-3 text-xs font-black" style={{ background: nearLook.colour, color: '#06142a' }} data-testid="hop-open">
+              {isLater ? '入れたよ' : 'あとで聞く'}
+            </InkButton>
+            <InkButton size="sm" onClick={(e) => onOpen(near.isle.id, e.currentTarget, nearLook)} className="relative shrink-0" data-testid="hop-open">
               島へ
-            </button>
+            </InkButton>
           </div>
         </div>
       )}

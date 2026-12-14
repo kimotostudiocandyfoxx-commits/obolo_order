@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import type { AcStage } from '@/lib/acHome/stages';
+import { screenCovered } from '@/lib/brush/covered';
 
 /**
  * Client 2026-12-13 (ホームの動画はやめる — 読み込みが重い、読み込み後にぼやっと・カタっとなる): the home's motion is the
@@ -183,7 +184,7 @@ export function AcStageFlow({ stage, pos, flow }: { stage: AcStage; pos: [number
           prevRaf = now;
           if (!slow && avg > 30) slow = true;
           else if (slow && avg < 19) slow = false;
-          if (document.hidden || now - last < (slow ? 66 : 41)) return; // 24 fps (15 when slow): the motion is slow, so it reads as smooth
+          if (document.hidden || screenCovered(canvas) || now - last < (slow ? 66 : 41)) return; // 24 fps (15 when slow): the motion is slow, so it reads as smooth
           last = now;
           const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * (slow ? 0.6 : 1);
           const w = Math.round(canvas.clientWidth * dpr);

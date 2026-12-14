@@ -53,6 +53,7 @@ export function AcLiving({ living, cover, front = false, z }: { living: Living; 
       mode={front ? 'canvas' : 'auto'}
       fallbackMax={front ? 400 : 900}
       dprCap={front ? 1.25 : 1.5}
+      pauseCovered
       onStats={(st) => {
         if (typeof window !== 'undefined') (window as unknown as { __living?: unknown }).__living = st;
       }}

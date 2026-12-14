@@ -26,6 +26,7 @@ uniform vec3 u_pal[3];
 uniform float u_hueSpeed;
 uniform float u_shimSpeed;
 uniform float u_alpha;
+uniform float u_still;
 out vec2 v_uv;
 out vec4 v_col;
 flat out float v_sheet;
@@ -40,12 +41,12 @@ vec3 pal(float k){
 void main(){
   vec2 p = i_pos.xy;
   float a = i_col.a * u_alpha;
-  if (i_life.y > 0.0) {
+  if (i_life.y > 0.0 && u_still < 0.5) {
     float ph = fract((u_time - i_life.x) / i_life.y);
     p += i_pos.zw * ph * i_life.y;
     a *= smoothstep(0.0, max(i_life.z, 1e-4), ph) * (1.0 - smoothstep(1.0 - i_life.w, 1.0, ph));
   }
-  if (i_wave.x != 0.0) {
+  if (i_wave.x != 0.0 && u_still < 0.5) {
     p.x += i_wave.x * sin(i_wave.y * i_pos.y + i_wave.z * u_time + i_wave.w);
     p.y += 0.35 * i_wave.x * sin(i_wave.y * i_pos.x - 0.7 * i_wave.z * u_time + 1.3 * i_wave.w);
   }
@@ -89,12 +90,39 @@ uniform sampler2D u_tex;
 out vec4 o;
 void main(){ o = texture(u_tex, v_uv); }`;
 
+/** a baked layer bent by its sway: the grid's points are stage px at rest; the picture is read where the point rests */
+const WARP_VS = `#version 300 es
+layout(location=0) in vec2 a_p;
+uniform float u_time;
+uniform vec4 u_xform;
+uniform vec4 u_warp;
+out vec2 v_uv;
+void main(){
+  vec2 p = a_p;
+  float ph = u_warp.w * p.x;
+  vec2 d = vec2(u_warp.x * sin(u_warp.y * p.y + u_warp.z * u_time + ph), 0.35 * u_warp.x * sin(u_warp.y * p.x - 0.7 * u_warp.z * u_time + 1.3 * ph));
+  vec2 rest = p * u_xform.xy + u_xform.zw;
+  v_uv = rest * 0.5 + 0.5;
+  gl_Position = vec4((p + d) * u_xform.xy + u_xform.zw, 0.0, 1.0);
+}`;
+const GRID = 28;
+
 interface GlLayer {
   def: DabLayer;
   vao: WebGLVertexArrayObject;
   buf: WebGLBuffer;
   count: number;
   look: DabLook;
+}
+
+/** what a frame draws, in order: a live layer, or a group of layers drawn into one texture (slow, or baked and bent) */
+interface Pass {
+  layers: GlLayer[];
+  /** live: drawn straight to the screen every frame */
+  live: boolean;
+  fps: number;
+  blend: 'normal' | 'add';
+  warp?: { amp: number; freq: number; speed: number; k: number; vao: WebGLVertexArrayObject; buf: WebGLBuffer; n: number };
   fbo?: { fb: WebGLFramebuffer; tex: WebGLTexture; w: number; h: number; last: number; lod: number };
 }
 
@@ -128,6 +156,9 @@ export class GlBrush {
   readonly gl: WebGL2RenderingContext;
   private prog: WebGLProgram;
   private comp: WebGLProgram;
+  private warpProg: WebGLProgram;
+  private wu: Record<string, WebGLUniformLocation | null> = {};
+  private passes: Pass[] = [];
   private quad: WebGLBuffer;
   private compVao: WebGLVertexArrayObject;
   private tex: WebGLTexture[] = [];
@@ -155,7 +186,9 @@ export class GlBrush {
     this.atlas = atlas;
     this.prog = compile(gl, VS, FS);
     this.comp = compile(gl, COMP_VS, COMP_FS);
-    for (const n of ['u_time', 'u_xform', 'u_pal', 'u_hueSpeed', 'u_shimSpeed', 'u_alpha', 'u_s0', 'u_s1']) this.u[n] = gl.getUniformLocation(this.prog, n);
+    this.warpProg = compile(gl, WARP_VS, COMP_FS);
+    for (const n of ['u_time', 'u_xform', 'u_pal', 'u_hueSpeed', 'u_shimSpeed', 'u_alpha', 'u_still', 'u_s0', 'u_s1']) this.u[n] = gl.getUniformLocation(this.prog, n);
+    for (const n of ['u_time', 'u_xform', 'u_warp', 'u_tex']) this.wu[n] = gl.getUniformLocation(this.warpProg, n);
     this.quad = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, this.quad);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), gl.STATIC_DRAW);
@@ -201,8 +234,73 @@ export class GlBrush {
       gl.bindVertexArray(null);
       this.layers.push({ def, vao, buf, count, look: looks[def.id] ?? DEFAULT_LOOK });
     });
+    this.passes = this.buildPasses();
     this.stats.layers = this.layers.length;
     this.stats.dabs = this.layers.reduce((n, l) => n + l.count, 0);
+  }
+
+  /** consecutive layers with one `share` (or one baked sway) become one texture; a slow layer its own; the rest live */
+  private buildPasses(): Pass[] {
+    const out: Pass[] = [];
+    for (const l of this.layers) {
+      const d = l.def;
+      const prev = out[out.length - 1];
+      const key = d.share ?? (d.warp ? `warp:${JSON.stringify(d.warp)}` : undefined);
+      if (key && prev && !prev.live && (prev.layers[0].def.share ?? (prev.layers[0].def.warp ? `warp:${JSON.stringify(prev.layers[0].def.warp)}` : undefined)) === key) {
+        prev.layers.push(l);
+        prev.fps = Math.min(prev.fps, d.fps ?? 60);
+        continue;
+      }
+      const fps = d.fps ?? 60;
+      out.push({ layers: [l], live: !d.warp && !d.share && fps >= 60, fps, blend: d.blend });
+    }
+    for (const p of out) {
+      const w = p.layers[0].def.warp;
+      if (w) p.warp = { ...w, ...this.warpGrid(p.layers, w.amp) };
+    }
+    return out;
+  }
+
+  /** a GRID×GRID mesh over the group's dabs (stage px), a margin for the sway */
+  private warpGrid(layers: GlLayer[], amp: number) {
+    let x0 = Infinity;
+    let y0 = Infinity;
+    let x1 = -Infinity;
+    let y1 = -Infinity;
+    for (const l of layers)
+      for (const d of l.def.dabs) {
+        const r = Math.max(d.w, d.h ?? d.w) * 0.6;
+        x0 = Math.min(x0, d.x - r);
+        y0 = Math.min(y0, d.y - r);
+        x1 = Math.max(x1, d.x + r);
+        y1 = Math.max(y1, d.y + r);
+      }
+    if (!Number.isFinite(x0)) [x0, y0, x1, y1] = [0, 0, 1, 1];
+    const m = Math.abs(amp) * 1.5 + 2;
+    x0 -= m;
+    y0 -= m;
+    x1 += m;
+    y1 += m;
+    const pts: number[] = [];
+    const at = (i: number, j: number) => [x0 + ((x1 - x0) * i) / GRID, y0 + ((y1 - y0) * j) / GRID];
+    for (let j = 0; j < GRID; j++)
+      for (let i = 0; i < GRID; i++) {
+        const a = at(i, j);
+        const b = at(i + 1, j);
+        const c = at(i, j + 1);
+        const e = at(i + 1, j + 1);
+        pts.push(...a, ...b, ...c, ...b, ...e, ...c);
+      }
+    const gl = this.gl;
+    const vao = gl.createVertexArray()!;
+    const buf = gl.createBuffer()!;
+    gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(pts), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    return { vao, buf, n: pts.length / 2 };
   }
 
   /** the layer's look (palette, speeds) can change without re-uploading */
@@ -219,10 +317,10 @@ export class GlBrush {
       this.canvas.height = h;
     }
     this.box = { w: cssW, h: cssH, ...fit };
-    for (const l of this.layers) if (l.fbo) l.fbo.last = -1;
+    for (const p of this.passes) if (p.fbo) p.fbo.last = -1;
   }
 
-  private ensureFbo(l: GlLayer) {
+  private ensureFbo(l: Pass) {
     const gl = this.gl;
     const w = this.canvas.width;
     const h = this.canvas.height;
@@ -231,11 +329,15 @@ export class GlBrush {
       gl.deleteFramebuffer(l.fbo.fb);
       gl.deleteTexture(l.fbo.tex);
     }
+    // a bent (baked) picture is read between pixels: linear; a slow layer is read pixel for pixel
     const tex = gl.createTexture()!;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const filt = l.warp ? gl.LINEAR : gl.NEAREST;
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filt);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filt);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     const fb = gl.createFramebuffer()!;
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
@@ -244,9 +346,9 @@ export class GlBrush {
     return l.fbo;
   }
 
-  private drawLayer(l: GlLayer, t: number) {
+  private drawLayer(l: GlLayer, t: number, still = false) {
     const gl = this.gl;
-    const n = Math.min(l.count, Math.ceil(l.count * Math.max(l.def.minLod ?? 0, this.lod)));
+    const n = still ? l.count : Math.min(l.count, Math.ceil(l.count * Math.max(l.def.minLod ?? 0, this.lod)));
     if (n <= 0) return 0;
     const { w, h, s, ox, oy } = this.box;
     gl.useProgram(this.prog);
@@ -256,6 +358,7 @@ export class GlBrush {
     gl.uniform1f(this.u.u_hueSpeed, l.look.hueSpeed);
     gl.uniform1f(this.u.u_shimSpeed, l.look.shimSpeed);
     gl.uniform1f(this.u.u_alpha, l.look.alpha);
+    gl.uniform1f(this.u.u_still, still ? 1 : 0);
     gl.uniform1i(this.u.u_s0, 0);
     gl.uniform1i(this.u.u_s1, 1);
     gl.activeTexture(gl.TEXTURE0);
@@ -277,36 +380,51 @@ export class GlBrush {
     let cached = 0;
     gl.enable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
-    // slow layers first, each into its own texture when its turn comes
-    for (const l of this.layers) {
-      const fps = l.def.fps ?? 60;
-      if (fps >= 60) continue;
-      const fb = this.ensureFbo(l);
-      if (fb.last < 0 || t - fb.last >= 1 / fps || t < fb.last || fb.lod !== this.lod) {
-        gl.bindFramebuffer(gl.FRAMEBUFFER, fb.fb);
-        gl.viewport(0, 0, fb.w, fb.h);
-        gl.clearColor(0, 0, 0, 0);
-        gl.clear(gl.COLOR_BUFFER_BIT);
-        drawn += this.drawLayer(l, t);
-        fb.last = t;
-        fb.lod = this.lod;
-        cached++;
-      }
+    // textures first: a baked group once (again after a resize), a slow group when its turn comes
+    for (const p of this.passes) {
+      if (p.live) continue;
+      const fb = this.ensureFbo(p);
+      // (a level of detail under the group's own floor draws the same dabs: no redraw for it)
+      const eff = Math.max(this.lod, Math.min(...p.layers.map((l) => l.def.minLod ?? 0)));
+      const due = p.warp ? fb.last < 0 : fb.last < 0 || t - fb.last >= 1 / p.fps || t < fb.last || fb.lod !== eff;
+      if (!due) continue;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb.fb);
+      gl.viewport(0, 0, fb.w, fb.h);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      for (const l of p.layers) drawn += this.drawLayer(l, p.warp ? 0 : t, !!p.warp);
+      fb.last = p.warp ? 0 : t;
+      fb.lod = eff;
+      cached++;
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
-    for (const l of this.layers) {
-      if (l.fbo && (l.def.fps ?? 60) < 60) {
+    const { w, h, s, ox, oy } = this.box;
+    for (const p of this.passes) {
+      if (p.live) {
+        drawn += this.drawLayer(p.layers[0], t);
+        continue;
+      }
+      if (!p.fbo) continue;
+      gl.blendFunc(gl.ONE, p.blend === 'add' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, p.fbo.tex);
+      if (p.warp) {
+        gl.useProgram(this.warpProg);
+        gl.uniform1f(this.wu.u_time, t);
+        gl.uniform4f(this.wu.u_xform, (2 * s) / w, (-2 * s) / h, (2 * ox) / w - 1, 1 - (2 * oy) / h);
+        gl.uniform4f(this.wu.u_warp, p.warp.amp, p.warp.freq, p.warp.speed, p.warp.k);
+        gl.uniform1i(this.wu.u_tex, 0);
+        gl.bindVertexArray(p.warp.vao);
+        gl.drawArrays(gl.TRIANGLES, 0, p.warp.n);
+      } else {
         gl.useProgram(this.comp);
-        gl.activeTexture(gl.TEXTURE0);
-        gl.bindTexture(gl.TEXTURE_2D, l.fbo.tex);
-        gl.blendFunc(gl.ONE, l.def.blend === 'add' ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA);
         gl.bindVertexArray(this.compVao);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        gl.bindVertexArray(null);
-      } else drawn += this.drawLayer(l, t);
+      }
+      gl.bindVertexArray(null);
     }
     this.stats = { ...this.stats, drawn, lod: this.lod, cached };
   }
@@ -316,12 +434,19 @@ export class GlBrush {
     for (const l of this.layers) {
       gl.deleteVertexArray(l.vao);
       gl.deleteBuffer(l.buf);
-      if (l.fbo) {
-        gl.deleteFramebuffer(l.fbo.fb);
-        gl.deleteTexture(l.fbo.tex);
+    }
+    for (const p of this.passes) {
+      if (p.fbo) {
+        gl.deleteFramebuffer(p.fbo.fb);
+        gl.deleteTexture(p.fbo.tex);
+      }
+      if (p.warp) {
+        gl.deleteVertexArray(p.warp.vao);
+        gl.deleteBuffer(p.warp.buf);
       }
     }
     this.layers = [];
+    this.passes = [];
   }
 
   dispose() {
@@ -332,5 +457,6 @@ export class GlBrush {
     gl.deleteVertexArray(this.compVao);
     gl.deleteProgram(this.prog);
     gl.deleteProgram(this.comp);
+    gl.deleteProgram(this.warpProg);
   }
 }

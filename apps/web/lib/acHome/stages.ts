@@ -241,7 +241,8 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
   mercury: {
     // client 2026-12-12 (pattern C): the members' chibis on glowing jellyfish boats — the planet's painted mini (Qwen,
     // planetFigurePrompt 'mercury' v2) with the blending, in place of the dedicated DJ ships
-    src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.6], live: true,
+    // stage 2 (水星, 2026-12-14): sideways (an iPad across) the aurora is the planet — the view sits higher, the sea under it
+    src: '/ac/stage/mercury.webp', ...P, figures: 'mini', focus: [0.5, 0.4], focusWide: [0.5, 0.3], live: true,
     // client 2026-12-12 (a cinemagraph): the aurora and the stars drift, the lights glitter on the rolling sea; the moon and the castle towns stay
     flow: { mask: '/ac/flow/mercury.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'glide',

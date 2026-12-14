@@ -11,6 +11,7 @@
  * Density (client: 美しく、うるさくない) is a pattern: 'calm' (the chosen default) or 'rich' / 'sparse' for the review
  * (`?acfx=rich|sparse|off`).
  */
+import { screenCovered } from '@/lib/brush/covered';
 import { useEffect } from 'react';
 import { BrushLayer, useBrush, type BrushPreset, type InkColour, type InkOpts } from '@/components/brush';
 import { INK_BOXES, INK_RATE } from './AcInkLayers';
@@ -65,7 +66,8 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
     // one element on its own beat: `every` seconds on average (shorter with more density), a little random
     const beat = (every: number, fn: () => void, first = Math.random() * every) => {
       const go = () => {
-        if (!document.hidden) fn();
+        // (not under a full-screen screen: a member's player or a show hides the home, so nothing is spawned there)
+        if (!document.hidden && !screenCovered(document.querySelector('[data-testid=ac-figure]'))) fn();
         timers.push(window.setTimeout(go, ((every / kNow()) * (0.7 + Math.random() * 0.6)) * 1000));
       };
       timers.push(window.setTimeout(go, first * 1000));
@@ -184,7 +186,7 @@ export function AcHomeBrush({ stage, cover, W, H, planet }: { stage: AcStage; co
         }
       };
       const tick = () => {
-        if (document.hidden) return;
+        if (document.hidden || screenCovered(host())) return;
         const o = host()?.getBoundingClientRect();
         if (!o) return;
         const now = performance.now() / 1000;

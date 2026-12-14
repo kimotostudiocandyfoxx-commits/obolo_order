@@ -23,6 +23,8 @@ import { SHIP_KEYFRAMES } from "./ShipArt";
 import { CONTROL_KEYFRAMES, GlowProgress, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
 import { GlowPill, PillGlyph } from "./controls/GlowPill";
 import { islandLabel } from "@/lib/player/island";
+import { BrushUi, InkButton, panelMask } from "@/components/brushui";
+import { BRUSH_FACE } from "@/lib/brushui/tokens";
 
 /**
  * Client 2026-12-05 (水星, decided: sail-less, painted with the sea, the jacket as a round record): the song player. The
@@ -472,16 +474,17 @@ export function MercuryPlayer() {
   const info = (
     <div className="px-5 text-center">
       <div
-        className="truncate text-[24px] text-white"
-        style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, letterSpacing: "0.12em", textShadow: `0 0 14px ${tint(color, 0.65)}, 0 2px 8px rgba(0,0,0,.75)` }}
+        className="truncate text-white"
+        // (an iPad: the kit's size, --bu ≈ 1.5)
+        style={{ fontSize: "calc(24px * var(--bu, 1))", fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: "0.1em", WebkitTextStroke: "0.03em currentColor", textShadow: "0 2px 8px rgba(3,6,20,.85)" }}
         data-testid="mercury-title"
       >
         {title}
       </div>
       <button
         type="button"
-        className="mt-1 max-w-full truncate text-[12px] text-white/80 underline-offset-4 active:opacity-70"
-        style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.18em", textShadow: "0 1px 6px rgba(0,0,0,.8)", textDecoration: canProfile ? "underline" : "none", textDecorationColor: tint(color, 0.7) }}
+        className="mt-1 max-w-full truncate text-white/80 underline-offset-4 active:opacity-70"
+        style={{ fontSize: "calc(12.5px * var(--bu, 1))", fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.18em", textShadow: "0 1px 6px rgba(0,0,0,.8)", textDecoration: canProfile ? "underline" : "none", textDecorationColor: tint(color, 0.7) }}
         onClick={(e) => (e.stopPropagation(), canProfile && radio.profile(q.maker.id))}
         data-testid="mercury-maker"
       >
@@ -522,6 +525,7 @@ export function MercuryPlayer() {
   );
   // the scene: the middle song's maker's scene over the whole screen (portrait) or the left panel (landscape)
   return createPortal(
+    <BrushUi planet="mercury">
     <div
       className="fixed inset-0 z-[1000] select-none overflow-hidden bg-[#050b1f] text-white"
       style={{ touchAction: "none" }}
@@ -542,10 +546,10 @@ export function MercuryPlayer() {
           </div>
           <div className="relative flex min-w-0 flex-1 flex-col" style={{ background: `radial-gradient(90% 70% at 0% 60%, ${color}26, transparent 70%), #060c22` }}>
             <div className="flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
-              <button type="button" aria-label="もどる" className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-bold backdrop-blur active:scale-95" onClick={(e) => (e.stopPropagation(), radio.hide())} data-testid="mercury-back">
+              <InkButton variant="secondary" size="sm" sound="cancel" aria-label="もどる" onClick={(e) => (e.stopPropagation(), radio.hide())} data-testid="mercury-back">
                 ← もどる
-              </button>
-              <div className="text-[12px] font-black tracking-[0.3em] text-white/70">水星</div>
+              </InkButton>
+              <div className="text-[14px] tracking-[0.3em]" style={{ fontFamily: BRUSH_FACE, color: "var(--bu-text-dim)" }}>水星</div>
               <div className="w-[72px]" />
             </div>
             <div className="pt-2">{info}</div>
@@ -559,10 +563,10 @@ export function MercuryPlayer() {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[40%]" style={{ background: "linear-gradient(transparent, rgba(3,6,20,.6) 30%, rgba(3,6,20,.85))" }} />
           <div className="pointer-events-none relative z-[2] flex h-full flex-col">
             <div className="pointer-events-auto flex items-center justify-between px-3 pt-[max(10px,env(safe-area-inset-top))]">
-              <button type="button" aria-label="もどる" className="rounded-full bg-black/35 px-3 py-1.5 text-sm font-bold backdrop-blur active:scale-95" onClick={(e) => (e.stopPropagation(), radio.hide())} data-testid="mercury-back">
+              <InkButton variant="secondary" size="sm" sound="cancel" aria-label="もどる" onClick={(e) => (e.stopPropagation(), radio.hide())} data-testid="mercury-back">
                 ← もどる
-              </button>
-              <div className="text-[12px] font-black tracking-[0.3em] text-white/80 [text-shadow:0_1px_6px_rgba(0,0,0,.6)]">水星</div>
+              </InkButton>
+              <div className="text-[14px] tracking-[0.3em] [text-shadow:0_1px_6px_rgba(0,0,0,.7)]" style={{ fontFamily: BRUSH_FACE, color: "var(--bu-text)" }}>水星</div>
               <div className="w-[72px]" />
             </div>
             <div className="min-h-0 flex-1" />
@@ -576,8 +580,9 @@ export function MercuryPlayer() {
       {cheers.hearts}
       {/* client 2026-12-06: up in the sky, clear of the ship's rail and the DJ (upright: between the header and the disc;
           sideways: across the top of the song panel, over the planet's label only — never the 〔島へ行く〕 button) */}
-      <GestureHint id="mercury-player" text="下にスワイプで小さく・左右で次の曲・ダブルタップで応援" top={land ? "calc(env(safe-area-inset-top) + 6px)" : "calc(env(safe-area-inset-top) + 50px)"} {...(land ? { left: `${Math.round(Math.max((trackW + size.w) / 2, size.w - 184))}px` } : {})} compact />
-    </div>,
+      <GestureHint id="mercury-player" text="左右で次の曲・下で小さく" top={land ? "calc(env(safe-area-inset-top) + 6px)" : "calc(env(safe-area-inset-top) + 58px)"} {...(land ? { left: `${Math.round(Math.max((trackW + size.w) / 2, size.w - 184))}px` } : {})} compact />
+    </div>
+    </BrushUi>,
     document.body,
   );
 }
@@ -593,7 +598,8 @@ export function MercuryMiniBar() {
   const glow = sceneOfSong(q).glow;
   return (
     <div
-      className="absolute inset-x-2 bottom-2 z-[60] overflow-hidden rounded-2xl border border-white/15 bg-[#0b1830]/90 text-white shadow-[0_8px_30px_rgba(0,0,0,.5)] backdrop-blur"
+      className="absolute inset-x-2 bottom-2 z-[60] overflow-hidden text-white"
+      style={{ ...panelMask("mercury-minibar"), background: "rgba(9,18,44,.93)" }}
       onClick={(e) => {
         e.stopPropagation();
         radio.show();
@@ -608,7 +614,7 @@ export function MercuryMiniBar() {
           <VinylDisc pic={pic} glow={glow} playing={r.playing} size={36} effects="none" center="spindle" />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-[14px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, letterSpacing: "0.08em", textShadow: `0 0 10px ${tint(glow, 0.55)}` }}>
+          <div className="truncate text-[15px]" style={{ fontFamily: BRUSH_FACE, letterSpacing: "0.06em", WebkitTextStroke: "0.02em currentColor" }}>
             {r.song?.title || q.work.title}
           </div>
           <div className="truncate text-[11px] text-white/65" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.12em" }}>
@@ -625,7 +631,7 @@ export function MercuryMiniBar() {
         />
       </div>
       <div className="h-0.5 bg-white/10">
-        <div className="h-full" style={{ width: `${pct}%`, background: `linear-gradient(90deg, ${tint(glow, 0.95)}, #f4f8ff)`, boxShadow: `0 0 6px ${tint(glow, 0.8)}` }} />
+        <div className="h-full" style={{ width: `${pct}%`, background: tint(glow, 0.95) }} />
       </div>
     </div>
   );

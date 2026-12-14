@@ -13,6 +13,7 @@ import { CanvasDabs } from '@/lib/brush/gl/canvasDabs';
 import { coverFit, nextLod, shuffled, type DabLayer, type DabLook } from '@/lib/brush/gl/dabs';
 import { GlBrush, type GlBrushStats } from '@/lib/brush/gl/glBrush';
 import { reducedMotion } from './BrushLayer';
+import { screenCovered } from '@/lib/brush/covered';
 
 export interface GlBrushLayerProps {
   layers: DabLayer[];
@@ -32,9 +33,14 @@ export interface GlBrushLayerProps {
   onStats?: (s: GlBrushStats & { mode: 'gl' | 'canvas'; fps: number }) => void;
   /** where the stage sits in the box (CSS px: scale and top-left), when it is not centred (a home's focus); default centred cover */
   cover?: { s: number; x: number; y: number } | null;
+  /**
+   * client 2026-12-14 (水星が重い): stop drawing while something opaque covers the whole screen over this layer (a show,
+   * a full-screen card): checked twice a second, drawing again the moment it is uncovered.
+   */
+  pauseCovered?: boolean;
 }
 
-export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprCap = 1.5, adaptive = true, mode = 'auto', fallbackMax = 600, timeScale = 1, className, style, onStats, cover }: GlBrushLayerProps) {
+export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprCap = 1.5, adaptive = true, mode = 'auto', fallbackMax = 600, timeScale = 1, className, style, onStats, cover, pauseCovered = false }: GlBrushLayerProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const statsCb = useRef(onStats);
   statsCb.current = onStats;
@@ -48,6 +54,7 @@ export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprC
     if (!c) return;
     let dead = false;
     let raf = 0;
+    let nap = 0;
     let ro: ResizeObserver | null = null;
     let r: GlBrush | CanvasDabs | null = null;
     const still = reducedMotion();
@@ -86,6 +93,14 @@ export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprC
       let fps = 0;
       const frame = (now: number) => {
         if (dead || !r) return;
+        if (pauseCovered && screenCovered(c)) {
+          // under a full-screen cover: no drawing, a look again in half a second
+          nap = window.setTimeout(() => {
+            if (!dead && !document.hidden) raf = requestAnimationFrame(frame);
+          }, 500);
+          last = performance.now();
+          return;
+        }
         const dt = now - last;
         last = now;
         if (dt < 250) ema = ema * 0.9 + dt * 0.1;
@@ -119,11 +134,12 @@ export function GlBrushLayer({ layers, looks, stageW = 1024, stageH = 1536, dprC
     return () => {
       dead = true;
       cancelAnimationFrame(raf);
+      clearTimeout(nap);
       ro?.disconnect();
       cleanup.forEach((f) => f());
       if (r instanceof GlBrush) r.dispose();
     };
-  }, [layers, looks, stageW, stageH, dprCap, adaptive, mode, fallbackMax, timeScale]);
+  }, [layers, looks, stageW, stageH, dprCap, adaptive, mode, fallbackMax, timeScale, pauseCovered]);
 
   return <canvas ref={ref} aria-hidden className={className} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', pointerEvents: 'none', ...style }} />;
 }

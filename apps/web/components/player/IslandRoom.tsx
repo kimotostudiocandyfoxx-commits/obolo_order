@@ -23,6 +23,8 @@ import { roomLabel } from "@/lib/player/rooms";
 import { miniLookOf } from "@/lib/player/ship";
 import { MercuryPlayer } from "./MercuryPlayer";
 import { VinylDisc } from "./VinylDisc";
+import { BrushUi, InkButton, InkIconButton } from "@/components/brushui";
+import { BRUSH_FACE } from "@/lib/brushui/tokens";
 
 /** a song is something with sound (not a picture) — the island's records */
 export const isSong = (w: HomeWork) => !!w.url && !/\.(webp|png|jpe?g|gif)(\?|$)/i.test(w.url);
@@ -38,15 +40,9 @@ function IslandControls({ playing, color, sec, duration, onPrev, onToggle, onNex
       <div className="mt-1 flex items-center justify-center gap-4">
         <TransportButtons playing={playing} color={color} onPrev={onPrev} onToggle={onToggle} onNext={onNext} testIds={{ toggle: "island-toggle" }} />
       </div>
-      <button
-        type="button"
-        className="mx-auto mt-2 rounded-full px-4 py-1.5 text-[12px] text-white"
-        style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.12em", background: "rgba(255,255,255,.08)", border: `1px solid ${tint(color, 0.6)}`, boxShadow: `0 0 12px ${tint(color, 0.35)}, inset 0 0 8px rgba(255,255,255,.08)`, backdropFilter: "blur(6px)" }}
-        onClick={onShip}
-        data-testid="island-ship"
-      >
+      <InkButton variant="secondary" size="sm" className="mx-auto mt-2" onClick={onShip} data-testid="island-ship">
         船で聴く
-      </button>
+      </InkButton>
     </div>
   );
 }
@@ -224,7 +220,7 @@ export function IslandRoom({
   const title = roomLabel("mercury", name, mine);
 
   return createPortal(
-    <>
+    <BrushUi planet="mercury">
     {wide.back}
     <div
       className="fixed inset-0 z-[400] touch-none overflow-hidden bg-[#050b1c] text-white select-none"
@@ -355,7 +351,7 @@ export function IslandRoom({
                     height: d,
                     padding: d * 0.07,
                     background: "repeating-radial-gradient(circle, rgba(255,255,255,.04) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)",
-                    boxShadow: `0 8px 16px rgba(0,0,0,.65), 0 0 ${front ? 16 : 10}px ${tint(glow, front ? 0.6 : 0.3)}, inset 0 0 0 1px rgba(255,255,255,.12)`,
+                    boxShadow: `0 8px 16px rgba(0,0,0,.65), inset 0 0 0 1px rgba(255,255,255,.12)`,
                   }}
                 >
                   <span className="block h-full w-full overflow-hidden rounded-full">
@@ -371,7 +367,7 @@ export function IslandRoom({
                     max={Math.max(12, Math.min(15, d * 0.17))}
                     min={9.5}
                     className="text-center leading-tight text-white"
-                    style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.04em", textShadow: `0 1px 3px #000, 0 0 8px #000, 0 0 12px ${tint(glow, 0.55)}`, opacity: front ? 1 : 0.85 }}
+                    style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.04em", textShadow: `0 1px 3px #000, 0 0 8px #000`, opacity: front ? 1 : 0.85 }}
                     testId="island-record-title"
                   />
                 </span>
@@ -383,40 +379,33 @@ export function IslandRoom({
 
       {/* header: ← back; the island's name (upright: centred over the island; landscape: in the panel) */}
       <div className="island-ui absolute top-0 left-0 z-30 flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ right: land ? undefined : 0 }} onPointerDown={(e) => e.stopPropagation()}>
-        <button
-          type="button"
+        <InkButton
+          variant="secondary"
+          size="sm"
+          sound="cancel"
           onClick={q && from !== "player" ? () => radio.stop() : leave}
           aria-label={islandBackLabel(from, !!q).replace("← ", "")}
-          className="inline-flex min-h-[44px] shrink-0 items-center whitespace-nowrap rounded-full border border-white/20 bg-black/45 px-4 text-[13px] backdrop-blur-sm active:scale-95"
-          style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.06em", boxShadow: `0 0 10px ${tint(glow, 0.25)}` }}
+          className="shrink-0 whitespace-nowrap"
           data-testid="island-back"
         >
           {islandBackLabel(from, !!q)}
-        </button>
+        </InkButton>
         <span className="flex-1" />
         {heart && (
-          <button
-            type="button"
-            onClick={heart.toggle}
-            aria-label={heart.on ? "推しをはずす" : "推す"}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[17px]"
-            style={{ color: heart.on ? "#ff7fb4" : "#fff", background: "rgba(255,255,255,.08)", border: `1px solid ${tint(glow, 0.55)}`, boxShadow: `0 0 12px ${tint(glow, heart.on ? 0.5 : 0.25)}`, backdropFilter: "blur(6px)" }}
-            data-testid="island-heart"
-            data-on={heart.on ? "1" : "0"}
-          >
-            {heart.on ? "♥" : "♡"}
-          </button>
+          <InkIconButton label={heart.on ? "推しをはずす" : "推す"} onClick={heart.toggle} style={{ color: heart.on ? "#ff9cc4" : undefined }} data-testid="island-heart" data-on={heart.on ? "1" : "0"}>
+            <span className="text-[19px] leading-none">{heart.on ? "♥" : "♡"}</span>
+          </InkIconButton>
         )}
       </div>
 
       {/* upright: the island's name on its own line under ← (the back now says where it goes, so it needs the room) */}
       {!land && (
         <b
-          className="island-ui pointer-events-none absolute inset-x-0 z-30 truncate px-4 text-center text-lg tracking-wide"
-          style={{ top: "calc(max(12px, env(safe-area-inset-top)) + 46px)", fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(glow, 0.7)}` }}
+          className="island-ui pointer-events-none absolute inset-x-0 z-30 truncate px-4 text-center tracking-wide"
+          style={{ fontSize: "calc(18px * var(--bu, 1))", top: "calc(max(12px, env(safe-area-inset-top)) + 46px)", fontFamily: BRUSH_FACE, fontWeight: 400, WebkitTextStroke: "0.03em currentColor", textShadow: "0 2px 8px rgba(3,8,23,.9)" }}
           data-testid="island-title"
         >
-          <img src="/planets/icon-mercury.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="mercury" />{" "}
+          <img src="/planets/icon-mercury.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" data-testid="where-chip" data-planet="mercury" />{" "}
           {title}
         </b>
       )}
@@ -439,7 +428,7 @@ export function IslandRoom({
         >
           {strip.people.map((p) => (
             <button key={p.id} type="button" className={`flex w-[74px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => { if (p.id === personId) return; keepSong.current = true; strip.onPick(p.id); }} aria-current={p.id === personId} data-testid="island-strip-person">
-              <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(glow, 0.6)}` : undefined }}>
+              <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${glow}` : "1px solid rgba(255,255,255,.22)", }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
               {/* client 2026-12-06 (H10): the name on one line, shrinking to fit (MIKIE⭐︎DRILL, クロコパトラ) — never cut mid-word */}
@@ -467,11 +456,11 @@ export function IslandRoom({
       {/* upright: the song playing — its title and the line being sung under the record, the controls at the bottom */}
       {!land && q && (
         <div className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-1.5 px-6" style={{ top: discBottom + 14, animation: "islandFade .5s .3s both" }}>
-          <b className="max-w-full truncate text-xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(glow, 0.6)}` }} data-testid="island-now">
+          <b className="max-w-full truncate text-xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000` }} data-testid="island-now">
             {r.song?.title || q.work.title}
           </b>
           {line ? (
-            <span className="max-w-full truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, color: "#fff", opacity: lineSoon ? 0.55 : 1, transition: "opacity .4s", textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid="island-line">
+            <span className="max-w-full truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, color: "#fff", opacity: lineSoon ? 0.55 : 1, transition: "opacity .4s", textShadow: `0 1px 6px #000` }} data-testid="island-line">
               {line}
             </span>
           ) : null}
@@ -487,21 +476,21 @@ export function IslandRoom({
       {land && (
         <div
           className="island-ui absolute z-20 flex flex-col justify-center gap-3 rounded-3xl px-6 py-5"
-          style={{ left: areaW + 4, right: 16, top: 16, bottom: 16, background: "linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03))", border: `1px solid ${tint(glow, 0.35)}`, boxShadow: `0 0 30px ${tint(glow, 0.18)}, inset 0 0 24px rgba(255,255,255,.04)`, backdropFilter: "blur(14px)" }}
+          style={{ left: areaW + 4, right: 16, top: 16, bottom: 16, background: "var(--bu-ink)", opacity: 0.94 }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="island-panel"
         >
 <div className="flex flex-col gap-3" style={{ zoom: panelK }} data-testid="island-panel-zoom">
-          <b className="truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 14px ${tint(glow, 0.6)}` }} data-testid="island-title">
-            <img src="/planets/icon-mercury.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${glow}` }} data-testid="where-chip" data-planet="mercury" />{" "}
+          <b className="truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: "0 2px 6px rgba(3,8,23,.8)" }} data-testid="island-title">
+            <img src="/planets/icon-mercury.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" data-testid="where-chip" data-planet="mercury" />{" "}
             {title}
           </b>
           {q ? (
             <>
-              <b className="truncate text-2xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(glow, 0.6)}` }} data-testid="island-now">
+              <b className="truncate text-2xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000` }} data-testid="island-now">
                 {r.song?.title || q.work.title}
               </b>
-              <span className="min-h-[1.4em] truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, opacity: lineSoon ? 0.55 : 1, transition: "opacity .4s", textShadow: `0 0 12px ${glow}, 0 1px 6px #000` }} data-testid="island-line">
+              <span className="min-h-[1.4em] truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, opacity: lineSoon ? 0.55 : 1, transition: "opacity .4s", textShadow: `0 1px 6px #000` }} data-testid="island-line">
                 {line || " "}
               </span>
               <IslandControls playing={r.playing} color={glow} sec={r.sec} duration={r.duration} onPrev={() => radio.prev()} onToggle={() => radio.toggle()} onNext={() => radio.next()} onShip={() => radio.show()} />
@@ -510,7 +499,7 @@ export function IslandRoom({
             <>
               {/* client 2026-12-05: the idle panel full and intentional — the owner on their boat, their newest song big, all records */}
               <div className="flex items-center gap-3" data-testid="island-panel-owner">
-                <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-full" style={{ background: `radial-gradient(circle at 50% 70%, ${tint(glow, 0.45)}, rgba(255,255,255,.04) 70%)`, border: `1px solid ${tint(glow, 0.5)}`, boxShadow: `0 0 14px ${tint(glow, 0.35)}` }}>
+                <span className="relative block h-14 w-14 shrink-0 overflow-hidden rounded-full" style={{ background: `radial-gradient(circle at 50% 70%, ${tint(glow, 0.45)}, rgba(255,255,255,.04) 70%)`, border: `1px solid ${tint(glow, 0.5)}` }}>
                   <img src={mini.src} alt="" className="absolute inset-0 h-full w-full object-contain p-0.5" draggable={false} />
                 </span>
                 <span className="min-w-0 flex-1">
@@ -530,12 +519,12 @@ export function IslandRoom({
               </div>
               {songs.length > 0 && (
                 <button type="button" className="flex items-center gap-4 rounded-2xl p-2 text-left" style={{ background: "rgba(255,255,255,.05)", border: `1px solid ${tint(glow, 0.28)}` }} onClick={() => (setFocus(songs.length - 1), play(songs.length - 1))} data-testid="island-panel-latest">
-                  <span className="block h-[88px] w-[88px] shrink-0 rounded-full p-[6px]" style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 16px rgba(0,0,0,.6), 0 0 16px ${tint(glow, 0.45)}, inset 0 0 0 1px rgba(255,255,255,.12)` }}>
+                  <span className="block h-[88px] w-[88px] shrink-0 rounded-full p-[6px]" style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 16px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.12)` }}>
                     <span className="block h-full w-full overflow-hidden rounded-full">{songs[songs.length - 1].thumbUrl ? <img src={songs[songs.length - 1].thumbUrl!} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</span>
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[11px] text-white/65" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.2em" }}>いちばん新しい曲</span>
-                    <b className="mt-0.5 block truncate text-[19px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.05em", textShadow: `0 0 14px ${tint(glow, 0.6)}` }}>{songs[songs.length - 1].title}</b>
+                    <b className="mt-0.5 block truncate text-[19px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.05em", textShadow: "0 2px 6px rgba(3,8,23,.8)" }}>{songs[songs.length - 1].title}</b>
                     <span className="mt-1.5 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px]" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800, letterSpacing: "0.12em", background: "rgba(255,255,255,.08)", border: `1px solid ${tint(glow, 0.6)}`, boxShadow: `0 0 10px ${tint(glow, 0.3)}` }}>▶ 聴く</span>
                   </span>
                 </button>
@@ -545,7 +534,7 @@ export function IslandRoom({
                 <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-1" data-testid="island-panel-records">
                   {songs.map((w, k) => (
                     <button key={w.id} type="button" className="flex w-[84px] shrink-0 flex-col items-center gap-1.5" onClick={() => (setFocus(k), play(k))} data-testid="island-panel-record">
-                      <span className="block h-[66px] w-[66px] rounded-full p-[5px]" style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 14px rgba(0,0,0,.6), 0 0 12px ${tint(glow, 0.35)}, inset 0 0 0 1px rgba(255,255,255,.12)` }}>
+                      <span className="block h-[66px] w-[66px] rounded-full p-[5px]" style={{ background: "repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 0.6px, transparent 0.8px 2px), radial-gradient(circle, #16161b, #08080b)", boxShadow: `0 6px 14px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.12)` }}>
                         <span className="block h-full w-full overflow-hidden rounded-full">{w.thumbUrl ? <img src={w.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</span>
                       </span>
                       <span className="w-full truncate text-center text-[12px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 8px ${tint(glow, 0.5)}` }}>
@@ -595,12 +584,12 @@ export function IslandRoom({
       `}</style>
       {/* client 2026-12-06: the first two visits, how to go back — over the island's sky, under the rows at the top */}
       <div className="island-ui pointer-events-none absolute top-0 left-0 z-40" style={{ width: areaW, height: size.h }}>
-        <GestureHint id={from === "player" ? "mercury-island-back-ship" : "mercury-island-back"} text={from === "player" ? "← で船にもどれるよ" : "← で海にもどれるよ"} {...(land ? { top: "calc(max(12px, env(safe-area-inset-top)) + 64px)", left: `${areaW / 2}px` } : { top: `calc(max(12px, env(safe-area-inset-top)) + ${q ? 80 : strip && strip.people.length > 1 ? 222 : 130}px)` })} times={2} delayMs={ISLAND_ENTER_MS} />
+        <GestureHint id={from === "player" ? "mercury-island-back-ship" : "mercury-island-back"} text={from === "player" ? "左上から船にもどれるよ" : "左上から海にもどれるよ"} {...(land ? { top: "calc(max(12px, env(safe-area-inset-top)) + 64px)", left: `${areaW / 2}px` } : { top: `calc(max(12px, env(safe-area-inset-top)) + ${q ? 80 : strip && strip.people.length > 1 ? 222 : 130}px)` })} times={2} delayMs={ISLAND_ENTER_MS} />
       </div>
       {/* 〔船で聴く〕: the full ship player over the island (its ← brings the island back; the song goes on) */}
       <MercuryPlayer />
     </div>
-    </>,
+    </BrushUi>,
     document.body,
   );
 }

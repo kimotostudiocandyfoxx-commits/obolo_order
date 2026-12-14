@@ -51,6 +51,14 @@ export interface DabLayer {
   fps?: number;
   /** adaptive density never draws less than this share of the layer (a traced element's paint: thinning it shows holes) */
   minLod?: number;
+  /**
+   * Baked sway (client 2026-12-14, 水星が重い): every dab of the layer shares this one sway (the aurora's curtain), so the
+   * layer is painted ONCE into a texture at rest and each frame that picture is bent by the same wave on a coarse grid —
+   * one textured mesh a frame instead of thousands of dabs. phase = k·x (the dab's x). Life and drift are frozen in the bake.
+   */
+  warp?: { amp: number; freq: number; speed: number; k: number };
+  /** consecutive layers with the same `share` draw into one texture (one composite a frame instead of one each) */
+  share?: string;
   dabs: Dab[];
 }
 
