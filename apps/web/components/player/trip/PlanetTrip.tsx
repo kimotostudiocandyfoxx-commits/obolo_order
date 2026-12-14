@@ -1,12 +1,12 @@
 'use client';
 
-import { nextTrio, TRIP_LANE_LABEL, TRIP_LANES, TRIP_SLOTS, laneStep, type HomeWork, type PlanetTripView, type TripLane, type TripTrio } from '@obolo/shared';
+import { nextTrio, TRIP_LANE_LABEL, TRIP_LANE_PLACE, TRIP_LANES, TRIP_SLOTS, laneStep, type HomeWork, type PlanetTripView, type TripLane, type TripTrio } from '@obolo/shared';
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent } from 'react';
 import { getApi } from '@/lib/api';
 import { batiVoiceUrl } from '@/lib/atelier/batiSpeak';
 import { buzz } from '@/lib/player/haptics';
 import { isFilmWork, type ShowFilm } from '@/lib/player/marsShow';
-import { chapterOf, courseSegAt, courseSegFrac, courseStart, isStoredWork, TRIP_FIRST_AFTER_MOVING_MS, laneX, likeWork, slotMarks, trioAt, TRIP_BANK_MAX, TRIP_T, TRIP_T_LESS, tripFallbackIcon, tripRate, tripSpoken, TRIP_VANISH_Y, type TripPlanet, type TripCourse, type TripCourseSeg } from '@/lib/player/trip';
+import { chapterOf, courseSegAt, courseStart, courseVpAt, filmFrame, filmToScreen, isStoredWork, lanePanPx, laneSpreadPx, laneX, likeWork, panelTop, TRIP_FIRST_AFTER_MOVING_MS, slotMarks, trioPath, TRIP_BANK_MAX, TRIP_GAP_MS, TRIP_T, TRIP_T_LESS, TRIP_ZOOM, tripFallbackIcon, tripRate, tripSpoken, TRIP_VANISH_Y, type TripPlanet, type TripCourse, type TripCourseSeg } from '@/lib/player/trip';
 import { BrushLayer, useBrush } from '../../brush';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
@@ -31,7 +31,7 @@ import type { LoopGrade } from '@/lib/player/marsFilm';
  * pans, you bank, the near motes rush, the far stays) — no per-lane video, nothing to wait for.
  */
 
-type Phase = 'load' | 'fly' | 'take' | 'open' | 'move' | 'full' | 'harvest' | 'empty';
+type Phase = 'load' | 'fly' | 'take' | 'cruise' | 'move' | 'full' | 'harvest' | 'empty';
 
 const EMPTY: Pick<PlanetTripView, TripLane> = { trend: [], recommended: [], fresh: [] };
 
@@ -158,10 +158,12 @@ export function PlanetTrip({
       setDome(null);
     };
   }, [domeSrc, less]);
-  const domeGrade = useMemo<LoopGrade>(
-    () => (courseSeg?.night ? { shade: '#2a2a5a', shadeK: 0.26, rim: courseSeg.rim, glow: courseSeg.glow, streak: '190,230,255' } : { shade: '#8c6a58', shadeK: 0.18, rim: courseSeg?.rim ?? '#fff0d6', glow: courseSeg?.glow ?? '#ffc98e', streak: '255,234,204' }),
-    [courseSeg?.night, courseSeg?.rim, courseSeg?.glow],
-  );
+  const domeRef = useRef<MufoDome | null>(null);
+  const gradeRef = useRef<LoopGrade | null>(null);
+  domeRef.current = dome;
+  // round 3: two lights only (dusk, night) — each member's craft is painted once per light, not once per stretch
+  const domeGrade = courseSeg?.night ? DOME_NIGHT : DOME_DUSK;
+  gradeRef.current = domeGrade;
   const size = () => {
     const r = box.current?.getBoundingClientRect();
     return { w: r?.width ?? 390, h: r?.height ?? 844 };
@@ -176,61 +178,37 @@ export function PlanetTrip({
     setTimeout(() => brush.preset('aurora.ribbon', w / 2, h * 0.18, Math.min(w, 560) * 0.9), 900);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course, less]);
-  // polish round 2: the film is one seamless loop — the plaza reached is only a moment on its timeline (the light comes down)
-  // how far the wide course may slide for a lane (60 % of the room on each side)
-  const [coursePan, setCoursePan] = useState(0);
-  useEffect(() => {
-    if (!course) return;
-    const fit = () => {
-      const { w, h } = size();
-      setCoursePan(Math.max(0, (h * (course.aspect ?? 0.75) - w) / 2) * 0.6);
-    };
-    fit();
-    window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course]);
   // speed strokes rushing from the vanishing point, neon passing at the sides, stars after dark (all steady, one speed)
-  const flying = courseOn && !paused && (phase === 'fly' || phase === 'take' || phase === 'open' || phase === 'load');
+  const flying = courseOn && !paused && (phase === 'fly' || phase === 'take' || phase === 'cruise' || phase === 'load');
   useEffect(() => {
     if (!course || less || !flying) {
       brush.streaks(null);
       return;
     }
-    const { w, h } = size();
-    brush.streaks({ vanish: { x: w / 2, y: h * segVanish(courseSeg) }, rate: courseSeg?.night ? 7 : 5 });
-    return () => brush.streaks(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [course, less, flying, seg]);
-  useEffect(() => {
-    if (!course || less || !flying || !courseSeg) return;
-    let k = 0;
-    const tick = () => {
-      const { w, h } = size();
-      const cx = w / 2;
-      const cy = h * segVanish(courseSeg);
-      // round 1: a floating stroke in the sky read as a smudge — the light now shoots out ALONG the floor's neon rails
-      // (vanishing point → the bottom corners), a short thin dash that rushes toward you like the rail light passing
-      const side = k % 2 ? 1 : -1;
-      const a = 0.12 + ((k * 0.37) % 1) * 0.3;
-      const b = a + 0.32;
-      const ex = cx + side * w * 0.62;
-      const ey = h * 0.86;
-      const c = courseSeg.neon[k % courseSeg.neon.length];
-      brush.stroke(cx + (ex - cx) * a, cy + (ey - cy) * a, cx + (ex - cx) * b, cy + (ey - cy) * b, { colour: c, width: courseSeg.night ? 6 : 5, seconds: 0.4, glints: true });
-      if (courseSeg.night && k % 3 === 0) brush.preset('star.sparkle', w * (0.15 + ((k * 0.61) % 0.7)), h * (0.06 + ((k * 0.29) % 0.16)), 60);
-      k++;
+    // round 3: from the road's end where it is on this screen (measured on the film, panned with the camera)
+    const t = setTimeout(() => brush.streaks({ vanish: { x: vp.current.x, y: vp.current.y }, rate: courseSeg?.night ? 7 : 5 }), 460);
+    return () => {
+      clearTimeout(t);
+      brush.streaks(null);
     };
-    const id = setInterval(tick, courseSeg.night ? 900 : 1300);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, less, flying, seg, lane]);
+  // round 3: the rail-light dashes are gone (on a big screen they read as smears of paint hanging in the air); the stars
+  // after dark stay, small, high in the sky
+  useEffect(() => {
+    if (!course || less || !flying || !courseSeg?.night) return;
+    let k = 0;
+    const id = setInterval(() => {
+      const { w, h } = size();
+      brush.preset('star.sparkle', w * (0.15 + ((k * 0.61) % 0.7)), h * (0.06 + ((k * 0.29) % 0.14)), 50);
+      k++;
+    }, 2400);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [course, less, flying, seg]);
   const [moveSrc, setMoveSrc] = useState<string | null>(null);
   const [wipe, setWipe] = useState<number | null>(null);
-  const [keepLeft, setKeepLeft] = useState(1);
-  // the hologram dissolving (0 → 1) once nothing was chosen; a touch on it holds it
-  const [fade, setFade] = useState(0);
-  const holdOn = useRef<() => void>(() => undefined);
+  // the hologram dissolving (0 → 1) as the next trio nears, nothing chosen (round 3: tied to the beat, below)
   // Bati reading the title: playing / none (no voice came) / blocked (the phone's sound is not open) — for checks
   const [voiceState, setVoiceState] = useState<'wait' | 'playing' | 'none' | 'blocked'>('wait');
   const voiceBusy = useRef(false);
@@ -294,18 +272,45 @@ export function PlanetTrip({
     return v as Partial<PlanetTripView>;
   }, [cfg.planet, people]);
 
-  const dealTrio = useCallback(async () => {
+  // round 3: the next trio is chosen ahead (in the gap before it sets off) and its painted ムーフォー are baked then, one
+  // per task — the flight itself never starts with a stall (on the iPad the bake made each flight's first second judder)
+  const pick = useCallback(async (): Promise<TripTrio | null> => {
     let t = nextTrio(lists.current, seen.current);
     if (!t.trend && !t.recommended && !t.fresh && !refetched.current) {
       refetched.current = true;
       await load();
       t = nextTrio(lists.current, seen.current);
     }
-    if (!t.trend && !t.recommended && !t.fresh) {
+    if (!t.trend && !t.recommended && !t.fresh) return null;
+    for (const l of TRIP_LANES) if (t[l]) seen.current.add(t[l]!.id);
+    return t;
+  }, [load]);
+  const pending = useRef<Promise<TripTrio | null> | null>(null);
+  const prepare = useCallback(() => {
+    if (pending.current) return;
+    pending.current = pick().then((t) => {
+      const d = domeRef.current;
+      const g = gradeRef.current;
+      if (t && d && g && cfg.dome) {
+        let k = 0;
+        for (const l of TRIP_LANES) {
+          const w = t[l];
+          const chibi = w ? cfg.dome.chibi(w) : null;
+          if (w && chibi) setTimeout(() => void bakeDome(d, chibi, cfg.dome!.tint(w), l, g), 90 * k++);
+        }
+      }
+      return t;
+    });
+  }, [pick, cfg]);
+  const dealTrio = useCallback(async () => {
+    const ahead = pending.current;
+    pending.current = null;
+    const t = ahead ? await ahead : await pick();
+    if (!t) {
       setPhase(harvest && keptN.current ? 'harvest' : 'empty');
       return;
     }
-    for (const l of TRIP_LANES) if (t[l]) seen.current.add(t[l]!.id);
+    flyT.current = 0;
     setTrio(t);
     trioRef.current = t;
     // the title of the one in your lane, asked for now (Bati's voice is ready when it is taken)
@@ -336,7 +341,9 @@ export function PlanetTrip({
       }
       if (!course) return void setTimeout(() => live && void dealTrio(), T.firstDelay);
       firstDeal.current = () => live && void dealTrio();
-      setCourseFrom(course.segs[courseStart(keptN.current, course.segs.length)].at);
+      setTimeout(() => live && prepare(), 600);
+      // a film played once (round 3) is always ridden from its start; a looped one starts part-way for a fuller hangar
+      setCourseFrom(course.once ? 0 : course.segs[courseStart(keptN.current, course.segs.length)].at);
       setCourseOn(true);
       // no motion within a few seconds (a blocked autoplay, a slow line): the trip goes on anyway
       setTimeout(() => {
@@ -352,75 +359,200 @@ export function PlanetTrip({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // ═══ the trio flying in: positions on the icons' own styles each frame (no React per frame) ═══
-  const flyT = useRef(0);
-  // where the course's vanishing point is across the screen now (the window slides a little for a lane), a width fraction
-  const vxRef = useRef(0);
-  vxRef.current = course ? ((-laneX(lane) / 0.3) * coursePan) / Math.max(1, typeof window === 'undefined' ? 390 : window.innerWidth) : 0;
+  // ═══ round 3: a film played once — the plaza at its end is the ride's end: the light comes down, then 今日の収穫 ═══
+  const [lap, setLap] = useState(0);
+  const rideEnd = useCallback(() => {
+    if (!course?.once) return;
+    setTimeout(() => {
+      setCutin(false);
+      setPhase((p) => (p === 'full' || p === 'harvest' ? p : 'harvest'));
+    }, less ? 200 : 1400);
+  }, [course, less]);
+
+  // ═══ round 3 (client 2026-12-14, played on an iPad): the geometry in screen px from where the film really is ═══
+  // the box, the film's drawn frame (cover + the camera's zoom), the lane pan, where you are (your top edge)
+  const [boxSz, setBoxSz] = useState({ w: 390, h: 844 });
   useEffect(() => {
-    if (phase !== 'fly') return;
-    flyT.current = 0;
+    const el = box.current;
+    if (!el) return;
+    const fit = () => {
+      const r = el.getBoundingClientRect();
+      if (r.width && r.height) setBoxSz({ w: r.width, h: r.height });
+    };
+    fit();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(fit) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', fit);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', fit);
+    };
+  }, []);
+  const frame = useMemo(() => filmFrame(boxSz, course?.aspect ?? 0.5625, course ? TRIP_ZOOM : 1), [boxSz, course]);
+  const panStep = course ? lanePanPx(boxSz, frame) : 0;
+  const lanePan = -TRIP_LANE_PLACE[lane] * panStep;
+  const spread = laneSpreadPx(boxSz.w);
+  const meRef = useRef<HTMLDivElement | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+  const geo = useRef({ frame, lanePan, boxSz });
+  geo.current = { frame, lanePan, boxSz };
+  // the road's end on the screen now (px), eased so a lane pan glides it along with the picture
+  const vp = useRef({ x: boxSz.w / 2, y: boxSz.h * 0.6 });
+  const panNow = useRef(0);
+
+  // ═══ the beat (client 2026-12-14: 「次々心地いいタイミングで」): a trio flies in, arrives, the next sets off
+  // TRIP_GAP_MS later — the hologram of the last one stays until the next arrives (fading as it nears) ═══
+  const flyT = useRef(0);
+  const gapT = useRef(0);
+  const holdUntil = useRef(0);
+  const [cutin, setCutin] = useState(false);
+  const cutinRef = useRef(false);
+  cutinRef.current = cutin;
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+  const takenRef = useRef(taken);
+  takenRef.current = taken;
+  const [fade, setFade] = useState(0);
+  const fadeRef = useRef(0);
+  const holding = () => pausedRef.current || cutinRef.current || performance.now() < holdUntil.current || dragFrom.current !== null;
+  const holdOn = useCallback(() => {
+    holdUntil.current = performance.now() + 2400;
+    fadeRef.current = 0;
+    setFade(0);
+  }, []);
+  // the detail's swipe-away (いらない)
+  const [drag, setDrag] = useState(0);
+  const dragFrom = useRef<number | null>(null);
+
+  // the clocks are reset where their phase is entered (dealTrio, the take), never a frame late in an effect
+  // one loop for all that follows the picture: the road's end, the camera, the trio, the hologram's place
+  useEffect(() => {
     let raf = 0;
     let last = performance.now();
+    const film = () => (course ? box.current?.querySelector<HTMLVideoElement>('video[data-testid="trip-course-film"]') : null);
+    // the layout reads (where you stand, the top bar) are taken a few times a second, never between this loop's style writes
+    let meas = { meMid: 0, rootTop: 0, bar: 96, at: -1e9 };
     const step = (now: number) => {
-      const dt = Math.min(64, now - last);
+      // real time (a slow phone drawing few frames still keeps the beat; only a stall of a tab in the background is cut)
+      const dt = Math.min(1000, now - last);
       last = now;
-      if (!pausedRef.current) flyT.current += dt;
-      const p = flyT.current / T.approach;
-      // the road's end where the film has it now (each clip's own vanishing height, eased along the clip)
-      let vy = COURSE_VANISH;
-      const film = course ? box.current?.querySelector<HTMLVideoElement>('video[data-testid="trip-course-film"]') : null;
-      if (course && film) {
-        const t = film.currentTime;
-        const sg = course.segs[courseSegAt(course, t)];
-        if (sg.vy) vy = sg.vy[0] + (sg.vy[1] - sg.vy[0]) * courseSegFrac(course, t);
+      const g = geo.current;
+      // the camera's pan, eased like the picture's own transition (so what flies stays on the road while it slides)
+      panNow.current += (g.lanePan - panNow.current) * Math.min(1, dt / (less ? 60 : 140));
+      const el = film();
+      const [fx, fy] = course && el ? courseVpAt(course, el.currentTime) : [0.5, TRIP_VANISH_Y];
+      const p0 = filmToScreen(g.frame, fx, fy, panNow.current);
+      vp.current = { x: p0.x, y: p0.y };
+      const root = box.current;
+      if (root) {
+        root.style.setProperty('--vpx', `${p0.x.toFixed(1)}px`);
+        root.style.setProperty('--vpy', `${p0.y.toFixed(1)}px`);
       }
-      for (const l of TRIP_LANES) {
-        const el = icons.current[l];
-        if (!el) continue;
-        // round 2 of the polish: from the far end of the road along its perspective (the vanishing point where the panned
-        // course has it); transform and opacity only — no per-frame filter (a blur a frame was what made it judder)
-        const a = trioAt(l, p, now / 380 + TRIP_LANES.indexOf(l) * 2, course ? vy : undefined, course ? vxRef.current : 0);
-        el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${(a.x * 100).toFixed(3)}vw, ${(a.y * 100).toFixed(3)}vh, 0) scale(${a.s.toFixed(4)})`;
-        el.style.opacity = String(a.o);
-        el.dataset.near = l === laneRef.current ? '1' : '0';
+      // where you are: the middle of your figure (on a wide, low screen the figure stands up past the road's end)
+      if (now - meas.at > 400) {
+        const meR = meRef.current?.getBoundingClientRect();
+        const rt = root?.getBoundingClientRect().top ?? 0;
+        meas = { meMid: meR ? meR.top + meR.height * 0.45 - rt : g.boxSz.h * 0.8, rootTop: rt, bar: topBar(g.boxSz.h) - rt, at: now };
+        const pm = panelRef.current;
+        if (pm) pm.dataset.h = String(pm.offsetHeight);
       }
-      if (p >= 1) {
-        setPhase('take');
-        return;
+      const meTop = meas.meMid;
+      const rootTop = 0;
+      const ph = phaseRef.current;
+      const hold = holding();
+      if (ph === 'fly') {
+        if (!hold) flyT.current += dt;
+        const p = flyT.current / T.approach;
+        for (const l of TRIP_LANES) {
+          const ic = icons.current[l];
+          if (!ic) continue;
+          const a = trioPath(l, p, vp.current, g.boxSz, meTop - rootTop, now / 380 + TRIP_LANES.indexOf(l) * 2);
+          ic.style.transform = `translate3d(${a.x.toFixed(2)}px, ${a.y.toFixed(2)}px, 0) translate(-50%, -50%) scale(${a.s.toFixed(4)})`;
+          ic.style.opacity = String(a.o);
+          ic.style.setProperty('--trail', `${a.trail.toFixed(1)}deg`);
+          ic.dataset.near = l === laneRef.current ? '1' : '0';
+        }
+        // the hologram of the last one thins out as the next nears, and is gone as it arrives
+        if (takenRef.current && !cutinRef.current) {
+          const f = hold ? 0 : Math.max(0, Math.min(1, (p - 0.55) / 0.45));
+          if (Math.abs(f - fadeRef.current) > 0.02 || (f === 0) !== (fadeRef.current === 0)) {
+            fadeRef.current = f;
+            setFade(f);
+          }
+        }
+        if (p >= 1 && phaseRef.current === 'fly') {
+          phaseRef.current = 'take';
+          gapT.current = 0;
+          setPhase('take');
+        }
+      } else if (ph === 'cruise') {
+        if (!hold) gapT.current += dt;
+        // a film played once: no new trio that could not arrive before the plaza (it would be cut off by the ride's end)
+        const left = course?.once && el ? course.duration - el.currentTime : Infinity;
+        if (gapT.current >= (less ? 900 : TRIP_GAP_MS) && left > T.approach / 1000 + 1.2) {
+          gapT.current = -1e9;
+          flyT.current = 0;
+          void dealRef.current();
+        }
+      }
+      // the hologram: in the sky between the top bar and the road's end
+      const pn = panelRef.current;
+      if (pn) {
+        const top = panelTop(p0.y, +(pn.dataset.h ?? 0) || 150, meas.bar);
+        if (Math.abs((pn.dataset.top ? +pn.dataset.top : -1) - top) > 2) {
+          pn.dataset.top = String(top);
+          pn.style.top = `${top}px`;
+        }
       }
       raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [phase, T.approach, course, less]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [course, less, T.approach]);
+  const dealRef = useRef(dealTrio);
+  dealRef.current = dealTrio;
 
-  // ═══ arrived: yours is the one in your lane (a lane with none: the nearest one there is) ═══
+  // ═══ arrived: yours is the one in your lane (a lane with none: the nearest one there is); the last hologram, if nothing
+  // was chosen, is let go now (doing nothing = not kept) ═══
+  const catchOne = useCallback(
+    (at: TripLane, opts: { cut?: boolean } = {}) => {
+      const w = trioRef.current[at];
+      if (!w) return;
+      const prev = takenRef.current;
+      if (prev && prev.w.id !== w.id) passQuiet(prev);
+      playSample('pickup');
+      buzz('land');
+      const g = geo.current;
+      const x = g.boxSz.w / 2 + TRIP_LANE_PLACE[at] * laneSpreadPx(g.boxSz.w);
+      bloom((x / g.boxSz.w) * 100, 62, cfg.ink.trail, true);
+      // round 3: only the painted splash and a little glitter (the big brush bloom on top of it smeared over the road)
+      if (course && !less) brush.glitter(x, g.boxSz.h * 0.6, 14);
+      fadeRef.current = 0;
+      setFade(0);
+      setTaken({ w, lane: at });
+      if (opts.cut) setCutin(true);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [course, less, cfg, courseSeg?.glow],
+  );
   useEffect(() => {
     if (phase !== 'take') return;
     const order: TripLane[] = [lane, ...TRIP_LANES.filter((l) => l !== lane).sort((a, b) => Math.abs(laneX(a) - laneX(lane)) - Math.abs(laneX(b) - laneX(lane)))];
     const at = order.find((l) => trio[l]) ?? null;
     if (!at) return void dealTrio();
-    const w = trio[at]!;
-    playSample('pickup');
-    buzz('land');
-    bloom(50 + laneX(at) * 100, 62, cfg.ink.trail, true);
-    if (course && !less && box.current) {
-      const r = box.current.getBoundingClientRect();
-      const x = r.width * (0.5 + laneX(at));
-      brush.bloom(x, r.height * 0.62, Math.min(r.width, 520) * 0.5, courseSeg?.glow);
-      brush.glitter(x, r.height * 0.6, 18);
-    }
-    setTaken({ w, lane: at });
-    const t = setTimeout(() => setPhase('open'), less ? 120 : 620);
+    if (takenRef.current?.w.id !== trio[at]!.id) catchOne(at, { cut: cutNext.current });
+    else if (cutNext.current) setCutin(true);
+    cutNext.current = false;
+    const t = setTimeout(() => setPhase((p) => (p === 'take' ? 'cruise' : p)), less ? 120 : 520);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 
-  // ═══ open: the title read aloud (Bati) — polish round 2: the voice is asked for while the trio is still coming (the
-  // one in your lane), so it starts as the card opens; the card waits for it (up to a few seconds) before it may fade ═══
+  // ═══ the hologram open: the title read aloud (Bati) — asked for while the trio is still coming (the one in your lane),
+  // so it starts as the card opens; while Bati reads, the beat holds ═══
   useEffect(() => {
-    if (phase !== 'open' || !taken) return;
+    if (!taken) return;
     let live = true;
     setVoiceState('wait');
     voiceBusy.current = true;
@@ -459,21 +591,31 @@ export function PlanetTrip({
       voice.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [phase, taken]);
+  }, [taken]);
+  // the beat does not wait for Bati: the title is read in the gap and the next trio's approach (about 5 s), so the trio
+  // keep one even rhythm (client 2026-12-14)
+
+  /** the last one, nothing chosen: not kept (a mild no on the server) */
+  const passQuiet = (t: { w: HomeWork; lane: TripLane }) => {
+    if (isStoredWork(t.w.id)) void getApi().passTripWork(t.w.kind, t.w.id, { planet: cfg.planet, lane: t.lane }).catch(() => undefined);
+    setPicks((n) => n + 1);
+  };
 
   const close = useCallback(
     (how: 'keep' | 'pass' | 'watch' | 'next') => {
-      if (!taken) return;
-      const w = taken.w;
+      const tk = takenRef.current;
+      if (!tk) return;
+      const w = tk.w;
       const stored = isStoredWork(w.id);
+      setCutin(false);
       if (how === 'pass') {
-        // polish round 2: nothing chosen (or flicked away) — not kept; a mild no on the server (not offered for a while)
-        if (stored) void getApi().passTripWork(w.kind, w.id, { planet: cfg.planet, lane: taken.lane }).catch(() => undefined);
-      } else if (harvest) {
+        // nothing chosen (or flicked away) — not kept; a mild no on the server (not offered for a while)
+        if (stored) void getApi().passTripWork(w.kind, w.id, { planet: cfg.planet, lane: tk.lane }).catch(() => undefined);
+      } else if (harvest && how !== 'next') {
         playSample('confirm');
         if (stored)
           void getApi()
-            .savePlanetWork(w.kind, w.id, true, { planet: cfg.planet, lane: taken.lane })
+            .savePlanetWork(w.kind, w.id, true, { planet: cfg.planet, lane: tk.lane })
             .catch((e: { code?: string }) => {
               // the server says the hangar is full (kept on another device): show it full
               if (e?.code === 'TRIP_SLOTS_FULL') setPhase('harvest');
@@ -483,97 +625,60 @@ export function PlanetTrip({
       if (nowKept !== kept) setKept(nowKept);
       if (how === 'watch') onTheater({ person: personOf(w), work: w });
       setTaken(null);
-      const n = picks + 1;
-      setPicks(n);
+      fadeRef.current = 0;
+      setFade(0);
+      setPicks((n) => n + 1);
       if (harvest && nowKept.length >= TRIP_SLOTS) {
         // 「格納庫がいっぱい」 a moment, then the harvest
         filmCue('climax');
         setPhase('full');
         finale();
         setTimeout(() => setPhase((p) => (p === 'full' ? 'harvest' : p)), less ? 400 : 1800);
-        return;
       }
-      const next = chapterOf(n, cfg.chapters.length);
-      if (!course && next !== chapter) {
-        // a new place: the climb (the reward) when the planet has one between these two, else a brush wipe
-        filmCue('climax');
-        const src = less ? null : (cfg.move?.(chapter, next) ?? null);
-        setPhase('move');
-        if (src) setMoveSrc(src);
-        else {
-          setWipe(next);
-          setTimeout(() => {
-            setChapter(next);
-            setWipe(null);
-            void dealTrio();
-          }, T.wipe);
-        }
-        return;
-      }
-      void dealTrio();
+      // the beat goes on by itself (the next trio is already on its way, or sets off after its gap)
     },
-    [taken, kept, picks, chapter, cfg, less, onTheater, dealTrio, T.wipe, harvest, setKept, course, finale],
+    [kept, cfg, less, onTheater, harvest, setKept, finale],
   );
-
-  // the card's time: it stays while Bati reads and a few seconds more (held while paused or touched), then — nothing
-  // chosen — the hologram dissolves over T.fadeMs and the work is passed (instant mode: the trip goes on)
+  // the next trio arriving while the last hologram is still up: let it go (doing nothing = not kept)
   useEffect(() => {
-    if (phase !== 'open') return;
-    setKeepLeft(1);
-    setFade(0);
-    const hold = harvest ? T.keepMs : T.keepMs * 1.6;
-    let held = 0;
-    let faded = 0;
-    let last = performance.now();
-    holdOn.current = () => {
-      held = Math.min(held, hold * 0.5);
-      faded = 0;
-      setFade(0);
-    };
-    const id = setInterval(() => {
-      const now = performance.now();
-      const dt = now - last;
-      last = now;
-      if (pausedRef.current || dragFrom.current !== null) return;
-      if (held < hold) {
-        if (!voiceBusy.current) held += dt;
-        setKeepLeft(Math.max(0, 1 - held / hold));
-        return;
-      }
-      faded += dt;
-      setFade(Math.min(1, faded / T.fadeMs));
-      if (faded >= T.fadeMs) {
-        clearInterval(id);
-        close(harvest ? 'pass' : 'next');
-      }
-    }, 80);
-    return () => {
-      clearInterval(id);
-      holdOn.current = () => undefined;
-    };
-  }, [phase, close, T.keepMs, T.fadeMs, harvest]);
+    if (phase === 'take' && fadeRef.current >= 0.99 && takenRef.current) {
+      /* handled in catchOne (passQuiet) */
+    }
+  }, [phase]);
+  // the gap: the next trio is chosen and baked now
+  useEffect(() => {
+    if (phase !== 'cruise') return;
+    const t = setTimeout(prepare, 160);
+    return () => clearTimeout(t);
+  }, [phase, prepare]);
+  // the trip runs out (no more works): the hologram left open is let go when the harvest shows
+  useEffect(() => {
+    if ((phase === 'harvest' || phase === 'empty') && takenRef.current && !cutinRef.current) setTaken(null);
+  }, [phase]);
 
-  // ═══ steering: swipe, ← →, a tap on a side or on an icon ═══
+  // ═══ steering (round 3, client 2026-12-14: 「スワイプに対応してない」「タップの反応が良くない」): a horizontal swipe
+  // moves you the way your finger goes, the moment it has gone far enough (not on lifting it); a quick tap moves you to the
+  // lane under your finger; ← → too. The trip owns its touches (touch-action: none): no scroll, no zoom, no lost swipe. ═══
   const go = useCallback((to: TripLane) => {
     if (to === laneRef.current) return;
     const d = Math.sign(laneX(to) - laneX(laneRef.current));
     setBank(d * TRIP_BANK_MAX);
     setLane(to);
+    laneRef.current = to;
     const w = trioRef.current[to];
     if (w) void batiVoiceUrl(tripSpoken(w));
     playSample('tap', 0.6);
     buzz('tap');
     hinted();
-    bloom(50 + laneX(to) * 100, 84, ownColour);
-    setTimeout(() => setBank(0), 520);
+    bloom(50 + (TRIP_LANE_PLACE[to] * laneSpreadPx(geo.current.boxSz.w) * 100) / geo.current.boxSz.w, 84, ownColour);
+    setTimeout(() => setBank(0), 360);
   }, [hinted, bloom, ownColour]);
-  const steerable = phase === 'fly' || phase === 'load';
+  const steerable = phase === 'fly' || phase === 'load' || phase === 'take' || phase === 'cruise';
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (phase === 'open') {
-        if (e.key === 'Enter') close(harvest ? 'keep' : 'next');
-        if (e.key === 'Backspace' || e.key === 'Delete') close('pass');
-        return;
+      if (takenRef.current) {
+        if (e.key === 'Enter') return close(harvest ? 'keep' : 'next');
+        if (e.key === 'Backspace' || e.key === 'Delete') return close('pass');
       }
       if (!steerable) return;
       if (e.key === 'ArrowLeft') go(laneStep(laneRef.current, -1));
@@ -581,21 +686,72 @@ export function PlanetTrip({
     };
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
-  }, [phase, steerable, go, close]);
-  const down = useRef<{ x: number; y: number } | null>(null);
-  const onDown = (e: RPointerEvent) => (down.current = { x: e.clientX, y: e.clientY });
-  const onUp = (e: RPointerEvent) => {
-    const d = down.current;
-    down.current = null;
-    if (!d || !steerable) return;
-    const dx = e.clientX - d.x;
-    if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(e.clientY - d.y)) return go(laneStep(laneRef.current, dx < 0 ? 1 : -1));
-    if (Math.abs(dx) < 10) {
-      const w = window.innerWidth;
-      if (e.clientX < w * 0.3) go(laneStep(laneRef.current, -1));
-      else if (e.clientX > w * 0.7) go(laneStep(laneRef.current, 1));
+  }, [steerable, go, close, harvest]);
+  const touch = useRef<{ id: number; x: number; y: number; t: number; moved: boolean; swiped: boolean; ufo: TripLane | null } | null>(null);
+  // a tap on one of the trio (round 3): it is yours now, with the cut-in — you move into its lane
+  const cutNext = useRef(false);
+  const tapUfo = (l: TripLane) => {
+    if (phaseRef.current !== 'fly' || !trioRef.current[l]) return false;
+    go(l);
+    cutNext.current = true;
+    setPhase('take');
+    return true;
+  };
+  const SWIPE_PX = 26;
+  /** the one of the trio nearest a tap (they overlap far off: the nearest centre wins, within a little of its size) */
+  const ufoAt = (x: number, y: number): TripLane | null => {
+    let best: TripLane | null = null;
+    let bd = Infinity;
+    for (const l of TRIP_LANES) {
+      const el = icons.current[l];
+      if (!el || !trioRef.current[l]) continue;
+      const r = el.getBoundingClientRect();
+      const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+      if (d < Math.max(36, r.width * 0.62) && d < bd) {
+        bd = d;
+        best = l;
+      }
+    }
+    return best;
+  };
+  const onDown = (e: RPointerEvent) => {
+    if (!e.isPrimary) return;
+    touch.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), moved: false, swiped: false, ufo: phaseRef.current === 'fly' ? ufoAt(e.clientX, e.clientY) : null };
+    try {
+      (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+    } catch {
+      /* a synthetic pointer: no capture */
     }
   };
+  const onMove = (e: RPointerEvent) => {
+    const t = touch.current;
+    if (!t || t.id !== e.pointerId) return;
+    const dx = e.clientX - t.x;
+    const dy = e.clientY - t.y;
+    if (Math.abs(dx) > 8 || Math.abs(dy) > 8) t.moved = true;
+    if (!steerable) return;
+    // the lane changes as soon as the swipe is clear — one swipe, one lane (as in every runner game), not on lifting
+    if (!t.swiped && Math.abs(dx) > SWIPE_PX && Math.abs(dx) > Math.abs(dy) * 1.1) {
+      go(laneStep(laneRef.current, dx < 0 ? -1 : 1));
+      t.swiped = true;
+    }
+  };
+  const onUp = (e: RPointerEvent) => {
+    const t = touch.current;
+    touch.current = null;
+    if (!t || t.id !== e.pointerId || !steerable || t.swiped) return;
+    const dx = e.clientX - t.x;
+    const dy = e.clientY - t.y;
+    // a quick flick that never crossed SWIPE_PX while moving (a fast phone gesture: few move events)
+    if (Math.abs(dx) > 16 && Math.abs(dx) > Math.abs(dy) * 1.1 && performance.now() - t.t < 350) return go(laneStep(laneRef.current, dx < 0 ? -1 : 1));
+    if (t.moved && Math.hypot(dx, dy) > 14) return;
+    if (t.ufo && tapUfo(t.ufo)) return;
+    // a tap: the lane under your finger (the screen in three)
+    const r = box.current?.getBoundingClientRect();
+    const fx = r ? (e.clientX - r.left) / r.width : 0.5;
+    go(fx < 1 / 3 ? 'trend' : fx > 2 / 3 ? 'fresh' : 'recommended');
+  };
+  const onCancel = () => (touch.current = null);
 
   // one constant speed (client 2026-12-13, round 2): the near motes run at it too
   const spdRef = useRef(1);
@@ -608,28 +764,27 @@ export function PlanetTrip({
     setFaved(false);
   }, [taken]);
 
-  // the detail's swipe-away (いらない)
-  const [drag, setDrag] = useState(0);
-  const dragFrom = useRef<number | null>(null);
-
   const chapterLight = cfg.chapters[chapter];
   const ch = courseSeg ? { ...chapterLight, rim: courseSeg.rim, glow: courseSeg.glow } : chapterLight;
   const pan = -laneX(lane) * 22; // % of the wide loop
-  const shownPanel = phase === 'open' && taken;
+  const shownPanel = !!taken && phase !== 'harvest' && phase !== 'empty' && phase !== 'full';
   const { ink } = cfg;
 
   return (
-    <div ref={box} className="absolute inset-0 overflow-hidden" style={{ overflow: 'clip' }} onPointerDown={onDown} onPointerUp={onUp} data-testid="planet-trip" data-phase={phase} data-lane={lane} data-chapter={ch.id} data-seg={course ? seg : undefined}>
+    <div ref={box} className="absolute inset-0 overflow-hidden" style={{ overflow: 'clip', touchAction: 'none', WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none' } as CSSProperties} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onCancel} data-testid="planet-trip" data-phase={phase} data-lane={lane} data-chapter={ch.id} data-seg={course ? seg : undefined}>
       <BrushDefs />
       {/* ═══ the place: one loop per chapter, wider than the screen, panned for a lane change ═══ */}
       {course && (
         // the course is wider than the phone (3:4): a lane change slides the window over it, eased, the flight unchanged
+        // round 3: the film covers the screen, the camera a little zoomed in (room to slide for a lane on every screen) and
+        // sliding at once for a lane change — the lane's light pan the client asked for, quick so a swipe answers at once
         <div
-          className="absolute inset-y-0 left-1/2 h-full transition-transform ease-[cubic-bezier(.3,.7,.2,1)]"
-          style={{ aspectRatio: `${course.aspect ?? 0.75}`, minWidth: '100%', transform: `translateX(calc(-50% + ${(-laneX(lane) / 0.3) * coursePan}px))`, transitionDuration: less ? '200ms' : '1100ms' }}
+          className="absolute inset-0"
+          style={{ transform: `translateX(${lanePan.toFixed(1)}px) scale(${TRIP_ZOOM})`, transition: `transform ${less ? 200 : 420}ms cubic-bezier(.2,.7,.3,1)`, willChange: 'transform' }}
           data-testid="trip-course-window"
+          data-pan={lanePan.toFixed(0)}
         >
-          <CourseFilm course={course} from={courseFrom} started={courseOn} paused={paused} rate={tripRate(cfg.rate, less)} onSeg={setSeg} onArrive={finale} onMoving={onMoving} />
+          <CourseFilm key={lap} course={course} from={courseFrom} started={courseOn} paused={paused} rate={tripRate(cfg.rate, less)} onSeg={setSeg} onArrive={finale} onMoving={onMoving} onEnd={rideEnd} />
         </div>
       )}
       <div className="absolute inset-y-0 left-[-14%] w-[128%] transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ transform: `translateX(${pan * 0.5}%) scale(1.04)`, transitionDuration: less ? '200ms' : '900ms' }}>
@@ -666,14 +821,14 @@ export function PlanetTrip({
           a canvas grain over everything — the video and what flies over it in one painting */}
       {/* round 2 of the polish: one plain layer (no blend modes over the playing film: each forced the whole screen to be
           re-blended every frame) — the deep-ink vignette and the light ahead in a single gradient, no grain over the film */}
-      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 26% at 50% ${segVanish(courseSeg) * 100}%, ${ch.glow}26, transparent 70%), radial-gradient(ellipse 90% 75% at 50% 42%, transparent 55%, ${ink.paper}8c 100%), linear-gradient(180deg, transparent 62%, ${ink.deep}55)`, zIndex: 1 }} />
+      <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(ellipse 60% 26% at var(--vpx, 50%) var(--vpy, 60%), ${ch.glow}26, transparent 70%), radial-gradient(ellipse 90% 75% at 50% 42%, transparent 55%, ${ink.paper}8c 100%), linear-gradient(180deg, transparent 62%, ${ink.deep}55)`, zIndex: 1 }} />
       {course && (
         <>
           <BrushLayer ref={brush.ref} planet="mars" zIndex={3} dprCap={1.5} />
         </>
       )}
       {/* near paint motes rush past, shifted more than the far (parallax on a lane change) */}
-      {!less && <Motes colour={ch.rim} trail={ink.trail} shift={-laneX(lane) * 60} speed={spdRef} />}
+      {!less && <Motes colour={ch.rim} trail={ink.trail} speed={spdRef} />}
       {blooms.map((b) => (
         <InkBloom key={b.id} x={b.x} y={b.y} colour={b.c} light={ch.rim} big={b.big} />
       ))}
@@ -692,21 +847,21 @@ export function PlanetTrip({
               ref={(el) => {
                 icons.current[l] = el;
               }}
-              className="absolute left-1/2 top-0 cursor-pointer"
+              className="absolute left-0 top-0 cursor-pointer"
               style={{
                 // the 3D dome ones draw a wider canvas (the saucer plus the air around it): a little bigger to match
                 width: dome && cfg.dome?.chibi(w) ? 'min(34vw, 220px)' : 'min(30vw, 190px)',
                 transition: mine || passing ? `transform ${less ? 120 : 600}ms cubic-bezier(.5,0,.6,1), opacity ${less ? 120 : 600}ms` : undefined,
-                ...(mine ? { transform: `translate(-50%, -50%) translate(${laneX(lane) * 100}vw, 82vh) scale(0.5)`, opacity: 0 } : {}),
-                ...(passing ? { transform: `translate(-50%, -50%) translate(${laneX(l) * 230}vw, 70vh) scale(1.5)`, opacity: 0 } : {}),
+                // round 3: hidden until the frame loop first places it (never a flash at the corner); a constant value, so a
+                // re-render never puts back a stale place over the loop's
+                ...(!mine && !passing ? { transform: 'translate3d(-9999px, -9999px, 0)', opacity: 0 } : {}),
+                // taken: into you; the others: past you, out at the sides (round 3: in px, from where you are)
+                ...(mine ? { transform: `translate3d(${(boxSz.w / 2 + TRIP_LANE_PLACE[lane] * spread).toFixed(1)}px, ${(boxSz.h * 0.84).toFixed(1)}px, 0) translate(-50%, -50%) scale(0.5)`, opacity: 0 } : {}),
+                ...(passing ? { transform: `translate3d(${(boxSz.w / 2 + TRIP_LANE_PLACE[l] * spread * 2.8).toFixed(1)}px, ${(boxSz.h * 0.78).toFixed(1)}px, 0) translate(-50%, -50%) scale(1.5)`, opacity: 0 } : {}),
                 zIndex: 3,
                 willChange: 'transform, opacity',
               }}
-              onPointerUp={(e) => {
-                if (phase !== 'fly') return;
-                e.stopPropagation();
-                go(l);
-              }}
+              data-lane={l}
               data-testid={`trip-icon-${l}`}
               data-work={w.id}
             >
@@ -716,7 +871,7 @@ export function PlanetTrip({
         })}
 
       {/* ═══ you, banking into your lane ═══ */}
-      <div className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+8vh)] left-1/2 transition-transform ease-[cubic-bezier(.3,.7,.2,1)]" style={{ width: 'min(34vw, 210px)', transform: `translateX(-50%) translateX(${laneX(lane) * 100}vw) rotate(${bank}deg)`, transitionDuration: less ? '200ms' : '700ms', zIndex: 4 }} data-testid="trip-me">
+      <div ref={meRef} className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+8vh)] left-1/2 transition-transform ease-[cubic-bezier(.2,.8,.3,1)]" style={{ width: 'min(34vw, 210px)', transform: `translateX(calc(-50% + ${(TRIP_LANE_PLACE[lane] * spread).toFixed(1)}px)) rotate(${bank}deg)`, transitionDuration: less ? '160ms' : '300ms', zIndex: 4 }} data-testid="trip-me" data-x={(TRIP_LANE_PLACE[lane] * spread).toFixed(0)}>
         <div className="absolute inset-x-[12%] bottom-[-6%] h-[22%] rounded-[50%]" style={{ background: `radial-gradient(ellipse, ${ownColour}88, transparent 70%)`, filter: 'blur(6px)' }} />
         <img src={ownIcon} alt="" className="relative w-full" draggable={false} style={{ filter: `drop-shadow(0 0 10px ${ch.glow}aa) drop-shadow(0 6px 10px rgba(0,0,0,.45))` }} />
       </div>
@@ -762,24 +917,33 @@ export function PlanetTrip({
 
       {/* ═══ the one you took, open ═══ */}
       {shownPanel && taken && (
-        // client 2026-12-13 (polish round 2): the one you took is a HOLOGRAM at the top — see-through (the course shows behind
-        // it), a thin luminous frame and scanlines, compact; the road, the trio's lanes and you stay in view below. Nothing
-        // chosen: it dissolves over a few seconds and is passed (a touch on it holds it).
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-center px-3 pt-[calc(env(safe-area-inset-top)+10px)]" style={{ zIndex: 9 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+        // client 2026-12-13 (polish round 2): the one you took is a HOLOGRAM — see-through (the course shows behind it), a thin
+        // luminous frame and scanlines, compact. Round 3 (client 2026-12-14: on a phone it was too low, on an iPad too high):
+        // its place is worked out on every screen from where the road's end is (panelTop) — in the sky above the road, never
+        // over the road, the trio or you. Nothing chosen: it thins out as the next trio nears and is gone as it arrives. A
+        // tap on it opens the cut-in (what it is); a flick sideways lets it go.
+        <div ref={panelRef} className="pointer-events-none absolute inset-x-0 flex justify-center px-3" style={{ zIndex: 9, top: panelTop(vp.current.y, 170, topBar(boxSz.h)), transition: 'top 520ms cubic-bezier(.2,.7,.3,1), opacity 220ms', opacity: cutin ? 0 : 1, visibility: cutin ? 'hidden' : undefined }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} onPointerMove={(e) => e.stopPropagation()} data-testid="trip-panel">
           <div
-            className={`pointer-events-auto w-full ${harvest ? 'max-w-[380px]' : 'max-w-[520px]'}`}
-            style={{ transform: `translateX(${drag}px) rotate(${drag / 40}deg) translateY(${-fade * 14}px) scaleY(${1 - fade * 0.12})`, transformOrigin: '50% 0', opacity: (1 - Math.min(0.8, Math.abs(drag) / 300)) * (1 - fade), transition: dragFrom.current === null ? 'transform 300ms, opacity 300ms' : undefined, animation: less ? undefined : 'trip-holo-in 460ms cubic-bezier(.2,.9,.3,1.1)' }}
+            className="pointer-events-auto w-full"
+            data-tap-cutin="1"
+            style={{ maxWidth: harvest ? (boxSz.w >= 600 ? 470 : 390) : boxSz.w >= 600 ? 560 : 520, transform: `translateX(${drag}px) rotate(${drag / 40}deg) translateY(${-fade * 14}px) scaleY(${1 - fade * 0.12})`, transformOrigin: '50% 0', opacity: (1 - Math.min(0.8, Math.abs(drag) / 300)) * (1 - fade), transition: dragFrom.current === null ? 'transform 300ms, opacity 300ms' : undefined, animation: less ? undefined : 'trip-holo-in 460ms cubic-bezier(.2,.9,.3,1.1)' }}
             onPointerDown={(e) => {
-              holdOn.current();
+              holdOn();
               dragFrom.current = e.clientX;
-              (e.target as Element).setPointerCapture?.(e.pointerId);
+              if (!(e.target as Element).closest('button')) (e.currentTarget as Element).setPointerCapture?.(e.pointerId);
             }}
             onPointerMove={(e) => dragFrom.current !== null && setDrag(e.clientX - dragFrom.current)}
-            onPointerUp={() => {
+            onPointerUp={(e) => {
               const d = drag;
               dragFrom.current = null;
               setDrag(0);
-              if (Math.abs(d) > 110) close('pass');
+              if (Math.abs(d) > 110) return close('pass');
+              // a tap on the card itself (not a button): the cut-in — what this is
+              if (Math.abs(d) < 10 && !(e.target as Element).closest('button')) setCutin(true);
+            }}
+            onPointerCancel={() => {
+              dragFrom.current = null;
+              setDrag(0);
             }}
             data-testid="trip-detail"
             data-work={taken.w.id}
@@ -880,7 +1044,7 @@ export function PlanetTrip({
                     </button>
                   )}
                   <button type="button" onClick={() => close('next')} className="relative min-h-[46px] overflow-hidden rounded-full px-4 text-[14px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-next">
-                    <span className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${(1 - keepLeft) * 100}%` }} aria-hidden />
+                    <span className="absolute inset-y-0 left-0 bg-white/30" style={{ width: `${fade * 100}%` }} aria-hidden />
                     <span className="relative">つぎへ</span>
                   </button>
                 </div>
@@ -888,6 +1052,23 @@ export function PlanetTrip({
             </Holo>
           </div>
         </div>
+      )}
+
+      {/* ═══ the cut-in (round 3, client 2026-12-14: 「タップしたらカットインが入りコンテンツを説明する」): a tap on a ムーフォー
+          or on the hologram — a manga cut-in painted in ink sweeps across, and says what it is ═══ */}
+      {cutin && taken && (
+        <CutIn
+          w={taken.w}
+          lane={taken.lane}
+          cfg={cfg}
+          wide={boxSz.w >= 600}
+          less={less}
+          voiceBusy={voiceBusy}
+          harvest={harvest}
+          onKeep={() => close(harvest ? 'keep' : 'next')}
+          onWatch={() => close('watch')}
+          onBack={() => setCutin(false)}
+        />
       )}
 
       {/* ═══ 今日の収穫 ═══ */}
@@ -905,10 +1086,20 @@ export function PlanetTrip({
           }}
           onPlayAll={(ws) => onTheater({ person: personOf(ws[0]), work: ws[0] }, ws)}
           iconOf={(w) => cfg.icon(w)}
-          poster={ch.poster}
+          poster={course?.end ?? ch.poster}
           onMore={() => {
-            // the slots stay (they are yours until watched or let go): only a fresh set of lists
+            // the slots stay (they are yours until watched or let go): only a fresh set of lists — and a film played once
+            // rides again from its start
             refetched.current = false;
+            if (course?.once) {
+              setLap((n) => n + 1);
+              setSeg(0);
+              firstDealt.current = false;
+              firstDeal.current = () => void dealTrio();
+              setPhase('load');
+              void load();
+              return;
+            }
             void load().then(() => dealTrio());
           }}
           empty={phase === 'empty'}
@@ -928,6 +1119,13 @@ export function PlanetTrip({
         @keyframes trip-bloom { 0% { transform: translate(-50%,-50%) scale(.15) rotate(0deg); opacity: 0 } 18% { opacity: .95 } 100% { transform: translate(-50%,-50%) scale(1) rotate(24deg); opacity: 0 } }
         @keyframes trip-hint { 0%,100% { transform: translateX(0); opacity: .55 } 50% { transform: translateX(var(--hx)); opacity: 1 } }
         @keyframes trip-rise { from { transform: translateY(18px); opacity: 0 } to { transform: none; opacity: 1 } }
+        @keyframes trip-cut-dim { from { opacity: 0 } to { opacity: 1 } }
+        @keyframes trip-cut-fade { to { opacity: 0 } }
+        @keyframes trip-cut-hatch { from { opacity: 0; transform: scale(1.25) } to { opacity: 1; transform: none } }
+        @keyframes trip-cut-in { 0% { transform: translateX(-110%) skewX(-14deg); opacity: .2 } 70% { transform: translateX(2%) skewX(2deg); opacity: 1 } 100% { transform: none; opacity: 1 } }
+        @keyframes trip-cut-out { to { transform: translateX(115%) skewX(-12deg); opacity: 0 } }
+        @keyframes trip-cut-pic { from { transform: rotate(-9deg) scale(.7); opacity: 0 } to { transform: rotate(-2deg); opacity: 1 } }
+        @keyframes trip-cut-text { from { transform: translateX(30px); opacity: 0 } to { transform: none; opacity: 1 } }
       `}</style>
     </div>
   );
@@ -939,10 +1137,10 @@ export function PlanetTrip({
  * as the poster, no swaps and no speed tricks here. Its stretches are marks on the timeline (the light, the road's end),
  * reported as the film passes them; the plaza mark brings the arrival's light.
  */
-function CourseFilm({ course, from, started, paused, rate, onSeg, onArrive, onMoving }: { course: TripCourse; from: number; started: boolean; paused: boolean; rate: number; onSeg: (i: number) => void; onArrive: () => void; onMoving: () => void }) {
+function CourseFilm({ course, from, started, paused, rate, onSeg, onArrive, onMoving, onEnd }: { course: TripCourse; from: number; started: boolean; paused: boolean; rate: number; onSeg: (i: number) => void; onArrive: () => void; onMoving: () => void; onEnd?: () => void }) {
   const v = useRef<HTMLVideoElement>(null);
-  const cb = useRef({ onSeg, onArrive, onMoving });
-  cb.current = { onSeg, onArrive, onMoving };
+  const cb = useRef({ onSeg, onArrive, onMoving, onEnd });
+  cb.current = { onSeg, onArrive, onMoving, onEnd };
   useEffect(() => {
     const el = v.current;
     if (!el) return;
@@ -989,9 +1187,10 @@ function CourseFilm({ course, from, started, paused, rate, onSeg, onArrive, onMo
       className="absolute inset-0 h-full w-full object-cover"
       poster={course.poster}
       muted
-      loop
+      loop={!course.once}
       playsInline
       preload="auto"
+      onEnded={() => cb.current.onEnd?.()}
       data-testid="trip-course-film"
     >
       {/* plan A (client 2026-12-13: production sharpness): HLS 1080p/720p where the browser plays it itself (Safari,
@@ -1040,25 +1239,58 @@ function ChapterLoop({ src, poster, on, top, rate, paused, wipeMs }: { src: stri
 const BRUSH_MASK = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><filter id="r"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter><path filter="url(#r)" d="M8 58 C40 30, 80 70, 110 44 S170 30, 192 52 L188 70 C150 82, 120 60, 90 78 S30 86, 10 74 Z" fill="#fff"/></svg>`;
 
 
-/** a painted splash of light (a lane change at you, a pick at it): a rough ink blot blooming open and fading */
+/**
+ * a painted splash of light (a lane change at you, a pick at it): a rough ink blot blooming open and fading. Round 3: the
+ * blot is painted ONCE per colour into a picture (many small dabs, a few flicked strokes) — no live SVG filter over a big
+ * area on every bloom (on a phone's CPU that filter was a stall right when you changed lanes or caught one)
+ */
+const bloomBaked = new Map<string, string>();
+function bloomPic(colour: string, light: string): string {
+  const key = `${colour}|${light}`;
+  const had = bloomBaked.get(key);
+  if (had) return had;
+  const S = 256;
+  const c = document.createElement('canvas');
+  c.width = S;
+  c.height = S;
+  const g = c.getContext('2d')!;
+  let seed = 11;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const grad = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.44);
+  grad.addColorStop(0, light);
+  grad.addColorStop(0.45, `${colour}99`);
+  grad.addColorStop(1, `${colour}00`);
+  // the blot: many soft dabs inside a wobbly edge
+  for (let i = 0; i < 260; i++) {
+    const a = rnd() * Math.PI * 2;
+    const r = Math.sqrt(rnd()) * S * 0.4;
+    g.globalAlpha = 0.08 + rnd() * 0.12;
+    g.fillStyle = grad;
+    g.beginPath();
+    g.ellipse(S / 2 + Math.cos(a) * r, S / 2 + Math.sin(a) * r, 6 + rnd() * 16, 4 + rnd() * 10, a, 0, Math.PI * 2);
+    g.fill();
+  }
+  // the flicked strokes, out from the middle
+  g.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + 0.4 + (rnd() - 0.5) * 0.3;
+    g.globalAlpha = 0.35 + rnd() * 0.25;
+    g.strokeStyle = light;
+    g.lineWidth = 2 + rnd() * 4;
+    g.beginPath();
+    g.moveTo(S / 2 + Math.cos(a) * S * 0.18, S / 2 + Math.sin(a) * S * 0.18);
+    g.quadraticCurveTo(S / 2 + Math.cos(a + 0.12) * S * 0.3, S / 2 + Math.sin(a + 0.12) * S * 0.3, S / 2 + Math.cos(a) * S * (0.36 + rnd() * 0.08), S / 2 + Math.sin(a) * S * (0.36 + rnd() * 0.08));
+    g.stroke();
+  }
+  const url = c.toDataURL('image/png');
+  bloomBaked.set(key, url);
+  return url;
+}
 function InkBloom({ x, y, colour, light, big = false }: { x: number; y: number; colour: string; light: string; big?: boolean }) {
   const size = big ? 'min(78vw, 520px)' : 'min(46vw, 300px)';
   return (
-    <div className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, zIndex: 4, mixBlendMode: 'screen', animation: `trip-bloom ${big ? 900 : 700}ms cubic-bezier(.2,.7,.3,1) forwards` }} aria-hidden data-testid="trip-bloom">
-      <svg viewBox="0 0 100 100" className="h-full w-full" style={{ filter: 'url(#trip-ink)' }}>
-        <defs>
-          <radialGradient id={`tb-${colour.replace('#', '')}`}>
-            <stop offset="0" stopColor={light} stopOpacity=".95" />
-            <stop offset=".45" stopColor={colour} stopOpacity=".6" />
-            <stop offset="1" stopColor={colour} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <circle cx="50" cy="50" r="44" fill={`url(#tb-${colour.replace('#', '')})`} />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-          const a = (i / 7) * Math.PI * 2 + 0.4;
-          return <ellipse key={i} cx={50 + Math.cos(a) * 30} cy={50 + Math.sin(a) * 30} rx="9" ry="3.2" transform={`rotate(${(a * 180) / Math.PI} ${50 + Math.cos(a) * 30} ${50 + Math.sin(a) * 30})`} fill={light} opacity=".55" />;
-        })}
-      </svg>
+    <div className="pointer-events-none absolute" style={{ left: `${x}%`, top: `${y}%`, width: size, height: size, zIndex: 4, animation: `trip-bloom ${big ? 900 : 700}ms cubic-bezier(.2,.7,.3,1) forwards`, willChange: 'transform, opacity' }} aria-hidden data-testid="trip-bloom">
+      <img src={bloomPic(colour, light)} alt="" className="h-full w-full" draggable={false} />
     </div>
   );
 }
@@ -1097,12 +1329,11 @@ function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false, d
   const colour = cfg.colour(w);
   const rider = cfg.iconRider?.(w) ?? null;
   const chibi = dome && grade && cfg.dome ? cfg.dome.chibi(w) : null;
-  // the trail points back up toward the vanishing point: straight up for the centre lane, leaning in for the sides
-  const tilt = -laneX(lane) * 70;
+  // round 3: the trail streams back toward the road's end it came from (--trail, set each frame with its place)
   return (
     <div className="relative" style={{ animation: less ? undefined : 'trip-bob 2.4s ease-in-out infinite' }}>
       {!less && (
-        <img src={trailPic(rim, cfg.ink.trail)} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-1/2 top-[40%] h-[120%] w-[46%]" style={{ transform: `translate(-50%, -100%) rotate(${tilt}deg)`, transformOrigin: '50% 100%', opacity: near ? 0.95 : 0.7 }} />
+        <img src={trailPic(rim, cfg.ink.trail)} alt="" aria-hidden draggable={false} className="pointer-events-none absolute left-1/2 top-[40%] h-[120%] w-[46%]" style={{ transform: 'translate(-50%, -100%) rotate(var(--trail, 0deg))', transformOrigin: '50% 100%', opacity: near ? 0.95 : 0.7 }} />
       )}
       <div className="pointer-events-none absolute inset-[4%] rounded-full" style={{ background: `radial-gradient(circle, ${glow}44, ${glow}18 40%, transparent 66%)` }} />
       {chibi && dome && grade ? (
@@ -1123,10 +1354,124 @@ function TripIcon({ w, lane, cfg, rim, glow, near, paid = false, less = false, d
   );
 }
 
-/** where the course's road meets the sky (fraction of the height: the clip fills the height, its frames painted so) */
-const COURSE_VANISH = TRIP_VANISH_Y;
-/** a clip's road end, on the average (the speed strokes and the light ahead start there) */
-const segVanish = (sg: TripCourseSeg | null | undefined) => (sg?.vy ? (sg.vy[0] + sg.vy[1]) / 2 : COURSE_VANISH);
+/** round 3: the top bar's bottom (the title, the back and sound buttons, the hangar's marks), px — the hologram stays below */
+const topBar = (h: number) => {
+  if (typeof document !== 'undefined') {
+    const el = document.querySelector('[data-testid="trip-slots"]');
+    const b = el?.getBoundingClientRect().bottom;
+    if (b) return b;
+  }
+  return 96 + Math.min(h * 0.032, 26) - 26;
+};
+
+const KIND_JA = (w: HomeWork) => (isFilmWork(w) ? '映像' : w.url && /\.(mp3|m4a|wav|ogg)(\?|$)/i.test(w.url) ? '音' : '作品');
+const lengthJa = (sec?: number | null) => (!sec || sec <= 0 ? null : sec < 60 ? `${Math.round(sec)}秒` : `${Math.floor(sec / 60)}分${Math.round(sec % 60) ? `${Math.round(sec % 60)}秒` : ''}`);
+
+/**
+ * the cut-in (round 3, client 2026-12-14): a manga cut-in painted in the app's ink — a dark brush band slashes in across
+ * the middle of the screen (bristle edges, gold brush lines along it, ink speed hatching behind), the work's picture in a
+ * painted frame, its title in big brush type, who made it, what it is and how long, its words; then 〔あとで見る〕
+ * 〔今すぐ見る〕. Ink only, no glow. A tap outside it goes back to the trip; left alone it closes by itself.
+ */
+function CutIn({ w, lane, cfg, wide, less, voiceBusy, harvest, onKeep, onWatch, onBack }: { w: HomeWork; lane: TripLane; cfg: TripPlanet; wide: boolean; less: boolean; voiceBusy: { current: boolean }; harvest: boolean; onKeep: () => void; onWatch: () => void; onBack: () => void }) {
+  const { ink } = cfg;
+  const [left, setLeft] = useState(1);
+  const [out, setOut] = useState(false);
+  const held = useRef(0);
+  const back = useCallback(() => {
+    setOut(true);
+    setTimeout(onBack, less ? 60 : 260);
+  }, [onBack, less]);
+  useEffect(() => {
+    const LIFE = 9000;
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now();
+      if (!voiceBusy.current) held.current += now - last;
+      last = now;
+      setLeft(Math.max(0, 1 - held.current / LIFE));
+      if (held.current >= LIFE) {
+        clearInterval(id);
+        back();
+      }
+    }, 100);
+    return () => clearInterval(id);
+  }, [voiceBusy, back]);
+  const meta = [TRIP_LANE_LABEL[lane], KIND_JA(w), lengthJa(w.seconds)].filter(Boolean).join('　·　');
+  const words = (w.title ? w.text : '').trim();
+  return (
+    <div
+      className="absolute inset-0 flex items-center justify-center"
+      style={{ zIndex: 12, background: `linear-gradient(180deg, ${ink.paper}66, ${ink.paper}a6 50%, ${ink.paper}66)`, animation: less ? undefined : out ? 'trip-cut-fade 260ms ease-in forwards' : 'trip-cut-dim 220ms ease-out' }}
+      onPointerDown={(e) => e.stopPropagation()}
+      onPointerMove={(e) => e.stopPropagation()}
+      onPointerUp={(e) => {
+        e.stopPropagation();
+        if (e.target === e.currentTarget) back();
+      }}
+      data-testid="trip-cutin"
+      data-work={w.id}
+    >
+      {/* manga focus lines (集中線) in ink: tapered wedges from the screen's edge toward the middle, stopping short of it */}
+      {!less && (
+        <svg className="pointer-events-none absolute inset-0 h-full w-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden style={{ animation: out ? undefined : 'trip-cut-hatch 420ms ease-out both' }}>
+          {Array.from({ length: 44 }, (_, i) => {
+            const a = (i / 44) * Math.PI * 2 + ((i * 7) % 5) * 0.012;
+            const far = 75;
+            const near = 34 + ((i * 13) % 9) + (i % 2) * 5;
+            const half = 0.012 + ((i * 11) % 4) * 0.004;
+            const p = (r: number, d: number) => `${(50 + Math.cos(a + d) * r).toFixed(2)},${(50 + Math.sin(a + d) * r * 1.15).toFixed(2)}`;
+            return <polygon key={i} points={`${p(far, -half)} ${p(far, half)} ${p(near, 0)}`} fill={i % 5 ? ink.deep : ink.trail} fillOpacity={i % 5 ? 0.62 : 0.4} />;
+          })}
+        </svg>
+      )}
+      <div
+        className="pointer-events-auto relative w-[min(94vw,640px)]"
+        style={{ animation: less ? undefined : out ? 'trip-cut-out 260ms cubic-bezier(.5,0,.8,.4) forwards' : 'trip-cut-in 380ms cubic-bezier(.18,.9,.25,1.08) both' }}
+        onPointerUp={(e) => e.stopPropagation()}
+      >
+        {/* the band: a fat ink stroke, tilted, bristle-edged, gold brush lines along it */}
+        <svg className="pointer-events-none absolute -inset-x-[8vw] inset-y-[-6%] h-[112%] w-[calc(100%+16vw)]" viewBox="0 0 200 100" preserveAspectRatio="none" aria-hidden style={{ filter: 'url(#trip-ink)', transform: 'rotate(-4deg)' }}>
+          <path d="M2 14 C40 6, 120 10, 198 4 L196 92 C130 98, 60 90, 4 96 Z" fill={ink.deep} fillOpacity="0.95" />
+          <path d="M4 12 C50 5, 130 9, 196 3" stroke={ink.frame} strokeWidth="1.6" fill="none" strokeLinecap="round" />
+          <path d="M6 94 C70 89, 140 97, 194 90" stroke={ink.frame} strokeWidth="1.1" fill="none" strokeLinecap="round" opacity=".8" />
+          <path d="M10 18 C60 12, 120 15, 190 9" stroke={ink.trail} strokeWidth=".5" fill="none" opacity=".5" />
+        </svg>
+        <div className={`relative flex gap-3 px-4 py-5 ${wide ? 'flex-row items-center' : 'flex-col'}`}>
+          <BrushFrame ink={ink.frame} deep={ink.paper} className={`shrink-0 overflow-hidden rounded-[6px] ${wide ? 'w-[46%]' : 'w-full'}`} style={{ transform: 'rotate(-2deg)', animation: less ? undefined : 'trip-cut-pic 460ms 90ms cubic-bezier(.2,.9,.3,1.1) both' }}>
+            <Preview w={w} />
+          </BrushFrame>
+          <div className="min-w-0 flex-1" style={{ animation: less ? undefined : 'trip-cut-text 420ms 150ms cubic-bezier(.2,.9,.3,1) both' }}>
+            <div className="text-[11.5px] tracking-[0.2em]" style={{ fontFamily: MAGIC_SERIF, color: ink.trail }} data-testid="trip-cutin-meta">
+              {meta}
+            </div>
+            <div className="mt-1 line-clamp-2 font-bold leading-[1.25]" style={{ fontFamily: MAGIC_SERIF, color: '#fff6e6', fontSize: wide ? 'clamp(24px,3.4vw,34px)' : 'clamp(21px,6.2vw,28px)', textShadow: `2px 2px 0 ${ink.paper}` }} data-testid="trip-cutin-title">
+              {w.title || w.text || '（タイトルなし）'}
+            </div>
+            <div className="mt-1.5 flex items-center gap-2 text-[13px]" style={{ color: '#f6e7cf' }}>
+              <span className="inline-block h-[2px] w-5 rounded-full" style={{ background: ink.frame }} aria-hidden />
+              <span className="truncate" data-testid="trip-cutin-maker">{w.author.name}</span>
+            </div>
+            {words && (
+              <p className="mt-2 line-clamp-3 text-[13px] leading-relaxed" style={{ color: 'rgba(255,240,220,.88)' }} data-testid="trip-cutin-words">
+                {words}
+              </p>
+            )}
+            <div className="mt-3.5 flex items-center gap-2.5">
+              <button type="button" onClick={onKeep} className="relative min-h-[46px] flex-[1.3] overflow-hidden rounded-full text-[15px] font-bold" style={{ background: `linear-gradient(180deg, ${ink.frame}, ${ink.trail})`, color: ink.deep }} data-testid="trip-cutin-keep">
+                <span className="absolute inset-y-0 left-0" style={{ width: `${(1 - left) * 100}%`, background: 'rgba(255,255,255,.28)' }} aria-hidden />
+                <span className="relative">{harvest ? 'あとで見る' : 'お気に入り'}</span>
+              </button>
+              <button type="button" onClick={onWatch} className="min-h-[46px] flex-1 rounded-full text-[14px]" style={{ color: '#fff3df', border: `1.5px solid ${ink.frame}`, background: `${ink.paper}aa` }} data-testid="trip-cutin-watch">
+                今すぐ見る
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 let grainPic: HTMLImageElement | null = null;
 const domeBaked = new Map<string, string>();
@@ -1138,20 +1483,28 @@ const domeBaked = new Map<string, string>();
  *    the scene's gold rim laid on as two tapered brush strokes, its glow baked behind (no CSS filters on a moving thing);
  * then it only moves by CSS transform (the sway is a keyframe on the compositor).
  */
-function DomeMufo({ dome, chibi, tint, grade, lane, near, alt }: { dome: MufoDome; chibi: string; tint: string | null; grade: LoopGrade; lane: TripLane; near: boolean; alt: string }) {
-  const key = `${chibi}|${tint}|${lane}|${grade.rim}|${grade.glow}`;
-  const [pic, setPic] = useState<string | null>(() => domeBaked.get(key) ?? null);
-  useEffect(() => {
-    const had = domeBaked.get(key);
-    if (had) return void setPic(had);
-    if (!grainPic && typeof Image !== 'undefined') {
-      grainPic = new Image();
-      grainPic.src = '/brush/canvas.webp';
-    }
-    let live = true;
+const DOME_DUSK: LoopGrade = { shade: '#8c6a58', shadeK: 0.18, rim: '#ffc46b', glow: '#ff9a6c', streak: '255,234,204' };
+const DOME_NIGHT: LoopGrade = { shade: '#2a2a5a', shadeK: 0.26, rim: '#b8f0ff', glow: '#8c7cff', streak: '190,230,255' };
+const domeKey = (chibi: string, tint: string | null, lane: TripLane, grade: LoopGrade) => `${chibi}|${tint}|${lane}|${grade.rim}|${grade.glow}`;
+const domeBaking = new Map<string, Promise<string | null>>();
+/**
+ * bake one painted ムーフォー (cached by member, lane and light). Round 3: this is heavy (a 3D draw, two read-backs, the
+ * paint-over) — it is done ahead, in the gap before the trio sets off (prebakeTrio), one craft per task, so a flight
+ * never starts with a stall.
+ */
+function bakeDome(dome: MufoDome, chibi: string, tint: string | null, lane: TripLane, grade: LoopGrade): Promise<string | null> {
+  const key = domeKey(chibi, tint, lane, grade);
+  const had = domeBaked.get(key);
+  if (had) return Promise.resolve(had);
+  const going = domeBaking.get(key);
+  if (going) return going;
+  if (!grainPic && typeof Image !== 'undefined') {
+    grainPic = new Image();
+    grainPic.src = '/brush/canvas.webp';
+  }
+  const job = new Promise<string | null>((done) => {
     let tries = 0;
     const bake = () => {
-      if (!live) return;
       // wait (a little) for the chibi's picture, so the seat is never baked empty
       if (!dome.ready(chibi) && tries++ < 40) return void setTimeout(bake, 75);
       // the craft alone (painted over), then the same pose with the chibi — the chibi's own pixels are laid back on
@@ -1159,19 +1512,33 @@ function DomeMufo({ dome, chibi, tint, grade, lane, near, alt }: { dome: MufoDom
       const pose = { yaw: -laneX(lane) * 1.6, pitch: 0.3, bank: laneX(lane) * 0.5, grade, tint, far: 0, t: 1.2, glass: false };
       const body = copyOf(dome.draw({ ...pose, chibi: null }));
       const whole = copyOf(dome.draw({ ...pose, chibi }));
-      // encoded off the main thread (toBlob), so a new trio never stalls a frame
+      // encoded off the main thread (toBlob)
       paintMufo(body, whole, grade).toBlob(
         (b) => {
-          if (!b) return;
+          domeBaking.delete(key);
+          if (!b) return done(null);
           const url = URL.createObjectURL(b);
           domeBaked.set(key, url);
-          if (live) setPic(url);
+          done(url);
         },
         'image/webp',
         0.92,
       );
     };
-    bake();
+    // its own task, after the current frame
+    setTimeout(bake, 0);
+  });
+  domeBaking.set(key, job);
+  return job;
+}
+function DomeMufo({ dome, chibi, tint, grade, lane, near, alt }: { dome: MufoDome; chibi: string; tint: string | null; grade: LoopGrade; lane: TripLane; near: boolean; alt: string }) {
+  const key = domeKey(chibi, tint, lane, grade);
+  const [pic, setPic] = useState<string | null>(() => domeBaked.get(key) ?? null);
+  useEffect(() => {
+    const had = domeBaked.get(key);
+    if (had) return void setPic(had);
+    let live = true;
+    void bakeDome(dome, chibi, tint, lane, grade).then((u) => live && u && setPic(u));
     return () => {
       live = false;
     };
@@ -1409,7 +1776,7 @@ function Preview({ w, full = false, holo = false }: { w: HomeWork; full?: boolea
  * near paint motes and speed lines rushing out of the vanishing point — moved each frame by the trip's speed (the feel of
  * speed lives here, not in the far loop); a few spans, no canvas, no React per frame
  */
-function Motes({ colour, trail, shift, speed }: { colour: string; trail: string; shift: number; speed: { current: number } }) {
+function Motes({ colour, trail, speed }: { colour: string; trail: string; speed: { current: number } }) {
   const motes = useMemo(
     () =>
       Array.from({ length: 22 }, (_, i) => {
@@ -1445,7 +1812,7 @@ function Motes({ colour, trail, shift, speed }: { colour: string; trail: string;
     return () => cancelAnimationFrame(raf);
   }, [motes, speed]);
   return (
-    <div className="pointer-events-none absolute left-1/2 top-[38%] transition-transform duration-700" style={{ transform: `translateX(${shift}px)`, zIndex: 2 }} aria-hidden data-testid="trip-motes">
+    <div className="pointer-events-none absolute" style={{ left: 'var(--vpx, 50%)', top: 'var(--vpy, 60%)', zIndex: 2 }} aria-hidden data-testid="trip-motes">
       {motes.map((m, i) => (
         <span
           key={i}
@@ -1465,8 +1832,9 @@ function Motes({ colour, trail, shift, speed }: { colour: string; trail: string;
  * back to back); a full hangar: 〔あとで〕 (out of the trip), else 〔もっと旅する〕
  */
 function Harvest({ kept, full, slotName, ink, glow, onDrop, onPlayAll, onMore, onLater, empty, iconOf, poster }: { kept: HomeWork[]; full: boolean; slotName: string; ink: TripPlanet['ink']; glow: string; onDrop: (w: HomeWork) => void; onPlayAll: (ws: HomeWork[]) => void; onMore: () => void; onLater?: () => void; empty: boolean; iconOf?: (w: HomeWork) => string; poster?: string }) {
-  const title = full ? `${slotName}がいっぱい` : empty && !kept.length ? '今日はここまで' : '今日の収穫';
-  const sub = full ? 'まとめて観ると、また旅に出られるよ' : empty && !kept.length ? 'また新しい作品が届いたら、旅に出よう' : 'タップで「いらない」にできるよ';
+  const none = !kept.length;
+  const title = full ? `${slotName}がいっぱい` : empty && none ? '今日はここまで' : none ? '広場に着いた' : '今日の収穫';
+  const sub = full ? 'まとめて観ると、また旅に出られるよ' : empty && none ? 'また新しい作品が届いたら、旅に出よう' : none ? 'もう一度飛べば、また新しい作品に出会えるよ' : 'タップで「いらない」にできるよ';
   return (
     <div className="absolute inset-0 flex flex-col items-center overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+32px)] pt-[calc(env(safe-area-inset-top)+80px)]" style={{ zIndex: 10, background: `radial-gradient(ellipse at 50% 18%, ${glow}40, ${ink.paper}e6 58%), ${poster ? `url(${poster}) center/cover` : ink.paper}` }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()} data-testid="trip-harvest" data-full={full ? '1' : '0'}>
       <div className="text-[clamp(22px,6vw,34px)] tracking-[0.24em]" style={{ fontFamily: MAGIC_SERIF, color: ink.frame, textShadow: `0 0 18px ${glow}` }} data-testid="trip-harvest-title">
@@ -1500,7 +1868,7 @@ function Harvest({ kept, full, slotName, ink, glow, onDrop, onPlayAll, onMore, o
           )
         ) : (
           <button type="button" onClick={onMore} className="min-h-[46px] rounded-full text-[14px] text-white/85" style={{ border: `1px solid ${ink.frame}66` }} data-testid="trip-more">
-            もっと旅する
+            {none ? 'もう一度旅する' : 'もっと旅する'}
           </button>
         )}
       </div>
