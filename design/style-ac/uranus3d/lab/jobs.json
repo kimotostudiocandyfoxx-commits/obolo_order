@@ -21,6 +21,13 @@
     "apps/web/public/ac/stage/clean/uranus.webp"
    ],
    "prompt": "Edit this exact painting. Keep everything exactly as it is, the same painting style, brushwork and light, including the shop with the striped awning, the dome, the stairs, the stone floor, the distant islands and the sky. Remove only these near things: the lamp post and the stone pillar with lavender and flowers at the left edge, the stone wall with flowers at the right edge, the tree branches and leaves at the top left, and the big hot-air balloon at the upper left. Paint what would be behind them: the garden and grass, the distant floating islands and waterfalls, the clouds and the sky, matching the surroundings seamlessly. No text."
+  },
+  {
+   "id": "plate-midnoshop",
+   "refs": [
+    "design/style-ac/uranus3d/lab/out/plate-mid.png"
+   ],
+   "prompt": "Edit this exact painting. Keep everything exactly as it is, the same painting style, brushwork, palette and warm light: the stone floor and stairs path, the garden, grass and flowers, the distant floating islands, waterfalls and the sky. Remove only the round shop building with the striped pink awning, its dome, its small tower with the teal dome, its hanging sign and the goods in front of it. Where it was, continue what is behind it: the garden with flowering shrubs low in front, and behind them the far floating islands, waterfalls, soft clouds and golden haze, seamlessly. No buildings in that place, no people, no text."
   }
  ],
  "paint": [
