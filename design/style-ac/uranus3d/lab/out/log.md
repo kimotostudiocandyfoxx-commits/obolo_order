@@ -15,3 +15,5 @@
 - 3D islandA: ok, $0.225 (about ¥35), 83 s
 - 3D islandB: ok, $0.225 (about ¥35), 81 s
 - run total: about ¥189
+- plate-midnoshop: ok 1024x1536, $0.048 (about ¥7), 98 s
+- run total: about ¥7
