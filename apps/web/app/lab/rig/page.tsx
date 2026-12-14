@@ -9,6 +9,10 @@
  *   ?face=p1|p2|none              a synthetic person's face in the face window
  *   ?bg=0                         no backdrop
  *   ?head=1.15                    the head scaled in code (a bigger, cuter head at no cost)
+ *   ?ears=fox|cat|rabbit|bear     animal ears on the hood (front view; their own bones twitch now and then)
+ *   ?mark=star|moon               a small painted emblem on the hood (a "this is a character" marker, no ears)
+ *   ?body=0.95,1.08               the body scaled in code about the feet (slimmer / longer), the head kept at ?head
+ *   ?face=p1-s2                   the likeness lab's faces: person p1|p2|p8, style s1 close … s4 full character
  */
 import { useEffect, useRef, useState } from 'react';
 import { loadBrushAtlas } from '@/lib/brush/atlas';
@@ -46,6 +50,9 @@ function Lab({ q }: { q: URLSearchParams }) {
   const face = q.get('face') || 'p1';
   const bg = q.get('bg') !== '0';
   const head = Number(q.get('head')) || 1;
+  // ?body=0.95,1.08 — a slimmer / longer body in code (the proportion lab's body C)
+  const body = (q.get('body') || '1,1').split(',').map(Number).slice(0, 2) as [number, number];
+  const ears = q.get('ears') || q.get('mark') || '';
   const base = `/rig/${char}`;
   const ref = useRef<HTMLCanvasElement>(null);
   const [def, setDef] = useState<RigDef | null>(null);
@@ -58,9 +65,19 @@ function Lab({ q }: { q: URLSearchParams }) {
   useEffect(() => {
     fetch(`${base}/rig.json`)
       .then((r) => r.json())
-      .then(setDef)
+      .then(async (d: RigDef) => {
+        // ears / emblem: extra bones and parts merged into a view (public/rig/<char>/ears/<id>.json)
+        if (ears) {
+          const add = await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+          for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
+            const v = d.views[vid];
+            if (v) d.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
+          }
+        }
+        setDef(d);
+      })
       .catch((e) => setErr(String(e)));
-  }, [base]);
+  }, [base, ears]);
 
   // a view turn: remember the old view; the renderer wipes it away
   const turn = (v: string) => {
@@ -130,7 +147,7 @@ function Lab({ q }: { q: URLSearchParams }) {
         const figs: Figure[] = [];
         if (n === 1) {
           const fh = Math.min(h * 0.72, w * 1.25);
-          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1, head });
+          figs.push({ view: s.view, clip: s.clip, x: w / 2, y: h * 0.88, height: fh, ink: true, from: s.from, seed: 1, head, body });
         } else {
           const cols = Math.ceil(Math.sqrt(n * (w / h)));
           const rows = Math.ceil(n / cols);
@@ -138,7 +155,7 @@ function Lab({ q }: { q: URLSearchParams }) {
           for (let i = 0; i < n; i++) {
             const c = i % cols;
             const rr = Math.floor(i / cols);
-            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true, head });
+            figs.push({ view: 'front', clip: clips[i % clips.length], x: ((c + 0.5) / cols) * w, y: ((rr + 0.95) / rows) * h, height: (h / rows) * 0.88, seed: i * 3 + 1, ink: true, head, body });
           }
         }
         r.render(figs, s.t, dpr);
@@ -154,7 +171,7 @@ function Lab({ q }: { q: URLSearchParams }) {
       clearInterval(iv);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [def, base, n, face, head]);
+  }, [def, base, n, face, head, body[0], body[1]]);
 
   const views = def ? Object.keys(def.views).filter((v) => ['front', 'q3', 'side', 'back', 'sit', 'point'].includes(v)) : [];
   return (

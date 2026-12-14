@@ -101,6 +101,15 @@ export function frameAt(clip: Clip, t: number, o: { seed?: number; level?: numbe
     default:
       break;
   }
+  // animal ears on the hood (the likeness lab, client 2026-12-14): a soft sway with the head, and now and then one quick
+  // twitch (seeded, each ear on its own beat) — figures without ear bones simply ignore these
+  const twitch = (k: number) => {
+    const p = 4.3 + (seed % 5) * 0.4 + k * 1.1;
+    const u = (t + seed * 0.9 + k * 1.7) % p;
+    return u < 0.22 ? Math.sin((u / 0.22) * Math.PI) : 0;
+  };
+  pose.ear_l = { rot: 0.035 * Math.sin((t + seed) * 1.3) + 0.16 * twitch(0) };
+  pose.ear_r = { rot: -0.035 * Math.sin((t + seed) * 1.3 + 0.5) - 0.16 * twitch(1) };
   if (o.flip) f.wind = -f.wind;
   return f;
 }

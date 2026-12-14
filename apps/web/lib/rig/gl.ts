@@ -85,6 +85,9 @@ export interface Figure {
   ink?: boolean;
   /** head size in code (1 = as painted): a cuter, bigger head for free */
   head?: number;
+  /** body proportion in code (likeness lab): the whole figure scaled about the feet, the head kept at `head` —
+   *  [sx, sy] e.g. [0.95, 1.08] = a slimmer, longer body (more heads tall) */
+  body?: [number, number];
 }
 
 export interface InkSprite {
@@ -227,9 +230,16 @@ export class RigRenderer {
   private drawView(gv: GView, f: Figure, t: number, dpr: number, alpha: number) {
     const gl = this.gl;
     const fr = frameAt(f.clip, t, { seed: f.seed, level: f.level, side: f.side });
-    if (f.head && f.head !== 1) {
+    const [bx, by] = f.body ?? [1, 1];
+    if (bx !== 1 || by !== 1) {
+      const r = fr.pose.root ?? {};
+      fr.pose.root = { ...r, sx: (r.sx ?? 1) * bx, sy: (r.sy ?? 1) * by };
+    }
+    const hs = f.head ?? 1;
+    if (hs !== 1 || bx !== 1 || by !== 1) {
       const h = fr.pose.head ?? {};
-      fr.pose.head = { ...h, sx: (h.sx ?? 1) * f.head, sy: (h.sy ?? 1) * f.head };
+      // the head undoes the body's stretch, so its own size is exactly `head`
+      fr.pose.head = { ...h, sx: ((h.sx ?? 1) * hs) / bx, sy: ((h.sy ?? 1) * hs) / by };
     }
     const world = solve(gv.view.bones, fr.pose);
     const place = this.place(gv.view, f, dpr);
