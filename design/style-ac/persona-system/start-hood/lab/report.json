@@ -1,0 +1,59 @@
+{
+ "p1-teen-girl": {
+  "head": {
+   "yen": 10.7,
+   "s": 58
+  },
+  "stand": {
+   "made": true,
+   "yen": 8.9,
+   "s": 51
+  },
+  "fly": {
+   "made": true,
+   "yen": 17.9,
+   "s": 99
+  },
+  "total": 37.5,
+  "s": 211
+ },
+ "p2-teen-boy": {
+  "head": {
+   "yen": 10.7,
+   "s": 48
+  },
+  "stand": {
+   "made": true,
+   "yen": 9,
+   "s": 55
+  },
+  "fly": {
+   "made": true,
+   "yen": 8.9,
+   "s": 46
+  },
+  "total": 28.6,
+  "s": 152
+ },
+ "p6-man-50s": {
+  "head": {
+   "yen": 10.7,
+   "s": 51
+  },
+  "stand": {
+   "made": true,
+   "yen": 9,
+   "s": 55
+  },
+  "fly": {
+   "made": true,
+   "yen": 17.9,
+   "s": 120
+  },
+  "total": 37.6,
+  "s": 228
+ },
+ "yen": 103.7,
+ "usd": 0.67,
+ "yenPerUsd": 155
+}
