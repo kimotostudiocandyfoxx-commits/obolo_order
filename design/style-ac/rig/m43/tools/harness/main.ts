@@ -36,6 +36,8 @@ declare global { interface Window { __rig?: unknown; __cmd?: (c: { clip?: Clip; 
   if (face !== 'none') {
     at = await fetch(`${base}/faces/${face}.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined);
     faces = Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` }));
+    // hood down: the member's own head and hair replace the head part on every side (the back too)
+    faces = [...faces, ...Object.values(def.views).map((v) => ({ view: v.id, part: 'hood', src: `${base}/faces/${face}-${v.id}-hood.webp` }))];
     const ok = await Promise.all(faces.map((f) => fetch(f.src, { method: 'HEAD' }).then((x) => x.ok)));
     faces = faces.filter((_, i) => ok[i]);
   }

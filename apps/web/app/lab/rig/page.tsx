@@ -141,7 +141,11 @@ function Lab({ q }: { q: URLSearchParams }) {
     let dead = false;
     (async () => {
       // the member's face pictures that exist (a view without one keeps the painted face)
-      const wanted = face === 'none' ? [] : Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` }));
+      const wanted = face === 'none' ? [] : [
+        ...Object.values(def.views).filter((v) => v.face).map((v) => ({ view: v.id, part: 'face', src: `${base}/faces/${face}-${v.id}.webp` })),
+        // member-43d (hood down): the member's own head and hair on every side
+        ...Object.values(def.views).map((v) => ({ view: v.id, part: 'hood', src: `${base}/faces/${face}-${v.id}-hood.webp` })),
+      ];
       const ok = await Promise.all(wanted.map((f) => fetch(f.src, { method: 'HEAD' }).then((x) => x.ok).catch(() => false)));
       let faces = wanted.filter((_, i) => ok[i]);
       const sw = swap ? await fetch(`${base}/swaps/${swap}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null) : null;

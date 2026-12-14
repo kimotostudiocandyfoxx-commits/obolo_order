@@ -263,7 +263,7 @@ def paste_down(pid):
         base = rgba(ROOT / 'apps/web/public/rig/member-43d' / hp['src'])
         cellp = art[pl['oy']:pl['oy'] + pl['h'], pl['ox']:pl['ox'] + pl['w']].copy()
         mk = mask[pl['oy']:pl['oy'] + pl['h'], pl['ox']:pl['ox'] + pl['w']]
-        bg = np.abs(cellp[..., :3].astype(int) - [214, 206, 196]).sum(2) < 30
+        bg = np.abs(cellp[..., :3].astype(int) - [214, 206, 196]).sum(2) < 70
         alpha = np.where(mk > 0, np.where(bg, 0, cellp[..., 3]), cv2.resize(base, (pl['w'], pl['h']))[..., 3])
         cellp[..., 3] = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), 0.8).astype(np.uint8)
         # outside the mask the base head stays exactly
@@ -271,7 +271,20 @@ def paste_down(pid):
         keep = mk == 0
         cellp[keep] = b2[keep]
         full = cv2.resize(cellp, (base.shape[1], base.shape[0]), interpolation=cv2.INTER_CUBIC)
+        # no half-transparent grey: alpha is either the painting or nothing (a soft 1 px edge)
+        al = full[..., 3].astype(np.float32)
+        full[..., 3] = np.where(al > 140, 255, 0).astype(np.uint8)
+        full[..., 3] = cv2.GaussianBlur(full[..., 3], (0, 0), 0.7)
         cv2.imwrite(str(out / f'{pid}-{vid}-hood.webp'), cv2.cvtColor(full, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
+        # the face window part shows the same painted face (else the shared body's face would sit on top of it)
+        fp = next((p for p in v['parts'] if p['id'] == 'face'), None)
+        if fp:
+            fx, fy = fp['x'] - hp['x'], fp['y'] - hp['y']
+            fw_ = rgba(ROOT / 'apps/web/public/rig/member-43d' / fp['src'])
+            crop = full[max(0, fy):fy + fw_.shape[0], max(0, fx):fx + fw_.shape[1]].copy()
+            if crop.shape[:2] == fw_.shape[:2]:
+                crop[..., 3] = np.minimum(crop[..., 3], fw_[..., 3])
+                cv2.imwrite(str(out / f'{pid}-{vid}.webp'), cv2.cvtColor(crop, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
     print('down', pid)
 
 
