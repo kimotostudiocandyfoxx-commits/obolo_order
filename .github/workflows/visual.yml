@@ -64,11 +64,15 @@ jobs:
       - name: Before / after page
         if: steps.screens.outcome == 'failure' && inputs.update != true
         run: node apps/web/scripts/visual-report.mjs --results apps/web/e2e/.results --out design/visual/report
-      - name: Behaviour (Mars trip on phones and iPads, the Day 2 start look)
+      - name: Behaviour (every e2e/*.spec.ts but the pictures and the playthrough — a new spec runs here by itself)
         id: behave
         continue-on-error: true
         working-directory: apps/web
-        run: pnpm exec playwright test --trace off e2e/mars-trip.spec.ts e2e/start-look.spec.ts
+        run: |
+          SPECS=$(ls e2e/*.spec.ts | grep -v -E '/(visual|playthrough)\.spec\.ts$')
+          echo "$SPECS"
+          [ -n "$SPECS" ] || exit 0
+          pnpm exec playwright test --trace off $SPECS
       - name: Playthrough (the story's days, demo)
         id: play
         continue-on-error: true
@@ -103,7 +107,7 @@ jobs:
       - name: Result
         run: |
           echo "screens: ${{ steps.screens.outcome }}  behaviour: ${{ steps.behave.outcome }}  playthrough: ${{ steps.play.outcome }}"
-          if [ "${{ steps.behave.outcome }}" != "success" ]; then echo "::error::A behaviour test failed (Mars trip or the start look) — see the Behaviour step"; fi
+          if [ "${{ steps.behave.outcome }}" != "success" ]; then echo "::error::A behaviour test failed — see the Behaviour step"; fi
           if [ "${{ steps.screens.outcome }}" != "success" ]; then echo "::error::Screens changed or failed — see design/visual/report/index.html on the branch"; exit 1; fi
           [ "${{ steps.behave.outcome }}" = "success" ] || exit 1
           # the screen playthrough is new: it warns until it has passed reliably for a while (then make this an error)
