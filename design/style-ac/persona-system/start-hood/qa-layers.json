@@ -82,5 +82,89 @@
   "outsideDiff": 0.74,
   "pass": true,
   "itemShare": 0.594
+ },
+ "fly-kitsune": {
+  "maskShare": 0.272,
+  "outsideDiff": 0.34,
+  "pass": true,
+  "itemShare": 0.411
+ },
+ "fly-oni": {
+  "maskShare": 0.263,
+  "outsideDiff": 0.32,
+  "pass": true,
+  "itemShare": 0.541
+ },
+ "fly-venice": {
+  "maskShare": 0.158,
+  "outsideDiff": 0.96,
+  "pass": true,
+  "itemShare": 0.468
+ },
+ "fly-greek": {
+  "maskShare": 0.244,
+  "outsideDiff": 0.72,
+  "pass": true,
+  "itemShare": 0.423
+ },
+ "fly-opera": {
+  "maskShare": 0.218,
+  "outsideDiff": 0.28,
+  "pass": true,
+  "itemShare": 0.379
+ },
+ "fly-hahoe": {
+  "maskShare": 0.289,
+  "outsideDiff": 0.44,
+  "pass": true,
+  "itemShare": 0.518
+ },
+ "fly-lucha": {
+  "maskShare": 0.265,
+  "outsideDiff": 0.57,
+  "pass": true,
+  "itemShare": 0.52
+ },
+ "fly-topeng": {
+  "maskShare": 0.201,
+  "outsideDiff": 0.46,
+  "pass": true,
+  "itemShare": 0.371
+ },
+ "fly-kente": {
+  "maskShare": 0.265,
+  "outsideDiff": 0.62,
+  "pass": true,
+  "itemShare": 0.49
+ },
+ "fly-fasnacht": {
+  "maskShare": 0.268,
+  "outsideDiff": 0.35,
+  "pass": true,
+  "itemShare": 0.473
+ },
+ "fly-visor": {
+  "maskShare": 0.184,
+  "outsideDiff": 0.26,
+  "pass": true,
+  "itemShare": 0.321
+ },
+ "fly-shades": {
+  "maskShare": 0.082,
+  "outsideDiff": 0.53,
+  "pass": false,
+  "itemShare": 0.337
+ },
+ "fly-cloth": {
+  "maskShare": 0.12,
+  "outsideDiff": 0.25,
+  "pass": true,
+  "itemShare": 0.259
+ },
+ "fly-shades-cloth": {
+  "maskShare": 0.249,
+  "outsideDiff": 0.29,
+  "pass": true,
+  "itemShare": 0.492
  }
 }
