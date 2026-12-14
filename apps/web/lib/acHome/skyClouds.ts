@@ -1,104 +1,218 @@
 /**
- * Client 2026-12-13 (空の雲が本当に流れるように): each planet's painted clouds as their own drifting layers over a clean
- * sky plate (public/ac/sky/<planet>/) — the places (fractions of the painting's height) and speeds (painting widths a
+ * Client 2026-12-14 (雲が少しずつ動く): each planet's painted clouds as their own drifting sprites (Venus: one seamless band) over a
+ * sky plate (public/ac/sky/<planet>/) — place and size (fractions of the painting), depth d, wrap period and speed (painting widths a
  * second). Written by scripts/home-sky/build.py; do not edit by hand.
  */
-export type AcSkyClouds = { plate: { y: number; h: number }; feather: number; layers: { k: number; y: number; h: number; speed: number }[] };
+export type AcCloud = { i: number; d: number; x: number; y: number; w: number; h: number; period: number; speed: number };
+export type AcSkyBand = { x: number; y: number; w: number; h: number; period: number; speed: number; side: number };
+export type AcSkyClouds = { plate: { y: number; h: number }; clouds: AcCloud[]; band?: AcSkyBand };
 
 export const SKY_CLOUDS: Partial<Record<string, AcSkyClouds>> = {
   "saturn": {
     "plate": {
       "y": 0.0,
-      "h": 0.404296875
+      "h": 0.41146
     },
-    "feather": 0.14,
-    "layers": [
+    "clouds": [
       {
-        "k": 0,
-        "y": 0.2571614583333333,
-        "h": 0.14778645833333334,
-        "speed": 0.003125
+        "i": 0,
+        "d": 0,
+        "x": 0.80176,
+        "y": 0.25,
+        "w": 0.16113,
+        "h": 0.06641,
+        "period": 1.2534,
+        "speed": 0.00234375
       },
       {
-        "k": 1,
-        "y": 0.10416666666666667,
-        "h": 0.21354166666666666,
-        "speed": 0.0048828125
+        "i": 1,
+        "d": 0,
+        "x": 0.56543,
+        "y": 0.25391,
+        "w": 0.2334,
+        "h": 0.16471,
+        "period": 1.2534,
+        "speed": 0.00234375
       },
       {
-        "k": 2,
+        "i": 2,
+        "d": 0,
+        "x": 0.46973,
+        "y": 0.26172,
+        "w": 0.09668,
+        "h": 0.06576,
+        "period": 1.2534,
+        "speed": 0.00234375
+      },
+      {
+        "i": 3,
+        "d": 0,
+        "x": 0.39258,
+        "y": 0.30729,
+        "w": 0.08203,
+        "h": 0.06706,
+        "period": 1.2534,
+        "speed": 0.00234375
+      },
+      {
+        "i": 4,
+        "d": 1,
+        "x": 0.46875,
+        "y": 0.13477,
+        "w": 0.36328,
+        "h": 0.19531,
+        "period": 1.3833,
+        "speed": 0.003515625
+      },
+      {
+        "i": 5,
+        "d": 1,
+        "x": 0.78906,
+        "y": 0.13932,
+        "w": 0.20312,
+        "h": 0.10742,
+        "period": 1.3833,
+        "speed": 0.003515625
+      },
+      {
+        "i": 6,
+        "d": 2,
+        "x": 0.76465,
         "y": 0.0,
-        "h": 0.14388020833333334,
-        "speed": 0.00732421875
+        "w": 0.23535,
+        "h": 0.16927,
+        "period": 1.2554,
+        "speed": 0.0052734375
       }
     ]
   },
   "jupiter": {
     "plate": {
       "y": 0.0,
-      "h": 0.2591145833333333
+      "h": 0.25911
     },
-    "feather": 0.14,
-    "layers": [
+    "clouds": [
       {
-        "k": 0,
-        "y": 0.115234375,
-        "h": 0.14453125,
-        "speed": 0.003125
+        "i": 0,
+        "d": 0,
+        "x": 0.52832,
+        "y": 0.21354,
+        "w": 0.12988,
+        "h": 0.05534,
+        "period": 1.1499,
+        "speed": 0.00234375
       },
       {
-        "k": 1,
-        "y": 0.0,
-        "h": 0.19466145833333334,
-        "speed": 0.0048828125
+        "i": 1,
+        "d": 1,
+        "x": 0.44629,
+        "y": 0.14388,
+        "w": 0.2207,
+        "h": 0.11654,
+        "period": 1.2407,
+        "speed": 0.003515625
+      },
+      {
+        "i": 2,
+        "d": 2,
+        "x": 0.41504,
+        "y": 0.13151,
+        "w": 0.10352,
+        "h": 0.05273,
+        "period": 1.1235,
+        "speed": 0.0052734375
       }
     ]
   },
   "venus": {
     "plate": {
       "y": 0.0,
-      "h": 0.5279947916666666
+      "h": 0.52799
     },
-    "feather": 0.14,
-    "layers": [
-      {
-        "k": 0,
-        "y": 0.51171875,
-        "h": 0.016927083333333332,
-        "speed": 0.003125
-      },
-      {
-        "k": 2,
-        "y": 0.0,
-        "h": 0.19466145833333334,
-        "speed": 0.00732421875
-      }
-    ]
+    "clouds": [],
+    "band": {
+      "x": 0.27,
+      "y": 0.0,
+      "w": 0.59961,
+      "h": 0.21484,
+      "period": 0.46777,
+      "speed": 0.00234375,
+      "side": 0.06
+    }
   },
   "uranus": {
     "plate": {
       "y": 0.0,
-      "h": 0.4772135416666667
+      "h": 0.47721
     },
-    "feather": 0.14,
-    "layers": [
+    "clouds": [
       {
-        "k": 0,
-        "y": 0.2688802083333333,
-        "h": 0.20833333333333334,
-        "speed": 0.003125
+        "i": 0,
+        "d": 0,
+        "x": 0.42285,
+        "y": 0.30599,
+        "w": 0.27344,
+        "h": 0.15755,
+        "period": 1.2934,
+        "speed": 0.00234375
       },
       {
-        "k": 1,
-        "y": 0.150390625,
-        "h": 0.17252604166666666,
-        "speed": 0.0048828125
-      },
-      {
-        "k": 2,
+        "i": 1,
+        "d": 2,
+        "x": 0.20312,
         "y": 0.0,
-        "h": 0.162109375,
-        "speed": 0.00732421875
+        "w": 0.32324,
+        "h": 0.13346,
+        "period": 1.3432,
+        "speed": 0.0052734375
+      }
+    ]
+  },
+  "pluto": {
+    "plate": {
+      "y": 0.0,
+      "h": 0.30208
+    },
+    "clouds": [
+      {
+        "i": 0,
+        "d": 0,
+        "x": 0.84766,
+        "y": 0.16862,
+        "w": 0.15234,
+        "h": 0.14388,
+        "period": 1.1723,
+        "speed": 0.00234375
+      },
+      {
+        "i": 1,
+        "d": 1,
+        "x": 0.58105,
+        "y": 0.0957,
+        "w": 0.15527,
+        "h": 0.07747,
+        "period": 1.1753,
+        "speed": 0.003515625
+      },
+      {
+        "i": 2,
+        "d": 2,
+        "x": 0.55371,
+        "y": 0.0,
+        "w": 0.28125,
+        "h": 0.11719,
+        "period": 1.3013,
+        "speed": 0.0052734375
+      },
+      {
+        "i": 3,
+        "d": 2,
+        "x": 0.36914,
+        "y": 0.02018,
+        "w": 0.15625,
+        "h": 0.10221,
+        "period": 1.3013,
+        "speed": 0.0052734375
       }
     ]
   }
