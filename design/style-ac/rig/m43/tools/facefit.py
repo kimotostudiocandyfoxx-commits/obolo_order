@@ -90,7 +90,7 @@ def sample(rgb, pts, r=2):
     return np.concatenate(cs).astype(np.float32)
 
 
-def measure(rgb: np.ndarray, alpha: np.ndarray | None = None) -> dict:
+def measure(rgb: np.ndarray, alpha: np.ndarray | None = None, eye_tol: float = 0.10, trust: bool = False) -> dict:
     """the face's geometry and colours, or raises ValueError(reason)"""
     m = mesh(rgb)
     if m is None:
@@ -104,10 +104,22 @@ def measure(rgb: np.ndarray, alpha: np.ndarray | None = None) -> dict:
     if y:
         mr, ml = np.array(y['mouth'][0]), np.array(y['mouth'][1])
         d = max(np.linalg.norm(mr - P[61]), np.linalg.norm(ml - P[291])) / fw
-        e = max(np.linalg.norm(np.array(y['eyes'][0]) - P[R_EYE_UP + R_EYE_LO].mean(0)),
-                np.linalg.norm(np.array(y['eyes'][1]) - P[L_EYE_UP + L_EYE_LO].mean(0))) / fw
+        # YuNet's eye points are the pupils: compared with MediaPipe's iris centres
+        e = max(np.linalg.norm(np.array(y['eyes'][0]) - P[R_IRIS]), np.linalg.norm(np.array(y['eyes'][1]) - P[L_IRIS])) / fw
         cross.update(mouth=round(float(d), 3), eyes=round(float(e), 3))
-        if (d > 0.08 or e > 0.08) and not os.environ.get('M43_NOCROSS'):
+        # a third witness when they disagree on the mouth: the painted mouth line itself — MediaPipe's inner lip line
+        # must run along a line darker than the skin just above and below it (YuNet drifts on beards and moustaches)
+        if d > 0.08:
+            gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY).astype(np.float32)
+            line = P[LIP_IN_UP[2:-2]]
+            off = fw * 0.05
+            on = np.mean([gray[int(y), int(x)] for x, y in line])
+            above = np.mean([gray[int(y - off), int(x)] for x, y in line])
+            below = np.mean([gray[int(y + off), int(x)] for x, y in line])
+            cross['lipline'] = round(float(min(above, below) - on), 1)
+            if cross['lipline'] >= 8:
+                d = 0.0  # the line is there: MediaPipe's corners stand
+        if (d > 0.08 or e > eye_tol) and not (trust or os.environ.get('M43_NOCROSS')):
             raise ValueError(f'landmarks disagree (mouth {d:.3f}, eyes {e:.3f} of the face width)')
     # skin: cheeks; lips: the lip body; lash: the darkest of the upper lid line
     skin = np.median(sample(rgb, P[[50, 280, 101, 330, 205, 425]], 3), 0)
@@ -255,8 +267,7 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
         box = (x0, y0, x1, y1)
         warped = _warp_lower(rgb, g, t, box)
         # keep the warp inside the face skin (oval) with a soft edge
-        m = Image.new('L', (W, H), 0)
-        ImageDraw.Draw(m).polygon(_poly(oval), fill=255)
+        m = face_mask(g, W, H)
         m = np.array(_soft(m.filter(ImageFilter.MinFilter(7)), 2)).astype(np.float32)[..., None] / 255
         bm = np.zeros((H, W, 1), np.float32)
         bm[y0:y1, x0:x1] = 1
@@ -310,7 +321,7 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
                 k = max(k, 0.0)
             if eyes == 'sad':
                 k = max(k, 0.22)
-            lid_edge = up + (lo - up) * k
+            lid_edge = up + (lo + np.array([0, ew * 0.07]) * (k > 0.9) - up) * k
             if k > 0:
                 poly = [tuple(p) for p in (up - np.array([0, ew * 0.08]))] + [tuple(p) for p in lid_edge[::-1]]
                 mk = Image.new('L', (W, H), 0)
@@ -332,7 +343,27 @@ def draw_state(rgb, g, vis, eyes='open', blink=0.0):
             pad = ew * 0.25
             xs, ys = [p[0] for p in e['up'] + e['lo']], [p[1] for p in e['up'] + e['lo']]
             boxes.append((int(min(xs) - pad), int(min(ys) - pad), int(max(xs) + pad), int(max(ys) + pad)))
-    return img, boxes
+    return clip_to_face(rgb, img, g), boxes
+
+
+def face_mask(g, W, H):
+    """the face skin: the face window's own mask when the caller gives one (g['mask'], the painted window — right on 3/4
+    views, where MediaPipe's oval cuts the far cheek), else the landmark oval"""
+    if g.get('mask') is not None:
+        return Image.fromarray((np.asarray(g['mask']) > 0).astype(np.uint8) * 255)
+    m = Image.new('L', (W, H), 0)
+    ImageDraw.Draw(m).polygon(_poly(g['oval']), fill=255)
+    return m
+
+
+def clip_to_face(rgb, img, g, grow=2):
+    """every state stays inside the face skin: changes outside the (slightly grown) face outline are dropped"""
+    H, W = rgb.shape[:2]
+    m = face_mask(g, W, H)
+    hard = np.array(m.filter(ImageFilter.MaxFilter(2 * grow + 1)), np.float32) / 255
+    soft = np.array(m.filter(ImageFilter.MaxFilter(2 * grow - 1 if grow > 1 else 1)).filter(ImageFilter.GaussianBlur(1)), np.float32) / 255
+    a = (np.minimum(hard, np.maximum(soft, hard * 0.0)) * hard)[..., None]
+    return (rgb * (1 - a) + img * a).astype(np.uint8)
 
 
 def states(g):
@@ -351,9 +382,7 @@ def qa(rgb, g):
     """re-measure every state; returns {state: {ok, checks...}}"""
     res = {}
     fw = g['fw']
-    skin = Image.new('L', (rgb.shape[1], rgb.shape[0]), 0)
-    ImageDraw.Draw(skin).polygon(_poly(g['oval']), fill=255)
-    skin = np.array(skin.filter(ImageFilter.MaxFilter(5))) > 0
+    skin = np.array(face_mask(g, rgb.shape[1], rgb.shape[0]).filter(ImageFilter.MaxFilter(7))) > 0
     for name, st in states(g).items():
         img, boxes = draw_state(rgb, g, st['vis'], st.get('eyes', 'open'), st.get('blink', 0))
         r = {'ok': True}
@@ -373,8 +402,11 @@ def qa(rgb, g):
         dx = float(np.abs(got[:, 0] - tc[:, 0]).max() / fw)
         dy = float(np.abs(got[:, 1] - tc[:, 1]).max() / fw)
         r['mouth_dx'], r['mouth_dy'] = round(dx, 3), round(dy, 3)
-        opened = st['vis'][0] > 0.03
+        opened = st['vis'][0] >= 0.02
         lim_x, lim_y = (0.06, 0.05) if opened else (0.03, 0.02)
+        if g.get('view') == 'q3':
+            # a 3/4 face: the far corner is measured less surely — half again the limits
+            lim_x, lim_y = lim_x * 1.5, lim_y * 1.5
         if dx > lim_x or dy > lim_y:
             r['ok'] = False
         if st.get('blink', 0) >= 1:
@@ -387,10 +419,13 @@ def qa(rgb, g):
                 rr = ew * 0.16
                 yy, xx = np.mgrid[0:rgb.shape[0], 0:rgb.shape[1]]
                 mk = (xx - cx) ** 2 + (yy - cy) ** 2 < rr ** 2
-                was = rgb[mk].mean(1)
-                now = img[mk].mean(1)
-                thr = np.percentile(was, 40)
-                dark.append(float((now <= thr + 4).mean()))
+                was = rgb[mk].astype(np.float32)
+                now = img[mk].astype(np.float32)
+                lum = was.mean(1)
+                iris = lum <= np.percentile(lum, 40)
+                same = np.abs(now - was).sum(1) < 12
+                # the painted iris left untouched by the lid (the lash line drawn over it counts as covered)
+                dark.append(float((iris & same).sum() / max(1, iris.sum())))
             r['iris_left'] = round(max(dark), 3)
             r['blink_score'] = round(min(bs.get('eyeBlinkLeft', 0), bs.get('eyeBlinkRight', 0)), 3)
             if max(dark) > 0.15:

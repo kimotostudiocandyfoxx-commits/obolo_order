@@ -205,6 +205,12 @@ def main():
         for m in arm_masks:
             head[..., 3] = np.where(m > 0, 0, head[..., 3])
         hb = bbox(head[..., 3])
+        if DOWN:
+            # hood down: the head part's box is grown (sides and down to the shoulders) so a member's own longer hair
+            # painted later fits in the same box (the renderer swaps a part's picture at the part's box)
+            gw, gh = hb[2] - hb[0], hb[3] - hb[1]
+            hb = (max(0, hb[0] - int(gw * 0.3)), max(0, hb[1] - int(gh * 0.05)), min(W, hb[2] + int(gw * 0.3)), min(H, hb[3] + int(gh * 0.6)))
+            head[..., 3] = np.where(yy > neck_y + 0.035 * H, 0, head[..., 3])
         save(head, OUT / vid / 'hood.webp', hb)
         parts.append(dict(id='hood', src=f'{vid}/hood.webp', x=hb[0], y=hb[1], w=hb[2] - hb[0], h=hb[3] - hb[1], z=5, grid=[3, 3], bones=['head']))
         # the face window: the painted face oval (grown a little), its own part so a member's face replaces it
@@ -232,6 +238,16 @@ def main():
         if fit:
             fm = np.zeros((H, W), np.uint8)
             cv2.fillPoly(fm, [np.array(fit['oval'], np.int32)], 1)
+            # with the skin-coloured area joined to it: on a 3/4 view the landmark oval cuts the far cheek and eye
+            sk = np.array(fit['colours']['skin'], np.float32)
+            skin = ((np.abs(M[..., :3].astype(np.float32) - sk).sum(2) < 80) & (a > 200)).astype(np.uint8)
+            skin[neck_y + 10:] = 0
+            near = cv2.dilate(fm, np.ones((int(fit['fw'] * 0.35) | 1,) * 2, np.uint8))
+            n2, lab2, st2, _ = cv2.connectedComponentsWithStats(skin & near)
+            for i in range(1, n2):
+                if st2[i, cv2.CC_STAT_AREA] > 0.02 * fm.sum():
+                    fm |= (lab2 == i).astype(np.uint8)
+            fm = cv2.morphologyEx(fm, cv2.MORPH_CLOSE, np.ones((int(fit['fw'] * 0.12) | 1,) * 2, np.uint8))
             fm = cv2.dilate(fm, np.ones((int(fit['fw'] * 0.06) | 1,) * 2, np.uint8))
             fp = with_alpha(M, feather(fm, 2))
             fb = bbox(fp[..., 3])
@@ -295,9 +311,18 @@ def main():
         P = load(sheet)
         if P is None:
             continue
-        sg = columns(P[..., 3], len(names))
-        for (s0, s1), nm in zip(sg, names):
-            fig = P[:, max(0, s0 - 20):min(1536, s1 + 20)]
+        n_, lab_, st_, _ = cv2.connectedComponentsWithStats((P[..., 3] > 40).astype(np.uint8))
+        big = sorted([i for i in range(1, n_) if st_[i, cv2.CC_STAT_AREA] > 0.01 * P.shape[0] * P.shape[1]], key=lambda i: st_[i, cv2.CC_STAT_LEFT])
+        sg = []
+        for i in big[:len(names)]:
+            m_ = lab_ == i
+            # small loose bits (tassels, ink) near this figure join it
+            sg.append((m_, (st_[i, cv2.CC_STAT_LEFT], st_[i, cv2.CC_STAT_LEFT] + st_[i, cv2.CC_STAT_WIDTH])))
+        for (m_, (s0, s1)), nm in zip(sg, names):
+            near = cv2.dilate(m_.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
+            only = P.copy()
+            only[..., 3] = np.where(near, only[..., 3], 0)
+            fig = only[:, max(0, s0 - 20):min(1536, s1 + 20)]
             b = bbox(fig[..., 3])
             fig = fig[max(0, b[1] - 10):b[3] + 4]
             k = 1.0
@@ -319,15 +344,26 @@ def main():
                                     parts=[dict(id='all', src=f'{nm}/all.webp', x=bb[0], y=bb[1], w=bb[2] - bb[0], h=bb[3] - bb[1], z=1, grid=[4, 6], bones=['root', 'body'],
                                                 breathe=int(ground - Hh * 0.55))])
             print(nm, can.shape[1], can.shape[0])
+    def nat(o):
+        if isinstance(o, dict):
+            return {k: nat(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [nat(v) for v in o]
+        if isinstance(o, np.integer):
+            return int(o)
+        if isinstance(o, np.floating):
+            return round(float(o), 2)
+        return o
+    rig = nat(rig)
     json.dump(rig, open(OUT / 'rig.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for e, d in ears_out.items():
         if d:
-            json.dump(d, open(OUT / 'ears' / f'{e}.json', 'w'), separators=(',', ':'))
+            json.dump(nat(d), open(OUT / 'ears' / f'{e}.json', 'w'), separators=(',', ':'))
     (HERE.parent / 'src').mkdir(exist_ok=True)
     json.dump(CHECKS, open(HERE.parent / 'src' / f'checks{SUFFIX}.json', 'w'), indent=1)
     print('checks', CHECKS)
     for vid, f in fits.items():
-        json.dump({k: v for k, v in f.items()}, open(HERE.parent / 'src' / f'fit{SUFFIX}-{vid}.json', 'w'))
+        json.dump(nat(f), open(HERE.parent / 'src' / f'fit{SUFFIX}-{vid}.json', 'w'))
 
 
 if __name__ == '__main__':

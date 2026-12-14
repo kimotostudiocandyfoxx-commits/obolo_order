@@ -1,14 +1,14 @@
 {
- "note": "依頼主 2026-12-14：メンバーの顔（②似顔絵デフォルメ）を正面・ななめ・横の3つ一緒に1枚で描く（同じ人に見えるように）。見本の3人＋ストレステスト21人＝24人。",
+ "note": "依頼主 2026-12-14：フードを下ろした姿の頭と本人の髪（正面・ななめ・横・後ろを1枚で）。見本3人。",
  "dir": "../../../design/style-ac/rig/m43/art",
  "always": "",
- "maxYen": 300,
+ "maxYen": 50,
  "expectYen": 12,
  "redo": [],
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
-   "id": "face-p1",
+   "id": "hair-p1",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1536,
@@ -18,16 +18,16 @@
     1024
    ],
    "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+   "mask": "design/style-ac/rig/m43/src/heads-down-mask.png",
    "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
+    "design/style-ac/rig/m43/src/heads-down.png",
     "design/style-ac/personas/people/p1-teen-girl.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
+    "design/style-ac/rig/m43/art/face-p1.alpha.png"
    ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. Give them light freckles across the nose and cheeks and one small mole just under their left eye."
+   "prompt": "The first picture shows the SAME character's head four times, hood down: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE person — the person in the second picture — with the caricature-chibi face of the third picture (the same face, already painted in this style) and THEIR OWN HAIR from the second picture: the same hairstyle, length, colour, parting and texture, seen correctly from each side — including the BACK of their hair on the fourth head. Long hair may fall down to the shoulders inside each box. Keep each head the same size, place and angle as in the first picture, neck and the red collar where they are. Calm neutral face, mouth closed, eyes open, head straight. Everything that is not head or hair stays plain light grey background. Painterly animated feature-film touch, warm key light from the upper left, no glow. NOT any existing character. Light freckles across the nose and cheeks and one small mole under the left eye."
   },
   {
-   "id": "face-p2",
+   "id": "hair-p2",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1536,
@@ -37,16 +37,16 @@
     1024
    ],
    "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+   "mask": "design/style-ac/rig/m43/src/heads-down-mask.png",
    "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
+    "design/style-ac/rig/m43/src/heads-down.png",
     "design/style-ac/personas/people/p2-teen-boy.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
+    "design/style-ac/rig/m43/art/face-p2.alpha.png"
    ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+   "prompt": "The first picture shows the SAME character's head four times, hood down: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE person — the person in the second picture — with the caricature-chibi face of the third picture (the same face, already painted in this style) and THEIR OWN HAIR from the second picture: the same hairstyle, length, colour, parting and texture, seen correctly from each side — including the BACK of their hair on the fourth head. Long hair may fall down to the shoulders inside each box. Keep each head the same size, place and angle as in the first picture, neck and the red collar where they are. Calm neutral face, mouth closed, eyes open, head straight. Everything that is not head or hair stays plain light grey background. Painterly animated feature-film touch, warm key light from the upper left, no glow. NOT any existing character."
   },
   {
-   "id": "face-p8",
+   "id": "hair-p8",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1536,
@@ -56,412 +56,13 @@
     1024
    ],
    "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+   "mask": "design/style-ac/rig/m43/src/heads-down-mask.png",
    "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
+    "design/style-ac/rig/m43/src/heads-down.png",
     "design/style-ac/personas/people/p8-nb-20s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
+    "design/style-ac/rig/m43/art/face-p8.alpha.png"
    ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. They wear round thin-rimmed glasses: paint the glasses on all three views."
-  },
-  {
-   "id": "face-p3",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/personas/people/p3-woman-20s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-p4",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/personas/people/p4-man-20s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-p5",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/personas/people/p5-woman-40s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-p6",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/personas/people/p6-man-50s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-p7",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/personas/people/p7-woman-70s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s01",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s01.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s02",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s02.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s03",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s03.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s04",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s04.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s05",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s05.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s06",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s06.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s07",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s07.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s08",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s08.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s09",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s09.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s10",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s10.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s11",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s11.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s12",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s12.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s13",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s13.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s14",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s14.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s15",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s15.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "face-s16",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/rig/m43/art/people/s16.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+   "prompt": "The first picture shows the SAME character's head four times, hood down: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE person — the person in the second picture — with the caricature-chibi face of the third picture (the same face, already painted in this style) and THEIR OWN HAIR from the second picture: the same hairstyle, length, colour, parting and texture, seen correctly from each side — including the BACK of their hair on the fourth head. Long hair may fall down to the shoulders inside each box. Keep each head the same size, place and angle as in the first picture, neck and the red collar where they are. Calm neutral face, mouth closed, eyes open, head straight. Everything that is not head or hair stays plain light grey background. Painterly animated feature-film touch, warm key light from the upper left, no glow. NOT any existing character. Round thin-rimmed glasses on the front, 3/4 and side views."
   }
  ]
 }

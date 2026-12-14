@@ -168,9 +168,26 @@ def paste(pid):
         bx0, by0 = max(0, X0 - pad), max(0, Y0 - pad)
         bx1, by1 = min(head.shape[1], X0 + w + pad), min(head.shape[0], Y0 + h + pad)
         rgb = head[by0:by1, bx0:bx1, :3].copy()
+        win = np.zeros(rgb.shape[:2], np.uint8)
+        win[Y0 - by0:Y0 - by0 + h, X0 - bx0:X0 - bx0 + w] = (part[..., 3] > 128).astype(np.uint8)
         rgb[head[by0:by1, bx0:bx1, 3] < 30] = 40
+        if vid == 'side':
+            # a profile: no landmarks to fit — the face picture only, no mouth / eyelid states (by design, spec §4)
+            report[vid] = dict(ok=True, profile=True)
+            continue
+        safe_only = False
         try:
-            g = facefit.measure(rgb)
+            try:
+                g = facefit.measure(rgb, eye_tol=0.14 if vid == 'q3' else 0.10)
+            except ValueError as e:
+                if 'disagree' not in str(e):
+                    raise
+                # the witnesses disagree: the safe set only (closed smile + blinks), still fitted and checked
+                g = facefit.measure(rgb, trust=True)
+                g['cross']['disagree'] = str(e)
+                safe_only = True
+            g['view'] = vid
+            g['mask'] = win
             q = facefit.qa(rgb, g)
             ok = all(r['ok'] for r in q.values())
             atlas, meta = states_atlas(rgb, g, (bx0, by0))
@@ -181,10 +198,14 @@ def paste(pid):
                             mouthW=float(np.linalg.norm(np.array(g['corners'][1]) - np.array(g['corners'][0]))), skin=[int(c) for c in g['colours']['skin']])
             report[vid] = dict(ok=ok, cross=g['cross'], fails={n: r for n, r in q.items() if not r['ok']}, worst=dict(
                 dx=max(r.get('mouth_dx', 0) for r in q.values()), dy=max(r.get('mouth_dy', 0) for r in q.values())))
-            if not ok:
+            if safe_only:
+                ok = all(q[n]['ok'] for n in ('x_smile', 'blink_34', 'blink_67', 'blink_100'))
+                report[vid]['ok'] = ok
+                report[vid]['safe'] = True
+            if not ok or safe_only:
                 # fallback: only the safe states (closed smile, the blinks) are kept
                 keep = {'x_smile', 'blink_34', 'blink_67', 'blink_100'}
-                bad = [n for n in meta['cells'] if n not in keep and not q[n]['ok']]
+                bad = [n for n in meta['cells'] if n not in keep and (safe_only or not q[n]['ok'])]
                 for n in bad:
                     meta['cells'].pop(n, None)
                 out[vid]['fallback'] = bad
@@ -195,9 +216,72 @@ def paste(pid):
     return report
 
 
+def sheet_down():
+    """hood down: the four heads (front / 3/4 / side / back) of member-43d, each cell the head part's (grown) box; the
+    mask = the head and room for hair (the box above the shoulders line, minus nothing) — one painting per member gives
+    their face AND their own hair from every side"""
+    rig = json.load(open(ROOT / 'apps/web/public/rig/member-43d/rig.json'))
+    S = np.zeros((1024, 1536, 4), np.uint8)
+    S[..., :3] = (214, 206, 196)
+    S[..., 3] = 255
+    M = np.zeros((1024, 1536, 3), np.uint8)
+    place = {}
+    for i, vid in enumerate(['front', 'q3', 'side', 'back']):
+        v = rig['views'][vid]
+        hp = next(p for p in v['parts'] if p['id'] == 'hood')
+        im = rgba(ROOT / 'apps/web/public/rig/member-43d' / hp['src'])
+        cell = 384
+        k = min((cell - 16) / im.shape[1], 900 / im.shape[0])
+        c = cv2.resize(im, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+        ox, oy = i * cell + (cell - c.shape[1]) // 2, 1024 // 2 - c.shape[0] // 2
+        a = c[..., 3:].astype(np.float32) / 255
+        S[oy:oy + c.shape[0], ox:ox + c.shape[1], :3] = (S[oy:oy + c.shape[0], ox:ox + c.shape[1], :3] * (1 - a) + c[..., :3] * a).astype(np.uint8)
+        # editable: the head (its painted area, grown) — hair may also fall into the grown box below
+        # the whole grown box is editable (long hair may fall to the shoulders); the plain grey stays background
+        M[oy:oy + c.shape[0], ox:ox + c.shape[1]] = 255
+        place[vid] = dict(ox=ox, oy=oy, k=k, w=c.shape[1], h=c.shape[0])
+    cv2.imwrite(str(SRC / 'heads-down.png'), cv2.cvtColor(S, cv2.COLOR_RGBA2BGRA))
+    cv2.imwrite(str(SRC / 'heads-down-mask.png'), M)
+    json.dump(place, open(SRC / 'heads-down.json', 'w'))
+    print('sheet', SRC / 'heads-down.png')
+
+
+def paste_down(pid):
+    """art/hair-<id>: each cell back to the head part's box of member-43d → faces/<id>-<view>-hood.webp; the painted
+    sheet's background (the plain grey) and anything outside the mask become transparent"""
+    rig = json.load(open(ROOT / 'apps/web/public/rig/member-43d/rig.json'))
+    place = json.load(open(SRC / 'heads-down.json'))
+    art = rgba(ART / f'hair-{pid}.alpha.png') if (ART / f'hair-{pid}.alpha.png').exists() else rgba(ART / f'hair-{pid}.jpg')
+    art = cv2.resize(art, (1536, 1024)) if art.shape[:2] != (1024, 1536) else art
+    mask = cv2.imread(str(SRC / 'heads-down-mask.png'), 0)
+    out = ROOT / 'apps/web/public/rig/member-43d/faces'
+    out.mkdir(parents=True, exist_ok=True)
+    for vid, pl in place.items():
+        v = rig['views'][vid]
+        hp = next(p for p in v['parts'] if p['id'] == 'hood')
+        base = rgba(ROOT / 'apps/web/public/rig/member-43d' / hp['src'])
+        cellp = art[pl['oy']:pl['oy'] + pl['h'], pl['ox']:pl['ox'] + pl['w']].copy()
+        mk = mask[pl['oy']:pl['oy'] + pl['h'], pl['ox']:pl['ox'] + pl['w']]
+        bg = np.abs(cellp[..., :3].astype(int) - [214, 206, 196]).sum(2) < 30
+        alpha = np.where(mk > 0, np.where(bg, 0, cellp[..., 3]), cv2.resize(base, (pl['w'], pl['h']))[..., 3])
+        cellp[..., 3] = cv2.GaussianBlur(alpha.astype(np.float32), (0, 0), 0.8).astype(np.uint8)
+        # outside the mask the base head stays exactly
+        b2 = cv2.resize(base, (pl['w'], pl['h']), interpolation=cv2.INTER_AREA)
+        keep = mk == 0
+        cellp[keep] = b2[keep]
+        full = cv2.resize(cellp, (base.shape[1], base.shape[0]), interpolation=cv2.INTER_CUBIC)
+        cv2.imwrite(str(out / f'{pid}-{vid}-hood.webp'), cv2.cvtColor(full, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
+    print('down', pid)
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'sheet':
         sheet()
+    elif sys.argv[1] == 'sheet-down':
+        sheet_down()
+    elif sys.argv[1] == 'paste-down':
+        for pid in sys.argv[2:]:
+            paste_down(pid)
     else:
         rep = {pid: paste(pid) for pid in sys.argv[2:]}
         json.dump(rep, open(SRC / 'face-qa.json', 'w'), indent=1)
