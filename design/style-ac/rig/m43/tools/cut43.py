@@ -29,12 +29,34 @@ EARS = ['fox', 'cat', 'rabbit', 'bear', 'hamster']
 CHECKS = {}
 
 
+# round 2 (2026-12-14, 「体の絵が少しぼやける」): M43_UP=1 cuts from the upscaled sheets (art/up-<name>.jpg, Runware
+# imageUpscale ×2 of every layer alike, blended with the plain enlargement to keep the canvas texture) — the view
+# pixels stay the same, they are simply drawn from twice as many painted pixels
+UP = os.environ.get('M43_UP') == '1'
+MG = 2 if UP else 1  # sheet-pixel margins, so the views keep their exact size
+if UP:
+    S = 1.0
+
+
 def load(name):
     p = ART / f'{name}.alpha.png'
     if not p.exists():
         return None
-    im = cv2.imread(str(p), cv2.IMREAD_UNCHANGED)
-    return cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA)
+    im = cv2.cvtColor(cv2.imread(str(p), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+    if UP:
+        import up43
+        big = up43.load_up(name)
+        if big is None:
+            big = cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4)
+            print('no upscale for', name)
+        else:
+            # 65 % the upscaler's crisp lines, 35 % the plain enlargement (its canvas grain)
+            plain = cv2.resize(im, None, fx=2, fy=2, interpolation=cv2.INTER_LANCZOS4).astype(np.float32)
+            big = big.astype(np.float32)
+            big[..., :3] = big[..., :3] * 0.65 + plain[..., :3] * 0.35
+            big = np.clip(big, 0, 255).astype(np.uint8)
+        return big
+    return im
 
 
 def columns(alpha, n):
@@ -74,6 +96,8 @@ def bbox(a, thr=8):
 
 
 def up(img):
+    if UP:
+        return img.copy()
     big = cv2.resize(img, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4)
     # a light unsharp so the upscaled brush texture keeps its bite
     rgb = big[..., :3].astype(np.float32)
@@ -100,15 +124,15 @@ def main():
     sheets = {k: load(k) for k in [MASTER, NOARMS] + [f'{EARP}{e}' for e in EARS]}
     # the shared top: the tallest thing above the figures (rabbit ears) over all sheets
     tops = [bbox(s[..., 3])[1] for s in sheets.values() if s is not None]
-    y_top = max(0, min(tops) - 12)
-    y_bot = min(1024, bbox(master[..., 3])[3] + 8)
+    y_top = max(0, min(tops) - 12 * MG)
+    y_bot = min(master.shape[0], bbox(master[..., 3])[3] + 8 * MG)
     import facefit
     rig = {'id': OUT.name, 'height': 0, 'views': {}}
     ears_out = {e: {} for e in EARS}
     fits = {}
     for vi, vid in enumerate(VIEWS):
-        x0 = max(0, segs[vi][0] - 30)
-        x1 = min(1536, segs[vi][1] + 30)
+        x0 = max(0, segs[vi][0] - 30 * MG)
+        x1 = min(master.shape[1], segs[vi][1] + 30 * MG)
         crop = lambda s: up(s[y_top:y_bot, x0:x1])
         M = crop(master)
         H, W = M.shape[:2]
@@ -327,7 +351,7 @@ def main():
             near = cv2.dilate(m_.astype(np.uint8), np.ones((25, 25), np.uint8)) > 0
             only = P.copy()
             only[..., 3] = np.where(near, only[..., 3], 0)
-            fig = only[:, max(0, s0 - 20):min(1536, s1 + 20)]
+            fig = only[:, max(0, s0 - 20):min(only.shape[1], s1 + 20)]
             b = bbox(fig[..., 3])
             fig = fig[max(0, b[1] - 10):b[3] + 4]
             k = 1.0

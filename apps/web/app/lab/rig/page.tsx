@@ -93,7 +93,18 @@ function Lab({ q }: { q: URLSearchParams }) {
       .then(async (d: RigDef) => {
         // ears / emblem: extra bones and parts merged into a view (public/rig/<char>/ears/<id>.json)
         if (ears) {
-          const add = await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+          // hood down: the member's own ears (seated in their hair, tinted to it) when made, else the shared ones
+          const own = face !== 'none' ? await fetch(`${base}/faces/${face}-ears-${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null) : null;
+          const add = own ?? (await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null));
+          for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
+            const v = d.views[vid];
+            if (v) d.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
+          }
+        }
+        // ?mask=<id>: a face item painted once on the shared body (member-43/masks), laid over the member's face
+        const mask = q.get('mask');
+        if (mask) {
+          const add = await fetch(`${base}/masks/${mask}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
           for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
             const v = d.views[vid];
             if (v) d.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
@@ -102,7 +113,7 @@ function Lab({ q }: { q: URLSearchParams }) {
         setDef(d);
       })
       .catch((e) => setErr(String(e)));
-  }, [base, ears]);
+  }, [base, ears, face]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // a view turn: remember the old view; the renderer wipes it away
   const turn = (v: string) => {

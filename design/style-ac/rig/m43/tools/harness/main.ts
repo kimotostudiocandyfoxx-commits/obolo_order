@@ -22,8 +22,19 @@ declare global { interface Window { __rig?: unknown; __cmd?: (c: { clip?: Clip; 
 
 (async () => {
   const def: RigDef = await fetch(`${base}/rig.json`).then((r) => r.json());
+  const mask = q.get('mask') || '';
   if (ears) {
-    const add = await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    // hood down: the member's own ears (seated in their hair, tinted to it) when made, else the shared ones
+    const own = face !== 'none' ? await fetch(`${base}/faces/${face}-ears-${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null) : null;
+    const add = own ?? (await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null));
+    for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
+      const v = def.views[vid];
+      if (v) def.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
+    }
+  }
+  if (mask) {
+    // a face item (mask / sunglasses): painted once on the shared body, laid over the member's face
+    const add = await fetch(`${base}/masks/${mask}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null);
     for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
       const v = def.views[vid];
       if (v) def.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
