@@ -144,8 +144,10 @@ def build():
     A = Atlas()
     b, face, cut = figure('jupiter-body', 330)
     wl, wr = Image.open(os.path.join(R1, 'jupiter/wing_l.webp')).convert('RGBA'), Image.open(os.path.join(R1, 'jupiter/wing_r.webp')).convert('RGBA')
-    wh = b.height * 0.78
-    wl, wr = scaled(wl, wh / wl.height), scaled(wr, wh / wr.height)
+    # the wings: together about 2.1× the body's width (the home mini's wide butterfly wings)
+    ww = b.width * 1.05
+    wl, wr = scaled(wl, ww / wl.width), scaled(wr, ww / wr.width)
+    wh = wl.height
     Wd = b.width + wl.width + wr.width
     ox = wl.width * 0.55
     oy = 40
@@ -201,8 +203,8 @@ def build():
     # ------------------------------------------------ Mercury: the rider in the jellyfish boat
     A = Atlas()
     boat = art('mercury-boat')
-    boat = scaled(boat, 430 / boat.width)
-    rider, face, cut = figure('upper-body', 250)
+    boat = scaled(boat, 400 / boat.width)
+    rider, face, cut = figure('upper-body', 300)
     # the boat's rim: the first row whose alpha spans most of the width
     ba = np.asarray(boat.getchannel('A')) > 60
     rim = next((y for y in range(ba.shape[0]) if ba[y].mean() > 0.6), int(boat.height * 0.2))
@@ -224,10 +226,11 @@ def build():
     rider, face, cut = figure('venus-body', 270)
     da = np.asarray(desk.getchannel('A')) > 60
     dtop = next((y for y in range(da.shape[0]) if da[y, int(da.shape[1] * 0.3):int(da.shape[1] * 0.7)].mean() > 0.6), int(desk.height * 0.25))
-    oy_desk = rider.height * 0.72
+    oy_desk = rider.height * 0.62
     A.add('desk', desk, [0, oy_desk, desk.width, desk.height], 'cloud', 8, 0)
     cx = desk.width / 2
-    rider_bottom = oy_desk + dtop + desk.height * 0.12
+    # the rider's waist just behind the desk's top: the hands rest on the desk, the chest shows above it
+    rider_bottom = oy_desk + dtop + desk.height * 0.04
     ox, oy = cx - rider.width / 2, rider_bottom - rider.height
     F = add_figure(A, rider, face, cut, ox, oy, 4)
     E = ears_for(rider, face, ox, oy)
@@ -239,7 +242,7 @@ def build():
     A = Atlas()
     b, face, cut = figure('uranus-body', 330)
     bal = art('uranus-balloons')
-    bal = scaled(bal, (b.height * 0.85) / bal.height)
+    bal = scaled(bal, (b.height * 0.62) / bal.height)
     # the strings' top: the highest alpha in the picture's left third (the raised hand side)
     a = np.asarray(b.getchannel('A')) > 60
     third = a[:, : int(b.width * 0.45)]
@@ -256,7 +259,7 @@ def build():
     ground = [cx, oy + b.height]
     bones = [dict(id='root', x=cx, y=ground[1]), dict(id='body', parent='root', x=cx, y=oy + b.height * 0.92), dict(id='head', parent='body', x=cx, y=oy + cut), dict(id='balloons', parent='body', x=hand[0], y=hand[1])]
     W = max(ox + b.width, hand[0] + bal.width / 2) + 10
-    defs['uranus'] = A.pack('uranus', dict(kind='balloon', w=round(W), h=round(ground[1] + 10), ground=ground, height=ground[1] - (hand[1] - bal.height), bones=bones, face=F, ears=dict(**E, z=3, bone='head')))
+    defs['uranus'] = A.pack('uranus', dict(kind='balloon', w=round(W), h=round(ground[1] + 10), ground=ground, height=b.height * 1.25, bones=bones, face=F, ears=dict(**E, z=3, bone='head')))
 
     # ------------------------------------------------ Neptune: standing with the controller, inside the bubble
     A = Atlas()
@@ -279,7 +282,7 @@ def build():
     book = art('pluto-book')
     book = scaled(book, (b.width * 1.75) / book.width)
     cx = book.width / 2
-    seat = book.height * 0.42
+    seat = book.height * 0.52
     oy_book = b.height - seat + 6
     ox, oy = cx - b.width / 2, oy_book + seat - b.height
     A.add('book', book, [0, oy_book, book.width, book.height], 'book', 0, 0)

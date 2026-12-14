@@ -208,32 +208,43 @@ const mixc = (a: readonly number[], b: readonly number[], k: number): [number, n
  * blush; the member's cues on top (glasses, freckles, a mole, a beard, the fringe), then the chosen extra.
  * `rx`, `ry`: the face window's radii in the cell's px (the face fills the window).
  */
-export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: ChibiSpec, state: FaceState, acc: Member2['acc'], kororin = false) {
+export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: ChibiSpec, state: FaceState, acc: Member2['acc'], kororin = false, win: [number, number] = [1, 1]) {
   const cx = S / 2;
   const cy = S / 2;
-  const R = S * 0.46;
+  // R: the face window's larger radius; the window itself is an ellipse wx·R × wy·R (features are fitted inside it)
+  const R0 = S * 0.46;
+  const [wx, wy] = win;
+  const R = R0 * Math.min(wx, wy) * (kororin ? 1 : 1.06);
+  const clipWin = () => {
+    g.beginPath();
+    g.ellipse(cx, cy, R0 * wx, R0 * wy, 0, 0, Math.PI * 2);
+    g.clip();
+  };
   const dark = mixc(spec.eye, [20, 12, 10], 0.55);
   const line = mixc(spec.skin, [40, 20, 16], 0.78);
-  const ey = cy + R * (kororin ? -0.02 : 0.06);
+  const ey = cy + R * (kororin ? -0.02 : 0.02);
   const gap = R * (kororin ? 0.5 : 0.43) * spec.eyeGap;
-  const er = R * (kororin ? 0.2 : 0.175) * spec.eyeSize;
+  const er = R * (kororin ? 0.2 : 0.2) * spec.eyeSize;
   g.lineCap = 'round';
   g.lineJoin = 'round';
-  // the fringe under the hood rim (hair colour), a few soft locks
+  // the fringe under the hood rim (hair colour): soft locks across the window's top, clipped to the window
   if (spec.hair && !kororin) {
     const hc = spec.hair;
-    for (let i = -3; i <= 3; i++) {
-      const x = cx + i * R * 0.24;
-      const top = cy - R * 1.02;
-      const len = R * (0.42 - Math.abs(i) * 0.045);
-      g.fillStyle = css(mixc(hc, [0, 0, 0], (i + 3) % 2 ? 0.12 : 0));
+    g.save();
+    clipWin();
+    const top = cy - R0 * wy;
+    for (let i = -4; i <= 4; i++) {
+      const x = cx + i * R0 * wx * 0.22;
+      const len = R0 * wy * (0.5 - Math.abs(i) * 0.035);
+      g.fillStyle = css(mixc(hc, [0, 0, 0], (i + 4) % 2 ? 0.14 : 0));
       g.beginPath();
-      g.moveTo(x - R * 0.2, top);
-      g.quadraticCurveTo(x - R * 0.06, top + len * 0.7, x + R * 0.02 + i * 0.6, top + len);
-      g.quadraticCurveTo(x + R * 0.1, top + len * 0.5, x + R * 0.2, top);
+      g.moveTo(x - R * 0.17, top - 2);
+      g.quadraticCurveTo(x - R * 0.04, top + len * 0.75, x + R * 0.03, top + len);
+      g.quadraticCurveTo(x + R * 0.08, top + len * 0.5, x + R * 0.17, top - 2);
       g.closePath();
       g.fill();
     }
+    g.restore();
   }
   // blush
   for (const sx of [-1, 1]) {
@@ -263,10 +274,12 @@ export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: Chib
   }
   // the beard: a soft shape round the chin and the upper lip
   if (spec.beard && !kororin) {
+    g.save();
+    clipWin();
     const bc = spec.beard.col;
     g.fillStyle = css(bc, 0.92);
     g.beginPath();
-    const my = cy + R * 0.62;
+    const my = cy + R * 0.54;
     g.moveTo(cx - R * 0.3, my - R * 0.02);
     g.quadraticCurveTo(cx, my - R * 0.17, cx + R * 0.3, my - R * 0.02);
     g.quadraticCurveTo(cx + R * 0.15, my - R * 0.06, cx, my - R * 0.04);
@@ -281,6 +294,7 @@ export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: Chib
       g.quadraticCurveTo(cx - R * 0.4, cy + R * 0.82, cx - R * 0.62, cy + R * 0.38);
       g.fill();
     }
+    g.restore();
   }
   // brows
   if (!kororin) {
@@ -352,7 +366,7 @@ export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: Chib
     g.stroke();
   }
   // mouth
-  const my = kororin ? ey + R * 0.32 : cy + R * 0.6;
+  const my = kororin ? ey + R * 0.32 : cy + R * 0.52;
   g.strokeStyle = css(kororin ? [30, 18, 20] : mixc(line, [150, 40, 50], 0.35));
   g.fillStyle = css([150, 52, 58]);
   g.lineWidth = R * (kororin ? 0.05 : 0.04);
@@ -382,8 +396,9 @@ export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: Chib
     for (const sx of [-1, 1]) {
       const ex = cx + sx * gap;
       g.beginPath();
-      if (gc.shape === 'round') g.ellipse(ex, ey, er * 1.55, er * 1.45, 0, 0, Math.PI * 2);
-      else g.roundRect(ex - er * 1.6, ey - er * 1.25, er * 3.2, er * 2.5, er * 0.5);
+      const gk = kororin ? 0.82 : 1;
+      if (gc.shape === 'round') g.ellipse(ex, ey, er * 1.55 * gk, er * 1.45 * gk, 0, 0, Math.PI * 2);
+      else g.roundRect(ex - er * 1.6 * gk, ey - er * 1.25 * gk, er * 3.2 * gk, er * 2.5 * gk, er * 0.5);
       g.stroke();
     }
     g.beginPath();
@@ -414,7 +429,13 @@ export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: Chib
     g.quadraticCurveTo(cx, ey - er * 0.75, cx + gap - er * 1.5, ey - er * 0.35);
     g.stroke();
   } else if (acc === 'mask') {
-    // a small white fox half-mask with red marks over the eyes (the mouth stays free)
+    // a small white fox half-mask with red marks over the eyes (the mouth stays free); on a kororin a smaller band
+    if (kororin) {
+      g.save();
+      g.translate(cx, ey);
+      g.scale(0.72, 0.62);
+      g.translate(-cx, -ey);
+    }
     g.fillStyle = '#f6efe4';
     g.strokeStyle = '#6b4a3a';
     g.lineWidth = R * 0.02;
@@ -439,11 +460,12 @@ export function drawChibiFace(g: CanvasRenderingContext2D, S: number, spec: Chib
       g.quadraticCurveTo(ex + sx * er * 0.2, ey - er * 1.5, ex + sx * er * 1.3, ey - er * 0.8);
       g.stroke();
     }
+    if (kororin) g.restore();
   }
 }
 
 /** the face atlas: one row of FACE_STATES cells per member (cells of S px) */
-export function faceAtlas(members: readonly Member2[], S: number, kororin: boolean): { canvas: HTMLCanvasElement; index: Map<string, number> } {
+export function faceAtlas(members: readonly Member2[], S: number, kororin: boolean, win: [number, number] = [1, 1]): { canvas: HTMLCanvasElement; index: Map<string, number> } {
   const c = document.createElement('canvas');
   c.width = S * FACE_STATES.length;
   c.height = S * Math.max(1, members.length);
@@ -457,7 +479,7 @@ export function faceAtlas(members: readonly Member2[], S: number, kororin: boole
       g.beginPath();
       g.rect(0, 0, S, S);
       g.clip();
-      drawChibiFace(g, S, m.spec, st, m.acc, kororin);
+      drawChibiFace(g, S, m.spec, st, m.acc, kororin, win);
       g.restore();
     });
   });
@@ -630,8 +652,10 @@ export class MiniBatch {
 
   /** the members' face cells (made once per member — at a home, once per visit) */
   setMembers(members: readonly Member2[], S = 128) {
-    const kororin = !!this.def?.face.kororin;
-    const { canvas, index } = faceAtlas(members, S, kororin);
+    const F = this.def?.face;
+    const kororin = !!F?.kororin;
+    const mx = F ? Math.max(F.rx, F.ry) : 1;
+    const { canvas, index } = faceAtlas(members, S, kororin, F ? [F.rx / mx, F.ry / mx] : [1, 1]);
     this.upload(1, canvas, canvas.width, canvas.height);
     this.faces = { index, S };
   }
