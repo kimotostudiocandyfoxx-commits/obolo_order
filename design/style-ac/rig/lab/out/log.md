@@ -1,0 +1,44 @@
+# Rig lab runs
+
+- 3D member-a: ok, $0.225 (about ¥35), 14664 KB, 78 s
+- search "layered": 
+  - alibaba:qwen-image@layered (checkpoint, qwen_image_layered) Qwen-Image-Layered
+  - civitai:1030944@1156343 (lora, flux1d) Laser Cut and Layered Wood Style - [FLUX]
+  - civitai:60992@65465 (lora, sd1x) LayereD Stories 0 - Michelle / レイゼロ - ミシャラ
+  - civitai:808238@903766 (lora, flux1d) FLIUX layered magic LORA_Children's character photo
+  - civitai:813505@909677 (lora, sdxl) Short Layered Pixie Harstyle
+  - civitai:813440@909601 (lora, sdxl) Short Layered Bob Hairstyle
+  - civitai:813505@913061 (lora, flux1d) Short Layered Pixie Harstyle
+  - civitai:813328@909478 (lora, sdxl) twelve-layered ceremonial kimono
+  - civitai:440078@490216 (lora, sdxl) Layered Paper Cut
+  - civitai:254724@1446363 (lora, illustrious) Layered Tulle Dress
+  - civitai:875907@980552 (lora, pony) Layered Leaves Dress
+  - civitai:698852@781977 (lora, flux1d) Layered Puffers
+- search "qwen image layered": 
+  - alibaba:qwen-image@layered (checkpoint, qwen_image_layered) Qwen Image Layered
+- search "segment": 
+  - runware:17@1 (controlnet, sd1x) SD 1.5 ControlNet Segmentation
+  - civitai:625075@745222 (lora, sd1x) Duality Segmentation | Screen Split
+  - civitai:625075@701233 (lora, pony) Duality Segmentation | Screen Split
+  - civitai:625075@703771 (lora, sdxl) Duality Segmentation | Screen Split
+  - civitai:177060@198773 (lora, sd1x) Roman Legionary - Lorica Segmentata Armor
+- search "sam": 
+  - meta:sam@3d (others, sam_3d) SAM 3D Objects
+  - civitai:555637@618405 (lora, pony) (Pony)かぐや様は告らせたい - 早坂奈央 (早坂ママ) / Kaguya-sama: Love Is War - Hayasaka Nao (Mama Hayasaka) / 輝夜姬想讓人告白 - 早坂奈央 (早坂媽媽)
+  - civitai:490902@545870 (lora, sd1x) 藤宮志保子-关于我在无意间被隔壁的天使变成废柴这件事（Fujimiya Shihoko-Otonari no Tenshi-sama ni Itsu no Ma ni ka Dame Ningen ni Sareteita Ken）
+  - civitai:190220@223510 (lora, sd1x) かぐや様は告らせたい - 早坂奈央 (早坂ママ) / Kaguya-sama: Love Is War - Hayasaka Nao (Mama Hayasaka) / 輝夜姬想讓人告白 - 早坂奈央 (早坂媽媽)
+  - civitai:490826@545783 (lora, sd1x) 白河千岁-关于我在无意间被隔壁的天使变成废柴这件事（Shirakawa Chitose-Otonari no Tenshi-sama ni Itsu no Ma ni ka Dame Ningen ni Sareteita Ken）
+  - civitai:490136@545019 (lora, sd1x) 椎名真昼-关于我在无意间被隔壁的天使变成废柴这件事（Shiina Mahiru-Otonari no Tenshi-sama ni Itsu no Ma ni ka Dame Ningen ni Sareteita Ken）
+  - civitai:250250@282388 (lora, sd1x) [EA] Torture Tortura (Hime-sama, "Goumon" no Jikan desu) | 公主大人，接下来是“拷问”时间 拷问小姐 | 姫様“拷問”の時間です トーチャー・トルチュール
+  - civitai:250250@282393 (lora, sd1x) [EA] Torture Tortura (Hime-sama, "Goumon" no Jikan desu) | 公主大人，接下来是“拷问”时间 拷问小姐 | 姫様“拷問”の時間です トーチャー・トルチュール
+  - civitai:162843@183473 (lycoris, sd1x) Maki Shijou (四条 眞妃) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～) - COMMISSION
+  - civitai:162843@183538 (lycoris, sd1x) Maki Shijou (四条 眞妃) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～) - COMMISSION
+  - civitai:162850@183479 (lora, sd1x) Maki Shijou (四条 眞妃) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～) - COMMISSION
+  - civitai:281828@317269 (lora, sd1x) Tsubame Koyasu (子安 つばめ) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～)
+  - civitai:110113@315927 (lora, sd1x) Kaguya Shinomiya (四宮 かぐや) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～)
+  - civitai:353048@566873 (lora, pony) Kaguya Shinomiya (四宮 かぐや) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～)
+  - civitai:110113@118693 (lora, sd1x) Kaguya Shinomiya (四宮 かぐや) - Kaguya-sama: Love is War (かぐや様は告らせたい～天才たちの恋愛頭脳戦～)
+- search "matting": 
+  - runware:112@9 (others) BiRefNet Matting
+  - jack:112@9 (others) BiRefNet matting epoch 100
+- search "layer decomposition": nothing
