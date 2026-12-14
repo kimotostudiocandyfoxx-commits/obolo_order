@@ -1,0 +1,86 @@
+{
+ "stand-kitsune": {
+  "maskShare": 0.345,
+  "outsideDiff": 0.8,
+  "pass": true,
+  "itemShare": 0.485
+ },
+ "stand-oni": {
+  "maskShare": 0.296,
+  "outsideDiff": 0.88,
+  "pass": true,
+  "itemShare": 0.565
+ },
+ "stand-venice": {
+  "maskShare": 0.144,
+  "outsideDiff": 0.73,
+  "pass": true,
+  "itemShare": 0.268
+ },
+ "stand-greek": {
+  "maskShare": 0.291,
+  "outsideDiff": 0.72,
+  "pass": true,
+  "itemShare": 0.459
+ },
+ "stand-opera": {
+  "maskShare": 0.25,
+  "outsideDiff": 0.67,
+  "pass": true,
+  "itemShare": 0.43
+ },
+ "stand-hahoe": {
+  "maskShare": 0.276,
+  "outsideDiff": 0.69,
+  "pass": true,
+  "itemShare": 0.515
+ },
+ "stand-lucha": {
+  "maskShare": 0.271,
+  "outsideDiff": 0.86,
+  "pass": true,
+  "itemShare": 0.468
+ },
+ "stand-topeng": {
+  "maskShare": 0.195,
+  "outsideDiff": 0.81,
+  "pass": true,
+  "itemShare": 0.359
+ },
+ "stand-kente": {
+  "maskShare": 0.265,
+  "outsideDiff": 0.76,
+  "pass": true,
+  "itemShare": 0.455
+ },
+ "stand-fasnacht": {
+  "maskShare": 0.319,
+  "outsideDiff": 0.79,
+  "pass": true,
+  "itemShare": 0.602
+ },
+ "stand-visor": {
+  "maskShare": 0.27,
+  "outsideDiff": 0.68,
+  "pass": true,
+  "itemShare": 0.459
+ },
+ "stand-shades": {
+  "maskShare": 0.09,
+  "outsideDiff": 0.73,
+  "pass": false,
+  "itemShare": 0.287
+ },
+ "stand-cloth": {
+  "maskShare": 0.163,
+  "outsideDiff": 0.66,
+  "pass": true,
+  "itemShare": 0.427
+ },
+ "stand-shades-cloth": {
+  "maskShare": 0.243,
+  "outsideDiff": 0.74,
+  "pass": true,
+  "itemShare": 0.594
+ }
+}
