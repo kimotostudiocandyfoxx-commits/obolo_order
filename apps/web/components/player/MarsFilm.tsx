@@ -8,8 +8,10 @@
  */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { sfxOut } from '@/lib/planetTemplate/sfx';
-import { MAGIC_SERIF, tint } from './controls';
+import { tint } from './controls';
 import { marsLoopMove, MARS_LOOP_LEVELS, MARS_LOOP_RATE, MARS_MOVE_RATE } from '@/lib/player/marsFilm';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { phraseWrap } from '@/lib/player/plutoShow';
 
 export const FILM_GOLD = '#e9c98a';
 
@@ -188,20 +190,12 @@ const STAGE_CSS = `
  * bloom in the scene's colour, the vignette, a film grain. All pointer-transparent.
  */
 export function FilmLight({ colour, from = [50, 22], rays = true, pulseVar }: { colour: string; from?: readonly [number, number]; rays?: boolean; pulseVar?: boolean }) {
+  // stage 2 polish (client 2026-12-14, グローなし): no god rays and no screen-blended bloom any more — the scene's colour
+  // is a thin wash of paint (normal blend, low), the edges fall into the night ink, and the grain stays
+  void rays;
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden data-testid="film-light">
-      {rays && (
-        <div
-          className="mfRays absolute inset-0"
-          style={{
-            background: `repeating-conic-gradient(from 180deg at ${from[0]}% ${from[1]}%, rgba(255,228,180,0) 0deg, rgba(255,228,180,.08) 3deg, rgba(255,228,180,0) 7deg, rgba(255,228,180,0) 13deg)`,
-            maskImage: `radial-gradient(circle at ${from[0]}% ${from[1]}%, #000 0%, rgba(0,0,0,.45) 35%, transparent 75%)`,
-            WebkitMaskImage: `radial-gradient(circle at ${from[0]}% ${from[1]}%, #000 0%, rgba(0,0,0,.45) 35%, transparent 75%)`,
-            mixBlendMode: 'screen',
-          }}
-        />
-      )}
-      <div className="absolute inset-0 transition-[background] duration-1000" style={{ background: `radial-gradient(ellipse 70% 45% at ${from[0]}% ${from[1] + 8}%, ${tint(colour, 0.22)} 0%, transparent 70%)`, mixBlendMode: 'screen', opacity: pulseVar ? 'calc(0.75 + var(--mp, 0) * 0.35)' : 0.85 }} />
+      <div className="absolute inset-0 transition-[background] duration-1000" style={{ background: `radial-gradient(ellipse 70% 45% at ${from[0]}% ${from[1] + 8}%, ${tint(colour, 0.1)} 0%, transparent 70%)`, opacity: pulseVar ? 'calc(0.7 + var(--mp, 0) * 0.3)' : 0.8 }} />
       <div className="absolute inset-0" style={{ background: 'radial-gradient(ellipse 120% 95% at 50% 45%, transparent 52%, rgba(6,2,12,.62) 100%)' }} />
       <div className="mfGrain absolute -inset-[50%]" />
       <style>{LIGHT_CSS}</style>
@@ -211,11 +205,9 @@ export function FilmLight({ colour, from = [50, 22], rays = true, pulseVar }: { 
 
 const GRAIN = `url("data:image/svg+xml;utf8,${encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(#n)'/></svg>")}")`;
 const LIGHT_CSS = `
-.mfRays{animation:mfRays 14s ease-in-out infinite alternate;opacity:.8}
-@keyframes mfRays{from{opacity:.55;filter:blur(1px)}to{opacity:1;filter:blur(2px)}}
 .mfGrain{background-image:${GRAIN};opacity:.09;mix-blend-mode:overlay;animation:mfGrain .9s steps(4) infinite}
 @keyframes mfGrain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(1%,3%)}}
-@media (prefers-reduced-motion: reduce){.mfRays,.mfGrain{animation:none}}
+@media (prefers-reduced-motion: reduce){.mfGrain{animation:none}}
 `;
 
 // ─── the cuts ──────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -235,18 +227,18 @@ export function FilmCurtain({ title, sub, leaving, bars = true }: { title: strin
           <div className="mfBarB absolute inset-x-0 bottom-0 bg-black" />
         </>
       )}
-      <div className="mfCard absolute inset-0 flex flex-col items-center justify-center gap-3 text-center" style={{ fontFamily: MAGIC_SERIF }}>
+      <div className="mfCard absolute inset-0 flex flex-col items-center justify-center gap-3 text-center" style={{ fontFamily: BRUSH_FACE }}>
         <div className="flex items-center gap-3" style={{ color: FILM_GOLD }}>
           <i className="mfRule block h-px w-[min(18vw,120px)]" style={{ background: `linear-gradient(to right, transparent, ${FILM_GOLD})` }} />
           <span className="text-[11px] tracking-[0.5em]">火星</span>
           <i className="mfRule block h-px w-[min(18vw,120px)]" style={{ background: `linear-gradient(to left, transparent, ${FILM_GOLD})` }} />
         </div>
-        <div className="text-[clamp(22px,5.6vw,40px)] tracking-[0.18em] text-white" style={{ textShadow: '0 0 24px rgba(233,201,138,.45)' }}>
-          {title}
+        <div className="px-6 text-[clamp(22px,5.6vw,40px)] tracking-[0.14em] text-white" style={{ WebkitTextStroke: '0.03em #fff', textShadow: '0 2px 8px rgba(0,0,0,.7)', wordBreak: 'keep-all', overflowWrap: 'break-word' }}>
+          {phraseWrap(title)}
         </div>
         {sub && <div className="text-[12px] tracking-[0.3em] text-white/60">{sub}</div>}
       </div>
-      <div className="mfWipe absolute inset-y-0 -left-[60%] w-[60%]" style={{ background: 'linear-gradient(100deg, transparent 0%, rgba(255,226,170,.0) 10%, rgba(255,232,190,.85) 50%, rgba(255,226,170,0) 90%, transparent 100%)', filter: 'blur(6px)' }} />
+      <div className="mfWipe absolute inset-y-0 -left-[60%] w-[60%]" style={{ background: 'linear-gradient(100deg, transparent 0%, rgba(14,6,4,0) 8%, rgba(14,6,4,.92) 45%, rgba(14,6,4,.92) 60%, rgba(14,6,4,0) 92%, transparent 100%)' }} />
       <style>{CURTAIN_CSS}</style>
     </div>
   );
@@ -331,9 +323,9 @@ export const filmPill: CSSProperties = {
 /** the title in the top bar: the place in small serif between two gold hairlines */
 export function FilmTitle({ text }: { text: string }) {
   return (
-    <div className="flex min-w-0 items-center gap-2.5" style={{ color: '#f3e6cc', fontFamily: MAGIC_SERIF }} data-testid="film-title">
+    <div className="flex min-w-0 items-center gap-2.5" style={{ color: '#f3e6cc', fontFamily: BRUSH_FACE }} data-testid="film-title">
       <i className="block h-px w-5 shrink-0 sm:w-10" style={{ background: `linear-gradient(to right, transparent, ${FILM_GOLD})` }} />
-      <span className="truncate whitespace-nowrap text-[12px] tracking-[0.32em] sm:text-[13px]">{text}</span>
+      <span className="whitespace-nowrap text-[14px] tracking-[0.24em] sm:text-[15px]" style={{ WebkitTextStroke: '0.025em #f3e6cc', textShadow: '0 1px 4px rgba(0,0,0,.7)' }}>{text}</span>
       <i className="block h-px w-5 shrink-0 sm:w-10" style={{ background: `linear-gradient(to left, transparent, ${FILM_GOLD})` }} />
     </div>
   );
@@ -342,15 +334,15 @@ export function FilmTitle({ text }: { text: string }) {
 /** a credit, as in a film's lower third: the title in serif over a gold rule, the maker below */
 export function FilmCredit({ title, name, colour, out, testId, style }: { title: string; name: string; colour: string; out?: boolean; testId?: string; style?: CSSProperties }) {
   return (
-    <div className="pointer-events-none flex flex-col items-center text-center transition-opacity duration-700" style={{ fontFamily: MAGIC_SERIF, opacity: out ? 0 : 1, ...style }} data-testid={testId}>
-      <div className="mfCredit max-w-[86vw] truncate text-[clamp(16px,4.4vw,26px)] tracking-[0.12em] text-white" style={{ textShadow: `0 0 22px ${tint(colour, 0.55)}, 0 2px 8px rgba(0,0,0,.6)` }}>
-        {title || '　'}
+    <div className="pointer-events-none flex flex-col items-center text-center transition-opacity duration-700" style={{ fontFamily: BRUSH_FACE, opacity: out ? 0 : 1, ...style }} data-testid={testId}>
+      <div className="mfCredit line-clamp-2 max-w-[86vw] text-[clamp(17px,4.6vw,28px)] leading-tight tracking-[0.1em] text-white" style={{ WebkitTextStroke: '0.03em #fff', textShadow: `0 2px 0 ${tint(colour, 0.35)}, 0 2px 8px rgba(0,0,0,.75)`, wordBreak: 'keep-all', overflowWrap: 'break-word' }}>
+        {title ? phraseWrap(title) : '　'}
       </div>
       <i className="mfCreditRule my-1.5 block h-px w-[min(46vw,260px)]" style={{ background: `linear-gradient(to right, transparent, ${FILM_GOLD}, transparent)` }} />
-      <div className="max-w-[86vw] truncate text-[11px] tracking-[0.36em]" style={{ color: tint(FILM_GOLD, 0.95), textShadow: '0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.75)' }}>
+      <div className="max-w-[86vw] truncate text-[12px] tracking-[0.3em]" style={{ color: tint(FILM_GOLD, 0.95), textShadow: '0 1px 2px rgba(0,0,0,.9), 0 0 10px rgba(0,0,0,.75)' }}>
         {name}
       </div>
-      <style>{`.mfCredit{animation:mfCreditIn 1.1s cubic-bezier(.2,.8,.2,1) both}.mfCreditRule{animation:mfRule 1.2s cubic-bezier(.3,.9,.3,1) .15s both}@keyframes mfCreditIn{from{opacity:0;letter-spacing:.32em;filter:blur(4px)}to{opacity:1;letter-spacing:.12em;filter:blur(0)}}@keyframes mfRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion: reduce){.mfCredit,.mfCreditRule{animation:none}}`}</style>
+      <style>{`.mfCredit{animation:mfCreditIn 1.1s cubic-bezier(.2,.8,.2,1) both}.mfCreditRule{animation:mfRule 1.2s cubic-bezier(.3,.9,.3,1) .15s both}@keyframes mfCreditIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}@keyframes mfRule{from{transform:scaleX(0)}to{transform:scaleX(1)}}@media (prefers-reduced-motion: reduce){.mfCredit,.mfCreditRule{animation:none}}`}</style>
     </div>
   );
 }

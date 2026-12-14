@@ -21,7 +21,7 @@ import { lightPicture } from '@/lib/player/ship';
 import { CONTROL_KEYFRAMES } from '@/components/player/controls';
 import { GestureHint, useGestures } from '@/components/player/useGestures';
 import { GlowPill, PillGlyph, type PillIcon } from '@/components/player/controls/GlowPill';
-import { marsColourHex } from '@obolo/shared';
+import { isRoomTypePlanet, marsColourHex } from '@obolo/shared';
 import { MARS_PLAYED_EVENT, marsColourOfWork, marsRiderPicture, memberColourOfWork, reportMarsPlayed } from '@/lib/player/marsRoom';
 import { MISAKO_WORK_ID } from '@/lib/player/theater';
 import type { HomePerson } from '@/lib/planetTemplate/people';
@@ -193,7 +193,7 @@ export function FiveViewer({
     return (
       <div className={cls} style={style} data-testid="five-viewer" data-kind="radio">
         <div className={f.thumb} style={{ backgroundImage: pic ? `url(${pic})` : undefined }} data-testid="radio-thumb" />
-        <span className={f.air}>ON AIR</span>
+        <span className={f.air}>放送中</span>
         <div className={f.wave} aria-hidden>
           {waveBars().map((b, i) => (
             <b key={i} style={{ height: b.h, animationDelay: `${b.delay}s` }} />
@@ -532,6 +532,10 @@ export function fiveShelf(planet: FivePlanet): ProfileMiddleSlot {
           );
         })}
       </div>
+    ) : person.mine && isRoomTypePlanet(planet) ? (
+      // stage 2 polish (client 2026-12-14): your own empty room already says 「ここにあなたの〇〇が飾られるよ」 in its frame —
+      // one message, not two
+      null
     ) : (
       <div className={f.none}>
         <InkLine>{SHELF[kind].none}</InkLine>
@@ -600,8 +604,10 @@ export function marsRider(p: HomePerson, _i?: number, far?: boolean): ReactNode 
   const hex = marsColourHex(marsColourOfWork(p.id, w));
   return (
     <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: '115%', aspectRatio: '2 / 3' }} data-testid="home-rider">
-      <i className="absolute inset-x-[16%] bottom-[3%] block h-[9%] rounded-[50%] blur-md" style={{ background: `${hex}66` }} />
-      <img src={src} alt="" className="relative block h-full w-full object-contain" draggable={false} style={{ filter: `drop-shadow(0 0 6px ${hex}55)` }} />
+      {/* stage 2 polish (client 2026-12-14, 足もとの光る輪 → インクのにじみの影): a pool of night ink under the disc with a little of
+          their colour in its rim, and a plain dark shadow — no coloured light added round the painted disc */}
+      <i className="absolute inset-x-[14%] bottom-[2%] block h-[8%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, rgba(10,4,14,.55) 0%, rgba(10,4,14,.32) 60%, ${hex}2a 82%, transparent 100%)` }} />
+      <img src={src} alt="" className="relative block h-full w-full object-contain" draggable={false} style={{ filter: 'drop-shadow(0 4px 6px rgba(8,3,15,.45))' }} />
     </div>
   );
 }

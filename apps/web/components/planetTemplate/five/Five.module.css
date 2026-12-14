@@ -150,16 +150,17 @@
   aspect-ratio: 1;
   overflow: hidden;
   border-radius: 6px;
-  background: #000;
+  /* stage 2 polish (client 2026-12-14): the night sky painted on the screen under the film or its poster — a film that
+     has not loaded (or has no poster) is never a flat grey box; no coloured glow round the screen */
+  background: #08030f url('/planets/mars-show/sky-b.webp') center / cover no-repeat;
   box-shadow:
     0 20px 50px rgba(0, 0, 0, 0.6),
-    0 0 0 2px rgba(255, 255, 255, 0.15),
-    0 0 40px color-mix(in srgb, var(--glow) 35%, transparent);
+    0 0 0 2px rgba(255, 255, 255, 0.15);
 }
 .scr i {
   position: absolute;
   inset: -12%;
-  background: #222 center / cover no-repeat;
+  background: transparent center / cover no-repeat;
   animation: kb 9s ease-in-out infinite alternate;
 }
 .scr video {

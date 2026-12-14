@@ -60,6 +60,10 @@ import type { HomePerson } from '@/lib/planetTemplate/people';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
 import { sfxGain } from '@/lib/sfxVolume';
 import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
+import { BrushUi, InkButton, InkIconButton, panelMask, playSe } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { phraseWrap } from '@/lib/player/plutoShow';
 import { FitText } from './controls/FitText';
 import { GalleryItem } from './GalleryPlace';
 import { Place } from './Place';
@@ -578,6 +582,7 @@ export function UranusShow({
             unlockAudio();
           }}
         >
+          <BrushUi planet="uranus" className="contents">
           {phase === 'runway' && voice.current && beat.current && <Runway goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onOpen={openGoods} />}
           {phase === 'walk' && !jump.away && voice.current && beat.current && <UranusWalk key={jump.rideKey} carry={jump.carry} goods={goods} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} ov={ov} tilt={tilt} ownColour={ownColour} ownFigure={own?.figure ?? null} onOpen={openGoods} />}
           {phase === 'gacha' && voice.current && beat.current && <Gacha goods={goods} digests={digests} voice={voice.current} beat={beat.current} paused={paused || held} ov={ov} onOpen={openGoods} />}
@@ -604,7 +609,7 @@ export function UranusShow({
               <img src={URANUS_SHOW_PIC.roomWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(40,18,60,.15) 0%, rgba(34,14,52,.86) 82%)' }} />
               <div style={{ zoom: ov }} className="relative my-auto flex w-full max-w-[560px] flex-col items-center gap-3 sm:gap-4">
-                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: '#fff2fb', textShadow: `0 0 18px ${tint(URANUS, 0.8)}, 0 2px 6px rgba(40,10,60,.6)` }}>
+                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, color: '#fff2fb', WebkitTextStroke: '0.03em #fff2fb', textShadow: '0 2px 6px rgba(40,10,60,.7)' }}>
                   天王星のショー
                 </div>
                 <div className="text-sm text-white/85 [@media(max-height:480px)]:hidden">みんなのグッズと、キラキラ出会おう</div>
@@ -615,9 +620,9 @@ export function UranusShow({
                       type="button"
                       role="radio"
                       aria-checked={mode === m.id}
-                      onClick={() => (playSample('tap'), setMode(m.id))}
-                      className="flex flex-col overflow-hidden rounded-2xl border text-left"
-                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.25)', background: mode === m.id ? tint(ownColour, 0.22) : 'rgba(40,18,60,.5)', boxShadow: mode === m.id ? `0 0 18px ${tint(ownColour, 0.45)}` : undefined }}
+                      onClick={() => (playSe('tap'), setMode(m.id))}
+                      className="bu-press flex flex-col overflow-hidden rounded-2xl border text-left"
+                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.25)', background: mode === m.id ? tint(ownColour, 0.22) : 'rgba(40,18,60,.66)' }}
                       data-testid={`show-mode-${m.id}`}
                     >
                       <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
@@ -631,18 +636,19 @@ export function UranusShow({
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={() => start()} disabled={!goods.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.6)}` }} data-testid="show-go">
+                <InkButton breathe size="lg" onClick={() => start()} disabled={!goods.length} className="mt-2" data-testid="show-go">
                   スタート
-                </button>
+                </InkButton>
                 {!goods.length && <EmptyState planet="uranus" compact />}
                 {mode === 'walk' && tiltOffer && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
+                  <InkButton variant="quiet" onClick={() => void askTilt()} data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-                  </button>
+                  </InkButton>
                 )}
               </div>
             </div>
           )}
+          </BrushUi>
         </div>,
         document.body,
       )}
@@ -666,6 +672,15 @@ export function shrink(img: HTMLImageElement | null, max: number): HTMLCanvasEle
 }
 
 /** a soft round light in a colour */
+/** a drawn chevron for the skips (no glyphs) */
+function Chev({ dir }: { dir: 1 | -1 }) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" aria-hidden>
+      <path d={dir < 0 ? 'M15 5 8 12l7 7' : 'M9 5l7 7-7 7'} fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function glowSprite(colour: string, size = 128, core = 0.7): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = size;
@@ -742,12 +757,22 @@ export function drawBits(ctx: CanvasRenderingContext2D, bits: Bit[], dt: number,
       ctx.translate(b.x, b.y);
       ctx.rotate(b.rot);
       ctx.scale(1, Math.cos(b.rot * 2.3));
+      // stage 2 polish (天王星らしいインク): a petal of paint — a soft ellipse with a darker stroke on one side, not a flat
+      // vector rectangle
       ctx.fillStyle = b.c;
-      ctx.fillRect(-b.r, -b.r * 0.55, b.r * 2, b.r * 1.1);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, b.r * 1.05, b.r * 0.55, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha *= 0.35;
+      ctx.fillStyle = '#5a2a78';
+      ctx.beginPath();
+      ctx.ellipse(b.r * 0.2, b.r * 0.18, b.r * 0.8, b.r * 0.22, 0.2, 0, Math.PI);
+      ctx.fill();
       ctx.restore();
     } else {
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.globalAlpha = a;
+      // stage 2 polish (グローなし): the sparkles are painted stars laid on (normal blend), not light added
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = a * 0.85;
       const spr = star ?? glow;
       if (spr) ctx.drawImage(spr, b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
     }
@@ -1098,7 +1123,8 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
         }
         bx.setTransform(q, 0, 0, q, 0, 0);
         bx.clearRect(0, 0, W, H);
-        bx.globalCompositeOperation = 'lighter';
+        // stage 2 polish: the stage lights are washes of pale paint (normal blend, lower), not added light
+        bx.globalCompositeOperation = 'source-over';
         const beamLen = H * 1.15;
         for (let k = 0; k < 4; k++) {
           const spr = A.beam[k % A.beam.length];
@@ -1108,16 +1134,16 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
           bx.save();
           bx.translate(ox, -20);
           bx.rotate(swing);
-          bx.globalAlpha = 0.55 + 0.25 * Math.max(0, Math.cos(bt * Math.PI * 2));
+          bx.globalAlpha = 0.22 + 0.1 * Math.max(0, Math.cos(bt * Math.PI * 2));
           bx.drawImage(spr, -beamLen * 0.16, 0, beamLen * 0.32, beamLen);
           bx.restore();
         }
       }
-      ctx.globalCompositeOperation = 'lighter';
-      // the follow spot on the model
+      ctx.globalCompositeOperation = 'source-over';
+      // the follow spot on the model (a faint pale wash, no light added)
       if (A.glow && pose.fade > 0) {
         const r = hPx * 1.3;
-        ctx.globalAlpha = 0.5 * pose.fade;
+        ctx.globalAlpha = 0.18 * pose.fade;
         ctx.drawImage(A.glow, fx - r / 2, fy - hPx * 0.95, r, r * 1.05);
       }
       // the flashes from the seats while they pose
@@ -1235,19 +1261,19 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
           {posing && (
             <div className="absolute" style={{ ...cardStyle, zIndex: 4 }} data-testid="runway-card">
               <div className="flex flex-col items-center gap-2 text-center" style={{ animation: 'usCard .45s ease-out both' }}>
-                <div className="max-w-full truncate rounded-full px-3 py-1 text-[12px] font-black tracking-widest" style={{ zoom: Math.min(1.3, ov), background: 'rgba(40,18,60,.62)', border: `1px solid ${tint(d.colour, 0.75)}` }}>
+                <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="runway-whose">
                   {g.person.name} のグッズ
-                </div>
-                <div className="flex items-center gap-2" style={{ zoom: Math.min(1.3, ov) }}>
-                  <button type="button" onClick={(e) => (e.stopPropagation(), skip(-1))} aria-label="前のグッズ" className="min-h-[46px] min-w-[46px] rounded-full border border-white/35 bg-black/35 text-lg font-black" data-testid="runway-prev">
-                    ‹
-                  </button>
-                  <button type="button" onClick={(e) => (e.stopPropagation(), onOpen(g))} className="min-h-[48px] rounded-full px-6 text-[15px] font-black" style={{ background: d.colour, color: INK, boxShadow: `0 0 18px ${tint(d.colour, 0.6)}` }} data-testid="runway-open">
+                </InkLine>
+                <div className="flex items-center gap-2">
+                  <InkIconButton label="前のグッズ" sound="swipe" onClick={(e) => (e.stopPropagation(), skip(-1))} data-testid="runway-prev">
+                    <Chev dir={-1} />
+                  </InkIconButton>
+                  <InkButton breathe onClick={(e) => (e.stopPropagation(), onOpen(g))} data-testid="runway-open">
                     みる
-                  </button>
-                  <button type="button" onClick={(e) => (e.stopPropagation(), skip(1))} aria-label="次のグッズ" className="min-h-[46px] min-w-[46px] rounded-full border border-white/35 bg-black/35 text-lg font-black" data-testid="runway-next">
-                    ›
-                  </button>
+                  </InkButton>
+                  <InkIconButton label="次のグッズ" sound="swipe" onClick={(e) => (e.stopPropagation(), skip(1))} data-testid="runway-next">
+                    <Chev dir={1} />
+                  </InkIconButton>
                 </div>
               </div>
             </div>
@@ -1260,7 +1286,7 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
               name={g.person.name}
               face={d.figure}
               colour={d.colour}
-              words={`「${d.title}」`}
+              words={phraseWrap(`「${d.title}」`)}
               wordsKey={String(cut.k)}
               wordsRef={wordsRef}
               zoom={Math.min(ov, Math.max(0.6, vp.h / 680))}
@@ -1270,9 +1296,9 @@ function Runway({ goods, digests, voice, beat, gen, paused, ov, onOpen }: { good
           )}
           {hint && !posing && (
             <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 14px)', zIndex: 5, zoom: ov }}>
-              <span className="inline-block rounded-full bg-black/45 px-4 py-1.5 text-[clamp(12px,3.4vw,15px)]" style={{ animation: 'usHint 2.4s ease-in-out infinite' }}>
-                {isFine() ? '画面をクリックでグッズを見る ・ ← → でほかの人' : '画面をタップでグッズを見る ・ 左右にスワイプでほかの人'}
-              </span>
+              <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap', animation: 'usHint 2.4s ease-in-out infinite' }} testId="runway-hint">
+                {isFine() ? 'クリックでみる ・ ← → でほかの人' : 'タップでみる ・ スワイプでほかの人'}
+              </InkLine>
             </div>
           )}
         </>
@@ -1713,16 +1739,14 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
                 <path d="M50 8 A42 42 0 1 1 13 30" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeDasharray="10 9" />
                 <path d="M6 22 L13 33 L22 24" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span className="absolute left-1/2 whitespace-nowrap rounded-full bg-[rgba(60,20,80,.7)] px-4 py-1.5 font-black" style={{ top: kSize * 0.95, transform: 'translateX(-50%)', zoom: ov, fontSize: 14, animation: 'usHint 2s ease-in-out infinite', border: `1px solid ${tint(URANUS, 0.8)}` }}>
-                ぐるっと回してね
+              <span className="absolute left-1/2" style={{ top: kSize * 0.95, transform: 'translateX(-50%)', animation: 'usHint 2s ease-in-out infinite' }}>
+                <InkLine style={{ fontSize: 'calc(14px * var(--bu, 1))', whiteSpace: 'nowrap' }}>ぐるっと回してね</InkLine>
               </span>
             </div>
           )}
           {stage === 'wait' && (
             <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: capY.current + capR.current * 1.4, zIndex: 4, zoom: ov }}>
-              <span className="inline-block rounded-full bg-[rgba(60,20,80,.7)] px-4 py-1.5 text-[14px] font-black" style={{ animation: 'usHint 1.4s ease-in-out infinite' }}>
-                タップしてあける
-              </span>
+              <InkLine style={{ fontSize: 'calc(14px * var(--bu, 1))', whiteSpace: 'nowrap', animation: 'usHint 1.4s ease-in-out infinite' }}>タップしてあける</InkLine>
             </div>
           )}
         </>
@@ -1731,7 +1755,7 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
 
       {/* the shelf: the capsules opened so far, in their makers' colours (a tap shows that goods again) */}
       {shelf.length > 0 && (
-        <div className="absolute left-1/2 flex max-w-[94vw] -translate-x-1/2 items-end gap-1.5 overflow-x-auto rounded-2xl px-3 pb-1.5 pt-2" style={{ top: 'calc(env(safe-area-inset-top) + 62px)', zIndex: 5, zoom: Math.min(1.3, ov), background: 'linear-gradient(180deg, rgba(255,255,255,.28), rgba(255,255,255,.1))', border: '1px solid rgba(255,255,255,.55)', boxShadow: '0 6px 16px rgba(60,20,80,.25)', backdropFilter: 'blur(6px)' }} data-testid="gacha-shelf">
+        <div className="absolute left-1/2 flex max-w-[94vw] -translate-x-1/2 items-end gap-1.5 overflow-x-auto rounded-2xl px-3 pb-1.5 pt-2" style={{ top: 'calc(env(safe-area-inset-top) + 62px)', zIndex: 5, zoom: Math.min(1.3, ov), background: 'rgba(40,16,58,.72)', ...panelMask('uranus-gacha-shelf') }} data-testid="gacha-shelf">
           {shelf.map((i) => (
             <button key={i} type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => goods[i] && onOpen(goods[i])} aria-label={`${goods[i]?.person.name}のグッズ`} style={{ animation: 'usShelfIn .5s cubic-bezier(.2,.9,.3,1.3) both' }}>
               <MiniCapsule colour={digests[i]?.colour ?? URANUS} size={24} />
@@ -1746,8 +1770,8 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
           <div className="absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 45%, rgba(255,240,250,.25), rgba(40,14,58,.78) 75%)', animation: 'usCard .3s ease-out both' }} />
           <div className={`absolute inset-0 flex ${wideCard ? 'flex-row items-center justify-center gap-[4vw]' : 'flex-col items-center justify-center gap-3'} px-4`} style={{ paddingTop: 'calc(env(safe-area-inset-top) + 96px)', paddingBottom: 'calc(env(safe-area-inset-bottom) + 16px)' }}>
             <div className="relative shrink-0" style={{ width: revealBox, height: revealBox }}>
-              <i aria-hidden className="absolute left-1/2 top-1/2 block rounded-full" style={{ width: revealBox * 1.9, height: revealBox * 1.9, background: `repeating-conic-gradient(from 0deg, ${tint(gd.colour, 0.42)} 0 10deg, transparent 10deg 24deg)`, maskImage: 'radial-gradient(circle, #000 25%, transparent 68%)', WebkitMaskImage: 'radial-gradient(circle, #000 25%, transparent 68%)', animation: 'usRays 14s linear infinite' }} />
-              <span className="absolute inset-0 block rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,255,255,.95), rgba(255,236,250,.75) 55%, rgba(255,236,250,0) 72%)' }} />
+              {/* stage 2 polish (グロー・放射線なし): a round pool of pale paint in the maker's colour, the goods sitting on it */}
+              <span className="absolute inset-[-6%] block rounded-full" style={{ background: `radial-gradient(circle, rgba(255,244,250,.9) 0%, ${tint(gd.colour, 0.55)} 58%, ${tint(gd.colour, 0)} 74%)`, ...panelMask(`uranus-reveal-${gg.work.id}`), borderRadius: '50%' }} />
               <span className="absolute inset-[8%] block" style={{ animation: 'usRise .6s cubic-bezier(.2,.9,.3,1.2) both' }} data-testid="gacha-goods">
                 <GalleryItem planet="uranus" work={gg.work} w={revealBox * 0.84} h={revealBox * 0.84} turning />
               </span>
@@ -1761,20 +1785,20 @@ function Gacha({ goods, digests, voice, beat, paused, ov, onOpen }: { goods: Sho
                   ぜんぶそろった！
                 </div>
               )}
-              <div className="max-w-full truncate text-[clamp(18px,5vw,26px)] font-black leading-tight" style={{ fontFamily: MAGIC_SERIF, textShadow: `0 0 14px ${tint(gd.colour, 0.8)}, 0 1px 4px rgba(40,10,60,.7)` }} data-testid="gacha-title">
-                {gd.title}
+              <div className="line-clamp-2 max-w-full text-[clamp(18px,5vw,26px)] leading-tight" style={{ fontFamily: BRUSH_FACE, WebkitTextStroke: '0.03em #fff', textShadow: '0 2px 6px rgba(40,10,60,.8)', wordBreak: 'keep-all', overflowWrap: 'break-word' }} data-testid="gacha-title">
+                {phraseWrap(gd.title)}
               </div>
               <div className="text-[13px] font-bold text-white/90">
                 {gg.person.name}
                 {gd.price ? ` ・ ${gd.price}` : ''}
               </div>
               <div className="mt-1 flex items-center gap-2">
-                <button type="button" onClick={() => onOpen(gg)} className="min-h-[48px] rounded-full px-6 text-[15px] font-black" style={{ background: gd.colour, color: INK, boxShadow: `0 0 18px ${tint(gd.colour, 0.6)}` }} data-testid="gacha-open">
+                <InkButton breathe onClick={() => onOpen(gg)} data-testid="gacha-open">
                   みる
-                </button>
-                <button type="button" onClick={again} className="min-h-[48px] rounded-full border border-white/50 bg-white/15 px-5 text-[15px] font-black" data-testid="gacha-again">
+                </InkButton>
+                <InkButton variant="secondary" onClick={again} data-testid="gacha-again">
                   もう1回
-                </button>
+                </InkButton>
               </div>
             </div>
           </div>

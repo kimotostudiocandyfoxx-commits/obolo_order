@@ -12,6 +12,7 @@ import type { HomePerson } from '@/lib/planetTemplate/people';
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { playClip, type Clip } from '@/lib/voice/webVoice';
 import { MAGIC_SERIF } from '../controls';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
 import { BuyButton, Mark8, PouchSheet, usePouch } from '../../pouch/Pouch';
 import { filmCue, lessMotion } from '../MarsFilm';
 import { loadMufoDome, MUFO_DOME_H, MUFO_DOME_W, type MufoDome } from '../mufoDome';
@@ -872,15 +873,16 @@ export function PlanetTrip({
 
       {/* ═══ you, banking into your lane ═══ */}
       <div ref={meRef} className="pointer-events-none absolute bottom-[calc(env(safe-area-inset-bottom)+8vh)] left-1/2 transition-transform ease-[cubic-bezier(.2,.8,.3,1)]" style={{ width: 'min(34vw, 210px)', transform: `translateX(calc(-50% + ${(TRIP_LANE_PLACE[lane] * spread).toFixed(1)}px)) rotate(${bank}deg)`, transitionDuration: less ? '160ms' : '300ms', zIndex: 4 }} data-testid="trip-me" data-x={(TRIP_LANE_PLACE[lane] * spread).toFixed(0)}>
-        <div className="absolute inset-x-[12%] bottom-[-6%] h-[22%] rounded-[50%]" style={{ background: `radial-gradient(ellipse, ${ownColour}88, transparent 70%)`, filter: 'blur(6px)' }} />
-        <img src={ownIcon} alt="" className="relative w-full" draggable={false} style={{ filter: `drop-shadow(0 0 10px ${ch.glow}aa) drop-shadow(0 6px 10px rgba(0,0,0,.45))` }} />
+        {/* stage 2 polish (client 2026-12-14, 足もとの光る輪 → インクのにじみの影): a pool of night ink under you, your colour in its rim */}
+        <div className="absolute inset-x-[14%] bottom-[-4%] h-[16%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, rgba(10,4,14,.5) 0%, rgba(10,4,14,.28) 60%, ${ownColour}30 82%, transparent 100%)` }} />
+        <img src={ownIcon} alt="" className="relative w-full" draggable={false} style={{ filter: 'drop-shadow(0 6px 10px rgba(0,0,0,.45))' }} />
       </div>
 
       {/* the lanes, painted at the foot (round 2): one brush band, the three names on it, yours lit and underlined in gold */}
       <div className="pointer-events-none absolute inset-x-0 flex justify-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 1.6vh)', zIndex: 5 }}>
         <div className="relative flex items-stretch px-3 py-1" style={{ background: `linear-gradient(90deg, transparent, ${ink.paper}cc 12%, ${ink.paper}cc 88%, transparent)` }}>
           {TRIP_LANES.map((l) => (
-            <span key={l} className="relative px-[3.2vw] py-1 text-center text-[12.5px] tracking-[0.12em] transition-all duration-500 sm:px-5" style={{ fontFamily: MAGIC_SERIF, color: l === lane ? '#fff7e8' : 'rgba(255,240,220,.62)', textShadow: l === lane ? `0 0 10px ${ch.glow}, 0 1px 2px rgba(0,0,0,.8)` : '0 1px 2px rgba(0,0,0,.85)', fontWeight: l === lane ? 700 : 400 }} data-testid={`trip-lane-${l}`} data-on={l === lane ? '1' : '0'}>
+            <span key={l} className="relative whitespace-nowrap px-[2.4vw] py-1 text-center text-[clamp(11px,3.3vw,14px)] tracking-[0.06em] transition-all duration-500 sm:px-5" style={{ fontFamily: BRUSH_FACE, color: l === lane ? '#fff7e8' : 'rgba(255,240,220,.62)', WebkitTextStroke: l === lane ? '0.03em #fff7e8' : undefined, textShadow: '0 1px 2px rgba(0,0,0,.85)' }} data-testid={`trip-lane-${l}`} data-on={l === lane ? '1' : '0'}>
               {TRIP_LANE_LABEL[l]}
               <svg className="absolute inset-x-[10%] -bottom-[2px] h-[6px] w-[80%] transition-opacity duration-500" viewBox="0 0 100 6" preserveAspectRatio="none" aria-hidden style={{ opacity: l === lane ? 1 : 0, filter: 'url(#trip-brush)' }}>
                 <path d="M2 4 C30 1.5, 70 1.5, 98 3.6" stroke={ink.frame} strokeWidth="2.4" fill="none" strokeLinecap="round" />
@@ -906,7 +908,7 @@ export function PlanetTrip({
       )}
       {phase === 'full' && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" style={{ zIndex: 9 }} data-testid="trip-full">
-          <div className="px-6 py-3 text-[clamp(20px,5.6vw,30px)] tracking-[0.24em]" style={{ fontFamily: MAGIC_SERIF, color: ink.frame, background: `linear-gradient(90deg, transparent, ${ink.deep}dd 15%, ${ink.deep}dd 85%, transparent)`, textShadow: `0 0 18px ${ch.glow}`, animation: less ? undefined : 'trip-open 520ms cubic-bezier(.2,.9,.3,1.15)' }}>
+          <div className="px-6 py-3 text-[clamp(20px,5.6vw,30px)] tracking-[0.24em]" style={{ fontFamily: BRUSH_FACE, color: ink.frame, WebkitTextStroke: `0.03em ${ink.frame}`, background: `linear-gradient(90deg, transparent, ${ink.deep}dd 15%, ${ink.deep}dd 85%, transparent)`, textShadow: '0 2px 6px rgba(0,0,0,.7)', animation: less ? undefined : 'trip-open 520ms cubic-bezier(.2,.9,.3,1.15)' }}>
             {cfg.slotName ?? 'スロット'}がいっぱい
           </div>
         </div>
@@ -1302,7 +1304,7 @@ function LaneHint({ ink, glow, onDone }: { ink: TripPlanet['ink']; glow: string;
     return () => clearTimeout(t);
   }, [onDone]);
   const chev = (dir: 1 | -1) => (
-    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden style={{ ['--hx' as string]: `${dir * 10}px`, animation: 'trip-hint 1.4s ease-in-out infinite', filter: `drop-shadow(0 0 6px ${glow})` }}>
+    <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden style={{ ['--hx' as string]: `${dir * 10}px`, animation: 'trip-hint 1.4s ease-in-out infinite', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.7))' }}>
       <path d={dir < 0 ? 'M15 4 L7 12 L15 20' : 'M9 4 L17 12 L9 20'} stroke={ink.frame} strokeWidth="2.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
@@ -1312,10 +1314,9 @@ function LaneHint({ ink, glow, onDone }: { ink: TripPlanet['ink']; glow: string;
         {chev(-1)}
         {chev(1)}
       </div>
-      <div className="mt-1 rounded-full px-4 py-1.5 text-center text-[13px] leading-snug tracking-[0.06em]" style={{ fontFamily: MAGIC_SERIF, color: '#fff7e8', background: `linear-gradient(90deg, transparent, ${ink.paper}e6 14%, ${ink.paper}e6 86%, transparent)`, textShadow: `0 0 8px ${glow}` }}>
-        左右にスワイプか、画面の左右をタップで
-        <br />
-        ほしい列にうつれるよ
+      {/* stage 2 polish: one short line (no 「か、」 chain) on a stroke of ink, in the brush face */}
+      <div className="mt-1 whitespace-nowrap px-5 py-1.5 text-center text-[14px] leading-snug tracking-[0.06em]" style={{ fontFamily: BRUSH_FACE, color: '#fff7e8', WebkitTextStroke: '0.03em #fff7e8', background: `linear-gradient(90deg, transparent, ${ink.paper}e6 14%, ${ink.paper}e6 86%, transparent)`, textShadow: '0 1px 3px rgba(0,0,0,.7)' }}>
+        スワイプかタップで、列をうつる
       </div>
     </div>
   );
@@ -1751,7 +1752,8 @@ function Preview({ w, full = false, holo = false }: { w: HomeWork; full?: boolea
   const pic = full && !film ? (w.url || w.thumbUrl) : w.thumbUrl;
   return (
     <div className={`relative w-full overflow-hidden rounded-[8px] ${holo ? 'bg-black/30' : 'bg-black'} ${full ? 'h-[min(34vh,340px)]' : 'aspect-video'}`} style={holo ? { opacity: 0.88, boxShadow: '0 0 0 1px rgba(160,240,255,.45)' } : undefined} data-testid="trip-preview" data-full={full ? '1' : '0'}>
-      {pic && <img src={pic} alt="" className={`absolute inset-0 h-full w-full ${full ? 'object-contain' : 'object-cover'}`} draggable={false} />}
+      {/* a poster that is missing or fails to load leaves the dark card, never a broken-image icon */}
+      {pic && <img key={pic} src={pic} alt="" className={`absolute inset-0 h-full w-full ${full ? 'object-contain' : 'object-cover'}`} draggable={false} onError={(e) => (e.currentTarget.style.display = 'none')} />}
       {film && (
         <video
           className="absolute inset-0 h-full w-full object-cover"

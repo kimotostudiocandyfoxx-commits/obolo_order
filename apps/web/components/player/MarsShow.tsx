@@ -52,7 +52,7 @@ import { TiltSteer, screenAngleNow } from '@/lib/player/tilt';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { isSilhouette, ownBack } from '@/lib/talk/ownBack';
 import { holdMusic, playSample } from '@/lib/planetTemplate/sfx';
-import { MAGIC_ROUND, MAGIC_SERIF, tint } from './controls';
+import { MAGIC_ROUND, tint } from './controls';
 import { loadDecoded } from './RaceView';
 import { Motes, beatPulse } from './stage/Motes';
 import { useSkyJump } from './stage/SkyJump';
@@ -60,9 +60,12 @@ import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 import { AnimeCutIn, useStageScale } from './stage';
 import { TheaterRoom } from './TheaterRoom';
 import { EmptyState } from './stage/EmptyState';
-import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmGlass, filmPill, lessMotion, LoopSky } from './MarsFilm';
+import { FILM_GOLD, FilmCredit, FilmCurtain, FilmIcon, FilmLight, FilmStage, FilmTitle, filmCue, filmPill, lessMotion, LoopSky } from './MarsFilm';
 import { depthOf, FILM_TRAFFIC, heroPace, HERO_SCALE, isMarsFilm, MARS_FILM_LOOP, MARS_FILM_PIC, MARS_FILM_SCREEN, MARS_FILM_SIZE, MARS_FILM_SPOTS, MARS_LOOP_GRADE, MARS_LOOP_LEVELS, MARS_UFO3D, mixGrade, trafficTurn, ufo3dOn, UFO3D_FIT, UFO3D_TINTS, type LoopGrade } from '@/lib/player/marsFilm';
 import { loadUfoSprite, type UfoSprite } from './ufo3dSprite';
+import { BrushUi, InkButton, InkIconButton, playSe } from '@/components/brushui';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
 import { PlanetTrip } from './trip/PlanetTrip';
 import { isStoredWork, TRIP_PLANETS } from '@/lib/player/trip';
 
@@ -522,6 +525,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           data-testid="mars-show"
           data-phase={phase}
         >
+          <BrushUi planet="mars" className="contents">
           {/* client 2026-12-13: in the film mode the ride is the 旅 (three lanes, ムーフォー, 今日の収穫) — the template every planet reuses */}
           {phase === 'chase' && film && !jump.away && (
             <PlanetTrip key={jump.rideKey} cfg={TRIP_PLANETS.mars!} people={jump.people} ownIcon={ownRider} ownColour={ownColour} paused={paused || held || jump.busy} onTheater={openTheater} watched={watched} onLeave={leave} onOpenPerson={onOpenPerson ? (id) => (onClose(), onOpenPerson(id)) : undefined} duck={(on) => beat.current?.to(on ? 0.25 : 1, on ? 0.15 : 0.5)} />
@@ -538,9 +542,9 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
           {/* top bar */}
           {film && phase !== 'pick' ? (
             <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 8px)', zIndex: 8 }}>
-              <button type="button" onClick={leave} aria-label="もどる" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full outline-none focus-visible:ring-1 focus-visible:ring-white/50" style={filmGlass} data-testid="show-back">
+              <InkIconButton label="もどる" onClick={leave} sound="cancel" data-testid="show-back">
                 <FilmIcon name="back" />
-              </button>
+              </InkIconButton>
               {phase === 'chase' ? <FilmTitle text="火星の旅" /> : <span className="sr-only">空のドライブインシアター</span>}
               <div className="flex items-center gap-2">
                 {/* the 旅 is steered by swipe and taps: no tilt */}
@@ -549,18 +553,17 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
             </div>
           ) : (
           <div className="absolute left-0 right-0 flex items-center justify-between gap-2 px-3" style={{ top: 'calc(env(safe-area-inset-top) + 10px)', zIndex: 8 }}>
-            <button type="button" onClick={leave} aria-label="もどる" className="min-h-[44px] min-w-[44px] rounded-full border border-white/20 bg-black/45 px-4 text-sm font-bold" data-testid="show-back">
-              ←
-            </button>
-            <div className="min-w-0 truncate whitespace-nowrap rounded-full border px-3 py-1 text-xs font-bold tracking-widest" style={{ borderColor: tint(MARS, 0.6), background: 'rgba(14,4,26,.55)', fontFamily: MAGIC_SERIF }}>
-              <span className="hidden sm:inline">火星のショー ・ </span>
-              {phase === 'pick' ? 'ショー' : MARS_SHOW_MODES.find((m) => m.id === phase)?.label}
-            </div>
+            <InkIconButton label="もどる" onClick={leave} sound="cancel" data-testid="show-back">
+              <FilmIcon name="back" />
+            </InkIconButton>
+            <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="show-title">
+              {phase === 'pick' ? '火星のショー' : MARS_SHOW_MODES.find((m) => m.id === phase)?.label}
+            </InkLine>
             <div className="flex items-center gap-2">
               {phase === 'chase' && isDeviceOrientation() && !hoverMouse() && (
-                <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/20 bg-black/45 px-3 text-xs font-bold" aria-pressed={tilt} data-testid="show-tilt">
+                <InkButton variant="quiet" size="sm" onClick={() => void askTilt()} aria-pressed={tilt} data-testid="show-tilt">
                   {tilt ? 'かたむけ：オン' : 'かたむけ'}
-                </button>
+                </InkButton>
               )}
               <SfxVolumeButton />
             </div>
@@ -572,7 +575,7 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
               <img src={MARS_SHOW_PIC.skyWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(8,3,15,.2) 0%, rgba(8,3,15,.9) 80%)' }} />
               <div style={{ zoom: ov }} className="relative my-auto flex w-full max-w-[560px] flex-col items-center gap-3 sm:gap-4">
-                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: MARS, textShadow: `0 0 18px ${tint(MARS, 0.6)}` }}>
+                <div className="text-[clamp(24px,6.4vw,42px)] tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: BRUSH_FACE, color: MARS, WebkitTextStroke: `0.03em ${MARS}`, textShadow: '0 2px 6px rgba(8,3,15,.7)' }}>
                   火星のショー
                 </div>
                 <div className="text-sm text-white/80 [@media(max-height:480px)]:hidden">未来都市の夜に、みんなの映像を楽しもう</div>
@@ -583,9 +586,9 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
                       type="button"
                       role="radio"
                       aria-checked={mode === m.id}
-                      onClick={() => (playSample('tap'), setMode(m.id))}
-                      className="flex flex-col overflow-hidden rounded-2xl border text-left"
-                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.18)', background: mode === m.id ? tint(ownColour, 0.16) : 'rgba(255,255,255,.05)', boxShadow: mode === m.id ? `0 0 18px ${tint(ownColour, 0.35)}` : undefined }}
+                      onClick={() => (playSe('tap'), setMode(m.id))}
+                      className="bu-press flex flex-col overflow-hidden rounded-2xl border text-left"
+                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.18)', background: mode === m.id ? tint(ownColour, 0.16) : 'rgba(14,6,20,.62)' }}
                       data-testid={`show-mode-${m.id}`}
                     >
                       <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
@@ -601,18 +604,19 @@ export function MarsShow({ people, own, onOpenPerson, onClose, auto }: { people:
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={start} disabled={!films.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: '#12051f', boxShadow: `0 0 22px ${tint(ownColour, 0.5)}` }} data-testid="show-go">
+                <InkButton breathe size="lg" onClick={start} disabled={!films.length} className="mt-2" data-testid="show-go">
                   スタート
-                </button>
+                </InkButton>
                 {!films.length && <EmptyState planet="mars" compact />}
                 {mode === 'chase' && isDeviceOrientation() && !hoverMouse() && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/25 px-4 text-sm font-bold text-white/85" data-testid="show-tilt-pick">
+                  <InkButton variant="quiet" onClick={() => void askTilt()} data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-                  </button>
+                  </InkButton>
                 )}
               </div>
             </div>
           )}
+          </BrushUi>
         </div>,
         document.body,
       )}
@@ -1994,13 +1998,13 @@ function UfoChase({
                 setHeight((h) => Math.min(MARS_LOOP_LEVELS.length - 1, h + 1));
                 filmCue('enter');
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-30"
-              style={filmGlass}
+              className="bu-press flex h-12 w-12 items-center justify-center rounded-full outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-30"
+              style={{ background: 'rgba(14,6,20,.62)', color: '#f3e6cc' }}
               data-testid="chase-up"
             >
               <FilmIcon name="up" size={22} />
             </button>
-            <span className="text-[11px] tracking-[0.2em]" style={{ color: '#f3e6cc', fontFamily: MAGIC_SERIF, textShadow: '0 1px 6px rgba(0,0,0,.7)', writingMode: 'vertical-rl' }} data-testid="chase-height-name">
+            <span className="text-[11px] tracking-[0.2em]" style={{ color: '#f3e6cc', fontFamily: BRUSH_FACE, textShadow: '0 1px 6px rgba(0,0,0,.7)', writingMode: 'vertical-rl' }} data-testid="chase-height-name">
               {MARS_LOOP_LEVELS[heightAt].ja}
             </span>
             <button
@@ -2012,8 +2016,8 @@ function UfoChase({
                 setHeight((h) => Math.max(0, h - 1));
                 filmCue('leave');
               }}
-              className="flex h-12 w-12 items-center justify-center rounded-full outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-30"
-              style={filmGlass}
+              className="bu-press flex h-12 w-12 items-center justify-center rounded-full outline-none transition-opacity focus-visible:ring-1 focus-visible:ring-white/50 disabled:opacity-30"
+              style={{ background: 'rgba(14,6,20,.62)', color: '#f3e6cc' }}
               data-testid="chase-down"
             >
               <FilmIcon name="down" size={22} />
@@ -2028,8 +2032,8 @@ function UfoChase({
         style={
           burst && !burst.out
             ? film
-              ? { right: 'calc(env(safe-area-inset-right) + 10px)', top: FILM_PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `1px solid ${tint(FILM_GOLD, 0.8)}`, borderRadius: 6, boxShadow: `0 0 0 4px rgba(0,0,0,.25), 0 0 40px ${tint(bColour, 0.45)}`, background: '#000' }
-              : { right: 'calc(env(safe-area-inset-right) + 10px)', top: PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: `0 0 24px ${tint(bColour, 0.55)}`, background: '#000' }
+              ? { right: 'calc(env(safe-area-inset-right) + 10px)', top: FILM_PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `1px solid ${tint(FILM_GOLD, 0.8)}`, borderRadius: 6, boxShadow: '0 0 0 4px rgba(0,0,0,.25), 0 10px 24px rgba(0,0,0,.5)', background: '#000' }
+              : { right: 'calc(env(safe-area-inset-right) + 10px)', top: PIP_TOP, width: pipW, aspectRatio: '16 / 9', opacity: 1, zIndex: 5, border: `2px solid ${tint(bColour, 0.9)}`, boxShadow: '0 10px 24px rgba(0,0,0,.5)', background: '#000' }
             : { left: 0, bottom: 0, width: 4, height: 4, opacity: 0.01, zIndex: 0 }
         }
         data-cut-focus=""
@@ -2048,7 +2052,7 @@ function UfoChase({
       )}
       {ready && hint && (
         <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: film ? 'calc(env(safe-area-inset-top) + min(3.2vh, 26px) + 70px)' : 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]" style={film ? { ...filmPill, fontFamily: MAGIC_SERIF, letterSpacing: '0.08em' } : { background: 'rgba(0,0,0,.55)' }}>
+          <span className="inline-block rounded-full px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]" style={film ? { ...filmPill, fontFamily: BRUSH_FACE, letterSpacing: '0.08em' } : { background: 'rgba(0,0,0,.55)' }}>
             {hoverMouse() ? '← ↑ → ↓ で円盤を動かして、看板をくぐろう' : '指の方へ円盤が飛ぶよ。看板をくぐると映像が大きく流れる'}
           </span>
         </div>
@@ -2074,13 +2078,12 @@ function UfoChase({
       )}
       {burst && bf && !burst.out && (
         <div className="absolute inset-x-0 flex justify-center gap-2 px-3" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 16px)', zIndex: 7, zoom: Math.min(1.3, ov) }}>
-          <button type="button" onClick={() => onTheater(bf)} className={film ? 'flex min-h-[48px] items-center gap-2 rounded-full px-5 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full px-5 text-sm font-black'} style={film ? { ...filmPill, fontFamily: MAGIC_SERIF, borderColor: tint(FILM_GOLD, 0.7) } : { background: bColour, color: '#12051f', boxShadow: `0 0 18px ${tint(bColour, 0.5)}` }} data-testid="chase-theater">
-            {film && <FilmIcon name="play" size={14} />}
+          <InkButton onClick={() => onTheater(bf)} icon={<FilmIcon name="play" size={14} />} data-testid="chase-theater">
             シアターで観る
-          </button>
-          <button type="button" onClick={endBurst} className={film ? 'min-h-[48px] rounded-full px-4 text-[13px] tracking-[0.2em]' : 'min-h-[48px] rounded-full border border-white/25 bg-black/50 px-4 text-sm font-bold'} style={film ? { ...filmPill, fontFamily: MAGIC_SERIF } : undefined} data-testid="chase-resume">
+          </InkButton>
+          <InkButton variant="secondary" onClick={endBurst} data-testid="chase-resume">
             飛びつづける
-          </button>
+          </InkButton>
         </div>
       )}
     </div>
@@ -2371,7 +2374,7 @@ function DriveIn({
           data-testid="drive-disc"
           data-mine={p.mine ? '1' : undefined}
         >
-          <i className="absolute inset-x-[12%] bottom-[2%] block h-[10%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(hex, playing ? 0.95 : 0.5)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.35))' : undefined }} />
+          <InkShadow colour={hex} playing={playing} />
           <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain" style={{ opacity: 1, transform: playing ? 'translateY(calc(var(--mp, 0) * -7px)) scale(calc(1 + var(--mp, 0) * 0.03))' : undefined, transformOrigin: '50% 90%' }} />
         </button>
       );
@@ -2395,16 +2398,19 @@ function DriveIn({
           <button
             type="button"
             className="absolute overflow-hidden bg-black"
-            style={{ left: `${fbox[0] * 100}%`, top: `${fbox[1] * 100}%`, width: `${fbox[2] * 100}%`, height: `${fbox[3] * 100}%`, boxShadow: `0 0 60px ${tint(fc, 0.35)}, 0 0 140px ${tint(fc, 0.18)}` }}
+            style={{ left: `${fbox[0] * 100}%`, top: `${fbox[1] * 100}%`, width: `${fbox[2] * 100}%`, height: `${fbox[3] * 100}%`, boxShadow: '0 10px 28px rgba(8,3,15,.55)' }}
             onClick={() => onTheater(f)}
             aria-label={`${title || f.person.name}をシアターで観る`}
             data-cut-focus=""
             data-testid="drive-screen"
           >
-            {pic && <img src={pic} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />}
+            {/* stage 2 polish (client 2026-12-14): under the poster, the night sky painted on the cloth — a poster that is
+                missing or fails to load leaves this, never a broken-image icon or a black box */}
+            <img src={MARS_SHOW_PIC.skyWide} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover opacity-80" draggable={false} data-testid="drive-screen-empty" />
+            {pic && <img key={pic} src={pic} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} onError={(e) => (e.currentTarget.style.display = 'none')} />}
             <div ref={vidBox} className="absolute inset-0" />
-            {/* the projector's light on the cloth: a soft hot spot and the edges falling off */}
-            <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 70% 80% at 50% 55%, rgba(255,240,215,.10), transparent 70%)', boxShadow: 'inset 0 0 30px rgba(0,0,0,.55)', mixBlendMode: 'screen' }} />
+            {/* the projector's light on the cloth: a soft hot spot and the edges falling off (paint, no added light) */}
+            <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(ellipse 70% 80% at 50% 55%, rgba(255,240,215,.06), transparent 70%)', boxShadow: 'inset 0 0 30px rgba(0,0,0,.55)' }} />
           </button>
           {/* the riders on the painted hover seats (the maker whose film is on front and centre), moving with the scene */}
           {lot.slice(0, spots.length).map((p, k) => {
@@ -2420,7 +2426,7 @@ function DriveIn({
                 <button
                   type="button"
                   className="mdPark relative block h-full w-full"
-                  style={{ animation: `mdIn .6s ease-out both, mdPark 5s ease-in-out ${-k * 1.7}s infinite`, filter: playing ? `drop-shadow(0 0 14px ${tint(fc, 0.5)})` : 'brightness(.66) saturate(.85)' }}
+                  style={{ animation: `mdIn .6s ease-out both, mdPark 5s ease-in-out ${-k * 1.7}s infinite`, filter: playing ? 'drop-shadow(0 6px 10px rgba(8,3,15,.45))' : 'brightness(.66) saturate(.85)' }}
                   onClick={() => {
                     const i = films.findIndex((x) => x.person.id === p.id);
                     if (i >= 0) show(i);
@@ -2430,7 +2436,7 @@ function DriveIn({
                   data-testid="drive-disc"
                   data-mine={p.mine ? '1' : undefined}
                 >
-                  <i className="absolute inset-x-[8%] bottom-[-3%] block h-[9%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, ${tint(playing ? hex : FILM_GOLD, playing ? 0.75 : 0.35)}, transparent)`, transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.3))' : undefined }} />
+                  <InkShadow colour={hex} playing={playing} wide />
                   <img src={lightPicture(src, !p.mine)} alt="" draggable={false} className="relative block h-full w-full object-contain object-bottom" style={{ transform: playing ? 'translateY(calc(var(--mp, 0) * -6px))' : undefined, transformOrigin: '50% 90%' }} />
                 </button>
               </div>
@@ -2442,23 +2448,22 @@ function DriveIn({
           </div>
         </FilmStage>
         <FilmLight colour={fc} from={[50, wide ? 30 : 26]} pulseVar />
-        <canvas ref={motesCv} className="pointer-events-none absolute inset-0 h-full w-full" style={{ mixBlendMode: 'screen' }} aria-hidden data-testid="drive-motes" />
-        {/* the controls: a gold hairline for the film's turn, glass, drawn icons */}
+        <canvas ref={motesCv} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden data-testid="drive-motes" />
+        {/* the controls (stage 2 polish): an ink hairline for the film's turn, the kit's brush buttons */}
         <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-3 px-4" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + max(3.2vh, 26px) + 8px)', zIndex: 8 }}>
           <div className="relative h-px w-full max-w-[480px]" style={{ background: 'rgba(233,201,138,.22)' }}>
-            <div ref={barRef} className="absolute inset-0 origin-left" style={{ background: `linear-gradient(to right, ${tint(FILM_GOLD, 0.4)}, ${FILM_GOLD})`, transform: 'scaleX(0)', boxShadow: `0 0 8px ${tint(FILM_GOLD, 0.7)}` }} />
+            <div ref={barRef} className="absolute inset-0 origin-left" style={{ background: `linear-gradient(to right, ${tint(FILM_GOLD, 0.4)}, ${FILM_GOLD})`, transform: 'scaleX(0)' }} />
           </div>
           <div className="flex w-full max-w-[480px] items-center justify-between gap-3" style={{ zoom: Math.min(1.25, ov) }}>
-            <button type="button" onClick={() => skip(-1)} disabled={n < 2} aria-label="まえの映像" className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full disabled:opacity-30" style={filmGlass} data-testid="drive-prev">
+            <InkIconButton label="まえの映像" onClick={() => skip(-1)} disabled={n < 2} sound="swipe" data-testid="drive-prev">
               <FilmIcon name="prev" />
-            </button>
-            <button type="button" onClick={() => onTheater(f)} className="flex min-h-[48px] min-w-0 flex-1 items-center justify-center gap-2 truncate rounded-full px-4 text-[13px] tracking-[0.24em]" style={{ ...filmPill, borderColor: tint(FILM_GOLD, 0.7), fontFamily: MAGIC_SERIF }} data-testid="drive-theater">
-              <FilmIcon name="play" size={14} />
+            </InkIconButton>
+            <InkButton breathe onClick={() => onTheater(f)} icon={<FilmIcon name="play" size={14} />} data-testid="drive-theater">
               シアターで観る
-            </button>
-            <button type="button" onClick={() => skip(1)} disabled={n < 2} aria-label="つぎの映像" className="flex min-h-[48px] min-w-[48px] items-center justify-center rounded-full disabled:opacity-30" style={filmGlass} data-testid="drive-next">
+            </InkButton>
+            <InkIconButton label="つぎの映像" onClick={() => skip(1)} disabled={n < 2} sound="swipe" data-testid="drive-next">
               <FilmIcon name="next" />
-            </button>
+            </InkIconButton>
           </div>
         </div>
         <style>{DRIVE_CSS}</style>
@@ -2563,6 +2568,23 @@ function DriveIn({
       </div>
       <style>{DRIVE_CSS}</style>
     </div>
+  );
+}
+
+/**
+ * stage 2 polish (client 2026-12-14: 足もとの光る輪 → インクのにじみの影): under a rider, a pool of night ink with a little
+ * of the rider's colour bled into its rim (paint, normal blend — no light); the one whose film is on breathes with the beat.
+ */
+function InkShadow({ colour, playing, wide }: { colour: string; playing: boolean; wide?: boolean }) {
+  return (
+    <i
+      aria-hidden
+      className={`absolute block rounded-[50%] ${wide ? 'inset-x-[10%] bottom-[-3%] h-[8%]' : 'inset-x-[14%] bottom-[2%] h-[9%]'}`}
+      style={{
+        background: `radial-gradient(closest-side, rgba(10,4,14,${playing ? 0.62 : 0.5}) 0%, rgba(10,4,14,.38) 55%, ${tint(colour, playing ? 0.32 : 0.16)} 78%, transparent 100%)`,
+        transform: playing ? 'scale(calc(1 + var(--mp, 0) * 0.12))' : undefined,
+      }}
+    />
   );
 }
 

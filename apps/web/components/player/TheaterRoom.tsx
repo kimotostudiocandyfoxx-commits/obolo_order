@@ -13,8 +13,10 @@ import { PinchTracker } from "@/lib/planetTemplate/pinch";
 import { firstPoster, MARS_ROOM_NAMES, marsRiderPicture, marsRoomLayoutOf, otherWork, POSTER_SIZE, POSTER_STEP, posterAfterDrag, posterAt, reportMarsPlayed, roomBox, roomOf, roomPicture, screenZoom } from "@/lib/player/marsRoom";
 import { roomLabel } from "@/lib/player/rooms";
 import { signalTheater, theaterOf } from "@/lib/player/theater";
-import { CONTROL_KEYFRAMES, MAGIC_ROUND, MAGIC_SERIF, SeekBar, TransportButtons, tint } from "./controls";
-import { GlowPill, PillGlyph } from "./controls/GlowPill";
+import { CONTROL_KEYFRAMES, MAGIC_ROUND, SeekBar, TransportButtons, tint } from "./controls";
+import { PillGlyph } from "./controls/GlowPill";
+import { BrushUi, InkButton, InkIconButton, panelMask } from "@/components/brushui";
+import { BRUSH_FACE } from "@/lib/brushui/tokens";
 import { RoomButtons } from "./RoomButtons";
 import { BlurFill, EndCard, FullscreenChrome, FullscreenLine, IdleScreen, Leader, LEADER_MS, PlaceholderPoster, PooledMedia, Preload, SCREEN_KEYFRAMES, useChrome, useFullscreen, usePlaceAmbience, useStageScale } from "./stage";
 import { GestureHint, useGestures } from "./useGestures";
@@ -512,6 +514,7 @@ export function TheaterRoom({
           }, DOUBLE_TAP_MS);
       }}
     >
+      <BrushUi planet="mars" className="contents">
       {land && <img src={roomPicture(room)} alt="" className="pointer-events-none absolute inset-0 h-full w-full max-w-none scale-110 object-cover opacity-45 blur-2xl" draggable={false} />}
 
       {/* the room: its picture, the rider and the posters move together with the camera */}
@@ -522,8 +525,8 @@ export function TheaterRoom({
           {/* their rider, hovering in the open air beside the screen (it bobs; their colour glows under the disc) */}
           {rider && (
             <div className="pointer-events-none absolute" style={{ left: riderLeft, top: py(lay.rider[1]) - riderW * 0.75, width: riderW, aspectRatio: "2 / 3", animation: "theaterHover 5.5s ease-in-out infinite", opacity: now ? 0 : 1, transition: "opacity .5s" }} data-testid="theater-rider">
-              <i className="absolute inset-x-[16%] bottom-[2%] block h-[9%] rounded-[50%] blur-md" style={{ background: `${glowHex}73` }} />
-              <img src={rider} alt="" className="relative block h-full w-full object-contain" style={{ filter: `drop-shadow(0 0 8px ${glowHex}66)` }} draggable={false} />
+              <i className="absolute inset-x-[14%] bottom-[2%] block h-[8%] rounded-[50%]" style={{ background: `radial-gradient(closest-side, rgba(10,4,14,.55) 0%, rgba(10,4,14,.32) 60%, ${glowHex}2a 82%, transparent 100%)` }} />
+              <img src={rider} alt="" className="relative block h-full w-full object-contain" style={{ filter: "drop-shadow(0 4px 6px rgba(8,3,15,.45))" }} draggable={false} />
             </div>
           )}
 
@@ -595,7 +598,7 @@ export function TheaterRoom({
                     padding: Math.max(3, d * 0.045),
                     borderRadius: d * 0.06,
                     background: `linear-gradient(145deg, ${tint("#ffe7a8", 0.95)}, ${tint(GLOW, 0.85)} 45%, ${tint("#8fd8ff", 0.9)})`,
-                    boxShadow: `0 10px 18px rgba(0,0,0,.6), 0 0 ${front ? 22 : 12}px ${tint(GLOW, front ? 0.75 : 0.4)}`,
+                    boxShadow: `0 10px 18px rgba(0,0,0,.6)${front ? `, 0 0 0 2px ${tint(GLOW, 0.55)}` : ""}`,
                   }}
                 >
                   <span className="block h-full w-full overflow-hidden bg-[#140a26]" style={{ borderRadius: d * 0.035 }}>
@@ -604,7 +607,7 @@ export function TheaterRoom({
                 </span>
                 <span
                   className="mt-1 block max-w-[170%] truncate text-center leading-tight"
-                  style={{ fontSize: Math.max(12, Math.min(15, d * 0.14)), fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.04em", textShadow: `0 1px 3px #000, 0 0 8px #000, 0 0 12px ${tint(GLOW, 0.55)}`, opacity: front ? 1 : 0, transition: "opacity .3s" }}
+                  style={{ fontSize: Math.max(12, Math.min(15, d * 0.14)), fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: "0.04em", textShadow: `0 1px 3px #000, 0 0 8px #000`, opacity: front ? 1 : 0, transition: "opacity .3s" }}
                   data-testid="theater-poster-title"
                 >
                   {w.title || w.text}
@@ -627,7 +630,7 @@ export function TheaterRoom({
             zIndex: stage === "full" ? 60 : 10,
             opacity: stage === "full" ? 1 : 0,
             transition: `left .55s ${ease}, top .55s ${ease}, width .55s ${ease}, height .55s ${ease}, opacity ${stage === "out" ? ".42s" : ".25s"}`,
-            boxShadow: stage === "full" ? undefined : `0 0 0 1px ${tint("#ffffff", 0.18)}, 0 0 34px ${tint(GLOW, 0.45)}`,
+            boxShadow: stage === "full" ? undefined : `0 0 0 1px ${tint("#ffffff", 0.18)}`,
           }}
           data-testid="theater-screen"
           data-full={stage === "full" ? "1" : "0"}
@@ -700,14 +703,14 @@ export function TheaterRoom({
 
       {/* header: ← back; the theater's name (upright: centred; landscape: in the panel) */}
       <div className="absolute top-0 left-0 z-30 flex items-center gap-2 px-3 pt-[max(12px,env(safe-area-inset-top))]" style={{ right: land ? undefined : 0 }} onPointerDown={(e) => e.stopPropagation()}>
-        <button type="button" onClick={now ? stop : onBack} aria-label="もどる" className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full border border-white/15 bg-black/45 px-3.5 text-sm font-bold backdrop-blur-sm" data-testid="theater-back">
-          ←
-        </button>
+        <InkIconButton label="もどる" onClick={now ? stop : onBack} sound="cancel" data-testid="theater-back">
+          <svg width={18} height={18} viewBox="0 0 24 24" aria-hidden><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </InkIconButton>
         {!land && (
           <span className={`flex min-w-0 flex-1 flex-col items-center ${heart ? "" : "pr-10"}`}>
-            <b className="max-w-full truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 2px 10px #000, 0 0 18px ${tint(GLOW, 0.7)}` }} data-testid="theater-title">
+            <b className="max-w-full truncate text-lg tracking-wide" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, textShadow: `0 2px 10px #000` }} data-testid="theater-title">
               {/* client 2026-12-07 (idea 6): where am I — the planet's icon before whose theater this is */}
-              <img src="/planets/icon-mars.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${GLOW}` }} data-testid="where-chip" data-planet="mars" />{" "}
+              <img src="/planets/icon-mars.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]"  data-testid="where-chip" data-planet="mars" />{" "}
               {title}
             </b>
             {roomName && (
@@ -722,8 +725,8 @@ export function TheaterRoom({
             type="button"
             onClick={heart.toggle}
             aria-label={heart.on ? "推しをはずす" : "推す"}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-[17px]"
-            style={{ color: heart.on ? "#ff7fb4" : "#fff", background: "rgba(255,255,255,.08)", border: `1px solid ${tint(GLOW, 0.55)}`, boxShadow: `0 0 12px ${tint(GLOW, heart.on ? 0.5 : 0.25)}`, backdropFilter: "blur(6px)" }}
+            className="bu-press flex h-11 w-11 items-center justify-center rounded-full text-[17px]"
+            style={{ color: heart.on ? "#ff7fb4" : "#fff", background: "rgba(14,6,20,.62)", border: `1px solid ${tint(GLOW, 0.45)}` }}
             data-testid="theater-heart"
             data-on={heart.on ? "1" : "0"}
           >
@@ -742,7 +745,7 @@ export function TheaterRoom({
         >
           {strip.people.map((p) => (
             <button key={p.id} type="button" className={`flex w-[74px] shrink-0 flex-col items-center gap-0.5 ${p.rest ? "opacity-45" : ""}`} onClick={() => p.id !== personId && strip.onPick(p.id)} aria-current={p.id === personId} data-testid="theater-strip-person">
-              <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${GLOW}` : "1px solid rgba(255,255,255,.22)", boxShadow: p.id === personId ? `0 0 12px ${tint(GLOW, 0.6)}` : undefined }}>
+              <span className="block h-11 w-11 overflow-hidden rounded-full" style={{ background: "rgba(255,255,255,.07)", border: p.id === personId ? `2px solid ${GLOW}` : "1px solid rgba(255,255,255,.22)", boxShadow: undefined }}>
                 {p.figure ? <img src={p.figure} alt="" className="h-full w-full object-contain" draggable={false} /> : null}
               </span>
               {/* client 2026-12-06 (H10): the name on one line, shrinking to fit (MIKIE⭐︎DRILL, クロコパトラ) — never cut mid-word */}
@@ -762,7 +765,7 @@ export function TheaterRoom({
         >
           <div className="flex flex-wrap items-center justify-center gap-2">
             <RoomButtons personId={personId} name={name} mine={mine} exclude={["mars"]} className="flex flex-wrap justify-center gap-2" />
-            {mine && onShow && <GlowPill label="ショー" color={glowHex} compact icon={<PillGlyph kind="record" size={18} />} onPress={onShow} testId="theater-show" />}
+            {mine && onShow && <InkButton size="sm" icon={<PillGlyph kind="record" size={16} />} onClick={onShow} data-testid="theater-show">ショー</InkButton>}
           </div>
         </div>
       )}
@@ -770,7 +773,7 @@ export function TheaterRoom({
       {/* upright: the film playing — its title, its maker when it is someone else's, the line, the controls */}
       {!land && now && !bare && stage === "leader" && (
         <div className="pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center gap-1 px-6" style={{ top: target.y + target.s / 2 + 14, animation: "theaterFade .5s .3s both" }}>
-          <b className="max-w-full truncate text-xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(GLOW, 0.6)}` }} data-testid="theater-now">
+          <b className="max-w-full truncate text-xl" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: "0.06em", textShadow: `0 2px 8px #000` }} data-testid="theater-now">
             {nowTitle}
           </b>
           {now.makerId !== personId && (
@@ -779,7 +782,7 @@ export function TheaterRoom({
             </span>
           )}
           {line ? (
-            <span className="max-w-full truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, textShadow: `0 0 12px ${GLOW}, 0 1px 6px #000` }} data-testid="theater-line">
+            <span className="max-w-full truncate text-[15px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, textShadow: `0 1px 6px #000` }} data-testid="theater-line">
               {line}
             </span>
           ) : null}
@@ -790,26 +793,26 @@ export function TheaterRoom({
       {land && (
         <div
           className="absolute z-20 flex flex-col justify-center gap-3 rounded-3xl px-6 py-5"
-          style={{ left: areaW + 4, right: 16, top: 16, bottom: 16, background: "linear-gradient(160deg, rgba(255,255,255,.09), rgba(255,255,255,.03))", border: `1px solid ${tint(GLOW, 0.35)}`, boxShadow: `0 0 30px ${tint(GLOW, 0.18)}, inset 0 0 24px rgba(255,255,255,.04)`, backdropFilter: "blur(14px)" }}
+          style={{ left: areaW + 4, right: 16, top: 16, bottom: 16, background: "rgba(16,6,24,.86)", ...panelMask("mars-theater-panel") }}
           onPointerDown={(e) => e.stopPropagation()}
           data-testid="theater-panel"
         >
 <div className="flex flex-col gap-3" style={{ zoom: panelK }} data-testid="theater-panel-zoom">
           <span>
-            <b className="block truncate text-lg tracking-wide" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 14px ${tint(GLOW, 0.6)}` }} data-testid="theater-title">
+            <b className="block truncate text-lg tracking-wide" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, textShadow: '0 2px 8px #000' }} data-testid="theater-title">
               {/* client 2026-12-07 (idea 6): where am I — the planet's icon before whose theater this is */}
-              <img src="/planets/icon-mars.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]" style={{ boxShadow: `0 0 8px ${GLOW}` }} data-testid="where-chip" data-planet="mars" />{" "}
+              <img src="/planets/icon-mars.webp" alt="" aria-hidden draggable={false} className="inline-block h-[1.1em] w-[1.1em] shrink-0 rounded-full align-[-0.15em]"  data-testid="where-chip" data-planet="mars" />{" "}
               {title}
             </b>
             {roomName && <span className="text-[11px] text-white/70" style={{ fontFamily: MAGIC_ROUND, fontWeight: 700, letterSpacing: "0.14em" }}>{roomName}</span>}
           </span>
           {now ? (
             <>
-              <b className="truncate text-2xl" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, letterSpacing: "0.06em", textShadow: `0 2px 8px #000, 0 0 16px ${tint(GLOW, 0.6)}` }} data-testid="theater-now">
+              <b className="truncate text-2xl" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, letterSpacing: "0.06em", textShadow: `0 2px 8px #000` }} data-testid="theater-now">
                 {nowTitle}
               </b>
               {now.makerId !== personId && <span className="text-[12px] text-white/80" style={{ fontFamily: MAGIC_ROUND, fontWeight: 800 }}>{now.maker}</span>}
-              <span className="min-h-[1.4em] truncate text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, textShadow: `0 0 12px ${GLOW}, 0 1px 6px #000` }} data-testid="theater-line">
+              <span className="min-h-[1.4em] truncate text-[15px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, textShadow: `0 1px 6px #000` }} data-testid="theater-line">
                 {line || " "}
               </span>
               {controls}
@@ -826,10 +829,10 @@ export function TheaterRoom({
                 <div className="-mx-1 flex gap-3 overflow-x-auto px-1 pt-1 pb-1" data-testid="theater-panel-posters">
                   {films.map((w, k) => (
                     <button key={w.id} type="button" className="flex w-[92px] shrink-0 flex-col items-center gap-1.5" onClick={() => (setFocus(k), playOwn(k))} data-testid="theater-panel-poster">
-                      <span className="block h-[80px] w-[80px] rounded-lg p-[4px]" style={{ background: `linear-gradient(145deg, #ffe7a8, ${GLOW} 45%, #8fd8ff)`, boxShadow: `0 6px 14px rgba(0,0,0,.6), 0 0 12px ${tint(GLOW, 0.35)}` }}>
+                      <span className="block h-[80px] w-[80px] rounded-lg p-[4px]" style={{ background: `linear-gradient(145deg, #ffe7a8, ${GLOW} 45%, #8fd8ff)`, boxShadow: `0 6px 14px rgba(0,0,0,.6)` }}>
                         <span className="block h-full w-full overflow-hidden rounded-md bg-[#140a26]">{w.thumbUrl ? <img src={w.thumbUrl} alt="" className="h-full w-full object-cover" draggable={false} /> : null}</span>
                       </span>
-                      <span className="w-full truncate text-center text-[12px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, textShadow: `0 0 8px ${tint(GLOW, 0.5)}` }}>
+                      <span className="w-full truncate text-center text-[12px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, textShadow: '0 1px 4px #000' }}>
                         {w.title || w.text}
                       </span>
                     </button>
@@ -848,7 +851,7 @@ export function TheaterRoom({
         </div>
       )}
       {!films.length && !land && !mine && (
-        <div className="absolute inset-x-0 text-center text-sm [text-shadow:0_1px_6px_#000]" style={{ top: py(lay.arc), fontFamily: MAGIC_SERIF, fontWeight: 700 }}>
+        <div className="absolute inset-x-0 text-center text-sm [text-shadow:0_1px_6px_#000]" style={{ top: py(lay.arc), fontFamily: BRUSH_FACE, fontWeight: 400 }}>
           まだ作品がありません
         </div>
       )}
@@ -856,16 +859,16 @@ export function TheaterRoom({
       {gate && now && (
         <div className="absolute inset-0 flex items-center justify-center px-6" style={{ zIndex: 60, background: "radial-gradient(ellipse at 50% 45%, rgba(13,20,48,.55), rgba(4,4,14,.88))" }} onPointerDown={(e) => e.stopPropagation()} data-testid="theater-trailer-end">
           <div className="w-full max-w-[340px] text-center">
-            <div className="text-[12px] tracking-[0.5em]" style={{ fontFamily: MAGIC_SERIF, color: "#f2c66d" }}>
+            <div className="text-[12px] tracking-[0.5em]" style={{ fontFamily: BRUSH_FACE, color: "#f2c66d" }}>
               予告ここまで
             </div>
-            <div className="mt-2 truncate text-[18px] font-bold" style={{ fontFamily: MAGIC_SERIF }}>
+            <div className="mt-2 truncate text-[18px] font-bold" style={{ fontFamily: BRUSH_FACE }}>
               {now.work.title || now.work.text || "（タイトルなし）"}
             </div>
             <div className="mb-4 text-[12px] text-white/60">{now.work.author.name}</div>
             {now.work.noBuy || pouch.view?.market === "none" ? (
               // client 2026-12-13: under 13 no market — the 予告 only, never a buy button
-              <div className="text-[13px] text-white/75" style={{ fontFamily: MAGIC_SERIF }} data-testid="theater-trailer-only">
+              <div className="text-[13px] text-white/75" style={{ fontFamily: BRUSH_FACE }} data-testid="theater-trailer-only">
                 {POUCH_WORDS.trailerOnly}
               </div>
             ) : (
@@ -888,6 +891,7 @@ export function TheaterRoom({
         </div>
       )}
       {cheers.hearts}
+      </BrushUi>
       {now ? <GestureHint id="theater-film" text="下にスワイプで戻る・左右で次へ・ダブルタップで応援" bottom="30%" /> : films.length > 0 ? <GestureHint id="theater-room" text="作品をタップで上映・下にスワイプで閉じる" bottom="12%" /> : null}
       <style>{`
         @keyframes theaterHover { 0%,100% { transform: translate3d(0,0,0) rotate(-1.5deg) } 50% { transform: translate3d(-4%,-6%,0) rotate(1.5deg) } }

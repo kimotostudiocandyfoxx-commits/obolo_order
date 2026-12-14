@@ -40,6 +40,10 @@ import {
 import { playSample } from '@/lib/planetTemplate/sfx';
 import { isSilhouette, ownBack } from '@/lib/talk/ownBack';
 import { MAGIC_SERIF, tint } from './controls';
+import { InkButton, panelMask } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { phraseWrap } from '@/lib/player/plutoShow';
 import { FitText } from './controls/FitText';
 import { GalleryItem } from './GalleryPlace';
 import { loadDecoded } from './RaceView';
@@ -906,8 +910,8 @@ export function UranusWalk({
             ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.35) / 1.2);
             if (pr.pic === 0 && A.glow) {
               // the heart lamp's warm light
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha *= 0.35 + 0.08 * Math.sin(t * 2 + pr.z);
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha *= 0.2 + 0.05 * Math.sin(t * 2 + pr.z);
               ctx.drawImage(A.glow, p.sx - h * 0.35, p.sy - h * 1.15, h * 0.7, h * 0.5);
               ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = fadeOf(dz) * Math.min(1, (dz - 0.35) / 1.2);
@@ -959,8 +963,8 @@ export function UranusWalk({
             const wd = h * (spr.width / spr.height);
             if (p.sx + wd * 1.5 < 0 || p.sx - wd * 1.5 > W) return;
             if (A.glow) {
-              ctx.globalCompositeOperation = 'lighter';
-              ctx.globalAlpha = fade * (awake ? 0.75 + 0.2 * Math.sin(t * 6) : 0.32);
+              ctx.globalCompositeOperation = 'source-over';
+              ctx.globalAlpha = fade * (awake ? 0.42 + 0.12 * Math.sin(t * 6) : 0.18);
               ctx.drawImage(A.glow, p.sx - wd * 1.1, p.sy - h * 1.05, wd * 2.2, h * 1.25);
               ctx.globalCompositeOperation = 'source-over';
             }
@@ -981,8 +985,8 @@ export function UranusWalk({
           const a = Math.min(1, (14 - dz) / 6) * Math.min(1, Math.abs(lean) * 1.4);
           const right = lean > 0;
           const y = H * 0.6;
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.max(0, Math.min(0.8, a)) * (0.7 + 0.3 * Math.sin(t * 4));
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = Math.max(0, Math.min(0.5, a)) * (0.7 + 0.3 * Math.sin(t * 4));
           ctx.drawImage(A.glow, (right ? W : 0) - 80, y - 80, 160, 160);
           ctx.globalCompositeOperation = 'source-over';
           ctx.globalAlpha = Math.max(0, Math.min(0.95, a));
@@ -1112,20 +1116,15 @@ export function UranusWalk({
         <>
           {!walked && (
             <div className="pointer-events-none absolute" style={{ left: '50%', top: '56%', zIndex: 4 }} aria-hidden>
-              <span className="absolute left-0 top-0 block rounded-full border-4" style={{ width: 96, height: 96, borderColor: '#c04fa8', boxShadow: '0 0 0 3px rgba(255,255,255,.85), 0 0 18px rgba(192,79,168,.6)', transform: 'translate(-50%,-50%)', animation: 'uwRing 1.6s ease-out infinite' }} />
+              <span className="absolute left-0 top-0 block rounded-full border-4" style={{ width: 96, height: 96, borderColor: '#c04fa8', boxShadow: '0 0 0 3px rgba(255,255,255,.85)', transform: 'translate(-50%,-50%)', animation: 'uwRing 1.6s ease-out infinite' }} />
               <span className="absolute left-0 top-0 block rounded-full" style={{ width: 22, height: 22, background: '#c04fa8', boxShadow: '0 0 0 4px rgba(255,255,255,.9)', transform: 'translate(-50%,-50%)', animation: 'uwHint 1.6s ease-in-out infinite' }} />
             </div>
           )}
           <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-            <span className="inline-block rounded-full bg-[rgba(60,20,80,.62)] px-4 py-1.5 text-[clamp(12px,3.4vw,16px)] font-bold" style={{ animation: 'uwHint 2.2s ease-in-out infinite', border: `1px solid ${tint(URANUS, 0.7)}` }} data-testid="walk-hint">
-              {!walked
-                ? isFine()
-                  ? '↑ をおしているあいだ歩くよ（長くおすと走る）'
-                  : 'おしているあいだ歩くよ（長くおすと走る）'
-                : isFine()
-                  ? '← → でまがる。光るブースのそばへ行こう'
-                  : '指の方へまがるよ。光るブースのそばへ行こう'}
-            </span>
+            {/* stage 2 polish: one short line on a stroke of ink (no カッコ書き) */}
+            <InkLine style={{ fontSize: 'calc(14px * var(--bu, 1))', whiteSpace: 'nowrap', animation: 'uwHint 2.2s ease-in-out infinite' }} testId="walk-hint">
+              {!walked ? (isFine() ? '↑ をおすと歩く・長くおすと走る' : 'おすと歩く・長くおすと走る') : isFine() ? '← → でまがって、ブースへ' : '指の方へまがって、ブースへ'}
+            </InkLine>
           </div>
         </>
       )}
@@ -1133,36 +1132,36 @@ export function UranusWalk({
       <span aria-hidden className="pointer-events-none absolute bottom-0 left-[28%] right-[28%] block" style={{ top: wide ? '45%' : '58%' }} data-cut-focus="" />
       {/* a booth awake: its goods turning, its maker peeking, 〔みる〕 〔あるきつづける〕 */}
       {card && g && d && (
-        <div key={`card-${card.k}`} className="absolute rounded-3xl p-3" style={{ ...cardStyle, zIndex: 5, background: 'rgba(48,20,70,.8)', border: `1.5px solid ${tint(d.colour, 0.85)}`, boxShadow: `0 0 28px ${tint(d.colour, 0.45)}`, opacity: card.out ? 0 : 1, pointerEvents: card.out ? 'none' : undefined, transition: 'opacity .35s', backdropFilter: 'blur(6px)' }} data-cut-focus="" data-testid="walk-card">
+        <div key={`card-${card.k}`} className="absolute rounded-3xl p-3" style={{ ...cardStyle, zIndex: 5, background: 'rgba(44,18,64,.9)', ...panelMask(`uranus-booth-${g.work.id}`), opacity: card.out ? 0 : 1, pointerEvents: card.out ? 'none' : undefined, transition: 'opacity .35s' }} data-cut-focus="" data-testid="walk-card">
           <div className={`flex ${wide ? 'flex-col items-center text-center' : 'flex-row items-center text-left'} gap-3`} style={{ animation: 'uwCard .4s ease-out both' }}>
             <div className="relative shrink-0" style={{ width: goodsBox, height: goodsBox }}>
-              <span className="absolute inset-0 block rounded-full" style={{ background: 'radial-gradient(circle, rgba(255,255,255,.95), rgba(255,236,250,.7) 55%, rgba(255,236,250,0) 72%)' }} />
+              <span className="absolute inset-0 block rounded-full" style={{ background: `radial-gradient(circle, rgba(255,244,250,.85) 0%, ${tint(d.colour, 0.45)} 58%, ${tint(d.colour, 0)} 74%)` }} />
               <span className="absolute inset-[6%] block" data-testid="walk-goods">
                 <GalleryItem planet="uranus" work={g.work} w={goodsBox * 0.88} h={goodsBox * 0.88} turning />
               </span>
               {d.figure && <img src={d.figure} alt="" className="pointer-events-none absolute object-contain" style={{ height: goodsBox * 0.58, right: wide ? -goodsBox * 0.22 : -goodsBox * 0.06, bottom: -goodsBox * 0.04, transformOrigin: '50% 100%', animation: 'uwPeek .5s .15s cubic-bezier(.2,.9,.3,1.2) both, uwWave .7s .7s ease-in-out 3' }} draggable={false} />}
             </div>
             <div className={`flex min-w-0 flex-1 flex-col gap-1.5 ${wide ? 'w-full items-center' : 'items-start'}`}>
-              <div className="max-w-full truncate rounded-full px-3 py-0.5 text-[12px] font-black tracking-widest" style={{ background: tint(d.colour, 0.3), color: '#fff' }}>
+              <div className="max-w-full truncate text-[12px] tracking-widest text-white/85" style={{ fontFamily: BRUSH_FACE }}>
                 {g.person.name} のブース
               </div>
-              <div className="w-full" style={{ fontFamily: MAGIC_SERIF }}>
+              <div className="w-full" style={{ fontFamily: BRUSH_FACE }}>
                 {wide ? (
                   <FitText text={d.title} max={19} min={12} className="block text-center font-black" testId="walk-title" />
                 ) : (
                   <div className="line-clamp-2 text-[16px] font-black leading-snug" style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="walk-title">
-                    {d.title}
+                    {phraseWrap(d.title)}
                   </div>
                 )}
                 {d.price && <div className="text-[12px] font-black text-amber-200">{d.price}</div>}
               </div>
               <div className="flex items-center gap-2">
-                <button type="button" onClick={() => onOpen(g)} className="min-h-[46px] rounded-full px-5 text-[15px] font-black" style={{ background: d.colour, color: INK, boxShadow: `0 0 18px ${tint(d.colour, 0.6)}` }} data-testid="walk-open">
+                <InkButton breathe size="sm" onClick={() => onOpen(g)} data-testid="walk-open">
                   みる
-                </button>
-                <button type="button" onClick={leaveBooth} className="min-h-[46px] rounded-full border border-white/45 bg-white/10 px-3.5 text-[13px] font-black" data-testid="walk-on">
+                </InkButton>
+                <InkButton variant="secondary" size="sm" onClick={leaveBooth} data-testid="walk-on">
                   あるきつづける
-                </button>
+                </InkButton>
               </div>
             </div>
           </div>
@@ -1176,7 +1175,7 @@ export function UranusWalk({
           name={cg.person.name}
           face={cd.figure}
           colour={cd.colour}
-          words={`「${cd.title}」`}
+          words={phraseWrap(`「${cd.title}」`)}
           wordsKey={String(cut.k)}
           wordsRef={wordsRef}
           zoom={Math.min(ov, Math.max(0.6, vp.h / 700))}
@@ -1186,8 +1185,8 @@ export function UranusWalk({
       )}
       {/* everyone met: a ribbon for a moment (your bunch says the rest) */}
       {all !== null && (
-        <div key={`all-${all}`} className="pointer-events-none absolute left-1/2 rounded-full px-5 py-1.5 text-[15px] font-black" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 7, background: 'linear-gradient(90deg,#ffd6f2,#fff3a8,#c9f2ff)', color: INK, animation: 'uwRibbon 3.2s ease-out both', zoom: Math.min(1.3, ov) }} data-testid="walk-all">
-          みんなに会えた！
+        <div key={`all-${all}`} className="pointer-events-none absolute left-1/2" style={{ top: 'calc(env(safe-area-inset-top) + 64px)', zIndex: 7, animation: 'uwRibbon 3.2s ease-out both' }} data-testid="walk-all">
+          <InkLine big style={{ whiteSpace: 'nowrap' }}>みんなに会えた！</InkLine>
         </div>
       )}
       {ready && !n && <div className="absolute inset-0 flex items-center justify-center text-sm text-white/85">まだグッズがないみたい</div>}

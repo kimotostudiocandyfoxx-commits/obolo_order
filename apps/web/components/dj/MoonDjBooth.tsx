@@ -734,7 +734,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
           <div className="fixed right-[calc(8px+env(safe-area-inset-right))] top-[calc(6px+env(safe-area-inset-top))] z-[320] flex items-center gap-2 portrait:hidden">
             <div className="flex flex-col items-end">
               <span className="rounded px-1.5 py-[2px] text-[9px] font-black tracking-[.16em]" style={{ fontFamily: FONT_NUM, color: onAirNow ? '#fff' : 'rgba(255,170,170,.55)', background: onAirNow ? '#d9203a' : 'rgba(120,20,30,.45)', boxShadow: onAirNow ? '0 0 14px rgba(255,40,60,.8)' : undefined }} data-testid="onair-lamp" data-on={onAirNow ? '1' : '0'}>
-                ON AIR
+                放送中
               </span>
               <span className="mt-0.5 text-[10px] tracking-[.14em] text-white/70" style={{ fontFamily: FONT_NUM }}>
                 {onAirNow ? onAirClock(sec) : phase === 'saving' ? 'SAVING…' : 'STAND BY'}
@@ -751,7 +751,7 @@ function Booth({ title, song: given, ready, onRecorded, onClose, onFly, onAgain,
               className="grid h-[54px] w-[54px] place-items-center rounded-full transition-transform active:scale-95 disabled:opacity-50"
               style={{ ...neon(onAirNow ? '#ff3355' : NEON.orange, onAirNow, 1 + level * 0.6), background: onAirNow ? 'radial-gradient(circle at 40% 32%, #ff8b9a, #d9203a 60%, #6d0a17)' : 'rgba(10,10,18,.75)' }}
             >
-              {onAirNow ? <span className="h-4 w-4 rounded-[4px] bg-white" /> : <span className="text-[9px] font-black tracking-[.1em]" style={{ fontFamily: FONT_NUM }}>ON AIR</span>}
+              {onAirNow ? <span className="h-4 w-4 rounded-[4px] bg-white" /> : <span className="text-[9px] font-black tracking-[.1em]" style={{ fontFamily: FONT_NUM }}>放送中</span>}
             </button>
           </div>
 
@@ -961,7 +961,7 @@ function Done({ title, seconds, onFly, onKeep, onAgain }: { title: string; secon
       </p>
       <p className="text-[14px] font-bold text-white/85">{title || '月の放送局'}</p>
       <p className="text-[11px] tracking-[.16em] text-white/60" style={{ fontFamily: FONT_NUM }}>
-        {seconds > 0 ? `ON AIR ${onAirClock(seconds)}` : 'ON AIR'}
+        {seconds > 0 ? `放送中 ${onAirClock(seconds)}` : '放送中'}
       </p>
       <p className="text-[12px] text-white/70">ブルーナにしまってあるよ</p>
       <div className="flex flex-wrap justify-center gap-3">

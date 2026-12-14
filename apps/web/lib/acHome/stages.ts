@@ -265,7 +265,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // remade from this still on Veo 3.1 (Fast came out nearly frozen): the waterfalls pour down the cliffs, the rest stays
     src: '/ac/stage/mars.webp', ...P, figures: 'dedicated', floaters: true, figAspect: 2 / 3, focus: [0.5, 0.4], focusWide: [0.5, 0.55], live: true,
     flow: { mask: '/ac/flow/mars.png', drift: { dir: 0.35, amp: 30, period: 22, twinkle: 0.4 }, fall: { amp: 26, period: 2.2 }, shimmer: { amp: 1.5, speed: 0.6 } },
-    fx: { falls: [[0.166, 0.354, 0.58], [0.291, 0.496, 0.635], [0.564, 0.552, 0.669]], flames: [[0.925, 0.785], [0.036, 0.6], [0.83, 0.462], [0.894, 0.452]], sky: [0.02, 0.42], arcs: true, pools: [0.7, 0.95] },
+    fx: { falls: [[0.166, 0.354, 0.58], [0.291, 0.496, 0.635], [0.564, 0.552, 0.669]], flames: [[0.925, 0.785], [0.036, 0.6], [0.83, 0.462], [0.894, 0.452]], sky: [0.02, 0.42], arcs: false /* stage 2 polish: no light arcs over the sky */, pools: [0.7, 0.95] },
     depth: { hz: 0.58, near: 0.21, sky: [0.08, 0.06, 0.045] },
     portraitOff: true, portrait: { form: 'screen', quad: [[0.422, 0.221], [0.83, 0.15], [0.843, 0.439], [0.428, 0.414]] },
     item: { glyph: 'star', glow: '#ff9ed2' }, rim: '#ff9bb8',
@@ -308,7 +308,7 @@ export const AC_STAGES: Partial<Record<AcPlace, AcStage>> = {
     // client 2026-12-12 (a cinemagraph): the sky and the far waterfalls move; the big balloon, the shop and the path stay
     flow: { mask: '/ac/flow/uranus.png', drift: { dir: 0.2, amp: 16, period: 24, twinkle: 0.35 }, shimmer: { amp: 1.6, speed: 0.6 } },
     idle: 'balloon',
-    fx: { ink: 'pastel', flames: [[0.072, 0.475]], sky: [0.02, 0.4], arcs: true, pools: [0.84, 0.98] },
+    fx: { ink: 'pastel', flames: [[0.072, 0.475]], sky: [0.02, 0.4], arcs: false /* stage 2 polish: no light arcs over the sky */, pools: [0.84, 0.98] },
     portraitOff: true, portrait: { form: 'emblem', c: [0.286, 0.201], r: 0.085 },
     item: { glyph: 'ring', glow: '#ffd6e8' }, rim: '#ffecd2',
     floor: T({ cx: 0.244, feet: 1.089, h: 0.568 }, { cx: 0.72, feet: 0.79, h: 0.189 }, { cx: 0.5, feet: 0.69, h: 0.083 }),
