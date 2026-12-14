@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AcHomeScene, type AcMember } from '@/components/acHome/AcHomeScene';
-import { SAMPLE_AC_PEOPLE } from '@/lib/acHome/personas';
+import { SAMPLE_AC_PEOPLE, sampleFigure } from '@/lib/acHome/personas';
 import { AC_STAGES } from '@/lib/acHome/stages';
 
 /**
@@ -17,12 +17,14 @@ export default function AcHomeLab() {
   useEffect(() => setP(new URLSearchParams(location.search).get('p') ?? 'moon'), []);
   if (!p) return <main className="h-svh bg-[#140f22]" />;
   const stage = (AC_STAGES[p as keyof typeof AC_STAGES] ?? AC_STAGES.moon)!;
+  // client 2026-12-13 (ほかの惑星がミニキャラじゃなく等身大になっている): a crowd planet shows each sample person's planet
+  // mini (/ac/sample/<planet>/), as the app does with the sample on — never their life-size persona picture
+  const crowd = !!stage.figures && stage.figures !== 'fullsize';
   const members: AcMember[] = SAMPLE_AC_PEOPLE.map((s, i) => ({
     id: s.id,
     name: s.name,
-    persona: stage.figures && stage.figures !== 'fullsize' ? null : s.persona,
-    fallback: s.persona.stand.src,
-    figure: s.persona.stand.src,
+    persona: crowd ? null : s.persona,
+    figure: crowd ? sampleFigure(s.id, p) : null,
     dot: COLOURS[i % COLOURS.length],
   }));
   return (
