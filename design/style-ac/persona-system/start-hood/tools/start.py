@@ -45,6 +45,64 @@ def pick(stand_id, fly_id):
     print('picked', stand_id, fly_id)
 
 
+def robe(pose):
+    """the hood colour's mask: KIMORIN's whole deep-red robe and hood (the persona prep's accent picks the strongest single
+    hue, which on this velvet is a scatter of orange highlights): every warm-red cloth pixel of the figure, its velvet's dark
+    pockets filled in, never the face, the hands, the cream trim, the blue brooch or the charcoal inner robe"""
+    import prep as P7
+    im = cv2.imread(str(API / f'{pose}.jpg'))
+    alpha = cv2.imread(str(API / f'{pose}.alpha.png'), cv2.IMREAD_GRAYSCALE)
+    base = cv2.imread(str(API / f'{pose}.base.png'), cv2.IMREAD_GRAYSCALE)
+    skin = cv2.imread(str(API / f'{pose}.skin.png'), cv2.IMREAD_GRAYSCALE)
+    L = P7.lab(im)
+    C = np.hypot(L[..., 1], L[..., 2])
+    hue = (np.degrees(np.arctan2(L[..., 2], L[..., 1])) + 360) % 360
+    sil = alpha > 128
+    # the face itself (its skin is a warm hue too): an ellipse a little larger than the template face; the hood around
+    # it is the hood colour's most important part, so the head region is NOT left out
+    meta = json.load(open(API / f'{pose}.json'))
+    fx, fy, fw, fh = meta['face']
+    face = np.zeros(alpha.shape, np.uint8)
+    cv2.ellipse(face, (int(fx + fw / 2), int(fy + fh * 0.55)), (int(fw * 0.62), int(fh * 0.72)), 0, 0, 360, 1, -1)
+    away = face == 0
+    noskin = cv2.dilate((skin > 0).astype(np.uint8), np.ones((9, 9), np.uint8)) == 0
+    red = sil & away & noskin & (((C > 16) & ((hue < 50) | (hue > 345))) | ((C > 9) & (L[..., 0] < 32) & ((hue < 50) | (hue > 345)))) & (L[..., 0] > 5)
+    m = cv2.morphologyEx(red.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8))
+    # the velvet's dark pockets: small holes inside the robe
+    inv = (1 - m).astype(np.uint8)
+    n, lb, st, _ = cv2.connectedComponentsWithStats(inv)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] < 900:
+            m[lb == i] = 1
+    # the big robe parts only (no stray warm pixels on the boots or trousers)
+    n, lb, st, _ = cv2.connectedComponentsWithStats(m)
+    keep = np.zeros_like(m)
+    for i in range(1, n):
+        if st[i, cv2.CC_STAT_AREA] > 2500:
+            keep[lb == i] = 1
+    # never the cream trim (light, little colour), nor the blue brooch and tassels, nor the charcoal cloth
+    trim = cv2.dilate(((L[..., 0] > 50) & ((C < 30) | ((hue > 55) & (hue < 110)))).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
+    blue = (hue > 220) & (hue < 320) & (C > 12)
+    char = (C < 7) & (L[..., 0] < 30)
+    keep = keep & ~trim & ~blue & ~(char & ~cv2.dilate(red.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool))
+    # the silhouette's warm rim (the sky's light on the hood and shoulders) and its soft edge belong to the robe too
+    near = cv2.dilate(keep.astype(np.uint8), np.ones((9, 9), np.uint8)).astype(bool)
+    rim = near & (alpha > 16) & away & noskin & ~blue & (C > 8) & ((hue < 75) | (hue > 345)) & ~trim
+    keep = keep | rim
+    acc = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.1)
+    # 90 %: a breath of the painted red stays under the new colour, so a vivid swatch on this much cloth stays painterly
+    acc = (np.clip(acc, 0, 1) * 0.9 * 255).astype(np.uint8)
+    acc[alpha < 16] = 0
+    cv2.imwrite(str(API / f'{pose}.accent.png'), acc)
+    if pose == 'stand':
+        a4 = np.zeros((768, 512, 4), np.uint8)
+        a4[..., :3] = 255
+        a4[..., 3] = cv2.resize(acc, (512, 768), interpolation=cv2.INTER_AREA)
+        cv2.imwrite(str(WEB / f'accent/{B}.png'), a4)
+    print('robe', pose, int((acc > 128).sum()), 'px')
+
+
 def prep():
     import prep as P7
     P7.P = S
@@ -55,6 +113,8 @@ def prep():
         raise SystemExit('no face on the stand body')
     P7.GEO = {B: {'face': [float(v) for v in f[:4]]}}
     metas = {p: P7.one(B, p) for p in POSES}
+    for p in POSES:
+        robe(p)
     # the making screen: the body with its face left in the hood's shadow (the member's face is being painted there)
     m = metas['stand']
     alpha = cv2.imread(str(API / 'stand.alpha.png'), cv2.IMREAD_GRAYSCALE)
@@ -98,12 +158,15 @@ def base_of(pose):
     return cv2.imread(str(API / f'{pose}.jpg'))
 
 
-def queue():
+def queue(poses=POSES):
+    """(re)writes the queue for these poses, keeping the other poses' items and boxes already queued"""
     from mask9 import COMMON
     (S / 'crops').mkdir(parents=True, exist_ok=True)
-    boxes = {}
-    items = []
-    for pose in POSES:
+    qf = Path('design/style-ac-starthood-faces-queue.json')
+    bf = S / 'crops/boxes.json'
+    boxes = json.loads(bf.read_text()) if bf.exists() else {}
+    items = [it for it in (json.loads(qf.read_text())['items'] if qf.exists() else []) if it['id'].split('/')[1].split('-')[0] not in poses]
+    for pose in poses:
         bx = box(pose)
         boxes[pose] = bx
         im = base_of(pose)
@@ -113,11 +176,11 @@ def queue():
             items.append({'id': f'edit/{pose}-{f["id"]}', 'model': 'bytedance:seedream@5.0-pro', 'w': 1024, 'h': 1024,
                           'size': [1024, 1024], 'always': False, 'refs': [str(S / f'crops/{pose}.png')],
                           'prompt': COMMON + 'The item: ' + f['item']})
-    (S / 'crops/boxes.json').write_text(json.dumps(boxes, indent=1))
+    bf.write_text(json.dumps(boxes, indent=1))
     q = {'note': '依頼主 2026-12-14：最初の姿（キモリンのフード）のお面・グラサン — 体に一度だけ描いて、みんなに重ねる',
          'dir': '../../../design/style-ac/persona-system/start-hood/out', 'always': '', 'maxYen': 330, 'expectYen': 9,
          'redo': [], 'ledger': 'design/style-ac/costs.md', 'items': items}
-    Path('design/style-ac-starthood-faces-queue.json').write_text(json.dumps(q, ensure_ascii=False, indent=1))
+    qf.write_text(json.dumps(q, ensure_ascii=False, indent=1))
     print(len(items), 'items')
 
 
@@ -228,5 +291,7 @@ if __name__ == '__main__':
         pick(sys.argv[2], sys.argv[3])
     elif step == 'sheet':
         sheet(sys.argv[2])
+    elif step == 'queue':
+        queue(tuple(sys.argv[2:]) or POSES)
     else:
         globals()[step]()
