@@ -1,0 +1,49 @@
+{
+ "note": "依頼主 2026-12-14：2日目の最初の姿＝キモリンと同じフード（全員共通の体・一度だけ）",
+ "dir": "../../../design/style-ac/persona-system/start-hood/out",
+ "always": "",
+ "maxYen": 60,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "stand-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/charref/kimorin/front.jpg",
+    "apps/api/assets/persona7/c09-f/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "A full-body painting of one young human standing, wearing the SAME hooded robe design as KIMORIN in the first reference: a long, loose deep-red velvet robe with wide bell sleeves, a DEEP rounded hood pulled up, the hood rim, the front opening and the hem edged with a cream-white band of woven geometric diamond pattern, a round blue gem brooch with a silver setting at the collarbone with two long blue tassels and beaded cords hanging from it, a dark charcoal inner robe and loose dark trousers, plain dark leather boots. The robe hides the body shape (neither clearly male nor female). No animal ears, no fur, no tail, no sunglasses: a HUMAN wearing KIMORIN's robe. Inside the hood only a calm, neutral young adult human face shows, softly lit, the face fully visible and facing the viewer almost straight on (like the second reference's face). NO HAIR AT ALL is visible: all hair hidden inside the hood, not one strand on the forehead, cheeks or shoulders; the inside of the hood is a soft dark shadow around the face. Pose like KIMORIN in the first reference: standing tall and calm, one hand held forward at waist height with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed at the side. Nothing held in the hands. Dignified camera at chest height, full body from hood to boots, nothing cropped, the figure centred and filling about 85% of the height, the head the same size proportion as the second reference. A gentle dusk sky of painted clouds behind. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows."
+  },
+  {
+   "id": "stand-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/charref/kimorin/front.jpg",
+    "apps/api/assets/persona7/c09-f/stand.jpg",
+    "design/style-ac/tripq/ref/misako-cathedral.jpg"
+   ],
+   "prompt": "A full-body painting of one young human standing, wearing the SAME hooded robe design as KIMORIN in the first reference: a long, loose deep-red velvet robe with wide bell sleeves, a DEEP rounded hood pulled up, the hood rim, the front opening and the hem edged with a cream-white band of woven geometric diamond pattern, a round blue gem brooch with a silver setting at the collarbone with two long blue tassels and beaded cords hanging from it, a dark charcoal inner robe and loose dark trousers, plain dark leather boots. The robe hides the body shape (neither clearly male nor female). No animal ears, no fur, no tail, no sunglasses: a HUMAN wearing KIMORIN's robe. Inside the hood only a calm, neutral young adult human face shows, softly lit, the face fully visible and facing the viewer almost straight on (like the second reference's face). NO HAIR AT ALL is visible: all hair hidden inside the hood, not one strand on the forehead, cheeks or shoulders; the inside of the hood is a soft dark shadow around the face. Pose like KIMORIN in the first reference: standing tall and calm, one hand held forward at waist height with the OPEN PALM FACING UP, empty, like presenting magic; the other arm relaxed at the side. Nothing held in the hands. Dignified camera at chest height, full body from hood to boots, nothing cropped, the figure centred and filling about 85% of the height, the head the same size proportion as the second reference. A soft moonlit night sky of painted clouds behind. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden light against cool blue-violet shadows."
+  }
+ ]
+}
