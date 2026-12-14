@@ -117,8 +117,11 @@ function Lab({ q }: { q: URLSearchParams }) {
   // flying is its own painted pose: the figure turns into it (and back out of it) with the same brush wipe
   const pick = (c: Clip) => {
     const s = state.current;
-    if (c === 'fly' && def?.views.fly) turn('fly');
-    else if (s.view === 'fly') turn('front');
+    // member-43: a raised arm is its own painting (the bell sleeve falls by gravity) — wave / point wipe into it
+    const painted: Partial<Record<Clip, string>> = { fly: 'fly', wave: 'wave', point: 'reach' };
+    const pv = painted[c];
+    if (pv && def?.views[pv] && (c !== 'point' || def.views.reach)) turn(pv);
+    else if (['fly', 'wave', 'reach'].includes(s.view)) turn('front');
     s.clip = c;
     setClip(c);
   };
