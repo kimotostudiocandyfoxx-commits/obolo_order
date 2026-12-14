@@ -5,7 +5,7 @@ import type { CypherEngine, CypherState } from '@/lib/player/cypher/engine';
 import { splitWords } from '@/lib/player/cypher/plan';
 import { lyricTokens, titleTokens } from '@/lib/player/cypher/stage';
 import { MAGIC_ROUND, tint } from './controls';
-import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { BRUSH_FACE, luminance, mix } from '@/lib/brushui/tokens';
 
 /**
  * The cypher's words that pop in on the beat — shared by the cypher ring and the record race's cut-in (client
@@ -68,6 +68,9 @@ export function LyricBurst({ text, colour, accent, title = false, lines = 3, bru
     }
   }, [toks, lines, title]);
   if (!toks.length) return null;
+  // brush (Saturn's cypher): a dark singer colour (MONBAN's deep violet) would vanish on the night stage — lifted
+  // towards the paper white until it reads (never a glow)
+  const big = brush && /^#[0-9a-f]{6}$/i.test(accent) && luminance(accent) < 0.28 ? mix(accent, '#fff8ee', 0.55) : accent;
   return (
     <>
     {/* audit 2: hoisted into <head> once (a <style> mounted with every phrase restyled the whole page) */}
@@ -79,7 +82,7 @@ export function LyricBurst({ text, colour, accent, title = false, lines = 3, bru
         <span
           key={i}
           className={t.big ? 'cyTok cyBig' : 'cyTok'}
-          style={{ ['--i' as string]: String(i), ['--r' as string]: String(t.rot), color: t.big ? accent : '#fff8ee', textShadow: brush ? '0 3px 0 rgba(20,8,32,.6)' : `0 0 18px ${tint(t.big ? accent : colour, 0.75)}, 0 4px 0 rgba(10,4,20,.55)` } as CSSProperties}
+          style={{ ['--i' as string]: String(i), ['--r' as string]: String(t.rot), color: t.big ? big : '#fff8ee', textShadow: brush ? '0 3px 0 rgba(20,8,32,.6)' : `0 0 18px ${tint(t.big ? accent : colour, 0.75)}, 0 4px 0 rgba(10,4,20,.55)` } as CSSProperties}
         >
           {t.text}
         </span>

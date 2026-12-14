@@ -6,7 +6,9 @@ import type { HomePlanet, HomeWork } from '@obolo/shared';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { MAGIC_ROUND } from '@/components/player/controls';
-import { InkSprite, ScaledStroke, playSe, useUiTokens } from '@/components/brushui';
+import { BrushUi, InkButton, InkSprite, ScaledStroke, playSe, useUiTokens } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { ShowBack, ShowTilt } from './ShowBack';
 import { pick } from '@/lib/brushui/sprites';
 import { BRUSH_FACE } from '@/lib/brushui/tokens';
 import { audioCtx } from '@/lib/onboarding/audio';
@@ -1460,72 +1462,56 @@ function SkyJumpLayer({
   return (
     <div data-show-over="" data-testid="sky-jump" data-phase={phase} className="fixed inset-0 select-none" style={{ zIndex: 1006, opacity: fade, fontFamily: MAGIC_ROUND, touchAction: 'none' }}>
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" style={{ touchAction: 'none' }} />
+      {/* Saturn stage 2 (2026-12-14, C1/C9 on the sky): the kit's buttons and ink lines (no glass pills, no glowing type) */}
+      <BrushUi planet={planet} className="absolute inset-0" style={{ pointerEvents: 'none' }}>
       {line && phase === 'lift' && (
-        <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: '16%', fontSize: 'clamp(20px, 5.4vw, 34px)', fontWeight: 900, color: '#fff', textShadow: `0 2px 0 rgba(0,0,0,.35), 0 0 18px ${spec.glow}`, animation: 'skyjump-pop .5s cubic-bezier(.2,1.6,.4,1) both' }}>
-          {line}
+        <div className="pointer-events-none absolute left-0 right-0 flex justify-center px-4" style={{ top: '16%', animation: 'skyjump-pop .5s cubic-bezier(.2,1.6,.4,1) both' }}>
+          <InkLine big>{line}</InkLine>
         </div>
       )}
       {showSky && (
         <>
-          <button
-            type="button"
-            onClick={back}
-            className="absolute flex items-center gap-1 rounded-full"
-            style={{ left: 'calc(env(safe-area-inset-left) + 12px)', top: 'calc(env(safe-area-inset-top) + 12px)', minHeight: 44, padding: '0 16px', background: 'rgba(10,14,40,.55)', color: '#fff', fontWeight: 800, fontSize: 15, border: '1.5px solid rgba(255,255,255,.5)', backdropFilter: 'blur(4px)' }}
-            data-testid="sky-jump-back"
-          >
-            ← もどる
-          </button>
+          <span className="pointer-events-auto absolute" style={{ left: 'calc(env(safe-area-inset-left) + 12px)', top: 'calc(env(safe-area-inset-top) + 10px)' }}>
+            <ShowBack onClick={back} testId="sky-jump-back" />
+          </span>
           {tiltable && (
-            <button
-              type="button"
-              onClick={() => void toggleTilt()}
-              className="absolute rounded-full"
-              aria-pressed={tilt}
-              style={{ right: 'calc(env(safe-area-inset-right) + 12px)', top: 'calc(env(safe-area-inset-top) + 12px)', minHeight: 44, padding: '0 14px', background: tilt ? 'rgba(255,255,255,.88)' : 'rgba(10,14,40,.55)', color: tilt ? '#1b2050' : '#fff', fontWeight: 800, fontSize: 14, border: '1.5px solid rgba(255,255,255,.5)', backdropFilter: 'blur(4px)' }}
-              data-testid="sky-jump-tilt"
-            >
-              {tilt ? 'かたむけ：オン' : 'かたむけ'}
-            </button>
+            <span className="pointer-events-auto absolute" style={{ right: 'calc(env(safe-area-inset-right) + 12px)', top: 'calc(env(safe-area-inset-top) + 10px)' }} data-testid="sky-jump-tilt">
+              <ShowTilt on={tilt} onPress={() => void toggleTilt()} />
+            </span>
           )}
           {(hint || line) && (
             <div className="pointer-events-none absolute left-0 right-0 flex justify-center px-4" style={{ top: 'calc(env(safe-area-inset-top) + 66px)' }}>
-              <div className="rounded-full px-4 py-2 text-center" style={{ background: 'rgba(10,14,40,.55)', color: '#fff', fontWeight: 800, fontSize: 'clamp(13px, 3.6vw, 17px)', border: '1px solid rgba(255,255,255,.35)' }}>
-                {line ?? `ゆびで動かして、おりたい${noun}をえらんでね`}
-              </div>
+              <InkLine>{line ?? `ゆびで動かして、おりたい${noun}をえらぼう`}</InkLine>
             </div>
           )}
-          <div className="absolute left-0 right-0 flex justify-center px-4" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 28px)', paddingRight: 84, paddingLeft: 16 }}>
+          <div className="pointer-events-auto absolute left-0 right-0 flex justify-center px-4" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 28px)', paddingRight: 84, paddingLeft: 16 }}>
             {under ? (
-              <button
-                type="button"
-                onClick={() => choose(under)}
-                className="rounded-full"
-                data-testid="sky-jump-land"
-                style={{ minHeight: 56, padding: '0 26px', background: `linear-gradient(180deg,#fff,${spec.glow})`, color: '#1b2050', fontWeight: 900, fontSize: 'clamp(16px, 4.4vw, 21px)', border: 0, boxShadow: `0 0 0 3px rgba(255,255,255,.7), 0 0 22px ${spec.glow}, 0 8px 18px rgba(0,0,0,.35)`, animation: 'skyjump-pop .35s cubic-bezier(.2,1.6,.4,1) both', whiteSpace: 'nowrap' }}
-              >
-                {under.name}に おりる
-              </button>
+              <span style={{ animation: 'skyjump-pop .35s cubic-bezier(.2,1.6,.4,1) both' }}>
+                <InkButton size="lg" breathe strokeKey="sky-land" onClick={() => choose(under)} data-testid="sky-jump-land" style={{ whiteSpace: 'nowrap' }}>
+                  {under.name}に おりる
+                </InkButton>
+              </span>
             ) : (
               places.length > 0 && (
-                <button type="button" onClick={surprise} className="rounded-full" data-testid="sky-jump-random" style={{ minHeight: 48, padding: '0 22px', background: 'rgba(10,14,40,.55)', color: '#fff', fontWeight: 800, fontSize: 16, border: '1.5px solid rgba(255,255,255,.55)' }}>
+                <InkButton variant="secondary" strokeKey="sky-random" onClick={surprise} data-testid="sky-jump-random">
                   おまかせ
-                </button>
+                </InkButton>
               )
             )}
           </div>
           {places.length === 0 && (
-            <div className="pointer-events-none absolute inset-x-0 text-center" style={{ top: '46%', color: '#fff', fontWeight: 800, textShadow: '0 1px 4px rgba(0,0,0,.6)' }}>
-              {placesIn ? `${noun}が見つからなかった… 〔← もどる〕で旅にもどろう` : `${noun}をさがしています…`}
+            <div className="pointer-events-none absolute inset-x-0 flex justify-center px-4 text-center" style={{ top: '46%' }}>
+              <InkLine>{placesIn ? (<>{noun}が見つからなかった…<br />もどるで旅にもどろう</>) : `${noun}をさがしています…`}</InkLine>
             </div>
           )}
         </>
       )}
       {landed && (
-        <div className="pointer-events-none absolute left-0 right-0 text-center" style={{ top: '18%', fontSize: 'clamp(22px, 6vw, 38px)', fontWeight: 900, color: '#fff', textShadow: `0 2px 0 rgba(0,0,0,.4), 0 0 20px ${spec.glow}`, animation: 'skyjump-pop .5s 1s cubic-bezier(.2,1.6,.4,1) both' }}>
-          {landed}
+        <div className="pointer-events-none absolute left-0 right-0 flex justify-center px-4" style={{ top: '18%', animation: 'skyjump-pop .5s 1s cubic-bezier(.2,1.6,.4,1) both' }}>
+          <InkLine big>{landed}</InkLine>
         </div>
       )}
+      </BrushUi>
       <style>{`@keyframes skyjump-pop{0%{opacity:0;transform:scale(.6)}100%{opacity:1;transform:scale(1)}}`}</style>
     </div>
   );

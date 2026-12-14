@@ -1112,7 +1112,7 @@ export function RaceView({ people, mode: picked, onClose, autoGo, frozen = false
                   <div key={li} className={side ? 'relative flex w-[104px] flex-row items-center gap-1 px-1 py-0.5 text-left' : 'relative flex w-[clamp(58px,15vw,84px)] flex-col items-center px-0.5 py-0.5'}>
                     {on && <i aria-hidden className="pointer-events-none absolute inset-[-6%]" style={{ background: mode.colour, opacity: 0.7, ...blot('bloom-1') }} />}
                     {p && (p.figure ?? p.chibi) ? <img src={(p.figure ?? p.chibi)!} alt="" className="relative h-7 w-7 object-contain" /> : <div className="relative h-7 w-7" style={{ background: '#ffd7ef', ...blot('bloom-0') }} />}
-                    <div className={`relative leading-tight ${side ? 'min-w-0 flex-1' : 'w-full text-center'}`} style={{ fontSize: 'calc(10px * var(--bu, 1))', color: on ? '#2a1430' : '#fff8ee', overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{p?.name ?? ''}</div>
+                    <div className={`relative leading-tight ${side ? 'min-w-0 flex-1' : 'w-full text-center'}`} style={{ fontSize: `min(calc(10px * var(--bu, 1)), calc(${side ? '76px' : 'clamp(58px,15vw,84px)'} * 1.7 / ${Math.max(5, Array.from(p?.name ?? '').length)}))`, color: on ? '#2a1430' : '#fff8ee', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p?.name ?? ''}</div>
                   </div>
                 );
               })}
