@@ -81359,9 +81359,7 @@
       "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical - the same painterly rendering and brush strokes, composition, camera angle, faces, expressions, hair, costumes, desks, students, lighting, colours and background - and change ONLY this: three things, using the SECOND reference image as the guide for the room: (1) the green BLACKBOARD behind him is much WIDER - one long board running across almost the whole front wall, well past both sides of the frame, like the SECOND reference image; (2) the teacher stands behind the centre lectern facing STRAIGHT toward the camera and the students, shoulders square to us, looking at the class and talking - not turned to the side; (3) the students in the foreground are seen from behind sitting in NEAT straight rows: desks in straight columns parallel to the camera, heads evenly spaced at the same height per row, everyone facing the front, like the SECOND reference image. Same teacher face, grey hair, white shirt, beige knit vest and brown tie; same warm morning light from the windows on the LEFT; door on the right. Medium shot, his head fully in frame. Everything else unchanged.  No text, no letters, no numbers, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/ac/raw/hw-s1-d17-teacher-turn-f"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/ac/raw/hw-s1-d17-teacher-turn-f"
   ]
