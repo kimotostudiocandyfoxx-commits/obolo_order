@@ -65,6 +65,8 @@ interface GView {
   parts: GPart[];
   lid?: WebGLTexture;
   mouth?: WebGLTexture;
+  /** fitted face states' atlas and its size */
+  states?: { tex: WebGLTexture; w: number; h: number };
 }
 
 export interface Figure {
@@ -90,6 +92,12 @@ export interface Figure {
   body?: [number, number];
   /** limb lengths in code (likeness lab, body C): the whole arm (sleeve + hand) and the hands alone, 1 = as painted */
   limbs?: { arm?: number; hand?: number; neck?: number };
+  /** speech (lib/rig/lipsync mouthAt): viseme a → b by k — drawn with the fitted face states */
+  speech?: { a: string; b: string; k: number; amp?: number };
+  /** an expression of the fitted face states */
+  expr?: 'smile' | 'surprise' | 'sad';
+  /** head nod (radians) added to the head, e.g. lipsync nodAt */
+  nod?: number;
 }
 
 export interface InkSprite {
@@ -142,7 +150,7 @@ export class RigRenderer {
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const uv = gl.createBuffer()!;
     gl.bindBuffer(gl.ARRAY_BUFFER, uv);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.DYNAMIC_DRAW);
     gl.enableVertexAttribArray(1);
     gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 0, 0);
     this.quad = { vao, pos, uv };
@@ -195,6 +203,12 @@ export class RigRenderer {
         bmp.close();
       }
       const gv: GView = { view, parts };
+      const st = view.face?.states;
+      if (st) {
+        const bmp = await loadBitmap(face?.find((f) => f.view === view.id && f.part === 'states')?.src ?? `${this.base}/${st.src}`);
+        gv.states = { tex: this.texture(bmp), w: bmp.width, h: bmp.height };
+        bmp.close();
+      }
       if (view.face) {
         gv.lid = this.texture(lidPicture(view.face.skin));
         gv.mouth = this.texture(mouthPicture());
@@ -228,6 +242,19 @@ export class RigRenderer {
     this.stats.draws++;
   }
 
+  /** a sub-rectangle (atlas px) of a texture on a quad */
+  private drawCell(m: Mat, box: [number, number, number, number], tex: { tex: WebGLTexture; w: number; h: number }, at: Vec, alpha: number) {
+    if (alpha <= 0.01) return;
+    const gl = this.gl;
+    const [x, y, w, h] = box;
+    const u0 = at[0] / tex.w, v0 = at[1] / tex.h, u1 = (at[0] + w) / tex.w, v1 = (at[1] + h) / tex.h;
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quad.uv);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([u0, v0, u1, v0, u0, v1, u1, v1]));
+    this.drawQuad(m, x, y, w, h, tex.tex, alpha);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.quad.uv);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]));
+  }
+
   /** one figure's view, with the given time */
   private drawView(gv: GView, f: Figure, t: number, dpr: number, alpha: number) {
     const gl = this.gl;
@@ -258,6 +285,10 @@ export class RigRenderer {
       // the head undoes the body's stretch, so its own size is exactly `head`
       fr.pose.head = { ...h, sx: ((h.sx ?? 1) * hs) / bx, sy: ((h.sy ?? 1) * hs) / by };
     }
+    if (f.nod) {
+      const h = fr.pose.head ?? {};
+      fr.pose.head = { ...h, rot: (h.rot ?? 0) + f.nod, dy: (h.dy ?? 0) + f.nod * 30 };
+    }
     const world = solve(gv.view.bones, fr.pose);
     const place = this.place(gv.view, f, dpr);
     gl.useProgram(this.prog);
@@ -280,6 +311,21 @@ export class RigRenderer {
       if (p.mesh.part.face && face) {
         const hm = world.get(face.bone);
         if (!hm) continue;
+        const st = face.states;
+        if (st && gv.states) {
+          // fitted states: eyes (blink stages or an expression), then the mouth (two visemes blended)
+          const b = fr.blink;
+          const eye = b > 0.82 ? 'blink_100' : b > 0.5 ? 'blink_67' : b > 0.15 ? 'blink_34' : f.expr ? `x_${f.expr}` : '';
+          const ec = eye && st.cells[eye]?.e;
+          if (ec) this.drawCell(hm, st.eyes, gv.states, ec, alpha);
+          if (f.speech) {
+            const ca = f.speech.a !== 'rest' ? st.cells[`v_${f.speech.a}`]?.m : undefined;
+            const cb = f.speech.b !== 'rest' ? st.cells[`v_${f.speech.b}`]?.m : undefined;
+            if (ca) this.drawCell(hm, st.mouth, gv.states, ca, alpha * (1 - f.speech.k));
+            if (cb) this.drawCell(hm, st.mouth, gv.states, cb, alpha * f.speech.k);
+          } else if (f.expr && st.cells[`x_${f.expr}`]?.m) this.drawCell(hm, st.mouth, gv.states, st.cells[`x_${f.expr}`].m!, alpha);
+          continue;
+        }
         // eyelids: the lid comes down from the top of each eye
         if (fr.blink > 0.02 && gv.lid)
           for (const [ex, ey] of face.eyes) {

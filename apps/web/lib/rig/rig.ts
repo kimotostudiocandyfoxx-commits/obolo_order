@@ -54,6 +54,13 @@ export interface RigFace {
   skin: [number, number, number];
   /** the bone the face follows */
   bone: string;
+  /**
+   * Fitted face states (member look 4.3, client 2026-12-14): every eyelid / mouth state drawn once FROM the painted face's
+   * own landmarks (design/style-ac/rig/m43/tools/facefit.py) into one atlas. `mouth` / `eyes` are the two boxes (view px)
+   * every state covers; `cells[state]` = where that state's mouth (`m`) and eye (`e`) crops sit in the atlas (atlas px).
+   * States: v_m v_i v_e v_a v_o v_u v_wide (visemes), blink_34 blink_67 blink_100, x_smile x_surprise x_sad.
+   */
+  states?: { src: string; mouth: [number, number, number, number]; eyes: [number, number, number, number]; cells: Record<string, { m?: Vec; e?: Vec }> };
 }
 
 export interface RigView {
