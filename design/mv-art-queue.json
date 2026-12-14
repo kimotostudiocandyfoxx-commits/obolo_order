@@ -81388,9 +81388,7 @@
       "prompt": "A single sheet of very old magical letter paper, seen straight on, filling a PORTRAIT frame. Painterly animated feature film look like a moving oil/gouache painting: visible brush strokes and canvas texture, warm rich colour. Aged parchment with soft torn and slightly burnt edges, faint tea-coloured stains, a delicate gold filigree border with tiny stars and moon phases in the corners, faint glowing celestial runes and constellations drawn very lightly along the margins, a small dark-red wax seal with a star at the bottom right, a few drifting golden sparkles of magic light around the paper, the paper lying on a dark wooden desk lit by warm candlelight. The large central writing area of the paper is EMPTY and clean (plain parchment, evenly lit, nothing written on it) so text can be added later. No text, no letters, no numbers, no symbols that look like writing, no logos, no watermark."
     }
   ],
-  "redo": [
-    "mikiemv/misc/letter-paper"
-  ],
+  "redo": [],
   "only": [
     "mikiemv/misc/letter-paper"
   ]
