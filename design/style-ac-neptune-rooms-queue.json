@@ -1,0 +1,291 @@
+{
+ "note": "依頼主 2026-12-14（stage 2）：海王星のゲームルームのネオンは絵の中にある → ネオンの強い2タイプ（b, c）だけ、ネオンなしで描き直す（10色ずつ）。表示枠の位置は変えない（ずれたら planetRoomsRig.json を測り直す）",
+ "dir": "../../../design/style-ac/neptune-rooms",
+ "always": "",
+ "maxYen": 200,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "b-black",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-black.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-blue",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-blue.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-green",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-green.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-orange",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-orange.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-pink",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-pink.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-purple",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-purple.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-red",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-red.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-sky",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-sky.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-white",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-white.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "b-yellow",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/b-yellow.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-black",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-black.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-blue",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-blue.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-green",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-green.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-orange",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-orange.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-pink",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-pink.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-purple",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-purple.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-red",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-red.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-sky",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-sky.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-white",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-white.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  },
+  {
+   "id": "c-yellow",
+   "refs": [
+    "apps/web/public/planets/rooms/neptune/c-yellow.webp"
+   ],
+   "prompt": "Edit this painting. Keep the exact same underwater game room: the same camera, composition, perspective and every object in the same place and size, and keep the large dark square display screen EXACTLY where it is, the same size, still dark and empty. Only change the lighting: remove every glowing neon tube, neon strip, glowing outline and bright light halo; the lights become warm painted lanterns and soft daylight falling from the water above, with no glow, no bloom, no neon. Keep the room's colour tint the same as the reference. Painterly brush strokes in exactly the same painting style as the reference, no text.",
+   "w": 1152,
+   "h": 2048,
+   "size": [
+    720,
+    1280
+   ],
+   "always": false
+  }
+ ]
+}
