@@ -1,5 +1,5 @@
 {
- "note": "依頼主 2026-12-14 決定：メンバーの姿＝②似顔絵デフォルメ・約4.3頭身（試作の頭×1.25）・フードに動物の耳（きつね・ねこ・うさぎ・くま・ハムスター、耳なしはなし）。本番の体を4.3頭身で描き直す（コードで頭を大きくするのではなく、絵として描く）。1回目：ターンアラウンド・腕なし・ポーズ・腕を上げた袖と指さし・歩き・耳5種／マスター：turn2（頭×1.45の下書きから、約4.3頭身）",
+ "note": "依頼主 2026-12-14 決定：メンバーの姿＝②似顔絵デフォルメ・約4.3頭身（試作の頭×1.25）・フードに動物の耳（きつね・ねこ・うさぎ・くま・ハムスター、耳なしはなし）。本番の体を4.3頭身で描き直す（コードで頭を大きくするのではなく、絵として描く）。1回目：ターンアラウンド・腕なし・ポーズ・腕を上げた袖と指さし・歩き・耳5種／依頼主の最終：試作の頭×1.25の見た目に合わせる（turn2は頭が大きすぎ → turn3）",
  "dir": "../../../design/style-ac/rig/m43/art",
  "always": "",
  "maxYen": 700,
@@ -8,7 +8,7 @@
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
-   "id": "noarms",
+   "id": "turn3",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1536,
@@ -19,138 +19,10 @@
    ],
    "background": "transparent",
    "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
+    "design/style-ac/rig/m43/src/guide-turn3.png",
+    "design/style-ac/rig/m43/art/turn.alpha.png"
    ],
-   "prompt": "Edit the picture: the SAME four views (front, three-quarter, side, back), at exactly the same places, sizes and ground line, but with BOTH ARMS, both sleeves and both hands REMOVED from every view — show only the hooded head and the robe body under where the arms were: the robe's sides and shoulders continue naturally and are fully painted (the red cloth, its folds and the cream front trim that the sleeves used to cover), smooth rounded shoulders, nothing sticking out. Everything else stays exactly the same: the hood, the face, the brooch and tassels, the trousers and boots, the painting touch and the light. Transparent background."
-  },
-  {
-   "id": "poses",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/art/poses-a.jpg",
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Paint three poses of the SAME character as the second picture (same face, same red hooded robe with cream diamond trim, blue gem brooch and tassels, black trousers and boots), with EXACTLY the second picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs), left to right, same scale, not overlapping: 1) FLYING forward and up, body leaning, robe and sleeves streaming back in the wind, arms slightly spread, legs trailing; 2) SITTING on an invisible low seat, knees together, hands resting on the knees, robe falling around; 3) POINTING to the right of the picture with the right arm fully stretched and the index finger out, the other arm relaxed, a confident small smile. Same poses as the first picture but with the new proportions. Painterly animated feature-film touch like the second picture, warm key light from the upper left, no glow effects. Transparent background."
-  },
-  {
-   "id": "arms",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Paint the FRONT view of the same character as the picture (identical face, hood, robe, proportions about 4.3 heads, same size and ground line as its front view), twice, side by side, not overlapping: LEFT — waving: the character's right arm (on the left of the picture) raised with the elbow bent so the open hand is beside the head, and the wide bell sleeve hanging DOWN from the forearm by gravity to the elbow so the slim forearm is visible, natural soft cloth folds, the other arm relaxed at the side; RIGHT — pointing: the character's left arm (on the right of the picture) stretched out sideways at shoulder height with the index finger pointing, the bell sleeve drooping under the arm, the other arm relaxed. Everything else exactly as in the picture. Painterly animated feature-film touch, warm key light from the upper left, no glow effects. Transparent background."
-  },
-  {
-   "id": "walk",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "A WALK CYCLE of the same character as the picture (identical face, hood, robe, proportions about 4.3 heads), seen in the THREE-QUARTER view exactly like the picture's second figure, four frames left to right at the same scale and the same ground line, not overlapping: 1) right foot forward heel down, left foot back; 2) passing — weight on the right foot, left foot lifted under the body; 3) left foot forward heel down, right foot back; 4) passing — weight on the left foot, right foot lifted. The boots show under the robe's hem which swings slightly with each step, sleeves swing gently opposite the legs, the head steady. Small, cute, light steps. Painterly animated feature-film touch, warm key light from the upper left, no glow effects. Transparent background."
-  },
-  {
-   "id": "ears-fox",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Edit the picture: add FOX EARS to the HOOD in all four views — two tall pointed fox ears made of the same red hood cloth with cream-trimmed inner ears, sewn on the top of the hood, seen correctly from each view's angle (front, three-quarter, side, back). Everything else stays exactly the same, same places, same sizes. Painterly touch like the picture, no glow. Transparent background."
-  },
-  {
-   "id": "ears-cat",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Edit the picture: add CAT EARS to the HOOD in all four views — two medium triangular cat ears made of the same red hood cloth with cream-trimmed inner ears, sewn on the top of the hood, seen correctly from each view's angle (front, three-quarter, side, back). Everything else stays exactly the same, same places, same sizes. Painterly touch like the picture, no glow. Transparent background."
-  },
-  {
-   "id": "ears-rabbit",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Edit the picture: add RABBIT EARS to the HOOD in all four views — two long upright rabbit ears (about as tall as the head, one slightly bent at the tip) made of the same red hood cloth with cream inner ears, sewn on the top of the hood, seen correctly from each view's angle (front, three-quarter, side, back). Keep them inside the picture. Everything else stays exactly the same, same places, same sizes. Painterly touch like the picture, no glow. Transparent background."
-  },
-  {
-   "id": "ears-bear",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Edit the picture: add BEAR EARS to the HOOD in all four views — two small round bear ears made of the same red hood cloth with cream inner ears, sewn on the top sides of the hood, seen correctly from each view's angle (front, three-quarter, side, back). Everything else stays exactly the same, same places, same sizes. Painterly touch like the picture, no glow. Transparent background."
-  },
-  {
-   "id": "ears-hamster",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "refs": [
-    "design/style-ac/rig/m43/art/turn2.alpha.png"
-   ],
-   "prompt": "Edit the picture: add HAMSTER EARS to the HOOD in all four views — two TINY, very small round hamster ears (only about a fifth of the head's width each, barely sticking out) made of the same red hood cloth with pale pink-cream inner ears, sewn on the top sides of the hood, seen correctly from each view's angle (front, three-quarter, side, back). Everything else stays exactly the same, same places, same sizes. Painterly touch like the picture, no glow. Transparent background."
+   "prompt": "Repaint the first picture as ONE clean, finished character turnaround sheet: FRONT, THREE-QUARTER, SIDE (profile) and BACK, left to right, same ground line, same scale, evenly spaced, not overlapping. KEEP EXACTLY the first picture's proportions and silhouette — do NOT make the head any bigger than in the first picture, do NOT make the body shorter: the same head size, the same shoulder width, the same robe length, the same legs and boots. Only fix the joins so the head sits naturally on the shoulders and the arms hang naturally. Use the robe design, painting touch and light of the second picture (deep red textured robe, cream diamond-pattern trim, blue gem brooch with two blue tassels and a bead string, black wide trousers, black boots). The face: a calm friendly young face, big clear eyes, small nose, small closed mouth. ABSOLUTELY NO HAIR anywhere: no fringe, no strands at the temples or cheeks — the hood's dark inside lining wraps tightly around the face. Arms relaxed at the sides, hands open and empty, each sleeve clearly separated from the robe. Painterly animated feature-film touch, warm key light from the upper left, no glow, no rim light. Transparent background. NOT any existing game or film character."
   }
  ]
 }

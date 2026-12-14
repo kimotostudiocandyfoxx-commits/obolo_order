@@ -1,0 +1,291 @@
+"""Member look 4.3 (client 2026-12-14): cut the painted sheets into the production rig `member-43`.
+
+Sheets (design/style-ac/rig/m43/art, 1536x1024, transparent):
+  turn2      front / 3/4 / side / back — the master
+  noarms     the same four without arms (the hidden robe under the sleeves)
+  ears-<k>   the same four with <k> ears on the hood (fox cat rabbit bear hamster)
+  poses      fly / sit / point          walk  four walk frames (3/4)          arms  wave / point (front)
+Every turnaround sheet shares the master's figure columns, so one crop per view lines all of them up.
+Writes apps/web/public/rig/member-43/{rig.json, <view>/<part>.webp, ears/<kind>.json} and src/fit-<view>.json.
+    python3 cut43.py
+"""
+import json, os, sys
+from pathlib import Path
+import cv2
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+ROOT = HERE.parents[4]
+ART = HERE.parent / 'art'
+OUT = ROOT / 'apps/web/public/rig/member-43'
+S = 2.0          # sheet px -> view px
+VIEWS = ['front', 'q3', 'side', 'back']
+EARS = ['fox', 'cat', 'rabbit', 'bear', 'hamster']
+
+
+def load(name):
+    p = ART / f'{name}.alpha.png'
+    if not p.exists():
+        return None
+    im = cv2.imread(str(p), cv2.IMREAD_UNCHANGED)
+    return cv2.cvtColor(im, cv2.COLOR_BGRA2RGBA)
+
+
+def columns(alpha, n):
+    """n figure column ranges from the alpha's column profile (gaps between figures)"""
+    prof = (alpha > 40).sum(0).astype(float)
+    on = prof > 2
+    segs, x = [], 0
+    W = len(prof)
+    while x < W:
+        if on[x]:
+            s = x
+            while x < W and on[x]:
+                x += 1
+            segs.append([s, x])
+        x += 1
+    # merge tiny gaps until n
+    while len(segs) > n:
+        gaps = [segs[i + 1][0] - segs[i][1] for i in range(len(segs) - 1)]
+        i = int(np.argmin(gaps))
+        segs[i] = [segs[i][0], segs[i + 1][1]]
+        del segs[i + 1]
+    return segs
+
+
+def save(rgba, path, box):
+    x0, y0, x1, y1 = box
+    crop = rgba[y0:y1, x0:x1]
+    os.makedirs(path.parent, exist_ok=True)
+    cv2.imwrite(str(path), cv2.cvtColor(crop, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
+
+
+def bbox(a, thr=8):
+    ys, xs = np.where(a > thr)
+    if not len(xs):
+        return None
+    return int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+
+
+def up(img):
+    big = cv2.resize(img, None, fx=S, fy=S, interpolation=cv2.INTER_LANCZOS4)
+    # a light unsharp so the upscaled brush texture keeps its bite
+    rgb = big[..., :3].astype(np.float32)
+    blur = cv2.GaussianBlur(rgb, (0, 0), 1.2)
+    big[..., :3] = np.clip(rgb * 1.35 - blur * 0.35, 0, 255).astype(np.uint8)
+    return big
+
+
+def feather(mask, r):
+    m = mask.astype(np.float32)
+    return cv2.GaussianBlur(m, (0, 0), r) if r > 0 else m
+
+
+def with_alpha(rgba, keep):
+    out = rgba.copy()
+    out[..., 3] = (out[..., 3].astype(np.float32) * np.clip(keep, 0, 1)).astype(np.uint8)
+    return out
+
+
+def main():
+    master = load('turn2')
+    noarms = load('noarms')
+    segs = columns(master[..., 3], 4)
+    sheets = {k: load(k) for k in ['turn2', 'noarms'] + [f'ears-{e}' for e in EARS]}
+    # the shared top: the tallest thing above the figures (rabbit ears) over all sheets
+    tops = [bbox(s[..., 3])[1] for s in sheets.values() if s is not None]
+    y_top = max(0, min(tops) - 12)
+    y_bot = min(1024, bbox(master[..., 3])[3] + 8)
+    import facefit
+    rig = {'id': 'member-43', 'height': 0, 'views': {}}
+    ears_out = {e: {} for e in EARS}
+    fits = {}
+    for vi, vid in enumerate(VIEWS):
+        x0 = max(0, segs[vi][0] - 30)
+        x1 = min(1536, segs[vi][1] + 30)
+        crop = lambda s: up(s[y_top:y_bot, x0:x1])
+        M = crop(master)
+        H, W = M.shape[:2]
+        a = M[..., 3]
+        ground = bbox(a)[3] - 2
+        cols = np.where(a.max(0) > 40)[0]
+        cx = int((cols.min() + cols.max()) / 2)
+        # the face (not on the back): landmarks on the painted view
+        fit = None
+        if vid != 'back':
+            rgb = M[..., :3].copy()
+            rgb[a < 30] = 40
+            try:
+                fit = facefit.measure(rgb)
+            except ValueError as e:
+                print(vid, 'face:', e)
+        if fit:
+            neck_y = int(fit['chin'][1] + fit['fh'] * 0.06)
+            neck_x = int(fit['chin'][0])
+            fits[vid] = fit
+        else:
+            ref = rig['views']['front']
+            # the back: the same neck height over the ground as the front
+            neck_y = int(ground - (ref['ground'] - ref['bones'][3]['y']))
+            neck_x = cx
+        # arms: on the master but not on the armless sheet (alpha gone, or the colour changed a lot)
+        parts, bones = [], []
+        bones += [dict(id='root', x=cx, y=ground), dict(id='body', parent='root', x=cx, y=int(neck_y + (ground - neck_y) * 0.45), tx=cx, ty=ground - 40),
+                  dict(id='chest', parent='body', x=cx, y=int(neck_y + (ground - neck_y) * 0.18), tx=neck_x, ty=neck_y),
+                  dict(id='head', parent='chest', x=neck_x, y=neck_y, tx=neck_x, ty=int(neck_y - (ground - neck_y) * 0.3))]
+        body_src = M
+        arm_masks = []
+        if noarms is not None:
+            N = crop(noarms)
+            na = N[..., 3].astype(np.float32) / 255
+            ma = a.astype(np.float32) / 255
+            diff = np.abs(M[..., :3].astype(np.float32) - N[..., :3].astype(np.float32)).sum(2)
+            arm = ((ma > 0.5) & ((na < 0.35) | ((diff > 90) & (na > 0.35)))).astype(np.uint8)
+            arm[: neck_y + 10] = 0
+            arm = cv2.morphologyEx(arm, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8))
+            n, lab, st, _ = cv2.connectedComponentsWithStats(arm)
+            comps = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 0.004 * H * W]
+            for i in sorted(comps, key=lambda i: st[i, cv2.CC_STAT_LEFT]):
+                m = cv2.dilate((lab == i).astype(np.uint8), np.ones((9, 9), np.uint8))
+                arm_masks.append(m)
+            body_src = N
+        # the body: the armless robe below the neck (a soft cut, overlapped by the head)
+        yy = np.arange(H)[:, None].repeat(W, 1)
+        body_keep = np.clip((yy - (neck_y - 0.03 * H)) / (0.02 * H), 0, 1)
+        body = with_alpha(body_src, body_keep)
+        bb = bbox(body[..., 3])
+        save(body, OUT / vid / 'robe.webp', bb)
+        parts.append(dict(id='robe', src=f'{vid}/robe.webp', x=bb[0], y=bb[1], w=bb[2] - bb[0], h=bb[3] - bb[1], z=1, grid=[6, 10],
+                          bones=['body', 'chest'], sway=dict(amp=4, **{'from': 'top'}), breathe=neck_y + (ground - neck_y) * 0.25))
+        # arms: sleeves with hands, skinned to shoulder / elbow / hand bones from the mask's shape
+        for k, m in enumerate(arm_masks):
+            side = 'r' if (np.where(m)[1].mean() < cx) else 'l'
+            if any(p['id'] == f'arm_{side}' for p in parts):
+                side = 'l' if side == 'r' else 'r'
+            ys, xs = np.where(m > 0)
+            top = ys.min()
+            sx = int(xs[ys < top + 25].mean())
+            hy = ys.max()
+            hx = int(xs[ys > hy - 25].mean())
+            ex, ey = int(sx + (hx - sx) * 0.5), int(top + (hy - top) * 0.5)
+            bones += [dict(id=f'arm_{side}', parent='chest', x=sx, y=int(top + 8), tx=ex, ty=ey),
+                      dict(id=f'fore_{side}', parent=f'arm_{side}', x=ex, y=ey, tx=hx, ty=int(hy - (hy - ey) * 0.2)),
+                      dict(id=f'hand_{side}', parent=f'fore_{side}', x=hx, y=int(hy - (hy - ey) * 0.2), tx=hx, ty=hy)]
+            sl = with_alpha(M, feather(m, 1.2))
+            b = bbox(sl[..., 3])
+            save(sl, OUT / vid / f'arm_{side}.webp', b)
+            parts.append(dict(id=f'arm_{side}', src=f'{vid}/arm_{side}.webp', x=b[0], y=b[1], w=b[2] - b[0], h=b[3] - b[1], z=3, grid=[4, 8],
+                              bones=[f'arm_{side}', f'fore_{side}', f'hand_{side}'], sway=dict(amp=2.5, **{'from': 'top'})))
+        # the head: the hood and face above the neck, with an overlap that hides the seam when it tilts
+        head_keep = np.clip(((neck_y + 0.035 * H) - yy) / (0.025 * H), 0, 1)
+        head = with_alpha(M, head_keep)
+        # anything of the arms raised above the neck stays with the arms
+        for m in arm_masks:
+            head[..., 3] = np.where(m > 0, 0, head[..., 3])
+        hb = bbox(head[..., 3])
+        save(head, OUT / vid / 'hood.webp', hb)
+        parts.append(dict(id='hood', src=f'{vid}/hood.webp', x=hb[0], y=hb[1], w=hb[2] - hb[0], h=hb[3] - hb[1], z=5, grid=[3, 3], bones=['head']))
+        # the face window: the painted face oval (grown a little), its own part so a member's face replaces it
+        face = None
+        if fit:
+            fm = np.zeros((H, W), np.uint8)
+            cv2.fillPoly(fm, [np.array(fit['oval'], np.int32)], 1)
+            fm = cv2.dilate(fm, np.ones((int(fit['fw'] * 0.06) | 1,) * 2, np.uint8))
+            fp = with_alpha(M, feather(fm, 2))
+            fb = bbox(fp[..., 3])
+            save(fp, OUT / vid / 'face.webp', fb)
+            parts.append(dict(id='face', src=f'{vid}/face.webp', x=fb[0], y=fb[1], w=fb[2] - fb[0], h=fb[3] - fb[1], z=6, grid=[2, 2], bones=['head'], face=True))
+            e0, e1 = fit['eyes']
+            ec = lambda e: [float(np.mean([p[0] for p in e['up'] + e['lo']])), float(np.mean([p[1] for p in e['up'] + e['lo']]))]
+            face = dict(eyes=[ec(e0), ec(e1)], eyeW=float(np.linalg.norm(np.array(e0['up'][-1]) - np.array(e0['up'][0]))),
+                        mouth=[float((fit['corners'][0][0] + fit['corners'][1][0]) / 2), float((fit['corners'][0][1] + fit['corners'][1][1]) / 2)],
+                        mouthW=float(np.linalg.norm(np.array(fit['corners'][1]) - np.array(fit['corners'][0]))),
+                        skin=[int(c) for c in fit['colours']['skin']], bone='head', box=list(fb))
+        v = dict(id=vid, w=W, h=H, ground=ground, cx=cx, bones=bones, parts=parts)
+        if face:
+            v['face'] = face
+        rig['views'][vid] = v
+        if vid == 'front':
+            rig['height'] = int(ground - bbox(a)[1])
+        # ears: on the ear sheet, outside the master's hood (the ears) + where the hood itself was repainted (the cap)
+        for e in EARS:
+            s = sheets.get(f'ears-{e}')
+            if s is None:
+                continue
+            E = crop(s)
+            ea = E[..., 3].astype(np.float32) / 255
+            ear = ((ea > 0.45) & (a < 90)).astype(np.uint8)
+            ear[neck_y:] = 0
+            ear = cv2.morphologyEx(ear, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+            n, lab, st, _ = cv2.connectedComponentsWithStats(ear)
+            comps = sorted([i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 30], key=lambda i: -st[i, cv2.CC_STAT_AREA])[:2]
+            dif = (np.abs(E[..., :3].astype(np.float32) - M[..., :3].astype(np.float32)).sum(2) > 60) & (a > 90) & (ea > 0.5)
+            dif[neck_y - int(0.06 * H):] = False
+            if fit:
+                fm2 = np.zeros((H, W), np.uint8)
+                cv2.fillPoly(fm2, [np.array(fit['oval'], np.int32)], 1)
+                dif &= ~(cv2.dilate(fm2, np.ones((15, 15), np.uint8)) > 0)
+            dif = cv2.morphologyEx(dif.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+            out = {'bones': [], 'parts': []}
+            if dif.sum() > 50:
+                cap = with_alpha(E, feather(cv2.dilate(dif, np.ones((11, 11), np.uint8)), 3))
+                cb = bbox(cap[..., 3], 20)
+                save(cap, OUT / 'ears' / f'{e}-{vid}-cap.webp', cb)
+                out['parts'].append(dict(id='ear_cap', src=f'ears/{e}-{vid}-cap.webp', x=cb[0], y=cb[1], w=cb[2] - cb[0], h=cb[3] - cb[1], z=5.2, bones=['head'], grid=[2, 2]))
+            for i in sorted(comps, key=lambda i: st[i, cv2.CC_STAT_LEFT]):
+                m = cv2.dilate((lab == i).astype(np.uint8), np.ones((5, 5), np.uint8))
+                ys, xs = np.where(m > 0)
+                side = 'r' if xs.mean() < neck_x else 'l'
+                if any(b['id'] == f'ear_{side}' for b in out['bones']):
+                    side = 'l' if side == 'r' else 'r'
+                ep = with_alpha(E, feather(m, 1))
+                b = bbox(ep[..., 3], 20)
+                save(ep, OUT / 'ears' / f'{e}-{vid}-{side}.webp', b)
+                base_y = ys.max()
+                base_x = float(xs[ys > base_y - 12].mean())
+                out['bones'].append(dict(id=f'ear_{side}', parent='head', x=round(base_x, 1), y=float(base_y), tx=round(float(xs[ys < ys.min() + 10].mean()), 1), ty=float(ys.min())))
+                out['parts'].append(dict(id=f'ear_{side}', src=f'ears/{e}-{vid}-{side}.webp', x=b[0], y=b[1], w=b[2] - b[0], h=b[3] - b[1], z=5.5, bones=[f'ear_{side}'], grid=[3, 4]))
+            ears_out[e][vid] = out
+        print(vid, W, H, 'ground', ground, 'neck', neck_y, 'arms', len(arm_masks), 'face', bool(fit))
+    # poses and walk: whole-figure views on their own sheets, scaled to the master's figure height
+    fh = rig['height']
+    for sheet, names in [('poses', ['fly', 'sit', 'point']), ('walk', ['walk1', 'walk2', 'walk3', 'walk4']), ('arms', ['wave', 'reach'])]:
+        P = load(sheet)
+        if P is None:
+            continue
+        sg = columns(P[..., 3], len(names))
+        for (s0, s1), nm in zip(sg, names):
+            fig = P[:, max(0, s0 - 20):min(1536, s1 + 20)]
+            b = bbox(fig[..., 3])
+            fig = fig[max(0, b[1] - 10):b[3] + 4]
+            k = 1.0
+            if nm.startswith('walk') or nm in ('wave', 'reach'):
+                k = fh / max(1, fig.shape[0])  # standing figures: the master's height
+            else:
+                k = fh * (0.92 if nm == 'fly' else 0.78 if nm == 'sit' else 1.0) / max(1, fig.shape[0])
+            big = cv2.resize(fig, None, fx=k, fy=k, interpolation=cv2.INTER_LANCZOS4)
+            Hh, Ww = big.shape[:2]
+            pad = 40
+            can = np.zeros((Hh + pad, Ww + 2 * pad, 4), np.uint8)
+            can[pad // 2:pad // 2 + Hh, pad:pad + Ww] = big
+            bb = bbox(can[..., 3])
+            save(can, OUT / nm / 'all.webp', bb)
+            ground = bb[3] - 2
+            cx = int((bb[0] + bb[2]) / 2)
+            rig['views'][nm] = dict(id=nm, w=can.shape[1], h=can.shape[0], ground=ground, cx=cx,
+                                    bones=[dict(id='root', x=cx, y=ground), dict(id='body', parent='root', x=cx, y=int(ground - Hh * 0.45))],
+                                    parts=[dict(id='all', src=f'{nm}/all.webp', x=bb[0], y=bb[1], w=bb[2] - bb[0], h=bb[3] - bb[1], z=1, grid=[4, 6], bones=['root', 'body'],
+                                                breathe=int(ground - Hh * 0.55))])
+            print(nm, can.shape[1], can.shape[0])
+    json.dump(rig, open(OUT / 'rig.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    for e, d in ears_out.items():
+        if d:
+            json.dump(d, open(OUT / 'ears' / f'{e}.json', 'w'), separators=(',', ':'))
+    (HERE.parent / 'src').mkdir(exist_ok=True)
+    for vid, f in fits.items():
+        json.dump({k: v for k, v in f.items()}, open(HERE.parent / 'src' / f'fit-{vid}.json', 'w'))
+
+
+if __name__ == '__main__':
+    main()

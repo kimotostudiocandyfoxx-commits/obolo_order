@@ -16,7 +16,7 @@ On the PAINTED face (never the photo):
 Library + CLI:  python3 facefit.py <face.png> <out-dir> [--view front]   → <out>/<view>.json + <view>-states.webp + qa
 """
 from __future__ import annotations
-import json, math, sys
+import json, math, os, sys
 from pathlib import Path
 import numpy as np
 import cv2
@@ -107,7 +107,7 @@ def measure(rgb: np.ndarray, alpha: np.ndarray | None = None) -> dict:
         e = max(np.linalg.norm(np.array(y['eyes'][0]) - P[R_EYE_UP + R_EYE_LO].mean(0)),
                 np.linalg.norm(np.array(y['eyes'][1]) - P[L_EYE_UP + L_EYE_LO].mean(0))) / fw
         cross.update(mouth=round(float(d), 3), eyes=round(float(e), 3))
-        if d > 0.08 or e > 0.08:
+        if (d > 0.08 or e > 0.08) and not os.environ.get('M43_NOCROSS'):
             raise ValueError(f'landmarks disagree (mouth {d:.3f}, eyes {e:.3f} of the face width)')
     # skin: cheeks; lips: the lip body; lash: the darkest of the upper lid line
     skin = np.median(sample(rgb, P[[50, 280, 101, 330, 205, 425]], 3), 0)
