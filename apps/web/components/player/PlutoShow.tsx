@@ -51,6 +51,9 @@ import {
   stepSled,
   treesIn,
   typedAt,
+  phraseWrap,
+  phraseFitFont,
+  wrappedAt,
   type FracBox,
   type PlutoBoxes,
   type PlutoShowMode,
@@ -70,6 +73,10 @@ import { AnimeCutIn, useStageScale } from './stage';
 import { LoadProgress } from './stage/LoadProgress';
 import { useSkyJump } from './stage/SkyJump';
 import { EmptyState } from './stage/EmptyState';
+import { BrushUi, InkButton, InkIconButton, InkPanel, playSe } from '@/components/brushui';
+import { InkLine } from '@/components/planetTemplate/InkGlyphs';
+import { BRUSH_FACE } from '@/lib/brushui/tokens';
+import { InkTrail, loadPlutoInk } from './PlutoInk';
 import { carried, isHandoff, saveOnHandoff } from '@/lib/player/skyJump';
 
 /**
@@ -508,6 +515,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
           data-testid="pluto-show"
           data-phase={phase}
         >
+          <BrushUi planet="pluto" className="contents">
           {phase === 'meteor' && voice.current && beat.current && <Meteor books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held} ov={ov} onRead={openBook} />}
           {phase === 'sled' && !jump.away && voice.current && beat.current && <SnowSled key={jump.rideKey} carry={jump.carry} books={books} digests={digests} voice={voice.current} beat={beat.current} gen={gen} paused={paused || held || jump.busy} colour={ownColour} ov={ov} tilt={tilt} onRead={openBook} />}
 
@@ -531,7 +539,7 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
               <img src={PLUTO_SHOW_PIC.skyWide} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-80" draggable={false} />
               <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(circle at 50% 40%, rgba(14,10,40,.1) 0%, rgba(10,8,32,.86) 82%)' }} />
               <div style={{ zoom: ov }} className="relative my-auto flex w-full max-w-[560px] flex-col items-center gap-3 sm:gap-4">
-                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: MAGIC_SERIF, color: '#eef0ff', textShadow: `0 0 18px ${tint(PLUTO, 0.7)}, 0 2px 6px rgba(10,8,32,.6)` }}>
+                <div className="text-[clamp(24px,6.4vw,42px)] font-black tracking-[0.16em] [@media(max-height:480px)]:text-[22px]" style={{ fontFamily: BRUSH_FACE, fontWeight: 400, color: '#eef0ff', WebkitTextStroke: '0.03em #eef0ff', textShadow: '0 2px 6px rgba(10,8,32,.7)' }}>
                   冥王星のショー
                 </div>
                 <div className="text-sm text-white/85 [@media(max-height:480px)]:hidden">雪の夜に、みんなの本と出会おう</div>
@@ -542,9 +550,9 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
                       type="button"
                       role="radio"
                       aria-checked={mode === m.id}
-                      onClick={() => (playSample('tap'), setMode(m.id))}
+                      onClick={() => (playSe('tap'), setMode(m.id))}
                       className="flex flex-col overflow-hidden rounded-2xl border text-left"
-                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.22)', background: mode === m.id ? tint(ownColour, 0.2) : 'rgba(14,10,40,.5)', boxShadow: mode === m.id ? `0 0 18px ${tint(ownColour, 0.4)}` : undefined }}
+                      style={{ borderColor: mode === m.id ? ownColour : 'rgba(255,255,255,.22)', background: mode === m.id ? tint(ownColour, 0.2) : 'rgba(14,10,40,.62)' }}
                       data-testid={`show-mode-${m.id}`}
                     >
                       <div className="relative aspect-[16/9] max-h-[clamp(64px,22vh,150px)] w-full overflow-hidden [@media(max-height:480px)]:max-h-[60px]">
@@ -560,18 +568,19 @@ export function PlutoShow({ people, own, onClose, auto }: { people: HomePerson[]
                     </button>
                   ))}
                 </div>
-                <button type="button" onClick={start} disabled={!books.length} className="mt-2 min-h-[52px] w-full max-w-[320px] rounded-full text-lg font-black disabled:opacity-40 [@media(max-height:480px)]:mt-0 [@media(max-height:480px)]:min-h-[46px]" style={{ background: ownColour, color: INK, boxShadow: `0 0 22px ${tint(ownColour, 0.55)}` }} data-testid="show-go">
+                <InkButton breathe size="lg" onClick={start} disabled={!books.length} className="mt-2" data-testid="show-go">
                   スタート
-                </button>
+                </InkButton>
                 {!books.length && <EmptyState planet="pluto" compact />}
                 {mode === 'sled' && isDeviceOrientation() && !hoverMouse() && (
-                  <button type="button" onClick={() => void askTilt()} className="min-h-[44px] rounded-full border border-white/30 px-4 text-sm font-bold text-white/90" data-testid="show-tilt-pick">
+                  <InkButton variant="quiet" onClick={() => void askTilt()} data-testid="show-tilt-pick">
                     {tilt ? 'かたむけ操作：オン' : 'スマホをかたむけて操作する'}
-                  </button>
+                  </InkButton>
                 )}
               </div>
             </div>
           )}
+          </BrushUi>
         </div>,
         document.body,
       )}
@@ -734,6 +743,7 @@ const SHOW_CSS = `
 const STARS = Array.from({ length: 46 }, (_, i) => ({ x: hash01(i * 3 + 1), y: hash01(i * 5 + 2) * 0.62, r: 1.2 + hash01(i * 7 + 3) * 2.2, sp: 1.2 + hash01(i * 11) * 2.2, ph: hash01(i * 13) * 6.28 }));
 
 /** the words of an open book: the typed part and the rest kept (see-through) so the lines never jump as they are written */
+const wrapCache = new Map<string, string>();
 function setTyped(el: HTMLElement | null, text: string, n: number) {
   if (!el) return;
   if (el.dataset.n === String(n) && el.dataset.t === text) return;
@@ -742,8 +752,13 @@ function setTyped(el: HTMLElement | null, text: string, n: number) {
   const a = el.firstElementChild as HTMLElement | null;
   const b = a?.nextElementSibling as HTMLElement | null;
   const c = b?.nextElementSibling as HTMLElement | null;
-  if (a) a.textContent = text.slice(0, n);
-  if (c) c.textContent = text.slice(n);
+  // stage 2 polish: break chances only between phrases (never 「、」 at a line's start)
+  const w = wrapCache.get(text) ?? phraseWrap(text);
+  if (wrapCache.size > 200) wrapCache.clear();
+  wrapCache.set(text, w);
+  const at = wrappedAt(w, n);
+  if (a) a.textContent = w.slice(0, at);
+  if (c) c.textContent = w.slice(at);
   if (b) b.style.display = n < text.length ? '' : 'none';
 }
 
@@ -786,7 +801,9 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
   const [cut, setCut] = useState<{ k: number; out: boolean } | null>(null);
   const [hint, setHint] = useState(true);
   const art = useRef<MeteorArt>({ closed: null, open: null, star: null, far: [], glow: null, flake: null });
-  const st = useRef({ t0: performance.now() / 1000, i: 0, said: -1, read: -1, ducked: null as boolean | null, stage: 'fly' as 'fly' | 'open' | 'gone', cutOut: false, cutAt: 0, pausedAt: 0, flakes: [] as Flake[], sparks: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number }[] });
+  // stage 2 polish: the falling book's trail is Pluto's ink (components/player/PlutoInk), not a glowing streak
+  const trail = useRef(new InkTrail());
+  const st = useRef({ t0: performance.now() / 1000, i: 0, said: -1, read: -1, ducked: null as boolean | null, stage: 'fly' as 'fly' | 'open' | 'gone', cutOut: false, cutAt: 0, pausedAt: 0, flakes: [] as Flake[] });
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const d = digests[cur] ?? null;
@@ -823,6 +840,8 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
       A.far = digests.map((g, i) => framedSprite(closed, bx.closed.cover, bx.closed.aspect, g, covers[i] ?? null, 150));
       A.glow = glowSprite('#ffe6a8');
       A.flake = glowSprite('#ffffff', 32, 0.9);
+      trail.current.setArt(await loadPlutoInk());
+      if (!live) return;
       setBoxes(bx);
       setReady(true);
     })();
@@ -959,10 +978,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
         s.cutAt = now;
         bell(0.8);
         buzz('cheer');
-        for (let j = 0; j < 22; j++) {
-          const a = (j / 22) * Math.PI * 2;
-          s.sparks.push({ x: pose.x * W, y: pose.y * H, vx: Math.cos(a) * (60 + Math.random() * 120), vy: Math.sin(a) * (50 + Math.random() * 90) - 40, life: 0, max: 1 + Math.random() * 0.6 });
-        }
+        trail.current.burst(pose.x * W, pose.y * H, L.h * 0.5 * pose.s);
       }
       if (phase === 'read' && s.read < 0 && p * rd > 0.6 && !voice.sounding) {
         s.read = now;
@@ -1017,7 +1033,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
       // the canvas: snow, far stars (some of them books), the falling book's tail and its star, the sparkles
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, W, H);
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = 'source-over';
       if (A.flake)
         for (const sr of STARS) {
           ctx.globalAlpha = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(now * sr.sp + sr.ph));
@@ -1050,7 +1066,7 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
           ctx.rotate(-0.4);
           ctx.drawImage(spr, -w / 2, -h / 2, w, h);
           ctx.restore();
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = 'source-over';
         } else if (A.glow) {
           ctx.globalAlpha = fs.a;
           ctx.drawImage(A.glow, x - 8, y - 8, 16, 16);
@@ -1063,52 +1079,21 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
         // it falls from the upper right and leaves to the lower left: the tail always trails up and to the right of it
         const vx = phase === 'leave' ? (lay.at[0] + 0.4) * W : (1.25 - lay.at[0]) * W;
         const vy = phase === 'leave' ? -(1.15 - lay.at[1]) * 0.85 * H : -(lay.at[1] + 0.22) * H;
-        const vl = Math.hypot(vx, vy) || 1;
         const len = Math.max(W, H) * 0.55 * pose.tail;
-        const ex = bx + (vx / vl) * len;
-        const ey = by + (vy / vl) * len;
         const wdt = L.h * 0.5 * pose.s;
-        for (const [k, c] of [
-          [1, g.colour],
-          [0.42, '#fff4d8'],
-        ] as const) {
-          const gr = ctx.createLinearGradient(bx, by, ex, ey);
-          gr.addColorStop(0, tint(c, 0.75 * pose.tail));
-          gr.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.strokeStyle = gr;
-          ctx.lineCap = 'round';
-          ctx.lineWidth = wdt * k;
-          ctx.globalAlpha = 0.85;
-          ctx.beginPath();
-          ctx.moveTo(bx, by);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-        }
-        if (A.star) {
-          const r = L.h * 0.9 * pose.s * (0.8 + 0.2 * Math.sin(now * 9));
-          ctx.globalAlpha = pose.tail;
-          ctx.drawImage(A.star, bx - r / 2, by - r / 2, r, r);
-        }
-        // a few sparkles shed along the tail
-        if (frames % 2 === 0) s.sparks.push({ x: bx + (Math.random() - 0.5) * wdt, y: by + (Math.random() - 0.5) * wdt, vx: (Math.random() - 0.5) * 40, vy: 20 + Math.random() * 40, life: 0, max: 0.8 + Math.random() * 0.6 });
+        // Pluto's ink shaken off the book as it falls (dabs laid along its path, gilt flecks dropping)
+        trail.current.emit(bx, by, vx, vy, len, wdt * 0.55, pose.tail, L.h * 0.3 * pose.s);
       }
-      // the warm glow behind the open book
-      if (A.glow && pose.open > 0) {
-        const r = L.w * 1.25;
-        ctx.globalAlpha = 0.32 * pose.open;
-        ctx.drawImage(A.glow, pose.x * W - r / 2, pose.y * H - r * 0.42, r, r * 0.84);
+      // the open book's words lifting off its pages as flecks of pale ink and gilt (Pluto's own ink, never a glow)
+      if (pose.open > 0.6 && (phase === 'read' || phase === 'open') && frames % 3 === 0) {
+        // from the pages' top edge (the book's own picture runs well past its pages)
+        const o = boxes.open;
+        const x0 = pose.x * W + (o.left[0] - 0.5) * L.w * pose.s;
+        const x1 = pose.x * W + (o.right[0] + o.right[2] - 0.5) * L.w * pose.s;
+        const top = pose.y * H + (Math.min(o.left[1], o.right[1]) - 0.5) * L.h * pose.s;
+        trail.current.drift(x0 + Math.random() * (x1 - x0), top - Math.random() * 8, (x1 - x0) * 0.5);
       }
-      if (A.glow && s.sparks.length) {
-        for (const sp of s.sparks) {
-          sp.life += dt;
-          sp.x += sp.vx * dt;
-          sp.y += sp.vy * dt;
-          sp.vy += 30 * dt;
-          ctx.globalAlpha = Math.max(0, 1 - sp.life / sp.max);
-          ctx.drawImage(A.glow, sp.x - 6, sp.y - 6, 12, 12);
-        }
-        s.sparks = s.sparks.filter((sp) => sp.life < sp.max);
-      }
+      trail.current.draw(ctx, dt, 1);
       // the snow, near flakes bigger and faster
       if (A.flake) {
         for (const f of s.flakes) {
@@ -1126,7 +1111,10 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
-      if (frames % 10 === 0) cv.dataset.phase = phase;
+      if (frames % 10 === 0) {
+        cv.dataset.phase = phase;
+        cv.dataset.ink = String(trail.current.count);
+      }
     };
     raf = requestAnimationFrame(frame);
     return () => {
@@ -1160,14 +1148,21 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
   };
   const pw = ob.right[2] * L.w;
   const ph = ob.right[3] * L.h;
-  const fs = pageFont(pw * 0.86, ph * 0.84, words.length + (words.match(/\n/g)?.length ?? 0) * Math.max(4, Math.round((pw * 0.86) / 30)));
+  // stage 2 polish: and never so big that a phrase must be cut (the page's padding is 6% a side of the BOOK's width —
+  // CSS resolves a % padding against the containing block — so the words have pw − 12% of the book)
+  const fs = Math.min(pageFont(pw * 0.86, ph * 0.84, words.length + (words.match(/\n/g)?.length ?? 0) * Math.max(4, Math.round((pw * 0.86) / 30))), phraseFitFont(words, (pw - L.w * 0.12) * 0.96));
   // the card: under the book upright, beside it on a wide screen
   // the pages' right and bottom edges on the screen (the book's frame may run past the screen's edge)
   const pagesRight = L.at[0] * vp.w + (ob.right[0] + ob.right[2] - 0.5) * L.w;
   const pagesBottom = L.at[1] * vp.h + (ob.right[1] + ob.right[3] - 0.5) * L.h;
+  // stage 2 polish: beside / under the book's painted FRAME (it runs past the pages), never over it
+  const frameRight = Math.max(pagesRight, L.at[0] * vp.w + L.w * 0.5);
+  const frameBottom = Math.max(pagesBottom, L.at[1] * vp.h + L.h * 0.5);
   const cardStyle: CSSProperties = L.wide
-    ? { left: pagesRight + 22, top: L.at[1] * vp.h, transform: 'translateY(-50%)', width: Math.max(160, Math.min(320, vp.w - pagesRight - 34)) }
-    : { left: '50%', top: Math.min(pagesBottom + 26, vp.h - 150), transform: 'translateX(-50%)', width: 'min(92vw, 420px)' };
+    ? { left: frameRight + 14, top: L.at[1] * vp.h, transform: 'translateY(-50%)', width: Math.max(160, Math.min(320, vp.w - frameRight - 26)) }
+    : frameBottom + 10 + 150 * (vp.w >= 700 ? 1.5 : 1) <= vp.h
+      ? { left: '50%', top: frameBottom + 10, transform: 'translateX(-50%)', width: 'min(92vw, 420px)' }
+      : { left: '50%', bottom: 'calc(env(safe-area-inset-bottom) + 10px)', transform: 'translateX(-50%)', width: 'min(92vw, 420px)' };
   return (
     <div className="absolute inset-0" data-testid="show-meteor" data-books={n} data-at={cur} data-stage={stage} onPointerDown={onDown} onPointerUp={onUp}>
       <style>{SHOW_CSS}</style>
@@ -1206,8 +1201,8 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
                     </span>
                   )}
                 </div>
-                <div className="w-full shrink-0 leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(9, Math.min(fs * 0.9, (L.pageW * 0.86 * 2) / Math.max(6, d.title.length + 1))), display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-title">
-                  {d.title}
+                <div className="w-full shrink-0 leading-tight" style={{ fontFamily: MAGIC_SERIF, fontWeight: 800, fontSize: Math.max(9, Math.min(fs * 0.9, (L.pageW * 0.86 * 2) / Math.max(6, d.title.length + 1), phraseFitFont(d.title, Math.min(pw, L.pageW) * 0.8, 9))), display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", letterSpacing: '0.02em', wordBreak: 'keep-all', overflowWrap: 'break-word' }} data-testid="meteor-title">
+                  {phraseWrap(d.title)}
                 </div>
                 <div className="truncate w-full" style={{ fontSize: Math.max(10, Math.min(13, fs * 0.72)), fontWeight: 800, color: tint(d.colour === PLUTO ? '#6a5acd' : d.colour, 1) }}>
                   {b.person.name}
@@ -1216,12 +1211,12 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
               {/* the right page: its first lines, written out */}
               <div className={`absolute flex flex-col overflow-hidden px-[6%] py-[5%]${stage === 'open' ? ' psTurn' : ''}`} style={{ ...pages('right'), background: PAPER_BG, borderRadius: 4, justifyContent: 'safe center', boxShadow: 'inset 10px 0 18px -10px rgba(90,60,20,.45)', transformOrigin: '0% 50%' }} data-testid="meteor-right">
                 <PageCorners size={L.pageW * 0.15} />
-                <div ref={wordsEl} className="whitespace-pre-wrap" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: fs, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="meteor-words">
+                <div ref={wordsEl} className="whitespace-pre-wrap" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, fontSize: fs, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'break-word' }} data-testid="meteor-words">
                   <span />
                   <i className="not-italic" style={{ color: d.colour === PLUTO ? '#6a5acd' : d.colour, animation: 'psCaret 1s steps(1) infinite' }}>
                     ▍
                   </i>
-                  <span style={{ color: 'transparent' }}>{words}</span>
+                  <span style={{ color: 'transparent' }}>{phraseWrap(words)}</span>
                 </div>
                 {!words && (
                   <div className="text-center" style={{ fontFamily: MAGIC_SERIF, fontWeight: 700, fontSize: fs, color: `${PAPER_INK}aa` }}>
@@ -1284,19 +1279,20 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
           {stage === 'open' && (
             <div className="absolute" style={{ ...cardStyle, zIndex: 4 }} data-testid="meteor-card">
             <div className="flex flex-col items-center gap-2 text-center" style={{ animation: 'psCard .45s ease-out both' }}>
-              <div className="rounded-full px-3 py-1 text-[12px] font-black tracking-widest" style={{ zoom: Math.min(1.3, ov), background: 'rgba(14,10,40,.6)', border: `1px solid ${tint(d.colour, 0.7)}`, color: '#fff' }}>
+              <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="meteor-whose">
                 {b.person.name} の本
-              </div>
-              <div className="flex items-center gap-2" style={{ zoom: Math.min(1.3, ov) }}>
-                <button type="button" onClick={(e) => (e.stopPropagation(), skip(-1))} aria-label="前の本" className="min-h-[46px] min-w-[46px] rounded-full border border-white/30 bg-black/40 text-lg font-black" data-testid="meteor-prev">
-                  ‹
-                </button>
-                <button type="button" onClick={(e) => (e.stopPropagation(), onRead(b))} className="min-h-[48px] rounded-full px-6 text-[15px] font-black" style={{ background: d.colour, color: INK, boxShadow: `0 0 18px ${tint(d.colour, 0.55)}` }} data-testid="meteor-read">
+              </InkLine>
+              {/* the kit already grows with the screen (--bu): no zoom on top of it (iPad cut 〔›〕 off) */}
+              <div className="flex items-center gap-2">
+                <InkIconButton label="前の本" onClick={(e) => (e.stopPropagation(), skip(-1))} data-testid="meteor-prev">
+                  <TurnGlyph back />
+                </InkIconButton>
+                <InkButton breathe strokeKey="pluto-read" onClick={(e) => (e.stopPropagation(), onRead(b))} data-testid="meteor-read">
                   よむ
-                </button>
-                <button type="button" onClick={(e) => (e.stopPropagation(), skip(1))} aria-label="次の本" className="min-h-[46px] min-w-[46px] rounded-full border border-white/30 bg-black/40 text-lg font-black" data-testid="meteor-next">
-                  ›
-                </button>
+                </InkButton>
+                <InkIconButton label="次の本" onClick={(e) => (e.stopPropagation(), skip(1))} data-testid="meteor-next">
+                  <TurnGlyph />
+                </InkIconButton>
               </div>
             </div>
             </div>
@@ -1317,9 +1313,11 @@ function Meteor({ books, digests, voice, beat, gen, paused, ov, onRead }: { book
             />
           )}
           {hint && (
-            <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 14px)', zIndex: 5, zoom: ov }}>
-              <span className="inline-block rounded-full bg-black/45 px-4 py-1.5 text-[clamp(12px,3.4vw,15px)]" style={{ animation: 'psHint 2.4s ease-in-out infinite' }}>
-                {hoverMouse() ? '本をクリックで読む ・ ← → でほかの本' : '本をタップで読む ・ 左右にスワイプでほかの本'}
+            <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ bottom: 'calc(env(safe-area-inset-bottom) + 14px)', zIndex: 5 }}>
+              <span className="inline-block" style={{ animation: 'psHint 2.4s ease-in-out infinite' }}>
+                <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="meteor-hint">
+                  {hoverMouse() ? '本をクリックでよむ ・ ← → でほかの本' : '本をタップでよむ ・ 左右でほかの本'}
+                </InkLine>
               </span>
             </div>
           )}
@@ -1512,6 +1510,8 @@ function SnowSled({
   const metRef = useRef(met);
   metRef.current = met;
   const art = useRef<SledArt>({ sky: null, skyWide: null, trees: [], posts: [], rider: null, glow: null, warm: null, flake: null });
+  // stage 2 polish: Pluto's ink — a book met in the snow throws up ink and gilt; the runners write a little ink in the spray
+  const ink = useRef(new InkTrail(null, 110));
   const input = useRef({ drag: null as null | { x: number; y: number; t: number }, keys: { l: false, r: false, brake: false }, tilt: 0 });
   const st = useRef({ s: { x: kept0?.x ?? 0, h: kept0?.h ?? 0, z: 0 } as Sled, upAt: -1e9, upI: -1, upLen: 0, readAt: -1, ducked: null as boolean | null, lastH: 0, flakes: [] as Flake[], puffs: [] as { x: number; y: number; vx: number; vy: number; life: number; max: number; r: number }[] });
   const pausedRef = useRef(paused);
@@ -1575,6 +1575,8 @@ function SnowSled({
       A.glow = glowSprite(colour);
       A.warm = glowSprite('#ffd38a');
       A.flake = glowSprite('#ffffff', 32, 0.9);
+      ink.current.setArt(await loadPlutoInk(colour));
+      if (!live) return;
       setReady(true);
     })();
     return () => {
@@ -1749,7 +1751,11 @@ function SnowSled({
 
       if (n) {
         for (const p of postsIn(prevZ - 0.01, sl.z + 0.01, n))
-          if (passedNear(prevZ, sl, p)) rise(p.book);
+          if (passedNear(prevZ, sl, p)) {
+            rise(p.book);
+            const at = sledProject(p.x, 0.4, Math.max(0.6, p.z - camZ), camX, W, H);
+            if (at) ink.current.burst(at.sx, at.sy, Math.min(W, H) * 0.16, 18);
+          }
         if (upNow && s.readAt < 0 && now - s.upAt > 1.4 && !voice.sounding) {
           s.readAt = now;
           voice.say(digests[s.upI].readVoice);
@@ -1783,7 +1789,7 @@ function SnowSled({
       }
       // the snow's sparkle rushing towards you
       if (A.flake) {
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
         const g = 1.6;
         for (let i = Math.floor(camZ / g); i * g < camZ + 26; i++) {
           const dz = i * g - camZ;
@@ -1844,7 +1850,7 @@ function SnowSled({
             if (p.sx + w * 2 < 0 || p.sx - w * 2 > W) return;
             // its warm lantern light on the snow and around it
             if (A.warm) {
-              ctx.globalCompositeOperation = 'lighter';
+              ctx.globalCompositeOperation = 'source-over';
               ctx.globalAlpha = fade * (0.42 + 0.08 * Math.sin(t * 3 + po.n));
               ctx.drawImage(A.warm, p.sx - w * 1.6, p.sy - h * 0.9, w * 3.2, h * 1.3);
               ctx.globalCompositeOperation = 'source-over';
@@ -1884,7 +1890,7 @@ function SnowSled({
           if (Math.abs(lean) > 0.35) {
             const a = Math.min(1, (30 - (nx.z - sl.z)) / 12) * (Math.abs(lean) - 0.35) * 1.6;
             const x = lean > 0 ? W - 4 : 4;
-            ctx.globalCompositeOperation = 'lighter';
+            ctx.globalCompositeOperation = 'source-over';
             ctx.globalAlpha = Math.max(0, Math.min(0.75, a)) * (0.7 + 0.3 * Math.sin(t * 4));
             ctx.drawImage(A.warm, x - 70, H * 0.62 - 70, 140, 140);
             ctx.globalCompositeOperation = 'source-over';
@@ -1913,9 +1919,11 @@ function SnowSled({
         if (A.flake && speedK > 0.15 && frames % 2 === 0) {
           for (let k = 0; k < 2; k++)
             s.puffs.push({ x: p.sx + (k ? 1 : -1) * w * 0.32, y: y - h * 0.04, vx: -lean * 260 * (0.5 + Math.random()) + (Math.random() - 0.5) * 60, vy: -40 - Math.random() * 60 * speedK, life: 0, max: 0.5 + Math.random() * 0.4, r: 3 + Math.random() * 5 });
+          // carving a turn writes a little ink into the spray, thrown out of the turn
+          if (Math.abs(lean) > 0.08) ink.current.emit(p.sx + (lean > 0 ? -1 : 1) * w * 0.3, y - h * 0.05, lean > 0 ? -1 : 1, -0.4, w * 0.6, w * 0.2, Math.min(1, Math.abs(lean) * 3) * 0.6);
         }
         if (A.flake && s.puffs.length) {
-          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalCompositeOperation = 'source-over';
           for (const pf of s.puffs) {
             pf.life += dt;
             pf.x += pf.vx * dt;
@@ -1929,12 +1937,12 @@ function SnowSled({
           s.puffs = s.puffs.filter((pf) => pf.life < pf.max);
           ctx.globalCompositeOperation = 'source-over';
         }
-        if (A.glow) {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = 0.35;
-          ctx.drawImage(A.glow, p.sx - w * 0.7, y - h * 0.12, w * 1.4, h * 0.24);
-          ctx.globalCompositeOperation = 'source-over';
-        }
+        // stage 2 polish: the sled sits on a soft night-ink shadow in the snow (no glowing ring under it)
+        ctx.globalAlpha = 0.32;
+        ctx.fillStyle = '#2e2a5e';
+        ctx.beginPath();
+        ctx.ellipse(p.sx, y, w * 0.62, h * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
         ctx.globalAlpha = 1;
         if (A.rider) {
           ctx.save();
@@ -1945,9 +1953,10 @@ function SnowSled({
         }
       }
 
+      ink.current.draw(ctx, dt, 1);
       // the falling snow, near flakes bigger and faster, drifting against the turn
       if (A.flake) {
-        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalCompositeOperation = 'source-over';
         for (const f of s.flakes) {
           f.y += f.v * (0.6 + f.z) * dt * (0.7 + speedK * 0.5);
           f.x += (Math.sin(now * 0.7 + f.ph) * 10 - sl.h * 90 * f.z) * dt;
@@ -1992,6 +2001,7 @@ function SnowSled({
   // a short wide screen (a phone sideways): the words beside the ride, not over it
   const vpS = useViewport();
   const sideCard = vpS.w > vpS.h * 1.25 && vpS.h < 620;
+  const narrowCard = !sideCard && vpS.w < 600;
   const ub = up ? books[up.i] : null;
   const ud = up ? digests[up.i] : null;
   return (
@@ -2002,20 +2012,25 @@ function SnowSled({
         <ShowLoading text="そりを出す準備中…" testId="show-load" z={3} />
       )}
       {ready && hint && (
-        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4, zoom: ov }}>
-          <span className="inline-block rounded-full bg-black/45 px-4 py-1.5 text-[clamp(12px,3.4vw,16px)]">{hoverMouse() ? '← → で曲がる。光るランタンの本のそばを通ろう' : '指を置いた方へ曲がるよ。光るランタンの本のそばを通ろう'}</span>
+        <div className="pointer-events-none absolute left-0 right-0 px-4 text-center" style={{ top: 'calc(env(safe-area-inset-top) + 66px)', zIndex: 4 }}>
+          <InkLine style={{ fontSize: 'calc(13px * var(--bu, 1))', whiteSpace: 'nowrap' }} testId="sled-hint">
+            {hoverMouse() ? '← → で曲がる ・ ランタンの本のそばへ' : '指の方へ曲がる ・ ランタンの本のそばへ'}
+          </InkLine>
         </div>
       )}
       {/* a book's words floating up out of the snow: its cover, whose, its title, its first lines; the sled glides slowly under it */}
       {up && ub && ud && (
         <div
           key={up.k}
-          className={`absolute flex flex-col gap-2 rounded-2xl p-3 ${sideCard ? 'w-[min(46vw,420px)]' : 'left-1/2 w-[min(92vw,460px)]'}`}
-          style={{ ...(sideCard ? { right: 'calc(env(safe-area-inset-right) + 12px)', top: 'calc(env(safe-area-inset-top) + 60px)', maxHeight: 'calc(100% - 72px)', overflowY: 'auto' } : { top: 'calc(env(safe-area-inset-top) + 66px)' }), zIndex: 5, background: 'rgba(16,12,46,.82)', border: `1px solid ${tint(ud.colour, 0.75)}`, boxShadow: `0 0 26px ${tint(ud.colour, 0.4)}`, animation: up.out ? undefined : sideCard ? 'psCard .5s ease-out both' : 'psFloat .5s ease-out both', opacity: up.out ? 0 : 1, transform: sideCard ? undefined : 'translateX(-50%)', transition: 'opacity .4s', zoom: Math.min(1.25, ov) }}
+          className={`absolute ${sideCard ? 'w-[min(46vw,420px)]' : narrowCard ? '' : 'left-1/2 w-[min(92vw,460px)]'}`}
+          // stage 2 polish: on a phone the card leaves the right edge to 〔上空へ〕 (it sat under the card on an iPhone SE)
+          style={{ ...(sideCard ? { right: 'calc(env(safe-area-inset-right) + 12px)', top: 'calc(env(safe-area-inset-top) + 60px)', maxHeight: 'calc(100% - 72px)', overflowY: 'auto' } : narrowCard ? { left: 'calc(env(safe-area-inset-left) + 10px)', right: 'calc(env(safe-area-inset-right) + 78px)', top: 'calc(env(safe-area-inset-top) + 62px)' } : { top: 'calc(env(safe-area-inset-top) + 66px)' }), zIndex: 5, animation: up.out ? undefined : sideCard || narrowCard ? 'psCard .5s ease-out both' : 'psFloat .5s ease-out both', opacity: up.out ? 0 : 1, transform: sideCard || narrowCard ? undefined : 'translateX(-50%)', transition: 'opacity .4s' }}
           data-testid="sled-card"
         >
+          <InkPanel>
+          <div className="flex flex-col gap-2">
           <div className="flex items-center gap-3">
-            <div className="relative h-[68px] w-[51px] shrink-0 overflow-hidden rounded-[4px]" style={{ background: 'linear-gradient(#2a2470,#120d3a)', border: `1.5px solid ${GOLD}` }}>
+            <div className="relative shrink-0 overflow-hidden rounded-[4px]" style={{ height: 'calc(68px * var(--bu, 1))', width: 'calc(51px * var(--bu, 1))', background: 'linear-gradient(#2a2470,#120d3a)', border: `1.5px solid ${GOLD}` }}>
               {ud.cover ? (
                 <img src={ud.cover} alt="" className="absolute inset-0 h-full w-full object-cover" draggable={false} />
               ) : (
@@ -2025,35 +2040,46 @@ function SnowSled({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate text-[12px] font-black tracking-widest" style={{ color: ud.colour }}>
+              <div className="truncate font-black tracking-widest" style={{ fontSize: 'calc(12px * var(--bu, 1))', color: tint(ud.colour, 1) }}>
                 {ub.person.name} の本
               </div>
-              <div className="line-clamp-2 text-[16px] font-black leading-snug" style={{ fontFamily: MAGIC_SERIF, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="sled-title">
-                {ud.title}
+              <div className="line-clamp-2 font-black leading-snug" style={{ fontSize: 'calc(16px * var(--bu, 1))', fontFamily: MAGIC_SERIF, wordBreak: 'keep-all', overflowWrap: 'break-word' }} data-testid="sled-title">
+                {phraseWrap(ud.title)}
               </div>
             </div>
           </div>
           {ud.excerpt && (
             <div className="rounded-xl px-3 py-2" style={{ background: PAPER }}>
-              <div ref={wordsEl} className="whitespace-pre-wrap text-[15px]" style={{ fontFamily: MAGIC_SERIF, fontWeight: 600, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'anywhere' }} data-testid="sled-words">
+              <div ref={wordsEl} className="whitespace-pre-wrap" style={{ fontSize: 'calc(15px * var(--bu, 1))', fontFamily: MAGIC_SERIF, fontWeight: 600, lineHeight: 1.75, color: PAPER_INK, wordBreak: 'keep-all', overflowWrap: 'break-word' }} data-testid="sled-words">
                 <span />
                 <i className="not-italic" style={{ color: '#6a5acd', animation: 'psCaret 1s steps(1) infinite' }}>
                   ▍
                 </i>
-                <span style={{ color: 'transparent' }}>{ud.excerpt}</span>
+                <span style={{ color: 'transparent' }}>{phraseWrap(ud.excerpt)}</span>
               </div>
             </div>
           )}
           <div className="flex justify-center gap-2 pt-1">
-            <button type="button" onClick={() => onRead(ub)} className="min-h-[46px] rounded-full px-6 text-[15px] font-black" style={{ background: ud.colour, color: INK, boxShadow: `0 0 18px ${tint(ud.colour, 0.55)}` }} data-testid="sled-read">
+            <InkButton breathe strokeKey="pluto-read" onClick={() => onRead(ub)} data-testid="sled-read">
               よむ
-            </button>
-            <button type="button" onClick={sink} className="min-h-[46px] rounded-full border border-white/30 bg-black/40 px-4 text-sm font-bold" data-testid="sled-resume">
+            </InkButton>
+            <InkButton variant="secondary" sound="cancel" onClick={sink} data-testid="sled-resume">
               すべりつづける
-            </button>
+            </InkButton>
           </div>
+          </div>
+          </InkPanel>
         </div>
       )}
     </div>
+  );
+}
+
+/** a brush-drawn page-turn mark (‹ ›) for the ink icon buttons */
+function TurnGlyph({ back = false }: { back?: boolean }) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: back ? 'scaleX(-1)' : undefined }}>
+      <path d="M9.2 5.4c2.6 2.2 4.9 4.4 6.6 6.8-1.9 2.3-4.1 4.4-6.8 6.4" />
+    </svg>
   );
 }

@@ -18,6 +18,7 @@
  */
 import type { HomeWork } from '@obolo/shared';
 import type { HomePerson } from '@/lib/planetTemplate/people';
+import { brushPhrases } from '@/lib/talk/brushType';
 
 export type PlutoShowMode = 'meteor' | 'sled';
 
@@ -211,12 +212,13 @@ export function meteorLayout(W: number, H: number, open: PlutoBoxes['open']): { 
   const wide = W > H * 1.1;
   const span = open.right[0] + open.right[2] - open.left[0];
   const ph = Math.max(open.left[3], open.right[3]);
-  const w = wide ? Math.min((W * 0.58) / span, ((H * 0.66) / ph) * open.aspect) : Math.min((W * 0.96) / span, ((H * 0.34) / ph) * open.aspect);
+  const w = wide ? Math.min((W * 0.5) / span, ((H * 0.66) / ph) * open.aspect) : Math.min((W * 0.96) / span, ((H * 0.34) / ph) * open.aspect);
   const h = w / open.aspect;
   // the pages' middle on the screen's resting point (the book's own middle is a little off it when its frame is lopsided)
   const mid = (open.left[0] + span / 2 - 0.5) * w;
   const midY = (open.right[1] + ph / 2 - 0.5) * h;
-  const ax = (wide ? W * 0.42 : W * 0.5) - mid;
+  // stage 2 polish: a little left of the middle on a wide screen, so the card beside it clears the book's frame
+  const ax = (wide ? W * 0.38 : W * 0.5) - mid;
   const ay = (wide ? H * 0.52 : H * 0.47) - midY;
   return { w, h, at: [ax / W, ay / H], wide, pageW: open.right[2] * w, pageH: ph * h };
 }
@@ -368,3 +370,56 @@ export function treesIn(z0: number, z1: number): TreeSlot[] {
 
 /** the sled's lean in the turn (radians), from its heading */
 export const sledLean = (h: number) => clamp(h * 0.5, -0.28, 0.28);
+
+// ═══ line breaks (stage 2 polish, client 2026-12-14: 冥王星 — 縦の改行で読点が行頭にくる) ═══════════════════════════════
+
+/** a zero-width space: the only place a `word-break: keep-all` page may wrap */
+export const WRAP = '​';
+
+/**
+ * The text with a break chance after each phrase (文節, BudouX via brushPhrases) and nowhere else, so a page never starts a
+ * line with 「、」「。」 or cuts a word in two (「KIMORINは｜、なんでも」「だい｜はつめい」 were seen). Newlines stay.
+ * Use with `word-break: keep-all` and `overflow-wrap: break-word` (only an overlong latin word may still be cut).
+ */
+export function phraseWrap(text: string): string {
+  return text
+    .split('\n')
+    .map((line) => {
+      if (!line.trim()) return line;
+      const lead = line.match(/^\s*/)?.[0] ?? '';
+      // a one-letter piece joins the one before (BudouX sometimes cuts 「まいに｜ち」)
+      const out: string[] = [];
+      for (const ph of brushPhrases(line)) {
+        if (out.length && [...ph.trim()].length <= 1) out[out.length - 1] += ph;
+        else out.push(ph);
+      }
+      return lead + out.join(WRAP);
+    })
+    .join('\n');
+}
+
+/** where the n-th character of `text` sits in phraseWrap(text) (the typed-out part of a page) */
+export function wrappedAt(wrapped: string, n: number): number {
+  let seen = 0;
+  let i = 0;
+  while (i < wrapped.length && seen < n) {
+    if (wrapped[i] !== WRAP) seen++;
+    i++;
+  }
+  // a break chance right after the typed part belongs to it (the caret stays at the phrase's end)
+  while (i < wrapped.length && wrapped[i] === WRAP) i++;
+  return i;
+}
+
+/** a phrase's width in ems (a latin letter or digit about 0.6, everything else 1) */
+const emsOf = (t: string) => [...t].reduce((a, c) => a + (/[\x20-\x7e]/.test(c) ? 0.6 : 1), 0);
+
+/**
+ * The biggest font size (px) at which the longest phrase of `text` still fits on one line of `width` px — so the page
+ * never has to cut a phrase (where 「、」 could end up at a line's start). Never below `lo`.
+ */
+export function phraseFitFont(text: string, width: number, lo = 10): number {
+  let widest = 1;
+  for (const line of phraseWrap(text).split('\n')) for (const p of line.split(WRAP)) widest = Math.max(widest, emsOf(p.trim()));
+  return Math.max(lo, Math.floor(width / widest));
+}

@@ -6,6 +6,20 @@ import { BOOK_MS, BOOK_SPEEDS, bookTapSide, bookTurn, storeBookSpeed, storedBook
 import { castAsset, type CastWorks } from '@/lib/planetTemplate/castWorks';
 import { soundScope } from '@/lib/planetTemplate/sfx';
 import c from './Cast.module.css';
+import { BrushUi, InkChips, InkIconButton } from '@/components/brushui';
+import { phraseWrap } from '@/lib/player/plutoShow';
+
+/** a brush-drawn page-turn mark */
+function PageGlyph({ back = false }: { back?: boolean }) {
+  return (
+    <svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden style={{ transform: back ? 'scaleX(-1)' : undefined }}>
+      <path d="M9.2 5.4c2.6 2.2 4.9 4.4 6.6 6.8-1.9 2.3-4.1 4.4-6.8 6.4" />
+    </svg>
+  );
+}
+
+/** stage 2 polish (冥王星): lines wrap only between phrases (「はつめ｜いかです」 was seen) */
+const KEEP = { wordBreak: 'keep-all', overflowWrap: 'break-word' } as const;
 
 /** one square page: the picture, its number, the title on the first, the words on the band at the bottom */
 function Face({ cast, i }: { cast: CastWorks; i: number }) {
@@ -14,8 +28,10 @@ function Face({ cast, i }: { cast: CastWorks; i: number }) {
       <span className={c.pno}>
         {i + 1} / {cast.pages.length}
       </span>
-      {i === 0 && <h4>{cast.book}</h4>}
-      <p className={c.cap}>{cast.pages[i]}</p>
+      {i === 0 && <h4 style={KEEP}>{phraseWrap(cast.book)}</h4>}
+      <p className={c.cap} style={KEEP}>
+        {phraseWrap(cast.pages[i] ?? '')}
+      </p>
     </div>
   );
 }
@@ -155,21 +171,19 @@ export function PictureBook({ cast, touch = true, onFinish, away }: { cast: Cast
         )}
       </div>
       {touch && (
-        <div className={c.nav}>
-          <button type="button" onClick={() => api.current.turn(-1)} disabled={page === 0} aria-label="まえのページ" data-testid="book-prev">
-            ‹
-          </button>
-          <div className={c.spd} role="group" aria-label="読む速さ">
-            {BOOK_SPEEDS.map((b) => (
-              <button key={b.rate} type="button" aria-pressed={b.rate === speed} onClick={() => api.current.setSpeed(b.rate)} data-testid={`book-speed-${b.rate}`}>
-                {b.label}
-              </button>
-            ))}
+        // stage 2 polish (冥王星): the brush kit's page turns and speed chips (no glass circles, no white pills)
+        <BrushUi planet="pluto">
+          {/* as wide as it needs, centred on the book (iPad's small book cut 「はやい」 off) */}
+          <div className="flex flex-nowrap items-center justify-center gap-x-2 gap-y-1" style={{ marginTop: 'calc(10px * var(--bu, 1))', width: 'max-content', maxWidth: 'min(96vw, 520px)', marginInline: 'auto', position: 'relative', left: '50%', transform: 'translateX(-50%)' }} data-testid="book-nav">
+            <InkIconButton label="まえのページ" onClick={() => api.current.turn(-1)} disabled={page === 0} style={{ opacity: page === 0 ? 0.35 : 1 }} data-testid="book-prev">
+              <PageGlyph back />
+            </InkIconButton>
+            <InkChips label="読む速さ" chips={BOOK_SPEEDS.map((b) => ({ id: String(b.rate), label: b.label }))} value={String(speed)} onChange={(v) => api.current.setSpeed(Number(v))} wrap={false} />
+            <InkIconButton label={last ? '本をとじる' : 'つぎのページ'} onClick={() => api.current.turn(1)} data-testid="book-next">
+              <PageGlyph />
+            </InkIconButton>
           </div>
-          <button type="button" onClick={() => api.current.turn(1)} aria-label={last ? '本をとじる' : 'つぎのページ'} data-testid="book-next">
-            ›
-          </button>
-        </div>
+        </BrushUi>
       )}
     </div>
   );
