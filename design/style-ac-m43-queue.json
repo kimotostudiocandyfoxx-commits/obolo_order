@@ -8,7 +8,7 @@
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
-   "id": "turn",
+   "id": "turn2",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1536,
@@ -19,10 +19,10 @@
    ],
    "background": "transparent",
    "refs": [
-    "design/style-ac/rig/m43/src/guide-turn.png",
-    "design/style-ac/charref/kimorin/front.jpg"
+    "design/style-ac/rig/m43/src/guide-turn2.png",
+    "design/style-ac/rig/m43/art/turn.alpha.png"
    ],
-   "prompt": "Repaint the first picture as ONE clean, finished character turnaround sheet of the same young person in the same red hooded robe: FRONT, THREE-QUARTER (facing left of the picture), SIDE (profile facing left) and BACK, left to right, all four standing on the same ground line, same height, same scale, evenly spaced, nothing overlapping. KEEP EXACTLY the proportions of the first picture: a slightly chibi, cute stylised body about 4.3 heads tall — a big head inside the hood (the head is about one quarter of the total height), a short neck, narrow natural shoulders, slim arms whose hands reach the upper thigh, short legs in black wide trousers and black lace-up boots. Fix every join so the big head sits naturally on the shoulders (no stretched neck, no pasted look) and the arms hang naturally from the shoulders. The robe design is the one in the second picture and the first picture: deep red textured robe, cream trim with a woven diamond pattern on the hood edge, cape collar, front edges, wide bell sleeve cuffs and hem, a blue gem brooch with two blue tassels and a bead string at the chest, dark lining. The face (front and 3/4 and side) is a calm, simple, friendly young face with big clear eyes, small nose, small closed mouth, NO hair showing at all (the hood's dark inside frames the face), looking straight ahead. Arms relaxed at the sides, hands open and empty, palms in, slightly away from the body so each sleeve is clearly separated from the robe. Painterly animated feature-film touch exactly like the first picture: visible brush strokes, warm golden key light from the upper left, cool shadows, no outline glow, no rim glow, no light effects. Transparent background. NOT any existing game or film character."
+   "prompt": "Repaint the first picture as ONE clean, finished character turnaround sheet: FRONT, THREE-QUARTER, SIDE (profile) and BACK, left to right, same ground line, same scale, evenly spaced, not overlapping. Use the robe design, painting touch and light of the second picture. PROPORTIONS (most important): a cute chibi-leaning character exactly 4.3 heads tall — measured from the top of the hood to the chin, the head is 1, the whole figure from the hood top to the soles is 4.3. So the hooded head is BIG (as in the first picture), the neck very short, the torso short, narrow shoulders a little wider than the head, slim arms with hands reaching the hips, short legs in black wide trousers and black boots. Fix every join so the big head sits naturally on the shoulders and the arms hang naturally (no pasted look). The face: a calm friendly young face, big clear eyes, small nose, small closed mouth. ABSOLUTELY NO HAIR anywhere: no fringe, no strands at the temples or cheeks — the hood's dark inside lining wraps tightly around the face. Arms relaxed at the sides, hands open and empty, each sleeve clearly separated from the robe. Painterly animated feature-film touch, warm key light from the upper left, no glow, no rim light effects. Transparent background. NOT any existing game or film character."
   }
  ]
 }

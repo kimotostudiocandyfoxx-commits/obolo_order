@@ -10,7 +10,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[5]
 RIG = ROOT / 'apps/web/public/rig/member-a'
 OUT = Path(__file__).resolve().parents[1] / 'src'
-HEAD = 1.25
+HEAD = 1.45
 d = json.loads((RIG / 'rig.json').read_text())
 
 
@@ -44,5 +44,5 @@ for i, (im, ground) in enumerate(figs):
     cx = 192 + i * 384
     sheet.paste(im, (cx - im.width // 2, 1000 - round(ground * s)), im)
 OUT.mkdir(parents=True, exist_ok=True)
-sheet.save(OUT / 'guide-turn.png')
-print('guide', OUT / 'guide-turn.png', 'scale', round(s, 3))
+sheet.save(OUT / 'guide-turn2.png')
+print('guide', OUT / 'guide-turn2.png', 'scale', round(s, 3))
