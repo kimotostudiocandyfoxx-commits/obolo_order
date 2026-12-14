@@ -1,14 +1,14 @@
 {
- "note": "依頼主 2026-12-14：リグ試作の2回目。腕の下の隠れた部分（腕なしの体）、見本の人の顔の描き込み（正面2人・ななめ1人）、ポーズ3つ",
+ "note": "依頼主 2026-12-14：リグ試作の3回目（コーディネーターの追加テスト）：3Dモデルの絵をなぞって描き直すと、文字だけで描くより形がそろうか",
  "dir": "../../../design/style-ac/rig/art",
  "always": "",
- "maxYen": 90,
+ "maxYen": 20,
  "expectYen": 12,
  "redo": [],
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
-   "id": "front-a-noarms",
+   "id": "from3d-q3",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1024,
@@ -21,81 +21,11 @@
    "cut": false,
    "background": "transparent",
    "refs": [
-    "design/style-ac/rig/src/front-a-white.png"
-   ],
-   "mask": "design/style-ac/rig/src/front-a-arms-mask.png",
-   "prompt": "Edit only the masked area of this picture: the arms, sleeves and hands are GONE (not visible at all). In their place paint the sides of the same deep-red velvet robe body continuing naturally: the robe's straight side edges falling from the shoulders down to the flared hem, the same velvet texture, the same golden rim light on the left edge and cool shadow on the right. Everything outside the mask stays exactly the same. Transparent background around the figure. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
-  },
-  {
-   "id": "face-p1-front",
-   "model": "bytedance:seedream@5.0-pro",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "cut": false,
-   "refs": [
-    "design/style-ac/rig/src/head-front-a.png",
-    "design/style-ac/personas/people/p1-teen-girl.jpg"
-   ],
-   "prompt": "Edit the first picture only inside the hood: repaint the face as the person in the second picture (their own face shape, eyes, brows, nose, mouth, skin tone and age), facing the viewer straight on like the original face, calm neutral expression, eyes open, mouth closed, NO hair showing at all (the hood's dark inside around the face). Keep everything else exactly as it is: the same hood, the same trim, the same framing, the same painting touch and the same warm light. The face painted in the same painterly animated-film style as the hood, not a photo."
-  },
-  {
-   "id": "face-p2-front",
-   "model": "bytedance:seedream@5.0-pro",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "cut": false,
-   "refs": [
-    "design/style-ac/rig/src/head-front-a.png",
-    "design/style-ac/personas/people/p2-teen-boy.jpg"
-   ],
-   "prompt": "Edit the first picture only inside the hood: repaint the face as the person in the second picture (their own face shape, eyes, brows, nose, mouth, skin tone and age), facing the viewer straight on like the original face, calm neutral expression, eyes open, mouth closed, NO hair showing at all (the hood's dark inside around the face). Keep everything else exactly as it is: the same hood, the same trim, the same framing, the same painting touch and the same warm light. The face painted in the same painterly animated-film style as the hood, not a photo."
-  },
-  {
-   "id": "face-p1-q3",
-   "model": "bytedance:seedream@5.0-pro",
-   "w": 1024,
-   "h": 1024,
-   "size": [
-    1024,
-    1024
-   ],
-   "always": false,
-   "cut": false,
-   "refs": [
-    "design/style-ac/rig/src/head-q3-a.png",
-    "design/style-ac/personas/people/p1-teen-girl.jpg"
-   ],
-   "prompt": "Edit the first picture only inside the hood: repaint the face as the person in the second picture (their own face shape, eyes, brows, nose, mouth, skin tone and age), turned three-quarters to the viewer's right exactly like the original face, calm neutral expression, eyes open, mouth closed, NO hair showing at all (the hood's dark inside around the face). Keep everything else exactly as it is: the same hood, the same trim, the same framing, the same painting touch and the same warm light. The face painted in the same painterly animated-film style as the hood, not a photo."
-  },
-  {
-   "id": "poses-a",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "always": false,
-   "cut": false,
-   "background": "transparent",
-   "refs": [
+    "design/style-ac/rig/lab/render-q3.png",
     "design/style-ac/rig/views/a-front.png",
-    "design/style-ac/rig/art/turn-a.jpg",
     "design/style-ac/tripq/ref/misako-cathedral.jpg"
    ],
-   "prompt": "A pose sheet of the SAME character as the first two references (same proportions about five heads tall, same deep-red hooded robe with cream diamond-pattern trim, blue gem brooch with two blue tassels, dark inner robe, dark trousers, dark boots, calm young face inside the hood with no hair showing). Three full-body poses side by side in one row, evenly spaced, the same scale, none overlapping: 1) FLYING: floating in the air leaning forward, arms spread a little behind, the robe and sleeves streaming back in the wind, legs trailing; 2) SITTING on an invisible low seat, knees bent, hands resting on the knees, relaxed; 3) POINTING: standing, one arm stretched straight out to the viewer's left pointing with the index finger, the head turned that way. Transparent background, nothing else in the picture. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows."
+   "prompt": "Repaint the first picture (a plain 3D render used only as the pose and shape guide) as the SAME character as the second picture, keeping EXACTLY the first picture's pose, turn, silhouette, proportions and the positions of the hood, sleeves, hands, brooch, hem and boots. Copy the second picture's colours, trim pattern, face and painting touch: the painterly animated feature-film style of the references, visible brush strokes, simplified bold shapes, minimal line art, warm golden key light from the upper left, cool blue-violet shadows. A calm young face inside the hood, no hair showing. Full body, nothing cropped. Transparent background, nothing else in the picture."
   }
  ]
 }
