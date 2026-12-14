@@ -12,6 +12,7 @@ import {
   P7WearBody,
   isP7Start,
   p7Body,
+  p7AccentOfColour,
   p7FaceLayerOf,
   p7TypesOn,
   labToRgb,
@@ -108,5 +109,9 @@ describe('persona v7 (client 2026-12-13)', () => {
     expect(P7_START_FACES.map((f) => f.id)).not.toContain('veil');
     expect(P7_START_FACES).toHaveLength(P7_FACES.length - 1);
     expect(p7FaceLayerOf('kh', 'oni')).toBe('/look/p7/face/kh/oni.webp');
+    // the hood starts in the colour picked at the water bowl
+    expect(p7AccentOfColour('blue')).toBe('cobalt');
+    expect(p7AccentOfColour('black')).toBe('auto');
+    expect(p7AccentOfColour(null)).toBe('auto');
   });
 });

@@ -257,9 +257,10 @@ def layers():
             cv2.imwrite(str(API / f'{pose}.shade-{f["id"]}.png'), enc, [cv2.IMWRITE_PNG_COMPRESSION, 9])
             if pose == 'stand':
                 cv2.imwrite(str(WEB / f'face/kh/{f["id"]}.webp'), rgba, [cv2.IMWRITE_WEBP_QUALITY, 90])
-                mul = np.clip(ratio, 0, 1)
-                mul = np.dstack([np.round(mul * 255).astype(np.uint8)] * 3)
-                cv2.imwrite(str(WEB / f'face/kh/{f["id"]}.shade.webp'), mul, [cv2.IMWRITE_WEBP_QUALITY, 85])
+                # the browser's shade: black at (1 − ratio) opacity over the figure (the same as × ratio), transparent
+                # elsewhere, so it needs no blend mode and never touches the backdrop
+                dark = np.round((1 - np.clip(ratio, 0, 1)) * 255).astype(np.uint8)
+                cv2.imwrite(str(WEB / f'face/kh/{f["id"]}.shade.webp'), np.dstack([np.zeros_like(dark)] * 3 + [dark]), [cv2.IMWRITE_WEBP_QUALITY, 90])
             qa[f'{pose}-{f["id"]}'] = {**r, 'itemShare': round(float((item > 0.5).sum()) / max(1.0, float((hm > 0.5).sum())), 3)}
     (S / 'qa-layers.json').write_text(json.dumps(qa, indent=1))
     print(len(qa), 'layers')

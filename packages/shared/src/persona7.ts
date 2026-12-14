@@ -84,6 +84,9 @@ export const P7_ACCENTS: readonly P7Accent[] = [
   { id: 'silver', ja: 'シルバー', hex: '#b8bcc6' },
 ];
 export const p7Accent = (id: string | null | undefined): P7Accent => P7_ACCENTS.find((a) => a.id === id) ?? P7_ACCENTS[0];
+/** the colour picked just before at the water bowl (the gacha's palette) → the start look's first hood colour (changeable) */
+const FROM_GACHA: Record<string, P7AccentId> = { red: 'crimson', orange: 'amber', yellow: 'amber', green: 'emerald', sky: 'teal', blue: 'cobalt', purple: 'violet', pink: 'rose', white: 'silver' };
+export const p7AccentOfColour = (colour: string | null | undefined): P7AccentId => (colour && FROM_GACHA[colour]) || 'auto';
 
 /** sRGB (0–255) → CIE Lab (D65), the same numbers on the server and in the browser */
 export function rgbToLab(r: number, g: number, b: number): [number, number, number] {

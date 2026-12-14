@@ -7,6 +7,7 @@ import {
   P7_START_FACES,
   isP7Start,
   p7Accent,
+  p7AccentOfColour,
   p7BackdropOf,
   p7Body,
   p7Face,
@@ -35,10 +36,12 @@ const SERIF = '"Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Ser
 const MAKE_MAX_MS = 240_000;
 /** the start look's usual making time (one painted head, then the swap; lab 2026-12-14: 100–110 s): its brush progress fills over this */
 const START_EXPECT_MS = 100_000;
+/** the start look's own robe colour (KIMORIN's red, the おまかせ swatch there) */
+const START_RED = '#8f2a22';
 const LINES = {
   making: '筆が、あなたの姿を描いている……',
-  startMaking: '筆が、あなたの顔をフードの中に描いている……',
-  startReady: 'キモリンとおそろいのフード。色を選んでね',
+  startMaking: '筆が、あなたの顔を描いている……',
+  startReady: 'キモリンとおそろい。色を選んでね',
   hood: 'フードの色',
   pick: 'さあ、どの姿で生きる？',
   accent: '差し色を選ぼう',
@@ -75,7 +78,8 @@ export function P7Studio({
   const [err, setErr] = useState<{ text: string; retake?: boolean } | null>(null);
   const [view, setView] = useState<'grid' | 'pick' | 'dress' | 'saving'>('grid');
   const [at, setAt] = useState(0);
-  const [accent, setAccent] = useState<P7AccentId>('auto');
+  // the start look's hood begins in the colour just picked at the water bowl
+  const [accent, setAccent] = useState<P7AccentId>(() => p7AccentOfColour(colour));
   const [face, setFace] = useState<string | null>(null);
   /** client 2026-12-14: KIMORIN's hood first (one picture, straight to the colour); the 16 types only once unlocked */
   const [start, setStart] = useState<boolean | null>(null);
@@ -256,10 +260,19 @@ export function P7Studio({
             </div>
           </div>
           <p className="mt-2 text-[12px] tracking-widest text-amber-50/80">{start !== false ? LINES.hood : '差し色'}</p>
-          <div className="mt-1 flex max-w-full gap-2 overflow-x-auto px-1 pb-1" data-testid="p7-accents">
+          <div className="mt-1 flex max-w-full gap-0.5 overflow-x-auto px-1 pb-1 sm:gap-2" data-testid="p7-accents">
             {P7_ACCENTS.map((a) => (
-              <button key={a.id} type="button" disabled={view === 'saving'} aria-label={a.ja} data-testid={`p7-accent-${a.id}`} onClick={() => setAccent(a.id)} className={`flex h-11 min-w-11 shrink-0 items-center justify-center rounded-full border-2 px-1 text-[10px] ${accent === a.id ? 'border-amber-100' : 'border-transparent'}`}>
-                {a.id === 'auto' ? <span className="rounded-full bg-black/60 px-2 py-1">おまかせ</span> : <span className="h-8 w-8 rounded-full" style={{ background: a.hex }} />}
+              <button key={a.id} type="button" disabled={view === 'saving'} aria-label={a.id === 'auto' && start !== false ? 'キモリンの赤' : a.ja} data-testid={`p7-accent-${a.id}`} onClick={() => setAccent(a.id)} className={`flex h-9 min-w-9 shrink-0 items-center justify-center rounded-full border-2 text-[10px] ${accent === a.id ? 'border-amber-100' : 'border-transparent'}`}>
+                {a.id === 'auto' ? (
+                  start !== false ? (
+                    // the start look's own colour: KIMORIN's red
+                    <span className="h-7 w-7 rounded-full" style={{ background: START_RED }} />
+                  ) : (
+                    <span className="rounded-full bg-black/60 px-2 py-1">おまかせ</span>
+                  )
+                ) : (
+                  <span className="h-7 w-7 rounded-full" style={{ background: a.hex }} />
+                )}
               </button>
             ))}
           </div>
@@ -319,7 +332,20 @@ export function Persona({ c, small, accent, face }: { c: LookGachaCandidate; sma
       live = false;
     };
   }, [face, c.archetype]);
-  const mask: CSSProperties = { WebkitMaskImage: `url(${prev.accent})`, maskImage: `url(${prev.accent})`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%', mixBlendMode: 'color', background: a.hex };
+  // the mask sits exactly where the figure is drawn (object-contain): contain, centred, never stretched (a box that is not
+  // 2:3, as on a tablet, would otherwise slide the colour off the robe)
+  const mask: CSSProperties = {
+    WebkitMaskImage: `url(${prev.accent})`,
+    maskImage: `url(${prev.accent})`,
+    WebkitMaskSize: 'contain',
+    maskSize: 'contain',
+    WebkitMaskPosition: 'center',
+    maskPosition: 'center',
+    WebkitMaskRepeat: 'no-repeat',
+    maskRepeat: 'no-repeat',
+    mixBlendMode: 'color',
+    background: a.hex,
+  };
   const f = p7Face(face);
   return (
     <div className={`absolute inset-0 ${small ? 'p7-land' : ''}`}>
@@ -328,11 +354,11 @@ export function Persona({ c, small, accent, face }: { c: LookGachaCandidate; sma
       <div className="absolute inset-0" style={{ isolation: 'isolate' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={c.url} alt={p7Body(c.archetype)?.ja ?? ''} className="absolute inset-0 h-full w-full object-contain" />
-        {/* the face item painted once on this body: its shadow on the skin, then the item (the server lays the very same) */}
+        {/* the face item painted once on this body: its shadow on the skin (black at the darkening's opacity), then the item (the server lays the very same) */}
         {layer && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={layer.replace(/\.webp$/, '.shade.webp')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain" style={{ mixBlendMode: 'multiply' }} onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
+            <img src={layer.replace(/\.webp$/, '.shade.webp')} alt="" aria-hidden className="absolute inset-0 h-full w-full object-contain" onError={(e) => ((e.target as HTMLImageElement).style.display = 'none')} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={layer} alt="" aria-hidden data-testid="p7-face-layer" className="p7-face-in absolute inset-0 h-full w-full object-contain" />
           </>

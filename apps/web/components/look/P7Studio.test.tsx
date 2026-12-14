@@ -15,7 +15,7 @@ describe('persona v7 at the Day 2 profile step (client 2026-12-13)', () => {
     expect(html).toContain('/look/p7/start/kh-wait.webp');
     expect(html).not.toContain('p7-card-wait');
     for (const s of P7_SETS) expect(html).not.toContain(s.ja);
-    expect(html).toContain('筆が、あなたの顔をフードの中に描いている');
+    expect(html).toContain('筆が、あなたの顔を描いている');
     const text = html.replace(/<style>[\s\S]*?<\/style>/, '').replace(/<[^>]*>/g, ' ');
     expect(text).not.toMatch(/\bAI\b|男性|女性|男|女/);
     expect(text).not.toMatch(/\p{Extended_Pictographic}/u);

@@ -3549,7 +3549,7 @@ export class DemoApi implements Api {
         i.src = src;
       });
       const [img, mask] = await Promise.all([load(c.url), load(p7PreviewOf(c.archetype ?? "").accent)]);
-      // a face item painted once on the body: laid over (its shadow multiplied, then the item) as the server does
+      // a face item painted once on the body: laid over (its shadow, then the item) as the server does
       const layer = body.face ? await load(p7FaceLayerOf(c.archetype ?? '', body.face)).catch(() => null) : null;
       const shade = layer && body.face ? await load(p7FaceLayerOf(c.archetype ?? '', body.face).replace(/\.webp$/, '.shade.webp')).catch(() => null) : null;
       const cv = document.createElement('canvas');
@@ -3562,13 +3562,8 @@ export class DemoApi implements Api {
       for (let i = 0; i < a.length; i++) a[i] = m[i * 4 + 3];
       g.clearRect(0, 0, cv.width, cv.height);
       g.drawImage(img, 0, 0, cv.width, cv.height);
-      if (shade) {
-        g.globalCompositeOperation = 'multiply';
-        g.drawImage(shade, 0, 0, cv.width, cv.height);
-        g.globalCompositeOperation = 'destination-in';
-        g.drawImage(img, 0, 0, cv.width, cv.height);
-        g.globalCompositeOperation = 'source-over';
-      }
+      // the shade: black at the darkening's opacity (as × ratio), transparent off the figure
+      if (shade) g.drawImage(shade, 0, 0, cv.width, cv.height);
       if (layer) g.drawImage(layer, 0, 0, cv.width, cv.height);
       const px = g.getImageData(0, 0, cv.width, cv.height);
       p7Recolour(px.data, a, p7Accent(body.accent));
