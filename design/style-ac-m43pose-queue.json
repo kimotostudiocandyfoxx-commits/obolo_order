@@ -8,7 +8,7 @@
  "ledger": "design/style-ac/costs.md",
  "items": [
   {
-   "id": "poselib/front-01",
+   "id": "poselib/front-02",
    "model": "openai:gpt-image@2.5-sunburst",
    "quality": "high",
    "w": 1536,
@@ -21,13 +21,474 @@
    "refs": [
     "design/style-ac/rig/m43/art/turn3.alpha.png"
    ],
-   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) standing tall with chest out and both arms crossed firmly over the chest, chin slightly raised, weight on one leg, a smug confident look; 2) standing straight, head tilted back with the chin up so it looks down its nose at the viewer, one hand on the hip, the other hanging relaxed, smug; 3) pointing the thumb of the right hand at its own chest, the left hand on the hip, leaning back a little, proud grin; Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) one hand lifted to the edge of its own hood as if adjusting it coolly, the other arm relaxed, body turned slightly, cool half-closed eyes; 2) leaning the whole body sideways as if against an invisible wall, arms loosely crossed, one ankle crossed over the other, relaxed and cool; 3) pointing straight at the viewer with the right index finger, arm extended forward and slightly foreshortened, the other hand on the hip, a cheeky grin; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
    "poses": [
-    "doya_armscross",
-    "doya_chinup",
-    "doya_thumbchest"
+    "doya_hoodflick",
+    "doya_lean",
+    "doya_pointyou"
    ],
    "view": "front"
+  },
+  {
+   "id": "poselib/front-03",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) sitting back on an invisible throne, legs crossed, one elbow on an invisible armrest with the cheek resting on the fist, the other arm draped lazily, regal and bossy; 2) standing tall, the right arm pointing down and forward at the ground in front with the index finger, the other hand on the hip, looking down commandingly; 3) standing with feet planted wide apart and both fists on the hips, chest out, a bold proud stance; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "ou_throne",
+    "ou_pointdown",
+    "ou_handhips"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-04",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) one hand stretched forward palm up with the fingers curling in a beckoning gesture, the other hand behind the back, a slight bow of the head, a regal inviting smile; 2) both arms spread wide holding out the sides of the robe like a cape so the robe fans open, feet apart, a grand entrance; 3) both arms opened wide and slightly raised with open palms facing forward, head tilted up a little, eyes gently closed, serene and divine, the robe falling in long calm folds; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "ou_beckon",
+    "ou_robespread",
+    "kami_armsopen"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-05",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) floating in the air with knees bent and feet tucked, toes pointing down, hands resting open on the knees, calm meditative serenity, the robe hanging and drifting; 2) both palms pressed together in front of the chest in prayer, head bowed slightly, eyes closed, peaceful; 3) standing with the back mostly to the viewer, glancing back over the right shoulder so the face shows in profile-three-quarter, one hand lifted slightly, mysterious and divine, the robe flowing; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kami_levitate",
+    "kami_pray",
+    "kami_backglance"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-06",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) one hand raised to shoulder height with the empty palm open and facing up as if offering, the other hand resting on the chest, gentle benevolent smile; 2) the right arm raised straight up high with the open hand reaching to the sky, the left arm down and slightly back, looking upward, the robe lifting, inspired and divine; 3) both hands making finger guns pointed at the viewer at chest height, elbows bent, a wink-like playful grin, slight lean forward; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kami_palmup",
+    "kami_reachsky",
+    "kime_fingerguns"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-07",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) a cheerful peace sign with the right hand held up beside the face, the other hand on the hip, head tilted, bright smile; 2) a crisp salute with the right hand at the brow, standing upright with heels together, the other arm straight at the side, a bright determined smile; 3) standing with one foot forward, the right arm stretched far out to the side and up pointing into the distance with the index finger, looking the same way, the robe blowing, heroic and determined; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kime_peace",
+    "kime_salute",
+    "kime_pointfar"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-08",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) landed in a crouch on one knee with the other foot planted, one fist touching the ground, the other arm out behind for balance, head up looking forward intensely, the robe settling around; 2) mid-turn toward the viewer with the robe hem swirling out in a wide arc, one arm swinging out, the head turned with a cool look; 3) a sideways peace sign held over one eye like framing it, the other hand in a loose fist by the chest, hips turned, playful cute pose; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kime_herolanding",
+    "kime_capeturn",
+    "kime_winkpeace"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-09",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) jumping in the air with arms and legs spread wide in a star shape, the robe flaring out, joyful; 2) an exaggerated stylish stand: the torso twisted strongly toward the viewer while the hips face sideways, one hand spread with fingers apart in front of the chest, the other arm bent behind the head, legs in a long dramatic diagonal, theatrical and original; 3) a dramatic S-curve contrapposto: hips pushed far to one side, shoulders tilted the other way, one hand on the hip with the elbow out, the other hand lifted with the wrist bent elegantly at head height, theatrical and original; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kime_starjump",
+    "st_twist",
+    "st_scurve"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-10",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) both hands framing the face with thumbs and index fingers making an L-shaped frame like a camera, elbows out, body slightly turned, stylish; 2) leaning far back from the waist with the head thrown back, one arm pointing dramatically forward and up past the viewer, the other hand on the chest, theatrical and original; 3) legs crossed at the shins mid-step, hands loosely in front clasping its own wrist, shoulders turned, a cool sideways glance; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "st_frameface",
+    "st_lookback",
+    "st_crossstep"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-11",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) one open hand held in front of half the face with the fingers spread so one eye looks through them, the other arm hanging, the body angled dramatically, mysterious and theatrical; 2) jumping back in shock with both arms flung up and out, fingers spread, knees bent, the robe jolting, wide-eyed surprise; 3) one hand pressed flat over the forehead and eyes in a facepalm, head bowed, shoulders slumped, the other arm hanging; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "st_halfmask",
+    "re_shock",
+    "re_facepalm"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-12",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) collapsed on hands and knees on the ground, head hanging down in despair, the robe spread around, comically defeated; 2) jumping up with both arms raised straight up in a banzai cheer, fists open, knees tucked, the robe bouncing, overjoyed; 3) clapping both hands together in front of the chest, elbows bent, leaning forward a little, delighted; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "re_collapse",
+    "re_cheerjump",
+    "re_clap"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-13",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) bent forward laughing hard with both arms wrapped around the belly, knees slightly bent, shoulders shaking, eyes squeezed; 2) squatting down hugging its knees, head turned away and down, drawing a circle on the ground with one finger, sulking; 3) fidgeting shyly with both hands clasped in front and one toe turned in, shoulders raised, head tilted down with a bashful look; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "re_laugh",
+    "re_sulk",
+    "re_shy"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-14",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) standing sleepily with the head drooping to one side, one hand rubbing an eye, the other arm limp, body swaying, eyes half closed; 2) one hand under the chin with the index finger on the cheek, the other arm across the body supporting the elbow, head tilted, looking up thoughtfully; 3) waving enthusiastically with the right arm raised high and the open hand waving, the bell sleeve falling back to the elbow, the other hand on the hip, big friendly smile; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "re_sleepy",
+    "re_think",
+    "gr_wave2"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-15",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) a polite bow from the waist at about thirty degrees, hands together in front of the thighs, eyes lowered, respectful; 2) one hand raised high with the open palm facing the viewer ready for a high five, leaning in, the other arm bent, eager grin; 3) both hands raised beside the head waving bye-bye with open palms, elbows bent, slightly bouncing on the toes; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "gr_bow",
+    "gr_hifive",
+    "gr_byebye"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-16",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) both hands making a heart shape in front of the chest with the fingers and thumbs, elbows out, head tilted, sweet smile; 2) crying with both fists rubbing at the eyes, shoulders hunched up, knees together, sobbing like a child; 3) stamping one foot hard on the ground with both fists clenched down at the sides, shoulders up, puffed angry pout, the robe jumping; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "em_heart",
+    "em_cry",
+    "em_stomp"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-17",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) both hands pressed against its own cheeks in delight, elbows tucked in, knees turned in, swooning happily; 2) presenting with both hands thrown out to the sides palms up and open (empty hands), one knee bent, a big showman's grin, like saying ta-da; 3) shrugging with both shoulders up, elbows bent and both palms up and open at the sides, eyebrows raised, head tilted, a whatever look; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "em_cheeks",
+    "co_tadaa",
+    "co_shrug"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/front-18",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 2 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen from the FRONT like the picture's first figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) tiptoeing sneakily with knees bent high, both hands raised in front like paws, body hunched, a mischievous look; 2) running away sideways in a comic dash, arms pumping, one leg high, the body leaning hard, the robe flying behind, panicked; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "co_sneak",
+    "co_runaway"
+   ],
+   "view": "front"
+  },
+  {
+   "id": "poselib/q3-01",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen in the THREE-QUARTER view like the picture's second figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) standing tall with chest out and both arms crossed firmly over the chest, chin slightly raised, weight on one leg, a smug confident look; 2) pointing the thumb of the right hand at its own chest, the left hand on the hip, leaning back a little, proud grin; 3) standing with feet planted wide apart and both fists on the hips, chest out, a bold proud stance; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "doya_armscross",
+    "doya_thumbchest",
+    "ou_handhips"
+   ],
+   "view": "q3"
+  },
+  {
+   "id": "poselib/q3-02",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen in the THREE-QUARTER view like the picture's second figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) both arms opened wide and slightly raised with open palms facing forward, head tilted up a little, eyes gently closed, serene and divine, the robe falling in long calm folds; 2) floating in the air with knees bent and feet tucked, toes pointing down, hands resting open on the knees, calm meditative serenity, the robe hanging and drifting; 3) both hands making finger guns pointed at the viewer at chest height, elbows bent, a wink-like playful grin, slight lean forward; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kami_armsopen",
+    "kami_levitate",
+    "kime_fingerguns"
+   ],
+   "view": "q3"
+  },
+  {
+   "id": "poselib/q3-03",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen in the THREE-QUARTER view like the picture's second figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) a cheerful peace sign with the right hand held up beside the face, the other hand on the hip, head tilted, bright smile; 2) standing with one foot forward, the right arm stretched far out to the side and up pointing into the distance with the index finger, looking the same way, the robe blowing, heroic and determined; 3) an exaggerated stylish stand: the torso twisted strongly toward the viewer while the hips face sideways, one hand spread with fingers apart in front of the chest, the other arm bent behind the head, legs in a long dramatic diagonal, theatrical and original; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "kime_peace",
+    "kime_pointfar",
+    "st_twist"
+   ],
+   "view": "q3"
+  },
+  {
+   "id": "poselib/q3-04",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen in the THREE-QUARTER view like the picture's second figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) jumping back in shock with both arms flung up and out, fingers spread, knees bent, the robe jolting, wide-eyed surprise; 2) bent forward laughing hard with both arms wrapped around the belly, knees slightly bent, shoulders shaking, eyes squeezed; 3) one hand under the chin with the index finger on the cheek, the other arm across the body supporting the elbow, head tilted, looking up thoughtfully; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "re_shock",
+    "re_laugh",
+    "re_think"
+   ],
+   "view": "q3"
+  },
+  {
+   "id": "poselib/q3-05",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "background": "transparent",
+   "refs": [
+    "design/style-ac/rig/m43/art/turn3.alpha.png"
+   ],
+   "prompt": "Paint 3 poses of the SAME character as the picture (identical face, the same red hooded robe with the cream diamond trim, blue gem brooch and tassels, black trousers and boots; the hood is plain with NO animal ears), with EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same scale, each seen in the THREE-QUARTER view like the picture's second figure, left to right, each figure complete and well separated from the others by clear empty space, never overlapping: 1) a polite bow from the waist at about thirty degrees, hands together in front of the thighs, eyes lowered, respectful; 2) both hands making a heart shape in front of the chest with the fingers and thumbs, elbows out, head tilted, sweet smile; 3) shrugging with both shoulders up, elbows bent and both palms up and open at the sides, eyebrows raised, head tilted, a whatever look; Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no light effects, no text. Transparent background.",
+   "poses": [
+    "gr_bow",
+    "em_heart",
+    "co_shrug"
+   ],
+   "view": "q3"
   }
  ]
 }

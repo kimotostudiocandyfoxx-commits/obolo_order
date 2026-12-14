@@ -14,7 +14,9 @@ HEAD = ("Paint {n} poses of the SAME character as the picture (identical face, t
         "EXACTLY the picture's proportions (about 4.3 heads tall, big head in the hood, slim natural limbs) and the same "
         "scale, {view}, left to right, each figure complete and well separated from the others by clear empty space, never "
         "overlapping: ")
-TAIL = (" Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural "
+TAIL = (" Act it out clearly and boldly like a lively animated film: each pose must read at a glance from its silhouette alone, "
+        "exaggerated and full of attitude, the head angle and the hands telling the feeling; keep the hood up with only a "
+        "little dark hair visible inside it as in the picture. Every figure has exactly two arms and two legs, both hands empty (no objects, no props, no effects), natural "
         "anatomy. Painterly animated feature-film touch like the picture, warm key light from the upper left, no glow, no "
         "light effects, no text. Transparent background.")
 VIEW = {'front': 'each seen from the FRONT like the picture\'s first figure',
