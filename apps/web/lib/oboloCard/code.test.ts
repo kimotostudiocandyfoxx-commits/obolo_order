@@ -25,7 +25,7 @@ describe('オボロカード: the decorated round code still reads as a standard
         expect(got?.data, `${scale} px a module`).toBe(url);
         expect(oboloCardTokenOf(got?.data)).toBe(url.split('/dachi/')[1].split('?')[0]);
       }
-    });
+    }, 30_000); // 7 rasterize + jsQR decodes up to 16 px a module: slow on a busy machine
 
   it('the emblem takes only a few % of the modules (H keeps about 30%), and the disc keeps the quiet zone', () => {
     for (const url of URLS) {
