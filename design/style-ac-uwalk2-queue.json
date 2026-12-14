@@ -1,0 +1,56 @@
+{
+ "note": "依頼主 2026-12-14：天王星の歩く旅3D。近くに来る屋台とランプを2倍に拡大（くっきり）。透明部分は元の絵の形を拡大して重ねる（walk_build.py）",
+ "dir": "../../../design/style-ac/uranus-walk3d/art",
+ "always": "",
+ "maxYen": 5,
+ "expectYen": 0.5,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "uwalk/stall-a-2x",
+   "upscaleFrom": "design/style-ac/uranus-walk3d/art/uwalk/stall-a.jpg",
+   "factor": 2,
+   "size": [
+    2048,
+    3072
+   ]
+  },
+  {
+   "id": "uwalk/stall-b-2x",
+   "upscaleFrom": "design/style-ac/uranus-walk3d/art/uwalk/stall-b.jpg",
+   "factor": 2,
+   "size": [
+    2048,
+    3072
+   ]
+  },
+  {
+   "id": "uwalk/stall-c-2x",
+   "upscaleFrom": "design/style-ac/uranus-walk3d/art/uwalk/stall-c.jpg",
+   "factor": 2,
+   "size": [
+    2048,
+    3072
+   ]
+  },
+  {
+   "id": "uwalk/stall-d-2x",
+   "upscaleFrom": "design/style-ac/uranus-walk3d/art/uwalk/stall-d.jpg",
+   "factor": 2,
+   "size": [
+    2048,
+    3072
+   ]
+  },
+  {
+   "id": "uwalk/lamp-2x",
+   "upscaleFrom": "design/style-ac/uranus-walk3d/art/uwalk/lamp.jpg",
+   "factor": 2,
+   "size": [
+    2048,
+    3072
+   ]
+  }
+ ]
+}
