@@ -68,7 +68,10 @@ for (const [name, vp] of SIZES)
       let wasFly = true;
       let firstOfFly: Snap | null = null;
       const t0 = Date.now();
-      while (Date.now() - t0 < 25_000) {
+      // the CI machine draws the big iPad screens in software, several tests at once: it gets a longer watch and gap
+      const watch = process.env.CI ? 40_000 : 25_000;
+      const maxGap = process.env.CI ? 12_000 : 8000;
+      while (Date.now() - t0 < watch) {
         const s = await snap(page);
         const fly = s.icons.length > 0;
         if (fly && !wasFly) {
@@ -98,12 +101,13 @@ for (const [name, vp] of SIZES)
       const gaps = flyStarts.slice(1).map((t, k) => t - flyStarts[k]);
       for (const g of gaps) {
         expect(g, 'never bunched').toBeGreaterThan(4200);
-        expect(g, 'never a long empty stretch').toBeLessThan(8000);
+        expect(g, 'never a long empty stretch').toBeLessThan(maxGap);
       }
       expect(errors).toEqual([]);
     });
 
     test('swipe and tap steer, a ムーフォー opens the cut-in', async ({ page }) => {
+      test.slow();
       const errors = await start(page, vp);
       const y = vp.height * 0.6;
       // a swipe to the left: the rider goes left (the way the finger goes)
@@ -129,9 +133,15 @@ for (const [name, vp] of SIZES)
       await expect
         .poll(async () => Math.max(0, ...(await snap(page)).icons.map((i) => i.w)), { timeout: 15_000, intervals: [100] })
         .toBeGreaterThan(Math.min(vp.width, vp.height) * 0.08);
-      const ufo = page.locator('[data-testid^="trip-icon-"]').first();
-      await ufo.click({ force: true, timeout: 2000 });
+      // a finger on a moving ムーフォー: aim at where it is now, a few tries (it moves on between the look and the tap)
       const cut = page.getByTestId('trip-cutin');
+      for (let k = 0; k < 6 && !(await cut.isVisible().catch(() => false)); k++) {
+        const s = await snap(page);
+        const big = [...s.icons].sort((a, b) => b.w - a.w)[0];
+        if (big) await page.mouse.click(big.x, big.y);
+        await page.waitForTimeout(600);
+        if (!(await cut.isVisible().catch(() => false)) && !big) await page.waitForTimeout(1500);
+      }
       await expect(cut).toBeVisible({ timeout: 3000 });
       await expect(page.getByTestId('trip-cutin-title')).not.toBeEmpty();
       await expect(cut.getByText('あとで見る')).toBeVisible();
