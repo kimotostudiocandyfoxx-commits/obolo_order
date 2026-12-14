@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/**']
-    paths: ['scripts/voicebank/words.mjs', 'scripts/voicebank/stt.mjs', 'design/style-ac/voice/intel/clips/**']
+    paths: ['scripts/voicebank/words.mjs', 'scripts/voicebank/stt.mjs', 'scripts/voicebank/stock.mjs', 'design/style-ac/voice/intel/clips/**', 'design/style-ac/voice/stock/clips/**']
 
 concurrency:
   group: voicechat-lab-${{ github.ref }}
@@ -38,18 +38,28 @@ jobs:
         run: |
           cd scripts/voicebank && node words.mjs
           mkdir -p ../../design/style-ac/voice/bank-src/words && cp out-words/* ../../design/style-ac/voice/bank-src/words/
+      - name: Stock voices, once (designed voices and their bank takes)
+        if: ${{ hashFiles('design/style-ac/voice/stock-src/stock.json') == '' }}
+        env:
+          ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+          MAX_CREDITS: '7000'
+        run: |
+          cd scripts/voicebank && node stock.mjs
+          mkdir -p ../../design/style-ac/voice/stock-src && cp out-stock/* ../../design/style-ac/voice/stock-src/
       - name: Hear the clips
         if: ${{ hashFiles('design/style-ac/voice/intel/clips/*.mp3') != '' }}
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-        run: cd scripts/voicebank && node stt.mjs
+        run: |
+          cd scripts/voicebank && node stt.mjs
+          if [ -d ../../design/style-ac/voice/stock/clips ]; then DIR=../../design/style-ac/voice/stock node stt.mjs; fi
       - name: Keep the results on the branch
         if: always()
         run: |
           git config user.name "voicechat-lab"
           git config user.email "voicechat-lab@users.noreply.github.com"
           # each path on its own: a missing path must not stop the other from being kept
-          for p in design/style-ac/voice/bank-src/words design/style-ac/voice/intel/stt.json; do if [ -e "$p" ]; then git add "$p"; fi; done
+          for p in design/style-ac/voice/bank-src/words design/style-ac/voice/intel/stt.json design/style-ac/voice/stock-src design/style-ac/voice/stock/stt.json; do if [ -e "$p" ]; then git add "$p"; fi; done
           git diff --cached --quiet && exit 0
           git commit -m "Voice chat lab: word units / speech-to-text of the listening clips [skip ci]"
           for i in 1 2 3 4; do git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
