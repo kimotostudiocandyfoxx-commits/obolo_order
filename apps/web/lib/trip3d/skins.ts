@@ -89,6 +89,9 @@ export const JUPITER: TripSkin = {
       { src: '/lab/trip-jupiter/flower-b.webp', aspect: 2 / 3, h: 9, anchor: 'bottom' },
       { src: '/lab/trip-jupiter/shroom-a.webp', aspect: 1, h: 9, anchor: 'bottom' },
       { src: '/lab/trip-jupiter/shroom-b.webp', aspect: 1, h: 9, anchor: 'bottom' },
+      // leaf clusters hung round the tree crowns (ui-art queue design/style-ac-tripjup4-queue.json)
+      { src: '/lab/trip-jupiter/leaves-a.webp', aspect: 800 / 594, h: 20, anchor: 'center' },
+      { src: '/lab/trip-jupiter/leaves-b.webp', aspect: 800 / 600, h: 20, anchor: 'center' },
     ],
     // the 3D modelling lab's shipped trees (public/models3d/jupiter/manifest.json): the round broad tree and the narrower forest tree
     models: ['/models3d/jupiter/tree.glb', '/models3d/jupiter/tree-forest.glb'],
@@ -142,6 +145,7 @@ export const JUPITER: TripSkin = {
       { card: 10, p: 0.4, max: 1, y: [0, 0], scale: [0.8, 2] },
     ],
     creatures: { p: 0.1, max: 2, y: [8, 75], count: 8, stories: 0.15 },
+    leaves: { cards: [11, 12], per: 7 },
     landmark: { every: 30, ring: 4, homeH: 130, friendH: 95, home: [0, 0, 1] },
   },
 };
