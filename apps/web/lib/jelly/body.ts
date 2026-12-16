@@ -108,7 +108,7 @@ export function stepBody(def: BodyDef, b: Body, t: number, dt: number, o: BodyOp
   b.angle += (lean - b.angle) * (1 - Math.exp(-3 * d));
   b.light = clamp(0.18 + 0.12 * Math.sin(t * 0.9 + b.w2) + 0.45 * Math.max(0, k));
   // the chain: each point follows the one above with a growing lag (world space), so the tentacles trail the bell
-  const wv = (o.wave ?? 1) * 0.06 * U;
+  const wv = (o.wave ?? 1) * 0.085 * U;
   b.cx[0] = b.x;
   b.cy[0] = b.y;
   for (let i = 1; i < CHAIN; i++) {
@@ -211,7 +211,7 @@ export function makeSpring(x: number, y: number): RiderSpring { return { x, y, v
 export function stepSpring(r: RiderSpring, tx: number, ty: number, U: number, angle: number, t: number, dt: number, still: boolean, w1 = 0) {
   if (still) { r.x = tx; r.y = ty; r.vx = r.vy = r.a = r.va = 0; return; }
   const d = Math.min(dt, 1 / 30);
-  const kx = 90, c = 11;
+  const kx = 55, c = 7.5;
   r.vx += ((tx - r.x) * kx - r.vx * c) * d;
   r.vy += ((ty - r.y) * kx * 1.3 - r.vy * c * 1.1) * d;
   r.x += r.vx * d;

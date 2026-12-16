@@ -72,6 +72,12 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
         for (const b of bands) if (b.sy < belly + 6) g.drawImage(art.lit, 0, b.sy, art.def.w, b.sh, b.dx, b.dy, b.dw, b.dh);
         g.globalAlpha = 1;
       }
+      // one flat wash of the night sea's blue over the jelly only (not the rider): it sits in the painting instead of
+      // lying on it like a sticker (painted colour, source-atop: no glow, no blend modes that cost on a phone)
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = 'rgba(24,34,96,0.13)';
+      g.fillRect(0, 0, W, H);
+      g.globalCompositeOperation = 'source-over';
       if (ra) {
         // the rider: one whole picture on the spring; its hips are at the spring point (measured on the picture)
         const k = (art.def.bell[2] * body.s * RIDER) / ra.bodyW;
@@ -103,6 +109,8 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
     let tapPending = false;
     const onDown = () => { tapPending = true; };
     target.addEventListener('pointerdown', onDown);
+    const onPoke = (e: Event) => { if ((e as CustomEvent).detail === id) tapPending = true; };
+    window.addEventListener('ac-figure-poke', onPoke);
     const own = pick.own;
     (async () => {
       const a = await loadBody();
@@ -125,6 +133,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       ro.disconnect();
       io.disconnect();
       target.removeEventListener('pointerdown', onDown);
+      window.removeEventListener('ac-figure-poke', onPoke);
     };
   }, [id, rider, far, fill]);
   return (

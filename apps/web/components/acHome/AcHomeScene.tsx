@@ -645,7 +645,11 @@ function AcCrowdFigure({
         className="absolute"
         style={hitBox(left, top, w, h, H, dragging ? 95 : slot.z, W)}
         {...touch}
-        onPointerDownCapture={() => slime.current?.poke(0, 0.6)}
+        onPointerDownCapture={() => {
+          slime.current?.poke(0, 0.6);
+          // Mercury's jelly squeezes and rings under a tap (components/mercury/JellyFigure listens)
+          window.dispatchEvent(new CustomEvent('ac-figure-poke', { detail: m.id }));
+        }}
         data-testid={isOwn ? 'ac-own-tap' : 'ac-tap'}
       />
       {/* client 2026-12-13 (名前タグがキャラと一緒に動く): hung under the feet of the figure as drawn now (its idle, float and drag) */}

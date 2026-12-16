@@ -14,8 +14,17 @@ let slow = 0;
 let quality = 0;
 let bound = false;
 
+/** test hook: `window.__jellyManual = true` freezes the loop; `window.__jellyStep(dt)` then advances every jelly by dt s (a fixed clock, for recording frames on a slow machine) */
+let manualT = 0;
+if (typeof window !== 'undefined') {
+  (window as unknown as { __jellyStep: (dt: number) => void }).__jellyStep = (dt: number) => {
+    manualT += dt;
+    for (const f of [...subs]) f(manualT, dt, 0);
+  };
+}
 function frame(now: number) {
   raf = 0;
+  if ((window as unknown as { __jellyManual?: boolean }).__jellyManual) { raf = requestAnimationFrame(frame); return; }
   if (!subs.size || document.hidden) return;
   const dt = Math.min(0.05, (now - last) / 1000);
   const ms = now - last;
