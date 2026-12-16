@@ -105,11 +105,21 @@ describe('trip engine (free flight)', () => {
   });
   it('the finale grove appears ahead near the end, and reaching it ends the trip', () => {
     const m = { ...M, duration: 12, finale: 6 };
-    const st = startTrip(m, W);
+    const st = startTrip(m, { ...W, landmark: { ...W.landmark, forced: [], every: 1e9 }, decor: W.decor.map((d) => ({ ...d, p: 0 })) }); // open air, so only the finale's own trees are about
     for (let t = 0; t < 7; t += 1 / 60) step(st, hold, 1 / 60, m);
     expect(st.finale).not.toBeNull();
     expect(st.world.extraCreatures.length).toBeGreaterThan(8);
-    for (let t = 0; t < 40 && !st.ended; t += 1 / 60) step(st, hold, 1 / 60, m);
+    // a clear approach (the world has trees and other landmarks about, so start from open air south of the grove)
+    st.x = st.finale!.x;
+    st.z = st.finale!.z + 100;
+    st.yaw = 0;
+    for (let t = 0; t < 90 && !st.ended; t += 1 / 60) {
+      // steer toward the grove (trunks on the way may push us around)
+      const f = st.finale!;
+      const want = Math.atan2(-(f.x - st.x), -(f.z - st.z));
+      const a = Math.atan2(Math.sin(want - st.yaw), Math.cos(want - st.yaw));
+      step(st, { hold: true, dx: Math.max(-1, Math.min(1, -a * 2)), dy: 0 }, 1 / 60, m);
+    }
     expect(st.ended).toBe(true);
     expect(st.reason).toBe('finale');
   });

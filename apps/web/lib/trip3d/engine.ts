@@ -248,6 +248,13 @@ function pushOutOfTrunks(st: TripState) {
     st.x = d.x + (dx / dist) * rr;
     st.z = d.z + (dz / dist) * rr;
     st.speed *= 0.985;
+    // glide round it: turn the heading toward the tangent (the side we are already leaning to), so a straight flight at a trunk slides past
+    const f = fwd(st.yaw);
+    const into = -(f.x * dx + f.z * dz) / dist; // 1 = flying straight at the trunk
+    if (into > 0.05) {
+      const side = f.x * dz - f.z * dx >= 0 ? -1 : 1; // on the right of it → bear right (yaw falls)
+      st.yaw += side * Math.min(1, into * 1.4) * 0.045;
+    }
   };
   for (const c of W.active(st.x, st.z)) {
     if (Math.abs(c.cx * W.cfg.cell + W.cfg.cell / 2 - st.x) > W.cfg.cell * 3.2 || Math.abs(c.cz * W.cfg.cell + W.cfg.cell / 2 - st.z) > W.cfg.cell * 3.2) continue;
