@@ -3211,6 +3211,110 @@
      "autoDetect": true
     }
    }
+  },
+  {
+   "id": "V028a",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-p1-01-door-i-c.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The classroom door swings open and a bright backlit silhouette of a woman stands in the doorway; strong golden light pours in and dust glitters; the students stay still. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V028b",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-d19-drill.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Low angle: the silver spiral drill leg presses down onto the wooden floor and cracks spread outward from it with a small spray of splinters, while the white sneaker settles beside it; sunbeams flare behind. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V029a",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-s1-d21-doorway-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] She stands in the doorway for a beat, then takes one slow, heavy step into the classroom; the students in the foreground stay still; golden light flares around her. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V029b",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-s1-d23-walk-c.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] She walks steadily down the aisle toward the lectern with heavy, deliberate steps while the teacher watches; dust lifts from the floor with each step; sunbeams drift. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V030",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-s1-d24-calm2-z.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The teacher gestures calmly toward the woman beside him with an open hand and looks at the class; his shoulders rise in a small breath; golden light flickers across the blackboard. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] the teacher talks quietly with small natural mouth movements; everyone else keeps their mouth naturally closed. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V031",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-s1-d25-intro-close.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman in sunglasses stands still at the lectern; only her hair and the golden light move slightly, a slow breath; the students in the foreground do not move. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V032",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-s1-d20-faces-k.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The whole classroom freezes: every student sits perfectly still in stunned silence, only dust floating in the sunbeams. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady pull-back, ending about 10% wider. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "V033",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/hw-s1-d22c-backs.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Over the students' backs, the camera pushes in very slowly toward the woman and the teacher at the front; the students stay still; golden light glows. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
