@@ -6,10 +6,10 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { BEND, bendCompile } from '@/lib/trip3d/bend';
-import { bendPoint, flightRadius } from '@/lib/trip3d/lens';
-import { BL_ABSORB, BL_BACK, BL_OUT, FINALE_BURST, step, visitLandmarks, type TripInput, type TripState } from '@/lib/trip3d/engine';
+import { bendPoint } from '@/lib/trip3d/lens';
+import { BL_ABSORB, BL_BACK, BL_OUT, FINALE_BURST, localOf, step, visitLandmarks, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import { CameraFollow } from '@/lib/trip3d/follow';
-import { creatureAt, type Creature, type Decor } from '@/lib/trip3d/world';
+import { creatureAt, toLocal, type Creature, type Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
 /**
@@ -251,8 +251,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
   const art = lo ? { ...skin.art, bands: [] } : skin.art;
   const lens = { fisheye: Math.min(LENS_FLIGHT_MAX, skin.lens.fisheye), curve: Math.min(LENS_FLIGHT_MAX, skin.lens.curve) };
-  const FAR = lo ? 110 : 150;
-  const R = flightRadius(Math.min(0.75, skin.lens.curve));
+  const FAR = lo ? 110 : skin.world.view;
+  // the planet is CLOSED: its radius is the world's (skin.world.R); the bend wraps the local flat frame back onto exactly that sphere
+  const R = skin.world.R;
   useEffect(() => {
     BEND.radius.value = R;
     const cam = camera as THREE.PerspectiveCamera;
@@ -261,7 +262,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   }, [camera, R, lens.fisheye]);
   // a lighter trip keeps fewer cells alive (constant cost either way)
   useEffect(() => {
-    st.world.cfg.radius = lo ? 3 : skin.world.radius;
+    st.world.cfg.view = lo ? 110 : skin.world.view;
     st.world.invalidate();
   }, [st, lo, skin]);
 
@@ -287,7 +288,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const groundCode = useMemo(() => makeGround(), []);
   const ground = useMemo(() => {
     const g = groundPainted ?? groundCode;
-    g.wrapS = g.wrapT = THREE.MirroredRepeatWrapping;
+    g.wrapS = g.wrapT = THREE.RepeatWrapping;
     const n = ((FAR + 60) * 2) / GROUND_TILE;
     g.repeat.set(n, n);
     g.needsUpdate = true;
@@ -335,10 +336,27 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const slotWR = useRef<(THREE.Mesh | null)[]>([]);
   const slotTag = useRef<(THREE.Mesh | null)[]>([]);
   const farTree = useRef<THREE.InstancedMesh>(null);
-  const farInfo = useRef({ x: 0, z: 0, h: 204, on: false, n: 0 });
   const modelRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const groundRef = useRef<THREE.Mesh>(null);
   const shafts = useRef<THREE.InstancedMesh>(null);
+  const haze = useRef<THREE.Mesh>(null);
+  const hazeTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 256;
+    const g = c.getContext('2d')!;
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.3, 'rgba(255,255,255,0.35)');
+    gr.addColorStop(0.65, 'rgba(255,255,255,0.95)');
+    gr.addColorStop(1, 'rgba(255,255,255,1)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => hazeTex.dispose(), [hazeTex]);
   const pano = useRef<THREE.Mesh>(null);
   const panoMat = useRef<THREE.MeshBasicMaterial>(null);
   const absorbG = useRef<THREE.Group>(null);
@@ -366,12 +384,13 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const trailHead = useRef(0);
   const trailAcc = useRef(0);
   const fpsRef = useRef({ n: 0, t: 0, v: 0, min: 999 });
-  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), v2: new THREE.Vector3(), e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), v2: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 }, tl2: { x: 0, z: 0, arc: 0 }, e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
   const robeColour = useMemo(() => new THREE.Color(ROBE_HEX[robe] ?? '#c0453a'), [robe]);
   // pool capacities: cards by card index, models by model index (from the skin's decor specs)
   const caps = useMemo(() => {
-    const R2 = skin.world.radius;
-    const cells = (2 * R2 + 1) ** 2 * 0.8;
+    // alive cells ≈ the share of the planet within the view angle (+ margin)
+    const w = skin.world;
+    const cells = Math.min(6 * w.N * w.N, Math.ceil(6 * w.N * w.N * ((1 - Math.cos((w.view + 60) / w.R)) / 2) * 1.3) + 8);
     const out: number[] = cards.map(() => 6);
     const mcap: number[] = (art.models ?? []).map(() => 6);
     for (const d of skin.world.decor) {
@@ -395,7 +414,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           const sl = slots[i];
           const g = slotG.current[i];
           if (sl.id == null || !g || !g.visible || st.world.taken.has(sl.id)) continue;
-          const bp = bendPoint(st.x - st.world.origin.x, st.z - st.world.origin.z, g.position.x, g.position.y, g.position.z, BEND.radius.value);
+          const bp = bendPoint(0, 0, g.position.x, g.position.y, g.position.z, BEND.radius.value);
           const p = tmp.v.set(bp[0], bp[1], bp[2]).project(camera);
           if (p.z > 1) continue;
           const d = Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y);
@@ -405,8 +424,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       },
       anchor: () => {
         const rect = gl.domElement.getBoundingClientRect();
-        const o = st.world.origin;
-        const p = tmp.p.set(st.x - o.x, st.y + 0.7, st.z - o.z).project(camera);
+        const p = tmp.p.set(0, st.y + 0.7, 0).project(camera);
         return { x: rect.left + ((p.x + 1) / 2) * rect.width, y: rect.top + ((1 - p.y) / 2) * rect.height };
       },
       fps: () => fpsRef.current.v,
@@ -414,11 +432,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     });
   }, [onView, gl, camera, st, tmp, slots, NS]);
 
-  const bucket = useMemo(() => cards.map(() => [] as { d: Decor; dist: number }[]), [cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
-  const mbucket = useMemo(() => (art.models ?? []).map(() => [] as { d: Decor; dist: number }[]), [art.models?.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const bucket = useMemo(() => cards.map(() => [] as { d: Decor; dist: number; lx: number; lz: number }[]), [cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mbucket = useMemo(() => (art.models ?? []).map(() => [] as { d: Decor; dist: number; lx: number; lz: number }[]), [art.models?.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const near = useMemo(() => [] as Creature[], []);
   const cpos = useMemo(() => ({ x: 0, y: 0, z: 0, vx: 0, vz: 0 }), []);
   const lines = useRef<THREE.InstancedMesh>(null);
+  const chart = useRef({ tx: 0, tz: 0, th: 0 });
   const dashK = useRef(0);
 
   useFrame((_state, rawDt) => {
@@ -434,11 +453,22 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     }
     step(st, inp.current, dt, skin.motion);
     const W = st.world;
-    const ox = W.origin.x;
-    const oz = W.origin.z;
+    // the planet turns under the player: the player is always at the local origin facing −z; everything else is read in that frame
+    const ox = 0;
+    const oz = 0;
     const t = st.t;
-    const px = st.x - ox;
-    const pz = st.z - oz;
+    const px = 0;
+    const pz = 0;
+    const R2 = W.R;
+    const tl = tmp.tl;
+    // the chart: where the world-fixed ground/dust is, relative to the player (accumulated from the per-frame frame change)
+    {
+      const ch = chart.current;
+      const c0 = Math.cos(ch.th), s0 = Math.sin(ch.th);
+      ch.tx += st.mv.tx * c0 + st.mv.tz * s0;
+      ch.tz += -st.mv.tx * s0 + st.mv.tz * c0;
+      ch.th += st.mv.th;
+    }
     const moving = st.speed / skin.motion.speed;
     // test hook: hold Bluena's absorb at a given point (?debug=1 pages only)
     const hb = (window as unknown as { __trip?: { holdBl?: number } }).__trip?.holdBl;
@@ -457,7 +487,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     if (me.current) {
       const bob = Math.sin(t * 2.1) * bobAmp + Math.sin(t * 5.3) * 0.02;
       me.current.position.set(px, st.y + bob, pz);
-      tmp.e.set(-st.vy * 0.05 - moving * 0.1, st.yaw, -st.yawRate * 0.42 - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
+      tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, -st.yawRate * 0.42 - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
       me.current.setRotationFromEuler(tmp.e);
     }
     const flapHz = 1.1 + moving * 1.7 + Math.abs(st.vy) * 0.15;
@@ -478,30 +508,45 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     }
 
     // the camera: behind the heading, swinging round with a lag
-    follow.update(camera, tmp.v.set(px, st.y, pz), st.yaw, dt);
+    // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
+    follow.setLookUp((landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + st.y))));
+    follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
+    follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
     const cx = camera.position.x;
     const cy = camera.position.y;
     const cz = camera.position.z;
 
     // the far painting is wrapped around you; the tree-line rings and the cloud-sea floor ride with the camera (parallax from turning and from decor)
+    // the painted sky rides with the camera; below the level horizon a haze (the planet's air) takes over down to the ground's limb — the planet is a small ball under you, so there is sky below the horizon line
     if (pano.current) pano.current.position.set(cx, cy * 0.5 + 28, cz);
+    if (haze.current) {
+      haze.current.position.set(cx, cy - 110, cz);
+      (haze.current.material as THREE.MeshBasicMaterial).color.copy(colA).lerp(colB, kF * 0.85);
+    }
     // the tiny planet: its top is under you; the ground follows in whole mirror-periods so its painting never swims
     BEND.center.value.set(px, 0, pz);
-    if (groundRef.current) groundRef.current.position.set(Math.round(px / (GROUND_TILE * 2)) * GROUND_TILE * 2, -0.05, Math.round(pz / (GROUND_TILE * 2)) * GROUND_TILE * 2);
+    if (groundRef.current) {
+      // the ground is a world-fixed painting: turn the mesh to the chart's axes and slide its texture by where the player is on the chart
+      const ch = chart.current;
+      groundRef.current.position.set(0, -0.05, 0);
+      groundRef.current.rotation.set(-Math.PI / 2, -ch.th, 0, 'YXZ');
+      const n = ((FAR + 60) * 2) / GROUND_TILE;
+      ground.offset.set(ch.tx / GROUND_TILE, -ch.tz / GROUND_TILE);
+      void n;
+    }
 
     // decor: group the alive cells' cards by kind, then write the pooled instances (nothing is created or destroyed)
     bucket.forEach((b) => (b.length = 0));
     mbucket.forEach((b) => (b.length = 0));
     const lim = FAR + 6;
     const consider = (d: Decor) => {
-      const dx = d.x - ox - cx;
-      const dz = d.z - oz - cz;
-      const dist = Math.hypot(dx, dz);
+      const L = toLocal(st.frame, d.dir, R2, tl);
+      const dist = Math.hypot(L.x - cx, L.z - cz);
       if (d.model != null) {
-        if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist });
-      } else if (dist < lim) bucket[d.card]?.push({ d, dist });
+        if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist, lx: L.x, lz: L.z });
+      } else if (dist < lim) bucket[d.card]?.push({ d, dist, lx: L.x, lz: L.z });
     };
-    for (const c of W.active(st.x, st.z)) for (const d of c.decor) consider(d);
+    for (const c of W.active(st.frame)) for (const d of c.decor) consider(d);
     for (const d of W.extraDecor) consider(d);
     cards.forEach((cd, k) => {
       const im = decorRefs.current[k];
@@ -509,7 +554,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       const list = bucket[k];
       let n = 0;
       const cap = caps.cards[k] ?? 40;
-      for (const { d, dist } of list) {
+      for (const { d, dist, lx, lz } of list) {
         if (n >= cap) break;
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
         // (soft clouds keep well away from the lens: up close they would only be a milky wash)
@@ -520,7 +565,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         const hh = cd.h * sc;
         const bob = cd.anchor === 'center' ? Math.sin(t * 0.4 + d.phase) * 0.25 : 0;
         const yc = d.y + bob + (cd.anchor === 'bottom' ? hh / 2 : 0);
-        tmp.p.set(d.x - ox, yc, d.z - oz);
+        tmp.p.set(lx, yc, lz);
         tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
         tmp.s.set(cd.h * cd.aspect * sc * (d.flip ? -1 : 1), hh, 1);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
@@ -536,11 +581,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       if (!im) return;
       let n = 0;
       const cap = caps.models[mi] ?? 40;
-      for (const { d, dist } of list) {
+      for (const { d, dist, lx, lz } of list) {
         if (n >= cap) break;
         // far trees rise out of the planet's horizon instead of popping in (landmarks are handled by the far silhouette)
         const grow = d.landmark ? 1 : 0.05 + 0.95 * smooth(0, 1, (FAR + 12 - dist) / 40);
-        tmp.p.set(d.x - ox, d.y, d.z - oz);
+        tmp.p.set(lx, d.y, lz);
         tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
         tmp.s.set(d.scale, d.scale * grow, d.scale);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
@@ -553,27 +598,22 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     });
 
-    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1) };
+    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
 
-    // the world-tree seen from afar: a hazy silhouette of the nearest landmark (or the finale's grove) beyond the fog; the planet's own horizon hides it when too far
-    {
-      const fi = farInfo.current;
-      if (fi.n++ % 15 === 0) {
-        const tgt = st.finale && st.finale.arrived < 0 ? { x: st.finale.x, z: st.finale.z, h: 260 } : (() => { const l = W.nearestLandmark(st.x, st.z, 14); return l ? { x: l.x, z: l.z, h: 204 } : null; })();
-        fi.on = !!tgt && Math.hypot(tgt.x - st.x, tgt.z - st.z) > FAR * 1.12;
-        if (tgt) { fi.x = tgt.x; fi.z = tgt.z; fi.h = tgt.h; }
+    // the world-trees seen from afar (My Tree and friends' trees): a hazy silhouette of each landmark beyond the fog; the planet's own horizon hides them when too far
+    if (farTree.current) {
+      let n = 0;
+      for (const lm of W.landmarks()) {
+        const L = toLocal(st.frame, lm.dir, R2, tl);
+        if (L.arc < FAR * 1.12 || n >= 8) continue;
+        tmp.p.set(L.x, 0, L.z);
+        tmp.q.identity();
+        tmp.s.set(lm.h, lm.h, lm.h);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        farTree.current.setMatrixAt(n++, tmp.m);
       }
-      if (farTree.current) {
-        farTree.current.count = fi.on ? 1 : 0;
-        if (fi.on) {
-          tmp.p.set(fi.x - ox, 0, fi.z - oz);
-          tmp.q.identity();
-          tmp.s.set(fi.h, fi.h, fi.h);
-          tmp.m.compose(tmp.p, tmp.q, tmp.s);
-          farTree.current.setMatrixAt(0, tmp.m);
-          farTree.current.instanceMatrix.needsUpdate = true;
-        }
-      }
+      farTree.current.count = n;
+      farTree.current.instanceMatrix.needsUpdate = true;
     }
 
     // painted light shafts: tall soft brush layers slanting through the canopy (normal blending, no glow), drifting slowly
@@ -583,14 +623,17 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       for (let i = 0; i < n; i++) {
         const bx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
         const bz = (Math.abs(Math.sin(i * 78.233) * 12345.678) % 1) * B;
-        const wx = ((((bx - st.x) % B) + B) % B) - B / 2 + st.x;
-        const wz = ((((bz - st.z) % B) + B) % B) - B / 2 + st.z;
+        const ch = chart.current;
+        const ux = ((((bx - ch.tx) % B) + B) % B) - B / 2;
+        const uz = ((((bz - ch.tz) % B) + B) % B) - B / 2;
+        const wx = ux * Math.cos(ch.th) - uz * Math.sin(ch.th);
+        const wz = ux * Math.sin(ch.th) + uz * Math.cos(ch.th);
         const sway = Math.sin(t * 0.15 + i) * 3;
-        tmp.p.set(wx - ox + sway, 38, wz - oz);
+        tmp.p.set(wx + sway, 38, wz);
         const yaw = Math.atan2(cx - tmp.p.x, cz - tmp.p.z);
         tmp.q.setFromEuler(tmp.e.set(0, yaw, Math.PI / 2 + 0.32 + Math.sin(i) * 0.08, 'YXZ'));
         // none close to the camera (a shaft right at the lens would just be a milky wash)
-        const near = smooth(30, 70, Math.hypot(wx - ox - cx, wz - oz - cz));
+        const near = smooth(30, 70, Math.hypot(wx - cx, wz - cz));
         tmp.s.set(105 * near + 0.001, (9 + (i % 4) * 3) * near + 0.001, 1);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         shafts.current.setMatrixAt(i, tmp.m);
@@ -599,8 +642,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     }
 
     // creatures: the nearest ones get a pooled slot (a mini seen from the angle it is flying at, or a winged painting)
-    W.creaturesNear(st.x, st.z, FAR + 4, near);
-    near.sort((a, b) => (a.x - st.x) ** 2 + (a.z - st.z) ** 2 - ((b.x - st.x) ** 2 + (b.z - st.z) ** 2));
+    W.creaturesNear(st.frame, FAR + 4, near);
+    const arcOf = (c: Creature) => Math.acos(Math.max(-1, Math.min(1, c.dir[0] * st.frame.P[0] + c.dir[1] * st.frame.P[1] + c.dir[2] * st.frame.P[2])));
+    near.sort((a, b) => arcOf(a) - arcOf(b));
     const top = near.length > NS ? near.slice(0, NS) : near;
     for (let i = 0; i < NS; i++) if (slots[i].id != null && !top.some((c) => c.id === slots[i].id)) slots[i].id = null;
     for (const c of top) {
@@ -619,7 +663,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         continue;
       }
       // a lazy loop around its spot, heading along the loop (the same loop the dash aims at)
-      const cp = creatureAt(c, t, cpos);
+      const cp = creatureAt(c, t, st.frame, R2, cpos);
       const vx = cp.vx;
       const vz = cp.vz;
       const bx = cp.x - ox;
@@ -688,15 +732,15 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     }
 
     // Bluena: follows at your shoulder with a lag; on a tap it flies out, opens, draws the work in, comes back
-    const hx = Math.cos(st.yaw);
-    const hz = -Math.sin(st.yaw);
-    const fx = -Math.sin(st.yaw);
-    const fz = -Math.cos(st.yaw);
+    const hx = 1;
+    const hz = 0;
+    const fx = 0;
+    const fz = -1;
     const rest = tmp.p.set(px + hx * 1.15 - fx * 0.1, st.y + 0.95 + Math.sin(t * 1.7) * 0.1, pz + hz * 1.15 - fz * 0.1);
     const b = st.bl;
     const tgt = b.target != null ? W.creature(b.target) : null;
     const tslot = b.target != null ? slots.find((s) => s.id === b.target) : undefined;
-    const tgtFlat = tgt ? (tslot ? tslot.pos : tmp.v.set(tgt.x - ox, tgt.y, tgt.z - oz)) : null;
+    const tgtFlat = tgt ? (tslot ? tslot.pos : (() => { const c2 = creatureAt(tgt, t, st.frame, R2, cpos); return tmp.v.set(c2.x, c2.y, c2.z); })()) : null;
     const tgtBent = tgtFlat ? bendPoint(px, pz, tgtFlat.x, tgtFlat.y, tgtFlat.z, R) : null;
     const tgtPos = tgtBent ? tmp.v2.set(tgtBent[0], tgtBent[1], tgtBent[2]) : null;
     if (b.phase === 'idle' || !tgtPos) blPos.lerp(rest, 1 - Math.exp(-7 * dt));
@@ -758,6 +802,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       const fn = st.finale;
       const k = fn && fn.arrived >= 0 ? Math.min(1, (t - fn.arrived) / FINALE_BURST) : -1;
       const n = burst.current.count;
+      const bL = fn ? toLocal(st.frame, fn.bdir, R2, tmp.tl2) : tmp.tl2;
       for (let i = 0; i < n; i++) {
         let sc = 0.0001;
         tmp.p.set(0, -50, 0);
@@ -766,7 +811,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           const ring2 = i % 3;
           const ang = (i / n) * Math.PI * 2 * 3 + k * 2.2 * (ring2 + 1);
           const rr = (3 + k * (14 + ring2 * 5)) * (0.6 + 0.4 * Math.sin(i));
-          tmp.p.set(fn.bx - ox + Math.cos(ang) * rr, st.y + 1 + ring2 * 2.4 + Math.sin(ang * 2) * 2 + k * 4, fn.bz - oz + Math.sin(ang) * rr);
+          tmp.p.set(bL.x + Math.cos(ang) * rr, st.y + 1 + ring2 * 2.4 + Math.sin(ang * 2) * 2 + k * 4, bL.z + Math.sin(ang) * rr);
           a = ang + Math.PI / 2;
           sc = 4.2 * Math.sin(Math.min(1, k * 1.1) * Math.PI) ** 0.7;
         }
@@ -785,15 +830,22 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     while (trailAcc.current > 1) {
       trailAcc.current -= 1;
       const p = trailPts[trailHead.current++ % trailPts.length];
-      p.p.set(st.x - fx * 0.7 + (Math.random() - 0.5) * 0.5, st.y + 0.3 + (Math.random() - 0.5) * 0.3, st.z - fz * 0.7 + (Math.random() - 0.5) * 0.5);
+      const ch = chart.current;
+      const lx = (Math.random() - 0.5) * 0.5;
+      const lz = 0.7 + (Math.random() - 0.5) * 0.5;
+      // stored on the chart (world-fixed): chart = T + R(Θ)·local
+      p.p.set(ch.tx + lx * Math.cos(ch.th) + lz * Math.sin(ch.th), st.y + 0.3 + (Math.random() - 0.5) * 0.3, ch.tz - lx * Math.sin(ch.th) + lz * Math.cos(ch.th));
       p.age = 0;
     }
     if (trail.current) {
       trailPts.forEach((p, i) => {
         p.age += dt;
         const k = p.age / 1.3;
-        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.34 * (1 - k) * (1 - k * 0.5));
-        tmp.p.set(p.p.x - ox, p.p.y, p.p.z - oz);
+        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.22 * (1 - k) * (1 - k * 0.5));
+        const ch = chart.current;
+        const ux = p.p.x - ch.tx;
+        const uz = p.p.z - ch.tz;
+        tmp.p.set(ux * Math.cos(ch.th) - uz * Math.sin(ch.th), p.p.y, ux * Math.sin(ch.th) + uz * Math.cos(ch.th));
         tmp.m.compose(tmp.p, tmp.q.identity(), tmp.s);
         trail.current!.setMatrixAt(i, tmp.m);
       });
@@ -806,9 +858,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       for (let i = 0; i < n; i++) {
         const rx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
         const rz = (Math.abs(Math.sin(i * 78.233) * 12345.678) % 1) * B;
-        const wx = ((((rx - st.x) % B) + B) % B) - B / 2 + st.x;
-        const wz = ((((rz - st.z) % B) + B) % B) - B / 2 + st.z;
-        tmp.p.set(wx - ox + Math.sin(t * 0.5 + i) * 0.3, 0.5 + ((i * 3.7) % 14) + Math.sin(t * 0.8 + i) * 0.3, wz - oz);
+        const ch = chart.current;
+        const ux = ((((rx - ch.tx) % B) + B) % B) - B / 2;
+        const uz = ((((rz - ch.tz) % B) + B) % B) - B / 2;
+        const wx = ux * Math.cos(ch.th) - uz * Math.sin(ch.th);
+        const wz = ux * Math.sin(ch.th) + uz * Math.cos(ch.th);
+        tmp.p.set(wx + Math.sin(t * 0.5 + i) * 0.3, 0.5 + ((i * 3.7) % 14) + Math.sin(t * 0.8 + i) * 0.3, wz);
         tmp.s.setScalar(0.09 + (i % 3) * 0.04);
         tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
@@ -860,6 +915,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   }, [backTex, art.bands, tex]);
   return (
     <>
+      <mesh ref={haze} renderOrder={-9}>
+        <cylinderGeometry args={[148, 148, 260, 32, 1, true]} />
+        <meshBasicMaterial map={hazeTex} color={skin.fog} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
+      </mesh>
       {backTex ? (
         <mesh ref={pano} renderOrder={-10}>
           <cylinderGeometry args={[150, 150, 230, 48, 1, true]} />
@@ -869,10 +928,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       {/* the forest floor: a big grid wrapped onto the planet by the shared bend; fog fades it into the haze */}
       <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5}>
         <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
-        <meshBasicMaterial map={ground} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendg'} />
+        <meshBasicMaterial map={ground} onBeforeCompile={bendPatch} customProgramCacheKey={() => "bendg"} />
       </mesh>
       {models[0] ? (
-        <instancedMesh ref={farTree} args={[models[0]!.geo, undefined, 1]} frustumCulled={false} renderOrder={-4}>
+        <instancedMesh ref={farTree} args={[models[0]!.geo, undefined, 8]} frustumCulled={false} renderOrder={-4}>
           <meshBasicMaterial map={models[0]!.map ?? undefined} color={hazeTree} fog={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendf'} />
         </instancedMesh>
       ) : null}

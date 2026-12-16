@@ -42,9 +42,31 @@ export class CameraFollow {
   private started = false;
   constructor(private cfg: FollowCfg) {}
 
+  /** tilt the view: where the camera looks, above (+) or below (−) the followed point (a small planet's horizon is below you: look toward it) */
+  setLookUp(v: number) {
+    this.cfg = { ...this.cfg, lookUp: v };
+  }
+
   /** the camera's own heading (lags yours) */
   get heading() {
     return this.yaw;
+  }
+
+  /**
+   * The player is always at the local origin facing −z (the planet turns under them), so each frame the camera's own state must move
+   * with the world: a world-fixed point p becomes R(−th)·(p − (tx, tz)) — the same `mv` the engine reports.
+   */
+  shift(camera: THREE.Camera, tx: number, tz: number, th: number): void {
+    if (!this.started || (tx === 0 && tz === 0 && th === 0)) return;
+    const c = Math.cos(th);
+    const s = Math.sin(th);
+    for (const v of [camera.position, this.look]) {
+      const x = v.x - tx;
+      const z = v.z - tz;
+      v.x = x * c - z * s;
+      v.z = x * s + z * c;
+    }
+    this.yaw -= th;
   }
 
   update(camera: THREE.Camera, target: THREE.Vector3, yaw: number, dt: number): void {

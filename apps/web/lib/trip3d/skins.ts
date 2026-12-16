@@ -58,7 +58,7 @@ export const JUPITER: TripSkin = {
   title: '森の蝶の旅',
   goal: '気になる子を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
-  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 30, captureRange: 150 },
+  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 55, captureRange: 150 },
   lens: { fisheye: 0.15, curve: 0.55 },
   fog: '#b7c59a',
   sky: '#f3dba8',
@@ -81,22 +81,24 @@ export const JUPITER: TripSkin = {
       { src: '/lab/trip-jupiter/shroom-a.webp', aspect: 1, h: 9, anchor: 'bottom' },
       { src: '/lab/trip-jupiter/shroom-b.webp', aspect: 1, h: 9, anchor: 'bottom' },
     ],
-    // tree-A is a flat olive wash with little to see up close — B and C carry the forest
-    models: ['/models3d/jupiter/tree-B.glb', '/models3d/jupiter/tree-C.glb'],
+    // the 3D modelling lab's shipped trees (public/models3d/jupiter/manifest.json): the round broad tree and the narrower forest tree
+    models: ['/models3d/jupiter/tree.glb', '/models3d/jupiter/tree-forest.glb'],
     minis: { back: '/lab/trip-jupiter/back-p', side: '/lab/trip-jupiter/side-p', front: '/ac/sample/jupiter/p' },
     wings: { atlas: '/rig/minis2/jupiter/atlas.webp', left: [0, 0, 197, 359], right: [201, 0, 197, 356] },
     frame: '/planets/jupiter/show/frame.webp',
   },
   world: {
     seed: 7,
-    cell: 40,
-    radius: 4,
+    // a CLOSED small planet: a lap (2πR ≈ 1070) takes ~89 s at cruising speed 12; home (My Tree) at its centre point
+    R: 170,
+    N: 6,
+    view: 150,
     decor: [
       // giant trees (3D models, instanced; scale = height in units): trunks like towers, crowns you can rise above
-      { card: 0, model: 0, p: 0.2, max: 1, y: [0, 0], scale: [50, 85], landmarkTree: true, clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
-      { card: 0, model: 1, p: 0.2, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
-      { card: 1, p: 0.45, max: 1, y: [30, 62], scale: [2, 3.4], clearOfLandmark: 40 },
-      { card: 2, p: 0.35, max: 1, y: [38, 88], scale: [2.6, 4.2], clearOfLandmark: 40 },
+      { card: 0, model: 0, p: 0.2, max: 1, y: [0, 0], scale: [50, 85], landmarkTree: true, clearOfLandmark: 110, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 0, model: 1, p: 0.2, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 110, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 1, p: 0.45, max: 1, y: [30, 62], scale: [2, 3.4], clearOfLandmark: 50 },
+      { card: 2, p: 0.35, max: 1, y: [38, 88], scale: [2.6, 4.2], clearOfLandmark: 50 },
       { card: 3, p: 0.9, max: 3, y: [0, 0], scale: [2.2, 4.4] },
       { card: 4, p: 0.4, max: 1, y: [100, 135], scale: [6, 10] },
       { card: 5, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
@@ -106,8 +108,9 @@ export const JUPITER: TripSkin = {
       { card: 9, p: 0.4, max: 1, y: [0, 0], scale: [0.8, 2] },
       { card: 10, p: 0.4, max: 1, y: [0, 0], scale: [0.8, 2] },
     ],
-    creatures: { p: 0.14, max: 2, y: [8, 75], count: 8, stories: 0.15 },
-    landmark: { every: 70, forced: [[0, -6]], ring: 4 },
+    creatures: { p: 0.1, max: 2, y: [8, 75], count: 8, stories: 0.15 },
+    landmark: { every: 30, ring: 4, homeH: 130, friendH: 95, home: [0, 0, 1] },
+    startDist: 150,
   },
 };
 

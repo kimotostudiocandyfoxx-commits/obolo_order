@@ -223,7 +223,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
           <svg width="34" height="34" viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
             <path d="M0 -13 L8 9 L0 4 L-8 9 Z" fill="#3b2a12" opacity="0.8" />
           </svg>
-          <span className="rounded-full bg-[#fff8e6cc] px-2 text-[11px] text-[#3b2a12]" style={BF}>大きな木 {Math.round(hud.comp.dist)}</span>
+          <span className="rounded-full bg-[#fff8e6cc] px-2 text-[11px] text-[#3b2a12]" style={BF}>マイツリー {Math.round(hud.comp.dist)}</span>
         </div>
       ) : null}
       {toast ? <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-base text-[#3b2a12]" style={BF}>{toast}</div> : null}
