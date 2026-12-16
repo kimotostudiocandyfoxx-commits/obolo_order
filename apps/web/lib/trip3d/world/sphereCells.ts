@@ -46,6 +46,8 @@ export type SphereCfg = {
   creatures: { p: number; max: number; y: [number, number]; count: number; stories: number };
   /** the home object ("My Tree") at `home` (a unit vector), friends' landmark trees in 1 of `every` cells (by hash, never touching) */
   landmark: { every: number; ring: number; homeH: number; friendH: number; home: V3 };
+  /** painted leaf cards hung round every tree's crown (they hide the model's smooth crown silhouette): card indices and how many per tree */
+  leaves?: { cards: number[]; per: number };
   /** how far from home the player starts (arc), looking at it */
   startDist: number;
 };
@@ -210,6 +212,19 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
     for (let k = 0; k < n; k++) creatures.push(makeCreature(cfg, idx, k, inCell(), cr.y[0] + r() * (cr.y[1] - cr.y[0]), r, miniCount, storyCount, selfMini, cr.stories));
   }
   void cellSize;
+  // leaf cards round every crown: painted clusters at crown height, billboarded by the renderer
+  if (cfg.leaves) {
+    const lr = cellRng(cfg.seed + 3, idx, 91);
+    for (const t of decor.slice()) {
+      if (t.model == null || !t.crown) continue;
+      for (let k = 0; k < cfg.leaves.per; k++) {
+        const az = lr() * Math.PI * 2;
+        const rad = t.crown.r * (0.3 + lr() * 0.7);
+        const y = t.crown.y0 + (t.crown.y1 - t.crown.y0) * (0.1 + lr() * 0.8);
+        decor.push({ card: cfg.leaves.cards[k % cfg.leaves.cards.length], tint: lr(), dir: offsetDir(t.dir, az, rad, R), y, scale: (t.scale / 62) * (0.7 + lr() * 0.6), phase: lr() * 6.28, flip: lr() < 0.5, landmark: t.landmark });
+      }
+    }
+  }
   return { idx, center, decor, creatures, landmark };
 }
 

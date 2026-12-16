@@ -405,6 +405,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       if (d.model != null) mcap[d.model] += n;
       else out[d.card] += n;
     }
+    if (w.leaves) for (const c of w.leaves.cards) out[c] += 420;
     return { cards: out.map((n) => n + 16), models: mcap.map((n) => n + 14) };
   }, [skin]); // eslint-disable-line react-hooks/exhaustive-deps
   const wFrame = art.frame ? tex[art.frame] : undefined;
@@ -456,6 +457,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const near = useMemo(() => [] as Creature[], []);
   const cpos = useMemo(() => ({ x: 0, y: 0, z: 0, vx: 0, vz: 0 }), []);
   const lines = useRef<THREE.InstancedMesh>(null);
+  // My Tree's works: framed pictures hung round the home tree (it grows and is decorated with the member's works; tap = open the profile)
+  const MYW = Math.min(8, works.length);
+  const myG = useRef<(THREE.Group | null)[]>([]);
+  const myArt = useRef<(THREE.Mesh | null)[]>([]);
   const chart = useRef({ tx: 0, tz: 0, th: 0 });
   const dashK = useRef(0);
 
@@ -640,6 +645,31 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     });
 
     (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
+
+    // My Tree's works: framed pictures bobbing round the home trunk (billboards), visible when you are near enough to read them
+    {
+      const home = W.home();
+      const HL = toLocal(st.frame, home.dir, R2, tmp.tl2);
+      for (let i = 0; i < MYW; i++) {
+        const g = myG.current[i];
+        if (!g) continue;
+        const a = (i / MYW) * Math.PI * 2 + 0.4 + t * 0.03;
+        const rad = 30 + (i % 3) * 8;
+        const px2 = HL.x + Math.cos(a) * rad;
+        const pz2 = HL.z + Math.sin(a) * rad;
+        const dist2 = Math.hypot(px2 - cx, pz2 - cz);
+        g.visible = dist2 < FAR && dist2 > 8;
+        if (!g.visible) continue;
+        g.position.set(px2, 20 + (i % 4) * 12 + Math.sin(t * 0.6 + i) * 0.8, pz2);
+        g.rotation.y = Math.atan2(cx - px2, cz - pz2);
+        const sc = 3.6 + Math.min(2.5, Math.max(0, dist2 - 40) / 50);
+        g.scale.setScalar(sc);
+        const am = myArt.current[i];
+        const url = works[i % works.length];
+        const mat = am?.material as THREE.MeshBasicMaterial | undefined;
+        if (mat && tex[url] && mat.map !== tex[url]) (mat.map = tex[url]!), (mat.needsUpdate = true);
+      }
+    }
 
     // the world-trees seen from afar (My Tree and friends' trees): a hazy silhouette of each landmark beyond the fog; the planet's own horizon hides them when too far
     if (farTree.current) {
@@ -1029,6 +1059,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
             <planeGeometry args={[1.5, 0.5]} />
             <meshBasicMaterial map={tags[i]} transparent depthWrite={false} fog={false} onBeforeCompile={bendPatch} />
           </mesh>
+        </group>
+      ))}
+      {Array.from({ length: MYW }, (_, i) => (
+        <group key={`my${i}`} ref={(g) => void (myG.current[i] = g)} visible={false}>
+          <mesh renderOrder={3}><planeGeometry args={[1.5, 1.5]} /><meshBasicMaterial map={wFrame} transparent alphaTest={0.04} side={THREE.DoubleSide} visible={!!wFrame} onBeforeCompile={bendPatch} /></mesh>
+          <mesh ref={(m) => void (myArt.current[i] = m)} position={[0, 0, 0.01]} renderOrder={3}><planeGeometry args={[1.04, 1.04]} /><meshBasicMaterial transparent alphaTest={0.04} side={THREE.DoubleSide} onBeforeCompile={bendPatch} /></mesh>
         </group>
       ))}
       <group ref={absorbG} visible={false}>

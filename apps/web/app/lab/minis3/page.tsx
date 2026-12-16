@@ -5,7 +5,7 @@
  * minis, made once per planet visited) moves as a whole picture; a tap brings the camera in, ink swirls round it and it
  * becomes the member's 4.3-head figure (lib/rig, member-43), which moves freely; 〔もどる〕 or a tap outside reverses it.
  *   /lab/minis3?p=jupiter|mars|saturn   the planet (its home painting and its sample minis)
- *   ?n=10|20|30                         how many minis (fps into window.__m3)
+ *   ?n=10|20|30                         how many minis (fps into window.__m3b)
  */
 import { useEffect, useRef, useState } from 'react';
 import { loadBrushAtlas } from '@/lib/brush/atlas';
@@ -35,7 +35,7 @@ const BASE = '/rig/member-43';
 
 declare global {
   interface Window {
-    __m3?: { ready: boolean; fps: number; draws: number; n: number; mode: string };
+    __m3b?: { ready: boolean; fps: number; draws: number; n: number; mode: string };
     __m3cmd?: (c: { tap?: number; back?: boolean; say?: boolean; wave?: boolean; turn?: boolean }) => void;
   }
 }
@@ -298,7 +298,7 @@ function Lab({ q }: { q: URLSearchParams }) {
             frames = 0;
             fpsT = S.t;
             setFps(f);
-            window.__m3 = { ready: true, fps: f, draws: crowdR.draws, n, mode: S.mode };
+            window.__m3b = { ready: true, fps: f, draws: crowdR.draws, n, mode: S.mode };
           }
           raf = requestAnimationFrame(loop);
         };
