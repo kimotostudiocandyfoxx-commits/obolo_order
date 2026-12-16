@@ -1,0 +1,148 @@
+{
+ "capYen": 130,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "mercury-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp",
+    "design/style-ac/planetmini/b20/out/tuft-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mercury form: Bati has become a plump soft translucent-looking rose-pink jelly-slime jellyfish: a round dome body (painted glassy, milky pink with soft highlights) with a soft scalloped rim and six short soft rounded tentacles underneath, the split two-leaf tuft on top, a shallow dip on top where a rider sits. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "mercury-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mercury-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Mercury form: Bati has become a plump soft translucent-looking rose-pink jelly-slime jellyfish: a round dome body (painted glassy, milky pink with soft highlights) with a soft scalloped rim and six short soft rounded tentacles underneath, the split two-leaf tuft on top, a shallow dip on top where a rider sits. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "mercury-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mercury-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Mercury form: Bati has become a plump soft translucent-looking rose-pink jelly-slime jellyfish: a round dome body (painted glassy, milky pink with soft highlights) with a soft scalloped rim and six short soft rounded tentacles underneath, the split two-leaf tuft on top, a shallow dip on top where a rider sits. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "venus-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp",
+    "design/style-ac/planetmini/b20/out/tuft-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Venus form: Bati has become a big plump fluffy cloud creature: soft round rose-pink-tinted white cloud puffs forming one wide body (about twice as wide as tall), the split two-leaf tuft on top, a soft dip on top where a rider sits. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "venus-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@venus-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Venus form: Bati has become a big plump fluffy cloud creature: soft round rose-pink-tinted white cloud puffs forming one wide body (about twice as wide as tall), the split two-leaf tuft on top, a soft dip on top where a rider sits. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "venus-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@venus-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Venus form: Bati has become a big plump fluffy cloud creature: soft round rose-pink-tinted white cloud puffs forming one wide body (about twice as wide as tall), the split two-leaf tuft on top, a soft dip on top where a rider sits. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  }
+ ],
+ "views": [
+  {
+   "id": "mercury",
+   "front": "@mercury-front",
+   "left": "@mercury-left",
+   "back": "@mercury-back"
+  },
+  {
+   "id": "venus",
+   "front": "@venus-front",
+   "left": "@venus-left",
+   "back": "@venus-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mercury-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b23/out/views-mercury/front.jpg",
+    "design/style-ac/planetmini/b23/out/views-mercury/left.jpg",
+    "design/style-ac/planetmini/b23/out/views-mercury/back.jpg",
+    "design/style-ac/planetmini/b23/out/views-mercury/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  },
+  {
+   "id": "venus-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b23/out/views-venus/front.jpg",
+    "design/style-ac/planetmini/b23/out/views-venus/left.jpg",
+    "design/style-ac/planetmini/b23/out/views-venus/back.jpg",
+    "design/style-ac/planetmini/b23/out/views-venus/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}

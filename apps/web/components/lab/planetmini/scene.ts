@@ -11,7 +11,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
-import { FAVS, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, uchiwaTexture, type Expr } from './partner';
+import { FAVS, PALETTE_UNIFORM, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, uchiwaTexture, type Expr } from './partner';
 
 export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venus' | 'neptune' | 'saturn' | 'none';
 export type BallEars = 'match' | 'cat' | 'none';
@@ -339,7 +339,7 @@ type Built = {
   ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color; hands: THREE.Group[];
 };
 
-export type Api = { headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
+export type Api = { play: () => void; headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
 
 export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> = {}): Api {
   const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init };
@@ -1130,11 +1130,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   /** start the ink-swirl morph (when the partner changes form) */
   function startMorph() {
     const b = B!; const g = new THREE.Group();
-    const tex = brushTex('#9b2d25', '#f0dcc0', '#5e1a15', 128, 77);
-    for (let i = 0; i < 9; i++) {
-      const pts: THREE.Vector3[] = []; const a0 = (i / 9) * Math.PI * 2;
-      for (let k = 0; k <= 16; k++) { const u = k / 16, a = a0 + u * 2.4, r = 0.25 + 0.2 * u; pts.push(new THREE.Vector3(Math.cos(a) * r, (u - 0.5) * 0.6, Math.sin(a) * r)); }
-      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.012 + 0.008 * (i % 3), 5), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, color: i % 2 ? 0xffffff : 0xf3d9c0 }));
+    const tex = brushTex('#ffffff', '#ffffff', '#cccccc', 128, 77);
+    // thick painted ink ribbons in the member's palette (shadow / body / light), swirling up around the new form
+    const pal = PALETTE_UNIFORM.value;
+    for (let i = 0; i < 14; i++) {
+      const pts: THREE.Vector3[] = []; const a0 = (i / 14) * Math.PI * 2;
+      for (let k = 0; k <= 20; k++) { const u = k / 20, a = a0 + u * 3.2, r = 0.32 + 0.22 * Math.sin(u * Math.PI); pts.push(new THREE.Vector3(Math.cos(a) * r, (u - 0.5) * 0.8, Math.sin(a) * r)); }
+      const col = pal[i % 3].clone().convertLinearToSRGB();
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.022 + 0.014 * (i % 3), 6), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, color: col }));
       g.add(m);
     }
     g.userData.prop = 1; b.root.add(g); morph = { t: 0, ribbons: g };
@@ -1368,8 +1371,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       await ready;
       await apply(prev);
       // settle springs for still shots
-      if (frozen && B?.propTick) for (let i = 0; i < 60; i++) { pose(S.clip, t); B.root.updateMatrixWorld(true); B.propTick(t, 1 / 60); }
+      if (frozen && B?.propTick && morph.t < 0) for (let i = 0; i < 60; i++) { pose(S.clip, t); B.root.updateMatrixWorld(true); B.propTick(t, 1 / 60); }
     },
+    play() { frozen = false; },
     /** the current head alone, front, orthographic, at rest (bones zeroed), 800 px: for the exact eye measure (size gate) */
     headShot() {
       const b = B!; const hd = b.head!;

@@ -26,7 +26,7 @@ await page.goto(`http://localhost:${port}/?s=${encodeURIComponent(JSON.stringify
 await page.waitForFunction('window.__ready || window.__err', null, { timeout: 90000 });
 const err = await page.evaluate('window.__err'); if (err) { console.log('ERR', err); process.exit(1); }
 const imgs = [];
-for (const sh of cfg.shots) { await page.evaluate((s) => window.pm.set(s), sh.s); imgs.push(Buffer.from((await page.evaluate(() => window.pm.shot())).split(',')[1], 'base64')); }
+for (const sh of cfg.shots) { if (sh.s) await page.evaluate((s) => window.pm.set(s), sh.s); if (sh.play) await page.evaluate(() => window.pm.play()); if (sh.wait) await page.waitForTimeout(sh.wait); imgs.push(Buffer.from((await page.evaluate(() => window.pm.shot())).split(',')[1], 'base64')); }
 console.log(JSON.stringify(await page.evaluate(() => window.pm.info())));
 for (const id of cfg.heads ?? []) { await page.evaluate((s) => window.pm.set(s), { member: id, planet: 'none', clip: 'idle', t: 0 }); const h = await page.evaluate(() => window.pm.headShot()); const f = `/tmp/claude-0/-home-user-obolo-order/794a7819-a302-59ed-8e14-86bdf35a73e4/scratchpad/pm/head-${id}.png`; (await import('node:fs')).writeFileSync(f, Buffer.from(h.data.split(',')[1], 'base64')); console.log(`HEAD ${id} ` + JSON.stringify({ png: f, x0: h.x0, y1: h.y1, upp: h.upp })); }
 for (const bn of cfg.bench ?? []) { await page.evaluate((s) => window.pm.set(s), bn.s); await page.evaluate(() => window.pm.bench(10)); const ms = await page.evaluate((f) => window.pm.bench(f), bn.frames ?? 40); const inf = await page.evaluate(() => window.pm.info()); console.log('BENCH', bn.label, JSON.stringify({ ms: +ms.toFixed(1), calls: inf.calls, tris: inf.tris })); }
