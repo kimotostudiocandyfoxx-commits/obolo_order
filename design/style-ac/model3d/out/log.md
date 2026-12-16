@@ -37,3 +37,6 @@
 - 2026-12-16T08:14 image ta-lamp: ok 2048x2048, $0.096 (¥15), 111 s
 - 2026-12-16T08:15 3D jtree-B-tripo [tripo:v3.1@0]: ok, files main, $0.300 (¥47), 91 s
 - 2026-12-16T08:15 run total: $0.396 (about ¥61)
+- 2026-12-16T08:27 image ta-island: failed (no picture came back)
+- 2026-12-16T08:28 3D lamp-B-tripo [tripo:v3.1@0]: ok, files main, $0.300 (¥47), 88 s
+- 2026-12-16T08:28 run total: $0.300 (about ¥47)
