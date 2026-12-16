@@ -51,3 +51,9 @@ The heart-shaped plain (Tombaugh Regio) is far below in all three. A Gemini crit
 - It keeps the 3D system: the shared body, the member head and the size gate are unchanged. The creatures replace props at the same sockets, and every form shares one face decal and one squash rig.
 - C is the cheap fallback (keep the objects that already work: Jupiter wings, Mars UFO). D is the lightest but loses the "fused" feeling the user liked.
 - Next step: dispatch r17 after R103 (about 70 yen), show the sheets, then build the B forms two planets per batch with Tripo: Mars + Neptune, then Uranus + Pluto, then Jupiter. About 58 yen each.
+
+## Concept results (r17, 70 yen): `design/style-ac/planetmini/r17/overview.jpg`, `r17/patterns-C-D.jpg`
+- Gemini critic: the same partner is recognisable across the forms 7.5/10. Strongest forms: Mercury jelly 9, Saturn kororin 9, Jupiter moth mount 8.5, Venus cloud 8.5, Neptune clam 8. Weaker: Mars UFO 7.5 (toy-like), Uranus balloon 6.5 (reads as a prop, skews young), Pluto book-owl 7 (stiff).
+- Pluto: the critic picks the ink-blot bird (8.5, best "far, cold, quiet, mysterious"), but its blue breaks the partner's colour. Fix: keep the member's swirl in the body and let only the wing tips dissolve into night ink. Runner-up: the story-bird of pages (8).
+- B (carries the member) beats D (flies beside): fusion poses make the bond, while D reads as a floating pet and doubles the wings.
+- Resemblance: no direct copies. The round star-ball silhouette echoes Luma (Super Mario Galaxy), and the ink form echoes Cosmog; keep the swirl pattern, the ω mouth and the nub feet as our own marks.
