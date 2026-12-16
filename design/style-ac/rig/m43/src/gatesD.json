@@ -1,0 +1,434 @@
+{
+ "p1": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.005,
+   "info": {
+    "rim": 9,
+    "haze": 105
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.001,
+   "info": {
+    "rim": 0,
+    "haze": 47
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": -0.005,
+   "ears": 0.029
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.005
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.428,
+   "eyeMax": 0.074,
+   "bad": {}
+  }
+ },
+ "p2": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.029,
+   "info": {
+    "rim": 0,
+    "haze": 226
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.01,
+   "info": {
+    "rim": 0,
+    "haze": 112
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": 0.019,
+   "ears": 0.027
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.051
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.383,
+   "eyeMax": 0.08,
+   "bad": {}
+  }
+ },
+ "p3": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.003,
+   "info": {
+    "rim": 0,
+    "haze": 459
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.014,
+   "info": {
+    "rim": 0,
+    "haze": 113
+   }
+  },
+  "member-43d:front": {
+   "ok": false,
+   "holes": 0,
+   "neck": 0,
+   "size": -0.003,
+   "ears": 0.856
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": false,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.994
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.492,
+   "eyeMax": 0.103,
+   "bad": {}
+  }
+ },
+ "p4": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.032,
+   "info": {
+    "rim": 0,
+    "haze": 235
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.007,
+   "info": {
+    "rim": 0,
+    "haze": 178
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": -0.002,
+   "ears": 0.032
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.008
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.378,
+   "eyeMax": 0.097,
+   "bad": {}
+  }
+ },
+ "p5": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.04,
+   "info": {
+    "rim": 47,
+    "haze": 86
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.019,
+   "info": {
+    "rim": 0,
+    "haze": 147
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": 0.004,
+   "ears": 0.035
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.006
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.418,
+   "eyeMax": 0.08,
+   "bad": {}
+  }
+ },
+ "p6": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.045,
+   "info": {
+    "rim": 0,
+    "haze": 432
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.032,
+   "info": {
+    "rim": 0,
+    "haze": 671
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": -0.003,
+   "ears": 0.021
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.021
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.443,
+   "eyeMax": 0.11,
+   "bad": {}
+  }
+ },
+ "p7": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.027,
+   "info": {
+    "rim": 0,
+    "haze": 494
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.023,
+   "info": {
+    "rim": 0,
+    "haze": 126
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": 0.001,
+   "ears": 0.009
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.002
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.46,
+   "eyeMax": 0.099,
+   "bad": {}
+  }
+ },
+ "p8": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.038,
+   "info": {
+    "rim": 0,
+    "haze": 384
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.032,
+   "info": {
+    "rim": 0,
+    "haze": 127
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 12,
+   "neck": 0,
+   "size": -0.004,
+   "ears": 0.067
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.002
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.463,
+   "eyeMax": 0.083,
+   "bad": {}
+  }
+ }
+}

@@ -216,8 +216,20 @@ export class RigRenderer {
       // `only`: just these views now (a chat loads the standing view first and each pose when it is first struck);
       // calling again adds more — a view already loaded is kept
       if (only && (!only.includes(v0.id) || this.views.has(v0.id))) continue;
-      // a member's own face: its eyes and mouth where that face has them (landmarks found once)
-      const view: RigView = v0.face && faceAt?.[v0.id] ? { ...v0, face: { ...v0.face, ...faceAt[v0.id] } } : v0;
+      // a member's own face: its eyes and mouth where that face has them (landmarks found once).
+      // Method D (2026-12-16): the member's head is one painting placed in the hood, so their face part has its own
+      // box (`box`, bigger than the shared face window); a view with no shared face (member-43d hood down) takes the
+      // member's fitted face whole, carried by the part `part` (the one-painting head 'head1')
+      const fa = faceAt?.[v0.id] as (Partial<RigFace> & { box?: { x: number; y: number; w: number; h: number }; part?: string }) | undefined;
+      const own = !!fa && (!!v0.face || (!!fa.eyes && !!fa.mouth && !!fa.bone && !!fa.eyeW));
+      const carrier = fa?.part ?? 'face';
+      const view: RigView = own
+        ? {
+            ...v0,
+            face: { ...(v0.face ?? {}), ...fa } as RigFace,
+            parts: v0.parts.map((p) => (p.id === carrier ? { ...p, face: true, ...(fa?.box && face?.some((f) => f.view === v0.id && f.part === p.id) ? fa.box : {}) } : p)),
+          }
+        : v0;
       const parts: GPart[] = [];
       for (const p of [...view.parts].sort((a, b) => a.z - b.z)) {
         const swap = face?.find((f) => f.view === view.id && f.part === p.id);

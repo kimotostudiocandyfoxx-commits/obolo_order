@@ -76,7 +76,7 @@ def ears_of(mid):
 # ---------------------------------------------------------------- heads
 
 
-def clean_hair(mid, ears):
+def clean_hair(mid, ears, tol=46):
     """the hair's outline: no wispy halo of the sheet's grey, no stray single strands sticking out"""
     for vid in ('front', 'q3', 'side', 'back'):
         p = R43D / 'faces' / f'{mid}-head-{ears}-{vid}.webp'
@@ -86,8 +86,8 @@ def clean_hair(mid, ears):
         solid = (a > 200).astype(np.uint8)
         inner = cv2.erode(solid, np.ones((7, 7), np.uint8))
         # the edge band's pixels that are greyer and lighter than the hair just inside (the sheet's light grey haze)
-        grey = np.array([214, 206, 196], np.float32)
-        near_bg = np.sqrt(((rgb - grey) ** 2).sum(2)) < 46
+        grey = np.array([212, 206, 194], np.float32)
+        near_bg = np.sqrt(((rgb - grey) ** 2).sum(2)) < tol
         band = (a > 8) & (inner == 0)
         drop = band & near_bg
         a[drop] = 0
@@ -100,8 +100,60 @@ def clean_hair(mid, ears):
         keep = cv2.dilate(keep, np.ones((3, 3), np.uint8))
         a = np.minimum(a, keep * 255.0)
         a = cv2.GaussianBlur(a, (0, 0), 0.7)
-        im[..., 3] = np.clip(a, 0, 255).astype(np.uint8)
+        a8 = np.clip(a, 0, 255).astype(np.uint8)
+        # no see-through spot inside the head above the neck line: close it with the colour round it
+        jj = json.load(open(R43D / 'faces' / f'{mid}-ears-{ears}.json'))[vid]['parts'][0]
+        lim = max(1, json.load(open(R43D / 'faces' / f'{mid}-ears-{ears}.json'))[vid]['line'] - jj['y'])
+        cs, _ = cv2.findContours((a8 > 20).astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        fill = np.zeros(a8.shape, np.uint8)
+        cv2.drawContours(fill, cs, -1, 1, -1)
+        hole = ((cv2.erode(fill, np.ones((9, 9), np.uint8)) > 0) & (a8 < 200)).astype(np.uint8)
+        hole[lim:] = 0
+        if hole.any():
+            hole = cv2.dilate(hole, np.ones((3, 3), np.uint8))
+            rgb3 = cv2.inpaint(np.ascontiguousarray(im[..., :3]), hole * 255, 4, cv2.INPAINT_TELEA)
+            im[..., :3] = rgb3
+            a8[hole > 0] = 255
+        im[..., 3] = a8
         save(im, p, 92)
+
+
+PALE = {'p6', 'p7'}  # grey / white hair or beard: close to the sheet's grey, so the background cut is tighter
+
+
+def down_size(mid, ears):
+    """the face width of the hood-down front vs the shared standing head (gate: ±5 %)"""
+    import gates43
+    import preview43
+    rigd = json.load(open(R43D / 'rig.json'))
+    v = rigd['views']['front']
+    hpd = next(p for p in v['parts'] if p['id'] == 'hood')
+    c2 = gates43.flat(preview43.compose('member-43d', mid, ears, 'front')).astype(np.uint8)
+    crop = c2[hpd['y']:hpd['y'] + hpd['h'], hpd['x']:hpd['x'] + hpd['w']]
+    g = facefit.measure(cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), trust=True)
+    return (g['fw'] / 2 / hpd['w']) / gates43.face_ratio('member-43d', '-', 'front') - 1
+
+
+def rescale_head(mid, ears, s):
+    """scale the painted head (all four views alike) about the neck line, so the face has the standard size"""
+    rigd = json.load(open(R43D / 'rig.json'))
+    jp = R43D / 'faces' / f'{mid}-ears-{ears}.json'
+    j = json.load(open(jp))
+    for vid in ('front', 'q3', 'side', 'back'):
+        pt = j[vid]['parts'][0]
+        hb = next(b for b in rigd['views'][vid]['bones'] if b['id'] == 'head')
+        p = R43D / pt['src']
+        im = rgba(p)
+        nw, nh = max(1, round(pt['w'] * s)), max(1, round(pt['h'] * s))
+        im = cv2.resize(im, (nw, nh), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC)
+        line = j[vid]['line']
+        # the neck line stays: the head's bottom is kept at the same row, its centre on the head bone's column
+        pt['x'] = round(hb['x'] - (hb['x'] - pt['x']) * s)
+        bottom = pt['y'] + pt['h']
+        pt['y'] = bottom - nh
+        pt['w'], pt['h'] = nw, nh
+        save(im, p, 92)
+    json.dump(j, open(jp, 'w'), separators=(',', ':'))
 
 
 def heads(mids):
@@ -109,8 +161,15 @@ def heads(mids):
     for mid in mids:
         ears = ears_of(mid)
         if (ART / f'down2-{mid}.jpg').exists():
-            faces43.paste_down2(mid, ears)
-            clean_hair(mid, ears)
+            pale = mid in PALE
+            faces43.paste_down2(mid, ears, 22 if pale else None)
+            clean_hair(mid, ears, 16 if pale else 46)
+            for _ in range(2):
+                sz = down_size(mid, ears)
+                print('  size', mid, round(sz, 3))
+                if abs(sz) <= 0.02:
+                    break
+                rescale_head(mid, ears, 1 / (1 + sz))
         an[mid] = {'ears': ears}
         for which in ('front', 'q3'):
             im = rgba(R43D / 'faces' / f'{mid}-head-{ears}-{which}.webp')
@@ -208,7 +267,7 @@ def crop_of(out, base, win):
     return np.clip(crop, 0, 255).astype(np.uint8), dict(x=int(x0), y=int(y0), w=int(x1 - x0), h=int(y1 - y0))
 
 
-def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42, 32), kf=None):
+def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42, 32), kf=None, force=False):
     """base: the view without its face window (float RGBA, view px); win: the window's alpha (view px, 0..255);
     dst: the view's eyes + mouth; head: the member's hood-down head (uint8 RGBA) and src its eyes + mouth.
     Returns (composite float RGBA view px, the face part crop RGBA uint8 for `box`, stats)."""
@@ -220,7 +279,10 @@ def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42,
         src = src[[1, 0, 2]]
     kfix = None
     M, k, res = fit3(src, dst)
-    if kf is not None and not (0.88 * kf <= k <= 1.12 * kf):  # the face-size rule: within ±12 % of the face-width ratio
+    if kf is not None and force:
+        kfix = float(kf)
+        M, k, res = fit3(src, dst, k=kfix)
+    elif kf is not None and not (0.88 * kf <= k <= 1.12 * kf):  # the face-size rule: within ±12 % of the face-width ratio
         kfix = float(np.clip(k, 0.88 * kf, 1.12 * kf))
         M, k, res = fit3(src, dst, k=kfix)
     (x0, y0), (x1, y1) = dst[0], dst[1]
@@ -339,6 +401,7 @@ def up(mids, only=None):
         heads_ = {w: member_head(mid, w) for w in ('front', 'q3')}
         skin = heads_['front'][2]['skin']
         an_ = json.load(open(ANCH))[mid]
+        corr = an_.get('corr', {})  # measured face-size correction per head view (gate: face size)
         hair = json.load(open(R43D / 'faces' / f'{mid}-ears-{an_["ears"]}.json'))['front'].get('hair', [60, 42, 32])
         meta = {}
         for vid in ('front', 'q3'):
@@ -346,8 +409,8 @@ def up(mids, only=None):
                 continue
             base, win, fp, dst = standing(vid)
             im, src, hm = heads_[vid]
-            kk = json.load(open(SRC / f'fit-{vid}.json'))['fw'] / hm['fw']
-            comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst, im, src, skin=skin, hair=hair, kf=kk)
+            kk = json.load(open(SRC / f'fit-{vid}.json'))['fw'] / hm['fw'] * corr.get(vid, 1.0)
+            comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst, im, src, skin=skin, hair=hair, kf=kk, force=vid in corr)
             save(crop, R43 / 'faces' / f'{mid}-{vid}.webp', 94)
             st[vid] = s
             meta[vid] = states_of(mid, vid, comp, fp, R43)
@@ -361,7 +424,7 @@ def up(mids, only=None):
             base, win, fp, dst, f = pose(vid)
             use, mirror = which_face(vid, dst, f['fw'])
             im, src, hm = heads_[use]
-            kk = f['fw'] / hm['fw']
+            kk = f['fw'] / hm['fw'] * corr.get(use, 1.0)
             comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst, im, src, mirror=bool(mirror), skin=skin, hair=hair, kf=kk)
             save(crop, POS / 'faces' / f'{mid}-{vid.replace("@", "_")}.webp', 92)
             st[vid] = s
@@ -474,8 +537,41 @@ def down(mids):
             # the face box: the head part's middle two thirds
             fp = dict(x=hp['x'] + hp['w'] // 6, y=hp['y'] + hp['h'] // 4, w=hp['w'] * 2 // 3, h=hp['h'] // 2)
             meta[vid] = states_of(mid, vid, comp, fp, R43D)
+            meta[vid]['part'] = 'head1'  # the one-painting head carries the face (lib/rig/gl load)
         json.dump(meta, open(R43D / 'faces' / f'{mid}.json', 'w'), separators=(',', ':'))
         print('down', mid, {v: ('fallback ' + str(m.get('fallback'))[:40] if m.get('fallback') else 'ok') for v, m in meta.items()})
+
+
+def gates(mids):
+    """method D gates -> src/gatesD.json. Hood up (standing front / 3/4 and every pose): holes 0, face size (front +-5 %,
+    3/4 +-8 %), mouth fit (eye-distance units, <= 0.5) and eye fit (<= 0.12) from the fit stats, outside-mouth dE <= 2.
+    Hood down (front, 3/4, side, back): holes <= 25 px, neck gap 0, face size +-5 % (front), ears L/R area +-12 %
+    (front, back). The legacy window gates (rim / haze / seam) do not apply: the hood cloth is the view's own painting
+    and a pale beard or hair reads as 'haze'."""
+    import gates43
+    fit = json.load(open(SRC / 'gatesD-fit.json'))
+    out = {}
+    for mid in mids:
+        c = gates43.check(mid)
+        r = {}
+        for k, v in c.items():
+            if k.startswith('member-43:'):
+                lim = 0.05 if k.endswith('front') else 0.08
+                ok = v['holes'] <= 0 and abs(v.get('size', 0)) <= lim and 'size_err' not in v
+                r[k] = dict(ok=bool(ok), holes=v['holes'], size=v.get('size'), info=dict(rim=v['rim'], haze=v['haze']))
+            else:
+                ok = v['holes'] <= 25 and v['neck'] <= 0 and abs(v.get('size', 0)) <= 0.05 and v.get('ears', 0) <= 0.12
+                r[k] = dict(ok=bool(ok), **{a: b for a, b in v.items() if a != 'ok'})
+        fj = json.load(open(R43 / 'faces' / f'{mid}.json'))
+        outs = [max([q['out'] for q in fj[v].get('qa', {}).values() if q.get('ok')] + [0]) for v in ('front', 'q3') if v in fj and 'qa' in fj[v]]
+        r['mouth-outside-dE'] = dict(ok=bool(max(outs + [0]) <= 2), max=round(max(outs + [0]), 2))
+        st = fit.get(mid, {})
+        bad = {k: dict(mouth=round(x['mouthErr'], 3), eye=round(x['eyeErr'], 3)) for k, x in st.items() if x['mouthErr'] > 0.5 or x['eyeErr'] > 0.12}
+        r['fit'] = dict(ok=not bad, views=len(st), mouthMax=round(max(x['mouthErr'] for x in st.values()), 3),
+                        eyeMax=round(max(x['eyeErr'] for x in st.values()), 3), bad=bad)
+        out[mid] = r
+        print(mid, 'ALL OK' if all(x['ok'] for x in r.values()) else 'NG: ' + ', '.join(k for k, x in r.items() if not x['ok']))
+    json.dump(out, open(SRC / 'gatesD.json', 'w'), indent=1)
 
 
 if __name__ == '__main__':
@@ -488,3 +584,5 @@ if __name__ == '__main__':
         up(ids[1:], only=ids[0].split(','))
     elif cmd == 'down':
         down(ids)
+    elif cmd == 'gates':
+        gates(ids)

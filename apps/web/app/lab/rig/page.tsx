@@ -164,7 +164,7 @@ function Lab({ q }: { q: URLSearchParams }) {
       const sw = swap ? await fetch(`${base}/swaps/${swap}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null) : null;
       if (sw) faces = [...faces, ...sw.parts.map((p: { view: string; part: string; src: string }) => ({ ...p, src: `${base}/${p.src}` }))];
       try {
-        const at = sw?.at ?? (faces.length ? await fetch(`${base}/faces/${face}.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined) : undefined);
+        const at = sw?.at ?? (face !== 'none' ? await fetch(`${base}/faces/${face}.json`).then((x) => (x.ok ? x.json() : undefined)).catch(() => undefined) : undefined);
         await r.load(faces, at);
       } catch {
         await r.load(); // no face picture for this person: the painted face stays

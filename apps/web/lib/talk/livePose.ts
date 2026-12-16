@@ -181,11 +181,14 @@ export function liveAccentAt(a: LiveAccent | undefined, t: number): { lift: numb
 export const LIVE_SAMPLE_KEY = 'obolo.liveRigSample';
 const SAMPLE_FACES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'] as const;
 const SAMPLE_ROBES = ['red', 'teal', 'cobalt', 'violet', 'green', 'pink', 'gold'] as const;
-const SAMPLE_EARS = ['fox', 'cat', 'rabbit', 'bear', 'hamster'] as const;
+/** face method D (2026-12-16): each sample member's head is painted once with one ear kind — hood up the same kind sits
+ * on the hood, so the sample keeps the ears its painted head has */
+export const SAMPLE_EARS: Record<(typeof SAMPLE_FACES)[number], string> = { p1: 'fox', p2: 'bear', p3: 'rabbit', p4: 'bear', p5: 'cat', p6: 'hamster', p7: 'fox', p8: 'cat' };
 /** a stable synthetic rig for an id (the same person always gets the same sample) */
 export function sampleRigOf(id: string): { face: string; robe: string; ears: string } {
   const n = Math.floor(seeded(id) * 10007);
-  return { face: SAMPLE_FACES[n % SAMPLE_FACES.length], robe: SAMPLE_ROBES[(n >> 3) % SAMPLE_ROBES.length], ears: SAMPLE_EARS[(n >> 6) % SAMPLE_EARS.length] };
+  const face = SAMPLE_FACES[n % SAMPLE_FACES.length];
+  return { face, robe: SAMPLE_ROBES[(n >> 3) % SAMPLE_ROBES.length], ears: SAMPLE_EARS[face] };
 }
 /**
  * the rigs of the people on a screen, for those in ライブ: their own (look.rig), else — only with the tester switch, and

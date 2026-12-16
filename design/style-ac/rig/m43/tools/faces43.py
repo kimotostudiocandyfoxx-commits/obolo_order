@@ -614,7 +614,13 @@ def paste_down(pid):
     print('down', pid)
 
 
-def paste_down2(pid, ears):
+BG_TOL = 60  # L1 distance to the sheet's grey that counts as background (tight for pale hair)
+
+
+def paste_down2(pid, ears, tol=None):
+    global BG_TOL
+    if tol:
+        BG_TOL = tol
     """round 5 (client 2026-12-14: hood down as ONE coherent painting): art/down2-<id> (the member's whole head — face,
     own hair, the chosen ears, neck — painted together per view) → ONE head part per view
     (member-43d/faces/<id>-head-<ears>-<view>.webp) listed in faces/<id>-ears-<ears>.json with `oneHead`: the app then
@@ -639,7 +645,7 @@ def paste_down2(pid, ears):
         f = img.astype(np.int32)
         hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV).astype(np.int32)
         hue, sat, val = hsv[..., 0], hsv[..., 1], hsv[..., 2]
-        near = (np.abs(f - [214, 206, 196]).sum(2) < 60).astype(np.uint8)
+        near = (np.abs(f - [212, 206, 194]).sum(2) < BG_TOL).astype(np.uint8)
         n, lab = cv2.connectedComponents(near)
         ids = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
         fg = (~np.isin(lab, list(ids))).astype(np.uint8)
@@ -664,7 +670,15 @@ def paste_down2(pid, ears):
         ns, ls = cv2.connectedComponents(skin)
         up_ids = set(np.unique(ls[max(0, line - 40):line])) - {0}
         neck = (np.isin(ls, list(up_ids)) & (np.abs(np.arange(W)[None, :] - (hb['x'] - cx0)) < W * 0.22)).astype(np.uint8)
-        cloth = ((red | cream | blue | metal) & (rows > line) & (neck == 0)).astype(np.uint8)
+        # cream / metal (trim, pearls) only where it lies on the red cloth — a pale beard or hair is never cloth
+        redn = cv2.dilate(red.astype(np.uint8), np.ones((31, 31), np.uint8))
+        pale = (cream | metal).astype(np.uint8)
+        npale, lpale = cv2.connectedComponents(pale)
+        for i in range(1, npale):
+            comp_ = lpale == i
+            if (redn[comp_] > 0).mean() < 0.7:
+                pale[comp_] = 0
+        cloth = ((red | (pale > 0) | blue) & (rows > line) & (neck == 0)).astype(np.uint8)
         cloth = cv2.morphologyEx(cloth, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)) & (1 - neck)
         cloth[:line + 1] = 0
         # the member's hair and skin colours (the top of the head; the face's middle)

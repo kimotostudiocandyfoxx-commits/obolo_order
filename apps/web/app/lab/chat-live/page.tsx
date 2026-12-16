@@ -47,7 +47,7 @@ function Lab() {
   // the painted poses' face windows: the rig on the branch lost them in member-look round 3 (d3936c38) — the round-2 ones
   // (same view sizes) are kept here for the lab until the rig has them again (?pf=0: the rig as it is)
   const pf = q.get('pf') === '0' ? undefined : '/lab/chat-live/pose-faces.json';
-  const rigA: LiveRigSpec = { base: '/rig/member-43', face: q.get('a') ?? 'p2', robe: q.get('robeA') ?? 'teal', ears: q.get('earsA') ?? 'cat', poseFaces: pf };
+  const rigA: LiveRigSpec = { base: '/rig/member-43', face: q.get('a') ?? 'p2', robe: q.get('robeA') ?? 'teal', ears: q.get('earsA') ?? 'bear', poseFaces: pf };
   const rigB: LiveRigSpec = { base: '/rig/member-43', face: q.get('b') ?? 'p1', robe: q.get('robeB') ?? 'red', ears: q.get('earsB') ?? 'fox', poseFaces: pf };
   const people: TalkPerson[] = useMemo(
     () => [
