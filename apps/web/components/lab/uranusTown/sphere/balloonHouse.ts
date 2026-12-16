@@ -206,8 +206,8 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
       }
     };
     disc(wr * 1.35, 0.004, col('#f4ead2'));
-    disc(wr, 0.008, col('#6fb7c6'));
-    disc(wr * 0.5, 0.01, col('#f6e6a8'));
+    disc(wr, 0.008, col('#f6c776'));
+    disc(wr * 0.55, 0.01, col('#ffe9a8'));
     if (spec.hero || k === 0) {
       // flower box
       rod(m, [cx + tx * -wr * 1.2 + nx * 0.02, winY - wr * 1.4, cz + tz * -wr * 1.2 + nz * 0.02], [cx + tx * wr * 1.2 + nx * 0.02, winY - wr * 1.4, cz + tz * wr * 1.2 + nz * 0.02], 0.012, col('#b98055'));

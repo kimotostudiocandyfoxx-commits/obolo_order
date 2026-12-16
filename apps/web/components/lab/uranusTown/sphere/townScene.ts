@@ -31,8 +31,8 @@ export interface SceneInit {
   /** the avatars to use (default: the placeholder walker; the shared 3D mini goes here) */
   avatars?: AvatarProvider;
 }
-export const CAM_BACK = 7.6;
-export const CAM_UP = 3.9;
+export const CAM_BACK = 8.6;
+export const CAM_UP = 5.4;
 const HAZE = '#f2dfc2';
 const CULL = 46;
 
@@ -97,8 +97,12 @@ function planterGeo() {
 /** the stepped round terrace under My Shop (3 low stone steps and a rim of flower-bed stones) */
 function terraceGeo() {
   const parts: THREE.BufferGeometry[] = [];
-  const cols = ['#e3cfae', '#ead9bb', '#f0e2c6'];
-  TERRACE.forEach(([r, top], i) => parts.push(part(new THREE.CylinderGeometry(r, r + 0.1, top, 40), cols[i], 0, top / 2, 0)));
+  const risers = ['#cdb48e', '#d3bb96', '#d9c29c'];
+  const tops = ['#eddcba', '#f1e2c2', '#f5e9cc'];
+  TERRACE.forEach(([r, top], i) => {
+    parts.push(part(new THREE.CylinderGeometry(r, r + 0.12, top, 48), risers[i], 0, top / 2, 0));
+    parts.push(part(new THREE.CylinderGeometry(r - 0.02, r - 0.02, 0.03, 48), tops[i], 0, top + 0.005, 0));
+  });
   // a ring of small blossoms at the foot of the lowest step
   for (let k = 0; k < 28; k++) {
     const a = (k / 28) * Math.PI * 2;
@@ -202,9 +206,9 @@ export class TownScene {
     BEND.center.value.set(0, 0, 0);
     this.scene.background = new THREE.Color(HAZE);
     this.scene.fog = new THREE.Fog(HAZE, 30, 74);
-    const sun = new THREE.DirectionalLight('#fff0d4', Math.PI * 0.72);
+    const sun = new THREE.DirectionalLight('#ffe2b4', Math.PI * 0.78);
     sun.position.set(-0.45, 0.85, 0.35);
-    this.scene.add(sun, new THREE.AmbientLight('#f6e6d6', Math.PI * 0.3));
+    this.scene.add(sun, new THREE.AmbientLight('#f3e1d6', Math.PI * 0.3));
     this.ropes = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#3b2140' }));
     this.ropes.frustumCulled = false;
     this.scene.add(this.avatarRoot);
@@ -457,7 +461,7 @@ export class TownScene {
     const back = (land ? CAM_BACK + 2.4 : CAM_BACK) * k;
     const up = (land ? CAM_UP + 0.5 : CAM_UP) * (0.55 + 0.45 * k);
     this.camera.position.set(0, up, back);
-    this.camera.lookAt(0, land ? 1.5 : 1.7, -5);
+    this.camera.lookAt(0, land ? 1.4 : 1.2, -6);
     // the 3D horizon on the screen: the topmost point of the bent ground along the view line
     this.camera.updateMatrixWorld();
     let top = 1;
