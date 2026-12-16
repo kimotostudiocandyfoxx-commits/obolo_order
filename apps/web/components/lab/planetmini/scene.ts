@@ -12,10 +12,11 @@ import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
 
-export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venus' | 'neptune' | 'none';
+export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venus' | 'neptune' | 'saturn' | 'none';
+export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -286,6 +287,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   ground.rotation.x = -Math.PI / 2; ground.position.y = 0.001; scene.add(ground);
 
   let B: Built | null = null;
+  let lastDt = 1 / 60;
   const heads = new Map<string, { g: THREE.Group; info: Built['headInfo'] }>();
   const info: Record<string, number | string> = {};
 
@@ -446,6 +448,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     B.headSock.children.filter((c) => c.userData.prop).forEach((c) => B!.headSock.remove(c));
     B.fig.children.filter((c) => c.userData.prop).forEach((c) => B!.fig.remove(c));
     B.root.children.filter((c) => c.userData.prop).forEach((c) => B!.root.remove(c));
+    sat = null;
     B.propTick = null;
   }
 
@@ -724,6 +727,105 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     g.position.set(0, 0.43, -0.04); // the hatch rim at the rider's waist (lid and periscope stand above)
   }
 
+
+  // ---------- Saturn: the kororin ball body (the user's design, saturn-user-design.png) with the member's head peeking ----------
+  const satTexP = Promise.all([`${BASE}/saturn-front.webp`, `${BASE}/saturn-back.webp`].map((u) => new THREE.TextureLoader().loadAsync(u).then((t) => { t.colorSpace = THREE.SRGBColorSpace; return t; }).catch(() => null)));
+  const HUE = { value: 0 };
+  let sat: { ball: THREE.Group; r: number } | null = null;
+  async function saturnProp() {
+    const b = B!;
+    const [front, back] = await satTexP;
+    const r = 0.45;
+    // the painted front (face, blush, brooch) and back (swirl only) projected flat onto the two halves: no seams on the face
+    const sg = new THREE.SphereGeometry(r, 48, 32).toNonIndexed();
+    const pos = sg.attributes.position as THREE.BufferAttribute;
+    const uv = new Float32Array(pos.count * 2);
+    const k = 0.5 / r; // the painted ball is cropped to its edge (s9/out/sat-*)
+    sg.clearGroups();
+    let start = 0, side = pos.getZ(0) >= 0;
+    const tris: { f: boolean; i: number }[] = [];
+    for (let t = 0; t < pos.count; t += 3) { const z = (pos.getZ(t) + pos.getZ(t + 1) + pos.getZ(t + 2)) / 3; tris.push({ f: z >= 0, i: t }); }
+    // reorder: front triangles first, then back (two groups, two materials, still one mesh)
+    const P = pos.array as Float32Array, NP = new Float32Array(P.length);
+    let o = 0; const order = [...tris.filter((x) => x.f), ...tris.filter((x) => !x.f)];
+    for (const x of order) { NP.set(P.subarray(x.i * 3, x.i * 3 + 9), o * 3); o += 3; }
+    sg.setAttribute('position', new THREE.BufferAttribute(NP, 3));
+    for (let i = 0; i < o; i++) { const X = NP[i * 3], Y = NP[i * 3 + 1], f = i < tris.filter((x) => x.f).length * 3; uv[i * 2] = 0.5 + (f ? X : -X) * k; uv[i * 2 + 1] = 0.5 + Y * k; }
+    sg.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    sg.computeVertexNormals();
+    const nf = tris.filter((x) => x.f).length * 3;
+    sg.addGroup(0, nf, 0); sg.addGroup(nf, o - nf, 1);
+    void start; void side;
+    const mk = (map: THREE.Texture | null) => {
+      const m = paintMat(map ?? brushTex('#9b2d25', '#e7c79c', '#5e1a15', 256, 51));
+      const old = m.onBeforeCompile;
+      m.onBeforeCompile = (sh, rr) => {
+        old(sh, rr);
+        // per-member colour: rotate the hue of the saturated (red) swirl, cream/blue/black keep (brooch, face)
+        sh.uniforms.uHue = HUE;
+        sh.fragmentShader = 'uniform float uHue;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+          { vec3 c = diffuseColor.rgb; float mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b)); float sat = mx > 0.0 ? (mx - mn) / mx : 0.0;
+            float red = step(c.b * 1.3, c.r) * step(c.g * 1.25, c.r) * smoothstep(0.35, 0.6, sat);
+            float a = uHue; vec3 k3 = vec3(0.57735); float ca = cos(a);
+            vec3 rot = c * ca + cross(k3, c) * sin(a) + k3 * dot(k3, c) * (1.0 - ca);
+            diffuseColor.rgb = mix(c, max(rot, 0.0), red); }`);
+      };
+      return m;
+    };
+    const ballMesh = new THREE.Mesh(sg, [mk(front), mk(back)]);
+    const ink = new THREE.Mesh(sg, inkMat(0.005));
+    const ball = new THREE.Group(); ball.userData.prop = 1;
+    const sq = new THREE.Group(); sq.add(ballMesh, ink); ball.add(sq);
+    // the folded robe hood as two cloth flaps with the lattice trim, on both sides of the top (as in the design)
+    const flapTex = latticeTex(); flapTex.repeat.set(2, 1);
+    for (const sd of [1, -1]) {
+      const fg = new THREE.PlaneGeometry(0.3, 0.15, 8, 2);
+      const fp = fg.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, -0.06 * (x / 0.12) ** 2); }
+      fg.computeVertexNormals();
+      const f = new THREE.Mesh(fg, paintMat(flapTex, 0xffffff, { side: THREE.DoubleSide }));
+      f.position.set(sd * r * 0.9, r * 0.5, -0.06); f.rotation.set(0, sd * 1.25, sd * -0.75);
+      sq.add(f);
+    }
+    // the ball's own ears (choice: follow the member's ear type in robe red / the design's cat ears / none)
+    const be = S.ballEars ?? 'match';
+    if (be !== 'none') {
+      const g = new THREE.Group();
+      const kind: EarKind = be === 'cat' ? 'cat' : S.ear;
+      const fur = new THREE.MeshLambertMaterial({ color: 0x9b2d25 }), inn = new THREE.MeshLambertMaterial({ color: 0xf0d8b8 });
+      for (const sd of [1, -1]) { const e = buildEar(kind, fur, inn); e.scale.setScalar(({ fox: 2.4, cat: 2.6, rabbit: 1.8, bear: 2.6, hamster: 3.0 } as Record<EarKind, number>)[kind]); const a = sd * 0.62; e.position.set(Math.sin(a) * r * 0.95, Math.cos(a) * r * 0.95 - 0.02, 0.04); e.rotation.z = -a; g.add(e); }
+      sq.add(bake(g));
+    }
+    b.root.add(ball);
+    sat = { ball, r };
+    void back;
+  }
+  /** Saturn motion: a slime hop (anticipation squash, stretch up, land squash, wobble) and a rocking roll; the head rides the top */
+  let headLag = 0, headVel = 0;
+  function saturnPose(t: number, dt: number) {
+    if (!B || !sat) return;
+    const { ball, r } = sat;
+    const sq = ball.children[0];
+    const T = 1.5, c = (t % T) / T;
+    let y = 0, sy = 1;
+    if (c < 0.18) { sy = 1 - 0.18 * Math.sin((c / 0.18) * Math.PI / 2); } // anticipation
+    else if (c < 0.62) { const u = (c - 0.18) / 0.44; y = 0.22 * Math.sin(u * Math.PI); sy = 1 + 0.12 * Math.cos(u * Math.PI) * (u < 0.5 ? 1 : 0.4); }
+    else if (c < 0.74) { const u = (c - 0.62) / 0.12; sy = 1 - 0.2 * Math.sin(u * Math.PI); }
+    else { const u = (c - 0.74) / 0.26; sy = 1 + 0.06 * Math.sin(u * Math.PI * 3) * (1 - u); }
+    const sx = 1 / Math.sqrt(sy);
+    sq.scale.set(sx, sy, sx);
+    sq.position.y = r * sy; ball.position.y = y;
+    const rock = 0.12 * Math.sin(t * 1.6);
+    ball.rotation.set(0, 0, rock);
+    // head: sits on the ball top, a little behind (peeking over), with a springy lag
+    const top = y + 2 * r * sy;
+    headVel += ((top - headLag) * 120 - headVel * 14) * Math.min(dt, 0.033); headLag += headVel * Math.min(dt, 0.033);
+    const bn = B.bones;
+    B.fig.position.set(-Math.sin(rock) * 0.5 * r, headLag - NECK_Y + 0.07, -0.07);
+    B.fig.rotation.set(0, 0, rock * 0.6);
+    bn.head.rotation.set(-0.05 + 0.08 * (top - headLag) * 10, 0.15 * Math.sin(t * 0.7), 0.06 * Math.sin(t * 1.1));
+  }
+
   async function setPlanet(p: Planet) {
     if (!B) return;
     clearProp();
@@ -734,6 +836,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (p === 'mercury') mercuryProp();
     if (p === 'venus') venusProp();
     if (p === 'neptune') await neptuneProp();
+    if (p === 'saturn') await saturnProp();
+    (B.body.material as THREE.Material).visible = p !== 'saturn'; B.ink.visible = p !== 'saturn' && S.ink;
   }
 
   // ---------- clips (bone eulers from code; the planet clip = the planet's pose set) ----------
@@ -744,7 +848,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (const k of Object.keys(bn)) bn[k].rotation.set(0, 0, 0);
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
-    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'surf', neptune: 'sitWave', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
+    if (S.planet === 'saturn') { saturnPose(t, lastDt); return; }
+    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'surf', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
     const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
@@ -866,7 +971,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
     const d = S.dist ?? (S.planet === 'uranus' || flying || (S.clip === 'planet' && (S.planet === 'mercury' || S.planet === 'neptune')) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
-    const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
+    const ty = S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw, pitch] = deg[v];
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
@@ -897,17 +1002,19 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
-    if (!prev || prev.planet !== S.planet || prev.member !== S.member) await setPlanet(S.planet);
+    if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars))) await setPlanet(S.planet);
+    HUE.value = S.hue ?? 0;
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
-    B.ink.visible = S.ink;
+    B.ink.visible = S.ink && S.planet !== 'saturn';
     if (B.head) B.head.children[1].visible = S.ink;
     if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist)) placeCam(S.view);
   }
 
   let t = S.t ?? 0, last = performance.now(), raf = 0, frozen = S.t !== undefined;
+  // (lastDt is declared near the top of the scene)
   const loop = () => {
     raf = requestAnimationFrame(loop);
-    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; lastDt = dt;
     if (!frozen) t += dt * S.speed;
     pose(S.clip, t);
     B?.propTick?.(t, dt);
