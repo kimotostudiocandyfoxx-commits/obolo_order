@@ -1,6 +1,6 @@
 # Planet mini 3D: one robe body, the member's own head, a vehicle per planet (2026-12-16)
 
-Status: design (stage 1) + build in progress. Lab: `/lab/planet-mini`. Pictures: `design/style-ac/planetmini/`.
+Status: stages 1-3 done in the lab (2026-12-16): robe body, 7 member heads (incl. beard, afro, braids, hijab), 7 planet forms in 3D + Saturn kororin icon. Not in production yet. Lab: `/lab/planet-mini`. Pictures: `design/style-ac/planetmini/`.
 Runner: `scripts/planet-mini/run.mjs` + `.github/workflows/planet-mini.yml` (dispatch by REST; the Runware key lives only in Actions).
 Replaces the hoodie body of `mini3d/exp2`, `exp3` and `member3d/head` (wrong costume). Supersedes the "D planet mini" row of `mini-3d.md`.
 
@@ -93,5 +93,31 @@ The face photo is used once and never stored in git; every test here uses synthe
 Before merging the small parts (ears, antennae, scroll, balloons, strings) 12 minis took 198-284 calls; baking plain-coloured parts to one vertex-colour mesh and instancing the balloons cut it by 45-75%.
 Rules: ink hull only for the nearest 4; head 3k tris for the 5th-12th; more than 12 -> the 2D planet mini as a billboard (already made per member); a unique head is one mesh + one 1024 texture (~1.4 MB GPU with mips) per member: cap 12 near.
 
-## 9. Look rounds (defects found -> fixed)
-(filled below)
+## 9. Look rounds (defects found -> fixed), sheets in `design/style-ac/planetmini/rounds/`
+| round | seen | fixed |
+|---|---|---|
+| r0 body | Tripo body from the 4 GPT views is right first time: trim bands, brooch, beads, tassels, V-trimmed hood folded behind the neck (`b3`) | - |
+| r1 heads | camera cut the ears; head a bit small (2.3 heads); ink pass shader error; black shirt remnant under p1's chin; hands pale on dark skin (p2) | camera, skull width 0.37 -> 0.41 of height, ink uses the attribute normal, garment cut at the neck, hand tint |
+| r2 props | Jupiter wings were plain planes; Uranus balloons sat on the head like a hat, holding arm hidden; arm rotation signs wrong (A-pose did not lower) | painted wing art (one GPT picture cut in halves), balloon bunch beside the head, arm signs fixed |
+| r3-r4 Jupiter | wings too small vs the icon (2D wing = figure height) | wing height 0.72 -> 0.92 of the figure, 3 strokes + glide, banking roll, head tilt |
+| r3-r5 Uranus | hand behind the big head from the front | upper arm horizontal + forearm up: the hand clears the head; strings visible from behind |
+| r6 perf | 12 minis = 198-284 draw calls | ears, antennae, scroll baked to one vertex-colour mesh; balloons one InstancedMesh + one LineSegments: 68-109 calls |
+| r7-r10 other planets | Mars hull flat, gems hidden; Pluto rider sunk in the pages; Mercury rider inside the bell, tentacles stiff, "mushroom"; Venus trim floating; Neptune sub small, rider on top of the hatch; quantised GLB exploded when scaled | deeper hull, lattice band + gems on it; book V + spine + page lines, rider raised; rider astride, frill, oral arms, pale glassy bell; sub 1.3 long, rider in the hatch; float attributes before transforms |
+| h6 hard cases | all 4 hard heads pass by eye; the skin gate failed the afro head (fixed light-skin rule) = fairness bug | skin judged against the member's own face colour (QA and runtime) |
+| q8 critic (Gemini, strict) | members: likeness 6-7/10, appeal 5.5-6.5; planets vs 2D: closeness 3-6, liveliness 4-5; asks hand skin match, ear roots, skip gait, book seat, jelly frills | all five done in r11; remaining: expressions (no blink/mouth yet), stiff mitten hands, Mercury reins not modelled |
+
+Honest verdict vs the 2D minis: the heads are the win (they ARE the painted chibi heads from every side, incl. hijab, braids, beard), Jupiter and Uranus read as the 2D designs and move; the code-built vehicles (Mercury, Venus, Pluto) are simpler than the painted icons and the poses are calmer than the 2D's frozen "best moment". Next quality steps, in value order: (1) blink + 3 mouth states on the head (the head worker's projected states), (2) Tripo vehicles from the locked icons for Mercury/Venus/Pluto like Neptune (47 yen each, painted look), (3) hand poses (grip/point/open) as 3 small hand meshes swapped at the wrist, (4) a per-planet "hero moment" pose for photos/shares.
+
+## 10. Costs (yen, Runware price x 155/USD; all in Actions logs `planetmini/*/out/log.md`)
+| part | yen |
+|---|---|
+| design: model comparison (d1), body angles + icon comparison (d2), icon set + wing art (icons), critics + hat retry (q8) | 18 + 54 + 38 + 4 = **114 / 300** |
+| build: body Tripo 47; chibi head views 33 + 43 (hard cases, 2 synthetic photos 16 incl.); head Tripo 7 x 47 = 329 (incl. views of h6); shell sub views + Tripo 56 | 47 + 33 + 43 + 140 + 224 + 56 = **543 / 600** |
+| total | **657** |
+Per member in production: ~59 yen (+13 if the method-D sheet is not made yet), ~3 minutes, one 80-160 KB GLB.
+
+## 11. What the client decides
+1. Accept the chibi head made FROM the method-D head (big friendly eyes) instead of the method-D head as is (adult on a 2-head body, ears baked in).
+2. Accept ~59 yen per member for the 3D head (300 members ~19,000 yen), made in the background after the profile; until it is ready, the 2D mini.
+3. Hats are removed on the 3D head; hijab/turban are kept and the animal ears sit on the covering in its colour.
+4. Vehicles: Tripo from the locked icon for every planet (47 yen each, once) instead of code for Mercury/Venus/Pluto.

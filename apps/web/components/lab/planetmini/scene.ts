@@ -603,6 +603,16 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       L.rotation.z = 0.16 + 0.22 * f; R.rotation.z = -(0.16 + 0.22 * f);
     };
   }
+  /** the jelly bell: pale glassy pink, lighter crown, rosy rim bands, painted streaks (opaque: no dither, no glow) */
+  function jellyTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d')!;
+    const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, '#fdeeee'); g.addColorStop(0.55, '#f3c3c3'); g.addColorStop(1, '#d98a8f');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 3; for (let i = 0; i < 256; i += 21) { x.beginPath(); x.moveTo(i, 0); x.quadraticCurveTo(i + 8, 128, i - 4, 256); x.stroke(); }
+    const b = brushTex('#000', '#fff', '#000', 128, 9).image as HTMLCanvasElement; x.globalAlpha = 0.1; x.drawImage(b, 0, 0, 256, 256); x.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
+  }
   /** page block: cream with fine page lines on the edges */
   function pageTex() {
     const c = document.createElement('canvas'); c.width = c.height = 128;
@@ -627,17 +637,17 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const prof: THREE.Vector2[] = [];
     for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; prof.push(new THREE.Vector2(Math.sin(a) * 0.4, Math.cos(a) * 0.26 - 0.02)); }
     prof.push(new THREE.Vector2(0.38, -0.05), new THREE.Vector2(0.3, -0.04));
-    const bell = new THREE.Mesh(new THREE.LatheGeometry(prof.reverse(), 40), paintMat(brushTex('#e7a4a0', '#f7d2cc', '#c46c6c', 256, 31), 0xffffff, { side: THREE.DoubleSide }));
+    const bell = new THREE.Mesh(new THREE.LatheGeometry(prof.reverse(), 40), paintMat(jellyTex(), 0xffffff, { side: THREE.DoubleSide }));
     const ink = new THREE.Mesh(bell.geometry, inkMat(0.004));
     const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.405, 0.39, 0.05, 48, 1, true), paintMat(latticeTex('#c9605c', '#f6e6cc'), 0xffffff, { side: THREE.DoubleSide }));
     (rim.material as THREE.MeshLambertMaterial).map!.repeat.set(9, 1); rim.position.y = -0.02; rim.scale.y = 1.4;
     const gems = new THREE.Group();
     for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); m.position.set(Math.sin(a) * 0.33, 0.13, Math.cos(a) * 0.33); gems.add(m); }
-    const fr: THREE.Vector2[] = []; for (let i = 0; i <= 6; i++) fr.push(new THREE.Vector2(0.36 - i * 0.012, -0.04 - i * 0.02));
+    const fr: THREE.Vector2[] = []; for (let i = 0; i <= 6; i++) fr.push(new THREE.Vector2(0.37 - i * 0.004, -0.04 - i * 0.012));
     const frillG = new THREE.LatheGeometry(fr, 48); const fp = frillG.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < fp.count; i++) { const a = Math.atan2(fp.getX(i), fp.getZ(i)); const k = 1 + 0.08 * Math.sin(a * 12) * (-fp.getY(i) / 0.16); fp.setX(i, fp.getX(i) * k); fp.setZ(i, fp.getZ(i) * k); }
     frillG.computeVertexNormals();
-    const frill = new THREE.Mesh(frillG, new THREE.MeshLambertMaterial({ color: 0xf3c6bf, side: THREE.DoubleSide }));
+    const frill = new THREE.Mesh(frillG, new THREE.MeshLambertMaterial({ color: 0xfbe6e2, side: THREE.DoubleSide }));
     g.add(bell, ink, rim, frill, bake(gems));
     // tentacles: 8 ribbons (one merged strip geometry, waved per vertex each frame)
     const N = 12, SEG = 14, L = 0.6;
@@ -645,7 +655,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (let k = 0; k < N; k++) { const oral = k % 2 === 0; const pg = new THREE.PlaneGeometry(oral ? 0.11 : 0.045, L * (oral ? 0.8 : 0.75 + 0.5 * ((k * 37) % 7) / 7), 1, SEG); pg.translate(0, -L / 2, 0); const a = (k / N) * Math.PI * 2; pg.rotateY(a); pg.translate(Math.sin(a) * 0.26, -0.04, Math.cos(a) * 0.26); parts.push(pg); }
     const tg = mergeGeometries(parts)!;
     const base = (tg.attributes.position as THREE.BufferAttribute).array.slice();
-    const tent = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: 0xeab0ac, side: THREE.DoubleSide }));
+    const tent = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: 0xf6d3cf, side: THREE.DoubleSide }));
     g.add(tent);
     g.position.y = -0.2;
     B!.propTick = (t) => {
