@@ -4,7 +4,7 @@
  */
 export const SEA = {
   /** the surface, below the bell's centre by this share of the bell's height (about 60 % of the bell stays out) */
-  level: -0.05,
+  level: -0.14,
   /** how strong the jelly looks under the water (alpha at the surface), and the sideways ripple there (px per 120 px of width) */
   under: 0.97,
   refract: 1.1,

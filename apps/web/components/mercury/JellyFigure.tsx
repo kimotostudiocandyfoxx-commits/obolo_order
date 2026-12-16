@@ -157,18 +157,6 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       g.globalCompositeOperation = 'source-over';
       g.restore();
 
-      // 4. the rider: one whole picture on its spring (its hips at the spring point)
-      if (ra) {
-        const k = ((U * RIDER) / ra.bodyW) * (ra.scale ?? 1);
-        const sq = 1 + -body.k * 0.03;
-        g.save();
-        g.translate(spring.x, spring.y);
-        g.rotate(spring.a + (still ? 0 : Math.sin(t * 2.3 + seed) * 0.03 * energy));
-        g.scale(k * (2 - sq), k * sq);
-        g.drawImage(ra.img, -ra.seatX, -ra.seatY);
-        g.restore();
-      }
-
       // 5. the water in front: a thin sheet and the waterline across the bell, the ring that wraps it, the near half of the rings, ripples, drops
       g.save();
       const ex0 = cx - rb * 1.15, ex1 = cx + rb * 1.15;
@@ -190,9 +178,9 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
         g.lineCap = 'round';
         g.stroke();
       };
-      wl(ex0, ex1, 0, 'rgba(222,240,255,0.7)', 1.4);
+      wl(ex0, ex1, 0, 'rgba(226,242,255,0.85)', 1.6);
       wl(ex0 + rb * 0.2, ex1 - rb * 0.1, 3.5, 'rgba(120,170,230,0.4)', 1.4);
-      meniscus(g, cx, y0, rb, 0.5, true);
+      meniscus(g, cx, y0, rb, 0.65, true);
       for (const sp of splashes) ringArc(g, sp.x, y0, ringRadius(sp, t, U), ringAlpha(sp, t), true);
       // short ripples drifting out beside it
       for (let i = 0; i < 3; i++) {
@@ -207,6 +195,18 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
         g.lineWidth = 1.3;
         g.stroke();
       }
+      // the rider (above the water, so the waterline passes behind its boots): one whole picture on its spring (its hips at the spring point)
+      if (ra) {
+        const k = ((U * RIDER) / ra.bodyW) * (ra.scale ?? 1);
+        const sq = 1 + -body.k * 0.03;
+        g.save();
+        g.translate(spring.x, spring.y);
+        g.rotate(spring.a + (still ? 0 : Math.sin(t * 2.3 + seed) * 0.03 * energy));
+        g.scale(k * (2 - sq), k * sq);
+        g.drawImage(ra.img, -ra.seatX, -ra.seatY);
+        g.restore();
+      }
+
       // a few small painted stars drift up round the bell and twinkle out (flat colour, no glow)
       for (let i = 0; i < 6; i++) {
         const p = (t * 0.16 + i / 6 + ring0 * 0.37) % 1;
@@ -239,7 +239,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       const U = art.def.bell[2] * body.s;
       const y0 = body.hy + art.def.bell[3] * body.s * SEA.level;
       if (!still) {
-        if (tapPending) { body.tapAt = t; tapPending = false; burst(t, U, y0, 1); }
+        if (tapPending) { body.tapAt = t; tapPending = false; burst(t, U, y0, 1); spring.vy -= 0.75 * U; spring.va += (rn() > 0.5 ? 1 : -1) * 3 * energy; }
         // it surges up out of the water now and then, with a ring and a few drops
         if (t > nextSurge) { body.vy -= 0.9 * U; burst(t, U, y0, 0.7); nextSurge = t + surgeGap * (0.8 + rn() * 0.5); }
         // the rider hops on the bell now and then (its own energy)
