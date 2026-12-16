@@ -51,6 +51,13 @@ export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage:
       /* fine */
     }
   };
+  // the one-line hint never takes a tap from what is under it (the seat, a mini): it goes by itself after a few seconds
+  useEffect(() => {
+    if (!coach) return;
+    const t = setTimeout(seen, 9000);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [coach]);
   if (!size || size.W === 0) return <span ref={probe} hidden />;
   const cover = coverOf(stage, size.W, size.H);
   const sp = SKY_SPOT[place];
@@ -109,7 +116,7 @@ export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage:
         />
       </button>
       {coach && !hidden && (
-        <InkCoach text="空の星にさわると、旅に出られるよ" at={{ x: cx, y: below ? y + r + 6 : y - r - 6 }} point={below ? 270 : 90} onNext={seen} style={below ? { transform: 'translate(-50%, 0)' } : undefined} />
+        <InkCoach text="空の星にさわると、旅に出られるよ" at={{ x: cx, y: below ? y + r + 6 : y - r - 6 }} point={below ? 270 : 90} onNext={seen} style={{ pointerEvents: 'none', ...(below ? { transform: 'translate(-50%, 0)' } : {}) }} />
       )}
     </>
   );

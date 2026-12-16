@@ -125,6 +125,8 @@ export async function seedMember(page: Page, kind: Seed = 'member') {
         // the first-visit tips of the planets' homes seen (they come on timers of their own; the home itself is compared)
         localStorage.setItem('obolo.homeObjects.intro.v1', '1');
         localStorage.setItem('obolo-planet-sky-hint', '1');
+        // the sky planet's one-line hint (client 2026-12-16) seen: the homes are compared without it
+        localStorage.setItem('obolo.skyPicker.seen', '1');
         sessionStorage.setItem('e2e.seeded', '1');
       }
     } catch {
@@ -145,4 +147,30 @@ export async function passAudioGate(page: Page) {
     await gate.click({ timeout: 2000 }).catch(() => undefined);
     await page.clock.runFor(2500);
   }
+}
+
+/**
+ * The centre of the first member's mini whose tap area really takes a tap there (client 2026-12-16, one home layout: the
+ * seat now takes the near-left spot, so the first member may stand in Bati's corner, where Bati takes the tap). `testid`:
+ * the figure's own or its tap area's; `at`: how far down the box to press.
+ */
+export async function firstTappableFigure(page: Page, testid: 'ac-figure' | 'ac-tap' = 'ac-figure', at = 0.6): Promise<{ x: number; y: number }> {
+  const p = await page.evaluate(
+    ([id, k]) => {
+      for (const e of document.querySelectorAll(`[data-testid=${id}]`)) {
+        if (e.getAttribute('data-own') === '1' || e.getAttribute('data-testid') === 'ac-own-tap') continue;
+        const b = e.getBoundingClientRect();
+        if (b.width < 1) continue;
+        const x = b.x + b.width / 2;
+        const y = b.y + b.height * (k as number);
+        if (x < 0 || x > innerWidth || y < 0 || y > innerHeight) continue;
+        const hit = document.elementFromPoint(x, y);
+        if (hit && (e.contains(hit) || hit.closest('[data-testid=ac-tap]'))) return { x, y };
+      }
+      return null;
+    },
+    [testid, at] as const,
+  );
+  if (!p) throw new Error('no member figure to tap');
+  return p;
 }

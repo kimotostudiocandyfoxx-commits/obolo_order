@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { passAudioGate, seedMember } from './helpers';
+import { firstTappableFigure, passAudioGate, seedMember } from './helpers';
 
 /**
  * Mercury (stage 2, client 2026-12-14; design/quality/rounds-mercury.md): behaviour on the sizes the client plays on, on the
@@ -45,10 +45,9 @@ for (const [name, viewport] of SIZES)
       await home(page, true);
       await expect(page.getByTestId('home-objects-tour')).toBeVisible({ timeout: 15_000 });
       // tap the first member figure while the hint is up
-      const fig = page.locator('[data-testid=ac-figure]').first();
-      const b = await fig.boundingBox();
-      expect(b).not.toBeNull();
-      await page.mouse.click(b!.x + b!.width / 2, b!.y + b!.height * 0.6);
+      // (the first one that takes a tap where it stands: with the one home layout the seat has the near-left spot)
+      const pt = await firstTappableFigure(page);
+      await page.mouse.click(pt.x, pt.y);
       const player = page.getByTestId('mercury-player');
       await expect(player).toBeVisible({ timeout: 10_000 });
       await expect(page.locator('[data-brushui=mercury] [data-testid=mercury-player]')).toHaveCount(1);

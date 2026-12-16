@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { passAudioGate, seedMember } from './helpers';
+import { firstTappableFigure, passAudioGate, seedMember } from './helpers';
 
 /**
  * Neptune (stage 2 of the polish, client 2026-12-14; design/quality/rounds-neptune.md): behaviour on every size the
@@ -108,9 +108,9 @@ for (const [name, vp] of SIZES) {
     test('a game on the home: no English, no glowing case; the game center has kit buttons and no English', async ({ page }) => {
       test.setTimeout(120_000);
       await home(page, vp);
-      const fig = page.locator('[data-testid=ac-tap]').first();
-      const b = await fig.boundingBox({ timeout: 10_000 });
-      await page.mouse.click(b!.x + b!.width / 2, b!.y + b!.height / 2);
+      await page.locator('[data-testid=ac-tap]').first().waitFor({ timeout: 10_000 });
+      const pt = await firstTappableFigure(page, 'ac-tap', 0.5);
+      await page.mouse.click(pt.x, pt.y);
       const viewer = page.getByTestId('five-viewer');
       await viewer.waitFor({ timeout: 20_000 });
       expect(await viewer.innerText()).not.toMatch(ENGLISH);
