@@ -1,6 +1,6 @@
 'use client';
 
-import { Clone, Instance, Instances, useGLTF, useTexture } from '@react-three/drei';
+import { Clone, useGLTF, useTexture } from '@react-three/drei';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { memo, Suspense, useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import * as THREE from 'three';
@@ -9,25 +9,19 @@ import {
   CAM_BACK,
   CAM_UP,
   CULL_D,
+  HOME,
   MAX_SHOPS_SHOWN,
-  MOUTHS,
-  PLAZA_R,
   SHOP_H,
-  STREETS,
-  STREET_HW,
-  STREET_L,
-  SHOP_X,
   along,
   planet,
   bendPoint,
-  doorOf,
   right,
-  shopSpots,
   unbendGround,
   type Quality,
   type TownLayout,
   type TownScene,
 } from './townScene';
+import { CELL, FOUNTAIN_R, configureFronts, decorNear, doorOf, fountainsNear, identityOf, nearDoor, shopByKey, shopsNear, type Decor } from './townWorld';
 
 /**
  * The sky town on a small planet, drawn with React Three Fiber + drei (client 2026-12-16: 3D only for special outings —
@@ -39,7 +33,7 @@ import {
  * a 3D figure (the KIMORIN-style hood member, painted texture, robe recoloured, a procedural walk). Painted parts stay
  * unlit, sRGB textures, no tone mapping (`flat`), the output encoded once.
  */
-export type World = { t: number; dt: number; x: number; z: number; bob: number; yaw: number; speed: number; hold: boolean; shown: number };
+export type World = { t: number; dt: number; x: number; z: number; bob: number; yaw: number; speed: number; hold: boolean; shown: number; auto: number | null };
 export type Robe = { hue: number; sat: number; val: number } | null;
 
 const url = (base: string, src: string) => (src.startsWith('/') ? src : `${base}/${src}`);
@@ -66,63 +60,59 @@ function Card({ map, aspect, h, opacity, depthWrite = true, alphaTest = 0.35, ma
 }
 
 /**
- * The land: the plaza disc and the streets leaving it are the only paved ground (the same shape the walker may stand
- * on, a little wider); past its edge is the sky. A stone curb is painted along the edge. One mask, written in the town's flat
- * (x, z) so it stays exact whatever the planet's bend does to the vertices.
+ * The ground: one endless paved plane that follows the walker in whole paving tiles (so the stones stay where they are),
+ * no edge and no curb. Far paving is blended into its own blurred average (no smeared stripes where the ground meets the
+ * horizon at a strong lens), and every few stones get a slightly different tone so the paving does not repeat.
  */
-const LAND_GLSL = /* glsl */ `
-float landD(vec2 p) {
-  float d = length(p) - (${PLAZA_R.toFixed(2)} + 0.55);
-  ${STREETS.map((a) => {
-    const [dx, dz] = along(a);
-    const [rx, rz] = right(a);
-    return `{ float o = dot(p, vec2(${dx.toFixed(5)}, ${dz.toFixed(5)})); float c = dot(p, vec2(${rx.toFixed(5)}, ${rz.toFixed(5)}));
-      d = min(d, max(max(abs(c) - ${(SHOP_X + 2.4).toFixed(2)}, -(o - ${(PLAZA_R - 2).toFixed(2)})), o - ${(PLAZA_R + STREET_L).toFixed(2)})); }`;
-  }).join('\n  ')}
-  return d;
-}
-`;
-
-function Ground({ floor, hi }: { floor: THREE.Texture; hi: boolean }) {
+function Ground({ floor, hi, world }: { floor: THREE.Texture; hi: boolean; world: RefObject<World> }) {
   const TILE = 1.7;
-  const S = 150;
+  const N = 88;
+  const S = TILE * N;
   const tex = useMemo(() => {
     const t = floor.clone();
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.repeat.set(S / TILE, S / TILE);
+    t.repeat.set(N, N);
     t.needsUpdate = true;
     return t;
   }, [floor]);
   useEffect(() => () => tex.dispose(), [tex]);
   const seg = hi ? 110 : 80;
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame(() => {
+    const m = mesh.current;
+    if (!m) return;
+    const { x, z } = world.current;
+    m.position.set(Math.round(x / TILE) * TILE, 0, Math.round(z / TILE) * TILE);
+  });
   const top = useMemo(() => {
     const m = new THREE.MeshBasicMaterial({ map: tex });
     m.onBeforeCompile = (sh) => {
       bendCompile(sh);
       sh.vertexShader = sh.vertexShader.replace('void main() {', 'varying vec2 vFlat;\nvoid main() {').replace('vec4 mvPosition = viewMatrix * bwp;', 'vFlat = (modelMatrix * vec4( transformed, 1.0 )).xz;\nvec4 mvPosition = viewMatrix * bwp;');
       sh.fragmentShader = sh.fragmentShader
-        .replace('void main() {', `varying vec2 vFlat;\n${LAND_GLSL}\nvoid main() {`)
+        .replace('void main() {', `varying vec2 vFlat;\nuniform vec3 uBendC;\nfloat h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }\nvoid main() {`)
         .replace(
           '#include <map_fragment>',
           `#include <map_fragment>
-          float ld = landD(vFlat);
-          if (ld > 0.0) discard;
-          // the curb: a cream stone band with a thin ink line at its outer edge
-          float cb = smoothstep(-0.62, -0.5, ld);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.93, 0.86, 0.78), cb * 0.92);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.23, 0.13, 0.25), smoothstep(-0.09, -0.03, ld));`,
+          float dc = length(vFlat - uBendC.xz);
+          vec4 far = texture2D(map, vMapUv, 7.0);
+          diffuseColor.rgb = mix(diffuseColor.rgb, far.rgb, smoothstep(9.0, 26.0, dc));
+          // a broad patchwork of tone (about every 5 stones) and a little warmth that drifts, painted not printed
+          vec2 pc = floor(vFlat / 5.1);
+          float tone = h21(pc) - 0.5;
+          float soft = h21(floor(vFlat / 1.7)) - 0.5;
+          diffuseColor.rgb *= 1.0 + tone * 0.075 + soft * 0.035;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.03, 0.99, 0.96), step(0.62, h21(pc + 7.0)));`,
         );
     };
-    m.customProgramCacheKey = () => 'ground-land';
+    m.customProgramCacheKey = () => 'ground-endless';
     return m;
   }, [tex]);
   return (
-    <>
-      <mesh rotation-x={-Math.PI / 2} frustumCulled={false}>
-        <planeGeometry args={[S, S, seg, seg]} />
-        <primitive object={top} attach="material" />
-      </mesh>
-    </>
+    <mesh ref={mesh} rotation-x={-Math.PI / 2} frustumCulled={false}>
+      <planeGeometry args={[S, S, seg, seg]} />
+      <primitive object={top} attach="material" />
+    </mesh>
   );
 }
 
@@ -158,6 +148,10 @@ function useFaceCamera(refs: RefObject<(THREE.Group | null)[]>) {
   });
 }
 
+const WRAP = 76;
+/** a offset folded into -WRAP/2..WRAP/2 (things that repeat round the walker) */
+const wrap = (d: number) => ((((d + WRAP / 2) % WRAP) + WRAP) % WRAP) - WRAP / 2;
+
 /** the sea of clouds round the planet, drifting (they wrap with the planet, so they hang below its rim) */
 function Clouds({ maps, lay, hi, world }: { maps: THREE.Texture[]; lay: TownLayout; hi: boolean; world: RefObject<World> }) {
   const list = useMemo(() => {
@@ -166,7 +160,7 @@ function Clouds({ maps, lay, hi, world }: { maps: THREE.Texture[]; lay: TownLayo
       const ci = k % lay.clouds.length;
       const s = 3 + rnd() * 4;
       const a = rnd() * Math.PI * 2;
-      const r = PLAZA_R + 8 + rnd() * 26;
+      const r = 8 + rnd() * 30;
       return { ci, s, x: Math.sin(a) * r, z: -Math.cos(a) * r, y: -2.6 - s * 0.4 - rnd() * 1.2, d: 0.05 + rnd() * 0.1 };
     });
   }, [hi, lay.clouds.length]);
@@ -177,9 +171,12 @@ function Clouds({ maps, lay, hi, world }: { maps: THREE.Texture[]; lay: TownLayo
     list.forEach((c, i) => {
       const g = refs.current[i];
       if (!g) return;
-      g.position.set(c.x + Math.sin(t * c.d + c.s) * 0.8, c.y, c.z);
+      // the sea is endless: each cloud repeats every WRAP units, so there is always one near wherever you walk
+      const cx = x + wrap(c.x - x);
+      const cz = z + wrap(c.z - z);
+      g.position.set(cx + Math.sin(t * c.d + c.s) * 0.8, c.y, cz);
       // past the planet's rim a cloud is out of sight anyway: not drawn
-      g.visible = Math.hypot(c.x - x, c.z - z) < planet.R * 1.45;
+      g.visible = Math.hypot(cx - x, cz - z) < planet.R * 1.45;
     });
   });
   return (
@@ -221,11 +218,11 @@ function Balloons({ hi, world }: { hi: boolean; world: RefObject<World> }) {
   }, [hi, size.y]);
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFrame(() => {
-    const t = world.current.t;
+    const { t, x, z } = world.current;
     list.forEach((b, i) => {
       const g = refs.current[i];
       if (!g) return;
-      g.position.set(b.x + Math.sin(t * 0.15 + b.ph) * 0.6, b.y + Math.sin(t * 0.5 + b.ph) * 0.25, b.z);
+      g.position.set(x + wrap(b.x - x) + Math.sin(t * 0.15 + b.ph) * 0.6, b.y + Math.sin(t * 0.5 + b.ph) * 0.25, z + wrap(b.z - z));
       g.rotation.set(0.04 * Math.sin(t * 0.4 + b.ph), t * 0.12 + b.ph, 0);
     });
   });
@@ -250,13 +247,19 @@ function Strollers({ maps, lay, hi, world }: { maps: THREE.Texture[]; lay: TownL
   const mats = useRef(list.map(() => ({ current: null as THREE.MeshBasicMaterial | null })));
   useFaceCamera(groups);
   useFrame(({ camera }) => {
-    const { t, dt } = world.current;
+    const { t, dt, x: wx, z: wz } = world.current;
+    // they stroll round the nearest plaza's fountain (none near: nobody about)
+    const fo = fountainsNear(wx, wz, 20)[0];
     list.forEach((s, i) => {
       const g = groups.current[i];
       if (!g) return;
+      if (!fo) {
+        g.visible = false;
+        return;
+      }
       s.a += s.v * dt;
-      const sx = Math.sin(s.a) * s.r;
-      const sz = -Math.cos(s.a) * s.r;
+      const sx = fo[0] + Math.sin(s.a) * s.r;
+      const sz = fo[1] - Math.cos(s.a) * s.r;
       g.position.set(sx, 0.05 * Math.abs(Math.sin(t * 5 + s.ph)), sz);
       // a shopper the camera comes close to steps out of the way (fades), never filling the screen
       const dc = Math.hypot(sx - camera.position.x, sz - camera.position.z);
@@ -441,10 +444,13 @@ function shellGeometry(sh: Shell, Wf: number, Hf: number, depth: number) {
   return { geo, edges, skin: sh.skin };
 }
 
-/** the shops: painted front + 3D shell + ink edges each; only the nearest MAX_SHOPS_SHOWN within CULL_D are drawn */
+/**
+ * The shops: a pool of MAX_SHOPS_SHOWN slots. Each frame the nearest shops of the endless town (townWorld.ts) within CULL_D
+ * take a slot (one that is already theirs keeps it; a free slot is re-dressed with that shop's painted front, shell and
+ * ink edges), so the count drawn never grows however far you walk.
+ */
 function Shops({ maps, lay, world, refs }: { maps: THREE.Texture[]; lay: TownLayout; world: RefObject<World>; refs: RefObject<(THREE.Group | null)[]> }) {
-  const n = lay.shops.length * STREETS.length;
-  const spots = useMemo(() => shopSpots(n), [n]);
+  useMemo(() => configureFronts(lay.shops.map((L) => ({ w: SHOP_H * L.aspect, door: L.door }))), [lay.shops]);
   const shells = useMemo(
     () =>
       lay.shops.map((L, i) => {
@@ -473,79 +479,102 @@ function Shops({ maps, lay, world, refs }: { maps: THREE.Texture[]; lay: TownLay
     },
     [shells, mats, front],
   );
-  const order = useMemo(() => spots.map((_, i) => i), [spots]);
+  const slotKey = useRef<number[]>(Array.from({ length: MAX_SHOPS_SHOWN }, () => -1));
   useFrame(() => {
     const { x, z } = world.current;
-    const d = (i: number) => Math.hypot(spots[i].x - x, spots[i].z - z);
-    order.sort((a, b) => d(a) - d(b));
-    let shown = 0;
-    for (const i of order) {
-      const g = refs.current[i];
-      if (!g) continue;
-      const on = shown < MAX_SHOPS_SHOWN && d(i) < CULL_D;
-      g.visible = on;
-      if (on) shown++;
+    const want = shopsNear(x, z, CULL_D).slice(0, MAX_SHOPS_SHOWN);
+    const keys = slotKey.current;
+    const taken = new Set<number>();
+    for (let i = 0; i < keys.length; i++) if (want.some((s) => s.key === keys[i])) taken.add(keys[i]);
+    for (let i = 0; i < keys.length; i++) {
+      if (taken.has(keys[i])) continue;
+      const nx = want.find((s) => !taken.has(s.key) && !keys.includes(s.key));
+      keys[i] = nx ? nx.key : -1;
+      if (nx) {
+        taken.add(nx.key);
+        const g = refs.current[i];
+        if (!g) continue;
+        const L = lay.shops[nx.fi];
+        const sink = -(1 - (L.sill ?? 1)) * SHOP_H;
+        g.position.set(nx.x, sink, nx.z);
+        g.rotation.y = nx.yaw;
+        g.userData = { key: nx.key, w: nx.w, sink, fi: nx.fi };
+        const [f, sh, ink] = g.children as THREE.Mesh[];
+        f.material = mats.front[nx.fi];
+        f.scale.set(nx.w, SHOP_H, 1);
+        sh.geometry = shells[nx.fi].geo;
+        sh.material = mats.shell[nx.fi];
+        (ink as unknown as THREE.LineSegments).geometry = shells[nx.fi].edges;
+      }
     }
-    world.current.shown = shown;
+    for (let i = 0; i < keys.length; i++) {
+      const g = refs.current[i];
+      if (g) g.visible = keys[i] >= 0;
+    }
+    world.current.shown = want.length;
   });
   return (
     <>
-      {spots.map((sp, i) => {
-        const fi = i % lay.shops.length;
-        const L = lay.shops[fi];
-        const sink = -(1 - (L.sill ?? 1)) * SHOP_H;
-        const Wf = SHOP_H * L.aspect;
-        return (
-          <group key={i} ref={(g) => void (refs.current[i] = g)} position={[sp.x, sink, sp.z]} rotation-y={sp.yaw} userData={{ i, w: Wf, sink }}>
-            <mesh geometry={front} material={mats.front[fi]} position={[0, SHOP_H / 2, 0]} scale={[Wf, SHOP_H, 1]} frustumCulled={false} />
-            <mesh geometry={shells[fi].geo} material={mats.shell[fi]} frustumCulled={false} />
-            <lineSegments geometry={shells[fi].edges} material={mats.ink} frustumCulled={false} />
-          </group>
-        );
-      })}
+      {slotKey.current.map((_, i) => (
+        <group key={i} ref={(g) => void (refs.current[i] = g)} visible={false} userData={{ key: -1, w: 7, sink: 0, fi: 0 }}>
+          <mesh geometry={front} material={mats.front[0]} position={[0, SHOP_H / 2, 0]} scale={[7, SHOP_H, 1]} frustumCulled={false} />
+          <mesh geometry={shells[0].geo} material={mats.shell[0]} frustumCulled={false} />
+          <lineSegments geometry={shells[0].edges} material={mats.ink} frustumCulled={false} />
+        </group>
+      ))}
     </>
   );
 }
 
-/** each shop's keeper: the maker's painted mini beside the door; waves when you come near */
+/** each drawn shop's keeper: the maker's painted mini beside the door; waves when you come near (pooled with the shop slots) */
 function Keepers({ maps, lay, world, shops }: { maps: THREE.Texture[]; lay: TownLayout; world: RefObject<World>; shops: RefObject<(THREE.Group | null)[]> }) {
-  const n = lay.shops.length * STREETS.length;
-  const at = useMemo(
-    () =>
-      shopSpots(n).map((sp) => {
-        const [dx, dz] = along(STREETS[sp.street]);
-        const [rx, rz] = right(STREETS[sp.street]);
-        const o = sp.out + 1.5;
-        const c = sp.side * (STREET_HW + 0.55);
-        return [dx * o + rx * c, dz * o + rz * c] as const;
-      }),
-    [n],
+  const unit = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const mats = useMemo(() => maps.map((m) => bend(new THREE.MeshBasicMaterial({ map: m, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide }))), [maps]);
+  useEffect(
+    () => () => {
+      unit.dispose();
+      mats.forEach((m) => m.dispose());
+    },
+    [unit, mats],
   );
   const refs = useRef<(THREE.Group | null)[]>([]);
   useFaceCamera(refs);
   useFrame(() => {
     const { t, x, z } = world.current;
-    at.forEach(([kx, kz], i) => {
+    for (let i = 0; i < MAX_SHOPS_SHOWN; i++) {
       const g = refs.current[i];
-      if (!g) return;
+      const sg = shops.current[i];
+      if (!g || !sg) continue;
+      const { key, w } = sg.userData as { key: number; w: number };
+      const s = sg.visible ? shopByKey(key) : null;
+      if (!s) {
+        g.visible = false;
+        continue;
+      }
+      const sn = Math.sin(s.yaw);
+      const cs = Math.cos(s.yaw);
+      const kx = s.x + cs * (w / 2 + 0.9) + sn * 1.5;
+      const kz = s.z - sn * (w / 2 + 0.9) + cs * 1.5;
       const d = Math.hypot(kx - x, kz - z);
-      // only beside a shop that is drawn, and not far down the curve
-      g.visible = !!shops.current[i]?.visible && d < CULL_D - 6;
+      g.visible = d < CULL_D - 6;
       g.position.set(kx, 0.04 * Math.abs(Math.sin(t * 2 + i)), kz);
+      const mi = identityOf(key, 97) % lay.minis.length;
+      const mesh = g.children[0] as THREE.Mesh;
+      if (mesh.material !== mats[mi]) {
+        mesh.material = mats[mi];
+        mesh.scale.set(lay.minis[mi].aspect, 1, 1);
+      }
       const near = d < 4.2;
       g.rotation.z = (near ? 0.16 : 0.03) * Math.sin(t * (near ? 7 : 3) + i);
-    });
+    }
   });
   return (
     <>
-      {at.map((_, i) => {
-        const mi = i % lay.minis.length;
-        return (
-          <group key={i} ref={(g) => void (refs.current[i] = g)}>
-            <Card map={maps[mi]} aspect={lay.minis[mi].aspect} h={1.0} />
-          </group>
-        );
-      })}
+      {Array.from({ length: MAX_SHOPS_SHOWN }, (_, i) => (
+        <group key={i} ref={(g) => void (refs.current[i] = g)} visible={false}>
+          <mesh geometry={unit} material={mats[0]} position={[0, 0.5, 0]} scale={[lay.minis[0].aspect, 1, 1]} frustumCulled={false} />
+        </group>
+      ))}
     </>
   );
 }
@@ -680,6 +709,98 @@ function Walker3D({ world, robe }: { world: RefObject<World>; robe: Robe }) {
   );
 }
 
+/** the fountains of the plazas near you (a pool of four, dressed from the endless town); the home one is bigger, a landmark */
+function Fountains({ map, lay, world, h }: { map: THREE.Texture; lay: TownLayout; world: RefObject<World>; h: number }) {
+  const refs = useRef<(THREE.Group | null)[]>([]);
+  useFaceCamera(refs);
+  useFrame(() => {
+    const { x, z } = world.current;
+    const near = fountainsNear(x, z, CULL_D + 2);
+    refs.current.forEach((g, i) => {
+      if (!g) return;
+      const f = near[i];
+      g.visible = !!f;
+      if (!f) return;
+      const home = f[0] === 0 && f[1] === 0;
+      const k = home ? 1.35 : 1;
+      g.scale.setScalar(k);
+      g.position.set(f[0], -(1 - (lay.fountain.sill ?? 1)) * h * k, f[1]);
+    });
+  });
+  return (
+    <>
+      {Array.from({ length: 4 }, (_, i) => (
+        <group key={i} ref={(g) => void (refs.current[i] = g)} visible={false}>
+          <Card map={map} aspect={lay.fountain.aspect} h={h} />
+        </group>
+      ))}
+    </>
+  );
+}
+
+/** lamps, planters and bunting of the cells near you: three instanced meshes, rebuilt as you cross into a new cell */
+function Decorations({ lamp, planter, bunting, lay, world }: { lamp: THREE.Texture; planter: THREE.Texture; bunting: THREE.Texture; lay: TownLayout; world: RefObject<World> }) {
+  const LAMP_H = 3.2;
+  const PL_H = 0.9;
+  const BW = 6.6;
+  const refs = { lamp: useRef<THREE.InstancedMesh>(null), planter: useRef<THREE.InstancedMesh>(null), bunting: useRef<THREE.InstancedMesh>(null) };
+  const LIM = { lamp: 150, planter: 120, bunting: 30 };
+  const list = useRef<Decor[]>([]);
+  const at = useRef<[number, number]>([1e9, 1e9]);
+  const o = useMemo(() => new THREE.Object3D(), []);
+  useFrame(({ camera }) => {
+    const { x, z } = world.current;
+    // the list is rebuilt when the walker has moved 5 units from the last build
+    if (Math.hypot(x - at.current[0], z - at.current[1]) > 5) {
+      at.current = [x, z];
+      list.current = decorNear(x, z, CULL_D + 6).filter((d) => Math.hypot(d.x - x, d.z - z) < CULL_D + 6);
+    }
+    const n = { lamp: 0, planter: 0, bunting: 0 };
+    for (const d of list.current) {
+      const m = refs[d.kind].current;
+      if (!m || n[d.kind] >= LIM[d.kind]) continue;
+      if (d.kind === 'bunting') {
+        // the bunting near you shrinks away (it would hang across your own back)
+        const e = Math.min(1, Math.max(0, (Math.hypot(d.x - x, d.z - z) - 6) / 4));
+        o.position.set(d.x, 4.3, d.z);
+        o.rotation.set(0, d.yaw, 0);
+        o.scale.setScalar(Math.max(0.001, e * e * (3 - 2 * e)));
+      } else {
+        o.position.set(d.x, d.kind === 'lamp' ? LAMP_H / 2 : PL_H / 2, d.z);
+        o.rotation.set(0, Math.atan2(camera.position.x - d.x, camera.position.z - d.z), 0);
+        // standing near the camera it would fill the screen: it shrinks away (as the shoppers fade)
+        const e = Math.min(1, Math.max(0, (Math.hypot(d.x - camera.position.x, d.z - camera.position.z) - 2.6) / 2.4));
+        o.scale.setScalar(Math.max(0.001, e * e * (3 - 2 * e)));
+      }
+      o.updateMatrix();
+      m.setMatrixAt(n[d.kind]++, o.matrix);
+    }
+    for (const k of ['lamp', 'planter', 'bunting'] as const) {
+      const m = refs[k].current;
+      if (!m) continue;
+      m.count = n[k];
+      m.instanceMatrix.needsUpdate = true;
+    }
+  });
+  const mat = (map: THREE.Texture, a: number) => <meshBasicMaterial map={map} transparent alphaTest={a} side={THREE.DoubleSide} onBeforeCompile={bendCompile} />;
+  return (
+    <>
+      <instancedMesh ref={refs.lamp} args={[undefined, undefined, LIM.lamp]} frustumCulled={false}>
+        <planeGeometry args={[LAMP_H * lay.lamp.aspect, LAMP_H]} />
+        {mat(lamp, 0.35)}
+      </instancedMesh>
+      <instancedMesh ref={refs.planter} args={[undefined, undefined, LIM.planter]} frustumCulled={false}>
+        <planeGeometry args={[PL_H * lay.planter.aspect, PL_H]} />
+        {mat(planter, 0.35)}
+      </instancedMesh>
+      <instancedMesh ref={refs.bunting} args={[undefined, undefined, LIM.bunting]} frustumCulled={false}>
+        <planeGeometry args={[BW, BW / lay.bunting.aspect]} />
+        {mat(bunting, 0.3)}
+      </instancedMesh>
+    </>
+  );
+}
+
 function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; base: string; quality: Quality; robe: Robe; world: RefObject<World>; onReady: (sc: TownScene) => void }) {
   const hi = quality === 'hi';
   const { gl, camera, size, advance, raycaster } = useThree();
@@ -702,35 +823,12 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const nShops = lay.shops.length * STREETS.length;
   const shopRefs = useRef<(THREE.Group | null)[]>([]);
-
-  const lampSpots = useMemo(() => {
-    const out: [number, number][] = [];
-    for (let k = 0; k < 12; k++) {
-      const a = (k / 12) * Math.PI * 2 + 0.26;
-      // not on a street's mouth
-      if (STREETS.some((s) => Math.abs(Math.atan2(Math.sin(a - s), Math.cos(a - s))) < 0.42)) continue;
-      out.push([Math.sin(a) * (PLAZA_R + 0.35), -Math.cos(a) * (PLAZA_R + 0.35)]);
-    }
-    // street lamps halfway between the shops (never in front of a shop front)
-    for (const s of STREETS) {
-      const [dx, dz] = along(s);
-      const [rx, rz] = right(s);
-      for (let k = 0; k < 3; k++)
-        for (const side of [-1, 1]) {
-          const o = PLAZA_R + 4.2 + 4.3 + k * 8.6;
-          const c = side * (STREET_HW + 0.45);
-          out.push([dx * o + rx * c, dz * o + rz * c]);
-        }
-    }
-    return out;
-  }, []);
 
   // a phone held upright needs a wider view
   useEffect(() => {
     const cam = camera as THREE.PerspectiveCamera;
-    cam.fov = size.width / size.height < 0.8 ? 66 : 50;
+    cam.fov = size.width / size.height < 0.8 ? 66 : size.width / size.height > 1.2 ? 42 : 50;
     cam.updateProjectionMatrix();
   }, [camera, size.width, size.height]);
 
@@ -760,17 +858,27 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
     const { dt, x, z, bob, yaw, speed } = world.current;
     BEND.center.value.set(x, 0, z);
     BEND.radius.value = planet.R;
-    if (speed > 0.35) {
+    if (world.current.auto != null) {
+      // a walk to a door (a tap): the view swings round to look the way you go, and at the door to face the shop
+      const a = world.current.auto;
+      camYaw.current += Math.atan2(Math.sin(a - camYaw.current), Math.cos(a - camYaw.current)) * (1 - Math.exp(-dt * 3.2));
+    } else if (speed > 0.35) {
+      // by hand, walking toward the camera keeps the view (the finger means the same thing on screen)
       const d = Math.atan2(Math.sin(yaw - camYaw.current), Math.cos(yaw - camYaw.current));
       if (Math.abs(d) < 1.75) camYaw.current += d * (1 - Math.exp(-dt * 0.9 * Math.min(1, speed / 1.5)));
     }
     const [fx, fz] = along(camYaw.current);
     const k = dt > 0 ? 1 - Math.exp(-dt * 3.2) : 1;
-    let L = CAM_BACK;
+    // landscape: a little further back and higher, so the shops at the sides do not crowd the walker
+    const wide = size.width / size.height > 1.2 ? 1.22 : 1;
+    let L = CAM_BACK * wide;
     while (L > 2.6 && inShop(x - fx * L, z - fz * L)) L -= 0.35;
     boom.current += (L - boom.current) * (L < boom.current ? Math.min(1, k * 3) : k);
     const B = boom.current;
-    camPos.current.lerp(tmp.set(x - fx * B, CAM_UP * (0.75 + 0.25 * (B / CAM_BACK)) + 0.03 * Math.abs(Math.sin(bob * Math.PI)), z - fz * B), k);
+    tmp.set(x - fx * B, CAM_UP * wide * (0.75 + 0.25 * (B / (CAM_BACK * wide))) + 0.03 * Math.abs(Math.sin(bob * Math.PI)), z - fz * B);
+    // a jump (back to the plaza) is cut, not flown
+    if (camPos.current.distanceTo(tmp) > 9) camPos.current.copy(tmp);
+    else camPos.current.lerp(tmp, k);
     const upright = size.width / size.height < 0.8;
     camLook.current.lerp(tmp.set(x + fx * 4.6, upright ? 1.6 : 1.1, z + fz * 4.6), k);
     camera.position.copy(camPos.current);
@@ -795,11 +903,11 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
     };
     onReady({
       resize: () => {},
-      draw: (t, x, z, bob, yaw, speed) => {
+      draw: (t, x, z, bob, yaw, speed, auto = null) => {
         const w = world.current;
         if (w.hold) return;
         w.dt = Math.max(0, Math.min(0.1, t - w.t));
-        Object.assign(w, { t, x, z, bob, yaw, speed });
+        Object.assign(w, { t, x, z, bob, yaw, speed, auto });
         advance(t * 1000);
       },
       camYaw: () => camYaw.current,
@@ -816,10 +924,10 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
         const w = world.current;
         let best: number | null = null;
         let bestD = Infinity;
-        for (let i = 0; i < nShops; i++) {
+        for (let i = 0; i < MAX_SHOPS_SHOWN; i++) {
           const g = shopRefs.current[i];
           if (!g?.visible) continue;
-          const { w: Wf, sink } = g.userData as { w: number; sink: number };
+          const { w: Wf, sink, key } = g.userData as { w: number; sink: number; key: number };
           let x0 = Infinity;
           let x1 = -Infinity;
           let y0 = Infinity;
@@ -838,77 +946,30 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
             const d = Math.hypot(g.position.x - w.x, g.position.z - w.z);
             if (d < bestD) {
               bestD = d;
-              best = i;
+              best = key;
             }
           }
         }
         return best;
       },
-      door: (i) => doorOf(nShops, i),
-      info: () => `${nShops} shops (${world.current.shown} drawn) · planet r${planet.R} · ${quality} · ${sizeRef.current.width}×${sizeRef.current.height} · px ${gl.getPixelRatio().toFixed(2)} · ${gl.info.render.calls} calls · ${Math.round(gl.info.render.triangles / 1000)}k tris`,
+      door: (key) => doorOf(key),
+      nearDoor: (range) => nearDoor(world.current.x, world.current.z, range),
+      info: () => `${world.current.shown} shops drawn · planet r${planet.R} · ${quality} · ${sizeRef.current.width}×${sizeRef.current.height} · px ${gl.getPixelRatio().toFixed(2)} · ${gl.info.render.calls} calls · ${Math.round(gl.info.render.triangles / 1000)}k tris`,
       dispose: () => {},
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const FOUNT_H = 4.6;
-  const LAMP_H = 3.2;
-  const BW = 6.6;
-  // the bunting near you shrinks away (it would hang across your own back)
-  const buntRef = useRef<(THREE.Object3D | null)[]>([]);
-  useFrame(() => {
-    const { x, z } = world.current;
-    STREETS.forEach((st, si) => {
-      const [dx, dz] = along(st);
-      for (let k = 0; k < 3; k++) {
-        const o = PLAZA_R + 2 + k * 8.6;
-        const d = Math.hypot(dx * o - x, dz * o - z);
-        const e = Math.min(1, Math.max(0, (d - 6) / 4));
-        buntRef.current[si * 3 + k]?.scale.setScalar(Math.max(0.001, e * e * (3 - 2 * e)));
-      }
-    });
-  });
-  const fountRef = useRef<(THREE.Group | null)[]>([]);
-  useFaceCamera(fountRef);
   return (
     <>
       <color attach="background" args={[lay.haze]} />
       <fog attach="fog" args={[lay.haze, 24, 62]} />
       <Sky map={sky} />
-      <Ground floor={floor} hi={hi} />
-      {/* the fountain at the plaza's heart: its base sits on the plaza (what is painted under the base sinks below the paving) */}
-      <group ref={(g) => void (fountRef.current[0] = g)} position={[0, -(1 - (lay.fountain.sill ?? 1)) * FOUNT_H, 0]}>
-        <Card map={fountain} aspect={lay.fountain.aspect} h={FOUNT_H} />
-      </group>
+      <Ground floor={floor} hi={hi} world={world} />
+      <Fountains map={fountain} lay={lay} world={world} h={FOUNT_H} />
       <Shops maps={shopMaps} lay={lay} world={world} refs={shopRefs} />
-      {/* lamps round the plaza and along the streets: one draw call */}
-      <Instances limit={lampSpots.length} frustumCulled={false}>
-        <planeGeometry args={[LAMP_H * lay.lamp.aspect, LAMP_H]} />
-        <meshBasicMaterial map={lamp} transparent alphaTest={0.35} side={THREE.DoubleSide} onBeforeCompile={bendCompile} />
-        {lampSpots.map(([x, z], i) => (
-          <Instance key={i} position={[x, LAMP_H / 2, z]} rotation={[0, Math.atan2(-x, -z), 0]} />
-        ))}
-      </Instances>
-      {/* planters closing the other streets */}
-      <Instances limit={MOUTHS.length} frustumCulled={false}>
-        <planeGeometry args={[0.9 * lay.planter.aspect, 0.9]} />
-        <meshBasicMaterial map={planter} transparent alphaTest={0.35} side={THREE.DoubleSide} onBeforeCompile={bendCompile} />
-        {MOUTHS.map((a) => (
-          <Instance key={a} position={[Math.sin(a) * (PLAZA_R + 0.4), 0.45, -Math.cos(a) * (PLAZA_R + 0.4)]} rotation={[0, -a, 0]} />
-        ))}
-      </Instances>
-      {/* bunting over every street */}
-      <Instances limit={STREETS.length * 3} frustumCulled={false}>
-        <planeGeometry args={[BW, BW / lay.bunting.aspect]} />
-        <meshBasicMaterial map={bunting} transparent alphaTest={0.3} side={THREE.DoubleSide} onBeforeCompile={bendCompile} />
-        {STREETS.flatMap((s) =>
-          [0, 1, 2].map((k) => {
-            const [dx, dz] = along(s);
-            const o = PLAZA_R + 2 + k * 8.6;
-            return <Instance key={`${s}-${k}`} ref={(g) => void (buntRef.current[STREETS.indexOf(s) * 3 + k] = g as THREE.Object3D | null)} position={[dx * o, 4.3, dz * o]} rotation={[0, -s, 0]} />;
-          }),
-        )}
-      </Instances>
+      <Decorations lamp={lamp} planter={planter} bunting={bunting} lay={lay} world={world} />
       <Clouds maps={cloudMaps} lay={lay} hi={hi} world={world} />
       <Suspense fallback={null}>
         <Balloons hi={hi} world={world} />
@@ -949,7 +1010,7 @@ function Adapt({ min, max, set }: { min: number; max: number; set: (f: (d: numbe
  */
 export const TownCanvas = memo(function TownCanvas({ lay, base, quality, robe, adapt, onReady }: { lay: TownLayout; base: string; quality: Quality; robe: Robe; adapt: boolean; onReady: (sc: TownScene) => void }) {
   const hi = quality === 'hi';
-  const world = useRef<World>({ t: 0, dt: 0, x: 0, z: 5.2, bob: 0, yaw: 0, speed: 0, hold: false, shown: 0 });
+  const world = useRef<World>({ t: 0, dt: 0, x: HOME[0], z: HOME[1], bob: 0, yaw: 0, speed: 0, hold: false, shown: 0, auto: null });
   const prMax = Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, hi ? 2 : 1.25);
   const prMin = hi ? 1 : 0.7;
   const [dpr, setDpr] = useState(Math.min(prMax, hi ? 1.75 : 1));
