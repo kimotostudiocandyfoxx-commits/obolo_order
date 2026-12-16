@@ -18,10 +18,11 @@ import { SEA, dropsStep, ringAlpha, ringRadius, waterY, type Drop, type Splash }
  * pose). Normal blending only (no glow). Reduced motion: the light breathes, nothing moves.
  */
 const ASPECT = 1.5; // canvas height / width
-const BELL = 0.74; // the bell's width against the box width
-const BELL_Y = 0.43; // the bell's centre against the box height
-const RIDER = 0.5; // the sitter's body width against the bell's width
+const BELL = 0.78; // the bell's width against the box width
+const BELL_Y = 0.40; // the bell's centre against the box height
+const RIDER = 0.46; // the sitter's body width against the bell's width
 const PAD = 0.2; // the canvas reaches this far (x width) past the box on each side, for the rings
+const PADT = 0.6; // and this far above it (the rider's head and raised hands)
 
 export const JELLY_ASPECT = 1 / ASPECT;
 
@@ -77,7 +78,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
     };
     const setDpr = (d: number) => {
       dpr = d;
-      const w = Math.round(W * (1 + 2 * PAD) * d), h = Math.round(H * d);
+      const w = Math.round(W * (1 + 2 * PAD) * d), h = Math.round((H + PADT * W) * d);
       if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     };
     const splash = (x: number, t: number, power: number) => {
@@ -100,7 +101,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       const step = quality >= 2 ? 16 : far || quality >= 1 || W < 130 ? 12 : 8;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
-      g.setTransform(dpr, 0, 0, dpr, PAD * W * dpr, 0);
+      g.setTransform(dpr, 0, 0, dpr, PAD * W * dpr, PADT * W * dpr);
       const bands = bandsOf(art.def, body, step, dpr);
       const belly = art.def.bell[1] + art.def.bell[3];
       // the sea surface: fixed in the world, a little below the bell's home centre (about 60 % of the bell stays out)
@@ -117,8 +118,8 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       // 2. above the water: the bell (+ its light)
       g.save();
       g.beginPath();
-      g.moveTo(X0, -8);
-      g.lineTo(X1, -8);
+      g.moveTo(X0, -PADT * W - 8);
+      g.lineTo(X1, -PADT * W - 8);
       for (let x = X1; x >= X0 - 1; x -= 6) g.lineTo(x, line(x));
       g.closePath();
       g.clip();
@@ -142,7 +143,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       for (const b of bands) {
         if (b.dy + b.dh < y0 - 4) continue;
         const d = Math.min(1, Math.max(0, (b.dy - y0) / dep0));
-        g.globalAlpha = SEA.under * (1 - 0.55 * d);
+        g.globalAlpha = SEA.under * (1 - 0.5 * d);
         const wob = still ? 0 : Math.sin(b.dy * 0.09 + t * 1.7 + seed) * SEA.refract * (0.4 + d) * (W / 120);
         g.drawImage(art.img, 0, b.sy, art.def.w, b.sh, b.dx + wob, b.dy, b.dw, b.dh);
       }
@@ -189,9 +190,9 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
         g.lineCap = 'round';
         g.stroke();
       };
-      wl(ex0, ex1, 0, 'rgba(222,240,255,0.8)', 1.8);
+      wl(ex0, ex1, 0, 'rgba(222,240,255,0.7)', 1.4);
       wl(ex0 + rb * 0.2, ex1 - rb * 0.1, 3.5, 'rgba(120,170,230,0.4)', 1.4);
-      meniscus(g, cx, y0, rb, 0.8, true);
+      meniscus(g, cx, y0, rb, 0.5, true);
       for (const sp of splashes) ringArc(g, sp.x, y0, ringRadius(sp, t, U), ringAlpha(sp, t), true);
       // short ripples drifting out beside it
       for (let i = 0; i < 3; i++) {
@@ -205,6 +206,20 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
         g.strokeStyle = `rgba(214,236,255,${0.42 * Math.sin(ph * Math.PI)})`;
         g.lineWidth = 1.3;
         g.stroke();
+      }
+      // a few small painted stars drift up round the bell and twinkle out (flat colour, no glow)
+      for (let i = 0; i < 6; i++) {
+        const p = (t * 0.16 + i / 6 + ring0 * 0.37) % 1;
+        const sx = cx + Math.sin(i * 2.3 + seed) * rb * 1.25;
+        const sy = y0 - rb * (0.1 + p * 1.9);
+        const a = Math.sin(p * Math.PI) * (0.55 + 0.35 * Math.sin(t * 5 + i * 3));
+        const r = (1.6 + (i % 3) * 0.9) * (W / 130);
+        g.fillStyle = `rgba(255,245,214,${Math.max(0, a)})`;
+        g.beginPath();
+        g.moveTo(sx, sy - r); g.lineTo(sx + r * 0.28, sy - r * 0.28); g.lineTo(sx + r, sy); g.lineTo(sx + r * 0.28, sy + r * 0.28);
+        g.lineTo(sx, sy + r); g.lineTo(sx - r * 0.28, sy + r * 0.28); g.lineTo(sx - r, sy); g.lineTo(sx - r * 0.28, sy - r * 0.28);
+        g.closePath();
+        g.fill();
       }
       for (const d of drops) {
         g.beginPath();
@@ -252,9 +267,10 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
     (async () => {
       const a = await loadBody();
       const pick = pickRider(id, rider, a.samples.length, a.designs.length);
-      const same = a.samples.filter((s) => s.pose === pick.pose);
-      const pool = same.length ? same : a.samples;
-      const sample = pool[hash(`${id}:s`) % pool.length];
+      // a sample member: any of the painted sitters (their own pose), so a home shows many different people
+      // (?jellysample=N shows sample rider N on everyone: for looking at one pose)
+      const forced = Number(new URLSearchParams(window.location.search).get('jellysample'));
+      const sample = a.samples[Number.isFinite(forced) && forced > 0 ? (forced - 1) % a.samples.length : hash(`${id}:s`) % a.samples.length];
       const [d, r] = await Promise.all([
         loadDesign(a.designs[pick.design % a.designs.length], pick.hue),
         (pick.own ? loadRider(pick.own).catch(() => null) : Promise.resolve(null)).then((own) => own ?? loadRider(`/mercury-jelly/${sample.src}`, sample)),
@@ -279,7 +295,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
   }, [id, rider, far, fill]);
   return (
     <div ref={box} className={fill ? 'pointer-events-none absolute inset-0' : 'pointer-events-none relative w-full'} style={fill ? undefined : { aspectRatio: `1 / ${ASPECT}`, transform: 'translateY(8%)' }} data-testid={testid} data-ready="0">
-      <canvas ref={cv} className="absolute h-full" style={{ left: `${-PAD * 100}%`, width: `${(1 + 2 * PAD) * 100}%`, top: 0 }} aria-hidden />
+      <canvas ref={cv} className="absolute" style={{ left: `${-PAD * 100}%`, width: `${(1 + 2 * PAD) * 100}%`, top: `${(-PADT / ASPECT) * 100}%`, height: `${(1 + PADT / ASPECT) * 100}%` }} aria-hidden />
     </div>
   );
 }
@@ -289,7 +305,7 @@ function meniscus(g: CanvasRenderingContext2D, cx: number, y: number, rx: number
   g.beginPath();
   g.ellipse(cx, y, rx * 1.06, rx * 0.17, 0, near ? 0 : Math.PI, near ? Math.PI : Math.PI * 2);
   g.strokeStyle = `rgba(226,242,255,${a})`;
-  g.lineWidth = near ? 2 : 1.4;
+  g.lineWidth = near ? 1.5 : 1.2;
   g.stroke();
 }
 /** one spreading ring of ripple: its far half or near half (alpha 0 = nothing) */

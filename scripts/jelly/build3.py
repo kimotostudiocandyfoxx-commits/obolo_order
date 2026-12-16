@@ -24,8 +24,8 @@ OUT = ROOT / 'apps/web/public/mercury-jelly'
 SCALE = {'wave': 1.0, 'cheer': 1.0, 'peace': 1.0, 'cross': 0.9, 'hug': 0.86, 'chin': 0.95, 'lie': 0.8}
 # where the hips rest, as a share of the picture (x, y) and the body width there as a share of the picture's width;
 # measured by eye on each pose's pictures (the widest-row rule only suits sitting poses)
-SEAT = {'wave': (0.5, 0.70, 0.62), 'cheer': (0.5, 0.72, 0.6), 'peace': (0.5, 0.70, 0.62), 'cross': (0.5, 0.72, 0.7),
-        'hug': (0.5, 0.78, 0.6), 'chin': (0.5, 0.70, 0.62), 'lie': (0.45, 0.72, 0.6)}
+SEAT = {'wave': (0.5, 0.70, 0.62), 'cheer': (0.5, 0.74, 0.5), 'peace': (0.5, 0.70, 0.62), 'cross': (0.5, 0.84, 0.7),
+        'hug': (0.5, 0.86, 0.6), 'chin': (0.5, 0.72, 0.62), 'lie': (0.42, 0.80, 0.55)}
 
 
 def design(p: Path):
@@ -67,7 +67,10 @@ def rider(p: Path):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    designs = [design(p) for p in sorted(SRC.glob('*.alpha.png'))]
+    import sys
+    # `build3.py riders`: only the riders again (the designs' cut is slow); the designs stay as in defs.json
+    keep = (OUT / 'defs.json').exists() and sys.argv[1:] == ['riders']
+    designs = json.loads((OUT / 'defs.json').read_text())['designs'] if keep else [design(p) for p in sorted(SRC.glob('*.alpha.png'))]
     riders = []
     for p in sorted(SRC.glob('r-*.png')):
         if p.name.endswith('.alpha.png'):

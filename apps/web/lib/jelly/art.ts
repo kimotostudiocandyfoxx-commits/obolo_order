@@ -58,8 +58,8 @@ export function loadDesign(def: DesignDef, hue = 0): Promise<DesignArt> {
   if (!p) {
     p = Promise.all([loadImage(`${JELLY_BASE}/${def.src}`), loadImage(`${JELLY_BASE}/${def.lit}`)]).then(([img, lit]) => ({
       def,
-      img: hue ? hueTurn(img, hue) : img,
-      lit: hue ? hueTurn(lit, hue) : lit,
+      img: grade(img, hue),
+      lit: grade(lit, hue),
     }));
     p.catch(() => designCache.delete(key));
     designCache.set(key, p);
@@ -76,7 +76,9 @@ export function hueMatrix(deg: number): number[] {
     0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 + s * 0.715, 0.072 + c * 0.928 + s * 0.072,
   ];
 }
-function hueTurn(im: HTMLImageElement, deg: number): HTMLCanvasElement {
+/** the master's colours, turned by `deg` and made a little richer once (the painted pastels read paler on the night sea) */
+const SATURATE = 1.32;
+function grade(im: HTMLImageElement, deg: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = im.naturalWidth; c.height = im.naturalHeight;
   const g = c.getContext('2d', { willReadFrequently: true })!;
@@ -85,9 +87,11 @@ function hueTurn(im: HTMLImageElement, deg: number): HTMLCanvasElement {
   const p = d.data, m = hueMatrix(deg);
   for (let i = 0; i < p.length; i += 4) {
     const r = p[i], gg = p[i + 1], b = p[i + 2];
-    p[i] = m[0] * r + m[1] * gg + m[2] * b;
-    p[i + 1] = m[3] * r + m[4] * gg + m[5] * b;
-    p[i + 2] = m[6] * r + m[7] * gg + m[8] * b;
+    const r2 = m[0] * r + m[1] * gg + m[2] * b, g2 = m[3] * r + m[4] * gg + m[5] * b, b2 = m[6] * r + m[7] * gg + m[8] * b;
+    const l = 0.299 * r2 + 0.587 * g2 + 0.114 * b2;
+    p[i] = l + (r2 - l) * SATURATE;
+    p[i + 1] = l + (g2 - l) * SATURATE;
+    p[i + 2] = l + (b2 - l) * SATURATE;
   }
   g.putImageData(d, 0, 0);
   return c;
