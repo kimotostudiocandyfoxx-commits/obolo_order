@@ -96,7 +96,7 @@ export function makeSkyDome(): { mesh: THREE.Mesh; set: (low: THREE.Color, mid: 
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform vec3 uLow; uniform vec3 uMid; uniform vec3 uTop; uniform float uStar; varying vec3 vD;
       float sh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-      void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h < 0.0 ? uLow : mix(uLow, uMid, smoothstep(0.0, 0.3, h)); c = mix(c, uTop, smoothstep(0.18, 0.75, h));
+      void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h < 0.0 ? uLow : mix(uLow, uMid, smoothstep(0.0, 0.16, h)); c = mix(c, uTop, smoothstep(0.08, 0.55, h));
         // small painted star dabs in the deep part of the sky (flat points, no glow)
         vec3 g = floor(d * 170.0); float r = sh(g); vec3 fr = fract(d * 170.0) - 0.5;
         float st = step(0.9935, r) * (1.0 - smoothstep(0.18, 0.42, length(fr))) * smoothstep(0.12, 0.5, h) * uStar;

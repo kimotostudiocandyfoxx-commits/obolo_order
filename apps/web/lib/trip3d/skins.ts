@@ -363,16 +363,16 @@ export function homeSkin(skin: TripSkin): TripSkin {
   const cards = [
     ...(skin.art.cards ?? []),
     { src: H('home-door'), aspect: 1, h: 1, anchor: 'bottom' as const },
-    { src: H('post-lantern'), aspect: 768 / 1152, h: 1, anchor: 'bottom' as const },
+    { src: H('post-lantern'), aspect: 0.583, h: 1, anchor: 'bottom' as const },
     { src: H('mushrooms-blue'), aspect: 1, h: 1, anchor: 'bottom' as const },
-    { src: H('lantern-chain'), aspect: 0.5, h: 1, anchor: 'center' as const },
-    { src: H('cliff-a'), aspect: 1.448, h: 1, anchor: 'center' as const },
-    { src: H('cliff-b'), aspect: 2 / 3, h: 1, anchor: 'center' as const },
-    { src: H('bridge-arch'), aspect: 2, h: 1, anchor: 'center' as const },
-    { src: H('throne'), aspect: 2 / 3, h: 1, anchor: 'bottom' as const },
+    { src: H('lantern-chain'), aspect: 0.421, h: 1, anchor: 'center' as const },
+    { src: H('cliff-a'), aspect: 1.277, h: 1, anchor: 'center' as const },
+    { src: H('cliff-b'), aspect: 0.624, h: 1, anchor: 'center' as const },
+    { src: H('bridge-arch'), aspect: 2.036, h: 1, anchor: 'center' as const },
+    { src: H('throne'), aspect: 0.664, h: 1, anchor: 'bottom' as const },
     { src: H('jupiter-disc'), aspect: 1, h: 1, anchor: 'center' as const },
-    { src: H('leaves-gold-a'), aspect: 4 / 3, h: 20, anchor: 'center' as const, nearFade: 34 },
-    { src: H('leaves-gold-b'), aspect: 4 / 3, h: 20, anchor: 'center' as const, nearFade: 34 },
+    { src: H('leaves-gold-a'), aspect: 1.48, h: 20, anchor: 'center' as const, nearFade: 34 },
+    { src: H('leaves-gold-b'), aspect: 1.306, h: 20, anchor: 'center' as const, nearFade: 34 },
   ];
   const set: NonNullable<SphereCfg['homeSet']> = [
     // the door and stairs at the trunk's foot, facing the start
@@ -406,7 +406,7 @@ export function homeSkin(skin: TripSkin): TripSkin {
     ...skin,
     homeLook: true,
     // warm hazy gold distance and the home's violet-blue sky (colours sampled from public/ac/stage/jupiter.webp)
-    fog: '#b9aa98',
+    fog: '#d0b296',
     sky: '#3c4a88',
     sphere: sp,
     motion: { ...skin.motion, startY: 7 },

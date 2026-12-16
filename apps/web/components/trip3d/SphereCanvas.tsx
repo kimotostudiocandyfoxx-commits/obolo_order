@@ -430,8 +430,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const SKY_FOG = useMemo(() => new THREE.Color('#dcebf2'), []);
   const SKY_BG = useMemo(() => new THREE.Color('#8fc2ee'), []);
   const SKY_TOP = useMemo(() => new THREE.Color('#6fb0ea'), []);
-  const HOME_MID = useMemo(() => new THREE.Color('#6f7db4'), []);
-  const HOME_TOP = useMemo(() => new THREE.Color('#263271'), []);
+  const HOME_MID = useMemo(() => new THREE.Color('#5a6aae'), []);
+  const HOME_TOP = useMemo(() => new THREE.Color('#222d70'), []);
   const FOREST_TOP = useMemo(() => new THREE.Color('#e9d9a6'), []);
   const panoAlpha = useMemo(() => {
     const c = document.createElement('canvas');
@@ -660,7 +660,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       cSkyLow.copy((scene.fog as THREE.Fog).color);
       if (skin.homeLook) {
         // the home painting's sky: warm haze at the horizon, lavender, then deep violet-blue with small stars
-        cSkyMid.copy(cSkyLow).lerp(HOME_MID, 0.8).lerp(SKY_BG, 0.5 * skyK);
+        cSkyMid.copy(cSkyLow).lerp(HOME_MID, 0.95).lerp(SKY_BG, 0.5 * skyK);
         cSkyTop.copy(HOME_TOP).lerp(colB, kF * 0.35).lerp(SKY_TOP, skyK);
         dome.set(cSkyLow, cSkyMid, cSkyTop, 1 - skyK);
       } else {
@@ -849,7 +849,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       if (panelRef.current) {
         // the far view painted ahead of the start, fixed to the planet's heading (it turns with the world)
         const ch = chart.current;
-        panelRef.current.position.set(cx, cy * 0.7 + 62, cz);
+        panelRef.current.position.set(cx, cy * 0.7 + 22, cz);
         panelRef.current.rotation.y = -ch.th;
         (panelRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
         panelRef.current.visible = skyK < 0.98;
@@ -858,7 +858,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         // the huge banded Jupiter in the sky ahead-right of the start (a far card riding with the camera, turning with the world)
         const ch = chart.current;
         const th = Math.PI - 0.22 - ch.th;
-        jupRef.current.position.set(cx + 150 * Math.sin(th), cy * 0.7 + 52, cz + 150 * Math.cos(th));
+        jupRef.current.position.set(cx + 150 * Math.sin(th), cy * 0.7 + 34, cz + 150 * Math.cos(th));
         jupRef.current.rotation.y = th + Math.PI;
         (jupRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
         jupRef.current.visible = skyK < 0.98;
