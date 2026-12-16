@@ -48,11 +48,15 @@ export type TripSkin = {
     minis?: { back: string; side: string; front: string };
     wings?: { atlas: string; left: [number, number, number, number]; right: [number, number, number, number] };
     frame?: string;
+    /** the underwater skin (canvas 'sea'): game shells (closed + open picture each), the bubble, fish for the schools, your shell sub, the seabed tile */
+    sea?: { shells: { closed: string; open: string }[]; bubble: string; fish: string[]; sub: string; ground: string };
   };
   /** the chunk world's layout (see ./world) */
   world: WorldCfg;
-  /** words the lab shows: what the compass points at, and how the trip's landmarks are counted; the first-run hint */
-  labels?: { compass: string; landmarks: string; hint: string; hintLand: string };
+  /** which renderer draws it (default: the forest flight, TripCanvas); `sea` = the game-shell seabed, SeaCanvas; `roll` = the ground-rolling kororin (RollCanvas) */
+  canvas?: 'forest' | 'sea' | 'roll';
+  /** texts and colours of the trip page (default: the Jupiter forest's) */
+  ui?: { hint: string; hintLand: string; compass: string; landmarks: string; accent: string; ink: string; panel: string };
 };
 
 /** Jupiter: butterfly wings grow from your back; you fly (seen from behind) through the endless forest sky among other members' winged minis */
@@ -170,7 +174,8 @@ export const SATURN: TripSkin = {
     creatures: { p: 0.2, max: 2, y: [0, 0], count: 8, stories: 0 },
     landmark: { every: 40, forced: [], ring: 4, card: { card: 0, scale: 16, sat: 1, satScale: 4 }, creatureY: [0, 0] },
   },
-  labels: { compass: 'マイレコード', landmarks: 'ブースト輪', hint: '長押しで、ゆびの方へころがる・見えたコロリンをタップでジャンプ', hintLand: '左でころがる・右でしまう' },
+  canvas: 'roll',
+  ui: { hint: '長押しで、ゆびの方へころがる・見えたコロリンをタップでジャンプ', hintLand: '左でころがる・右でしまう', compass: 'マイレコード', landmarks: 'ブースト輪', accent: '#6a5acd', ink: '#2d2457', panel: '#f6eefc' },
 };
 
 /** the other planets' agreed forms (not built yet) — kept here so the engine's choices stay planet-neutral */
@@ -183,4 +188,79 @@ export const TRIP_FORMS: Record<string, { form: AvatarForm; ja: string }> = {
   saturn: { form: 'kororin', ja: 'コロリンになって転がるレース' },
   mars: { form: 'mufo', ja: 'ムーフォーで道を進む（今の火星の旅）' },
   uranus: { form: 'balloon', ja: '気球でセンター街へ。そこからは歩いて回る' },
+};
+
+/**
+ * Neptune: you ride your own shell submarine (your home mini in its bubble sits in the shell) through an endless tiny-planet seabed full
+ * of GAME SHELLS — giant clams and conches built like capsule / claw / arcade machines (client 2026-12-16: 'ゲーム貝'). Tap a shell: you
+ * dash to it, it opens, its bubble floats out and Bluena draws the work in. Free bubbles drift above (the story ones). Coral, kelp and
+ * rock gates are decor cards; fish schools (boids) swim past. See design/spec/trip-engine.md "海王星".
+ */
+export const NEPTUNE: TripSkin = {
+  planet: 'neptune',
+  title: 'ゲーム貝の海',
+  goal: '貝をタップして、あいたシャボン玉をブルーナにしまおう',
+  form: 'shell-sub',
+  canvas: 'sea',
+  motion: { speed: 9, accel: 2.4, steer: 6, turn: 0.95, yRange: [2.5, 42], startY: 9, duration: 150, finale: 30, captureRange: 80, turnEase: 2.2, climbEase: 2.6 },
+  lens: { fisheye: 0.2, curve: 0.65 },
+  fog: '#6a9fd0',
+  sky: '#7aa8d6',
+  ground: '#7d8fb8',
+  finaleSky: '#a9c0ea',
+  ui: { hint: '長押しで泳ぐ・ゆびの方へ・見えた貝やシャボン玉をタップ', hintLand: '左でおよぐ・右でしまう', compass: 'ゲーム貝の広場', landmarks: 'か所のゲーム貝の広場に行ったよ', accent: '#3d79b8', ink: '#16315a', panel: '#e9f3ffcc' },
+  art: {
+    cards: [
+      { src: '/lab/trip-neptune/coral1.webp', aspect: 768 / 1152, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-neptune/coral2.webp', aspect: 896 / 600, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-neptune/coral3.webp', aspect: 768 / 1152, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-neptune/kelp.webp', aspect: 768 / 1152, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-neptune/rock.webp', aspect: 896 / 600, h: 1, anchor: 'bottom' },
+    ],
+    sea: {
+      shells: [1, 2, 3, 4].map((n) => ({ closed: `/lab/trip-neptune/s${n}c.webp`, open: `/lab/trip-neptune/s${n}o.webp` })),
+      bubble: '/lab/trip-neptune/bubble.webp',
+      fish: ['/lab/trip-neptune/fish1.webp', '/lab/trip-neptune/fish2.webp'],
+      sub: '/lab/trip-neptune/sub.webp',
+      ground: '/lab/trip-neptune/ground.webp',
+    },
+    backdrop: '/lab/trip-neptune/far.webp',
+    minis: { back: '', side: '', front: '/ac/sample/neptune/p' },
+  },
+  world: {
+    seed: 11,
+    cell: 30,
+    radius: 4,
+    decor: [
+      { card: 0, p: 0.55, max: 2, y: [0, 0], scale: [4, 9] },
+      { card: 1, p: 0.5, max: 2, y: [0, 0], scale: [2.6, 5] },
+      { card: 2, p: 0.45, max: 2, y: [0, 0], scale: [4, 8] },
+      { card: 3, p: 0.7, max: 3, y: [0, 0], scale: [6, 15] },
+      { card: 4, p: 0.07, max: 1, y: [0, 0], scale: [12, 20], clearOfLandmark: 60 },
+    ],
+    creatures: { p: 0.16, max: 2, y: [5, 34], count: 8, stories: 0.35, ground: [0.2, 0.5], spawn: [45, 90] },
+    landmark: {
+      every: 30,
+      forced: [[0, -4]],
+      ring: 8,
+      props: [
+        { card: 4, n: 2, r: [14, 24], y: [0, 0], scale: [22, 30] },
+        { card: 0, n: 7, r: [10, 40], y: [0, 0], scale: [7, 11] },
+        { card: 2, n: 5, r: [12, 38], y: [0, 0], scale: [7, 10] },
+        { card: 3, n: 6, r: [10, 40], y: [0, 0], scale: [10, 16] },
+      ],
+    },
+    finale: {
+      props: [
+        { card: 4, dx: 0, dz: 0, y: 0, scale: 46 },
+        { card: 4, dx: -44, dz: 18, y: 0, scale: 30 },
+        { card: 4, dx: 44, dz: -18, y: 0, scale: 30 },
+        { card: 0, dx: -20, dz: 28, y: 0, scale: 11 },
+        { card: 2, dx: 22, dz: 30, y: 0, scale: 10 },
+        { card: 3, dx: -30, dz: -22, y: 0, scale: 16 },
+        { card: 3, dx: 32, dz: 24, y: 0, scale: 16 },
+        { card: 1, dx: 8, dz: -34, y: 0, scale: 6 },
+      ],
+    },
+  },
 };

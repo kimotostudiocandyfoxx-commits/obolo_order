@@ -1,0 +1,47 @@
+{
+ "note": "依頼主 2026-12-16：木の茂み（樹冠のぼこぼこを隠す葉のカード）",
+ "dir": "../../../design/style-ac/tripjup/forest",
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/leaves-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A big soft cluster of layered leaf puffs of a giant fairy-tale tree crown: lush leaf-green foliage in several tones with a few small round golden lanterns hanging from short stems and tiny white blossoms, wide and round with a ragged leafy edge, seen from the side. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 768,
+   "size": [
+    1024,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/leaves-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A drooping leafy branch of a giant fairy-tale tree seen from the side: a thick curving mossy branch with big layered leaf clusters in leaf green and a few golden leaves, ivy hanging down from it and two small round golden lanterns. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 768,
+   "size": [
+    1024,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}

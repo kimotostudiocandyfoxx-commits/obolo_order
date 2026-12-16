@@ -9,3 +9,22 @@
 - 2026-12-16T08:39 probe "omnigen": 1 rows
 - 2026-12-16T08:39 probe "step1x edit": 0 rows
 - 2026-12-16T08:39 run total: $0.0000 (about ¥0.0)
+- 2026-12-16T08:41 flash-jup-p2-side [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 29 s
+- 2026-12-16T08:42 flash-ura-p2-side [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 23 s
+- 2026-12-16T08:42 klein4b-jup-p2-side [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 14 s
+- 2026-12-16T08:42 klein4b-ura-p2-side [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 8 s
+- 2026-12-16T08:42 klein9b-jup-p2-side [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 9 s
+- 2026-12-16T08:42 klein9b-ura-p2-side [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 8 s
+- 2026-12-16T08:42 klein9bkv-jup-p2-side [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 8 s
+- 2026-12-16T08:43 klein9bkv-ura-p2-side [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 11 s
+- 2026-12-16T08:43 pimage-jup-p2-side [prunaai:2@1]: ok, $0.0094 (¥1.46; picture $0.0088), 12 s
+- 2026-12-16T08:43 pimage-ura-p2-side [prunaai:2@1]: ok, $0.0094 (¥1.46; picture $0.0088), 15 s
+- 2026-12-16T08:43 qwenturbo-jup-p2-side [alibaba:qwen-image@2.1-turbo]: ok, $0.0147 (¥2.28; picture $0.0141), 19 s
+- 2026-12-16T08:44 qwenturbo-ura-p2-side [alibaba:qwen-image@2.1-turbo]: ok, $0.0147 (¥2.28; picture $0.0141), 15 s
+- 2026-12-16T08:44 qwenedit-jup-p2-side [runware:108@20]: ok, $0.0199 (¥3.08; picture $0.0193), 22 s
+- 2026-12-16T08:45 qwenedit-ura-p2-side [runware:108@20]: failed (500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"52efaf08-1506-4cb7-8376-d8f7cd2354a5"}])
+- 2026-12-16T08:45 qwenplus-jup-p2-side [runware:108@22]: ok, $0.0170 (¥2.64; picture $0.0164), 35 s
+- 2026-12-16T08:46 qwenplus-ura-p2-side [runware:108@22]: ok, $0.0170 (¥2.64; picture $0.0164), 33 s
+- 2026-12-16T08:46 boogu-jup-p2-side [boogu:image@0.1-edit]: failed (A: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do | B: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do)
+- 2026-12-16T08:46 boogu-ura-p2-side [boogu:image@0.1-edit]: failed (A: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do | B: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do)
+- 2026-12-16T08:46 run total: $0.1590 (about ¥24.7)

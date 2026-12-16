@@ -31,7 +31,7 @@ export type TripView = {
   pickHome?: (clientX: number, clientY: number) => boolean;
 };
 
-type Tex = Record<string, THREE.Texture | undefined>;
+export type Tex = Record<string, THREE.Texture | undefined>;
 
 /** load pictures without suspending; a missing one (art still painting) just isn't drawn */
 export function useTextures(urls: string[], aniso: number): Tex {
@@ -220,7 +220,7 @@ function makeGround(): THREE.CanvasTexture {
 const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
 const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
-const smooth = (a: number, b: number, v: number) => {
+export const smooth = (a: number, b: number, v: number) => {
   const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
@@ -982,7 +982,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   );
 }
 
-const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
+export const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
 
 /** pause the whole canvas while the tab is hidden */
 export function PauseWhenHidden({ paused }: { paused: boolean }) {
