@@ -30,7 +30,8 @@ let ramp: THREE.DataTexture | null = null;
 /** 3 value steps (shadow / mid / light) as a nearest-filtered gradient */
 export function gradient3(): THREE.DataTexture {
   if (ramp) return ramp;
-  const d = new Uint8Array([120, 120, 120, 255, 190, 190, 190, 255, 255, 255, 255, 255]);
+  // gentle steps: the colours are already painted with their own light, the 3 steps only add a little roundness
+  const d = new Uint8Array([188, 188, 188, 255, 225, 225, 225, 255, 255, 255, 255, 255]);
   ramp = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
   ramp.needsUpdate = true;
@@ -71,11 +72,30 @@ export function inkMaterial(opts: { sway?: number; thickness?: number; color?: s
   m.onBeforeCompile = (s) => {
     s.uniforms.uTime = PROP_UNIFORMS.uTime;
     s.vertexShader =
-      'uniform float uTime;\n' +
-      s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(normal) * ${t.toFixed(4)};\n` + (sway ? swayChunk(sway) : ''));
+      'uniform float uTime;\nattribute vec3 sn;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\n transformed += normalize(sn) * ${t.toFixed(4)};\n` + (sway ? swayChunk(sway) : ''));
   };
   m.customProgramCacheKey = () => `ink-${sway}-${t}`;
   return m;
+}
+
+/** smooth normals for the ink hull: average over vertices that share a position (a split normal would tear the hull open) */
+export function addSmoothNormals(geo: THREE.BufferGeometry) {
+  const pos = geo.attributes.position, nor = geo.attributes.normal;
+  const key = (i: number) => `${Math.round(pos.getX(i) * 2000)},${Math.round(pos.getY(i) * 2000)},${Math.round(pos.getZ(i) * 2000)}`;
+  const acc = new Map<string, THREE.Vector3>();
+  for (let i = 0; i < pos.count; i++) {
+    const k = key(i);
+    const v = acc.get(k) ?? new THREE.Vector3();
+    v.x += nor.getX(i); v.y += nor.getY(i); v.z += nor.getZ(i);
+    acc.set(k, v);
+  }
+  const out = new Float32Array(pos.count * 3);
+  for (let i = 0; i < pos.count; i++) {
+    const v = acc.get(key(i))!.clone().normalize();
+    out[i * 3] = v.x; out[i * 3 + 1] = v.y; out[i * 3 + 2] = v.z;
+  }
+  geo.setAttribute('sn', new THREE.BufferAttribute(out, 3));
 }
 
 /** first mesh of a loaded scene, geometry + map */

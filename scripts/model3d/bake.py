@@ -22,8 +22,8 @@ TEX, BASE, POW = opt('tex', 1024), opt('base', 0.15), opt('pow', 3.0)
 ZRES = 1024
 
 sc = trimesh.load(src, force='scene')
-geoms = list(sc.geometry.values())
-mesh = trimesh.util.concatenate([g for g in geoms]) if len(geoms) > 1 else geoms[0]
+geoms = sc.dump()  # node transforms applied (a file may carry a scale or a -90 degree turn about x)
+mesh = trimesh.util.concatenate(list(geoms)) if len(geoms) > 1 else geoms[0]
 V = np.asarray(mesh.vertices, dtype=np.float64)
 F = np.asarray(mesh.faces)
 UV = np.asarray(mesh.visual.uv, dtype=np.float64)
@@ -105,59 +105,68 @@ for name, (k, s, iou) in assign.items():
     zb = tri_raster(np.stack([px, py], 1), F, z.astype(np.float32), ZRES, ZRES)
     vcams.append(dict(name=name, yaw=yw, cx=(x.max() + x.min()) / 2, ymin=y.min(), ax=(ax0 + ax1 + 1) / 2, ay1=ay1 + 1, zb=zb, im=views[name].astype(np.float32), iou=iou))
 
-# --- UV-space rasterisation: per texel position + normal
-pos = np.zeros((TEX, TEX, 3), np.float32); nrm = np.zeros((TEX, TEX, 3), np.float32); cov = np.zeros((TEX, TEX), bool)
-tuv = np.stack([UV[:, 0] * (TEX - 1), (1 - UV[:, 1]) * (TEX - 1)], 1) + 0.5
-for f in F:
-    p = tuv[f]
-    x0, x1 = int(max(0, math.floor(p[:, 0].min()))), int(min(TEX - 1, math.ceil(p[:, 0].max())))
-    y0, y1 = int(max(0, math.floor(p[:, 1].min()))), int(min(TEX - 1, math.ceil(p[:, 1].max())))
-    if x1 < x0 or y1 < y0: continue
-    gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
-    d = (p[1, 1] - p[2, 1]) * (p[0, 0] - p[2, 0]) + (p[2, 0] - p[1, 0]) * (p[0, 1] - p[2, 1])
-    if abs(d) < 1e-9: continue
-    a = ((p[1, 1] - p[2, 1]) * (gx - p[2, 0]) + (p[2, 0] - p[1, 0]) * (gy - p[2, 1])) / d
-    b = ((p[2, 1] - p[0, 1]) * (gx - p[2, 0]) + (p[0, 0] - p[2, 0]) * (gy - p[2, 1])) / d
-    c = 1 - a - b
-    m = (a >= -1e-3) & (b >= -1e-3) & (c >= -1e-3)
-    if not m.any(): continue
-    P = a[..., None] * V[f[0]] + b[..., None] * V[f[1]] + c[..., None] * V[f[2]]
-    Nn = a[..., None] * N[f[0]] + b[..., None] * N[f[1]] + c[..., None] * N[f[2]]
-    sl = (slice(y0, y1 + 1), slice(x0, x1 + 1))
-    pos[sl][m] = P[m]; nrm[sl][m] = Nn[m]; cov[sl] |= m
-nrm /= np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-9)
+NOBAKE = '--nobake' in args  # only the canonical pose + size (methods A and B keep the tool's own texture)
+if not NOBAKE:
+    # --- UV-space rasterisation: per texel position + normal
+    pos = np.zeros((TEX, TEX, 3), np.float32); nrm = np.zeros((TEX, TEX, 3), np.float32); cov = np.zeros((TEX, TEX), bool)
+    tuv = np.stack([UV[:, 0] * (TEX - 1), (1 - UV[:, 1]) * (TEX - 1)], 1) + 0.5
+    for f in F:
+        p = tuv[f]
+        x0, x1 = int(max(0, math.floor(p[:, 0].min()))), int(min(TEX - 1, math.ceil(p[:, 0].max())))
+        y0, y1 = int(max(0, math.floor(p[:, 1].min()))), int(min(TEX - 1, math.ceil(p[:, 1].max())))
+        if x1 < x0 or y1 < y0: continue
+        gx, gy = np.meshgrid(np.arange(x0, x1 + 1) + 0.5, np.arange(y0, y1 + 1) + 0.5)
+        d = (p[1, 1] - p[2, 1]) * (p[0, 0] - p[2, 0]) + (p[2, 0] - p[1, 0]) * (p[0, 1] - p[2, 1])
+        if abs(d) < 1e-9: continue
+        a = ((p[1, 1] - p[2, 1]) * (gx - p[2, 0]) + (p[2, 0] - p[1, 0]) * (gy - p[2, 1])) / d
+        b = ((p[2, 1] - p[0, 1]) * (gx - p[2, 0]) + (p[0, 0] - p[2, 0]) * (gy - p[2, 1])) / d
+        c = 1 - a - b
+        m = (a >= -1e-3) & (b >= -1e-3) & (c >= -1e-3)
+        if not m.any(): continue
+        P = a[..., None] * V[f[0]] + b[..., None] * V[f[1]] + c[..., None] * V[f[2]]
+        Nn = a[..., None] * N[f[0]] + b[..., None] * N[f[1]] + c[..., None] * N[f[2]]
+        sl = (slice(y0, y1 + 1), slice(x0, x1 + 1))
+        pos[sl][m] = P[m]; nrm[sl][m] = Nn[m]; cov[sl] |= m
+    nrm /= np.maximum(np.linalg.norm(nrm, axis=2, keepdims=True), 1e-9)
 
-acc = np.zeros((TEX, TEX, 3), np.float32); wsum = np.zeros((TEX, TEX), np.float32)
-Pf = pos.reshape(-1, 3).astype(np.float64); Nf = nrm.reshape(-1, 3).astype(np.float64)
-for vc in vcams:
-    c, s_ = math.cos(vc['yaw']), math.sin(vc['yaw'])
-    x = Pf[:, 0] * c - Pf[:, 2] * s_; z = Pf[:, 0] * s_ + Pf[:, 2] * c; y = Pf[:, 1]
-    px = (x - vc['cx']) * S + vc['ax']; py = vc['ay1'] - (y - vc['ymin']) * S
-    nz = Nf[:, 0] * s_ + Nf[:, 2] * c  # normal toward camera
-    ix = np.clip(px.astype(int), 0, ZRES - 1); iy = np.clip(py.astype(int), 0, ZRES - 1)
-    vis = vc['zb'][iy, ix] <= z + 0.02 * (V[:, 1].max() - V[:, 1].min())  # not hidden behind something nearer
-    vis &= vc['zb'][iy, ix] > -1e8
-    # bilinear colour sample
-    im = vc['im']
-    x0 = np.clip(np.floor(px - 0.5).astype(int), 0, ZRES - 2); y0 = np.clip(np.floor(py - 0.5).astype(int), 0, ZRES - 2)
-    fx = (px - 0.5 - x0)[:, None]; fy = (py - 0.5 - y0)[:, None]
-    col = (im[y0, x0] * (1 - fx) * (1 - fy) + im[y0, x0 + 1] * fx * (1 - fy) + im[y0 + 1, x0] * (1 - fx) * fy + im[y0 + 1, x0 + 1] * fx * fy)
-    alpha = col[:, 3] / 255
-    w = np.clip(nz, 0, 1) ** POW * vis * (alpha > 0.9)
-    w = w.reshape(TEX, TEX) * cov
-    acc += col[:, :3].reshape(TEX, TEX, 3) * w[..., None]; wsum += w
+    acc = np.zeros((TEX, TEX, 3), np.float32); wsum = np.zeros((TEX, TEX), np.float32)
+    Pf = pos.reshape(-1, 3).astype(np.float64); Nf = nrm.reshape(-1, 3).astype(np.float64)
+    for vc in vcams:
+        c, s_ = math.cos(vc['yaw']), math.sin(vc['yaw'])
+        x = Pf[:, 0] * c - Pf[:, 2] * s_; z = Pf[:, 0] * s_ + Pf[:, 2] * c; y = Pf[:, 1]
+        px = (x - vc['cx']) * S + vc['ax']; py = vc['ay1'] - (y - vc['ymin']) * S
+        nz = Nf[:, 0] * s_ + Nf[:, 2] * c  # normal toward camera
+        ix = np.clip(px.astype(int), 0, ZRES - 1); iy = np.clip(py.astype(int), 0, ZRES - 1)
+        vis = vc['zb'][iy, ix] <= z + 0.02 * (V[:, 1].max() - V[:, 1].min())  # not hidden behind something nearer
+        vis &= vc['zb'][iy, ix] > -1e8
+        # bilinear colour sample
+        im = vc['im']
+        x0 = np.clip(np.floor(px - 0.5).astype(int), 0, ZRES - 2); y0 = np.clip(np.floor(py - 0.5).astype(int), 0, ZRES - 2)
+        fx = (px - 0.5 - x0)[:, None]; fy = (py - 0.5 - y0)[:, None]
+        col = (im[y0, x0] * (1 - fx) * (1 - fy) + im[y0, x0 + 1] * fx * (1 - fy) + im[y0 + 1, x0] * (1 - fx) * fy + im[y0 + 1, x0 + 1] * fx * fy)
+        alpha = col[:, 3] / 255
+        w = np.clip(nz, 0, 1) ** POW * vis * (alpha > 0.9)
+        w = w.reshape(TEX, TEX) * cov
+        acc += col[:, :3].reshape(TEX, TEX, 3) * w[..., None]; wsum += w
 
-base = np.asarray(Image.fromarray(base_arr).resize((TEX, TEX), Image.LANCZOS)).astype(np.float32) if base_arr is not None else np.full((TEX, TEX, 3), 200, np.float32)
-out = (acc + base * BASE) / (wsum[..., None] + BASE)
-out[~cov] = 0
-# pad the islands outwards so seams and mip-maps never show background
-idx = ndimage.distance_transform_edt(~cov, return_distances=False, return_indices=True)
-out = out[idx[0], idx[1]]
-img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
-if '--sharp' in args:
-    from PIL import ImageFilter
-    img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=int(100 * opt('sharp', 1.0)), threshold=2))
-mesh.visual = trimesh.visual.TextureVisuals(uv=UV, material=trimesh.visual.material.PBRMaterial(baseColorTexture=img, metallicFactor=0, roughnessFactor=1))
+    base = np.asarray(Image.fromarray(base_arr).resize((TEX, TEX), Image.LANCZOS)).astype(np.float32) if base_arr is not None else np.full((TEX, TEX, 3), 200, np.float32)
+    out = (acc + base * BASE) / (wsum[..., None] + BASE)
+    out[~cov] = 0
+    # pad the islands outwards so seams and mip-maps never show background
+    idx = ndimage.distance_transform_edt(~cov, return_distances=False, return_indices=True)
+    out = out[idx[0], idx[1]]
+    img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    if '--sharp' in args:
+        from PIL import ImageFilter
+        img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=int(100 * opt('sharp', 1.0)), threshold=2))
+    mesh.visual = trimesh.visual.TextureVisuals(uv=UV, material=trimesh.visual.material.PBRMaterial(baseColorTexture=img, metallicFactor=0, roughnessFactor=1))
+
+# canonical pose for the game: the painted FRONT faces +z, height 1, base at y=0, centred on x/z
+th = 0.0 if '--noorient' in args else yaws[assign['front'][0]]  # single-picture models already face +z (they have no side views to find it from)
+mesh.apply_transform(trimesh.transformations.rotation_matrix(-th, [0, 1, 0]))
+b = mesh.bounds
+mesh.apply_translation([-(b[0][0] + b[1][0]) / 2, -b[0][1], -(b[0][2] + b[1][2]) / 2])
+mesh.apply_scale(1.0 / (b[1][1] - b[0][1]))
 mesh.export(dst)
-img.save(dst.replace('.glb', '-tex.png'))
-print('baked', dst, 'coverage by painted views', round(float((wsum[cov] > 0.05).mean()), 3))
+
+print('wrote', dst, 'yaw of the painted front', round(math.degrees(th)), 'bake' if not NOBAKE else 'no bake')

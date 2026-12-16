@@ -7,7 +7,7 @@ import { join } from 'node:path';
 const req = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js'));
 const { NodeIO } = req('@gltf-transform/core');
 const { ALL_EXTENSIONS, EXTMeshoptCompression } = req('@gltf-transform/extensions');
-const { weld, simplify, dedup, prune, textureCompress, quantize, meshopt, flatten, join: joinMeshes, resample } = req('@gltf-transform/functions');
+const { weld, simplify, dedup, dequantize, prune, textureCompress, quantize, meshopt, flatten, join: joinMeshes, resample } = req('@gltf-transform/functions');
 const { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } = req('meshoptimizer');
 const sharp = req('sharp');
 const [inp, outp, ...rest] = process.argv.slice(2);
@@ -25,7 +25,10 @@ await doc.transform(
   textureCompress({ encoder: sharp, targetFormat: fmt, resize: [tex, tex], quality: fmt === 'png' ? undefined : 82 }),
   prune(),
 );
-if (!rest.includes('--raw')) await doc.transform(quantize({ quantizePosition: 14, quantizeTexcoord: 12, quantizeNormal: 10 }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
+if (rest.includes('--raw')) await doc.transform(dequantize());
+if (rest.includes('--raw')) {
+  for (const e of doc.getRoot().listExtensionsUsed()) if (/meshopt|quantization|webp|specular/i.test(e.extensionName)) e.dispose();
+} else await doc.transform(quantize({ quantizePosition: 14, quantizeTexcoord: 12, quantizeNormal: 10 }), meshopt({ encoder: MeshoptEncoder, level: 'high' }));
 // colours as painted: no metal/rough look
 for (const m of doc.getRoot().listMaterials()) { m.setMetallicFactor(0); m.setRoughnessFactor(1); }
 await io.write(outp, doc);

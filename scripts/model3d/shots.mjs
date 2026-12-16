@@ -33,5 +33,5 @@ for (const c of cells) {
   await page.close();
 }
 await browser.close(); srv.close();
-const sharp = (await import(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'node_modules/sharp/lib/index.js'))).default;
+const sharp = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js'))('sharp');
 await sharp({ create: { width: 390 * shots.length, height: 780, channels: 3, background: '#fff' } }).composite(shots.map((b, i) => ({ input: b, left: i * 390, top: 0 }))).jpeg({ quality: 85 }).toFile(out);

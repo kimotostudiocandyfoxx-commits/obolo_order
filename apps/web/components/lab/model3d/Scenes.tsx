@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { disposeProp, firstMesh, inkMaterial, instanceTint, paintMaterial, PROP_UNIFORMS, type Manifest, type PropEntry } from '@/lib/model3d/props';
+import { addSmoothNormals, disposeProp, firstMesh, inkMaterial, instanceTint, paintMaterial, PROP_UNIFORMS, type Manifest, type PropEntry } from '@/lib/model3d/props';
 
 /**
  * Lab scenes (client 2026-12-16): the pipeline's models placed the way the real scenes place them, at the real phone
@@ -19,13 +19,9 @@ export type Look = { paint: boolean; ink: boolean; sway: number; variation: numb
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
-function useProp(planet: string, entry: PropEntry | undefined, enabled = true) {
-  const ref = useRef<THREE.Mesh | null>(null);
-  const state = useRef<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>(null);
-  return { ref, state, planet, entry, enabled };
-}
-
-type Placement = { x: number; y: number; z: number; ry: number; s: number };
+type Placement = { x: number; y: number; z: number; ry: number; s: number; ring?: number };
+/** jupiter flies forward: props live on a ring of this length behind/ahead of the camera, so only what the fog still shows is drawn */
+const RING = 96;
 
 function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 0 }: { planet: string; entry: PropEntry; placements: Placement[]; look: Look; scale?: number; tintBase?: number }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
@@ -39,6 +35,9 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
       if (!alive) return disposeProp(g.scene);
       const m = firstMesh(g.scene);
       if (!m || !mesh.current) return;
+      g.scene.updateMatrixWorld(true);
+      m.geometry.applyMatrix4(m.matrixWorld); // the file may carry a node scale
+      addSmoothNormals(m.geometry);
       data.geo = m.geometry;
       data.map = (m.material as THREE.MeshStandardMaterial).map ?? null;
       const mat = look.paint ? paintMaterial(data.map, { sway }) : new THREE.MeshBasicMaterial({ map: data.map });
@@ -59,11 +58,12 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
       if (mesh.current.instanceColor) mesh.current.instanceColor.needsUpdate = true;
       if (ink.current && look.paint && look.ink) {
         ink.current.geometry = m.geometry;
-        ink.current.material = inkMaterial({ sway, thickness: 0.008 / Math.max(0.1, scale * 0.5) });
+        ink.current.material = inkMaterial({ sway, thickness: 0.004 });
         ink.current.count = placements.length;
         ink.current.instanceMatrix.needsUpdate = true;
       }
-      mesh.current.frustumCulled = ink.current!.frustumCulled = false;
+      mesh.current.frustumCulled = false;
+      if (ink.current) ink.current.frustumCulled = false;
     });
     return () => {
       alive = false;
@@ -74,6 +74,23 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planet, entry.file, look.paint, look.ink, sway, gl]);
+  const dummy2 = useMemo(() => new THREE.Object3D(), []);
+  useFrame((st) => {
+    const im = mesh.current;
+    if (!im || !im.geometry?.attributes?.position || !placements.some((p) => p.ring)) return;
+    const cz = st.camera.position.z;
+    placements.forEach((p, i) => {
+      const z = p.ring ? cz + 8 - (((cz + 8 - p.z) % p.ring) + p.ring) % p.ring : p.z;
+      dummy2.position.set(p.x, p.y, z);
+      dummy2.rotation.set(0, p.ry + (p.ring ? Math.floor((cz - p.z) / p.ring) * 1.7 : 0), 0);
+      dummy2.scale.setScalar(p.s * scale);
+      dummy2.updateMatrix();
+      im.setMatrixAt(i, dummy2.matrix);
+      ink.current?.setMatrixAt(i, dummy2.matrix);
+    });
+    im.instanceMatrix.needsUpdate = true;
+    if (ink.current) ink.current.instanceMatrix.needsUpdate = true;
+  });
   const n = placements.length;
   return (
     <>
@@ -124,12 +141,10 @@ export function ModelScene({ planet, manifest, scene, look, freeze, suffix, onFp
     const out: Record<string, Placement[]> = {};
     if (scene === 'jupiter') {
       out.tree = []; out.vine = []; out.island = []; out.flowers = [];
-      for (let k = 0; k < 36; k++) for (const side of [-1, 1]) {
-        out.tree.push({ x: side * (7 + r() * 6), y: 0, z: -k * 16 - r() * 4, ry: r() * 6.28, s: 14 + r() * 5 });
-      }
-      for (let k = 0; k < 20; k++) out.vine.push({ x: (r() - 0.5) * 14, y: 9 + r() * 3, z: -k * 23, ry: r() * 6.28, s: 7 });
-      for (let k = 0; k < 10; k++) out.island.push({ x: (r() < 0.5 ? -1 : 1) * (9 + r() * 9), y: 11 + r() * 4, z: -k * 41 - 10, ry: r() * 6.28, s: 6 });
-      for (let k = 0; k < 40; k++) out.flowers.push({ x: (r() < 0.5 ? -1 : 1) * (4 + r() * 5), y: 0, z: -k * 11, ry: r() * 6.28, s: 2.2 });
+      for (let k = 0; k < 6; k++) for (const side of [-1, 1]) out.tree.push({ x: side * (7 + r() * 6), y: 0, z: -k * 16 - r() * 4, ry: r() * 6.28, s: 14 + r() * 5, ring: RING });
+      for (let k = 0; k < 4; k++) out.vine.push({ x: (r() - 0.5) * 14, y: 9 + r() * 3, z: -k * 24, ry: r() * 6.28, s: 7, ring: RING });
+      for (let k = 0; k < 2; k++) out.island.push({ x: (r() < 0.5 ? -1 : 1) * (9 + r() * 9), y: 11 + r() * 4, z: -k * 48 - 10, ry: r() * 6.28, s: 6, ring: RING });
+      for (let k = 0; k < 9; k++) out.flowers.push({ x: (r() < 0.5 ? -1 : 1) * (4 + r() * 5), y: 0, z: -k * 10.6, ry: r() * 6.28, s: 2.2, ring: RING });
     } else {
       out.shop = []; out.lamp = []; out.balloon = [];
       for (let k = 0; k < 8; k++) for (const side of [-1, 1]) out.shop.push({ x: side * 6.2, y: 0, z: 2 - k * 8.6, ry: side * -Math.PI / 2 + (r() - 0.5) * 0.15, s: 6.2 + r() * 1.2 });
