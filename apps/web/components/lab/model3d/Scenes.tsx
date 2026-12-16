@@ -14,7 +14,7 @@ import { addSmoothNormals, disposeProp, firstMesh, inkMaterial, instanceTint, pa
  * ?look=paint|raw  ?ink=0  ?sway=0  ?var=<suffix>  ?t=<seconds> freezes the camera for screenshots  ?impostor=1 far props as cards
  */
 export type SceneId = 'jupiter' | 'uranus';
-export type Look = { paint: boolean; ink: boolean; sway: number; variation: number; fog: boolean };
+export type Look = { paint: boolean; ink: boolean; sway: number; variation: number; fog: boolean; far: boolean };
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -26,6 +26,8 @@ const RING = 96;
 function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 0 }: { planet: string; entry: PropEntry; placements: Placement[]; look: Look; scale?: number; tintBase?: number }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const ink = useRef<THREE.InstancedMesh>(null);
+  const cardA = useRef<THREE.InstancedMesh>(null);
+  const cardB = useRef<THREE.InstancedMesh>(null);
   const gl = useThree((s) => s.gl);
   const data = useMemo(() => ({ geo: null as THREE.BufferGeometry | null, map: null as THREE.Texture | null }), []);
   const sway = look.sway * (entry.instancing?.sway ?? 0);
@@ -74,20 +76,65 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planet, entry.file, look.paint, look.ink, sway, gl]);
+  const imp = look.far ? entry.impostor : undefined;
+  const cardGeo = useMemo(() => {
+    const g = new THREE.PlaneGeometry(imp?.aspect ?? 1, 1);
+    g.translate(0, 0.5, 0);
+    return g;
+  }, [imp?.aspect]);
+  useEffect(() => {
+    if (!imp) return;
+    const tl = new THREE.TextureLoader();
+    const mk = (f: string) => {
+      const t = tl.load(`/models3d/${planet}/${f}`);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide });
+    };
+    if (cardA.current) { cardA.current.material = mk(imp.cards[0]); cardA.current.frustumCulled = false; }
+    if (cardB.current) { cardB.current.material = mk(imp.cards[1]); cardB.current.frustumCulled = false; }
+    return () => {
+      for (const c of [cardA.current, cardB.current]) {
+        const m = c?.material as THREE.MeshBasicMaterial | undefined;
+        m?.map?.dispose();
+        m?.dispose();
+      }
+    };
+  }, [imp, planet]);
   const dummy2 = useMemo(() => new THREE.Object3D(), []);
+  const dummy3 = useMemo(() => new THREE.Object3D(), []);
   useFrame((st) => {
     const im = mesh.current;
     if (!im || !im.geometry?.attributes?.position || !placements.some((p) => p.ring)) return;
     const cz = st.camera.position.z;
-    placements.forEach((p, i) => {
+    let nNear = 0;
+    let nFar = 0;
+    placements.forEach((p) => {
       const z = p.ring ? cz + 8 - (((cz + 8 - p.z) % p.ring) + p.ring) % p.ring : p.z;
+      const ry = p.ry + (p.ring ? Math.floor((cz - p.z) / p.ring) * 1.7 : 0);
+      const far = !!imp && !!p.ring && cz - z > imp.switchDistance;
       dummy2.position.set(p.x, p.y, z);
-      dummy2.rotation.set(0, p.ry + (p.ring ? Math.floor((cz - p.z) / p.ring) * 1.7 : 0), 0);
+      dummy2.rotation.set(0, ry, 0);
       dummy2.scale.setScalar(p.s * scale);
       dummy2.updateMatrix();
-      im.setMatrixAt(i, dummy2.matrix);
-      ink.current?.setMatrixAt(i, dummy2.matrix);
+      if (!far) {
+        im.setMatrixAt(nNear, dummy2.matrix);
+        ink.current?.setMatrixAt(nNear, dummy2.matrix);
+        nNear++;
+      } else if (cardA.current && cardB.current) {
+        cardA.current.setMatrixAt(nFar, dummy2.matrix);
+        dummy3.copy(dummy2);
+        dummy3.rotation.y += Math.PI / 2;
+        dummy3.updateMatrix();
+        cardB.current.setMatrixAt(nFar, dummy3.matrix);
+        nFar++;
+      }
     });
+    im.count = nNear;
+    if (ink.current) ink.current.count = nNear;
+    if (cardA.current && cardB.current) {
+      cardA.current.count = cardB.current.count = nFar;
+      cardA.current.instanceMatrix.needsUpdate = cardB.current.instanceMatrix.needsUpdate = true;
+    }
     im.instanceMatrix.needsUpdate = true;
     if (ink.current) ink.current.instanceMatrix.needsUpdate = true;
   });
@@ -96,6 +143,8 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     <>
       <instancedMesh ref={mesh} args={[undefined, undefined, n]} />
       {look.paint && look.ink ? <instancedMesh ref={ink} args={[undefined, undefined, n]} /> : <group />}
+      {imp ? <instancedMesh ref={cardA} args={[cardGeo, undefined, n]} /> : null}
+      {imp ? <instancedMesh ref={cardB} args={[cardGeo, undefined, n]} /> : null}
     </>
   );
 }

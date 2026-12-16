@@ -21,6 +21,8 @@ export type PropEntry = {
   /** suggested use */
   instancing?: { max: number; colorVariation: number; sway: number; far?: 'impostor' | 'none'; lod?: string };
   kind: string;
+  /** far LOD: two crossed painted cards (WebP with alpha) used beyond switchDistance */
+  impostor?: { cards: [string, string]; aspect: number; trisFor2Cards: number; switchDistance: number };
 };
 export type Manifest = { planet: string; models: PropEntry[] };
 
