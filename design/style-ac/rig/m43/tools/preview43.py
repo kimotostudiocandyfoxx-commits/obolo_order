@@ -18,6 +18,9 @@ def compose(char, pid, ears, vid, mask=None):
     if ears != '-':
         pe = base / 'faces' / f'{pid}-ears-{ears}.json'
         e = json.load(open(pe if pe.exists() else base / 'ears' / f'{ears}.json'))
+        if e.get('oneHead'):
+            # the member's head painted as one picture: instead of the shared head, face window and ear parts
+            parts = [p for p in parts if p['id'] not in ('hood', 'face')]
         parts += e.get(vid, {}).get('parts', [])
     if mask:
         mj = base / 'masks' / f'{mask}.json'

@@ -98,7 +98,9 @@ function Lab({ q }: { q: URLSearchParams }) {
           const add = own ?? (await fetch(`${base}/ears/${ears}.json`).then((x) => (x.ok ? x.json() : null)).catch(() => null));
           for (const [vid, a] of Object.entries((add ?? {}) as Record<string, { bones: RigDef['views'][string]['bones']; parts: RigDef['views'][string]['parts'] }>)) {
             const v = d.views[vid];
-            if (v) d.views[vid] = { ...v, bones: [...v.bones, ...a.bones], parts: [...v.parts, ...a.parts] };
+            // `oneHead` (member-43d round 5): the member's whole head painted as one picture — it stands INSTEAD of the shared head, face window and ear parts
+            const one = !!(add as { oneHead?: boolean } | null)?.oneHead;
+            if (v && a && typeof a === 'object') d.views[vid] = { ...v, ...(one ? { face: undefined } : {}), bones: [...v.bones, ...(a.bones ?? [])], parts: [...(one ? v.parts.filter((p) => p.id !== 'hood' && p.id !== 'face') : v.parts), ...(a.parts ?? [])] };
           }
         }
         // ?mask=<id>: a face item painted once on the shared body (member-43/masks), laid over the member's face

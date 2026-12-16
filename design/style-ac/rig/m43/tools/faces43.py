@@ -205,19 +205,69 @@ def paste(pid):
         inside = ((mx >= pl['ox'] + 2) & (mx < pl['ox'] + 486) & (my >= pl['oy'] + 2) & (my < pl['oy'] + 486)).astype(np.float32)
         inside = cv2.GaussianBlur(cv2.erode(inside, np.ones((9, 9), np.uint8)), (0, 0), 4)[..., None]
         part[..., :3] = (newrgb * inside + base[..., :3] * (1 - inside)).astype(np.uint8)
+        # round 5: outside the painted cell the shared painting is the SHARED face (its pale brow lay as a band across
+        # every member's forehead): there only its dark lining / hair stays; lighter pixels are painted from the
+        # member's own neighbouring pixels
+        out_ = ((inside[..., 0] < 0.98) & (base[..., 3] > 128) & (cv2.cvtColor(base[..., :3], cv2.COLOR_RGB2HSV)[..., 2] >= 95)).astype(np.uint8)
+        if out_.any():
+            out_ = cv2.dilate(out_, np.ones((5, 5), np.uint8)) & (base[..., 3] > 128).astype(np.uint8)
+            src0 = np.ascontiguousarray(part[..., :3])
+            f0 = cv2.inpaint(src0, (out_ | (base[..., 3] <= 128).astype(np.uint8)).astype(np.uint8), 5, cv2.INPAINT_TELEA)
+            w0 = cv2.GaussianBlur(out_.astype(np.float32), (0, 0), 1.5)[..., None]
+            part[..., :3] = (f0 * w0 + src0 * (1 - w0)).astype(np.uint8)
         # round 4 (「フードの縁が二重」): the member painting's OWN copy of the hood's inner rim (red / cream band near the
         # window's edge) is dropped — the shared hood's rim and lining show there, so there is one rim
-        hsv_ = cv2.cvtColor(np.clip(newrgb, 0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
-        red_ = (((hsv_[..., 0] < 8) | (hsv_[..., 0] > 168)) & (hsv_[..., 1] > 140) & (hsv_[..., 2] > 60) & (part[..., 3] > 0)).astype(np.uint8)
-        dist_ = cv2.distanceTransform((part[..., 3] > 128).astype(np.uint8), cv2.DIST_L2, 5)
-        band_ = cv2.morphologyEx(red_, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
-        nr_, lr_, sr_, _ = cv2.connectedComponentsWithStats(band_)
-        # only pieces that reach the window's edge (the rim runs along it; the lips never do)
-        edge_ids = set(np.unique(lr_[(dist_ < 14) & (band_ > 0)])) - {0}
-        band_ = np.isin(lr_, [j for j in edge_ids if sr_[j, cv2.CC_STAT_AREA] > 150]) & (dist_ < 70)
-        band_ = cv2.dilate(band_.astype(np.uint8), np.ones((7, 7), np.uint8))
-        drop_ = cv2.GaussianBlur(band_.astype(np.float32), (0, 0), 2.0)
-        part[..., 3] = (part[..., 3].astype(np.float32) * (1 - drop_)).astype(np.uint8)
+        # round 5: the shared hood layer under this part carries the SHARED face, so this part stays fully opaque over the
+        # whole window (a see-through piece showed the shared brow as a pale band). The painted rim copy near the
+        # window's edge (bright red, joined to the edge) is painted over with the shared painting's own dark lining /
+        # hair there, or from its inner neighbours where the shared pixel is light
+        hsv_ = cv2.cvtColor(np.clip(part[..., :3], 0, 255).astype(np.uint8), cv2.COLOR_RGB2HSV)
+        win_ = (part[..., 3] > 128).astype(np.uint8)
+        dist_ = cv2.distanceTransform(win_, cv2.DIST_L2, 5)
+        red_ = (((hsv_[..., 0] < 6) | (hsv_[..., 0] > 170)) & (hsv_[..., 1] > 150) & (hsv_[..., 2] > 105) & (dist_ < 46) & (win_ > 0)).astype(np.uint8)
+        red_ = cv2.morphologyEx(red_, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8)) & win_ & (dist_ < 46).astype(np.uint8)
+        nr_, lr_, sr_, _ = cv2.connectedComponentsWithStats(red_)
+        edge_ids = set(np.unique(lr_[(dist_ < 12) & (red_ > 0)])) - {0}
+        band_ = np.isin(lr_, [j for j in edge_ids if sr_[j, cv2.CC_STAT_AREA] > 50]).astype(np.uint8)
+        # with the cream stripe that runs beside it (light, barely coloured, within a few px of the red)
+        crn_ = ((hsv_[..., 2] > 150) & (hsv_[..., 1] < 112) & (cv2.dilate(band_, np.ones((19, 19), np.uint8)) > 0) & (dist_ < 52)).astype(np.uint8)
+        band_ = cv2.dilate(band_ | crn_, np.ones((9, 9), np.uint8)) & win_ & (dist_ < 56).astype(np.uint8)
+        if band_.any():
+            src_ = np.ascontiguousarray(part[..., :3])
+            fill_ = cv2.inpaint(src_, (band_ | (1 - win_)).astype(np.uint8), 4, cv2.INPAINT_TELEA)
+            bdark = (cv2.cvtColor(base[..., :3], cv2.COLOR_RGB2HSV)[..., 2] < 95)[..., None]
+            fill_ = np.where(bdark, base[..., :3], fill_)
+            wb_ = cv2.GaussianBlur(band_.astype(np.float32), (0, 0), 1.5)[..., None]
+            part[..., :3] = (fill_ * wb_ + src_ * (1 - wb_)).astype(np.uint8)
+        # the rim's CREAM stripe (it lay under the shared rim as a pale band across the brow): light, barely coloured
+        # pixels in the upper window's edge strip, joined to the edge — painted over from the inner side only
+        hsv2 = cv2.cvtColor(part[..., :3], cv2.COLOR_RGB2HSV)
+        up_ = (np.arange(h)[:, None] < h * 0.42)
+        cr_ = ((hsv2[..., 2] > 150) & (hsv2[..., 1] < 112) & (dist_ < 26) & (win_ > 0) & up_).astype(np.uint8)
+        cr_ = cv2.morphologyEx(cr_, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)) & win_ & (dist_ < 26).astype(np.uint8)
+        nc_, lc_, sc_, _ = cv2.connectedComponentsWithStats(cr_)
+        eid = set(np.unique(lc_[(dist_ < 6) & (cr_ > 0)])) - {0}
+        cb_ = np.isin(lc_, [j for j in eid if sc_[j, cv2.CC_STAT_AREA] > 60]).astype(np.uint8)
+        cb_ = cv2.dilate(cb_, np.ones((7, 7), np.uint8)) & win_ & (dist_ < 30).astype(np.uint8)
+        if cb_.any():
+            src_ = np.ascontiguousarray(part[..., :3])
+            fill_ = cv2.inpaint(src_, (cb_ | (1 - win_)).astype(np.uint8), 5, cv2.INPAINT_TELEA)
+            wc_ = cv2.GaussianBlur(cb_.astype(np.float32), (0, 0), 1.5)[..., None]
+            part[..., :3] = (fill_ * wc_ + src_ * (1 - wc_)).astype(np.uint8)
+        # the sheet's fade to light grey at the cell's bottom (「あごの下にもや」): where the painted pixel in the window's
+        # lower part is much lighter and greyer than the shared painting's lining there, the shared lining stays
+        hsvp = cv2.cvtColor(part[..., :3], cv2.COLOR_RGB2HSV).astype(np.int32)
+        hsvb = cv2.cvtColor(base[..., :3], cv2.COLOR_RGB2HSV).astype(np.int32)
+        low_ = (np.arange(h)[:, None] > h * 0.62)
+        haze_ = (low_ & (hsvp[..., 2] > hsvb[..., 2] + 28) & (hsvp[..., 1] < 95) & (hsvb[..., 2] < 120) & (win_ > 0)).astype(np.uint8)
+        # never on the face itself (a grey beard is light and barely coloured too): outside the shared face's oval
+        fo_ = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(fo_, [(np.array(fit0['oval']) - np.array([X0, Y0])).astype(np.int32)], 1)
+        fo_ = cv2.dilate(fo_, np.ones((int(fit0['fw'] * 0.16) | 1,) * 2, np.uint8))
+        haze_ &= (1 - fo_)
+        haze_ = cv2.morphologyEx(haze_, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        wh_ = cv2.GaussianBlur(cv2.dilate(haze_, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 2.5)[..., None]
+        part[..., :3] = (base[..., :3] * wh_ + part[..., :3] * (1 - wh_)).astype(np.uint8)
         # round 4 (「あごの下にもや」): the painted cell fades to the sheet's light grey under the chin — that fade was the haze.
         # The window now ENDS at the member's own jawline (the face oval, measured on this very picture) with a solid
         # edge; under the jaw the shared hood's neck shows, re-toned to the member's skin (faces/<id>-<view>-hood.webp)
@@ -253,9 +303,8 @@ def paste(pid):
                 ids2 = set(np.unique(l2[skin_face])) - {0}
                 extra = np.isin(l2, list(ids2)) & (sk2 > 0) & (rows_ <= chin_y + 3) & (rows_ >= mid_y - 20)
                 extra = cv2.morphologyEx(extra.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)) > 0
-                part[..., :3] = np.where(extra[..., None], newrgb.astype(np.uint8), part[..., :3])
                 a_bin = (((part[..., 3] > 128) & keep_) | extra).astype(np.float32)
-                part[..., 3] = (cv2.GaussianBlur(a_bin, (0, 0), 0.8) * 255).astype(np.uint8)
+                # round 5: the part stays the whole window (opaque) — see above
             except Exception as e:  # noqa: BLE001
                 print(pid, vid, 'jaw fit failed', str(e)[:60])
         if neck_skin is not None:
@@ -565,11 +614,108 @@ def paste_down(pid):
     print('down', pid)
 
 
+def paste_down2(pid, ears):
+    """round 5 (client 2026-12-14: hood down as ONE coherent painting): art/down2-<id> (the member's whole head — face,
+    own hair, the chosen ears, neck — painted together per view) → ONE head part per view
+    (member-43d/faces/<id>-head-<ears>-<view>.webp) listed in faces/<id>-ears-<ears>.json with `oneHead`: the app then
+    shows this part INSTEAD of the shared head, face window and ear parts. Cut: the sheet's plain grey joined to the
+    cell's border is background; below the neck line the painting's own collar / robe / brooch is dropped (the shared
+    robe shows there), the member's hair and neck stay."""
+    rig = json.load(open(ROOT / 'apps/web/public/rig/member-43d/rig.json'))
+    place = json.load(open(SRC / f'heads-down2-{ears}.json'))
+    art = rgba(ART / f'down2-{pid}.jpg')
+    if art.shape[:2] != (1024, 1536):
+        art = cv2.resize(art, (1536, 1024), interpolation=cv2.INTER_CUBIC)
+    out = ROOT / 'apps/web/public/rig/member-43d/faces'
+    res = {'oneHead': True}
+    for vid, pl in place.items():
+        v = rig['views'][vid]
+        hp = next(p for p in v['parts'] if p['id'] == 'hood')
+        hb = next(b for b in v['bones'] if b['id'] == 'head')
+        cell = art[pl['oy']:pl['oy'] + pl['h'], pl['ox']:pl['ox'] + pl['w'], :3]
+        img = cv2.resize(cell, (pl['cw'], pl['ch']), interpolation=cv2.INTER_AREA)
+        H, W = img.shape[:2]
+        cx0, cy0 = pl['cx'] + hp['x'], pl['cy'] + hp['y']
+        f = img.astype(np.int32)
+        hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV).astype(np.int32)
+        hue, sat, val = hsv[..., 0], hsv[..., 1], hsv[..., 2]
+        near = (np.abs(f - [214, 206, 196]).sum(2) < 60).astype(np.uint8)
+        n, lab = cv2.connectedComponents(near)
+        ids = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+        fg = (~np.isin(lab, list(ids))).astype(np.uint8)
+        fg = cv2.morphologyEx(fg, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        rows = np.arange(H)[:, None]
+        line = int(hb['y'] - cy0 - 34)
+        # the robe's cloth and trim, the brooch and its pearls
+        red = ((hue <= 8) | (hue >= 170)) & (sat > 120) & (val > 70)
+        cream = (val > 172) & (sat < 85)
+        blue = (hue >= 95) & (hue <= 132) & (sat > 90)
+        metal = (sat < 55) & (val > 95) & (val <= 172)
+        # the member's skin (the face's middle on the front; the other views use the front's): the neck is never cloth
+        if vid == 'front':
+            mid = img[int(H * 0.50):int(H * 0.60), int(W * 0.42):int(W * 0.58)].reshape(-1, 3)
+            res['_skin'] = [float(c) for c in np.median(mid, 0)]
+        sk = np.array(res.get('_skin', [230, 170, 130]), np.float32)
+        skh = cv2.cvtColor(np.uint8([[sk]]), cv2.COLOR_RGB2HSV)[0, 0].astype(np.int32)
+        dh = np.minimum(np.abs(hue - skh[0]), 180 - np.abs(hue - skh[0]))
+        skin = ((np.abs(f - sk).sum(2) < 95) | ((dh <= 5) & (np.abs(sat - skh[1]) < 55) & (val > skh[2] * 0.55) & (val < skh[2] * 1.08))).astype(np.uint8)
+        skin = cv2.morphologyEx(skin, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        # only the skin joined to the face above the line (the neck), in the head's own column
+        ns, ls = cv2.connectedComponents(skin)
+        up_ids = set(np.unique(ls[max(0, line - 40):line])) - {0}
+        neck = (np.isin(ls, list(up_ids)) & (np.abs(np.arange(W)[None, :] - (hb['x'] - cx0)) < W * 0.22)).astype(np.uint8)
+        cloth = ((red | cream | blue | metal) & (rows > line) & (neck == 0)).astype(np.uint8)
+        cloth = cv2.morphologyEx(cloth, cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)) & (1 - neck)
+        cloth[:line + 1] = 0
+        # the member's hair and skin colours (the top of the head; the face's middle)
+        top = img[int(H * 0.22):int(H * 0.34), int(W * 0.35):int(W * 0.65)].reshape(-1, 3)
+        hair = np.median(top[top.sum(1) < 330], 0) if (top.sum(1) < 330).any() else np.median(top, 0)
+        dark_hair = hair.sum() < 150 and (hair.max() - hair.min()) < 28
+        if not dark_hair:
+            # the lowered hood's dark neutral lining round the neck is not this member's (coloured) hair
+            lining = ((val < 92) & (sat < 80) & (rows > line)).astype(np.uint8)
+            cloth |= cv2.morphologyEx(lining, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+        keep = fg & (1 - cloth)
+        # below the line only what is joined to the head above it (hair strands, the neck)
+        n2, lab2 = cv2.connectedComponents(keep)
+        ids2 = set(np.unique(lab2[:max(1, line)])) - {0}
+        keep = (np.isin(lab2, list(ids2)) & (keep > 0)).astype(np.uint8)
+        keep = cv2.morphologyEx(keep, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+        keep = (cv2.medianBlur(keep * 255, 7) > 127).astype(np.uint8)
+        n3, lab3, st3, _ = cv2.connectedComponentsWithStats(keep)
+        big = max(range(1, n3), key=lambda i: st3[i, cv2.CC_STAT_AREA])
+        keep = (lab3 == big).astype(np.uint8)
+        # holes inside the head closed above the line (an eye white is never see-through)
+        cs, _ = cv2.findContours(keep[:line], cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        solid = np.zeros((line, W), np.uint8)
+        cv2.drawContours(solid, cs, -1, 1, -1)
+        keep[:line] = solid
+        a8 = (keep * 255).astype(np.uint8)
+        # no light fringe: the edge pulled in by a pixel, its colour taken from just inside
+        inner = cv2.erode(a8, np.ones((3, 3), np.uint8))
+        edge = (a8 > 0) & (inner < 255)
+        fill = cv2.dilate(np.where(inner[..., None] == 255, img, 0).astype(np.uint8), np.ones((5, 5), np.uint8))
+        rgb = np.where(edge[..., None] & (fill.sum(2, keepdims=True) > 0), fill, img)
+        a8 = cv2.GaussianBlur(inner, (0, 0), 0.8)
+        ys, xs = np.where(a8 > 8)
+        x0, y0, x1, y1 = int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1
+        full = np.dstack([rgb, a8])[y0:y1, x0:x1]
+        name = f'{pid}-head-{ears}-{vid}.webp'
+        cv2.imwrite(str(out / name), cv2.cvtColor(full, cv2.COLOR_RGBA2BGRA), [cv2.IMWRITE_WEBP_QUALITY, 92])
+        res[vid] = dict(bones=[], parts=[dict(id='head1', src=f'faces/{name}', x=cx0 + x0, y=cy0 + y0, w=x1 - x0, h=y1 - y0, z=5.5, bones=['head'], grid=[3, 4])],
+                        hair=[int(c) for c in hair], line=cy0 + line)
+    res.pop('_skin', None)
+    json.dump(res, open(out / f'{pid}-ears-{ears}.json', 'w'), separators=(',', ':'))
+    print('down2', pid, ears)
+
+
 if __name__ == '__main__':
     if sys.argv[1] == 'sheet':
         sheet()
     elif sys.argv[1] == 'sheet-down':
         sheet_down()
+    elif sys.argv[1] == 'paste-down2':
+        paste_down2(sys.argv[2], sys.argv[3])
     elif sys.argv[1] == 'paste-down':
         for pid in sys.argv[2:]:
             paste_down(pid)

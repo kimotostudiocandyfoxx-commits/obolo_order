@@ -2,22 +2,22 @@
  "p1": {
   "member-43:front": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.014,
+   "seam": 109.7,
+   "size": 0.061,
    "mouth": 0,
-   "ok": true
+   "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": -0.08,
+   "seam": 106.7,
+   "size": -0.036,
    "mouth": 0,
    "ok": false
   },
   "member-43d:front": {
    "holes": 0,
    "seam": 46.5,
-   "size": -0.188,
+   "size": -0.189,
    "ear_angle": 0,
    "ear_base": 0.045,
    "ear_level": 0.0,
@@ -26,7 +26,7 @@
   "member-43d:q3": {
    "holes": 0,
    "seam": 41.5,
-   "size": -0.136,
+   "size": -0.135,
    "ear_base": 0.025,
    "ok": false
   },
@@ -48,22 +48,22 @@
  "p2": {
   "member-43:front": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.016,
+   "seam": 24.3,
+   "size": 0.01,
    "mouth": 0,
-   "ok": true
+   "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.024,
+   "seam": 79.4,
+   "size": 0.025,
    "mouth": 0,
-   "ok": true
+   "ok": false
   },
   "member-43d:front": {
    "holes": 0,
    "seam": 46.1,
-   "size": -0.208,
+   "size": -0.21,
    "ear_angle": 0,
    "ear_base": 0.025,
    "ear_level": 0.0,
@@ -72,7 +72,7 @@
   "member-43d:q3": {
    "holes": 0,
    "seam": 40.0,
-   "size": -0.153,
+   "size": -0.152,
    "ear_base": 0.084,
    "ok": false
   },
@@ -94,22 +94,22 @@
  "p8": {
   "member-43:front": {
    "holes": 0,
-   "seam": 13.5,
-   "size": 0.02,
+   "seam": 43.6,
+   "size": 0.027,
    "mouth": 0,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": -0.085,
+   "seam": 74.2,
+   "size": -0.075,
    "mouth": 0,
    "ok": false
   },
   "member-43d:front": {
    "holes": 0,
    "seam": 47.3,
-   "size": -0.188,
+   "size": -0.189,
    "ear_angle": 0,
    "ear_base": 0.06,
    "ear_level": 0.0,
@@ -118,7 +118,7 @@
   "member-43d:q3": {
    "holes": 0,
    "seam": 45.4,
-   "size": -0.189,
+   "size": -0.188,
    "ear_base": 0.019,
    "ok": false
   },
@@ -140,47 +140,47 @@
  "p3": {
   "member-43:front": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.019,
+   "seam": 53.9,
+   "size": 0.026,
    "mouth": 0,
-   "ok": true
+   "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": -0.023,
+   "seam": 108.6,
+   "size": -0.018,
    "mouth": 0,
-   "ok": true
+   "ok": false
   }
  },
  "p4": {
   "member-43:front": {
    "holes": 0,
-   "seam": 1.2,
-   "size": 0.026,
+   "seam": 74.6,
+   "size": 0.02,
    "mouth": 0,
-   "ok": true
+   "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.038,
+   "seam": 110.9,
+   "size": 0.041,
    "mouth": 0,
-   "ok": true
+   "ok": false
   }
  },
  "p5": {
   "member-43:front": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.016,
+   "seam": 73.8,
+   "size": 0.043,
    "mouth": 0,
-   "ok": true
+   "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": 0.053,
+   "seam": 125.3,
+   "size": 0.061,
    "mouth": 0,
    "ok": false
   }
@@ -188,31 +188,31 @@
  "p6": {
   "member-43:front": {
    "holes": 0,
-   "seam": 44.4,
-   "size": 0.014,
+   "seam": 68.6,
+   "size": 0.005,
    "mouth": 0,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": -0.001,
+   "seam": 87.6,
+   "size": 0.029,
    "mouth": 0,
-   "ok": true
+   "ok": false
   }
  },
  "p7": {
   "member-43:front": {
    "holes": 0,
-   "seam": 32.2,
-   "size": 0.018,
+   "seam": 103.4,
+   "size": 0.024,
    "mouth": 0,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "seam": 0.0,
-   "size": -0.085,
+   "seam": 96.2,
+   "size": -0.072,
    "mouth": 0,
    "ok": false
   }
