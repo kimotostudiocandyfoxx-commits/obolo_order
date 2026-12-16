@@ -146,7 +146,7 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
   for (const [x, z] of [[12.6, -6.2], [-6.6, -9.4], [-13.5, 5.2]] as [number, number][]) props.push({ kind: 'urn', d: near(x, z), fwd: mineFwd, tint: rm() });
   for (const [x, z] of [[3.4, -6.5], [-1.4, -7.2], [12.4, 4.4], [-10.6, -2.8]] as [number, number][]) props.push({ kind: 'planter', d: near(x, z), fwd: mineFwd, tint: rm() });
   // the moored balloon: up the left of the forecourt (the way out), in the sky of the first view
-  const bd = near(14, 4);
+  const bd = near(12.8, 7.2);
   const bfwd = headingToward(bd, fc);
   const balloon = { d: bd, fwd: bfwd, h: 9.5, r: 3.0, stand: advanceDir(bd, bfwd, 4.6, R) };
 

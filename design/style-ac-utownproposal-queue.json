@@ -1,0 +1,30 @@
+{
+ "note": "依頼主 2026-12-16：ホーム絵のマイショップを気球の家に描き替えた提案（本番のホーム絵は差し替えない）",
+ "dir": "../../../design/style-ac/uranus3d/home",
+ "always": "",
+ "maxYen": 70,
+ "expectYen": 35,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "proposal-home-myshop",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/home/house-hero.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture (Uranus's home painting) with exactly ONE change: replace the cream-stone domed shop building on the terrace at the right (with its pink striped awnings, round terrace, steps and hanging sign) by the balloon-house shop shown in the SECOND reference picture: a tall gourd-shaped balloon body with pastel pink, cream and blue vertical stripes and gold trim bands, a big arched wooden double door with warm gold light and a scalloped pink-and-white striped awning, a woven basket balcony ring with flowers around its waist, a rope net, colourful ribbons and bunting, tether ropes to wooden stakes in the ground, a round hanging shop sign and a pennant flag on top. It stands on the same round stone terrace with the same wide steps, in the same place, the same size and the same warm golden light. Keep EVERYTHING else of the first picture exactly as it is: the big hot-air balloon at the upper left, the lantern and lavender at the left, the ringed planet, the sky, the floating islands, the waterfalls, the bridges, the cobblestone floor, the composition and the painterly touch.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}

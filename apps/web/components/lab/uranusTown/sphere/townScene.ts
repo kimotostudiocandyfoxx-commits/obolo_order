@@ -128,8 +128,8 @@ function paintTexture(): THREE.CanvasTexture {
 /** the stepped round terrace under My Shop (3 low stone steps and a rim of flower-bed stones) */
 function terraceGeo() {
   const parts: THREE.BufferGeometry[] = [];
-  const risers = ['#cdb48e', '#d3bb96', '#d9c29c'];
-  const tops = ['#eddcba', '#f1e2c2', '#f5e9cc'];
+  const risers = ['#c4ad8a', '#c9b18e', '#cfb894'];
+  const tops = ['#fff6e2', '#fffaea', '#fffdf0'];
   TERRACE.forEach(([r, top], i) => {
     parts.push(part(new THREE.CylinderGeometry(r, r + 0.12, top, 48), risers[i], 0, top / 2, 0));
     parts.push(part(new THREE.CylinderGeometry(r - 0.02, r - 0.02, 0.03, 48), tops[i], 0, top + 0.005, 0));
@@ -146,6 +146,22 @@ function terraceGeo() {
     const f = 1 + (Math.sin(i * 12.9898) * 43758.5453 - Math.floor(Math.sin(i * 12.9898) * 43758.5453) - 0.5) * 0.14;
     for (let k = 0; k < 3; k++) c.setXYZ(i + k, c.getX(i + k) * f, c.getY(i + k) * f, c.getZ(i + k) * f);
   }
+  // paving uv: the tops use the plaza picture planar, the risers run round it
+  g.computeVertexNormals();
+  const pos = g.getAttribute('position') as THREE.BufferAttribute;
+  const nor = g.getAttribute('normal') as THREE.BufferAttribute;
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    if (nor.getY(i) > 0.5) {
+      uv[i * 2] = x / 5.9;
+      uv[i * 2 + 1] = z / 5.9;
+    } else {
+      uv[i * 2] = (Math.atan2(x, z) * Math.hypot(x, z)) / 5.9;
+      uv[i * 2 + 1] = y / 5.9;
+    }
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   return g;
 }
 /** a stone pedestal with an urn of lavender (the home painting's foreground) */
@@ -253,7 +269,7 @@ export class TownScene {
     const [floor, sky] = await Promise.all([texP('/lab/uranus-walk3d/floor.webp'), texP('/lab/uranus-town/backdrop.webp')]);
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     // the home-matching ground pictures (painted from the Uranus home art); the town still draws without them
-    const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.anisotropy = aniso), t), () => null);
+    const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping), (t.anisotropy = aniso), t), () => null);
     const [plazaTex, meadowTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp')]);
     const mk = (p: Part, cap: number, ink: number, inkCap: number, sway = 0) => {
       const mat = toonMaterial(p.map, { sway });
@@ -290,7 +306,15 @@ export class TownScene {
       if (ins.ink) this.scene.add(ins.ink);
       return ins;
     });
-    this.terrace = prop(terraceGeo(), 2, 0.012, 1);
+    {
+      const tg = terraceGeo();
+      const tm = toonMaterial(plazaTex, { vertexColors: true });
+      const ti = inkMaterial(0.012);
+      this.disposables.push(tm, ti, tg);
+      this.terrace = new Instancer(tg, tm, 2, ti, 1);
+      this.scene.add(this.terrace.main);
+      if (this.terrace.ink) this.scene.add(this.terrace.ink);
+    }
     this.urns = prop(urnGeo(), 6, 0.02, 3);
     this.disposables.push(lamp.geo, balloon.geo);
     this.scene.add(this.ropes);
@@ -353,9 +377,9 @@ export class TownScene {
         void main() {
           vec3 q = normalize(vDir);
           float k = uR * 0.20;
-          vec3 w = pow(abs(q), vec3(5.0));
+          vec3 w = pow(abs(q), vec3(16.0));
           w /= (w.x + w.y + w.z);
-          float bias = clamp((vDepth - 16.0) * 0.14, 0.0, 4.5);
+          float bias = 0.0;
           vec3 c = pave(q.yz * k, bias) * w.x + pave(q.xz * k + 0.31, bias) * w.y + pave(q.xy * k + 0.67, bias) * w.z;
           // a broad patchwork of tone, painted not printed
           vec3 p3 = q * uR;
