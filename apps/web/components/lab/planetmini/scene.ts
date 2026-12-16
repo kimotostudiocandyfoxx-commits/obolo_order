@@ -470,7 +470,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         uv.setX(i, 0.5 - uv.getX(i) * 0.5);
       }
       geo.computeVertexNormals();
-      const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: tex ? 0xffffff : 0xb3423a });
+      const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, opacity: 0.92, alphaTest: 0.4, side: THREE.DoubleSide, depthWrite: false, color: tex ? 0xffffff : 0xb3423a });
       const m = new THREE.Mesh(geo, mat);
       const hinge = new THREE.Group(); hinge.add(m);
       hinge.scale.x = side; // mirror the left wing
@@ -481,7 +481,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     back.add(L, R);
     // antennae: two curly painted tubes from the head top
     const antMat = new THREE.MeshLambertMaterial({ color: 0x3a2a22 });
-    const tip = new THREE.MeshLambertMaterial({ color: 0x2f4fa8 });
+    const tip = new THREE.MeshLambertMaterial({ color: 0xd9a93a }); // gold tips (soft Jupiter mood, client 2026-12-16)
     const hi = b.headInfo;
     const antG = new THREE.Group();
     for (const side of [1, -1]) {
@@ -1062,9 +1062,11 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         const h = await headOf(m);
         B.head = h.g; B.headInfo = h.info; B.headSock.add(h.g);
         // hands to the member's skin (the body's hands are a generic tone): multiply-tint in the body material
+        if (h.info) {
         B.handTint.copy(h.info.skin);
         const ref = new THREE.Color().setRGB(0.93, 0.72, 0.55, THREE.SRGBColorSpace); // the body's painted hand tone
         void ref; SKIN_U.value.copy(h.info.skin); // linear member skin; the shader keeps the hand's painted shading
+        }
       }
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
