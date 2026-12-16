@@ -1,0 +1,87 @@
+{
+ "note": "依頼主 2026-12-16：気球の家のお店（コンセプト）",
+ "dir": "../../../design/style-ac/uranus3d/home",
+ "always": "",
+ "maxYen": 140,
+ "expectYen": 30,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "house-hero",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/lab/src/balloon-white.png"
+   ],
+   "prompt": "Concept art of a SHOP BUILDING that is a giant balloon-house: the shop body itself is a big soft rounded balloon-like volume standing on the ground, with a real round wooden shop door with a little step and a round window or two cut into its lower half, its skin painted like hot-air balloon fabric, rope and ribbon details, a tiny basket-like balcony ring, a small scalloped awning over the door, strings tethering it to the ground with little stakes, a flag on top. The HERO shop (My Shop at the centre of the town): the biggest and most elaborate. A tall teardrop-gourd balloon body with a short neck, pastel vertical stripes in pink, cream, mint and lavender with gold trim bands, a wide scalloped pink-and-white awning over a big arched double door with warm gold light inside, two round windows with flower boxes, a large basket-like balcony ring with a railing and potted flowers around the waist, a rope net with ribbons and bunting, tether ropes to four stakes, a big hanging round wooden shop sign on a curly iron bracket, and a flag on the top. Single object on a pure flat white background, centred, a 3/4 front view from slightly above, the whole building and its ground ties visible, NO scenery, NO text, NO cast shadow. Paint it in the exact painterly touch and palette of the first reference picture (Uranus's own home painting: warm golden sunlight, cream and pink and lavender and teal-blue, thick visible brush dabs, simplified shapes, minimal line art) and with the balloon design language of the second reference (a pastel striped hot-air balloon with rope net and ribbons). Soft warm light from the upper left, no black shadows, no glow effects. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "house-b",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/lab/src/balloon-white.png"
+   ],
+   "prompt": "Concept art of a SHOP BUILDING that is a giant balloon-house: the shop body itself is a big soft rounded balloon-like volume standing on the ground, with a real round wooden shop door with a little step and a round window or two cut into its lower half, its skin painted like hot-air balloon fabric, rope and ribbon details, a tiny basket-like balcony ring, a small scalloped awning over the door, strings tethering it to the ground with little stakes, a flag on top. An ordinary shop, variant B: a plump round sphere-shaped balloon body in warm peach and cream with diagonal stripes, a small arched door with a striped awning, one round window, a ring balcony with a few flower pots, two tether ropes, a small pennant. Single object on a pure flat white background, centred, a 3/4 front view from slightly above, the whole building and its ground ties visible, NO scenery, NO text, NO cast shadow. Paint it in the exact painterly touch and palette of the first reference picture (Uranus's own home painting: warm golden sunlight, cream and pink and lavender and teal-blue, thick visible brush dabs, simplified shapes, minimal line art) and with the balloon design language of the second reference (a pastel striped hot-air balloon with rope net and ribbons). Soft warm light from the upper left, no black shadows, no glow effects. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "house-c",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/lab/src/balloon-white.png"
+   ],
+   "prompt": "Concept art of a SHOP BUILDING that is a giant balloon-house: the shop body itself is a big soft rounded balloon-like volume standing on the ground, with a real round wooden shop door with a little step and a round window or two cut into its lower half, its skin painted like hot-air balloon fabric, rope and ribbon details, a tiny basket-like balcony ring, a small scalloped awning over the door, strings tethering it to the ground with little stakes, a flag on top. An ordinary shop, variant C: a squat wide gourd-shaped balloon body in mint green and cream with polka-dot and wave patterns, a round door with a little porch, two small round windows, a basket-like balcony, ribbons hanging down, a pennant flag. Single object on a pure flat white background, centred, a 3/4 front view from slightly above, the whole building and its ground ties visible, NO scenery, NO text, NO cast shadow. Paint it in the exact painterly touch and palette of the first reference picture (Uranus's own home painting: warm golden sunlight, cream and pink and lavender and teal-blue, thick visible brush dabs, simplified shapes, minimal line art) and with the balloon design language of the second reference (a pastel striped hot-air balloon with rope net and ribbons). Soft warm light from the upper left, no black shadows, no glow effects. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "house-d",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/lab/src/balloon-white.png"
+   ],
+   "prompt": "Concept art of a SHOP BUILDING that is a giant balloon-house: the shop body itself is a big soft rounded balloon-like volume standing on the ground, with a real round wooden shop door with a little step and a round window or two cut into its lower half, its skin painted like hot-air balloon fabric, rope and ribbon details, a tiny basket-like balcony ring, a small scalloped awning over the door, strings tethering it to the ground with little stakes, a flag on top. An ordinary shop, variant D: a tall slim teardrop balloon body in lavender and butter yellow with vertical stripes, a tall arched door with a scalloped awning, one round window high up, a tiny basket balcony, three tether ropes, a flag. Single object on a pure flat white background, centred, a 3/4 front view from slightly above, the whole building and its ground ties visible, NO scenery, NO text, NO cast shadow. Paint it in the exact painterly touch and palette of the first reference picture (Uranus's own home painting: warm golden sunlight, cream and pink and lavender and teal-blue, thick visible brush dabs, simplified shapes, minimal line art) and with the balloon design language of the second reference (a pastel striped hot-air balloon with rope net and ribbons). Soft warm light from the upper left, no black shadows, no glow effects. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
