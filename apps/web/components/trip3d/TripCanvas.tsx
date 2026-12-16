@@ -219,7 +219,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     return { l: mk(art.wings.left), r: mk(art.wings.right), wl: art.wings.left, wr: art.wings.right };
   }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
   const landscape = size.width > size.height * 1.15;
-  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.9 : 1.7, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.55 : 0.78 }), [calm, landscape]);
+  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 1.5 : 2.6, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.55 : 0.78 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(), []);
   const trailPts = useMemo(() => Array.from({ length: 28 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
   const trailHead = useRef(0);
@@ -408,7 +408,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       g.rotation.y = Math.atan2(cx - bx, cz - bz);
       const body = slotBody.current[i];
       const story = slotStory.current[i];
-      const grow = (1 + Math.min(1.3, Math.max(0, dist - 10) / 35)) * fade;
+      // far ones are drawn a little larger so they stay visible and tappable; ones right at the camera shrink away instead of covering the view
+      const grow = (1 + Math.min(1.3, Math.max(0, dist - 10) / 35)) * fade * smooth(1.5, 6.5, dist);
       const fl = 0.5 + 0.5 * Math.sin(t * (7 + (c.phase % 3)) + c.phase);
       if (c.kind === 'mini' && mn) {
         // which side we see: flying away from us = back, across = side, toward us = front
@@ -422,7 +423,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           if (tx && mat.map !== tx) (mat.map = tx), (mat.needsUpdate = true);
           body.visible = !!tx;
           const right = -dz * inv * vx + dx * inv * vz; // screen-right component of its motion
-          body.scale.set(2.9 * grow * (view === 'side' && right > 0 ? -1 : 1) * (0.88 + 0.12 * fl), 2.9 * grow, 1);
+          body.scale.set(2.4 * grow * (view === 'side' && right > 0 ? -1 : 1) * (0.88 + 0.12 * fl), 2.4 * grow, 1);
         }
         if (story) story.visible = false;
         const tag = slotTag.current[i];
@@ -537,7 +538,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           const ring2 = i % 3;
           const ang = (i / n) * Math.PI * 2 * 3 + k * 2.2 * (ring2 + 1);
           const rr = (3 + k * (14 + ring2 * 5)) * (0.6 + 0.4 * Math.sin(i));
-          tmp.p.set(fn.x - ox + Math.cos(ang) * rr, 6 + ring2 * 2.4 + Math.sin(ang * 2) * 2 + k * 5, fn.z - oz + Math.sin(ang) * rr);
+          tmp.p.set(fn.bx - ox + Math.cos(ang) * rr, st.y + 1 + ring2 * 2.4 + Math.sin(ang * 2) * 2 + k * 4, fn.bz - oz + Math.sin(ang) * rr);
           a = ang + Math.PI / 2;
           sc = 4.2 * Math.sin(Math.min(1, k * 1.1) * Math.PI) ** 0.7;
         }

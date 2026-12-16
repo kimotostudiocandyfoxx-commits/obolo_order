@@ -55,7 +55,7 @@ export type TripState = {
   /** works collected into Bluena, in order — the shape the Moon's sorting later rates / deletes */
   collected: CollectedWork[];
   /** the finale: where the great grove is (null before it starts), and the burst when you arrive */
-  finale: { x: number; z: number; arrived: number } | null;
+  finale: { x: number; z: number; arrived: number; /** where the arrival burst opens (in front of you) */ bx: number; bz: number } | null;
   /** the automatic dash toward a tapped creature (null when steering) */
   dash: { id: number; t: number; dur: number; sx: number; sy: number; sz: number; syaw: number; bl: boolean } | null;
   /** one tap waiting for Bluena to be free (taps in a chain) */
@@ -257,7 +257,7 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
     const f = fwd(st.yaw);
     const fx = st.x + f.x * 62;
     const fz = st.z + f.z * 62;
-    st.finale = { x: fx, z: fz, arrived: -1 };
+    st.finale = { x: fx, z: fz, arrived: -1, bx: fx, bz: fz };
     w.extraDecor.push({ card: 0, x: fx, y: -2, z: fz, scale: 3.4, phase: 0, flip: false, landmark: true, solid: 6.4, top: 40 });
     for (let k = 0; k < 2; k++) w.extraDecor.push({ card: 2, x: fx + (k ? 13 : -14), y: 8 + k * 4, z: fz + (k ? -8 : 9), scale: 1.5, phase: k, flip: k === 1, landmark: true });
     const n = 14;
@@ -269,7 +269,12 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
     }
   }
   const fn = st.finale;
-  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < 14) fn.arrived = st.t;
+  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < 26) {
+    fn.arrived = st.t;
+    const f = fwd(st.yaw);
+    fn.bx = st.x + f.x * 16;
+    fn.bz = st.z + f.z * 16;
+  }
   if (fn && fn.arrived >= 0 && st.t - fn.arrived >= FINALE_BURST && st.bl.phase === 'idle') end(st, 'finale');
 }
 
