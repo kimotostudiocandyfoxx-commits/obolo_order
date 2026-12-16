@@ -72,7 +72,7 @@ jobs:
           git config user.name "member3dhead-lab"
           git config user.email "member3dhead-lab@users.noreply.github.com"
           # big model files stay out of git (they go to the artifact below); pictures and the log are committed
-          [ -d design/style-ac/member3d/head/out ] && git add -f design/style-ac/member3d/head/out/log.md design/style-ac/member3d/head/out/*.png design/style-ac/member3d/head/out/lite
+          git add -f design/style-ac/member3d/head/out/log.md design/style-ac/member3d/head/out/lite || true
           git diff --cached --quiet && exit 0
           git commit -m "Member 3D head lab: turnarounds and models [skip ci]"
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
