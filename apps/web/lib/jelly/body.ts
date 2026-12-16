@@ -213,11 +213,15 @@ export function makeSpring(x: number, y: number): RiderSpring { return { x, y, v
 export function stepSpring(r: RiderSpring, tx: number, ty: number, U: number, angle: number, t: number, dt: number, still: boolean, w1 = 0) {
   if (still) { r.x = tx; r.y = ty; r.vx = r.vy = r.a = r.va = 0; return; }
   const d = Math.min(dt, 1 / 30);
-  const kx = 55, c = 7.5;
+  const kx = 70, c = 8;
   r.vx += ((tx - r.x) * kx - r.vx * c) * d;
   r.vy += ((ty - r.y) * kx * 1.3 - r.vy * c * 1.1) * d;
   r.x += r.vx * d;
   r.y += r.vy * d;
+  // a hop may lift it, a jolt may slide it, but the hips never leave the bell
+  const mx = 0.1 * U, up = 0.34 * U, dn = 0.06 * U;
+  if (r.x - tx > mx) { r.x = tx + mx; r.vx = Math.min(0, r.vx); } else if (tx - r.x > mx) { r.x = tx - mx; r.vx = Math.max(0, r.vx); }
+  if (ty - r.y > up) { r.y = ty - up; r.vy = Math.max(0, r.vy); } else if (r.y - ty > dn) { r.y = ty + dn; r.vy = Math.min(0, r.vy); }
   const lag = (r.x - tx) / Math.max(1, U);
   const want = angle * 0.6 - lag * 1.4 + Math.sin(t * 1.1 + w1) * 0.02;
   r.va += ((want - r.a) * 60 - r.va * 7) * d;
