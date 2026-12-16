@@ -1,0 +1,167 @@
+{
+ "capYen": 120,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "h3-p1-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/p1-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove the animal ears of the reference; the hair is smooth where they were). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p1-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h3-p1-front",
+    "design/style-ac/planetmini/src/heads/p1-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p1-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h3-p1-front",
+    "design/style-ac/planetmini/src/heads/p1-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p2-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/p2-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove the animal ears of the reference; the hair is smooth where they were). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p2-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h3-p2-front",
+    "design/style-ac/planetmini/src/heads/p2-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p2-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h3-p2-front",
+    "design/style-ac/planetmini/src/heads/p2-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p7-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/p7-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove the animal ears of the reference; the hair is smooth where they were). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p7-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h3-p7-front",
+    "design/style-ac/planetmini/src/heads/p7-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h3-p7-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h3-p7-front",
+    "design/style-ac/planetmini/src/heads/p7-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "body-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b3/views/front.jpg",
+    "design/style-ac/planetmini/b3/views/left.jpg",
+    "design/style-ac/planetmini/b3/views/back.jpg",
+    "design/style-ac/planetmini/b3/views/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
+  }
+ ]
+}
