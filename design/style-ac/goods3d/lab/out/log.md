@@ -7,3 +7,5 @@
 - 3D ebi-plush (tencent:hunyuan-3d@3.1-rapid): ok, $0.225 (about ¥35), 70 s
 - 3D kororin-figure (tencent:hunyuan-3d@3.1-rapid): ok, $0.225 (about ¥35), 64 s
 - run total: about ¥70 (2026-12-16T01:42:46.456Z)
+- 3D ebi-trellis (microsoft:trellis-2@4b): ok, $0.0092 (about ¥1), 14 s
+- run total: about ¥1 (2026-12-16T01:58:30.352Z)
