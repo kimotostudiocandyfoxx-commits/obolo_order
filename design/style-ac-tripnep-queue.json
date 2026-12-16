@@ -1,0 +1,357 @@
+{
+ "note": "依頼主 2026-12-16：海王星の旅（ゲーム貝のある海底）",
+ "dir": "../../../design/style-ac/tripnep/art",
+ "always": "",
+ "maxYen": 190,
+ "expectYen": 8.5,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripnep/ground",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "Top-down view of a calm seabed: pale sand with soft blue-violet ripples, a few small pebbles, tiny shell pieces and little starfish. Fills the whole square edge to edge as a seamless, evenly detailed ground texture with no horizon, no big objects, no border. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripnep/far",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A wide underwater panorama of the far distance: deep blue water fading to pale blue-violet haze in the middle, the soft silhouettes of distant coral towers, rocks and swaying kelp along the bottom, a few small bubbles, a lighter water surface at the top. Left and right edges match in colour. No foreground objects, no characters. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripnep/s1c",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One giant game shell seen straight from the front, standing upright on the seabed, CLOSED tight: a big pink and cream scallop shell with fan ribs, like a capsule-toy or claw-machine game console made of a shell: a small round coin slot and one round button set into its front rim, a little lever knob at the side. Cute, chunky, glossy-matte painted, tall card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s2c",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One giant game shell seen straight from the front, standing upright on the seabed, CLOSED tight: a tall teal and cream spiral conch shell with a rounded top, like a capsule-toy or claw-machine game console made of a shell: a small round coin slot and one round button set into its front rim, a little lever knob at the side. Cute, chunky, glossy-matte painted, tall card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s3c",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One giant game shell seen straight from the front, standing upright on the seabed, CLOSED tight: a wide round golden-cream clam shell with concentric growth rings and a purple rim, like a capsule-toy or claw-machine game console made of a shell: a small round coin slot and one round button set into its front rim, a little lever knob at the side. Cute, chunky, glossy-matte painted, tall card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s4c",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One giant game shell seen straight from the front, standing upright on the seabed, CLOSED tight: a rough lavender oyster shell with a wavy edge and a pearly cream rim, like a capsule-toy or claw-machine game console made of a shell: a small round coin slot and one round button set into its front rim, a little lever knob at the side. Cute, chunky, glossy-matte painted, tall card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s1o",
+   "refs": [
+    "design/style-ac/tripnep/art/tripnep/s1c.alpha.png",
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "The very same giant game shell as the reference picture, same colours and same shape, seen straight from the front, now OPEN: the upper half lifted wide open like a mouth, the inside a smooth empty hollow of pearly cream, with the coin slot and button on the front rim. Nothing inside the hollow. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s2o",
+   "refs": [
+    "design/style-ac/tripnep/art/tripnep/s2c.alpha.png",
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "The very same giant game shell as the reference picture, same colours and same shape, seen straight from the front, now OPEN: the upper half lifted wide open like a mouth, the inside a smooth empty hollow of pearly cream, with the coin slot and button on the front rim. Nothing inside the hollow. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s3o",
+   "refs": [
+    "design/style-ac/tripnep/art/tripnep/s3c.alpha.png",
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "The very same giant game shell as the reference picture, same colours and same shape, seen straight from the front, now OPEN: the upper half lifted wide open like a mouth, the inside a smooth empty hollow of pearly cream, with the coin slot and button on the front rim. Nothing inside the hollow. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/s4o",
+   "refs": [
+    "design/style-ac/tripnep/art/tripnep/s4c.alpha.png",
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "The very same giant game shell as the reference picture, same colours and same shape, seen straight from the front, now OPEN: the upper half lifted wide open like a mouth, the inside a smooth empty hollow of pearly cream, with the coin slot and button on the front rim. Nothing inside the hollow. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/bubble",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One large clear soap bubble, thin pale blue and pink-violet rim with a soft painted highlight arc, the inside completely transparent and empty. A perfect circle. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/coral1",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A cluster of branching coral in coral-pink and orange, with a few small blue sea sponges at its base, standing on a small rock. Tall card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 768,
+   "h": 1152,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/coral2",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A cluster of tube corals and round brain coral in blue, lilac and teal, with a small yellow sea anemone, on a small rock. Wide card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 896,
+   "h": 600,
+   "size": [
+    896,
+    600
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/coral3",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A big fan coral (sea fan) in rose and violet with a few small round yellow sponges beside it, on a small rock. Tall card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 768,
+   "h": 1152,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/kelp",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A tall swaying clump of green-teal kelp ribbons and sea grass growing from a small rock, with a few small bubbles. Tall narrow card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 768,
+   "h": 1152,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/fish1",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One small round cute tropical fish seen from the side facing right: orange and cream with a blue tail and one soft eye. Simple bold shape. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/fish2",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "One small slim cute fish seen from the side facing right: silvery blue with lilac stripes and a pink tail fin. Simple bold shape. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/sub",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A tiny cute submarine made from a scallop shell, seen from directly BEHIND and slightly above: the shell is the hull, cream and pale blue with fan ribs, a small round brass propeller and little rudder fins at the stern, a round open bowl-like seat at the top where a bubble sits, brass rim. Chunky toy look. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripnep/rock",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A big arch of weathered blue-grey rock covered with coral and kelp, a tall natural rock gate you could swim through, with a few small anemones on it. Wide card. Paint it in the painterly animated feature-film touch of the reference picture (Neptune's own home painting: an underwater world of pearly shells, coral, bubbles and a small yellow submarine in deep blue water) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, cool blue-violet water with warm cream and coral accents. Soft light from above, never black shadows, matte painted surfaces, no neon, no glow effects, no light rays. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no water, no ground plane, no frame, no text, no letters, no people.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 896,
+   "h": 600,
+   "size": [
+    896,
+    600
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
