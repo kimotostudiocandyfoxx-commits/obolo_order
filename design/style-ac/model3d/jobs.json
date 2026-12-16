@@ -1,0 +1,37 @@
+{
+ "capYen": 120,
+ "images": [
+  {
+   "id": "ta-shop",
+   "refs": [
+    "design/style-ac/model3d/src/shop-a.jpg",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: the small floating pastel shop building from the first reference (pink and cream walls, striped awning, arched windows with clothes inside, blue domed roof with ornaments, flower vines), as a free-standing building on a small round stone base. Invent plausible matching side and back walls (windows, vines, a small back door)."
+  },
+  {
+   "id": "ta-tree",
+   "refs": [
+    "design/style-ac/model3d/src/style-ref.jpg",
+    "design/style-ac/model3d/src/figure-p1.webp"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: a whimsical Jupiter forest tree for a storybook game, a curvy trunk with gentle twists, a round fluffy canopy of golden-green leaves with a few hanging vines and small glowing-looking (painted, not emissive) fruit lanterns, on a small mossy root base. Readable silhouette, chunky stylised shapes suitable for a low-poly game asset."
+  },
+  {
+   "id": "ta-balloon",
+   "refs": [
+    "design/style-ac/model3d/src/balloon.png",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: the hot-air balloon from the first reference (pastel striped envelope with gold rope net and a round emblem, a small woven basket with little parcels), envelope and basket connected by ropes."
+  },
+  {
+   "id": "ta-figure",
+   "refs": [
+    "design/style-ac/model3d/src/figure-p1.webp",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: a collectible chibi figurine of the girl from the first reference (2-head chibi proportions, long dark hair, butterfly wings, cream robe with gold trim, holding a scroll and a golden staff), standing on a small round display base like a vinyl toy. Keep her face and outfit exactly like the reference; back view shows her hair and the wings from behind."
+  }
+ ]
+}
