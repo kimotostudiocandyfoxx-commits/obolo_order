@@ -44,7 +44,7 @@ jobs:
           [ -z "$PREV" ] && exit 0
           URL=$(gh api repos/${{ github.repository }}/actions/runs/$PREV/artifacts --jq '.artifacts[0].archive_download_url')
           mkdir -p design/style-ac/model3d/out
-          curl -sL -H "Authorization: Bearer ${{ github.token }}" "$URL" -o prev.zip && unzip -qo prev.zip -d design/style-ac/model3d/out || true
+          curl -sL -H "Authorization: Bearer ${{ github.token }}" "$URL" -o prev.zip && unzip -qo prev.zip -x log.md -d design/style-ac/model3d/out || true
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Make the pictures and the models
