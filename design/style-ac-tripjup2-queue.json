@@ -1,0 +1,299 @@
+{
+ "note": "依頼主 2026-12-16：旅の自分と他の人のミニを背中側・横向きで（蝶の羽つき）",
+ "dir": "../../../design/style-ac/tripjup/mini",
+ "always": "",
+ "maxYen": 180,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/back-p1",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p1.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p1",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p1.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p2",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p2.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p2",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p2.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p3",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p3",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p4",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p4.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p4",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p4.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p5",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p5.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p5",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p5.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p6",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p6.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p6",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p6.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p7",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p7.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p7",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p7.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/back-p8",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p8.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen directly from BEHIND (back to the viewer, flying away from us, face not visible, the back of the head and hair/hood, the back of the outfit, wings seen from behind spread wide). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/side-p8",
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p8.webp"
+   ],
+   "prompt": "The very same character as the reference picture (same hair, hood, outfit colours, butterfly wings and antennae, same painted style) but seen from the side and slightly behind (three-quarter back view, flying forward to the left, face mostly turned away, the wings seen from the side and angled). The butterfly wings are spread open behind and beside the figure, flying. Keep the small chibi proportions, the soft painterly animated feature-film touch with visible brush dabs, warm colours, no black shadows. Transparent background: only the character, fully inside the picture with clear margin, nothing else — no scroll in the hands needed, no text, no letters, no frame, no ground.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "medium",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
