@@ -1,0 +1,58 @@
+{
+ "note": "依頼主 2026-12-14 表情の品質プログラム（Part B）第1歩：描いた表情キーフレーム 6種（にっこり・大笑い・驚き・悲しい・ぷんすか・照れ）を見本3人で試す。",
+ "dir": "../../../design/style-ac/rig/m43/art",
+ "always": "",
+ "maxYen": 45,
+ "expectYen": 13,
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "expr-p1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "mask": "design/style-ac/rig/m43/src/expr-mask.png",
+   "refs": [
+    "design/style-ac/rig/m43/src/expr-p1.png"
+   ],
+   "prompt": "The picture shows the SAME hooded character's head six times in a 3 x 2 grid (the same person, the same neutral face in every cell). Edit ONLY the masked areas (the six faces inside the hood). Keep the SAME person in every cell — exactly the same face shape, skin tone, eye colour and eye style, eyebrows' colour, hair fringe, any glasses, freckles or marks (a teenage girl with light freckles and one small mole under the left eye) — and give each cell ONE clear expression, acted like a character in an animated feature film, in this order: TOP ROW left to right: 1) a warm SMILE with the mouth closed and the cheeks lifted, eyes slightly narrowed and happy; 2) a BIG OPEN LAUGH, mouth wide open showing the upper teeth, eyes squeezed into happy arcs, brows up; 3) SURPRISE, eyes wide open, brows raised high, the mouth a small round 'o'. BOTTOM ROW left to right: 4) SAD, the inner ends of the brows raised, eyes glossy looking a little down, the mouth small and turned down; 5) a POUT / cross face, brows pulled down and together, cheeks puffed a little, the mouth a small tight pout; 6) SHY, eyes looking away to one side, a clear blush across the cheeks and nose, a small wobbly closed smile. In every cell the head stays in exactly the same place, size and angle (looking straight at the viewer, the head straight); only the facial features move. The face stays inside the hood exactly as now. Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the picture: visible brush strokes, simplified bold shapes, the same flat painterly shading and eye style as the neutral face, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+  },
+  {
+   "id": "expr-p2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "mask": "design/style-ac/rig/m43/src/expr-mask.png",
+   "refs": [
+    "design/style-ac/rig/m43/src/expr-p2.png"
+   ],
+   "prompt": "The picture shows the SAME hooded character's head six times in a 3 x 2 grid (the same person, the same neutral face in every cell). Edit ONLY the masked areas (the six faces inside the hood). Keep the SAME person in every cell — exactly the same face shape, skin tone, eye colour and eye style, eyebrows' colour, hair fringe, any glasses, freckles or marks (a teenage boy with dark brown skin) — and give each cell ONE clear expression, acted like a character in an animated feature film, in this order: TOP ROW left to right: 1) a warm SMILE with the mouth closed and the cheeks lifted, eyes slightly narrowed and happy; 2) a BIG OPEN LAUGH, mouth wide open showing the upper teeth, eyes squeezed into happy arcs, brows up; 3) SURPRISE, eyes wide open, brows raised high, the mouth a small round 'o'. BOTTOM ROW left to right: 4) SAD, the inner ends of the brows raised, eyes glossy looking a little down, the mouth small and turned down; 5) a POUT / cross face, brows pulled down and together, cheeks puffed a little, the mouth a small tight pout; 6) SHY, eyes looking away to one side, a clear blush across the cheeks and nose, a small wobbly closed smile. In every cell the head stays in exactly the same place, size and angle (looking straight at the viewer, the head straight); only the facial features move. The face stays inside the hood exactly as now. Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the picture: visible brush strokes, simplified bold shapes, the same flat painterly shading and eye style as the neutral face, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+  },
+  {
+   "id": "expr-p7",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "mask": "design/style-ac/rig/m43/src/expr-mask.png",
+   "refs": [
+    "design/style-ac/rig/m43/src/expr-p7.png"
+   ],
+   "prompt": "The picture shows the SAME hooded character's head six times in a 3 x 2 grid (the same person, the same neutral face in every cell). Edit ONLY the masked areas (the six faces inside the hood). Keep the SAME person in every cell — exactly the same face shape, skin tone, eye colour and eye style, eyebrows' colour, hair fringe, any glasses, freckles or marks (a woman in her sixties with round thin-rimmed glasses) — and give each cell ONE clear expression, acted like a character in an animated feature film, in this order: TOP ROW left to right: 1) a warm SMILE with the mouth closed and the cheeks lifted, eyes slightly narrowed and happy; 2) a BIG OPEN LAUGH, mouth wide open showing the upper teeth, eyes squeezed into happy arcs, brows up; 3) SURPRISE, eyes wide open, brows raised high, the mouth a small round 'o'. BOTTOM ROW left to right: 4) SAD, the inner ends of the brows raised, eyes glossy looking a little down, the mouth small and turned down; 5) a POUT / cross face, brows pulled down and together, cheeks puffed a little, the mouth a small tight pout; 6) SHY, eyes looking away to one side, a clear blush across the cheeks and nose, a small wobbly closed smile. In every cell the head stays in exactly the same place, size and angle (looking straight at the viewer, the head straight); only the facial features move. The face stays inside the hood exactly as now. Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the picture: visible brush strokes, simplified bold shapes, the same flat painterly shading and eye style as the neutral face, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+  }
+ ]
+}
