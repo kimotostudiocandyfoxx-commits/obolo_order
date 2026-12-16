@@ -304,7 +304,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const hazeTree = useMemo(() => new THREE.Color("#6f8c80"), [skin]);
   const colTmp = useMemo(() => new THREE.Color(), []);
   useEffect(() => {
-    scene.fog = new THREE.Fog(skin.fog, FAR * 0.85, FAR * 1.2);
+    scene.fog = new THREE.Fog(skin.fog, FAR * 0.9, FAR * 1.6);
     scene.background = new THREE.Color(skin.sky);
     return () => {
       scene.fog = null;
@@ -512,7 +512,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       for (const { d, dist } of list) {
         if (n >= cap) break;
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
-        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : smooth(3, 11, dist));
+        // (soft clouds keep well away from the lens: up close they would only be a milky wash)
+        const dist3 = Math.hypot(dist, d.y - cy);
+        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : cd.opacity ? smooth(35, 90, dist3) : smooth(3, 11, dist));
         if (fade <= 0.01) continue;
         const sc = d.scale * fade;
         const hh = cd.h * sc;
