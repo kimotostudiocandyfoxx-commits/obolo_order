@@ -33,37 +33,6 @@
    }
   },
   {
-   "name": "tree-C",
-   "kind": "tree",
-   "file": "tree-C.glb",
-   "tris": 5988,
-   "bytes": 352632,
-   "tex": 1024,
-   "size": [
-    0.985,
-    1,
-    0.961
-   ],
-   "bounds": {
-    "min": [
-     -0.492,
-     0,
-     -0.481
-    ],
-    "max": [
-     0.492,
-     1,
-     0.481
-    ]
-   },
-   "instancing": {
-    "max": 60,
-    "colorVariation": 0.3,
-    "sway": 0,
-    "far": "none"
-   }
-  },
-  {
    "name": "tree-A",
    "kind": "tree",
    "file": "tree-A.glb",
@@ -92,6 +61,37 @@
     "colorVariation": 0.3,
     "sway": 0,
     "far": "none"
+   }
+  },
+  {
+   "name": "tree-C",
+   "kind": "tree",
+   "file": "tree-C.glb",
+   "tris": 5988,
+   "bytes": 350288,
+   "tex": 1024,
+   "size": [
+    0.985,
+    1,
+    0.961
+   ],
+   "bounds": {
+    "min": [
+     -0.492,
+     0,
+     -0.481
+    ],
+    "max": [
+     0.492,
+     1,
+     0.481
+    ]
+   },
+   "instancing": {
+    "max": 60,
+    "colorVariation": 0.3,
+    "sway": 0.018,
+    "far": "impostor"
    }
   }
  ]

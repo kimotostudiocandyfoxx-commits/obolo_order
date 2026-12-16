@@ -23,6 +23,12 @@ def cut_cell(rgb: np.ndarray) -> np.ndarray:
     lab, _ = ndimage.label(paper)
     border = np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))
     bg = np.isin(lab, border[border > 0])
+    # paper-white regions enclosed by the subject (sky seen between branches) are background too, unless tiny (a highlight)
+    encl = paper & ~bg
+    el, en = ndimage.label(encl)
+    if en:
+        es = ndimage.sum(encl, el, range(1, en + 1))
+        bg = bg | np.isin(el, 1 + np.where(es >= 250)[0])
     fg = ~bg
     # drop specks, keep the main body (and anything big attached nearby)
     lab2, n = ndimage.label(fg)
@@ -30,7 +36,12 @@ def cut_cell(rgb: np.ndarray) -> np.ndarray:
         sizes = ndimage.sum(fg, lab2, range(1, n + 1))
         keep = np.isin(lab2, 1 + np.where(sizes >= max(400, sizes.max() * 0.01))[0])
         fg = keep
-    fg = ndimage.binary_fill_holes(fg) | fg
+    # fill only SMALL holes (a white highlight inside the subject); big enclosed paper-white gaps (sky between branches) are background too
+    holes = ndimage.binary_fill_holes(fg) & ~fg
+    hl, hn = ndimage.label(holes)
+    if hn:
+        hs = ndimage.sum(holes, hl, range(1, hn + 1))
+        fg = fg | np.isin(hl, 1 + np.where(hs < 500)[0])
     a = Image.fromarray((fg * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(0.8))
     return np.dstack([rgb, np.array(a)])
 

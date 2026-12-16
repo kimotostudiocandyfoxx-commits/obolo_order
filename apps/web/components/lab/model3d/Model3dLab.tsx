@@ -20,7 +20,7 @@ export function Model3dLab() {
   const [man, setMan] = useState<Manifest | null>(null);
   const [fps, setFps] = useState('');
   const freeze = q.get('t') ? Number(q.get('t')) : null;
-  const look: Look = { paint, ink: q.get('ink') !== '0', sway: q.get('sway') === '0' ? 0 : 1, variation: q.get('v') ? Number(q.get('v')) : 0.3, fog: q.get('fog') !== '0' };
+  const look: Look = { paint, ink: q.get('ink') !== '0', sway: q.get('sway') === '0' ? 0 : 1, variation: q.get('v') ? Number(q.get('v')) : 0.3, fog: q.get('fog') !== '0', far: q.get('far') === '1' };
 
   useEffect(() => {
     setMan(null);
@@ -32,7 +32,7 @@ export function Model3dLab() {
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#222' }}>
       <div style={{ position: 'relative', width: 'min(100vw, 50vh)', height: '100%', maxHeight: '100dvh', margin: '0 auto', overflow: 'hidden' }}>
-        {man ? <ModelScene key={scene + variant + paint + look.ink + look.fog} planet={PLANET[scene]} manifest={man} scene={scene} look={look} freeze={freeze} suffix={'-' + variant} onFps={setFps} /> : null}
+        {man ? <ModelScene key={scene + variant + paint + look.ink + look.fog + look.far} planet={PLANET[scene]} manifest={man} scene={scene} look={look} freeze={freeze} suffix={'-' + variant} onFps={setFps} /> : null}
         <div style={{ position: 'absolute', left: 8, right: 8, top: 8, display: 'flex', gap: 6, flexWrap: 'wrap' }}>
           {(['jupiter', 'uranus'] as SceneId[]).map((s) => (
             <button key={s} style={btn(scene === s)} onClick={() => setScene(s)}>{s === 'jupiter' ? '木星の森' : '天王星の街'}</button>
