@@ -1989,3 +1989,12 @@
 | 2026-12-16T00:52 | jelly/lotus | 約9.4円 |
 | 2026-12-16T00:52 | jelly/aurora | 約9.4円 |
 | 2026-12-16T00:53 | jelly/crown | 約9.4円 |
+| 2026-12-16T00:34 | picker/jupiter | 約8.9円 |
+| 2026-12-16T00:34 | picker/mars | 約8.9円 |
+| 2026-12-16T00:34 | picker/mercury | 約8.9円 |
+| 2026-12-16T00:34 | picker/moon | 約8.9円 |
+| 2026-12-16T00:34 | picker/neptune | 約8.9円 |
+| 2026-12-16T00:34 | picker/pluto | 約8.9円 |
+| 2026-12-16T00:34 | picker/saturn | 約8.9円 |
+| 2026-12-16T00:34 | picker/uranus | 約8.9円 |
+| 2026-12-16T00:34 | picker/venus | 約8.9円 |
