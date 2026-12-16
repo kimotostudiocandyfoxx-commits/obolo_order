@@ -1,0 +1,123 @@
+{
+ "capYen": 45,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "icon10-jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg",
+    "design/style-ac/planetmini/src/jupiter-home.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. The chibi is a little fairy of Jupiter's sunny forest: two pairs of soft rounded fairy-butterfly wings grow from the back of the robe (each wing about as tall as the chibi), translucent ivory-white and pale gold with gentle pastel leaf-green and honey tints, soft rounded shapes, delicate gold vein lines and tiny painted gold dabs like pollen; NO dark eye-spots, NO black or harsh dark edges, nothing scary, gentle and sweet like the warm morning light of the THIRD picture. Two little curly antennae with round tips. Flying happily, slightly tilted, hugging a rolled paper scroll with a red cord in both arms, boots dangling. The creature or vehicle belongs to the character, fused with it, not floating beside it. Copy only the mood and colours from the THIRD picture, never a character from it. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon10-mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p5-front.jpg",
+    "design/style-ac/planetmini/icons/out/icon-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Riding a mystical cute jelly creature: a big soft translucent gelatin dome like a teardrop-shaped slime-jellyfish (about twice as wide as the chibi), gentle opalescent colours (milky pink, lilac and pale aqua shimmering softly, painted, no glow), with a simple cute mascot face of its own (two small shiny dot eyes, a tiny happy smile, soft pink blush), an ORIGINAL design (not any existing game's character) on its front, a few short soft rounded tentacles peeking out under it. The chibi sits snugly IN the top of the dome, sunk in up to the waist, hugging it happily; the creature looks happy too. The creature or vehicle belongs to the character, fused with it, not floating beside it. Copy only the mood and colours from the THIRD picture, never a character from it. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon10-mars",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p4-front.jpg",
+    "design/style-ac/planetmini/icons/out/icon-mars.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Flying a small round UFO: the chibi sits INSIDE the cockpit of a cute round flying saucer (about twice as wide as the chibi): only the chest, arms and head are visible above the cockpit rim, the whole lower body is hidden inside the saucer, a low clear glass windscreen curves in front of the chest; the saucer is painted in the robe's colours (deep red hull, a cream lattice-trim band around the rim, little blue gem lights). One hand on the rim, the other waving. No light beam. The creature or vehicle belongs to the character, fused with it, not floating beside it. Copy only the mood and colours from the THIRD picture, never a character from it. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon10-venus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p3-front.jpg",
+    "design/style-ac/planetmini/icons/out/icon-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Riding a big fluffy cloud creature: a plump soft white cloud about three times as wide as the chibi, with a simple cute mascot face of its own (two small shiny dot eyes, a tiny happy smile, soft pink blush), an ORIGINAL design (not any existing game's character) on its front, looking alive and happy; the chibi sits sunk into the top of the cloud up to the waist (as if in a soft cushion), arms spread happily, robe and hair blowing in the breeze. A thin cream lattice-trim ribbon and a tiny blue gem decorate the cloud. The creature or vehicle belongs to the character, fused with it, not floating beside it. Copy only the mood and colours from the THIRD picture, never a character from it. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon10-pluto-face",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p7-front.jpg",
+    "design/style-ac/planetmini/icons/out/icon-pluto.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Riding a flying book creature: a big old open book (about twice as wide as the chibi) whose two covers flap like a bird's wings, covers in red leather with a cream lattice border; on the front of the book's spine sits a small round a little round bird-like face (two small shiny dot eyes, a tiny happy smile, soft pink blush), an ORIGINAL design (not any existing game's character), so the book looks like a happy little bird. The chibi sits on the open pages, one hand holding a page edge, the other pointing ahead. The creature or vehicle belongs to the character, fused with it, not floating beside it. Copy only the mood and colours from the THIRD picture, never a character from it. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "prop-wings10",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@icon10-jupiter"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Only the fairy-butterfly wings of the reference picture, WITHOUT any character: one symmetric pair of soft rounded wings spread flat and seen exactly from the BACK, upper wings and smaller lower wings on each side, translucent ivory-white and pale gold with gentle pastel tints, delicate gold veins and small painted gold dabs, soft rounded edges with a thin warm-brown outline; no dark eye-spots, nothing scary. The two halves meet in the middle at a thin vertical gap (no body, no antennae). Flat even light, no shadow, no glow, no text, plain flat pure white background, the wings filling the width with a small margin."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c10-icons",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@icon10-jupiter",
+    "design/style-ac/planetmini/icons/out/icon-jupiter.webp",
+    "@icon10-mercury",
+    "design/style-ac/planetmini/icons/out/icon-mercury.webp",
+    "@icon10-mars",
+    "@icon10-venus",
+    "@icon10-pluto-face",
+    "design/style-ac/planetmini/icons/out/icon-pluto.webp"
+   ],
+   "prompt": "Client feedback to check: Jupiter wings must be cute, soft, golden/white fairy wings, not scary (compare new vs old); Mercury must be a mystical cute SLIME-like jelly creature with a simple cute face, rider fused (new vs old); Mars: rider's lower body INSIDE the UFO, only chest-up visible; Venus: the cloud is big with a cute alive face, rider sunk in; Pluto: a flying book with a small bird-like face (new) vs the old no-face book. For each: does it meet the feedback (yes/no), cuteness 0-10, appeal for 15-20 year olds 0-10, mascot-family consistency (Saturn kororin ball, Mercury slime, Venus cloud, Pluto book share the same simple face style), and concrete defects. Also: does any creature look like a copy of an existing famous game character (yes/no)? Compact markdown."
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{"id":"sat-front","model":"openai:gpt-image@2.5-sunburst","usd":0.022782,"picUsd":0.022182}
+{"id":"sat-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023789,"picUsd":0.023189}
+{"id":"mercury-front","model":"openai:gpt-image@2.5-sunburst","usd":0.015352,"picUsd":0.014752}
+{"id":"mercury-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023709,"picUsd":0.023109}
+{"id":"mercury-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023664,"picUsd":0.023064}
+{"id":"venus-front","model":"openai:gpt-image@2.5-sunburst","usd":0.022587,"picUsd":0.021987}

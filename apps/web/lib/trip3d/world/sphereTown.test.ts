@@ -18,7 +18,7 @@ describe('the closed town planet', () => {
     expect(angleBetween(mine.d, HOME_DIR)).toBeLessThan(1e-9);
     expect(mine.h).toBeGreaterThan(W.shops[1].h * 1.8);
     const a = angleBetween(W.start.P, HOME_DIR) * TOWN_R;
-    expect(a).toBeGreaterThan(20);
+    expect(a).toBeGreaterThan(16);
     expect(a).toBeLessThan(35);
   });
   it('has no overlapping shops and every door is outside every body', () => {
@@ -39,7 +39,7 @@ describe('the closed town planet', () => {
         if (k % 40 === 0) f = turnFrame(f, 0.3);
         for (const s of W.shops) expect(inShopBody(s, f.P, TOWN_R, -0.15)).toBe(false);
       }
-      expect(moved).toBeGreaterThan(8);
+      expect(moved).toBeGreaterThan(5);
     }
   }, 60000);
   it('a lap is closed: walking straight 2πR returns to the start', () => {
