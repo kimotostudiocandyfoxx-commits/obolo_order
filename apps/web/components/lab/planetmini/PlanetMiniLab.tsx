@@ -25,6 +25,7 @@ const PLANETS: { id: Planet; label: string }[] = [
   { id: 'pluto', label: '冥王星（本）' },
   { id: 'mercury', label: '水星（クラゲ）' },
   { id: 'venus', label: '金星（雲のボード）' },
+  { id: 'neptune', label: '海王星（貝の潜水艦）' },
   { id: 'none', label: 'なし' },
 ];
 const VIEWS: { id: View; label: string }[] = [
