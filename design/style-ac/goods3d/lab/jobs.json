@@ -1,9 +1,26 @@
 {
   "note": "3D goods lab (client 2026-12-16): free-form goods from a cut-out art. Standard goods are code templates (¥0).",
-  "capYen": 110,
-  "search": ["3d", "hunyuan", "trellis", "tripo"],
+  "capYen": 40,
+  "search": [],
   "models": [
-    { "id": "ebi-plush", "src": "design/style-ac/goods3d/lab/src-ebi.webp", "model": "tencent:hunyuan-3d@3.1-rapid", "estYen": 35 },
-    { "id": "kororin-figure", "src": "design/style-ac/goods3d/lab/src-kororin.webp", "model": "tencent:hunyuan-3d@3.1-rapid", "estYen": 35 }
+    {
+      "id": "ebi-plush",
+      "src": "design/style-ac/goods3d/lab/src-ebi.webp",
+      "model": "tencent:hunyuan-3d@3.1-rapid",
+      "estYen": 35
+    },
+    {
+      "id": "kororin-figure",
+      "src": "design/style-ac/goods3d/lab/src-kororin.webp",
+      "model": "tencent:hunyuan-3d@3.1-rapid",
+      "estYen": 35
+    },
+    {
+      "id": "ebi-trellis",
+      "src": "design/style-ac/goods3d/lab/src-ebi.webp",
+      "model": "microsoft:trellis-2@4b",
+      "estYen": 20,
+      "settings": null
+    }
   ]
 }

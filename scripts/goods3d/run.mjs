@@ -56,7 +56,9 @@ for (const job of jobs.models ?? []) {
   const model = job.model ?? 'tencent:hunyuan-3d@3.1-rapid';
   try {
     const taskUUID = randomUUID();
-    const first = await api([{ taskType: '3dInference', taskUUID, model, settings: { geometryOnly: false, pbr: false }, inputs: { image: dataUri(job.src) }, deliveryMethod: 'async', includeCost: true }], 120_000);
+    // Hunyuan takes { geometryOnly, pbr }; other models (TRELLIS, Tripo) get their defaults: "settings": null in the job
+    const settings = job.settings === null ? undefined : (job.settings ?? { geometryOnly: false, pbr: false });
+    const first = await api([{ taskType: '3dInference', taskUUID, model, ...(settings ? { settings } : {}), inputs: { image: dataUri(job.src) }, deliveryMethod: 'async', includeCost: true }], 120_000);
     let d = (first.data ?? []).find((r) => r.taskUUID === taskUUID && r.outputs);
     for (let k = 0; !d && k < 90; k++) {
       await new Promise((r) => setTimeout(r, 5000));
