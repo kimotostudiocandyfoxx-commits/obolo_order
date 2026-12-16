@@ -21,3 +21,4 @@
 - run total: about ¥0
 - run total: about ¥0
 - run total: about ¥0
+- run total: about ¥0
