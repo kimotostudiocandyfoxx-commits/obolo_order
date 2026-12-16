@@ -1,6 +1,5 @@
-# UI art — 2026-12-16T12:02:10.969Z
+# UI art — 2026-12-16T12:14:50.187Z
 
-bytedance:seedream@5.0-pro / 2枚 / 約14円
+openai:gpt-image@2.5-sunburst / 1枚 / 約9円
 
-- ✅ ground-meadow (96.7s, 約7.2円)
-- ✅ ground-plaza (102.0s, 約7.2円)
+- ✅ proposal-home-myshop (31.3s, 約9.4円)
