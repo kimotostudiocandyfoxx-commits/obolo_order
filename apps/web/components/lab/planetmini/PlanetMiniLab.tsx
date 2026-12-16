@@ -26,6 +26,7 @@ const PLANETS: { id: Planet; label: string }[] = [
   { id: 'mercury', label: '水星（クラゲ）' },
   { id: 'venus', label: '金星（雲のボード）' },
   { id: 'neptune', label: '海王星（貝の潜水艦）' },
+  { id: 'saturn', label: '土星（コロリン）' },
   { id: 'none', label: 'なし' },
 ];
 const VIEWS: { id: View; label: string }[] = [
@@ -92,6 +93,27 @@ export function PlanetMiniLab() {
         {row(MEMBERS.map((m) => ({ id: m.id, label: m.id === 'none' ? '頭なし' : m.label })), st?.member, (member) => set({ member }))}
         {row(EAR_KINDS.map((k) => ({ id: k, label: EAR_LABEL[k] })), st?.ear, (ear) => set({ ear }))}
         {row(VIEWS, st?.view, (view) => set({ view }))}
+        {st?.planet === 'saturn' &&
+          row(
+            [
+              { id: 'match', label: '玉の耳＝同じ耳' },
+              { id: 'cat', label: '玉の耳＝ねこ' },
+              { id: 'none', label: '玉の耳なし' },
+            ],
+            st?.ballEars ?? 'match',
+            (ballEars) => set({ ballEars }),
+          )}
+        {st?.planet === 'saturn' &&
+          row(
+            [
+              { id: '0', label: '赤' },
+              { id: '3.6', label: '青' },
+              { id: '2.2', label: '緑' },
+              { id: '4.6', label: '紫' },
+            ],
+            String(st?.hue ?? 0),
+            (h) => set({ hue: Number(h) }),
+          )}
       </div>
     </div>
   );
