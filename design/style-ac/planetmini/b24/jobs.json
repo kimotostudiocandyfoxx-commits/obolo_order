@@ -1,0 +1,17 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c24-bati-3d",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/rounds/r25-bati-all-forms.jpg",
+    "design/style-ac/planetmini/r18/bati-overview.jpg",
+    "design/style-ac/planetmini/rounds/r23-morph-uranus-to-mars.jpg"
+   ],
+   "prompt": "Picture 1: real-time 3D renders of one partner creature (Bati, same face decal and the member's chosen colour) in 9 forms carrying different members: Moon base (beside), Jupiter moth, Uranus balloon, Mercury jelly, Venus cloud, Mars UFO, Neptune clam, Saturn ball, Pluto ink-blot bird; each holds a small fan (uchiwa) with the member's favourite thing. Picture 2: the approved 2D concept. Picture 3: the ink-swirl transformation strip. For each form: closeness to the concept 0-10, cuteness 0-10, rider fusion 0-10, recognisable as the same Bati 0-10, and the worst defect. Then: is the transformation readable; the 5 most valuable fixes. Strict, compact markdown."
+  }
+ ]
+}

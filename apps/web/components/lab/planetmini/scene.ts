@@ -1028,6 +1028,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     neptune: { file: 'bati-neptune.glb', width: 1.0, sink: 0.5, face: 0.7, faceW: 0.34, arm: [0.48, -0.2, 0.12], mode: 'seat' },
     jupiter: { file: 'bati-jupiter.glb', width: 1.25, sink: 0.22, face: 0.5, faceW: 0.3, arm: [-0.42, -0.3, 0.16], mode: 'seat' },
     pluto: { file: 'bati-pluto.glb', width: 1.2, sink: 0.24, face: 0.5, faceW: 0.3, arm: [-0.42, -0.3, 0.16], mode: 'seat' },
+    mercury: { file: 'bati-mercury.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.34, arm: [0.5, -0.1, 0.12], mode: 'seat' },
+    venus: { file: 'bati-venus.glb', width: 1.35, sink: 0.3, face: 0.55, faceW: 0.36, arm: [0.5, -0.2, 0.12], mode: 'seat' },
     mars: { file: 'bati-mars.glb', width: 1.05, sink: 0.44, face: 0.62, faceW: 0.36, arm: [0.5, -0.22, 0.1], mode: 'seat' },
   };
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
