@@ -7,6 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EAR_KINDS, EAR_LABEL, type EarKind } from '../member3d/ears';
 import { createPlanetMini, MEMBERS, type Api, type Clip, type Planet, type State, type View } from './scene';
+import { EXPRS, FAVS, PALETTES } from './partner';
 
 const CLIPS: { id: Clip; label: string }[] = [
   { id: 'planet', label: '惑星のポーズ' },
@@ -27,7 +28,7 @@ const PLANETS: { id: Planet; label: string }[] = [
   { id: 'venus', label: '金星（雲のボード）' },
   { id: 'neptune', label: '海王星（貝の潜水艦）' },
   { id: 'saturn', label: '土星（コロリン）' },
-  { id: 'none', label: 'なし' },
+  { id: 'none', label: '月（バティの基本の形）' },
 ];
 const VIEWS: { id: View; label: string }[] = [
   { id: 'front', label: '前' },
@@ -93,6 +94,17 @@ export function PlanetMiniLab() {
         {row(MEMBERS.map((m) => ({ id: m.id, label: m.id === 'none' ? '頭なし' : m.label })), st?.member, (member) => set({ member }))}
         {row(EAR_KINDS.map((k) => ({ id: k, label: EAR_LABEL[k] })), st?.ear, (ear) => set({ ear }))}
         {row(VIEWS, st?.view, (view) => set({ view }))}
+        {row(
+          [
+            { id: 'on', label: 'バティと旅する' },
+            { id: 'off', label: '乗り物' },
+          ],
+          st?.partner === false ? 'off' : 'on',
+          (v) => set({ partner: v === 'on' }),
+        )}
+        {st?.partner !== false && row(Object.keys(PALETTES).map((k) => ({ id: k, label: k })), st?.palette ?? 'rose', (palette) => set({ palette }))}
+        {st?.partner !== false && row(FAVS.map((f) => ({ id: f.id, label: f.word })), st?.fav ?? 'takoyaki', (fav) => set({ fav }))}
+        {st?.partner !== false && row(EXPRS.map((e) => ({ id: e, label: e })), st?.expr ?? 'normal', (expr) => set({ expr }))}
         {st?.planet === 'pluto' &&
           row(
             [
