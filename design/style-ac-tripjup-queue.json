@@ -1,0 +1,83 @@
+{
+ "note": "依頼主 2026-12-16：旅を『ミニキャラの姿のままブルーナに集める旅』にそろえる。木星の蝶の旅の試作（/lab/trip-jupiter）の森の小物",
+ "dir": "../../../design/style-ac/tripjup/art",
+ "always": "",
+ "maxYen": 45,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/tree",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "One giant fairy-tale forest tree seen from the side as a tall single card: a thick twisting trunk with moss and ivy, a few small round golden lanterns hanging from short branches, a crown of layered leaf clusters at the top. Tall and narrow. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, waterfalls, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/vine",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A long hanging vine curtain: several strands of ivy and small leaves hanging down from the top edge, with three small round golden lanterns glowing softly among them, tiny white flowers. Tall and narrow. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, waterfalls, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/island",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "One small floating island seen from the side: a rocky island with grass, two small trees and ivy on top, a thin waterfall spilling off one edge into mist below, roots hanging underneath. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, waterfalls, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/flowers",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A loose cluster of glowing forest flowers and ferns floating in the air: big soft bell flowers in cream and pale gold, fern fronds, a few fireflies painted as tiny warm dots. Roughly round cluster. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, waterfalls, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
