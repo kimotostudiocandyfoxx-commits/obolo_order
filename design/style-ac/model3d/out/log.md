@@ -20,3 +20,12 @@
 - 2026-12-16T06:09 3D shop-B-hy [tencent:hunyuan-3d@3.1-pro]: ok, files main, $0.525 (¥81), 237 s
 - 2026-12-16T06:10 3D shop-B-tripo [tripo:v3.1@0]: ok, files main, $0.300 (¥47), 95 s
 - 2026-12-16T06:10 run total: $1.078 (about ¥167)
+- 2026-12-16T06:38 image ta-jtree: failed (no picture came back)
+- 2026-12-16T06:40 image ta-island: failed (no picture came back)
+- 2026-12-16T06:42 image ta-lamp: failed (no picture came back)
+- 2026-12-16T06:42 3D vine-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.011 (¥2), 20 s
+- 2026-12-16T06:42 3D flowers-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.007 (¥1), 12 s
+- 2026-12-16T06:42 3D lamp-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.008 (¥1), 13 s
+- 2026-12-16T06:43 3D jtree-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.015 (¥2), 25 s
+- 2026-12-16T06:44 3D island-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.042 (¥7), 59 s
+- 2026-12-16T06:44 run total: $0.084 (about ¥13)
