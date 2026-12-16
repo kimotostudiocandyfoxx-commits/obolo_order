@@ -57,3 +57,31 @@ The heart-shaped plain (Tombaugh Regio) is far below in all three. A Gemini crit
 - Pluto: the critic picks the ink-blot bird (8.5, best "far, cold, quiet, mysterious"), but its blue breaks the partner's colour. Fix: keep the member's swirl in the body and let only the wing tips dissolve into night ink. Runner-up: the story-bird of pages (8).
 - B (carries the member) beats D (flies beside): fusion poses make the bond, while D reads as a floating pet and doubles the wings.
 - Resemblance: no direct copies. The round star-ball silhouette echoes Luma (Super Mario Galaxy), and the ink form echoes Cosmog; keep the swirl pattern, the ω mouth and the nub feet as our own marks.
+
+## Bati as the shape-shifting partner (user idea; r18, 25 yen; `r18/bati-overview.jpg`)
+- **Moon base form**: a plump mochi-like slime with a curl tuft, nub feet and the shared face (dot eyes with a catch-light, blush, ω mouth). Shown front, 3/4 and back, sleeping / happy / surprised, in rose, mint and night.
+- **Planet forms**: the same Bati in all 8 forms (moth, balloon, jelly, cloud, UFO, clam, ringed ball, book-owl) in two colours.
+- **Gemini critic**: appeal 8.5, same character across the forms 8.5. The book form weakens the silhouette.
+- **Resemblance**: the curl-top slime echoes Milcery/Alcremie and Poring. Fix: give the tuft its own mark (a split double curl or a small notch). This is planned, not drawn yet.
+- **Colour per member**: chosen from about 12 palettes (incl. gradients and star patterns) and recoloured in code. One shared base painting per form. 0 yen per member.
+
+## The member's mark: an oshi-katsu uchiwa (`r19/uchiwa-overview.jpg`, 49 yen)
+Replaces the food charm, which cluttered the simple creature.
+- **Look**: a round fan on a stick. The member's favourite thing is a painted sticker, with a short word in a real font (Mochiy Pop One, OFL, from the `@fontsource` npm package). A member-colour rim, a ribbon, white hearts and stars; no glow. Drawn in CODE (`scripts/planet-mini/uchiwa.py`; in the app the same on a canvas), because image models garble Japanese text.
+- **How Bati holds it** (4 options shown): a stretched slime arm ("nyuru") holding the stick; stuck in its top like a flag; floating beside it; the rider holds it.
+  - Recommended: the **slime arm**. It is alive (it waves the fan when happy and pulls it in when the form moves fast), it keeps the body simple, and it fits the squash-stretch rig as one extra bone.
+  - Flag on top hides the tuft and reads as a sign post. Floating reads as UI. The rider holding it is a good secondary pose (cheer clip).
+- **Per planet**: the arm comes out of the body's side in every form. Jelly: from the rim. Cloud: from a puff. Balloon, clam, ball, book-owl: from the side. Moth: from the chest fur. UFO: from the dome edge. In fast motion (dash, flapping) the fan is held close to the body.
+- **Production**:
+  - The icon comes from a library of about 100 common favourites, drawn once (0 yen per member). Only unusual ones are generated: one sticker, about 3 yen on Seedream Flash (GPT cost 8.3 yen here without references).
+  - The word is drawn with the font in the app.
+  - The uchiwa is one small textured quad plus a stick, 1 extra draw call.
+- **4 members on the Moon form** (たこ焼き / サッカー / ラーメン / ねこ), plus the jelly and cloud forms, are on the sheet.
+
+## Bati, kororin and the partner: consolidation (USER'S STORY DECISION)
+- Today: Bati is the home companion (born on day 2, 24 h chat, dress-up and transform, look edits by magic, search and pictures). The kororin is a Saturn story thing (kororin making, the first kororin in chat). The partner is new.
+- **Option 1 (recommended): Bati IS the partner.** Bati gets the standard Moon base form; the member picks a colour and an uchiwa. Bati changes form per planet and carries the member. This removes a third character and keeps one buddy for chat and for travel.
+  - The kororin stays the Saturn story object/creature: Bati's Saturn form "becomes a kororin" as a story beat, and Saturn's kororin-making still makes kororin balls.
+  - Overlap this creates: Bati's current "monster made from your favourite food" design must change to the slime base form. The favourite food survives only on the uchiwa.
+- Option 2: the partner is the member's own kororin, and Bati stays a separate home companion. This means more characters, and Bati and the kororin both read as "the cute companion".
+- Option 3: separate partner species. Not recommended: three companions confuse new members.
