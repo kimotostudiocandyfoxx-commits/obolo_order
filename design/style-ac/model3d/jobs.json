@@ -228,6 +228,21 @@
     "textureAlignment": "original_image",
     "faceLimit": 6000
    }
+  },
+  {
+   "id": "member-B-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/member3d/views/front.png",
+    "design/style-ac/member3d/views/left.png",
+    "design/style-ac/member3d/views/back.png",
+    "design/style-ac/member3d/views/right.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
   }
  ],
  "prevRun": "49720935208"
