@@ -1,0 +1,191 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "b2-gpt-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/robe43-side.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi character body. Draw the SAME body (identical robe, trim, brooch, beads, tassels, folded-down hood collar, proportions, blank head, colours and painted style) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, facing the left edge of the picture. The SECOND reference shows the real robe from the side. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "b2-gpt-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/robe43-back.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi character body. Draw the SAME body (identical robe, trim, proportions, blank head, colours and painted style) seen exactly from directly BEHIND (back view): the folded-down hood lies on the upper back as a soft collar with its cream lattice trim making a V, the back of the blank head, the back of the robe with its hem trim, the sleeves' cuff trim, the boots' heels. The SECOND reference shows the real robe from the back. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "b2-flash-left",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/robe43-side.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi character body. Draw the SAME body (identical robe, trim, brooch, beads, tassels, folded-down hood collar, proportions, blank head, colours and painted style) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, facing the left edge of the picture. The SECOND reference shows the real robe from the side. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "b2-flash-back",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/robe43-back.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi character body. Draw the SAME body (identical robe, trim, proportions, blank head, colours and painted style) seen exactly from directly BEHIND (back view): the folded-down hood lies on the upper back as a soft collar with its cream lattice trim making a V, the back of the blank head, the back of the robe with its hem trim, the sleeves' cuff trim, the boots' heels. The SECOND reference shows the real robe from the back. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "i2-jupiter-gpt",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg",
+    "apps/web/public/ac/sample/jupiter/p2.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. The chibi IS a butterfly: two big butterfly wings grow from the back of the robe (each wing about as tall as the whole chibi), painted in the robe's colours (deep red with cream lattice-trim borders and round blue gem eyespots), two curly antennae spring from the hair. Flying happily seen from the front, slightly tilted, the robe hem fluttering, little boots dangling, hugging a rolled old paper scroll with a red cord in both arms. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "i2-jupiter-nb2",
+   "model": "google:4@3",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg",
+    "apps/web/public/ac/sample/jupiter/p2.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. The chibi IS a butterfly: two big butterfly wings grow from the back of the robe (each wing about as tall as the whole chibi), painted in the robe's colours (deep red with cream lattice-trim borders and round blue gem eyespots), two curly antennae spring from the hair. Flying happily seen from the front, slightly tilted, the robe hem fluttering, little boots dangling, hugging a rolled old paper scroll with a red cord in both arms. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "i2-jupiter-flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg",
+    "apps/web/public/ac/sample/jupiter/p2.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. The chibi IS a butterfly: two big butterfly wings grow from the back of the robe (each wing about as tall as the whole chibi), painted in the robe's colours (deep red with cream lattice-trim borders and round blue gem eyespots), two curly antennae spring from the hair. Flying happily seen from the front, slightly tilted, the robe hem fluttering, little boots dangling, hugging a rolled old paper scroll with a red cord in both arms. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "i2-uranus-gpt",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p1-front.jpg",
+    "apps/web/public/ac/sample/uranus/p1.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Walking cheerfully mid-step, one arm raised high holding the strings of a bunch of four big round balloons (deep red, cream, and blue, painted with brush marks, floating above the head, each balloon nearly as big as the chibi's head), the other arm swinging, the robe hem swinging. Seen from the front three-quarter. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "i2-uranus-nb2",
+   "model": "google:4@3",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p1-front.jpg",
+    "apps/web/public/ac/sample/uranus/p1.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Walking cheerfully mid-step, one arm raised high holding the strings of a bunch of four big round balloons (deep red, cream, and blue, painted with brush marks, floating above the head, each balloon nearly as big as the chibi's head), the other arm swinging, the robe hem swinging. Seen from the front three-quarter. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "i2-uranus-flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p1-front.jpg",
+    "apps/web/public/ac/sample/uranus/p1.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Walking cheerfully mid-step, one arm raised high holding the strings of a bunch of four big round balloons (deep red, cream, and blue, painted with brush marks, floating above the head, each balloon nearly as big as the chibi's head), the other arm swinging, the robe hem swinging. Seen from the front three-quarter. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c2-icons",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@i2-jupiter-gpt",
+    "@i2-jupiter-nb2",
+    "@i2-jupiter-flash",
+    "@i2-uranus-gpt",
+    "@i2-uranus-nb2",
+    "@i2-uranus-flash",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg",
+    "design/style-ac/planetmini/src/heads/p1-front.jpg",
+    "apps/web/public/ac/sample/jupiter/p2.webp"
+   ],
+   "prompt": "Art director review. References (last 4): the robe chibi body, the head of person p2 (Jupiter candidates), the head of person p1 (Uranus candidates), and an existing loved 2D mini (target liveliness and cuteness). The first six pictures are planet icons: i2-jupiter-{gpt,nb2,flash} (p2 as a butterfly in the red robe, hood folded down, flying, hugging a scroll) and i2-uranus-{gpt,nb2,flash} (p1 in the red robe walking holding a bunch of balloons). Score each 0-10 for: likeness (face, skin, hair, ears of the right person), robe_identity (red robe with cream lattice trim, blue brooch, beads, tassels, hood folded DOWN), fusion (the wings/balloons belong to the figure, not floating beside it), liveliness_cuteness (vs the loved 2D mini), painted_style (gouache brush, no glow), usable_as_3D_design_lock (clear readable shapes of body and prop). List the main defects of each and say which model to use for the icon set."
+  }
+ ]
+}

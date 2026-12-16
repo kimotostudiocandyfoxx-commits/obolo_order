@@ -39,6 +39,7 @@ jobs:
           sparse-checkout: |
             design/style-ac/planetmini
             scripts/planet-mini
+            apps/web/public/ac/sample
             scripts/mini-exp
             scripts/model3d
           sparse-checkout-cone-mode: false
