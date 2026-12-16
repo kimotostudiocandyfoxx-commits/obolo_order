@@ -441,7 +441,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     b.bones.farm_R.add(hand);
     const balloons: { m: THREE.Mesh; rest: THREE.Vector3; vel: THREE.Vector3; pos: THREE.Vector3; line: THREE.Line }[] = [];
     const lineMat = new THREE.LineBasicMaterial({ color: 0x4a3a30 });
-    const rests = [[-0.1, 0.48, 0], [-0.27, 0.4, 0.04], [0.04, 0.44, -0.05], [-0.19, 0.62, -0.06], [-0.03, 0.64, 0.05]];
+    const rests = [[-0.08, 0.5, 0], [-0.25, 0.42, 0.04], [0.06, 0.45, -0.05], [-0.17, 0.64, -0.06], [-0.01, 0.66, 0.05]];
     rests.forEach((r, i) => {
       const geo = new THREE.SphereGeometry(0.115, 24, 18);
       const p = geo.attributes.position as THREE.BufferAttribute;
@@ -512,7 +512,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         bn.root.position.y = 0.018 * Math.abs(Math.cos(w));
         E(bn.head, -0.05 + 0.04 * Math.cos(w * 2), 0.1 * s, 0.06 * Math.sin(w));
         E(bn.uarm_L, 0.5 * s, 0, -0.45); E(bn.farm_L, -0.2, 0, 0);
-        if (c === 'walkBalloon') { E(bn.uarm_R, -0.15, 0, -1.2 - 0.05 * s); E(bn.farm_R, 0, 0, -0.95); E(bn.chest, 0.06, -0.15 * s, 0.06); E(bn.head, -0.14, 0.2, 0.08 + 0.05 * Math.sin(w)); }
+        if (c === 'walkBalloon') { E(bn.uarm_R, -0.1, 0, -0.95 - 0.05 * s); E(bn.farm_R, 0, 0, -0.95); E(bn.chest, 0.06, -0.15 * s, 0.06); E(bn.head, -0.14, 0.2, 0.08 + 0.05 * Math.sin(w)); }
         else { E(bn.uarm_R, -0.5 * s, 0, 0.45); E(bn.farm_R, -0.2, 0, 0); }
         break;
       }
@@ -533,7 +533,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         E(bn.thigh_L, 0.35 * f, 0, 0.05); E(bn.thigh_R, -0.35 * f, 0, -0.05);
         E(bn.hem, 0.3 + 0.1 * f, 0, 0);
         E(bn.uarm_L, -1.4 - 0.6 * Math.sin(t * 1.5), 0, -0.2 - 0.5 * Math.sin(t * 1.5)); E(bn.uarm_R, -1.4 - 0.6 * Math.sin(t * 1.5), 0, 0.2 + 0.5 * Math.sin(t * 1.5));
-        E(bn.head, -0.85, 0, 0);
+        E(bn.head, -1.2, 0, 0);
         break;
       }
       case 'sit': {
@@ -548,14 +548,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       case 'cheer': {
         const j = Math.abs(Math.sin(t * 4));
         bn.root.position.y = 0.07 * j;
-        E(bn.uarm_L, -0.2, 0, 1.45 + 0.2 * j); E(bn.uarm_R, -0.2, 0, -1.45 - 0.2 * j); E(bn.farm_L, 0, 0, 0.3); E(bn.farm_R, 0, 0, -0.3);
+        E(bn.uarm_L, 0.35, 0, 1.5 + 0.2 * j); E(bn.uarm_R, 0.35, 0, -1.5 - 0.2 * j); E(bn.farm_L, 0, 0, 0.3); E(bn.farm_R, 0, 0, -0.3);
         E(bn.thigh_L, -0.2 * j, 0, 0.12 * j); E(bn.thigh_R, -0.2 * j, 0, -0.12 * j); E(bn.hem, -0.1 * j, 0, 0);
         E(bn.head, -0.15 * j, 0, 0.08 * Math.sin(t * 2));
         break;
       }
       case 'wave': {
         armsDown(0.32);
-        E(bn.uarm_R, 0, 0, -2.3); E(bn.farm_R, 0, 0, -0.35 + 0.45 * Math.sin(t * 7));
+        E(bn.uarm_R, 0.25, 0, -1.25); E(bn.farm_R, 0, 0, -1.0 + 0.45 * Math.sin(t * 7));
         E(bn.chest, 0, 0, 0.06); E(bn.head, 0.02, 0.1, 0.14 + 0.04 * Math.sin(t * 3.5));
         bn.root.position.y = 0.004 * (br + 1);
         break;
