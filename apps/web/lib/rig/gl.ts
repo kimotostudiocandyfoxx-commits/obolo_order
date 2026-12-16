@@ -13,7 +13,7 @@ in vec2 a_pos; in vec2 a_uv; uniform vec2 u_res; uniform vec3 u_place; out vec2 
 void main(){ vec2 p = a_pos * u_place.z + u_place.xy; v_uv = a_uv;
   gl_Position = vec4(p.x / u_res.x * 2.0 - 1.0, 1.0 - p.y / u_res.y * 2.0, 0.0, 1.0); }`;
 const FS = `#version 300 es
-precision mediump float; in vec2 v_uv; uniform sampler2D u_tex; uniform float u_alpha; uniform vec4 u_tint; uniform vec4 u_recol; out vec4 o;
+precision mediump float; in vec2 v_uv; uniform sampler2D u_tex; uniform float u_alpha; uniform vec4 u_tint; uniform vec4 u_recol; uniform vec4 u_skin; out vec4 o;
 vec3 rgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));
   vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); float e=1e-10;
   return vec3(abs(q.z+(q.w-q.y)/(6.*d+e)),d/(q.x+e),q.x); }
@@ -22,9 +22,20 @@ void main(){ vec4 c = texture(u_tex, v_uv);
   // the robe's colour (member look 4.3): the saturated reds (hue -25°..12°) move to u_recol.x keeping their value; trim,
   // skin, brooch and boots stay (low saturation or other hues). u_recol.w = 0: off
   if (u_recol.w > 0.5 && c.a > 0.0) { vec3 rgb = c.rgb / c.a; vec3 h = rgb2hsv(rgb); float hd = h.x > 0.5 ? h.x - 1.0 : h.x;
-    float k = smoothstep(-0.075, -0.06, hd) * (1.0 - smoothstep(0.028, 0.04, hd)) * smoothstep(0.38, 0.5, h.y);
+    // an edge pixel (part see-through) is a paler mix of the robe: it follows at a lower saturation, else the
+    // painted red stays as a fringe round a recoloured robe (round 5)
+    float s0 = c.a < 0.97 ? 0.16 : 0.38;
+    // the robe's orange highlights (hue up to ~29°) are much more saturated than skin: they follow too (round 5 —
+    // they stayed as orange patches and edges on a recoloured robe)
+    float hi = mix(0.04, 0.082, smoothstep(0.66, 0.78, h.y));
+    float k = smoothstep(-0.075, -0.06, hd) * (1.0 - smoothstep(hi - 0.012, hi, hd)) * smoothstep(s0, s0 + 0.12, h.y);
     vec3 n = hsv2rgb(vec3(fract(u_recol.x + hd * 0.6), clamp(h.y * u_recol.y, 0., 1.), clamp(h.z * u_recol.z, 0., 1.)));
     c.rgb = mix(rgb, n, k) * c.a; }
+  // the shared body's skin (hands, neck: hue 13°..40°, mid saturation — not the cream trim, not the robe's red) takes
+  // the member's skin tone: u_skin.rgb = member skin ÷ shared skin, u_skin.w = 0: off (round 5)
+  if (u_skin.w > 0.5 && c.a > 0.0) { vec3 rgb = c.rgb / c.a; vec3 h = rgb2hsv(rgb);
+    float k = smoothstep(0.036, 0.05, h.x) * (1.0 - smoothstep(0.10, 0.12, h.x)) * smoothstep(0.2, 0.3, h.y) * (1.0 - smoothstep(0.72, 0.82, h.y)) * smoothstep(0.3, 0.42, h.z);
+    c.rgb = mix(rgb, clamp(rgb * u_skin.rgb, 0., 1.), k) * c.a; }
   c.rgb = mix(c.rgb, u_tint.rgb * c.a, u_tint.a); o = c * u_alpha; }`;
 // the turn wipe: the old view (offscreen) shown where a brushy noise is above the wipe edge
 const WFS = `#version 300 es
@@ -112,6 +123,9 @@ export interface Figure {
   /** the robe's colour (member look 4.3): the painted reds moved to this hue (0..1) with saturation / value scales —
    *  see robeColour() for the 9 start colours */
   robe?: { hue: number; sat?: number; val?: number };
+  /** the member's skin tone (0..255): the shared body's hands and neck take it (the member's own face / head parts
+   *  are already painted in it) */
+  skin?: [number, number, number];
 }
 
 export interface InkSprite {
@@ -153,7 +167,7 @@ export class RigRenderer {
     this.prog = program(gl, FS);
     this.wipe = program(gl, WFS);
     const loc = (p: WebGLProgram, ks: string[]) => Object.fromEntries(ks.map((k) => [k, gl.getUniformLocation(p, k)]));
-    this.u = loc(this.prog, ['u_res', 'u_place', 'u_tex', 'u_alpha', 'u_tint', 'u_recol']);
+    this.u = loc(this.prog, ['u_res', 'u_place', 'u_tex', 'u_alpha', 'u_tint', 'u_recol', 'u_skin']);
     this.uw = loc(this.wipe, ['u_res', 'u_place', 'u_tex', 'u_k', 'u_dir']);
     const vao = gl.createVertexArray()!;
     gl.bindVertexArray(vao);
@@ -187,8 +201,13 @@ export class RigRenderer {
   }
 
   /** the parts' pictures, meshes, and the face's eyelid / mouth pictures; `face` swaps the face window's picture */
+  private memberSkin?: [number, number, number];
+
   async load(face?: { view: string; part: string; src: string }[], faceAt?: Record<string, Partial<RigFace>>): Promise<void> {
     const gl = this.gl;
+    // the member's skin tone from their fitted face (front first): the shared hands and neck follow it
+    const sk0 = (faceAt?.front ?? Object.values(faceAt ?? {})[0]) as { skin?: [number, number, number] } | undefined;
+    this.memberSkin = sk0?.skin;
     for (const v0 of Object.values(this.def.views)) {
       // a member's own face: its eyes and mouth where that face has them (landmarks found once)
       const view: RigView = v0.face && faceAt?.[v0.id] ? { ...v0, face: { ...v0.face, ...faceAt[v0.id] } } : v0;
@@ -312,6 +331,8 @@ export class RigRenderer {
     gl.uniform4f(this.u.u_tint, 0, 0, 0, 0);
     const rc = f.robe;
     const robeOn = (on: boolean) => gl.uniform4f(this.u.u_recol, rc?.hue ?? 0, rc?.sat ?? 1, rc?.val ?? 1, on && rc ? 1 : 0);
+    const sk = f.skin ?? this.memberSkin;
+    const skinOn = (on: boolean) => gl.uniform4f(this.u.u_skin, sk ? sk[0] / SHARED_SKIN[0] : 1, sk ? sk[1] / SHARED_SKIN[1] : 1, sk ? sk[2] / SHARED_SKIN[2] : 1, on && sk ? 1 : 0);
     gl.activeTexture(gl.TEXTURE0);
     const face = gv.view.face;
     for (const p of gv.parts) {
@@ -321,6 +342,7 @@ export class RigRenderer {
       gl.bindVertexArray(p.vao);
       gl.bindTexture(gl.TEXTURE_2D, p.tex);
       robeOn(!p.mesh.part.face);
+      skinOn(!p.mesh.part.face && p.mesh.part.id !== 'head1');
       gl.uniform1f(this.u.u_alpha, alpha);
       gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
       this.stats.draws++;
@@ -330,6 +352,7 @@ export class RigRenderer {
         if (!hm) continue;
         const st = face.states;
         robeOn(false);
+        skinOn(false);
         if (st && gv.states) {
           // fitted states: eyes (blink stages or an expression), then the mouth (two visemes blended)
           const b = fr.blink;
@@ -506,6 +529,9 @@ export function mouthPicture(): HTMLCanvasElement {
   g.fill();
   return c;
 }
+
+/** the shared painted body's skin tone (turn3; src/fit-front.json colours.skin) */
+export const SHARED_SKIN: [number, number, number] = [245, 161.5, 116];
 
 /** the start look's 9 robe colours as robe recolours (hue 0..1, saturation and value scales); 'red' = as painted */
 export const ROBE_COLOURS: Record<string, { hue: number; sat: number; val: number } | null> = {

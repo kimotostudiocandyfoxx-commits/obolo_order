@@ -1,33 +1,32 @@
 {
- "s16": {
+ "p6": {
   "front": {
    "ok": true,
    "cross": {
     "yunet": true,
-    "mouth": 0.011,
-    "eyes": 0.026
+    "mouth": 0.028,
+    "eyes": 0.02
    },
    "fails": {},
    "worst": {
-    "dx": 0.033,
-    "dy": 0.011
+    "dx": 0.024,
+    "dy": 0.019
    },
-   "zoom": 1.071
+   "zoom": 1.057
   },
   "q3": {
    "ok": true,
    "cross": {
     "yunet": true,
-    "mouth": 0.14,
-    "eyes": 0.076,
-    "lipline": 67.3
+    "mouth": 0.079,
+    "eyes": 0.039
    },
    "fails": {},
    "worst": {
-    "dx": 0.055,
-    "dy": 0.021
+    "dx": 0.048,
+    "dy": 0.015
    },
-   "zoom": 1.071
+   "zoom": 1.057
   },
   "side": {
    "ok": true,

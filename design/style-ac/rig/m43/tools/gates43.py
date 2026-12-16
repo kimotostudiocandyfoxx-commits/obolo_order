@@ -99,71 +99,123 @@ def face_ratio(char, pid, vid):
     return (g['fh'] if vid == 'q3' else g['fw']) / 2 / hp['w']
 
 
+def rim_and_haze(pid, vid):
+    """round 5, hood up: (b1) rim — bright hood-red pixels of the member's face part away from the window's very edge
+    (a second rim under the shared one); (b2) haze — light greyish pixels in the window's lower part outside the face,
+    where the shared painting has dark lining (the sheet's fade under the chin)"""
+    base = ROOT / 'apps/web/public/rig/member-43'
+    rig = json.load(open(base / 'rig.json'))
+    v = rig['views'][vid]
+    fp = next(p for p in v['parts'] if p['id'] == 'face')
+    part = cv2.cvtColor(cv2.imread(str(base / 'faces' / f'{pid}-{vid}.webp'), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+    shared = cv2.cvtColor(cv2.imread(str(base / fp['src']), cv2.IMREAD_UNCHANGED), cv2.COLOR_BGRA2RGBA)
+    if shared.shape != part.shape:
+        shared = cv2.resize(shared, (part.shape[1], part.shape[0]))
+    win = (part[..., 3] > 128).astype(np.uint8)
+    dist = cv2.distanceTransform(win, cv2.DIST_L2, 5)
+    hp_ = cv2.cvtColor(part[..., :3], cv2.COLOR_RGB2HSV).astype(np.int32)
+    hs_ = cv2.cvtColor(shared[..., :3], cv2.COLOR_RGB2HSV).astype(np.int32)
+    red = (((hp_[..., 0] < 6) | (hp_[..., 0] > 170)) & (hp_[..., 1] > 160) & (hp_[..., 2] > 120) & (dist > 5) & (dist < 46) & (win > 0)).astype(np.uint8)
+    red = cv2.morphologyEx(red, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    h, w = win.shape
+    fit0 = json.load(open(SRC / f'fit-{vid}.json'))
+    fo = np.zeros((h, w), np.uint8)
+    cv2.fillPoly(fo, [(np.array(fit0['oval']) - np.array([fp['x'], fp['y']])).astype(np.int32)], 1)
+    fo = cv2.dilate(fo, np.ones((int(fit0['fw'] * 0.16) | 1,) * 2, np.uint8))
+    low = np.arange(h)[:, None] > h * 0.62
+    haze = (low & (hp_[..., 2] > hs_[..., 2] + 28) & (hp_[..., 1] < 95) & (hs_[..., 2] < 120) & (win > 0) & (fo == 0)).astype(np.uint8)
+    haze = cv2.morphologyEx(haze, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+    return int(red.sum()), int(haze.sum())
+
+
+def one_head(pid):
+    base = ROOT / 'apps/web/public/rig/member-43d/faces'
+    for f in sorted(base.glob(f'{pid}-ears-*.json')):
+        j = json.load(open(f))
+        if j.get('oneHead'):
+            return f.stem.split('-ears-')[1], j
+    return None, None
+
+
 def check(pid):
+    """round 5 gates. Hood up (front, 3/4): holes, rim, haze, size, mouth. Hood down (the one-painting head; front, 3/4,
+    side, back): holes, neck (no gap between the head and the robe), size (front), ears (left / right ear area on the
+    front and the back within 12 %). The old boundary-ΔE `seam` stays as information only: the window's edge now lies
+    along the hood's rim, where a member's lighter or darker hair is a real difference, not a seam."""
     res = {}
     qa = json.load(open(SRC / 'face-qa.json')) if (SRC / 'face-qa.json').exists() else {}
-    for char, views in (('member-43', ['front', 'q3']), ('member-43d', ['front', 'q3', 'side', 'back'])):
-        for vid in views:
-            key = f'{char}:{vid}'
-            r = {}
-            rig, v, layers = member_layers(char, pid, vid)
-            if not layers:
+    base = ROOT / 'apps/web/public/rig/member-43'
+    for vid in ['front', 'q3']:
+        if not (base / 'faces' / f'{pid}-{vid}.webp').exists():
+            continue
+        r = {}
+        rig, v, layers = member_layers('member-43', pid, vid)
+        comp = preview43.compose('member-43', pid, '-', vid)
+        ref = preview43.compose('member-43', '-', '-', vid)
+        hp = next(p for p in v['parts'] if p['id'] == 'hood')
+        box = np.zeros(comp.shape[:2], bool)
+        box[hp['y']:hp['y'] + hp['h'], hp['x']:hp['x'] + hp['w']] = True
+        a = comp[..., 3]
+        m = ((a > 20) & box).astype(np.uint8)
+        cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
+        fill = np.zeros_like(m)
+        cv2.drawContours(fill, cs, -1, 1, -1)
+        fill = cv2.erode(fill, np.ones((11, 11), np.uint8))
+        r['holes'] = int(((fill > 0) & (a < 200)).sum())
+        r['rim'], r['haze'] = rim_and_haze(pid, vid)
+        r['seam_info'] = round(max([boundary_jump(flat(comp), flat(ref), al, (comp[..., 3] > 250) & (ref[..., 3] > 250)) for _, al in layers] + [0]), 1)
+        try:
+            r['size'] = round(face_ratio('member-43', pid, vid) / face_ratio('member-43', '-', vid) - 1, 3)
+        except Exception as e:  # noqa: BLE001
+            r['size_err'] = str(e)[:60]
+        if pid in qa and vid in qa[pid]:
+            fails = qa[pid][vid].get('fails', {})
+            r['mouth'] = max([f.get('leak_dE', 0) for f in fails.values()] + [0])
+        r['ok'] = bool(r['holes'] <= LIM['holes'] and r['rim'] <= 60 and r['haze'] <= 80 and abs(r.get('size', 0)) <= (0.05 if vid == 'front' else 0.08)
+                       and r.get('mouth', 0) <= LIM['mouth'] and 'size_err' not in r)
+        res[f'member-43:{vid}'] = r
+    ears, oh = one_head(pid)
+    if oh:
+        rigd = json.load(open(ROOT / 'apps/web/public/rig/member-43d/rig.json'))
+        for vid in ['front', 'q3', 'side', 'back']:
+            if vid not in oh:
                 continue
-            comp = preview43.compose(char, pid, '-', vid)
-            ref = preview43.compose(char, '-', '-', vid)
-            # (a) holes inside the head: the head part's filled outline (shared) vs the composed alpha
-            hp = next(p for p in v['parts'] if p['id'] == 'hood')
-            box = np.zeros(comp.shape[:2], bool)
-            box[hp['y']:hp['y'] + hp['h'], hp['x']:hp['x'] + hp['w']] = True
+            r = {}
+            v = rigd['views'][vid]
+            hp1 = oh[vid]['parts'][0]
+            comp = preview43.compose('member-43d', pid, ears, vid)
             a = comp[..., 3]
-            m = ((a > 20) & box).astype(np.uint8)
+            head = cv2.imread(str(ROOT / 'apps/web/public/rig/member-43d' / hp1['src']), cv2.IMREAD_UNCHANGED)[..., 3]
+            m = (head > 20).astype(np.uint8)
             cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
             fill = np.zeros_like(m)
             cv2.drawContours(fill, cs, -1, 1, -1)
-            fill = cv2.erode(fill, np.ones((11, 11), np.uint8))
-            r['holes'] = int(((fill > 0) & (a < 200)).sum())
-            # (b) seams on each member layer's boundary (composited on grey, against the shared painting)
-            img, rf = flat(comp), flat(ref)
-            r['seam'] = round(max(boundary_jump(img, rf, al, (comp[..., 3] > 250) & (ref[..., 3] > 250)) for _, al in layers), 1)
-            # (c) face size
-            if vid in ('front', 'q3'):
+            line = oh[vid]['line'] - hp1['y']
+            r['holes'] = int(((cv2.erode(fill, np.ones((9, 9), np.uint8))[:max(1, line)] > 0) & (head[:max(1, line)] < 200)).sum())
+            # the neck: under the head bone's column, from the line down 90 px, the composed figure has no see-through px
+            hb = next(b for b in v['bones'] if b['id'] == 'head')
+            # (rows between the head and the robe with nothing painted across the head part's width)
+            band = a[oh[vid]['line']:oh[vid]['line'] + 90, hp1['x']:hp1['x'] + hp1['w']]
+            r['neck'] = int((band.max(1) < 200).sum())
+            if vid == 'front':
                 try:
-                    want = face_ratio(char, '-', vid) if char == 'member-43' else face_ratio('member-43', '-', vid)
-                    got = face_ratio(char, pid, vid)
-                    r['size'] = round(got / want - 1, 3)
+                    want = face_ratio('member-43d', '-', vid)
+                    c2 = flat(comp).astype(np.uint8)
+                    hpd = next(p for p in v['parts'] if p['id'] == 'hood')
+                    crop = c2[hpd['y']:hpd['y'] + hpd['h'], hpd['x']:hpd['x'] + hpd['w']]
+                    g = facefit.measure(cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC), trust=True)
+                    r['size'] = round((g['fw'] / 2 / hpd['w']) / want - 1, 3)
                 except Exception as e:  # noqa: BLE001
                     r['size_err'] = str(e)[:60]
-            # (d) ears (hood down)
-            if char == 'member-43d':
-                ej = ROOT / 'apps/web/public/rig/member-43d/faces' / f'{pid}-ears-fox.json'
-                if ej.exists():
-                    ears = json.load(open(ej)).get(vid, {})
-                    hair = (a > 128)
-                    hb = np.where(hair.any(1))[0]
-                    head_h = float(hp['h'])
-                    bases, worst = [], 0.0
-                    for b, p in zip(ears.get('bones', []), ears.get('parts', [])):
-                        bx, by = int(b['x']), int(b['y'])
-                        eh = float(p['h'])
-                        col = np.where(hair[:, max(0, bx - 2):bx + 3].any(1))[0]
-                        top = col.min() if len(col) else by
-                        worst = max(worst, abs((by - top) - 0.28 * eh) / eh)
-                        bases.append(by)
-                        if vid in ('front', 'back'):
-                            ang = math.degrees(math.atan2(b['tx'] - bx, by - b['ty']))
-                            r['ear_angle'] = round(max(r.get('ear_angle', 0), abs(ang) if abs(ang) > 25 else 0), 1)
-                    r['ear_base'] = round(worst, 3)
-                    if len(bases) == 2 and vid in ('front', 'back'):
-                        r['ear_level'] = round(abs(bases[0] - bases[1]) / head_h, 3)
-            # (e) mouth
-            if char == 'member-43' and pid in qa and vid in qa[pid]:
-                fails = qa[pid][vid].get('fails', {})
-                r['mouth'] = max([f.get('leak_dE', 0) for f in fails.values()] + [0])
-            ok = (r['holes'] <= LIM['holes'] and r['seam'] <= LIM['seam'] and abs(r.get('size', 0)) <= LIM['size']
-                  and r.get('ear_base', 0) <= LIM['ear_base'] and r.get('ear_level', 0) <= LIM['ear_level'] and r.get('ear_angle', 0) <= LIM['ear_angle']
-                  and r.get('mouth', 0) <= LIM['mouth'])
-            r['ok'] = bool(ok)
-            res[key] = r
+            if vid in ('front', 'back'):
+                # the ears: the head part's top fifth, left and right of its own middle
+                top = m[:int(m.shape[0] * 0.2)]
+                cols = np.where(m.any(0))[0]
+                mid = int((cols.min() + cols.max()) / 2)
+                l, rr = float(top[:, :mid].sum()), float(top[:, mid:].sum())
+                r['ears'] = round(abs(l - rr) / max(1.0, max(l, rr)), 3)
+            r['ok'] = bool(r['holes'] <= 25 and r['neck'] <= 0 and abs(r.get('size', 0)) <= 0.10 and r.get('ears', 0) <= 0.12)
+            res[f'member-43d:{vid}'] = r
     return res
 
 
