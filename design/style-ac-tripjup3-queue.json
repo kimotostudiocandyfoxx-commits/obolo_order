@@ -1,0 +1,119 @@
+{
+ "note": "依頼主 2026-12-16：木星の巨大な森（地面・大きな花・きのこ）",
+ "dir": "../../../design/style-ac/tripjup/forest",
+ "always": "",
+ "maxYen": 100,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/ground-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "Top-down view of a mossy forest floor of a giant fairy-tale forest: deep green moss, fallen leaves, ferns, small white and pink flowers, a few golden leaves, soft dappled light. Fills the whole square edge to edge as a seamless, evenly detailed ground texture with no horizon, no trees, no objects standing up, no border. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/ground-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "Top-down view of a flower meadow glade on the floor of a giant fairy-tale forest: lush grass with many small yellow, white, pink and pale blue flowers, clover and moss, soft dappled light. Fills the whole square edge to edge as a seamless, evenly detailed ground texture with no horizon, no trees, no objects standing up, no border. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/flower-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "One giant fairy-tale flower seen from the side as a tall single card: a long curving green stem with two big leaves and one large open blossom with layered pale pink and cream petals and a golden centre. Tall and narrow. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/flower-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "One giant fairy-tale flower seen from the side as a tall single card: a long green stem with leaves and a big bell-shaped blue and violet blossom nodding at the top with small golden buds beside it. Tall and narrow. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/shroom-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "One giant fairy-tale mushroom seen from the side: a thick pale stem with moss and ivy at its foot and a wide dome cap painted in warm orange with cream spots, a few small round golden lanterns hanging from the cap's rim. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/shroom-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A cluster of three giant fairy-tale mushrooms of different sizes seen from the side: pale stems, moss at the foot, caps in teal green and cream, small white flowers and ivy between them. Paint it in the painterly animated feature-film touch of the reference picture (Jupiter's own home painting: a forest of giant trees with golden lanterns, ivy, floating islands, a banded Jupiter in a deep blue starry sky) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold and leaf green against cool blue. Soft warm light from the upper left, never black shadows, no glow effects. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
