@@ -12,7 +12,7 @@ import { stepSphere, visitSphereLandmarks, type SphereTripState } from '@/lib/tr
 import { CameraFollow } from '@/lib/trip3d/follow';
 import type { AvatarProvider } from '@/lib/trip3d/avatar';
 import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
-import { groundCompile, inkHullMaterial, makeCloudSea, makeSkyDome, paintCompile } from '@/lib/trip3d/paint';
+import { PAINT, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 import { sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
@@ -340,6 +340,18 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const hullRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const inkHull = useMemo(() => inkHullMaterial(), []);
   useEffect(() => () => inkHull.dispose(), [inkHull]);
+  // foliage switches (lab ?foliage=): a = brush-stroke crowns (the model's baked crown is cut away and replaced), c = giant trunks, b = painterly pass (see PostPass)
+  const foliage = skin.foliage ?? '';
+  const useA = foliage.includes('a');
+  const strokeAtlas = useMemo(() => (useA ? makeStrokeAtlas() : null), [useA]);
+  const strokeGeo = useMemo(() => (useA ? { near: makeCrownStrokes(lo ? 400 : 1100, 11, 0.115), far: makeCrownStrokes(300, 23, 0.13) } : null), [useA, lo]);
+  const strokeMat = useMemo(() => (strokeAtlas ? strokeMaterial(strokeAtlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6, ['#2f5a26', '#5f9034', '#9bb844', '#3f8458']) : null), [strokeAtlas, skin.fog, FAR]);
+  useEffect(() => () => { strokeAtlas?.dispose(); strokeGeo?.near.dispose(); strokeGeo?.far.dispose(); strokeMat?.dispose(); }, [strokeAtlas, strokeGeo, strokeMat]);
+  const coreRef = useRef<THREE.InstancedMesh>(null);
+  const strokeNear = useRef<THREE.InstancedMesh>(null);
+  const strokeFar = useRef<THREE.InstancedMesh>(null);
+  const STROKE_NEAR_MAX = 24;
+  const STROKE_FAR_MAX = 60;
   const groundRef = useRef<THREE.Mesh>(null);
   const shafts = useRef<THREE.InstancedMesh>(null);
   const haze = useRef<THREE.Mesh>(null);
@@ -515,6 +527,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const dashK = useRef(0);
   /** adaptive detail 0 (full) … 2 (lightest): lowered one step when the pixel ratio is already at its floor and frames are still slow */
   const detail = useRef(0);
+  (window as unknown as { __tripDetail?: { current: number } }).__tripDetail = detail;
 
   useFrame((_state, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
@@ -596,8 +609,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
     if (pano.current) pano.current.visible = skyK < 0.99;
     if (scene.fog && scene.background) {
       // up in the open sky the haze is thin: the islands far across must still show
-      (scene.fog as THREE.Fog).near = FAR * 0.9 * (1 + skyK * 0.9);
-      (scene.fog as THREE.Fog).far = FAR * 1.6 * (1 + skyK * 1.4);
+      // above the canopy the haze thins too (the forest seen from above is the view): wider with height
+      const hiK = smooth(45, 130, st.y);
+      (scene.fog as THREE.Fog).near = FAR * 0.9 * (1 + hiK * 0.7 + skyK * 0.5);
+      (scene.fog as THREE.Fog).far = FAR * 1.6 * (1 + hiK * 0.9 + skyK * 0.9);
       (scene.fog as THREE.Fog).color.copy(colA).lerp(colB, kF * 0.85).lerp(SKY_FOG, skyK);
       (scene.background as THREE.Color).copy(colS).lerp(colB, kF * 0.85).lerp(SKY_BG, skyK);
       cSkyLow.copy((scene.fog as THREE.Fog).color);
@@ -645,6 +660,16 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       void n;
     }
 
+    PAINT.time.value = t;
+    PAINT.detail = detail.current;
+    PAINT.cut.value = useA ? (foliage.includes('c') ? 0.59 : 0.47) : 0;
+    let sCore = 0;
+    let sNear = 0;
+    let sFar = 0;
+    if (strokeMat && scene.fog) {
+      strokeMat.uniforms.uFogC.value.copy((scene.fog as THREE.Fog).color);
+      strokeMat.uniforms.uFogNF.value.set((scene.fog as THREE.Fog).near, (scene.fog as THREE.Fog).far);
+    }
     // decor: group the alive cells' cards by kind, then write the pooled instances (nothing is created or destroyed)
     bucket.forEach((b) => (b.length = 0));
     mbucket.forEach((b) => (b.length = 0));
@@ -708,7 +733,30 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         // per-instance tint: a leaf-green family (some trees warmer, some cooler) so a forest is not one colour
         im.setColorAt(n, tmp.c.setRGB(0.5 + 0.2 * d.tint, 0.84 + 0.1 * Math.sin(d.tint * 9), 0.52 + 0.18 * (1 - d.tint)));
         n++;
-        if (hull && hn < HULL_MAX && detail.current < 1 && dist < HULL_DIST && dist > (d.crown?.r ?? 0) + 10) hull.setMatrixAt(hn++, tmp.m);
+        if (useA && d.crown && strokeNear.current && strokeFar.current) {
+          // brush-stroke crown: one instance of the shared stroke-crown geometry per tree (near = many fine strokes, far = a few big ones)
+          const near2 = dist < 130;
+          const im2 = near2 ? strokeNear.current : strokeFar.current;
+          const k = near2 ? sNear : sFar;
+          if (k < (near2 ? (detail.current >= 1 ? 8 : STROKE_NEAR_MAX) : (detail.current >= 1 ? 30 : STROKE_FAR_MAX))) {
+            const ry = ((d.crown.y1 - d.crown.y0) / 2) * grow;
+            const rx = d.crown.r * 1.12;
+            tmp.p.set(lx, d.y + ((d.crown.y0 + d.crown.y1) / 2) * grow, lz);
+            tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
+            tmp.s.set(rx, Math.max(0.01, ry), rx);
+            tmp.m.compose(tmp.p, tmp.q, tmp.s);
+            im2.setMatrixAt(k, tmp.m);
+            im2.setColorAt(k, tmp.c.setRGB(0.5 + 0.16 * d.tint, 0.5 + 0.12 * Math.sin(d.tint * 9), 0.46 + 0.14 * (1 - d.tint)));
+            if (near2) sNear++; else sFar++;
+            // the dark core of the crown (the shade between the strokes): a slightly smaller ellipsoid
+            if (coreRef.current && sCore < STROKE_NEAR_MAX + STROKE_FAR_MAX) {
+              tmp.s.set(rx * 0.8, Math.max(0.01, ry * 0.78), rx * 0.8);
+              tmp.m.compose(tmp.p, tmp.q, tmp.s);
+              coreRef.current.setMatrixAt(sCore++, tmp.m);
+            }
+          }
+        }
+        if (hull && !useA && hn < HULL_MAX && detail.current < 1 && dist < HULL_DIST && dist > (d.crown?.r ?? 0) + 10) hull.setMatrixAt(hn++, tmp.m);
       }
       if (hull) {
         hull.count = hn;
@@ -719,7 +767,17 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     });
 
-    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
+    if (coreRef.current) {
+      coreRef.current.count = sCore;
+      coreRef.current.instanceMatrix.needsUpdate = true;
+    }
+    for (const [im, n] of [[strokeNear.current, sNear], [strokeFar.current, sFar]] as const) {
+      if (!im) continue;
+      im.count = n;
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    }
+    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { sn: [sNear, sFar, strokeNear.current?.count, strokeFar.current?.count], models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
 
     // My Tree's works: framed pictures bobbing round the home trunk (billboards), visible when you are near enough to read them
     {
@@ -1149,6 +1207,16 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
           <meshBasicMaterial map={brushTex} color="#fff0b4" transparent opacity={0.13} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bends'} />
         </instancedMesh>
       ) : null}
+      {useA && strokeGeo && strokeMat ? (
+        <>
+          <instancedMesh ref={coreRef} args={[undefined, undefined, STROKE_NEAR_MAX + STROKE_FAR_MAX]} frustumCulled={false}>
+            <sphereGeometry args={[1, 12, 8]} />
+            <meshBasicMaterial color="#46752f" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendcore'} />
+          </instancedMesh>
+          <instancedMesh ref={(m) => { strokeNear.current = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[strokeGeo.near, strokeMat, STROKE_NEAR_MAX]} frustumCulled={false} />
+          <instancedMesh ref={(m) => { strokeFar.current = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[strokeGeo.far, strokeMat, STROKE_FAR_MAX]} frustumCulled={false} />
+        </>
+      ) : null}
       {Array.from({ length: NS }, (_, i) => (
         <group key={i} ref={(g) => void (slotG.current[i] = g)} visible={false}>
           <primitive object={creatureAv[i].object} />
@@ -1229,6 +1297,44 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
 
 const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
 
+/**
+ * The painterly screen pass (lab ?foliage=…b): the frame is rendered to a target and redrawn through a Kuwahara-style filter (flat patches
+ * with kept edges, like oil paint). Adaptive: half-ish resolution from detail 1, skipped at detail 2 (the plain frame is drawn instead).
+ */
+function PostPass() {
+  const { gl, scene, camera } = useThree();
+  const rt = useMemo(() => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: 0 }), []);
+  const mat = useMemo(() => makeKuwahara(), []);
+  const quad = useMemo(() => {
+    const sc = new THREE.Scene();
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+    m.frustumCulled = false;
+    sc.add(m);
+    return sc;
+  }, [mat]);
+  const cam = useMemo(() => new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), []);
+  const sz = useMemo(() => new THREE.Vector2(), []);
+  useEffect(() => { rt.texture.colorSpace = THREE.SRGBColorSpace; return () => { rt.dispose(); mat.dispose(); quad.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); }; }, [rt, mat, quad]);
+  useFrame(() => {
+    if (PAINT.detail >= 2) {
+      gl.setRenderTarget(null);
+      gl.render(scene, camera);
+      return;
+    }
+    gl.getDrawingBufferSize(sz);
+    const k = PAINT.detail >= 1 ? 0.6 : 1;
+    const w = Math.max(2, Math.round(sz.x * k)), h = Math.max(2, Math.round(sz.y * k));
+    if (rt.width !== w || rt.height !== h) rt.setSize(w, h);
+    gl.setRenderTarget(rt);
+    gl.render(scene, camera);
+    gl.setRenderTarget(null);
+    mat.uniforms.tx.value = rt.texture;
+    mat.uniforms.px.value.set(1.15 / w, 1.15 / h);
+    gl.render(quad, cam);
+  }, 1);
+  return null;
+}
+
 /** pause the whole canvas while the tab is hidden */
 function PauseWhenHidden({ paused }: { paused: boolean }) {
   const { setFrameloop } = useThree();
@@ -1246,6 +1352,7 @@ export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, r
   return (
     <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 440 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
       <PauseWhenHidden paused={paused} />
+      {(skin.foliage ?? '').includes('b') && quality === 'hi' ? <PostPass /> : null}
       <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} />
     </Canvas>
   );

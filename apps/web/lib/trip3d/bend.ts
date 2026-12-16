@@ -7,7 +7,7 @@ import * as THREE from 'three';
  */
 export const BEND = { center: { value: new THREE.Vector3() }, radius: { value: 200 } };
 
-const GLSL = /* glsl */ `
+export const BEND_GLSL = /* glsl */ `
 uniform vec3 uBendC;
 uniform float uBendR;
 vec4 bendWorld(vec4 wp) {
@@ -37,5 +37,5 @@ gl_Position = projectionMatrix * mvPosition;
 export function bendCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.uBendC = BEND.center;
   shader.uniforms.uBendR = BEND.radius;
-  shader.vertexShader = shader.vertexShader.replace('void main() {', `${GLSL}\nvoid main() {`).replace('#include <project_vertex>', PROJECT);
+  shader.vertexShader = shader.vertexShader.replace('void main() {', `${BEND_GLSL}\nvoid main() {`).replace('#include <project_vertex>', PROJECT);
 }

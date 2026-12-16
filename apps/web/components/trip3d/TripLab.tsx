@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { capture, compass, exitTrip, nearestTarget, progress, startTrip, tripSummary, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import * as SE from '@/lib/trip3d/engineSphere';
 import { HOLD_MS, isTap, landscapeSide, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
-import { JUPITER, type TripSkin } from '@/lib/trip3d/skins';
+import { JUPITER, foliageSkin, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
 import { BRUSH_FACE } from '@/lib/brushui/tokens';
 const BF = { fontFamily: BRUSH_FACE } as const;
@@ -36,7 +36,11 @@ type Touch = { id: number; x0: number; y0: number; x: number; y: number; t0: num
 const FOREST_UI = { hint: '長押しで進む・ゆびの方へ曲がる・見えた子をタップで飛んでいく', hintLand: '左でうごく・右でしまう', compass: '大きな木', landmarks: '本の大きな木に会ったよ' };
 const THEMES = { forest: { ink: '#3b2a12', paper: '#fff8e6', accent: '#6b8a3a', paper2: '#fff6dd', deep: '#2a1f10' }, sea: { ink: '#16315a', paper: '#eaf4ff', accent: '#3d79b8', paper2: '#eaf4ff', deep: '#0f2547' } };
 
-export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
+export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
+  // lab-only foliage comparison switch (?foliage=a|b|c|d, letters combine)
+  // default for the sphere trips: brush-stroke crowns + the light painterly pass (the lab comparison's winner, see trip-playbook.md); ?foliage=d is the baked-model baseline
+  const foliageQ = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('foliage') ?? 'ab') : 'ab';
+  const skin = useMemo(() => (foliageQ ? foliageSkin(skin0, foliageQ) : skin0), [skin0, foliageQ]);
   const U = { ...(skin.canvas === 'sea' ? THEMES.sea : THEMES.forest) };
   const TXT = skin.ui ?? FOREST_UI;
   // the closed-sphere skins (Jupiter: a small planet with My Tree at its centre) run on engineSphere; the flat skins on engine

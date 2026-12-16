@@ -59,6 +59,8 @@ export type TripSkin = {
   canvas?: 'forest' | 'sea' | 'roll' | 'sphere';
   /** the CLOSED-sphere world (canvas 'sphere'; ./engineSphere.ts, world/sphereCells.ts): a small planet you can circle, home at its centre. `world` stays for the flat engine */
   sphere?: SphereCfg;
+  /** foliage experiment switches (lab `?foliage=` letters): a = brush-stroke crowns, b = painterly screen pass, c = giant trunks, d/none = baked models only */
+  foliage?: string;
   /** texts and colours of the trip page (default: the Jupiter forest's) */
   ui?: { hint: string; hintLand: string; compass: string; landmarks: string; accent: string; ink: string; panel: string };
 };
@@ -316,3 +318,27 @@ export const NEPTUNE: TripSkin = {
     },
   },
 };
+
+
+/** the lab's foliage comparison (?foliage=a|b|c|d, letters combine: ac, abc …): returns the skin with that variant applied */
+export function foliageSkin(skin: TripSkin, flags: string): TripSkin {
+  const f = flags.toLowerCase();
+  if (!skin.sphere) return skin;
+  let sp: SphereCfg = skin.sphere;
+  let motion = skin.motion;
+  if (f.includes('c')) {
+    // colossal trunks: the canopy is high above (seen from below as a distant ceiling), My Tree higher still, the cloud layer and islands raised above it
+    const k = 1.8;
+    sp = {
+      ...sp,
+      decor: sp.decor.map((d) => (d.model != null ? { ...d, p: d.p * 0.6, scale: [d.scale[0] * k, d.scale[1] * k] as [number, number], clearOfLandmark: (d.clearOfLandmark ?? 0) * 1.4, crown: d.crown ? { y0: 0.62, r: 0.4 } : d.crown } : d)),
+      landmark: { ...sp.landmark, homeH: 200, friendH: 150 },
+      startDist: 205,
+      creatures: { ...sp.creatures, y: [10, 150] },
+      sky: sp.sky ? { ...sp.sky, cloud: [236, 272], islands: sp.sky.islands.map((i) => ({ ...i, y: i.y + 90 })) } : sp.sky,
+    };
+    motion = { ...motion, yRange: [motion.yRange[0], 440] };
+  }
+  if (f.includes('a')) sp = { ...sp, leaves: undefined };
+  return { ...skin, sphere: sp, motion, foliage: f };
+}

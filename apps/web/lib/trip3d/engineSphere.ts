@@ -294,7 +294,7 @@ function topUpSphereCreatures(st: SphereTripState, m: TripSkinMotion) {
     const story = u(3) < 0.15;
     let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
     if (!story && who >= W.selfMini) who++;
-    W.extraCreatures.push({ id: -1000 - st.spawned++, dir: fromLocal(st.frame, Math.sin(az) * dist, -Math.cos(az) * dist, W.R), y: sky ? W.cfg.sky!.cloud[1] + 30 + u(5) * 80 : Math.max(m.yRange[0] + 8, Math.min(CANOPY_TOP - 6, st.y - 14 + u(5) * 34)), kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+    W.extraCreatures.push({ id: -1000 - st.spawned++, dir: fromLocal(st.frame, Math.sin(az) * dist, -Math.cos(az) * dist, W.R), y: sky ? W.cfg.sky!.cloud[1] + 30 + u(5) * 80 : Math.max(m.yRange[0] + 8, Math.min((W.cfg.sky ? W.cfg.sky.cloud[0] - 70 : CANOPY_TOP) - 6, st.y - 14 + u(5) * 34)), kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
 
   }
 }

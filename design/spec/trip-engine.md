@@ -58,6 +58,7 @@
 - **アバター差し口**: `lib/trip3d/avatar.ts`（`AvatarProvider`: `createPlayer` / `createCreature`、クリップ idle/fly、sockets）。今は `components/trip3d/spriteAvatar.ts`（2D）。3Dミニは同じ口を実装して `SphereCanvas` の `avatars` に渡す。
 - **HUD**: 短辺700以上（iPad）で文字・ボタンを1.45倍。
 - **性能**: 適応解像度に加え、詳細段 d0〜d2（`?debug=1` の末尾に d）。ヘッドレス計測は `window.__noadapt`。
+- **木の葉（R19 続き）**: 既定は「筆あとの冠（A）＋軽い油絵フィルタ（B）」。切り替えは `?foliage=d|a|b|c`（組み合わせ可）。レシピと比較は `trip-playbook.md` の §7、表は `design/style-ac/tripjup/foliage-compare.jpg`。
 - 詳しくは `trip-jupiter-design.md`（配置・見え方・操作）、`trip-playbook.md`（コピー手順）。
 
 ## 構成

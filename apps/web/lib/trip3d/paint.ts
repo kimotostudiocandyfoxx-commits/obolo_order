@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { BEND, bendCompile } from './bend';
+import { BEND, BEND_GLSL, bendCompile } from './bend';
 
 /**
  * The painted look of the trip's 3D models (no lights, no glow): toon steps on the painted texture's lightness (a few soft tone
@@ -15,12 +15,14 @@ float pNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
 /** tone steps + paper grain, on top of the bend */
 export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
   bendCompile(shader);
+  shader.uniforms.uCut = PAINT.cut;
   shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vPP;\nvoid main() {\n  vPP = position;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('void main() {', `varying vec3 vPP;\n${NOISE}\nvoid main() {`)
+    .replace('void main() {', `varying vec3 vPP;\nuniform float uCut;\n${NOISE}\nvoid main() {`)
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
+      if (uCut > 0.0 && vPP.y > uCut) discard;
       {
         float l = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
         float q = (floor(l * 6.0 + 0.5) + 0.0) / 6.0;
@@ -119,3 +121,175 @@ export function makeCloudSea(seed = 3): THREE.CanvasTexture {
   return t;
 }
 void BEND;
+
+/** shared paint uniforms: `cut` = a tree model's height fraction above which its baked crown is not drawn (the stroke foliage replaces it); 0 = draw all */
+export const PAINT = { cut: { value: 0 }, time: { value: 0 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
+
+/** a stroke atlas (2×2 cells): short thick brush strokes with bristle streaks and dry-brush ends, luminance in the colour, shape in the alpha; drawn once in code */
+export function makeStrokeAtlas(): THREE.CanvasTexture {
+  const S = 512, C = S / 2;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  let s = 17;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  for (let cell = 0; cell < 4; cell++) {
+    const ox = (cell % 2) * C, oy = Math.floor(cell / 2) * C;
+    const len = C * (0.82 - (cell % 2) * 0.12), wid = C * (0.34 + (cell >> 1) * 0.1);
+    const cx = ox + C / 2, cy = oy + C / 2;
+    // bristles: many thin overlapping lines along the stroke, each with its own length / brightness, tapered at both ends
+    for (let i = 0; i < 90; i++) {
+      const t = (i / 90 - 0.5) * 2; // across the stroke
+      const edge = 1 - Math.abs(t);
+      const y = cy + t * wid * 0.5 + (r() - 0.5) * 4;
+      const l0 = len * (0.5 + 0.5 * Math.sqrt(edge)) * (0.75 + r() * 0.25);
+      const bend = (r() - 0.5) * 10;
+      const light = 150 + r() * 105;
+      g.strokeStyle = `rgba(${light},${light},${light},${0.55 + r() * 0.45})`;
+      g.lineWidth = 2.2 + r() * 3.2;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(cx - l0 / 2, y + bend);
+      g.quadraticCurveTo(cx, y - bend, cx + l0 / 2, y + bend * 0.4);
+      g.stroke();
+    }
+    // a heavier loaded centre
+    g.strokeStyle = 'rgba(235,235,235,0.9)';
+    g.lineWidth = wid * 0.32;
+    g.beginPath();
+    g.moveTo(cx - len * 0.36, cy);
+    g.lineTo(cx + len * 0.36, cy);
+    g.stroke();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.generateMipmaps = true;
+  t.anisotropy = 2;
+  return t;
+}
+
+/**
+ * One crown of brush strokes: `n` quads scattered through a unit ellipsoid (denser toward the top and the surface), as ONE geometry that
+ * every tree instances (the instance matrix places and sizes the crown: x/z = crown radius, y = half crown height). Attributes per stroke:
+ * aCenter (unit-ellipsoid position), aA = (rotation, width, height, atlas cell), aB = (palette, brightness, sway phase, 0).
+ */
+export function makeCrownStrokes(n: number, seed: number, size: number): THREE.InstancedBufferGeometry | THREE.BufferGeometry {
+  const geo = new THREE.BufferGeometry();
+  let s = seed;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const corner = new Float32Array(n * 4 * 2), center = new Float32Array(n * 4 * 3), a = new Float32Array(n * 4 * 4), b = new Float32Array(n * 4 * 4), idx = new Uint16Array(n * 6);
+  const cs = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
+  for (let i = 0; i < n; i++) {
+    // direction on the sphere, biased up; radius biased to the surface (a shell with some volume so there is parallax inside)
+    let x, y, z, l;
+    do { x = r() * 2 - 1; y = r() * 2 - 1; z = r() * 2 - 1; l = x * x + y * y + z * z; } while (l > 1 || l < 0.01);
+    l = Math.sqrt(l);
+    const rad = 0.8 + 0.22 * r();
+    x = (x / l) * rad; y = (y / l) * rad; z = (z / l) * rad;
+    const rot = (r() - 0.5) * 1.5 + (r() < 0.5 ? 0.35 : -0.35);
+    const sz = size * (0.75 + r() * 0.75);
+    const cell = Math.floor(r() * 4);
+    const pal = r(), br = 0.8 + r() * 0.4, ph = r() * 6.28;
+    for (let k = 0; k < 4; k++) {
+      const v = i * 4 + k;
+      corner.set(cs[k], v * 2);
+      center.set([x, y, z], v * 3);
+      a.set([rot, sz * 1.5, sz, cell], v * 4);
+      b.set([pal, br, ph, 0], v * 4);
+    }
+    idx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
+  }
+  geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 4 * 3), 3));
+  geo.setAttribute('aCorner', new THREE.BufferAttribute(corner, 2));
+  geo.setAttribute('aCenter', new THREE.BufferAttribute(center, 3));
+  geo.setAttribute('aA', new THREE.BufferAttribute(a, 4));
+  geo.setAttribute('aB', new THREE.BufferAttribute(b, 4));
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+  return geo;
+}
+
+/** the stroke material: view-facing quads with per-stroke tilt/foreshortening, sway, palette + top light, atlas alpha test, fog, and the planet bend */
+export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: number, far: number, palette: string[]): THREE.ShaderMaterial {
+  const pal = palette.map((c) => new THREE.Color(c));
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uAtlas: { value: atlas },
+      uBendC: BEND.center,
+      uBendR: BEND.radius,
+      uTime: PAINT.time,
+      uPal: { value: pal },
+      uFogC: { value: fogCol },
+      uFogNF: { value: new THREE.Vector2(near, far) },
+    },
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB;
+      uniform float uTime; uniform vec3 uPal[4];
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      ${BEND_GLSL}
+      void main() {
+        vec4 wc = modelMatrix * instanceMatrix * vec4(aCenter, 1.0);
+        float sc = length(instanceMatrix[0].xyz);
+        float ssc = sqrt(sc * 52.0); // stroke size grows slower than the crown: a colossal crown has more strokes, not much bigger ones
+        float sw = uTime * 0.9 + aB.z;
+        wc.xyz += vec3(sin(sw + wc.z * 0.03), 0.0, cos(sw * 0.8 + wc.x * 0.03)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
+        wc = bendWorld(wc);
+        vec4 vc = viewMatrix * wc;
+        // a stroke on the crown's silhouette is seen edge-on: narrower; the ones facing us full width
+        vec3 nrm = normalize(mat3(viewMatrix) * mat3(instanceMatrix) * normalize(aCenter + vec3(0.0001)));
+        float f = 0.5 + 0.5 * abs(nrm.z);
+        float cr = cos(aA.x), sr = sin(aA.x);
+        vec2 q = aCorner * vec2(aA.y * (0.55 + 0.45 * f), aA.z) * ssc;
+        vc.xy += vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
+        gl_Position = projectionMatrix * vc;
+        vDepth = -vc.z;
+        vUv = aCorner + 0.5;
+        vCell = aA.w;
+        float p = aB.x * 4.0;
+        vec3 base = p < 1.0 ? mix(uPal[0], uPal[1], p) : p < 2.0 ? mix(uPal[1], uPal[2], p - 1.0) : p < 3.0 ? mix(uPal[2], uPal[3], p - 2.0) : mix(uPal[3], uPal[0], p - 3.0);
+        float light = 0.55 + 0.75 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.1 * f;
+        vCol = base * aB.y * light * instanceColor * 1.8;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      void main() {
+        vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
+        vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
+        if (t.a < 0.45) discard;
+        vec3 c = vCol * (0.55 + 0.9 * t.r);
+        float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
+        gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+/** the painterly screen pass: a cheap Kuwahara-style filter (4 sectors × 6 taps; flat patches of colour with kept edges, like oil paint) over the rendered frame */
+export function makeKuwahara(): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { tx: { value: null }, px: { value: new THREE.Vector2(1, 1) } },
+    depthTest: false,
+    depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tx; uniform vec2 px; varying vec2 vUv;
+      vec3 S(vec2 o){ return texture2D(tx, vUv + o * px).rgb; }
+      void main(){
+        vec3 best = S(vec2(0.0)); float bv = 1e9;
+        for (int k = 0; k < 4; k++) {
+          float sx = (k == 0 || k == 3) ? 1.0 : -1.0;
+          float sy = (k < 2) ? 1.0 : -1.0;
+          vec3 a = S(vec2(0.0)), b = S(vec2(sx, 0.0)), c = S(vec2(0.0, sy)), d = S(vec2(sx, sy)), e = S(vec2(2.0 * sx, sy)), f = S(vec2(sx, 2.0 * sy));
+          vec3 m = (a + b + c + d + e + f) / 6.0;
+          float la = dot(a, vec3(.333)), lb = dot(b, vec3(.333)), lc = dot(c, vec3(.333)), ld = dot(d, vec3(.333)), le = dot(e, vec3(.333)), lf = dot(f, vec3(.333));
+          float lm = dot(m, vec3(.333));
+          float v = ((la-lm)*(la-lm) + (lb-lm)*(lb-lm) + (lc-lm)*(lc-lm) + (ld-lm)*(ld-lm) + (le-lm)*(le-lm) + (lf-lm)*(lf-lm)) / 6.0;
+          if (v < bv) { bv = v; best = m; }
+        }
+        gl_FragColor = vec4(best, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
