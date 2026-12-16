@@ -1,0 +1,4 @@
+{"id":"b1-flash","model":"bytedance:seedream@5.0-flash","usd":0.01986,"picUsd":0.01926}
+{"id":"b1-gpt","model":"openai:gpt-image@2.5-sunburst","usd":0.025149,"picUsd":0.024549}
+{"id":"b1-nb2","model":"google:4@3","usd":0.07011,"picUsd":0.06951}
+{"id":"b1-kleinkv","model":"runware:400@6","usd":0.0025499999999999997,"picUsd":0.00195}
