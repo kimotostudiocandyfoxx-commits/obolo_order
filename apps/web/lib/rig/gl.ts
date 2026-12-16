@@ -203,12 +203,19 @@ export class RigRenderer {
   /** the parts' pictures, meshes, and the face's eyelid / mouth pictures; `face` swaps the face window's picture */
   private memberSkin?: [number, number, number];
 
-  async load(face?: { view: string; part: string; src: string }[], faceAt?: Record<string, Partial<RigFace>>): Promise<void> {
+  hasView(id: string): boolean {
+    return this.views.has(id);
+  }
+
+  async load(face?: { view: string; part: string; src: string }[], faceAt?: Record<string, Partial<RigFace>>, only?: readonly string[]): Promise<void> {
     const gl = this.gl;
     // the member's skin tone from their fitted face (front first): the shared hands and neck follow it
     const sk0 = (faceAt?.front ?? Object.values(faceAt ?? {})[0]) as { skin?: [number, number, number] } | undefined;
     this.memberSkin = sk0?.skin;
     for (const v0 of Object.values(this.def.views)) {
+      // `only`: just these views now (a chat loads the standing view first and each pose when it is first struck);
+      // calling again adds more — a view already loaded is kept
+      if (only && (!only.includes(v0.id) || this.views.has(v0.id))) continue;
       // a member's own face: its eyes and mouth where that face has them (landmarks found once)
       const view: RigView = v0.face && faceAt?.[v0.id] ? { ...v0, face: { ...v0.face, ...faceAt[v0.id] } } : v0;
       const parts: GPart[] = [];

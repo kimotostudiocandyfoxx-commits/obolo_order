@@ -55,7 +55,7 @@ describe('client 2026-12-13: the chat styles (アニメ free, 神々しい / バ
     await expect(new TestPoses([], [], q).buy('a', 'x', 'o')).rejects.toThrow();
     await expect(new TestPoses([], [], q).choose('a', 'x')).rejects.toThrow();
   });
-  it('筆 (client 2026-12-13): a free choice; the default only with CHAT_BRUSH=on or for 〔コスモス後〕; an explicit アニメ stays', async () => {
+  it('筆 (client 2026-12-13): a free choice, the default with CHAT_BRUSH=on; 〔コスモス後〕 gets ライブ (2026-12-14); an explicit アニメ stays', async () => {
     const { q, jobs } = queue();
     const rows: Row[] = [
       { id: 'n', avatar_url: 'L', onboarding_json: null },
@@ -64,9 +64,9 @@ describe('client 2026-12-13: the chat styles (アニメ free, 神々しい / バ
       { id: 'b', avatar_url: 'L', onboarding_json: { [CHAT_STYLE_KEY]: chose('brush', []) } },
     ];
     const off = await new TestPoses(['n', 'k', 'x', 'b'], rows, q).ask('n', ['n', 'k', 'x', 'b']);
-    expect(Object.fromEntries(Object.entries(off.people).map(([k, v]) => [k, v.style]))).toEqual({ n: 'anime', k: 'brush', x: 'anime', b: 'brush' });
+    expect(Object.fromEntries(Object.entries(off.people).map(([k, v]) => [k, v.style]))).toEqual({ n: 'anime', k: 'live', x: 'anime', b: 'brush' });
     const on = await new TestPoses(['n', 'k', 'x', 'b'], rows, q, { CHAT_BRUSH: 'on' }).ask('n', ['n', 'k', 'x', 'b']);
-    expect(Object.fromEntries(Object.entries(on.people).map(([k, v]) => [k, v.style]))).toEqual({ n: 'brush', k: 'brush', x: 'anime', b: 'brush' });
+    expect(Object.fromEntries(Object.entries(on.people).map(([k, v]) => [k, v.style]))).toEqual({ n: 'brush', k: 'live', x: 'anime', b: 'brush' });
     expect(on.people.b.poses).toEqual({});
     await expect(new TestPoses([], [], q).buy('a', 'brush', 'o')).rejects.toThrow();
     expect(jobs).toEqual([]);

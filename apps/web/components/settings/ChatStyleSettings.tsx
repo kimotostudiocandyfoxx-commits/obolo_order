@@ -72,7 +72,7 @@ export function ChatStyleSettings() {
                 <div className="min-w-0">
                   <p className="text-[14px] font-black">
                     {CHAT_STYLE_LABEL[s]}
-                    {isFreeChatStyle(s) && <span className="ml-2 text-[11px] font-bold text-white/45">{s === 'brush' ? 'はじめから・無料' : '無料'}</span>}
+                    {isFreeChatStyle(s) && <span className="ml-2 text-[11px] font-bold text-white/45">{s === chatStyleDefaultHere() ? 'はじめから・無料' : '無料'}</span>}
                   </p>
                   <p className="mt-0.5 text-[11px] text-white/55">{CHAT_STYLE_NOTE[s]}</p>
                 </div>

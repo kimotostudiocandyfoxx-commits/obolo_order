@@ -154,7 +154,7 @@ export class ChatPosesService {
 
   /** PUT /me/chat-style: wear 筆 / アニメ (free) or a style bought */
   async choose(me: string, style: unknown) {
-    if (!isChatStyleChoice(style)) throw apiError(HttpStatus.BAD_REQUEST, 'BAD_STYLE', 'style must be brush, anime, divine or manga');
+    if (!isChatStyleChoice(style)) throw apiError(HttpStatus.BAD_REQUEST, 'BAD_STYLE', 'style must be live, brush, anime, divine or manga');
     const u = await this.row(me);
     const st = this.stateOf((u?.onboardingJson ?? null) as Record<string, unknown> | null);
     if (!isChatFreeStyle(style) && !st.owned.includes(style)) throw apiError(HttpStatus.PAYMENT_REQUIRED, 'NOT_OWNED', 'This style is not bought yet');

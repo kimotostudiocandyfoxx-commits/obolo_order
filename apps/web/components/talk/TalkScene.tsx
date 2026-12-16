@@ -1,10 +1,11 @@
 'use client';
 
 import { BubbleFx, BUBBLE_FX_ANIM } from './BubbleFx';
-import type { ChatTextFx, GagFx } from '@/lib/talk/chatFx';
+import { moodOf, type ChatTextFx, type GagFx } from '@/lib/talk/chatFx';
 import { ruleBeats, talkChunks, talkPlain, talkRuns, talkSentences, type TalkMark, type TalkIn, type TalkShape, type MarkedKind, type TalkBeat, type TalkFace, type TalkLook, type TalkMotion, type MiniDial, type MiniVoiceSpec, type BankVoiceView } from '@obolo/shared';
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Figure, TALK_CSS, type FigureState } from './Figure';
+import { LiveFigure, type LiveRigSpec } from './LiveFigure';
 import { AppThreads, HereThreads, type TalkThread } from './TalkThreads';
 import { mangaRuns, type MoodShape, type TypeLevel } from '@/lib/talk/mangaType';
 import type { SpiralRow } from '@/components/finds/SpiralList';
@@ -42,7 +43,7 @@ import { backBlur, carryMood, cineTierFor, dofBlur, flareFor, gradeFor, raysFor,
 import { LetterSlam, ReactionBurst, SparkBurst, SplitCut } from './StageFx';
 import type { TalkReaction } from '@obolo/shared';
 import { FramedLyric, MANGA_FONT_HREF } from './StyleFx';
-import { hueOfColour } from '@/lib/talk/chatStyle';
+import { hueOfColour, lineLevel } from '@/lib/talk/chatStyle';
 import { FONT_HREF as RUNE_FONT_HREF } from './RuneText';
 import { audioCtx, masterBus } from '@/lib/onboarding/audio';
 import { melodyBus, melodyOf, playMelody, timbreOf } from '@/lib/talk/melody';
@@ -354,6 +355,8 @@ export function TalkScene({
   stylePoses,
   brushOf,
   brushRoom,
+  liveOf,
+  liveRig,
   reactions,
   stageAmbience = false,
 }: {
@@ -388,6 +391,13 @@ export function TalkScene({
   brushOf?: Readonly<Record<string, true>>;
   /** the viewer chose 筆: the place in its brush-touch painting where there is one (lib/talk/looks BRUSH_PLACE) */
   brushRoom?: boolean;
+  /**
+   * client 2026-12-14 — 「ライブ」 (design/spec/chat-v2.md): who speaks in ライブ (their words in 筆 — they are in brushOf too),
+   * and the rig of those who have one (their own moving painted figure, components/talk/LiveFigure). Without a rig, or
+   * where the rig cannot run, they stand in their painted look as before.
+   */
+  liveOf?: Readonly<Record<string, true>>;
+  liveRig?: Readonly<Record<string, LiveRigSpec>>;
   /** R10: the log scrolled to its top — older lines are asked for (they come in above, where you are reading stays) */
   onReachTop?: () => void;
   /** R9: where the partner stands in the over-the-shoulder framing (0..1 of the width) */
@@ -604,6 +614,10 @@ export function TalkScene({
   // mouth moves, and each sentence's face and motion come in as the words reach it. Lines can be played in a row (a
   // thread opened with unread lines); a tap goes on to the next line, a long press to the end.
   const [speech, setSpeech] = useState<Speech | null>(null);
+  // client 2026-12-14: ライブ figures that could not run here (they fall back to their painted look)
+  const [liveFail, setLiveFail] = useState<Record<string, true>>({});
+  // …and those whose first frame is drawn (until then their painted look stands there: no empty place while it loads)
+  const [liveReady, setLiveReady] = useState<Record<string, true>>({});
   const speechRef = useRef<Speech | null>(null);
   speechRef.current = speech;
   const [hold, setHold] = useState<Record<string, { face: TalkFace; until: number }>>({});
@@ -2340,7 +2354,7 @@ export function TalkScene({
           const motion = { animation: g ? `talk-exit .6s ease-in forwards` : enter && !reduced ? `talk-enter .7s cubic-bezier(.2,.8,.25,1) both` : arriving && p.self ? 'talk-arrive 1.1s ease-out both' : undefined, ['--ex' as string]: `${(g ? g.side : enter) === 'l' ? -w * 0.6 : w * 0.6}px` };
           const casting = castBy === p.id && !past && !g;
           return (
-            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? (cineTier.dof && !reduced ? `blur(${backBlur(directed ? frame.s : liveCam.s)}px) brightness(.88)` : OTS_BACK.filter) : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? (anyCut && cineTier.rays ? rimFilter({ x: s.x, aim: cineCut ? cineX : 0.5, grade: cineGrade, strength: cineGrade.strength }) : MOON_LIGHT) : '', backSelf && p.self && !isAcBack(p) ? BACK_SILHOUETTE : ''].join(' ').trim() || undefined, opacity: ag?.hide || s.gone ? 0 : undefined, pointerEvents: s.gone ? 'none' : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
+            <div key={p.id} data-talk-person={p.id} data-rack={speechCut?.rack && !past && !g && speech && speech.who !== p.id && !(backSelf && p.self) ? '1' : undefined} data-step={speechCut?.step && !past && !g && speech?.who === p.id ? String(speechCut.step) : undefined} data-zoom={zoomOn ? (zoomOn === p.id ? 'on' : 'aside') : undefined} data-casting={casting ? '1' : undefined} className={`absolute flex -translate-x-1/2 items-end justify-center transition-[bottom,left,height,filter] ${arriving || (wasFirst.current && !firstPerson) ? 'duration-[900ms] ease-out' : 'duration-300'}`} style={{ ...(ots && !p.self && !arriving ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...(zoomSpeaker && !arriving && !enter ? { transitionDuration: '560ms', transitionTimingFunction: 'cubic-bezier(.22,.9,.3,1)' } : {}), left: `${s.x * 100}%`, bottom: s.bottom, width: `${s.w * 100}%`, height: s.h, zIndex: speaking || zoomOn === p.id ? 5 : s.z, filter: [s.dim ? (zoomSpeaker ? 'brightness(.74) saturate(.86)' : 'brightness(.68) saturate(.85)') : '', ag?.blur ? `blur(${ag.blur}px)` : backSelf && p.self ? (cineTier.dof && !reduced ? `blur(${backBlur(directed ? frame.s : liveCam.s)}px) brightness(.88)` : OTS_BACK.filter) : '', moonLight && !talkLite && !ag?.blur && !(backSelf && p.self) ? (anyCut && cineTier.rays ? rimFilter({ x: s.x, aim: cineCut ? cineX : 0.5, grade: cineGrade, strength: cineGrade.strength }) : MOON_LIGHT) : '', backSelf && p.self && !isAcBack(p) && !(liveOf?.[p.id] && liveRig?.[p.id] && !liveFail[p.id]) ? BACK_SILHOUETTE : ''].join(' ').trim() || undefined, opacity: ag?.hide || s.gone ? 0 : undefined, pointerEvents: s.gone ? 'none' : undefined, transitionDuration: angle || lastAngled.current ? (shotChanged ? '0ms' : undefined) : undefined, ...(ots && !p.self && !angle ? { transitionDuration: '500ms', transitionTimingFunction: 'cubic-bezier(.4,0,.2,1)' } : {}), ...motion }}>
               {/* client 2026-12-09: a soft shadow where they stand (the Moon's light from above) */}
               {/* client 2026-12-12: one floating in the group's sky stands on a soft disc of moonlight, not on the floor */}
               {s.fly && !s.gone && <span aria-hidden className="pointer-events-none absolute bottom-[-3%] left-1/2 h-[7%] w-[62%] -translate-x-1/2 rounded-[50%]" style={{ background: 'radial-gradient(closest-side,rgba(214,220,255,.55),rgba(170,160,255,.18) 60%,rgba(170,160,255,0))', filter: 'blur(1px)' }} />}
@@ -2386,6 +2400,31 @@ export function TalkScene({
               <div className="flex h-full items-end justify-center" style={mv?.mirror || ag?.mirror || ag?.turn ? { transform: `${mv?.mirror !== !!ag?.mirror && (mv?.mirror || ag?.mirror) ? 'scaleX(-1) ' : ''}${ag?.turn ? `perspective(700px) rotateY(${ag.turn}deg)` : ''}`.trim() } : undefined}>
               {/* client 2026-12-13: バトル漫画 — the ink outline, thick on the one speaking, thin on the far and small ones */}
               <div className="flex h-full items-end justify-center" style={styleOf?.[p.id] === 'manga' && !(backSelf && p.self) ? { filter: inkOutline(speaking ? 3.4 : 0.5 + 2.2 * Math.min(1, s.h / Math.max(1, stageH)) ** 2), transition: 'filter .45s ease' } : undefined}>
+              {liveOf?.[p.id] && liveRig?.[p.id] && !liveFail[p.id] && !g && (
+                <div className="relative" style={liveReady[p.id] ? undefined : { position: 'absolute', left: '50%', bottom: 0, translate: '-50% 0', opacity: 0, pointerEvents: 'none' }}>
+                <LiveFigure
+                  onReady={() => setLiveReady((f) => (f[p.id] ? f : { ...f, [p.id]: true }))}
+                  rig={liveRig[p.id]}
+                  height={s.h * (p.scale ?? 1) * (ag?.scale ?? 1)}
+                  state={stateOf(p)}
+                  face={faceOf(p)}
+                  line={(() => {
+                    if (!speech || speech.who !== p.id || past) return null;
+                    const it = items.find((i) => i.id === speech.id);
+                    if (!it?.text) return null;
+                    const mood = moodOf(it.text);
+                    return { key: `${speech.id}:${speech.start}`, text: it.text, ms: speech.dur, mood, level: it.styleLevel ?? lineLevel(it.text, it.cut ?? null) };
+                  })()}
+                  toward={mv?.toward ?? towardSpeaker ?? (p.self || s.x > 0.5 ? 'left' : 'right')}
+                  back={!!(backSelf && p.self)}
+                  reduced={reduced}
+                  seed={k + 1}
+                  onFail={() => setLiveFail((f) => ({ ...f, [p.id]: true }))}
+                  snapId={p.id}
+                />
+                </div>
+              )}
+              {!(liveOf?.[p.id] && liveRig?.[p.id] && !liveFail[p.id] && !g && liveReady[p.id]) && (
               <Figure
                 look={ag?.look ?? (backSelf && p.self ? (viewLook(p.id, p.views?.back) ?? p.look) : p.look)}
                 face={faceOf(p)}
@@ -2409,6 +2448,7 @@ export function TalkScene({
                 glow={isGroup && speaking && !directed ? p.color : undefined}
                 level={voice?.who === p.id && voice.level ? voice.level : speech?.who === p.id ? speech.level : undefined}
               />
+              )}
               </div>
               </div>
               </div>

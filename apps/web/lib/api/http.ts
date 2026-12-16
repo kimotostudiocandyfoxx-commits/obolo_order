@@ -865,7 +865,7 @@ export class HttpApi implements Api {
   chatStyleState() {
     return this.req<ChatStyleView>('GET', '/me/chat-style');
   }
-  chooseChatStyle(style: 'brush' | 'anime' | 'divine' | 'manga') {
+  chooseChatStyle(style: 'live' | 'brush' | 'anime' | 'divine' | 'manga') {
     return this.req<ChatStyleView>('PUT', '/me/chat-style', { style });
   }
   buyChatStyle(style: 'divine' | 'manga') {

@@ -32,20 +32,24 @@ export const CHAT_POSE_YEN: Record<ChatPoseStyle, number> = { divine: 3.7, manga
 /**
  * the 演出 a member chose and the styles they bought. Free: 筆 (brush — client 2026-12-13: the brush world's chat, the new
  * default) and アニメ (the chat as it was). Bought: 神々しい / バトル漫画.
- * 筆 is the default only where it is switched on (the API's CHAT_BRUSH=on, or the account is 〔コスモス後〕): elsewhere the
- * default stays アニメ until the client approves. A member who picked アニメ themselves keeps it (their choice is stored).
+ * 筆 is the default only where it is switched on (the API's CHAT_BRUSH=on): elsewhere the default stays アニメ until the
+ * client approves. A member who picked アニメ themselves keeps it (their choice is stored).
+ * client 2026-12-14 — 'live' ライブ: the new version's chat (the member's own painted figure, moving — the 4.3-head rig with
+ * expressions, lip-sync and poses — on 筆's words and ink, with the escalation and cut-ins of the others; design/spec/chat-v2.md).
+ * Free; the default for 〔コスモス後〕 accounts (the newest everywhere); testers turn it on for themselves on the web.
  */
-export type ChatFreeStyle = 'brush' | 'anime';
+export type ChatFreeStyle = 'live' | 'brush' | 'anime';
 export type ChatStyleChoice = ChatFreeStyle | ChatPoseStyle;
-export const CHAT_FREE_STYLES: readonly ChatFreeStyle[] = ['brush', 'anime'];
-export const CHAT_STYLE_CHOICES: readonly ChatStyleChoice[] = ['brush', 'anime', 'divine', 'manga'];
-export const isChatFreeStyle = (v: unknown): v is ChatFreeStyle => v === 'brush' || v === 'anime';
+export const CHAT_FREE_STYLES: readonly ChatFreeStyle[] = ['live', 'brush', 'anime'];
+export const CHAT_STYLE_CHOICES: readonly ChatStyleChoice[] = ['live', 'brush', 'anime', 'divine', 'manga'];
+export const isChatFreeStyle = (v: unknown): v is ChatFreeStyle => v === 'live' || v === 'brush' || v === 'anime';
 export const isChatStyleChoice = (v: unknown): v is ChatStyleChoice => isChatFreeStyle(v) || isChatPoseStyle(v);
 export const CHAT_STYLE_KEY = 'look.chatstyle';
 export type ChatStyleState = { style: ChatStyleChoice; owned: ChatPoseStyle[] };
-/** the default for a member who never chose: 筆 where it is on (the flag, or 〔コスモス後〕), else アニメ */
+/** the default for a member who never chose: ライブ for 〔コスモス後〕 (the newest), 筆 where its flag is on, else アニメ */
 export function chatStyleDefaultOf(json: Record<string, unknown> | null | undefined, brushOn = false): ChatFreeStyle {
-  return brushOn || isCosmosAfter(json as Record<string, string> | null | undefined) ? 'brush' : 'anime';
+  if (isCosmosAfter(json as Record<string, string> | null | undefined)) return 'live';
+  return brushOn ? 'brush' : 'anime';
 }
 /** the member's choice kept in onboarding_json (the default and nothing bought when none) */
 export function chatStyleStateOf(json: Record<string, unknown> | null | undefined, def: ChatFreeStyle = 'anime'): ChatStyleState {

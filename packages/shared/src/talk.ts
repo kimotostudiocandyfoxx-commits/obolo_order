@@ -77,6 +77,19 @@ export interface TalkLook {
   making?: boolean;
   /** painted gestures by name (a story character's poses: point, lecture, smug …), shown for the lines that ask for them */
   named?: Record<string, TalkExpression>;
+  /**
+   * client 2026-12-14 (design/spec/chat-v2.md, design/spec/member-look.md): the member's own moving painted figure — the
+   * 4.3-head rig with their fitted face set, robe colour and ears. Where it is there, the chat's ライブ shows them moving;
+   * without it they stand in `stand` as before. (Filled once the member-look pipeline paints members' faces.)
+   */
+  rig?: TalkRig | null;
+}
+/** a member's rig: the shared painted body (hood up 'member-43', hood down 'member-43d'), their face set's id, robe colour key and ears */
+export interface TalkRig {
+  body?: 'member-43' | 'member-43d';
+  face: string;
+  robe?: string | null;
+  ears?: string | null;
 }
 
 /** the expression to show: the face asked for, or the nearest one there is, or the standing figure */

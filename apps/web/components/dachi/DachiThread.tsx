@@ -2,7 +2,7 @@
 
 import { BLUENA_SEND_WORDS, type DachiMessageView, type DachiThreadView, type DachiWorkCard, type DachiWorkCardView } from '@obolo/shared';
 import { keptRows, type KeptRow } from '@/lib/dachi/kept';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, getApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { kimorinName, kimorinStarOfMe } from '@/lib/story/kimorinStar';
@@ -30,6 +30,8 @@ import { ChatFxLayer, ChatSettingsSheet, useChatFx } from './ChatFx';
 import { useChatStyle } from '@/lib/talk/useChatStyle';
 import { useChatPoses, type PoseWho } from '@/lib/talk/useChatPoses';
 import { hueOfColour, lineLevel } from '@/lib/talk/chatStyle';
+import { liveSnapshot } from '@/components/talk/LiveFigure';
+import { liveRigsOf, liveSampleOn } from '@/lib/talk/livePose';
 import { BeatBackdrop, BeatLayer, useBeat } from './BeatLayer';
 import { MoonBatiButton } from '@/components/bati/MoonBatiButton';
 import { ChatDock } from './ChatDock';
@@ -130,6 +132,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // 神々しい / バトル漫画: their poses, framed words, melody and cut-in); the viewer's own choice from settings
   const ownStyle = useChatStyle();
   const [styleCut, setStyleCut] = useState<string | null>(null);
+  // client 2026-12-14: ライブ's climax — the first L3 cut-in of someone in ライブ opens with the gold storm, once a conversation
+  const [liveGold, setLiveGold] = useState(false);
+  const goldUsed = useRef(false);
   const miniPrefs = useMiniPrefs();
   // client 2026-12-14 声のバンク: whether my stock voice is open for me, and my 〔声でおくる〕 on this phone
   const bankOpen = bankVoiceOnFor(me);
@@ -586,7 +591,16 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   const styleOf: Record<string, 'divine' | 'manga'> = day ? {} : Object.fromEntries(Object.entries({ ...styles.styleOf, me: ownStyle }).filter((e): e is [string, 'divine' | 'manga'] => e[1] === 'divine' || e[1] === 'manga'));
   // client 2026-12-13: who speaks in 筆 (the viewer's own lines follow their choice at once); the brush-touch backgrounds
   // follow the VIEWER's own style (a steady room, not one flipping with every speaker)
-  const brushOf: Record<string, true> = day ? {} : { ...Object.fromEntries(Object.keys(styles.brushOf).filter((k) => k !== 'me').map((k) => [k, true as const])), ...(ownStyle === 'brush' ? { me: true as const } : {}) };
+  const brushOf: Record<string, true> = day ? {} : { ...Object.fromEntries(Object.keys(styles.brushOf).filter((k) => k !== 'me').map((k) => [k, true as const])), ...(ownStyle === 'brush' || ownStyle === 'live' ? { me: true as const } : {}) };
+  // client 2026-12-14: who speaks in ライブ (design/spec/chat-v2.md) — 筆's words with their own figure moving; the figure
+  // itself (TalkScene liveRig) needs the member's rig (look.rig): without one they stand in their look
+  const liveOf: Record<string, true> = day ? {} : { ...Object.fromEntries(Object.keys(styles.liveOf).filter((k) => k !== 'me').map((k) => [k, true as const])), ...(ownStyle === 'live' ? { me: true as const } : {}) };
+  // their rigs (look.rig — the member-look pipeline fills it; testers' 〔見本の姿〕 gives synthetic ones): the rest stand in their look
+  const liveSample = useMemo(() => liveSampleOn(), []);
+  const liveRigKey = people.map((p) => `${p.id}:${liveOf[p.id] ? 1 : 0}:${p.look?.rig?.face ?? ''}:${p.look?.rig?.robe ?? ''}:${p.look?.rig?.ears ?? ''}`).join('|');
+  const liveRig = useMemo(() => liveRigsOf(people, liveOf, liveSample), [liveRigKey, liveSample]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the cut-in of someone in ライブ: their moving figure as it is at that moment (taken once per cut-in)
+  const liveCutFace = useMemo(() => (styleCut && liveOf[styleCut] && chatFx.shot ? liveSnapshot(styleCut) : null), [chatFx.shot?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const stylePoses = styles.poses;
   // R12: what was sent floats as relics — a 📎 file, a work, the portal of each URL in the words (the words stay in the
   // bubble); relics sent together by the same one float as one cluster (one item: the unread line counts in items)
@@ -632,7 +646,11 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         const ladder = plan.cutIn ? 'L3' : strongOf(m.text, moodOf(m.text)) ? 'L2' : 'L1';
         if (sayer) beat.fire({ text: m.text, who: sayer, level: chatFx.settings, ladder });
       }
-      if (plan.cutIn) setStyleCut(m.fromMe ? 'me' : isGroup ? (groupWho(m) ?? others[0]?.id ?? 'them') : m.character && m.character !== kind ? m.character : 'them');
+      if (plan.cutIn) {
+        const cw = m.fromMe ? 'me' : isGroup ? (groupWho(m) ?? others[0]?.id ?? 'them') : m.character && m.character !== kind ? m.character : 'them';
+        setStyleCut(cw);
+        if (liveOf[cw] && !styleOf[cw] && !goldUsed.current) (goldUsed.current = true), setLiveGold(true);
+      }
       if (plan.textFx || plan.gag || plan.badge || plan.cutIn) add[dispId(m)] = { ...(plan.textFx ? { fx: plan.textFx } : {}), ...(plan.gag ? { gag: plan.gag } : {}), ...(plan.badge ? { badge: true } : {}), ...(plan.cutIn ? { special: true } : {}) };
     }
     if (Object.keys(add).length) setFxOf((o) => ({ ...o, ...add }));
@@ -641,6 +659,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   useEffect(() => {
     fxSeen.current = null;
     setFxOf({});
+    goldUsed.current = false;
+    setLiveGold(false);
   }, [id]);
   const list = msgs ?? [];
   const parts = list.map((m) => {
@@ -696,6 +716,8 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       ...(!day && words && (m.kind !== 'voice' || !!m.character || !m.fromMe) && !relics.length ? { lyric: true, lyricGag: chatFx.settings.show === 'strong' && !reduced && chatFx.settings.gag !== 'calm' } : {}),
       // client 2026-12-13: 神々しい / バトル漫画 — every line with words stands framed around its speaker, at its level (3 = the cut-in's special move)
       ...(styleOf[who] && words && !relics.length ? { lyric: true, lyricGag: chatFx.settings.gag !== 'calm', styleLevel: fxOf[dispId(m)]?.special ? (3 as const) : lineLevel(words, cuts.get(m.id)) } : {}),
+      // client 2026-12-14: ライブ — the line's level picks the moving figure's pose (2 a big reaction, 3 the 決め / 神々しい moment)
+      ...(liveOf[who] && !styleOf[who] && words && !relics.length ? { styleLevel: fxOf[dispId(m)]?.special ? (3 as const) : lineLevel(words, cuts.get(m.id)) } : {}),
       mark: { kind: 'dachi_message' as const, id: m.id },
       ...(cuts.get(m.id) ? { cut: cuts.get(m.id) } : {}),
       // client 2026-12-08: 演出 typography and the mood's bubble shape (つよめ manga, ふつう milder, ひかえめ none)
@@ -823,7 +845,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         people={people}
         styleOf={styleOf}
         brushOf={brushOf}
-        brushRoom={!day && ownStyle === 'brush'}
+        brushRoom={!day && (ownStyle === 'brush' || ownStyle === 'live')}
+        liveOf={liveOf}
+        liveRig={liveRig}
         stylePoses={stylePoses}
         items={items}
         thinking={waiting ? (waitWho ?? 'them') : null}
@@ -864,7 +888,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
         group={isGroup && group ? { name: group.name, count: group.members.length } : undefined}
         noMute
         onCrowd={isGroup && group ? () => setGroupSheet('home') : undefined}
-        behind={<BeatBackdrop beat={beat.now} styled={!!beat.now && !!styleOf[beat.now.who]} brush={!day && ownStyle === 'brush'} />}
+        behind={<BeatBackdrop beat={beat.now} styled={!!beat.now && !!styleOf[beat.now.who]} brush={!day && (ownStyle === 'brush' || ownStyle === 'live')} />}
         keyboard={typing && keyboard}
         log
         onReachTop={day ? undefined : () => void loadOlder()}
@@ -944,7 +968,9 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
       <BeatLayer beat={beat.now} onDone={beat.clear} />
       <ChatFxLayer
         shot={chatFx.shot}
-        onDone={chatFx.clear}
+        onDone={() => (setLiveGold(false), chatFx.clear())}
+        special={liveGold}
+        face={liveCutFace}
         styled={styleCut && styleOf[styleCut] ? { style: styleOf[styleCut], pose: stylePoses[styleCut]?.[3] ?? people.find((p) => p.id === styleCut)?.look?.stand ?? null, hue: hueOfColour(people.find((p) => p.id === styleCut)?.color) } : null}
       />
       {handSend && <HandOverSend title={handSend} onDone={() => setHandSend(null)} />}

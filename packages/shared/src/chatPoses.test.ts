@@ -57,7 +57,9 @@ describe('筆 (brush) — client 2026-12-13', () => {
   it('is the default only where it is on (the flag or コスモス後); elsewhere アニメ stays', () => {
     expect(chatStyleDefaultOf(null)).toBe('anime');
     expect(chatStyleDefaultOf(null, true)).toBe('brush');
-    expect(chatStyleDefaultOf({ 'sys.cosmos': 'true' })).toBe('brush');
+    expect(chatStyleDefaultOf({ 'sys.cosmos': 'true' })).toBe('live');
+    expect(chatStyleDefaultOf({ 'sys.cosmos': 'true' }, true)).toBe('live');
+    expect(chatStyleStateOf({ [CHAT_STYLE_KEY]: JSON.stringify({ style: 'live', owned: [] }) })).toEqual({ style: 'live', owned: [] });
     expect(chatStyleStateOf(null, chatStyleDefaultOf(null, true))).toEqual({ style: 'brush', owned: [] });
   });
   it('a member who picked アニメ themselves keeps it when 筆 becomes the default', () => {

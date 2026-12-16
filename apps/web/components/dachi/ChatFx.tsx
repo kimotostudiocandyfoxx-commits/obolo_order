@@ -192,7 +192,7 @@ export function cutBandOf(mood: ChatMood): CutBand | undefined {
 }
 
 /** the cut-in / the drama shot over the stage; a tap skips */
-export function ChatFxLayer({ shot, onDone, styled = null }: { shot: FxShot | null; onDone: () => void; /** client 2026-12-13: 神々しい / バトル漫画 — the style's own cut-in, the speaker in their special-move pose */ styled?: { style: 'divine' | 'manga'; pose: string | null; hue: number } | null }) {
+export function ChatFxLayer({ shot, onDone, styled = null, special = false, face = null }: { shot: FxShot | null; onDone: () => void; /** client 2026-12-14: ライブ — the speaker's moving figure as it is now (LiveFigure liveSnapshot), over their look */ face?: string | null; /** client 2026-12-13: 神々しい / バトル漫画 — the style's own cut-in, the speaker in their special-move pose */ styled?: { style: 'divine' | 'manga'; pose: string | null; hue: number } | null; /** client 2026-12-14: ライブ's climax — the anime band opens with the gold storm (at most once a conversation) */ special?: boolean }) {
   const [out, setOut] = useState(false);
   const words = useRef<HTMLDivElement>(null);
   const [cutP, setCutP] = useState(0);
@@ -227,7 +227,7 @@ export function ChatFxLayer({ shot, onDone, styled = null }: { shot: FxShot | nu
       <style>{FX_CSS}</style>
       {shot.kind === 'cut' && styled && styled.pose && (styled.style === 'divine' ? <RpgCutIn p={cutP} pose={styled.pose} name={shot.who.name} shout={shot.words} hue={styled.hue} /> : <MangaCutIn p={cutP} pose={styled.pose} name={shot.who.name} shout={shot.words} hue={styled.hue} />)}
       {shot.kind === 'cut' && !(styled && styled.pose) && shot.style === 'anime' && (
-        <AnimeCutIn out={out} name={shot.who.name} face={shot.who.stand ?? shot.who.face} bust band={shot.band} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: '50%', width: 'min(100%, 720px)', translate: '-50% 0', height: 190, zIndex: 31 }} testId="chat-cutin" />
+        <AnimeCutIn out={out} name={shot.who.name} face={face ?? shot.who.stand ?? shot.who.face} bust band={shot.band} colour={shot.colour} words={shot.words} wordsKey={shot.key} wordsRef={words} style={{ top: '22%', left: '50%', width: 'min(100%, 720px)', translate: '-50% 0', height: 190, zIndex: 31 }} testId="chat-cutin" special={special} />
       )}
       {shot.kind === 'cut' && !(styled && styled.pose) && shot.style === 'comic' && <ComicCut shot={shot} out={out} />}
       {shot.kind === 'drama' && <DramaShot shot={shot} out={out} />}
