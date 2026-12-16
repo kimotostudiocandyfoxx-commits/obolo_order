@@ -2065,3 +2065,8 @@
 | 2026-12-16T07:39 | tripjup/ground-a | 約8.9円 |
 | 2026-12-16T07:39 | tripjup/shroom-a | 約8.9円 |
 | 2026-12-16T07:39 | tripjup/shroom-b | 約8.9円 |
+| 2026-12-16T08:50 | tripsat/spire | 約7.0円 |
+| 2026-12-16T08:51 | tripsat/ground-a | 約8.7円 |
+| 2026-12-16T08:51 | tripsat/boulder | 約8.7円 |
+| 2026-12-16T08:51 | tripsat/ground-b | 約8.7円 |
+| 2026-12-16T08:51 | tripsat/arch | 約7.9円 |
