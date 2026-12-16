@@ -1,0 +1,53 @@
+# Planet mini redesign: the member travels fused with ONE partner creature (proposal, 2026-12-16)
+
+Context: the user loves the Mercury slime-jelly, the Venus cloud creature and the Saturn kororin (member fused with a cute living creature face); the Neptune shell sub and the Mars UFO now feel flat beside them. The user leans to pattern B with ONE shared face system: each member has ONE partner creature that changes its body per planet and travels with them everywhere.
+Concept pictures: `design/style-ac/planetmini/r17/` (queue written, **not dispatched during R103**; about 70 yen). The lab system (`/lab/planet-mini`, `design/spec/planet-mini-3d.md`) stays: shared robe body, member head, head size gate, ears.
+
+## Patterns
+| | B: one partner, shape-shifts per planet (recommended) | C: mixed | D: member alone + small partner beside |
+|---|---|---|---|
+| Jupiter | rides a fluffy moth-butterfly form of the partner (ivory/gold wings) | member's own soft fairy wings (current) | member's fairy wings, tiny winged partner flies beside |
+| Uranus | partner inflates into a balloon creature; member skips below holding its ribbon | balloon creature (creature reads best here) | balloons in hand, partner bobs beside |
+| Mercury | sits sunk in the partner's slime-jelly form (current, loved) | same | jelly object without a face, partner beside |
+| Venus | sits sunk in the partner's cloud form (current, loved) | same | cloud board, partner beside |
+| Mars | the partner IS the UFO: saucer body, the glass dome is its face ("ムーフォー"); member chest-up in the cockpit | UFO object (current) | UFO object, partner beside |
+| Neptune | partner is a hermit-clam shell creature that opens; member sits inside | shell sub object (current) | shell sub, partner beside |
+| Pluto | one of the 3 new Pluto forms (below), member rides | book (with or without face) | book, partner beside |
+| Saturn | home form: the kororin ball, member's head peeks over its top (built) | same | same |
+
+Morph between forms (all patterns with a partner): the partner spins into a ribbon of red and cream ink brush strokes (no glow), its face staying visible in the middle, and unrolls as the next form. 0.6 s, code only (the same ink swirl as the minis3 transform). Picture: `r17/out/B-morph.webp` (3 frames).
+
+## What changes in the system
+| | B | C | D |
+|---|---|---|---|
+| face | ONE face decal for every form: dot eyes with a catch-light, blush, the kororin ω mouth; an expression atlas of about 6 states (happy, blink, wow, sleepy, carry-effort, cheer) painted once, shared by every member and form | the same, on the creature planets only | the same, on the small companion only |
+| body physics | one squash-and-stretch rig on every creature form: scale about a pivot, hop, breathe, wobble; the rider follows the creature's top | same on creatures; objects keep their own motion | the companion hops beside; no rider fusion |
+| rider fusion | seat or sink sockets per form (sink depth, hand grip points) | as now | none (the member's own pose sets) |
+| per-member identity | the partner's colour comes from the member's robe colour (9 colours), recoloured by hue rotation in the shader (built for the Saturn ball: face, cream, blue stay); optional second tint for the swirl; no per-member generation | same | same |
+| per planet, once | one creature form made from a locked icon: Tripo 4 views (about 47 + 11 yen) or code (ball, balloon) | creatures only | one small companion form |
+| per member | 0 yen extra (only the head, about 59 yen, as now) | 0 | 0 |
+| weight (per mini) | body 6.6k + head 4k + creature 5k tris; one face decal plane; about 8 draw calls | same | body + head + a small 1.5k companion |
+
+Total once-off for B: Jupiter moth, Uranus balloon creature, Mars UFO creature, Neptune shell creature and the Pluto form at about 58 yen each = about 290 yen. Mercury, Venus and Saturn are already built. In the lab, one Tripo form adds 90-160 KB.
+
+## Per-member partner identity, cheaply
+- The shape of each form is shared by every member. Identity comes from colour (the member's robe colour, hue-rotated in code) and the shared face. Optionally a small mark in the member's ear shape (a tuft on top), or a pattern variant from a set of 4 swirl textures. No per-member pictures.
+- The body forms are painted once in neutral red; the shader rotates the hue of the saturated paint only. `r17/out/B-colours.webp` shows the idea: red, blue and green from one picture.
+
+## Overlap with existing characters, and how to avoid it
+- **Bati** (the home companion, bottom right; cat-like with a cape, many species): the partner must not be an animal with a cape and must not talk in Bati's place. The partner has no limbs or ears and never speaks words, only small sounds and expressions. Bati stays the voice and guide; the partner is the vehicle and buddy on outings.
+- **Bluena** (the collecting orb: clear glass with gold bands and stars): the partner must never be glass with gold bands, and must never "collect". On a trip Bluena still does the collecting.
+- **Kororin** (a story ball mascot): recommended to MAKE the partner a kororin. Each member gets their own kororin, which changes form per planet; the Saturn form is its home form. This adds no new species, so the story's kororin becomes everyone's buddy. If the story needs the kororin to stay a single character, give the partner a different mouth (small smile instead of ω) and no galaxy swirl (plain soft paint).
+
+## Pluto: three new options (concepts queued)
+1. **Book-owl**: an old red book as the body, fanning pages as wings, the round face on the cover. Reads as "stories, quiet night".
+2. **Ink-blot bird**: a soft slime of night-blue ink with flowing ink wings and small droplets. Reads as "far, cold, mysterious". It is the most distinct from the other forms.
+3. **Story-bird of pages**: a soft ball of folded pages with a red ribbon to hold like reins. Reads as "stories".
+The heart-shaped plain (Tombaugh Regio) is far below in all three. A Gemini critic scores them after the run (`r17/out/c17-partner.md`).
+
+## Recommendation
+**B with the partner as each member's own kororin.**
+- The pieces the user loves (slime, cloud, kororin) are already this pattern. B makes all 8 planets one story ("my buddy changes for each world"), which suits 15-20 year olds: shareable, collectable feeling, no per-member cost.
+- It keeps the 3D system: the shared body, the member head and the size gate are unchanged. The creatures replace props at the same sockets, and every form shares one face decal and one squash rig.
+- C is the cheap fallback (keep the objects that already work: Jupiter wings, Mars UFO). D is the lightest but loses the "fused" feeling the user liked.
+- Next step: dispatch r17 after R103 (about 70 yen), show the sheets, then build the B forms two planets per batch with Tripo: Mars + Neptune, then Uranus + Pluto, then Jupiter. About 58 yen each.
