@@ -125,14 +125,35 @@ function paintTexture(): THREE.CanvasTexture {
   t.anisotropy = 4;
   return t;
 }
+/** a flat disc of radius r at height y, as `rings` rings of `seg` segments (up-facing) */
+function polarDisc(r: number, y: number, rings: number, seg: number): THREE.BufferGeometry {
+  const pos: number[] = [];
+  for (let i = 0; i < rings; i++) {
+    const r0 = (r * i) / rings;
+    const r1 = (r * (i + 1)) / rings;
+    for (let j = 0; j < seg; j++) {
+      const a0 = (j / seg) * Math.PI * 2;
+      const a1 = ((j + 1) / seg) * Math.PI * 2;
+      const P = (rr: number, a: number) => [Math.sin(a) * rr, y, Math.cos(a) * rr];
+      // counter-clockwise seen from above
+      pos.push(...P(r0, a0), ...P(r1, a0), ...P(r1, a1));
+      if (i > 0) pos.push(...P(r0, a0), ...P(r1, a1), ...P(r0, a1));
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
 /** the stepped round terrace under My Shop (3 low stone steps and a rim of flower-bed stones) */
 function terraceGeo() {
   const parts: THREE.BufferGeometry[] = [];
   const risers = ['#c4ad8a', '#c9b18e', '#cfb894'];
   const tops = ['#fff6e2', '#fffaea', '#fffdf0'];
   TERRACE.forEach(([r, top], i) => {
-    parts.push(part(new THREE.CylinderGeometry(r, r + 0.12, top, 48), risers[i], 0, top / 2, 0));
-    parts.push(part(new THREE.CylinderGeometry(r - 0.02, r - 0.02, 0.03, 48), tops[i], 0, top + 0.005, 0));
+    parts.push(part(new THREE.CylinderGeometry(r, r + 0.12, top, 56, 1, true), risers[i], 0, top / 2, 0));
+    // the flat top is cut into rings: the planet's bend wraps vertices, so a big flat fan would cut through the ground
+    parts.push(part(polarDisc(r - 0.02, top + 0.004, 7, 56), tops[i]));
   });
   // a ring of small blossoms at the foot of the lowest step
   for (let k = 0; k < 28; k++) {
@@ -153,12 +174,16 @@ function terraceGeo() {
   const uv = new Float32Array(pos.count * 2);
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    // the painted stones are already lit: a lift so the toon steps do not darken them below the ground's own colour
+    const lift = nor.getY(i) > 0.5 ? 1.7 : 1.3;
+    const cc = g.getAttribute('color') as THREE.BufferAttribute;
+    cc.setXYZ(i, cc.getX(i) * lift, cc.getY(i) * lift, cc.getZ(i) * lift);
     if (nor.getY(i) > 0.5) {
       uv[i * 2] = x / 5.9;
       uv[i * 2 + 1] = z / 5.9;
     } else {
-      uv[i * 2] = (Math.atan2(x, z) * Math.hypot(x, z)) / 5.9;
-      uv[i * 2 + 1] = y / 5.9;
+      uv[i * 2] = (Math.atan2(x, z) * Math.hypot(x, z)) / 2.4;
+      uv[i * 2 + 1] = y / 2.4 + 0.3;
     }
   }
   g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
@@ -399,6 +424,8 @@ export class TownScene {
             grass = (texture2D(uMeadow, q.yz * kg, bias).rgb * w.x + texture2D(uMeadow, q.xz * kg + 0.2, bias).rgb * w.y + texture2D(uMeadow, q.xy * kg + 0.5, bias).rgb * w.z) * (0.95 + m.g * 0.1);
           }
           c = mix(c, grass, m.a);
+          // the home's golden light: a warm lift on the sunlit stones
+          c *= vec3(1.05, 0.99, 0.9);
           float f = smoothstep(uFogNF.x, uFogNF.y, vDepth);
           vec3 col = mix(c, uFog, f);
           gl_FragColor = vec4(col, 1.0);

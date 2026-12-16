@@ -159,9 +159,9 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
     archPts.push([Math.cos(a) * hw, door.h - hw + Math.sin(a) * hw]);
   }
   const front = (x: number, y: number, off: number) => {
-    // the body surface at height y bulges: put the panel on it
-    const r = radiusAt(P, Math.min(0.95, Math.max(0.02, y / 1)));
-    return [x, y, Math.sqrt(Math.max(0, r * r - x * x)) + off];
+    // a flat plate that follows the body's slope: its depth is the body radius at that height less the door's half width
+    const r = radiusAt(P, Math.min(0.95, Math.max(0.0, y)));
+    return [x, y, Math.sqrt(Math.max(0, r * r - hw * hw)) + off + 0.03];
   };
   // frame (wood) then the lit inside
   for (let i = 0; i < arc; i++) {
@@ -187,13 +187,12 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
     }
   }
   // a mullion and a round handle
-  rod(m, front(0, 0.01, 0.016), front(0, door.h * 0.9, 0.016), 0.004, wood);
   // the step
   ring(m, 0, 0, rDoor + 0.05, 0.085, 0.075, 0.018, -Math.PI / 2, Math.PI / 2, 8, col('#e9d8bd'), true);
   // the awning: a striped, scalloped half-cone over the door
   const [aw1, aw2] = spec.awning.map(col);
-  const ay = door.h + 0.02;
-  const ar = door.w * 1.15;
+  const ay = door.h + 0.035;
+  const ar = door.w * 0.78;
   const rAw = radiusAt(P, ay);
   const stripes = spec.hero ? 12 : 8;
   for (let i = 0; i < stripes; i++) {

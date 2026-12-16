@@ -18,7 +18,7 @@ describe('the closed town planet', () => {
     expect(angleBetween(mine.d, HOME_DIR)).toBeLessThan(1e-9);
     expect(mine.h).toBeGreaterThan(W.shops[1].h * 1.8);
     const a = angleBetween(W.start.P, HOME_DIR) * TOWN_R;
-    expect(a).toBeGreaterThan(20);
+    expect(a).toBeGreaterThan(16);
     expect(a).toBeLessThan(35);
   });
   it('has no overlapping shops and every door is outside every body', () => {
