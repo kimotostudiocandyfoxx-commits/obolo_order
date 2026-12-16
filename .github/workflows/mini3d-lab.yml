@@ -1,0 +1,78 @@
+name: Mini 3D lab
+
+# The 3D modelling pipeline trial (client 2026-12-16, ≤ ¥1,000 in all): scripts/model3d/run.mjs makes turnaround
+# pictures and 3D models on Runware from design/style-ac/model3d/jobs.json. Results are committed back to the branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['design/style-ac/mini3d/jobs.json', '.github/workflows/mini3d-lab.yml']
+
+concurrency:
+  group: mini3d-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools for the shrink step
+        run: |
+          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp 2>&1 | tail -1
+      - name: Models of an earlier run (artifact), so they can be shrunk too
+        run: |
+          PREV=$(node -p "require('./design/style-ac/mini3d/jobs.json').prevRun||''")
+          [ -z "$PREV" ] && exit 0
+          URL=$(gh api repos/${{ github.repository }}/actions/runs/$PREV/artifacts --jq '.artifacts[0].archive_download_url')
+          mkdir -p design/style-ac/mini3d/out
+          curl -sL -H "Authorization: Bearer ${{ github.token }}" "$URL" -o prev.zip && unzip -qo prev.zip -x log.md -d design/style-ac/mini3d/out || true
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Make the pictures and the models
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          M3D_DIR=design/style-ac/mini3d node scripts/model3d/run.mjs
+      - name: Shrink every model (lite = 60k triangles, 2k WebP) into out/lite
+        if: always()
+        run: |
+          mkdir -p design/style-ac/mini3d/out/lite
+          for f in design/style-ac/mini3d/out/*.glb; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f" .glb)
+            M3D_TOOLS=$PWD/tools node scripts/model3d/optimize.mjs "$f" design/style-ac/mini3d/out/lite/$b.glb --tris 60000 --tex 2048 --fmt webp --error 0.02 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mini3d-out
+          path: design/style-ac/mini3d/out
+          retention-days: 3
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "mini3d-lab"
+          git config user.email "mini3d-lab@users.noreply.github.com"
+          # big model files stay out of git (they go to the artifact below); pictures and the log are committed
+          [ -d design/style-ac/mini3d/out ] && git add -f design/style-ac/mini3d/out/log.md design/style-ac/mini3d/out/*.png design/style-ac/mini3d/out/lite
+          git diff --cached --quiet && exit 0
+          git commit -m "Mini 3D lab: turnarounds and models [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
