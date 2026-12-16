@@ -11,12 +11,13 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
+import { FAVS, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, uchiwaTexture, type Expr } from './partner';
 
 export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venus' | 'neptune' | 'saturn' | 'none';
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -1016,9 +1017,99 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     return true;
   }
 
+
+  // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
+  // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
+  // height (fraction of the model height from its top), and where the uchiwa arm grows from
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; arm: [number, number, number]; mode: 'seat' | 'float' | 'beside' };
+  const FORMS: Partial<Record<Planet, Form>> = {
+    none: { file: 'bati-base.glb', width: 0.62, sink: 0, face: 0.45, faceW: 0.36, arm: [-0.3, -0.25, 0.05], mode: 'beside' },
+    uranus: { file: 'bati-uranus.glb', width: 0.62, sink: 0, face: 0.42, faceW: 0.32, arm: [-0.32, -0.3, 0.14], mode: 'float' },
+    mars: { file: 'bati-mars.glb', width: 1.05, sink: 0.44, face: 0.62, faceW: 0.36, arm: [0.5, -0.22, 0.1], mode: 'seat' },
+  };
+  const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
+  let morph = { t: -1, ribbons: null as THREE.Group | null };
+  let morphNext = false;
+  async function partnerProp(p: Planet): Promise<boolean> {
+    const f = FORMS[p]; if (!f) return false;
+    const c = await creatureGeo(f.file, f.width); if (!c) return false;
+    const b = B!;
+    const g = f.mode === 'seat' ? vehicle() : (() => { const x = new THREE.Group(); x.userData.prop = 1; b.root.add(x); return x; })();
+    const sq = new THREE.Group(); g.add(sq);
+    const body = new THREE.Mesh(c.geo, paletteMaterial(paintMat(c.map)));
+    sq.add(body, new THREE.Mesh(c.geo, inkMat(0.004)));
+    // the face decal: find the front surface by a ray at the face height, a plane hugging it
+    c.geo.computeBoundingBox(); const bb = c.geo.boundingBox!; const H = bb.max.y - bb.min.y;
+    const ray = new THREE.Raycaster(new THREE.Vector3(0, bb.max.y - f.face * H, 5), new THREE.Vector3(0, 0, -1));
+    const hit = ray.intersectObject(body)[0];
+    const fz = hit ? hit.point.z : bb.max.z;
+    const fm = new THREE.MeshBasicMaterial({ map: faceTexture(S.expr ?? 'normal'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(f.faceW, f.faceW * 0.625), fm);
+    face.position.set(0, bb.max.y - f.face * H, fz + 0.006); sq.add(face);
+    // the uchiwa on a stretched slime arm ("nyuru")
+    const fav = FAVS.find((x) => x.id === (S.fav ?? 'takoyaki')) ?? FAVS[0];
+    await loadUchiwaFont('/lab/planet-mini/mochiy-lab.ttf');
+    const fanTex = await uchiwaTexture(fav.icon, fav.word, fav.rim);
+    const arm = new THREE.Group(); arm.position.set(f.arm[0] * f.width, (bb.max.y + bb.min.y) / 2 + f.arm[1] * H * 0.2, f.arm[2]);
+    const side = Math.sign(f.arm[0]) || 1;
+    const armMat = paletteMaterial(paintMat(c.map));
+    const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.12, 4, 10), armMat); limb.position.set(side * 0.06, 0.06, 0); limb.rotation.z = -side * 0.9; arm.add(limb);
+    const fan = new THREE.Group(); fan.position.set(side * 0.13, 0.17, 0.01);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.16, 8), new THREE.MeshLambertMaterial({ color: 0xc9935a })); stick.position.y = 0.04;
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(0.11, 40), new THREE.MeshBasicMaterial({ map: fanTex, side: THREE.DoubleSide })); disc.position.y = 0.2;
+    fan.add(stick, disc); arm.add(fan); sq.add(arm);
+    if (f.mode === 'seat') g.position.set(0, f.sink, 0);
+    const handW = new THREE.Vector3(), tmp = new THREE.Vector3(), vel = new THREE.Vector3();
+    let first = true;
+    const lineG = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+    if (f.mode === 'float') { const ln = new THREE.Line(lineG, new THREE.LineBasicMaterial({ color: 0x7a3a3a })); ln.userData.prop = 1; b.root.add(ln); }
+    let blinkT = 0;
+    b.propTick = (t, dt) => {
+      const k = Math.sin(t * 2.4);
+      sq.scale.set(1 + 0.03 * k, 1 - 0.04 * k, 1 + 0.03 * k);
+      // the uchiwa waves (a happy fan wave); the face blinks now and then
+      arm.rotation.z = side * (0.25 + 0.35 * Math.sin(t * 5.5));
+      blinkT += dt; const blink = (blinkT % 3.2) < 0.13;
+      fm.map = faceTexture(blink ? 'sleepy' : (S.expr ?? (S.clip === 'cheer' ? 'cheer' : 'normal')));
+      if (f.mode === 'beside') { g.position.set(0.55, 0.0 + 0.03 * Math.abs(Math.sin(t * 3)), 0.05); g.rotation.y = -0.4; }
+      if (f.mode === 'float') {
+        // the balloon form floats above the member's raised hand, on a ribbon
+        b.bones.farm_R.localToWorld(handW.set(-0.075, -0.115, 0)); b.root.worldToLocal(handW);
+        tmp.copy(handW).add(new THREE.Vector3(-0.12 + 0.03 * Math.sin(t * 1.3), H + 0.12 + 0.02 * Math.sin(t * 0.9), 0));
+        if (first) g.position.copy(tmp);
+        vel.addScaledVector(tmp.clone().sub(g.position).multiplyScalar(26).sub(vel.clone().multiplyScalar(5)), Math.min(dt, 0.05)); g.position.addScaledVector(vel, Math.min(dt, 0.05));
+        g.rotation.z = 0.15 * Math.sin(t * 1.1);
+        const a = lineG.attributes.position as THREE.BufferAttribute; a.setXYZ(0, handW.x, handW.y, handW.z); a.setXYZ(1, g.position.x, g.position.y + bb.min.y + H * 0.35, g.position.z); a.needsUpdate = true;
+        first = false;
+      }
+      // the morph: the new form unrolls from a swirl of ink ribbons (0.7 s, no glow)
+      if (morph.t >= 0) {
+        morph.t += dt; const u = Math.min(1, morph.t / 0.7), e = 1 - Math.pow(1 - u, 3);
+        sq.scale.multiplyScalar(Math.max(0.01, e * (1 + 0.15 * Math.sin(u * Math.PI))));
+        if (morph.ribbons) { morph.ribbons.position.copy(g.position).add(new THREE.Vector3(0, H * 0.5, 0)); morph.ribbons.rotation.y = u * 9; morph.ribbons.scale.setScalar(0.6 + u * 0.8); morph.ribbons.children.forEach((r) => ((r as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 1 - u); }
+        if (u >= 1) { morph.t = -1; if (morph.ribbons) { b.root.remove(morph.ribbons); morph.ribbons = null; } }
+      }
+    };
+    return true;
+  }
+  /** start the ink-swirl morph (when the partner changes form) */
+  function startMorph() {
+    const b = B!; const g = new THREE.Group();
+    const tex = brushTex('#9b2d25', '#f0dcc0', '#5e1a15', 128, 77);
+    for (let i = 0; i < 9; i++) {
+      const pts: THREE.Vector3[] = []; const a0 = (i / 9) * Math.PI * 2;
+      for (let k = 0; k <= 16; k++) { const u = k / 16, a = a0 + u * 2.4, r = 0.25 + 0.2 * u; pts.push(new THREE.Vector3(Math.cos(a) * r, (u - 0.5) * 0.6, Math.sin(a) * r)); }
+      const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.012 + 0.008 * (i % 3), 5), new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 1, color: i % 2 ? 0xffffff : 0xf3d9c0 }));
+      g.add(m);
+    }
+    g.userData.prop = 1; b.root.add(g); morph = { t: 0, ribbons: g };
+  }
+
   async function setPlanet(p: Planet) {
     if (!B) return;
     clearProp();
+    setPalette(S.palette ?? 'rose');
+    if (partnerOn() && (await partnerProp(p))) { if (morphNext) startMorph(); morphNext = false; (B.body.material as THREE.Material).visible = true; B.ink.visible = S.ink; return; }
     if (p === 'jupiter') await jupiterProp();
     if (p === 'uranus') await uranusProp();
     if (p === 'mars') marsProp();
@@ -1198,6 +1289,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
+    if (prev && prev.planet !== S.planet) morphNext = true;
+    if (prev && (prev.palette !== S.palette || prev.fav !== S.fav || prev.partner !== S.partner)) await setPlanet(S.planet);
     if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars)) || prev.bookFace !== S.bookFace) await setPlanet(S.planet);
     HUE.value = S.hue ?? 0;
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);

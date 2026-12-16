@@ -1,0 +1,148 @@
+{
+ "capYen": 130,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "neptune-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp",
+    "design/style-ac/planetmini/b20/out/tuft-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Neptune form: Bati has become a round hermit-clam shell creature: a plump soft rose-pink scalloped clam shell body (two shell halves, the upper half open like a lid tilted back, the inside soft pale pink where a rider sits), the split two-leaf tuft on top of the upper shell, two tiny nub feet. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "neptune-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@neptune-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Neptune form: Bati has become a round hermit-clam shell creature: a plump soft rose-pink scalloped clam shell body (two shell halves, the upper half open like a lid tilted back, the inside soft pale pink where a rider sits), the split two-leaf tuft on top of the upper shell, two tiny nub feet. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "neptune-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@neptune-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Neptune form: Bati has become a round hermit-clam shell creature: a plump soft rose-pink scalloped clam shell body (two shell halves, the upper half open like a lid tilted back, the inside soft pale pink where a rider sits), the split two-leaf tuft on top of the upper shell, two tiny nub feet. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "jupiter-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp",
+    "design/style-ac/planetmini/b20/out/tuft-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Jupiter form: Bati has become a fluffy round moth creature: a plump soft rose-pink round body with a soft fluffy cream fur collar, two pairs of soft rounded ivory and pale-gold wings with gentle leaf-green patterns spread to the sides, two little curly antennae, the split two-leaf tuft between the antennae, tiny nub feet; a rider can sit on its back. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "jupiter-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Jupiter form: Bati has become a fluffy round moth creature: a plump soft rose-pink round body with a soft fluffy cream fur collar, two pairs of soft rounded ivory and pale-gold wings with gentle leaf-green patterns spread to the sides, two little curly antennae, the split two-leaf tuft between the antennae, tiny nub feet; a rider can sit on its back. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "jupiter-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Jupiter form: Bati has become a fluffy round moth creature: a plump soft rose-pink round body with a soft fluffy cream fur collar, two pairs of soft rounded ivory and pale-gold wings with gentle leaf-green patterns spread to the sides, two little curly antennae, the split two-leaf tuft between the antennae, tiny nub feet; a rider can sit on its back. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  }
+ ],
+ "views": [
+  {
+   "id": "neptune",
+   "front": "@neptune-front",
+   "left": "@neptune-left",
+   "back": "@neptune-back"
+  },
+  {
+   "id": "jupiter",
+   "front": "@jupiter-front",
+   "left": "@jupiter-left",
+   "back": "@jupiter-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "neptune-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b21/out/views-neptune/front.jpg",
+    "design/style-ac/planetmini/b21/out/views-neptune/left.jpg",
+    "design/style-ac/planetmini/b21/out/views-neptune/back.jpg",
+    "design/style-ac/planetmini/b21/out/views-neptune/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  },
+  {
+   "id": "jupiter-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b21/out/views-jupiter/front.jpg",
+    "design/style-ac/planetmini/b21/out/views-jupiter/left.jpg",
+    "design/style-ac/planetmini/b21/out/views-jupiter/back.jpg",
+    "design/style-ac/planetmini/b21/out/views-jupiter/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}

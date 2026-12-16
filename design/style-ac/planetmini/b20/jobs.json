@@ -1,0 +1,274 @@
+{
+ "capYen": 230,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "tuft-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Two views side by side of Bati from the reference picture: the plump soft rose-pink mochi-like slime with nub feet and the same face (big shiny dot eyes with a white catch-light, blush, small \u03c9 mouth), its top tuft changed into a SPLIT TUFT: two small soft rounded leaf-like tips growing side by side from the top (like a tiny sprout with two leaves), NOT a single curl: left seen from the FRONT, right from THREE-QUARTER. Same size, evenly spaced. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "tuft-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Two views side by side of Bati from the reference picture: the plump soft rose-pink mochi-like slime with nub feet and the same face (big shiny dot eyes with a white catch-light, blush, small \u03c9 mouth), its top tuft changed into a NOTCHED ASYMMETRIC SWIRL: a short soft swirl leaning to one side with a small round notch cut into its edge, NOT a tall whipped-cream curl: left seen from the FRONT, right from THREE-QUARTER. Same size, evenly spaced. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "tuft-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Two views side by side of Bati from the reference picture: the plump soft rose-pink mochi-like slime with nub feet and the same face (big shiny dot eyes with a white catch-light, blush, small \u03c9 mouth), its top tuft replaced by TWO TINY SOFT ROUNDED NUBS (little round bumps like baby horns, very soft and round, not pointed, not devil-like) on the top: left seen from the FRONT, right from THREE-QUARTER. Same size, evenly spaced. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "base-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@tuft-a",
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Moon base form: a plump soft round rose-pink mochi-like slime body, slightly wider than tall, two tiny nub feet, and on top the split tuft of the reference (two small soft rounded leaf-like tips side by side). IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "base-left",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "@base-front",
+    "@tuft-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Moon base form: a plump soft round rose-pink mochi-like slime body, slightly wider than tall, two tiny nub feet, and on top the split tuft of the reference (two small soft rounded leaf-like tips side by side). IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "base-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@base-front",
+    "@tuft-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Moon base form: a plump soft round rose-pink mochi-like slime body, slightly wider than tall, two tiny nub feet, and on top the split tuft of the reference (two small soft rounded leaf-like tips side by side). IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "uranus-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp",
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Uranus form: Bati has inflated into a big round rose-pink balloon creature (a plump round balloon body with a soft painted shine, the split two-leaf tuft on top, a small knot at the bottom with a curly ribbon string hanging down). IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "uranus-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@uranus-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Uranus form: Bati has inflated into a big round rose-pink balloon creature (a plump round balloon body with a soft painted shine, the split two-leaf tuft on top, a small knot at the bottom with a curly ribbon string hanging down). IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "uranus-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@uranus-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Uranus form: Bati has inflated into a big round rose-pink balloon creature (a plump round balloon body with a soft painted shine, the split two-leaf tuft on top, a small knot at the bottom with a curly ribbon string hanging down). IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "mars-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp",
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form: Bati has become a round flying-saucer creature: a plump rose-pink slime saucer body with a soft rim and three small soft round feet-lights underneath, an open round cockpit hole on top where a rider sits, and a clear glass dome front-half rising from the rim (the face will be on the body front below the dome), the split two-leaf tuft on top of the dome. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "mars-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure (identical shape, colours, brush style) rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Mars form: Bati has become a round flying-saucer creature: a plump rose-pink slime saucer body with a soft rim and three small soft round feet-lights underneath, an open round cockpit hole on top where a rider sits, and a clear glass dome front-half rising from the rim (the face will be on the body front below the dome), the split two-leaf tuft on top of the dome. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "mars-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-front",
+    "design/style-ac/planetmini/r18/out/bati-forms-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Mars form: Bati has become a round flying-saucer creature: a plump rose-pink slime saucer body with a soft rim and three small soft round feet-lights underneath, an open round cockpit hole on top where a rider sits, and a clear glass dome front-half rising from the rim (the face will be on the body front below the dome), the split two-leaf tuft on top of the dome. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  }
+ ],
+ "views": [
+  {
+   "id": "base",
+   "front": "@base-front",
+   "left": "@base-left",
+   "back": "@base-back"
+  },
+  {
+   "id": "uranus",
+   "front": "@uranus-front",
+   "left": "@uranus-left",
+   "back": "@uranus-back"
+  },
+  {
+   "id": "mars",
+   "front": "@mars-front",
+   "left": "@mars-left",
+   "back": "@mars-back"
+  }
+ ],
+ "critics": [
+  {
+   "id": "c20-tuft",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@tuft-a",
+    "@tuft-b",
+    "@tuft-c"
+   ],
+   "prompt": "Three tuft variants for an original slime companion (Bati): (a) split two-leaf tuft, (b) notched asymmetric swirl, (c) two tiny soft round nubs. For each: cuteness 0-10 for 15-20 year olds; similarity to existing famous characters 0-10 (name the closest: e.g. Milcery/Alcremie, Poring, Dragon Quest slime, Bulbasaur sprout, Kirby, Luma, Ditto, Sumikko, Molang) - lower is better; does (c) read as horns (devil-like) or as soft nubs; recommend one. Compact markdown."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "base-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b20/out/views-base/front.jpg",
+    "design/style-ac/planetmini/b20/out/views-base/left.jpg",
+    "design/style-ac/planetmini/b20/out/views-base/back.jpg",
+    "design/style-ac/planetmini/b20/out/views-base/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  },
+  {
+   "id": "uranus-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b20/out/views-uranus/front.jpg",
+    "design/style-ac/planetmini/b20/out/views-uranus/left.jpg",
+    "design/style-ac/planetmini/b20/out/views-uranus/back.jpg",
+    "design/style-ac/planetmini/b20/out/views-uranus/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  },
+  {
+   "id": "mars-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b20/out/views-mars/front.jpg",
+    "design/style-ac/planetmini/b20/out/views-mars/left.jpg",
+    "design/style-ac/planetmini/b20/out/views-mars/back.jpg",
+    "design/style-ac/planetmini/b20/out/views-mars/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}

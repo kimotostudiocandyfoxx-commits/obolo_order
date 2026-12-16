@@ -1,0 +1,26 @@
+# runs
+
+- 2026-12-16T13:34 tuft-a [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.71; picture $0.0234), 22 s
+- 2026-12-16T13:34 tuft-b [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 28 s
+- 2026-12-16T13:35 tuft-c [openai:gpt-image@2.5-sunburst]: ok, $0.0184 (¥2.85; picture $0.0178), 19 s
+- 2026-12-16T13:35 base-front [openai:gpt-image@2.5-sunburst]: ok, $0.0238 (¥3.68; picture $0.0232), 16 s
+- 2026-12-16T13:35 base-left [openai:gpt-image@2.5-sunburst]: failed (500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"b2f4d7a0-061a-4d4a-a815-7906c8c6df20"}])
+- 2026-12-16T13:36 base-back [openai:gpt-image@2.5-sunburst]: ok, $0.0239 (¥3.70; picture $0.0233), 18 s
+- 2026-12-16T13:36 uranus-front [openai:gpt-image@2.5-sunburst]: ok, $0.0238 (¥3.69; picture $0.0232), 17 s
+- 2026-12-16T13:36 uranus-left [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 22 s
+- 2026-12-16T13:37 uranus-back [openai:gpt-image@2.5-sunburst]: ok, $0.0239 (¥3.70; picture $0.0233), 21 s
+- 2026-12-16T13:37 mars-front [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.71; picture $0.0234), 20 s
+- 2026-12-16T13:37 mars-left [openai:gpt-image@2.5-sunburst]: ok, $0.0241 (¥3.74; picture $0.0235), 17 s
+- 2026-12-16T13:38 mars-back [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.73; picture $0.0234), 18 s
+- 2026-12-16T13:38 views base: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/b20/out/base-left.webp')
+- 2026-12-16T13:38 views uranus: ok
+- 2026-12-16T13:38 views mars: ok
+- 2026-12-16T13:38 critic c20-tuft: 200, usage {"completion_tokens":415,"completion_tokens_details":{"reasoning_tokens":998},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":3398,"total_tokens":4811}
+- 2026-12-16T13:38 3D base-tripo: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/b20/out/views-base/front.jpg')
+- 2026-12-16T13:39 3D uranus-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 71 s
+- 2026-12-16T13:40 3D mars-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 87 s
+- 2026-12-16T13:40 run total: $0.8578 (about ¥133.0)
+- 2026-12-16T13:43 base-left [openai:gpt-image@2.5-sunburst]: failed (500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"bec1d52a-6b11-40e6-81bb-8374135d3056"}])
+- 2026-12-16T13:43 views base: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/b20/out/base-left.webp')
+- 2026-12-16T13:43 3D base-tripo: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/b20/out/views-base/front.jpg')
+- 2026-12-16T13:43 run total: $0.0000 (about ¥0.0)

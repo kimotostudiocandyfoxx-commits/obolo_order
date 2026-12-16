@@ -2074,3 +2074,9 @@
 | 2026-12-16T13:25 | market-b | 約10.4円 |
 | 2026-12-16T13:25 | street-a | 約10.4円 |
 | 2026-12-16T13:25 | hybrid-c | 約10.4円 |
+| 2026-12-16T13:38 | tripjup/mountain-a | 約5.1円 |
+| 2026-12-16T13:38 | tripjup/mountain-b | 約5.1円 |
+| 2026-12-16T13:38 | tripjup/mesa-canyon | 約5.1円 |
+| 2026-12-16T13:38 | tripjup/sky-moon | 約8.9円 |
+| 2026-12-16T13:38 | tripjup/sky-aurora | 約5.1円 |
+| 2026-12-16T13:38 | tripjup/sky-castle | 約7.2円 |

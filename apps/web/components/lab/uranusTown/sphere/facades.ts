@@ -66,6 +66,11 @@ function build(spec: FacadeSpec, k: number): THREE.BufferGeometry {
       if (i % 2) sphere(m, gx, sy + 0.05 + gh + 0.07, f + 0.12, 0.08, col('#fff4e4'), 1, 1, 0.4, 4);
     }
   }
+  // a painted sheen across the glass (two pale diagonal bands)
+  for (const [o, w2] of [[0.12, 0.16], [0.42, 0.07]] as [number, number][]) {
+    const a = wx0 + winW * o;
+    quad(m, [a, wy0 + 0.1, f + 0.13], [a + w2, wy0 + 0.1, f + 0.13], [a + w2 + 0.55, wy1 - 0.45, f + 0.13], [a + 0.55, wy1 - 0.45, f + 0.13], col('#fff6dc'));
+  }
   // glass mullion (a thin cream cross)
   quad(m, [(wx0 + wx1) / 2 - 0.02, wy0, f + 0.125], [(wx0 + wx1) / 2 + 0.02, wy0, f + 0.125], [(wx0 + wx1) / 2 + 0.02, wy1 - 0.5, f + 0.125], [(wx0 + wx1) / 2 - 0.02, wy1 - 0.5, f + 0.125], cream);
   // the door
@@ -140,6 +145,44 @@ function build(spec: FacadeSpec, k: number): THREE.BufferGeometry {
       quad(m, [xl + 0.3, 3.55, f + 0.9], [xr - 0.3, 3.55, f + 0.9], [xr - 0.3, 3.55, f + 0.1], [xl + 0.3, 3.55, f + 0.1], col('#d8c3a0'));
       quad(m, [xl + 0.3, 3.55, f + 0.9], [xr - 0.3, 3.55, f + 0.9], [xr - 0.3, 4.05, f + 0.9], [xl + 0.3, 4.05, f + 0.9], col('#ffd9c0'));
     }
+  }
+  // --- the side walls (seen at the ends of a row): a pair of arched windows per storey
+  for (const sx of [xl, xr]) {
+    for (let st = 0; st < spec.stories; st++) {
+      for (const zc of [-0.7, 0.7]) {
+        const y0 = 0.9 + st * 1.9 + (st === 0 ? 0.3 : 0);
+        const o = sx < 0 ? -0.04 : 0.04;
+        quad(m, [sx + o, y0, zc - 0.32], [sx + o, y0, zc + 0.32], [sx + o, y0 + 1.15, zc + 0.32], [sx + o, y0 + 1.15, zc - 0.32], cream);
+        quad(m, [sx + o * 1.6, y0 + 0.07, zc - 0.25], [sx + o * 1.6, y0 + 0.07, zc + 0.25], [sx + o * 1.6, y0 + 1.08, zc + 0.25], [sx + o * 1.6, y0 + 1.08, zc - 0.25], (st + k) % 2 ? gold : col('#cfe6f6'));
+      }
+    }
+  }
+  // --- ivy and blossoms (the concept art's flower-covered fronts): painted leaf and blossom dabs along the edges, the awning and the windows
+  {
+    const leaf = [col('#7fb26a'), col('#8fc477'), col('#6aa05e')];
+    const bloom = ['#f6a8c0', '#fff4f0', '#d9c6f2', '#ffd9a0', '#f6a8c0'].map(col);
+    let n = 0;
+    const dab = (x: number, y: number, z: number, r: number, c: THREE.Color, rot: number) => {
+      const ca = Math.cos(rot) * r;
+      const sa = Math.sin(rot) * r;
+      quad(m, [x - ca, y - sa, z], [x + sa, y - ca, z], [x + ca, y + sa, z], [x - sa, y + ca, z], c);
+    };
+    const run = (x0: number, y0: number, x1: number, y1: number, cnt: number, z: number) => {
+      for (let i = 0; i < cnt; i++) {
+        const t = (i + 0.5) / cnt;
+        const jx = Math.sin((i + k) * 12.9) * 0.1;
+        const jy = Math.cos((i + k) * 7.7) * 0.06;
+        const x = x0 + (x1 - x0) * t + jx;
+        const y = y0 + (y1 - y0) * t + jy;
+        dab(x, y, z, 0.13 + (i % 3) * 0.03, leaf[(i + n) % 3], i * 1.7);
+        if (i % 2 === 0) dab(x + 0.07, y + 0.05, z + 0.02, 0.075, bloom[(i + k + n) % 5], i * 0.9);
+      }
+      n++;
+    };
+    run(xl + 0.08, 0.7, xl + 0.12, H - 0.7, Math.round(H * 1.5), f + 0.1);
+    run(xr - 0.08, 0.7, xr - 0.12, H - 0.7, Math.round(H * 1.5), f + 0.1);
+    run(xl, 3.3, xr, 3.3, Math.round(W * 3), f + 0.14);
+    for (let st = 0; st < spec.stories; st++) run(xl + 0.3, 3.7 + st * 1.7, xr - 0.3, 3.7 + st * 1.7, Math.round(W * 2), f + 0.1);
   }
   // --- the roof
   const topY = H;
