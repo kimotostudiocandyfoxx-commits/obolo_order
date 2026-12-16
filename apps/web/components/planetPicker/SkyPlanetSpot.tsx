@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { InkCoach, useUiScale } from '@/components/brushui';
 import { coverOf, onScreen } from '@/lib/acHome/layout';
 import type { AcPlace, AcStage } from '@/lib/acHome/stages';
-import { PICKER_COACH_KEY, PICKER_PLANETS, SKY_SPOT, planetPicture, type PickerPlanet } from '@/lib/planetPicker/config';
+import { GLOBE_SCALE, PICKER_COACH_KEY, PICKER_PLANETS, SKY_SPOT, SKY_SPRITE, planetPicture, type PickerPlanet } from '@/lib/planetPicker/config';
 
 /**
  * The planet painted in a home's sky as a button (client 2026-12-16): tapping it opens the planet picker. Laid over the
@@ -55,7 +55,10 @@ export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage:
   const cover = coverOf(stage, size.W, size.H);
   const sp = SKY_SPOT[place];
   const [x, y] = onScreen(cover, stage, [sp.cx, sp.cy]);
-  const r = Math.max(22, sp.r * stage.iw * cover.s);
+  // never smaller than 88 px across (design/spec/home-layout.md)
+  const r = Math.max(44, sp.r * stage.iw * cover.s);
+  const sprite = SKY_SPRITE[place];
+  const sr = sprite ? Math.max(22, sprite.r * stage.iw * cover.s) : 0;
   // the painted body may sit partly off the screen: the tap area stays where it is, the hint is kept inside
   const half = Math.min(196 * bu, size.W / 2 - 4);
   const cx = Math.max(half, Math.min(size.W - half, x));
@@ -65,7 +68,8 @@ export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage:
       <span ref={probe} hidden />
       <style>{`
 @keyframes sky-spot-ring { 0%, 78% { transform: scale(.86) rotate(0deg); opacity: 0 } 84% { opacity: .75 } 100% { transform: scale(1.22) rotate(24deg); opacity: 0 } }
-@media (prefers-reduced-motion: reduce) { .sky-spot-ring { animation: none !important; opacity: 0 !important } }
+@keyframes sky-spot-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-3%) } }
+@media (prefers-reduced-motion: reduce) { .sky-spot-ring { animation: none !important; opacity: 0 !important } .sky-spot-sprite { animation: none !important } }
 `}</style>
       <button
         type="button"
@@ -77,6 +81,17 @@ export function SkyPlanetSpot({ stage, place, onOpen, hidden = false }: { stage:
         }}
         style={{ position: 'absolute', left: x - r, top: y - r, width: r * 2, height: r * 2, borderRadius: '50%', border: 0, padding: 0, background: 'transparent', cursor: 'pointer', zIndex: 60, touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent', display: hidden ? 'none' : 'block' }}
       >
+        {/* where the sky's painting has no planet to touch: the picker's own globe, drawn here (a plain picture, no light) */}
+        {sprite && (
+          <span
+            aria-hidden
+            className="sky-spot-sprite"
+            style={{ position: 'absolute', left: '50%', top: '50%', width: sr * 2, height: sr * 2, marginLeft: -sr, marginTop: -sr, pointerEvents: 'none', animation: 'sky-spot-float 7s ease-in-out infinite' }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={planetPicture(sprite.planet)} alt="" draggable={false} data-testid="sky-sprite" style={{ width: '100%', height: '100%', objectFit: 'contain', transform: `scale(${GLOBE_SCALE[sprite.planet]})` }} />
+          </span>
+        )}
         {/* a broken ring of pale ink, opening now and then (9 s a turn, 2 s of it seen) */}
         <span
           aria-hidden

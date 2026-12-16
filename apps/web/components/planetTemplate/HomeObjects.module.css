@@ -11,6 +11,14 @@
   -webkit-touch-callout: none;
   user-select: none;
 }
+/* client 2026-12-16 (one layout on every planet): your place's painted landmark is no longer lit or drawn over — it stays a
+   quiet tap area (a tap goes where your mini's tap goes); only its name shows on a long press */
+.obj[data-quiet='1'] > :not(.name) {
+  display: none;
+}
+.obj[data-quiet='1']:focus-visible {
+  outline: none;
+}
 .obj:focus-visible {
   outline: 2px solid color-mix(in srgb, var(--accent, #ffd36b) 70%, white);
   outline-offset: 4px;

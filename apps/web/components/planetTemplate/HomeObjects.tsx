@@ -58,7 +58,7 @@ export function HomeObjects({
   still?: boolean;
   /** client 2026-12-11 (AC homes): where each one is on this home (px) and its layer — the AC plan (lib/acHome/layout.ts);
    * `aura`: your place stands on its painted landmark — a small one there, a pulse of light under it */
-  place?: Partial<Record<HomeObjectKind, ObjectBox & { z?: number; aura?: boolean; ground?: boolean }>>;
+  place?: Partial<Record<HomeObjectKind, ObjectBox & { z?: number; aura?: boolean; ground?: boolean; quiet?: boolean }>>;
   /** client 2026-12-11 (AC homes): the things' own pictures (the AC repaint) */
   artOf?: (kind: HomeObjectKind) => string;
   /** client 2026-12-11 (AC homes): they float in the air with a rune circle, drifting motes and a slow bob */
@@ -176,6 +176,7 @@ export function HomeObjects({
           className={magic && !('ground' in b && b.ground) ? `${s.obj} ${s.magic}` : s.obj}
           tabIndex={still ? -1 : undefined}
           data-aura={'aura' in b && b.aura ? '1' : undefined}
+          data-quiet={'quiet' in b && b.quiet ? '1' : undefined}
           data-kind={kind}
           data-planet={planet}
           data-scene={scene === kind ? '1' : scene ? 'other' : undefined}

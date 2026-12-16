@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { acPlan, acShownCount, coverOf, formBox, isWide, movedSlot, onScreen, poseSize, tagShifts } from './layout';
-import { AC_RIDE_AT, AC_SEAT_AT, AC_STAGES, acStageFor, type AcPlace } from './stages';
+import { AC_OWN_AT, AC_OWN_WIDE, AC_RIDE_AT, AC_SEAT_AT, AC_STAGES, acStageFor, type AcPlace } from './stages';
 import { palmOf, SAMPLE_AC_PEOPLE } from './personas';
 
 const moon = AC_STAGES.moon!;
@@ -78,10 +78,14 @@ describe('acPlan — a planet (the slot swap)', () => {
   it('sideways the portrait form is still on its painted place (where a form is shown: the Moon)', () => {
     expect(acPlan(moon, ...IPAD_WIDE, 20).portraitAt).not.toBeNull();
   });
-  it('a planet with no painted landmark for your place: it floats as its own picture', () => {
+  it('your place is a quiet tap area everywhere (no lit landmark); with no landmark it sits on your mini\'s spot (client 2026-12-16)', () => {
+    for (const p of PLANETS) {
+      const mine = acPlan(AC_STAGES[p]!, ...PHONE, 20).things.find((t) => t.kind === 'mine')!;
+      expect(mine.quiet, p).toBe(true);
+    }
     for (const p of ['mercury', 'mars'] as AcPlace[]) {
       const mine = acPlan(AC_STAGES[p]!, ...PHONE, 20).things.find((t) => t.kind === 'mine')!;
-      expect(mine.aura).toBeUndefined();
+      expect(mine.cx).toBeCloseTo(AC_OWN_AT.cx, 2);
     }
   });
   it('the right-hand ones are mirrored to face the centre', () => {
@@ -201,7 +205,7 @@ describe('acStageFor', () => {
 });
 
 describe('the seat and the vehicle sit at about the same spots on every planet (client 2026-12-11)', () => {
-  it('portrait: the seat low right of the middle, the vehicle in the sky on the left', () => {
+  it('portrait: the seat at the bottom left, the vehicle at the back left (client 2026-12-16, one layout)', () => {
     for (const [place, st] of Object.entries(AC_STAGES)) {
       if (!st?.things) continue;
       const plan = acPlan(st, 390, 844, 9);
@@ -249,5 +253,53 @@ describe('client 2026-12-12 (本番：ドラッグで動かせなくなった): 
   it('a flyer moved down comes nearer (larger)', () => {
     const fly = { ...slot, role: 'fly' as const, top: 0.2, h: 0.08 };
     expect(movedSlot(fly, 0, 120, 300, 400, 800).h).toBeGreaterThan(fly.h);
+  });
+});
+
+describe('one home layout on every planet (client 2026-12-16, design/spec/home-layout.md)', () => {
+  const crowd = PLANETS;
+  it('portrait: the seat is at the bottom left, the vehicle at the back left, on every planet', () => {
+    for (const p of crowd) {
+      const plan = acPlan(AC_STAGES[p]!, ...PHONE, 9, { own: true });
+      const seat = plan.things.find((t) => t.kind === 'seat')!;
+      const ride = plan.things.find((t) => t.kind === 'ride')!;
+      expect(seat.cx, p).toBeLessThan(0.3);
+      expect(seat.cy, p).toBeGreaterThan(0.76);
+      expect(ride.cx, p).toBeLessThan(0.3);
+      expect(ride.cy, p).toBeGreaterThan(0.4);
+      expect(ride.cy, p).toBeLessThanOrEqual(0.5);
+    }
+  });
+  it('sideways: the same, in the left corner and the left back', () => {
+    for (const p of crowd) {
+      const plan = acPlan(AC_STAGES[p]!, ...IPAD_WIDE, 9, { own: true });
+      const seat = plan.things.find((t) => t.kind === 'seat')!;
+      const ride = plan.things.find((t) => t.kind === 'ride')!;
+      expect(seat.cx, p).toBeLessThan(0.45);
+      expect(seat.cy, p).toBeGreaterThan(0.7);
+      expect(ride.cx, p).toBeLessThan(0.45);
+      expect(ride.cy, p).toBeLessThan(0.5);
+    }
+  });
+  it('your own mini has one fixed spot in the middle front; nobody else stands on it', () => {
+    for (const p of crowd) {
+      for (const [W, H, spot] of [[...PHONE, AC_OWN_AT], [...IPAD_WIDE, AC_OWN_WIDE]] as const) {
+        const plan = acPlan(AC_STAGES[p]!, W, H, 12, { own: true });
+        expect(plan.own, p).toEqual(spot);
+        for (const sl of plan.slots) {
+          if (sl.role === 'portrait') continue;
+          const near = Math.abs(sl.cx - spot.cx) < 0.12 && sl.top + sl.h > spot.feet - spot.h * 0.5 && sl.top < spot.feet;
+          expect(near, `${p} ${W}x${H}`).toBe(false);
+        }
+      }
+    }
+  });
+  it('without `own` the plan has no own spot (the Moon, the tests of before)', () => {
+    expect(acPlan(AC_STAGES.saturn!, ...PHONE, 9).own).toBeNull();
+    expect(acPlan(moon, ...PHONE, 9).own).toBeUndefined();
+  });
+  it('the own spot is clear of Bati\'s corner (the right 30 % at the bottom)', () => {
+    expect(AC_OWN_AT.cx + AC_OWN_AT.h * 0.5).toBeLessThan(0.7);
+    expect(AC_OWN_WIDE.cx + AC_OWN_WIDE.h * 0.5).toBeLessThan(0.8);
   });
 });

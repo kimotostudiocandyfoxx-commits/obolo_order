@@ -42,8 +42,20 @@ import {
   type HomePerson,
 } from "@/lib/planetTemplate/people";
 import { hasPlayShow } from "@/lib/planetTemplate/playShow";
-import { AcHomeScene } from "@/components/acHome/AcHomeScene";
+import { AcHomeScene, type AcMember } from "@/components/acHome/AcHomeScene";
+
+/** the id of your own mini on an AC home (not a seat number) */
+const AC_OWN_ID = "own";
+/** 〔コスモス後〕: every place is open in the planet picker */
+const ALL_OPEN = openPlanets("all");
 import { acStageFor } from "@/lib/acHome/stages";
+import { PlanetPicker } from "@/components/planetPicker/PlanetPicker";
+import { SkyPlanetSpot } from "@/components/planetPicker/SkyPlanetSpot";
+import { Warp, type WarpFrom } from "@/components/player/stage";
+import { STAGE } from "@/lib/player/stage";
+import { PICKER_INK, openPlanets, planetPicture, type PickerPlanet } from "@/lib/planetPicker/config";
+import { newestHere } from "@/lib/cosmosAfter";
+import { createPortal } from "react-dom";
 import { sampleFigure } from "@/lib/acHome/personas";
 import { marsHomeFigure } from "@/lib/acHome/marsHome";
 import { isCastPerson } from "@/lib/planetTemplate/castWorks";
@@ -1014,6 +1026,23 @@ export function PlanetTemplateHome({
   // first visits keep the pictures they were written on.
   const acSample = useAcSample();
   const acStage = story || firstVisit ? null : acStageFor(planet, acSample);
+  // client 2026-12-16 (空の惑星→惑星えらび): on an AC home the planet in the sky opens the planet picker (lib/planetPicker) —
+  // 〔コスモス後〕 and the testers (the newest switch); the other visits keep going by Bati, the vehicle and the edge slide.
+  // With the picker, the home has no sideways slide of its own: the picker is the one place a swipe goes (home-layout spec)
+  const [skyPicker, setSkyPicker] = useState(false);
+  useEffect(() => setSkyPicker(newestHere()), []);
+  const pickerOn = !!acStage && skyPicker;
+  const [pickerShow, setPickerShow] = useState<{ x: number; y: number; r: number } | null>(null);
+  const [pickerWarp, setPickerWarp] = useState<{ to: PickerPlanet; from: WarpFrom | null } | null>(null);
+  const pickerGo = (to: PickerPlanet, rect: DOMRect | null) => {
+    setPickerWarp({ to, from: rect ? { x: rect.left, y: rect.top, w: rect.width, h: rect.height } : null });
+    // the planet's dive (650 ms), then the place — the same road as Bati's 「…に行きたい」
+    setTimeout(() => {
+      if (onSwitchPlanet) onSwitchPlanet(to as HomePlanet);
+      else window.location.assign(`/${to}`);
+      setTimeout(() => (setPickerWarp(null), setPickerShow(null)), 400);
+    }, 650);
+  };
   const [bandPin, setBandPin] = useState<TimeOfDay | null>(null);
   useEffect(() => setBandPin(pinnedBand(window.location.search)), []);
   const realBand = useRealBand(bandPin);
@@ -1046,6 +1075,37 @@ export function PlanetTemplateHome({
     "--ui": uiScale(size.W, size.H),
   } as CSSProperties;
   const picOf = (p: HomePerson) => p.figure ?? cfg.standIn?.(p.id) ?? p.sprite;
+  // the AC home's member for a person: a crowd planet shows the planet figure itself; Mercury and Mars their own drawing
+  const acMemberOf = (person: HomePerson, n: number): AcMember => ({
+    id: String(n),
+    name: person.name,
+    persona: null,
+    fallback: picOf(person) ?? null,
+    cast: isCastPerson(person.id),
+    // client 2026-12-14: Mars shows the ~2-head UFO minis (the cast's painted ムーフォー, the member's Mars figure)
+    figure: (planet === "mars" ? marsHomeFigure(person) : null) ?? picOf(person) ?? null,
+    node: acStage?.figures === "dedicated" ? hooks.personFigure?.(person, n, false) ?? undefined : undefined,
+    // the planet's own drawing of the figure picture, as on the homes of before (Jupiter: only the wings flap)
+    draw: hooks.figure && (person.figure || cfg.standIn) ? (src: string) => hooks.figure!({ src, i: n, fill: true, wings: person.figure ? person.wings : null }) : undefined,
+  });
+  // client 2026-12-16 (one layout on every planet): YOUR mini at its fixed marked spot — always, whether or not you have
+  // works here; a figure not painted yet stands in as the planet's sample mini (a made-up one, never a real member's)
+  const acOwn: AcMember | null =
+    acStage && acSample
+      ? { id: AC_OWN_ID, name: SAMPLE_AC_PEOPLE[0].name, persona: null, figure: sampleFigure(SAMPLE_AC_PEOPLE[0].id, planet), dot: "#ffd9a0" }
+      : acStage && view
+      ? {
+          ...acMemberOf(
+            { id: view.owner.id, name: me.name || view.owner.name || "じぶん", rel: "own", figure: me.figure ?? null, sprite: "", face: null, chibi: me.chibi ?? null, works: view.own },
+            0,
+          ),
+          id: AC_OWN_ID,
+          dot: "#ffd9a0",
+          unread: false,
+          figure: me.figure ?? cfg.standIn?.(view.owner.id) ?? sampleFigure("p1", planet),
+          fallback: me.figure ?? sampleFigure("p1", planet),
+        }
+      : null;
   // 〔Bluenaにしまう〕 (a cast work): handed to the opener's button column through OpenerKeep
   const [keepClaimed, setKeepClaimed] = useState(false);
   const keep = useMemo(
@@ -1181,7 +1241,7 @@ export function PlanetTemplateHome({
           stage={acStage}
           members={
             acSample
-              ? SAMPLE_AC_PEOPLE.map((p, k) => ({
+              ? SAMPLE_AC_PEOPLE.slice(1).map((p, k) => ({
                   id: p.id,
                   name: p.name,
                   persona: p.persona,
@@ -1190,24 +1250,25 @@ export function PlanetTemplateHome({
                   draw: hooks.figure ? (src: string) => hooks.figure!({ src, i: k, fill: true, wings: null }) : undefined,
                 }))
               : crowd.seats
-                  // client 2026-12-12 (本番：前のホームと同じに): your own figure is among the others again (the homes of before)
-                  .map((st) => ({
-                    id: String(st.n),
-                    name: st.person.name,
-                    persona: null,
-                    fallback: picOf(st.person) ?? null,
-                    cast: isCastPerson(st.person.id),
-                    // client 2026-12-11 (who stands on each home): a crowd planet shows the planet figure itself; Mercury and
-                    // Mars their own drawing of the person (the ship, the rider)
-                    // client 2026-12-14: Mars shows the ~2-head UFO minis (the cast's painted ムーフォー, the member's Mars figure)
-                    figure: (planet === "mars" ? marsHomeFigure(st.person) : null) ?? picOf(st.person) ?? null,
-                    node: acStage.figures === "dedicated" ? hooks.personFigure?.(st.person, st.n, false) ?? undefined : undefined,
-                    // the planet's own drawing of the figure picture, as on the homes of before (Jupiter: only the wings flap)
-                    draw: hooks.figure && (st.person.figure || cfg.standIn) ? (src: string) => hooks.figure!({ src, i: st.n, fill: true, wings: st.person.figure ? st.person.wings : null }) : undefined,
-                  }))
+                  // client 2026-12-16 (one layout on every planet): your own mini stands at its fixed spot (`own`), not among the others
+                  .filter((st) => st.person.rel !== "own")
+                  .map((st) => acMemberOf(st.person, st.n))
+          }
+          own={acOwn}
+          sky={
+            pickerOn ? (
+              <SkyPlanetSpot
+                stage={acStage}
+                place={planet}
+                hidden={!!(pickerShow || opened || playing || profile || sky || cypher || planetShow || showtime || batiPlace)}
+                onOpen={setPickerShow}
+              />
+            ) : null
           }
           onOpen={(id) => {
             if (acSample) return;
+            // client 2026-12-16: a tap on any mini goes to that person's place — yours is your own place (the profile room)
+            if (id === AC_OWN_ID) return openProfile(own.id);
             const st = crowd.seats.find((x) => String(x.n) === id);
             if (st) openPerson(st.person, st.n);
           }}
@@ -1235,6 +1296,9 @@ export function PlanetTemplateHome({
           }
         />
       )}
+      {/* client 2026-12-16: the sky's planet opens the picker (the ring of nine places); 〔ここへ行く〕 warps */}
+      {pickerOn && pickerShow && <PlanetPicker here={planet} open={ALL_OPEN} from={pickerShow} onGo={pickerGo} onClose={() => setPickerShow(null)} />}
+      {pickerWarp && typeof document !== "undefined" && createPortal(<Warp dir="in" ms={650} from={pickerWarp.from} picture={planetPicture(pickerWarp.to)} glow={PICKER_INK[pickerWarp.to]} shape={pickerWarp.to === "moon" ? "disc" : STAGE[pickerWarp.to].shape} anchor={0.5} testId="picker-warp" />, document.body)}
       {/* client 2026-12-08 (ホームの設計): the seat, the vehicle and your place — the same three on every planet */}
       {measured && !acStage && (
         <HomeObjects
@@ -1448,7 +1512,7 @@ export function PlanetTemplateHome({
           })}
       </div>
 
-      {!(playing && hooks.playStageFullscreen) && <TopBar planet={planet} onSwitch={onSwitchPlanet} />}
+      {!(playing && hooks.playStageFullscreen) && <TopBar planet={planet} onSwitch={pickerOn ? undefined : onSwitchPlanet} />}
       {/* M-R395: only ▶ can be pressed (a clear sheet over the rest; ▶ above it glows) */}
       {story?.playOnly && !playing && <div className={s.storyBlock} data-testid="story-block" onPointerDown={(e) => e.stopPropagation()} />}
       {/* client 2026-12-04 (M-R412): ▶ only on Saturn, Jupiter and Uranus (lib/planetTemplate/playShow.ts) */}

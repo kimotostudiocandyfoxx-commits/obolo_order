@@ -66,6 +66,8 @@ export function AcHomeScene({
   className = 'absolute inset-0',
   children,
   things,
+  own = null,
+  sky = null,
   testId = 'ac-home',
   life = 'drift',
 }: {
@@ -78,6 +80,13 @@ export function AcHomeScene({
   children?: ReactNode;
   /** the planet's things where the plan puts them (HomeObjects in its AC mode), drawn among the figures' layers */
   things?: (plan: AcPlan, W: number, H: number) => ReactNode;
+  /**
+   * client 2026-12-16 (one layout on every planet): YOUR mini, at its fixed marked spot (a ring at its feet, its own tag
+   * colour) on a crowd home — a tap on it calls `onOpen(own.id)` like a tap on anyone, and it cannot be moved
+   */
+  own?: AcMember | null;
+  /** the planet in the sky as a button (SkyPlanetSpot): laid over everything in the home's box */
+  sky?: ReactNode;
   testId?: string;
   /**
    * client 2026-12-12 (本番：前は動いていた): the crowd's own little life of the homes of before (motion.ts) — `drift` a
@@ -100,8 +109,8 @@ export function AcHomeScene({
   const [moved, setMoved] = useState<Record<string, { dx: number; dy: number }>>({});
   const touch = useTouch(onOpen, onPeek, (id, dx, dy) => setMoved((m) => ({ ...m, [id]: { dx, dy } })), (id) => moved[id] ?? { dx: 0, dy: 0 });
   // the special one (the last shown) goes in the portrait only with an AC persona of their own
-  const first = W > 0 ? acPlan(stage, W, H, members.length) : null;
-  const plan = W > 0 ? acPlan(stage, W, H, members.length, { portrait: specialHasPersona(members, first?.slots.length) }) : null;
+  const first = W > 0 ? acPlan(stage, W, H, members.length, { own: !!own }) : null;
+  const plan = W > 0 ? acPlan(stage, W, H, members.length, { portrait: specialHasPersona(members, first?.slots.length), own: !!own }) : null;
   const slots = plan?.slots ?? [];
   // the portrait (the last slot when there is one) shows the last member shown
   const shown = members.slice(0, slots.length);
@@ -139,7 +148,21 @@ export function AcHomeScene({
             return <AcCrowdFigure key={m.id} slot={slot} member={m} W={W} H={H} stage={stage} touch={touch(m.id)} dragging={touch.active === m.id} life={life} />;
           return <AcFigure key={m.id} slot={slot} member={m} W={W} H={H} item={stage.item} rim={stage.rim} grade={stage.grade} aura={stage.fx?.ink ? undefined : stage.aura} circle={!!stage.fx?.circles} inkFloat={stage.fx?.ink === 'aura'} touch={touch(m.id)} />;
         })}
+      {plan && cover && own && plan.own && (
+        <AcCrowdFigure
+          key={`own-${own.id}`}
+          slot={{ role: 'stand', tier: 0, cx: plan.own.cx, top: plan.own.feet - plan.own.h, h: plan.own.h, mirror: false, z: 31 }}
+          member={own}
+          W={W}
+          H={H}
+          stage={stage}
+          touch={touch(own.id)}
+          life={life}
+          isOwn
+        />
+      )}
       {plan && things?.(plan, W, H)}
+      {sky}
       {/* the few living dabs that pass in front of the figures (falling leaves, snow): canvas2D, under the name tags */}
       {stage.living?.layers.some((l) => l.kind !== 'traced' && l.front) && cover && <AcLiving living={stage.living} cover={cover} front z={55} />}
     </div>
@@ -488,12 +511,15 @@ function AcCrowdFigure({
   tagDy = 0,
   dragging = false,
   life = 'drift',
+  isOwn = false,
 }: {
   slot: Extract<AcSlot, { role: 'stand' | 'fly' }>;
   member: AcMember;
   W: number;
   H: number;
   stage: AcStage;
+  /** client 2026-12-16: your own mini — a ring of ink at its feet and its own tag colour; it stays on its spot */
+  isOwn?: boolean;
   /** the name tag moved up past a neighbour's (px) */
   tagDy?: number;
   touch: TouchHandlers;
@@ -552,6 +578,15 @@ function AcCrowdFigure({
   const float = slot.role === 'fly' || stage.figures === 'dedicated' && !!stage.floaters;
   return (
     <>
+      {isOwn && (
+        // the own mark: a thin double ring of pale ink on the floor round the feet (painted, not lit)
+        <i
+          aria-hidden
+          data-testid="ac-own-ring"
+          className="pointer-events-none absolute block rounded-[50%]"
+          style={{ left: left + w * 0.06, top: top + h - h * 0.1, width: w * 0.88, height: Math.max(8, h * 0.17), border: '2px solid rgba(255,226,170,.92)', outline: '1px solid rgba(255,226,170,.5)', outlineOffset: 3, zIndex: slot.z - 1 }}
+        />
+      )}
       {slot.role === 'stand' && (
         <i className="pointer-events-none absolute block rounded-[50%]" style={{ left: left + w * 0.2, top: top + h - h * 0.05, width: w * 0.6, height: Math.max(4, h * 0.07), background: stage.grade?.contact ?? 'rgba(5,8,24,.45)', filter: 'blur(5px)', zIndex: slot.z - 1 }} />
       )}
@@ -564,6 +599,7 @@ function AcCrowdFigure({
         data-dot={m.dot}
         data-role={slot.role}
         data-tier={slot.tier}
+        data-own={isOwn ? '1' : undefined}
         data-mode={stage.figures}
       >
         {/* client 2026-12-13 (ミニキャラ自体も動いて): the planet's own idle (stage.idle) in place of the old little life; held
@@ -610,10 +646,11 @@ function AcCrowdFigure({
         style={hitBox(left, top, w, h, H, dragging ? 95 : slot.z, W)}
         {...touch}
         onPointerDownCapture={() => slime.current?.poke(0, 0.6)}
-        data-testid="ac-tap"
+        data-testid={isOwn ? 'ac-own-tap' : 'ac-tap'}
       />
       {/* client 2026-12-13 (名前タグがキャラと一緒に動く): hung under the feet of the figure as drawn now (its idle, float and drag) */}
       <AcNameTag follow={body} at={{ x: slot.cx * W, y: top + h + 1 - tagDy }} dy={1 - tagDy} name={m.name} dot={m.dot} size={tagSize(slot.tier)} opacity={tagOpacity(slot.tier)} z={60 + slot.z} H={H}>
+        {isOwn && <span style={{ fontSize: '.72em', opacity: 0.85, letterSpacing: '.04em' }}>（じぶん）</span>}
         {m.unread && <MoonLetter size={14} label="新しい便り" />}
       </AcNameTag>
     </>

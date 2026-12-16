@@ -16,7 +16,7 @@ export const acThingAspect = (planet: HomePlanet, kind: HomeObjectKind) => {
 };
 
 /** a thing's box on the home (px) in the shape HomeObjects takes, with its layer */
-export function thingBox(planet: HomePlanet, t: AcThing, W: number, H: number): ObjectBox & { z: number; aura?: boolean; ground?: boolean } {
+export function thingBox(planet: HomePlanet, t: AcThing, W: number, H: number): ObjectBox & { z: number; aura?: boolean; ground?: boolean; quiet?: boolean } {
   const h = t.h * H;
   // a wide thing (the sofa, the plane) is held to about the area of an upright one
   const a = t.aura ? 1 : acThingAspect(planet, t.kind);
@@ -24,5 +24,5 @@ export function thingBox(planet: HomePlanet, t: AcThing, W: number, H: number): 
   const w = hh * a;
   const cx = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, t.cx * W));
   const top = t.cy * H - hh / 2;
-  return { l: cx - w / 2, r: cx + w / 2, t: top, b: top + hh, w, h: hh, cx, feet: top + hh, flip: false, pad: false, z: t.z, aura: t.aura, ground: t.ground };
+  return { l: cx - w / 2, r: cx + w / 2, t: top, b: top + hh, w, h: hh, cx, feet: top + hh, flip: false, pad: false, z: t.z, aura: t.aura, ground: t.ground, quiet: t.quiet };
 }

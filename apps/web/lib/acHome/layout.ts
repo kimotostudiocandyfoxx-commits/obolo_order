@@ -1,5 +1,5 @@
 import type { HomeObjectKind } from '@/lib/planetTemplate/homeObjects';
-import { AC_RIDE_AT, AC_SEAT_AT, type AcForm, type AcStage, type Pt } from './stages';
+import { AC_OWN_AT, AC_OWN_WIDE, AC_RIDE_AT, AC_SEAT_AT, type AcForm, type AcStage, type Pt } from './stages';
 
 /**
  * Client 2026-12-11 (design/style-ac/LAYOUT.md, the slot swap): where the members and the planet's things go on an AC
@@ -17,10 +17,12 @@ export type AcSlot =
   | { role: 'portrait'; tier: 0; z: number };
 
 /** a thing on the home: the seat and the vehicle float in their slots; `aura`: your place, a glow on the painted landmark */
-export type AcThing = { kind: HomeObjectKind; cx: number; cy: number; h: number; z: number; aura?: boolean; ground?: boolean };
+export type AcThing = { kind: HomeObjectKind; cx: number; cy: number; h: number; z: number; aura?: boolean; ground?: boolean; quiet?: boolean };
+/** where your own mini stands (fractions of the home's box; `feet` the foot line, `h` the height) */
+export type AcOwnSpot = { cx: number; feet: number; h: number };
 
 /** `portraitAt`: the form where it is painted, or null — sideways, its painted place is off the screen (a light figure in the sky, WIDE_FORM_BOX) */
-export type AcPlan = { slots: AcSlot[]; things: AcThing[]; portraitAt: AcForm | null; wide: boolean };
+export type AcPlan = { slots: AcSlot[]; things: AcThing[]; portraitAt: AcForm | null; wide: boolean; /** client 2026-12-16: your own mini's fixed spot (a crowd home, when asked for) */ own?: AcOwnSpot | null };
 
 /** a screen this wide for its height is laid out sideways */
 export const isWide = (W: number, H: number) => W > H * 1.05;
@@ -74,10 +76,13 @@ const WIDE_FLY = [
 ] as const;
 /** the seat's and the vehicle's spots, first choice first (the next when the portrait form is painted there) */
 const WIDE_SEAT = [
+  // client 2026-12-16 (one layout on every planet): the bottom left first
+  { cx: 0.17, cy: 0.79, h: 0.24 },
   { cx: 0.38, cy: 0.76, h: 0.24 },
   { cx: 0.5, cy: 0.82, h: 0.22 },
 ] as const;
 const WIDE_RIDE = [
+  { cx: 0.21, cy: 0.37, h: 0.2 },
   { cx: 0.3, cy: 0.3, h: 0.2 },
   { cx: 0.42, cy: 0.56, h: 0.18 },
   { cx: 0.62, cy: 0.6, h: 0.18 },
@@ -91,8 +96,6 @@ const WIDE_FLY_MORE = [
 ] as const;
 /** sideways, a portrait form whose painted place is off the screen: shown in the sky here (as a light figure) */
 export const WIDE_FORM_BOX = { x: 0.57, y: 0.1, w: 0.13, h: 0.42 };
-/** sideways, your place's landmark off the screen: its thing floats here */
-const WIDE_MINE = { cx: 0.93, cy: 0.56, h: 0.15 };
 
 /** the band at the top kept for the bars (no face, no thing), fraction of the height */
 const TOP_FREE = 0.1;
@@ -101,7 +104,7 @@ const TOP_FREE = 0.1;
  * the plan for `n` members on a W×H home. `portrait`: the one who would be special has an AC persona (a window of a look
  * of before reads badly) — else no portrait, one more flies when there is a slot.
  */
-export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { portrait?: boolean } = {}): AcPlan {
+export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { portrait?: boolean; own?: boolean } = {}): AcPlan {
   const wide = isWide(W, H);
   const cover = coverOf(stage, W, H);
   const things: AcThing[] = [];
@@ -157,7 +160,9 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
     }
   } else {
     floor = WIDE_FLOOR.map((t, i) => ({ ...t, z: 30 - i * 6 }));
-    const ride = stage.things ? free(WIDE_RIDE) : null;
+    // client 2026-12-16 (one layout): a crowd planet's vehicle takes its spot at the back left whatever is painted there (the
+    // balloon, the glow of the sky) — the others keep clear of the portrait form as before
+    const ride = stage.things ? (stage.things && stage.figures && stage.figures !== 'fullsize' ? WIDE_RIDE[0] : free(WIDE_RIDE)) : null;
     if (stage.things && ride) {
       things.push({ kind: 'seat', ...free(WIDE_SEAT), z: 22 });
       things.push({ kind: 'ride', ...ride, z: 14 });
@@ -173,11 +178,16 @@ export function acPlan(stage: AcStage, W: number, H: number, n: number, opts: { 
     // on the screen, and not behind a member standing there (their figure would take its tap)
     const behind = floor.some((t) => Math.abs(mx / W - t.cx) < t.h * 0.22 && my / H > t.feet - t.h && my / H < t.feet);
     const seen = mx > W * 0.06 && mx < W * 0.94 && my > H * (TOP_FREE + 0.06) && my < H * 0.86 && !behind;
-    if (seen) things.push({ kind: 'mine', cx: mx / W, cy: my / H, h: 0.09, z: 2, aura: true });
-    else things.push({ kind: 'mine', ...WIDE_MINE, z: 12 });
+    // client 2026-12-16 (one layout on every planet): the painted landmark is no longer lit — it is a quiet tap area (the
+    // same place as your mini); with no landmark on the screen the tap area is your mini's own spot
+    if (seen) things.push({ kind: 'mine', cx: mx / W, cy: my / H, h: 0.09, z: 2, aura: true, quiet: true });
+    else {
+      const o = wide ? AC_OWN_WIDE : AC_OWN_AT;
+      things.push({ kind: 'mine', cx: o.cx, cy: o.feet - o.h * 0.5, h: o.h * 0.9, z: 12, aura: true, quiet: true });
+    }
   }
   const canPortrait = formOn && (opts.portrait ?? true);
-  if (stage.figures && stage.figures !== 'fullsize') return crowdPlan(stage, W, H, n, wide, things, canPortrait, inForm, portraitAt);
+  if (stage.figures && stage.figures !== 'fullsize') return crowdPlan(stage, W, H, n, wide, things, canPortrait, inForm, portraitAt, opts.own ? (wide ? AC_OWN_WIDE : AC_OWN_AT) : null);
   const cap = wide ? AC_MAX_WIDE : AC_MAX_SHOWN;
   const shown = Math.max(0, Math.min(n, floor.length + fly.length + (canPortrait ? 1 : 0), cap));
   const withPortrait = canPortrait && shown > floor.length;
@@ -309,7 +319,7 @@ function crowdSpots(stage: AcStage, wide: boolean, W = 390, H = 844): Spot[] {
   ];
 }
 
-function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolean, things: AcThing[], canPortrait: boolean, inForm: (cx: number, cy: number) => boolean, portraitAt: AcForm | null): AcPlan {
+function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolean, things: AcThing[], canPortrait: boolean, inForm: (cx: number, cy: number) => boolean, portraitAt: AcForm | null, own: AcOwnSpot | null = null): AcPlan {
   // boxes in fractions of the home: a spot's width from its height (the screen's shape)
   const k = crowdAspect(stage) * (H / W);
   type Box = { l: number; r: number; t: number; b: number };
@@ -323,8 +333,11 @@ function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolea
     return w * h > share * Math.min((a.r - a.l) * (a.b - a.t), (b.r - b.l) * (b.b - b.t));
   };
   const taken: Spot[] = [];
+  // client 2026-12-16: your own mini's spot is kept clear of the crowd (a quarter of the smaller one at most)
+  const ownBox: Box | null = own ? boxOf({ role: 'stand', tier: 0, cx: own.cx, feet: own.feet, h: own.h }) : null;
   for (const sp of crowdSpots(stage, wide, W, H)) {
     const bx = boxOf(sp);
+    if (ownBox && clash(bx, ownBox, 0.12)) continue;
     // the near ones may be cut a little at the sides (a quarter at most); none under the top band
     const edge = sp.tier === 0 ? 0.25 * (bx.r - bx.l) : 0.04;
     if (bx.l < -edge || bx.r > 1 + edge || bx.t < 0.11) continue;
@@ -351,7 +364,7 @@ function crowdPlan(stage: AcStage, W: number, H: number, n: number, wide: boolea
     z: sp.role === 'fly' ? 12 - sp.tier * 2 : 30 - sp.tier * 8,
   }));
   if (withPortrait) slots.push({ role: 'portrait', tier: 0, z: 1 });
-  return { slots, things, portraitAt, wide };
+  return { slots, things, portraitAt, wide, own };
 }
 
 /** how many of `n` members (in rank order) an AC home of this stage shows on a portrait phone */

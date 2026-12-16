@@ -31,13 +31,25 @@ export const planetHref = (p: PickerPlanet) => `/${p}`;
 export const SKY_SPOT: Record<AcPlace, { cx: number; cy: number; r: number }> = {
   moon: { cx: 0.67, cy: 0.145, r: 0.13 },
   mercury: { cx: 0.69, cy: 0.14, r: 0.08 },
-  venus: { cx: 0.53, cy: 0.43, r: 0.07 },
+  venus: { cx: 0.45, cy: 0.15, r: 0.07 },
   mars: { cx: 0.3, cy: 0.21, r: 0.2 },
   jupiter: { cx: 0.8, cy: 0.31, r: 0.17 },
   saturn: { cx: 0.25, cy: 0.16, r: 0.2 },
   uranus: { cx: 0.75, cy: 0.16, r: 0.19 },
-  neptune: { cx: 0.48, cy: 0.17, r: 0.11 },
-  pluto: { cx: 0.9, cy: 0.12, r: 0.1 },
+  neptune: { cx: 0.48, cy: 0.19, r: 0.11 },
+  pluto: { cx: 0.72, cy: 0.17, r: 0.055 },
+};
+
+/**
+ * Client 2026-12-16 (design/spec/home-layout.md): three homes' paintings have no planet to tap in the part of the sky a
+ * phone shows (Venus: only the low sun; Neptune: the great bubble is empty; Pluto: its star is off the screen at the right).
+ * A picker globe is drawn there instead (the picker's own painting — no new art): `planet` is the globe, `r` its radius
+ * (fractions of the painting's width, drawn at SKY_SPOT). Still art to come: a globe painted for each of these skies.
+ */
+export const SKY_SPRITE: Partial<Record<AcPlace, { planet: PickerPlanet; r: number }>> = {
+  venus: { planet: 'jupiter', r: 0.07 },
+  neptune: { planet: 'uranus', r: 0.075 },
+  pluto: { planet: 'neptune', r: 0.055 },
 };
 
 /** a line that gives a reason to go (the lab's demo numbers; the app will read them from the planets' feeds) */
