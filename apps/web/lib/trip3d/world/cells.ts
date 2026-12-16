@@ -102,6 +102,7 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
     landmark = { id: hash32(cx, cz, 77), x: lx, y: 0, z: lz, cx, cz, name: Math.floor(r() * 6) };
     // the world-tree (a giant model you can see from afar), a ring of giant trees round it, floating islands in its crown, a glade of big flowers
     const wt = cfg.decor.find((d) => d.model != null && d.landmarkTree);
+    const modelsN = Math.max(...cfg.decor.map((d) => d.model ?? 0)) + 1;
     const wtH = wt ? wt.scale[1] * 2.4 : 200;
     if (wt && wt.model != null) {
       decor.push({ card: -1, model: wt.model, tint: r(), x: lx, y: 0, z: lz, scale: wtH, phase: r() * 6.28, flip: false, landmark: true, solid: wt.solid ? wt.solid * wtH : 0, top: wt.solidTop ? wt.solidTop * wtH : 0, crown: wt.crown ? { y0: wt.crown.y0 * wtH, y1: wtH, r: wt.crown.r * wtH } : undefined });
@@ -110,7 +111,7 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
         const a = (k / nRing) * Math.PI * 2 + r() * 0.4;
         const rr = wtH * 0.62 + r() * 20;
         const h = wt.scale[0] * (0.9 + r() * 0.5);
-        decor.push({ card: -1, model: (wt.model + 1 + (k % 2)) % 3, tint: r(), x: lx + Math.cos(a) * rr, y: 0, z: lz + Math.sin(a) * rr, scale: h, phase: r() * 6.28, flip: k % 2 === 0, landmark: true, solid: wt.solid ? wt.solid * h : 0, top: wt.solidTop ? wt.solidTop * h : 0, crown: wt.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
+        decor.push({ card: -1, model: (wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, tint: r(), x: lx + Math.cos(a) * rr, y: 0, z: lz + Math.sin(a) * rr, scale: h, phase: r() * 6.28, flip: k % 2 === 0, landmark: true, solid: wt.solid ? wt.solid * h : 0, top: wt.solidTop ? wt.solidTop * h : 0, crown: wt.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
       }
     }
     const islandSpec = cfg.decor.find((d) => d.card === 2);
