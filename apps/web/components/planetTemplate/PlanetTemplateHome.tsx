@@ -46,6 +46,7 @@ import { AcHomeScene } from "@/components/acHome/AcHomeScene";
 import { acStageFor } from "@/lib/acHome/stages";
 import { sampleFigure } from "@/lib/acHome/personas";
 import { marsHomeFigure } from "@/lib/acHome/marsHome";
+import { isCastPerson } from "@/lib/planetTemplate/castWorks";
 import { acThingArt, thingBox } from "@/lib/acHome/things";
 import { SAMPLE_AC_PEOPLE } from "@/lib/acHome/personas";
 import { useAcSample } from "@/lib/acHome/sample";
@@ -1195,6 +1196,7 @@ export function PlanetTemplateHome({
                     name: st.person.name,
                     persona: null,
                     fallback: picOf(st.person) ?? null,
+                    cast: isCastPerson(st.person.id),
                     // client 2026-12-11 (who stands on each home): a crowd planet shows the planet figure itself; Mercury and
                     // Mars their own drawing of the person (the ship, the rider)
                     // client 2026-12-14: Mars shows the ~2-head UFO minis (the cast's painted ムーフォー, the member's Mars figure)

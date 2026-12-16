@@ -76,9 +76,10 @@ export const isGold = (h: number, s: number, v: number) => h > 18 && h < 68 && s
  */
 export function recolour(data: Uint8ClampedArray, colour: [number, number, number], shade = 1) {
   const [mh, ms, mv] = rgb2hsv(colour[0], colour[1], colour[2]);
-  const grey = ms < 0.14;
+  // white, grey and black have no hue to give the sky (a very dark or very pale colour's slight tint counts as none)
+  const grey = ms < 0.14 || mv < 0.22 || (mv > 0.9 && ms < 0.2);
   const gain = (0.62 + mv * 0.5) * shade;
-  const lift = grey && mv > 0.7 ? 0.3 : 0.03;
+  const lift = 0.03;
   for (let i = 0; i < data.length; i += 4) {
     if (data[i + 3] === 0) continue;
     const [h, s, v] = rgb2hsv(data[i], data[i + 1], data[i + 2]);
@@ -86,9 +87,19 @@ export function recolour(data: Uint8ClampedArray, colour: [number, number, numbe
     const hueW = h >= 150 || h < 12 ? 1 : h > 78 ? (h - 78) / 72 : 0;
     const w = hueW * Math.min(1, s / 0.16) * (s < 0.14 && v > 0.78 ? 0.15 : 1);
     if (w <= 0.01) continue;
-    const v2 = Math.min(1, (Math.pow(v, 0.74) * 1.28 + lift) * gain);
-    const s2 = grey ? ms : Math.min(1, ms * (0.72 + (1 - v2) * 0.5) * Math.min(1.25, 0.55 + s));
-    const [r, g, b] = hsv2rgb(mh, s2, v2);
+    let v2 = Math.min(1, (Math.pow(v, 0.74) * 1.28 + lift) * gain);
+    let s2 = grey ? ms : Math.min(1, ms * (0.72 + (1 - v2) * 0.5) * Math.min(1.25, 0.55 + s));
+    let hue = mh;
+    if (grey) {
+      // client 2026-12-16 (white / grey / black read clean): no hue to keep, so the sky goes into a clean band of
+      // lightness — a white member a pale moonlit sky, a black one a deep night (never muddy), grey in between — with
+      // a whisper of cool blue so the painted stars still sit in a sky
+      const dark = mv < 0.35;
+      v2 = Math.min(1, (dark ? 0.06 : 0.1) + mv * 0.52 + Math.pow(v, 0.85) * (dark ? 0.34 : 0.4));
+      s2 = dark ? 0.26 : 0.06 + (1 - mv) * 0.06;
+      hue = dark ? 232 : 214;
+    }
+    const [r, g, b] = hsv2rgb(hue, s2, v2);
     data[i] = r * w + data[i] * (1 - w);
     data[i + 1] = g * w + data[i + 1] * (1 - w);
     data[i + 2] = b * w + data[i + 2] * (1 - w);

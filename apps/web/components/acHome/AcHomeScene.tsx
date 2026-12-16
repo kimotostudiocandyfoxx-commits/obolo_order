@@ -25,6 +25,8 @@ import { AcNameTag } from './AcNameTag';
 import { AcSkyClouds } from './AcSkyClouds';
 import { AcLiving } from './AcLiving';
 import { SKY_CLOUDS } from '@/lib/acHome/skyClouds';
+import { hashOf, hoodAllHere, hoodKororinHere, hoodMemberOf, hoodPictures, type HoodPictures } from '@/lib/kororin/hoodMember';
+import { useSlimeDom } from '@/lib/kororin/slimeDom';
 
 /**
  * Client 2026-12-11 (step 2 of the AC art, design/style-ac/LAYOUT.md): one home template for the Moon's great hall and
@@ -52,6 +54,8 @@ export type AcMember = {
   unread?: boolean;
   /** the name tag's dot (the persona's own colour); none: soft gold */
   dot?: string;
+  /** a cast character (their own painted figure stays theirs: Saturn's hooded ball is for members) */
+  cast?: boolean;
 };
 
 export function AcHomeScene({
@@ -497,9 +501,49 @@ function AcCrowdFigure({
   dragging?: boolean;
   life?: 'drift' | 'sail' | 'floor';
 }) {
-  const src = m.node ? null : m.figure ?? m.fallback ?? null;
+  // client 2026-12-16 (このコロリンを最新版として): Saturn's kororins as the hooded galaxy ball in the member's colour
+  // and their slime motion — the newest switch (〔コスモス後〕, testers); everyone else keeps the painted ball and its hop
+  const kororin = stage.figures === 'kororin' && !m.node;
+  const [newest, setNewest] = useState(false);
+  useEffect(() => setNewest(kororin && hoodKororinHere()), [kororin]);
+  // the cast keep their own painted kororin (they still move as slimes)
+  const hoodOn = newest && (!m.cast || hoodAllHere());
+  const [hood, setHood] = useState<HoodPictures | null>(null);
+  const [blink, setBlink] = useState(false);
+  useEffect(() => {
+    if (!hoodOn) return;
+    let dead = false;
+    hoodPictures(hoodMemberOf(m.name || m.id, m.dot)).then((p) => !dead && setHood(p), () => undefined);
+    return () => {
+      dead = true;
+    };
+  }, [hoodOn, m.name, m.id, m.dot]);
+  // a blink now and then (each kororin on its own rhythm), a double blink sometimes
+  useEffect(() => {
+    if (!hood) return;
+    let t = 0;
+    const seed = hashOf(m.name || m.id);
+    let n = 0;
+    const next = () => {
+      n++;
+      const wait = 2200 + ((seed >>> (n % 16)) % 2600);
+      t = window.setTimeout(() => {
+        setBlink(true);
+        t = window.setTimeout(() => {
+          setBlink(false);
+          if ((seed + n) % 5 === 0) t = window.setTimeout(() => (setBlink(true), (t = window.setTimeout(() => (setBlink(false), next()), 110))), 150);
+          else next();
+        }, 120);
+      }, wait);
+    };
+    next();
+    return () => window.clearTimeout(t);
+  }, [hood, m.name, m.id]);
+  const src = m.node ? null : (hood ? (blink ? hood.blink : hood.open) : null) ?? m.figure ?? m.fallback ?? null;
   const [aspect, setAspect] = useState(stage.figAspect ?? 1);
   const body = useRef<HTMLDivElement>(null);
+  const slimeOn = newest && stage.idle === 'hop' && !dragging;
+  const slime = useSlimeDom(body, hashOf(m.name || m.id) % 100000, slimeOn);
   if (!src && !m.node) return null;
   const h = slot.h * H;
   const w = h * (m.node ? stage.figAspect ?? 1 : aspect);
@@ -524,7 +568,7 @@ function AcCrowdFigure({
       >
         {/* client 2026-12-13 (ミニキャラ自体も動いて): the planet's own idle (stage.idle) in place of the old little life; held
             by the finger: still */}
-        <div className="ac-enter absolute inset-0"><div ref={body} className={`absolute inset-0 ${dragging ? '' : stage.idle ? `ac-idle-${stage.idle}` : `ac-life-${life}`}`} data-idle={stage.idle} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, animationDuration: stage.idle ? `${IDLE_SECONDS[stage.idle] * (1 + slot.tier * 0.12 + ((slot.cx * 7) % 1) * 0.2)}s` : undefined, transformOrigin: '50% 90%' }}>
+        <div className="ac-enter absolute inset-0"><div ref={body} className={`absolute inset-0 ${dragging || slimeOn ? '' : stage.idle ? `ac-idle-${stage.idle}` : `ac-life-${life}`}`} data-idle={slimeOn ? 'slime' : stage.idle} data-hood={hood ? '1' : undefined} data-cast={m.cast ? '1' : undefined} style={{ animationDelay: `${-((slot.cx * 13 + slot.tier * 3) % 9)}s`, animationDuration: stage.idle ? `${IDLE_SECONDS[stage.idle] * (1 + slot.tier * 0.12 + ((slot.cx * 7) % 1) * 0.2)}s` : undefined, transformOrigin: '50% 90%' }}>
         {m.node ? (
           <div className="absolute inset-0" style={{ filter: acCrowdFilter(stage, slot.tier) }}>{m.node}</div>
         ) : m.draw && src ? (
@@ -565,6 +609,7 @@ function AcCrowdFigure({
         className="absolute"
         style={hitBox(left, top, w, h, H, dragging ? 95 : slot.z, W)}
         {...touch}
+        onPointerDownCapture={() => slime.current?.poke(0, 0.6)}
         data-testid="ac-tap"
       />
       {/* client 2026-12-13 (名前タグがキャラと一緒に動く): hung under the feet of the figure as drawn now (its idle, float and drag) */}
