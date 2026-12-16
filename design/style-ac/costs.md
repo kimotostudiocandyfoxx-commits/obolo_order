@@ -2065,5 +2065,4 @@
 | 2026-12-16T07:39 | tripjup/ground-a | 約8.9円 |
 | 2026-12-16T07:39 | tripjup/shroom-a | 約8.9円 |
 | 2026-12-16T07:39 | tripjup/shroom-b | 約8.9円 |
-| 2026-12-16T08:57 | tripjup/leaves-b | 約6.4円 |
-| 2026-12-16T08:57 | tripjup/leaves-a | 約6.4円 |
+| 2026-12-16T08:57 | tripsat/my-record | 約8.8円 |
