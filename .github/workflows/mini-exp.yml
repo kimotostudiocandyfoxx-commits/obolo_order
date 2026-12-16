@@ -36,6 +36,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
+          sparse-checkout: |
+            design/style-ac/mini3d
+            apps/web/public/ac/sample
+            scripts/mini-exp
+            scripts/model3d
+          sparse-checkout-cone-mode: false
       - uses: google-github-actions/auth@v2
         with:
           workload_identity_provider: ${{ env.WIF_PROVIDER }}
