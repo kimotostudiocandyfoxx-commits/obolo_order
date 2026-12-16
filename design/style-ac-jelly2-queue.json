@@ -1,0 +1,112 @@
+{
+ "note": "2026-12-16 mercury jelly v2: jelly only (earlier dome design) + vehicle-free seated riders from the existing generated minis; cut and moved in code",
+ "dir": "../../../design/style-ac/jelly2/art",
+ "always": "",
+ "png": false,
+ "maxYen": 60,
+ "expectYen": 6,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "jelly2/jelly-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, a little from above: ONE cute translucent jellyfish with NO rider, NO person, NOTHING on top. Same lovable design as the reference's jellyfish: a soft round pastel dome bell, pearly translucent with painted rainbow-opal inner colours (peach, pink, aqua, lilac, a little pale gold), softly ruffled rim, tiny sparkles painted inside. The top of the bell is gently rounded with a soft shallow dip in the middle, wide enough for a small seated child to sit on it. Under the bell hang 8 soft, wavy, rounded tentacles of different lengths, translucent pastel, each hanging mostly STRAIGHT DOWN with only a gentle wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the bell's rim. The bell fills the upper 40 percent of the picture, the tentacles the lower 60 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, simplified bold shapes, minimal line art, warm key light from the upper left, cool lilac shadows. Clean edges, NO glow, NO halo, no sparkles outside the body, nothing behind it, transparent background, no text.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly2/jelly-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, a little from above: ONE cute translucent jellyfish with NO rider, NO person, NOTHING on top. Same lovable design as the reference's jellyfish: a soft round pastel dome bell, pearly translucent with painted rainbow-opal inner colours (peach, pink, aqua, lilac, a little pale gold), softly ruffled rim, tiny sparkles painted inside. The top of the bell is gently rounded with a soft shallow dip in the middle, wide enough for a small seated child to sit on it. Under the bell hang 8 soft, wavy, rounded tentacles of different lengths, translucent pastel, each hanging mostly STRAIGHT DOWN with only a gentle wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the bell's rim. The bell fills the upper 40 percent of the picture, the tentacles the lower 60 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, simplified bold shapes, minimal line art, warm key light from the upper left, cool lilac shadows. Clean edges, NO glow, NO halo, no sparkles outside the body, nothing behind it, transparent background, no text. Variation B: slightly rounder and more translucent, lilac and aqua leaning.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly2/rider-p2",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture) redrawn alone WITHOUT the jellyfish: sitting pose seen straight from the front, knees bent and both lower legs dangling down in front, hands resting naturally on the knees or in the lap, holding their prop if they have one. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them. Keep the same face, hair, clothes, colours and the same painted chibi style. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly2/rider-p3",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture) redrawn alone WITHOUT the jellyfish: sitting pose seen straight from the front, knees bent and both lower legs dangling down in front, hands resting naturally on the knees or in the lap, holding their prop if they have one. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them. Keep the same face, hair, clothes, colours and the same painted chibi style. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p3.webp"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly2/rider-p4",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture) redrawn alone WITHOUT the jellyfish: sitting pose seen straight from the front, knees bent and both lower legs dangling down in front, hands resting naturally on the knees or in the lap, holding their prop if they have one. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them. Keep the same face, hair, clothes, colours and the same painted chibi style. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly2/rider-p6",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture) redrawn alone WITHOUT the jellyfish: sitting pose seen straight from the front, knees bent and both lower legs dangling down in front, hands resting naturally on the knees or in the lap, holding their prop if they have one. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them. Keep the same face, hair, clothes, colours and the same painted chibi style. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p6.webp"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  }
+ ]
+}
