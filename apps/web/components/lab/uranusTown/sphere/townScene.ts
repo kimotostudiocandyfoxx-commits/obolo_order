@@ -89,12 +89,15 @@ function fountainGeo() {
   ]);
 }
 function planterGeo() {
-  return merged([
-    part(new THREE.CylinderGeometry(0.5, 0.38, 0.55, 12), '#c9774f', 0, 0.275, 0),
-    part(new THREE.SphereGeometry(0.46, 10, 8), '#6fa85a', 0, 0.72, 0),
-    part(new THREE.SphereGeometry(0.2, 8, 6), '#f08aa0', 0.22, 1.0, 0.1),
-    part(new THREE.SphereGeometry(0.18, 8, 6), '#f4cf5c', -0.2, 0.98, -0.12),
-  ]);
+  // a wooden basket of blossoms
+  const parts: THREE.BufferGeometry[] = [part(new THREE.CylinderGeometry(0.55, 0.42, 0.55, 10), '#c9955f', 0, 0.275, 0), part(new THREE.SphereGeometry(0.5, 8, 5), '#7fb26a', 0, 0.62, 0)];
+  const cs = ['#f6a8c0', '#fff4f0', '#d9c6f2', '#ffd9a0', '#9fd8c8'];
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4;
+    const r = 0.18 + (i % 3) * 0.13;
+    parts.push(part(new THREE.SphereGeometry(0.14, 5, 4), cs[i % 5], Math.sin(a) * r, 0.82 + (i % 2) * 0.12, Math.cos(a) * r));
+  }
+  return merged(parts);
 }
 /** a bunting span across the street (along +z, 9.4 long), sagging, with little coloured flags */
 function buntingGeo(): THREE.BufferGeometry {
