@@ -1,0 +1,191 @@
+{
+ "planet": "uranus",
+ "models": [
+  {
+   "name": "balloon-B",
+   "kind": "balloon",
+   "file": "balloon-B.glb",
+   "tris": 5000,
+   "bytes": 188600,
+   "tex": 1024,
+   "size": [
+    0.707,
+    1,
+    0.7
+   ],
+   "bounds": {
+    "min": [
+     -0.354,
+     0,
+     -0.35
+    ],
+    "max": [
+     0.354,
+     1,
+     0.35
+    ]
+   },
+   "instancing": {
+    "max": 12,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "shop-B",
+   "kind": "shop",
+   "file": "shop-B.glb",
+   "tris": 6990,
+   "bytes": 287936,
+   "tex": 1024,
+   "size": [
+    0.855,
+    1,
+    0.824
+   ],
+   "bounds": {
+    "min": [
+     -0.427,
+     0,
+     -0.412
+    ],
+    "max": [
+     0.427,
+     1,
+     0.412
+    ]
+   },
+   "instancing": {
+    "max": 16,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "balloon-C",
+   "kind": "balloon",
+   "file": "balloon-C.glb",
+   "tris": 5000,
+   "bytes": 353388,
+   "tex": 1024,
+   "size": [
+    0.707,
+    1,
+    0.7
+   ],
+   "bounds": {
+    "min": [
+     -0.354,
+     0,
+     -0.35
+    ],
+    "max": [
+     0.354,
+     1,
+     0.35
+    ]
+   },
+   "instancing": {
+    "max": 12,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "shop-C",
+   "kind": "shop",
+   "file": "shop-C.glb",
+   "tris": 6990,
+   "bytes": 509748,
+   "tex": 1024,
+   "size": [
+    0.855,
+    1,
+    0.824
+   ],
+   "bounds": {
+    "min": [
+     -0.427,
+     0,
+     -0.412
+    ],
+    "max": [
+     0.427,
+     1,
+     0.412
+    ]
+   },
+   "instancing": {
+    "max": 16,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "balloon-A",
+   "kind": "balloon",
+   "file": "balloon-A.glb",
+   "tris": 5065,
+   "bytes": 208660,
+   "tex": 1024,
+   "size": [
+    0.767,
+    1,
+    0.764
+   ],
+   "bounds": {
+    "min": [
+     -0.383,
+     0,
+     -0.382
+    ],
+    "max": [
+     0.383,
+     1,
+     0.382
+    ]
+   },
+   "instancing": {
+    "max": 12,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "shop-A",
+   "kind": "shop",
+   "file": "shop-A.glb",
+   "tris": 14550,
+   "bytes": 418072,
+   "tex": 1024,
+   "size": [
+    0.941,
+    1,
+    0.907
+   ],
+   "bounds": {
+    "min": [
+     -0.47,
+     0,
+     -0.453
+    ],
+    "max": [
+     0.47,
+     1,
+     0.453
+    ]
+   },
+   "instancing": {
+    "max": 16,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  }
+ ]
+}
