@@ -1024,8 +1024,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   type Form = { file: string; width: number; sink: number; face: number; faceW: number; arm: [number, number, number]; mode: 'seat' | 'float' | 'beside' };
   const FORMS: Partial<Record<Planet, Form>> = {
     none: { file: 'bati-base.glb', width: 0.62, sink: 0, face: 0.45, faceW: 0.36, arm: [-0.3, -0.25, 0.05], mode: 'beside' },
-    uranus: { file: 'bati-uranus.glb', width: 0.62, sink: 0, face: 0.42, faceW: 0.32, arm: [0.3, -0.3, 0.05], mode: 'float' },
-    mars: { file: 'bati-mars.glb', width: 1.05, sink: 0.3, face: 0.62, faceW: 0.36, arm: [0.5, -0.22, 0.1], mode: 'seat' },
+    uranus: { file: 'bati-uranus.glb', width: 0.62, sink: 0, face: 0.42, faceW: 0.32, arm: [-0.32, -0.3, 0.14], mode: 'float' },
+    mars: { file: 'bati-mars.glb', width: 1.05, sink: 0.44, face: 0.62, faceW: 0.36, arm: [0.5, -0.22, 0.1], mode: 'seat' },
   };
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
   let morph = { t: -1, ribbons: null as THREE.Group | null };
@@ -1075,11 +1075,11 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       if (f.mode === 'float') {
         // the balloon form floats above the member's raised hand, on a ribbon
         b.bones.farm_R.localToWorld(handW.set(-0.075, -0.115, 0)); b.root.worldToLocal(handW);
-        tmp.copy(handW).add(new THREE.Vector3(-0.12 + 0.03 * Math.sin(t * 1.3), 0.5 + 0.02 * Math.sin(t * 0.9), 0));
+        tmp.copy(handW).add(new THREE.Vector3(-0.12 + 0.03 * Math.sin(t * 1.3), H + 0.12 + 0.02 * Math.sin(t * 0.9), 0));
         if (first) g.position.copy(tmp);
         vel.addScaledVector(tmp.clone().sub(g.position).multiplyScalar(26).sub(vel.clone().multiplyScalar(5)), Math.min(dt, 0.05)); g.position.addScaledVector(vel, Math.min(dt, 0.05));
         g.rotation.z = 0.15 * Math.sin(t * 1.1);
-        const a = lineG.attributes.position as THREE.BufferAttribute; a.setXYZ(0, handW.x, handW.y, handW.z); a.setXYZ(1, g.position.x, g.position.y + bb.min.y + 0.02, g.position.z); a.needsUpdate = true;
+        const a = lineG.attributes.position as THREE.BufferAttribute; a.setXYZ(0, handW.x, handW.y, handW.z); a.setXYZ(1, g.position.x, g.position.y + bb.min.y + H * 0.35, g.position.z); a.needsUpdate = true;
         first = false;
       }
       // the morph: the new form unrolls from a swirl of ink ribbons (0.7 s, no glow)
