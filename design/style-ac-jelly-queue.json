@@ -1,0 +1,106 @@
+{
+ "note": "2026-12-16 水星のクラゲ（共通の5デザイン、動きはコード）。乗れるお椀型の傘＋まっすぐ垂れる触手（コードで切って揺らす）",
+ "dir": "../../../design/style-ac/jelly/art",
+ "always": "",
+ "maxYen": 100,
+ "expectYen": 14,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "jelly/moon",
+   "refs": [
+    "design/style-ac/rig/minis2/art/minis2/mercury-boat.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "Front view seen slightly from above, centred: ONE translucent jellyfish whose bell is an open, rideable bowl with its rim at the top (like the reference's jellyfish boat, empty, no rider), its translucent body lit from inside with painted soft inner light. Below the bell hang 6 wide soft ribbon tentacles that ripple like silk, hanging STRAIGHT DOWN, parallel, evenly spaced with clear gaps between them, NOT crossing, NOT overlapping each other, attached under the bell's bottom. The bell fills the upper third of the picture; the tentacles fill the lower two thirds and end well above the bottom edge. The bowl is pearly cream-gold with small crescent-moon motifs painted around its body and a thin gold rim. Palette of a moonlit night sea: pearl cream, pale gold, soft aqua. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, gentle painted translucency, warm golden key light from the upper left, cool blue-violet shadows. Clean edges, NO glow or halo around it, nothing behind it. Transparent background, nothing else in the picture, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly/star",
+   "refs": [
+    "design/style-ac/rig/minis2/art/minis2/mercury-boat.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "Front view seen slightly from above, centred: ONE translucent jellyfish whose bell is an open, rideable bowl with its rim at the top (like the reference's jellyfish boat, empty, no rider), its translucent body lit from inside with painted soft inner light. Below the bell hang 7 thin thread-like tentacles strung with tiny round light beads, hanging STRAIGHT DOWN, parallel, evenly spaced with clear gaps between them, NOT crossing, NOT overlapping each other, attached under the bell's bottom. The bell fills the upper third of the picture; the tentacles fill the lower two thirds and end well above the bottom edge. The bowl is clear aqua-teal with constellation dots and tiny four-point stars painted inside it, like a starry glass. Palette of a moonlit night sea: aqua teal, silver, pale cream. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, gentle painted translucency, warm golden key light from the upper left, cool blue-violet shadows. Clean edges, NO glow or halo around it, nothing behind it. Transparent background, nothing else in the picture, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly/aurora",
+   "refs": [
+    "design/style-ac/rig/minis2/art/minis2/mercury-boat.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "Front view seen slightly from above, centred: ONE translucent jellyfish whose bell is an open, rideable bowl with its rim at the top (like the reference's jellyfish boat, empty, no rider), its translucent body lit from inside with painted soft inner light. Below the bell hang 5 frilly lace-edged tentacles that curl gently at their ends, hanging STRAIGHT DOWN, parallel, evenly spaced with clear gaps between them, NOT crossing, NOT overlapping each other, attached under the bell's bottom. The bell fills the upper third of the picture; the tentacles fill the lower two thirds and end well above the bottom edge. The bowl shows flowing aurora bands of violet and green painted through its translucent body. Palette of a moonlit night sea: violet, mint green, pale lilac. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, gentle painted translucency, warm golden key light from the upper left, cool blue-violet shadows. Clean edges, NO glow or halo around it, nothing behind it. Transparent background, nothing else in the picture, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly/lotus",
+   "refs": [
+    "design/style-ac/rig/minis2/art/minis2/mercury-boat.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "Front view seen slightly from above, centred: ONE translucent jellyfish whose bell is an open, rideable bowl with its rim at the top (like the reference's jellyfish boat, empty, no rider), its translucent body lit from inside with painted soft inner light. Below the bell hang 6 petal-shaped ribbon tentacles that taper to points, hanging STRAIGHT DOWN, parallel, evenly spaced with clear gaps between them, NOT crossing, NOT overlapping each other, attached under the bell's bottom. The bell fills the upper third of the picture; the tentacles fill the lower two thirds and end well above the bottom edge. The bowl's rim is scalloped like an opening lotus flower, pale rose-cream petals with gold veins. Palette of a moonlit night sea: pale rose, cream, soft gold. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, gentle painted translucency, warm golden key light from the upper left, cool blue-violet shadows. Clean edges, NO glow or halo around it, nothing behind it. Transparent background, nothing else in the picture, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly/crown",
+   "refs": [
+    "design/style-ac/rig/minis2/art/minis2/mercury-boat.jpg",
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "Front view seen slightly from above, centred: ONE translucent jellyfish whose bell is an open, rideable bowl with its rim at the top (like the reference's jellyfish boat, empty, no rider), its translucent body lit from inside with painted soft inner light. Below the bell hang 5 long tentacles with gentle spiral curls, hanging STRAIGHT DOWN, parallel, evenly spaced with clear gaps between them, NOT crossing, NOT overlapping each other, attached under the bell's bottom. The bell fills the upper third of the picture; the tentacles fill the lower two thirds and end well above the bottom edge. The bowl is misty silver-blue with fine gold filigree arches painted around it like a crown. Palette of a moonlit night sea: silver blue, deep blue, gold. Paint in the painterly animated feature-film touch of the references: visible brush strokes, simplified bold shapes, minimal line art, gentle painted translucency, warm golden key light from the upper left, cool blue-violet shadows. Clean edges, NO glow or halo around it, nothing behind it. Transparent background, nothing else in the picture, no text.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
