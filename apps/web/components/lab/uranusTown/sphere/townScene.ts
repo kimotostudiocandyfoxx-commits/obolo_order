@@ -119,7 +119,15 @@ function buntingGeo(): THREE.BufferGeometry {
     g.setAttribute('position', new THREE.Float32BufferAttribute([0, yAt(za), za, 0, yAt(zb), zb, 0, yAt(zb) + 0.04, zb, 0, yAt(za), za, 0, yAt(zb) + 0.04, zb, 0, yAt(za) + 0.04, za], 3));
     parts.push(part(g, '#8a6a4a'));
   }
-  const m = mergeGeometries(parts.map((g) => g.toNonIndexed()))!;
+  // little warm lights along the string (painted dabs)
+  for (let i = 0; i < 9; i++) {
+    const z = -L + ((i + 0.5) / 9) * 2 * L;
+    const bulb = new THREE.SphereGeometry(0.075, 4, 3).toNonIndexed();
+    bulb.deleteAttribute('normal');
+    bulb.deleteAttribute('uv');
+    parts.push(part(bulb, '#fff0b0', 0, yAt(z) - 0.02, z));
+  }
+  const m = mergeGeometries(parts.map((g) => (g.index ? g.toNonIndexed() : g)))!;
   m.computeVertexNormals();
   return m;
 }
@@ -141,10 +149,13 @@ function standGeo(): THREE.BufferGeometry {
   dome.translate(0, 2.15, -0.3);
   const dn = dome.toNonIndexed();
   const dc = new Float32Array(dn.attributes.position.count * 3);
-  for (let i = 0; i < dn.attributes.position.count; i++) {
-    const ang = Math.atan2(dn.attributes.position.getX(i), dn.attributes.position.getZ(i) + 0.3);
+  for (let i = 0; i < dn.attributes.position.count; i += 3) {
+    // one colour per triangle (by the angle of its middle), so the stripes are crisp
+    const mx = (dn.attributes.position.getX(i) + dn.attributes.position.getX(i + 1) + dn.attributes.position.getX(i + 2)) / 3;
+    const mz = (dn.attributes.position.getZ(i) + dn.attributes.position.getZ(i + 1) + dn.attributes.position.getZ(i + 2)) / 3 + 0.3;
+    const ang = Math.atan2(mx, mz);
     const c = new THREE.Color(Math.floor(((ang + Math.PI) / (Math.PI * 2)) * 12) % 2 ? '#f08aa4' : '#fff4e4');
-    dc.set([c.r, c.g, c.b], i * 3);
+    for (let k = 0; k < 3; k++) dc.set([c.r, c.g, c.b], (i + k) * 3);
   }
   dn.setAttribute('color', new THREE.BufferAttribute(dc, 3));
   dn.deleteAttribute('uv');
@@ -374,7 +385,7 @@ export class TownScene {
     BEND.center.value.set(0, 0, 0);
     this.scene.background = new THREE.Color(HAZE);
     this.scene.fog = new THREE.Fog(HAZE, 30, 74);
-    const sun = new THREE.DirectionalLight('#ffe2b4', Math.PI * 0.78);
+    const sun = new THREE.DirectionalLight('#fff0d8', Math.PI * 0.78);
     sun.position.set(-0.45, 0.85, 0.35);
     this.scene.add(sun, new THREE.AmbientLight('#f3e1d6', Math.PI * 0.3));
     this.ropes = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#3b2140' }));
@@ -783,7 +794,7 @@ export class TownScene {
       const lift = mine ? TERRACE[TERRACE.length - 1][1] : 0;
       const ok =
         s.shape === 'box'
-          ? this.facades[s.variant].add(o.x, 0, o.z, ry, 1, 1, 1, (((s.tint * 9.7) % 1) - 0.5) * 0.1, 1.0 + (s.tint % 0.31) * 0.4, 1.12 + (s.tint % 0.17) * 0.25, inkW)
+          ? this.facades[s.variant].add(o.x, 0, o.z, ry, 1, 1, 1, (((s.tint * 9.7) % 1) - 0.5) * 0.12, 1.25 + (s.tint % 0.31) * 0.6, 1.1 + (s.tint % 0.17) * 0.2, inkW)
           : this.houses[s.variant].add(o.x, lift, o.z, ry, s.h, s.h, s.h, hueT, mine ? 1.04 : 0.95 + (s.tint % 0.37) * 0.3, mine ? 1.02 : 0.95 + (s.tint % 0.23) * 0.3, inkW);
       if (ok) {
         this.seen.push({ s, x: o.x, z: o.z, ry, sc: s.h });
@@ -809,7 +820,7 @@ export class TownScene {
         continue;
       }
       if (p.kind === 'stand') {
-        this.stands.add(l.x, 0, l.z, this.heading(p.d, p.fwd, l.x, l.z), 0.75, 0.75, 0.75, (p.tint - 0.5) * 0.3, 1.05, 1.1, near);
+        this.stands.add(l.x, 0, l.z, this.heading(p.d, p.fwd, l.x, l.z), 0.75, 0.75, 0.75, (p.tint - 0.5) * 0.12, 1.05, 1.12, near);
         continue;
       }
       if (p.kind === 'lamp') this.lamps.add(l.x, 0, l.z, p.tint * 6.28, 3.2, 3.2, 3.2, 0, 1, 1, near);
@@ -838,7 +849,7 @@ export class TownScene {
         const tw = Math.max(0, Math.sin(t * q.sp * 2 + q.ph));
         d.position.set(q.x + Math.sin(t * 0.3 + q.ph) * 0.6, q.y + Math.sin(t * 0.5 * q.sp + q.ph) * 0.3, q.z);
         d.rotation.set(0, 0, q.ph + t * 0.2);
-        d.scale.setScalar(0.12 + tw * 0.34);
+        d.scale.setScalar(0.2 + tw * 0.62);
         d.updateMatrix();
         this.sparkles.setMatrixAt(i, d.matrix);
       }

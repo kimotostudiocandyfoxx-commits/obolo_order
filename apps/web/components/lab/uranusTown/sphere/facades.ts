@@ -66,6 +66,11 @@ function build(spec: FacadeSpec, k: number): THREE.BufferGeometry {
       if (i % 2) sphere(m, gx, sy + 0.05 + gh + 0.07, f + 0.12, 0.08, col('#fff4e4'), 1, 1, 0.4, 4);
     }
   }
+  // a painted sheen across the glass (two pale diagonal bands)
+  for (const [o, w2] of [[0.12, 0.16], [0.42, 0.07]] as [number, number][]) {
+    const a = wx0 + winW * o;
+    quad(m, [a, wy0 + 0.1, f + 0.13], [a + w2, wy0 + 0.1, f + 0.13], [a + w2 + 0.55, wy1 - 0.45, f + 0.13], [a + 0.55, wy1 - 0.45, f + 0.13], col('#fff6dc'));
+  }
   // glass mullion (a thin cream cross)
   quad(m, [(wx0 + wx1) / 2 - 0.02, wy0, f + 0.125], [(wx0 + wx1) / 2 + 0.02, wy0, f + 0.125], [(wx0 + wx1) / 2 + 0.02, wy1 - 0.5, f + 0.125], [(wx0 + wx1) / 2 - 0.02, wy1 - 0.5, f + 0.125], cream);
   // the door
@@ -139,6 +144,17 @@ function build(spec: FacadeSpec, k: number): THREE.BufferGeometry {
     if (spec.balcony && st === 0) {
       quad(m, [xl + 0.3, 3.55, f + 0.9], [xr - 0.3, 3.55, f + 0.9], [xr - 0.3, 3.55, f + 0.1], [xl + 0.3, 3.55, f + 0.1], col('#d8c3a0'));
       quad(m, [xl + 0.3, 3.55, f + 0.9], [xr - 0.3, 3.55, f + 0.9], [xr - 0.3, 4.05, f + 0.9], [xl + 0.3, 4.05, f + 0.9], col('#ffd9c0'));
+    }
+  }
+  // --- the side walls (seen at the ends of a row): a pair of arched windows per storey
+  for (const sx of [xl, xr]) {
+    for (let st = 0; st < spec.stories; st++) {
+      for (const zc of [-0.7, 0.7]) {
+        const y0 = 0.9 + st * 1.9 + (st === 0 ? 0.3 : 0);
+        const o = sx < 0 ? -0.04 : 0.04;
+        quad(m, [sx + o, y0, zc - 0.32], [sx + o, y0, zc + 0.32], [sx + o, y0 + 1.15, zc + 0.32], [sx + o, y0 + 1.15, zc - 0.32], cream);
+        quad(m, [sx + o * 1.6, y0 + 0.07, zc - 0.25], [sx + o * 1.6, y0 + 0.07, zc + 0.25], [sx + o * 1.6, y0 + 1.08, zc + 0.25], [sx + o * 1.6, y0 + 1.08, zc - 0.25], (st + k) % 2 ? gold : col('#cfe6f6'));
+      }
     }
   }
   // --- the roof
