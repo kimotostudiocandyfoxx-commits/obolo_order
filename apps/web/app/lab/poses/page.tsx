@@ -100,10 +100,10 @@ function Lab({ q }: { q: URLSearchParams }) {
         if (canvas.width !== Math.round(w * dpr)) canvas.width = Math.round(w * dpr);
         if (canvas.height !== Math.round(h * dpr)) canvas.height = Math.round(h * dpr);
         const tt = t();
-        const fh = Math.min(h * 0.72, w * 1.2);
+        const fh = Math.min(h * 0.52, w * 1.15);
         if (!run) {
           fig.x = w / 2;
-          fig.y = h * 0.9;
+          fig.y = h * 0.72; // above the picker
           fig.height = fh;
           const list = said.length ? said : auto ? ids : [];
           if (list.length && tt > 0.6) cmd.current(list[next++ % list.length]);

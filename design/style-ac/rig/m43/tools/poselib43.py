@@ -286,13 +286,21 @@ def ears():
                     px = pt['x']
                 T = np.array([[1, 0, px], [0, 1, pt['y']], [0, 0, 1]], np.float64)
                 MM = (np.vstack([M, [0, 0, 1]]) @ T)[:2]
-                warped = cv2.warpAffine(im, MM, (v['w'], v['h']), flags=cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0))
+                # ears reach above (and beside) a pose's picture: warp into a roomier canvas, then place the part with
+                # its own offset (negative x / y are fine for a rig part) — they were cut flat at the picture's top
+                OX, OY = 260, 320
+                MM = MM.copy()
+                MM[0, 2] += OX
+                MM[1, 2] += OY
+                warped = cv2.warpAffine(im, MM, (v['w'] + 2 * OX, v['h'] + OY), flags=cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0))
                 b = bbox(warped[..., 3], 10)
                 if not b:
                     continue
+                crop = warped[b[1]:b[3], b[0]:b[2]]
+                b = (b[0] - OX, b[1] - OY, b[2] - OX, b[3] - OY)
                 pid_ = pt['id'] if not mirror else {'ear_r': 'ear_l', 'ear_l': 'ear_r'}.get(pt['id'], pt['id'])
                 src_ = f'poses/ears/{e}-{vid.replace("@", "_")}-{pid_}.webp'
-                save(warped[b[1]:b[3], b[0]:b[2]], RIG / src_, 88)
+                save(crop, RIG / src_, 88)
                 bn = pt['bones'] if not mirror else [{'ear_r': 'ear_l', 'ear_l': 'ear_r'}.get(x, x) for x in pt['bones']]
                 parts.append(dict(id=pid_, src=src_, x=b[0], y=b[1], w=b[2] - b[0], h=b[3] - b[1], z=pt['z'], bones=bn, grid=pt.get('grid', [2, 2])))
             out[e][vid] = dict(bones=bones, parts=parts)
@@ -423,7 +431,8 @@ def compose(vid, member=None, ear=None, hue=None):
     parts = list(v['parts'])
     if ear:
         parts += json.load(open(OUT / 'ears' / f'{ear}.json')).get(vid, {}).get('parts', [])
-    can = np.zeros((v['h'], v['w'], 4), np.float32)
+    OX, OY = 260, 320
+    can = np.zeros((v['h'] + OY, v['w'] + 2 * OX, 4), np.float32)
     for p in sorted(parts, key=lambda p: p['z']):
         src = RIG / p['src']
         if p['id'] == 'face' and member:
@@ -431,15 +440,16 @@ def compose(vid, member=None, ear=None, hue=None):
         im = rgba(src).astype(np.float32)
         if p['id'] != 'face':
             im = recolour(im.astype(np.uint8), hue).astype(np.float32)
-        x, y = p['x'], p['y']
+        x, y = p['x'] + OX, p['y'] + OY
         h, w = im.shape[:2]
-        x0, y0, x1, y1 = max(0, x), max(0, y), min(v['w'], x + w), min(v['h'], y + h)
+        x0, y0, x1, y1 = max(0, x), max(0, y), min(can.shape[1], x + w), min(can.shape[0], y + h)
         sub = im[y0 - y:y1 - y, x0 - x:x1 - x]
         a = sub[..., 3:] / 255
         reg = can[y0:y1, x0:x1]
         reg[..., :3] = reg[..., :3] * (1 - a) + sub[..., :3] * a
         reg[..., 3:] = np.maximum(reg[..., 3:], sub[..., 3:])
-    return can.astype(np.uint8)
+    bb = bbox(can[..., 3])
+    return can[bb[1]:bb[3], bb[0]:bb[2]].astype(np.uint8)
 
 
 def sheet(out, vids, members=('p1', 'p2', 'p3'), ears_=('fox', 'cat', 'bear'), hues=(None, 0.5, 0.62), cell=360):
