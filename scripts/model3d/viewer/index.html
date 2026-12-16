@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#cfd8ea;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Standalone model viewer used by shots.mjs. ?glb=URL &dist=close|game &yaw=deg &style=raw|toon|wire &bg=hex
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const q = new URLSearchParams(location.search);
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(Number(q.get('dpr') || 1)); r.setSize(W, H); document.body.appendChild(r.domElement);
+r.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('bg') || '#dbe4f3');
+const cam = new THREE.PerspectiveCamera(40, W / H, 0.05, 500);
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+const style = q.get('style') || 'raw';
+loader.load(q.get('glb'), (g) => {
+  const obj = g.scene; const box = new THREE.Box3().setFromObject(obj);
+  const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+  obj.position.sub(c); const wrap = new THREE.Group(); wrap.add(obj); scene.add(wrap);
+  wrap.rotation.y = THREE.MathUtils.degToRad(Number(q.get('yaw') || 0));
+  let tris = 0;
+  obj.traverse((m) => { if (!m.isMesh) return; const idx = m.geometry.index; tris += (idx ? idx.count : m.geometry.attributes.position.count) / 3;
+    const old = m.material;
+    if (style === 'wire') m.material = new THREE.MeshBasicMaterial({ color: 0x222222, wireframe: true });
+    else if (style === 'flat') m.material = new THREE.MeshBasicMaterial({ color: 0xd8d0c0 });
+    else { m.material = new THREE.MeshBasicMaterial({ map: old.map || null, color: old.map ? 0xffffff : old.color, vertexColors: !!m.geometry.attributes.color, side: THREE.DoubleSide, alphaTest: old.alphaTest || 0, transparent: false }); if (m.material.map) m.material.map.colorSpace = THREE.SRGBColorSpace; }
+  });
+  const R = Math.max(size.x, size.y, size.z) * 0.5;
+  const d = q.get('dist') === 'game' ? R * 7.5 : R * 2.6; // game = small on screen, close = fills it
+  const fov = cam.fov * Math.PI / 180;
+  const fit = (Math.max(size.y, size.x / cam.aspect) * 0.62) / Math.tan(fov / 2);
+  const dist = q.get('dist') === 'game' ? fit * 3.2 : fit * 1.05;
+  cam.position.set(0, size.y * 0.05, dist); cam.lookAt(0, 0, 0);
+  r.render(scene, cam);
+  document.title = JSON.stringify({ tris: Math.round(tris), size: [size.x, size.y, size.z].map((n) => +n.toFixed(3)) });
+  window.__ready = true;
+}, undefined, (e) => { document.title = 'ERR ' + e; window.__ready = true; });
+</script>
