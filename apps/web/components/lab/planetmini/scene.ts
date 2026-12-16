@@ -12,7 +12,7 @@ import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
 
-export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'none';
+export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venus' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
 export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number };
@@ -407,6 +407,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     B.bones.chest.children.filter((c) => c.userData.prop).forEach((c) => B!.bones.chest.remove(c));
     B.headSock.children.filter((c) => c.userData.prop).forEach((c) => B!.headSock.remove(c));
     B.fig.children.filter((c) => c.userData.prop).forEach((c) => B!.fig.remove(c));
+    B.root.children.filter((c) => c.userData.prop).forEach((c) => B!.root.remove(c));
     B.propTick = null;
   }
 
@@ -587,6 +588,60 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
 
+
+  function mercuryProp() {
+    const g = vehicle();
+    // jellyfish: an opaque painted bell (no dither), a lattice rim with blue gems, ribbon tentacles waved in code
+    const prof: THREE.Vector2[] = [];
+    for (let i = 0; i <= 16; i++) { const a = (i / 16) * Math.PI / 2; prof.push(new THREE.Vector2(Math.sin(a) * 0.4, Math.cos(a) * 0.26 - 0.02)); }
+    prof.push(new THREE.Vector2(0.38, -0.05), new THREE.Vector2(0.3, -0.04));
+    const bell = new THREE.Mesh(new THREE.LatheGeometry(prof.reverse(), 40), paintMat(brushTex('#e7a4a0', '#f7d2cc', '#c46c6c', 256, 31), 0xffffff, { side: THREE.DoubleSide }));
+    const ink = new THREE.Mesh(bell.geometry, inkMat(0.004));
+    const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.405, 0.39, 0.05, 48, 1, true), paintMat(latticeTex('#c9605c', '#f6e6cc'), 0xffffff, { side: THREE.DoubleSide }));
+    (rim.material as THREE.MeshLambertMaterial).map!.repeat.set(9, 1); rim.position.y = -0.02; rim.scale.y = 1.4;
+    const gems = new THREE.Group();
+    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); m.position.set(Math.sin(a) * 0.33, 0.13, Math.cos(a) * 0.33); gems.add(m); }
+    g.add(bell, ink, rim, bake(gems));
+    // tentacles: 8 ribbons (one merged strip geometry, waved per vertex each frame)
+    const N = 8, SEG = 14, L = 0.6;
+    const parts: THREE.BufferGeometry[] = [];
+    for (let k = 0; k < N; k++) { const pg = new THREE.PlaneGeometry(0.07, L * (0.75 + 0.5 * ((k * 37) % 7) / 7), 1, SEG); pg.translate(0, -L / 2, 0); const a = (k / N) * Math.PI * 2; pg.rotateY(a); pg.translate(Math.sin(a) * 0.26, -0.04, Math.cos(a) * 0.26); parts.push(pg); }
+    const tg = mergeGeometries(parts)!;
+    const base = (tg.attributes.position as THREE.BufferAttribute).array.slice();
+    const tent = new THREE.Mesh(tg, new THREE.MeshLambertMaterial({ color: 0xeab0ac, side: THREE.DoubleSide }));
+    g.add(tent);
+    g.position.y = -0.2;
+    B!.propTick = (t) => {
+      const pa = tg.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pa.count; i++) {
+        const x = base[i * 3], y = base[i * 3 + 1], z = base[i * 3 + 2], d = -y - 0.04;
+        const ph = Math.atan2(x, z) * 2, w = 0.09 * d * Math.sin(t * 3 - d * 11 + ph), w2 = 0.06 * d * Math.cos(t * 2.3 - d * 8 + ph);
+        pa.setXYZ(i, x * (1 + 0.1 * d) + w, y + 0.03 * d * Math.sin(t * 3 + ph), z * (1 + 0.1 * d) + w2);
+      }
+      pa.needsUpdate = true;
+      bell.scale.set(1 + 0.04 * Math.sin(t * 3), 1 - 0.05 * Math.sin(t * 3), 1 + 0.04 * Math.sin(t * 3)); ink.scale.copy(bell.scale);
+    };
+  }
+
+  function venusProp() {
+    const g = new THREE.Group(); g.userData.prop = 1; B!.root.add(g);
+    // a fluffy cloud surfboard: merged painted puffs + a lattice trim strip + a blue gem at the nose; it carries the rider
+    const puffs: THREE.BufferGeometry[] = [];
+    const pts = [[0, 0, 0, 0.13], [0.16, 0.0, 0.02, 0.11], [-0.16, 0.0, -0.02, 0.11], [0.3, -0.01, 0, 0.08], [-0.29, -0.01, 0, 0.09], [0.07, 0.03, -0.06, 0.1], [-0.08, 0.03, 0.06, 0.1], [0.4, -0.02, 0, 0.05]];
+    for (const [x, y, z, r] of pts) { const sg = new THREE.SphereGeometry(r, 16, 12); sg.scale(1, 0.55, 1.1); sg.translate(x, y, z); puffs.push(sg.toNonIndexed()); }
+    const cg = mergeGeometries(puffs)!; cg.computeVertexNormals();
+    const cloud = new THREE.Mesh(cg, paintMat(brushTex('#f4f1ea', '#ffffff', '#c9cfd8', 256, 41)));
+    const ink = new THREE.Mesh(cg, inkMat(0.004));
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.02, 0.05), paintMat(latticeTex()));
+    (strip.material as THREE.MeshLambertMaterial).map!.repeat.set(4, 1); strip.position.set(0, -0.035, 0.11);
+    const gem = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); gem.position.set(0.44, 0.0, 0);
+    void strip; g.add(cloud, ink, gem);
+    B!.propTick = (t) => {
+      const f = Math.sin(t * 1.7);
+      g.position.set(0, 0.25 + 0.04 * f, 0); g.rotation.set(0.04 * Math.sin(t * 1.1), 0.5, 0.08 * f);
+    };
+  }
+
   async function setPlanet(p: Planet) {
     if (!B) return;
     clearProp();
@@ -594,6 +649,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (p === 'uranus') await uranusProp();
     if (p === 'mars') marsProp();
     if (p === 'pluto') plutoProp();
+    if (p === 'mercury') mercuryProp();
+    if (p === 'venus') venusProp();
   }
 
   // ---------- clips (bone eulers from code; the planet clip = the planet's pose set) ----------
@@ -604,7 +661,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (const k of Object.keys(bn)) bn[k].rotation.set(0, 0, 0);
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
-    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
+    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'surf', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
     const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
@@ -652,6 +709,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
       case 'sitWave':
       case 'sitPoint':
+      case 'sitReins':
       case 'sit': {
         E(bn.thigh_L, -1.35, 0, 0.12); E(bn.thigh_R, -1.35, 0, -0.12);
         E(bn.foot_L, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2)), 0, 0); E(bn.foot_R, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2 + 2)), 0, 0);
@@ -661,12 +719,23 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         E(bn.head, 0.04 * Math.sin(t * 1.2), 0.15 * Math.sin(t * 0.6), 0.05);
         if (c === 'sitWave') { E(bn.uarm_R, 0.25, 0, -1.25); E(bn.farm_R, 0, 0, -1.0 + 0.45 * Math.sin(t * 7)); E(bn.uarm_L, -0.3, 0, -0.75); E(bn.farm_L, -0.3, 0, 0); E(bn.head, 0.02, 0.15, 0.14 + 0.04 * Math.sin(t * 3.5)); }
         if (c === 'sitPoint') { E(bn.uarm_L, -1.35, 0, -0.35); E(bn.farm_L, -0.1, 0, 0); E(bn.uarm_R, -0.2, 0, 0.6); E(bn.farm_R, -0.6, 0, 0); E(bn.head, -0.05, 0.25, -0.08); }
-        if (S.planet === 'mars' || S.planet === 'pluto') {
+        if (c === 'sitReins') { E(bn.thigh_L, -1.2, 0, 0.45); E(bn.thigh_R, -1.2, 0, -0.45); E(bn.uarm_L, -0.9, 0, -0.2); E(bn.farm_L, -0.5, 0, 0.2); E(bn.uarm_R, -0.9, 0, 0.2); E(bn.farm_R, -0.5, 0, -0.2); E(bn.head, -0.12, 0.1 * Math.sin(t * 0.7), 0.1); }
+        if (S.planet === 'mars' || S.planet === 'pluto' || S.planet === 'mercury') {
           // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
-          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : { y: 0.53, bob: 0.04, f: 2.2, tilt: 0.08 };
+          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : { y: 0.53, bob: 0.04, f: 2.2, tilt: 0.08 };
           B.fig.position.y = ride.y + ride.bob * Math.sin(t * ride.f); B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = 0.05 * Math.sin(t * ride.f * 0.7);
           bn.root.position.y = -0.1;
         }
+        break;
+      }
+      case 'surf': {
+        // standing sideways on the cloud board, knees bent, arms out for balance, the board carries the rider
+        const f = Math.sin(t * 1.7);
+        B.fig.position.y = 0.32 + 0.04 * f; B.fig.rotation.set(0.04 * Math.sin(t * 1.1), 0.5, 0.08 * f);
+        E(bn.thigh_L, -0.45, 0, 0.3); E(bn.thigh_R, 0.15, 0, -0.3); E(bn.foot_L, 0.5, 0, 0); E(bn.foot_R, 0.25, 0, 0);
+        bn.root.position.y = -0.03; E(bn.hips, 0, -0.2, 0); E(bn.chest, 0.15, -0.25, 0.05 * f);
+        E(bn.uarm_L, 0, 0.3, 0.55 + 0.15 * f); E(bn.uarm_R, 0, -0.3, -0.55 + 0.15 * f); E(bn.farm_L, 0, 0, 0.3); E(bn.farm_R, 0, 0, -0.3);
+        E(bn.hem, -0.25, 0, 0.1 * f); E(bn.head, -0.1, -0.35, 0.1);
         break;
       }
       case 'cheer': {
@@ -713,8 +782,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
     const d = S.dist ?? (S.planet === 'uranus' || flying ? 3.6 : 3.0);
-    const riding = S.clip === 'planet' && (S.planet === 'mars' || S.planet === 'pluto');
-    const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? 0.78 : 0.58;
+    const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus'].includes(S.planet);
+    const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw, pitch] = deg[v];
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);

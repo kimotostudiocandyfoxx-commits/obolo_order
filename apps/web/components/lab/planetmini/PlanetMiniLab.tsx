@@ -23,6 +23,8 @@ const PLANETS: { id: Planet; label: string }[] = [
   { id: 'uranus', label: '天王星（風船）' },
   { id: 'mars', label: '火星（UFO）' },
   { id: 'pluto', label: '冥王星（本）' },
+  { id: 'mercury', label: '水星（クラゲ）' },
+  { id: 'venus', label: '金星（雲のボード）' },
   { id: 'none', label: 'なし' },
 ];
 const VIEWS: { id: View; label: string }[] = [
