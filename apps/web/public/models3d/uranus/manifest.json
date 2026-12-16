@@ -186,6 +186,37 @@
     "sway": 0,
     "far": "none"
    }
+  },
+  {
+   "name": "lamp-A",
+   "kind": "lamp",
+   "file": "lamp-A.glb",
+   "tris": 13776,
+   "bytes": 664716,
+   "tex": 1024,
+   "size": [
+    0.262,
+    1,
+    0.282
+   ],
+   "bounds": {
+    "min": [
+     -0.131,
+     0,
+     -0.141
+    ],
+    "max": [
+     0.131,
+     1,
+     0.141
+    ]
+   },
+   "instancing": {
+    "max": 24,
+    "colorVariation": 0.1,
+    "sway": 0,
+    "far": "none"
+   }
   }
  ]
 }

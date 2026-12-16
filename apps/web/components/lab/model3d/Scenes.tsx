@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { addSmoothNormals, disposeProp, firstMesh, inkMaterial, instanceTint, paintMaterial, PROP_UNIFORMS, type Manifest, type PropEntry } from '@/lib/model3d/props';
+import { addSmoothNormals, cardMaterial, disposeProp, firstMesh, inkMaterial, instanceTint, paintMaterial, PROP_UNIFORMS, type Manifest, type PropEntry } from '@/lib/model3d/props';
 
 /**
  * Lab scenes (client 2026-12-16): the pipeline's models placed the way the real scenes place them, at the real phone
@@ -33,6 +33,7 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
   const sway = look.sway * (entry.instancing?.sway ?? 0);
   useEffect(() => {
     let alive = true;
+    if (!entry.file) return;
     loader.load(`/models3d/${planet}/${entry.file}`, (g) => {
       if (!alive) return disposeProp(g.scene);
       const m = firstMesh(g.scene);
@@ -76,19 +77,20 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planet, entry.file, look.paint, look.ink, sway, gl]);
-  const imp = look.far ? entry.impostor : undefined;
+  const cardsOnly = !entry.file;
+  const imp = look.far || cardsOnly ? entry.impostor : undefined;
   const cardGeo = useMemo(() => {
     const g = new THREE.PlaneGeometry(imp?.aspect ?? 1, 1);
-    g.translate(0, 0.5, 0);
+    g.translate(0, entry.impostor?.hang ? -0.5 : 0.5, 0);
     return g;
-  }, [imp?.aspect]);
+  }, [imp?.aspect, entry.impostor?.hang]);
   useEffect(() => {
     if (!imp) return;
     const tl = new THREE.TextureLoader();
     const mk = (f: string) => {
       const t = tl.load(`/models3d/${planet}/${f}`);
       t.colorSpace = THREE.SRGBColorSpace;
-      return new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide });
+      return cardMaterial(t, { sway: look.sway * (entry.instancing?.sway ?? 0), hang: imp.hang });
     };
     if (cardA.current) { cardA.current.material = mk(imp.cards[0]); cardA.current.frustumCulled = false; }
     if (cardB.current) { cardB.current.material = mk(imp.cards[1]); cardB.current.frustumCulled = false; }
@@ -99,19 +101,20 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
         m?.dispose();
       }
     };
-  }, [imp, planet]);
+  }, [imp, planet, look.sway]);
   const dummy2 = useMemo(() => new THREE.Object3D(), []);
   const dummy3 = useMemo(() => new THREE.Object3D(), []);
   useFrame((st) => {
     const im = mesh.current;
-    if (!im || !im.geometry?.attributes?.position || !placements.some((p) => p.ring)) return;
+    if (!im || !placements.some((p) => p.ring)) return;
+    if (!cardsOnly && !im.geometry?.attributes?.position) return;
     const cz = st.camera.position.z;
     let nNear = 0;
     let nFar = 0;
     placements.forEach((p) => {
       const z = p.ring ? cz + 8 - (((cz + 8 - p.z) % p.ring) + p.ring) % p.ring : p.z;
       const ry = p.ry + (p.ring ? Math.floor((cz - p.z) / p.ring) * 1.7 : 0);
-      const far = !!imp && !!p.ring && cz - z > imp.switchDistance;
+      const far = !!imp && (cardsOnly || (!!p.ring && cz - z > imp.switchDistance));
       dummy2.position.set(p.x, p.y, z);
       dummy2.rotation.set(0, ry, 0);
       dummy2.scale.setScalar(p.s * scale);
@@ -184,7 +187,7 @@ function Rig({ scene, freeze, onFps }: { scene: SceneId; freeze: number | null; 
 }
 
 export function ModelScene({ planet, manifest, scene, look, freeze, suffix, onFps }: { planet: string; manifest: Manifest; scene: SceneId; look: Look; freeze: number | null; suffix: string; onFps: (s: string) => void }) {
-  const by = (kind: string) => manifest.models.find((m) => m.kind === kind && (!suffix || m.name.endsWith(suffix))) ?? manifest.models.find((m) => m.kind === kind);
+  const by = (kind: string) => manifest.models.find((m) => m.kind === kind && (!suffix || m.name.endsWith(suffix))) ?? manifest.models.find((m) => m.kind === kind) ?? (kind === 'tree' ? manifest.models.find((m) => m.kind === 'tree0' && m.name.endsWith(suffix)) : undefined);
   const lay = useMemo(() => {
     const r = rnd(11);
     const out: Record<string, Placement[]> = {};
