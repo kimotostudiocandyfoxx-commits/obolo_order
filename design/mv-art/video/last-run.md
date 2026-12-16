@@ -1,5 +1,8 @@
-# MV video — 2026-12-12T02:34:02.748Z
+# MV video — 2026-12-16T02:40:08.051Z
 
-1 clips / about $0.29
+4 clips / about $7.27
 
-- ✅ ls-p1-s1-d24-calm2
+- ✅ t2-gate-1080 ($4.89)
+- ✅ t3-glasses-draft ($0.83)
+- ✅ t4-leave-draft ($0.52)
+- ✅ t5-souta-draft ($1.03)
