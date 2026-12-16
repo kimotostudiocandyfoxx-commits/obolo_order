@@ -1,0 +1,658 @@
+/**
+ * Planet mini 3D (design/spec/planet-mini-3d.md): ONE shared robe body (Tripo, 8k tris) skinned at load time with a
+ * 15-bone chibi skeleton, the member's own 3D chibi head on the neck socket, one of 5 code ears, and a planet prop
+ * (Jupiter butterfly wings + scroll, Uranus balloons) driven by code clips. Framework-free (three only) so the lab page
+ * and the capture harness share it. Painted look: unlit colour map, soft 2-tone shade, ink hull, no glow.
+ */
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { buildEar, earSpec, type EarKind } from '../member3d/ears';
+
+export type Planet = 'jupiter' | 'uranus' | 'none';
+export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
+export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number };
+export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
+
+const BASE = '/lab/planet-mini';
+export const MEMBERS: MemberDef[] = [
+  { id: 'p1', label: 'p1', head: `${BASE}/heads/p1.glb` },
+  { id: 'p2', label: 'p2', head: `${BASE}/heads/p2.glb` },
+  { id: 'p7', label: 'p7', head: `${BASE}/heads/p7.glb` },
+  { id: 'none', label: '-', head: '' },
+];
+
+// ---------- skeleton (figure is 1 high, feet at y=0, front +z, character's left = +x) ----------
+type BoneDef = { name: string; parent: string | null; j: [number, number, number]; tail?: [number, number, number]; sg?: number };
+const BONES: BoneDef[] = [
+  { name: 'root', parent: null, j: [0, 0, 0] },
+  { name: 'hips', parent: 'root', j: [0, 0.2, 0], tail: [0, 0.3, 0], sg: 0.11 },
+  { name: 'spine', parent: 'hips', j: [0, 0.3, 0], tail: [0, 0.42, 0], sg: 0.1 },
+  { name: 'chest', parent: 'spine', j: [0, 0.42, 0], tail: [0, 0.56, 0], sg: 0.1 },
+  { name: 'neck', parent: 'chest', j: [0, 0.57, 0], tail: [0, 0.63, 0], sg: 0.06 },
+  { name: 'head', parent: 'neck', j: [0, 0.62, 0], tail: [0, 0.9, 0], sg: 0.12 },
+  { name: 'uarm_L', parent: 'chest', j: [0.09, 0.54, 0], tail: [0.16, 0.45, 0], sg: 0.05 },
+  { name: 'farm_L', parent: 'uarm_L', j: [0.16, 0.45, 0], tail: [0.225, 0.34, 0], sg: 0.06 },
+  { name: 'uarm_R', parent: 'chest', j: [-0.09, 0.54, 0], tail: [-0.16, 0.45, 0], sg: 0.05 },
+  { name: 'farm_R', parent: 'uarm_R', j: [-0.16, 0.45, 0], tail: [-0.225, 0.34, 0], sg: 0.06 },
+  { name: 'thigh_L', parent: 'hips', j: [0.05, 0.2, 0], tail: [0.055, 0.08, 0], sg: 0.07 },
+  { name: 'foot_L', parent: 'thigh_L', j: [0.055, 0.08, 0], tail: [0.055, 0.0, 0.04], sg: 0.06 },
+  { name: 'thigh_R', parent: 'hips', j: [-0.05, 0.2, 0], tail: [-0.055, 0.08, 0], sg: 0.07 },
+  { name: 'foot_R', parent: 'thigh_R', j: [-0.055, 0.08, 0], tail: [-0.055, 0.0, 0.04], sg: 0.06 },
+  { name: 'hem', parent: 'hips', j: [0, 0.2, 0] },
+];
+const NECK_Y = 0.6;
+
+const sm = (e0: number, e1: number, v: number) => {
+  const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
+  return t * t * (3 - 2 * t);
+};
+const segDist = (p: THREE.Vector3, a: number[], b: number[]) => {
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), ab = B.clone().sub(A);
+  const t = Math.min(1, Math.max(0, p.clone().sub(A).dot(ab) / ab.dot(ab)));
+  return p.distanceTo(A.add(ab.multiplyScalar(t)));
+};
+
+/** per-vertex weights (capsule distance + regional gates), 4 influences */
+function skinWeights(geo: THREE.BufferGeometry) {
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const n = pos.count, nb = BONES.length;
+  const ix = Object.fromEntries(BONES.map((b, i) => [b.name, i]));
+  const idx = new Uint16Array(n * 4), wt = new Float32Array(n * 4);
+  const p = new THREE.Vector3(), w = new Float64Array(nb);
+  for (let v = 0; v < n; v++) {
+    p.fromBufferAttribute(pos, v);
+    w.fill(0);
+    BONES.forEach((b, i) => {
+      if (!b.tail) return;
+      const d = segDist(p, b.j, b.tail);
+      w[i] = Math.exp(-((d / b.sg!) ** 2));
+    });
+    const x = p.x, y = p.y;
+    const armGate = sm(0.085, 0.14, Math.abs(x)) * sm(0.28, 0.4, y) * (1 - sm(0.6, 0.66, y));
+    w[ix.uarm_L] *= armGate * (x > 0 ? 1 : 0); w[ix.farm_L] *= armGate * (x > 0 ? 1 : 0);
+    w[ix.uarm_R] *= armGate * (x < 0 ? 1 : 0); w[ix.farm_R] *= armGate * (x < 0 ? 1 : 0);
+    const boots = 1 - sm(0.07, 0.11, y);
+    w[ix.foot_L] *= boots * (x >= 0 ? 1 : 0); w[ix.foot_R] *= boots * (x < 0 ? 1 : 0);
+    // the robe skirt: hips at the waist, the hem bone toward the bottom, a little thigh share (legs under the robe)
+    const skirt = sm(0.34, 0.1, y) * (1 - boots) * (1 - armGate);
+    const side = sm(-0.06, 0.06, x);
+    w[ix.thigh_L] = skirt * side * 0.5; w[ix.thigh_R] = skirt * (1 - side) * 0.5;
+    w[ix.hem] = skirt * 0.9;
+    w[ix.head] *= sm(NECK_Y - 0.02, NECK_Y + 0.03, y);
+    w[ix.neck] *= sm(0.52, 0.56, y);
+    // top 4
+    const order = Array.from(w.keys()).sort((a, b) => w[b] - w[a]).slice(0, 4);
+    let s = order.reduce((a, k) => a + w[k], 0);
+    if (s < 1e-6) { order[0] = ix.hips; w[ix.hips] = 1; s = 1; }
+    order.forEach((k, j) => { idx[v * 4 + j] = k; wt[v * 4 + j] = w[k] / s; });
+  }
+  geo.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(idx, 4));
+  geo.setAttribute('skinWeight', new THREE.Float32BufferAttribute(wt, 4));
+}
+
+// ---------- painted material (unlit map, soft 2-tone by a fixed light, optional tint of hands to the head's skin) ----------
+const SKIN_U = { value: new THREE.Color(1, 1, 1) }; // member skin / the body's own hand tone (ratio), set per member
+function paintMat(map: THREE.Texture | null, color = 0xffffff, opts: { side?: THREE.Side; skin?: boolean } = {}) {
+  const m = new THREE.MeshLambertMaterial({ map, color, side: opts.side ?? THREE.FrontSide });
+  m.onBeforeCompile = (sh) => {
+    if (opts.skin) {
+      sh.uniforms.uSkin = SKIN_U;
+      sh.fragmentShader = 'uniform vec3 uSkin;\n' + sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+         { vec3 c = diffuseColor.rgb; // linear; the body's skin (hands) is a warm light tan
+           float sk = step(0.25, c.r) * step(c.g, 0.85 * c.r) * step(0.28 * c.r, c.g) * step(c.b, 0.75 * c.g) * step(0.12, c.r - c.b);
+           diffuseColor.rgb = mix(c, c * uSkin, sk); }`,
+      );
+    }
+    // soften the lambert term into a painted 2-tone: 0.82 in shade, 1.0 lit (no specular, no glow)
+    sh.fragmentShader = sh.fragmentShader.replace(
+      '#include <opaque_fragment>',
+      `float lum = dot(outgoingLight, vec3(0.299,0.587,0.114)); float base = dot(diffuseColor.rgb, vec3(0.299,0.587,0.114)) + 1e-4;
+       float k = clamp(lum / base, 0.0, 1.4); k = mix(0.8, 1.04, smoothstep(0.55, 0.85, k));
+       outgoingLight = diffuseColor.rgb * k;
+       #include <opaque_fragment>`,
+    );
+  };
+  return m;
+}
+/** ink outline: back faces pushed out along the normal (after skinning), brown-black */
+function inkMat(width: number) {
+  const m = new THREE.MeshBasicMaterial({ color: 0x2a1d17, side: THREE.BackSide });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n transformed += normalize(normal) * ${width.toFixed(4)};`);
+  };
+  return m;
+}
+
+// ---------- painted canvas textures for code props ----------
+function brushTex(base: string, light: string, dark: string, size = 256, seed = 1) {
+  const c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d')!;
+  let s = seed;
+  const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  x.fillStyle = base; x.fillRect(0, 0, size, size);
+  for (let i = 0; i < 260; i++) {
+    x.strokeStyle = rnd() < 0.5 ? light : dark;
+    x.globalAlpha = 0.08 + rnd() * 0.12;
+    x.lineWidth = 2 + rnd() * 7;
+    const px = rnd() * size, py = rnd() * size, a = rnd() * Math.PI, l = 10 + rnd() * 40;
+    x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + Math.cos(a) * l * 0.5 + rnd() * 6, py + Math.sin(a) * l * 0.5, px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke();
+  }
+  x.globalAlpha = 1;
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+function balloonTex(base: string, light: string, dark: string, seed: number) {
+  const size = 256, c = document.createElement('canvas'); c.width = c.height = size;
+  const x = c.getContext('2d')!;
+  // u around, v top(0)..bottom(1): darker at the bottom, a soft painted highlight band near the top-left
+  const g = x.createLinearGradient(0, 0, 0, size); g.addColorStop(0, light); g.addColorStop(0.45, base); g.addColorStop(1, dark);
+  x.fillStyle = g; x.fillRect(0, 0, size, size);
+  const b = brushTex(base, light, dark, size, seed).image as HTMLCanvasElement;
+  x.globalAlpha = 0.55; x.drawImage(b, 0, 0); x.globalAlpha = 1;
+  x.fillStyle = 'rgba(255,250,235,0.55)';
+  x.beginPath(); x.ellipse(size * 0.62, size * 0.27, size * 0.05, size * 0.08, -0.3, 0, Math.PI * 2); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping;
+  return t;
+}
+
+/** a soft painted sky (paper colour top, warm bottom), no glow */
+function skyTex() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const x = c.getContext('2d')!; const g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#cfdbe6'); g.addColorStop(0.6, '#efe6d2'); g.addColorStop(1, '#e6d6b8');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
+// ---------- loading ----------
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder as never);
+const load = (u: string) => new Promise<THREE.Group>((ok, no) => loader.load(u, (g) => ok(g.scene), undefined, no));
+
+/** all meshes of a glTF scene merged into one indexed geometry in world space (+ the first colour map) */
+function flatten(root: THREE.Object3D, yawDeg: number) {
+  root.updateMatrixWorld(true);
+  const geos: THREE.BufferGeometry[] = [];
+  let map: THREE.Texture | null = null;
+  root.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    const g = m.geometry.clone();
+    g.applyMatrix4(m.matrixWorld);
+    for (const k of Object.keys(g.attributes)) if (!['position', 'uv', 'normal'].includes(k)) g.deleteAttribute(k);
+    geos.push(g);
+    map ??= ((m.material as THREE.MeshStandardMaterial).map ?? null);
+  });
+  const g = geos[0];
+  g.rotateY(THREE.MathUtils.degToRad(yawDeg));
+  g.computeBoundingBox();
+  return { geo: g, map: map as THREE.Texture | null };
+}
+
+function texSampler(map: THREE.Texture) {
+  const img = map.image as HTMLImageElement | ImageBitmap;
+  const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+  const x = c.getContext('2d')!; x.drawImage(img as CanvasImageSource, 0, 0);
+  const px = x.getImageData(0, 0, c.width, c.height).data;
+  return (u: number, v: number) => {
+    const vv = map.flipY ? 1 - v : v;
+    const i = (Math.min(c.height - 1, Math.max(0, Math.floor(vv * c.height))) * c.width + Math.min(c.width - 1, Math.max(0, Math.floor((u - Math.floor(u)) * c.width)))) * 4;
+    return [px[i], px[i + 1], px[i + 2]] as [number, number, number];
+  };
+}
+const isSkin = ([r, g, b]: number[]) => r > 150 && g > 0.5 * r && g < 0.9 * r && b < 0.8 * g + 25 && r - b > 40;
+
+/** keep only triangles for which keep(centroid, colour) */
+function filterTris(geo: THREE.BufferGeometry, keep: (c: THREE.Vector3, col: [number, number, number]) => boolean, sample: ((u: number, v: number) => [number, number, number]) | null) {
+  const idx = geo.index!, pos = geo.attributes.position, uv = geo.attributes.uv;
+  const out: number[] = [];
+  const c = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let t = 0; t < idx.count; t += 3) {
+    c.set(0, 0, 0); let u = 0, w = 0;
+    for (let k = 0; k < 3; k++) { const i = idx.getX(t + k); c.add(v.fromBufferAttribute(pos, i)); if (uv) { u += uv.getX(i) / 3; w += uv.getY(i) / 3; } }
+    c.multiplyScalar(1 / 3);
+    const col = sample ? sample(u, w) : ([128, 128, 128] as [number, number, number]);
+    if (keep(c, col)) out.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2));
+  }
+  geo.setIndex(out);
+}
+
+type Built = {
+  root: THREE.Group; fig: THREE.Group; bones: Record<string, THREE.Bone>; body: THREE.SkinnedMesh; ink: THREE.SkinnedMesh;
+  headSock: THREE.Object3D; head: THREE.Group | null; headInfo: { top: number; skin: THREE.Color; hair: THREE.Color; r: number } | null;
+  ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color;
+};
+
+export type Api = { set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
+
+export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> = {}): Api {
+  const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init };
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.NoToneMapping;
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const scene = new THREE.Scene();
+  scene.background = skyTex();
+  scene.add(new THREE.AmbientLight(0xffffff, 1.6));
+  const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(0.6, 1.4, 1.0); scene.add(sun);
+  const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
+  const controls = new OrbitControls(cam, canvas);
+  controls.target.set(0, 0.45, 0); controls.enableDamping = true;
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(0.2, 40), new THREE.MeshBasicMaterial({ color: 0x5a4632, transparent: true, opacity: 0.16, depthWrite: false }));
+  ground.rotation.x = -Math.PI / 2; ground.position.y = 0.001; scene.add(ground);
+
+  let B: Built | null = null;
+  const heads = new Map<string, { g: THREE.Group; info: Built['headInfo'] }>();
+  const info: Record<string, number | string> = {};
+
+  async function buildBody() {
+    const g = await load(`${BASE}/body-robe.glb`);
+    const { geo, map } = flatten(g, -90); // Tripo front is +x -> +z
+    const bb = geo.boundingBox!;
+    const h = bb.max.y - bb.min.y;
+    geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    geo.scale(1 / h, 1 / h, 1 / h);
+    const sample = map ? texSampler(map) : null;
+    // cut the blank placeholder head (and its neck): everything above the collar that is skin coloured, plus all above NECK_Y+0.02
+    filterTris(geo, (c, col) => !(c.y > NECK_Y + 0.025 || (c.y > NECK_Y - 0.045 && Math.abs(c.x) < 0.075 && isSkin(col) && c.z > -0.07)), sample);
+    geo.computeVertexNormals();
+    skinWeights(geo);
+    const bones: Record<string, THREE.Bone> = {};
+    const list: THREE.Bone[] = [];
+    for (const b of BONES) {
+      const bone = new THREE.Bone(); bone.name = b.name;
+      const pj = b.parent ? BONES.find((x) => x.name === b.parent)!.j : [0, 0, 0];
+      bone.position.set(b.j[0] - pj[0], b.j[1] - pj[1], b.j[2] - pj[2]);
+      if (b.parent) bones[b.parent].add(bone);
+      bones[b.name] = bone; list.push(bone);
+    }
+    const skel = new THREE.Skeleton(list);
+    if (map) map.colorSpace = THREE.SRGBColorSpace;
+    const body = new THREE.SkinnedMesh(geo, paintMat(map, 0xffffff, { side: THREE.DoubleSide, skin: true }));
+    body.add(bones.root); body.bind(skel);
+    const ink = new THREE.SkinnedMesh(geo, inkMat(0.0045));
+    ink.bind(skel); body.add(ink);
+    const fig = new THREE.Group(); fig.add(body);
+    const root = new THREE.Group(); root.add(fig); scene.add(root);
+    const headSock = new THREE.Object3D(); headSock.position.set(0, NECK_Y - 0.62 + 0.0, 0); bones.head.add(headSock);
+    const ears = new THREE.Group(); headSock.add(ears);
+    const prop = new THREE.Group(); root.add(prop);
+    info.bodyTris = geo.index!.count / 3;
+    return { root, fig, bones, body, ink, headSock, head: null, headInfo: null, ears, prop, propTick: null, handTint: new THREE.Color(1, 1, 1) } as Built;
+  }
+
+  /** a member's Tripo head: front to +z, the neck (narrowest slice in the lower third) put on the socket, scaled so the skull is the body's head size */
+  async function headOf(m: MemberDef) {
+    if (heads.has(m.id)) return heads.get(m.id)!;
+    const g = await load(m.head);
+    const { geo, map } = flatten(g, m.yaw ?? -90);
+    const bb = geo.boundingBox!;
+    geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+    const H = bb.max.y - bb.min.y;
+    geo.scale(1 / H, 1 / H, 1 / H); // 0..1 tall
+    // find the neck: narrowest x-extent slice between 0.02 and 0.35 of the height
+    const pos = geo.attributes.position as THREE.BufferAttribute;
+    const N = 40, ext = Array.from({ length: N }, () => [9, -9]);
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), s = Math.min(N - 1, Math.floor(y * N)); ext[s][0] = Math.min(ext[s][0], pos.getX(i)); ext[s][1] = Math.max(ext[s][1], pos.getX(i)); }
+    // skull width = widest slice in the upper half
+    let wmax = 0; for (let s = Math.floor(N * 0.45); s < N; s++) wmax = Math.max(wmax, ext[s][1] - ext[s][0]);
+    const sample = map ? texSampler(map) : null;
+    // the neck: the narrowest SKIN slice below the cheeks (long hair around the neck does not count; same rule as qa_head.mjs)
+    const sk = Array.from({ length: N }, () => [9, -9]);
+    if (sample) {
+      const uvA = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) { if (!isSkin(sample(uvA.getX(i), uvA.getY(i)))) continue; const s = Math.min(N - 1, Math.floor(pos.getY(i) * N)); sk[s][0] = Math.min(sk[s][0], pos.getX(i)); sk[s][1] = Math.max(sk[s][1], pos.getX(i)); }
+    }
+    let cheekS = 0, cheek = 0;
+    for (let s = 0; s < Math.floor(N * 0.7); s++) { const w = sk[s][1] - sk[s][0]; if (w > cheek) { cheek = w; cheekS = s; } }
+    let neckS = 1, wmin = 9;
+    for (let s = 0; s < cheekS; s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
+    const neckY = (neckS + 0.5) / N;
+    // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
+    const cut = m.cut ?? neckY + 0.03;
+    filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkin(col)), sample);
+    // colours: skin = face front middle; hair = top
+    let skin = new THREE.Color(0.95, 0.75, 0.6), hair = new THREE.Color(0.25, 0.18, 0.12);
+    if (sample) {
+      const uv = geo.attributes.uv, P = geo.attributes.position as THREE.BufferAttribute;
+      const sk: number[][] = [], hr: number[][] = [];
+      for (let i = 0; i < P.count; i++) {
+        const y = P.getY(i), z = P.getZ(i), x = P.getX(i);
+        const col = sample(uv.getX(i), uv.getY(i));
+        if (y > neckY + 0.12 && y < neckY + 0.3 && z > 0 && Math.abs(x) < 0.08 && isSkin(col)) sk.push(col);
+        if (y > 0.93) hr.push(col);
+      }
+      const avg = (a: number[][]) => (a.length ? a.reduce((s, c) => [s[0] + c[0], s[1] + c[1], s[2] + c[2]], [0, 0, 0]).map((v) => v / a.length / 255) : null);
+      const a = avg(sk), b = avg(hr);
+      if (a) skin = new THREE.Color().setRGB(a[0], a[1], a[2], THREE.SRGBColorSpace);
+      if (b) hair = new THREE.Color().setRGB(b[0], b[1], b[2], THREE.SRGBColorSpace);
+    }
+    // target: skull width = 0.37 of the figure height (the chibi 2-head look), neck at the socket
+    const k = (0.41 / wmax) * (m.scale ?? 1);
+    geo.translate(0, -neckY, 0);
+    geo.scale(k, k, k);
+    geo.translate(0, m.lift ?? 0.005, 0.0);
+    geo.computeVertexNormals();
+    if (map) map.colorSpace = THREE.SRGBColorSpace;
+    const mesh = new THREE.Mesh(geo, paintMat(map));
+    const inkM = new THREE.Mesh(geo, inkMat(0.004));
+    const grp = new THREE.Group(); grp.add(mesh, inkM);
+    const top = (1 - neckY) * k;
+    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 } };
+    heads.set(m.id, res);
+    info[`head_${m.id}_tris`] = geo.index!.count / 3;
+    return res;
+  }
+
+  function setEars(kind: EarKind) {
+    if (!B) return;
+    B.ears.clear();
+    const hi = B.headInfo;
+    if (!hi) return;
+    const fur = new THREE.MeshLambertMaterial({ color: hi.hair.clone().multiplyScalar(1.05) });
+    const inner = new THREE.MeshLambertMaterial({ color: new THREE.Color(0xf2b9b0) });
+    const s = earSpec(kind);
+    const scale = ({ fox: 1.7, cat: 1.8, rabbit: 1.35, bear: 1.9, hamster: 2.2 } as Record<EarKind, number>)[kind]; // ears sized for the chibi head
+    for (const side of [1, -1]) {
+      const e = buildEar(kind, fur, inner);
+      e.scale.setScalar(scale);
+      const ang = (side * (s.spread / 0.07) * 0.55);
+      // on the head's dome: from the socket, up to the top, tilted out
+      const r = hi.r * 0.92;
+      e.position.set(Math.sin(ang) * r, hi.top - r + Math.cos(ang) * r - s.sink * scale - 0.01, -0.02);
+      e.rotation.z = -ang * 1.05 - side * s.tilt * 0.35;
+      e.rotation.x = -0.12;
+      e.userData.side = side;
+      B.ears.add(e);
+    }
+  }
+
+  // ---------- props ----------
+  function clearProp() {
+    if (!B) return;
+    B.prop.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
+    B.prop.clear();
+    B.bones.farm_L.children.filter((c) => c.userData.prop).forEach((c) => B!.bones.farm_L.remove(c));
+    B.bones.farm_R.children.filter((c) => c.userData.prop).forEach((c) => B!.bones.farm_R.remove(c));
+    B.bones.chest.children.filter((c) => c.userData.prop).forEach((c) => B!.bones.chest.remove(c));
+    B.headSock.children.filter((c) => c.userData.prop).forEach((c) => B!.headSock.remove(c));
+    B.propTick = null;
+  }
+
+  const wingTexP = new THREE.TextureLoader().loadAsync(`${BASE}/wings.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; return t; }).catch(() => null);
+
+  async function jupiterProp() {
+    const b = B!;
+    const tex = await wingTexP;
+    // wings: the painted pair cut in two halves, each a slightly curved plane hinged at the spine (chest bone)
+    const back = new THREE.Group(); back.userData.prop = 1; back.position.set(0, 0.02, -0.11); b.bones.chest.add(back);
+    const mkWing = (side: number) => {
+      const h = 0.92, w = h * 0.727;
+      const geo = new THREE.PlaneGeometry(w, h, 8, 6);
+      geo.translate(w / 2 - 0.01, 0.13, 0);
+      const p = geo.attributes.position as THREE.BufferAttribute, uv = geo.attributes.uv as THREE.BufferAttribute;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i); p.setZ(i, -0.12 * (x / w) ** 2);
+        // the texture's right half for side=+1 (seen from behind, the character's left is on the right of the back view)
+        uv.setX(i, 0.5 - uv.getX(i) * 0.5);
+      }
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.5, side: THREE.DoubleSide, color: tex ? 0xffffff : 0xb3423a });
+      const m = new THREE.Mesh(geo, mat);
+      const hinge = new THREE.Group(); hinge.add(m);
+      hinge.scale.x = side; // mirror the left wing
+      hinge.rotation.z = side * 0.05;
+      return hinge;
+    };
+    const L = mkWing(1), R = mkWing(-1);
+    back.add(L, R);
+    // antennae: two curly painted tubes from the head top
+    const antMat = new THREE.MeshLambertMaterial({ color: 0x3a2a22 });
+    const tip = new THREE.MeshLambertMaterial({ color: 0x2f4fa8 });
+    const hi = b.headInfo;
+    for (const side of [1, -1]) {
+      const pts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector3(side * (0.02 + 0.05 * t + (t > 0.7 ? 0.03 * Math.sin((t - 0.7) * 14) : 0)), 0.17 * t, 0.02 + 0.02 * t + (t > 0.7 ? -0.025 * (1 - Math.cos((t - 0.7) * 14)) : 0))); }
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.006, 6), antMat);
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), tip); ball.position.copy(pts[pts.length - 1]);
+      const a = new THREE.Group(); a.add(tube, ball); a.userData.prop = 1;
+      a.position.set(side * 0.04, (hi?.top ?? 0.35) - 0.035, 0.03);
+      b.headSock.add(a);
+    }
+    // scroll hugged in both arms (on the chest, in front)
+    const paper = new THREE.MeshLambertMaterial({ map: brushTex('#e9dcbc', '#f7efd8', '#c9b48a', 128, 3) });
+    const cord = new THREE.MeshLambertMaterial({ color: 0xa7322a });
+    const sc = new THREE.Group(); sc.userData.prop = 1;
+    const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 16), paper);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.006, 6, 16), cord); band.rotation.x = Math.PI / 2;
+    sc.add(roll, band);
+    sc.position.set(0.0, 0.04, 0.12); sc.rotation.z = 0.55; sc.rotation.x = 0.15;
+    b.bones.chest.add(sc);
+    b.propTick = (t) => {
+      // flap: 3 strokes then a glide (the 2D Jupiter rhythm), 2.4 s cycle
+      const c = (t % 2.4) / 2.4;
+      const flap = c < 0.6 ? Math.sin(c / 0.6 * Math.PI * 3) : 0.15 * Math.sin((c - 0.6) / 0.4 * Math.PI);
+      const open = 0.35 + 0.55 * flap; // rotation about y: 0 = flat back, + = folding toward the back
+      L.rotation.y = -open; R.rotation.y = open;
+    };
+  }
+
+  async function uranusProp() {
+    const b = B!;
+    const cols: [string, string, string][] = [['#b8372f', '#e0705e', '#6e1d18'], ['#efe3c6', '#fffaf0', '#b9a57f'], ['#2f56a6', '#6f8fd6', '#18306a'], ['#c9443a', '#ee8a70', '#7a221c'], ['#e9d8ae', '#fff6dc', '#b59e6c']];
+    const hand = new THREE.Object3D(); hand.userData.prop = 1; hand.position.set(-0.075, -0.115, 0.0);
+    b.bones.farm_R.add(hand);
+    const balloons: { m: THREE.Mesh; rest: THREE.Vector3; vel: THREE.Vector3; pos: THREE.Vector3; line: THREE.Line }[] = [];
+    const lineMat = new THREE.LineBasicMaterial({ color: 0x4a3a30 });
+    const rests = [[-0.08, 0.5, 0], [-0.25, 0.42, 0.04], [0.06, 0.45, -0.05], [-0.17, 0.64, -0.06], [-0.01, 0.66, 0.05]];
+    rests.forEach((r, i) => {
+      const geo = new THREE.SphereGeometry(0.115, 24, 18);
+      const p = geo.attributes.position as THREE.BufferAttribute;
+      for (let k = 0; k < p.count; k++) { const y = p.getY(k); p.setY(k, y * 1.15 - (y < 0 ? 0.012 * (y / 0.1) ** 2 : 0)); p.setX(k, p.getX(k) * (1 - 0.18 * Math.max(0, -y / 0.1) ** 3)); p.setZ(k, p.getZ(k) * (1 - 0.18 * Math.max(0, -y / 0.1) ** 3)); }
+      geo.computeVertexNormals();
+      const [base, li, da] = cols[i % cols.length];
+      const m = new THREE.Mesh(geo, paintMat(balloonTex(base, li, da, i + 2)));
+      const knot = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.022, 8), new THREE.MeshLambertMaterial({ color: new THREE.Color(da) })); knot.position.y = -0.122; knot.rotation.x = Math.PI; m.add(knot);
+      const ink = new THREE.Mesh(geo, inkMat(0.004)); m.add(ink);
+      b.prop.add(m);
+      const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
+      const line = new THREE.Line(lg, lineMat); b.prop.add(line);
+      balloons.push({ m, rest: new THREE.Vector3(...r), vel: new THREE.Vector3(), pos: new THREE.Vector3(), line });
+    });
+    const hp = new THREE.Vector3();
+    let first = true;
+    b.propTick = (t, dt) => {
+      hand.getWorldPosition(hp);
+      b.prop.worldToLocal(hp);
+      balloons.forEach((bl, i) => {
+        // spring toward (hand + rest), buoyant sway; strings stay taut-ish
+        const target = hp.clone().add(bl.rest).add(new THREE.Vector3(Math.sin(t * 1.3 + i) * 0.02, Math.sin(t * 0.9 + i * 2) * 0.012, Math.cos(t * 1.1 + i) * 0.02));
+        if (first) bl.pos.copy(target);
+        const acc = target.clone().sub(bl.pos).multiplyScalar(28).sub(bl.vel.clone().multiplyScalar(5));
+        bl.vel.addScaledVector(acc, Math.min(dt, 0.05)); bl.pos.addScaledVector(bl.vel, Math.min(dt, 0.05));
+        bl.m.position.copy(bl.pos);
+        const d = bl.pos.clone().sub(hp); bl.m.rotation.z = -Math.atan2(d.x, d.y) * 0.8; bl.m.rotation.x = Math.atan2(d.z, d.y) * 0.8;
+        const a = bl.line.geometry.attributes.position as THREE.BufferAttribute;
+        a.setXYZ(0, hp.x, hp.y, hp.z); a.setXYZ(1, bl.pos.x - Math.sin(bl.m.rotation.z) * -0.13, bl.pos.y - 0.13, bl.pos.z); a.needsUpdate = true;
+      });
+      first = false;
+    };
+  }
+
+  async function setPlanet(p: Planet) {
+    if (!B) return;
+    clearProp();
+    if (p === 'jupiter') await jupiterProp();
+    if (p === 'uranus') await uranusProp();
+  }
+
+  // ---------- clips (bone eulers from code; the planet clip = the planet's pose set) ----------
+  const E = (b: THREE.Bone, x = 0, y = 0, z = 0) => b.rotation.set(x, y, z);
+  function pose(clip: Clip, t: number) {
+    if (!B) return;
+    const bn = B.bones;
+    for (const k of Object.keys(bn)) bn[k].rotation.set(0, 0, 0);
+    bn.root.position.set(0, 0, 0);
+    B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
+    const c = clip === 'planet' ? (S.planet === 'jupiter' ? 'fly' : S.planet === 'uranus' ? 'walkBalloon' : 'idle') : clip;
+    const br = Math.sin(t * 2.2);
+    // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
+    const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
+    switch (c) {
+      case 'idle': {
+        armsDown(0.5 + 0.03 * br); E(bn.farm_L, 0, 0, -0.15); E(bn.farm_R, 0, 0, 0.15);
+        E(bn.chest, 0.02 * br, 0, 0); E(bn.head, 0.03 * Math.sin(t * 1.1), 0.12 * Math.sin(t * 0.5), 0.05 * Math.sin(t * 0.7));
+        bn.root.position.y = 0.004 * (br + 1);
+        break;
+      }
+      case 'walk':
+      case 'walkBalloon': {
+        const w = t * 7.5, s = Math.sin(w);
+        E(bn.thigh_L, -0.55 * s, 0, 0); E(bn.thigh_R, 0.55 * s, 0, 0);
+        E(bn.foot_L, Math.max(0, 0.5 * Math.sin(w + 1.2)), 0, 0); E(bn.foot_R, Math.max(0, -0.5 * Math.sin(w + 1.2)), 0, 0);
+        E(bn.hem, 0.08 * Math.sin(w * 2) - 0.06, 0, 0.05 * s);
+        E(bn.hips, 0, 0.12 * s, 0.04 * s); E(bn.chest, 0.06, -0.15 * s, -0.03 * s);
+        bn.root.position.y = 0.018 * Math.abs(Math.cos(w));
+        E(bn.head, -0.05 + 0.04 * Math.cos(w * 2), 0.1 * s, 0.06 * Math.sin(w));
+        E(bn.uarm_L, 0.5 * s, 0, -0.45); E(bn.farm_L, -0.2, 0, 0);
+        if (c === 'walkBalloon') { E(bn.uarm_R, -0.1, 0, -0.95 - 0.05 * s); E(bn.farm_R, 0, 0, -0.95); E(bn.chest, 0.06, -0.15 * s, 0.06); E(bn.head, -0.14, 0.2, 0.08 + 0.05 * Math.sin(w)); }
+        else { E(bn.uarm_R, -0.5 * s, 0, 0.45); E(bn.farm_R, -0.2, 0, 0); }
+        break;
+      }
+      case 'fly': {
+        // body leaning into the flight, legs tucked back and kicking, arms hugging (the scroll)
+        const f = Math.sin(t * 2.6);
+        B.fig.rotation.x = 0.38; B.fig.position.set(0, 0.42 + 0.03 * Math.sin(t * 2.6 * 1.25), 0);
+        E(bn.thigh_L, 0.55 + 0.25 * f, 0, 0.05); E(bn.thigh_R, 0.7 - 0.25 * f, 0, -0.05);
+        E(bn.foot_L, 0.7, 0, 0); E(bn.foot_R, 0.9, 0, 0);
+        E(bn.hem, 0.45 + 0.08 * Math.sin(t * 5), 0, 0.04 * f);
+        E(bn.uarm_L, -1.0, 0, -0.25); E(bn.farm_L, -0.6, 0, -0.5); E(bn.uarm_R, -1.0, 0, 0.25); E(bn.farm_R, -0.6, 0, 0.5);
+        E(bn.head, -0.42 + 0.05 * f, 0.1 * Math.sin(t * 0.6), 0.06 * Math.sin(t * 0.9));
+        break;
+      }
+      case 'swim': {
+        const f = Math.sin(t * 3);
+        B.fig.rotation.x = 1.05; B.fig.position.set(0, 0.35 + 0.02 * f, 0);
+        E(bn.thigh_L, 0.35 * f, 0, 0.05); E(bn.thigh_R, -0.35 * f, 0, -0.05);
+        E(bn.hem, 0.3 + 0.1 * f, 0, 0);
+        E(bn.uarm_L, -1.4 - 0.6 * Math.sin(t * 1.5), 0, -0.2 - 0.5 * Math.sin(t * 1.5)); E(bn.uarm_R, -1.4 - 0.6 * Math.sin(t * 1.5), 0, 0.2 + 0.5 * Math.sin(t * 1.5));
+        E(bn.head, -1.2, 0, 0);
+        break;
+      }
+      case 'sit': {
+        E(bn.thigh_L, -1.35, 0, 0.12); E(bn.thigh_R, -1.35, 0, -0.12);
+        E(bn.foot_L, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2)), 0, 0); E(bn.foot_R, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2 + 2)), 0, 0);
+        E(bn.hem, -0.9, 0, 0);
+        bn.root.position.y = -0.1;
+        E(bn.uarm_L, -0.7, 0, -0.35); E(bn.farm_L, -0.4, 0, 0); E(bn.uarm_R, -0.7, 0, 0.35); E(bn.farm_R, -0.4, 0, 0);
+        E(bn.head, 0.04 * Math.sin(t * 1.2), 0.15 * Math.sin(t * 0.6), 0.05);
+        break;
+      }
+      case 'cheer': {
+        const j = Math.abs(Math.sin(t * 4));
+        bn.root.position.y = 0.07 * j;
+        E(bn.uarm_L, 0.35, 0, 1.5 + 0.2 * j); E(bn.uarm_R, 0.35, 0, -1.5 - 0.2 * j); E(bn.farm_L, 0, 0, 0.3); E(bn.farm_R, 0, 0, -0.3);
+        E(bn.thigh_L, -0.2 * j, 0, 0.12 * j); E(bn.thigh_R, -0.2 * j, 0, -0.12 * j); E(bn.hem, -0.1 * j, 0, 0);
+        E(bn.head, -0.15 * j, 0, 0.08 * Math.sin(t * 2));
+        break;
+      }
+      case 'wave': {
+        armsDown(0.32);
+        E(bn.uarm_R, 0.25, 0, -1.25); E(bn.farm_R, 0, 0, -1.0 + 0.45 * Math.sin(t * 7));
+        E(bn.chest, 0, 0, 0.06); E(bn.head, 0.02, 0.1, 0.14 + 0.04 * Math.sin(t * 3.5));
+        bn.root.position.y = 0.004 * (br + 1);
+        break;
+      }
+    }
+    // ears twitch
+    B.ears.children.forEach((e, i) => { e.rotation.x = -0.12 + (Math.sin(t * 1.7 + i) > 0.97 ? 0.25 : 0); });
+  }
+
+  // ---------- camera ----------
+  function placeCam(v: View) {
+    const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
+    const d = S.dist ?? (S.planet === 'uranus' || flying ? 3.6 : 3.0);
+    const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : 0.58;
+    const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
+    const [yaw, pitch] = deg[v];
+    const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
+    controls.target.set(0, ty, 0);
+    cam.position.set(Math.sin(a) * Math.cos(p) * d, ty + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d);
+    cam.lookAt(controls.target);
+    controls.update();
+  }
+
+  function resize() {
+    const w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
+    renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix();
+  }
+
+  async function apply(prev: State | null) {
+    if (!B) return;
+    if (!prev || prev.member !== S.member) {
+      if (B.head) B.headSock.remove(B.head);
+      B.head = null; B.headInfo = null;
+      const m = MEMBERS.find((x) => x.id === S.member);
+      if (m && m.head) {
+        const h = await headOf(m);
+        B.head = h.g; B.headInfo = h.info; B.headSock.add(h.g);
+        // hands to the member's skin (the body's hands are a generic tone): multiply-tint in the body material
+        B.handTint.copy(h.info.skin);
+        const ref = new THREE.Color().setRGB(0.93, 0.72, 0.55, THREE.SRGBColorSpace); // the body's painted hand tone
+        SKIN_U.value.setRGB(Math.min(1.6, h.info.skin.r / ref.r), Math.min(1.6, h.info.skin.g / ref.g), Math.min(1.6, h.info.skin.b / ref.b));
+      }
+    }
+    if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
+    if (!prev || prev.planet !== S.planet || prev.member !== S.member) await setPlanet(S.planet);
+    B.ink.visible = S.ink;
+    if (B.head) B.head.children[1].visible = S.ink;
+    if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist)) placeCam(S.view);
+  }
+
+  let t = S.t ?? 0, last = performance.now(), raf = 0, frozen = S.t !== undefined;
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!frozen) t += dt * S.speed;
+    pose(S.clip, t);
+    B?.propTick?.(t, dt);
+    controls.update();
+    renderer.render(scene, cam);
+  };
+
+  const ready = (async () => {
+    resize();
+    B = await buildBody();
+    await apply(null);
+    window.addEventListener('resize', resize);
+    loop();
+  })();
+
+  return {
+    ready,
+    state: () => ({ ...S }),
+    info: () => ({ ...info, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
+    async set(s) {
+      const prev = { ...S };
+      Object.assign(S, s);
+      if (s.t !== undefined) { t = s.t; frozen = true; } else if ('t' in s) frozen = false;
+      await ready;
+      await apply(prev);
+      // settle springs for still shots
+      if (frozen && B?.propTick) for (let i = 0; i < 60; i++) { pose(S.clip, t); B.root.updateMatrixWorld(true); B.propTick(t, 1 / 60); }
+    },
+    shot() {
+      pose(S.clip, t); B?.root.updateMatrixWorld(true); B?.propTick?.(t, 0.001);
+      renderer.render(scene, cam);
+      return canvas.toDataURL('image/jpeg', 0.9);
+    },
+    dispose() {
+      cancelAnimationFrame(raf); window.removeEventListener('resize', resize); controls.dispose(); renderer.dispose();
+    },
+  };
+}

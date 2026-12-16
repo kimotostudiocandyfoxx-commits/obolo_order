@@ -1,0 +1,36 @@
+// Capture sheets of the planet mini lab scene (no Next build): esbuild bundles scene.ts, a tiny server serves it and
+// apps/web/public, headless Chrome (swiftshader) renders. node scripts/planet-mini/cap.mjs cfg.json out.jpg
+//  cfg: { w, h, cols, shots: [{ label, s: {member, ear, planet, clip, view, t, dist, ink} }] }
+import http from 'node:http'; import { readFileSync, existsSync } from 'node:fs'; import { extname, join, resolve } from 'node:path'; import { createRequire } from 'node:module'; import { execFileSync } from 'node:child_process';
+const ROOT = resolve(new URL('../..', import.meta.url).pathname);
+const ESB = '/tmp/claude-0/wt-r19/node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/bin/esbuild';
+const BUNDLE = '/tmp/claude-0/-home-user-obolo-order/794a7819-a302-59ed-8e14-86bdf35a73e4/scratchpad/pm/bundle.js';
+execFileSync(ESB, [join(ROOT, 'scripts/planet-mini/harness/entry.ts'), '--bundle', '--format=esm', `--outfile=${BUNDLE}`, '--log-level=warning', `--alias:three=${join(ROOT, 'apps/web/node_modules/three')}`], { stdio: 'inherit', cwd: join(ROOT, 'apps/web') });
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+const [cfgf, out] = process.argv.slice(2); const cfg = JSON.parse(readFileSync(cfgf, 'utf8'));
+const srv = http.createServer((req, res) => {
+  const u = new URL(req.url, 'http://x');
+  const f = u.pathname === '/' ? null : u.pathname === '/bundle.js' ? BUNDLE : join(ROOT, 'apps/web/public', decodeURIComponent(u.pathname));
+  if (u.pathname === '/') { res.writeHead(200, { 'content-type': 'text/html' }); return res.end('<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:#efe8d8;overflow:hidden}</style><script type=module src=/bundle.js></script>'); }
+  if (!f || !existsSync(f)) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f));
+}).listen(0);
+await new Promise((r) => srv.on('listening', r));
+const port = srv.address().port;
+const { chromium } = createRequire(join(ROOT, 'apps/web/package.json'))('@playwright/test');
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+const W = cfg.w || 360, H = cfg.h || 480;
+const page = await b.newPage({ viewport: { width: W, height: H } });
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') console.log('console', m.text().slice(0, 300)); }); page.on('pageerror', (e) => console.log('pageerror', e.message));
+await page.goto(`http://localhost:${port}/?s=${encodeURIComponent(JSON.stringify(cfg.shots[0].s))}`);
+await page.waitForFunction('window.__ready || window.__err', null, { timeout: 90000 });
+const err = await page.evaluate('window.__err'); if (err) { console.log('ERR', err); process.exit(1); }
+const imgs = [];
+for (const sh of cfg.shots) { await page.evaluate((s) => window.pm.set(s), sh.s); imgs.push(Buffer.from((await page.evaluate(() => window.pm.shot())).split(',')[1], 'base64')); }
+console.log(JSON.stringify(await page.evaluate(() => window.pm.info())));
+await b.close(); srv.close();
+const sharp = createRequire('/tmp/claude-0/m3d-tools/x.js')('sharp');
+const cols = cfg.cols || imgs.length, rows = Math.ceil(imgs.length / cols);
+const labels = cfg.shots.map((s, k) => ({ input: Buffer.from(`<svg width="${W}" height="22"><text x="6" y="16" font-size="13" font-family="sans-serif" fill="#333">${(s.label || '').replace(/&/g, '&amp;')}</text></svg>`), left: (k % cols) * W, top: Math.floor(k / cols) * H }));
+await sharp({ create: { width: W * cols, height: H * rows, channels: 3, background: '#fff' } }).composite([...imgs.map((i, k) => ({ input: i, left: (k % cols) * W, top: Math.floor(k / cols) * H })), ...labels]).jpeg({ quality: 86 }).toFile(out);
+console.log('ok', out);
