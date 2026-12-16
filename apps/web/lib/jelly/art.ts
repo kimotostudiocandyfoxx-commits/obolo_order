@@ -14,14 +14,18 @@ export interface RiderArt {
   seatX: number;
   seatY: number;
   bodyW: number;
+  /** the pose this picture shows, and how big to draw it against the standard sitter (lying / curled poses read smaller) */
+  pose?: string;
+  scale?: number;
 }
-export interface RiderDef { id: string; src: string; w: number; h: number; seatX: number; seatY: number; bodyW: number }
+export interface RiderDef { id: string; src: string; w: number; h: number; seatX: number; seatY: number; bodyW: number; char?: string; pose?: string; scale?: number }
+/** one painted master jelly (picture + the brighter copy for the breathing light) */
+export interface DesignDef extends BodyDef { id: string; src: string; lit: string }
 export interface BodyArt {
-  def: BodyDef;
-  img: HTMLImageElement;
-  lit: HTMLImageElement;
+  designs: DesignDef[];
   samples: RiderDef[];
 }
+export interface DesignArt { def: DesignDef; img: CanvasImageSource; lit: CanvasImageSource }
 
 export const loadImage = (src: string) =>
   new Promise<HTMLImageElement>((res, rej) => {
@@ -34,17 +38,59 @@ export const loadImage = (src: string) =>
   });
 
 let bodyP: Promise<BodyArt> | null = null;
+/** the catalogue: the painted master jellies and the sample riders (defs.json); an older file with the one jelly still loads */
 export function loadBody(): Promise<BodyArt> {
   if (!bodyP) {
-    bodyP = (async () => {
-      const defs = await fetch(`${JELLY_BASE}/defs.json`).then((r) => r.json());
-      const [img, lit] = await Promise.all([loadImage(`${JELLY_BASE}/${defs.jelly.src}`), loadImage(`${JELLY_BASE}/${defs.jelly.lit}`)]);
-      const j = defs.jelly;
-      return { def: { w: j.w, h: j.h, bell: j.bell, seat: j.seat }, img, lit, samples: defs.riders as RiderDef[] };
-    })();
+    bodyP = fetch(`${JELLY_BASE}/defs.json`).then((r) => r.json()).then((defs): BodyArt => {
+      const list = (defs.designs ?? (defs.jelly ? [defs.jelly] : [])) as DesignDef[];
+      return { designs: list.map((j) => ({ id: j.id, src: j.src, lit: j.lit, w: j.w, h: j.h, bell: j.bell, seat: j.seat })), samples: defs.riders as RiderDef[] };
+    });
     bodyP.catch(() => { bodyP = null; });
   }
   return bodyP;
+}
+
+const designCache = new Map<string, Promise<DesignArt>>();
+/** a design's pictures, hue-turned by `hue` degrees (a member's own tint of the master; cached, made once) */
+export function loadDesign(def: DesignDef, hue = 0): Promise<DesignArt> {
+  const key = `${def.id}@${Math.round(hue)}`;
+  let p = designCache.get(key);
+  if (!p) {
+    p = Promise.all([loadImage(`${JELLY_BASE}/${def.src}`), loadImage(`${JELLY_BASE}/${def.lit}`)]).then(([img, lit]) => ({
+      def,
+      img: hue ? hueTurn(img, hue) : img,
+      lit: hue ? hueTurn(lit, hue) : lit,
+    }));
+    p.catch(() => designCache.delete(key));
+    designCache.set(key, p);
+  }
+  return p;
+}
+
+/** the hue-rotate matrix of CSS filters, applied once to the pixels (ctx.filter is missing on Safari) */
+export function hueMatrix(deg: number): number[] {
+  const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+  return [
+    0.213 + c * 0.787 - s * 0.213, 0.715 - c * 0.715 - s * 0.715, 0.072 - c * 0.072 + s * 0.928,
+    0.213 - c * 0.213 + s * 0.143, 0.715 + c * 0.285 + s * 0.140, 0.072 - c * 0.072 - s * 0.283,
+    0.213 - c * 0.213 - s * 0.787, 0.715 - c * 0.715 + s * 0.715, 0.072 + c * 0.928 + s * 0.072,
+  ];
+}
+function hueTurn(im: HTMLImageElement, deg: number): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = im.naturalWidth; c.height = im.naturalHeight;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(im, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height);
+  const p = d.data, m = hueMatrix(deg);
+  for (let i = 0; i < p.length; i += 4) {
+    const r = p[i], gg = p[i + 1], b = p[i + 2];
+    p[i] = m[0] * r + m[1] * gg + m[2] * b;
+    p[i + 1] = m[3] * r + m[4] * gg + m[5] * b;
+    p[i + 2] = m[6] * r + m[7] * gg + m[8] * b;
+  }
+  g.putImageData(d, 0, 0);
+  return c;
 }
 
 const riderCache = new Map<string, Promise<RiderArt>>();
@@ -54,7 +100,7 @@ export function loadRider(src: string, known?: RiderDef): Promise<RiderArt> {
   let p = riderCache.get(src);
   if (!p) {
     p = loadImage(src).then((im) => {
-      if (known) return { img: im, w: known.w, h: known.h, seatX: known.seatX, seatY: known.seatY, bodyW: known.bodyW };
+      if (known) return { img: im, w: known.w, h: known.h, seatX: known.seatX, seatY: known.seatY, bodyW: known.bodyW, pose: known.pose, scale: known.scale };
       return measureRider(im);
     });
     p.catch(() => riderCache.delete(src));

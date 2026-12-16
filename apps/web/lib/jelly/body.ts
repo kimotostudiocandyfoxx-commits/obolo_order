@@ -67,6 +67,8 @@ export interface BodyOpts {
   roam?: number;
   /** wave strength (1 = default) */
   wave?: number;
+  /** a slow bob up and down as a share of the bell's width (swimming in a swell) */
+  bob?: number;
 }
 
 /** advance one jelly by dt seconds at time t (s) */
@@ -95,7 +97,7 @@ export function stepBody(def: BodyDef, b: Body, t: number, dt: number, o: BodyOp
   if (tau >= 0 && tau < 0.2) b.vy -= 1.2 * U * d;
   const roam = o.roam ?? 8;
   const wx = b.hx + Math.sin(t * 0.13 + b.w1) * roam + Math.sin(t * 0.07 + b.w2) * roam * 0.5;
-  const wy = b.hy + Math.sin(t * 0.11 + b.w2) * roam * 0.35;
+  const wy = b.hy + Math.sin(t * 0.11 + b.w2) * roam * 0.35 + Math.sin(t * 1.05 + b.w1) * U * (o.bob ?? 0);
   b.vy += 0.05 * U * d;
   b.vx += (wx - b.x) * 1.6 * d;
   b.vy += (wy - b.y) * 3 * d;
