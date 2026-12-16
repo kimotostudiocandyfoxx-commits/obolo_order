@@ -39,12 +39,19 @@ jobs:
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           node scripts/model3d/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: model3d-out
+          path: design/style-ac/model3d/out
+          retention-days: 3
       - name: Save to the branch
         if: always()
         run: |
           git config user.name "model3d-lab"
           git config user.email "model3d-lab@users.noreply.github.com"
-          [ -d design/style-ac/model3d/out ] && git add -f design/style-ac/model3d/out
+          # big model files stay out of git (they go to the artifact below); pictures and the log are committed
+          [ -d design/style-ac/model3d/out ] && git add -f design/style-ac/model3d/out/log.md design/style-ac/model3d/out/*.png
           git diff --cached --quiet && exit 0
           git commit -m "3D modelling lab: turnarounds and models [skip ci]"
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

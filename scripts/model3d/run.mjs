@@ -12,6 +12,10 @@ if (!KEY) throw new Error('RUNWARE_API_KEY is not set');
 const DIR = process.env.M3D_DIR || 'design/style-ac/model3d';
 const OUT = `${DIR}/out`;
 const jobs = JSON.parse(readFileSync(`${DIR}/jobs.json`, 'utf8'));
+const ONLY = (process.env.M3D_ONLY || '').split(',').filter(Boolean);
+const want = (id) => !ONLY.length || ONLY.includes(id);
+// models are not kept in git, so 'already made' is read from the log (a re-run never pays twice)
+const madeBefore = (id) => new RegExp(`3D ${id} \\[[^\\]]*\\]: ok`).test(readFileSync(LOG, 'utf8'));
 mkdirSync(OUT, { recursive: true });
 const LOG = `${OUT}/log.md`;
 if (!existsSync(LOG)) writeFileSync(LOG, '# 3D modelling pipeline runs\n\n');
@@ -42,7 +46,7 @@ const over = () => yen(spent) >= CAP;
 
 for (const job of jobs.images ?? []) {
   const file = `${OUT}/${job.id}.png`;
-  if (existsSync(file)) continue;
+  if (existsSync(file) || !want(job.id)) continue;
   if (over()) {
     note(`${job.id}: skipped (cap ¥${CAP})`);
     continue;
@@ -97,7 +101,7 @@ const run3d = async (job) => {
 
 for (const job of jobs.models ?? []) {
   const file = `${OUT}/${job.id}.glb`;
-  if (existsSync(file)) continue;
+  if (existsSync(file) || !want(job.id) || madeBefore(job.id)) continue;
   if (over()) {
     note(`3D ${job.id}: skipped (cap ¥${CAP})`);
     continue;
