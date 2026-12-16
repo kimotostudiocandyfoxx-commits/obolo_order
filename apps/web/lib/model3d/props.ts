@@ -12,8 +12,11 @@
 import * as THREE from 'three';
 
 export type PropEntry = {
+  /** where the files are (set by the loader; default /models3d/<planet>) */
+  dir?: string;
   name: string;
-  file: string;
+  /** missing = a cards-only prop (painted crossed cards, no mesh) */
+  file?: string;
   tris: number;
   bytes?: number;
   /** model-space bounds after normalisation (height 1, centred on x/z, base at y=0): [w, h, d] */
@@ -22,7 +25,7 @@ export type PropEntry = {
   instancing?: { max: number; colorVariation: number; sway: number; far?: 'impostor' | 'none'; lod?: string };
   kind: string;
   /** far LOD: two crossed painted cards (WebP with alpha) used beyond switchDistance */
-  impostor?: { cards: [string, string]; aspect: number; trisFor2Cards: number; switchDistance: number };
+  impostor?: { cards: [string, string]; aspect: number; trisFor2Cards: number; switchDistance: number; hang?: boolean };
 };
 export type Manifest = { planet: string; models: PropEntry[] };
 
@@ -41,9 +44,9 @@ export function gradient3(): THREE.DataTexture {
 }
 
 /** sway: world-space-ish bend that grows with height (y in model units, 0 at the base) */
-function swayChunk(amount: number) {
+function swayChunk(amount: number, hang = false) {
   return /* glsl */ `
-    float swH = max(position.y, 0.0);
+    float swH = ${hang ? 'max(-position.y, 0.0)' : 'max(position.y, 0.0)'};
     #ifdef USE_INSTANCING
       float swPh = instanceMatrix[3].x * 0.37 + instanceMatrix[3].z * 0.29;
     #else
@@ -64,6 +67,19 @@ export function paintMaterial(map: THREE.Texture | null, opts: { sway?: number; 
   };
   m.customProgramCacheKey = () => `prop-${sway}`;
   if (opts.shade) m.emissive = new THREE.Color(opts.shade).multiplyScalar(0.0);
+  return m;
+}
+
+/** a painted card (WebP with alpha): cut-out, fogged, and it sways like the 3D props (hang: pinned at the top, like a vine) */
+export function cardMaterial(map: THREE.Texture, opts: { sway?: number; hang?: boolean } = {}) {
+  map.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.MeshBasicMaterial({ map, alphaTest: 0.4, side: THREE.DoubleSide });
+  const sway = opts.sway ?? 0;
+  m.onBeforeCompile = (s) => {
+    s.uniforms.uTime = PROP_UNIFORMS.uTime;
+    s.vertexShader = 'uniform float uTime;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n' + (sway ? swayChunk(sway, opts.hang) : ''));
+  };
+  m.customProgramCacheKey = () => `card-${sway}-${opts.hang ? 1 : 0}`;
   return m;
 }
 

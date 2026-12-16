@@ -1,5 +1,5 @@
 {
- "capYen": 120,
+ "capYen": 150,
  "images": [
   {
    "id": "ta-shop",
@@ -198,61 +198,6 @@
     "pbr": false,
     "textureAlignment": "original_image",
     "faceLimit": 20000
-   }
-  },
-  {
-   "id": "vine-A-trellis",
-   "model": "microsoft:trellis-2@4b",
-   "image": "design/style-ac/model3d/src/card-vine.jpg",
-   "settings": {
-    "resolution": 1024,
-    "textureSize": 2048,
-    "textureFormat": "WEBP",
-    "decimationTarget": 20000
-   }
-  },
-  {
-   "id": "flowers-A-trellis",
-   "model": "microsoft:trellis-2@4b",
-   "image": "design/style-ac/model3d/src/card-flowers.jpg",
-   "settings": {
-    "resolution": 1024,
-    "textureSize": 2048,
-    "textureFormat": "WEBP",
-    "decimationTarget": 20000
-   }
-  },
-  {
-   "id": "lamp-A-trellis",
-   "model": "microsoft:trellis-2@4b",
-   "image": "design/style-ac/model3d/src/card-lamp.jpg",
-   "settings": {
-    "resolution": 1024,
-    "textureSize": 2048,
-    "textureFormat": "WEBP",
-    "decimationTarget": 20000
-   }
-  },
-  {
-   "id": "jtree-A-trellis",
-   "model": "microsoft:trellis-2@4b",
-   "image": "design/style-ac/model3d/src/card-jtree.jpg",
-   "settings": {
-    "resolution": 1024,
-    "textureSize": 2048,
-    "textureFormat": "WEBP",
-    "decimationTarget": 20000
-   }
-  },
-  {
-   "id": "island-A-trellis",
-   "model": "microsoft:trellis-2@4b",
-   "image": "design/style-ac/model3d/src/card-island.jpg",
-   "settings": {
-    "resolution": 1024,
-    "textureSize": 2048,
-    "textureFormat": "WEBP",
-    "decimationTarget": 20000
    }
   }
  ],

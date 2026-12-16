@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import { addSmoothNormals, disposeProp, firstMesh, inkMaterial, instanceTint, paintMaterial, PROP_UNIFORMS, type Manifest, type PropEntry } from '@/lib/model3d/props';
+import { addSmoothNormals, cardMaterial, disposeProp, firstMesh, inkMaterial, instanceTint, paintMaterial, PROP_UNIFORMS, type Manifest, type PropEntry } from '@/lib/model3d/props';
 
 /**
  * Lab scenes (client 2026-12-16): the pipeline's models placed the way the real scenes place them, at the real phone
@@ -22,6 +22,8 @@ loader.setMeshoptDecoder(MeshoptDecoder);
 type Placement = { x: number; y: number; z: number; ry: number; s: number; ring?: number };
 /** jupiter flies forward: props live on a ring of this length behind/ahead of the camera, so only what the fog still shows is drawn */
 const RING = 96;
+/** the ink line is drawn only this close (world units ahead of the camera) */
+const INK_DISTANCE = 30;
 
 function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 0 }: { planet: string; entry: PropEntry; placements: Placement[]; look: Look; scale?: number; tintBase?: number }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
@@ -33,7 +35,8 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
   const sway = look.sway * (entry.instancing?.sway ?? 0);
   useEffect(() => {
     let alive = true;
-    loader.load(`/models3d/${planet}/${entry.file}`, (g) => {
+    if (!entry.file) return;
+    loader.load(`${entry.dir ?? `/models3d/${planet}`}/${entry.file}`, (g) => {
       if (!alive) return disposeProp(g.scene);
       const m = firstMesh(g.scene);
       if (!m || !mesh.current) return;
@@ -76,19 +79,20 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [planet, entry.file, look.paint, look.ink, sway, gl]);
-  const imp = look.far ? entry.impostor : undefined;
+  const cardsOnly = !entry.file;
+  const imp = look.far || cardsOnly ? entry.impostor : undefined;
   const cardGeo = useMemo(() => {
     const g = new THREE.PlaneGeometry(imp?.aspect ?? 1, 1);
-    g.translate(0, 0.5, 0);
+    g.translate(0, entry.impostor?.hang ? -0.5 : 0.5, 0);
     return g;
-  }, [imp?.aspect]);
+  }, [imp?.aspect, entry.impostor?.hang]);
   useEffect(() => {
     if (!imp) return;
     const tl = new THREE.TextureLoader();
     const mk = (f: string) => {
-      const t = tl.load(`/models3d/${planet}/${f}`);
+      const t = tl.load(`${entry.dir ?? `/models3d/${planet}`}/${f}`);
       t.colorSpace = THREE.SRGBColorSpace;
-      return new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.4, side: THREE.DoubleSide });
+      return cardMaterial(t, { sway: look.sway * (entry.instancing?.sway ?? 0), hang: imp.hang });
     };
     if (cardA.current) { cardA.current.material = mk(imp.cards[0]); cardA.current.frustumCulled = false; }
     if (cardB.current) { cardB.current.material = mk(imp.cards[1]); cardB.current.frustumCulled = false; }
@@ -99,26 +103,29 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
         m?.dispose();
       }
     };
-  }, [imp, planet]);
+  }, [imp, planet, look.sway]);
   const dummy2 = useMemo(() => new THREE.Object3D(), []);
   const dummy3 = useMemo(() => new THREE.Object3D(), []);
   useFrame((st) => {
     const im = mesh.current;
-    if (!im || !im.geometry?.attributes?.position || !placements.some((p) => p.ring)) return;
+    if (!im || !placements.some((p) => p.ring)) return;
+    if (!cardsOnly && !im.geometry?.attributes?.position) return;
     const cz = st.camera.position.z;
     let nNear = 0;
     let nFar = 0;
+    let nInk = 0;
     placements.forEach((p) => {
       const z = p.ring ? cz + 8 - (((cz + 8 - p.z) % p.ring) + p.ring) % p.ring : p.z;
       const ry = p.ry + (p.ring ? Math.floor((cz - p.z) / p.ring) * 1.7 : 0);
-      const far = !!imp && !!p.ring && cz - z > imp.switchDistance;
+      const far = !!imp && (cardsOnly || (!!p.ring && cz - z > imp.switchDistance));
       dummy2.position.set(p.x, p.y, z);
       dummy2.rotation.set(0, ry, 0);
       dummy2.scale.setScalar(p.s * scale);
       dummy2.updateMatrix();
       if (!far) {
         im.setMatrixAt(nNear, dummy2.matrix);
-        ink.current?.setMatrixAt(nNear, dummy2.matrix);
+        // the inked hull doubles the triangles: only the props close enough for the line to be seen get it
+        if (ink.current && cz - z < INK_DISTANCE) ink.current.setMatrixAt(nInk++, dummy2.matrix);
         nNear++;
       } else if (cardA.current && cardB.current) {
         cardA.current.setMatrixAt(nFar, dummy2.matrix);
@@ -130,7 +137,7 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
       }
     });
     im.count = nNear;
-    if (ink.current) ink.current.count = nNear;
+    if (ink.current) ink.current.count = nInk;
     if (cardA.current && cardB.current) {
       cardA.current.count = cardB.current.count = nFar;
       cardA.current.instanceMatrix.needsUpdate = cardB.current.instanceMatrix.needsUpdate = true;
@@ -184,7 +191,9 @@ function Rig({ scene, freeze, onFps }: { scene: SceneId; freeze: number | null; 
 }
 
 export function ModelScene({ planet, manifest, scene, look, freeze, suffix, onFps }: { planet: string; manifest: Manifest; scene: SceneId; look: Look; freeze: number | null; suffix: string; onFps: (s: string) => void }) {
-  const by = (kind: string) => manifest.models.find((m) => m.kind === kind && (!suffix || m.name.endsWith(suffix))) ?? manifest.models.find((m) => m.kind === kind);
+  // C (and the cards-only D props) are the shipped models, whose names carry no suffix; A and B are the lab's comparison variants
+  const pick = (m: PropEntry) => (suffix === '-C' ? !/-(A|B)$/.test(m.name) : m.name.endsWith(suffix));
+  const by = (kind: string) => manifest.models.find((m) => m.kind === kind && pick(m)) ?? manifest.models.find((m) => m.kind === kind && !/-(A|B)$/.test(m.name));
   const lay = useMemo(() => {
     const r = rnd(11);
     const out: Record<string, Placement[]> = {};

@@ -2,73 +2,92 @@
  "planet": "jupiter",
  "models": [
   {
-   "name": "tree-B",
-   "kind": "tree",
-   "file": "tree-B.glb",
-   "tris": 5988,
-   "bytes": 183484,
-   "tex": 1024,
+   "name": "vine",
+   "kind": "vine",
+   "tris": 4,
+   "bytes": 170708,
    "size": [
-    0.985,
+    0.614,
     1,
-    0.961
+    0.02
    ],
-   "bounds": {
-    "min": [
-     -0.492,
-     0,
-     -0.481
-    ],
-    "max": [
-     0.492,
-     1,
-     0.481
-    ]
-   },
    "instancing": {
-    "max": 60,
+    "max": 12,
     "colorVariation": 0.3,
-    "sway": 0,
+    "sway": 0.04,
     "far": "none"
+   },
+   "impostor": {
+    "cards": [
+     "vine-card-a.webp",
+     "vine-card-a.webp"
+    ],
+    "aspect": 0.614,
+    "trisFor2Cards": 4,
+    "switchDistance": 0,
+    "hang": true
    }
   },
   {
-   "name": "tree-A",
-   "kind": "tree",
-   "file": "tree-A.glb",
-   "tris": 22826,
-   "bytes": 446000,
-   "tex": 1024,
+   "name": "flowers",
+   "kind": "flowers",
+   "tris": 4,
+   "bytes": 111584,
    "size": [
-    0.997,
+    1.021,
     1,
-    0.978
+    0.02
    ],
-   "bounds": {
-    "min": [
-     -0.498,
-     0,
-     -0.489
-    ],
-    "max": [
-     0.498,
-     1,
-     0.489
-    ]
-   },
    "instancing": {
-    "max": 60,
+    "max": 24,
     "colorVariation": 0.3,
-    "sway": 0,
+    "sway": 0.05,
     "far": "none"
+   },
+   "impostor": {
+    "cards": [
+     "flowers-card-a.webp",
+     "flowers-card-a.webp"
+    ],
+    "aspect": 1.021,
+    "trisFor2Cards": 4,
+    "switchDistance": 0,
+    "hang": false
    }
   },
   {
-   "name": "tree-C",
+   "name": "island",
+   "kind": "island",
+   "tris": 4,
+   "bytes": 162792,
+   "size": [
+    1.061,
+    1,
+    0.02
+   ],
+   "instancing": {
+    "max": 8,
+    "colorVariation": 0.3,
+    "sway": 0.01,
+    "far": "none"
+   },
+   "impostor": {
+    "cards": [
+     "island-card-a.webp",
+     "island-card-a.webp"
+    ],
+    "aspect": 1.061,
+    "trisFor2Cards": 4,
+    "switchDistance": 0,
+    "hang": false
+   }
+  },
+  {
+   "name": "tree",
    "kind": "tree",
-   "file": "tree-C.glb",
+   "file": "tree.glb",
    "tris": 5988,
-   "bytes": 350288,
+   "bytes": 355288,
    "tex": 1024,
    "size": [
     0.985,
@@ -92,6 +111,15 @@
     "colorVariation": 0.3,
     "sway": 0.018,
     "far": "impostor"
+   },
+   "impostor": {
+    "cards": [
+     "tree-card-a.webp",
+     "tree-card-b.webp"
+    ],
+    "aspect": 0.951,
+    "trisFor2Cards": 4,
+    "switchDistance": 45
    }
   }
  ]
