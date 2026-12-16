@@ -210,7 +210,7 @@ def fit3(src, dst, w=(1.0, 1.0, 0.6), k=None):
     return M, k, res
 
 
-def cloth_of(base, win):
+def cloth_of(base, win, shade=True):
     rgb = np.clip(base[..., :3], 0, 255).astype(np.uint8)
     hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV).astype(np.int32)
     h, s, v = hsv[..., 0], hsv[..., 1], hsv[..., 2]
@@ -218,7 +218,9 @@ def cloth_of(base, win):
     # nor the dark quilted lining (v < 70), which sit behind the member's head
     red = ((h <= 5) | (h >= 170)) & (s > 175) & (v > 90)
     cream = (v > 200) & ((s < 40) | (((h <= 6) | (h >= 170)) & (s < 110)))
-    c = ((red | cream) & (base[..., 3] > 128) & (win == 0)).astype(np.uint8)
+    # the hood's shaded red (the fold in shadow, v 45-90): still cloth, so a member's hair never lies over the rim
+    shade_red = ((h <= 9) | (h >= 165)) & (s > 150) & (v > 60) & (v <= 140) & (cv2.dilate((red | cream).astype(np.uint8), np.ones((9, 9), np.uint8)) > 0)
+    c = ((red | cream | (shade_red if shade else False)) & (base[..., 3] > 128) & (win == 0)).astype(np.uint8)
     return cv2.morphologyEx(c, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
 
 
@@ -246,9 +248,26 @@ def fill_gap(out, base, gap, ha, region, cloth, hair, dst, ed):
     cont = np.clip(b * tone, 0, 255)
     # above: the hood's inner shadow over the member's own hair colour (the hair going on up under the hood)
     top = (0.55 * np.array(hair, np.float32) + 0.45 * lining) * shade
-    col = top * up + cont * (1 - up)
+    # below the hair line the old skin is kept only in the neck's own column; beside the face the gap is the hood's shade
+    # (never a second cheek / ear of the shared face)
+    cols = np.arange(W)[None, :].repeat(H, 0)
+    nm = np.clip((1.0 * ed - np.abs(cols - dst[2][0])) / (0.3 * ed), 0, 1)
+    nm = (nm * (rows > dst[2][1] + 0.5 * ed))[..., None].astype(np.float32)
+    nm = cv2.GaussianBlur(nm[..., 0], (0, 0), 2.0)[..., None]
+    dark_fill = np.array(lining, np.float32) * shade
+    col = top * up + (cont * nm + dark_fill * (1 - nm)) * (1 - up)
     g = np.clip(cv2.GaussianBlur(g8.astype(np.float32), (0, 0), 2.5) * 1.6, 0, 1)[..., None] * (1 - ha)
     return col * g + out[..., :3] * (1 - g)
+
+
+def rim_shadow(out, ha, cloth, ed, strength=0.30, reach=0.28):
+    """the hood's rim shades what lies under it: a soft shadow on the member's head along the cloth's edge (one shared
+    light with the painted hood), strongest at the rim and gone within ~a quarter of the eye distance"""
+    d = cv2.distanceTransform((cloth == 0).astype(np.uint8), cv2.DIST_L2, 5)
+    s = strength * np.exp(-d / max(1.0, reach * ed))
+    s = cv2.GaussianBlur(s.astype(np.float32), (0, 0), 1.5)
+    w = np.clip(ha[..., 0], 0, 1) * s
+    return out * (1 - w[..., None])
 
 
 def crop_of(out, base, win):
@@ -267,7 +286,7 @@ def crop_of(out, base, win):
     return np.clip(crop, 0, 255).astype(np.uint8), dict(x=int(x0), y=int(y0), w=int(x1 - x0), h=int(y1 - y0))
 
 
-def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42, 32), kf=None, force=False):
+def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42, 32), kf=None, force=False, shade=True):
     """base: the view without its face window (float RGBA, view px); win: the window's alpha (view px, 0..255);
     dst: the view's eyes + mouth; head: the member's hood-down head (uint8 RGBA) and src its eyes + mouth.
     Returns (composite float RGBA view px, the face part crop RGBA uint8 for `box`, stats)."""
@@ -293,7 +312,7 @@ def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42,
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     region = np.zeros((H, W), np.uint8)
     cv2.ellipse(region, (int(cx), int(cy - 0.1 * ed)), (int(2.7 * ed), int(2.9 * ed)), 0, 0, 360, 1, -1)
-    cloth = cloth_of(base, (win > 60).astype(np.uint8))
+    cloth = cloth_of(base, (win > 60).astype(np.uint8), shade=shade)
     free = ((1 - cloth) * region).astype(np.uint8)
     n, lb = cv2.connectedComponents(free, connectivity=4)
     seeds = {lb[int(p[1]), int(p[0])] for p in (dst[0], dst[1], dst[2], (cx, cy))} - {0}
@@ -328,13 +347,17 @@ def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42,
             tinted = np.clip(b * (np.array(skin, np.float32) / np.maximum(ref, 1)), 0, 255)
             t = np.clip(1 - dist / (0.22 * ed), 0, 1)[..., None] * low[..., None] * bskin[..., None]
             out[..., :3] = tinted * t + out[..., :3] * (1 - t)
+    # the hood's rim shades the head under it
+    out[..., :3] = rim_shadow(out[..., :3], ha, cloth, ed)
     # the old neck's outline the head leaves behind (thin light / dark strokes beside the neck): a thin line is what a
     # median filter removes and a real edge is what it keeps, so only thin lines are painted over (collar shade / skin)
     if skin is not None:
         rws = np.arange(H)[:, None]
         cols = np.arange(W)[None, :]
         mouth_y = (M[:, :2] @ np.array(src[2], np.float64) + M[:, 2])[1]
-        area = (rws > mouth_y + 0.6 * ed) & (cv2.dilate((win > 8).astype(np.uint8), np.ones((11, 11), np.uint8)) > 0) & (cloth == 0) & (base[..., 3] > 100)
+        nC, lbC, stC, _ = cv2.connectedComponentsWithStats(cloth, connectivity=8)
+        speck = np.isin(lbC, [i for i in range(1, nC) if stC[i, cv2.CC_STAT_AREA] < 120])
+        area = (rws > mouth_y + 0.6 * ed) & (cv2.dilate((win > 8).astype(np.uint8), np.ones((11, 11), np.uint8)) > 0) & ((cloth == 0) | speck) & (base[..., 3] > 100)
         o8 = np.clip(out[..., :3], 0, 255).astype(np.uint8)
         med = cv2.medianBlur(o8, 9)
         line = (np.abs(o8.astype(np.int32) - med.astype(np.int32)).max(2) > 22) & area
@@ -438,7 +461,7 @@ def up(mids, only=None):
             use, mirror = which_face(vid, dst, f['fw'])
             im, src, hm = heads_[use]
             kk = f['fw'] / hm['fw'] * corr.get(use, 1.0)
-            comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst, im, src, mirror=bool(mirror), skin=skin, hair=hair, kf=kk)
+            comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst, im, src, mirror=bool(mirror), skin=skin, hair=hair, kf=kk, shade=False)
             save(crop, POS / 'faces' / f'{mid}-{vid.replace("@", "_")}.webp', 92)
             st[vid] = s
             meta[vid] = dict(box=s['box'])
@@ -466,8 +489,17 @@ def side_up(mid):
     base, win, fp, _ = standing('side')
     H, W = base.shape[:2]
     head = np.zeros((H, W, 4), np.float32)
-    over(head, rgba(R43D / hp['src']), hp['x'] + ha['x'] - hb['x'], hp['y'] + ha['y'] - hb['y'])
-    cloth = cloth_of(base, (win > 60).astype(np.uint8))
+    sx, sy = an.get('sideShift', [0, 0])  # per-member profile anchor tuning (eyes clear of the rim)
+    over(head, rgba(R43D / hp['src']), hp['x'] + ha['x'] - hb['x'] + sx, hp['y'] + ha['y'] - hb['y'] + sy)
+    cloth = cloth_of(base, (win > 60).astype(np.uint8), shade=False)
+    # the shared face part also carries a piece of the hood's trim and rim (the window overlaps the ribbon): the cloth bits of it
+    # that continue the hood's own cloth stay (never the shared face's lips or skin, which touch no rim)
+    full = base.copy()
+    over(full, rgba(R43 / fp['src']), fp['x'], fp['y'])
+    cf = cloth_of(full, np.zeros_like(win), shade=False)
+    n0, lb0 = cv2.connectedComponents(np.maximum(cf, cloth), connectivity=8)
+    big = [i for i in set(np.unique(lb0[cloth > 0])) if i and ((lb0 == i) & (cloth > 0)).sum() > 200]
+    cloth = np.maximum(cloth, (np.isin(lb0, big) & (cf > 0)).astype(np.uint8))
     ys, xs = np.where(win > 60)
     region = np.zeros((H, W), np.uint8)
     cv2.circle(region, (int(xs.mean()), int(ys.mean())), int(max(fp['w'], fp['h']) * 1.2), 1, -1)
@@ -484,11 +516,16 @@ def side_up(mid):
     gap = (wn & (a[..., 0] < 0.97) & bskin0 & (cloth == 0)).astype(np.uint8)
     if gap.any():
         fill = cv2.inpaint(np.clip(out[..., :3], 0, 255).astype(np.uint8), cv2.dilate(gap, np.ones((3, 3), np.uint8)), 7, cv2.INPAINT_TELEA).astype(np.float32)
+        # a gap far from the head is the hood's shade, not skin
+        far = (cv2.distanceTransform((a[..., 0] < 0.5).astype(np.uint8), cv2.DIST_L2, 5) > 9)[..., None].astype(np.float32)
+        far = cv2.GaussianBlur(far[..., 0], (0, 0), 2.0)[..., None]
+        fill = fill * (1 - far) + np.array([46, 33, 31], np.float32) * far
         g = cv2.GaussianBlur(gap.astype(np.float32), (0, 0), 1.2)[..., None] * (1 - a)
         out[..., :3] = fill * g + out[..., :3] * (1 - g)
-    shell = cv2.GaussianBlur(((cloth > 0) & (region > 0)).astype(np.float32), (0, 0), 0.7)[..., None] * (base[..., 3:] / 255)
-    out[..., :3] = base[..., :3] * shell + out[..., :3] * (1 - shell)
-    out[..., 3] = np.maximum(base[..., 3], a[..., 0] * 255)
+    out[..., :3] = rim_shadow(out[..., :3], a, cloth, 0.45 * max(fp['w'], fp['h']))
+    shell = cv2.GaussianBlur(((cloth > 0) & (region > 0)).astype(np.float32), (0, 0), 0.7)[..., None] * (full[..., 3:] / 255)
+    out[..., :3] = full[..., :3] * shell + out[..., :3] * (1 - shell)
+    out[..., 3] = np.maximum(full[..., 3], a[..., 0] * 255)
     crop, box = crop_of(out, base, win)
     save(crop, R43 / 'faces' / f'{mid}-side.webp', 94)
     return box

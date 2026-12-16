@@ -17,7 +17,8 @@ from methodD import rgba, save, R43D  # noqa: E402
 
 ORIG = HERE.parent / 'src' / 'join-orig'
 VIEWS = ('front', 'q3', 'side', 'back')
-CFG = dict(defringe=3, shadow=0.20, neck_dark=0.16, grey_sat=70, feather=26)
+ROBE_TOP = 169  # the robe part's first painted row (join43.robes keeps it)
+CFG = dict(defringe=3, shadow=0.15, neck_dark=0.16, grey_sat=70, feather=26)
 
 
 def orig(path, name):
@@ -44,8 +45,17 @@ def defringe(im, width=3):
     near = idx[lab]
     ny, nx = ys[near], xs[near]
     band = (inner == 0) & (a > 0)
+    # only a haze is replaced: a band pixel that is paler / greyer than the painting it borders (a thin dark or soft
+    # structure — a lock of hair, an eyelash — keeps its own colour)
+    cur = im[..., :3].astype(np.float32)
+    nxt = im[ny, nx, :3].astype(np.float32)
+    lum = lambda c: c @ np.array([0.299, 0.587, 0.114], np.float32)
+    mx, mn = cur.max(2), cur.min(2)
+    sat = (mx - mn) / np.maximum(mx, 1) * 255
+    haze = (lum(cur) - lum(nxt) > 14) & (sat < 110)
+    sel = band & haze
     out = im.copy()
-    out[band, :3] = im[ny[band], nx[band], :3]
+    out[sel, :3] = im[ny[sel], nx[sel], :3]
     return out
 
 
@@ -89,8 +99,8 @@ def neck_clean(im, chin, cfg):
     sk2 = cv2.GaussianBlur(sk2, (0, 0), 1.2)
     k = max(8.0, 0.045 * H)
     d = np.clip(rows - chin, 0, None)
-    chin_sh = cfg['shadow'] * np.exp(-d / k) * (rows >= chin - 3)
-    chin_sh *= np.clip((rows - (chin - 3)) / 6, 0, 1)
+    chin_sh = cfg['shadow'] * np.exp(-d / k)
+    chin_sh *= np.clip((rows - (chin - 12)) / 22, 0, 1)
     span = max(1.0, H - chin)
     neck_sh = cfg['neck_dark'] * np.clip((rows - chin) / span, 0, 1) ** 1.3
     f = 1 - (chin_sh + neck_sh) * sk2
@@ -109,7 +119,12 @@ def heads(mids, cfg=CFG):
             if v != 'back':
                 im = neck_clean(im, chin_row(mid, v, im.shape[0]), cfg)
             H_ = im.shape[0]
-            fb = np.clip((H_ - 1 - np.arange(H_)) / cfg['feather'], 0, 1)[:, None]
+            # the head dissolves only where the robe's collar is already behind it (never a see-through row)
+            jj = json.load(open(R43D / 'faces' / f'{mid}-ears-{ears}.json'))[v]['parts'][0]
+            rr = json.load(open(R43D / 'rig.json'))['views'][v]['parts'][0]
+            start = float(np.clip(rr['y'] + ROBE_TOP - jj['y'] + 6, 0, H_ - 2))
+            fb = np.clip((H_ - 1 - np.arange(H_)) / max(2.0, min(cfg['feather'], H_ - 1 - start)), 0, 1)[:, None]
+            fb = np.where(np.arange(H_)[:, None] < start, 1.0, fb)
             im[..., 3] = (im[..., 3] * (fb * fb * (3 - 2 * fb))).astype(np.uint8)
             save(im, p, 92)
         print('head', mid, ears)
@@ -136,7 +151,7 @@ def robes(cfg=None):
         nk = 0.4 * half
         dx = np.clip(np.abs(X - cx) - nk, 0, None)
         drop = 24.0 * np.clip(dx / 90.0, 0, 1) ** 1.5
-        keep = np.clip((Y - (r0 + drop)) / 3.0 + 0.5, 0, 1)
+        keep = np.clip((Y - (r0 + drop)) / 3.0 + 1.0, 0, 1)
         im[..., 3] = np.clip(a * keep, 0, 255).astype(np.uint8)
         # the V's chest skin -> collar shade
         rgb = np.ascontiguousarray(im[..., :3])
