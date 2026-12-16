@@ -9,6 +9,8 @@ import { playSe, preloadSe } from '@/lib/brushui/sound';
 import { BRUSH_FACE } from '@/lib/brushui/tokens';
 const BF = { fontFamily: BRUSH_FACE } as const;
 import type { TripView } from './TripCanvas';
+import type { TripState as _TS } from '@/lib/trip3d/engine';
+const RollCanvas = dynamic(() => import('./RollCanvas').then((m) => m.RollCanvas), { ssr: false });
 
 /**
  * /lab/trip-jupiter — the shared trip engine on Jupiter (client 2026-12-16; design/spec/trip-engine.md).
@@ -20,6 +22,7 @@ import type { TripView } from './TripCanvas';
  * rating 1–3 stars and deleting from Bluena happen later on the Moon — st.collected already has that shape).
  * Lab switches: ?robe=teal|cobalt|… ?q=lo ?lens=fisheye,curve (0..1) ?calm=1 ?mini=1..8 ?debug=1 (fps) ?short=1 (a short trip for checks).
  */
+const React_roll = (s: TripSkin) => !!s.motion.roll;
 const TripCanvas = dynamic(() => import('./TripCanvas').then((m) => m.TripCanvas), { ssr: false });
 
 // the prototype carries the cast's arts as "works" (production: real Jupiter works)
@@ -160,6 +163,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
     touches.current.delete(e.pointerId);
     if (t && t.side !== 'button' && isTap(performance.now() - t.t0, Math.hypot(t.x - t.x0, t.y - t.y0))) {
       const id = view.current?.pick(t.x, t.y);
+      if (id == null && view.current?.pickHome?.(t.x, t.y)) { setToast('マイレコード'); window.setTimeout(() => setToast(''), 1500); }
       if (id != null) {
         if (capture(st, id, motion)) playSe('tap');
       }
@@ -172,7 +176,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
   return (
     <main className="fixed inset-0 overflow-hidden select-none" style={{ background: skin.sky, touchAction: 'none' }}>
       <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="trip-stage">
-        <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />
+        {React_roll(skin) ? <RollCanvas key={run} skin={sk} st={st} inp={inp} works={works} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />}
       </div>
 
       {/* top: the trip's title and a slim progress brush; Bluena's count */}
@@ -192,7 +196,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
 
       {hint && phase === 'fly' ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-28 text-center text-base text-[#3b2a12]" style={BF} data-testid="trip-hint">
-          {land ? '左でうごく・右でしまう' : '長押しで進む・ゆびの方へ曲がる・見えた子をタップで飛んでいく'}
+          {land ? (skin.labels?.hintLand ?? '左でうごく・右でしまう') : (skin.labels?.hint ?? '長押しで進む・ゆびの方へ曲がる・見えた子をタップで飛んでいく')}
         </div>
       ) : null}
 
@@ -223,7 +227,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
           <svg width="34" height="34" viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
             <path d="M0 -13 L8 9 L0 4 L-8 9 Z" fill="#3b2a12" opacity="0.8" />
           </svg>
-          <span className="rounded-full bg-[#fff8e6cc] px-2 text-[11px] text-[#3b2a12]" style={BF}>大きな木 {Math.round(hud.comp.dist)}</span>
+          <span className="rounded-full bg-[#fff8e6cc] px-2 text-[11px] text-[#3b2a12]" style={BF}>{skin.labels?.compass ?? '大きな木'} {Math.round(hud.comp.dist)}</span>
         </div>
       ) : null}
       {toast ? <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-base text-[#3b2a12]" style={BF}>{toast}</div> : null}

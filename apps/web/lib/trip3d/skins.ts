@@ -6,6 +6,7 @@
  */
 import type { TripSkinMotion } from './engine';
 import type { WorldCfg } from './world';
+export type { RollCfg } from './roll';
 
 /** strong distortion stays off for fast flight */
 export const LENS_FLIGHT_MAX = 0.5;
@@ -50,6 +51,8 @@ export type TripSkin = {
   };
   /** the chunk world's layout (see ./world) */
   world: WorldCfg;
+  /** words the lab shows: what the compass points at, and how the trip's landmarks are counted; the first-run hint */
+  labels?: { compass: string; landmarks: string; hint: string; hintLand: string };
 };
 
 /** Jupiter: butterfly wings grow from your back; you fly (seen from behind) through the endless forest sky among other members' winged minis */
@@ -109,6 +112,65 @@ export const JUPITER: TripSkin = {
     creatures: { p: 0.14, max: 2, y: [8, 75], count: 8, stories: 0.15 },
     landmark: { every: 70, forced: [[0, -6]], ring: 4 },
   },
+};
+
+/**
+ * Saturn (client 2026-12-16): the member IS their own hooded kororin (a night-sky ball with the face under the hood) and ROLLS
+ * on the tiny planet of Saturn's rings — hold = roll toward the finger with momentum, gentle slopes, small jumps off mounds,
+ * boost rings; tap = a big springy leap to another member's kororin, which goes into Bluena. At the centre stands the member's
+ * own マイレコード (a giant painted record): home base and the return point, visible from afar (the compass points at it).
+ * Rolling skin: motion.roll switches the engine's ground mode (lib/trip3d/roll.ts); the renderer is components/trip3d/RollCanvas.tsx.
+ */
+export const SATURN: TripSkin = {
+  planet: 'saturn',
+  title: 'コロリンの輪っかころがり',
+  goal: 'ころがって、ほかのコロリンにぶつかって、ブルーナにしまおう',
+  form: 'kororin',
+  motion: {
+    speed: 13,
+    accel: 22,
+    steer: 0,
+    turn: 0,
+    yRange: [0, 60],
+    duration: 150,
+    finale: 30,
+    captureRange: 70,
+    roll: { r: 1.1, accel: 24, drag: 0.55, slope: 14, gravity: 26, boostMul: 1.7, boostTime: 1.8, hop: 7, homeCard: 3, homeScale: 26, gateCard: 4, gateScale: 22, arrive: 16, ringP: 0.35, moundP: 0.5 },
+  },
+  lens: { fisheye: 0.2, curve: 0.5 },
+  fog: '#e7cfe6',
+  sky: '#d9c3e8',
+  ground: '#b99fc9',
+  finaleSky: '#f4c9a8',
+  art: {
+    backdrop: '/planets/saturn/race/sky-a.webp',
+    cards: [
+      { src: '/lab/trip-saturn/spire.webp', aspect: 1024 / 1536, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-saturn/boulder.webp', aspect: 1, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-saturn/arch.webp', aspect: 1.5, h: 1, anchor: 'bottom' },
+      { src: '/lab/trip-saturn/my-record.webp', aspect: 1, h: 1, anchor: 'bottom' },
+      { src: '/planets/saturn/race/gate.webp', aspect: 1100 / 704, h: 1, anchor: 'bottom' },
+      { src: '/planets/saturn/race/side-b.webp', aspect: 564 / 720, h: 1, anchor: 'bottom' },
+      { src: '/planets/saturn/race/side-c.webp', aspect: 249 / 720, h: 1, anchor: 'bottom' },
+    ],
+    frame: '/planets/jupiter/show/frame.webp',
+  },
+  world: {
+    seed: 11,
+    cell: 36,
+    radius: 4,
+    clearOrigin: 30,
+    decor: [
+      { card: 0, p: 0.5, max: 2, y: [0, 0], scale: [5, 9], solid: 0.1, solidTop: 2 },
+      { card: 1, p: 0.6, max: 2, y: [0, 0], scale: [2.2, 4.2], solid: 0.3, solidTop: 1.5 },
+      { card: 2, p: 0.12, max: 1, y: [0, 0], scale: [7, 10] },
+      { card: 5, p: 0.12, max: 1, y: [0, 0], scale: [8, 12], solid: 0.08, solidTop: 2 },
+      { card: 6, p: 0.08, max: 1, y: [0, 0], scale: [12, 16], solid: 0.1, solidTop: 2 },
+    ],
+    creatures: { p: 0.2, max: 2, y: [0, 0], count: 8, stories: 0 },
+    landmark: { every: 40, forced: [], ring: 4, card: { card: 0, scale: 16, sat: 1, satScale: 4 }, creatureY: [0, 0] },
+  },
+  labels: { compass: 'マイレコード', landmarks: 'ブースト輪', hint: '長押しで、ゆびの方へころがる・見えたコロリンをタップでジャンプ', hintLand: '左でころがる・右でしまう' },
 };
 
 /** the other planets' agreed forms (not built yet) — kept here so the engine's choices stay planet-neutral */

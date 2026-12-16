@@ -11,6 +11,7 @@
  * See design/spec/trip-engine.md.
  */
 import { World, creatureAt, creatureId, hash32, type Creature, type WorldCfg } from './world';
+import { RING_HIT, RING_LIFT, groundH, newRollState, ringsNear, wantDir, type RingPad, type RollCfg, type RollState } from './roll';
 
 export type TripSkinMotion = {
   /** forward speed while held (world units per second) — moderate for comfort */
@@ -30,6 +31,8 @@ export type TripSkinMotion = {
   captureRange: number;
   /** calm mode stretches tap-dashes (1 = normal) */
   dashScale?: number;
+  /** set = the ground-rolling kind of trip (Saturn's kororin race): momentum, terrain, jumps, boost rings (see ./roll.ts); unset = free flight */
+  roll?: RollCfg;
 };
 
 export type BluenaPhase = 'idle' | 'out' | 'absorb' | 'back';
@@ -65,6 +68,8 @@ export type TripState = {
   /** chained catches: how many in a row (a catch within COMBO_GAP seconds of the last), and when the last one landed */
   combo: number;
   lastCatch: number;
+  /** rolling trips only: velocity, camera heading, boost… (null in flight) */
+  roll: RollState | null;
   ended: boolean;
   reason: EndReason | null;
 };
@@ -97,11 +102,13 @@ export function seeded(seed: number): () => number {
 
 export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripState {
   const world = new World(cfg, selfMini);
+  // a rolling trip starts a little way from the member's own monument at the centre, facing it
+  if (m.roll) world.extraDecor.push({ card: m.roll.homeCard, tint: 0.5, x: 0, y: 0, z: 0, scale: m.roll.homeScale, phase: 0, flip: false, landmark: true, solid: m.roll.homeScale * 0.3, top: 999 });
   return {
     t: 0,
     x: 0,
-    y: m.yRange[0] + 22,
-    z: 0,
+    y: m.roll ? groundH(cfg.seed, cfg.cell, m.roll, 0, 26) + m.roll.r : m.yRange[0] + 22,
+    z: m.roll ? 26 : 0,
     yaw: 0,
     yawRate: 0,
     speed: 0,
@@ -116,6 +123,7 @@ export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripS
     queue: null,
     combo: 0,
     lastCatch: -99,
+    roll: m.roll ? newRollState() : null,
     ended: false,
     reason: null,
   };
@@ -136,6 +144,15 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
     topUpCreatures(st, m);
     if (!st.ended && st.t >= m.duration + 25) end(st, 'time');
     stepFinale(st, m);
+    stepBluena(st, dt);
+    return st;
+  }
+  if (m.roll) {
+    rollMove(st, inp, dt, m, m.roll);
+    st.world.active(st.x, st.z);
+    topUpCreatures(st, m);
+    stepFinale(st, m);
+    if (!st.ended && st.t >= m.duration + 25) end(st, 'time');
     stepBluena(st, dt);
     return st;
   }
@@ -164,6 +181,114 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
   return st;
 }
 
+/**
+ * Rolling (see ./roll.ts): the finger gives a direction on the ground (its "up" is the camera's forward); the ball accelerates
+ * that way and keeps its momentum; slopes pull it; a crest or a mound can throw it into the air; a boost ring multiplies
+ * the top speed for a moment; rocks bump it. The heading `yaw` follows the velocity and the camera follows the heading slowly.
+ */
+function rollMove(st: TripState, inp: TripInput, dt: number, m: TripSkinMotion, c: RollCfg) {
+  const R = st.roll!;
+  const W = st.world;
+  const seed = W.cfg.seed;
+  const cell = W.cfg.cell;
+  const hold = inp.hold && !st.ended;
+  const g0 = groundH(seed, cell, c, st.x, st.z) + c.r;
+  const grounded = st.y <= g0 + 0.08 && st.vy <= 1.5;
+  R.air = !grounded;
+  let ax = 0;
+  let az = 0;
+  if (hold) {
+    const w = wantDir(R.camYaw, inp.dx, inp.dy);
+    ax = w.x * w.k * c.accel;
+    az = w.z * w.k * c.accel;
+  }
+  if (grounded) {
+    const e = 0.6;
+    const gx = (groundH(seed, cell, c, st.x + e, st.z) - groundH(seed, cell, c, st.x - e, st.z)) / (2 * e);
+    const gz = (groundH(seed, cell, c, st.x, st.z + e) - groundH(seed, cell, c, st.x, st.z - e)) / (2 * e);
+    ax -= gx * c.slope;
+    az -= gz * c.slope;
+  } else (ax *= 0.3), (az *= 0.3);
+  R.boost = Math.max(0, R.boost - dt);
+  const vmax = m.speed * (R.boost > 0 ? c.boostMul : 1);
+  R.vx += ax * dt;
+  R.vz += az * dt;
+  const drag = grounded ? (hold ? c.drag : c.drag * 2.2) : 0.12;
+  const k = Math.exp(-drag * dt);
+  R.vx *= k;
+  R.vz *= k;
+  let sp = Math.hypot(R.vx, R.vz);
+  if (sp > vmax) {
+    const s2 = (vmax + (sp - vmax) * Math.exp(-2.2 * dt)) / sp;
+    R.vx *= s2;
+    R.vz *= s2;
+    sp = Math.hypot(R.vx, R.vz);
+  }
+  const x0 = st.x;
+  const z0 = st.z;
+  st.x += R.vx * dt;
+  st.z += R.vz * dt;
+  pushOutOfTrunks(st);
+  // bump: the push-out direction is the rock's surface; bounce the velocity off it a little
+  const px = st.x - (x0 + R.vx * dt);
+  const pz = st.z - (z0 + R.vz * dt);
+  const pl = Math.hypot(px, pz);
+  if (pl > 1e-4) {
+    const nx = px / pl;
+    const nz = pz / pl;
+    const vn = R.vx * nx + R.vz * nz;
+    if (vn < 0) {
+      R.vx -= 1.35 * vn * nx;
+      R.vz -= 1.35 * vn * nz;
+      if (st.t - R.bumpAt > 0.4 && -vn > 2) R.bumpAt = st.t;
+    }
+  }
+  st.flown += Math.hypot(st.x - x0, st.z - z0);
+  // vertical: gravity, the ground, and carrying the ground's own rise over a crest
+  const g1 = groundH(seed, cell, c, st.x, st.z) + c.r;
+  const vyPrev = st.vy;
+  st.vy -= c.gravity * dt;
+  let y = st.y + st.vy * dt;
+  if (y <= g1) {
+    if (R.air && vyPrev < -4) {
+      R.landAt = st.t;
+      R.landK = Math.min(1, -vyPrev / 14);
+    }
+    st.vy = Math.max(-3, Math.min(14, (g1 - st.y) / Math.max(dt, 1e-3)));
+    y = g1;
+  }
+  st.y = y;
+  // heading and camera
+  sp = Math.hypot(R.vx, R.vz);
+  st.speed = sp;
+  if (sp > 1.4) {
+    const want = Math.atan2(-R.vx, -R.vz);
+    const d = Math.atan2(Math.sin(want - st.yaw), Math.cos(want - st.yaw));
+    st.yaw += d * (1 - Math.exp(-5 * dt));
+    st.yawRate = d * 5;
+  } else st.yawRate *= 0.9;
+  const cd = Math.atan2(Math.sin(st.yaw - R.camYaw), Math.cos(st.yaw - R.camYaw));
+  R.camYaw += cd * (1 - Math.exp(-(sp > 1.4 ? 1.7 : 0.4) * dt));
+  // boost rings
+  for (const r of ringsNear(seed, cell, c, st.x, st.z, ringTmp)) {
+    if (R.ringsHit.has(r.id)) continue;
+    const gy = groundH(seed, cell, c, r.x, r.z) + RING_LIFT;
+    if (Math.hypot(st.x - r.x, st.z - r.z) < RING_HIT && Math.abs(st.y - gy) < 3.4) {
+      R.ringsHit.add(r.id);
+      R.rings++;
+      R.boost = c.boostTime;
+      R.ringAt = st.t;
+      R.ringPos = { x: r.x, y: gy, z: r.z };
+      const f = fwd(st.yaw);
+      const s3 = Math.max(sp, m.speed * 0.8) * 1.25;
+      R.vx = f.x * s3;
+      R.vz = f.z * s3;
+    }
+  }
+  if (R.ringsHit.size > 400) R.ringsHit.clear();
+}
+const ringTmp: RingPad[] = [];
+
 const tmpPos = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
 const easeIO = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 
@@ -181,7 +306,7 @@ function stepDash(st: TripState, dt: number, m: TripSkinMotion) {
   const stop = Math.min(DASH_STOP, len * 0.5);
   const gx = tmpPos.x - (dx / len) * stop;
   const gz = tmpPos.z - (dz / len) * stop;
-  const gy = clamp(tmpPos.y - 0.4, m.yRange[0], m.yRange[1]);
+  const gy = m.roll ? groundH(st.world.cfg.seed, st.world.cfg.cell, m.roll, gx, gz) + m.roll.r : clamp(tmpPos.y - 0.4, m.yRange[0], m.yRange[1]);
   const k = Math.min(1, d.t / d.dur);
   const e = easeIO(k);
   const px = st.x;
@@ -196,7 +321,7 @@ function stepDash(st: TripState, dt: number, m: TripSkinMotion) {
   d.ox = (st.x - bx) * Math.exp(-2.5 * dt);
   d.oz = (st.z - bz) * Math.exp(-2.5 * dt);
   const py = st.y;
-  st.y = d.sy + (gy - d.sy) * e;
+  st.y = d.sy + (gy - d.sy) * e + (m.roll ? Math.sin(Math.PI * k) * m.roll.hop : 0);
   // face the creature (turn the short way, quickly at first, so the camera swings behind us)
   const wantYaw = Math.atan2(-dx, -dz);
   const dy = Math.atan2(Math.sin(wantYaw - st.yaw), Math.cos(wantYaw - st.yaw));
@@ -217,7 +342,15 @@ function stepDash(st: TripState, dt: number, m: TripSkinMotion) {
     st.yawRate = 0;
     st.speed = Math.min(st.speed, m.speed) * 0.8;
     st.vy = 0;
+    if (st.roll) syncRoll(st);
   }
+}
+/** a rolling trip's velocity follows the heading and speed (after a dash, or when one is cancelled) */
+function syncRoll(st: TripState) {
+  const f = fwd(st.yaw);
+  st.roll!.vx = f.x * st.speed;
+  st.roll!.vz = f.z * st.speed;
+  st.roll!.air = false;
 }
 function cancelDash(st: TripState) {
   const d = st.dash;
@@ -228,6 +361,7 @@ function cancelDash(st: TripState) {
   }
   // keep a flying speed so the hand-over is smooth
   st.speed = Math.max(st.speed, 0);
+  if (st.roll) syncRoll(st);
 }
 
 /** soft collision: great trunks and crowns push you sideways (you never fly through a tree; go round, or rise above the crown) */
@@ -240,7 +374,7 @@ function pushOutOfTrunks(st: TripState) {
     if (!r) return;
     const dx = st.x - d.x;
     const dz = st.z - d.z;
-    const rr = r + 8; // trunks keep you (and the camera behind you) well clear
+    const rr = r + (st.roll ? 1.3 : 8); // trunks keep you (and the camera behind you) well clear; a rolling ball only needs its own size
     const dist2 = dx * dx + dz * dz;
     if (dist2 >= rr * rr) return;
     const dist = Math.sqrt(dist2) || 0.001;
@@ -279,11 +413,11 @@ function topUpCreatures(st: TripState, m: TripSkinMotion) {
   const h = hash32(W.cfg.seed, st.spawned, 991);
   const u = (n: number) => ((hash32(h, n, 7) >>> 0) % 10000) / 10000;
   const f = fwd(st.yaw + (u(1) - 0.5) * 1.6);
-  const dist = 95 + u(2) * 55;
-  const story = u(3) < 0.15;
+  const dist = (m.roll ? 80 : 95) + u(2) * 55;
+  const story = !m.roll && u(3) < 0.15;
   let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
   if (!story && who >= W.selfMini) who++;
-  W.extraCreatures.push({ id: -1000 - st.spawned++, x: st.x + f.x * dist, y: m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14), z: st.z + f.z * dist, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+  W.extraCreatures.push({ id: -1000 - st.spawned++, x: st.x + f.x * dist, y: m.roll ? 0 : m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14), z: st.z + f.z * dist, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
 }
 void creatureId;
 
@@ -303,6 +437,18 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
     const fx = st.x + f.x * 190;
     const fz = st.z + f.z * 190;
     st.finale = { x: fx, z: fz, arrived: -1, bx: fx, bz: fz };
+    if (m.roll) {
+      // a rolling trip's finale: a great gate on the ground with a ring of kororins round it
+      w.extraDecor.push({ card: m.roll.gateCard, tint: 0.5, x: fx, y: 0, z: fz, scale: m.roll.gateScale, phase: 0, flip: false, landmark: true });
+      const n = 14;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2;
+        const rr = 16 + (k % 3) * 5;
+        const r = seeded(1000 + k);
+        w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: 0, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: 'side', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
+      }
+      return;
+    }
     const gt = (model: number, x: number, z: number, h: number) => ({ card: -1, model, tint: 0.5, x, y: 0, z, scale: h, phase: 0, flip: false, landmark: true, solid: 0.085 * h, top: 0.55 * h, crown: { y0: 0.5 * h, y1: h, r: 0.46 * h } });
     w.extraDecor.push(gt(0, fx, fz, 260));
     for (let k = 0; k < 6; k++) w.extraDecor.push(gt(k % 2, fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
@@ -316,7 +462,7 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
     }
   }
   const fn = st.finale;
-  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < 80) {
+  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < (m.roll ? m.roll.arrive : 80)) {
     fn.arrived = st.t;
     const f = fwd(st.yaw);
     fn.bx = st.x + f.x * 30;
@@ -411,7 +557,7 @@ export const progress = (st: TripState, m: TripSkinMotion) => clamp(st.t / m.dur
 
 /** the soft compass: the nearest unvisited landmark (or the finale's grove) — its distance and bearing relative to your heading (+ = to the right) */
 export function compass(st: TripState): { dist: number; bearing: number } | null {
-  const tgt = st.finale && st.finale.arrived < 0 ? st.finale : st.world.nearestLandmark(st.x, st.z);
+  const tgt = st.finale && st.finale.arrived < 0 ? st.finale : st.roll ? { x: 0, z: 0 } : st.world.nearestLandmark(st.x, st.z);
   if (!tgt) return null;
   const dx = tgt.x - st.x;
   const dz = tgt.z - st.z;

@@ -42,7 +42,9 @@ export type WorldCfg = {
   /** creatures (other members' minis with wings): chance per cell and the most in one cell (rest 0..max) */
   creatures: { p: number; max: number; y: [number, number]; count: number; stories: number };
   /** a landmark in 1 of `every` cells (by hash), plus forced ones, which must always exist (the start's first sight) */
-  landmark: { every: number; forced: [number, number][]; ring: number };
+  /** keep decor this far from the origin (a monument stands there) */
+  clearOrigin?: number;
+  landmark: { every: number; forced: [number, number][]; ring: number; /** ground trips (no world-tree model): the landmark is a big card (index, height) with `sat` smaller ones round it; its creatures stand on the ground */ card?: { card: number; scale: number; sat?: number; satScale?: number }; creatureY?: [number, number] };
 };
 
 export type Decor = { card: number; model?: number; /** 0..1, per-instance colour variation */ tint: number; /** crown: solid from y0 up to the top, horizontal radius r (world units) */ crown?: { y0: number; y1: number; r: number }; x: number; y: number; z: number; scale: number; phase: number; flip: boolean; landmark?: boolean; /** trunk radius (0 = none) and the height under which it blocks */ solid?: number; top?: number };
@@ -114,6 +116,14 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
         decor.push({ card: -1, model: (wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, tint: r(), x: lx + Math.cos(a) * rr, y: 0, z: lz + Math.sin(a) * rr, scale: h, phase: r() * 6.28, flip: k % 2 === 0, landmark: true, solid: wt.solid ? wt.solid * h : 0, top: wt.solidTop ? wt.solidTop * h : 0, crown: wt.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
       }
     }
+    const lc = cfg.landmark.card;
+    if (!wt && lc) {
+      decor.push({ card: lc.card, tint: r(), x: lx, y: 0, z: lz, scale: lc.scale, phase: 0, flip: r() < 0.5, landmark: true });
+      for (let k = 0; k < 5; k++) {
+        const a = (k / 5) * Math.PI * 2 + r() * 0.5;
+        decor.push({ card: lc.sat ?? lc.card, tint: r(), x: lx + Math.cos(a) * (14 + r() * 8), y: 0, z: lz + Math.sin(a) * (14 + r() * 8), scale: (lc.satScale ?? lc.scale * 0.4) * (0.8 + r() * 0.5), phase: 0, flip: k % 2 === 0, landmark: true });
+      }
+    }
     const islandSpec = cfg.decor.find((d) => d.card === 2);
     if (islandSpec) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), x: lx + (k - 1) * 30, y: 70 + k * 18 + r() * 10, z: lz + (k % 2 ? -34 : 30), scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
     const flowerSpec = cfg.decor.find((d) => d.card === 3);
@@ -121,7 +131,7 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
     for (let k = 0; k < cfg.landmark.ring; k++) {
       const a = (k / cfg.landmark.ring) * Math.PI * 2 + r();
       const rr = 30 + r() * 28;
-      creatures.push(makeCreature(cfg, cx, cz, 3 + k, lx + Math.cos(a) * rr, 16 + r() * 55, lz + Math.sin(a) * rr, r, miniCount, storyCount, selfMini, 0.15));
+      creatures.push(makeCreature(cfg, cx, cz, 3 + k, lx + Math.cos(a) * rr, cfg.landmark.creatureY ? cfg.landmark.creatureY[0] + r() * (cfg.landmark.creatureY[1] - cfg.landmark.creatureY[0]) : 16 + r() * 55, lz + Math.sin(a) * rr, r, miniCount, storyCount, selfMini, 0.15));
     }
   }
   const lmClear = landmark;
@@ -137,6 +147,7 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
       const fl = r() < 0.5;
       // the start stays open: no giant tree near where you begin
       if (d.model != null && Math.abs(cx) <= 2 && Math.abs(cz) <= 2) continue;
+      if (cfg.clearOrigin && Math.hypot(x, z) < cfg.clearOrigin) continue;
       if (lmClear && d.clearOfLandmark && Math.hypot(x - lmClear.x, z - lmClear.z) < d.clearOfLandmark) continue;
       decor.push({ card: d.model != null ? -1 : d.card, model: d.model, tint: r(), x, y, z, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + y : 0, crown: d.crown ? { y0: d.crown.y0 * scale + y, y1: scale + y, r: d.crown.r * scale } : undefined });
     }
