@@ -9,7 +9,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
 import { FAVS, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, uchiwaTexture, type Expr } from './partner';
 
@@ -17,7 +17,7 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -1021,9 +1021,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and where the uchiwa arm grows from
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; arm: [number, number, number]; mode: 'seat' | 'float' | 'beside' };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; arm: [number, number, number]; mode: 'seat' | 'float' | 'beside'; codePaint?: boolean };
   const FORMS: Partial<Record<Planet, Form>> = {
-    none: { file: 'bati-base.glb', width: 0.62, sink: 0, face: 0.45, faceW: 0.36, arm: [-0.3, -0.25, 0.05], mode: 'beside' },
+    none: { file: 'bati-base.glb', width: 0.62, sink: 0, face: 0.5, faceW: 0.38, arm: [-0.3, -0.25, 0.05], mode: 'beside', codePaint: true },
     uranus: { file: 'bati-uranus.glb', width: 0.62, sink: 0, face: 0.42, faceW: 0.32, arm: [-0.32, -0.3, 0.14], mode: 'float' },
     neptune: { file: 'bati-neptune.glb', width: 1.0, sink: 0.5, face: 0.7, faceW: 0.34, arm: [0.48, -0.2, 0.12], mode: 'seat' },
     jupiter: { file: 'bati-jupiter.glb', width: 1.25, sink: 0.22, face: 0.5, faceW: 0.3, arm: [-0.42, -0.3, 0.16], mode: 'seat' },
@@ -1038,7 +1038,28 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const b = B!;
     const g = f.mode === 'seat' ? vehicle() : (() => { const x = new THREE.Group(); x.userData.prop = 1; b.root.add(x); return x; })();
     const sq = new THREE.Group(); g.add(sq);
-    const body = new THREE.Mesh(c.geo, paletteMaterial(paintMat(c.map)));
+    // codePaint: Tripo baked the painted outlines of the 4 views into seam stripes on this simple blob (round b20):
+    // paint the slime in code instead (a soft belly gradient + brush marks, spherical UVs); the palette maps it anyway
+    let bodyMap = c.map;
+    if (f.codePaint) {
+      const g2 = c.geo; const pa = g2.attributes.position as THREE.BufferAttribute; g2.computeBoundingBox(); const b2 = g2.boundingBox!;
+      const cy = (b2.max.y + b2.min.y) / 2, uvs = new Float32Array(pa.count * 2);
+      for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i) - cy, z = pa.getZ(i); uvs[i * 2] = 0.5 + Math.atan2(x, z) / (2 * Math.PI); uvs[i * 2 + 1] = 0.5 + Math.atan2(y, Math.hypot(x, z)) / Math.PI; }
+      g2.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
+      bodyMap = slimeTex();
+      // weld the UV-seam splits and smooth the normals: the ink shell no longer cracks into vertical lines
+      const w = mergeVertices(g2.deleteAttribute('normal') && g2, 1e-4);
+      // Laplacian smoothing (4 passes): the 4-view fusion left soft vertical lobes (pumpkin look); the slime is smooth
+      const wp = w.attributes.position as THREE.BufferAttribute, wi = w.index!, nb: Set<number>[] = Array.from({ length: wp.count }, () => new Set());
+      for (let t3 = 0; t3 < wi.count; t3 += 3) { const a1 = wi.getX(t3), b1 = wi.getX(t3 + 1), c1 = wi.getX(t3 + 2); nb[a1].add(b1).add(c1); nb[b1].add(a1).add(c1); nb[c1].add(a1).add(b1); }
+      w.computeBoundingBox(); const topCut = w.boundingBox!.max.y - 0.22 * (w.boundingBox!.max.y - w.boundingBox!.min.y); // keep the split tuft crisp
+      for (let pass = 0; pass < 4; pass++) {
+        const cur = Float32Array.from(wp.array as ArrayLike<number>);
+        for (let i = 0; i < wp.count; i++) { if (!nb[i].size || cur[i * 3 + 1] > topCut) continue; let ax = 0, ay = 0, az = 0; for (const j of nb[i]) { ax += cur[j * 3]; ay += cur[j * 3 + 1]; az += cur[j * 3 + 2]; } const n = nb[i].size; wp.setXYZ(i, cur[i * 3] * 0.5 + (ax / n) * 0.5, cur[i * 3 + 1] * 0.5 + (ay / n) * 0.5, cur[i * 3 + 2] * 0.5 + (az / n) * 0.5); }
+      }
+      w.computeVertexNormals(); c.geo = w;
+    }
+    const body = new THREE.Mesh(c.geo, paletteMaterial(paintMat(bodyMap)));
     sq.add(body, new THREE.Mesh(c.geo, inkMat(0.004)));
     // the face decal: find the front surface by a ray at the face height, a plane hugging it
     c.geo.computeBoundingBox(); const bb = c.geo.boundingBox!; const H = bb.max.y - bb.min.y;
@@ -1046,8 +1067,11 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const hit = ray.intersectObject(body)[0];
     const fz = hit ? hit.point.z : bb.max.z;
     const fm = new THREE.MeshBasicMaterial({ map: faceTexture(S.expr ?? 'normal'), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
-    const face = new THREE.Mesh(new THREE.PlaneGeometry(f.faceW, f.faceW * 0.625), fm);
-    face.position.set(0, bb.max.y - f.face * H, fz + 0.006); sq.add(face);
+    // a decal that HUGS the body: each vertex of a small grid is put on the surface by a ray (no part sinks inside)
+    const fg = new THREE.PlaneGeometry(f.faceW, f.faceW * 0.625, 10, 6); fg.translate(0, bb.max.y - f.face * H, 0);
+    const fp = fg.attributes.position as THREE.BufferAttribute, rc = new THREE.Raycaster();
+    for (let i = 0; i < fp.count; i++) { rc.set(new THREE.Vector3(fp.getX(i), fp.getY(i), 5), new THREE.Vector3(0, 0, -1)); const h2 = rc.intersectObject(body)[0]; fp.setZ(i, (h2 ? h2.point.z : fz) + 0.005); }
+    const face = new THREE.Mesh(fg, fm); sq.add(face);
     // the uchiwa on a stretched slime arm ("nyuru")
     const fav = FAVS.find((x) => x.id === (S.fav ?? 'takoyaki')) ?? FAVS[0];
     await loadUchiwaFont('/lab/planet-mini/mochiy-lab.ttf');
@@ -1071,9 +1095,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       sq.scale.set(1 + 0.03 * k, 1 - 0.04 * k, 1 + 0.03 * k);
       // the uchiwa waves (a happy fan wave); the face blinks now and then
       arm.rotation.z = side * (0.25 + 0.35 * Math.sin(t * 5.5));
-      blinkT += dt; const blink = (blinkT % 3.2) < 0.13;
+      blinkT += dt; const blink = !frozen && (blinkT % 3.2) < 0.13;
       fm.map = faceTexture(blink ? 'sleepy' : (S.expr ?? (S.clip === 'cheer' ? 'cheer' : 'normal')));
-      if (f.mode === 'beside') { g.position.set(0.55, 0.0 + 0.03 * Math.abs(Math.sin(t * 3)), 0.05); g.rotation.y = -0.4; }
+      if (f.mode === 'beside') { g.position.set(S.solo ? 0 : 0.55, H + 0.03 * Math.abs(Math.sin(t * 3)), S.solo ? 0 : 0.05); g.rotation.y = S.solo ? 0 : -0.4; }
+      b.fig.visible = !S.solo;
       if (f.mode === 'float') {
         // the balloon form floats above the member's raised hand, on a ribbon
         b.bones.farm_R.localToWorld(handW.set(-0.075, -0.115, 0)); b.root.worldToLocal(handW);
@@ -1093,6 +1118,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
     };
     return true;
+  }
+  /** the slime paint for the code-painted base form: light belly, darker crown, soft brush marks (palette-mapped) */
+  function slimeTex() {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d')!;
+    const g = x.createLinearGradient(0, 256, 0, 0); g.addColorStop(0, '#e9a0a0'); g.addColorStop(0.35, '#f0b0ac'); g.addColorStop(0.55, '#fbe0d8'); g.addColorStop(1, '#fbe6dc');
+    x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+    const b = brushTex('#000', '#fff', '#000', 128, 91).image as HTMLCanvasElement; x.globalAlpha = 0.1; x.drawImage(b, 0, 0, 256, 256); x.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
   }
   /** start the ink-swirl morph (when the partner changes form) */
   function startMorph() {
@@ -1293,7 +1326,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
     if (prev && prev.planet !== S.planet) morphNext = true;
-    if (prev && (prev.palette !== S.palette || prev.fav !== S.fav || prev.partner !== S.partner)) await setPlanet(S.planet);
+    if (prev && (prev.palette !== S.palette || prev.fav !== S.fav || prev.partner !== S.partner || prev.solo !== S.solo)) await setPlanet(S.planet);
+    if (B && !S.solo) B.fig.visible = true;
     if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars)) || prev.bookFace !== S.bookFace) await setPlanet(S.planet);
     HUE.value = S.hue ?? 0;
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
