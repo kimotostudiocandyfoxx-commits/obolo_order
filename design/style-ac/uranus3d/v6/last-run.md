@@ -1,7 +1,6 @@
-# UI art — 2026-12-16T13:25:12.444Z
+# UI art — 2026-12-16T13:38:33.777Z
 
-openai:gpt-image@2.5-sunburst / 3枚 / 約31円
+bytedance:seedream@5.0-pro, openai:gpt-image@2.5-sunburst / 2枚 / 約17円
 
-- ✅ hybrid-c (45.0s, 約10.4円)
-- ✅ market-b (43.2s, 約10.4円)
-- ✅ street-a (43.4s, 約10.4円)
+- ✅ ground-street (127.2s, 約7.2円)
+- ✅ proposal-home-v6 (36.8s, 約10.1円)
