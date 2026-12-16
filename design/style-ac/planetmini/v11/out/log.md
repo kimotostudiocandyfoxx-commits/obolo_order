@@ -12,3 +12,8 @@
 - 2026-12-16T12:17 3D mercury-tripo: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/v11/out/views-mercury/front.jpg')
 - 2026-12-16T12:17 3D venus-tripo: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/v11/out/views-venus/front.jpg')
 - 2026-12-16T12:17 run total: $0.1506 (about ¥23.3)
+- 2026-12-16T12:19 views mercury: ok
+- 2026-12-16T12:19 views venus: ok
+- 2026-12-16T12:23 3D mercury-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 230 s
+- 2026-12-16T12:26 3D venus-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 202 s
+- 2026-12-16T12:26 run total: $0.6000 (about ¥93.0)
