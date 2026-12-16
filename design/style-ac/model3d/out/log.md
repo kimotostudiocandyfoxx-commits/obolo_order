@@ -15,3 +15,8 @@
 - 2026-12-16T05:07 3D balloon-B-hy [tencent:hunyuan-3d@3.1-pro]: ok, files main, $0.525 (¥81), 173 s
 - 2026-12-16T05:09 3D balloon-B-tripo [tripo:v3.1@0]: ok, files main, $0.300 (¥47), 74 s
 - 2026-12-16T05:09 run total: $2.227 (about ¥345)
+- 2026-12-16T06:03 3D shop-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.028 (¥4), 42 s
+- 2026-12-16T06:05 3D shop-A-rapid [tencent:hunyuan-3d@3.1-rapid]: ok, files main, $0.225 (¥35), 86 s
+- 2026-12-16T06:09 3D shop-B-hy [tencent:hunyuan-3d@3.1-pro]: ok, files main, $0.525 (¥81), 237 s
+- 2026-12-16T06:10 3D shop-B-tripo [tripo:v3.1@0]: ok, files main, $0.300 (¥47), 95 s
+- 2026-12-16T06:10 run total: $1.078 (about ¥167)
