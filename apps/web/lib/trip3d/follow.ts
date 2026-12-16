@@ -9,38 +9,59 @@
 import * as THREE from 'three';
 
 export type FollowCfg = {
-  /** camera position relative to the followed point */
-  offset: [number, number, number];
-  /** where the camera looks, relative to the followed point (negative z = ahead) */
-  lookAhead: [number, number, number];
-  /** how fast the camera catches up (1/s) — higher = stiffer */
+  /** how far behind the heading, and how high above the followed point, the camera sits */
+  back: number;
+  up: number;
+  /** where the camera looks: this far ahead along the camera's heading and this far above the point */
+  lookAhead: number;
+  lookUp: number;
+  /** how fast the camera swings round to your heading (1/s) — lower = a lazier, calmer swing */
+  yawRate: number;
+  /** how fast it catches up in position */
   posRate: number;
   lookRate: number;
-  /** how much of the target's sideways/vertical move the camera copies (1 = all; <1 keeps the horizon calmer) */
-  sideFollow: number;
+  /** how much of the target's height change the camera copies (1 = all; <1 keeps the horizon calmer) */
   vertFollow: number;
 };
 
 /** 1 − e^(−rate·dt): the share of the gap closed this frame, the same at 20 or 120 fps */
 export const damp = (rate: number, dt: number) => 1 - Math.exp(-rate * Math.min(dt, 0.1));
 
+/** shortest signed angle from a to b */
+export const angleDelta = (a: number, b: number) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
+
+/**
+ * A chase camera for free flight: sits behind the heading, swinging round to it with a lag (so a turn is seen as the
+ * world sweeping past, not a snap), no roll (motion-sickness care).
+ */
 export class CameraFollow {
   private look = new THREE.Vector3();
   private want = new THREE.Vector3();
+  private lookAt = new THREE.Vector3();
+  private yaw = 0;
   private started = false;
   constructor(private cfg: FollowCfg) {}
 
-  update(camera: THREE.Camera, target: THREE.Vector3, dt: number): void {
+  /** the camera's own heading (lags yours) */
+  get heading() {
+    return this.yaw;
+  }
+
+  update(camera: THREE.Camera, target: THREE.Vector3, yaw: number, dt: number): void {
     const c = this.cfg;
-    this.want.set(target.x * c.sideFollow + c.offset[0], target.y * c.vertFollow + c.offset[1], target.z + c.offset[2]);
-    const lookAt = new THREE.Vector3(target.x * (c.sideFollow + 1) * 0.5 + c.lookAhead[0], target.y * (c.vertFollow + 1) * 0.5 + c.lookAhead[1], target.z + c.lookAhead[2]);
+    if (!this.started) this.yaw = yaw;
+    else this.yaw += angleDelta(this.yaw, yaw) * damp(c.yawRate, dt);
+    const fx = -Math.sin(this.yaw);
+    const fz = -Math.cos(this.yaw);
+    this.want.set(target.x - fx * c.back, target.y * c.vertFollow + c.up, target.z - fz * c.back);
+    this.lookAt.set(target.x + fx * c.lookAhead, target.y * (c.vertFollow + 1) * 0.5 + c.lookUp, target.z + fz * c.lookAhead);
     if (!this.started) {
       camera.position.copy(this.want);
-      this.look.copy(lookAt);
+      this.look.copy(this.lookAt);
       this.started = true;
     } else {
       camera.position.lerp(this.want, damp(c.posRate, dt));
-      this.look.lerp(lookAt, damp(c.lookRate, dt));
+      this.look.lerp(this.lookAt, damp(c.lookRate, dt));
     }
     camera.lookAt(this.look);
   }

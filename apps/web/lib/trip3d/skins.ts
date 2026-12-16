@@ -5,6 +5,7 @@
  * the others are listed with their agreed forms so the engine stays general. See design/spec/trip-engine.md.
  */
 import type { TripSkinMotion } from './engine';
+import type { WorldCfg } from './world';
 
 /** strong distortion stays off for fast flight */
 export const LENS_FLIGHT_MAX = 0.5;
@@ -29,41 +30,69 @@ export type TripSkin = {
   /** colours: the haze far away and the page behind the canvas */
   fog: string;
   sky: string;
+  /** the colour of the deep canopy far below, and the warm sky the finale fades to */
+  ground: string;
+  finaleSky: string;
   /** art (public paths) */
   art: {
+    /** the far painting, wrapped around you as a 360° panorama */
     backdrop?: string;
+    /** two painted tree-line bands, wrapped as rings below you (parallax when you turn) */
     bands?: string[];
-    cards?: { src: string; aspect: number; h: number; side: 'both' | 'high'; gap: number; spread: [number, number] }[];
-    clouds?: string[];
-    carriers?: string[];
+    /** decor cards (billboards): `anchor` bottom = stands on its base point, center = floats */
+    cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number }[];
+    /** the other members' minis seen from behind / the side / the front: path prefixes; the file is <prefix><N>.webp */
+    minis?: { back: string; side: string; front: string };
     wings?: { atlas: string; left: [number, number, number, number]; right: [number, number, number, number] };
     frame?: string;
   };
+  /** the chunk world's layout (see ./world) */
+  world: WorldCfg;
 };
 
-/** Jupiter: butterfly wings grow from your back; you fly through the forest sky to the butterflies carrying works */
+/** Jupiter: butterfly wings grow from your back; you fly (seen from behind) through the endless forest sky among other members' winged minis */
 export const JUPITER: TripSkin = {
   planet: 'jupiter',
   title: '森の蝶の旅',
-  goal: '気になる蝶を見つけたら、タップしてブルーナにしまおう',
+  goal: '気になる子を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
-  motion: { speed: 6.2, accel: 2.6, steer: 4.2, xRange: 4.6, yRange: [1.4, 6.4], length: 520, itemGap: 15, captureRange: 15 },
+  motion: { speed: 7, accel: 2.4, steer: 3.2, turn: 1.05, yRange: [1.5, 15], duration: 150, finale: 30, captureRange: 80 },
   lens: DEFAULT_LENS,
-  fog: '#d3c88c',
+  fog: '#bcc29a',
   sky: '#f3dba8',
+  ground: '#3d5226',
+  finaleSky: '#f0b977',
   art: {
     backdrop: '/planets/jupiter/show/a-far.webp',
     bands: ['/planets/jupiter/show/a-mid.webp', '/planets/jupiter/show/a-front.webp'],
     cards: [
-      { src: '/lab/trip-jupiter/tree.webp', aspect: 1024 / 1536, h: 16, side: 'both', gap: 16, spread: [7, 13] },
-      { src: '/lab/trip-jupiter/vine.webp', aspect: 1024 / 1536, h: 7, side: 'high', gap: 23, spread: [3.5, 8] },
-      { src: '/lab/trip-jupiter/island.webp', aspect: 1.488, h: 6, side: 'high', gap: 41, spread: [9, 18] },
-      { src: '/lab/trip-jupiter/flowers.webp', aspect: 1, h: 2.2, side: 'both', gap: 11, spread: [4, 9] },
+      { src: '/lab/trip-jupiter/tree.webp', aspect: 1024 / 1536, h: 16, anchor: 'bottom' },
+      { src: '/lab/trip-jupiter/vine.webp', aspect: 1024 / 1536, h: 7, anchor: 'center' },
+      { src: '/lab/trip-jupiter/island.webp', aspect: 1.488, h: 6, anchor: 'center' },
+      { src: '/lab/trip-jupiter/flowers.webp', aspect: 1, h: 2.4, anchor: 'bottom' },
+      { src: '/ac/sky/jupiter/c0.webp', aspect: 133 / 85, h: 4.5, anchor: 'center', opacity: 0.6 },
+      { src: '/ac/sky/jupiter/c1.webp', aspect: 1.6, h: 4.5, anchor: 'center', opacity: 0.6 },
+      { src: '/ac/sky/jupiter/c2.webp', aspect: 1.6, h: 4.5, anchor: 'center', opacity: 0.6 },
     ],
-    clouds: ['/ac/sky/jupiter/c0.webp', '/ac/sky/jupiter/c1.webp', '/ac/sky/jupiter/c2.webp'],
-    carriers: ['/planets/jupiter/show/bfly-gold.webp', '/planets/jupiter/show/bfly-pink.webp', '/planets/jupiter/show/bfly-sky.webp'],
+    minis: { back: '/lab/trip-jupiter/back-p', side: '/lab/trip-jupiter/side-p', front: '/ac/sample/jupiter/p' },
     wings: { atlas: '/rig/minis2/jupiter/atlas.webp', left: [0, 0, 197, 359], right: [201, 0, 197, 356] },
     frame: '/planets/jupiter/show/frame.webp',
+  },
+  world: {
+    seed: 7,
+    cell: 26,
+    radius: 4,
+    decor: [
+      { card: 0, p: 0.4, max: 2, y: [-5, -2], scale: [0.55, 0.95], clearOfLandmark: 16, solid: 2.0, solidTop: 15 },
+      { card: 1, p: 0.3, max: 1, y: [7, 12], scale: [0.9, 1.2] },
+      { card: 2, p: 0.22, max: 1, y: [5, 13], scale: [0.9, 1.4], clearOfLandmark: 16 },
+      { card: 3, p: 0.6, max: 2, y: [-1.5, 2], scale: [0.8, 1.3] },
+      { card: 4, p: 0.8, max: 3, y: [-9, -4], scale: [2.2, 4] },
+      { card: 5, p: 0.7, max: 2, y: [-9, -4], scale: [2.2, 4] },
+      { card: 6, p: 0.45, max: 1, y: [16, 20], scale: [1.4, 2.4] },
+    ],
+    creatures: { p: 0.32, max: 3, y: [3, 12], count: 8, stories: 0.15 },
+    landmark: { every: 40, forced: [[0, -2]], ring: 4 },
   },
 };
 
