@@ -93,6 +93,15 @@ export function PlanetMiniLab() {
         {row(MEMBERS.map((m) => ({ id: m.id, label: m.id === 'none' ? '頭なし' : m.label })), st?.member, (member) => set({ member }))}
         {row(EAR_KINDS.map((k) => ({ id: k, label: EAR_LABEL[k] })), st?.ear, (ear) => set({ ear }))}
         {row(VIEWS, st?.view, (view) => set({ view }))}
+        {st?.planet === 'pluto' &&
+          row(
+            [
+              { id: 'face', label: '本に顔あり' },
+              { id: 'plain', label: '顔なし' },
+            ],
+            st?.bookFace ? 'face' : 'plain',
+            (v) => set({ bookFace: v === 'face' }),
+          )}
         {st?.planet === 'saturn' &&
           row(
             [

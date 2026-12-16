@@ -136,12 +136,19 @@ for (const v of cfg.views ?? []) {
   try {
     mkdirSync(dir, { recursive: true });
     const size = 1024, base = Math.round(size * 0.93);
+    // one common shrink so the widest view still fits (wide creatures, vehicles): heights stay equal across views
+    let shrink = 1;
+    for (const src of [v.front, v.left, v.back]) {
+      const p = src.startsWith('@') ? `${OUT}/${src.slice(1)}.webp` : src;
+      const m = await sharp(readFileSync(p)).ensureAlpha().trim({ threshold: 10 }).toBuffer({ resolveWithObject: true });
+      shrink = Math.min(shrink, (size * 0.94) / ((m.info.width * size * 0.86) / m.info.height));
+    }
     const one = async (src, flop) => {
       const p = src.startsWith('@') ? `${OUT}/${src.slice(1)}.webp` : src;
       let img = sharp(readFileSync(p)).ensureAlpha();
       if (flop) img = img.flop();
       const trimmed = await img.trim({ threshold: 10 }).png().toBuffer({ resolveWithObject: true });
-      const k = (size * 0.86) / trimmed.info.height;
+      const k = ((size * 0.86) / trimmed.info.height) * shrink;
       const w = Math.max(1, Math.round(trimmed.info.width * k)), h = Math.max(1, Math.round(trimmed.info.height * k));
       const fit = await sharp(trimmed.data).resize(w, h).png().toBuffer();
       return sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } }).composite([{ input: fit, left: Math.round((size - w) / 2), top: base - h }]).jpeg({ quality: 94 }).toBuffer();

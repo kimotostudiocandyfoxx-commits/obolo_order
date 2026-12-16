@@ -16,7 +16,7 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -624,6 +624,16 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); clasp.position.set(0.4, -0.01, 0.28); L.add(clasp);
     const spine = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.62, 12), paintMat(brushTex('#7e231d', '#a8433a', '#4e1410', 64, 8))); spine.rotation.x = Math.PI / 2; spine.position.y = -0.03;
     g.add(L, R, spine);
+    if (S.bookFace) {
+      // the book bird: a little round face on the front end of the spine (client 2026-12-16 variant; no-face kept)
+      const R0 = 0.12;
+      const ball = new THREE.Mesh(new THREE.SphereGeometry(R0, 24, 16), new THREE.MeshLambertMaterial({ color: 0xf4e8cf }));
+      const face = new THREE.Mesh(new THREE.CircleGeometry(R0 * 0.92, 32), new THREE.MeshBasicMaterial({ map: mascotFaceTex(true), transparent: true, alphaMap: faceAlpha() }));
+      face.position.z = R0 * 1.01; const fh = new THREE.Group(); fh.add(ball, face); fh.position.set(0, 0.03, 0.36); fh.rotation.x = -0.25;
+      const fhi = new THREE.Mesh(ball.geometry, inkMat(0.004)); fh.add(fhi);
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.06, 8), new THREE.MeshLambertMaterial({ color: 0x9b2d25 })); tuft.position.set(0, 0.1, 0.36); tuft.rotation.x = -0.4;
+      g.add(fh, tuft);
+    }
     g.position.y = 0.0; g.position.z = -0.04;
     B!.propTick = (t) => {
       // the covers flap like slow wings (the pages stay open under the rider)
@@ -640,6 +650,25 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     x.strokeStyle = 'rgba(255,255,255,0.5)'; x.lineWidth = 3; for (let i = 0; i < 256; i += 21) { x.beginPath(); x.moveTo(i, 0); x.quadraticCurveTo(i + 8, 128, i - 4, 256); x.stroke(); }
     const b = brushTex('#000', '#fff', '#000', 128, 9).image as HTMLCanvasElement; x.globalAlpha = 0.1; x.drawImage(b, 0, 0, 256, 256); x.globalAlpha = 1;
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
+  }
+  /** the mascot family face (dot eyes with a catch-light, a small smile, blush), painted on a canvas; beak for the book bird */
+  function mascotFaceTex(beak = false) {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d')!;
+    x.fillStyle = '#f4e8cf'; x.fillRect(0, 0, 256, 256);
+    const b = brushTex('#000', '#fff', '#000', 128, 13).image as HTMLCanvasElement; x.globalAlpha = 0.08; x.drawImage(b, 0, 0, 256, 256); x.globalAlpha = 1;
+    x.fillStyle = 'rgba(240,140,140,0.55)'; for (const cx of [52, 204]) { x.beginPath(); x.ellipse(cx, 160, 34, 22, 0, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#2a1d17'; for (const cx of [80, 176]) { x.beginPath(); x.ellipse(cx, 118, 24, 30, 0, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = '#fff'; for (const cx of [88, 184]) { x.beginPath(); x.arc(cx, 106, 8, 0, Math.PI * 2); x.fill(); }
+    if (beak) { x.fillStyle = '#e8a23a'; x.strokeStyle = '#7a4a1a'; x.lineWidth = 3; x.beginPath(); x.moveTo(106, 158); x.lineTo(150, 158); x.lineTo(128, 190); x.closePath(); x.fill(); x.stroke(); }
+    else { x.strokeStyle = '#2a1d17'; x.lineWidth = 5; x.beginPath(); x.arc(128, 160, 22, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  /** soft round alpha for a face disc (the painted face fades into the creature) */
+  function faceAlpha() {
+    const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d')!;
+    const g = x.createRadialGradient(32, 32, 20, 32, 32, 32); g.addColorStop(0, '#fff'); g.addColorStop(1, '#000');
+    x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c);
   }
   /** page block: cream with fine page lines on the edges */
   function pageTex() {
@@ -835,6 +864,32 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.head.rotation.set(-0.05 + 0.08 * (top - headLag) * 10, 0.15 * Math.sin(t * 0.7), 0.06 * Math.sin(t * 1.1));
   }
 
+
+  // ---------- the mascot creatures as Tripo models from the locked icons (client 2026-12-16: slime jelly, cloud creature) ----------
+  const creatureCache = new Map<string, Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>>();
+  function creatureGeo(file: string, width: number) {
+    if (!creatureCache.has(file)) creatureCache.set(file, load(`${BASE}/${file}`).then((g) => {
+      const { geo, map } = flatten(g, -90);
+      const bb = geo.boundingBox!; const W = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
+      geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y, -(bb.min.z + bb.max.z) / 2); // top at 0
+      geo.scale(width / W, width / W, width / W);
+      geo.computeVertexNormals();
+      if (map) map.colorSpace = THREE.SRGBColorSpace;
+      return { geo, map };
+    }).catch(() => null));
+    return creatureCache.get(file)!;
+  }
+  async function creatureProp(file: string, width: number, sink: number, breathe: number): Promise<boolean> {
+    const c = await creatureGeo(file, width);
+    if (!c) return false;
+    const g = vehicle();
+    const sq = new THREE.Group();
+    sq.add(new THREE.Mesh(c.geo, paintMat(c.map)), new THREE.Mesh(c.geo, inkMat(0.004)));
+    g.add(sq); g.position.set(0, sink, 0.0);
+    B!.propTick = (t) => { const k = Math.sin(t * 2.4); sq.scale.set(1 + breathe * k, 1 - breathe * 1.3 * k, 1 + breathe * k); };
+    return true;
+  }
+
   async function setPlanet(p: Planet) {
     if (!B) return;
     clearProp();
@@ -842,8 +897,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (p === 'uranus') await uranusProp();
     if (p === 'mars') marsProp();
     if (p === 'pluto') plutoProp();
-    if (p === 'mercury') mercuryProp();
-    if (p === 'venus') venusProp();
+    if (p === 'mercury' && !(await creatureProp('mercury-slime.glb', 0.95, 0.24, 0.03))) mercuryProp();
+    if (p === 'venus' && !(await creatureProp('venus-cloud.glb', 1.35, 0.2, 0.02))) venusProp();
     if (p === 'neptune') await neptuneProp();
     if (p === 'saturn') await saturnProp();
     (B.body.material as THREE.Material).visible = p !== 'saturn'; B.ink.visible = p !== 'saturn' && S.ink;
@@ -858,7 +913,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn') { saturnPose(t, lastDt); return; }
-    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'surf', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
+    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
     const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
@@ -907,6 +962,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       case 'sitWave':
       case 'sitPoint':
       case 'sitReins':
+      case 'sitCheer':
       case 'sit': {
         E(bn.thigh_L, -1.35, 0, 0.12); E(bn.thigh_R, -1.35, 0, -0.12);
         E(bn.foot_L, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2)), 0, 0); E(bn.foot_R, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2 + 2)), 0, 0);
@@ -916,10 +972,11 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         E(bn.head, 0.04 * Math.sin(t * 1.2), 0.15 * Math.sin(t * 0.6), 0.05);
         if (c === 'sitWave') { E(bn.uarm_R, 0.25, 0, -1.25); E(bn.farm_R, 0, 0, -1.0 + 0.45 * Math.sin(t * 7)); E(bn.uarm_L, -0.3, 0, -0.75); E(bn.farm_L, -0.3, 0, 0); E(bn.head, 0.02, 0.15, 0.14 + 0.04 * Math.sin(t * 3.5)); }
         if (c === 'sitPoint') { E(bn.uarm_L, -1.35, 0, -0.35); E(bn.farm_L, -0.1, 0, 0); E(bn.uarm_R, -0.2, 0, 0.6); E(bn.farm_R, -0.6, 0, 0); E(bn.head, -0.05, 0.25, -0.08); }
+        if (c === 'sitCheer') { const j = Math.sin(t * 2.4); E(bn.uarm_L, 0.1, 0, 1.0 + 0.15 * j); E(bn.uarm_R, 0.1, 0, -1.0 - 0.15 * j); E(bn.farm_L, 0, 0, 0.5); E(bn.farm_R, 0, 0, -0.5); E(bn.head, -0.06, 0.15 * Math.sin(t * 0.7), 0.12 * Math.sin(t * 1.2)); }
         if (c === 'sitReins') { E(bn.thigh_L, -1.2, 0, 0.45); E(bn.thigh_R, -1.2, 0, -0.45); E(bn.uarm_L, -0.9, 0, -0.2); E(bn.farm_L, -0.5, 0, 0.2); E(bn.uarm_R, -0.9, 0, 0.2); E(bn.farm_R, -0.5, 0, -0.2); E(bn.head, -0.12, 0.1 * Math.sin(t * 0.7), 0.1); }
-        if (S.planet === 'mars' || S.planet === 'pluto' || S.planet === 'mercury' || S.planet === 'neptune') {
+        if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet)) {
           // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
-          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.5, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
+          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.5, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
           B.fig.position.y = ride.y + ride.bob * Math.sin(t * ride.f); B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = 0.05 * Math.sin(t * ride.f * 0.7);
           bn.root.position.y = -0.1;
         }
@@ -978,7 +1035,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'uranus' || flying || (S.clip === 'planet' && (S.planet === 'mercury' || S.planet === 'neptune')) ? 3.8 : 3.0);
+    const d = S.dist ?? (S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars'].includes(S.planet)) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
     const ty = S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
@@ -1011,7 +1068,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
-    if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars))) await setPlanet(S.planet);
+    if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars)) || prev.bookFace !== S.bookFace) await setPlanet(S.planet);
     HUE.value = S.hue ?? 0;
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
     B.ink.visible = S.ink && S.planet !== 'saturn';
