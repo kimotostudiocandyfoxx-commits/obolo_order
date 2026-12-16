@@ -5,7 +5,7 @@ import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { BL_ABSORB, BL_BACK, BL_OUT, step, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import { CameraFollow } from '@/lib/trip3d/follow';
-import type { TripSkin } from '@/lib/trip3d/skins';
+import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
 /**
  * The trip's 3D view (client 2026-12-16; design/spec/trip-engine.md). Loaded only on the trip route (dynamic import)
@@ -68,7 +68,8 @@ function makeDab(): THREE.CanvasTexture {
     const y = 32 + Math.sin(a) * d;
     const rr = 8 + rnd() * 10;
     const gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    gr.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
+    gr.addColorStop(0.65, 'rgba(255,255,255,0.8)');
     gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr;
     g.beginPath();
@@ -80,6 +81,14 @@ function makeDab(): THREE.CanvasTexture {
   return t;
 }
 
+/** curved horizon: drop everything by distance² in view space (vertex shader; no extra render pass) */
+const bendUniform = { value: 0 };
+const bendPatch = (shader: { uniforms: Record<string, { value: number }>; vertexShader: string }) => {
+  shader.uniforms.uBend = bendUniform;
+  shader.vertexShader = 'uniform float uBend;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.y -= mvPosition.z * mvPosition.z * uBend;\n gl_Position = projectionMatrix * mvPosition;');
+};
+const AXIS_Z = new THREE.Vector3(0, 0, 1);
+const SWIRL_INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a'];
 const wrapZ = (base: number, s: number, span: number, behind: number) => {
   const rel = (((base - s) % span) + span) % span;
   return -(s + rel - behind);
@@ -91,20 +100,30 @@ function Flat({ map, w, h, pos, opacity = 1, depthWrite = true, renderOrder = 0,
   return (
     <mesh position={pos} renderOrder={renderOrder}>
       <planeGeometry args={[w, h]} />
-      <meshBasicMaterial map={map} transparent alphaTest={0.04} opacity={opacity} depthWrite={depthWrite} fog={fogged} />
+      <meshBasicMaterial map={map} transparent alphaTest={0.04} opacity={opacity} depthWrite={depthWrite} fog={fogged} onBeforeCompile={bendPatch} />
     </mesh>
   );
 }
 
-function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: TripState; inp: { current: TripInput }; works: string[]; robe: string; onView: (v: TripView) => void }) {
+function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: TripSkin; st: TripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void }) {
   const { camera, gl, size, raycaster, scene } = useThree();
   const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
-  const art = skin.art;
+  const art = lo ? { ...skin.art, bands: [], clouds: [] } : skin.art;
+  const lens = { fisheye: Math.min(LENS_FLIGHT_MAX, skin.lens.fisheye), curve: Math.min(LENS_FLIGHT_MAX, skin.lens.curve) };
+  useEffect(() => {
+    bendUniform.value = lens.curve * 0.0045;
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.fov = 55 + lens.fisheye * 30;
+    cam.updateProjectionMatrix();
+    return () => { bendUniform.value = 0; };
+  }, [camera, lens.curve, lens.fisheye]);
+  const miniSrc = `/ac/sample/${skin.planet}/p${mini}.webp`;
+  const brushSrc = '/brushui/trail-0.webp';
   const cards = art.cards ?? [];
   const urls = useMemo(
-    () => [art.backdrop, ...(art.bands ?? []), ...cards.map((c) => c.src), ...(art.clouds ?? []), ...(art.carriers ?? []), art.wings?.atlas, art.frame, `/look/p7/back/kh/${robe}.webp`, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
+    () => [art.backdrop, ...(art.bands ?? []), ...cards.map((c) => c.src), ...(art.clouds ?? []), ...(art.carriers ?? []), art.wings?.atlas, art.frame, miniSrc, brushSrc, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [skin, robe, works.join('|')],
+    [skin, robe, mini, lo, works.join('|')],
   );
   const tex = useTextures(urls, aniso);
   const dab = useMemo(() => makeDab(), []);
@@ -112,7 +131,7 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
 
   // fog in the painting's own haze colour, so far things melt into the sky instead of popping in
   useEffect(() => {
-    scene.fog = new THREE.Fog(skin.fog, 26, 70);
+    scene.fog = new THREE.Fog(skin.fog, 34, 90);
     scene.background = new THREE.Color(skin.sky);
     return () => {
       scene.fog = null;
@@ -120,30 +139,16 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
     };
   }, [scene, skin]);
 
-  // wings: two halves cut from the minis' painted atlas (uv crop per texture copy)
-  const wings = useMemo(() => {
-    const at = art.wings && tex[art.wings.atlas];
-    if (!at || !art.wings) return null;
-    const crop = (r: [number, number, number, number]) => {
-      const t = at.clone();
-      const W = at.image.width as number;
-      const H = at.image.height as number;
-      t.repeat.set(r[2] / W, r[3] / H);
-      t.offset.set(r[0] / W, 1 - (r[1] + r[3]) / H);
-      t.needsUpdate = true;
-      return { t, aspect: r[2] / r[3] };
-    };
-    return { l: crop(art.wings.left), r: crop(art.wings.right) };
-  }, [tex, art.wings]);
-  useEffect(() => () => (wings ? (wings.l.t.dispose(), wings.r.t.dispose()) : undefined), [wings]);
+  // the member's own painted mini (whole picture): the wing parts of one soft-warped plane flap, the body stays
+  const miniGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 16, 6), []);
+  const miniBase = useMemo(() => Float32Array.from(miniGeo.attributes.position.array as ArrayLike<number>), [miniGeo]);
+  useEffect(() => () => miniGeo.dispose(), [miniGeo]);
 
   const me = useRef<THREE.Group>(null);
-  const wingL = useRef<THREE.Group>(null);
-  const wingR = useRef<THREE.Group>(null);
+  const swirlBrush = useRef<THREE.InstancedMesh>(null);
   const bl = useRef<THREE.Group>(null);
   const blOpen = useRef<THREE.Mesh>(null);
   const blClosed = useRef<THREE.Mesh>(null);
-  const swirl = useRef<THREE.InstancedMesh>(null);
   const trail = useRef<THREE.InstancedMesh>(null);
   const motes = useRef<THREE.InstancedMesh>(null);
   const itemRefs = useRef<(THREE.Group | null)[]>([]);
@@ -151,7 +156,8 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
   const cloudRefs = useRef<(THREE.Mesh | null)[]>([]);
   const bandRefs = useRef<(THREE.Mesh | null)[]>([]);
   const back = useRef<THREE.Mesh>(null);
-  const follow = useMemo(() => new CameraFollow({ offset: [0, 1.25, 6.2], lookAhead: [0, 0.9, -10], posRate: 4.5, lookRate: 6, sideFollow: 0.7, vertFollow: 0.75 }), []);
+  const landscape = size.width > size.height * 1.15;
+  const follow = useMemo(() => new CameraFollow({ offset: [0, landscape ? 1.0 : 1.25, landscape ? 4.4 : 6.2], lookAhead: [0, 0.9, -10], posRate: calm ? 3 : 4.5, lookRate: calm ? 4 : 6, sideFollow: calm ? 0.45 : 0.7, vertFollow: calm ? 0.5 : 0.75 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(1.1, 3.9, -0.6), []);
   const trailPts = useMemo(() => Array.from({ length: 28 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
   const trailHead = useRef(0);
@@ -211,22 +217,40 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
     f.t += rawDt;
     if (f.t > 0.5) (f.v = Math.round(f.n / f.t)), (f.n = 0), (f.t = 0);
     step(st, inp.current, dt, skin.motion);
+    // test hook: hold Bluena's absorb at a given point (?debug=1 pages only)
+    const hb = (window as unknown as { __trip?: { holdBl?: number; holdId?: number } }).__trip?.holdBl;
+    if (hb != null) {
+      const hid = (window as unknown as { __trip: { holdId?: number } }).__trip.holdId ?? 0;
+      (st.bl.phase = 'absorb'), (st.bl.t = hb * BL_ABSORB), (st.bl.target = hid), (st.items[hid].taken = true);
+    }
     const t = st.t;
     const z = -st.s;
     const moving = st.speed / skin.motion.speed;
 
-    // you: back view of your hood, wings flapping (fast while flying, slow glide-flutter while hovering)
+    // you: your own mini, hovering; the wing halves flap (fast while flying, a slow flutter while hovering)
+    const bobAmp = calm ? 0.06 : 0.12;
     if (me.current) {
-      const bob = Math.sin(t * 2.1) * 0.12 + Math.sin(t * 5.3) * 0.03;
+      const bob = Math.sin(t * 2.1) * bobAmp + Math.sin(t * 5.3) * 0.02;
       me.current.position.set(st.x, st.y + bob, z);
       me.current.rotation.z = -st.vx * 0.05;
-      me.current.rotation.x = st.vy * 0.03;
+      me.current.rotation.x = -moving * 0.1 + st.vy * 0.03;
     }
-    const flapHz = 1.2 + moving * 2.2;
+    const flapHz = 1.1 + moving * 1.5;
     const ph = t * flapHz * Math.PI * 2;
-    const open = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(ph));
-    if (wingL.current) wingL.current.rotation.y = -(1 - open) * 1.15;
-    if (wingR.current) wingR.current.rotation.y = (1 - open) * 1.15;
+    const open = 0.5 + 0.5 * Math.sin(ph);
+    {
+      const pos = miniGeo.attributes.position as THREE.BufferAttribute;
+      const sx = 0.6 + 0.4 * open;
+      for (let i = 0; i < pos.count; i++) {
+        const bx = miniBase[i * 3];
+        const by = miniBase[i * 3 + 1];
+        const a = Math.abs(bx);
+        const w = a > 0.17 ? Math.min(1, (a - 0.17) / 0.33) : 0;
+        const nx = a > 0.17 ? Math.sign(bx) * (0.17 + (a - 0.17) * sx) : bx;
+        pos.setXY(i, nx, by + w * w * 0.12 * (1 - open) * (by > -0.1 ? 1 : 0.3));
+      }
+      pos.needsUpdate = true;
+    }
 
     // the camera: calm, behind and a little above, looking forward into the screen
     follow.update(camera, tmp.v.set(st.x, st.y, z), dt);
@@ -267,12 +291,17 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
       const fl = Math.abs(Math.cos(t * 4.2 + it.phase));
       const bf = g.children[0] as THREE.Mesh | undefined;
       if (bf) bf.scale.set(0.35 + 0.65 * fl, 1, 1);
+      const inReach = d > 0.6 && d <= skin.motion.captureRange && st.bl.phase === 'idle';
+      const pulse = inReach ? 1 + Math.sin(t * 5 + it.phase) * 0.06 : 1;
       // absorbing: the work card shrinks into Bluena
       if (target && st.bl.phase === 'absorb') {
         const k = st.bl.t / BL_ABSORB;
-        g.scale.setScalar(Math.max(0.02, 1 - k * 1.1));
-        g.position.lerp(tmp.p.set(blPos.x, blPos.y, blPos.z), Math.min(1, k * 1.2));
-      } else g.scale.setScalar(1);
+        const e = Math.min(1, k * 1.15);
+        g.scale.setScalar(Math.max(0.02, 1 - e * 0.98));
+        const sw = Math.sin(e * Math.PI) * 0.9;
+        g.position.set(it.x + (blPos.x - it.x) * e + sw * Math.cos(e * 6), it.y + (blPos.y - it.y) * e + sw * Math.sin(e * 6), it.z + (blPos.z - it.z) * e);
+        g.rotation.z = e * 5;
+      } else (g.scale.setScalar(pulse * (1 + Math.min(0.8, Math.max(0, d - 10) / 45))), (g.rotation.z = 0));
     });
 
     // Bluena: follows at your shoulder with a lag; on a tap it flies out, opens, draws the work in, comes back
@@ -296,22 +325,36 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
     if (blOpen.current) blOpen.current.visible = isOpen;
     if (blClosed.current) blClosed.current.visible = !isOpen;
 
-    // ink swirl while absorbing: painted dabs spiralling into the orb (normal blending, no glow)
-    if (swirl.current) {
-      const n = swirl.current.count;
+    // Bluena's ink swirl while absorbing: brush strokes spiral from the work into the orb (normal blending, no glow)
+    if (swirlBrush.current) {
+      const n = swirlBrush.current.count;
       const k = b.phase === 'absorb' ? b.t / BL_ABSORB : -1;
+      const tp = target ? tmp.v.set(target.x, target.y, target.z) : blPos;
       for (let i = 0; i < n; i++) {
-        if (k < 0) tmp.s.setScalar(0.0001);
-        else tmp.s.setScalar(0.22 * (1 - k * 0.6));
-        const a = i * ((Math.PI * 2) / n) + k * 9;
-        const rr = k < 0 ? 0 : (1 - k) * 1.3 + 0.12;
-        tmp.p.set(blPos.x + Math.cos(a) * rr, blPos.y + Math.sin(a) * rr * 0.8, blPos.z + 0.05);
-        tmp.m.compose(tmp.p, tmp.q.identity(), tmp.s);
-        swirl.current.setMatrixAt(i, tmp.m);
-        swirl.current.setColorAt(i, tmp.c.set(i % 2 ? '#f4d27a' : robeColour));
+        let sc = 0.0001;
+        let a = 0;
+        tmp.p.copy(blPos);
+        if (k >= 0) {
+          const kk = Math.min(1, k * 1.15);
+          const r0 = 0.55 + (i % 4) * 0.28;
+          const ang = (i / n) * Math.PI * 2 + kk * 7;
+          const rr = r0 * (1 - kk) + 0.1;
+          // from around the work toward the orb
+          const cx = tp.x + (blPos.x - tp.x) * kk;
+          const cy = tp.y + (blPos.y - tp.y) * kk;
+          const cz = tp.z + (blPos.z - tp.z) * kk;
+          tmp.p.set(cx + Math.cos(ang) * rr, cy + Math.sin(ang) * rr * 0.85, cz + 0.1 + (i % 3) * 0.01);
+          a = ang + Math.PI / 2;
+          sc = (1 - kk * 0.55) * (kk > 0.88 ? (1 - kk) / 0.12 : 1);
+        }
+        tmp.q.setFromAxisAngle(AXIS_Z, a);
+        tmp.s.set(Math.max(0.0001, sc) * 1.5, Math.max(0.0001, sc) * 0.34, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        swirlBrush.current.setMatrixAt(i, tmp.m);
+        swirlBrush.current.setColorAt(i, tmp.c.set(SWIRL_INK[i % SWIRL_INK.length]));
       }
-      swirl.current.instanceMatrix.needsUpdate = true;
-      if (swirl.current.instanceColor) swirl.current.instanceColor.needsUpdate = true;
+      swirlBrush.current.instanceMatrix.needsUpdate = true;
+      if (swirlBrush.current.instanceColor) swirlBrush.current.instanceColor.needsUpdate = true;
     }
 
     // a light ink trail in your robe colour while you fly
@@ -349,17 +392,18 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
   });
 
   const backTex = art.backdrop ? tex[art.backdrop] : undefined;
-  const hood = tex[`/look/p7/back/kh/${robe}.webp`];
+  const miniTex = tex[miniSrc];
+  const brushTex = tex[brushSrc];
   const frame = art.frame ? tex[art.frame] : undefined;
   return (
     <>
       {backTex ? (
         <mesh ref={back} renderOrder={-10}>
-          <planeGeometry args={[150, 150 * (864 / 1536)]} />
+          <planeGeometry args={[240, 240 * (864 / 1536)]} />
           <meshBasicMaterial map={backTex} fog={false} depthWrite={false} />
         </mesh>
       ) : null}
-      {(art.bands ?? []).flatMap((u, k) => [0, 1].map((j) => <mesh key={`${u}${j}`} ref={(m) => void (bandRefs.current[k * 2 + j] = m)}><planeGeometry args={[60, 60 * (864 / 1536)]} /><meshBasicMaterial map={tex[u]} transparent alphaTest={0.05} visible={!!tex[u]} /></mesh>))}
+      {(art.bands ?? []).flatMap((u, k) => [0, 1].map((j) => <mesh key={`${u}${j}`} ref={(m) => void (bandRefs.current[k * 2 + j] = m)}><planeGeometry args={[60, 60 * (864 / 1536)]} /><meshBasicMaterial map={tex[u]} transparent alphaTest={0.05} visible={!!tex[u]} onBeforeCompile={bendPatch} /></mesh>))}
       {(art.clouds ?? []).flatMap((u, k) => [0, 1].map((j) => <mesh key={`${u}${j}`} ref={(m) => void (cloudRefs.current[k * 2 + j] = m)}><planeGeometry args={[9, 4.5]} /><meshBasicMaterial map={tex[u]} transparent opacity={0.85} depthWrite={false} visible={!!tex[u]} /></mesh>))}
       {cards.map((c, k) =>
         layout[k].map((d, i) => (
@@ -373,44 +417,40 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
         const w = works[it.work % works.length];
         return (
           <group key={it.id} ref={(g) => void (itemRefs.current[i] = g)} visible={false}>
-            <Flat map={tex[car]} w={1.5} h={1.5} pos={[0, 0.55, 0]} />
-            <Flat map={frame} w={1.25} h={1.25} pos={[0, -0.45, 0.01]} />
-            <Flat map={tex[w]} w={0.86} h={0.86} pos={[0, -0.45, 0.02]} />
+            <Flat map={tex[car]} w={2.5} h={2.5} pos={[0, 0.9, 0]} />
+            <Flat map={frame} w={2.0} h={2.0} pos={[0, -0.8, 0.01]} />
+            <Flat map={tex[w]} w={1.38} h={1.38} pos={[0, -0.8, 0.02]} />
           </group>
         );
       })}
       <group ref={me}>
-        {hood ? <Flat map={hood} w={1.25} h={1.25} pos={[0, 0.25, 0.05]} renderOrder={2} fogged={false} /> : null}
-        {wings ? (
-          <>
-            <group ref={wingL} position={[-0.06, 0.45, 0.1]}>
-              <Flat map={wings.l.t} w={1.05 * wings.l.aspect * 1.7} h={1.05 * 1.7} pos={[-(1.05 * wings.l.aspect * 1.7) / 2, 0, 0]} renderOrder={3} fogged={false} />
-            </group>
-            <group ref={wingR} position={[0.06, 0.45, 0.1]}>
-              <Flat map={wings.r.t} w={1.05 * wings.r.aspect * 1.7} h={1.05 * 1.7} pos={[(1.05 * wings.r.aspect * 1.7) / 2, 0, 0]} renderOrder={3} fogged={false} />
-            </group>
-          </>
+        {miniTex ? (
+          <mesh geometry={miniGeo} scale={[1.95 * (miniTex.image.width / miniTex.image.height), 1.95, 1]} position={[0, 0.7, 0.05]} renderOrder={2}>
+            <meshBasicMaterial map={miniTex} transparent alphaTest={0.04} fog={false} />
+          </mesh>
         ) : null}
       </group>
       <group ref={bl}>
         <mesh ref={blClosed} renderOrder={4}>
-          <planeGeometry args={[0.62, 0.62]} />
+          <planeGeometry args={[0.95, 0.95]} />
           <meshBasicMaterial map={tex['/ui/bluena/orb-closed.webp']} transparent alphaTest={0.05} fog={false} visible={!!tex['/ui/bluena/orb-closed.webp']} />
         </mesh>
         <mesh ref={blOpen} renderOrder={4} visible={false}>
-          <planeGeometry args={[0.75, 0.75]} />
+          <planeGeometry args={[1.1, 1.1]} />
           <meshBasicMaterial map={tex['/ui/bluena/orb-open.webp']} transparent alphaTest={0.05} fog={false} />
         </mesh>
       </group>
-      <instancedMesh ref={swirl} args={[undefined, undefined, 14]} renderOrder={5} frustumCulled={false}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={dab} transparent depthWrite={false} fog={false} />
-      </instancedMesh>
+      {brushTex ? (
+        <instancedMesh ref={swirlBrush} args={[undefined, undefined, 24]} renderOrder={5} frustumCulled={false}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={brushTex} transparent depthWrite={false} fog={false} />
+        </instancedMesh>
+      ) : null}
       <instancedMesh ref={trail} args={[undefined, undefined, 28]} renderOrder={1} frustumCulled={false}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={dab} color={robeColour} transparent depthWrite={false} opacity={0.7} />
       </instancedMesh>
-      <instancedMesh ref={motes} args={[undefined, undefined, 40]} frustumCulled={false}>
+      <instancedMesh ref={motes} args={[undefined, undefined, lo ? 12 : 40]} frustumCulled={false}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={dab} color="#fff3c4" transparent depthWrite={false} opacity={0.75} />
       </instancedMesh>
@@ -421,22 +461,23 @@ function World({ skin, st, inp, works, robe, onView }: { skin: TripSkin; st: Tri
 const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
 
 /** pause the whole canvas while the tab is hidden */
-function PauseWhenHidden() {
+function PauseWhenHidden({ paused }: { paused: boolean }) {
   const { setFrameloop } = useThree();
   useEffect(() => {
-    const on = () => setFrameloop(document.hidden ? 'never' : 'always');
+    const on = () => setFrameloop(document.hidden || paused ? 'never' : 'always');
+    on();
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
-  }, [setFrameloop]);
+  }, [setFrameloop, paused]);
   return null;
 }
 
-export const TripCanvas = memo(function TripCanvas({ skin, st, inp, works, robe, quality, onView }: { skin: TripSkin; st: TripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; onView: (v: TripView) => void }) {
+export const TripCanvas = memo(function TripCanvas({ skin, st, inp, works, robe, quality, mini, calm, paused, onView }: { skin: TripSkin; st: TripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; mini: number; calm: boolean; paused: boolean; onView: (v: TripView) => void }) {
   const dpr: [number, number] = quality === 'hi' ? [1, 2] : [0.75, 1];
   return (
     <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 220 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
-      <PauseWhenHidden />
-      <World skin={skin} st={st} inp={inp} works={works} robe={robe} onView={onView} />
+      <PauseWhenHidden paused={paused} />
+      <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} />
     </Canvas>
   );
 });

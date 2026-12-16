@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BL_ABSORB, BL_BACK, BL_OUT, capture, nearestTarget, review, startTrip, step, type TripState } from './engine';
+import { BL_ABSORB, BL_BACK, BL_OUT, capture, nearestTarget, rateWork, removeWork, startTrip, tripSummary, step, type TripState } from './engine';
 import { isTap, steerFromFinger, stickVector, landscapeSide } from './controls';
 import { JUPITER } from './skins';
 
@@ -52,7 +52,8 @@ describe('trip engine', () => {
     expect(first.taken).toBe(true);
     expect(st.collected).toEqual([]);
     for (let t = 0; t < BL_ABSORB + BL_BACK + 0.05; t += 1 / 60) step(st, { hold: false, dx: 0, dy: 0 }, 1 / 60, M);
-    expect(st.collected).toEqual([first.work]);
+    expect(st.collected.map((c) => c.work)).toEqual([first.work]);
+    expect(st.collected[0]).toMatchObject({ stars: 0, removed: false });
     expect(st.bl.phase).toBe('idle');
     expect(capture(st, first.id, M)).toBe(false); // already taken
   });
@@ -72,8 +73,13 @@ describe('trip engine', () => {
     expect(st.ended).toBe(true);
     expect(st.s).toBe(M.length);
   });
-  it('review splits kept and released', () => {
-    expect(review([3, 1, 4], [true, false])).toEqual({ kept: [3, 4], released: [1] });
+  it('collected works can be rated and deleted later, and the summary counts the rest', () => {
+    const st = startTrip(M, 4, 1);
+    st.collected.push({ work: 1, itemId: 5, at: 1, stars: 0, removed: false }, { work: 2, itemId: 6, at: 2, stars: 0, removed: false });
+    st.collected = rateWork(st.collected, 5, 3);
+    expect(st.collected[0].stars).toBe(3);
+    st.collected = removeWork(st.collected, 6);
+    expect(tripSummary(st)).toMatchObject({ count: 1, works: [1] });
   });
 });
 

@@ -6,6 +6,10 @@
  */
 import type { TripSkinMotion } from './engine';
 
+/** strong distortion stays off for fast flight */
+export const LENS_FLIGHT_MAX = 0.5;
+export const DEFAULT_LENS = { fisheye: 0.15, curve: 0.2 };
+
 export type AvatarForm = 'butterfly' | 'jellyfish' | 'cloud-board' | 'flying-book' | 'shell-sub' | 'kororin' | 'mufo' | 'balloon';
 
 export type TripSkin = {
@@ -15,6 +19,13 @@ export type TripSkin = {
   goal: string;
   form: AvatarForm;
   motion: TripSkinMotion;
+  /**
+   * The camera lens, shared by every planet's skin (a parameter, so a planet can be tried flatter or rounder):
+   * - fisheye 0..1: widens the field of view (55° → 85°) for a rounder, "tiny planet" feel
+   * - curve 0..1: bends the world down away from you (a curved horizon), done in the vertex shader (no post pass)
+   * Default is mild. Both are capped at LENS_FLIGHT_MAX while flying fast (motion-sickness care); ?lens=f,c overrides in the lab.
+   */
+  lens: { fisheye: number; curve: number };
   /** colours: the haze far away and the page behind the canvas */
   fog: string;
   sky: string;
@@ -37,7 +48,8 @@ export const JUPITER: TripSkin = {
   goal: '気になる蝶を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
   motion: { speed: 6.2, accel: 2.6, steer: 4.2, xRange: 4.6, yRange: [1.4, 6.4], length: 520, itemGap: 15, captureRange: 15 },
-  fog: '#e9cf98',
+  lens: DEFAULT_LENS,
+  fog: '#d3c88c',
   sky: '#f3dba8',
   art: {
     backdrop: '/planets/jupiter/show/a-far.webp',
@@ -45,7 +57,7 @@ export const JUPITER: TripSkin = {
     cards: [
       { src: '/lab/trip-jupiter/tree.webp', aspect: 1024 / 1536, h: 16, side: 'both', gap: 16, spread: [7, 13] },
       { src: '/lab/trip-jupiter/vine.webp', aspect: 1024 / 1536, h: 7, side: 'high', gap: 23, spread: [3.5, 8] },
-      { src: '/lab/trip-jupiter/island.webp', aspect: 1536 / 1024, h: 6, side: 'high', gap: 41, spread: [9, 18] },
+      { src: '/lab/trip-jupiter/island.webp', aspect: 1.488, h: 6, side: 'high', gap: 41, spread: [9, 18] },
       { src: '/lab/trip-jupiter/flowers.webp', aspect: 1, h: 2.2, side: 'both', gap: 11, spread: [4, 9] },
     ],
     clouds: ['/ac/sky/jupiter/c0.webp', '/ac/sky/jupiter/c1.webp', '/ac/sky/jupiter/c2.webp'],

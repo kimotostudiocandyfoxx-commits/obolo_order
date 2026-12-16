@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { capture, nearestTarget, progress, review, startTrip, type TripInput, type TripState } from '@/lib/trip3d/engine';
+import { capture, nearestTarget, progress, startTrip, tripSummary, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import { HOLD_MS, isTap, landscapeSide, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
 import { JUPITER, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
@@ -14,15 +14,15 @@ import type { TripView } from './TripCanvas';
  * /lab/trip-jupiter — the shared trip engine on Jupiter (client 2026-12-16; design/spec/trip-engine.md).
  * You fly as yourself with butterfly wings, forward into the screen. Hold = move & steer toward the finger, release = stop,
  * tap a butterfly = Bluena flies out and draws its work in. Landscape: left stick, right collect button.
- * At the end you open Bluena and keep (swipe up) or release (swipe down) what you collected.
- * Lab switches: ?robe=teal|cobalt|… ?q=lo ?debug=1 (fps) ?short=1 (a short trip for checks).
+ * At the end you simply return home with a short "collected N things" summary (client 2026-12-16: no sorting on the trip;
+ * rating 1–3 stars and deleting from Bluena happen later on the Moon — st.collected already has that shape).
+ * Lab switches: ?robe=teal|cobalt|… ?q=lo ?lens=fisheye,curve (0..1) ?calm=1 ?mini=1..8 ?debug=1 (fps) ?short=1 (a short trip for checks).
  */
 const TripCanvas = dynamic(() => import('./TripCanvas').then((m) => m.TripCanvas), { ssr: false });
 
 // the prototype carries the cast's arts as "works" (production: real Jupiter works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORKS = CASTS.map((c) => `/planets/cast/${c}/art.webp`);
-const TITLES = ['ワニの夜あそび', 'エビの舞', 'こおりの歌', 'ぼうしの旅', 'カイザーの手紙', 'ながい首の空', '門番のひみつ', 'オニモンクの朝', 'サポンの泡', 'シャリの祭り', 'ボスの庭', 'キモリンの月'];
 
 type Touch = { id: number; x0: number; y0: number; x: number; y: number; t0: number; side: 'stick' | 'button' | 'any'; hold: boolean };
 
@@ -31,8 +31,21 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
   const robe = q.get('robe') ?? 'crimson';
   const quality = q.get('q') === 'lo' ? 'lo' : 'hi';
   const debug = q.get('debug') === '1';
-  const motion = useMemo(() => (q.get('short') === '1' ? { ...skin.motion, length: 120 } : skin.motion), [q, skin]);
-  const sk = useMemo(() => ({ ...skin, motion }), [skin, motion]);
+  const mini = Math.min(8, Math.max(1, Number(q.get('mini')) || 2));
+  const [calm, setCalm] = useState(() => {
+    try { return q.get('calm') === '1' || (q.get('calm') !== '0' && localStorage.getItem('trip-calm') === '1'); } catch { return q.get('calm') === '1'; }
+  });
+  const toggleCalm = () => setCalm((c) => { try { localStorage.setItem('trip-calm', c ? '0' : '1'); } catch { /* private window */ } return !c; });
+  const motion = useMemo(() => {
+    const m = q.get('short') === '1' ? { ...skin.motion, length: 120 } : skin.motion;
+    // calm (motion-sickness care): slower, gentler steering
+    return calm ? { ...m, speed: m.speed * 0.7, steer: m.steer * 0.75 } : m;
+  }, [q, skin, calm]);
+  const sk = useMemo(() => {
+    const l = (q.get('lens') ?? '').split(',').map(Number);
+    const lens = l.length === 2 && l.every((v) => Number.isFinite(v)) ? { fisheye: Math.max(0, Math.min(1, l[0])), curve: Math.max(0, Math.min(1, l[1])) } : skin.lens;
+    return { ...skin, motion, lens };
+  }, [skin, motion, q]);
   const [run, setRun] = useState(0);
   const st = useMemo<TripState>(() => startTrip(motion, WORKS.length, 7 + run), [motion, run]);
   const inp = useRef<TripInput>({ hold: false, dx: 0, dy: 0 });
@@ -42,7 +55,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
   const [hud, setHud] = useState({ count: 0, prog: 0, fps: 0, ended: false, canGrab: false });
   const [stick, setStick] = useState<{ ox: number; oy: number; kx: number; ky: number } | null>(null);
   const [hint, setHint] = useState(true);
-  const [phase, setPhase] = useState<'fly' | 'review' | 'done'>('fly');
+  const [phase, setPhase] = useState<'fly' | 'done'>('fly');
 
   useEffect(() => {
     preloadSe(['tap', 'reward', 'swipe', 'confirm', 'cancel', 'appear']);
@@ -65,7 +78,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
       setHud({ count: c, prog: progress(st, motion), fps: view.current?.fps() ?? 0, ended: st.ended, canGrab: !!nearestTarget(st, motion) });
       if (st.ended && phase === 'fly' && st.bl.phase === 'idle') {
         inp.current = { hold: false, dx: 0, dy: 0 };
-        setPhase('review');
+        setPhase('done');
         playSe('appear');
       }
     }, 125);
@@ -142,7 +155,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
   return (
     <main className="fixed inset-0 overflow-hidden select-none" style={{ background: skin.sky, touchAction: 'none' }}>
       <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="trip-stage">
-        <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} onView={(v) => (view.current = v)} />
+        <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />
       </div>
 
       {/* top: the trip's title and a slim progress brush; Bluena's count */}
@@ -168,89 +181,51 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
       {land && phase === 'fly' ? (
         <>
           {stick ? (
-            <div className="pointer-events-none absolute" style={{ left: stick.ox - 56, top: stick.oy - 56, width: 112, height: 112, borderRadius: 999, border: '3px solid #3b2a1255' }}>
-              <div className="absolute h-12 w-12 rounded-full bg-[#3b2a1244]" style={{ left: stick.kx - stick.ox + 56 - 24, top: stick.ky - stick.oy + 56 - 24 }} />
+            <div className="pointer-events-none absolute" style={{ left: stick.ox - 56, top: stick.oy - 56, width: 112, height: 112, borderRadius: 999, border: '3px solid #3b2a12cc', background: '#fff8e688' }} data-testid="trip-stick">
+              <div className="absolute h-12 w-12 rounded-full border-[3px] border-[#3b2a12] bg-[#fff8e6]" style={{ left: stick.kx - stick.ox + 56 - 24, top: stick.ky - stick.oy + 56 - 24 }} />
             </div>
           ) : (
-            <div className="pointer-events-none absolute bottom-10 left-10 h-24 w-24 rounded-full border-[3px] border-[#3b2a1233]" />
+            <div className="pointer-events-none absolute bottom-8 left-10 flex h-28 w-28 items-center justify-center rounded-full border-[3px] border-[#3b2a12aa] bg-[#fff8e666]" data-testid="trip-stick-idle">
+              <div className="h-12 w-12 rounded-full border-[3px] border-[#3b2a12aa] bg-[#fff8e6aa]" />
+            </div>
           )}
-          <div className={`pointer-events-none absolute bottom-10 right-10 flex h-24 w-24 items-center justify-center rounded-full ${hud.canGrab ? 'bg-[#fff8e6dd]' : 'bg-[#fff8e677]'}`} data-testid="trip-grab">
-            <img src="/ui/bluena/orb-open.webp" alt="しまう" className="h-14 w-14" />
+          <div className={`pointer-events-none absolute bottom-8 right-10 flex h-28 w-28 items-center justify-center rounded-full border-[3px] ${hud.canGrab ? 'border-[#3b2a12] bg-[#fff8e6f2]' : 'border-[#3b2a1266] bg-[#fff8e688]'}`} data-testid="trip-grab">
+            <img src="/ui/bluena/orb-open.webp" alt="しまう" className={`h-16 w-16 ${hud.canGrab ? '' : 'opacity-60'}`} />
           </div>
         </>
+      ) : null}
+      {phase === 'fly' ? (
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={toggleCalm} className="absolute right-3 top-14 rounded-full border border-[#3b2a1255] bg-[#fff8e6cc] px-3 py-1 text-xs text-[#3b2a12]" data-testid="trip-calm" aria-pressed={calm}>
+          {calm ? 'ゆったり：入' : 'ゆったり'}
+        </button>
       ) : null}
 
       {debug ? <div className="pointer-events-none absolute left-2 top-24 rounded bg-black/50 px-2 py-0.5 font-mono text-xs text-white" data-testid="trip-fps">{hud.fps} fps</div> : null}
 
-      {phase === 'review' ? <Review works={st.collected.map((w) => ({ src: works[w], title: TITLES[w % TITLES.length] }))} onDone={() => setPhase('done')} /> : null}
-      {phase === 'done' ? (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#f3dba8ee]" data-testid="trip-done">
-          <div className="text-2xl text-[#3b2a12]" style={BF}>旅のおわり</div>
-          <button type="button" className="rounded-full bg-[#3b2a12] px-6 py-3 font-bold text-[#fff6dd]" onClick={() => (setRun((r) => r + 1), setPhase('fly'), (lastCount.current = 0), setHint(true))}>
-            もう一度飛ぶ
-          </button>
-        </div>
-      ) : null}
+      {phase === 'done' ? <Done count={tripSummary(st).count} works={tripSummary(st).works.map((w) => works[w])} onAgain={() => (setRun((r) => r + 1), setPhase('fly'), (lastCount.current = 0), setHint(true))} /> : null}
     </main>
   );
 }
 
-/** the end of the trip: open Bluena, look back, swipe up to keep, down to let go */
-function Review({ works, onDone }: { works: { src: string; title: string }[]; onDone: () => void }) {
-  const [i, setI] = useState(0);
-  const [dy, setDy] = useState(0);
-  const [kept, setKept] = useState<boolean[]>([]);
-  const [fly, setFly] = useState<0 | 1 | -1>(0);
-  const start = useRef<number | null>(null);
-  const done = i >= works.length;
-  useEffect(() => {
-    if (works.length === 0) onDone();
-  }, [works.length, onDone]);
-  const decide = (keep: boolean) => {
-    playSe(keep ? 'confirm' : 'cancel');
-    setFly(keep ? -1 : 1);
-    window.setTimeout(() => {
-      setKept((k) => [...k, keep]);
-      setI((v) => v + 1);
-      setFly(0);
-      setDy(0);
-    }, 260);
-  };
-  const res = review(works.map((_, k) => k), kept);
-  const w = works[i];
+/** the end of the trip: a short "collected N things" summary, then home (the Moon sorts them later) */
+function Done({ count, works, onAgain }: { count: number; works: string[]; onAgain: () => void }) {
+  const shown = works.slice(0, 8);
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#2a1f10cc] text-[#fff6dd]" data-testid="trip-review">
-      {!done && w ? (
-        <>
-          <div className="mb-3 text-lg" style={BF}>ブルーナを見返そう（{i + 1}/{works.length}）</div>
-          <div
-            className="relative h-72 w-56 touch-none rounded-2xl bg-[#fff6dd] p-3 shadow-xl"
-            style={{ transform: `translateY(${fly ? fly * 700 : dy}px) rotate(${(fly ? fly * 8 : dy * 0.03).toFixed(2)}deg)`, transition: fly ? 'transform 0.26s ease-in' : start.current == null ? 'transform 0.2s' : 'none' }}
-            onPointerDown={(e) => ((start.current = e.clientY), (e.target as Element).setPointerCapture?.(e.pointerId))}
-            onPointerMove={(e) => start.current != null && setDy(e.clientY - start.current)}
-            onPointerUp={() => {
-              const d = dy;
-              start.current = null;
-              if (d < -70) decide(true);
-              else if (d > 70) decide(false);
-              else setDy(0);
-            }}
-            data-testid="trip-card"
-          >
-            <img src={w.src} alt="" className="h-56 w-full rounded-xl object-contain" />
-            <div className="mt-2 text-center text-base text-[#3b2a12]" style={BF}>{w.title}</div>
-          </div>
-          <div className="mt-5 flex gap-6 text-sm">
-            <button type="button" className="rounded-full border border-[#fff6dd88] px-4 py-2" onClick={() => decide(false)}>↓ 手放す</button>
-            <button type="button" className="rounded-full bg-[#fff6dd] px-4 py-2 font-bold text-[#3b2a12]" onClick={() => decide(true)}>↑ とっておく</button>
-          </div>
-        </>
-      ) : (
-        <>
-          <div className="text-2xl" style={BF}>{res.kept.length}こ、とっておいたよ</div>
-          <button type="button" className="mt-5 rounded-full bg-[#fff6dd] px-6 py-3 font-bold text-[#3b2a12]" onClick={onDone}>ホームへもどる</button>
-        </>
-      )}
+    <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#2a1f10d9] px-6 text-[#fff6dd]" data-testid="trip-done">
+      <div className="text-2xl" style={BF}>旅のおわり</div>
+      <div className="flex items-center gap-2 text-lg" style={BF}>
+        <img src="/ui/bluena/orb-closed.webp" alt="" className="h-9 w-9" />
+        ブルーナに {count}こ しまったよ
+      </div>
+      {shown.length ? (
+        <div className="flex max-w-xs flex-wrap justify-center gap-2">
+          {shown.map((src, i) => <img key={i} src={src} alt="" className="h-14 w-14 rounded-lg border-2 border-[#fff6dd] object-cover" />)}
+        </div>
+      ) : null}
+      <div className="mt-2 flex gap-3">
+        <a href="/" className="rounded-full bg-[#fff6dd] px-6 py-3 font-bold text-[#3b2a12]" data-testid="trip-home">ホームへもどる</a>
+        <button type="button" className="rounded-full border border-[#fff6dd88] px-5 py-3" onClick={onAgain} data-testid="trip-again">もう一度</button>
+      </div>
     </div>
   );
 }

@@ -29,6 +29,8 @@ export type TripSkinMotion = {
 export type Item = { id: number; x: number; y: number; z: number; work: number; phase: number; taken: boolean };
 export type BluenaPhase = 'idle' | 'out' | 'absorb' | 'back';
 export type Bluena = { phase: BluenaPhase; t: number; target: number | null };
+/** one thing in Bluena. stars: 0 = not rated yet, 1–3 = the Moon's rating; removed = deleted from Bluena (kept in the list so a sync can tell) */
+export type CollectedWork = { work: number; itemId: number; at: number; stars: 0 | 1 | 2 | 3; removed: boolean };
 export type TripState = {
   t: number;
   s: number;
@@ -39,8 +41,8 @@ export type TripState = {
   vy: number;
   items: Item[];
   bl: Bluena;
-  /** works collected, in order (work indices) */
-  collected: number[];
+  /** works collected into Bluena, in order — the shape the Moon's sorting later rates / deletes */
+  collected: CollectedWork[];
   ended: boolean;
 };
 /** what the controls hand the engine each frame: holding moves you forward and steers toward (dx, dy) ∈ [−1, 1] */
@@ -122,7 +124,7 @@ function stepBluena(st: TripState, dt: number): void {
     if (it) it.taken = true;
   } else if (b.phase === 'absorb' && b.t >= BL_ABSORB) {
     const it = st.items.find((i) => i.id === b.target);
-    if (it) st.collected.push(it.work);
+    if (it) st.collected.push({ work: it.work, itemId: it.id, at: Math.round(st.t * 10) / 10, stars: 0, removed: false });
     b.phase = 'back';
     b.t = 0;
   } else if (b.phase === 'back' && b.t >= BL_BACK) {
@@ -166,11 +168,13 @@ export function nearestTarget(st: TripState, m: TripSkinMotion): Item | null {
 /** 0..1 progress along the trip */
 export const progress = (st: TripState, m: TripSkinMotion) => clamp(st.s / m.length, 0, 1);
 
-/** review at the end: keep (true) or release (false) per collected work, in order */
-export type ReviewResult = { kept: number[]; released: number[] };
-export function review(collected: number[], decisions: boolean[]): ReviewResult {
-  const kept: number[] = [];
-  const released: number[] = [];
-  collected.forEach((w, i) => ((decisions[i] ?? true) ? kept : released).push(w));
-  return { kept, released };
+/** rate a collected work 1–3 stars (the Moon's sorting) */
+export function rateWork(list: CollectedWork[], itemId: number, stars: 1 | 2 | 3): CollectedWork[] {
+  return list.map((c) => (c.itemId === itemId ? { ...c, stars } : c));
 }
+/** delete a work from Bluena (the Moon's sorting) */
+export function removeWork(list: CollectedWork[], itemId: number): CollectedWork[] {
+  return list.map((c) => (c.itemId === itemId ? { ...c, removed: true } : c));
+}
+/** the end-of-trip summary: no sorting here, just how many things were put in Bluena */
+export const tripSummary = (st: TripState) => ({ count: st.collected.filter((c) => !c.removed).length, works: st.collected.filter((c) => !c.removed).map((c) => c.work), seconds: Math.round(st.t) });
