@@ -57,3 +57,32 @@
 - 2026-12-16T08:55 qwenplus-ura-p2-q3 [runware:108@22]: ok, $0.0170 (¥2.64; picture $0.0164), 36 s
 - 2026-12-16T08:56 qwenplus-ura-p2-back [runware:108@22]: ok, $0.0155 (¥2.40; picture $0.0149), 39 s
 - 2026-12-16T08:56 run total: $0.2768 (about ¥42.9)
+- 2026-12-16T08:58 flash-jup-p3-q3 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 20 s
+- 2026-12-16T08:58 flash-jup-p3-side [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 21 s
+- 2026-12-16T08:59 flash-jup-p3-back [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 21 s
+- 2026-12-16T08:59 flash-ura-p3-q3 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 30 s
+- 2026-12-16T09:00 flash-ura-p3-side [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 52 s
+- 2026-12-16T09:00 flash-ura-p3-back [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 21 s
+- 2026-12-16T09:01 klein4b-jup-p3-q3 [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 8 s
+- 2026-12-16T09:01 klein4b-jup-p3-side [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 15 s
+- 2026-12-16T09:01 klein4b-jup-p3-back [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 23 s
+- 2026-12-16T09:01 klein4b-ura-p3-q3 [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 12 s
+- 2026-12-16T09:01 klein4b-ura-p3-side [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 7 s
+- 2026-12-16T09:02 klein4b-ura-p3-back [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 13 s
+- 2026-12-16T09:02 klein9b-jup-p3-q3 [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 13 s
+- 2026-12-16T09:02 klein9b-jup-p3-side [runware:400@2]: failed (500 [{"code":"inferenceError","error":"standardError","message":"An error has occurred please read documentation for additional details.","documentation":"https://runware.ai/docs","taskUUID":"e71e2218-034a-454f-92dc-ea79d903b860"}])
+- 2026-12-16T09:02 klein9b-jup-p3-back [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 12 s
+- 2026-12-16T09:03 klein9b-ura-p3-q3 [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 19 s
+- 2026-12-16T09:03 klein9b-ura-p3-side [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 9 s
+- 2026-12-16T09:03 klein9b-ura-p3-back [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 15 s
+- 2026-12-16T09:03 klein9bkv-jup-p3-q3 [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 12 s
+- 2026-12-16T09:03 klein9bkv-jup-p3-side [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 8 s
+- 2026-12-16T09:03 klein9bkv-jup-p3-back [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 8 s
+- 2026-12-16T09:04 klein9bkv-ura-p3-q3 [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 13 s
+- 2026-12-16T09:04 klein9bkv-ura-p3-side [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 13 s
+- 2026-12-16T09:04 klein9bkv-ura-p3-back [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 13 s
+- 2026-12-16T09:05 flash-jup-p2-q3v2 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 37 s
+- 2026-12-16T09:05 flash-ura-p2-q3v2 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 21 s
+- 2026-12-16T09:05 klein9bkv-jup-p2-q3v2 [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 13 s
+- 2026-12-16T09:06 klein9bkv-ura-p2-q3v2 [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 12 s
+- 2026-12-16T09:06 run total: $0.2121 (about ¥32.9)

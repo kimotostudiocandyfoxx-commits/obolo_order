@@ -1,81 +1,22 @@
 {
- "capYen": 40,
+ "capYen": 60,
  "flat": "#ffffff",
- "jobs": [
+ "jobs": [],
+ "models3d": [
   {
-   "id": "x2a-master",
-   "model": "bytedance:seedream@5.0-flash",
-   "maxRefs": 2,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
+   "id": "jupiter-clean-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/mini3d/exp2/views/front.jpg",
+    "design/style-ac/mini3d/exp2/views/left.jpg",
+    "design/style-ac/mini3d/exp2/views/back.jpg",
+    "design/style-ac/mini3d/exp2/views/right.jpg"
    ],
-   "size": [
-    1024,
-    1024
-   ],
-   "outW": 1024,
-   "keepFull": true,
-   "prompt": "The reference is a finished painted chibi character dressed as a butterfly. Draw the SAME character: identical face, curly hair, skin tone, red hooded jacket, trousers and shoes, identical proportions (2-heads-tall, big head, small body), in exactly the same painted storybook style as the reference (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines), but REMOVE all the butterfly parts: NO butterfly wings, NO antennae, NO scroll, nothing held in the hands. Just the cute boy in his red hooded jacket (hood up, the plain hood shape), seen exactly from the FRONT, face toward the viewer. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
-  },
-  {
-   "id": "x2a-left",
-   "model": "bytedance:seedream@5.0-flash",
-   "maxRefs": 2,
-   "refs": [
-    "@x2a-master"
-   ],
-   "size": [
-    1024,
-    1024
-   ],
-   "outW": 1024,
-   "keepFull": true,
-   "prompt": "The reference is the front view of a character. Draw the SAME character: identical face, curly hair, skin tone, red hooded jacket, trousers and shoes, identical proportions (2-heads-tall, big head, small body), in exactly the same painted storybook style as the reference (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines), rotated exactly 90 degrees so we see his LEFT side in full SIDE PROFILE, facing the left edge of the picture (the face in pure profile, one arm in front of the body, the other behind). Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
-  },
-  {
-   "id": "x2a-back",
-   "model": "bytedance:seedream@5.0-flash",
-   "maxRefs": 2,
-   "refs": [
-    "@x2a-master"
-   ],
-   "size": [
-    1024,
-    1024
-   ],
-   "outW": 1024,
-   "keepFull": true,
-   "prompt": "The reference is the front view of a character. Draw the SAME character: identical face, curly hair, skin tone, red hooded jacket, trousers and shoes, identical proportions (2-heads-tall, big head, small body), in exactly the same painted storybook style as the reference (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines), seen exactly from directly BEHIND (back view): the back of the hood, the back of the jacket, the backs of the legs, no face visible, the arms hanging slightly away from the body. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
-  },
-  {
-   "id": "x2a-q3",
-   "model": "bytedance:seedream@5.0-flash",
-   "maxRefs": 2,
-   "refs": [
-    "@x2a-master"
-   ],
-   "size": [
-    1024,
-    1024
-   ],
-   "outW": 1024,
-   "keepFull": true,
-   "prompt": "The reference is the front view of a character. Draw the SAME character: identical face, curly hair, skin tone, red hooded jacket, trousers and shoes, identical proportions (2-heads-tall, big head, small body), in exactly the same painted storybook style as the reference (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines), turned exactly 45 degrees to the left edge of the picture in THREE-QUARTER view: nose and gaze toward the left, the far cheek partly hidden, we see more of the front and one side. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
-  },
-  {
-   "id": "x2a-sheet",
-   "model": "bytedance:seedream@5.0-flash",
-   "maxRefs": 2,
-   "refs": [
-    "@x2a-master"
-   ],
-   "size": [
-    1536,
-    1536
-   ],
-   "outW": 1536,
-   "keepFull": true,
-   "prompt": "The reference is the front view of a character. A model sheet of the SAME character: identical face, curly hair, skin tone, red hooded jacket, trousers and shoes, identical proportions (2-heads-tall, big head, small body), in exactly the same painted storybook style as the reference (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines): a 2x2 grid of FOUR separate small views of the one character on a plain white background with wide white gaps between the cells, no grid lines: top-left FRONT view, top-right LEFT side profile view (facing left), bottom-left BACK view, bottom-right RIGHT side profile view (facing right). All four at exactly the same scale and height, same neutral standing pose, arms slightly away from the body, empty hands, no props, no text. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
   }
  ]
 }

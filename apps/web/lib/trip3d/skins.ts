@@ -5,7 +5,7 @@
  * the others are listed with their agreed forms so the engine stays general. See design/spec/trip-engine.md.
  */
 import type { TripSkinMotion } from './engine';
-import type { WorldCfg } from './world';
+import type { SphereCfg, WorldCfg } from './world';
 export type { RollCfg } from './roll';
 
 /** strong distortion stays off for fast flight */
@@ -54,7 +54,9 @@ export type TripSkin = {
   /** the chunk world's layout (see ./world) */
   world: WorldCfg;
   /** which renderer draws it (default: the forest flight, TripCanvas); `sea` = the game-shell seabed, SeaCanvas; `roll` = the ground-rolling kororin (RollCanvas) */
-  canvas?: 'forest' | 'sea' | 'roll';
+  canvas?: 'forest' | 'sea' | 'roll' | 'sphere';
+  /** the CLOSED-sphere world (canvas 'sphere'; ./engineSphere.ts, world/sphereCells.ts): a small planet you can circle, home at its centre. `world` stays for the flat engine */
+  sphere?: SphereCfg;
   /** texts and colours of the trip page (default: the Jupiter forest's) */
   ui?: { hint: string; hintLand: string; compass: string; landmarks: string; accent: string; ink: string; panel: string };
 };
@@ -65,7 +67,7 @@ export const JUPITER: TripSkin = {
   title: '森の蝶の旅',
   goal: '気になる子を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
-  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 30, captureRange: 150 },
+  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 55, captureRange: 150 },
   lens: { fisheye: 0.15, curve: 0.55 },
   fog: '#b7c59a',
   sky: '#f3dba8',
@@ -87,9 +89,12 @@ export const JUPITER: TripSkin = {
       { src: '/lab/trip-jupiter/flower-b.webp', aspect: 2 / 3, h: 9, anchor: 'bottom' },
       { src: '/lab/trip-jupiter/shroom-a.webp', aspect: 1, h: 9, anchor: 'bottom' },
       { src: '/lab/trip-jupiter/shroom-b.webp', aspect: 1, h: 9, anchor: 'bottom' },
+      // leaf clusters hung round the tree crowns (ui-art queue design/style-ac-tripjup4-queue.json)
+      { src: '/lab/trip-jupiter/leaves-a.webp', aspect: 800 / 594, h: 20, anchor: 'center' },
+      { src: '/lab/trip-jupiter/leaves-b.webp', aspect: 800 / 600, h: 20, anchor: 'center' },
     ],
-    // tree-A is a flat olive wash with little to see up close — B and C carry the forest
-    models: ['/models3d/jupiter/tree-B.glb', '/models3d/jupiter/tree-C.glb'],
+    // the 3D modelling lab's shipped trees (public/models3d/jupiter/manifest.json): the round broad tree and the narrower forest tree
+    models: ['/models3d/jupiter/tree.glb', '/models3d/jupiter/tree-forest.glb'],
     minis: { back: '/lab/trip-jupiter/back-p', side: '/lab/trip-jupiter/side-p', front: '/ac/sample/jupiter/p' },
     wings: { atlas: '/rig/minis2/jupiter/atlas.webp', left: [0, 0, 197, 359], right: [201, 0, 197, 356] },
     frame: '/planets/jupiter/show/frame.webp',
@@ -115,6 +120,33 @@ export const JUPITER: TripSkin = {
     ],
     creatures: { p: 0.14, max: 2, y: [8, 75], count: 8, stories: 0.15 },
     landmark: { every: 70, forced: [[0, -6]], ring: 4 },
+  },
+  canvas: 'sphere',
+  // the closed planet: a lap (2πR ≈ 1070) takes ~89 s at cruising speed 12; My Tree stands at `home`, you start `startDist` away looking at it
+  sphere: {
+    seed: 7,
+    R: 170,
+    N: 6,
+    view: 150,
+    startDist: 150,
+    decor: [
+      // giant trees (3D models, instanced; scale = height in units): trunks like towers, crowns you can rise above
+      { card: 0, model: 0, p: 0.2, max: 1, y: [0, 0], scale: [50, 85], landmarkTree: true, clearOfLandmark: 110, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 0, model: 1, p: 0.2, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 110, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 1, p: 0.45, max: 1, y: [30, 62], scale: [2, 3.4], clearOfLandmark: 50 },
+      { card: 2, p: 0.35, max: 1, y: [38, 88], scale: [2.6, 4.2], clearOfLandmark: 50 },
+      { card: 3, p: 0.9, max: 3, y: [0, 0], scale: [2.2, 4.4] },
+      { card: 4, p: 0.4, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 5, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 6, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 7, p: 0.5, max: 2, y: [0, 0], scale: [0.8, 1.7] },
+      { card: 8, p: 0.5, max: 2, y: [0, 0], scale: [0.8, 1.7] },
+      { card: 9, p: 0.4, max: 1, y: [0, 0], scale: [0.8, 2] },
+      { card: 10, p: 0.4, max: 1, y: [0, 0], scale: [0.8, 2] },
+    ],
+    creatures: { p: 0.1, max: 2, y: [8, 75], count: 8, stories: 0.15 },
+    leaves: { cards: [11, 12], per: 7 },
+    landmark: { every: 30, ring: 4, homeH: 130, friendH: 95, home: [0, 0, 1] },
   },
 };
 

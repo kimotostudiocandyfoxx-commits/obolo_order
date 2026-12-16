@@ -38,6 +38,16 @@
 - 霧は薄く（hi: FAR×0.9〜1.6）、遠い木は惑星の水平線から生えるように高さが伸びて現れる（ポップ無し）。柔らかい雲・木もれ日はレンズの近くでは消す（近いと乳白色の壁になる）。世界樹は約 190 を超えると、茂みの模様を残した青緑の遠景シルエットで見える（惑星の水平線が先を隠す）。インクの軌跡は柔らかい大きめの点を長めに。
 - 3Dモデルをほかの惑星に使うときは、スキンの `art.models` にGLBを並べ、`world.decor` の `model` 番号と `scale`（高さ）・`solid`/`crown` を書くだけ。
 
+## 球の世界（closed sphere、2026-12-16 v5）: 周回できる小さな惑星と「マイツリー」
+- **閉じた小さな惑星**: 木星は半径 R=170 の球（1周 2πR≒1070、巡航 12/秒で約 89 秒）。無限の平面ではなく、まっすぐ飛べば一周して戻る。旧フラット版（`lib/trip3d/engine.ts` / `world/cells.ts` / `TripCanvas`、土星の転がり・海王星の海もこちら）は**そのまま**残してあり、球版は別モジュール: `world/sphere.ts`（数学）、`world/sphereCells.ts`（セルとワールド）、`engineSphere.ts`（ゲーム）、`components/trip3d/SphereCanvas.tsx`（描画）。スキンは `canvas: 'sphere'` + `sphere: SphereCfg` を書くだけ（`TripLab` が自動で球版を使う）。
+- **惑星を回す（緯度経度を使わない＝極の特異点なし）**: プレイヤーの向き `Frame = {P(上=位置), T(前), B(右)}`（惑星座標の直交3本）。前進＝`P×T` まわりに回す、旋回＝`P` まわりに T,B を回す（`advanceFrame` / `turnFrame` / `orthonormalize`）。惑星の点は `toLocal(frame, dir, R)` で**プレイヤー局所の平面**（x=右、z=−前、弧長、プレイヤーが原点で−z向き）に写る（方位等距離）。この局所平面を共有の曲げシェーダ（`lens.ts bendPoint` / `bend.ts`、天王星と同じ式）が**ちょうど半径 R の球**に巻き戻す。逆は `fromLocal`。エンジンの当たり・ダッシュ・追従は全部この局所座標で行う（カメラは `follow.shift(tx,tz,th)` で毎フレームの局所フレーム変化に合わせて動く）。
+- **セル**: キューブスフィア 6·N·N（木星 N=6＝216）。`cellIndex/cellFromIndex/cubeDir/cellOfDir`。中身 `genSphereCell(cfg, idx)` は (seed, セル番号) だけで決まる純関数＝landmarks や友達の木は**固定の場所**。生きているセルは毎フレームの**角度で間引く**（`SphereWorld.active(frame)`、プレイヤーが少し動いた時だけ再計算）ので描画数は一定。生き物の id＝セル番号×8＋番号（スポーン分は負）。
+- **マイツリー（home）**: 惑星の決まった一点（`landmark.home`、木星は [0,0,1]）に自分の大きな世界樹（高さ `homeH`=130、周りに大木の輪 4 本・浮島・花畑）。旅の出発点はそこから `startDist` 離れて向き合う位置、**帰る場所＝コンパス**（左上の矢印と「マイツリー 距離」。以前の「大きな木」の表示を置き換え）。終盤（finale 55 秒前）はマイツリーの周りに友達の輪が現れ、**マイツリーに着くと終わり**（インクの大きな輪）。周りに飾る絵（`works` 最大8枚）は額に入って木の周りに漂う＝「作品で育つ」の置き場。**タップ（`pickHome`）＝プロフィールを開く**（今は仮のトースト、本番は `TripLab` の `onHome` へ）。友達の木はセルごとの固定ランドマーク（`friendH`=95、`every`=30）。
+- **人数ルール・タップ・ダッシュ・コンボ**は従来どおり（6〜12人、前方に常に3人以上、集めたら前方に補充）。ダッシュ中も幹を避けて回り込む。
+- **樹冠**: ぼこぼこの低ポリの上に、描いた**葉のカード**（`leaves-a/b`、ui-art 約17円）を各樹冠の周りに7枚ずつ（`sphere.leaves`）。
+- **画面が大きい端末（iPad 820×1180 / 1180×820）**: 解像度は**適応式**（ピクセル予算 hi 約1.7M / lo 約0.7M から始め、1秒ごとの実測フレーム時間で ±、下限0.5・上限は端末比と 2）。`?debug=1` の読み出し: `fps (min) 品質 · res 解像度比 · calls · k tris`。HUD は 112px のスティック・ボタンでそのまま使え、画面のどこを長押ししても操舵できる。
+- **ほかの惑星が球版を使うには**: ①`SphereCfg` を書く（`R`・`N`・`view`・`decor`・`creatures`・`landmark`{every, ring, homeH, friendH, home}・`startDist`・`leaves?`）。②`canvas: 'sphere'` を付ける。③大木が無い惑星は `landmarkTree` を持つ `model` の代わりにカードで（今の球版は樹のモデルを前提。カード版のホーム/ランドマークは次の段階）。曲げは `R` と同じなので、天王星の町（球の街）も `toLocal`/`fromLocal` で球面タイルに載せられる。土星の転がり・海王星の海は、球版へ移るときに同じ `Frame` を使う（今はフラット版のまま）。
+
 ## 構成
 - `apps/web/lib/trip3d/engine.ts` 状態と計算だけ（three なし）。`world/`（rng, cells, index）、`controls.ts` 縦横の操作、`follow.ts` 追従カメラ（進行方向の後ろ・遅れて回り込む）、`skins.ts` 惑星ごとの皮、`lens.ts`。テスト: `engine.test.ts`（22件前後。決定性、セル数一定、原点付け替え、ダッシュ時間、5連続タップ 5〜9 秒、フィナーレ、コンパス）。
 - `components/trip3d/TripCanvas.tsx`（R3F、three 0.169のまま）/ `TripLab.tsx`（入力・HUD・終わり）。ページは dynamic import（ssr off）。
