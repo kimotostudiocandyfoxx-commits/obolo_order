@@ -55,6 +55,10 @@ export type SphereCfg = {
    * (`islands`: azimuth round My Tree, arc distance from it, altitude, scale of the island card). `secret`: the antipode of the planet (~half a lap away)
    * holds a hidden grove with other people (the "other people's area").
    */
+  /** the 2D home's world, in 3D: which way you face at the start (rad, + = turn right of My Tree, so the tree stands left like the home painting) */
+  startYaw?: number;
+  /** things set round My Tree by hand (cards: lantern posts, blue mushrooms, the door at the trunk's foot, floating cliffs, the bridge, the throne…): either `az`/`dist` (azimuth from My Tree's tangent basis, arc distance) or `x`/`f` (metres right / ahead of where you start, facing the start heading); altitude y, size scale */
+  homeSet?: ({ card: number; y: number; scale: number; flip?: boolean } & ({ az: number; dist: number } | { x: number; f: number }))[];
   sky?: { cloud: [number, number]; islandCard: number; islands: { name: string; az: number; dist: number; y: number; scale: number }[]; secret?: boolean };
 };
 export type SkyIsland = { i: number; name: string; dir: V3; y: number; scale: number };
@@ -71,6 +75,8 @@ export type SphereDecor = {
   phase: number;
   flip: boolean;
   landmark?: boolean;
+  /** a hand-set piece round My Tree (always drawn within the view) */
+  setPiece?: boolean;
   /** a sky island (drawn only when you are up in the sky layer's reach; never collides) */
   sky?: boolean;
   /** the home object */
@@ -188,12 +194,12 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
       const nRing = lm.home ? cfg.landmark.ring : cfg.landmark.ring + 2;
       for (let k = 0; k < nRing; k++) {
         const az = (k / nRing) * Math.PI * 2 + r() * 0.4;
-        const rr = lm.h * 0.5 + r() * 12;
+        const rr = lm.home ? lm.h * 0.85 + r() * 14 : lm.h * 0.5 + r() * 12;
         decor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, offsetDir(lm.dir, az, rr, R), wt.scale[0] * (0.8 + r() * 0.5)));
       }
     }
     if (cfg.decor.find((d) => d.card === 2)) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 28 + r() * 20, R), y: lm.h * 0.5 + k * 18 + r() * 10, scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
-    if (cfg.decor.find((d) => d.card === 3)) for (let k = 0; k < 14; k++) decor.push({ card: 3, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 22 + r() * 44, R), y: 0, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true });
+    if (!lm.home && cfg.decor.find((d) => d.card === 3)) for (let k = 0; k < 14; k++) decor.push({ card: 3, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 22 + r() * 44, R), y: 0, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true });
     for (let k = 0; k < cfg.landmark.ring; k++) {
       const az = (k / cfg.landmark.ring) * Math.PI * 2 + r();
       creatures.push(makeCreature(cfg, idx, 3 + k, offsetDir(lm.dir, az, 26 + r() * 26, R), 16 + r() * 55, r, miniCount, storyCount, selfMini, 0.15));
@@ -211,6 +217,8 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
       const tint = r();
       // the area round home stays open (the plaza you start in); and nothing stands on a landmark's glade
       if (d.model != null && (arcDist(dir, home, R) < HOME_CLEAR || arcDist(dir, startP, R) < START_CLEAR)) continue;
+      // the plaza round My Tree stays clear of ground cards (flowers etc.) when the home set is laid out by hand
+      if (cfg.homeSet && d.model == null && d.y[1] === 0 && arcDist(dir, home, R) < 85) continue;
       if (landmark && d.clearOfLandmark && arcDist(dir, landmark.dir, R) < d.clearOfLandmark) continue;
       decor.push({ card: d.model != null ? -1 : d.card, model: d.model, tint, dir, y, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + y : 0, crown: d.crown ? { y0: d.crown.y0 * scale + y, y1: scale + y, r: d.crown.r * scale } : undefined });
     }
@@ -276,6 +284,8 @@ export class SphereWorld {
   constructor(public cfg: SphereCfg, public selfMini = 2) {
     const sky = cfg.sky;
     this.secretDir = sky?.secret ? [-cfg.landmark.home[0], -cfg.landmark.home[1], -cfg.landmark.home[2]] : null;
+    const f0 = sphereStartFrame(cfg);
+    (cfg.homeSet ?? []).forEach((h, i) => this.extraDecor.push({ card: h.card, tint: 0.5, dir: 'az' in h ? offsetDir(cfg.landmark.home, h.az, h.dist, cfg.R) : fromLocal(f0, h.x, -h.f, cfg.R), y: h.y, scale: h.scale, phase: i * 1.7, flip: !!h.flip, landmark: true, setPiece: true }));
     if (!sky) return;
     sky.islands.forEach((is, i) => {
       const dir = offsetDir(cfg.landmark.home, is.az, is.dist, cfg.R);
@@ -383,12 +393,17 @@ export class SphereWorld {
 export function sphereStartFrame(cfg: SphereCfg): Frame {
   const home = cfg.landmark.home;
   const away = offsetDir(home, 0.3, cfg.startDist, cfg.R);
-  const t = tangentBasis(away);
-  void t;
-  // look toward home
+  // look toward home, turned a little to the right (the tree stands on the left of the picture, as in the 2D home)
   const P = away;
   let T = norm([home[0] - P[0] * dot(home, P), home[1] - P[1] * dot(home, P), home[2] - P[2] * dot(home, P)]);
   if (!Number.isFinite(T[0])) T = tangentBasis(P).e1;
-  return { P, T, B: cross(T, P) };
+  const B0 = cross(T, P);
+  const a = cfg.startYaw ?? 0;
+  if (a) {
+    const c = Math.cos(a), s = Math.sin(a);
+    T = norm([T[0] * c + B0[0] * s, T[1] * c + B0[1] * s, T[2] * c + B0[2] * s]);
+    return { P, T, B: cross(T, P) };
+  }
+  return { P, T, B: B0 };
 }
 

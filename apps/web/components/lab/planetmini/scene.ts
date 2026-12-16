@@ -561,6 +561,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   }
 
 
+  /** the folded hood flap: red wool with the cream lattice band along its lower edge */
+  function flapCloth() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const x = c.getContext('2d')!;
+    x.drawImage(brushTex('#9b2d25', '#c4503f', '#5e1a15', 256, 61).image as HTMLCanvasElement, 0, 0, 256, 128);
+    x.drawImage(latticeTex().image as HTMLCanvasElement, 0, 86, 256, 42);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
   /** a painted lattice trim strip (cream lattice on red), tiling along u */
   function latticeTex(bg = '#9e2f27', line = '#f0dfc0') {
     const c = document.createElement('canvas'); c.width = 256; c.height = 64;
@@ -579,17 +587,20 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   function marsProp() {
     const g = vehicle();
     // saucer: a lathe hull with an open cockpit ring; the rider sits in it up to the waist
-    const prof = [[0.0, -0.2], [0.1, -0.19], [0.2, -0.15], [0.31, -0.08], [0.4, -0.02], [0.44, 0.03], [0.42, 0.07], [0.32, 0.1], [0.21, 0.13], [0.2, 0.12], [0.19, 0.03]].map(([r, y]) => new THREE.Vector2(r, y));
+    const prof = [[0.0, -0.26], [0.12, -0.25], [0.24, -0.2], [0.36, -0.1], [0.46, -0.02], [0.5, 0.03], [0.48, 0.07], [0.36, 0.1], [0.25, 0.13], [0.24, 0.12], [0.23, 0.0]].map(([r, y]) => new THREE.Vector2(r, y));
     const hull = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), paintMat(brushTex('#a4342b', '#c9564a', '#6c1d17', 256, 11)));
     const ink = new THREE.Mesh(hull.geometry, inkMat(0.005));
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.43, 0.075, 48, 1, true), paintMat(latticeTex(), 0xffffff, { side: THREE.DoubleSide }));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.485, 0.075, 48, 1, true), paintMat(latticeTex(), 0xffffff, { side: THREE.DoubleSide }));
     (band.material as THREE.MeshLambertMaterial).map!.repeat.set(8, 1); band.position.y = 0.025;
     const gems = new THREE.Group();
-    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); m.position.set(Math.sin(a) * 0.445, 0.025, Math.cos(a) * 0.445); m.scale.set(1, 1, 0.6); m.lookAt(0, 0.025, 0); gems.add(m); const s2 = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 6, 16), new THREE.MeshLambertMaterial({ color: 0xd8c08a })); s2.position.copy(m.position); s2.lookAt(0, 0.025, 0); gems.add(s2); }
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 8, 32), new THREE.MeshLambertMaterial({ color: 0xe9d8b4 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.125; gems.add(rim);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); m.position.set(Math.sin(a) * 0.5, 0.025, Math.cos(a) * 0.5); m.scale.set(1, 1, 0.6); m.lookAt(0, 0.025, 0); gems.add(m); const s2 = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 6, 16), new THREE.MeshLambertMaterial({ color: 0xd8c08a })); s2.position.copy(m.position); s2.lookAt(0, 0.025, 0); gems.add(s2); }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.235, 0.02, 8, 32), new THREE.MeshLambertMaterial({ color: 0xe9d8b4 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.125; gems.add(rim);
     const det = bake(gems);
-    g.add(hull, ink, band, det);
-    g.position.y = 0.04; // hull top at the rider's hips
+    // a low glass windscreen in front of the chest (painted pale blue, see-through enough to read the robe)
+    const ws = new THREE.Mesh(new THREE.SphereGeometry(0.26, 24, 8, -Math.PI * 0.42, Math.PI * 0.84, Math.PI * 0.32, Math.PI * 0.18), new THREE.MeshLambertMaterial({ color: 0xcfe3ee, transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false }));
+    ws.position.y = 0.05;
+    g.add(hull, ink, band, det, ws);
+    g.position.y = 0.2; // the hull rim at the rider's chest: the lower body is inside the saucer (client 2026-12-16)
   }
 
   function plutoProp() {
@@ -777,16 +788,12 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const ball = new THREE.Group(); ball.userData.prop = 1;
     const sq = new THREE.Group(); sq.add(ballMesh, ink); ball.add(sq);
     // the folded robe hood as two cloth flaps with the lattice trim, on both sides of the top (as in the design)
-    const flapTex = latticeTex(); flapTex.repeat.set(2, 1);
-    for (const sd of [1, -1]) {
-      const fg = new THREE.PlaneGeometry(0.3, 0.15, 8, 2);
-      const fp = fg.attributes.position as THREE.BufferAttribute;
-      for (let i = 0; i < fp.count; i++) { const x = fp.getX(i); fp.setZ(i, -0.06 * (x / 0.12) ** 2); }
-      fg.computeVertexNormals();
-      const f = new THREE.Mesh(fg, paintMat(flapTex, 0xffffff, { side: THREE.DoubleSide }));
-      f.position.set(sd * r * 0.9, r * 0.5, -0.06); f.rotation.set(0, sd * 1.25, sd * -0.75);
-      sq.add(f);
-    }
+    const flapTex = flapCloth();
+    // the folded hood as a collar band around the back and both sides of the ball's top (lattice edge at its lower rim)
+    const cg = new THREE.SphereGeometry(r * 1.035, 40, 6, Math.PI / 2 + 1.25, Math.PI * 2 - 2.5, Math.PI * 0.17, Math.PI * 0.16);
+    const collar = new THREE.Mesh(cg, paintMat(flapTex, 0xffffff, { side: THREE.DoubleSide }));
+    flapTex.wrapS = THREE.RepeatWrapping; flapTex.repeat.set(5, 1);
+    sq.add(collar, new THREE.Mesh(cg, inkMat(0.004)));
     // the ball's own ears (choice: follow the member's ear type in robe red / the design's cat ears / none)
     const be = S.ballEars ?? 'match';
     if (be !== 'none') {
@@ -819,9 +826,11 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     ball.rotation.set(0, 0, rock);
     // head: sits on the ball top, a little behind (peeking over), with a springy lag
     const top = y + 2 * r * sy;
-    headVel += ((top - headLag) * 120 - headVel * 14) * Math.min(dt, 0.033); headLag += headVel * Math.min(dt, 0.033);
+    // the head rides ON the top (glued; only a tiny follow-through so it never floats off)
+    headVel += ((top - headLag) * 400 - headVel * 30) * Math.min(dt, 0.02); headLag += headVel * Math.min(dt, 0.02);
+    headLag = Math.min(top + 0.015, Math.max(top - 0.015, headLag));
     const bn = B.bones;
-    B.fig.position.set(-Math.sin(rock) * 0.5 * r, headLag - NECK_Y + 0.07, -0.07);
+    B.fig.position.set(-Math.sin(rock) * 0.6 * r, headLag - NECK_Y - 0.035, -0.12);
     B.fig.rotation.set(0, 0, rock * 0.6);
     bn.head.rotation.set(-0.05 + 0.08 * (top - headLag) * 10, 0.15 * Math.sin(t * 0.7), 0.06 * Math.sin(t * 1.1));
   }

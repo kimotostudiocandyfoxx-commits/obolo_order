@@ -1,0 +1,161 @@
+{
+ "capYen": 140,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "mercury-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/i10/out/icon10-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "ONLY the cute jelly creature of the reference picture, WITHOUT the rider: a soft translucent-looking gelatin dome shaped like a plump teardrop slime-jellyfish, milky pink, lilac and pale aqua opalescent paint, a few short soft rounded tentacles under it, its simple cute face on the front (two small shiny dot eyes, a tiny smile, pink blush). The top of the dome is smooth and slightly dipped where a rider can sit. Same soft gouache painted style and colours as the reference, clean soft brown outline. Orthographic turnaround reference for a 3D modeller: exactly one creature, centred with a margin, camera level, no perspective, even flat light, no shadow, no glow, no text, plain flat pure white background. Seen exactly from the FRONT (the face looking at the viewer)."
+  },
+  {
+   "id": "mercury-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mercury-front",
+    "design/style-ac/planetmini/i10/out/icon10-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. ONLY the cute jelly creature of the reference picture, WITHOUT the rider: a soft translucent-looking gelatin dome shaped like a plump teardrop slime-jellyfish, milky pink, lilac and pale aqua opalescent paint, a few short soft rounded tentacles under it, its simple cute face on the front (two small shiny dot eyes, a tiny smile, pink blush). The top of the dome is smooth and slightly dipped where a rider can sit. Same soft gouache painted style and colours as the reference, clean soft brown outline. Orthographic turnaround reference for a 3D modeller: exactly one creature, centred with a margin, camera level, no perspective, even flat light, no shadow, no glow, no text, plain flat pure white background. Rotated 90 degrees: seen exactly from its LEFT side in full side profile (the face turned to the left edge, seen from the side)."
+  },
+  {
+   "id": "mercury-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mercury-front",
+    "design/style-ac/planetmini/i10/out/icon10-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. ONLY the cute jelly creature of the reference picture, WITHOUT the rider: a soft translucent-looking gelatin dome shaped like a plump teardrop slime-jellyfish, milky pink, lilac and pale aqua opalescent paint, a few short soft rounded tentacles under it,  (two small shiny dot eyes, a tiny smile, pink blush). The top of the dome is smooth and slightly dipped where a rider can sit. Same soft gouache painted style and colours as the reference, clean soft brown outline. Orthographic turnaround reference for a 3D modeller: exactly one creature, centred with a margin, camera level, no perspective, even flat light, no shadow, no glow, no text, plain flat pure white background. Seen exactly from directly BEHIND: NO face on the back."
+  },
+  {
+   "id": "venus-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/i10/out/icon10-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "ONLY the cute fluffy cloud creature of the reference picture, WITHOUT the rider: a plump soft white cloud with round puffs, its simple cute face on the front (two small shiny dot eyes, a small open smile, pink blush), a thin cream lattice-trim ribbon with a tiny blue gem around its lower part. The top is a soft dip where a rider can sit. Same soft gouache painted style and colours as the reference, clean soft brown outline. Orthographic turnaround reference for a 3D modeller: exactly one creature, centred with a margin, camera level, no perspective, even flat light, no shadow, no glow, no text, plain flat pure white background. Seen exactly from the FRONT (the face looking at the viewer)."
+  },
+  {
+   "id": "venus-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@venus-front",
+    "design/style-ac/planetmini/i10/out/icon10-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. ONLY the cute fluffy cloud creature of the reference picture, WITHOUT the rider: a plump soft white cloud with round puffs, its simple cute face on the front (two small shiny dot eyes, a small open smile, pink blush), a thin cream lattice-trim ribbon with a tiny blue gem around its lower part. The top is a soft dip where a rider can sit. Same soft gouache painted style and colours as the reference, clean soft brown outline. Orthographic turnaround reference for a 3D modeller: exactly one creature, centred with a margin, camera level, no perspective, even flat light, no shadow, no glow, no text, plain flat pure white background. Rotated 90 degrees: seen exactly from its LEFT side in full side profile (the face turned to the left edge, seen from the side)."
+  },
+  {
+   "id": "venus-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@venus-front",
+    "design/style-ac/planetmini/i10/out/icon10-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. ONLY the cute fluffy cloud creature of the reference picture, WITHOUT the rider: a plump soft white cloud with round puffs,  (two small shiny dot eyes, a small open smile, pink blush), a thin cream lattice-trim ribbon with a tiny blue gem around its lower part. The top is a soft dip where a rider can sit. Same soft gouache painted style and colours as the reference, clean soft brown outline. Orthographic turnaround reference for a 3D modeller: exactly one creature, centred with a margin, camera level, no perspective, even flat light, no shadow, no glow, no text, plain flat pure white background. Seen exactly from directly BEHIND: NO face on the back."
+  },
+  {
+   "id": "prop-wings10",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/i10/out/icon10-jupiter.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Only the fairy-butterfly wings of the reference picture, WITHOUT any character: one symmetric pair of soft rounded wings spread flat and seen exactly from the BACK, upper wings and smaller lower wings on each side, translucent ivory-white and pale gold with gentle pastel tints, delicate gold veins and small painted gold dabs, soft rounded edges with a thin warm-brown outline; no dark eye-spots, nothing scary. The two halves meet in the middle at a thin vertical gap (no body, no antennae). Flat even light, no shadow, no glow, no text, plain flat pure white background, the wings filling the width with a small margin."
+  }
+ ],
+ "views": [
+  {
+   "id": "mercury",
+   "front": "@mercury-front",
+   "left": "@mercury-left",
+   "back": "@mercury-back"
+  },
+  {
+   "id": "venus",
+   "front": "@venus-front",
+   "left": "@venus-left",
+   "back": "@venus-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mercury-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/v11/out/views-mercury/front.jpg",
+    "design/style-ac/planetmini/v11/out/views-mercury/left.jpg",
+    "design/style-ac/planetmini/v11/out/views-mercury/back.jpg",
+    "design/style-ac/planetmini/v11/out/views-mercury/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  },
+  {
+   "id": "venus-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/v11/out/views-venus/front.jpg",
+    "design/style-ac/planetmini/v11/out/views-venus/left.jpg",
+    "design/style-ac/planetmini/v11/out/views-venus/back.jpg",
+    "design/style-ac/planetmini/v11/out/views-venus/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}

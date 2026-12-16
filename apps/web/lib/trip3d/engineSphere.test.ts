@@ -88,7 +88,7 @@ describe('trip engine (free flight on the planet)', () => {
     const lapT = (2 * Math.PI * W.R) / M.speed;
     for (; t < lapT * 1.3; t += 1 / 60) {
       stepSphere(st, hold, 1 / 60, M);
-      if (nearHomeSphere(st, 85)) seenHomeNear++;
+      if (nearHomeSphere(st, 135)) seenHomeNear++;
     }
     expect(seenHomeNear).toBeGreaterThan(5);
     expect(st.flown).toBeGreaterThan(2 * Math.PI * W.R * 0.85);

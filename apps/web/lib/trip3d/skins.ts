@@ -50,6 +50,8 @@ export type TripSkin = {
     minis?: { back: string; side: string; front: string };
     wings?: { atlas: string; left: [number, number, number, number]; right: [number, number, number, number] };
     frame?: string;
+    /** the painted backdrop panel standing ahead of the start (the home painting's far view) */
+    homeBackdrop?: string;
     /** the underwater skin (canvas 'sea'): game shells (closed + open picture each), the bubble, fish for the schools, your shell sub, the seabed tile */
     sea?: { shells: { closed: string; open: string }[]; bubble: string; fish: string[]; sub: string; ground: string };
   };
@@ -59,6 +61,8 @@ export type TripSkin = {
   canvas?: 'forest' | 'sea' | 'roll' | 'sphere';
   /** the CLOSED-sphere world (canvas 'sphere'; ./engineSphere.ts, world/sphereCells.ts): a small planet you can circle, home at its centre. `world` stays for the flat engine */
   sphere?: SphereCfg;
+  /** the 2D home's world in 3D (palette, start at the plaza, the home set): lab `?home=0` switches it off */
+  homeLook?: boolean;
   /** foliage experiment switches (lab `?foliage=` letters): a = brush-stroke crowns, b = painterly screen pass, c = giant trunks, d/none = baked models only */
   foliage?: string;
   /** texts and colours of the trip page (default: the Jupiter forest's) */
@@ -341,4 +345,71 @@ export function foliageSkin(skin: TripSkin, flags: string): TripSkin {
   }
   if (f.includes('a')) sp = { ...sp, leaves: undefined };
   return { ...skin, sphere: sp, motion, foliage: f };
+}
+
+/** the card indices homeSkin appends (after the baked-tree impostors 13-16) */
+export const HOME_CARD = { door: 17, post: 18, mush: 19, chain: 20, cliffA: 21, cliffB: 22, bridge: 23, throne: 24, jupiter: 25, leavesA: 26, leavesB: 27 } as const;
+
+/**
+ * The 2D Jupiter home in 3D (client 2026-12-16 "the 2D home became 3D"): the home painting's palette (warm hazy gold, violet-blue starry sky),
+ * the start on the plaza in front of My Tree with the tree on the left and the far cliffs / bridge / Jupiter ahead, lantern posts, blue
+ * mushrooms, the door and stairs at the trunk's foot, the throne, floating cliffs with waterfalls, the bridge arch. Pictures:
+ * public/lab/trip-jupiter/home/ (ui-art queue design/style-ac-tripjup5-queue.json). Positions are metres right (x) / ahead (f) of the start.
+ */
+export function homeSkin(skin: TripSkin): TripSkin {
+  if (!skin.sphere) return skin;
+  const H = (id: string) => `/lab/trip-jupiter/home/${id}.webp`;
+  const C = HOME_CARD;
+  const cards = [
+    ...(skin.art.cards ?? []),
+    { src: H('home-door'), aspect: 1, h: 1, anchor: 'bottom' as const },
+    { src: H('post-lantern'), aspect: 768 / 1152, h: 1, anchor: 'bottom' as const },
+    { src: H('mushrooms-blue'), aspect: 1, h: 1, anchor: 'bottom' as const },
+    { src: H('lantern-chain'), aspect: 0.5, h: 1, anchor: 'center' as const },
+    { src: H('cliff-a'), aspect: 1.448, h: 1, anchor: 'center' as const },
+    { src: H('cliff-b'), aspect: 2 / 3, h: 1, anchor: 'center' as const },
+    { src: H('bridge-arch'), aspect: 2, h: 1, anchor: 'center' as const },
+    { src: H('throne'), aspect: 2 / 3, h: 1, anchor: 'bottom' as const },
+    { src: H('jupiter-disc'), aspect: 1, h: 1, anchor: 'center' as const },
+    { src: H('leaves-gold-a'), aspect: 4 / 3, h: 20, anchor: 'center' as const, nearFade: 34 },
+    { src: H('leaves-gold-b'), aspect: 4 / 3, h: 20, anchor: 'center' as const, nearFade: 34 },
+  ];
+  const set: NonNullable<SphereCfg['homeSet']> = [
+    // the door and stairs at the trunk's foot, facing the start
+    { card: C.door, az: 0.3, dist: 14, y: 0, scale: 30 },
+    // lantern posts flanking the foreground, and further along the plaza
+    { card: C.post, x: -13, f: 26, y: 0, scale: 15 },
+    { card: C.post, x: 15, f: 24, y: 0, scale: 15 },
+    { card: C.post, x: -30, f: 52, y: 0, scale: 13 },
+    { card: C.post, x: 32, f: 50, y: 0, scale: 13 },
+    // glowing blue mushrooms in clusters
+    { card: C.mush, x: -8, f: 20, y: 0, scale: 6 },
+    { card: C.mush, x: 9, f: 30, y: 0, scale: 5 },
+    { card: C.mush, x: -20, f: 38, y: 0, scale: 8, flip: true },
+    { card: C.mush, x: 24, f: 28, y: 0, scale: 7, flip: true },
+    { card: C.mush, x: 3, f: 56, y: 0, scale: 6 },
+    // the throne, a landmark on the plaza
+    { card: C.throne, x: 22, f: 46, y: 0, scale: 20 },
+    // the far view: floating cliffs with falls, the bridge arch (ahead and to the right, as in the painting)
+    { card: C.cliffA, x: 70, f: 150, y: 62, scale: 100 },
+    { card: C.cliffB, x: 135, f: 130, y: 70, scale: 110 },
+    { card: C.cliffA, x: -80, f: 180, y: 90, scale: 90, flip: true },
+    { card: C.cliffB, x: 20, f: 190, y: 85, scale: 80, flip: true },
+    { card: C.bridge, x: 45, f: 115, y: 44, scale: 40 },
+    // hanging lanterns from the great branches
+    { card: C.chain, az: 1.2, dist: 14, y: 86, scale: 40 },
+    { card: C.chain, az: 2.6, dist: 16, y: 92, scale: 46, flip: true },
+    { card: C.chain, az: 4.4, dist: 15, y: 84, scale: 38 },
+  ];
+  const sp: SphereCfg = { ...skin.sphere, startDist: 74, startYaw: 0.42, homeSet: set, leaves: skin.sphere.leaves ? { ...skin.sphere.leaves, cards: [C.leavesA, C.leavesB] } : undefined };
+  return {
+    ...skin,
+    homeLook: true,
+    // warm hazy gold distance and the home's violet-blue sky (colours sampled from public/ac/stage/jupiter.webp)
+    fog: '#b9aa98',
+    sky: '#3c4a88',
+    sphere: sp,
+    motion: { ...skin.motion, startY: 7 },
+    art: { ...skin.art, cards, homeBackdrop: H('backdrop') },
+  };
 }

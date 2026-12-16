@@ -16,9 +16,12 @@ float pNoise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
 export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
   bendCompile(shader);
   shader.uniforms.uCut = PAINT.cut;
+  shader.uniforms.uBark = PAINT.bark;
+  shader.uniforms.uBarkTex = PAINT.barkTex;
+  shader.uniforms.uHasBark = PAINT.hasBark;
   shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vPP;\nvoid main() {\n  vPP = position;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('void main() {', `varying vec3 vPP;\nuniform float uCut;\n${NOISE}\nvoid main() {`)
+    .replace('void main() {', `varying vec3 vPP;\nuniform float uCut;\nuniform float uBark;\nuniform sampler2D uBarkTex;\nuniform float uHasBark;\n${NOISE}\nvoid main() {`)
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -30,6 +33,16 @@ export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
         // the baked models' brightest, flattest greens (big polygon leaves) are pulled toward the painted olive-green of the leaf cards
         float gx = diffuseColor.g - max(diffuseColor.r, diffuseColor.b);
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.9, 0.72), smoothstep(0.25, 0.6, gx));
+        // bark: the trunk and branches (not leafy) are graded toward the home painting's warm brown-grey with teal-cool shade
+        float barkK = max(1.0 - smoothstep(0.0, 0.1, gx), 1.0 - smoothstep(0.26, 0.34, vPP.y));
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.8, 0.66, 0.54) + vec3(0.0, 0.02, 0.035), barkK * uBark);
+        if (uHasBark > 0.5) {
+          // the home's painted bark, mapped in 3D (triplanar on the model's own coordinates): ridged brown with ivy and golden light
+          vec3 nn = abs(normalize(cross(dFdx(vPP), dFdy(vPP))));
+          nn = pow(nn, vec3(4.0)); nn /= (nn.x + nn.y + nn.z + 1e-4);
+          vec3 b = texture2D(uBarkTex, vPP.zy * 7.0).rgb * nn.x + texture2D(uBarkTex, vPP.xz * 7.0).rgb * nn.y + texture2D(uBarkTex, vPP.xy * 7.0).rgb * nn.z;
+          diffuseColor.rgb = mix(diffuseColor.rgb, b * 0.95, barkK * uBark);
+        }
         // leaf dabs over the leafy (green) parts: small brush-sized patches of lighter / darker leaf and thin dark seams, so a smooth baked crown reads as painted foliage
         float leafy = smoothstep(0.0, 0.12, gx);
         vec2 lp = vPP.xz * 70.0 + vPP.y * 47.0;
@@ -72,8 +85,8 @@ export function inkHullMaterial(ink = '#1c2619', width = 0.011): THREE.MeshBasic
 }
 
 /** a sky dome: three colours stacked by the view direction's height (horizon haze → mid → zenith); ridden with the camera */
-export function makeSkyDome(): { mesh: THREE.Mesh; set: (low: THREE.Color, mid: THREE.Color, top: THREE.Color) => void; dispose: () => void } {
-  const uni = { uLow: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uTop: { value: new THREE.Color() } };
+export function makeSkyDome(): { mesh: THREE.Mesh; set: (low: THREE.Color, mid: THREE.Color, top: THREE.Color, star?: number) => void; dispose: () => void } {
+  const uni = { uLow: { value: new THREE.Color() }, uMid: { value: new THREE.Color() }, uTop: { value: new THREE.Color() }, uStar: { value: 0 } };
   const mat = new THREE.ShaderMaterial({
     uniforms: uni,
     side: THREE.BackSide,
@@ -81,15 +94,21 @@ export function makeSkyDome(): { mesh: THREE.Mesh; set: (low: THREE.Color, mid: 
     depthTest: false,
     fog: false,
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: `uniform vec3 uLow; uniform vec3 uMid; uniform vec3 uTop; varying vec3 vD;
-      void main(){ float h = vD.y; vec3 c = h < 0.0 ? mix(uLow, uLow, 1.0) : mix(uLow, uMid, smoothstep(0.0, 0.25, h)); c = mix(c, uTop, smoothstep(0.2, 0.8, h)); gl_FragColor = vec4(c, 1.0); }`,
+    fragmentShader: `uniform vec3 uLow; uniform vec3 uMid; uniform vec3 uTop; uniform float uStar; varying vec3 vD;
+      float sh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+      void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h < 0.0 ? uLow : mix(uLow, uMid, smoothstep(0.0, 0.3, h)); c = mix(c, uTop, smoothstep(0.18, 0.75, h));
+        // small painted star dabs in the deep part of the sky (flat points, no glow)
+        vec3 g = floor(d * 170.0); float r = sh(g); vec3 fr = fract(d * 170.0) - 0.5;
+        float st = step(0.9935, r) * (1.0 - smoothstep(0.18, 0.42, length(fr))) * smoothstep(0.12, 0.5, h) * uStar;
+        c = mix(c, vec3(1.0, 0.95, 0.78), st);
+        gl_FragColor = vec4(c, 1.0); }`,
   });
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(230, 24, 16), mat);
   mesh.renderOrder = -12;
   mesh.frustumCulled = false;
   return {
     mesh,
-    set: (low, mid, top) => (uni.uLow.value.copy(low), uni.uMid.value.copy(mid), uni.uTop.value.copy(top)),
+    set: (low, mid, top, star = 0) => (uni.uLow.value.copy(low), uni.uMid.value.copy(mid), uni.uTop.value.copy(top), (uni.uStar.value = star)),
     dispose: () => (mesh.geometry.dispose(), mat.dispose()),
   };
 }
@@ -123,7 +142,7 @@ export function makeCloudSea(seed = 3): THREE.CanvasTexture {
 void BEND;
 
 /** shared paint uniforms: `cut` = a tree model's height fraction above which its baked crown is not drawn (the stroke foliage replaces it); 0 = draw all */
-export const PAINT = { cut: { value: 0 }, time: { value: 0 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
+export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
 
 /** a stroke atlas (2×2 cells): short thick brush strokes with bristle streaks and dry-brush ends, luminance in the colour, shape in the alpha; drawn once in code */
 export function makeStrokeAtlas(): THREE.CanvasTexture {
@@ -292,4 +311,59 @@ export function makeKuwahara(): THREE.ShaderMaterial {
         #include <colorspace_fragment>
       }`,
   });
+}
+
+/** a stone-tile plaza floor drawn in code (the fallback while / if the painted tile is missing): warm flagstones, mossy joints, vertical warm streaks of reflected light */
+export function makeStoneTile(): THREE.CanvasTexture {
+  const S = 512, N = 4, T = S / N;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  let s = 9;
+  const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#8c7461';
+  g.fillRect(0, 0, S, S);
+  for (let i = 0; i < N; i++)
+    for (let j = 0; j < N; j++) {
+      const l = 118 + r() * 40;
+      g.fillStyle = `rgb(${l + 22},${l},${l - 20})`;
+      g.fillRect(i * T + 4, j * T + 4, T - 8, T - 8);
+      for (let k = 0; k < 30; k++) {
+        g.fillStyle = `rgba(${200 + r() * 40},${150 + r() * 40},${90 + r() * 40},${0.05 + r() * 0.1})`;
+        g.fillRect(i * T + r() * T, j * T + r() * T, 6 + r() * 26, 3 + r() * 10);
+      }
+    }
+  for (let i = 0; i < 160; i++) {
+    g.fillStyle = `rgba(${70 + r() * 30},${95 + r() * 40},${40},${0.35 + r() * 0.4})`;
+    const onV = r() < 0.5;
+    g.fillRect(onV ? Math.round(r() * N) * T - 3 + r() * 3 : r() * S, onV ? r() * S : Math.round(r() * N) * T - 3 + r() * 3, onV ? 5 : 8 + r() * 16, onV ? 8 + r() * 16 : 5);
+  }
+  for (let i = 0; i < 6; i++) {
+    const x = r() * S;
+    const gr = g.createLinearGradient(x, 0, x + 26, 0);
+    gr.addColorStop(0, 'rgba(255,214,150,0)');
+    gr.addColorStop(0.5, 'rgba(255,214,150,0.2)');
+    gr.addColorStop(1, 'rgba(255,214,150,0)');
+    g.fillStyle = gr;
+    g.fillRect(x, 0, 26, S);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** a soft radial alpha (1 in the middle, 0 at the rim) for a plaza that fades into the moss */
+export function makeRadialAlpha(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, '#fff');
+  gr.addColorStop(0.78, '#fff');
+  gr.addColorStop(1, '#000');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
 }

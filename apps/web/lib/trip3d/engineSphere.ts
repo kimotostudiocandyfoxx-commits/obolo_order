@@ -56,7 +56,7 @@ export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2)
   return {
     t: 0,
     frame: sphereStartFrame(cfg),
-    y: m.yRange[0] + 22,
+    y: m.startY ?? m.yRange[0] + 22,
     yawRate: 0,
     speed: 0,
     vy: 0,

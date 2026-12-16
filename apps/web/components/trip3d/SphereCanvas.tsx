@@ -12,9 +12,9 @@ import { stepSphere, visitSphereLandmarks, type SphereTripState } from '@/lib/tr
 import { CameraFollow } from '@/lib/trip3d/follow';
 import type { AvatarProvider } from '@/lib/trip3d/avatar';
 import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
-import { PAINT, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
+import { PAINT, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
-import { sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
+import { offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
 /**
@@ -227,6 +227,10 @@ function makeGround(): THREE.CanvasTexture {
 }
 
 const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
+const BARK_SRC = '/lab/trip-jupiter/home/home-bark.webp';
+const JUP_SRC = '/lab/trip-jupiter/home/jupiter-disc.webp';
+const TREE_HOME_SRC = '/lab/trip-jupiter/home/tree-home.webp';
+const PLAZA_SRC = '/lab/trip-jupiter/home/home-tile.webp';
 const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const smooth = (a: number, b: number, v: number) => {
@@ -274,7 +278,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   }, [mn]);
   const brushSrc = '/brushui/trail-0.webp';
   const urls = useMemo(
-    () => [art.backdrop, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, GROUND_SRC, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
+    () => [art.backdrop, art.homeBackdrop, PLAZA_SRC, TREE_HOME_SRC, JUP_SRC, BARK_SRC, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, GROUND_SRC, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [skin, robe, mini, lo, works.join('|')],
   );
@@ -345,14 +349,50 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const useA = foliage.includes('a');
   const strokeAtlas = useMemo(() => (useA ? makeStrokeAtlas() : null), [useA]);
   const strokeGeo = useMemo(() => (useA ? { near: makeCrownStrokes(lo ? 400 : 1100, 11, 0.115), far: makeCrownStrokes(300, 23, 0.13) } : null), [useA, lo]);
-  const strokeMat = useMemo(() => (strokeAtlas ? strokeMaterial(strokeAtlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6, ['#2f5a26', '#5f9034', '#9bb844', '#3f8458']) : null), [strokeAtlas, skin.fog, FAR]);
+  const strokeMat = useMemo(() => (strokeAtlas ? strokeMaterial(strokeAtlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6, skin.homeLook ? ['#38582f', '#6b8b39', '#cdb552', '#4b7b5e'] : ['#2f5a26', '#5f9034', '#9bb844', '#3f8458']) : null), [strokeAtlas, skin.fog, FAR]);
   useEffect(() => () => { strokeAtlas?.dispose(); strokeGeo?.near.dispose(); strokeGeo?.far.dispose(); strokeMat?.dispose(); }, [strokeAtlas, strokeGeo, strokeMat]);
   const coreRef = useRef<THREE.InstancedMesh>(null);
+  // the crown's core: an ellipsoid shaded from a shadowed teal-green underside to a sunlit golden-green top (the shade between the strokes)
+  const coreGeo = useMemo(() => {
+    const g = new THREE.SphereGeometry(1, 14, 10);
+    const n = g.attributes.normal as THREE.BufferAttribute;
+    const cols = new Float32Array(n.count * 3);
+    const lo = new THREE.Color(skin.homeLook ? '#2c4a3c' : '#2f4f2a');
+    const hi = new THREE.Color(skin.homeLook ? '#8a8f3e' : '#5a8a35');
+    const c = new THREE.Color();
+    for (let i = 0; i < n.count; i++) {
+      c.copy(lo).lerp(hi, Math.pow(n.getY(i) * 0.5 + 0.5, 1.2));
+      cols.set([c.r, c.g, c.b], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return g;
+  }, [skin.homeLook]);
+  useEffect(() => () => coreGeo.dispose(), [coreGeo]);
   const strokeNear = useRef<THREE.InstancedMesh>(null);
   const strokeFar = useRef<THREE.InstancedMesh>(null);
   const STROKE_NEAR_MAX = 24;
   const STROKE_FAR_MAX = 60;
   const groundRef = useRef<THREE.Mesh>(null);
+  // the home's plaza: a disc of stone tile round My Tree's foot (the painted tile if it is there, else one drawn in code), fading into the moss
+  const plazaRef = useRef<THREE.Group>(null);
+  const panelRef = useRef<THREE.Mesh>(null);
+  const jupRef = useRef<THREE.Mesh>(null);
+  const farCard = useRef<THREE.InstancedMesh>(null);
+  const cardGeo = useMemo(() => { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); return g; }, []);
+  useEffect(() => () => cardGeo.dispose(), [cardGeo]);
+  const plazaCode = useMemo(() => (skin.homeLook ? makeStoneTile() : null), [skin.homeLook]);
+  const plazaAlpha = useMemo(() => (skin.homeLook ? makeRadialAlpha() : null), [skin.homeLook]);
+  useEffect(() => () => { plazaCode?.dispose(); plazaAlpha?.dispose(); }, [plazaCode, plazaAlpha]);
+  const PLAZA_R = 100;
+  const PLAZA_TILE = 15;
+  const plazaMap = useMemo(() => {
+    const t = tex[PLAZA_SRC] ?? plazaCode;
+    if (!t) return null;
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set((PLAZA_R * 2) / PLAZA_TILE, (PLAZA_R * 2) / PLAZA_TILE);
+    t.needsUpdate = true;
+    return t;
+  }, [tex, plazaCode]);
   const shafts = useRef<THREE.InstancedMesh>(null);
   const haze = useRef<THREE.Mesh>(null);
   const hazeTex = useMemo(() => {
@@ -390,6 +430,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const SKY_FOG = useMemo(() => new THREE.Color('#dcebf2'), []);
   const SKY_BG = useMemo(() => new THREE.Color('#8fc2ee'), []);
   const SKY_TOP = useMemo(() => new THREE.Color('#6fb0ea'), []);
+  const HOME_MID = useMemo(() => new THREE.Color('#6f7db4'), []);
+  const HOME_TOP = useMemo(() => new THREE.Color('#263271'), []);
   const FOREST_TOP = useMemo(() => new THREE.Color('#e9d9a6'), []);
   const panoAlpha = useMemo(() => {
     const c = document.createElement('canvas');
@@ -606,7 +648,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       panoMat.current.color.setRGB(1, 1 - kF * 0.12, 1 - kF * 0.28);
       panoMat.current.opacity = 1 - skyK;
     }
-    if (pano.current) pano.current.visible = skyK < 0.99;
+    if (pano.current) pano.current.visible = skyK < 0.99 && !skin.homeLook;
     if (scene.fog && scene.background) {
       // up in the open sky the haze is thin: the islands far across must still show
       // above the canopy the haze thins too (the forest seen from above is the view): wider with height
@@ -616,9 +658,16 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       (scene.fog as THREE.Fog).color.copy(colA).lerp(colB, kF * 0.85).lerp(SKY_FOG, skyK);
       (scene.background as THREE.Color).copy(colS).lerp(colB, kF * 0.85).lerp(SKY_BG, skyK);
       cSkyLow.copy((scene.fog as THREE.Fog).color);
-      cSkyMid.copy(cSkyLow).lerp(SKY_BG, 0.5 * skyK + 0.15);
-      cSkyTop.copy(FOREST_TOP).lerp(colB, kF * 0.6).lerp(SKY_TOP, skyK);
-      dome.set(cSkyLow, cSkyMid, cSkyTop);
+      if (skin.homeLook) {
+        // the home painting's sky: warm haze at the horizon, lavender, then deep violet-blue with small stars
+        cSkyMid.copy(cSkyLow).lerp(HOME_MID, 0.8).lerp(SKY_BG, 0.5 * skyK);
+        cSkyTop.copy(HOME_TOP).lerp(colB, kF * 0.35).lerp(SKY_TOP, skyK);
+        dome.set(cSkyLow, cSkyMid, cSkyTop, 1 - skyK);
+      } else {
+        cSkyMid.copy(cSkyLow).lerp(SKY_BG, 0.5 * skyK + 0.15);
+        cSkyTop.copy(FOREST_TOP).lerp(colB, kF * 0.6).lerp(SKY_TOP, skyK);
+        dome.set(cSkyLow, cSkyMid, cSkyTop);
+      }
       dome.mesh.position.copy(camera.position);
     }
 
@@ -634,7 +683,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
 
     // the camera: behind the heading, swinging round with a lag
     // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
-    follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))));
+    follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0));
     follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
     follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
     const cx = camera.position.x;
@@ -661,8 +710,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
     }
 
     PAINT.time.value = t;
+    PAINT.bark.value = skin.homeLook ? 1 : 0;
+    {
+      const bt = skin.homeLook ? tex[BARK_SRC] : undefined;
+      if (bt && PAINT.barkTex.value !== bt) (bt.wrapS = bt.wrapT = THREE.RepeatWrapping), (bt.needsUpdate = true), (PAINT.barkTex.value = bt);
+      PAINT.hasBark.value = bt ? 1 : 0;
+    }
     PAINT.detail = detail.current;
-    PAINT.cut.value = useA ? (foliage.includes('c') ? 0.59 : 0.47) : 0;
+    PAINT.cut.value = useA ? (foliage.includes('c') ? 0.59 : skin.homeLook ? 0.56 : 0.47) : 0;
     let sCore = 0;
     let sNear = 0;
     let sFar = 0;
@@ -739,9 +794,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
           const im2 = near2 ? strokeNear.current : strokeFar.current;
           const k = near2 ? sNear : sFar;
           if (k < (near2 ? (detail.current >= 1 ? 8 : STROKE_NEAR_MAX) : (detail.current >= 1 ? 30 : STROKE_FAR_MAX))) {
-            const ry = ((d.crown.y1 - d.crown.y0) / 2) * grow;
-            const rx = d.crown.r * 1.12;
-            tmp.p.set(lx, d.y + ((d.crown.y0 + d.crown.y1) / 2) * grow, lz);
+            // My Tree's crown reaches lower, down over the cut (a dark ceiling under the strokes instead of the model's bare branch plate)
+            const cy0 = d.home && skin.homeLook ? d.scale * 0.58 : d.home ? d.scale * 0.42 : d.crown.y0;
+            const ry = ((d.crown.y1 - cy0) / 2) * grow;
+            const rx = d.home && skin.homeLook ? d.scale * 0.27 : d.crown.r * 1.12;
+            tmp.p.set(lx, d.y + ((cy0 + d.crown.y1) / 2) * grow, lz);
             tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
             tmp.s.set(rx, Math.max(0.01, ry), rx);
             tmp.m.compose(tmp.p, tmp.q, tmp.s);
@@ -777,7 +834,36 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
-    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { sn: [sNear, sFar, strokeNear.current?.count, strokeFar.current?.count], models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
+    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { scene, plaza: plazaRef.current ? [plazaRef.current.position.toArray(), plazaRef.current.rotation.y, plazaRef.current.visible] : null, sn: [sNear, sFar, strokeNear.current?.count, strokeFar.current?.count], models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
+
+    if (skin.homeLook) {
+      const home0 = W.home();
+      const A = toLocal(st.frame, home0.dir, R2, tmp.tl);
+      const ax = A.x, az2 = A.z;
+      const B2 = toLocal(st.frame, offsetDir(home0.dir, 0, 10, R2), R2, tmp.tl2);
+      if (plazaRef.current) {
+        plazaRef.current.position.set(ax, 0.12, az2);
+        plazaRef.current.rotation.y = -Math.atan2(B2.z - az2, B2.x - ax);
+        plazaRef.current.visible = Math.hypot(ax, az2) < FAR + PLAZA_R;
+      }
+      if (panelRef.current) {
+        // the far view painted ahead of the start, fixed to the planet's heading (it turns with the world)
+        const ch = chart.current;
+        panelRef.current.position.set(cx, cy * 0.7 + 62, cz);
+        panelRef.current.rotation.y = -ch.th;
+        (panelRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
+        panelRef.current.visible = skyK < 0.98;
+      }
+      if (jupRef.current) {
+        // the huge banded Jupiter in the sky ahead-right of the start (a far card riding with the camera, turning with the world)
+        const ch = chart.current;
+        const th = Math.PI - 0.22 - ch.th;
+        jupRef.current.position.set(cx + 150 * Math.sin(th), cy * 0.7 + 52, cz + 150 * Math.cos(th));
+        jupRef.current.rotation.y = th + Math.PI;
+        (jupRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
+        jupRef.current.visible = skyK < 0.98;
+      }
+    }
 
     // My Tree's works: framed pictures bobbing round the home trunk (billboards), visible when you are near enough to read them
     {
@@ -856,7 +942,24 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
     }
 
     // the world-trees seen from afar (My Tree and friends' trees): a hazy silhouette of each landmark beyond the fog; the planet's own horizon hides them when too far
-    if (farTree.current) {
+    const treeCardTex = skin.homeLook ? tex[TREE_HOME_SRC] : undefined;
+    if (farCard.current) {
+      let n = 0;
+      const im0 = treeCardTex?.image as { width: number; height: number } | undefined;
+      const asp = im0 ? im0.width / im0.height : 0.667;
+      if (treeCardTex) for (const lm of W.landmarks()) {
+        const L = toLocal(st.frame, lm.dir, R2, tl);
+        if (L.arc < FAR * 1.12 || n >= 8) continue;
+        tmp.p.set(L.x, 0, L.z);
+        tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - L.x, cz - L.z));
+        tmp.s.set(lm.h * asp * 1.05, lm.h * 1.02, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        farCard.current.setMatrixAt(n++, tmp.m);
+      }
+      farCard.current.count = n;
+      farCard.current.instanceMatrix.needsUpdate = true;
+    }
+    if (farTree.current && !treeCardTex) {
       let n = 0;
       for (const lm of W.landmarks()) {
         const L = toLocal(st.frame, lm.dir, R2, tl);
@@ -1165,6 +1268,26 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         <cylinderGeometry args={[148, 148, 260, 32, 1, true]} />
         <meshBasicMaterial map={hazeTex} color={skin.fog} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
       </mesh>
+      {skin.homeLook && art.homeBackdrop && tex[art.homeBackdrop] ? (
+        <mesh ref={panelRef} renderOrder={-9}>
+          <cylinderGeometry args={[148, 148, 250, 28, 1, true, Math.PI - 0.5, 1.0]} />
+          <meshBasicMaterial map={tex[art.homeBackdrop]} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
+        </mesh>
+      ) : null}
+      {skin.homeLook && tex[JUP_SRC] ? (
+        <mesh ref={jupRef} renderOrder={-10}>
+          <planeGeometry args={[78, 78]} />
+          <meshBasicMaterial map={tex[JUP_SRC]} transparent alphaTest={0.02} depthWrite={false} fog={false} side={THREE.DoubleSide} />
+        </mesh>
+      ) : null}
+      {skin.homeLook && plazaMap ? (
+        <group ref={plazaRef}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={-4}>
+            <planeGeometry args={[PLAZA_R * 2, PLAZA_R * 2, 64, 64]} />
+            <meshBasicMaterial map={plazaMap} alphaMap={plazaAlpha} transparent depthWrite={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendplaza'} />
+          </mesh>
+        </group>
+      ) : null}
       {backTex ? (
         <mesh ref={pano} renderOrder={-10}>
           <cylinderGeometry args={[150, 150, 128, 48, 1, true]} />
@@ -1176,7 +1299,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
         <meshBasicMaterial map={ground} onBeforeCompile={groundCompile} customProgramCacheKey={() => "paintg"} />
       </mesh>
-      {models[0] ? (
+      {skin.homeLook && tex[TREE_HOME_SRC] ? (
+        <instancedMesh ref={farCard} args={[cardGeo, undefined, 8]} frustumCulled={false} renderOrder={-4}>
+          <meshBasicMaterial map={tex[TREE_HOME_SRC]} transparent alphaTest={0.04} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendfc'} />
+        </instancedMesh>
+      ) : null}
+      {models[0] && !(skin.homeLook && tex[TREE_HOME_SRC]) ? (
         <instancedMesh ref={farTree} args={[models[0]!.geo, undefined, 8]} frustumCulled={false} renderOrder={-4}>
           <meshBasicMaterial map={models[0]!.map ?? undefined} color={hazeTree} fog={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendf'} />
         </instancedMesh>
@@ -1210,8 +1338,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       {useA && strokeGeo && strokeMat ? (
         <>
           <instancedMesh ref={coreRef} args={[undefined, undefined, STROKE_NEAR_MAX + STROKE_FAR_MAX]} frustumCulled={false}>
-            <sphereGeometry args={[1, 12, 8]} />
-            <meshBasicMaterial color="#46752f" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendcore'} />
+            <primitive object={coreGeo} attach="geometry" />
+            <meshBasicMaterial vertexColors onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendcore2'} />
           </instancedMesh>
           <instancedMesh ref={(m) => { strokeNear.current = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[strokeGeo.near, strokeMat, STROKE_NEAR_MAX]} frustumCulled={false} />
           <instancedMesh ref={(m) => { strokeFar.current = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[strokeGeo.far, strokeMat, STROKE_FAR_MAX]} frustumCulled={false} />
