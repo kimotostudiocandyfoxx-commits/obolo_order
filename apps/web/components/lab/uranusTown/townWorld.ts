@@ -17,9 +17,9 @@ export const CULL_D = 27;
 export const MAX_SHOPS_SHOWN = 12;
 
 /** the painted fronts the town can use: width on the ground and where the door is (fractions of the front) */
-let fronts: { w: number; door: [number, number, number, number] }[] = [{ w: 7, door: [0.5, 0.7, 0.2, 0.3] }];
+let fronts: { w: number; door: [number, number, number, number]; depth?: number }[] = [{ w: 7, door: [0.5, 0.7, 0.2, 0.3] }];
 const cells = new CellCache<Cell>((i, j) => build(i, j), 300);
-export function configureFronts(f: { w: number; door: [number, number, number, number] }[]) {
+export function configureFronts(f: { w: number; door: [number, number, number, number]; depth?: number }[]) {
   fronts = f;
 }
 
@@ -59,7 +59,7 @@ const unkey = (key: number): [number, number, number] => {
 };
 
 /** a shop's body on the ground, in its own frame (x across, z out of the front): where it is solid */
-const depthOf = (w: number) => w * 0.62;
+const depthOf = (s: Shop) => fronts[s.fi]?.depth ?? s.w * 0.62;
 const faceTo = (fx: number, fz: number, tx: number, tz: number) => Math.atan2(tx - fx, tz - fz);
 
 function build(i: number, j: number): Cell {
@@ -138,7 +138,7 @@ function inShopBody(s: Shop, x: number, z: number, pad: number): boolean {
   // the front's across axis is (cos yaw, −sin yaw), its out axis (sin yaw, cos yaw)
   const lx = dx * c - dz * sn;
   const lz = dx * sn + dz * c;
-  return Math.abs(lx) < s.w / 2 - 0.15 + pad && lz < 0.05 + pad * 0.35 && lz > -depthOf(s.w) - pad;
+  return Math.abs(lx) < s.w / 2 - 0.15 + pad && lz < 0.05 + pad * 0.35 && lz > -depthOf(s) - pad;
 }
 
 /** every shop within r of (x, z), nearest first */
@@ -211,7 +211,7 @@ function solidAt(x: number, z: number): { nx: number; nz: number; cx: number; cz
           const lx = dx * co - dz * sn;
           const lz = dx * sn + dz * co;
           const hw = s.w / 2 - 0.15 + PAD;
-          const d = depthOf(s.w) + PAD;
+          const d = depthOf(s) + PAD;
           // distances to the four faces; the front (out, +z) is the open side
           const opts: [number, number, number][] = [
             [hw - lx, 1, 0],

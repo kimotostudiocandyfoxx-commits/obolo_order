@@ -148,6 +148,8 @@ function useFaceCamera(refs: RefObject<(THREE.Group | null)[]>) {
   });
 }
 
+/** the modeller's shop buildings in apps/web/public/models3d/uranus (manifest.json) */
+const MODEL_SHOPS = [{ file: 'shop-A.glb' }, { file: 'shop-B.glb' }, { file: 'shop-C.glb' }];
 const WRAP = 76;
 /** a offset folded into -WRAP/2..WRAP/2 (things that repeat round the walker) */
 const wrap = (d: number) => ((((d + WRAP / 2) % WRAP) + WRAP) % WRAP) - WRAP / 2;
@@ -450,7 +452,37 @@ function shellGeometry(sh: Shell, Wf: number, Hf: number, depth: number) {
  * ink edges), so the count drawn never grows however far you walk.
  */
 function Shops({ maps, lay, world, refs }: { maps: THREE.Texture[]; lay: TownLayout; world: RefObject<World>; refs: RefObject<(THREE.Group | null)[]> }) {
-  useMemo(() => configureFronts(lay.shops.map((L) => ({ w: SHOP_H * L.aspect, door: L.door }))), [lay.shops]);
+  // the 3D modeller's shop buildings (apps/web/public/models3d/uranus/manifest.json): normalised to height 1, centred on the
+  // ground, painted texture; they join the painted fronts as more kinds of shop (their front is taken as +z)
+  const gl3 = useGLTF(MODEL_SHOPS.map((m) => `/models3d/uranus/${m.file}`)) as unknown as { scene: THREE.Object3D }[];
+  const protos = useMemo(
+    () =>
+      gl3.map((g) => {
+        const p = g.scene.clone(true);
+        p.traverse((o) => {
+          const mesh = o as THREE.Mesh;
+          if (!mesh.isMesh) return;
+          const old = mesh.material as THREE.MeshStandardMaterial;
+          if (old.map) old.map.colorSpace = THREE.SRGBColorSpace;
+          mesh.material = bend(new THREE.MeshBasicMaterial({ map: old.map ?? null, color: new THREE.Color(1.06, 1.03, 1.0) }));
+          mesh.frustumCulled = false;
+        });
+        const box = new THREE.Box3().setFromObject(p);
+        const c = box.getCenter(new THREE.Vector3());
+        p.position.set(-c.x, -box.min.y, -c.z);
+        const size = box.getSize(new THREE.Vector3());
+        return { p, w: size.x * SHOP_H, depth: size.z * SHOP_H };
+      }),
+    [gl3],
+  );
+  useMemo(
+    () =>
+      configureFronts([
+        ...lay.shops.map((L) => ({ w: SHOP_H * L.aspect, door: L.door })),
+        ...protos.map((m) => ({ w: m.w, depth: m.depth, door: [0.5, 0.8, 0.2, 0.3] as [number, number, number, number] })),
+      ]),
+    [lay.shops, protos],
+  );
   const shells = useMemo(
     () =>
       lay.shops.map((L, i) => {
@@ -494,17 +526,23 @@ function Shops({ maps, lay, world, refs }: { maps: THREE.Texture[]; lay: TownLay
         taken.add(nx.key);
         const g = refs.current[i];
         if (!g) continue;
+        const np = lay.shops.length;
+        const isModel = nx.fi >= np;
         const L = lay.shops[nx.fi];
-        const sink = -(1 - (L.sill ?? 1)) * SHOP_H;
+        const sink = isModel ? 0 : -(1 - (L.sill ?? 1)) * SHOP_H;
         g.position.set(nx.x, sink, nx.z);
         g.rotation.y = nx.yaw;
-        g.userData = { key: nx.key, w: nx.w, sink, fi: nx.fi };
-        const [f, sh, ink] = g.children as THREE.Mesh[];
-        f.material = mats.front[nx.fi];
-        f.scale.set(nx.w, SHOP_H, 1);
-        sh.geometry = shells[nx.fi].geo;
-        sh.material = mats.shell[nx.fi];
-        (ink as unknown as THREE.LineSegments).geometry = shells[nx.fi].edges;
+        g.userData = { key: nx.key, w: nx.w, depth: isModel ? protos[nx.fi - np].depth : nx.w * 0.62, sink, fi: nx.fi };
+        const [f, sh, ink, ...ms] = g.children as THREE.Mesh[];
+        f.visible = sh.visible = ink.visible = !isModel;
+        ms.forEach((m, k) => (m.visible = isModel && k === nx.fi - np));
+        if (!isModel) {
+          f.material = mats.front[nx.fi];
+          f.scale.set(nx.w, SHOP_H, 1);
+          sh.geometry = shells[nx.fi].geo;
+          sh.material = mats.shell[nx.fi];
+          (ink as unknown as THREE.LineSegments).geometry = shells[nx.fi].edges;
+        }
       }
     }
     for (let i = 0; i < keys.length; i++) {
@@ -520,6 +558,11 @@ function Shops({ maps, lay, world, refs }: { maps: THREE.Texture[]; lay: TownLay
           <mesh geometry={front} material={mats.front[0]} position={[0, SHOP_H / 2, 0]} scale={[7, SHOP_H, 1]} frustumCulled={false} />
           <mesh geometry={shells[0].geo} material={mats.shell[0]} frustumCulled={false} />
           <lineSegments geometry={shells[0].edges} material={mats.ink} frustumCulled={false} />
+          {protos.map((m, k) => (
+            <group key={k} visible={false} scale={SHOP_H}>
+              <primitive object={m.p.clone(true)} />
+            </group>
+          ))}
         </group>
       ))}
     </>
@@ -818,6 +861,7 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
       for (const t of [sky, floor, fountain, lamp, planter, bunting, ...shopMaps, ...miniMaps, ...cloudMaps]) t.dispose();
       useTexture.clear(all);
       useGLTF.clear('/lab/uranus3d/smallballoon.glb');
+      useGLTF.clear(MODEL_SHOPS.map((m) => `/models3d/uranus/${m.file}`));
       useGLTF.clear('/lab/uranus-town/walker.glb');
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -849,8 +893,8 @@ function Town({ lay, base, quality, robe, world, onReady }: { lay: TownLayout; b
       const s = Math.sin(g.rotation.y);
       const lx = dx * c - dz * s;
       const lz = dx * s + dz * c;
-      const w = (g.userData as { w: number }).w;
-      if (Math.abs(lx) < w / 2 + 0.6 && lz < 0.9 && lz > -w * 0.62 - 0.8) return true;
+      const { w, depth } = g.userData as { w: number; depth: number };
+      if (Math.abs(lx) < w / 2 + 0.6 && lz < 0.9 && lz > -depth - 0.8) return true;
     }
     return false;
   };
