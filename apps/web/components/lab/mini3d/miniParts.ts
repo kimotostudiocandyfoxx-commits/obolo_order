@@ -244,15 +244,15 @@ void main(){
   m.uniforms.uLift.value = lift;
   return m;
 }
-function faceMat(u: Uniforms, a: Atlas, lift: number, size: number, yOff: number, zOff: number, views = false) {
+function faceMat(u: Uniforms, a: Atlas, lift: number, size: number, yOff: number, zOff: number, views = false, crop = 1) {
   const m = mat(
-    `uniform float uSize; uniform float uYOff; uniform float uZOff; uniform float uViews;
+    `uniform float uSize; uniform float uYOff; uniform float uZOff; uniform float uViews; uniform float uCrop;
 void main(){
   setup();
   vec3 c = place(vec3(0.0, uYOff, 0.0));
   vec4 mv = viewMatrix * vec4(c, 1.0);
   vec2 qp = position.xy;
-  if (uViews < 0.5) qp.y = (qp.y + 0.465) * 0.62 - 0.2;
+  if (uCrop < 0.99) qp.y = (qp.y + 0.465) * uCrop - 0.2;
   mv.xy += qp * uSize * iA.w;
   mv.z += uZOff * iA.w;
   vUv = uv;
@@ -264,15 +264,15 @@ void main(){
   vMir = (fw.x * cd.y - fw.z * cd.x) < 0.0 ? -1.0 : 1.0;
   gl_Position = projectionMatrix * mv;
 }`,
-    `uniform sampler2D uFaces; uniform float uViews;
+    `uniform sampler2D uFaces; uniform float uCrop;
 void main(){
   float ux = (vView > 0.5 && vView < 2.5 && vMir < 0.0) ? 1.0 - vUv.x : vUv.x;
-  vec2 uv = vec2((vView + ux) / 4.0, 1.0 - (vFace + 1.0) / 8.0 + vUv.y * (uViews > 0.5 ? 1.0 : 0.62) / 8.0);
+  vec2 uv = vec2((vView + ux) / 4.0, 1.0 - (vFace + 1.0) / 8.0 + vUv.y * uCrop / 8.0);
   vec4 c = texture2D(uFaces, uv);
   if (c.a < 0.5) discard;
   vec3 col = c.rgb;${OUT}
 }`,
-    u, { uFaces: { value: a.faces }, uSize: { value: size }, uYOff: { value: yOff }, uZOff: { value: zOff }, uViews: { value: views ? 1 : 0 } },
+    u, { uFaces: { value: a.faces }, uSize: { value: size }, uYOff: { value: yOff }, uZOff: { value: zOff }, uViews: { value: views ? 1 : 0 }, uCrop: { value: views ? crop : 0.62 } },
   );
   m.uniforms.uLift.value = lift;
   return m;
@@ -671,9 +671,9 @@ export function buildLit(c: Crowd, shadow: boolean) {
 export type RealKind = 'uranus' | 'jupiter' | 'body43';
 /** per body: height in template units, where the head is (fraction of height, and its depth), the head picture's size, wing flap */
 export const REAL: Record<RealKind, { url: string; h: number; headY: number; headZ: number; face: number; flap: number; recolour: 'robe' | 'none'; ears: number; earY: number }> = {
-  uranus: { url: '/lab/mini3d/uranus-mini.glb', h: 2.6, headY: 0.4, headZ: 0.1, face: 0.8, flap: 0, recolour: 'none', ears: 0.5, earY: 0.46 },
-  jupiter: { url: '/lab/mini3d/jupiter-mini.glb', h: 2.2, headY: 0.64, headZ: 0.1, face: 0.8, flap: 1, recolour: 'none', ears: 0.5, earY: 0.76 },
-  body43: { url: '/lab/mini3d/body43.glb', h: 2.15, headY: 0.8, headZ: 0.1, face: 0.62, flap: 0, recolour: 'robe', ears: 0.34, earY: 0.93 },
+  uranus: { url: '/lab/mini3d/uranus-mini.glb', h: 2.6, headY: 0.4, headZ: 0.5, face: 1.05, flap: 0, recolour: 'none', ears: 0.5, earY: 0.46 },
+  jupiter: { url: '/lab/mini3d/jupiter-mini.glb', h: 2.2, headY: 0.55, headZ: 0.5, face: 1.0, flap: 1, recolour: 'none', ears: 0.5, earY: 0.66 },
+  body43: { url: '/lab/mini3d/body43.glb', h: 2.15, headY: 0.69, headZ: 0.38, face: 0.8, flap: 0, recolour: 'robe', ears: 0.34, earY: 0.82 },
 };
 export interface RealBody { geo: THREE.BufferGeometry; map: THREE.Texture; tris: number }
 const realCache = new Map<string, Promise<RealBody>>();
@@ -761,7 +761,7 @@ void main(){
   vec3 col = c.rgb;
   float lum = dot(col, vec3(0.3, 0.59, 0.11));
   if (uRobe > 0.5) {
-    float red = smoothstep(0.08, 0.3, col.r - max(col.g, col.b));
+    float red = smoothstep(1.3, 1.8, col.r / (max(col.g, col.b) + 0.015)) * smoothstep(0.08, 0.16, lum);
     col = mix(col, vTint * (lum * 2.2 + 0.03), red * 0.9);
   } else {
     col = mix(col, col * (vTint * 0.8 + 0.4), 0.35);
@@ -773,7 +773,7 @@ void main(){
   bodyMat.uniforms.uLift.value = 0;
   add(geo, bodyMat, body.tris);
   add(earGeo(), earMat(u, 0, cfg.earY * cfg.h, cfg.ears), 100);
-  add(faceGeo(), faceMat(u, a, 0, cfg.face, cfg.headY * cfg.h, cfg.headZ + 0.2, true), 2);
+  add(faceGeo(), faceMat(u, a, 0, cfg.face, cfg.headY * cfg.h, cfg.headZ, true, 0.62), 2);
   return { group, meshes, tris, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); } };
 }
 

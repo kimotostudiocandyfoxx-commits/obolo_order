@@ -1,0 +1,145 @@
+[
+ {
+  "c": "body=uranus&n=8",
+  "fps": 38.5,
+  "msFrame": 26,
+  "jsRender": 0.25,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 65968,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=jupiter&n=8",
+  "fps": 22.3,
+  "msFrame": 44.8,
+  "jsRender": 0.28,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 143232,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=body43&n=8",
+  "fps": 32.2,
+  "msFrame": 31.1,
+  "jsRender": 0.24,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 84080,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=uranus&n=12",
+  "fps": 27.3,
+  "msFrame": 36.6,
+  "jsRender": 0.25,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 98952,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=jupiter&n=12",
+  "fps": 14.9,
+  "msFrame": 67.2,
+  "jsRender": 0.25,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 214848,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=body43&n=12",
+  "fps": 21.9,
+  "msFrame": 45.7,
+  "jsRender": 0.25,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 126120,
+  "built": 2,
+  "note": ""
+ },
+ {
+  "c": "body=uranus&n=20",
+  "fps": 17.6,
+  "msFrame": 56.8,
+  "jsRender": 0.24,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 164920,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=jupiter&n=20",
+  "fps": 9.3,
+  "msFrame": 107,
+  "jsRender": 0.24,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 358080,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=body43&n=20",
+  "fps": 13.7,
+  "msFrame": 73.3,
+  "jsRender": 0.24,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 210200,
+  "built": 2,
+  "note": ""
+ },
+ {
+  "c": "body=uranus&n=100",
+  "fps": 6,
+  "msFrame": 165.4,
+  "jsRender": 0.28,
+  "jsUpdate": 0,
+  "calls": 3,
+  "tris": 824600,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=jupiter&n=100",
+  "fps": 3,
+  "msFrame": 336.4,
+  "jsRender": 0.29,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 1790400,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "body=body43&n=100",
+  "fps": 4.8,
+  "msFrame": 210.3,
+  "jsRender": 0.26,
+  "jsUpdate": 0.01,
+  "calls": 3,
+  "tris": 1051000,
+  "built": 3,
+  "note": ""
+ },
+ {
+  "c": "mode=split&n=10&planet=uranus",
+  "fps": 27.8,
+  "msFrame": 36,
+  "jsRender": 0.3,
+  "jsUpdate": 0.01,
+  "calls": 12,
+  "tris": 214400,
+  "built": 8,
+  "note": ""
+ }
+]

@@ -11,7 +11,11 @@ Shared mesh + per-instance data, every animation in the vertex shader from one t
 - Ablations (what breaks it): N separate meshes, N unique textures, SkinnedMesh with 5 bones each, transparent blend, shadow map, ink outline pass, respawn (attribute rewrite), limb grow cycle.
 - Painted look: sRGB once, no tone mapping, flat 2-tone shading, no glow. Ink outline is the optional pass (inverted hull).
 
-**Not done: the Hunyuan 3D bodies.** The Runware key lives only in GitHub Actions; the credential request was declined and pushing is held for R101. B and D are therefore code-built stand-ins with the intended proportions and tri budget (about 2.6k tris per member, the 3-6k target), not the generated, painted meshes. All cost numbers are valid for that budget; all quality judgements about B and D below are about the stand-ins and must be re-checked on the real mesh. Ready to run once push is open: `design/style-ac/mini3d/jobs.json` (3 turnaround sheets with a blank face oval + Hunyuan 3.1 rapid for Uranus mini, Jupiter butterfly mini, 4.3-head body; about 15+35 yen each = 150 yen, a Pro/Trellis comparison fits in the 300 yen). Use the modeller's `scripts/model3d/run.mjs` with `M3D_DIR=design/style-ac/mini3d` and its optimize/bake recipe (their result: 4 views + Hunyuan Pro or Tripo, then re-project painted views onto the decimated mesh).
+**Real bodies (done, 2026-12-16 later round).** Three turnaround sheets (blank face oval, Seedream 5.0 pro, 15 yen each) and Hunyuan 3.1 rapid from the FRONT view (35 yen each; Trellis-2 as a 2-4 yen comparison) for the Uranus balloon mini, the Jupiter butterfly mini and the 4.3-head hooded body: `design/style-ac/mini3d/out`. Total 265 of 300 yen, of which 105 yen was a mistake: the first run fed the whole 2x2 sheet as the single input and Hunyuan returned a four-figure mesh (use `crop.py` and one view). Shrunk with the modeller's `optimize.mjs` (1024 WebP, meshopt) to `apps/web/public/lab/mini3d/{uranus-mini,jupiter-mini,body43}.glb` (250-420 KB). B and D in the lab now use these (`?real=0` brings back the code stand-ins; `?body=uranus|jupiter|body43` shows one real body).
+- Triangles: the simplifier stops at 8.2k (Uranus), 17.8k (Jupiter), 10.4k (4.3-head) because of the many UV islands; the 3-6k target was NOT reached. The recipe of the modeller (re-bake the painted views onto a clean low mesh with `bake.py`) is the next step and was not run.
+- Faithfulness: the painted look survives (gold balloons with brush marks, butterfly wings, hair strands, hooded cloak), but Hunyuan's mesh is blocky at 8k (faceted balloons) and its back and sides are guessed from one view (Uranus hair back is striped, the Jupiter back is plausible). The blank-face turnaround worked: every mesh has a clean skin oval.
+- Face-swap seams (looked at, 3 rounds): (1) full head picture over the mesh head doubled the hair (picture hair brown, mesh hair black); fixed by cropping the decal to the face (lower 62%), hair stays the mesh's; (2) per-member hair colour is therefore not possible unless the mesh hair is recoloured too (done for the red robe by hue, hair is left alone); (3) side and 3/4 views: the decal is a flat painted profile floating in front of the mesh head (visible when the body turns, fine when it faces the camera or goes away); (4) the decal is not occluded by the balloon or wing in front (it is always on top), which is wrong only for the Uranus balloon bunch in front of the head from the side.
+- Cost of the real bodies (software GL, relative; draw calls 3 + ears/face, JS 0.25 ms at every N): N=8 / 12 / 20 live: Uranus 66k / 99k / 165k tris, frame 26 / 37 / 57 ms; 4.3-head 84k / 126k / 210k, 31 / 46 / 73 ms; Jupiter 143k / 215k / 358k, 45 / 67 / 107 ms (the ball with wings was 23k / 34k / 57k tris, 18 / 28 / 41 ms). N=100 stress: 0.8M / 1.8M / 1.05M tris. So the generated bodies are 3-8x heavier than the ball: fine at 8-12 near on a phone GPU (100-200k tris), and the far crowd must be the billboard or the ball. `?mode=split&n=10&planet=uranus`: 214k tris, 12 calls, 36 ms for all four forms together.
 
 ## Numbers
 Swiftshader (software GL, no GPU) at 390x780, dpr 1, orthographic camera. The renderer is capped at 60 fps, so "60" means "not the limit here". Absolute fps is meaningless; read **draw calls, triangles, JS ms per frame** (command encoding + our update), and the relative frame time. Raw data: `design/style-ac/mini3d/bench-main.json`, `bench-lowpoly.json`; the script `bench.mjs`.
@@ -58,23 +62,23 @@ Dither "transparency" (screen-door discard) for the jelly bell avoids sorting en
 Looked at in 3 rounds (frames in `design/style-ac/mini3d/frame*.jpg`; A | B | C | D, 10 members, same camera):
 1. Round 1: face decal hidden (it sat inside the ball: moved in front of the surface), top-down 45 degree camera hid faces (lowered to 38). Face image doubled the ball's own ears (cropped to the face).
 2. Round 2: A (ball) reads as a kororin; the member's face under the hood is the identity cue and works; ears are small and weak at ball scale (the hood hides them) so ear kind is hard to tell; variation by colour alone is strong.
-3. Round 3: B and D stand-ins keep the face (view-chosen head, hair, ears painted) but the body is a cone and sticks; side and 3/4 turns show the decal as a flat head on a round hair-coloured sphere (the seam is visible as a hair-colour ring and the head does not turn); back view works best (hair). The painted C billboards look clearly best (the real hooded cloak, hands, brooch).
+3. Round 3: the code stand-ins B and D were crude (see the real-body section for the generated meshes).
 
 - A keeps individual identity through face + colour + ears; it loses pose and personality (no arms in poses, no gaze, no turning), only wander/hop/limbs. Good for "many small things that move" (Jupiter wings, Mercury jelly, Uranus walkers).
 - B/D vs the loved 2D minis: faithfulness depends entirely on the Hunyuan mesh and its baked paint, not tested here. The face-swap seam is the risk: a flat decal on a 3D head is wrong from the side; mitigation = blank-face oval in the turnaround so the decal replaces it, decal faces the camera only in a 90 degree cone, and the head decal swaps to the painted side/back view (done) with a short crossfade (not done).
 - C (2D rig or billboard) is the most faithful and the lightest as billboard, but cannot walk around an object in 3D (no true turn, parallax) and the real rig is costly per figure (6 draws, CPU skinning).
 
-## Recommendation (planet x form x distance)
+## Recommendation (planet x form x distance), after the real bodies
 | planet / outing | near (6-12 interactive) | far / extras (8-20 more) | note |
 |---|---|---|---|
-| Uranus town (walk, balloon) | D planet mini 3D (balloon in shader), only if the Hunyuan mesh keeps the painted look; else C billboard | C1 billboard | 1 body = about 50 yen; balloon colour per member is free |
-| Jupiter (butterfly) | D butterfly mini 3D, or A ball with wings (already looks right, 5 calls) | A low-poly ball | wing flap in the vertex shader is free |
-| Mercury (jelly) | A ball in an opaque jelly bell | A low-poly | avoid dither transparency |
-| Saturn / race | A kororin ball (the member's own kororin) | same | |
-| Mars (UFO) / Venus / Neptune / Pluto | C1 billboard or the planet mini as D later | C1 | one 3D body per planet only when it earns it |
-| Far, anything | C1 instanced billboard (1 call, 2 tris, 0.1 ms) | | LOD switch by distance |
+| Uranus town (walk, balloon) | D Uranus balloon mini 3D (8k tris, 1 body, ~50 yen done) for the 6-8 nearest; balloon colour per member | C1 billboard (or A low-poly ball) | faceted balloons: re-bake/clean before shipping; keep to 8-12 |
+| Jupiter (butterfly) | A ball with shader wings (23k tris for 8, looks right, 5 calls) | A low-poly ball | D butterfly mini 3D is lovely (wings flap in the shader) but 17.8k tris per member: 8 near at most, after a re-bake to 6k |
+| Mercury (jelly) | A ball in an opaque jelly bell | A low-poly | no generated body yet; avoid dither |
+| Saturn / race | A kororin ball | same | |
+| Mars (UFO) / Venus / Neptune / Pluto | C1 billboard now, D mini per planet later | C1 | one 3D body per planet (~50 yen) when it earns it |
+| Any close-up or chat | the 2D 4.3-head rig | | B 4.3-head 3D is not recommended: face decal visible from the side, 10k tris, hair colour cannot follow the member |
 
-**Recommend one: A (ball) as the default shared 3D body for all outings** (cheapest to build, no generation, identity by face + colour + ears, extras for planets are shader skins), **with C1 billboards as the far LOD, and a D planet mini only for Uranus and Jupiter after one Hunyuan body each is checked on the iPhone.** B (4.3-head 3D) is not recommended yet: the face decal is noticeable from the side, a tall body in a small-planet camera adds cost with the weakest payoff; the 2D 4.3-head already serves close-ups on the home and chat.
+**Recommend one: A (ball) as the default shared outing body** (cheapest, no generation, identity by face + colour + ears, planet skins in the shader), **C1 billboards as the far LOD, and D only for Uranus (and Jupiter at 8 near) after the re-bake.** The generated D bodies are the most faithful to the loved 2D minis, but they cost 3-8x the ball and their only per-member identity is a flat face decal.
 
 ## Rules this implies
 - One mesh per skin; per-member data only in instance attributes (4 vec4s). No SkinnedMesh, no per-member texture or material, no per-member transparency, shadow only for the near few (or a blob decal).
@@ -82,4 +86,4 @@ Looked at in 3 rounds (frames in `design/style-ac/mini3d/frame*.jpg`; A | B | C 
 - Budget at 20 members: about 50k tris (25k with the low-poly ball), 5-7 calls, under 0.5 ms JS: leaves the town (134 calls, 25k tris) well inside the "6-12 shops" budget.
 - Check on the iPhone: `/lab/mini3d?debug=1&n=12`, `&mode=split&n=10&planet=uranus|jupiter|mercury`, `&seg=lo&n=100`, `&mode=bb&n=100`, `&ablate=skinned&n=100`.
 
-Costs: 0 yen spent (generation blocked, see above); the planned run is 150 yen of the 300.
+Costs: 265 of 300 yen (151 + 114; 105 of it wasted on the whole-sheet mistake).
