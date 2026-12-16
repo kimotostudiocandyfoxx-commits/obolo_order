@@ -1,0 +1,71 @@
+{
+ "note": "依頼主 2026-12-16：天王星の街の方向性（買い物の通り）コンセプト3案",
+ "dir": "../../../design/style-ac/uranus3d/v6",
+ "always": "",
+ "maxYen": 130,
+ "expectYen": 32,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "street-a",
+   "refs": [
+    "design/style-ac/uranus3d/v3/gameplay-sheet.jpg",
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/home/house-hero.jpg"
+   ],
+   "prompt": "Direction A, PASTEL SHOPPING ARCADE STREET: a gently curving cobblestone shopping street running into the distance, lined on both sides with continuous rows of tall narrow pastel shop facades touching each other (pink, mint, lilac, butter yellow), each with a big arched glass display window FULL of colourful goods (bags, mugs, toys, plush, cakes, clothes) glowing warmly, a clearly visible door, a scalloped striped awning, a hanging round sign on a curly bracket, flower boxes and ivy; goods on stands and carts outside on the pavement; bouquets of balloons tied to the facades; strings of little lights and bunting criss-crossing over the street; at the far end a grand pastel department-store building with a dome. Doors and windows face the street, the street is clearly the place to walk. Phone portrait street-level view as seen in a cozy shopping game: the camera is low behind a tiny chibi hooded figure (the player, seen from behind, small, lower centre). The mood is exciting, sparkly, kid-excited SHOPPING for teenagers and kids at heart: candy pastel colours (strawberry pink, mint, lilac, butter yellow, sky blue, cream), lots of painted sparkle dabs (hand-painted star glints, no glow effects), confetti petals drifting, ribbons, bunting, string lights, balloons floating everywhere above, hot-air balloons in the sky, a ringed planet and floating islands far away. Paint in the exact painterly touch of the references (the first reference is our earlier town, loved for its pastel colour and shop fronts; the second is the Uranus home painting; the third a balloon-house shop): soft visible brush strokes, simplified shapes, minimal line art, warm golden light from the upper left, no black shadows, no text except simple shop signs without readable words. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "market-b",
+   "refs": [
+    "design/style-ac/uranus3d/v3/gameplay-sheet.jpg",
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/home/house-hero.jpg"
+   ],
+   "prompt": "Direction B, CANDY-BALLOON MARKET PLAZA: a round cobblestone plaza ringed by market stalls and little shop carts, each with a striped scalloped canopy shaped like a balloon or umbrella in candy colours, tables piled with colourful goods, signs on poles, strings of lights on tall poles, huge bouquets of balloons, bunting, a pastel fountain, confetti petals; shops with display windows behind the stalls; at the centre-back a tall balloon-shaped shop house (striped gourd balloon body with a wooden door, basket balcony ring and ropes) as the grand landmark. Phone portrait street-level view as seen in a cozy shopping game: the camera is low behind a tiny chibi hooded figure (the player, seen from behind, small, lower centre). The mood is exciting, sparkly, kid-excited SHOPPING for teenagers and kids at heart: candy pastel colours (strawberry pink, mint, lilac, butter yellow, sky blue, cream), lots of painted sparkle dabs (hand-painted star glints, no glow effects), confetti petals drifting, ribbons, bunting, string lights, balloons floating everywhere above, hot-air balloons in the sky, a ringed planet and floating islands far away. Paint in the exact painterly touch of the references (the first reference is our earlier town, loved for its pastel colour and shop fronts; the second is the Uranus home painting; the third a balloon-house shop): soft visible brush strokes, simplified shapes, minimal line art, warm golden light from the upper left, no black shadows, no text except simple shop signs without readable words. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "hybrid-c",
+   "refs": [
+    "design/style-ac/uranus3d/v3/gameplay-sheet.jpg",
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/home/house-hero.jpg"
+   ],
+   "prompt": "Direction C, HYBRID BALLOON SHOPPING STREET: a cobblestone shopping street lined on both sides with continuous rows of pastel shop facades with big glass display windows full of goods, striped scalloped awnings and hanging signs, where the ROOFS, SIGNS and DECORATIONS are balloon-shaped: balloon-dome roofs with stripes, balloon-shaped hanging signs, bouquets of balloons tied to balconies, small basket balconies, ribbons and bunting, string lights; goods displayed outside on stands; at the end of the street, in a round plaza, the grand balloon-house department store (a tall striped gourd-shaped balloon building with a big arched double door, scalloped awning, basket balcony ring, rope net, ribbons) as the landmark. Phone portrait street-level view as seen in a cozy shopping game: the camera is low behind a tiny chibi hooded figure (the player, seen from behind, small, lower centre). The mood is exciting, sparkly, kid-excited SHOPPING for teenagers and kids at heart: candy pastel colours (strawberry pink, mint, lilac, butter yellow, sky blue, cream), lots of painted sparkle dabs (hand-painted star glints, no glow effects), confetti petals drifting, ribbons, bunting, string lights, balloons floating everywhere above, hot-air balloons in the sky, a ringed planet and floating islands far away. Paint in the exact painterly touch of the references (the first reference is our earlier town, loved for its pastel colour and shop fronts; the second is the Uranus home painting; the third a balloon-house shop): soft visible brush strokes, simplified shapes, minimal line art, warm golden light from the upper left, no black shadows, no text except simple shop signs without readable words. ",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
