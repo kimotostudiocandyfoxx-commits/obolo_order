@@ -16,12 +16,12 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
 export const MEMBERS: MemberDef[] = [
-  { id: 'p1', label: 'p1', head: `${BASE}/heads/p1.glb` },
+  { id: 'p1', label: 'p1', head: `${BASE}/heads/p1.glb`, cut: -0.04 }, // flagged: a black shirt below the neck line (cut there only, then capped)
   { id: 'p2', label: 'p2', head: `${BASE}/heads/p2.glb` },
   { id: 'p7', label: 'p7', head: `${BASE}/heads/p7.glb` },
   { id: 's03p', label: 'beard', head: `${BASE}/heads/s03p.glb` },
@@ -201,6 +201,76 @@ function bake(g: THREE.Object3D): THREE.Mesh {
   return new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true }));
 }
 
+/** the member's skin for the code hands (set per member, linear) */
+const HAND_MAT = new THREE.MeshLambertMaterial({ color: new THREE.Color(0.93, 0.62, 0.45) });
+const HAND_INK = new THREE.MeshBasicMaterial({ color: 0x2a1d17, side: THREE.BackSide });
+/**
+ * A clean chibi hand (client 2026-12-16): a soft rounded palm, a thumb and four short fingers that touch but read
+ * separately (soft "mitten with lines"), about the size the 2D minis draw; two poses: open and a soft fist (holding).
+ * One merged mesh + an ink shell; rigid on the wrist socket, so it never stretches.
+ */
+function buildHand(side: number): THREE.Group {
+  const parts: THREE.BufferGeometry[] = [];
+  const add = (g: THREE.BufferGeometry, m: THREE.Matrix4) => { const x = g.toNonIndexed(); x.applyMatrix4(m); for (const k of Object.keys(x.attributes)) if (k !== 'position' && k !== 'normal') x.deleteAttribute(k); parts.push(x); };
+  const M = (px: number, py: number, pz: number, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz));
+  add(new THREE.SphereGeometry(0.03, 16, 12), M(0, -0.012, 0, 0, 0, 1, 1.05, 0.7)); // palm
+  for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.0135; add(new THREE.CapsuleGeometry(0.0072, 0.016 - Math.abs(i - 1.5) * 0.003, 4, 8), M(x, -0.046 + Math.abs(i - 1.5) * 0.002, 0.002, 0.15, -x * 3)); }
+  add(new THREE.CapsuleGeometry(0.0085, 0.016, 4, 8), M(side * 0.03, -0.014, 0.012, 0.3, side * 0.9)); // thumb, to the front
+  const geo = mergeGeometries(parts)!; geo.computeVertexNormals();
+  const g = new THREE.Group();
+  const mesh = new THREE.Mesh(geo, HAND_MAT); const ink = new THREE.Mesh(geo, HAND_INK); ink.scale.setScalar(1.12);
+  g.add(mesh, ink);
+  return g;
+}
+
+/** welded (by position) vertex ids, for boundary analysis across UV seams */
+function weldIds(geo: THREE.BufferGeometry) {
+  const pa = geo.attributes.position as THREE.BufferAttribute, map = new Map<string, number>(), ids = new Int32Array(pa.count);
+  for (let i = 0; i < pa.count; i++) { const k = `${Math.round(pa.getX(i) * 2e4)},${Math.round(pa.getY(i) * 2e4)},${Math.round(pa.getZ(i) * 2e4)}`; let v = map.get(k); if (v === undefined) { v = i; map.set(k, i); } ids[i] = v; }
+  return ids;
+}
+function boundaryEdges(geo: THREE.BufferGeometry) {
+  const ids = weldIds(geo), idx = geo.index!, cnt = new Map<string, [number, number, number]>();
+  for (let t = 0; t < idx.count; t += 3) for (let e = 0; e < 3; e++) {
+    const a = ids[idx.getX(t + e)], b = ids[idx.getX(t + ((e + 1) % 3))]; const k = a < b ? `${a}_${b}` : `${b}_${a}`;
+    const c = cnt.get(k); if (c) c[2]++; else cnt.set(k, [a, b, 1]);
+  }
+  return [...cnt.values()].filter((c) => c[2] === 1).map((c) => [c[0], c[1]] as [number, number]);
+}
+/** QA: open boundary edges left (0 = closed head) */
+function openEdges(geo: THREE.BufferGeometry) { return boundaryEdges(geo).length; }
+/** cap every boundary loop with a centre fan; the new vertices take one skin texel; returns the number of loops capped */
+function capHoles(geo: THREE.BufferGeometry, su: number, sv: number) {
+  const edges = boundaryEdges(geo);
+  if (!edges.length) return 0;
+  const adj = new Map<number, number[]>();
+  for (const [a, b] of edges) { (adj.get(a) ?? adj.set(a, []).get(a)!).push(b); (adj.get(b) ?? adj.set(b, []).get(b)!).push(a); }
+  const seen = new Set<number>(), loops: number[][] = [];
+  for (const [a0] of edges) {
+    if (seen.has(a0)) continue;
+    const loop = [a0]; seen.add(a0); let prev = -1, cur = a0;
+    for (let guard = 0; guard < 20000; guard++) { const nx = (adj.get(cur) ?? []).find((n) => n !== prev && !seen.has(n)); if (nx === undefined) break; loop.push(nx); seen.add(nx); prev = cur; cur = nx; }
+    if (loop.length >= 3) loops.push(loop);
+  }
+  const pa = geo.attributes.position as THREE.BufferAttribute, uv = geo.attributes.uv as THREE.BufferAttribute;
+  const P: number[] = Array.from(pa.array as ArrayLike<number>), U: number[] = Array.from(uv.array as ArrayLike<number>);
+  const I: number[] = Array.from(geo.index!.array as ArrayLike<number>);
+  const v = new THREE.Vector3(), c = new THREE.Vector3();
+  for (const loop of loops) {
+    c.set(0, 0, 0); for (const i of loop) c.add(v.fromBufferAttribute(pa, i)); c.multiplyScalar(1 / loop.length);
+    // the loop's own vertices again, with the skin texel (so the cap is flat skin, not stretched hair)
+    const base = P.length / 3;
+    for (const i of loop) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); U.push(su, sv); }
+    const ci = P.length / 3; P.push(c.x, c.y - 0.002, c.z); U.push(su, sv);
+    for (let k = 0; k < loop.length; k++) { const a = base + k, b = base + ((k + 1) % loop.length); I.push(ci, b, a); }
+  }
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+  if (geo.attributes.normal) geo.deleteAttribute('normal');
+  geo.setIndex(I);
+  return loops.length;
+}
+
 // ---------- loading ----------
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder as never);
@@ -265,7 +335,7 @@ function filterTris(geo: THREE.BufferGeometry, keep: (c: THREE.Vector3, col: [nu
 type Built = {
   root: THREE.Group; fig: THREE.Group; bones: Record<string, THREE.Bone>; body: THREE.SkinnedMesh; ink: THREE.SkinnedMesh;
   headSock: THREE.Object3D; head: THREE.Group | null; headInfo: { top: number; skin: THREE.Color; hair: THREE.Color; r: number } | null;
-  ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color;
+  ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color; hands: THREE.Group[];
 };
 
 export type Api = { headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
@@ -301,6 +371,16 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const sample = map ? texSampler(map) : null;
     // cut the blank placeholder head (and its neck): everything above the collar that is skin coloured, plus all above NECK_Y+0.02
     filterTris(geo, (c, col) => !(c.y > NECK_Y + 0.025 || (c.y > NECK_Y - 0.045 && Math.abs(c.x) < 0.075 && isSkin(col) && c.z > -0.07)), sample);
+    // HANDS (client 2026-12-16: fingers crushed / stretched): the baked Tripo hands (skin-coloured, outside the torso,
+    // below the cuffs) are removed and replaced by clean code hands on rigid wrist sockets (no skin weights, no stretch)
+    const handSum = { L: new THREE.Vector3(), R: new THREE.Vector3() }, handN = { L: 0, R: 0 };
+    filterTris(geo, (c, col) => {
+      const hand = Math.abs(c.x) > 0.15 && c.y > 0.24 && c.y < 0.43 && isSkin(col) && (col[1] < 0.82 * col[0] || col[0] - col[2] > 85);
+      if (hand) { const k = c.x > 0 ? 'L' : 'R'; handSum[k].add(c); handN[k]++; }
+      return !hand;
+    }, sample);
+    const handAt = { L: handN.L ? handSum.L.multiplyScalar(1 / handN.L) : new THREE.Vector3(0.22, 0.33, 0), R: handN.R ? handSum.R.multiplyScalar(1 / handN.R) : new THREE.Vector3(-0.22, 0.33, 0) };
+    info.handTrisRemoved = handN.L + handN.R;
     geo.computeVertexNormals();
     skinWeights(geo);
     const bones: Record<string, THREE.Bone> = {};
@@ -321,10 +401,20 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const fig = new THREE.Group(); fig.add(body);
     const root = new THREE.Group(); root.add(fig); scene.add(root);
     const headSock = new THREE.Object3D(); headSock.position.set(0, NECK_Y - 0.62 + 0.0, 0); bones.head.add(headSock);
+    const hands: THREE.Group[] = [];
+    for (const side of ['L', 'R'] as const) {
+      const fb = BONES.find((x) => x.name === `farm_${side}`)!;
+      const h = buildHand(side === 'L' ? 1 : -1);
+      // out of the cuff along the forearm (joint -> hand centre), so the whole mitten shows below the sleeve
+      const dir = new THREE.Vector3(handAt[side].x - fb.j[0], handAt[side].y - fb.j[1], handAt[side].z - fb.j[2]);
+      h.position.copy(dir).addScaledVector(dir.clone().normalize(), 0.03); h.scale.setScalar(1.15);
+      h.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
+      bones[`farm_${side}`].add(h); hands.push(h);
+    }
     const ears = new THREE.Group(); headSock.add(ears);
     const prop = new THREE.Group(); root.add(prop);
     info.bodyTris = geo.index!.count / 3;
-    return { root, fig, bones, body, ink, headSock, head: null, headInfo: null, ears, prop, propTick: null, handTint: new THREE.Color(1, 1, 1) } as Built;
+    return { root, fig, bones, body, ink, headSock, head: null, headInfo: null, ears, prop, propTick: null, handTint: new THREE.Color(1, 1, 1), hands } as Built;
   }
 
   /** a member's Tripo head: front to +z, the neck (narrowest slice in the lower third) put on the socket, scaled so the skull is the body's head size */
@@ -366,8 +456,18 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (let s = 0; s < cheekS; s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
     const neckY = (neckS + 0.5) / N;
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
-    const cut = m.cut ?? neckY + 0.03;
-    filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkinM(col)), sample);
+    const cut = (m.cut ?? 0) + neckY + 0.03;
+    // garment remnants under the chin: cut ONLY for a head that is flagged (m.cut); cutting by colour took away
+    // beards and hijab fabric and opened holes (round 2026-12-16). In production a flagged head is re-drawn instead.
+    if (m.cut !== undefined) filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkinM(col)), sample);
+    // CLOSE THE HEAD (client 2026-12-16: from below the chin was see-through): every open boundary loop left by the
+    // garment cut (or by Tripo) is capped with a fan of triangles painted with the member's own skin texel
+    if (sample) {
+      const uvA = geo.attributes.uv as THREE.BufferAttribute; let su = 0.5, sv = 0.5, best = 1e9;
+      for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); const col = sample(uvA.getX(i), uvA.getY(i)); if (!isSkinM(col)) continue; const dd = Math.abs(y - (neckY + 0.06)) + Math.abs(pos.getX(i)); if (dd < best) { best = dd; su = uvA.getX(i); sv = uvA.getY(i); } }
+      info[`head_${m.id}_capped`] = capHoles(geo, su, sv);
+      info[`head_${m.id}_open`] = openEdges(geo);
+    }
     // colours: skin = face front middle; hair = top
     let skin = new THREE.Color(0.95, 0.75, 0.6), hair = new THREE.Color(0.25, 0.18, 0.12);
     if (sample) {
@@ -427,7 +527,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     }
     geo.computeVertexNormals();
     if (map) map.colorSpace = THREE.SRGBColorSpace;
-    const mesh = new THREE.Mesh(geo, paintMat(map));
+    const mesh = new THREE.Mesh(geo, paintMat(map, 0xffffff, { side: THREE.DoubleSide }));
     const inkM = new THREE.Mesh(geo, inkMat(0.004));
     const grp = new THREE.Group(); grp.add(mesh, inkM);
     const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 } };
@@ -945,7 +1045,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
     switch (c) {
       case 'idle': {
-        armsDown(0.5 + 0.03 * br); E(bn.farm_L, 0, 0, -0.15); E(bn.farm_R, 0, 0, 0.15);
+        armsDown(0.3 + 0.03 * br); E(bn.farm_L, -0.25, 0, 0.1); E(bn.farm_R, -0.25, 0, -0.1);
         E(bn.chest, 0.02 * br, 0, 0); E(bn.head, 0.03 * Math.sin(t * 1.1), 0.12 * Math.sin(t * 0.5), 0.05 * Math.sin(t * 0.7));
         bn.root.position.y = 0.004 * (br + 1);
         break;
@@ -1065,10 +1165,11 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
     const ty = S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
-    const [yaw, pitch] = deg[v];
+    const [yaw0, pitch0] = deg[v];
+    const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
-    controls.target.set(0, ty, 0);
-    cam.position.set(Math.sin(a) * Math.cos(p) * d, ty + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d);
+    controls.target.set(0, S.ty ?? ty, 0);
+    cam.position.set(Math.sin(a) * Math.cos(p) * d, (S.ty ?? ty) + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d);
     cam.lookAt(controls.target);
     controls.update();
   }
@@ -1092,6 +1193,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         B.handTint.copy(h.info.skin);
         const ref = new THREE.Color().setRGB(0.93, 0.72, 0.55, THREE.SRGBColorSpace); // the body's painted hand tone
         void ref; SKIN_U.value.copy(h.info.skin); // linear member skin; the shader keeps the hand's painted shading
+        HAND_MAT.color.copy(h.info.skin);
         }
       }
     }
@@ -1101,7 +1203,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
     B.ink.visible = S.ink && S.planet !== 'saturn';
     if (B.head) B.head.children[1].visible = S.ink;
-    if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist)) placeCam(S.view);
+    if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist || prev.yaw !== S.yaw || prev.pitch !== S.pitch || prev.ty !== S.ty)) placeCam(S.view);
   }
 
   let t = S.t ?? 0, last = performance.now(), raf = 0, frozen = S.t !== undefined;
