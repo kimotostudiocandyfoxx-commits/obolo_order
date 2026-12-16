@@ -12,7 +12,8 @@ import { stepSphere, visitSphereLandmarks, type SphereTripState } from '@/lib/tr
 import { CameraFollow } from '@/lib/trip3d/follow';
 import type { AvatarProvider } from '@/lib/trip3d/avatar';
 import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
-import { PAINT, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
+import { terrainGLSL } from '@/lib/trip3d/world/terrain';
+import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 import { offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
@@ -228,7 +229,6 @@ function makeGround(): THREE.CanvasTexture {
 
 const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
 const BARK_SRC = '/lab/trip-jupiter/home/home-bark.webp';
-const JUP_SRC = '/lab/trip-jupiter/home/jupiter-disc.webp';
 const TREE_HOME_SRC = '/lab/trip-jupiter/home/tree-home.webp';
 const PLAZA_SRC = '/lab/trip-jupiter/home/home-tile.webp';
 const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
@@ -278,7 +278,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   }, [mn]);
   const brushSrc = '/brushui/trail-0.webp';
   const urls = useMemo(
-    () => [art.backdrop, art.homeBackdrop, PLAZA_SRC, TREE_HOME_SRC, JUP_SRC, BARK_SRC, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, GROUND_SRC, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
+    () => [art.backdrop, art.homeBackdrop, PLAZA_SRC, TREE_HOME_SRC, BARK_SRC, ...(art.skyCards ?? []).map((c) => c.src), ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, GROUND_SRC, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [skin, robe, mini, lo, works.join('|')],
   );
@@ -373,10 +373,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const STROKE_NEAR_MAX = 24;
   const STROKE_FAR_MAX = 60;
   const groundRef = useRef<THREE.Mesh>(null);
+  const terrainCfg = skin.sphere!.terrain;
+  const terrainCompile = useMemo(() => (terrainCfg ? terrainGroundCompile(terrainGLSL(terrainCfg)) : null), [terrainCfg]);
   // the home's plaza: a disc of stone tile round My Tree's foot (the painted tile if it is there, else one drawn in code), fading into the moss
   const plazaRef = useRef<THREE.Group>(null);
   const panelRef = useRef<THREE.Mesh>(null);
-  const jupRef = useRef<THREE.Mesh>(null);
+  const skyRefs = useRef<(THREE.Mesh | null)[]>([]);
   const farCard = useRef<THREE.InstancedMesh>(null);
   const cardGeo = useMemo(() => { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); return g; }, []);
   useEffect(() => () => cardGeo.dispose(), [cardGeo]);
@@ -683,7 +685,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
 
     // the camera: behind the heading, swinging round with a lag
     // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
-    follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0));
+    follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0) - (terrainCfg ? 6.5 * smooth(12, 75, st.y) * (1 - smooth(135, 185, st.y)) : 0));
     follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
     follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
     const cx = camera.position.x;
@@ -710,6 +712,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
     }
 
     PAINT.time.value = t;
+    TERR.P.value.set(st.frame.P[0], st.frame.P[1], st.frame.P[2]);
+    TERR.T.value.set(st.frame.T[0], st.frame.T[1], st.frame.T[2]);
+    TERR.B.value.set(st.frame.B[0], st.frame.B[1], st.frame.B[2]);
     PAINT.bark.value = skin.homeLook ? 1 : 0;
     {
       const bt = skin.homeLook ? tex[BARK_SRC] : undefined;
@@ -737,7 +742,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         if (imp && !d.landmark && dist > IMPOSTOR_DIST) {
           if (dist < lim + 14) bucket[imp[Math.floor(d.phase) % imp.length]]?.push({ d, dist, lx: L.x, lz: L.z });
         } else if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist, lx: L.x, lz: L.z });
-      } else if (dist < (d.sky ? FAR * 1.7 : lim)) bucket[d.card]?.push({ d, dist, lx: L.x, lz: L.z });
+      } else if (dist < (d.far ? FAR * 2.7 : d.sky ? FAR * 1.7 : lim)) bucket[d.card]?.push({ d, dist, lx: L.x, lz: L.z });
     };
     for (const c of W.active(st.frame)) for (const d of c.decor) consider(d);
     for (const d of W.extraDecor) consider(d);
@@ -752,7 +757,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
         // (soft clouds keep well away from the lens: up close they would only be a milky wash)
         const dist3 = Math.hypot(dist, d.y - cy);
-        const fade = smooth(0, 1, ((d.sky ? FAR * 1.7 : FAR) + 4 - dist) / 24) * (d.landmark && !cd.nearFade ? 1 : cd.opacity ? smooth(35, 90, dist3) : cd.nearFade ? smooth(cd.nearFade * 0.35, cd.nearFade, dist) : smooth(3, 11, dist));
+        const fade = smooth(0, 1, ((d.far ? FAR * 2.7 : d.sky ? FAR * 1.7 : FAR) + 4 - dist) / 24) * (d.landmark && !cd.nearFade ? 1 : cd.opacity ? smooth(35, 90, dist3) : cd.nearFade ? smooth(cd.nearFade * 0.35, cd.nearFade, dist) : smooth(3, 11, dist));
         if (fade <= 0.01) continue;
         const sc = d.scale * fade;
         const hh = cd.h * sc;
@@ -854,14 +859,18 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         (panelRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
         panelRef.current.visible = skyK < 0.98;
       }
-      if (jupRef.current) {
-        // the huge banded Jupiter in the sky ahead-right of the start (a far card riding with the camera, turning with the world)
+      // the four compass landmarks of the sky (world-fixed, riding with the camera and turning with the world)
+      {
         const ch = chart.current;
-        const th = Math.PI - 0.22 - ch.th;
-        jupRef.current.position.set(cx + 150 * Math.sin(th), cy * 0.7 + 34, cz + 150 * Math.cos(th));
-        jupRef.current.rotation.y = th + Math.PI;
-        (jupRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
-        jupRef.current.visible = skyK < 0.98;
+        (art.skyCards ?? []).forEach((sc, i) => {
+          const m = skyRefs.current[i];
+          if (!m) return;
+          const th = Math.PI - sc.az - ch.th;
+          m.position.set(cx + 150 * Math.sin(th), cy * 0.7 + sc.elev, cz + 150 * Math.cos(th));
+          m.rotation.y = th + Math.PI;
+          // they stay in the sky world too (the compass landmarks of the sky never go away): lifted a little when you are high so they sit on the horizon of the cloud sea
+          m.position.y += skyK * 60;
+        });
       }
     }
 
@@ -1274,12 +1283,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
           <meshBasicMaterial map={tex[art.homeBackdrop]} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
         </mesh>
       ) : null}
-      {skin.homeLook && tex[JUP_SRC] ? (
-        <mesh ref={jupRef} renderOrder={-10}>
-          <planeGeometry args={[78, 78]} />
-          <meshBasicMaterial map={tex[JUP_SRC]} transparent alphaTest={0.02} depthWrite={false} fog={false} side={THREE.DoubleSide} />
+      {skin.homeLook ? (art.skyCards ?? []).map((sc, i) => tex[sc.src] ? (
+        <mesh key={sc.src} ref={(m) => void (skyRefs.current[i] = m)} renderOrder={-10}>
+          <planeGeometry args={[sc.size * sc.aspect, sc.size]} />
+          <meshBasicMaterial map={tex[sc.src]} transparent alphaTest={0.02} depthWrite={false} fog={false} side={THREE.DoubleSide} />
         </mesh>
-      ) : null}
+      ) : null) : null}
       {skin.homeLook && plazaMap ? (
         <group ref={plazaRef}>
           <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={-4}>
@@ -1296,8 +1305,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       ) : null}
       {/* the forest floor: a big grid wrapped onto the planet by the shared bend; fog fades it into the haze */}
       <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5}>
-        <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
-        <meshBasicMaterial map={ground} onBeforeCompile={groundCompile} customProgramCacheKey={() => "paintg"} />
+        <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, terrainCfg ? 100 : 72, terrainCfg ? 100 : 72]} />
+        <meshBasicMaterial map={ground} onBeforeCompile={terrainCompile ?? groundCompile} customProgramCacheKey={() => (terrainCompile ? 'terrain1' : 'paintg')} />
       </mesh>
       {skin.homeLook && tex[TREE_HOME_SRC] ? (
         <instancedMesh ref={farCard} args={[cardGeo, undefined, 8]} frustumCulled={false} renderOrder={-4}>
@@ -1326,7 +1335,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
       {cards.map((c, k) => (
         <instancedMesh key={c.src} ref={(m) => void (decorRefs.current[k] = m)} args={[undefined, undefined, caps.cards[k] ?? 40]} frustumCulled={false} visible={!(lo && c.opacity)}>
           <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial map={tex[c.src]} transparent alphaTest={0.04} opacity={c.opacity ?? 1} depthWrite={!c.opacity} side={THREE.DoubleSide} visible={!!tex[c.src]} onBeforeCompile={bendPatch} />
+          <meshBasicMaterial map={tex[c.src]} transparent alphaTest={0.04} opacity={c.opacity ?? 1} depthWrite={!c.opacity} side={THREE.DoubleSide} visible={!!tex[c.src]} fog={!c.noFog} onBeforeCompile={bendPatch} customProgramCacheKey={() => (c.noFog ? 'bendnf' : 'bendc')} />
         </instancedMesh>
       ))}
       {brushTex ? (

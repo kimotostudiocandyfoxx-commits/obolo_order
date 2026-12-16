@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
 import { CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
-import { JUPITER } from './skins';
+import { JUPITER, homeSkin } from './skins';
+import { terrainAt } from './world/terrain';
 import { SphereWorld, advanceFrame, angleBetween, cellFromIndex, cellIndex, cellOfDir, sphereCellOfId, sphereCreatureId, cubeDir, fromLocal, frameAt, genSphereCell, offsetDir, sphereStartFrame, toLocal, turnFrame, type SphereCreature } from './world';
 
 const M = JUPITER.motion;
@@ -301,5 +302,44 @@ describe('the sky layer and the secret grove', () => {
     }
     expect(got).toBe(3);
     expect(st.t - t0).toBeLessThan(8);
+  });
+});
+
+describe('terrain on the planet', () => {
+  const HS = homeSkin(JUPITER);
+  const WT = HS.sphere!;
+  it('lifts the player over a mountain and keeps trees, creatures and friends\' trees out of the water, canyon and rock', () => {
+    const st = startSphereTrip(HS.motion, WT);
+    // stand on the highest peak of the range
+    let best = { h: -1, dir: [0, 0, 1] as [number, number, number] };
+    for (let a = -0.6; a < 0.6; a += 0.04) for (let g = 0.8; g < 1.3; g += 0.01) {
+      const d = offsetDir(WT.landmark.home, a, g * WT.R, WT.R);
+      const h = terrainAt(WT.terrain!, d).h;
+      if (h > best.h) best = { h, dir: d as [number, number, number] };
+    }
+    expect(best.h).toBeGreaterThan(50);
+    st.frame = frameAt(best.dir, [0, 0, 1]);
+    st.y = 10;
+    for (let k = 0; k < 120; k++) stepSphere(st, { hold: false, dx: 0, dy: 0 }, 1 / 60, HS.motion);
+    expect(st.y).toBeGreaterThan(best.h + 3);
+    // nothing planted in water / canyon
+    let checked = 0;
+    for (let i = 0; i < st.world.cellCount; i++) for (const d of st.world.cell(i).decor) {
+      const t = terrainAt(WT.terrain!, d.dir);
+      if (d.model != null || (d.y === t.h && d.card >= 3 && d.card < 26)) {
+        expect(t.water).toBeLessThan(0.05);
+        expect(t.canyon).toBeLessThan(0.05);
+        checked++;
+      }
+    }
+    expect(checked).toBeGreaterThan(100);
+    for (const lm of st.world.landmarks()) if (!lm.home) expect(terrainAt(WT.terrain!, lm.dir).water).toBeLessThan(0.05);
+  });
+  it('puts the secret grove on the lake island', () => {
+    const w = new SphereWorld(WT, 2);
+    const t = terrainAt(WT.terrain!, w.secretDir!);
+    expect(t.lake).toBe(0);
+    expect(t.h).toBeGreaterThan(-1);
+    for (const c of w.extraCreatures.filter((c) => c.id <= -100 && c.id > -200)) expect(terrainAt(WT.terrain!, c.dir).water).toBeLessThan(0.3);
   });
 });

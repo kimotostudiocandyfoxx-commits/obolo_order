@@ -6,6 +6,7 @@
  * The flat engine and its skins (Saturn's roll, Neptune's sea) are untouched; see design/spec/trip-engine.md "球の世界".
  */
 import { ABSORB_CUT, BL_ABSORB, BL_BACK, BL_OUT, COMBO_GAP, DASH_STOP, FINALE_BURST, dashTime, seeded, type Bluena, type CollectedWork, type EndReason, type TripInput, type TripSkinMotion } from './engine';
+import { terrainAt } from './world/terrain';
 import { SphereWorld, advanceFrame, fromLocal, offsetDir, orthonormalize, sphereCreatureAt, sphereStartFrame, toLocal, turnFrame, hash32, type Frame, type SphereCfg, type SphereCreature, type SphereDecor, type V3 } from './world';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -126,6 +127,12 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
   }
   st.frame = orthonormalize(st.frame);
   st.world.active(st.frame);
+  // ground clearance: over a mountain the player is lifted above the ground (the terrain is analytic: see world/terrain.ts)
+  if (st.world.cfg.terrain) {
+    const gh = terrainAt(st.world.cfg.terrain, st.frame.P).h;
+    const floor = Math.max(0, gh) + 5;
+    if (st.y < floor) st.y += (floor - st.y) * ease(8, dt);
+  }
   if (!st.sky.broke && inSky(st.world.cfg, st.y)) (st.sky.broke = true), (st.sky.brokeAt = st.t);
   pushOutOfTrunksSphere(st);
   topUpSphereCreatures(st, m);

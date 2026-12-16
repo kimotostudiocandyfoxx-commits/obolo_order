@@ -60,6 +60,7 @@
 - **性能**: 適応解像度に加え、詳細段 d0〜d2（`?debug=1` の末尾に d）。ヘッドレス計測は `window.__noadapt`。
 - **木の葉（R19 続き）**: 既定は「筆あとの冠（A）＋軽い油絵フィルタ（B）」。切り替えは `?foliage=d|a|b|c`（組み合わせ可）。レシピと比較は `trip-playbook.md` の §7、表は `design/style-ac/tripjup/foliage-compare.jpg`。
 - **2Dホームに寄せた木星（R19 続き）**: 既定で `homeSkin`（`?home=0` で旧版）。広場から始まり、左にマイツリー（樹皮の絵を3軸で貼ったモデル＋筆あとの冠）、前方にホームの遠景パネルと木星、扉・ランタンの柱・きのこ・王座・崖・橋の手置き（`SphereCfg.homeSet`）。手順と落とし穴は `trip-playbook.md` §8、比較は `design/style-ac/tripjup/home-vs-3d*.jpg`。
+- **地形と空の目印（R19 続き）**: 川の輪・湖（島に秘密の森）・山脈・峡谷をデータで固定（`world/terrain.ts`、地面1枚のシェーダ）、遠景の山・台地カード、空の4方向（`art.skyCards`）。置き物は地形に従う。手順は `trip-playbook.md` §9、画像は `design/style-ac/tripjup/nav-*.jpg`。
 - 詳しくは `trip-jupiter-design.md`（配置・見え方・操作）、`trip-playbook.md`（コピー手順）。
 
 ## 構成

@@ -96,7 +96,7 @@ export function makeSkyDome(): { mesh: THREE.Mesh; set: (low: THREE.Color, mid: 
     vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
     fragmentShader: `uniform vec3 uLow; uniform vec3 uMid; uniform vec3 uTop; uniform float uStar; varying vec3 vD;
       float sh(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
-      void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h < 0.0 ? uLow : mix(uLow, uMid, smoothstep(0.0, 0.16, h)); c = mix(c, uTop, smoothstep(0.08, 0.55, h));
+      void main(){ vec3 d = normalize(vD); float h = d.y; vec3 c = h < 0.0 ? mix(uLow, uMid * 0.85, smoothstep(0.0, -0.55, h) * 0.75) : mix(uLow, uMid, smoothstep(0.0, 0.16, h)); c = mix(c, uTop, smoothstep(0.08, 0.55, h));
         // small painted star dabs in the deep part of the sky (flat points, no glow)
         vec3 g = floor(d * 170.0); float r = sh(g); vec3 fr = fract(d * 170.0) - 0.5;
         float st = step(0.9935, r) * (1.0 - smoothstep(0.18, 0.42, length(fr))) * smoothstep(0.12, 0.5, h) * uStar;
@@ -366,4 +366,94 @@ export function makeRadialAlpha(): THREE.CanvasTexture {
   g.fillStyle = gr;
   g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
+}
+
+/** the player's frame on the planet (P up, T forward, B right), for the terrain ground shader: set every frame by the canvas */
+export const TERR = { P: { value: new THREE.Vector3(0, 0, 1) }, T: { value: new THREE.Vector3(0, 1, 0) }, B: { value: new THREE.Vector3(1, 0, 0) } };
+
+/**
+ * The terrain ground (see world/terrain.ts): the same single ground mesh, but its vertex shader raises / carves it from the analytic
+ * terrain field (mountains, canyon, river and lake beds) and its fragment shader paints the landforms: flowing painted water with
+ * ripple and foam strokes (river ring, lake), violet rock with snow on the mountains, banded terracotta in the canyon and on the
+ * mesas, relief shading from the height. No textures beyond the moss tile, no glow.
+ */
+export function terrainGroundCompile(terrainGlsl: string) {
+  const COMMON = /* glsl */ `
+    uniform vec3 uTP; uniform vec3 uTT; uniform vec3 uTB; uniform float uTTime;
+    ${terrainGlsl}
+    vec3 localDir(vec2 lp) {
+      float d = length(lp);
+      if (d < 1e-5) return uTP;
+      float a = d / T_R;
+      return normalize(uTP * cos(a) + (uTT * (-lp.y / d) + uTB * (lp.x / d)) * sin(a));
+    }`;
+  return (shader: THREE.WebGLProgramParametersWithUniforms) => {
+    bendCompile(shader);
+    shader.uniforms.uTP = TERR.P;
+    shader.uniforms.uTT = TERR.T;
+    shader.uniforms.uTB = TERR.B;
+    shader.uniforms.uTTime = PAINT.time;
+    shader.vertexShader = shader.vertexShader
+      .replace('void main() {', `${COMMON}\nvarying vec2 vLP;\nvarying float vHt;\nvoid main() {`)
+      .replace(
+        /vec4 bwp = vec4\( transformed, 1\.0 \);[\s\S]*?gl_Position = projectionMatrix \* mvPosition;/,
+        `vec4 bwp = modelMatrix * vec4( transformed, 1.0 );
+        vLP = bwp.xz;
+        float hh;
+        terrainMasks(localDir(bwp.xz), hh);
+        vHt = hh;
+        bwp.y += hh;
+        bwp = bendWorld( bwp );
+        vec4 mvPosition = viewMatrix * bwp;
+        gl_Position = projectionMatrix * mvPosition;`,
+      );
+    shader.fragmentShader = shader.fragmentShader
+      .replace('void main() {', `${NOISE}\n${COMMON}\nvarying vec2 vLP;\nvarying float vHt;\nvoid main() {`)
+      .replace(
+        '#include <map_fragment>',
+        `#include <map_fragment>
+      {
+        vec2 gp = vMapUv * 0.05;
+        float n = pNoise(gp) * 0.55 + pNoise(gp * 2.7 + 9.0) * 0.3 + pNoise(gp * 7.1) * 0.15;
+        diffuseColor.rgb *= mix(vec3(0.78, 0.92, 0.78), vec3(1.16, 1.1, 0.86), n);
+        float hh;
+        vec3 dd = localDir(vLP);
+        vec4 tm = terrainMasks(dd, hh);
+        float ang = tAng(dd), az = tAz(dd);
+        // relief: brighter / darker with the slope seen on screen
+        float rel = clamp((dFdx(hh) - 0.5 * dFdy(hh)) * 0.2, -0.25, 0.25);
+        // mountains: violet-grey rock with warm lit faces, snow on the high ground (painted noise edge)
+        float rockN = pNoise(vec2(az * 60.0, ang * 60.0)) * 0.6 + pNoise(vec2(az * 170.0, ang * 150.0)) * 0.4;
+        vec3 rock = mix(vec3(0.24, 0.23, 0.40), vec3(0.62, 0.44, 0.40), smoothstep(0.4, 0.7, rockN + rel * 0.8));
+        rock = mix(rock, vec3(0.22, 0.36, 0.40), (1.0 - smoothstep(0.0, 30.0, hh)) * 0.5);
+        float rockK = smoothstep(0.2, 0.6, tm.z);
+        diffuseColor.rgb = mix(diffuseColor.rgb, rock, rockK);
+        float snow = smoothstep(56.0, 70.0, hh + (rockN - 0.5) * 22.0) * rockK;
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.95, 0.93, 0.96), snow);
+        // canyon walls and mesa tops: banded terracotta, dark teal floor in the cut
+        float band = 0.5 + 0.5 * sin(hh * 1.1 + rockN * 3.0);
+        vec3 sand = mix(vec3(0.72, 0.42, 0.30), vec3(0.86, 0.62, 0.42), band);
+        float mesaK = max(smoothstep(0.03, 0.3, tm.w), smoothstep(3.0, 8.0, hh) * (1.0 - rockK));
+        diffuseColor.rgb = mix(diffuseColor.rgb, sand, mesaK);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.34, 0.36), smoothstep(-14.0, -26.0, hh) * 0.7);
+        diffuseColor.rgb *= 1.0 + rel;
+        // water: clean blue-teal, flowing painted ripple strokes, foam strokes along the banks
+        float w = max(tm.x, tm.y);
+        if (w > 0.002) {
+          vec2 p = vec2(az * T_R, ang * T_R);
+          vec2 fq = tm.x > tm.y ? vec2(p.x * 0.30 - uTTime * 1.4, p.y * 1.6) : vec2(p.x * 0.5 + p.y * 0.2, (p.y - p.x * 0.2) * 0.5 - uTTime * 0.5);
+          float n1 = pNoise(fq);
+          float n2 = pNoise(fq * 2.4 + vec2(uTTime * 0.35, 4.0));
+          vec3 deep = vec3(0.13, 0.43, 0.56);
+          vec3 shallow = vec3(0.30, 0.72, 0.76);
+          vec3 wc = mix(deep, shallow, 0.25 + 0.55 * n1 + 0.2 * n2);
+          wc = mix(wc, vec3(0.86, 0.97, 0.95), smoothstep(0.66, 0.8, n1 * 0.55 + n2 * 0.45) * 0.6);
+          float edge = smoothstep(0.0, 0.55, w) * (1.0 - smoothstep(0.55, 0.95, w));
+          float foamN = pNoise(fq * vec2(1.6, 3.2) + 7.0);
+          wc = mix(wc, vec3(0.95, 0.98, 0.96), edge * smoothstep(0.45, 0.62, foamN) * 0.8);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wc, smoothstep(0.0, 0.25, w));
+        }
+      }`,
+      );
+  };
 }

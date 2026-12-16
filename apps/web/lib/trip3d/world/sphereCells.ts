@@ -10,6 +10,7 @@
  * player's local flat frame. Cost is constant: cells further than the view angle are culled each frame.
  */
 import { cellRng, hash32 } from './rng';
+import { terrainAt, type TerrainCfg } from './terrain';
 import { angleBetween, cellFromIndex, cellIndex, cross, cubeDir, dot, fromLocal, norm, toLocal, type Frame, type V3 } from './sphere';
 
 export type SphereDecorSpec = {
@@ -57,8 +58,10 @@ export type SphereCfg = {
    */
   /** the 2D home's world, in 3D: which way you face at the start (rad, + = turn right of My Tree, so the tree stands left like the home painting) */
   startYaw?: number;
+  /** fixed terrain landmarks (river ring, lake with the secret island, mountains, canyon): see world/terrain.ts */
+  terrain?: TerrainCfg;
   /** things set round My Tree by hand (cards: lantern posts, blue mushrooms, the door at the trunk's foot, floating cliffs, the bridge, the throne…): either `az`/`dist` (azimuth from My Tree's tangent basis, arc distance) or `x`/`f` (metres right / ahead of where you start, facing the start heading); altitude y, size scale */
-  homeSet?: ({ card: number; y: number; scale: number; flip?: boolean } & ({ az: number; dist: number } | { x: number; f: number }))[];
+  homeSet?: ({ card: number; y: number; scale: number; flip?: boolean; far?: boolean } & ({ az: number; dist: number } | { x: number; f: number }))[];
   sky?: { cloud: [number, number]; islandCard: number; islands: { name: string; az: number; dist: number; y: number; scale: number }[]; secret?: boolean };
 };
 export type SkyIsland = { i: number; name: string; dir: V3; y: number; scale: number };
@@ -77,6 +80,8 @@ export type SphereDecor = {
   landmark?: boolean;
   /** a hand-set piece round My Tree (always drawn within the view) */
   setPiece?: boolean;
+  /** a far silhouette (mountain range, mesa): drawn out to ~2.6× the view distance, not fogged away */
+  far?: boolean;
   /** a sky island (drawn only when you are up in the sky layer's reach; never collides) */
   sky?: boolean;
   /** the home object */
@@ -180,9 +185,25 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
   let landmark: SphereLandmark | null = null;
   const home = cfg.landmark.home;
   const startP = offsetDir(home, 0.3, cfg.startDist, R);
+  // a dry place in the cell (friends' trees never stand in water, a canyon or on mountain rock)
+  const dryAt = (d: V3) => {
+    if (!cfg.terrain) return true;
+    const tr = terrainAt(cfg.terrain, d);
+    return tr.water < 0.02 && tr.canyon < 0.04 && tr.mount < 0.25 && tr.h > -5 && tr.shore < 0.04;
+  };
+  const dryDir = () => {
+    let d = inCell();
+    if (!cfg.terrain) return d;
+    for (let t = 0; t < 8; t++) {
+      const tr = terrainAt(cfg.terrain, d);
+      if (tr.water < 0.02 && tr.canyon < 0.04 && tr.mount < 0.25 && tr.h > -5 && tr.shore < 0.04) break;
+      d = inCell();
+    }
+    return d;
+  };
   const isHomeCell = cellOfDir(cfg.N, home) === idx;
   if (isHomeCell) landmark = { id: hash32(idx, 1, 77), dir: home, cell: idx, name: 0, home: true, h: cfg.landmark.homeH };
-  else if (isFriendCell(cfg, idx)) landmark = { id: hash32(idx, 2, 77), dir: inCell(), cell: idx, name: Math.floor(r() * 6), home: false, h: cfg.landmark.friendH };
+  else if (isFriendCell(cfg, idx)) landmark = { id: hash32(idx, 2, 77), dir: dryDir(), cell: idx, name: Math.floor(r() * 6), home: false, h: cfg.landmark.friendH };
   if (landmark) {
     // the world-tree (a giant model seen from afar) with a ring of giant trees, floating islands in its crown and a glade of big flowers
     const lm = landmark;
@@ -195,11 +216,13 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
       for (let k = 0; k < nRing; k++) {
         const az = (k / nRing) * Math.PI * 2 + r() * 0.4;
         const rr = lm.home ? lm.h * 0.85 + r() * 14 : lm.h * 0.5 + r() * 12;
-        decor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, offsetDir(lm.dir, az, rr, R), wt.scale[0] * (0.8 + r() * 0.5)));
+        const rd = offsetDir(lm.dir, az, rr, R);
+        if (!dryAt(rd)) continue;
+        decor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, rd, wt.scale[0] * (0.8 + r() * 0.5)));
       }
     }
     if (cfg.decor.find((d) => d.card === 2)) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 28 + r() * 20, R), y: lm.h * 0.5 + k * 18 + r() * 10, scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
-    if (!lm.home && cfg.decor.find((d) => d.card === 3)) for (let k = 0; k < 14; k++) decor.push({ card: 3, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 22 + r() * 44, R), y: 0, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true });
+    if (!lm.home && cfg.decor.find((d) => d.card === 3)) for (let k = 0; k < 14; k++) { const gd = offsetDir(lm.dir, r() * 6.28, 22 + r() * 44, R); if (dryAt(gd)) decor.push({ card: 3, tint: r(), dir: gd, y: 0, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true }); }
     for (let k = 0; k < cfg.landmark.ring; k++) {
       const az = (k / cfg.landmark.ring) * Math.PI * 2 + r();
       creatures.push(makeCreature(cfg, idx, 3 + k, offsetDir(lm.dir, az, 26 + r() * 26, R), 16 + r() * 55, r, miniCount, storyCount, selfMini, 0.15));
@@ -220,7 +243,14 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
       // the plaza round My Tree stays clear of ground cards (flowers etc.) when the home set is laid out by hand
       if (cfg.homeSet && d.model == null && d.y[1] === 0 && arcDist(dir, home, R) < 85) continue;
       if (landmark && d.clearOfLandmark && arcDist(dir, landmark.dir, R) < d.clearOfLandmark) continue;
-      decor.push({ card: d.model != null ? -1 : d.card, model: d.model, tint, dir, y, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + y : 0, crown: d.crown ? { y0: d.crown.y0 * scale + y, y1: scale + y, r: d.crown.r * scale } : undefined });
+      // terrain: nothing grows in water, a canyon or on bare mountain rock; ground things stand ON the ground, floating ones rise with it
+      let yy = y;
+      if (cfg.terrain) {
+        const tr = terrainAt(cfg.terrain, dir);
+        if (tr.water > 0.02 || tr.canyon > 0.04 || (d.model != null && (tr.mount > 0.25 || tr.shore > 0.04)) || tr.h < -5) continue;
+        yy = d.y[1] === 0 ? tr.h : y + Math.max(0, tr.h);
+      }
+      decor.push({ card: d.model != null ? -1 : d.card, model: d.model, tint, dir, y: yy, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + yy : 0, crown: d.crown ? { y0: d.crown.y0 * scale + yy, y1: scale + yy, r: d.crown.r * scale } : undefined });
     }
   }
   const cr = cfg.creatures;
@@ -251,10 +281,17 @@ function isFriendCell(cfg: SphereCfg, idx: number): boolean {
   const { face, i, j } = cellFromIndex(idx, cfg.N);
   const c = cubeDir(face, cfg.N, i, j, 0.5, 0.5);
   if (arcDist(c, cfg.landmark.home, cfg.R) < HOME_CLEAR + 60) return false;
+  if (cfg.terrain) {
+    // no friend's tree on the big landforms: mountains, the canyon, the lake and the river ring
+    const tr = terrainAt(cfg.terrain, c);
+    if (tr.mount > 0.15 || tr.canyon > 0.02 || tr.lake > 0.02 || tr.river > 0.02 || tr.shore > 0.04) return false;
+  }
   return true;
 }
 
-function makeCreature(cfg: SphereCfg, cell: number, i: number, dir: V3, y: number, r: () => number, miniCount: number, storyCount: number, selfMini: number, storyP: number): SphereCreature {
+function makeCreature(cfg: SphereCfg, cell: number, i: number, dir: V3, y0: number, r: () => number, miniCount: number, storyCount: number, selfMini: number, storyP: number): SphereCreature {
+  // creatures fly above the ground, mountains included
+  const y = cfg.terrain ? y0 + Math.max(0, terrainAt(cfg.terrain, dir).h) : y0;
   const story = r() < storyP;
   let who = 1 + Math.floor(r() * (story ? storyCount : miniCount - 1));
   if (!story && who >= selfMini) who++;
@@ -285,7 +322,7 @@ export class SphereWorld {
     const sky = cfg.sky;
     this.secretDir = sky?.secret ? [-cfg.landmark.home[0], -cfg.landmark.home[1], -cfg.landmark.home[2]] : null;
     const f0 = sphereStartFrame(cfg);
-    (cfg.homeSet ?? []).forEach((h, i) => this.extraDecor.push({ card: h.card, tint: 0.5, dir: 'az' in h ? offsetDir(cfg.landmark.home, h.az, h.dist, cfg.R) : fromLocal(f0, h.x, -h.f, cfg.R), y: h.y, scale: h.scale, phase: i * 1.7, flip: !!h.flip, landmark: true, setPiece: true }));
+    (cfg.homeSet ?? []).forEach((h, i) => this.extraDecor.push({ card: h.card, tint: 0.5, dir: 'az' in h ? offsetDir(cfg.landmark.home, h.az, h.dist, cfg.R) : fromLocal(f0, h.x, -h.f, cfg.R), y: h.y, scale: h.scale, phase: i * 1.7, flip: !!h.flip, landmark: true, setPiece: true, far: !!h.far }));
     if (!sky) return;
     sky.islands.forEach((is, i) => {
       const dir = offsetDir(cfg.landmark.home, is.az, is.dist, cfg.R);
@@ -298,14 +335,16 @@ export class SphereWorld {
   /** the secret grove: a ring of tall trees round a hidden tree, a flower glade, and a few friends living there (ids −100…) */
   private buildSecret(c: V3) {
     const cfg = this.cfg;
+    // with a lake round it, the grove sits on its island (a small ring of trees)
+    const kk = cfg.terrain ? 0.34 : 1;
     const wt = cfg.decor.find((d) => d.model != null && d.landmarkTree);
     if (!wt || wt.model == null) return;
     const modelsN = Math.max(...cfg.decor.map((d) => d.model ?? 0)) + 1;
     const mk = (model: number, dir: V3, h: number): SphereDecor => ({ card: -1, model, tint: hash32(model, Math.round(h), 5) / 4294967295, dir, y: 0, scale: h, phase: h, flip: false, landmark: true, solid: wt.solid ? wt.solid * h : 0, top: wt.solidTop ? wt.solidTop * h : 0, crown: wt.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
-    this.extraDecor.push(mk(wt.model, c, 105));
-    for (let k = 0; k < 7; k++) this.extraDecor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, offsetDir(c, (k / 7) * Math.PI * 2 + 0.3, 48 + (k % 2) * 14, cfg.R), 52 + (k % 3) * 8));
-    for (let k = 0; k < 16; k++) this.extraDecor.push({ card: 3, tint: (k % 5) / 5, dir: offsetDir(c, k * 2.4, 14 + (k % 6) * 6, cfg.R), y: 0, scale: 2.8 + (k % 3), phase: k, flip: k % 2 === 0, landmark: true });
-    for (let k = 0; k < 10; k++) this.extraCreatures.push({ id: -100 - k, dir: offsetDir(c, (k / 10) * Math.PI * 2, 16 + (k % 3) * 9, cfg.R), y: 10 + (k % 4) * 9, kind: 'mini', who: 1 + (k % 8), view: 'side', heading: k, phase: k * 0.7, work: k % 12, radius: 1.2 });
+    this.extraDecor.push(mk(wt.model, c, cfg.terrain ? 85 : 105));
+    for (let k = 0; k < 7; k++) this.extraDecor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, offsetDir(c, (k / 7) * Math.PI * 2 + 0.3, (48 + (k % 2) * 14) * kk, cfg.R), (52 + (k % 3) * 8) * (cfg.terrain ? 0.8 : 1)));
+    for (let k = 0; k < 16; k++) this.extraDecor.push({ card: 3, tint: (k % 5) / 5, dir: offsetDir(c, k * 2.4, (14 + (k % 6) * 6) * kk, cfg.R), y: 0, scale: 2.8 + (k % 3), phase: k, flip: k % 2 === 0, landmark: true });
+    for (let k = 0; k < 10; k++) this.extraCreatures.push({ id: -100 - k, dir: offsetDir(c, (k / 10) * Math.PI * 2, (16 + (k % 3) * 9) * kk, cfg.R), y: 10 + (k % 4) * 9, kind: 'mini', who: 1 + (k % 8), view: 'side', heading: k, phase: k * 0.7, work: k % 12, radius: 1.2 });
   }
 
   get R() {

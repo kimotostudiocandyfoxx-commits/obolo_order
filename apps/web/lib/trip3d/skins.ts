@@ -45,13 +45,15 @@ export type TripSkin = {
     /** per model: the art.cards indices of its baked impostor cards (a far tree is drawn as one of these, a bottom-anchored card of unit height) */
     impostors?: number[][];
     /** decor cards (billboards): `anchor` bottom = stands on its base point, center = floats */
-    cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number; /** shrink away within this distance of the camera (big painted clusters up close are only a blob) */ nearFade?: number }[];
+    cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number; /** no fog on this card (far silhouettes keep their colour) */ noFog?: boolean; /** shrink away within this distance of the camera (big painted clusters up close are only a blob) */ nearFade?: number }[];
     /** the other members' minis seen from behind / the side / the front: path prefixes; the file is <prefix><N>.webp */
     minis?: { back: string; side: string; front: string };
     wings?: { atlas: string; left: [number, number, number, number]; right: [number, number, number, number] };
     frame?: string;
     /** the painted backdrop panel standing ahead of the start (the home painting's far view) */
     homeBackdrop?: string;
+    /** fixed sky landmarks (world-fixed, one per compass direction): az = radians right of the start heading, elev = height above the horizon (units at the sky ring), size = card height, aspect = w/h */
+    skyCards?: { src: string; az: number; elev: number; size: number; aspect: number }[];
     /** the underwater skin (canvas 'sea'): game shells (closed + open picture each), the bubble, fish for the schools, your shell sub, the seabed tile */
     sea?: { shells: { closed: string; open: string }[]; bubble: string; fish: string[]; sub: string; ground: string };
   };
@@ -348,7 +350,7 @@ export function foliageSkin(skin: TripSkin, flags: string): TripSkin {
 }
 
 /** the card indices homeSkin appends (after the baked-tree impostors 13-16) */
-export const HOME_CARD = { door: 17, post: 18, mush: 19, chain: 20, cliffA: 21, cliffB: 22, bridge: 23, throne: 24, jupiter: 25, leavesA: 26, leavesB: 27 } as const;
+export const HOME_CARD = { mtA: 28, mtB: 29, mesa: 30, door: 17, post: 18, mush: 19, chain: 20, cliffA: 21, cliffB: 22, bridge: 23, throne: 24, jupiter: 25, leavesA: 26, leavesB: 27 } as const;
 
 /**
  * The 2D Jupiter home in 3D (client 2026-12-16 "the 2D home became 3D"): the home painting's palette (warm hazy gold, violet-blue starry sky),
@@ -359,6 +361,7 @@ export const HOME_CARD = { door: 17, post: 18, mush: 19, chain: 20, cliffA: 21, 
 export function homeSkin(skin: TripSkin): TripSkin {
   if (!skin.sphere) return skin;
   const H = (id: string) => `/lab/trip-jupiter/home/${id}.webp`;
+  const N = (id: string) => `/lab/trip-jupiter/nav/${id}.webp`;
   const C = HOME_CARD;
   const cards = [
     ...(skin.art.cards ?? []),
@@ -373,6 +376,10 @@ export function homeSkin(skin: TripSkin): TripSkin {
     { src: H('jupiter-disc'), aspect: 1, h: 1, anchor: 'center' as const },
     { src: H('leaves-gold-a'), aspect: 1.48, h: 20, anchor: 'center' as const, nearFade: 34 },
     { src: H('leaves-gold-b'), aspect: 1.306, h: 20, anchor: 'center' as const, nearFade: 34 },
+    // far silhouettes (mountain ranges, the canyon's mesa): the cut-out pictures keep their own violet / terracotta colour at any distance
+    { src: N('mountain-a'), aspect: 2.699, h: 1, anchor: 'bottom' as const, noFog: true },
+    { src: N('mountain-b'), aspect: 2.485, h: 1, anchor: 'bottom' as const, noFog: true },
+    { src: N('mesa-canyon'), aspect: 2.444, h: 1, anchor: 'bottom' as const, noFog: true },
   ];
   const set: NonNullable<SphereCfg['homeSet']> = [
     // the door and stairs at the trunk's foot, facing the start
@@ -396,12 +403,19 @@ export function homeSkin(skin: TripSkin): TripSkin {
     { card: C.cliffA, x: -80, f: 180, y: 90, scale: 90, flip: true },
     { card: C.cliffB, x: 20, f: 190, y: 85, scale: 80, flip: true },
     { card: C.bridge, x: 45, f: 115, y: 44, scale: 40 },
+    // far silhouettes so each direction looks different from far away: mountains behind the start, the mesa and canyon beyond My Tree
+    { card: C.mtA, az: 0.5, dist: 255, y: 0, scale: 125, far: true },
+    { card: C.mtB, az: -0.55, dist: 262, y: 0, scale: 115, far: true },
+    { card: C.mesa, az: Math.PI - 0.35, dist: 250, y: 0, scale: 105, far: true },
+    { card: C.mesa, az: Math.PI + 0.45, dist: 262, y: 0, scale: 95, far: true, flip: true },
     // hanging lanterns from the great branches
     { card: C.chain, az: 1.2, dist: 14, y: 86, scale: 40 },
     { card: C.chain, az: 2.6, dist: 16, y: 92, scale: 46, flip: true },
     { card: C.chain, az: 4.4, dist: 15, y: 84, scale: 38 },
   ];
-  const sp: SphereCfg = { ...skin.sphere, startDist: 74, startYaw: 0.42, homeSet: set, leaves: skin.sphere.leaves ? { ...skin.sphere.leaves, cards: [C.leavesA, C.leavesB] } : undefined };
+  // the fixed terrain landmarks (world/terrain.ts): a river ring a quarter lap out, one lake (with the secret island) at the antipode, mountains behind the start, a canyon with a bridge beyond My Tree
+  const terrain = { R: skin.sphere.R, home: skin.sphere.landmark.home, riverAng: Math.PI / 2, riverW: 22, lake: { r: 72, island: 30 }, mount: { az: 0, a0: 0.75, a1: 1.3, spread: 1.1, h: 115 }, canyon: { az: Math.PI, ang: 1.1, w: 26, depth: 30, span: 0.9 } };
+  const sp: SphereCfg = { ...skin.sphere, terrain, startDist: 74, startYaw: 0.42, homeSet: set, leaves: skin.sphere.leaves ? { ...skin.sphere.leaves, cards: [C.leavesA, C.leavesB] } : undefined };
   return {
     ...skin,
     homeLook: true,
@@ -410,6 +424,17 @@ export function homeSkin(skin: TripSkin): TripSkin {
     sky: '#3c4a88',
     sphere: sp,
     motion: { ...skin.motion, startY: 7 },
-    art: { ...skin.art, cards, homeBackdrop: H('backdrop') },
+    art: {
+      ...skin.art,
+      cards,
+      homeBackdrop: H('backdrop'),
+      // one big thing in each compass direction of the sky (world-fixed): Jupiter ahead-right of the start, a giant moon behind, a cloud castle to the right, painted aurora ribbons to the left
+      skyCards: [
+        { src: H('jupiter-disc'), az: 0.22, elev: 34, size: 78, aspect: 1 },
+        { src: N('sky-moon'), az: Math.PI, elev: 46, size: 70, aspect: 1.01 },
+        { src: N('sky-castle'), az: Math.PI / 2, elev: 40, size: 80, aspect: 1.529 },
+        { src: N('sky-aurora'), az: -Math.PI / 2, elev: 62, size: 60, aspect: 1.981 },
+      ],
+    },
   };
 }
