@@ -1,0 +1,85 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "b1-flash",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/robe43-front-back.jpg",
+    "design/style-ac/planetmini/src/style-uranus-p6.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "A cute chibi character body wearing EXACTLY the robe of the FIRST reference picture (shown front and back): a deep red wool hooded robe with a soft woven texture, open at the front over a charcoal-black inner tunic and baggy black trousers; cream-white lattice (diamond pattern) trim bands along the whole front opening, around the hem and around the wide bell-shaped sleeve cuffs; a round blue gem brooch in a silver setting at the collar with two strands of silver beads hanging down from it, each ending in a blue tassel; short black boots. HOOD DOWN: the robe's hood is NOT on the head, it is folded down and lies as a soft thick red collar behind the neck and over the shoulders, its cream lattice trim edge visible (on the back it makes a V of trim). 2-heads-tall super-deformed chibi proportions like the SECOND reference picture: the head is about 45% of the total height, a short round body, short arms with small round hands, the robe reaches the ankles and the little boots peek out under it. The HEAD is a plain featureless blank smooth egg-shaped head in warm light skin colour with a short neck: NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it (a placeholder: the face and hair are added later). Painted in exactly the same art style as the SECOND reference picture: soft hand-painted storybook gouache, visible loose brush strokes, matte colours, soft painted shading, clean brown-black outlines; NOT a glossy 3D render, NOT photorealistic, no plastic shine, no glow. Seen exactly from the FRONT. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "b1-gpt",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/robe43-front-back.jpg",
+    "design/style-ac/planetmini/src/style-uranus-p6.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "A cute chibi character body wearing EXACTLY the robe of the FIRST reference picture (shown front and back): a deep red wool hooded robe with a soft woven texture, open at the front over a charcoal-black inner tunic and baggy black trousers; cream-white lattice (diamond pattern) trim bands along the whole front opening, around the hem and around the wide bell-shaped sleeve cuffs; a round blue gem brooch in a silver setting at the collar with two strands of silver beads hanging down from it, each ending in a blue tassel; short black boots. HOOD DOWN: the robe's hood is NOT on the head, it is folded down and lies as a soft thick red collar behind the neck and over the shoulders, its cream lattice trim edge visible (on the back it makes a V of trim). 2-heads-tall super-deformed chibi proportions like the SECOND reference picture: the head is about 45% of the total height, a short round body, short arms with small round hands, the robe reaches the ankles and the little boots peek out under it. The HEAD is a plain featureless blank smooth egg-shaped head in warm light skin colour with a short neck: NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it (a placeholder: the face and hair are added later). Painted in exactly the same art style as the SECOND reference picture: soft hand-painted storybook gouache, visible loose brush strokes, matte colours, soft painted shading, clean brown-black outlines; NOT a glossy 3D render, NOT photorealistic, no plastic shine, no glow. Seen exactly from the FRONT. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "b1-nb2",
+   "model": "google:4@3",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/robe43-front-back.jpg",
+    "design/style-ac/planetmini/src/style-uranus-p6.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "A cute chibi character body wearing EXACTLY the robe of the FIRST reference picture (shown front and back): a deep red wool hooded robe with a soft woven texture, open at the front over a charcoal-black inner tunic and baggy black trousers; cream-white lattice (diamond pattern) trim bands along the whole front opening, around the hem and around the wide bell-shaped sleeve cuffs; a round blue gem brooch in a silver setting at the collar with two strands of silver beads hanging down from it, each ending in a blue tassel; short black boots. HOOD DOWN: the robe's hood is NOT on the head, it is folded down and lies as a soft thick red collar behind the neck and over the shoulders, its cream lattice trim edge visible (on the back it makes a V of trim). 2-heads-tall super-deformed chibi proportions like the SECOND reference picture: the head is about 45% of the total height, a short round body, short arms with small round hands, the robe reaches the ankles and the little boots peek out under it. The HEAD is a plain featureless blank smooth egg-shaped head in warm light skin colour with a short neck: NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it (a placeholder: the face and hair are added later). Painted in exactly the same art style as the SECOND reference picture: soft hand-painted storybook gouache, visible loose brush strokes, matte colours, soft painted shading, clean brown-black outlines; NOT a glossy 3D render, NOT photorealistic, no plastic shine, no glow. Seen exactly from the FRONT. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  },
+  {
+   "id": "b1-kleinkv",
+   "model": "runware:400@6",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/robe43-front-back.jpg",
+    "design/style-ac/planetmini/src/style-uranus-p6.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "A cute chibi character body wearing EXACTLY the robe of the FIRST reference picture (shown front and back): a deep red wool hooded robe with a soft woven texture, open at the front over a charcoal-black inner tunic and baggy black trousers; cream-white lattice (diamond pattern) trim bands along the whole front opening, around the hem and around the wide bell-shaped sleeve cuffs; a round blue gem brooch in a silver setting at the collar with two strands of silver beads hanging down from it, each ending in a blue tassel; short black boots. HOOD DOWN: the robe's hood is NOT on the head, it is folded down and lies as a soft thick red collar behind the neck and over the shoulders, its cream lattice trim edge visible (on the back it makes a V of trim). 2-heads-tall super-deformed chibi proportions like the SECOND reference picture: the head is about 45% of the total height, a short round body, short arms with small round hands, the robe reaches the ankles and the little boots peek out under it. The HEAD is a plain featureless blank smooth egg-shaped head in warm light skin colour with a short neck: NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it (a placeholder: the face and hair are added later). Painted in exactly the same art style as the SECOND reference picture: soft hand-painted storybook gouache, visible loose brush strokes, matte colours, soft painted shading, clean brown-black outlines; NOT a glossy 3D render, NOT photorealistic, no plastic shine, no glow. Seen exactly from the FRONT. Orthographic character turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground, NO props, NO text, on a plain flat pure white background. Neutral relaxed standing pose on both feet, arms hanging slightly away from the body (a visible gap between sleeve and body), hands open and empty."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c1-body",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@b1-flash",
+    "@b1-gpt",
+    "@b1-nb2",
+    "@b1-kleinkv",
+    "design/style-ac/planetmini/src/robe43-front-back.jpg",
+    "design/style-ac/planetmini/src/style-uranus-p6.webp"
+   ],
+   "prompt": "You are an art director. The last two pictures are references: (A) the official red secret-society robe (front and back) and (B) the target chibi painting style. The first four pictures are candidate bodies b1-flash, b1-gpt, b1-nb2, b1-kleinkv, meant to be a 2-heads-tall chibi wearing robe A with the hood folded down behind the neck and a BLANK featureless head, for a 3D modeller. For EACH candidate score 0-10: robe_identity (count which of these are present and correct: red wool robe open at front, cream lattice trim on front opening, hem trim, sleeve cuff trim, blue gem brooch, silver bead strands, blue tassels, hood folded down as collar, black inner and trousers, black boots), proportions (2-heads-tall, head ~45%), painted_style (gouache brush like B, not 3D render), blank_head (no face/hair/ears), turnaround_ready (front, symmetric, clean, arms away from body, white bg), cuteness. Then list concrete defects per candidate and name the best one for building a 3D model and the best one for cuteness. Answer as compact markdown."
+  }
+ ]
+}

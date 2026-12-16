@@ -1,0 +1,95 @@
+name: Planet mini
+
+# Client 2026-12-16: shared 3D planet mini (robe body, member heads, planet icons). design/spec/planet-mini-3d.md
+# Run by hand (workflow_dispatch): scripts/planet-mini/run.mjs <dir> with the Runware key from Secret Manager.
+on:
+  workflow_dispatch:
+    inputs:
+      dir:
+        description: 'experiment folder (has jobs.json), e.g. design/style-ac/planetmini/d1'
+        required: true
+      only:
+        description: 'only these job ids (comma separated; empty = all not made yet)'
+        required: false
+        default: ''
+      max_yen:
+        description: 'stop once this run has spent this many yen'
+        required: false
+        default: '60'
+
+concurrency:
+  group: planet-mini-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            design/style-ac/planetmini
+            scripts/planet-mini
+            scripts/mini-exp
+            scripts/model3d
+          sparse-checkout-cone-mode: false
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp 2>&1 | tail -1
+      - name: Run
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+          ONLY_IDS: ${{ github.event.inputs.only }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          export M3D_TOOLS=$PWD/tools RUN_ONLY="$ONLY_IDS" MAX_YEN="$MAXY"
+          node scripts/planet-mini/run.mjs "$DIR"
+      - name: Shrink models (lite 60k tris)
+        if: always()
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+        run: |
+          mkdir -p "$DIR/out/lite"
+          for f in "$DIR"/out/*.glb; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f" .glb)
+            [ -e "$DIR/out/lite/$b.glb" ] && continue
+            M3D_TOOLS=$PWD/tools node scripts/model3d/optimize.mjs "$f" "$DIR/out/lite/$b.glb" --tris 60000 --tex 2048 --fmt webp --error 0.02 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: planet-mini-out
+          path: ${{ github.event.inputs.dir }}/out
+          retention-days: 3
+      - name: Save to the branch
+        if: always()
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+        run: |
+          git config user.name "planet-mini"
+          git config user.email "planet-mini@users.noreply.github.com"
+          for p in "$DIR/out/log.md" "$DIR/out/costs.jsonl" "$DIR"/out/*.webp "$DIR"/out/*.txt "$DIR"/out/*.md "$DIR"/out/*.full.png "$DIR/out/lite"; do
+            [ -e "$p" ] && git add -f "$p"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "Planet mini: pictures and models [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
