@@ -2070,3 +2070,4 @@
 | 2026-12-16T11:10 | planetmini/build (robe body, 7 member heads, shell sub) | 約543円 |
 | 2026-12-16T12:02 | ground-meadow | 約7.2円 |
 | 2026-12-16T12:02 | ground-plaza | 約7.2円 |
+| 2026-12-16T12:14 | proposal-home-myshop | 約9.4円 |
