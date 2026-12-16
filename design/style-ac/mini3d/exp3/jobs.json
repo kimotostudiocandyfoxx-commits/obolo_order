@@ -1,0 +1,57 @@
+{
+ "capYen": 30,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "x3-master",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/mini3d/exp2/out/x2b-master.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is a finished painted chibi character wearing a red hooded jacket with the hood up. Draw the SAME character body: identical red hooded jacket (zip front, two drawstring cords), dark trousers and shoes, identical proportions (2-heads-tall chibi, big round head about half of the total height, small body, short arms) and identical painted style (in exactly the same flat storybook gouache painting style as the reference: visible loose brush strokes, matte colours, soft painted edges, clean brown-black outlines; NOT a smooth 3D render, NOT photorealistic, no plastic shine), but HOOD DOWN: the jacket's hood is NOT over the head, it is folded down and lies flat behind the neck and on the upper back and shoulders as a soft thick red collar (a rolled hood sack behind the neck). The HEAD is a plain featureless blank round head: smooth warm medium-brown skin colour all over, NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it, just a smooth egg-shaped blank head with a short neck, same size as the original head. Seen exactly from the FRONT, the blank head facing the viewer. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
+  },
+  {
+   "id": "x3-left",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "@x3-master",
+    "design/style-ac/mini3d/exp2/out/x2b-master.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is a finished painted chibi character wearing a red hooded jacket with the hood up. Draw the SAME character body: identical red hooded jacket (zip front, two drawstring cords), dark trousers and shoes, identical proportions (2-heads-tall chibi, big round head about half of the total height, small body, short arms) and identical painted style (in exactly the same flat storybook gouache painting style as the reference: visible loose brush strokes, matte colours, soft painted edges, clean brown-black outlines; NOT a smooth 3D render, NOT photorealistic, no plastic shine), but HOOD DOWN: the jacket's hood is NOT over the head, it is folded down and lies flat behind the neck and on the upper back and shoulders as a soft thick red collar (a rolled hood sack behind the neck). The HEAD is a plain featureless blank round head: smooth warm medium-brown skin colour all over, NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it, just a smooth egg-shaped blank head with a short neck, same size as the original head. Rotated exactly 90 degrees so we see the LEFT side in full SIDE PROFILE, facing the left edge of the picture (one arm slightly in front of the body, the other behind); the folded-down hood lies behind the neck. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
+  },
+  {
+   "id": "x3-back",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 2,
+   "refs": [
+    "@x3-master",
+    "design/style-ac/mini3d/exp2/out/x2b-master.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is a finished painted chibi character wearing a red hooded jacket with the hood up. Draw the SAME character body: identical red hooded jacket (zip front, two drawstring cords), dark trousers and shoes, identical proportions (2-heads-tall chibi, big round head about half of the total height, small body, short arms) and identical painted style (in exactly the same flat storybook gouache painting style as the reference: visible loose brush strokes, matte colours, soft painted edges, clean brown-black outlines; NOT a smooth 3D render, NOT photorealistic, no plastic shine), but HOOD DOWN: the jacket's hood is NOT over the head, it is folded down and lies flat behind the neck and on the upper back and shoulders as a soft thick red collar (a rolled hood sack behind the neck). The HEAD is a plain featureless blank round head: smooth warm medium-brown skin colour all over, NO hair, NO eyes, NO eyebrows, NO nose, NO mouth, NO ears, nothing drawn on it, just a smooth egg-shaped blank head with a short neck, same size as the original head. Seen exactly from directly BEHIND (back view): the folded hood lying on the upper back, the blank back of the head, the back of the jacket, the backs of the legs. Orthographic turnaround reference for a 3D modeller: exactly one character, the whole body from head to feet centred with a margin, camera level with no perspective and no tilt, even flat lighting, NO cast shadow, NO ground, NO props, NO text, on a perfectly plain flat pure white background. Neutral relaxed standing pose on both feet, the arms hanging slightly away from the body (not touching the torso, so the gap between arm and body is visible), hands empty and open, head level looking straight ahead."
+  },
+  {
+   "id": "x3-right",
+   "mirror": "x3-left"
+  }
+ ]
+}

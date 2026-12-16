@@ -56,24 +56,74 @@ window.setup = async (o) => {
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), o.neckY);
   body.traverse((m) => { if (!m.isMesh) return; const old = m.material; m.material = new THREE.MeshBasicMaterial({ map: old.map, side: THREE.DoubleSide, clippingPlanes: o.mode === 'down' ? [clip] : [] }); old.map.colorSpace = THREE.SRGBColorSpace; });
   if (o.head) {
-    const h = (await load(o.head)).scene;
-    const hb = new THREE.Box3().setFromObject(h), hs = hb.getSize(new THREE.Vector3()), hc = hb.getCenter(new THREE.Vector3());
-    const pivot = new THREE.Group(); // origin = neck centre (bottom centre of the head box)
-    h.position.set(-hc.x, -hb.min.y, -hc.z); pivot.add(h);
-    const k = o.head_h / hs.y; // head height in body units
-    pivot.scale.setScalar(k); pivot.position.set(o.hx || 0, o.hy, o.hz || 0); pivot.rotation.y = THREE.MathUtils.degToRad(o.hyaw || 0);
-    pivot.scale.z *= o.depth ?? 1;
-    root.add(pivot);
-    const P = Object.assign({ steps: 0, brush: 0, grain: 0, hue: 0, sat: 1, val: 1, rimY: 9, rimSoft: 0.05, rimShadow: 0 }, o.fx || {});
-    const hullW = (o.fx?.ink ?? 0) / k;
-    h.traverse((m) => { if (!m.isMesh) return; const old = m.material;
-      m.material = paintedMaterial(THREE, old.map, g, P);
-      if (o.fx?.ink) { addSmooth(THREE, m.geometry); const ih = new THREE.Mesh(m.geometry, inkHull(THREE, hullW, '#3b2230', o.fx.inkNear ?? 0.9, o.fx.inkFar ?? 2.2)); m.parent.add(ih); ih.position.copy(m.position); ih.quaternion.copy(m.quaternion); ih.scale.copy(m.scale); }
-    });
-    // keep rim plane in world y
+    const hd = await buildHead(o); root.add(hd.pivot); window.__head = hd;
   }
   window.__ready = true;
 };
+
+const STATES = await (await fetch('/f/states.json')).json();
+const atlasTex = {};
+async function buildHead(o) {
+  const info = STATES[o.id], H = o.hd; // H: {file, yaw, ear, chinK, cutK, faceH, x,y,z, depth, skin}
+  const h = (await load(o.head)).scene;
+  const wrap = new THREE.Group(); wrap.add(h); wrap.rotation.y = THREE.MathUtils.degToRad(o.hyaw || 0); wrap.updateMatrixWorld(true);
+  const hb = new THREE.Box3().setFromObject(wrap), hs = hb.getSize(new THREE.Vector3());
+  const iw = info.img[0], ih = info.img[1];
+  const sc = hs.x / (iw * (o.imgW ?? 0.92)); // mesh units per image px (width of hair silhouette ~ image width)
+  const chinPx = info.chinPx, topPx = 0;
+  const chinY = hb.max.y - (chinPx - topPx) * sc;
+  const cutY = chinY - (o.cutBelow ?? 14) * sc;
+  // cut the neck / garment below cutY (remove triangles with centroid below)
+  h.traverse((m) => { if (!m.isMesh) return; m.updateWorldMatrix(true, false); const geo = m.geometry; const pos = geo.attributes.position; const idx = geo.index; const keep = []; const v = new THREE.Vector3(); const mat = new THREE.Matrix4().copy(wrap.matrixWorld).invert().multiply(m.matrixWorld); const cy = new THREE.Matrix4().copy(m.matrixWorld);
+    const wm = m.matrixWorld;
+    for (let t = 0; t < idx.count; t += 3) { let y = 0; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx.getX(t + k)).applyMatrix4(wm); y += v.y / 3; } if (y > cutY) keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)); }
+    geo.setIndex(keep); });
+  const pivot = new THREE.Group(); const cx = (hb.min.x + hb.max.x) / 2, cz = o.neckZ ?? (hb.min.z + hb.max.z) / 2;
+  wrap.position.set(-cx, -cutY, -cz); pivot.add(wrap);
+  const k = o.faceH / (hb.max.y - chinY); // body units per mesh unit
+  pivot.scale.set(k, k, k * (o.depth ?? 1)); pivot.position.set(o.hx || 0, o.hy, o.hz || 0);
+  const P = Object.assign({ steps: 0, brush: 0, grain: 0, hue: 0, sat: 1, val: 1, rimY: -9, rimSoft: 0.05, rimShadow: 0 }, o.fx || {});
+  const skin = new THREE.Color().setRGB(...info.skin.map((c) => c / 255), THREE.SRGBColorSpace);
+  // face-state overlay: head-front image px -> mesh coords (x via sc from left edge of silhouette, y from top)
+  const stateTex = await new Promise((ok) => new THREE.TextureLoader().load(`/r/apps/web/public/rig/member-43d/faces/${o.id}-front-states.webp`, ok));
+  stateTex.colorSpace = THREE.SRGBColorSpace;
+  const FS = { uTex: { value: stateTex }, uOn: { value: 1 }, uM: { value: new THREE.Vector4() }, uMa: { value: new THREE.Vector4() }, uE: { value: new THREE.Vector4() }, uEa: { value: new THREE.Vector4() }, uSkin: { value: new THREE.Vector3(skin.r, skin.g, skin.b) },
+    uMap: { value: new THREE.Vector4(hb.min.x - 0, hb.max.y, sc, 0) }, uAtlas: { value: new THREE.Vector2(stateTex.image.width, stateTex.image.height) }, uCx: { value: cx }, uCz: { value: cz } };
+  const meshes = [];
+  h.traverse((m) => { if (!m.isMesh) return; const old = m.material; const mat = paintedMaterial(THREE, old.map, g, P); meshes.push(m);
+    const U = mat.userData.U; Object.assign(U, FS);
+    const prev = mat.onBeforeCompile;
+    mat.onBeforeCompile = (s) => { prev(s); Object.assign(s.uniforms, FS);
+      s.vertexShader = s.vertexShader.replace('varying vec3 vW;', 'varying vec3 vW; varying vec3 vN; varying vec3 vH;').replace('vW = (modelMatrix', 'vN = normalize(mat3(' + 'rotM) * normal); vH = (rotM * vec4(position,1.0)).xyz; vW = (modelMatrix').replace('varying vec3 vW;', 'uniform mat4 rotM; varying vec3 vW;');
+      s.vertexShader = s.vertexShader.replace('uniform mat4 rotM; varying vec3 vW;', 'uniform mat4 rotM; varying vec3 vW;');
+      s.uniforms.rotM = { value: new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(o.hyaw || 0)).multiply(new THREE.Matrix4().compose(m.position, m.quaternion, m.scale)) };
+      s.fragmentShader = s.fragmentShader.replace('varying vec3 vW;', 'varying vec3 vW; varying vec3 vN; varying vec3 vH; uniform sampler2D uTex; uniform float uOn; uniform vec4 uM,uMa,uE,uEa,uMap; uniform vec2 uAtlas; uniform vec3 uSkin; uniform float uCx,uCz;')
+       .replace('vec3 pc = diffuseColor.rgb;', `vec3 pc = diffuseColor.rgb;
+        // white garment/halo from the generator -> member skin
+        float wh = smoothstep(0.80, 0.93, min(pc.r, min(pc.g, pc.b)));
+        pc = mix(pc, uSkin * (0.9 + 0.1 * dot(pc, vec3(0.33))), wh);
+        // face states projected along the head's forward axis (conforms to the mesh, fades at the sides)
+        if (uOn > 0.5) {
+          float face = smoothstep(0.55, 0.80, vN.z);
+          float px = (vH.x + uCx - uMap.x) / uMap.z; float py = (uMap.y - vH.y) / uMap.z;
+          vec4 R[2]; R[0] = uM; R[1] = uE; vec4 A[2]; A[0] = uMa; A[1] = uEa;
+          for (int i = 0; i < 2; i++) { vec2 q = (vec2(px, py) - R[i].xy) / R[i].zw; if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && A[i].z > 0.0) { vec2 uvA = (A[i].xy + q * A[i].zw) / uAtlas; vec4 st = texture2D(uTex, uvA); pc = mix(pc, st.rgb, st.a * face); } }
+        }`);
+    };
+    mat.customProgramCacheKey = () => 'painted-head-states-' + o.id;
+    m.material = mat;
+    if (o.fx?.ink) { addSmooth(THREE, m.geometry); const ih2 = new THREE.Mesh(m.geometry, inkHull(THREE, o.fx.ink / k, '#3b2230', o.fx.inkNear ?? 0.9, o.fx.inkFar ?? 2.2)); m.parent.add(ih2); ih2.position.copy(m.position); ih2.quaternion.copy(m.quaternion); ih2.scale.copy(m.scale); } });
+  const mr = info.mouthReg, er = info.eyeReg, mw = info.mouth[2], mh = info.mouth[3];
+  const cellOf = (name, kind) => info.cells[name]?.[kind];
+  const setState = (mouthName, eyeName) => {
+    const mc = cellOf(mouthName, 'm'), ec = eyeName ? cellOf(eyeName, 'e') : null;
+    if (mc) { FS.uM.value.set(mr[2][0], mr[2][1], mw * mr[1], mh * mr[1]); FS.uMa.value.set(mc[0], mc[1], mw, mh); }
+    if (er && ec) { const ew = info.eyes[2], eh = info.eyes[3]; FS.uE.value.set(er[2][0], er[2][1], ew * er[1], eh * er[1]); FS.uEa.value.set(ec[0], ec[1], ew, eh); } else FS.uEa.value.set(0, 0, 0, 0);
+  };
+  setState(o.mouth || 'v_m', o.eye || 'v_m');
+  return { pivot, setState, FS, k, info };
+}
+window.setState = (m, e) => window.__head.setState(m, e);
 window.shot = (v) => { // v: {yaw, fy (focus height), fh (visible height), pitch}
   const fov = cam.fov * Math.PI / 180, d = (v.fh / 2) / Math.tan(fov / 2);
   const a = THREE.MathUtils.degToRad(v.yaw), p = THREE.MathUtils.degToRad(v.pitch || 0);
