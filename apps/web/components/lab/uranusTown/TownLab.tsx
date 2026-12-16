@@ -1,6 +1,7 @@
 'use client';
 
 import type { GoodsKind } from '@obolo/shared';
+import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BrushUi, InkButton, InkTransition, playSe } from '@/components/brushui';
 import { GoodsMock } from '@/components/planetTemplate/five/GoodsMock';
@@ -8,7 +9,11 @@ import { BRUSH_FACE } from '@/lib/brushui/tokens';
 import type { RigDef } from '@/lib/rig/rig';
 import { ROBE_COLOURS } from '@/lib/rig/gl';
 import { TownCanvas } from './TownCanvas';
-import { facingOf, walkable, type Facing, type Quality, type TownLayout, type TownScene } from './townScene';
+import { readLens } from '@/lib/trip3d/lens';
+import { STREETS, along, right, setLens, walkable, type Quality, type TownLayout, type TownScene } from './townScene';
+
+// the shop's 3D showcase loads only when you first take a work from a shelf
+const Showcase = dynamic(() => import('./Showcase'), { ssr: false });
 
 /**
  * /lab/uranus-town (client 2026-12-14: 天王星は自由に歩いてショッピングしている気分に; design/spec/uranus-town.md).
@@ -16,7 +21,10 @@ import { facingOf, walkable, type Facing, type Quality, type TownLayout, type To
  * faster; drag to steer; let go → they ease to a stop and face where they went). Quick taps are for things: a shop front
  * → walk to its door and go in; on a shelf inside → take the work in your hands. Inside a shop the maker's mini keeps the
  * counter; 〔お店を出る〕 takes you back out to the street.
- * ?q=lo lighter tier; ?robe=teal your robe; ?manual=1 window.__ut for the recorder (exact frames).
+ * v2 (2026-12-16): the town stands on a small planet (the ground falls away; only the nearest shops are above the
+ * horizon), the shops are 3D, you walk as a 3D figure; inside a shop you are the 2D rig figure (front, with your face)
+ * and a work you take from a shelf turns in a 3D showcase.
+ * ?q=lo lighter tier; ?robe=teal your robe; ?lens=0..1 how strongly the ground curves (shared trip parameter); ?debug=1 frame-time readout; ?manual=1 window.__ut for the recorder.
  */
 const BASE = '/lab/uranus-town';
 const RIG = '/rig/member-43';
@@ -67,6 +75,8 @@ type Lay = TownLayout & { interior: Interior };
 
 export function TownLab() {
   const [q] = useState(() => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams()));
+  // the shared trip lens (lib/trip3d/lens.ts): ?lens=0..1, set before the canvas builds the planet
+  useState(() => setLens(readLens(typeof window !== 'undefined' ? window.location.search : '')));
   const host = useRef<HTMLDivElement>(null);
   const ringRef = useRef<SVGSVGElement>(null);
   const lineRef = useRef<SVGPathElement>(null);
@@ -75,6 +85,10 @@ export function TownLab() {
   const [fps, setFps] = useState(0);
   const [lay, setLay] = useState<Lay | null>(null);
   const [stage, setStage] = useState<{ lay: Lay; walker: HTMLCanvasElement } | null>(null);
+  const robeC = ROBE_COLOURS[q.get('robe') ?? 'teal'] ?? null;
+  const debug = q.get('debug') === '1';
+  const [perf, setPerf] = useState('');
+  const inShopRef = useRef(false);
   const ready = useRef<(sc: TownScene) => void>(() => {});
   // stable, so the canvas (memo) is not re-rendered by this component's own state (the info line, the name tag)
   const onReady = useCallback((sc: TownScene) => ready.current(sc), []);
@@ -85,6 +99,8 @@ export function TownLab() {
   const [near, setNear] = useState<number | null>(null);
   const [held, setHeld] = useState<Item | null>(null);
   const [greet, setGreet] = useState(false);
+  const greetRef = useRef(false);
+  greetRef.current = greet;
   const [toast, setToast] = useState('');
   const [hint, setHint] = useState(true);
   const api = useRef<{ goShop: (i: number) => void; exit: () => void; pause: (on: boolean) => void }>({ goShop: () => {}, exit: () => {}, pause: () => {} });
@@ -114,17 +130,15 @@ export function TownLab() {
       });
       if (stop) return;
       const robe = ROBE_COLOURS[q.get('robe') ?? 'teal'] ?? undefined;
+      const nShops = L.shops.length * STREETS.length;
 
       // the walker
       let x = 0;
       let z = 5.2;
       let vx = 0;
       let vz = 0;
-      let face: Facing = { view: 'back', flip: false };
-      let cand: Facing = face;
-      let candT = 0;
-      let lastTurn = -10;
-      let from: { view: string; t0: number; dir: 1 | -1 } | undefined;
+      /** the heading (the STREETS angle: 0 = −z), kept when standing */
+      let yaw = 0;
       let stepPh = 0;
       let paused = false;
       /** the walk to a shop door (a tap on its front), then in */
@@ -173,6 +187,8 @@ export function TownLab() {
         paused = true;
         vx = vz = 0;
         pending.current = () => {
+          sc.hold(true);
+          inShopRef.current = true;
           setInShop(i);
           setGreet(true);
           window.setTimeout(() => setGreet(false), 3200);
@@ -184,9 +200,10 @@ export function TownLab() {
           setInShop(null);
           setHeld(null);
           paused = false;
-          // back out on the street in front of the door, facing the camera
-          face = { view: 'front', flip: false };
-          cand = face;
+          inShopRef.current = false;
+          sc.hold(false);
+          // back out on the street, facing on the way the camera looks
+          yaw = sc.camYaw();
         };
         setSweep(Date.now());
       };
@@ -210,10 +227,12 @@ export function TownLab() {
             const g = sc.ground(finger[0], finger[1]);
             let gx = g ? g[0] - x : dpx;
             let gz = g ? g[1] - z : dpy;
-            // a finger above the horizon: walk straight up the screen's way
+            // a finger above the horizon (the planet's rim): walk the screen's way, turned into the camera's frame
             if (!g || Math.hypot(gx, gz) > 60) {
-              gx = dpx;
-              gz = dpy * 1.6;
+              const [fx, fz] = along(sc.camYaw());
+              const [rx, rz] = right(sc.camYaw());
+              gx = rx * dpx - fx * dpy * 1.6;
+              gz = rz * dpx - fz * dpy * 1.6;
             }
             const n = Math.hypot(gx, gz) || 1;
             tx = gx / n;
@@ -250,26 +269,14 @@ export function TownLab() {
           z = nz;
         }
         stepPh += (sp / 1.4) * dt * 1.9;
-        // face the way they go: a new view only once it has held a moment and not too soon after the last turn
-        if (sp > 0.18) {
-          const f = facingOf(vx, vz, face);
-          if (f.view !== cand.view || f.flip !== cand.flip) {
-            cand = f;
-            candT = t;
-          }
-          if ((cand.view !== face.view || cand.flip !== face.flip) && t - candT > 0.14 && t - lastTurn > 0.36) {
-            from = cand.flip === face.flip && cand.view !== face.view ? { view: face.view, t0: t, dir: 1 } : undefined;
-            face = cand;
-            lastTurn = t;
-          }
+        // the 3D figure turns to the way they go (smoothed in the scene); standing, they keep their last heading
+        if (sp > 0.12) yaw = Math.atan2(vx, -vz);
+        if (inShopRef.current) {
+          // inside: you are the 2D rig figure, front, with your face (talking with the keeper while they greet)
+          rig.render([{ view: 'front', clip: greetRef.current ? 'talk' : 'idle', x: SLOT_W / 2, y: SLOT_H * 0.985, height: SLOT_H * 0.95, seed: 3, ink: false, robe: robe ?? undefined }], t, 1);
+          return;
         }
-        if (from && t - from.t0 > 0.4) from = undefined;
-        rig.render(
-          [{ view: face.view, clip: sp > 0.15 ? 'walk' : 'idle', x: SLOT_W / 2, y: SLOT_H * 0.985, height: SLOT_H * 0.95, seed: 3, ink: false, robe: robe ?? undefined, from }],
-          t,
-          1,
-        );
-        sc.draw(t, x, z, stepPh % 1, face.flip);
+        sc.draw(t, x, z, stepPh % 1, yaw, sp);
 
         // the finger's ink ring and the faint stroke from the walker toward it
         const ring = ringRef.current;
@@ -291,7 +298,7 @@ export function TownLab() {
         // the shop you're beside: its name tag over the door
         let nearI: number | null = null;
         let best = 3.2;
-        for (let i = 0; i < L.shops.length; i++) {
+        for (let i = 0; i < nShops; i++) {
           const d = sc.door(i);
           const n = Math.hypot(d.x - x, d.z - z);
           if (n < best) {
@@ -306,7 +313,7 @@ export function TownLab() {
         const tag = tagRef.current;
         if (tag && nearI != null) {
           const d = sc.door(nearI);
-          const [sx2, sy2] = sc.screen(d.x + (d.x > 0 ? 1.2 : -1.2), 3.1, d.z - 1);
+          const [sx2, sy2] = sc.screen(d.x, 3.4, d.z);
           tag.style.transform = `translate(${Math.max(110, Math.min(el.clientWidth - 110, sx2))}px, ${Math.max(70, sy2)}px) translate(-50%, -50%)`;
         }
       };
@@ -314,20 +321,29 @@ export function TownLab() {
       let last = t0;
       let frames = 0;
       let acc = 0;
+      let worst = 0;
+      let work = 0;
       const tick = () => {
         if (stop) return;
         const now = performance.now();
         frames++;
-        const dt = Math.min(0.05, (now - last) / 1000);
-        acc += now - last;
+        const gap = now - last;
+        const dt = Math.min(0.05, gap / 1000);
+        acc += gap;
+        if (frames > 1) worst = Math.max(worst, gap);
         last = now;
         if (acc > 1000) {
-          setFps(Math.round((frames * 1000) / acc));
+          const f = (frames * 1000) / acc;
+          setFps(Math.round(f));
           setInfo(sc.info());
+          if (debug) setPerf(`${f.toFixed(0)} fps · avg ${(acc / frames).toFixed(1)} ms · worst ${worst.toFixed(1)} ms · js ${(work / frames).toFixed(1)} ms\n${sc.info()}`);
           frames = 0;
           acc = 0;
+          worst = 0;
+          work = 0;
         }
         frame((now - t0) / 1000, dt);
+        work += performance.now() - now;
         raf = requestAnimationFrame(tick);
       };
       // the recorder: exact frames, a scripted finger
@@ -345,6 +361,8 @@ export function TownLab() {
         shop: (i: number) => goShop(i),
         enterNow: (i: number) => {
           paused = true;
+          sc.hold(true);
+          inShopRef.current = true;
           setInShop(i);
           setGreet(true);
         },
@@ -352,8 +370,12 @@ export function TownLab() {
           setInShop(null);
           setHeld(null);
           paused = false;
+          inShopRef.current = false;
+          sc.hold(false);
         },
-        walker: () => ({ x, z, view: face.view, flip: face.flip }),
+        walker: () => ({ x, z, yaw }),
+        camYaw: () => sc.camYaw(),
+        pick: (sx: number, sy: number) => sc.pickShop(sx, sy),
         place: (nx: number, nz: number) => {
           x = nx;
           z = nz;
@@ -391,7 +413,7 @@ export function TownLab() {
     <BrushUi planet="uranus" className="relative h-svh overflow-hidden select-none" style={{ background: '#f3e6d6' }}>
       <main className="absolute inset-0" data-testid="utown-lab">
         <div ref={host} className="absolute inset-0" data-testid="utown" style={{ touchAction: 'none' }}>
-          {stage ? <TownCanvas lay={stage.lay} base={BASE} walker={stage.walker} quality={quality} adapt={!manual} onReady={onReady} /> : null}
+          {stage ? <TownCanvas lay={stage.lay} base={BASE} robe={robeC} quality={quality} adapt={!manual} onReady={onReady} /> : null}
         </div>
         <div aria-hidden className="pointer-events-none absolute inset-0" style={{ backgroundImage: 'url(/lab/uranus-walk3d/grain.png)', backgroundSize: '256px', mixBlendMode: 'soft-light', opacity: 0.35 }} />
         {/* the finger's ink ring and the stroke toward it (moved per frame, no re-render) */}
@@ -420,7 +442,7 @@ export function TownLab() {
             {hint ? '画面を長押し：その方へ歩く ・ お店をタップ：入る' : 'お店をタップで入る'}
           </div>
         ) : null}
-        {shop && lay ? <ShopInside lay={lay.interior} shop={shop} greet={greet} held={held} setHeld={setHeld} say={say} onExit={() => api.current.exit()} /> : null}
+        {shop && lay && stage ? <ShopInside lay={lay.interior} shop={shop} greet={greet} held={held} setHeld={setHeld} say={say} onExit={() => api.current.exit()} me={stage.walker} /> : null}
         <InkTransition
           run={sweep}
           planet="uranus"
@@ -434,17 +456,33 @@ export function TownLab() {
             {toast}
           </div>
         ) : null}
-        <div className="pointer-events-none absolute left-2 top-2 z-[80] font-mono text-[10px] text-black/50" style={{ display: q.get('info') === '0' ? 'none' : undefined }} data-testid="utown-info">
+        <div className="pointer-events-none absolute left-2 top-2 z-[80] font-mono text-[10px] text-black/50" style={{ display: debug ? undefined : 'none' }} data-testid="utown-info">
           {info} · {fps} fps
         </div>
+        {debug ? (
+          <div className="pointer-events-none absolute right-2 z-[90] rounded px-2 py-1 font-mono text-[11px]" style={{ top: 'max(8px, env(safe-area-inset-top))', background: 'rgba(20,12,24,.72)', color: '#e8ffe0', whiteSpace: 'pre-line', maxWidth: 260 }} data-testid="utown-perf">
+            {perf || '…'}
+          </div>
+        ) : null}
       </main>
     </BrushUi>
   );
 }
 
 /** inside a shop: the painted room (one template), the maker's works on its shelves, the maker's mini at the counter */
-function ShopInside({ lay, shop, greet, held, setHeld, say, onExit }: { lay: Interior; shop: Shop; greet: boolean; held: Item | null; setHeld: (i: Item | null) => void; say: (m: string) => void; onExit: () => void }) {
+function ShopInside({ lay, shop, greet, held, setHeld, say, onExit, me }: { lay: Interior; shop: Shop; greet: boolean; held: Item | null; setHeld: (i: Item | null) => void; say: (m: string) => void; onExit: () => void; me: HTMLCanvasElement }) {
   const box = useRef<HTMLDivElement>(null);
+  const meBox = useRef<HTMLDivElement>(null);
+  // you, in front of the counter: the rig canvas the town's loop draws into while you are inside
+  useEffect(() => {
+    const el = meBox.current;
+    if (!el) return;
+    me.style.width = '100%';
+    me.style.height = '100%';
+    me.style.display = 'block';
+    el.appendChild(me);
+    return () => void (me.parentElement === el && el.removeChild(me));
+  }, [me]);
   const [size, setSize] = useState<{ W: number; H: number }>({ W: 390, H: 844 });
   const [from, setFrom] = useState<{ x: number; y: number; w: number } | null>(null);
   const [up, setUp] = useState(false);
@@ -475,7 +513,7 @@ function ShopInside({ lay, shop, greet, held, setHeld, say, onExit }: { lay: Int
     setUp(false);
     window.setTimeout(() => setHeld(null), 260);
   };
-  const bigW = Math.min(size.W * 0.62, 300);
+  const showW = Math.round(Math.min(size.W * 0.92, size.H * 0.56, 460));
   return (
     <div ref={box} className="absolute inset-0 z-[40] overflow-hidden" style={{ background: '#e9d6c0' }} data-testid="utown-shop">
       <img src={`${BASE}/${lay.src}`} alt="" aria-hidden className="absolute inset-0 h-full w-full object-cover" style={{ filter: 'blur(18px) brightness(1.04)', transform: 'scale(1.1)' }} />
@@ -492,7 +530,8 @@ function ShopInside({ lay, shop, greet, held, setHeld, say, onExit }: { lay: Int
           style={{ left, width: rw, height: rh, maxWidth: 'none', clipPath: `inset(${lay.counter[1] * 100}% ${(1 - lay.counter[2]) * 100}% ${(1 - lay.counter[3]) * 100}% ${lay.counter[0] * 100}%)` }}
         />
       ) : null}
-      {greet ? (
+      <div ref={meBox} aria-hidden className="pointer-events-none absolute z-[42]" style={{ opacity: held ? 0 : 1, transition: 'opacity .25s', left: Math.max(8, size.W * 0.5 - Math.min(size.H * 0.5, 300) * 0.5 * (SLOT_W / SLOT_H) - size.W * 0.18), bottom: -Math.min(size.H * 0.5, 300) * 0.06, height: Math.min(size.H * 0.5, 300), width: Math.min(size.H * 0.5, 300) * (SLOT_W / SLOT_H) }} data-testid="utown-me" />
+      {greet && !held ? (
         <div className="absolute z-[41]" style={{ left: Math.min(size.W - 120, Math.max(120, kx - 40)), top: ky - lay.keeper.h * rh - 8, transform: 'translate(-50%, -100%)', fontFamily: BRUSH_FACE, color: '#3b2140', background: 'rgba(255,248,236,.95)', borderRadius: 16, padding: '8px 14px', boxShadow: '0 3px 10px rgba(80,40,70,.2)', width: 'max-content', maxWidth: 230, fontSize: 'calc(14px * var(--bu, 1))' }}>
           いらっしゃいませ！ゆっくり見ていってね
         </div>
@@ -524,17 +563,22 @@ function ShopInside({ lay, shop, greet, held, setHeld, say, onExit }: { lay: Int
       {/* the work in your hands: it floats up from its shelf, turns a little, shows big */}
       {held && from ? (
         <div className="absolute inset-0 z-[45]" role="dialog" onClick={put} style={{ background: up ? 'rgba(40,24,48,.35)' : 'rgba(40,24,48,0)', transition: 'background .35s' }}>
+          {/* the showcase: the work in 3D (drag to turn, pinch to come closer); a tap outside puts it back */}
           <div
             className="absolute"
+            onClick={(e) => e.stopPropagation()}
             style={{
               left: up ? size.W / 2 : from.x,
-              top: up ? size.H * 0.38 : from.y,
-              transform: `translate(-50%, -50%) scale(${up ? bigW / from.w : 1}) rotate(${up ? -4 : 0}deg)`,
-              transition: 'left .45s cubic-bezier(.2,.9,.3,1.15), top .45s cubic-bezier(.2,.9,.3,1.15), transform .45s cubic-bezier(.2,.9,.3,1.15)',
-              animation: up ? 'utFloat 2.6s ease-in-out .45s infinite alternate' : undefined,
+              top: up ? size.H * 0.4 : from.y,
+              transform: `translate(-50%, -50%) scale(${up ? 1 : from.w / showW})`,
+              transition: 'left .4s cubic-bezier(.2,.9,.3,1.1), top .4s cubic-bezier(.2,.9,.3,1.1), transform .4s cubic-bezier(.2,.9,.3,1.1)',
             }}
           >
-            <GoodsMock kind={held.kind} art={held.art} width={from.w} sway={up} />
+            <div className="absolute inset-[6%] rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(255,246,230,.9), rgba(255,246,230,0))' }} />
+            <Showcase key={held.id} kind={held.kind} art={held.art} size={showW} />
+            <div className="pointer-events-none absolute inset-x-0 -bottom-1 text-center" style={{ fontFamily: BRUSH_FACE, color: '#fff4e2', fontSize: 'calc(12px * var(--bu, 1))', opacity: 0.9 }}>
+              ドラッグでまわす ・ ピンチで近づく
+            </div>
           </div>
           <div
             className="absolute inset-x-4 text-center"
