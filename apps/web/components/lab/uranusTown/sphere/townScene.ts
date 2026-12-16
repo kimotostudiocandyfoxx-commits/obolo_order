@@ -94,6 +94,37 @@ function planterGeo() {
     part(new THREE.SphereGeometry(0.18, 8, 6), '#f4cf5c', -0.2, 0.98, -0.12),
   ]);
 }
+/** a small tiling texture of loose vertical brush strokes (light and dark dabs), multiplied over the houses' flat colours; its top-left corner is plain */
+function paintTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#f2efe9';
+  g.fillRect(0, 0, 256, 256);
+  let k = 7;
+  const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+  for (let i = 0; i < 1400; i++) {
+    const x = rnd() * 256;
+    const y = rnd() * 256;
+    const len = 14 + rnd() * 40;
+    const w = 3 + rnd() * 8;
+    const v = rnd() < 0.5 ? 255 : 214 + rnd() * 30;
+    g.strokeStyle = `rgba(${v},${v - 3},${v - 8},${0.18 + rnd() * 0.22})`;
+    g.lineWidth = w;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(x + (rnd() - 0.5) * 6, y + len);
+    g.stroke();
+  }
+  g.fillStyle = '#f5f2ec';
+  g.fillRect(0, 0, 24, 24);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
 /** the stepped round terrace under My Shop (3 low stone steps and a rim of flower-bed stones) */
 function terraceGeo() {
   const parts: THREE.BufferGeometry[] = [];
@@ -247,8 +278,18 @@ export class TownScene {
     this.fountains = prop(fountainGeo(), 6, 0.02, 3);
     this.planters = prop(planterGeo(), 30, 0.03, 6);
     this.flags = prop(flagGeo(), 2, 0.02, 0);
-    // the balloon-house family (procedural; vertex colours; the ink hull only on the nearest few)
-    this.houses = buildHouses().map((g, i) => prop(g, i === 0 ? 2 : 22, i === 0 ? 0.004 : 0.005, i === 0 ? 1 : 5, true));
+    // the balloon-house family (procedural; vertex colours under a painted brush-stroke texture; ink hull on the nearest few)
+    const brush = paintTexture();
+    this.disposables.push(brush);
+    this.houses = buildHouses().map((g, i) => {
+      const mat = toonMaterial(brush, { vertexColors: true, double: true });
+      const im = inkMaterial(i === 0 ? 0.004 : 0.005);
+      this.disposables.push(mat, im, g);
+      const ins = new Instancer(g, mat, i === 0 ? 2 : 22, im, i === 0 ? 1 : 5);
+      this.scene.add(ins.main);
+      if (ins.ink) this.scene.add(ins.ink);
+      return ins;
+    });
     this.terrace = prop(terraceGeo(), 2, 0.012, 1);
     this.urns = prop(urnGeo(), 6, 0.02, 3);
     this.disposables.push(lamp.geo, balloon.geo);

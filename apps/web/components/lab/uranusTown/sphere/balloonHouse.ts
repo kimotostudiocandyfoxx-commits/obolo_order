@@ -27,6 +27,14 @@ export type HouseSpec = {
   flag: string;
   /** a bigger, richer house: a second awning, bunting ring, more flower boxes */
   hero?: boolean;
+  /** gold rope net: meridians (count) and rings at these heights */
+  net?: { meridians: number; rings: number[] };
+  /** cream polka dots on the body */
+  dots?: boolean;
+  /** hanging ribbons from the top (colours) */
+  ribbons?: string[];
+  /** a hanging round sign at the front-left */
+  sign?: boolean;
 };
 
 const col = (hex: string) => new THREE.Color(hex);
@@ -52,10 +60,11 @@ function radiusAt(pts: [number, number][], t: number): number {
   return 0.5 * (2 * r0 + (-pm + r1) * u + (2 * pm - 5 * r0 + 4 * r1 - pn) * u2 + (-pm + 3 * r0 - 3 * r1 + pn) * u3);
 }
 
-type Mesh = { pos: number[]; col: number[] };
-const newMesh = (): Mesh => ({ pos: [], col: [] });
+type Mesh = { pos: number[]; col: number[]; uv: number[]; bodyUv: ((p: number[]) => number[]) | null };
+const newMesh = (): Mesh => ({ pos: [], col: [], uv: [], bodyUv: null });
 function tri(m: Mesh, a: number[], b: number[], c: number[], colour: THREE.Color) {
   m.pos.push(...a, ...b, ...c);
+  for (const p of [a, b, c]) m.uv.push(...(m.bodyUv ? m.bodyUv(p) : [0.03, 0.97]));
   for (let i = 0; i < 3; i++) m.col.push(colour.r, colour.g, colour.b);
 }
 function quad(m: Mesh, a: number[], b: number[], c: number[], d: number[], colour: THREE.Color) {
@@ -110,6 +119,7 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
   const ts: number[] = [];
   for (let i = 0; i <= rows; i++) ts.push(Math.sin((i / rows) * Math.PI * 0.5 + 0) * 0.0 + i / rows);
   const sub = 2; // sub-faces per panel round the body (rounder look)
+  m.bodyUv = (p) => [(Math.atan2(p[0], p[2]) / (Math.PI * 2)) * 3 + 0.5, p[1] * 3.2];
   for (let i = 0; i < rows; i++) {
     const t0 = ts[i];
     const t1 = ts[i + 1];
@@ -131,6 +141,7 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
       quad(m, q(r0, a0, t0), q(r0, a1, t0), q(r1, a1, t1), q(r1, a0, t1), c);
     }
   }
+  m.bodyUv = null;
   // the top: a gold collar and a finial
   const topR = radiusAt(P, 0.965);
   ring(m, 0, 0.955, 0, topR * 1.15, topR * 1.05, 0.03, 0, Math.PI * 2, 14, trimC);
@@ -159,11 +170,22 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
     const mk = (s: number) => [archPts[i][0] * s, archPts[i][1]];
     void mk;
     quad(m, front(a[0], a[1], 0.012), front(b[0], b[1], 0.012), front(b[0] * 0.78, b[1] * 0.9 + 0.01, 0.014), front(a[0] * 0.78, a[1] * 0.9 + 0.01, 0.014), wood);
-    tri(m, front(a[0] * 0.78, a[1] * 0.9 + 0.01, 0.014), front(b[0] * 0.78, b[1] * 0.9 + 0.01, 0.014), front(0, door.h * 0.55, 0.014), col(door.light));
+    tri(m, front(a[0] * 0.78, a[1] * 0.9 + 0.01, 0.014), front(b[0] * 0.78, b[1] * 0.9 + 0.01, 0.014), front(0, door.h * 0.55, 0.014), jit(wood, i, 0.06));
   }
   quad(m, front(-hw, 0.0, 0.012), front(-hw * 0.78, 0.0, 0.014), front(-hw * 0.78, door.h - hw, 0.014), front(-hw, door.h - hw, 0.012), wood);
   quad(m, front(hw * 0.78, 0.0, 0.014), front(hw, 0.0, 0.012), front(hw, door.h - hw, 0.012), front(hw * 0.78, door.h - hw, 0.014), wood);
-  quad(m, front(-hw * 0.78, 0.0, 0.014), front(hw * 0.78, 0.0, 0.014), front(hw * 0.78, door.h - hw, 0.014), front(-hw * 0.78, door.h - hw, 0.014), col(door.light));
+  quad(m, front(-hw * 0.78, 0.0, 0.014), front(hw * 0.78, 0.0, 0.014), front(hw * 0.78, door.h - hw, 0.014), front(-hw * 0.78, door.h - hw, 0.014), jit(wood, 3, 0.06));
+  // a round lit window in the door (warm gold), with a cream ring
+  {
+    const wy = door.h - hw * 0.75;
+    for (let i = 0; i < 12; i++) {
+      const a0 = (i / 12) * Math.PI * 2;
+      const a1 = ((i + 1) / 12) * Math.PI * 2;
+      const p = (a: number, rad: number) => front(Math.cos(a) * rad, wy + Math.sin(a) * rad, 0.02);
+      tri(m, front(0, wy, 0.022), p(a0, hw * 0.42), p(a1, hw * 0.42), col(door.light));
+      quad(m, p(a0, hw * 0.42), p(a1, hw * 0.42), p(a1, hw * 0.55), p(a0, hw * 0.55), col('#f4ead2'));
+    }
+  }
   // a mullion and a round handle
   rod(m, front(0, 0.01, 0.016), front(0, door.h * 0.9, 0.016), 0.004, wood);
   // the step
@@ -217,10 +239,9 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
   // --- the basket-like balcony ring: woven basket, railing, potted flowers
   if (spec.balcony) {
     const by = spec.balcony.y;
-    const br = radiusAt(P, by) + (spec.balcony.wide ? 0.085 : 0.06);
-    const basket = col('#b58a58');
-    ring(m, 0, by - 0.035, 0, br * 0.96, br, 0.045, 0, Math.PI * 2, 24, basket);
-    ring(m, 0, by - 0.035, 0, br, br * 0.96, 0.0, 0, Math.PI * 2, 24, basket);
+    const br = radiusAt(P, by) + (spec.balcony.wide ? 0.07 : 0.05);
+    const basket = col('#c9a06a');
+    ring(m, 0, by - 0.03, 0, br * 0.97, br, 0.032, 0, Math.PI * 2, 24, basket);
     // floor of the balcony: a thin disc ring between the body and the rim
     for (let i = 0; i < 24; i++) {
       const a0 = (i / 24) * Math.PI * 2;
@@ -231,10 +252,10 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
     const post = spec.hero ? 24 : 16;
     for (let i = 0; i < post; i++) {
       const a = (i / post) * Math.PI * 2;
-      rod(m, [Math.sin(a) * br, by + 0.01, Math.cos(a) * br], [Math.sin(a) * br, by + 0.075, Math.cos(a) * br], 0.0045, col('#7b5a48'));
+      rod(m, [Math.sin(a) * br, by + 0.01, Math.cos(a) * br], [Math.sin(a) * br, by + 0.06, Math.cos(a) * br], 0.003, col('#a07850'));
     }
-    ring(m, 0, by + 0.07, 0, br * 1.0, br * 1.0, 0.008, 0, Math.PI * 2, 24, col('#6f4f3e'));
-    const pots = spec.hero ? 9 : 5;
+    ring(m, 0, by + 0.06, 0, br * 1.0, br * 1.0, 0.006, 0, Math.PI * 2, 24, col('#a07850'));
+    const pots = spec.hero ? 16 : 7;
     for (let i = 0; i < pots; i++) {
       const a = (i / pots) * Math.PI * 2 + 0.3;
       sphere(m, Math.sin(a) * (br - 0.012), by + 0.06, Math.cos(a) * (br - 0.012), 0.022, col(i % 3 === 0 ? '#f08aa0' : i % 3 === 1 ? '#b79de0' : '#f4cf5c'), 1, 0.9, 1, 4);
@@ -261,6 +282,85 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
       tri(m, [Math.sin(a0) * br, by, Math.cos(a0) * br], [Math.sin(a1) * br, by, Math.cos(a1) * br], [Math.sin((a0 + a1) / 2) * (br + 0.01), by - 0.035, Math.cos((a0 + a1) / 2) * (br + 0.01)], cs[i % 4]);
     }
   }
+  // --- the rope net (gold meridians and rings), the ribbons hanging from the top, the polka dots, barrels of flowers at the door, a sign
+  if (spec.net) {
+    const gold = col('#d9b46a');
+    for (let k = 0; k < spec.net.meridians; k++) {
+      const a = (k / spec.net.meridians) * Math.PI * 2 + 0.2;
+      for (let i = 1; i < rows - 1; i++) {
+        const t0 = ts[i];
+        const t1 = ts[i + 1];
+        const r0 = radiusAt(P, t0) + 0.006;
+        const r1 = radiusAt(P, t1) + 0.006;
+        const w = 0.0035;
+        const sx = Math.cos(a) * w;
+        const sz = -Math.sin(a) * w;
+        quad(m, [Math.sin(a) * r0 - sx, t0, Math.cos(a) * r0 - sz], [Math.sin(a) * r0 + sx, t0, Math.cos(a) * r0 + sz], [Math.sin(a) * r1 + sx, t1, Math.cos(a) * r1 + sz], [Math.sin(a) * r1 - sx, t1, Math.cos(a) * r1 - sz], gold);
+      }
+    }
+    for (const at of spec.net.rings) {
+      const r = radiusAt(P, at) + 0.006;
+      ring(m, 0, at - 0.004, 0, r, r, 0.008, 0, Math.PI * 2, 28, gold);
+    }
+  }
+  if (spec.dots) {
+    const dotC = col('#fff6e2');
+    for (let k = 0; k < 46; k++) {
+      const t = 0.3 + ((k * 0.6180339) % 1) * 0.55;
+      const a = k * 2.399963;
+      const r = radiusAt(P, t) + 0.004;
+      const x = Math.sin(a) * r;
+      const z = Math.cos(a) * r;
+      const nx = Math.sin(a);
+      const nz = Math.cos(a);
+      const tx = nz;
+      const tz = -nx;
+      const dr = 0.026 + ((k * 7) % 3) * 0.006;
+      for (let i = 0; i < 8; i++) {
+        const a0 = (i / 8) * Math.PI * 2;
+        const a1 = ((i + 1) / 8) * Math.PI * 2;
+        tri(m, [x, t, z], [x + tx * Math.cos(a0) * dr, t + Math.sin(a0) * dr, z + tz * Math.cos(a0) * dr], [x + tx * Math.cos(a1) * dr, t + Math.sin(a1) * dr, z + tz * Math.cos(a1) * dr], dotC);
+      }
+    }
+  }
+  if (spec.ribbons) {
+    spec.ribbons.forEach((hex, k) => {
+      const a = (k / spec.ribbons!.length) * Math.PI * 2 + 0.5;
+      const c = col(hex);
+      let prev: number[][] | null = null;
+      const L = 8;
+      for (let i = 0; i <= L; i++) {
+        const t = 0.93 - (i / L) * 0.55;
+        const r = radiusAt(P, t) + 0.02 + Math.sin(i * 0.9 + k) * 0.012;
+        const aa = a + Math.sin(i * 0.7 + k * 2) * 0.05;
+        const w = 0.012 + (i / L) * 0.016;
+        const x = Math.sin(aa) * r;
+        const z = Math.cos(aa) * r;
+        const cur = [[x - Math.cos(aa) * w, t, z + Math.sin(aa) * w], [x + Math.cos(aa) * w, t, z - Math.sin(aa) * w]];
+        if (prev) quad(m, prev[0], prev[1], cur[1], cur[0], jit(c, i * 3 + k, 0.05));
+        prev = cur;
+      }
+    });
+  }
+  // flower barrels either side of the door (the concept art's pots)
+  for (const sx of [-1, 1]) {
+    const bx = sx * (spec.door.w * 0.5 + 0.055);
+    const bz = Math.sqrt(Math.max(0, rDoor * rDoor - bx * bx)) + 0.045;
+    ring(m, bx, 0, bz, 0.03, 0.032, 0.05, 0, Math.PI * 2, 8, col('#b98055'));
+    for (let f = 0; f < 5; f++) sphere(m, bx + Math.sin(f * 1.9) * 0.02, 0.06 + (f % 2) * 0.012, bz + Math.cos(f * 1.9) * 0.02, 0.016, col(['#f08aa0', '#b79de0', '#f4cf5c', '#fbf0dc', '#8fc477'][f]), 1, 0.9, 1, 4);
+  }
+  if (spec.sign) {
+    const sx = -(spec.door.w * 0.5 + 0.12);
+    const sz = Math.sqrt(Math.max(0, rDoor * rDoor - sx * sx)) + 0.02;
+    rod(m, [sx, 0.3, sz], [sx - 0.0, 0.3, sz + 0.1], 0.004, col('#3b2a22'));
+    for (let i = 0; i < 12; i++) {
+      const a0 = (i / 12) * Math.PI * 2;
+      const a1 = ((i + 1) / 12) * Math.PI * 2;
+      const c = (a: number): number[] => [sx + Math.cos(a) * 0.04, 0.27 + Math.sin(a) * 0.04, sz + 0.1];
+      tri(m, [sx, 0.27, sz + 0.1], c(a0), c(a1), col('#c8975a'));
+      tri(m, [sx, 0.27, sz + 0.1], c(a1), c(a0), col('#c8975a'));
+    }
+  }
   // --- the pennant on the finial
   rod(m, [0, 1.0, 0], [0, 1.08, 0], 0.004, col('#6b4a3a'));
   const fc = col(spec.flag);
@@ -282,11 +382,18 @@ export function buildHouse(spec: HouseSpec): THREE.BufferGeometry {
         m.pos[i + 3 + k] = m.pos[i + 6 + k];
         m.pos[i + 6 + k] = t;
       }
+      const o = (i / 9) * 6;
+      for (let k = 0; k < 2; k++) {
+        const t = m.uv[o + 2 + k];
+        m.uv[o + 2 + k] = m.uv[o + 4 + k];
+        m.uv[o + 4 + k] = t;
+      }
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(m.pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(m.col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(m.uv, 2));
   g.computeVertexNormals();
   // the body's face normals are flat: smooth them across the painted facets only for the ink hull
   addSmoothNormals(g);
@@ -298,59 +405,69 @@ export const HOUSES: HouseSpec[] = [
   {
     name: 'hero',
     profile: [[0, 0.3], [0.06, 0.36], [0.2, 0.42], [0.38, 0.41], [0.55, 0.34], [0.68, 0.22], [0.78, 0.15], [0.86, 0.15], [0.94, 0.11], [1, 0]],
-    skin: ['#f4a9b6', '#fbf0dc', '#a6dcc6', '#c8b7ea'],
-    panels: 16,
+    skin: ['#f4aab5', '#fcefd6', '#a9c9e2', '#fcefd6', '#c9b5e8', '#fcefd6'],
+    panels: 18,
     pattern: 'stripe',
-    trim: { colour: '#e2b858', at: [0.3, 0.72] },
+    trim: { colour: '#dcb35e', at: [0.3, 0.72] },
     awning: ['#f4a9b6', '#fff6e8'],
-    door: { w: 0.17, h: 0.28, wood: '#8a5a3a', light: '#ffd990' },
+    door: { w: 0.19, h: 0.29, wood: '#a8703f', light: '#ffd990' },
     windows: 2,
     balcony: { y: 0.46, wide: true },
     ties: 4,
-    flag: '#e9573f',
+    flag: '#f08aa0',
     hero: true,
+    net: { meridians: 9, rings: [0.5, 0.82] },
+    ribbons: ['#f6c0c8', '#fcefd6', '#b4d0e6', '#f6c0c8', '#fcefd6'],
+    sign: true,
   },
   {
     name: 'plump',
     profile: [[0, 0.26], [0.06, 0.36], [0.2, 0.43], [0.4, 0.44], [0.6, 0.4], [0.78, 0.29], [0.91, 0.15], [0.98, 0.06], [1, 0]],
-    skin: ['#f7c9a3', '#fff3e0', '#f0a98a'],
-    panels: 12,
+    skin: ['#f6b7c0', '#fcefd6', '#b4cfe6', '#fcefd6'],
+    panels: 10,
     pattern: 'diag',
-    trim: { colour: '#e2b858', at: [0.28] },
-    awning: ['#f08a7e', '#fff6e8'],
-    door: { w: 0.15, h: 0.26, wood: '#8a5a3a', light: '#ffd990' },
+    trim: { colour: '#dcb35e', at: [0.28] },
+    awning: ['#f08a8e', '#fff6e8'],
+    door: { w: 0.15, h: 0.26, wood: '#a8703f', light: '#ffd990' },
     windows: 1,
-    balcony: { y: 0.45, wide: false },
-    ties: 2,
-    flag: '#f0a030',
+    balcony: { y: 0.5, wide: false },
+    ties: 3,
+    flag: '#f4a0a8',
+    net: { meridians: 6, rings: [0.56] },
+    ribbons: ['#f6c0c8', '#b4d0e6'],
   },
   {
     name: 'squat',
     profile: [[0, 0.32], [0.08, 0.41], [0.24, 0.44], [0.4, 0.4], [0.52, 0.3], [0.62, 0.2], [0.72, 0.18], [0.84, 0.19], [0.95, 0.1], [1, 0]],
-    skin: ['#a8dcc4', '#fbf4e2', '#7fc4b4'],
+    skin: ['#a8dcc4', '#bfe6d2', '#a1d6c0'],
     panels: 14,
     pattern: 'wave',
-    trim: { colour: '#f1d78c', at: [0.26, 0.6] },
-    awning: ['#7fc4b4', '#fff6e8'],
-    door: { w: 0.16, h: 0.25, wood: '#7a5238', light: '#ffe2a0' },
+    trim: { colour: '#f6b7c0', at: [0.26, 0.4] },
+    awning: ['#f08a8e', '#fff6e8'],
+    door: { w: 0.16, h: 0.25, wood: '#a8703f', light: '#ffe2a0' },
     windows: 2,
-    balcony: { y: 0.42, wide: false },
+    balcony: { y: 0.6, wide: false },
     ties: 3,
-    flag: '#4aa3a8',
+    flag: '#7fc4b4',
+    dots: true,
+    net: { meridians: 7, rings: [] },
+    ribbons: ['#f6c0c8', '#fcefd6', '#b4d0e6'],
   },
   {
     name: 'slim',
     profile: [[0, 0.22], [0.06, 0.29], [0.2, 0.35], [0.4, 0.34], [0.6, 0.27], [0.78, 0.17], [0.92, 0.08], [1, 0]],
-    skin: ['#c4b4e8', '#fff2c8', '#a998dc'],
+    skin: ['#c9b5e8', '#fff2c8', '#b29ee0', '#fff2c8'],
     panels: 12,
     pattern: 'stripe',
-    trim: { colour: '#e2b858', at: [0.32, 0.78] },
+    trim: { colour: '#dcb35e', at: [0.32, 0.78] },
     awning: ['#b4a2e2', '#fff6e8'],
-    door: { w: 0.13, h: 0.3, wood: '#6f4a34', light: '#ffd990' },
+    door: { w: 0.13, h: 0.3, wood: '#a8703f', light: '#ffd990' },
     windows: 1,
-    balcony: { y: 0.55, wide: false },
+    balcony: { y: 0.58, wide: false },
     ties: 3,
-    flag: '#c0453a',
+    flag: '#c9b5e8',
+    net: { meridians: 6, rings: [0.64] },
+    ribbons: ['#fcefd6', '#c9b5e8'],
   },
 ];
 
