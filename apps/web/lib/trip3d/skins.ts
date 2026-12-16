@@ -42,8 +42,10 @@ export type TripSkin = {
     bands?: string[];
     /** giant 3D models (instanced GLB, unit height; a decor spec's `model` indexes this list) */
     models?: string[];
+    /** per model: the art.cards indices of its baked impostor cards (a far tree is drawn as one of these, a bottom-anchored card of unit height) */
+    impostors?: number[][];
     /** decor cards (billboards): `anchor` bottom = stands on its base point, center = floats */
-    cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number }[];
+    cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number; /** shrink away within this distance of the camera (big painted clusters up close are only a blob) */ nearFade?: number }[];
     /** the other members' minis seen from behind / the side / the front: path prefixes; the file is <prefix><N>.webp */
     minis?: { back: string; side: string; front: string };
     wings?: { atlas: string; left: [number, number, number, number]; right: [number, number, number, number] };
@@ -67,7 +69,7 @@ export const JUPITER: TripSkin = {
   title: '森の蝶の旅',
   goal: '気になる子を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
-  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 55, captureRange: 150 },
+  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 330], duration: 150, finale: 55, captureRange: 150 },
   lens: { fisheye: 0.15, curve: 0.55 },
   fog: '#b7c59a',
   sky: '#f3dba8',
@@ -90,9 +92,15 @@ export const JUPITER: TripSkin = {
       { src: '/lab/trip-jupiter/shroom-a.webp', aspect: 1, h: 9, anchor: 'bottom' },
       { src: '/lab/trip-jupiter/shroom-b.webp', aspect: 1, h: 9, anchor: 'bottom' },
       // leaf clusters hung round the tree crowns (ui-art queue design/style-ac-tripjup4-queue.json)
-      { src: '/lab/trip-jupiter/leaves-a.webp', aspect: 800 / 594, h: 20, anchor: 'center' },
-      { src: '/lab/trip-jupiter/leaves-b.webp', aspect: 800 / 600, h: 20, anchor: 'center' },
+      { src: '/lab/trip-jupiter/leaves-a.webp', aspect: 800 / 594, h: 20, anchor: 'center', nearFade: 34 },
+      { src: '/lab/trip-jupiter/leaves-b.webp', aspect: 800 / 600, h: 20, anchor: 'center', nearFade: 34 },
+      // baked impostor cards of the two tree models (public/models3d/jupiter/manifest.json): far trees are these, near ones the 3D model
+      { src: '/models3d/jupiter/tree-card-a.webp', aspect: 0.951, h: 1, anchor: 'bottom' },
+      { src: '/models3d/jupiter/tree-card-b.webp', aspect: 0.951, h: 1, anchor: 'bottom' },
+      { src: '/models3d/jupiter/tree-forest-card-a.webp', aspect: 0.834, h: 1, anchor: 'bottom' },
+      { src: '/models3d/jupiter/tree-forest-card-b.webp', aspect: 0.834, h: 1, anchor: 'bottom' },
     ],
+    impostors: [[13, 14], [15, 16]],
     // the 3D modelling lab's shipped trees (public/models3d/jupiter/manifest.json): the round broad tree and the narrower forest tree
     models: ['/models3d/jupiter/tree.glb', '/models3d/jupiter/tree-forest.glb'],
     minis: { back: '/lab/trip-jupiter/back-p', side: '/lab/trip-jupiter/side-p', front: '/ac/sample/jupiter/p' },
@@ -147,6 +155,18 @@ export const JUPITER: TripSkin = {
     creatures: { p: 0.1, max: 2, y: [8, 75], count: 8, stories: 0.15 },
     leaves: { cards: [11, 12], per: 7 },
     landmark: { every: 30, ring: 4, homeH: 130, friendH: 95, home: [0, 0, 1] },
+    // fly straight up above the canopy (My Tree's crown is the highest point) through the cloud layer: a sky world with four big genre islands
+    sky: {
+      cloud: [150, 186],
+      islandCard: 2,
+      islands: [
+        { name: 'おすすめ', az: 0.35, dist: 60, y: 255, scale: 12 },
+        { name: 'トレンド', az: 1.95, dist: 74, y: 280, scale: 10 },
+        { name: '友達', az: 3.5, dist: 62, y: 250, scale: 11 },
+        { name: '新着', az: 5.0, dist: 78, y: 272, scale: 10 },
+      ],
+      secret: true,
+    },
   },
 };
 

@@ -50,7 +50,14 @@ export type SphereCfg = {
   leaves?: { cards: number[]; per: number };
   /** how far from home the player starts (arc), looking at it */
   startDist: number;
+  /**
+   * The SKY LAYER (design 2026-12-16): above My Tree's crown a cloud layer (altitude `cloud`), and above it a sky world with genre islands
+   * (`islands`: azimuth round My Tree, arc distance from it, altitude, scale of the island card). `secret`: the antipode of the planet (~half a lap away)
+   * holds a hidden grove with other people (the "other people's area").
+   */
+  sky?: { cloud: [number, number]; islandCard: number; islands: { name: string; az: number; dist: number; y: number; scale: number }[]; secret?: boolean };
 };
+export type SkyIsland = { i: number; name: string; dir: V3; y: number; scale: number };
 
 export type SphereDecor = {
   card: number;
@@ -64,6 +71,8 @@ export type SphereDecor = {
   phase: number;
   flip: boolean;
   landmark?: boolean;
+  /** a sky island (drawn only when you are up in the sky layer's reach; never collides) */
+  sky?: boolean;
   /** the home object */
   home?: boolean;
   /** trunk radius (0 = none) and the altitude under which it blocks */
@@ -221,7 +230,7 @@ export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyC
         const az = lr() * Math.PI * 2;
         const rad = t.crown.r * (0.3 + lr() * 0.7);
         const y = t.crown.y0 + (t.crown.y1 - t.crown.y0) * (0.1 + lr() * 0.8);
-        decor.push({ card: cfg.leaves.cards[k % cfg.leaves.cards.length], tint: lr(), dir: offsetDir(t.dir, az, rad, R), y, scale: (t.scale / 62) * (0.7 + lr() * 0.6), phase: lr() * 6.28, flip: lr() < 0.5, landmark: t.landmark });
+        decor.push({ card: cfg.leaves.cards[k % cfg.leaves.cards.length], tint: lr(), dir: offsetDir(t.dir, az, rad, R), y, scale: (t.scale / 80) * (0.6 + lr() * 0.5), phase: lr() * 6.28, flip: lr() < 0.5, landmark: t.landmark });
       }
     }
   }
@@ -261,7 +270,33 @@ export class SphereWorld {
   taken = new Set<number>();
   visited = new Set<number>();
   private lms: SphereLandmark[] | null = null;
-  constructor(public cfg: SphereCfg, public selfMini = 2) {}
+  /** the sky islands (fixed places round My Tree, high above the cloud layer) and the secret grove at the antipode */
+  readonly islands: SkyIsland[] = [];
+  readonly secretDir: V3 | null;
+  constructor(public cfg: SphereCfg, public selfMini = 2) {
+    const sky = cfg.sky;
+    this.secretDir = sky?.secret ? [-cfg.landmark.home[0], -cfg.landmark.home[1], -cfg.landmark.home[2]] : null;
+    if (!sky) return;
+    sky.islands.forEach((is, i) => {
+      const dir = offsetDir(cfg.landmark.home, is.az, is.dist, cfg.R);
+      this.islands.push({ i, name: is.name, dir, y: is.y, scale: is.scale });
+      this.extraDecor.push({ card: sky.islandCard, tint: 0.5, dir, y: is.y, scale: is.scale, phase: i, flip: i % 2 === 1, landmark: true, sky: true });
+    });
+    if (this.secretDir) this.buildSecret(this.secretDir);
+  }
+
+  /** the secret grove: a ring of tall trees round a hidden tree, a flower glade, and a few friends living there (ids −100…) */
+  private buildSecret(c: V3) {
+    const cfg = this.cfg;
+    const wt = cfg.decor.find((d) => d.model != null && d.landmarkTree);
+    if (!wt || wt.model == null) return;
+    const modelsN = Math.max(...cfg.decor.map((d) => d.model ?? 0)) + 1;
+    const mk = (model: number, dir: V3, h: number): SphereDecor => ({ card: -1, model, tint: hash32(model, Math.round(h), 5) / 4294967295, dir, y: 0, scale: h, phase: h, flip: false, landmark: true, solid: wt.solid ? wt.solid * h : 0, top: wt.solidTop ? wt.solidTop * h : 0, crown: wt.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
+    this.extraDecor.push(mk(wt.model, c, 105));
+    for (let k = 0; k < 7; k++) this.extraDecor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, offsetDir(c, (k / 7) * Math.PI * 2 + 0.3, 48 + (k % 2) * 14, cfg.R), 52 + (k % 3) * 8));
+    for (let k = 0; k < 16; k++) this.extraDecor.push({ card: 3, tint: (k % 5) / 5, dir: offsetDir(c, k * 2.4, 14 + (k % 6) * 6, cfg.R), y: 0, scale: 2.8 + (k % 3), phase: k, flip: k % 2 === 0, landmark: true });
+    for (let k = 0; k < 10; k++) this.extraCreatures.push({ id: -100 - k, dir: offsetDir(c, (k / 10) * Math.PI * 2, 16 + (k % 3) * 9, cfg.R), y: 10 + (k % 4) * 9, kind: 'mini', who: 1 + (k % 8), view: 'side', heading: k, phase: k * 0.7, work: k % 12, radius: 1.2 });
+  }
 
   get R() {
     return this.cfg.R;

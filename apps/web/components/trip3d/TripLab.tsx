@@ -70,7 +70,12 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
   const view = useRef<TripView | null>(null);
   const touches = useRef(new Map<number, Touch>());
   const [land, setLand] = useState(false);
-  const [hud, setHud] = useState<{ count: number; prog: number; fps: number; fpsMin: number; stats: { dpr: number; calls: number; tris: number } | null; ended: boolean; canGrab: boolean; combo: number; comp: { dist: number; bearing: number } | null }>({ count: 0, prog: 0, fps: 0, fpsMin: 0, stats: null, ended: false, canGrab: false, combo: 0, comp: null });
+  // a big screen (iPad) gets a larger HUD: text and buttons ×1.45 so they read at arm's length
+  const [big, setBig] = useState(false);
+  const F = big ? 1.45 : 1;
+  const [skyHint, setSkyHint] = useState(false);
+  const skyHintSeen = useRef(false);
+  const [hud, setHud] = useState<{ count: number; prog: number; fps: number; fpsMin: number; stats: { dpr: number; calls: number; tris: number; detail?: number } | null; ended: boolean; canGrab: boolean; combo: number; comp: { dist: number; bearing: number } | null }>({ count: 0, prog: 0, fps: 0, fpsMin: 0, stats: null, ended: false, canGrab: false, combo: 0, comp: null });
   const [toast, setToast] = useState('');
   const fpsSamples = useRef<number[]>([]);
   const [stick, setStick] = useState<{ ox: number; oy: number; kx: number; ky: number } | null>(null);
@@ -79,7 +84,7 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
 
   useEffect(() => {
     preloadSe(['tap', 'reward', 'swipe', 'confirm', 'cancel', 'appear']);
-    const on = () => setLand(window.innerWidth > window.innerHeight * 1.15);
+    const on = () => (setLand(window.innerWidth > window.innerHeight * 1.15), setBig(Math.min(window.innerWidth, window.innerHeight) >= 700));
     on();
     window.addEventListener('resize', on);
     // the recorder and tests drive the same input the fingers do
@@ -114,6 +119,25 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
     }, 125);
     return () => window.clearInterval(id);
   }, [st, motion, phase, quality, qFixed]);
+  // the sky layer: a first-time up-arrow while you are above the forest and have not yet broken through the clouds (shown once, then remembered); an arrival note on a sky island
+  useEffect(() => {
+    if (!sphere) return;
+    try { skyHintSeen.current = localStorage.getItem('trip-sky-hint') === '1' || q.get('skyhint') === '0'; } catch { /* private window */ }
+    let lastAt: number | null = null;
+    const id = window.setInterval(() => {
+      const s2 = st as unknown as SE.SphereTripState;
+      if (s2.sky.broke && !skyHintSeen.current) { skyHintSeen.current = true; try { localStorage.setItem('trip-sky-hint', '1'); } catch { /* private window */ } }
+      setSkyHint(!skyHintSeen.current && !s2.sky.broke && s2.t > 6 && s2.y > 55 && !s2.ended);
+      if (s2.sky.at !== lastAt && s2.sky.at != null) {
+        lastAt = s2.sky.at;
+        const nm = skin.sphere?.sky?.islands[s2.sky.at]?.name ?? '';
+        setToast(`${nm}の島　もうすぐひらくよ`);
+        window.setTimeout(() => setToast(''), 2600);
+      }
+    }, 250);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st, sphere]);
   useEffect(() => {
     const id = window.setTimeout(() => setHint(false), 7000);
     return () => window.clearTimeout(id);
@@ -175,7 +199,10 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
     touches.current.delete(e.pointerId);
     if (t && t.side !== 'button' && isTap(performance.now() - t.t0, Math.hypot(t.x - t.x0, t.y - t.y0))) {
       const id = view.current?.pick(t.x, t.y);
-      if (id == null && view.current?.pickHome?.(t.x, t.y)) { setToast(sphere ? 'マイツリー：プロフィールがひらくよ（試作）' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
+      const isl = id == null && sphere ? (view.current as unknown as { pickIsland?: (x: number, y: number) => number | null } | null)?.pickIsland?.(t.x, t.y) ?? null : null;
+      if (isl != null) {
+        if (SE.flyToIsland(st as never, isl, motion)) playSe('tap');
+      } else if (id == null && view.current?.pickHome?.(t.x, t.y)) { setToast(sphere ? 'マイツリー：プロフィールがひらくよ（試作）' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
       if (id != null) {
         if (E.capture(st, id, motion)) playSe('tap');
       }
@@ -194,20 +221,26 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
       {/* top: the trip's title and a slim progress brush; Bluena's count */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}>
         <div>
-          <div className="text-lg text-[color:var(--ink)] drop-shadow-[0_1px_0_var(--paper)]" style={BF}>{skin.title}</div>
-          <div className="mt-1 h-1.5 w-36 overflow-hidden rounded-full bg-[color:color-mix(in_srgb,var(--ink)_13%,transparent)]">
+          <div className="text-[color:var(--ink)] drop-shadow-[0_1px_0_var(--paper)]" style={{ ...BF, fontSize: 18 * F }}>{skin.title}</div>
+          <div className="mt-1 overflow-hidden rounded-full bg-[color:color-mix(in_srgb,var(--ink)_13%,transparent)]" style={{ height: 6 * F, width: 144 * F }}>
             <div className="h-full rounded-full bg-[color:var(--accent)]" style={{ width: `${Math.round(hud.prog * 100)}%` }} />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-3 py-1 text-sm font-bold text-[color:var(--ink)]" data-testid="trip-count">
-          <img src="/ui/bluena/orb-closed.webp" alt="" className="h-5 w-5" />
+        <div className="flex items-center gap-1.5 rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] font-bold text-[color:var(--ink)]" style={{ fontSize: 14 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-count">
+          <img src="/ui/bluena/orb-closed.webp" alt="" style={{ width: 20 * F, height: 20 * F }} />
           ブルーナ {hud.count}
-          {hud.combo >= 2 ? <span className="ml-1 rounded-full bg-[#c0453a] px-1.5 text-xs text-white" data-testid="trip-combo">×{hud.combo}</span> : null}
+          {hud.combo >= 2 ? <span className="ml-1 rounded-full bg-[#c0453a] px-1.5 text-white" style={{ fontSize: 12 * F }} data-testid="trip-combo">×{hud.combo}</span> : null}
         </div>
       </div>
 
+      {skyHint && phase === 'fly' ? (
+        <svg className="pointer-events-none absolute left-1/2 animate-bounce" style={{ top: `calc(env(safe-area-inset-top) + ${70 * F}px)`, marginLeft: -22 * F, width: 44 * F, height: 56 * F, opacity: 0.85 }} viewBox="-22 -28 44 56" data-testid="trip-sky-hint">
+          <path d="M0 -24 L16 2 L6 2 L6 24 L-6 24 L-6 2 L-16 2 Z" fill="var(--paper)" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />
+        </svg>
+      ) : null}
+
       {hint && phase === 'fly' ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-28 text-center text-base text-[color:var(--ink)]" style={BF} data-testid="trip-hint">
+        <div className="pointer-events-none absolute inset-x-0 bottom-28 text-center text-[color:var(--ink)]" style={{ ...BF, fontSize: 16 * F }} data-testid="trip-hint">
           {land ? TXT.hintLand : TXT.hint}
         </div>
       ) : null}
@@ -229,27 +262,27 @@ export function TripLab({ skin = JUPITER }: { skin?: TripSkin }) {
         </>
       ) : null}
       {phase === 'fly' ? (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={toggleCalm} className="absolute right-3 top-14 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-3 py-1 text-xs text-[color:var(--ink)]" data-testid="trip-calm" aria-pressed={calm}>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={toggleCalm} className="absolute right-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${56 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-calm" aria-pressed={calm}>
           {calm ? 'ゆったり：入' : 'ゆったり'}
         </button>
       ) : null}
 
       {phase === 'fly' && hud.comp && hud.comp.dist > 34 ? (
-        <div className="pointer-events-none absolute left-3 flex flex-col items-center" style={{ top: 'calc(env(safe-area-inset-top) + 92px)', opacity: 0.85 }} data-testid="trip-compass">
-          <svg width="34" height="34" viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
+        <div className="pointer-events-none absolute left-3 flex flex-col items-center" style={{ top: `calc(env(safe-area-inset-top) + ${92 * (big ? 1.55 : 1)}px)`, opacity: 0.85 }} data-testid="trip-compass">
+          <svg width={34 * F} height={34 * F} viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
             <path d="M0 -13 L8 9 L0 4 L-8 9 Z" fill="var(--ink)" opacity="0.8" />
           </svg>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-2 text-[11px] text-[color:var(--ink)]" style={BF}>{sphere ? 'マイツリー' : TXT.compass} {Math.round(hud.comp.dist)}</span>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-2 text-[color:var(--ink)]" style={{ ...BF, fontSize: 11 * F }}>{sphere ? 'マイツリー' : TXT.compass} {Math.round(hud.comp.dist)}</span>
         </div>
       ) : null}
-      {toast ? <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-base text-[color:var(--ink)]" style={BF}>{toast}</div> : null}
+      {toast ? <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-[color:var(--ink)] drop-shadow-[0_1px_0_var(--paper)]" style={{ ...BF, fontSize: 18 * F }}>{toast}</div> : null}
       {phase === 'fly' ? (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => E.exit(st)} className="absolute left-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-3 py-1 text-xs text-[color:var(--ink)]" style={{ top: 'calc(env(safe-area-inset-top) + 56px)' }} data-testid="trip-exit">
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => E.exit(st)} className="absolute left-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${56 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-exit">
           おわる
         </button>
       ) : null}
 
-      {debug ? <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 font-mono text-xs text-white" data-testid="trip-fps">{hud.fps} fps (min {hud.fpsMin}) {quality}{hud.stats ? ` · res ${hud.stats.dpr.toFixed(2)} · ${hud.stats.calls} calls · ${Math.round(hud.stats.tris / 1000)}k tris` : ''}</div> : null}
+      {debug ? <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 font-mono text-white" style={{ fontSize: 12 * F }} data-testid="trip-fps">{hud.fps} fps (min {hud.fpsMin}) {quality}{hud.stats ? ` · res ${hud.stats.dpr.toFixed(2)} · ${hud.stats.calls} calls · ${Math.round(hud.stats.tris / 1000)}k tris · d${hud.stats.detail ?? 0}` : ''}</div> : null}
 
       {phase === 'done' ? <Done lm={TXT.landmarks} stat={E.summary(st)} count={E.summary(st).count} works={E.summary(st).works.map((w) => works[w])} onAgain={() => (setRun((r) => r + 1), setPhase('fly'), (lastCount.current = 0), setHint(true))} /> : null}
     </main>
