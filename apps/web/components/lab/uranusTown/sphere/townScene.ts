@@ -405,7 +405,7 @@ export class TownScene {
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     // the home-matching ground pictures (painted from the Uranus home art); the town still draws without them
     const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.anisotropy = aniso), t), () => null);
-    const [plazaTex, meadowTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp')]);
+    const [plazaTex, meadowTex, streetTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp'), optTex('/lab/uranus-town/ground-street.webp')]);
     const mk = (p: Part, cap: number, ink: number, inkCap: number, sway = 0) => {
       const mat = toonMaterial(p.map, { sway });
       const im = inkMaterial(ink);
@@ -509,6 +509,7 @@ export class TownScene {
     const mood = paintGroundMood(this.w, this.hi ? 112 : 80);
     this.disposables.push(floor, mood);
     if (plazaTex) this.disposables.push(plazaTex);
+    if (streetTex) this.disposables.push(streetTex);
     if (meadowTex) this.disposables.push(meadowTex);
     this.groundMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -521,6 +522,8 @@ export class TownScene {
         uPave: { value: floor },
         uPlaza: { value: plazaTex ?? floor },
         uMeadow: { value: meadowTex ?? floor },
+        uStreet: { value: streetTex ?? floor },
+        uHasStreet: { value: streetTex ? 1 : 0 },
         uHasPlaza: { value: plazaTex ? 1 : 0 },
         uHasMeadow: { value: meadowTex ? 1 : 0 },
         uHome: { value: new THREE.Vector3(...HOME_DIR) },
@@ -552,7 +555,7 @@ export class TownScene {
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uPave; uniform sampler2D uPlaza; uniform sampler2D uMeadow; uniform float uHasPlaza; uniform float uHasMeadow; uniform vec3 uHome; uniform samplerCube uMood; uniform vec3 uFog; uniform vec2 uFogNF; uniform float uR;
+        uniform sampler2D uPave; uniform sampler2D uStreet; uniform float uHasStreet; uniform sampler2D uPlaza; uniform sampler2D uMeadow; uniform float uHasPlaza; uniform float uHasMeadow; uniform vec3 uHome; uniform samplerCube uMood; uniform vec3 uFog; uniform vec2 uFogNF; uniform float uR;
         varying vec3 vDir; varying float vDepth; varying float vFlat;
         float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float sn2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -568,6 +571,11 @@ export class TownScene {
           vec3 p3 = q * uR;
           float tone = sn2(p3.xz / 6.0 + p3.y * 0.21) - 0.5;
           c *= 0.92 + tone * 0.12;
+          if (uHasStreet > 0.5) {
+            float ks = uR * 0.105;
+            vec3 sv = texture2D(uStreet, q.yz * ks, bias).rgb * w.x + texture2D(uStreet, q.xz * ks + 0.37, bias).rgb * w.y + texture2D(uStreet, q.xy * ks + 0.71, bias).rgb * w.z;
+            c = sv * (0.96 + tone * 0.1);
+          }
           // the plaza round My Shop is paved with the home painting's own stones, fading into the town paving
           float hd = acos(clamp(dot(q, normalize(uHome)), -1.0, 1.0)) * uR;
           if (uHasPlaza > 0.5) {
