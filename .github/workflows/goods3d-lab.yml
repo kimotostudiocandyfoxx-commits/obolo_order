@@ -1,0 +1,51 @@
+name: 3D goods lab
+
+# Free-form 3D goods (client 2026-12-16, グッズを3Dで作る魔法, ≤ ¥120): scripts/goods3d/run.mjs makes the models on Runware
+# (Hunyuan 3D) from design/style-ac/goods3d/lab/jobs.json and logs which 3D models Runware lists. The glb files and the
+# log are committed back to the branch; the lab post-processes them (decimate, compress) on the dev machine.
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/**']
+    paths: ['scripts/goods3d/**', 'design/style-ac/goods3d/lab/jobs.json']
+
+concurrency:
+  group: goods3d-lab-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Make the models
+        run: |
+          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          node scripts/goods3d/run.mjs
+      - name: Save to the branch
+        if: always()
+        run: |
+          git config user.name "goods3d-lab"
+          git config user.email "goods3d-lab@users.noreply.github.com"
+          [ -d design/style-ac/goods3d/lab/out ] && git add -f design/style-ac/goods3d/lab/out
+          git diff --cached --quiet && exit 0
+          git commit -m "3D goods lab: free-form models [skip ci]"
+          for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
