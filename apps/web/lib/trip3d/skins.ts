@@ -39,6 +39,8 @@ export type TripSkin = {
     backdrop?: string;
     /** two painted tree-line bands, wrapped as rings below you (parallax when you turn) */
     bands?: string[];
+    /** giant 3D models (instanced GLB, unit height; a decor spec's `model` indexes this list) */
+    models?: string[];
     /** decor cards (billboards): `anchor` bottom = stands on its base point, center = floats */
     cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number }[];
     /** the other members' minis seen from behind / the side / the front: path prefixes; the file is <prefix><N>.webp */
@@ -56,9 +58,9 @@ export const JUPITER: TripSkin = {
   title: '森の蝶の旅',
   goal: '気になる子を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
-  motion: { speed: 7, accel: 2.4, steer: 3.2, turn: 1.05, yRange: [1.5, 15], duration: 150, finale: 30, captureRange: 80 },
-  lens: DEFAULT_LENS,
-  fog: '#a3b088',
+  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 30, captureRange: 150 },
+  lens: { fisheye: 0.15, curve: 0.55 },
+  fog: '#b7c59a',
   sky: '#f3dba8',
   ground: '#3d5226',
   finaleSky: '#f0b977',
@@ -74,25 +76,29 @@ export const JUPITER: TripSkin = {
       { src: '/ac/sky/jupiter/c1.webp', aspect: 1.6, h: 4.5, anchor: 'center', opacity: 0.6 },
       { src: '/ac/sky/jupiter/c2.webp', aspect: 1.6, h: 4.5, anchor: 'center', opacity: 0.6 },
     ],
+    models: ['/models3d/jupiter/tree-A.glb', '/models3d/jupiter/tree-B.glb', '/models3d/jupiter/tree-C.glb'],
     minis: { back: '/lab/trip-jupiter/back-p', side: '/lab/trip-jupiter/side-p', front: '/ac/sample/jupiter/p' },
     wings: { atlas: '/rig/minis2/jupiter/atlas.webp', left: [0, 0, 197, 359], right: [201, 0, 197, 356] },
     frame: '/planets/jupiter/show/frame.webp',
   },
   world: {
     seed: 7,
-    cell: 26,
+    cell: 40,
     radius: 4,
     decor: [
-      { card: 0, p: 0.4, max: 2, y: [-5, -2], scale: [0.55, 0.95], clearOfLandmark: 16, solid: 2.0, solidTop: 15 },
-      { card: 1, p: 0.3, max: 1, y: [7, 12], scale: [0.9, 1.2] },
-      { card: 2, p: 0.22, max: 1, y: [5, 13], scale: [0.9, 1.4], clearOfLandmark: 16 },
-      { card: 3, p: 0.6, max: 2, y: [-1.5, 2], scale: [0.8, 1.3] },
-      { card: 4, p: 0.8, max: 3, y: [-9, -4], scale: [2.2, 4] },
-      { card: 5, p: 0.7, max: 2, y: [-9, -4], scale: [2.2, 4] },
-      { card: 6, p: 0.45, max: 1, y: [16, 20], scale: [1.4, 2.4] },
+      // giant trees (3D models, instanced; scale = height in units): trunks like towers, crowns you can rise above
+      { card: 0, model: 0, p: 0.05, max: 1, y: [0, 0], scale: [50, 85], landmarkTree: true, clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 0, model: 1, p: 0.17, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 0, model: 2, p: 0.17, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 1, p: 0.45, max: 1, y: [30, 62], scale: [2, 3.4], clearOfLandmark: 40 },
+      { card: 2, p: 0.35, max: 1, y: [38, 88], scale: [2.6, 4.2], clearOfLandmark: 40 },
+      { card: 3, p: 0.9, max: 3, y: [0, 0], scale: [2.2, 4.4] },
+      { card: 4, p: 0.4, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 5, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 6, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
     ],
-    creatures: { p: 0.32, max: 3, y: [3, 12], count: 8, stories: 0.15 },
-    landmark: { every: 40, forced: [[0, -2]], ring: 4 },
+    creatures: { p: 0.14, max: 2, y: [8, 75], count: 8, stories: 0.15 },
+    landmark: { every: 70, forced: [[0, -6]], ring: 4 },
   },
 };
 
