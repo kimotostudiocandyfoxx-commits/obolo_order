@@ -13,7 +13,7 @@ export const PAINT = { time: { value: 0 } };
 let ramp: THREE.DataTexture | null = null;
 export function ramp3(): THREE.DataTexture {
   if (ramp) return ramp;
-  const d = new Uint8Array([172, 160, 188, 255, 226, 218, 208, 255, 255, 250, 232, 255]);
+  const d = new Uint8Array([198, 188, 210, 255, 236, 228, 218, 255, 255, 252, 240, 255]);
   ramp = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
   ramp.needsUpdate = true;

@@ -5,11 +5,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { AvatarHandle, AvatarProvider } from '@/lib/trip3d/avatar';
 import { BEND } from '@/lib/trip3d/bend';
 import { bendPoint } from '@/lib/trip3d/lens';
+import { bendCompile } from '@/lib/trip3d/bend';
 import { dot, fromLocal, toLocal, type Frame, type V3 } from '@/lib/trip3d/world/sphere';
 import { blockedAt, HOME_DIR, SHOP_D, SHOP_W, TERRACE, terraceHeight, type TownShop, type TownWorld } from '@/lib/trip3d/world/sphereTown';
 import { placeholderTownAvatars } from '../placeholderWalker';
 import { paintGroundMood } from './groundMood';
 import { buildHouses } from './balloonHouse';
+import { buildFacades } from './facades';
 import { addSmoothNormals, inkMaterial, Instancer, PAINT, toonMaterial } from './paint';
 
 /**
@@ -31,8 +33,8 @@ export interface SceneInit {
   /** the avatars to use (default: the placeholder walker; the shared 3D mini goes here) */
   avatars?: AvatarProvider;
 }
-export const CAM_BACK = 8.6;
-export const CAM_UP = 5.4;
+export const CAM_BACK = 7.8;
+export const CAM_UP = 4.5;
 const HAZE = '#f2dfc2';
 const CULL = 46;
 
@@ -93,6 +95,94 @@ function planterGeo() {
     part(new THREE.SphereGeometry(0.2, 8, 6), '#f08aa0', 0.22, 1.0, 0.1),
     part(new THREE.SphereGeometry(0.18, 8, 6), '#f4cf5c', -0.2, 0.98, -0.12),
   ]);
+}
+/** a bunting span across the street (along +z, 9.4 long), sagging, with little coloured flags */
+function buntingGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const cols = ['#f08aa4', '#fbe9b5', '#7fc9b4', '#b49ce6', '#f4c75c', '#6fb0e0'];
+  const L = 3.7;
+  const yAt = (z: number) => 5.5 - 0.6 * (1 - (z / L) * (z / L));
+  const n = 11;
+  for (let i = 0; i < n; i++) {
+    const z0 = -L + ((i + 0.15) / n) * 2 * L;
+    const z1 = -L + ((i + 0.85) / n) * 2 * L;
+    const zm = (z0 + z1) / 2;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, yAt(z0), z0, 0, yAt(z1), z1, 0, yAt(zm) - 0.55, zm], 3));
+    parts.push(part(g, cols[i % 6]));
+  }
+  // the string
+  for (let i = 0; i < 16; i++) {
+    const za = -L + (i / 16) * 2 * L;
+    const zb = -L + ((i + 1) / 16) * 2 * L;
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute([0, yAt(za), za, 0, yAt(zb), zb, 0, yAt(zb) + 0.04, zb, 0, yAt(za), za, 0, yAt(zb) + 0.04, zb, 0, yAt(za) + 0.04, za], 3));
+    parts.push(part(g, '#8a6a4a'));
+  }
+  const m = mergeGeometries(parts.map((g) => g.toNonIndexed()))!;
+  m.computeVertexNormals();
+  return m;
+}
+/** a goods stand: a little table with a striped balloon-umbrella and colourful goods */
+function standGeo(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [
+    part(new THREE.BoxGeometry(1.5, 0.08, 0.8), '#e6c58a', 0, 0.95, 0),
+    part(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 5), '#b98055', -0.65, 0.47, -0.3),
+    part(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 5), '#b98055', 0.65, 0.47, -0.3),
+    part(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 5), '#b98055', -0.65, 0.47, 0.3),
+    part(new THREE.CylinderGeometry(0.05, 0.05, 0.95, 5), '#b98055', 0.65, 0.47, 0.3),
+    part(new THREE.CylinderGeometry(0.03, 0.03, 2.2, 5), '#8a6a4a', 0, 1.1, -0.3),
+  ];
+  for (let i = 0; i < 6; i++) parts.push(part(new THREE.SphereGeometry(0.11, 5, 4), ['#f08aa4', '#7fc9b4', '#b49ce6', '#f4c75c', '#6fb0e0', '#fbe9b5'][i], -0.55 + i * 0.22, 1.1, 0.05));
+  for (let i = 0; i < 4; i++) parts.push(part(new THREE.BoxGeometry(0.2, 0.2, 0.2), ['#fbe9b5', '#f4a074', '#d9ccf2', '#bfe6d6'][i], -0.4 + i * 0.28, 1.1, -0.15));
+  // the umbrella: a striped squashed balloon-dome
+  const dome = new THREE.SphereGeometry(1.1, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
+  dome.scale(1, 0.55, 1);
+  dome.translate(0, 2.15, -0.3);
+  const dn = dome.toNonIndexed();
+  const dc = new Float32Array(dn.attributes.position.count * 3);
+  for (let i = 0; i < dn.attributes.position.count; i++) {
+    const ang = Math.atan2(dn.attributes.position.getX(i), dn.attributes.position.getZ(i) + 0.3);
+    const c = new THREE.Color(Math.floor(((ang + Math.PI) / (Math.PI * 2)) * 12) % 2 ? '#f08aa4' : '#fff4e4');
+    dc.set([c.r, c.g, c.b], i * 3);
+  }
+  dn.setAttribute('color', new THREE.BufferAttribute(dc, 3));
+  dn.deleteAttribute('uv');
+  parts.push(dn);
+  return merged(parts);
+}
+/** a four-point painted star glint (cream, soft painted edge; no glow) */
+function sparkleTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.moveTo(32, 2);
+  g.quadraticCurveTo(35, 29, 62, 32);
+  g.quadraticCurveTo(35, 35, 32, 62);
+  g.quadraticCurveTo(29, 35, 2, 32);
+  g.quadraticCurveTo(29, 29, 32, 2);
+  g.fill();
+  g.beginPath();
+  g.arc(32, 32, 6, 0, Math.PI * 2);
+  g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+/** a petal (a painted ellipse with a pale vein) */
+function petalTexture(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 32;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#ffffff';
+  g.beginPath();
+  g.ellipse(16, 16, 15, 8, 0.3, 0, Math.PI * 2);
+  g.fill();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 /** a small tiling texture of loose vertical brush strokes (light and dark dabs), multiplied over the houses' flat colours; its top-left corner is plain */
 function paintTexture(): THREE.CanvasTexture {
@@ -221,6 +311,12 @@ export class TownScene {
   private hi: boolean;
   /** the balloon-house family: 0 = My Shop's hero, 1..3 the ordinary shops (one instanced mesh each) */
   private houses!: Instancer[];
+  private facades!: Instancer[];
+  private bunting!: Instancer;
+  private stands!: Instancer;
+  private sparkles!: THREE.InstancedMesh;
+  private petals!: THREE.InstancedMesh;
+  private spk: { x: number; y: number; z: number; ph: number; sp: number }[] = [];
   private terrace!: Instancer;
   private urns!: Instancer;
   private lamps!: Instancer;
@@ -294,7 +390,7 @@ export class TownScene {
     const [floor, sky] = await Promise.all([texP('/lab/uranus-walk3d/floor.webp'), texP('/lab/uranus-town/backdrop.webp')]);
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     // the home-matching ground pictures (painted from the Uranus home art); the town still draws without them
-    const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping), (t.anisotropy = aniso), t), () => null);
+    const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.anisotropy = aniso), t), () => null);
     const [plazaTex, meadowTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp')]);
     const mk = (p: Part, cap: number, ink: number, inkCap: number, sway = 0) => {
       const mat = toonMaterial(p.map, { sway });
@@ -331,6 +427,54 @@ export class TownScene {
       if (ins.ink) this.scene.add(ins.ink);
       return ins;
     });
+    // the street kit: facade modules, bunting across the street, goods stands
+    this.facades = buildFacades().map((g, i) => {
+      const mat = toonMaterial(brush, { vertexColors: true, double: true });
+      const im = inkMaterial(0.012);
+      this.disposables.push(mat, im, g);
+      const ins = new Instancer(g, mat, 26, im, 8);
+      this.scene.add(ins.main);
+      if (ins.ink) this.scene.add(ins.ink);
+      void i;
+      return ins;
+    });
+    {
+      const bm = toonMaterial(brush, { vertexColors: true, double: true });
+      const bg = buntingGeo();
+      this.disposables.push(bm, bg);
+      this.bunting = new Instancer(bg, bm, 24, null, 0);
+      this.scene.add(this.bunting.main);
+      const sm = toonMaterial(brush, { vertexColors: true, double: true });
+      const sg = standGeo();
+      const si = inkMaterial(0.02);
+      this.disposables.push(sm, sg, si);
+      this.stands = new Instancer(sg, sm, 20, si, 5);
+      this.scene.add(this.stands.main);
+      if (this.stands.ink) this.scene.add(this.stands.ink);
+    }
+    // painted sparkles (four-point star glints) and drifting petals, in the air round the walker (no glow: opaque painted dabs)
+    {
+      const mk2 = (tex: THREE.Texture, n: number) => {
+        const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.2, depthWrite: false, side: THREE.DoubleSide });
+        mat.onBeforeCompile = bendCompile;
+        mat.customProgramCacheKey = () => 'spark-bend';
+        const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), mat, n);
+        mesh.frustumCulled = false;
+        mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        this.scene.add(mesh);
+        this.disposables.push(mat, mesh.geometry, tex);
+        return mesh;
+      };
+      this.sparkles = mk2(sparkleTexture(), 110);
+      this.petals = mk2(petalTexture(), 70);
+      let k = 11;
+      const rnd = () => ((k = (k * 16807) % 2147483647) / 2147483647);
+      for (let i = 0; i < 180; i++) this.spk.push({ x: (rnd() - 0.5) * 30, y: 0.6 + rnd() * 10, z: -26 + rnd() * 32, ph: rnd() * 6.28, sp: 0.4 + rnd() });
+      const cols = ['#fff4c8', '#ffd1e0', '#e6f4ff', '#ffe49a', '#e8d6ff'];
+      for (let i = 0; i < 110; i++) this.sparkles.setColorAt(i, new THREE.Color(cols[i % 5]));
+      const pc = ['#f6b8c8', '#ffd9e4', '#fff0c8', '#d9c6f2', '#bfe6d6'];
+      for (let i = 0; i < 70; i++) this.petals.setColorAt(i, new THREE.Color(pc[i % 5]));
+    }
     {
       const tg = terraceGeo();
       const tm = toonMaterial(plazaTex, { vertexColors: true });
@@ -348,7 +492,7 @@ export class TownScene {
     floor.colorSpace = THREE.SRGBColorSpace;
     floor.wrapS = floor.wrapT = THREE.RepeatWrapping;
     floor.anisotropy = aniso;
-    const mood = paintGroundMood(this.w, this.hi ? 168 : 112);
+    const mood = paintGroundMood(this.w, this.hi ? 112 : 80);
     this.disposables.push(floor, mood);
     if (plazaTex) this.disposables.push(plazaTex);
     if (meadowTex) this.disposables.push(meadowTex);
@@ -543,7 +687,7 @@ export class TownScene {
     this.syncRes();
     this.camera.aspect = W / H;
     const land = W > H;
-    this.camera.fov = land ? 40 : 50;
+    this.camera.fov = land ? 46 : 66;
     this.camera.updateProjectionMatrix();
     this.placeCamera();
   }
@@ -553,7 +697,7 @@ export class TownScene {
     const back = (land ? CAM_BACK + 2.4 : CAM_BACK) * k;
     const up = (land ? CAM_UP + 0.5 : CAM_UP) * (0.55 + 0.45 * k);
     this.camera.position.set(0, up, back);
-    this.camera.lookAt(0, land ? 1.4 : 1.2, -6);
+    this.camera.lookAt(0, land ? 1.6 : 1.5, -6);
     // the 3D horizon on the screen: the topmost point of the bent ground along the view line
     this.camera.updateMatrixWorld();
     let top = 1;
@@ -627,6 +771,7 @@ export class TownScene {
     }
     list.sort((a, b) => a.d - b.d);
     for (const h of this.houses) h.begin();
+    for (const h of this.facades) h.begin();
     this.terrace.begin();
     for (const o of list) {
       const s = o.s;
@@ -636,24 +781,37 @@ export class TownScene {
       const hueT = mine ? 0 : (((s.tint * 7.3) % 1) - 0.5) * 0.1;
       const inkW = Math.max(0, 1 - o.d / 26);
       const lift = mine ? TERRACE[TERRACE.length - 1][1] : 0;
-      const ok = this.houses[s.variant].add(o.x, lift, o.z, ry, s.h, s.h, s.h, hueT, mine ? 1.04 : 0.95 + (s.tint % 0.37) * 0.3, mine ? 1.02 : 0.95 + (s.tint % 0.23) * 0.3, inkW);
+      const ok =
+        s.shape === 'box'
+          ? this.facades[s.variant].add(o.x, 0, o.z, ry, 1, 1, 1, (((s.tint * 9.7) % 1) - 0.5) * 0.1, 1.0 + (s.tint % 0.31) * 0.4, 1.12 + (s.tint % 0.17) * 0.25, inkW)
+          : this.houses[s.variant].add(o.x, lift, o.z, ry, s.h, s.h, s.h, hueT, mine ? 1.04 : 0.95 + (s.tint % 0.37) * 0.3, mine ? 1.02 : 0.95 + (s.tint % 0.23) * 0.3, inkW);
       if (ok) {
         this.seen.push({ s, x: o.x, z: o.z, ry, sc: s.h });
         if (mine && o.d < 26) this.terrace.add(o.x, 0, o.z, 0, 1, 1, 1, 0, 1, 1, inkW);
       }
     }
     for (const h of this.houses) h.end();
+    for (const h of this.facades) h.end();
     this.terrace.end();
 
     // lamps, planters
     this.lamps.begin();
     this.planters.begin();
     this.urns.begin();
+    this.bunting.begin();
+    this.stands.begin();
     for (const p of this.w.props) {
-      if (p.kind === 'bunting') continue;
       const l = this.local(p.d, 36);
       if (!l || (l.z > 8 && l.arc > 10)) continue;
       const near = Math.max(0, 1 - l.arc / 14);
+      if (p.kind === 'bunting') {
+        this.bunting.add(l.x, 0, l.z, this.heading(p.d, p.fwd, l.x, l.z), 1, 1, 1, ((p.tint * 5) % 1) * 0.5 - 0.25, 1, 1, 0);
+        continue;
+      }
+      if (p.kind === 'stand') {
+        this.stands.add(l.x, 0, l.z, this.heading(p.d, p.fwd, l.x, l.z), 0.75, 0.75, 0.75, (p.tint - 0.5) * 0.3, 1.05, 1.1, near);
+        continue;
+      }
       if (p.kind === 'lamp') this.lamps.add(l.x, 0, l.z, p.tint * 6.28, 3.2, 3.2, 3.2, 0, 1, 1, near);
       else if (p.kind === 'urn') this.urns.add(l.x, 0, l.z, p.tint * 6.28, 1.0, 1.0, 1.0, (p.tint - 0.5) * 0.12, 1, 1, near);
       else this.planters.add(l.x, 0, l.z, p.tint * 6.28, 1.1, 1.1, 1.1, (p.tint - 0.5) * 0.3, 1, 1, near);
@@ -661,6 +819,8 @@ export class TownScene {
     this.lamps.end();
     this.planters.end();
     this.urns.end();
+    this.bunting.end();
+    this.stands.end();
 
     // fountains
     this.fountains.begin();
@@ -669,6 +829,31 @@ export class TownScene {
       if (l) this.fountains.add(l.x, 0, l.z, 0, f.big ? 1.35 : 1, f.big ? 1.35 : 1, f.big ? 1.35 : 1, 0, 1, 1, Math.max(0, 1 - l.arc / 16));
     }
     this.fountains.end();
+
+    // sparkles and petals drift in the air round the walker (positions are in the local frame)
+    {
+      const d = new THREE.Object3D();
+      for (let i = 0; i < 110; i++) {
+        const q = this.spk[i];
+        const tw = Math.max(0, Math.sin(t * q.sp * 2 + q.ph));
+        d.position.set(q.x + Math.sin(t * 0.3 + q.ph) * 0.6, q.y + Math.sin(t * 0.5 * q.sp + q.ph) * 0.3, q.z);
+        d.rotation.set(0, 0, q.ph + t * 0.2);
+        d.scale.setScalar(0.12 + tw * 0.34);
+        d.updateMatrix();
+        this.sparkles.setMatrixAt(i, d.matrix);
+      }
+      this.sparkles.instanceMatrix.needsUpdate = true;
+      for (let i = 0; i < 70; i++) {
+        const q = this.spk[110 + i];
+        const fall = ((t * (0.25 + q.sp * 0.2) + q.ph) % 8) / 8;
+        d.position.set(q.x + Math.sin(t * 0.6 + q.ph) * 1.4, 11 - fall * 11, q.z);
+        d.rotation.set(0, 0, t * 0.8 + q.ph);
+        d.scale.set(0.22, 0.13, 1);
+        d.updateMatrix();
+        this.petals.setMatrixAt(i, d.matrix);
+      }
+      this.petals.instanceMatrix.needsUpdate = true;
+    }
 
     // balloons: the moored home balloon and a few drifting over the roofs
     this.balloons.begin();
@@ -688,7 +873,7 @@ export class TownScene {
         ropeP.push(sx, 0.05, sz, bl.x + Math.cos(a) * 0.5, 2.6 + bob, bl.z + Math.sin(a) * 0.5);
       }
     }
-    for (let k = 0; k < 6; k++) {
+    for (let k = 0; k < 14; k++) {
       const a = k * 1.047 + 0.4;
       const d = frame.P;
       void d;
@@ -843,7 +1028,7 @@ export class TownScene {
   dispose() {
     this.avatar?.dispose();
     for (const d of this.disposables) d.dispose();
-    for (const i of [...(this.houses ?? []), this.terrace, this.urns, this.lamps, this.balloons, this.planters, this.fountains, this.flags]) i?.dispose();
+    for (const i of [...(this.houses ?? []), ...(this.facades ?? []), this.bunting, this.stands, this.terrace, this.urns, this.lamps, this.balloons, this.planters, this.fountains, this.flags]) i?.dispose();
     this.ropes.geometry.dispose();
     (this.ropes.material as THREE.Material).dispose();
     this.renderer.dispose();

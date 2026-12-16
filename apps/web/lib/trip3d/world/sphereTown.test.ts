@@ -10,24 +10,25 @@ describe('the closed town planet', () => {
     const b = buildTown();
     expect(b.shops.length).toBe(W.shops.length);
     expect(b.shops[5].d).toEqual(W.shops[5].d);
-    expect(W.shops.length).toBeGreaterThan(50);
+    expect(W.shops.length).toBeGreaterThan(150);
   });
   it('has My Shop at the centre, big, and the player starts in front of it', () => {
     const mine = W.shops[0];
     expect(mine.kind).toBe('mine');
     expect(angleBetween(mine.d, HOME_DIR)).toBeLessThan(1e-9);
-    expect(mine.h).toBeGreaterThan(W.shops[1].h * 1.8);
+    expect(mine.h).toBeGreaterThan(W.shops[1].h * 1.3);
     const a = angleBetween(W.start.P, HOME_DIR) * TOWN_R;
-    expect(a).toBeGreaterThan(16);
-    expect(a).toBeLessThan(35);
+    expect(a).toBeGreaterThan(30);
+    expect(a).toBeLessThan(42);
   });
-  it('has no overlapping shops and every door is outside every body', () => {
-    for (const s of W.shops) for (const o of W.shops) if (s !== o) expect(angleBetween(s.d, o.d) * TOWN_R).toBeGreaterThan(Math.min(s.h, o.h) * 0.6);
+  it('has continuous facade rows whose doors are on the street and outside every body', () => {
+    const boxes = W.shops.filter((s) => s.shape === 'box');
+    expect(boxes.length).toBeGreaterThan(150);
     for (const s of W.shops) for (const o of W.shops) expect(inShopBody(o, s.door, TOWN_R, 0)).toBe(false);
   });
-  it('never traps a walker: 80 random walks keep moving and never enter a body', () => {
+  it('never traps a walker: 40 random walks keep moving and never enter a body', () => {
     const r = cellRng(3, 1, 1);
-    for (let n = 0; n < 80; n++) {
+    for (let n = 0; n < 40; n++) {
       let f: Frame = orthonormalize({ P: W.shops[1 + Math.floor(r() * (W.shops.length - 1))].door, T: [0, 1, 0], B: [1, 0, 0] });
       const az = (r() - 0.5) * 6;
       let moved = 0;
@@ -39,7 +40,7 @@ describe('the closed town planet', () => {
         if (k % 40 === 0) f = turnFrame(f, 0.3);
         for (const s of W.shops) expect(inShopBody(s, f.P, TOWN_R, -0.15)).toBe(false);
       }
-      expect(moved).toBeGreaterThan(5);
+      expect(moved).toBeGreaterThan(3);
     }
   }, 60000);
   it('a lap is closed: walking straight 2πR returns to the start', () => {

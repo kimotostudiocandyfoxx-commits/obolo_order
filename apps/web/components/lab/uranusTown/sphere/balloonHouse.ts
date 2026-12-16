@@ -37,9 +37,9 @@ export type HouseSpec = {
   sign?: boolean;
 };
 
-const col = (hex: string) => new THREE.Color(hex);
+export const col = (hex: string) => new THREE.Color(hex);
 /** a painter's jitter on a flat colour (value only, hashed on the position so it is stable) */
-function jit(c: THREE.Color, k: number, amt = 0.05): THREE.Color {
+export function jit(c: THREE.Color, k: number, amt = 0.05): THREE.Color {
   const h = Math.sin(k * 127.1 + 311.7) * 43758.5453;
   const f = 1 + ((h - Math.floor(h)) - 0.5) * amt * 2;
   return c.clone().multiplyScalar(f);
@@ -60,19 +60,19 @@ function radiusAt(pts: [number, number][], t: number): number {
   return 0.5 * (2 * r0 + (-pm + r1) * u + (2 * pm - 5 * r0 + 4 * r1 - pn) * u2 + (-pm + 3 * r0 - 3 * r1 + pn) * u3);
 }
 
-type Mesh = { pos: number[]; col: number[]; uv: number[]; bodyUv: ((p: number[]) => number[]) | null };
-const newMesh = (): Mesh => ({ pos: [], col: [], uv: [], bodyUv: null });
-function tri(m: Mesh, a: number[], b: number[], c: number[], colour: THREE.Color) {
+export type Mesh = { pos: number[]; col: number[]; uv: number[]; bodyUv: ((p: number[]) => number[]) | null };
+export const newMesh = (): Mesh => ({ pos: [], col: [], uv: [], bodyUv: null });
+export function tri(m: Mesh, a: number[], b: number[], c: number[], colour: THREE.Color) {
   m.pos.push(...a, ...b, ...c);
   for (const p of [a, b, c]) m.uv.push(...(m.bodyUv ? m.bodyUv(p) : [0.03, 0.97]));
   for (let i = 0; i < 3; i++) m.col.push(colour.r, colour.g, colour.b);
 }
-function quad(m: Mesh, a: number[], b: number[], c: number[], d: number[], colour: THREE.Color) {
+export function quad(m: Mesh, a: number[], b: number[], c: number[], d: number[], colour: THREE.Color) {
   tri(m, a, b, c, colour);
   tri(m, a, c, d, colour);
 }
 /** a vertical-axis cylinder / truncated cone ring segment from angle a0 to a1 */
-function ring(m: Mesh, cx: number, cy: number, cz: number, r0: number, r1: number, h: number, a0: number, a1: number, seg: number, colour: THREE.Color, cap = false) {
+export function ring(m: Mesh, cx: number, cy: number, cz: number, r0: number, r1: number, h: number, a0: number, a1: number, seg: number, colour: THREE.Color, cap = false) {
   for (let i = 0; i < seg; i++) {
     const s0 = a0 + ((a1 - a0) * i) / seg;
     const s1 = a0 + ((a1 - a0) * (i + 1)) / seg;
@@ -81,7 +81,7 @@ function ring(m: Mesh, cx: number, cy: number, cz: number, r0: number, r1: numbe
     if (cap) tri(m, p(r1, s0, h), p(r1, s1, h), [cx, cy + h, cz], colour);
   }
 }
-const sphere = (m: Mesh, cx: number, cy: number, cz: number, r: number, colour: THREE.Color, sx = 1, sy = 1, sz = 1, seg = 8) => {
+export const sphere = (m: Mesh, cx: number, cy: number, cz: number, r: number, colour: THREE.Color, sx = 1, sy = 1, sz = 1, seg = 8) => {
   for (let j = 0; j < seg; j++) {
     const v0 = (j / seg) * Math.PI;
     const v1 = ((j + 1) / seg) * Math.PI;
@@ -94,7 +94,7 @@ const sphere = (m: Mesh, cx: number, cy: number, cz: number, r: number, colour: 
   }
 };
 /** a thin rod from a to b (6 sides) */
-function rod(m: Mesh, a: number[], b: number[], w: number, colour: THREE.Color) {
+export function rod(m: Mesh, a: number[], b: number[], w: number, colour: THREE.Color) {
   const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
   const side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(0, 0, 1));
   if (side.lengthSq() < 1e-6) side.set(1, 0, 0);
