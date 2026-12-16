@@ -1,0 +1,4 @@
+[
+  { "id": "ebi-plush", "ja": "えびのぬいぐるみ", "url": "/goods3d/free/ebi-plush.glb", "yen": 35, "tris": 9928, "kb": 157, "model": "tencent:hunyuan-3d@3.1-rapid" },
+  { "id": "kororin-figure", "ja": "ころりんフィギュア", "url": "/goods3d/free/kororin-figure.glb", "yen": 35, "tris": 13926, "kb": 376, "model": "tencent:hunyuan-3d@3.1-rapid" }
+]
