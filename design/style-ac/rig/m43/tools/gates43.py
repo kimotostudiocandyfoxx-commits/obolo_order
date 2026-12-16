@@ -6,7 +6,9 @@ pass all of them before it ships:
                 the shared painting (a real edge in the painting is not a seam)
   (c) size    — the member's face width (landmarks; on the 3/4 view the face height) ÷ the hood/head width, within ±5 % of the shared turn3 face's
   (d) ears    — hood down: each ear's base within 0.15 ear-heights of the member's hair outline, left/right bases level
-                within 6 % of the head height, each ear's axis within 25° of the head's up direction (front/back)
+                within 6 % of the head height, each ear's axis within 25° of the head's up direction (front/back);
+                ears L/R area within 12 % (front/back) — ALLOWED EXCEPTION, p3 only: its lop-eared rabbit has one ear folded over by
+                design, so the area differs (front 0.86, back 0.99); see methodD.EARS_LR_EXCEPTION, gates() records it as `exception`
   (e) mouth   — facefit.qa's ΔE outside the tight mouth mask (in face-qa.json)
   python3 gates43.py <id> ...  → src/gates.json, prints a table
 """

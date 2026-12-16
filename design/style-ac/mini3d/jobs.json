@@ -1,0 +1,46 @@
+{
+ "capYen": 260,
+ "images": [
+  {
+   "id": "ta-uranus-mini",
+   "refs": [
+    "design/style-ac/mini3d/src/uranus-p1.webp",
+    "design/style-ac/mini3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows. Top-left cell: FRONT view. Top-right cell: the SAME character rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME character rotated 90 degrees so we see its RIGHT side. Exactly the same character, proportions, scale and height in all four cells, centred, camera level, no perspective, even soft neutral lighting. Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the second reference. The character: the 2-head painted mini of the first reference holding a bunch of big gold and cream balloons and a small gift box; the balloons are one single bunch above the head on strings. IMPORTANT: the face is left as a smooth plain skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth and NO blush in every view (a separate small picture of each member's own face will be placed there later); keep the hair, bangs, ears position and everything else exactly like the first reference."
+  },
+  {
+   "id": "ta-jupiter-mini",
+   "refs": [
+    "design/style-ac/mini3d/src/jupiter-p1.webp",
+    "design/style-ac/mini3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows. Top-left cell: FRONT view. Top-right cell: the SAME character rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME character rotated 90 degrees so we see its RIGHT side. Exactly the same character, proportions, scale and height in all four cells, centred, camera level, no perspective, even soft neutral lighting. Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the second reference. The character: the 2-head butterfly mini of the first reference with two big gold-and-white butterfly wings held open and flat (wings symmetrical, spread to the sides in the same plane as the back so a game can flap them), antennae, scroll and staff. IMPORTANT: the face is left as a smooth plain skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth and NO blush in every view (a separate small picture of each member's own face will be placed there later); keep the hair, bangs, ears position and everything else exactly like the first reference."
+  },
+  {
+   "id": "ta-body43",
+   "refs": [
+    "design/style-ac/mini3d/src/body43-p1.webp",
+    "design/style-ac/mini3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows. Top-left cell: FRONT view. Top-right cell: the SAME character rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME character rotated 90 degrees so we see its RIGHT side. Exactly the same character, proportions, scale and height in all four cells, centred, camera level, no perspective, even soft neutral lighting. Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the second reference. The character: the 4.3-head tall girl of the first reference in her red hooded cloak with the hood DOWN (hood as a soft collar on the shoulders), standing relaxed with arms at the sides. IMPORTANT: the face is left as a smooth plain skin-coloured oval with NO eyes, NO eyebrows, NO nose, NO mouth and NO blush in every view (a separate small picture of each member's own face will be placed there later); keep the hair, bangs, ears position and everything else exactly like the first reference."
+  }
+ ],
+ "models": [
+  {
+   "id": "uranus-mini-rapid",
+   "model": "tencent:hunyuan-3d@3.1-rapid",
+   "image": "design/style-ac/mini3d/out/ta-uranus-mini.png"
+  },
+  {
+   "id": "jupiter-mini-rapid",
+   "model": "tencent:hunyuan-3d@3.1-rapid",
+   "image": "design/style-ac/mini3d/out/ta-jupiter-mini.png"
+  },
+  {
+   "id": "body43-rapid",
+   "model": "tencent:hunyuan-3d@3.1-rapid",
+   "image": "design/style-ac/mini3d/out/ta-body43.png"
+  }
+ ]
+}

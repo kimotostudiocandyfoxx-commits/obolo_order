@@ -1,0 +1,68 @@
+[
+ {
+  "c": "skin=limbs&seg=lo&n=20",
+  "fps": 39.6,
+  "msFrame": 25.2,
+  "jsRender": 0.25,
+  "jsUpdate": 0.01,
+  "calls": 5,
+  "tris": 20840,
+  "built": 5,
+  "note": ""
+ },
+ {
+  "c": "skin=limbs&seg=lo&n=100",
+  "fps": 17.3,
+  "msFrame": 57.9,
+  "jsRender": 0.3,
+  "jsUpdate": 0.01,
+  "calls": 5,
+  "tris": 104200,
+  "built": 6,
+  "note": ""
+ },
+ {
+  "c": "skin=limbs&seg=lo&n=300",
+  "fps": 9.1,
+  "msFrame": 109.7,
+  "jsRender": 0.29,
+  "jsUpdate": 0.01,
+  "calls": 5,
+  "tris": 312600,
+  "built": 7,
+  "note": ""
+ },
+ {
+  "c": "skin=mini&seg=lo&n=100",
+  "fps": 21,
+  "msFrame": 47.6,
+  "jsRender": 0.37,
+  "jsUpdate": 0.01,
+  "calls": 7,
+  "tris": 161800,
+  "built": 8,
+  "note": ""
+ },
+ {
+  "c": "skin=mini&seg=lo&n=300",
+  "fps": 9.2,
+  "msFrame": 108.4,
+  "jsRender": 0.32,
+  "jsUpdate": 0.02,
+  "calls": 7,
+  "tris": 485400,
+  "built": 6,
+  "note": ""
+ },
+ {
+  "c": "skin=limbs&n=12",
+  "fps": 37.5,
+  "msFrame": 26.7,
+  "jsRender": 0.24,
+  "jsUpdate": 0.02,
+  "calls": 5,
+  "tris": 32184,
+  "built": 7,
+  "note": ""
+ }
+]
