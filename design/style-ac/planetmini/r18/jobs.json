@@ -1,0 +1,111 @@
+{
+ "capYen": 50,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "bati-base-rose",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Character sheet of BATI, an original cute companion creature: a plump soft round mochi-like slime body (slightly wider than tall, a soft rounded top with one small curl-shaped tuft, NO pointed tip, NOT a teardrop), no ears, no arms, two tiny nub feet; the face exactly like the ball of the reference picture (two big shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth), coloured soft rose pink with a pale peach belly gradient. Top row: the same Bati seen from the FRONT, from THREE-QUARTER, and from the BACK (no face on the back). Bottom row: three small face variants of the front: SLEEPING (closed curved eyes, tiny bubble), HAPPY (closed smiling eyes, open \u03c9 mouth), SURPRISED (big round eyes, small round mouth). Six figures evenly spaced on one sheet. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "bati-base-mint",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Character sheet of BATI, an original cute companion creature: a plump soft round mochi-like slime body (slightly wider than tall, a soft rounded top with one small curl-shaped tuft, NO pointed tip, NOT a teardrop), no ears, no arms, two tiny nub feet; the face exactly like the ball of the reference picture (two big shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth), coloured mint green with a cream belly and tiny white speckles. Top row: the same Bati seen from the FRONT, from THREE-QUARTER, and from the BACK (no face on the back). Bottom row: three small face variants of the front: SLEEPING (closed curved eyes, tiny bubble), HAPPY (closed smiling eyes, open \u03c9 mouth), SURPRISED (big round eyes, small round mouth). Six figures evenly spaced on one sheet. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "bati-base-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Character sheet of BATI, an original cute companion creature: a plump soft round mochi-like slime body (slightly wider than tall, a soft rounded top with one small curl-shaped tuft, NO pointed tip, NOT a teardrop), no ears, no arms, two tiny nub feet; the face exactly like the ball of the reference picture (two big shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth), coloured deep navy blue with a violet-to-teal gradient and tiny gold star dots. Top row: the same Bati seen from the FRONT, from THREE-QUARTER, and from the BACK (no face on the back). Bottom row: three small face variants of the front: SLEEPING (closed curved eyes, tiny bubble), HAPPY (closed smiling eyes, open \u03c9 mouth), SURPRISED (big round eyes, small round mouth). Six figures evenly spaced on one sheet. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "bati-food-marks",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@bati-base-rose"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Four copies of the SAME Bati from the reference (same rose colour, same shape and face), each with ONE small personal food charm on its head tuft, small (about one fifth of the body width): 1) a tiny bowl of ramen with chopsticks, 2) a tiny strawberry shortcake slice, 3) three tiny takoyaki on a stick, 4) a tiny melon soda glass with a cherry. The body stays the same; only the small charm differs. Four figures in a row, evenly spaced. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "bati-forms-rose",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@bati-base-rose"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A sheet of eight small figures in two rows of four: the SAME Bati of the reference (exactly the same face: big shiny dot eyes, blush, \u03c9 mouth; the same colouring soft rose pink with a pale peach belly gradient) transformed into its planet forms, each keeping the face and colours so it is clearly the same character: 1) Jupiter: a fluffy moth with soft rounded ivory and pale-gold wings; 2) Uranus: a big round balloon creature with a curly ribbon string; 3) Mercury: a translucent jelly-slime jellyfish with a few short soft tentacles; 4) Venus: a fluffy cloud creature; 5) Mars: a round flying saucer whose glass dome is its face; 6) Neptune: a cute hermit-clam shell creature, shell slightly open; 7) Saturn: the round ball (its home form); 8) Pluto: a little book-owl (a closed red book body with fanning page wings, the face on the cover). Each figure the same size, evenly spaced, no labels. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "bati-forms-night",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@bati-base-night"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A sheet of eight small figures in two rows of four: the SAME Bati of the reference (exactly the same face: big shiny dot eyes, blush, \u03c9 mouth; the same colouring deep navy blue with a violet-to-teal gradient and tiny gold star dots) transformed into its planet forms, each keeping the face and colours so it is clearly the same character: 1) Jupiter: a fluffy moth with soft rounded ivory and pale-gold wings; 2) Uranus: a big round balloon creature with a curly ribbon string; 3) Mercury: a translucent jelly-slime jellyfish with a few short soft tentacles; 4) Venus: a fluffy cloud creature; 5) Mars: a round flying saucer whose glass dome is its face; 6) Neptune: a cute hermit-clam shell creature, shell slightly open; 7) Saturn: the round ball (its home form); 8) Pluto: a little book-owl (a closed red book body with fanning page wings, the face on the cover). Each figure the same size, evenly spaced, no labels. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c18-bati",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@bati-base-rose",
+    "@bati-base-mint",
+    "@bati-base-night",
+    "@bati-food-marks",
+    "@bati-forms-rose",
+    "@bati-forms-night"
+   ],
+   "prompt": "Review an original companion creature design (Bati) for a teen app: (1) cuteness/appeal 0-10 for 15-20 year olds; (2) is it the same recognisable character across views, colours and the 8 planet forms (0-10, which forms break it); (3) do the small food charms keep each copy unique without breaking the design; (4) does it resemble a famous existing character too closely (e.g. a well-known RPG slime or other mascot) - name it and suggest one change if yes. Compact markdown."
+  }
+ ]
+}
