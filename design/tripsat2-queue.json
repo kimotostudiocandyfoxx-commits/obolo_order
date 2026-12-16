@@ -1,0 +1,29 @@
+{
+ "note": "土星：マイレコード（自分の記念碑）",
+ "dir": "../../../design/style-ac/tripsat/art",
+ "always": "",
+ "maxYen": 30,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripsat/my-record",
+   "refs": [
+    "apps/web/public/planets/saturn/race/sky-a.webp"
+   ],
+   "prompt": "A big monument that is a giant vinyl record standing upright on a small round stone pedestal, like a gate-sized record on its edge with a pastel pearly label in the centre (pink and lavender swirl with a small golden star), grooves painted as soft concentric brush rings, a few little framed pictures hung along its rim, seen from the front as a single card. Paint it in the painterly animated feature-film touch of the reference picture (Saturn's own home painting: a pastel iridescent dream of pink, lavender, mint and gold clouds with a huge banded ringed Saturn in a twilight sky): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, pastel pink, lavender, mint and pale gold with cool blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no sparkles or light beams. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
