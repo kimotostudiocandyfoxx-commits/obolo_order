@@ -1,5 +1,5 @@
 {
- "capYen": 30,
+ "capYen": 60,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -52,6 +52,23 @@
   {
    "id": "x3-right",
    "mirror": "x3-left"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "body-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/mini3d/exp3/views/front.jpg",
+    "design/style-ac/mini3d/exp3/views/left.jpg",
+    "design/style-ac/mini3d/exp3/views/back.jpg",
+    "design/style-ac/mini3d/exp3/views/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
   }
  ]
 }
