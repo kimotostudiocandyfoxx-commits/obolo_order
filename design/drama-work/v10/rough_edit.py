@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+"""ドラフト動画で作る「音付き通し版」（ラフ編集）。絵コンテ動画の音（声・効果音・BGM）はそのまま使い、
+静止画の所を、生成した動画クリップ（design/mv-art/video）に入れ替える。
+  cd design/drama-work/v10 && LIPSYNC=0 python3 rough_edit.py p1 <終わりのショット番号> [出力名]
+クリップの探し方：design/mv-video-queue.json の各項目の image（絵の名前）から、その絵を使うクリップを拾う。
+  V073a と V073b のように番号が連続する分割クリップは、つないで1本にする。同じ絵を別の場所でも使う時は、最初のクリップを流用。
+  画質が高い版があれば優先（<id>-1080 など）。クリップが無い絵（生成失敗・UI・黒）は元の静止画のまま。"""
+import json, os, re, subprocess, sys
+os.environ.setdefault('VIDPREFIX', 'cl')
+import build as B
+
+ROOT = '/home/user/obolo_order'
+SCR = '/tmp/claude-0/s/988217262007/scratchpad'
+VDIR = SCR + '/rough/vid/'
+os.makedirs(VDIR, exist_ok=True)
+VID = ROOT + '/design/mv-art/video/'
+
+
+def clip_map():
+    q = json.load(open(ROOT + '/design/mv-video-queue.json'))['items']
+    by = {}
+    for x in q:
+        if 'image' not in x or x.get('kind') == 'lipsync': continue
+        nm = os.path.basename(x['image'])[:-4]
+        if not re.match(r'^[VW]\d', x['id']) and not x['id'].startswith('t'): continue
+        by.setdefault(nm, []).append(x['id'])
+    out = {}
+    for nm, ids in by.items():
+        have = []
+        for i in ids:
+            f = [VID + i + '-1080.mp4', VID + i + '.mp4']
+            f = [p for p in f if os.path.exists(p)]
+            if f: have.append((i, f[0]))
+        if not have: continue
+        # V073a/V073b のように、番号が同じで末尾の英字だけ違うものをつなぐ
+        base = re.match(r'^([VW]\d+)', have[0][0])
+        grp = [p for i, p in have if base and i.startswith(base.group(1)) and re.match(r'^' + base.group(1) + r'[a-z]?$', i)]
+        out[nm] = grp or [have[0][1]]
+    return out
+
+
+def make_vids():
+    m = clip_map()
+    for nm, files in m.items():
+        dst = VDIR + 'cl-' + nm + '.mp4'
+        if os.path.exists(dst): continue
+        if len(files) == 1:
+            os.system(f'cp "{files[0]}" "{dst}"')
+        else:
+            lst = dst + '.txt'; open(lst, 'w').write(''.join(f"file '{p}'\n" for p in files))
+            subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'copy', dst], check=True)
+    print('clips for', len(m), 'images')
+
+
+if __name__ == '__main__':
+    part, last = sys.argv[1], int(sys.argv[2]); name = sys.argv[3] if len(sys.argv) > 3 else 'rough'
+    make_vids(); B.VIDD = VDIR
+    shots = json.load(open(SCR + '/design/' + part + '_shots.json'))
+    t_end = max(s['t'] + s['dur'] for s in shots if s['n'] <= last)
+    orig = B.timeline
+    def tl(p):
+        segs, total = orig(p); keep = [s for s in segs if s['t'] < t_end - 0.05]
+        for s in keep: s['dur'] = min(s['dur'], t_end - s['t'])
+        return keep, t_end
+    B.timeline = tl
+    out = B.build(part)
+    final = B.OUT + '/' + name + '.mp4'; os.replace(out, final)
+    os.replace(out[:-4] + '.srt', B.OUT + '/' + name + '.srt'); print('->', final)
