@@ -1,0 +1,138 @@
+{
+ "capYen": 60,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "icon-mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p5-front.jpg",
+    "apps/web/public/ac/sample/mercury/p5.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Riding a jellyfish: sitting astride on top of the round dome of a big soft translucent jellyfish (its bell about twice as wide as the chibi), the bell painted in the robe's colours (pale red-pink with a cream lattice-trim rim and small blue gem dots), holding two of its frilly ribbon tentacles like reins, the other tentacles trailing below. Swimming upward happily, the robe hem floating. The vehicle belongs to the character (they sit in it / ride it / hold it), it is not floating beside them. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon-mars",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p4-front.jpg",
+    "apps/web/public/ac/sample/mars/p4.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Flying a small round UFO: sitting inside the open round cockpit of a small cute flying saucer (about twice as wide as the chibi), only the upper body and head above the cockpit rim, the saucer painted in the robe's colours (deep red hull, a cream lattice-trim band around the rim, little blue gem lights); one hand on the rim, the other waving. No light beam under the saucer. The vehicle belongs to the character (they sit in it / ride it / hold it), it is not floating beside them. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon-venus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p3-front.jpg",
+    "apps/web/public/ac/sample/venus/p3.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Surfing on a cloud: standing on a small fluffy white cloud shaped like a surfboard (with a cream lattice-trim edge and a tiny blue gem at its nose), knees bent, arms out for balance, the robe and hair blowing back in the wind, a big happy grin. The vehicle belongs to the character (they sit in it / ride it / hold it), it is not floating beside them. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon-pluto",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p7-front.jpg",
+    "apps/web/public/ac/sample/pluto/p7.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Riding a flying book: sitting on the open pages of a big old book (about twice as wide as the chibi) whose two covers flap like wings, covers in red leather with a cream lattice border and a blue gem clasp, holding the edge of a page with one hand, the other hand pointing ahead. The vehicle belongs to the character (they sit in it / ride it / hold it), it is not floating beside them. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon-neptune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p6-front.jpg",
+    "apps/web/public/ac/sample/neptune/p6.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the SECOND reference picture: keep their face, age, skin tone, eye shape, hair style and hair colour, their animal ears growing from the hair, and glasses if any, clearly recognisable, with big friendly eyes, wearing ONLY the red robe of the FIRST reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands on the front opening, hem and wide sleeve cuffs, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck as a soft collar. Driving a shell submarine: a small round spiral seashell submarine (about twice as big as the chibi, cream and coral-red shell with a blue gem porthole and a little periscope), the chibi pops out of a round hatch on top from the waist up, one hand on the hatch rim, the other waving. The vehicle belongs to the character (they sit in it / ride it / hold it), it is not floating beside them. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "icon-saturn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "apps/web/public/ac/sample/saturn/p8.webp",
+    "design/style-ac/planetmini/src/body-master-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw the round kororin ball mascot of the FIRST reference picture (a painted crystal-glass ball with a tiny dot-eyes face, an omega cat mouth and pink blush; it is NOT a person, no human face, no body, no arms, no legs), but dressed in the secret-society look of the SECOND reference: the glass is swirled mainly in the robe's deep red with cream sparkles, a small folded red hood with a cream lattice-trim edge lies on the back of the ball like a collar, and the round blue gem brooch with two tiny blue tassels sits under its face; two small fox ears in the robe's red stick out of the top. NO ring, NO band around the ball. Painted in the soft gouache style of the first picture, no glow, no text, plain flat pure white background, centred with a margin."
+  },
+  {
+   "id": "prop-wings",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Only the butterfly wings of the reference picture, WITHOUT any character: one symmetric pair of big butterfly wings spread flat and seen exactly from the BACK, upper wings and smaller lower wings on each side, painted in exactly the same colours and soft gouache brush style (deep red with cream lattice-trim borders and round blue gem eyespots, small cream dots), clean brown outline. The two wing halves meet in the middle at a thin vertical gap (no body, no antennae). Flat even light, no shadow, no text, plain flat pure white background, wings filling the width with a small margin."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c5-icons",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@icon-mercury",
+    "@icon-mars",
+    "@icon-venus",
+    "@icon-pluto",
+    "@icon-neptune",
+    "@icon-saturn",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "prompt": "Art director review of a planet icon set for cute 2-heads-tall chibi minis in a red secret-society robe (hood folded down), each fused with a planet vehicle; the last picture is the approved Jupiter icon (target quality). For each of icon-mercury (jellyfish ride), icon-mars (UFO cockpit), icon-venus (cloud surfboard), icon-pluto (flapping flying book), icon-neptune (shell submarine with hatch), icon-saturn (kororin ball mascot, NO human): score 0-10 robe_identity, fusion (sits in/rides/holds the vehicle), liveliness_cuteness, painted_style, readable_for_3D (clear simple shapes a 3D modeller can build), and list concrete defects. Answer compact markdown."
+  }
+ ]
+}

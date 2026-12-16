@@ -1,0 +1,303 @@
+{
+ "capYen": 250,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "h6-s13-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s13-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-hat-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/photo-hat.webp",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (a photo): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s03p-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-s03p-front.webp",
+    "design/style-ac/planetmini/src/heads/s03-photo.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s03p-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-s03p-front.webp",
+    "design/style-ac/planetmini/src/heads/s03-photo.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s06-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-s06-front.webp",
+    "design/style-ac/planetmini/src/heads/s06-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s06-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-s06-front.webp",
+    "design/style-ac/planetmini/src/heads/s06-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-hijab-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-hijab-front.webp",
+    "design/style-ac/planetmini/h5/out/photo-hijab.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-hijab-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-hijab-front.webp",
+    "design/style-ac/planetmini/h5/out/photo-hijab.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s13-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h6-s13-front",
+    "design/style-ac/planetmini/src/heads/s13-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s13-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@h6-s13-front",
+    "design/style-ac/planetmini/src/heads/s13-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s06-left-klein",
+   "model": "runware:400@6",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-s06-front.webp",
+    "design/style-ac/planetmini/src/heads/s06-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the left edge of the picture. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  },
+  {
+   "id": "h6-s06-back-klein",
+   "model": "runware:400@6",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/h5-s06-front.webp",
+    "design/style-ac/planetmini/src/heads/s06-sheet.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "prompt": "The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND shows the same person's real head from several sides (use it for the hair at the side and back, but keep the chibi proportions and NO animal ears; a hijab or head covering stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck). Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  }
+ ],
+ "views": [
+  {
+   "id": "s03p",
+   "front": "design/style-ac/planetmini/h5/out/h5-s03p-front.webp",
+   "left": "@h6-s03p-left",
+   "back": "@h6-s03p-back"
+  },
+  {
+   "id": "s06",
+   "front": "design/style-ac/planetmini/h5/out/h5-s06-front.webp",
+   "left": "@h6-s06-left",
+   "back": "@h6-s06-back"
+  },
+  {
+   "id": "hijab",
+   "front": "design/style-ac/planetmini/h5/out/h5-hijab-front.webp",
+   "left": "@h6-hijab-left",
+   "back": "@h6-hijab-back"
+  },
+  {
+   "id": "s13",
+   "front": "@h6-s13-front",
+   "left": "@h6-s13-left",
+   "back": "@h6-s13-back"
+  }
+ ],
+ "critics": [
+  {
+   "id": "c6-likeness",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/h5/out/h5-s03p-front.webp",
+    "design/style-ac/planetmini/src/heads/s03-photo.jpg",
+    "design/style-ac/planetmini/h5/out/h5-hijab-front.webp",
+    "design/style-ac/planetmini/h5/out/photo-hijab.webp",
+    "@h6-hat-front",
+    "design/style-ac/planetmini/h5/out/photo-hat.webp",
+    "@h6-s13-front",
+    "design/style-ac/planetmini/src/heads/s13-sheet.jpg",
+    "design/style-ac/planetmini/h5/out/h5-s06-front.webp",
+    "design/style-ac/planetmini/src/heads/s06-sheet.jpg"
+   ],
+   "prompt": "Pictures come in pairs: (chibi head, its source). For each pair answer: likeness 0-10 (would the person and their friends say 'that is me'? face shape, skin tone, eyes, brows, facial hair, glasses, hair style/length/colour, head covering), cuteness 0-10 (big friendly eyes, round soft face, appealing to 15-20 year olds), and gate checks true/false: no_animal_ears, no_clothes_below_neck, single_head_front_view, head_covering_kept_if_any (hijab must stay; a beanie hat should be removed). List concrete defects. Compact markdown table + notes."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "head-s03p",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h6/out/views-s03p/front.jpg",
+    "design/style-ac/planetmini/h6/out/views-s03p/left.jpg",
+    "design/style-ac/planetmini/h6/out/views-s03p/back.jpg",
+    "design/style-ac/planetmini/h6/out/views-s03p/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "head-s06",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h6/out/views-s06/front.jpg",
+    "design/style-ac/planetmini/h6/out/views-s06/left.jpg",
+    "design/style-ac/planetmini/h6/out/views-s06/back.jpg",
+    "design/style-ac/planetmini/h6/out/views-s06/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "head-hijab",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h6/out/views-hijab/front.jpg",
+    "design/style-ac/planetmini/h6/out/views-hijab/left.jpg",
+    "design/style-ac/planetmini/h6/out/views-hijab/back.jpg",
+    "design/style-ac/planetmini/h6/out/views-hijab/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "head-s13",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h6/out/views-s13/front.jpg",
+    "design/style-ac/planetmini/h6/out/views-s13/left.jpg",
+    "design/style-ac/planetmini/h6/out/views-s13/back.jpg",
+    "design/style-ac/planetmini/h6/out/views-s13/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}

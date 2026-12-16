@@ -1,0 +1,24 @@
+# runs
+
+- 2026-12-16T10:52 h6-s13-front [openai:gpt-image@2.5-sunburst]: ok, $0.0247 (¥3.84; picture $0.0241), 24 s
+- 2026-12-16T10:53 h6-hat-front [openai:gpt-image@2.5-sunburst]: ok, $0.0247 (¥3.83; picture $0.0241), 23 s
+- 2026-12-16T10:53 h6-s03p-left [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 24 s
+- 2026-12-16T10:54 h6-s03p-back [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 22 s
+- 2026-12-16T10:54 h6-s06-left [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 18 s
+- 2026-12-16T10:54 h6-s06-back [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 17 s
+- 2026-12-16T10:54 h6-hijab-left [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 17 s
+- 2026-12-16T10:55 h6-hijab-back [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 20 s
+- 2026-12-16T10:55 h6-s13-left [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 26 s
+- 2026-12-16T10:55 h6-s13-back [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.72; picture $0.0234), 15 s
+- 2026-12-16T10:56 h6-s06-left-klein [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 10 s
+- 2026-12-16T10:56 h6-s06-back-klein [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 8 s
+- 2026-12-16T10:56 views s03p: ok
+- 2026-12-16T10:56 views s06: ok
+- 2026-12-16T10:56 views hijab: ok
+- 2026-12-16T10:56 views s13: ok
+- 2026-12-16T10:56 critic c6-likeness: 200, usage {"completion_tokens":329,"completion_tokens_details":{"reasoning_tokens":1685},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":11227,"total_tokens":13241}
+- 2026-12-16T10:58 3D head-s03p [tripo:v3.1@0]: ok, $0.300 (¥47), 84 s
+- 2026-12-16T10:59 3D head-s06 [tripo:v3.1@0]: ok, $0.300 (¥47), 95 s
+- 2026-12-16T11:00 3D head-hijab [tripo:v3.1@0]: ok, $0.300 (¥47), 79 s
+- 2026-12-16T11:02 3D head-s13 [tripo:v3.1@0]: ok, $0.300 (¥47), 91 s
+- 2026-12-16T11:02 run total: $1.4464 (about ¥224.2)

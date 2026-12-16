@@ -2,12 +2,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { getAvatarProvider, type Avatar } from '@/lib/trip3d/avatar';
+import type { AvatarHandle, AvatarProvider } from '@/lib/trip3d/avatar';
 import { BEND } from '@/lib/trip3d/bend';
 import { bendPoint } from '@/lib/trip3d/lens';
 import { dot, fromLocal, toLocal, type Frame, type V3 } from '@/lib/trip3d/world/sphere';
 import { blockedAt, SHOP_D, SHOP_W, type TownShop, type TownWorld } from '@/lib/trip3d/world/sphereTown';
-import { placeholderWalker } from '../placeholderWalker';
+import { placeholderTownAvatars } from '../placeholderWalker';
 import { paintGroundMood } from './groundMood';
 import { addSmoothNormals, inkMaterial, Instancer, PAINT, toonMaterial } from './paint';
 
@@ -27,6 +27,8 @@ export interface SceneInit {
   quality: Quality;
   adapt: boolean;
   robe?: string;
+  /** the avatars to use (default: the placeholder walker; the shared 3D mini goes here) */
+  avatars?: AvatarProvider;
 }
 export const CAM_BACK = 7.6;
 export const CAM_UP = 3.9;
@@ -117,7 +119,8 @@ export class TownScene {
   private groundMat!: THREE.ShaderMaterial;
   private sky!: THREE.Mesh;
   private mist!: THREE.Mesh;
-  private avatar: Avatar | null = null;
+  private avatar: AvatarHandle | null = null;
+  private avatarProvider: AvatarProvider | null = null;
   private avatarRoot = new THREE.Group();
   private disposables: { dispose(): void }[] = [];
   private frame: Frame;
@@ -328,9 +331,9 @@ export class TownScene {
     this.mist.frustumCulled = false;
     this.scene.add(this.mist);
 
-    // the walker (pluggable: the shared 3D mini registers itself with setAvatarProvider)
-    const provider = getAvatarProvider() ?? placeholderWalker;
-    this.avatar = await provider.create({ robe: this.init.robe, height: 1.55, bend: () => {} });
+    // the walker (pluggable: pass the shared 3D mini's AvatarProvider as `avatars`; its move loop 'fly' is the walk cycle in the town)
+    this.avatarProvider = this.init.avatars ?? placeholderTownAvatars;
+    this.avatar = this.avatarProvider.createPlayer({ who: 2, robe: this.init.robe ?? '#2f9fa0' });
     this.avatarRoot.add(this.avatar.object);
     this.resize(this.init.host.clientWidth || 390, this.init.host.clientHeight || 780);
   }
@@ -519,8 +522,8 @@ export class TownScene {
     // the walker
     if (this.avatar) {
       this.avatar.object.rotation.y = Math.PI - rel;
-      this.avatar.play(speed > 0.15 ? 'walk' : 'idle', speed / 1.8);
-      this.avatar.update(dt);
+      this.avatar.play(speed > 0.15 ? 'fly' : 'idle', speed / 1.8);
+      this.avatar.update({ t, dt, speed, speedMax: 3.1, yawRate: 0, vy: 0 });
     }
     this.avatarRoot.visible = !this.hold;
 

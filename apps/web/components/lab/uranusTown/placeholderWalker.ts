@@ -1,13 +1,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
-import type { Avatar, AvatarClip, AvatarOptions, AvatarProvider } from '@/lib/trip3d/avatar';
+import type { AvatarClip, AvatarHandle, AvatarPose, AvatarProvider } from '@/lib/trip3d/avatar';
 import { BEND } from '@/lib/trip3d/bend';
 
 /**
- * The town's placeholder walker (a stand-in until the shared 3D mini is registered with setAvatarProvider): the KIMORIN-style
+ * The town's placeholder walker (a stand-in until the shared 3D mini is passed to TownScene as `avatars`): the KIMORIN-style
  * hood figure, painted texture, three soft light steps, robe recoloured, an ink outline, a procedural walk (legs and arms swing
- * under the robe, the body bobs). Seen from behind and the side. It implements the Avatar contract (lib/trip3d/avatar.ts).
+ * under the robe, the body bobs). Seen from behind and the side. It implements the AvatarProvider contract (lib/trip3d/avatar.ts).
  */
 const INK = '#3b2140';
 const WALK_GLSL = /* glsl */ `
@@ -90,24 +90,32 @@ diffuseColor.rgb *= vShade;`,
   return m;
 }
 
-export const placeholderWalker: AvatarProvider = {
-  id: 'placeholder-walker',
-  async create(opts: AvatarOptions): Promise<Avatar> {
-    const H = opts.height ?? 1.55;
-    const loader = new GLTFLoader();
-    loader.setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync('/lab/uranus-town/walker.glb');
+/** the stand-in player: an empty root now, the hood figure fills it when its model has loaded */
+function createWalker(opts: { who: number; robe: string }): AvatarHandle {
+  const H = 1.55;
+  const root = new THREE.Group();
+  const u: WalkU = { uPhase: { value: 0 }, uAmp: { value: 0 } };
+  let clip: AvatarClip = 'idle';
+  let rate = 1;
+  let amp = 0;
+  let t = 0;
+  let model: THREE.Group | null = null;
+  let scale = 1;
+  const disposers: (() => void)[] = [];
+  let dead = false;
+  const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder);
+  void loader.loadAsync('/lab/uranus-town/walker.glb').then((gltf) => {
+    if (dead) return;
     const mesh = gltf.scene.getObjectByProperty('isMesh', true) as THREE.Mesh;
     const map = ((mesh.material as THREE.MeshStandardMaterial).map ?? null) as THREE.Texture | null;
     if (map) map.colorSpace = THREE.SRGBColorSpace;
     mesh.updateMatrix();
     const geo = (mesh.geometry as THREE.BufferGeometry).clone().applyMatrix4(mesh.matrix);
-    const u: WalkU = { uPhase: { value: 0 }, uAmp: { value: 0 } };
     const mat = walkerMaterial(map, hexToRobe(opts.robe), false, u);
     const ink = walkerMaterial(null, null, true, u);
-    const root = new THREE.Group();
-    const model = new THREE.Group();
-    const scale = H / 1.126;
+    scale = H / 1.126;
+    model = new THREE.Group();
     const body = new THREE.Mesh(geo, mat);
     const line = new THREE.Mesh(geo, ink);
     body.frustumCulled = line.frustumCulled = false;
@@ -115,41 +123,47 @@ export const placeholderWalker: AvatarProvider = {
     model.scale.setScalar(scale);
     model.position.y = 0.563 * scale;
     root.add(model);
-    const socket = (y: number, x = 0, z = 0) => {
-      const o = new THREE.Object3D();
-      o.position.set(x, y, z);
-      root.add(o);
-      return o;
-    };
-    const sockets = { head: socket(H * 0.88), handL: socket(H * 0.45, -0.3), handR: socket(H * 0.45, 0.3), back: socket(H * 0.6, 0, -0.25), above: socket(H + 0.3) };
-    let clip: AvatarClip = 'idle';
-    let speed = 1;
-    let amp = 0;
-    let t = 0;
-    return {
-      object: root,
-      height: H,
-      sockets,
-      play(c, s = 1) {
-        clip = c;
-        speed = s;
-      },
-      update(dt) {
-        const target = clip === 'walk' ? Math.min(1, 0.45 + speed * 0.35) : 0;
-        amp += (target - amp) * (1 - Math.exp(-dt * 9));
-        if (clip === 'walk') t += dt * (4.6 + speed * 3.4);
-        u.uPhase.value = t;
-        u.uAmp.value = amp;
-        model.position.y = 0.563 * scale + Math.abs(Math.sin(t)) * 0.07 * amp + Math.sin(performance.now() / 700) * 0.012 * (1 - amp);
-        model.rotation.z = Math.sin(t) * 0.035 * amp;
-        model.rotation.x = 0.06 * amp;
-      },
-      dispose() {
-        geo.dispose();
-        mat.dispose();
-        ink.dispose();
-        map?.dispose();
-      },
-    };
+    disposers.push(() => (geo.dispose(), mat.dispose(), ink.dispose(), map?.dispose()));
+  });
+  const socket = (y: number, x = 0, z = 0) => {
+    const o = new THREE.Object3D();
+    o.position.set(x, y, z);
+    root.add(o);
+    return o;
+  };
+  const sockets = { head: socket(H * 0.88), handL: socket(H * 0.45, -0.3), handR: socket(H * 0.45, 0.3), back: socket(H * 0.6, 0, -0.25), feet: socket(0) };
+  return {
+    object: root,
+    sockets,
+    play(c, r = 1) {
+      clip = c;
+      rate = r;
+    },
+    update(pose: AvatarPose) {
+      const walking = clip === 'fly'; // the move loop (the town plays it as the walk)
+      const target = walking ? Math.min(1, 0.45 + rate * 0.35) : 0;
+      amp += (target - amp) * (1 - Math.exp(-pose.dt * 9));
+      if (walking) t += pose.dt * (4.6 + rate * 3.4);
+      u.uPhase.value = t;
+      u.uAmp.value = amp;
+      if (!model) return;
+      model.position.y = 0.563 * scale + Math.abs(Math.sin(t)) * 0.07 * amp + Math.sin(pose.t * 1.4) * 0.012 * (1 - amp);
+      model.rotation.z = Math.sin(t) * 0.035 * amp;
+      model.rotation.x = 0.06 * amp;
+    },
+    dispose() {
+      dead = true;
+      disposers.forEach((d) => d());
+    },
+  };
+}
+
+/** the town's stand-in avatars (the shared 3D mini replaces it: pass another AvatarProvider to TownScene) */
+export const placeholderTownAvatars: AvatarProvider = {
+  kind: 'model',
+  createPlayer: createWalker,
+  createCreature() {
+    throw new Error('the town has no creatures');
   },
+  dispose() {},
 };

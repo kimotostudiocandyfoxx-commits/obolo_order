@@ -1,0 +1,162 @@
+{
+ "capYen": 60,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "photo-hijab",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 0,
+   "refs": [],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "A plain studio passport-style photo of a fictional 17-year-old girl with a warm smile, light brown skin, wearing a dusty-blue hijab neatly wrapped around the head and neck, plain black t-shirt, head and shoulders, centred, neutral light grey background, soft even light. Not a real person."
+  },
+  {
+   "id": "photo-hat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 0,
+   "refs": [],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "A plain studio passport-style photo of a fictional 16-year-old East Asian boy with a cheeky grin wearing a mustard-yellow knit beanie hat pulled over his head, a few strands of black hair showing at the forehead, plain white t-shirt, head and shoulders, centred, neutral light grey background, soft even light. Not a real person."
+  },
+  {
+   "id": "h5-s03-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s03-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-s05-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s05-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-s06-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s06-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-s11-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s11-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-s13-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s13-sheet.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-hijab-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@photo-hijab",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (a photo): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-hat-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@photo-hat",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (a photo): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  },
+  {
+   "id": "h5-s03p-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/src/heads/s03-photo.jpg",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (a photo): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+  }
+ ],
+ "front_prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (it shows their painted head from several sides): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background.",
+ "front_photo_prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (a photo): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). If the person wears a hat or cap, draw them WITHOUT it, with natural hair; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background."
+}

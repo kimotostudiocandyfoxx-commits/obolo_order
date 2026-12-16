@@ -1,0 +1,78 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "sub-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/icons/out/icon-neptune.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "ONLY the shell submarine vehicle of the reference picture, WITHOUT any character: a small round spiral seashell submarine (cream and coral-red striped shell, brass rims, a big round blue gem porthole on each side, a little brass periscope, small brass fins, a round open hatch on top, empty). Same soft gouache painted style and colours as the reference, clean brown outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no water, no bubbles, no text, plain flat pure white background. Seen exactly from the FRONT (the bow pointing at the viewer)."
+  },
+  {
+   "id": "sub-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@sub-front",
+    "design/style-ac/planetmini/icons/out/icon-neptune.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact shell submarine. ONLY the shell submarine vehicle of the reference picture, WITHOUT any character: a small round spiral seashell submarine (cream and coral-red striped shell, brass rims, a big round blue gem porthole on each side, a little brass periscope, small brass fins, a round open hatch on top, empty). Same soft gouache painted style and colours as the reference, clean brown outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no water, no bubbles, no text, plain flat pure white background. Rotated 90 degrees: seen exactly from its LEFT side in full side profile, the bow pointing to the left edge of the picture."
+  },
+  {
+   "id": "sub-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@sub-front",
+    "design/style-ac/planetmini/icons/out/icon-neptune.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact shell submarine. ONLY the shell submarine vehicle of the reference picture, WITHOUT any character: a small round spiral seashell submarine (cream and coral-red striped shell, brass rims, a big round blue gem porthole on each side, a little brass periscope, small brass fins, a round open hatch on top, empty). Same soft gouache painted style and colours as the reference, clean brown outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no water, no bubbles, no text, plain flat pure white background. Seen exactly from directly BEHIND (the stern, the spiral of the shell)."
+  }
+ ],
+ "views": [
+  {
+   "id": "sub",
+   "front": "@sub-front",
+   "left": "@sub-left",
+   "back": "@sub-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "sub-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/n7/out/views-sub/front.jpg",
+    "design/style-ac/planetmini/n7/out/views-sub/left.jpg",
+    "design/style-ac/planetmini/n7/out/views-sub/back.jpg",
+    "design/style-ac/planetmini/n7/out/views-sub/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}

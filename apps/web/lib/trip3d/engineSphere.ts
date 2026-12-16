@@ -40,9 +40,16 @@ export type SphereTripState = {
   lastCatch: number;
   /** this frame's change of the local frame, for the camera: a world-fixed point p becomes R(−th)·(p − (tx, tz)) (R = rotation about up) */
   mv: { tx: number; tz: number; th: number };
+  /** the sky layer (above My Tree's crown, above the clouds): the tap-dash to a genre island, and where you are */
+  sky: { dash: { i: number; t: number; dur: number; e: number } | null; at: number | null; atT: number; broke: boolean; brokeAt: number };
   ended: boolean;
   reason: EndReason | null;
 };
+
+/** the forest's canopy tops out here (the highest crown is My Tree's); the cloud layer sits above it, and the sky world above that */
+export const CANOPY_TOP = 80;
+/** is this altitude up in the sky world (above the cloud layer)? */
+export const inSky = (cfg: SphereCfg, y: number) => !!cfg.sky && y > cfg.sky.cloud[1] + 4;
 
 export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2): SphereTripState {
   const world = new SphereWorld(cfg, selfMini);
@@ -64,6 +71,7 @@ export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2)
     combo: 0,
     lastCatch: -99,
     mv: { tx: 0, tz: 0, th: 0 },
+    sky: { dash: null, at: null, atT: -99, broke: false, brokeAt: -1 },
     ended: false,
     reason: null,
   };
@@ -95,7 +103,10 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
   st.mv = { tx: 0, tz: 0, th: 0 };
   // a new finger-hold hands control back to steering at once
   if (st.dash && inp.hold && st.dash.t > 0.08) cancelSphereDash(st);
-  if (st.dash) {
+  if (st.sky.dash && inp.hold && st.sky.dash.t > 0.08) st.sky.dash = null;
+  if (st.sky.dash) {
+    stepSkyDash(st, dt, m);
+  } else if (st.dash) {
     stepSphereDash(st, dt, m);
   } else {
     const hold = inp.hold && !st.ended;
@@ -115,6 +126,7 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
   }
   st.frame = orthonormalize(st.frame);
   st.world.active(st.frame);
+  if (!st.sky.broke && inSky(st.world.cfg, st.y)) (st.sky.broke = true), (st.sky.brokeAt = st.t);
   pushOutOfTrunksSphere(st);
   topUpSphereCreatures(st, m);
   stepSphereFinale(st, m);
@@ -124,6 +136,50 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
 }
 
 const tmpPos = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
+
+/** tap a sky island: auto-dash up to it (the same eased, short flight as a creature dash, a bit longer for the distance); false if there is none or no sky */
+export function flyToIsland(st: SphereTripState, i: number, m?: TripSkinMotion): boolean {
+  const isl = st.world.islands[i];
+  if (!isl || st.ended) return false;
+  if (st.dash) cancelSphereDash(st);
+  const L = toLocal(st.frame, isl.dir, st.world.R, LOC);
+  const dist = Math.hypot(L.x, L.z, isl.y - st.y);
+  st.sky.dash = { i, t: 0, dur: clamp(dashTime(dist) * 1.25, 1.1, 2.7) * (m?.dashScale ?? 1), e: 0 };
+  st.queue = null;
+  return true;
+}
+function stepSkyDash(st: SphereTripState, dt: number, m: TripSkinMotion) {
+  const d = st.sky.dash!;
+  const isl = st.world.islands[d.i];
+  d.t += dt;
+  if (!isl) return void (st.sky.dash = null);
+  const L = toLocal(st.frame, isl.dir, st.world.R, LOC);
+  const len = Math.max(0.001, Math.hypot(L.x, L.z));
+  // hover above the island's top, a little short of its centre
+  const stop = Math.min(len * 0.5, isl.scale * 1.8);
+  const gx = L.x - (L.x / len) * stop;
+  const gz = L.z - (L.z / len) * stop;
+  const gy = clamp(isl.y + isl.scale * 1.1, m.yRange[0], m.yRange[1]);
+  const k = Math.min(1, d.t / d.dur);
+  const e = easeIO(k);
+  const f = e >= 1 ? 1 : clamp((e - d.e) / (1 - d.e), 0, 1);
+  d.e = e;
+  moveLocalSphere(st, gx * f, gz * f);
+  const py = st.y;
+  st.y += (gy - st.y) * f;
+  turnSphere(st, -Math.atan2(L.x, -L.z) * (1 - Math.exp(-6 * dt)));
+  st.yawRate = 0;
+  st.speed = dt > 0 ? (Math.hypot(gx, gz) * f) / dt : st.speed;
+  st.vy = dt > 0 ? (st.y - py) / dt : 0;
+  st.flown += Math.hypot(gx, gz) * f;
+  if (k >= 1) {
+    st.sky.dash = null;
+    st.sky.at = d.i;
+    st.sky.atT = st.t;
+    st.speed = Math.min(st.speed, m.speed) * 0.4;
+    st.vy = 0;
+  }
+}
 const easeIO = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
 
 /** fly toward the tapped creature: eased, a fixed short time, turning to face it; Bluena goes out just before arriving; keeps the heading and some speed after */
@@ -221,21 +277,26 @@ function topUpSphereCreatures(st: SphereTripState, m: TripSkinMotion) {
     const c = W.extraCreatures[i];
     if (c.id <= -1000 && (W.taken.has(c.id) || toLocal(st.frame, c.dir, W.R, LOC).arc > 300)) W.extraCreatures.splice(i, 1);
   }
-  const live = W.creaturesNear(st.frame, 180, liveTmp);
+  const sky = inSky(W.cfg, st.y);
+  const live = W.creaturesNear(st.frame, 180, liveTmp).filter((c) => (c.y > W.cfg.sky!.cloud[1] - 10 && !!W.cfg.sky) === sky);
   let front = 0;
   for (const c of live) {
     const L = toLocal(st.frame, c.dir, W.R, LOC);
     if (L.arc > 30 && L.arc < 150 && Math.abs(Math.atan2(L.x, -L.z)) < 0.8) front++;
   }
-  if (live.length >= 6 && front >= 3) return;
-  const h = hash32(W.cfg.seed, st.spawned, 991);
-  const u = (n: number) => ((hash32(h, n, 7) >>> 0) % 10000) / 10000;
-  const az = (u(1) - 0.5) * (front < 3 ? 1.2 : 2.4);
-  const dist = 80 + u(2) * 60;
-  const story = u(3) < 0.15;
-  let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
-  if (!story && who >= W.selfMini) who++;
-  W.extraCreatures.push({ id: -1000 - st.spawned++, dir: fromLocal(st.frame, Math.sin(az) * dist, -Math.cos(az) * dist, W.R), y: m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14), kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+  if (live.length >= 8 && front >= 4) return;
+  for (let rep = 0; rep < (front < 2 ? 2 : 1); rep++) {
+    const h = hash32(W.cfg.seed, st.spawned, 991);
+    const u = (n: number) => ((hash32(h, n, 7) >>> 0) % 10000) / 10000;
+    // more of them right in front of the camera (the game is collecting): inside the cone ahead, near enough to tap and reach in ~1 s
+    const az = (u(1) - 0.5) * (front < 4 ? 0.9 : 2.4);
+    const dist = 48 + u(2) * 62;
+    const story = u(3) < 0.15;
+    let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
+    if (!story && who >= W.selfMini) who++;
+    W.extraCreatures.push({ id: -1000 - st.spawned++, dir: fromLocal(st.frame, Math.sin(az) * dist, -Math.cos(az) * dist, W.R), y: sky ? W.cfg.sky!.cloud[1] + 30 + u(5) * 80 : Math.max(m.yRange[0] + 8, Math.min(CANOPY_TOP - 6, st.y - 14 + u(5) * 34)), kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+
+  }
 }
 
 function endSphere(st: SphereTripState, why: EndReason) {

@@ -75,8 +75,11 @@ export class CameraFollow {
     else this.yaw += angleDelta(this.yaw, yaw) * damp(c.yawRate, dt);
     const fx = -Math.sin(this.yaw);
     const fz = -Math.cos(this.yaw);
-    this.want.set(target.x - fx * c.back, target.y * c.vertFollow + c.up, target.z - fz * c.back);
-    this.lookAt.set(target.x + fx * c.lookAhead, target.y * (c.vertFollow + 1) * 0.5 + c.lookUp, target.z + fz * c.lookAhead);
+    // the damped share applies to the first 30 units of height only (above that — the canopy and the sky layer — the camera keeps its height relative to you, so you never slide out of frame)
+    const ty = Math.min(target.y, 30);
+    const hi = target.y - ty;
+    this.want.set(target.x - fx * c.back, hi + ty * c.vertFollow + c.up, target.z - fz * c.back);
+    this.lookAt.set(target.x + fx * c.lookAhead, hi + ty * (c.vertFollow + 1) * 0.5 + c.lookUp, target.z + fz * c.lookAhead);
     if (!this.started) {
       camera.position.copy(this.want);
       this.look.copy(this.lookAt);

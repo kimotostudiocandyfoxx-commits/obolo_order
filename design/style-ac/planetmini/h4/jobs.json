@@ -1,0 +1,52 @@
+{
+ "capYen": 150,
+ "flat": "#ffffff",
+ "jobs": [],
+ "models3d": [
+  {
+   "id": "head-p1",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h4/views-p1/front.jpg",
+    "design/style-ac/planetmini/h4/views-p1/left.jpg",
+    "design/style-ac/planetmini/h4/views-p1/back.jpg",
+    "design/style-ac/planetmini/h4/views-p1/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "head-p2",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h4/views-p2/front.jpg",
+    "design/style-ac/planetmini/h4/views-p2/left.jpg",
+    "design/style-ac/planetmini/h4/views-p2/back.jpg",
+    "design/style-ac/planetmini/h4/views-p2/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "head-p7",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/h4/views-p7/front.jpg",
+    "design/style-ac/planetmini/h4/views-p7/left.jpg",
+    "design/style-ac/planetmini/h4/views-p7/back.jpg",
+    "design/style-ac/planetmini/h4/views-p7/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}
