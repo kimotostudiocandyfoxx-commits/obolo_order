@@ -1,0 +1,144 @@
+{
+ "capYen": 50,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "icon-takoyaki",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 0,
+   "refs": [],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "prompt": "A single cute sticker illustration of three takoyaki balls with sauce, mayo zigzag and green nori flakes on a little paper boat, bold simple shapes that read at small size, soft gouache painted look with a clean brown outline and a thick white sticker border, centred, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "icon-soccer",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 0,
+   "refs": [],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "prompt": "A single cute sticker illustration of a classic black and white soccer ball with a little motion swoosh, bold simple shapes that read at small size, soft gouache painted look with a clean brown outline and a thick white sticker border, centred, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "icon-ramen",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 0,
+   "refs": [],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "prompt": "A single cute sticker illustration of a bowl of ramen with noodles, a soft-boiled egg half, chashu and naruto, chopsticks, bold simple shapes that read at small size, soft gouache painted look with a clean brown outline and a thick white sticker border, centred, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "icon-cat",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 0,
+   "refs": [],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "prompt": "A single cute sticker illustration of a cute round sitting cat face and paws, orange tabby, bold simple shapes that read at small size, soft gouache painted look with a clean brown outline and a thick white sticker border, centred, plain flat pure white background, no text, no letters."
+  },
+  {
+   "id": "hold-arm",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "the SAME Bati of the reference picture (the plump rose-pink mochi slime with the curl tuft, big shiny dot eyes, blush, \u03c9 mouth, tiny nub feet; take only the FRONT figure of the sheet) holding a round Japanese uchiwa hand fan (oshi-katsu concert fan) on a short wooden stick, its round face COMPLETELY PLAIN WHITE and EMPTY (nothing printed on it, it will be filled later), a thin rose rim with ONE tiny soft arm that stretches out of its own slime body (the arm is made of the same pink slime, like a little pseudopod), waving the fan happily. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters, no words."
+  },
+  {
+   "id": "hold-flag",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "the SAME Bati of the reference picture (the plump rose-pink mochi slime with the curl tuft, big shiny dot eyes, blush, \u03c9 mouth, tiny nub feet; take only the FRONT figure of the sheet) with a round Japanese uchiwa hand fan (oshi-katsu concert fan) on a short wooden stick, its round face COMPLETELY PLAIN WHITE and EMPTY (nothing printed on it, it will be filled later), a thin rose rim stuck upright into the top of its head next to the curl tuft like a little flag. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters, no words."
+  },
+  {
+   "id": "hold-float",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "the SAME Bati of the reference picture (the plump rose-pink mochi slime with the curl tuft, big shiny dot eyes, blush, \u03c9 mouth, tiny nub feet; take only the FRONT figure of the sheet) with a round Japanese uchiwa hand fan (oshi-katsu concert fan) on a short wooden stick, its round face COMPLETELY PLAIN WHITE and EMPTY (nothing printed on it, it will be filled later), a thin rose rim floating beside it in the air, tilted, as if held by a little magic (no glow, two tiny painted motion dabs). Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters, no words."
+  },
+  {
+   "id": "hold-rider",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "a cute super-deformed 2-heads-tall chibi girl in a red hooded robe (hood folded down) riding on top of the SAME Bati of the reference picture (the plump rose-pink mochi slime with the curl tuft, big shiny dot eyes, blush, \u03c9 mouth, tiny nub feet; take only the FRONT figure of the sheet), the chibi holds a round Japanese uchiwa hand fan (oshi-katsu concert fan) on a short wooden stick, its round face COMPLETELY PLAIN WHITE and EMPTY (nothing printed on it, it will be filled later), a thin rose rim up high with one hand and cheers. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters, no words."
+  },
+  {
+   "id": "form-jelly",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "the SAME Bati of the reference picture (the plump rose-pink mochi slime with the curl tuft, big shiny dot eyes, blush, \u03c9 mouth, tiny nub feet; take only the FRONT figure of the sheet) has transformed into a translucent pink jelly-slime jellyfish (a plump dome, a few short soft tentacles) and holds a round Japanese uchiwa hand fan (oshi-katsu concert fan) on a short wooden stick, its round face COMPLETELY PLAIN WHITE and EMPTY (nothing printed on it, it will be filled later), a thin rose rim with a tiny soft arm stretching out of its body; a small chibi in a red hooded robe sits on top of it, both happy. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters, no words."
+  },
+  {
+   "id": "form-cloud",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/r18/out/bati-base-rose.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "the SAME Bati of the reference picture (the plump rose-pink mochi slime with the curl tuft, big shiny dot eyes, blush, \u03c9 mouth, tiny nub feet; take only the FRONT figure of the sheet) has transformed into a fluffy pink-tinted cloud creature and holds a round Japanese uchiwa hand fan (oshi-katsu concert fan) on a short wooden stick, its round face COMPLETELY PLAIN WHITE and EMPTY (nothing printed on it, it will be filled later), a thin rose rim with a tiny soft arm stretching out of its body; a small chibi in a red hooded robe sits on top of it, both happy. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text, no letters, no words."
+  }
+ ]
+}
