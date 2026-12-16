@@ -1,0 +1,177 @@
+{
+ "capYen": 150,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "sat-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "ONLY the round ball of the reference picture as a flat texture source: a perfect round ball painted with a deep red and cream galaxy swirl, small cream stars and sparkles, in exactly the same soft gouache brush style and colours; NO head, NO person, NO hair, NO animal ears, NO collar, NO cloth flaps. Front view, the ball centred and filling 92% of the picture, flat even light (no strong highlight, no shadow), plain flat pure white background, no text. KEEP its kawaii face exactly as in the reference (two shiny black eyes, pink blush, small omega cat mouth) and the round blue gem brooch with two silver bead strands and two blue tassels under the face."
+  },
+  {
+   "id": "sat-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@sat-front",
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the front of this exact painted ball. Draw the SAME ball seen from directly BEHIND: only the red and cream galaxy swirl and stars continuing around (different swirl shapes, same colours and brush style), NO face, NO brooch, NO tassels. ONLY the round ball of the reference picture as a flat texture source: a perfect round ball painted with a deep red and cream galaxy swirl, small cream stars and sparkles, in exactly the same soft gouache brush style and colours; NO head, NO person, NO hair, NO animal ears, NO collar, NO cloth flaps. Front view, the ball centred and filling 92% of the picture, flat even light (no strong highlight, no shadow), plain flat pure white background, no text."
+  },
+  {
+   "id": "mercury-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/icons/out/icon-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "ONLY the jellyfish of the reference picture, WITHOUT any character and without reins: a big soft round jellyfish, its bell painted pale glassy pink with a cream lattice-trim rim and small blue gem dots, frilly skirt under the bell and long wavy ribbon tentacles hanging down. Same soft gouache painted style and colours, clean brown outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no text, plain flat pure white background. Seen exactly from the FRONT."
+  },
+  {
+   "id": "mercury-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mercury-front",
+    "design/style-ac/planetmini/icons/out/icon-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact object. ONLY the jellyfish of the reference picture, WITHOUT any character and without reins: a big soft round jellyfish, its bell painted pale glassy pink with a cream lattice-trim rim and small blue gem dots, frilly skirt under the bell and long wavy ribbon tentacles hanging down. Same soft gouache painted style and colours, clean brown outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no text, plain flat pure white background. Rotated 90 degrees: seen exactly from its LEFT side in full side profile."
+  },
+  {
+   "id": "mercury-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mercury-front",
+    "design/style-ac/planetmini/icons/out/icon-mercury.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact object. ONLY the jellyfish of the reference picture, WITHOUT any character and without reins: a big soft round jellyfish, its bell painted pale glassy pink with a cream lattice-trim rim and small blue gem dots, frilly skirt under the bell and long wavy ribbon tentacles hanging down. Same soft gouache painted style and colours, clean brown outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no text, plain flat pure white background. Seen exactly from directly BEHIND."
+  },
+  {
+   "id": "venus-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/icons/out/icon-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "ONLY the cloud surfboard of the reference picture, WITHOUT any character: a small fluffy white cloud shaped like a surfboard, with a cream lattice-trim edge and a tiny blue gem at its nose. Same soft gouache painted style, clean outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no text, plain flat pure white background. Seen exactly from the FRONT (the nose of the board pointing at the viewer)."
+  },
+  {
+   "id": "venus-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@venus-front",
+    "design/style-ac/planetmini/icons/out/icon-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact object. ONLY the cloud surfboard of the reference picture, WITHOUT any character: a small fluffy white cloud shaped like a surfboard, with a cream lattice-trim edge and a tiny blue gem at its nose. Same soft gouache painted style, clean outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no text, plain flat pure white background. Rotated 90 degrees: seen exactly from its LEFT side in full side profile."
+  },
+  {
+   "id": "venus-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@venus-front",
+    "design/style-ac/planetmini/icons/out/icon-venus.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact object. ONLY the cloud surfboard of the reference picture, WITHOUT any character: a small fluffy white cloud shaped like a surfboard, with a cream lattice-trim edge and a tiny blue gem at its nose. Same soft gouache painted style, clean outline. Orthographic turnaround reference for a 3D modeller: exactly one object, centred with a margin, camera level, no perspective, even flat light, no shadow, no text, plain flat pure white background. Seen exactly from directly BEHIND."
+  }
+ ],
+ "views": [
+  {
+   "id": "mercury",
+   "front": "@mercury-front",
+   "left": "@mercury-left",
+   "back": "@mercury-back"
+  },
+  {
+   "id": "venus",
+   "front": "@venus-front",
+   "left": "@venus-left",
+   "back": "@venus-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mercury-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/s9/out/views-mercury/front.jpg",
+    "design/style-ac/planetmini/s9/out/views-mercury/left.jpg",
+    "design/style-ac/planetmini/s9/out/views-mercury/back.jpg",
+    "design/style-ac/planetmini/s9/out/views-mercury/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  },
+  {
+   "id": "venus-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/s9/out/views-venus/front.jpg",
+    "design/style-ac/planetmini/s9/out/views-venus/left.jpg",
+    "design/style-ac/planetmini/s9/out/views-venus/back.jpg",
+    "design/style-ac/planetmini/s9/out/views-venus/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}
