@@ -1,0 +1,47 @@
+{
+ "note": "依頼主 2026-12-16：天王星 v6 買い物の通り（床と、ホームの描き替え提案）",
+ "dir": "../../../design/style-ac/uranus3d/v6",
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 30,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "ground-street",
+   "refs": [
+    "design/style-ac/uranus3d/v6/street-a.jpg"
+   ],
+   "prompt": "Top-down view looking straight down at the paving of a candy-pastel shopping street: rounded cobblestones in pale pink, cream, butter yellow and soft lilac laid in a loose pattern, tiny dark-warm seams, many small pink and white flower petals scattered over the stones, a few tiny confetti dabs, gentle golden sunlit highlights. Fills the whole square edge to edge as a seamless, evenly detailed paving texture, no horizon, no objects standing up, no border. Paint it in the exact painterly touch and palette of the reference picture (candy pastel, soft pink and cream, warm golden light, thick visible brush dabs, simplified shapes, minimal line art, no black shadows, no glow effects, no text).",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "proposal-home-v6",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp",
+    "design/style-ac/uranus3d/v6/hybrid-c.jpg"
+   ],
+   "prompt": "Repaint the FIRST reference picture (Uranus's home painting) so that it becomes the heart of the SHOPPING STREET shown in the SECOND reference picture, keeping the first picture's composition (portrait; the big pastel hot-air balloon at the upper left in the sky, the lantern with lavender and flowers at the left, the ringed planet at the upper right, floating islands, waterfalls and bridges far away, warm golden light, the stone steps and path in the middle, the cobblestone floor in the foreground) but: replace the cream-stone domed shop on the terrace by the grand balloon-house shop of the second picture (a tall striped pastel gourd-shaped balloon body with a big arched double door glowing warm gold, a scalloped pink-and-white striped awning, a basket balcony ring with flowers, a rope net, ribbons and bunting, tether ropes, a round hanging sign); add, at the left and right of the path, rows of pastel shop fronts with big glowing arched display windows full of goods, striped awnings, hanging signs, ivy and flowers, balloon bouquets tied to the facades, strings of little lights and bunting across the path, goods on stands and carts, drifting pink petals and painted sparkle glints; make the floor pale pink-cream cobblestones. Keep the painterly touch of the first picture.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
