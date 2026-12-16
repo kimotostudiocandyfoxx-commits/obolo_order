@@ -1,0 +1,204 @@
+{
+ "note": "2026-12-16 mercury jelly v3: cheerful riders in poses (sample members; production bakes per member the same way)",
+ "dir": "../../../design/style-ac/jelly3/art",
+ "always": "",
+ "png": false,
+ "maxYen": 45,
+ "expectYen": 3.2,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "jelly3/r-p2-wave",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, knees bent, lower legs dangling and swinging, ONE hand raised high waving hello, the other hand resting on the knee, head slightly tilted, mouth open in a happy smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p2.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p2-cheer",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, BOTH arms thrown up high in a cheer, mouth wide open laughing, eyes happy, legs kicking up and dangling.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p2.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p2-peace",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, ONE hand making a V peace sign beside the cheek, the other hand on the knee, head tilted, a cheeky smile, legs dangling.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p2.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p3-wave",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, knees bent, lower legs dangling and swinging, ONE hand raised high waving hello, the other hand resting on the knee, head slightly tilted, mouth open in a happy smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p3.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p3-lie",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: leaning back, relaxed and reclined, propped on both arms behind them, legs stretched out in front, seen from the front, looking at the viewer with a contented happy smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p3.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p3-hug",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting hugging both knees up to the chest, chin resting on the knees, seen from the front, looking at the viewer with a big smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p3.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p4-wave",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, knees bent, lower legs dangling and swinging, ONE hand raised high waving hello, the other hand resting on the knee, head slightly tilted, mouth open in a happy smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p4.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p4-cross",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting cross-legged (legs crossed in front of the body), seen from the front, relaxed, one hand waving at shoulder height, a warm big smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p4.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p4-chin",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, one elbow resting on the knee and the chin resting on that hand, the other hand giving a small wave, legs dangling crossed at the ankles, a playful smirk.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p4.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p6-wave",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, knees bent, lower legs dangling and swinging, ONE hand raised high waving hello, the other hand resting on the knee, head slightly tilted, mouth open in a happy smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p6.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p6-peace",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting seen from the front, ONE hand making a V peace sign beside the cheek, the other hand on the knee, head tilted, a cheeky smile, legs dangling.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p6.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  },
+  {
+   "id": "jelly3/r-p6-hug",
+   "model": "bytedance:seedream@5.0-flash",
+   "prompt": "THIS exact character (the reference picture: same face, hair, clothes, colours, props, same painted chibi style) redrawn ALONE with NEW LIVELY ENERGY. NO jellyfish, NO bowl, NO boat, NO seat, NO cloud, NO ground, nothing underneath them (they sit on an invisible seat). A big happy smile, bright eyes, a cheerful bouncy mood. The WHOLE figure inside the picture with a clear margin on every side, centred. Alone on a plain solid light grey background: no shadow, no reflection, no text. POSE: sitting hugging both knees up to the chest, chin resting on the knees, seen from the front, looking at the viewer with a big smile.",
+   "refs": [
+    "design/style-ac/jelly2/art/jelly2/rider-p6.jpg"
+   ],
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    768,
+    768
+   ],
+   "always": false,
+   "cut": true
+  }
+ ]
+}

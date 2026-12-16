@@ -1,0 +1,202 @@
+{
+ "note": "2026-12-16 mercury jelly v3: ten painted master jellies (original opal-dome spirit, each its own design), cut and moved in code, recoloured per member",
+ "dir": "../../../design/style-ac/jelly3/art",
+ "always": "",
+ "png": false,
+ "maxYen": 95,
+ "expectYen": 8,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "jelly3/peach",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: warm peach, coral and pink opal bell; a string of tiny cream pearls and a little gold tiara line running around the rim; the tentacles are peach ribbons ending in small pearl beads.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/lilac",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: lilac, periwinkle and aqua opal bell with a constellation of tiny gold stars and dots painted inside; two small silk bows (one each side) at the rim; tentacles are lilac ribbons each ending in a small gold star.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/moon",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: milky cream and soft gold bell with painted crescent moons and swirls inside; a thin gold edge on the rim; tentacles are cream-and-pale-blue ribbons with a faint gold thread, ending in tiny crescents.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/sakura",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: sakura pink and white bell with a petal-shaped frilled rim like a flower skirt and little painted blossoms inside; tentacles are pink ribbons with petals along them.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/mint",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: mint, seafoam and pale lemon opal bell with seashell-ridge patterns inside; the rim like a scalloped shell frill with a few pearls; tentacles are mint ribbons with small curls at the tips.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/indigo",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: deep indigo-to-violet bell with a painted galaxy swirl, tiny white stars and a pale pink nebula inside, still translucent and magical (NOT dark or heavy); a silver-lilac rim; tentacles are violet ribbons dotted with tiny stars and curling at the tips.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/sun",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: sunrise gold, orange and rosy bell with spiral snail-shell swirls and little dots painted inside; a ruffled rim; tentacles are golden ribbons with curly spiral tips, a tiny bell charm on a few of them.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/ice",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: icy white, sky blue and silver bell with delicate snowflake and lace patterns painted inside, a lacy frilled rim; tentacles are pale blue lace ribbons ending in tiny snowflake crystals.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/coral",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: teal, turquoise and coral-pink bell with tiny painted bubbles and coral branches inside; a rim with little coral frills and pearls; tentacles are teal ribbons with coral-pink tips.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "jelly3/rainbow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "prompt": "Front view, centred, seen a little from above: ONE cute, lively, mystical translucent jellyfish with NO rider, NO person, NOTHING sitting on top. Same lovable storybook spirit as the reference's jellyfish (a soft round pearly dome bell with painted rainbow-opal inner colours, a ruffled rim, tiny painted sparkles inside, flowing ribbon-like tentacles), but a NEW individual design. The top of the bell is a smooth rounded dome with a soft shallow dip in the middle, wide and clear so a small child can sit on it (NO ornament standing on top). Under the bell hang 7 to 9 long, soft, flowing, rounded tentacles / ribbons of different lengths, each hanging mostly STRAIGHT DOWN with a gentle S wave, clearly SEPARATE from the others (clear gaps, NOT crossing, NOT overlapping), attached under the rim. The bell fills the upper 38 percent of the picture, the tentacles the lower 62 percent and end well above the bottom edge. Painterly animated feature-film touch, visible brush strokes, bold simplified shapes, minimal line art, soft key light from the upper left, cool shadows. Clean edges, NO glow, NO halo, nothing outside the body, nothing behind it, transparent background, no text. DESIGN: full soft rainbow opal bell (pink, yellow, mint, sky, lilac bands blending) with big and small painted bubbles inside; a ruffled white rim; tentacles are each a different pastel colour, ending in round bubble beads.",
+   "refs": [
+    "apps/web/public/ac/sample/mercury/p2.webp",
+    "apps/web/public/ac/sample/mercury/p4.webp"
+   ],
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
