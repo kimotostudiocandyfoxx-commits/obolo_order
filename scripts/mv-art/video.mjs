@@ -17,6 +17,9 @@ const queue = JSON.parse(readFileSync(QUEUE, 'utf8'));
 const OUT = queue.out ?? 'design/mv-art/video';
 mkdirSync(OUT, { recursive: true });
 const redo = new Set(queue.redo ?? []);
+const DRAFTS = join(OUT, 'drafts.json');
+const drafts = existsSync(DRAFTS) ? JSON.parse(readFileSync(DRAFTS, 'utf8')) : {};
+const costs = {};
 const todo = (queue.items ?? []).filter((x) => redo.has(x.id) || !existsSync(join(OUT, `${x.id}.mp4`)));
 
 const api = async (body) => {
@@ -60,6 +63,15 @@ async function make(x) {
       includeCost: true, inputs: { video, audio }, settings: x.settings ?? { mode: 'lips', syncMode: 'cut_off' } }]);
     return poll(x, taskUUID);
   }
+  // draft -> final (Seedance 2.5, 2026-12-16): { draft: true } makes a cheap 480p preview and stores its draft id in <out>/drafts.json;
+  // { draftOf: '<draft item id>' } renders that same preview at 1080p (prompt, frames, duration and seed come from the draft).
+  if (x.draftOf) {
+    const id = drafts[x.draftOf];
+    if (!id) throw new Error(`no draft id stored for ${x.draftOf}`);
+    await api([{ taskType: 'videoInference', taskUUID, model: x.model ?? 'bytedance:seedance@2.5', resolution: x.resolution ?? '1080p',
+      deliveryMethod: 'async', outputFormat: 'MP4', includeCost: true, inputs: { draftId: id } }]);
+    return poll(x, taskUUID);
+  }
   const frames = [{ image: frame(x.image, x.frameSize), frame: 'first' }];
   if (x.last) frames.push({ image: frame(x.last, x.frameSize), frame: 'last' });
   await api([
@@ -70,14 +82,14 @@ async function make(x) {
       positivePrompt: `${x.prompt} ${x.always === false ? '' : (queue.always ?? '')}`.trim(),   // always: false — a clip in another style skips the queue's style line
       duration: x.duration ?? 5,
       // a model that takes a size instead of a tier: the item gives width/height
-      ...(x.width ? { width: x.width, height: x.height } : { resolution: x.resolution ?? queue.resolution ?? '720p' }),   // e.g. '480p' for the cheap tier
+      ...(x.width ? { width: x.width, height: x.height } : { resolution: x.draft ? '480p' : (x.resolution ?? queue.resolution ?? '720p') }),   // e.g. '480p' for the cheap tier
       deliveryMethod: 'async',
       outputFormat: 'MP4',
       includeCost: true,
       inputs: { frameImages: frames },
       ...(x.cameraFixed ? { providerSettings: { bytedance: { cameraFixed: true } } } : {}),
       // no generated sound: the MV has its own song, and generated audio got clips refused as "copyright" (2026-11-12)
-      ...(/seedance@2/.test(x.model ?? queue.model ?? '') || !(x.model ?? queue.model) ? { settings: { audio: false } } : {}),
+      ...(/seedance@2/.test(x.model ?? queue.model ?? '') || !(x.model ?? queue.model) ? { settings: { audio: false, ...(x.draft ? { draft: true } : {}) } } : {}),
     },
   ]);
   return poll(x, taskUUID);
@@ -97,6 +109,12 @@ async function poll(x, taskUUID) {
     const d = (j.data ?? []).find((r) => r.taskUUID === taskUUID);
     if (d?.status === 'error') throw new Error(JSON.stringify(d).slice(0, 500));
     if (d?.videoURL) {
+      const draftId = d.outputs?.draftId ?? d.draftId;
+      if (x.draft) {
+        if (draftId) { drafts[x.id] = draftId; writeFileSync(DRAFTS, JSON.stringify(drafts, null, 1) + '\n'); }
+        else console.log(`no draft id in the response for ${x.id}: keys ${Object.keys(d).join(',')} outputs ${JSON.stringify(d.outputs ?? null).slice(0, 200)}`);
+      }
+      costs[x.id] = d.cost ?? 0;
       const raw = join(OUT, `${x.id}.raw.mp4`);
       const buf = Buffer.from(await (await fetch(d.videoURL, { signal: AbortSignal.timeout(180_000) })).arrayBuffer());
       writeFileSync(raw, buf);
@@ -119,7 +137,7 @@ await Promise.all(
       const x = todo[next++];
       try {
         usd += await make(x);
-        log.push(`- ✅ ${x.id}`);
+        log.push(`- ✅ ${x.id} ($${(costs[x.id] ?? 0).toFixed(2)})`);
       } catch (e) {
         failed.add(x.id);
         log.push(`- ❌ ${x.id}: ${String(e).slice(0, 500)}`);

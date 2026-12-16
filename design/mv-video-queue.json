@@ -2722,6 +2722,60 @@
      "autoDetect": true
     }
    }
+  },
+  {
+   "id": "t2-gate-1080",
+   "image": "design/mv-art/out/mikiemv/ac/intro2-gate-sinister-empty.jpg",
+   "duration": 8,
+   "resolution": "1080p",
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Subjects] No people appear. A huge dark gate at night, two stone lantern pillars, crows perched on the fence. [Event script] 0-4s: Low mist drifts slowly across the wet ground from left to right; the lantern flames flicker gently. 4-8s: The thin violet light in the seam of the gate pulses slowly, slightly brighter then dimmer; one crow turns its head a little. The gate stays shut. [Camera] One very slow, steady push-in toward the seam of the gate. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "t5-souta-draft",
+   "draft": true,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-07-souta-dream.jpg",
+   "duration": 10,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Subjects] Only one person appears: Souta, a high-school boy on a sunny school rooftop. [Event script] 0-3s: Souta looks slightly up at the sky and hesitates; he takes a small breath. 3-7s: He talks quietly, a little shyly, with small natural mouth movements; his eyes drift across the sky. 7-10s: He keeps talking softly, then his gaze lowers a little and his faint smile fades slightly. A light breeze moves his hair and the clouds drift slowly. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Camera] One slow, steady push-in from medium close-up to close-up on his face. [Continuity] His face stays the same person throughout. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "t3-glasses-draft",
+   "draft": true,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13c-glasses-off.jpg",
+   "last": "design/mv-art/out/mikiemv/ac/p1-05-13b-eyes-k2.jpg",
+   "duration": 8,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. Image 1 is the first frame and Image 2 is the last frame. [Subjects] Only one person appears: Mikie, a calm 65-year-old woman in a navy school blazer on a sunny school rooftop. [Event script] 0-4s: With the chrome J-hook on her left wrist, Mikie slowly lifts her round black sunglasses away from her head and lowers them down out of the frame; her bare eyes are visible, calm and warm. 4-8s: She holds still and looks straight into the camera with a faint, gentle smile; a light breeze moves her hair. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] One slow, steady push-in to a frontal medium close-up of her face. [Continuity] Mikie's left forearm is a large chrome J-hook in a thick cuff attached at the wrist below the blazer sleeve; it is never a human hand. The sunglasses stay a single solid object, never duplicated, never melting; they simply leave the frame at the bottom. Her face stays the same person throughout. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ]
+  },
+  {
+   "id": "t4-leave-draft",
+   "draft": true,
+   "image": "design/mv-art/out/mikiemv/ac/c6-leave-g2.jpg",
+   "last": "design/mv-art/out/mikiemv/ac/c6-yui-alone2.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. Image 1 is the first frame and Image 2 is the last frame. [Subjects] Three high-school girls in a warm cafe: Yui sits on the teal booth sofa; her two friends are walking away on the left. Behind Yui, in the next booth, the back of a woman's dark wavy hair stays still. [Event script] 0-3s: The two friends walk out of the frame to the left at a natural pace; Yui gives a small wave and lowers her hand. 3-5s: Alone, Yui's polite smile slowly fades; her eyes lower to the table and her shoulders sink slightly. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed. [Camera] Locked-off camera. [Continuity] The table, the tall pink-to-blue iced soda and the empty wooden chairs keep their positions. Yui's face stays the same person throughout. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ]
   }
  ],
  "redo": [],
