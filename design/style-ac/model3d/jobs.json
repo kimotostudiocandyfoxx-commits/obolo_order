@@ -213,6 +213,21 @@
     "textureAlignment": "original_image",
     "faceLimit": 20000
    }
+  },
+  {
+   "id": "lamp-B-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/model3d/src/lamp/front.jpg",
+    "design/style-ac/model3d/src/lamp/left.jpg",
+    "design/style-ac/model3d/src/lamp/back.jpg",
+    "design/style-ac/model3d/src/lamp/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 6000
+   }
   }
  ],
  "prevRun": "49720935208"
