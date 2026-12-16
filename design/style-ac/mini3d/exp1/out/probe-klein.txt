@@ -1,0 +1,22 @@
+bfl:flux@3-image-klein | FLUX 3 Image Klein | checkpoint | flux_3_klein
+bfl:flux@3-image-klein-base | FLUX 3 Image Klein Base | checkpoint | flux_3_klein_base
+runware:flux-2-klein-4b@style-lora-training | FLUX.2 [klein] 4B Style LoRA Training | checkpoint | 
+runware:flux-2-klein-9b@style-lora-training | FLUX.2 [klein] 9B Style LoRA Training | checkpoint | 
+runware:400@6 | FLUX.2 [klein] 9B KV | checkpoint | flux2klein_9b_kv
+runware:400@5 | FLUX.2 [klein] 4B Base | checkpoint | flux2klein_base_4b
+runware:400@3 | FLUX.2 [klein] 9B Base | checkpoint | flux2klein_base_9b
+runware:400@2 | FLUX.2 [klein] 9B | checkpoint | flux2klein_9b
+runware:400@4 | FLUX.2 [klein] 4B | checkpoint | flux2klein_4b
+civitai:449856@500882 | luana carody stolz ルアナ・キャロディ・シュトルツ XL (Ten'yoku no Asklein,天翼のアスクレイン) | lora | pony
+civitai:402324@448602 | 长安(环行旅舍)丨Changan (Guardians Of Kleins) | lora | sdxl
+civitai:402324@1452946 | 长安(环行旅舍)丨Changan (Guardians Of Kleins) | lora | illustrious
+civitai:552131@614410 | 露希尼 (环行旅舍) | Lucini (Guardians Of Kleins) | lora | pony
+civitai:565607@630359 | Elroy Lucky Kleinschmidt | lora | pony
+aiki:2702260@1 | STUDIOGHIBLI-REDMOND-FLUXKLEIN9B | lora | flux2klein_9b
+civitai:565840@630622 | Elroy Lucky Kleinschmidt | lora | sd1x
+civitai:953458@1067452 | Katharina Kleinfeldt | lora | flux1d
+watisha:29@150 | klein_ns | lora | flux2klein_9b
+civitai:53125@57498 | 【Macross Frontier】Klan Klein Charecter LoRA（格蘭·葛蘭人物模組） | lora | sd1x
+myaiprojectsqqq:1@2 | FLUX Klein 9B Virtual Try-On LoRA (public) | lora | flux2klein_9b
+
+{"data":[{"results":[{"name":"FLUX 3 Image Klein","nameContent":"FLUX 3 Image Klein","air":"bfl:flux@3-image-klein","tags":[],"heroImage":"https://assets.runware.ai/covers/bfl-flux-3-image-klein.jpg","category":"checkpoint","private":false,"comment":"Distilled open-weights model for fast image generation and editing","shortDescription":"FLUX 3 Image Klein is the distilled checkpoint of Black Forest Labs' open-weights FLUX 3 image model, covering text-to-image generation and reference-based editing in a single model. It is built for speed without giving up quality, which suits interactive applications, rapid iteration, and high-volume production.","version":"3","architecture":"flux_3_klein","nsfwLevel":1,"capabilities":["io:text-to-image","io:image-to-image","op:edit","form:checkpoint"],"downloadCount":0,"inferenceCount24h":0,"rating":0,"ratingCount":0,"thumbsUpCount":0,"thumbsDownCount":0,"featured":0,"addedUnixTimestamp":0,"updatedDateUnixTimestamp":0,"source":"official","type":"base","defaultWidth":512,"defaultHeight":512,"defaultSteps":16,"positiveTriggerWords":"","negativeTriggerWords":"","creator":{"id":"black-forest-labs","name":"Black Forest Labs","logo":"https://assets.runware.ai/07bfd96d-d2df-4d52-aba5-636fb27874be.png","description":"Black Forest Labs is a research driven leader in generative image technology focused on realism, precision, and strong prompt coherence. Their work enables professional grade visual creation suited for concept design, marketing imagery, and cinematic development. Integrated into Runware as a premium visual provider, Black Forest Labs offers reliable high performance inference and continuous innovation in controllable AI image generation.","headline":"High fidelity visual generation with advanced creative control"},"isFavorite":false},{"name":"FLUX 3 Image Klein Base","nameContent":"FLUX 3 Image Klein Base","air":"bfl:flux@3-image-klein-base","tags":[],"heroImage":"https://assets.runware.ai/covers/bfl-flux-3-image-klein-base.jpg","category":"checkpoint","private":false,"comment":"Undistilled open-weights foundation for fine-tuning and customization","shortDescription":"FLUX 3 Image Klein Base is the full undistilled checkpoint of Black Forest Labs' open-weights FLUX 3 image model, covering text-to-image generation and reference-based editing. It keeps the complete model capacity, which makes it the variant to fine-tune, customize, and optimize. It suits research, post-training work, and workflows that favor control over generation speed.","version":"3","architecture":"flux_3_klein_base","nsfwLevel":1,"capabilities":["io:text-to-image","io:image-to-image","op:edit","form:checkpoint"],"downloadCount":0,"inferenceCount24h":0,"rating":0,"ratingCount":0,"thumbsUpCount":0,"thumbsDownCount":0,"featured":0,"addedUnixTimestamp":0,"updatedDateUnixTimestamp":0,"source":"official","type":"base","defaultWidth":512,"defaultHeight":512,"defaultSteps":50,"positiveTriggerWords":"","negativeTriggerWords":"","creator":{"id":"b
