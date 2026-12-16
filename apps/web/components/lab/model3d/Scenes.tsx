@@ -22,6 +22,8 @@ loader.setMeshoptDecoder(MeshoptDecoder);
 type Placement = { x: number; y: number; z: number; ry: number; s: number; ring?: number };
 /** jupiter flies forward: props live on a ring of this length behind/ahead of the camera, so only what the fog still shows is drawn */
 const RING = 96;
+/** the ink line is drawn only this close (world units ahead of the camera) */
+const INK_DISTANCE = 30;
 
 function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 0 }: { planet: string; entry: PropEntry; placements: Placement[]; look: Look; scale?: number; tintBase?: number }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
@@ -111,6 +113,7 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     const cz = st.camera.position.z;
     let nNear = 0;
     let nFar = 0;
+    let nInk = 0;
     placements.forEach((p) => {
       const z = p.ring ? cz + 8 - (((cz + 8 - p.z) % p.ring) + p.ring) % p.ring : p.z;
       const ry = p.ry + (p.ring ? Math.floor((cz - p.z) / p.ring) * 1.7 : 0);
@@ -121,7 +124,8 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
       dummy2.updateMatrix();
       if (!far) {
         im.setMatrixAt(nNear, dummy2.matrix);
-        ink.current?.setMatrixAt(nNear, dummy2.matrix);
+        // the inked hull doubles the triangles: only the props close enough for the line to be seen get it
+        if (ink.current && cz - z < INK_DISTANCE) ink.current.setMatrixAt(nInk++, dummy2.matrix);
         nNear++;
       } else if (cardA.current && cardB.current) {
         cardA.current.setMatrixAt(nFar, dummy2.matrix);
@@ -133,7 +137,7 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
       }
     });
     im.count = nNear;
-    if (ink.current) ink.current.count = nNear;
+    if (ink.current) ink.current.count = nInk;
     if (cardA.current && cardB.current) {
       cardA.current.count = cardB.current.count = nFar;
       cardA.current.instanceMatrix.needsUpdate = cardB.current.instanceMatrix.needsUpdate = true;
