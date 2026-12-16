@@ -4004,6 +4004,11 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "V005-1080",
+   "draftOf": "V005",
+   "model": "bytedance:seedance@2.5"
   }
  ],
  "redo": [],
