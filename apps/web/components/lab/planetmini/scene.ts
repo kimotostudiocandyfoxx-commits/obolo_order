@@ -740,7 +740,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const sg = new THREE.SphereGeometry(r, 48, 32).toNonIndexed();
     const pos = sg.attributes.position as THREE.BufferAttribute;
     const uv = new Float32Array(pos.count * 2);
-    const k = 0.5 / (r / 0.92); // the ball fills 92% of the painted square
+    const k = 0.5 / r; // the painted ball is cropped to its edge (s9/out/sat-*)
     sg.clearGroups();
     let start = 0, side = pos.getZ(0) >= 0;
     const tris: { f: boolean; i: number }[] = [];
