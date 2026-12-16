@@ -38,6 +38,9 @@ const SKINS = [
   { name: 'こい', m: [0.86, 0.8, 0.76] },
   { name: 'ふかい', m: [0.66, 0.6, 0.58] },
 ];
+const FSTATES: [string, string][] = [['neutral', 'ふつう'], ['talk', 'しゃべる'], ['blink', 'まばたき'], ['v_a', 'あ'], ['v_i', 'い'], ['v_u', 'う'], ['v_e', 'え'], ['v_o', 'お'], ['x_smile', 'にこ'], ['x_surprise', 'びっくり'], ['x_sad', 'しょんぼり']];
+const CLIPS: [string, string][] = [['none', '動かない(今の揺れ)'], ['idle', 'たちどまり'], ['walk', 'あるく'], ['run', 'はしる'], ['wave', '手をふる'], ['cheer', 'ばんざい']];
+const OVAL = { y0: 0.80, y1: 0.93, hx: 0.075, z0: 0.0 };
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 
@@ -79,12 +82,16 @@ function makeTinter(img: CanvasImageSource & { width: number; height: number }) 
     skin[i] = hs * Math.min(1, Math.max(0, (s - 0.2) / 0.1)) * (1 - Math.min(1, Math.max(0, (s - 0.62) / 0.1))) * Math.min(1, Math.max(0, (v - 0.55) / 0.1));
   }
   const out = x.createImageData(w, h);
+  let hole: Uint8Array | null = null;
   const tex = new THREE.CanvasTexture(c);
   tex.flipY = false;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return {
     tex,
+    skin,
+    w, h,
+    setHole(m: Uint8Array) { hole = m; },
     apply(k: { dh: number; sk: number; vk: number }, sm: number[] = [1, 1, 1]) {
       for (let i = 0; i < w * h; i++) {
         const m = mask[i];
@@ -92,11 +99,11 @@ function makeTinter(img: CanvasImageSource & { width: number; height: number }) 
         const sk2 = skin[i];
         if (sk2 > 0.01 && (sm[0] !== 1 || sm[1] !== 1 || sm[2] !== 1)) {
           for (let c = 0; c < 3; c++) out.data[o + c] = Math.min(255, src.data[o + c] * (1 + (sm[c] - 1) * sk2));
-          out.data[o + 3] = 255;
+          out.data[o + 3] = hole && hole[i] ? 0 : 255;
           continue;
         }
         if (m < 0.01 || k.dh === 0 && k.sk === 1 && k.vk === 1) {
-          out.data[o] = src.data[o]; out.data[o + 1] = src.data[o + 1]; out.data[o + 2] = src.data[o + 2]; out.data[o + 3] = 255;
+          out.data[o] = src.data[o]; out.data[o + 1] = src.data[o + 1]; out.data[o + 2] = src.data[o + 2]; out.data[o + 3] = hole && hole[i] ? 0 : 255;
           continue;
         }
         const [hh, s, v] = rgb2hsv(src.data[o] / 255, src.data[o + 1] / 255, src.data[o + 2] / 255);
@@ -104,11 +111,113 @@ function makeTinter(img: CanvasImageSource & { width: number; height: number }) 
         out.data[o] = (src.data[o] / 255 * (1 - m) + r * m) * 255;
         out.data[o + 1] = (src.data[o + 1] / 255 * (1 - m) + g * m) * 255;
         out.data[o + 2] = (src.data[o + 2] / 255 * (1 - m) + b * m) * 255;
-        out.data[o + 3] = 255;
+        out.data[o + 3] = hole && hole[i] ? 0 : 255;
       }
       x.putImageData(out, 0, 0);
       tex.needsUpdate = true;
     },
+  };
+}
+
+
+// ---- face: hood-down painted heads (hair + face + neck, 2x res) crossfaded by camera angle, depth-tested inside the hood ----
+const FACES = '/rig/member-43d/faces';
+const HEAD_ID = 'p1', HEAD_ANIMAL = 'fox';
+const HEAD_K = 0.000624 * 0.8; // world units per painted pixel
+const HEAD_Z = 0.045; // plane depth on the head pivot (just in front of the blank oval)
+const HEAD_ANCHOR: Record<'front' | 'q3' | 'side', [number, number]> = { front: [161.5, 250], q3: [161, 259], side: [244, 257] };
+const HEAD_SCALE = 1.118; // atlas (json) px -> head px
+const JSON_EYE: Record<string, [number, number]> = { front: [420.1, 459], q3: [451.4, 457.4] };
+const CROWN: Record<string, [number, number]> = { front: [140, 185], q3: [150, 195], side: [150, 195] };
+type HeadKey = 'front' | 'q3' | 'side';
+type FState = { eyes: string; mouth: string };
+const MOUTHS = ['v_a', 'v_i', 'v_u', 'v_e', 'v_o', 'v_m'];
+/** state names: neutral, blink, talk (auto), v_a.., x_smile, x_surprise, x_sad */
+function faceState(name: string, t: number): FState {
+  if (name === 'talk') {
+    const m = MOUTHS[Math.floor(t * 8) % MOUTHS.length];
+    const ph = t % 4;
+    const e = ph > 3.7 ? (ph > 3.85 ? 'blink_100' : 'blink_67') : '';
+    return { eyes: e, mouth: Math.floor(t * 8) % 7 === 6 ? '' : m };
+  }
+  if (name === 'blink') return { eyes: 'blink_100', mouth: '' };
+  if (name === 'neutral') return { eyes: '', mouth: '' };
+  return { eyes: name.startsWith('x_') ? name : '', mouth: name };
+}
+function makeHeadMat() {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    uniforms: { map: { value: null }, op: { value: 1 }, sm: { value: new THREE.Vector3(1, 1, 1) }, shade: { value: 1 } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: `
+      uniform sampler2D map; uniform float op; uniform vec3 sm; uniform float shade; varying vec2 vUv;
+      vec3 rgb2hsv(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x); }
+      void main(){
+        vec4 c = texture2D(map, vUv);
+        vec3 lin = c.rgb;
+        vec3 hsv = rgb2hsv(lin);
+        float hd = hsv.x * 360.;
+        float skin = smoothstep(12.,16.,hd) * (1.-smoothstep(34.,40.,hd)) * smoothstep(0.2,0.3,hsv.y) * (1.-smoothstep(0.62,0.72,hsv.y)) * smoothstep(0.55,0.65,hsv.z);
+        lin *= mix(vec3(1.), sm, skin);
+        // shared soft inner-hood shadow: top (forehead under the hood), sides, and a little under the chin
+        float top = smoothstep(0.50, 0.86, vUv.y);
+        float side = smoothstep(0.30, 0.0, vUv.x) * 0.5 + smoothstep(0.70, 1.0, vUv.x) * 0.5;
+        float dark = clamp(top * 0.42 + side * 0.22, 0., 0.55) * shade;
+        lin *= mix(vec3(1.), vec3(0.50, 0.28, 0.30), dark / 0.55 * 0.55);
+        float a = c.a * op * smoothstep(0.0, 0.09, vUv.y);
+        gl_FragColor = vec4(lin, a);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+function loadImg(src: string, cb: () => void) {
+  const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = cb; im.src = src; return im;
+}
+function makeHeads(onLoad: () => void) {
+  const img: Record<string, HTMLImageElement> = {};
+  const atl: Record<string, HTMLImageElement> = {};
+  let info: Record<string, { states: { mouth: number[]; eyes: number[]; cells: Record<string, { m?: number[]; e?: number[] }> } }> | null = null;
+  for (const k of ['front', 'q3', 'side'] as const) img[k] = loadImg(`${FACES}/${HEAD_ID}-head-${HEAD_ANIMAL}-${k}.webp`, onLoad);
+  for (const k of ['front', 'q3']) atl[k] = loadImg(`${FACES}/${HEAD_ID}-${k}-states.webp`, onLoad);
+  fetch(`${FACES}/${HEAD_ID}.json`).then((r) => r.json()).then((j) => { info = j; onLoad(); }).catch(() => undefined);
+  const cache = new Map<string, { tex: THREE.CanvasTexture; w: number; h: number }>();
+  return {
+    get(k: HeadKey, st: FState) {
+      const key = `${k}|${st.eyes}|${st.mouth}`;
+      const hit = cache.get(key);
+      if (hit) return hit;
+      const base = img[k];
+      if (!base || !base.complete || !base.naturalWidth) return null;
+      if (k !== 'side' && (!info || !atl[k].complete || !atl[k].naturalWidth)) return null;
+      const w = base.naturalWidth, h = base.naturalHeight;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const x = c.getContext('2d')!;
+      x.drawImage(base, 0, 0);
+      if (k !== 'side' && info && (st.eyes || st.mouth)) {
+        const inf = info[k].states;
+        const [ex, ey] = JSON_EYE[k];
+        const an = HEAD_ANCHOR[k];
+        const put = (cell: number[] | undefined, rect: number[]) => {
+          if (!cell) return;
+          const dx = an[0] + (rect[0] - ex) * HEAD_SCALE, dy = an[1] + (rect[1] - ey) * HEAD_SCALE;
+          x.drawImage(atl[k], cell[0], cell[1], rect[2], rect[3], dx, dy, rect[2] * HEAD_SCALE, rect[3] * HEAD_SCALE);
+        };
+        if (st.eyes) put(inf.cells[st.eyes]?.e, inf.eyes);
+        if (st.mouth) put(inf.cells[st.mouth]?.m, inf.mouth);
+      }
+      // the painted ears and crown above the hair are cut away (the 3D hood and ear meshes replace them)
+      const [y0, y1] = CROWN[k];
+      x.globalCompositeOperation = 'destination-out';
+      const g = x.createLinearGradient(0, y0, 0, y1);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = g; x.fillRect(0, 0, w, y1);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; tex.minFilter = THREE.LinearMipmapLinearFilter;
+      const r = { tex, w, h };
+      cache.set(key, r);
+      return r;
+    },
+    dispose() { cache.forEach((v) => v.tex.dispose()); cache.clear(); },
   };
 }
 
@@ -129,10 +238,16 @@ export function Member3dLab() {
   const [dmode, setDmode] = useState<Dec>((P.current.get('dmode') as Dec) || 'turn');
   const [view, setView] = useState<'orbit' | 'walk'>(P.current.get('view') === 'walk' ? 'walk' : 'orbit');
   const [cmp, setCmp] = useState(P.current.get('cmp') !== '0');
+  const [fstate, setFstate] = useState(P.current.get('fs') ?? 'neutral');
+  const [shade, setShade] = useState(Number(P.current.get('shade') ?? 1));
+  const [hscale, setHscale] = useState(Number(P.current.get('hs') ?? 1));
+  const [hdy, setHdy] = useState(Number(P.current.get('hdy') ?? 0));
+  const [hz, setHz] = useState(Number(P.current.get('hz') ?? 0));
+  const [clip, setClip] = useState(P.current.get('clip') ?? 'none');
   const [info, setInfo] = useState('');
   // live values for the render loop
-  const S = useRef({ yaw, pitch, zoom, lod, robe, skin, ear, fur, decal, dmode, view, cmp });
-  S.current = { yaw, pitch, zoom, lod, robe, skin, ear, fur, decal, dmode, view, cmp };
+  const S = useRef({ yaw, pitch, zoom, lod, robe, skin, ear, fur, decal, dmode, view, cmp, fstate, shade, hscale, hdy, hz, clip });
+  S.current = { yaw, pitch, zoom, lod, robe, skin, ear, fur, decal, dmode, view, cmp, fstate, shade, hscale, hdy, hz, clip };
   const api = useRef<{ ready: boolean; refresh: () => void } | null>(null);
 
   useEffect(() => {
@@ -148,13 +263,8 @@ export function Member3dLab() {
     const scene2 = new THREE.Scene(); // the old walker (own scene so each viewport has its own pose)
     const cam = new THREE.PerspectiveCamera(32, 1, 0.05, 50);
     let alive = true;
-    const texLoader = new THREE.TextureLoader();
-    const faceTex: Record<string, THREE.Texture> = {};
-    for (const v of ['front', 'q3', 'side']) {
-      const t = texLoader.load(`/rig/member-43d/faces/p1-${v}.webp`);
-      t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-      faceTex[v] = t;
-    }
+    const heads = makeHeads(() => { headDirty = true; });
+    let headDirty = true;
 
     // ground disc (walk mode) with stripes that run toward the camera
     const gc = document.createElement('canvas'); gc.width = 64; gc.height = 256;
@@ -190,13 +300,30 @@ export function Member3dLab() {
     const state = { model: null as THREE.Object3D | null, mesh: null as THREE.Mesh | null, tinter: null as ReturnType<typeof makeTinter> | null, loaded: '', head: new THREE.Vector3(0, 0.87, 0), faceZ: 0.07, sock: [] as THREE.Vector3[] };
     const earGroup = new THREE.Group();
     const decalGroup = new THREE.Group();
-    const decalMat = new THREE.MeshBasicMaterial({ map: faceTex.front, transparent: true, alphaTest: 0.03, depthWrite: false, side: THREE.DoubleSide });
-    const decalPlane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), decalMat);
-    decalGroup.add(decalPlane);
+    const layers = (['front', 'q3', 'side'] as const).map((k, i) => {
+      const mat = makeHeadMat();
+      const pl = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+      pl.renderOrder = 10 + i;
+      decalGroup.add(pl);
+      return { k, mat, pl };
+    });
+    // dark inner-hood backdrop behind the head (what the cut-out oval used to show: the inside of the hood)
+    const bc = document.createElement('canvas'); bc.width = bc.height = 128;
+    const bx = bc.getContext('2d')!;
+    const bg = bx.createRadialGradient(64, 64, 10, 64, 64, 62);
+    bg.addColorStop(0, 'rgba(38,16,22,1)'); bg.addColorStop(0.72, 'rgba(38,16,22,1)'); bg.addColorStop(1, 'rgba(38,16,22,0)');
+    bx.fillStyle = bg; bx.fillRect(0, 0, 128, 128);
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.26), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc), transparent: true, depthWrite: false }));
+    backdrop.position.set(0, -0.015, HEAD_Z - 0.006); backdrop.renderOrder = 9;
+    decalGroup.add(backdrop);
     turn.add(earGroup, decalGroup);
     const outerM = new THREE.MeshBasicMaterial({ color: 0x5a3322 });
     const innerM = new THREE.MeshBasicMaterial({ color: 0xe8b9a6, side: THREE.DoubleSide });
     let earKind: EarKind | '' = '';
+    let mixer: THREE.AnimationMixer | null = null;
+    let clips: Record<string, THREE.AnimationAction> = {};
+    let curClip = '';
+    let lastT = 0;
 
     const rebuildEars = () => {
       const s = S.current;
@@ -221,7 +348,8 @@ export function Member3dLab() {
     };
 
     const loadModel = (lodOn: boolean) => {
-      const file = lodOn ? 'member-lod5k.glb' : 'member-hero.glb';
+      const rigged = S.current.clip !== 'none';
+      const file = rigged ? 'member-rig.glb' : lodOn ? 'member-lod5k.glb' : 'member-hero.glb';
       if (state.loaded === file) return;
       state.loaded = file;
       loader.load(`${BASE}/${file}`, (g) => {
@@ -230,12 +358,47 @@ export function Member3dLab() {
         const obj = g.scene;
         let mesh: THREE.Mesh | null = null;
         obj.traverse((m) => { if ((m as THREE.Mesh).isMesh && !mesh) mesh = m as THREE.Mesh; });
+        mixer = null; clips = {};
+        if (rigged) {
+          const sm = mesh as unknown as THREE.SkinnedMesh; sm.frustumCulled = false;
+          mixer = new THREE.AnimationMixer(obj);
+          for (const c of g.animations) clips[c.name] = mixer.clipAction(c);
+          const sock = obj.getObjectByName('head_socket');
+          if (sock) { obj.updateMatrixWorld(true); const wp = sock.getWorldPosition(new THREE.Vector3()); earGroup.position.copy(wp).multiplyScalar(-1); sock.add(earGroup); decalGroup.visible = false; }
+        } else { if (earGroup.parent !== turn) { turn.add(earGroup); earGroup.position.set(0, 0, 0); } }
         const mm = mesh as unknown as THREE.Mesh;
         const old = mm.material as THREE.MeshStandardMaterial;
         const map = old.map!;
         // the painted look: unlit colour map, recoloured by the tint mask
         const tinter = makeTinter(map.image as never);
-        mm.material = new THREE.MeshBasicMaterial({ map: tinter.tex });
+        mm.material = new THREE.MeshBasicMaterial({ map: tinter.tex, alphaTest: 0.5, side: THREE.DoubleSide });
+        // the blank skin oval is cut out of the model (alpha hole in the colour map): the painted head plane replaces it
+        mm.updateMatrixWorld(true);
+        if (!rigged) {
+          const g = mm.geometry, pos = g.attributes.position, uv = g.attributes.uv, ix = g.index!;
+          const hc = document.createElement('canvas'); hc.width = tinter.w; hc.height = tinter.h;
+          const hx = hc.getContext('2d')!; hx.fillStyle = '#fff'; hx.strokeStyle = '#fff'; hx.lineWidth = 3;
+          const v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()];
+          let nOval = 0;
+          for (let f = 0; f < ix.count; f += 3) {
+            const ids = [ix.getX(f), ix.getX(f + 1), ix.getX(f + 2)];
+            const cen = new THREE.Vector3();
+            ids.forEach((id, j) => { v[j].fromBufferAttribute(pos, id).applyMatrix4(mm.matrixWorld); cen.add(v[j]); });
+            cen.multiplyScalar(1 / 3);
+            if (cen.y < OVAL.y0 || cen.y > OVAL.y1 || Math.abs(cen.x) > OVAL.hx || cen.z < OVAL.z0) continue;
+            const cu = (uv.getX(ids[0]) + uv.getX(ids[1]) + uv.getX(ids[2])) / 3, cv = (uv.getY(ids[0]) + uv.getY(ids[1]) + uv.getY(ids[2])) / 3;
+            if (tinter.skin[Math.min(tinter.h - 1, Math.floor(cv * tinter.h)) * tinter.w + Math.min(tinter.w - 1, Math.floor(cu * tinter.w))] < 0.5) continue;
+            nOval++;
+            hx.beginPath();
+            ids.forEach((id, j) => { const X = uv.getX(id) * tinter.w, Y = uv.getY(id) * tinter.h; if (j) hx.lineTo(X, Y); else hx.moveTo(X, Y); });
+            hx.closePath(); hx.fill(); hx.stroke();
+          }
+          const im = hx.getImageData(0, 0, tinter.w, tinter.h).data;
+          const hole = new Uint8Array(tinter.w * tinter.h);
+          for (let i = 0; i < hole.length; i++) hole[i] = im[i * 4] > 128 ? 1 : 0;
+          tinter.setHole(hole);
+          (window as unknown as { __oval?: number }).__oval = nOval;
+        }
         tinter.apply(ROBES[S.current.robe], SKINS[S.current.skin].m);
         turn.add(obj);
         state.model = obj; state.mesh = mm; state.tinter = tinter;
@@ -280,15 +443,22 @@ export function Member3dLab() {
 
     const start = performance.now();
     let raf = 0;
-    let lastLod: boolean | null = null, lastRobe = -1, lastFur = -1, lastSkin = -1;
+    let lastClip = true; let lastLod: boolean | null = null, lastRobe = -1, lastFur = -1, lastSkin = -1;
     const draw = () => {
       raf = requestAnimationFrame(draw);
       const s = S.current;
-      if (lastLod !== s.lod) { lastLod = s.lod; loadModel(s.lod); }
+      if (lastLod !== s.lod || lastClip !== (s.clip === 'none')) { lastLod = s.lod; lastClip = s.clip === 'none'; state.loaded = ''; loadModel(s.lod); }
       if (state.tinter && (lastRobe !== s.robe || lastSkin !== s.skin)) { lastRobe = s.robe; lastSkin = s.skin; state.tinter.apply(ROBES[s.robe], SKINS[s.skin].m); }
       if (state.mesh && (earKind !== s.ear || lastFur !== s.fur)) { lastFur = s.fur; rebuildEars(); }
       const t = frozen !== null ? Number(frozen) : (performance.now() - start) / 1000;
       const walk = s.view === 'walk';
+      const rigOn = mixer !== null && s.clip !== 'none';
+      if (rigOn && mixer) {
+        if (curClip !== s.clip && clips[s.clip]) { Object.values(clips).forEach((c) => c.stop()); clips[s.clip].reset().play(); curClip = s.clip; }
+        mixer.update(Math.min(0.1, t - lastT > 0 ? t - lastT : 0.016)); // t may be frozen: step by the real frame time instead
+        if (frozen !== null && clips[s.clip]) { clips[s.clip].time = Number(frozen) % clips[s.clip].getClip().duration; mixer.update(0); }
+      }
+      lastT = t;
       const two = s.cmp;
       const W = size.w, H = size.h;
       const yawR = THREE.MathUtils.degToRad(s.yaw), pitR = THREE.MathUtils.degToRad(s.pitch);
@@ -308,25 +478,43 @@ export function Member3dLab() {
         cam.updateProjectionMatrix();
         ground.visible = ground2.visible = walk;
         if (sc === scene) {
-          rig.position.y = walk ? bob : 0; rig.rotation.z = walk ? sway : 0; rig.rotation.x = walk ? 0.05 : 0;
+          const sb = walk && !rigOn; rig.position.y = sb ? bob : 0; rig.rotation.z = sb ? sway : 0; rig.rotation.x = walk ? 0.05 : 0;
           turn.rotation.y = walk ? Math.PI + Math.sin(ph * 0.5) * 0.06 : 0;
-          // face decal: 'turn' keeps the plane facing the camera round the head (up to 75 deg); 'fixed' stays on the front
           const a = walk ? Math.PI : Math.atan2(cam.position.x, cam.position.z);
           const ad = Math.abs(THREE.MathUtils.radToDeg(a));
-          const key = ad < 24 ? 'front' : ad < 62 ? 'q3' : 'side';
-          const tex = faceTex[key];
-          if (decalMat.map !== tex) { decalMat.map = tex; decalMat.needsUpdate = true; }
           const sgn = a >= 0 ? 1 : -1;
-          // painted q3/side faces look to the viewer's right; mirror them for the other side
-          decalPlane.scale.x = (key === 'front' ? 1 : -sgn) * Math.abs(decalPlane.scale.x);
-          const img = tex.image as { width: number; height: number } | undefined;
-          const ratio = img ? img.width / img.height : 1.08;
-          const faceH = 0.118;
-          decalPlane.scale.set((key === 'front' ? 1 : -sgn) * faceH * ratio * (key === 'front' ? 1 : key === 'q3' ? 0.96 : 0.9), faceH, 1);
+          // view weights: front -> q3 -> side, crossfaded; the lower layer stays opaque, the upper fades in
+          const wt = { front: 0, q3: 0, side: 0 };
+          let lower: 'front' | 'q3' | 'side' = 'front', upper: 'front' | 'q3' | 'side' = 'front', u = 0;
+          if (ad < 12) { lower = 'front'; upper = 'front'; }
+          else if (ad < 38) { lower = 'front'; upper = 'q3'; u = (ad - 12) / 26; }
+          else if (ad < 56) { lower = 'q3'; upper = 'q3'; }
+          else if (ad < 84) { lower = 'q3'; upper = 'side'; u = (ad - 56) / 28; }
+          else { lower = 'side'; upper = 'side'; }
+          u = u * u * (3 - 2 * u);
+          wt[lower] = 1; if (upper !== lower) wt[upper] = u;
+          if (u > 0.985) wt[lower] = 0;
+          const st = faceState(s.fstate, t);
+          const sm = SKINS[s.skin].m;
+          for (const L of layers) {
+            const w = wt[L.k];
+            L.pl.visible = w > 0.002 && s.decal && !walk && ad < 100;
+            if (!L.pl.visible) continue;
+            const flip = L.k !== 'front' && sgn > 0;
+            const g = heads.get(L.k, st);
+            if (!g) { L.pl.visible = false; continue; }
+            L.mat.uniforms.map.value = g.tex;
+            L.mat.uniforms.op.value = w;
+            L.mat.uniforms.sm.value.set(sm[0], sm[1], sm[2]);
+            L.mat.uniforms.shade.value = s.shade;
+            const K = HEAD_K * s.hscale;
+            L.pl.scale.set((flip ? -1 : 1) * g.w * K, g.h * K, 1);
+            const an = HEAD_ANCHOR[L.k];
+            L.pl.position.set(-(an[0] - g.w / 2) * K * (flip ? -1 : 1), (an[1] - g.h / 2) * K + s.hdy / 1000, HEAD_Z + s.hz / 1000);
+          }
           decalGroup.position.copy(state.head);
           const clampA = Math.max(-1.3, Math.min(1.3, a));
           decalGroup.rotation.y = s.dmode === 'turn' ? clampA : 0;
-          decalPlane.position.set(0, 0, 0.056 + 0.003);
           decalGroup.visible = s.decal && !walk && ad < 100;
         }
         renderer.render(sc, cam);
@@ -373,7 +561,7 @@ export function Member3dLab() {
       c.removeEventListener('wheel', wh);
       scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
       scene2.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); } });
-      Object.values(faceTex).forEach((t) => t.dispose());
+      heads.dispose();
       renderer.dispose();
       el.removeChild(renderer.domElement);
     };
@@ -405,6 +593,10 @@ export function Member3dLab() {
           </div>
         )}
         <div style={row}>
+          <span style={{ fontSize: 12 }}>うごき</span>
+          {CLIPS.map(([k, n]) => <button key={k} style={chip(clip === k)} onClick={() => setClip(k)}>{n}</button>)}
+        </div>
+        <div style={row}>
           <span style={{ fontSize: 12 }}>ローブの色</span>
           {ROBES.map((r, i) => <button key={r.name} style={chip(robe === i)} onClick={() => setRobe(i)}>{r.name}</button>)}
         </div>
@@ -423,6 +615,10 @@ export function Member3dLab() {
           <button style={chip(decal)} onClick={() => setDecal(!decal)}>{decal ? '顔の絵あり' : '顔の絵なし'}</button>
           <button style={chip(dmode === 'turn')} onClick={() => setDmode('turn')}>カメラに向ける</button>
           <button style={chip(dmode === 'fixed')} onClick={() => setDmode('fixed')}>正面に貼る</button>
+        </div>
+        <div style={row}>
+          <span style={{ fontSize: 12 }}>表情</span>
+          {FSTATES.map(([k, n]) => <button key={k} style={chip(fstate === k)} onClick={() => setFstate(k)}>{n}</button>)}
         </div>
       </div>
     </div>

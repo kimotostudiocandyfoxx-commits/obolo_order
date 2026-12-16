@@ -56,8 +56,8 @@ boots = 1 - sm(0.12, 0.17, y)
 W[:, ix['foot_L']] *= boots * (x >= 0); W[:, ix['foot_R']] *= boots * (x < 0)
 skirt = sm(0.42, 0.14, y) * (1 - boots)           # 0 at the hips, 1 at the hem
 side = sm(-0.05, 0.05, x)                          # 0 right .. 1 left, soft across the centre
-W[:, ix['thigh_L']] = skirt * side * 0.55
-W[:, ix['thigh_R']] = skirt * (1 - side) * 0.55
+W[:, ix['thigh_L']] = skirt * side * 0.85
+W[:, ix['thigh_R']] = skirt * (1 - side) * 0.85
 W[:, ix['hips']] = np.maximum(W[:, ix['hips']], (1 - boots) * (1 - sm(0.50, 0.58, y)) * (1 - 0.5 * skirt) * 0.9 * (1 - arm_gate))
 # head: hood and everything above the neck; shoulders cape fades into the chest
 W[:, ix['head']] *= sm(0.74, 0.82, y)
