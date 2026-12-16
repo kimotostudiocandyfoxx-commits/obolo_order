@@ -305,7 +305,7 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
     st.finale = { x: fx, z: fz, arrived: -1, bx: fx, bz: fz };
     const gt = (model: number, x: number, z: number, h: number) => ({ card: -1, model, tint: 0.5, x, y: 0, z, scale: h, phase: 0, flip: false, landmark: true, solid: 0.085 * h, top: 0.55 * h, crown: { y0: 0.5 * h, y1: h, r: 0.46 * h } });
     w.extraDecor.push(gt(0, fx, fz, 260));
-    for (let k = 0; k < 6; k++) w.extraDecor.push(gt(1 + (k % 2), fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
+    for (let k = 0; k < 6; k++) w.extraDecor.push(gt(k % 2, fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
     for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, x: fx + (k - 1) * 60, y: 90 + k * 20, z: fz + (k % 2 ? -70 : 60), scale: 5, phase: k, flip: k === 1, landmark: true });
     const n = 14;
     for (let k = 0; k < n; k++) {

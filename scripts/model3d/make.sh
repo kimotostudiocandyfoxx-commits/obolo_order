@@ -11,6 +11,6 @@ mkdir -p "$W"
 [ -d "$V" ] || { mkdir -p "$V"; python3 "$here/crop.py" "$D/out/ta-$asset.png" "$V" --size 1024 >/dev/null; }
 node "$here/optimize.mjs" "$D/out/lite/$asset-$suf.glb" "$W/$name-raw.glb" --tris "$tris" --tex 1024 --fmt jpeg --raw --error 0.5 >/dev/null
 if [ "${M3D_NOBAKE:-0}" = 1 ]; then PYTHONPATH=${PYLIB:-/tmp/claude-0/pylib} python3 -W ignore "$here/bake.py" "$W/$name-raw.glb" "$V" "$W/$name-bake.glb" --nobake $([[ $suf == A-* ]] && echo --noorient) | tail -1; else   # M3D_NOBAKE=1: keep the tool's own texture (methods A and B)
-  PYTHONPATH=${PYLIB:-/tmp/claude-0/pylib} python3 -W ignore "$here/bake.py" "$W/$name-raw.glb" "$V" "$W/$name-bake.glb" --tex 1024 --sharp 1.2 | tail -1
+  PYTHONPATH=${PYLIB:-/tmp/claude-0/pylib} python3 -W ignore "$here/bake.py" "$W/$name-raw.glb" "$V" "$W/$name-bake.glb" --tex 1024 --sharp 1.2 --sat ${M3D_SAT:-1.04} --contrast ${M3D_CONTRAST:-1.05} | tail -1
 fi
 node "$here/finalize.mjs" "$W/$name-bake.glb" "$planet" "$name" "$kind" "$@"

@@ -28,7 +28,18 @@ for tag, view in (('a', 'front'), ('b', 'left')):
     img.save(f'{out}/{name}-card-{tag}.webp', quality=82, method=6)
     print(tag, img.size, os.path.getsize(f'{out}/{name}-card-{tag}.webp'))
 mf = f'{out}/manifest.json'
-man = json.load(open(mf))
+man = json.load(open(mf)) if os.path.exists(mf) else {'planet': planet, 'models': []}
+if '--prop' in sys.argv:  # a cards-only prop (no mesh): vines, flower clusters, grass, anything thin
+    kind = sys.argv[sys.argv.index('--prop') + 1]
+    hang = '--hang' in sys.argv
+    sway = float(sys.argv[sys.argv.index('--sway') + 1]) if '--sway' in sys.argv else 0.03
+    mx = int(sys.argv[sys.argv.index('--max') + 1]) if '--max' in sys.argv else 24
+    man['models'] = [m for m in man['models'] if m['name'] != name + '-D']
+    h = 1.0
+    man['models'].append({'name': name + '-D', 'kind': kind, 'tris': 4, 'bytes': os.path.getsize(f'{out}/{name}-card-a.webp') + os.path.getsize(f'{out}/{name}-card-b.webp'), 'size': [round(img.size[0] / img.size[1], 3), 1, 0.02],
+        'instancing': {'max': mx, 'colorVariation': 0.3, 'sway': sway, 'far': 'none'}, 'impostor': {'cards': [f'{name}-card-a.webp', f'{name}-card-b.webp'], 'aspect': round(img.size[0] / img.size[1], 3), 'trisFor2Cards': 4, 'switchDistance': 0, 'hang': hang}})
+    json.dump(man, open(mf, 'w'), indent=1)
+    sys.exit(0)
 for m in man['models']:
     if m['name'] in (name + '-C', name):
         m['impostor'] = {'cards': [f'{name}-card-a.webp', f'{name}-card-b.webp'], 'aspect': round(img.size[0] / img.size[1], 3), 'trisFor2Cards': 4, 'switchDistance': 45}

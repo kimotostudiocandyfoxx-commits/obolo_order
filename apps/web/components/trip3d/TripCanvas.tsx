@@ -64,19 +64,19 @@ function useTextures(urls: string[], aniso: number): Tex {
 /** a soft painted dab (for the ink trail, motes and Bluena's swirl) — one small canvas, made once */
 function makeDab(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
-  c.width = c.height = 64;
+  c.width = c.height = 128;
   const g = c.getContext('2d')!;
   const r = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
   const rnd = r(11);
   for (let i = 0; i < 26; i++) {
     const a = rnd() * Math.PI * 2;
     const d = rnd() * 14;
-    const x = 32 + Math.cos(a) * d;
-    const y = 32 + Math.sin(a) * d;
-    const rr = 8 + rnd() * 10;
+    const x = 64 + Math.cos(a) * d * 2;
+    const y = 64 + Math.sin(a) * d * 2;
+    const rr = 18 + rnd() * 20;
     const gr = g.createRadialGradient(x, y, 0, x, y, rr);
-    gr.addColorStop(0, 'rgba(255,255,255,0.9)');
-    gr.addColorStop(0.65, 'rgba(255,255,255,0.8)');
+    gr.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gr.addColorStop(0.5, 'rgba(255,255,255,0.4)');
     gr.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = gr;
     g.beginPath();
@@ -117,7 +117,7 @@ function useModels(urls: string[], skip: (i: number) => boolean): (ModelPart | n
           geo.applyMatrix4(m.matrixWorld);
           const map = ((m.material as THREE.MeshStandardMaterial).map ?? null) as THREE.Texture | null;
           if (map) map.colorSpace = THREE.SRGBColorSpace;
-          got[i] = { geo, map };
+          got[i] = { geo, map: map ? regrade(map) : null };
           if (live) setParts(got.slice());
         },
         undefined,
@@ -131,6 +131,45 @@ function useModels(urls: string[], skip: (i: number) => boolean): (ModelPart | n
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return parts;
+}
+
+/**
+ * Regrade a tree's painted texture once at load: the generated models came out yellow-olive; lean the yellows toward leaf green,
+ * deepen them a little and keep the browns (trunks) and the golden lantern highlights.
+ */
+function regrade(map: THREE.Texture): THREE.Texture {
+  const img = map.image as CanvasImageSource & { width: number; height: number };
+  if (!img || !img.width) return map;
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height);
+  const px = d.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i] / 255, gg = px[i + 1] / 255, b = px[i + 2] / 255;
+    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dl = mx - mn;
+    if (dl < 0.04) continue;
+    const sat = l > 0.5 ? dl / (2 - mx - mn) : dl / (mx + mn);
+    let h = mx === r ? ((gg - b) / dl) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4;
+    h = (h * 60 + 360) % 360;
+    // yellow-olive (45..80°) → leaf green (85..125°); browns (<40°) and bright lantern gold (high lightness) stay
+    if (h > 42 && h < 82 && l < 0.74) {
+      h = 82 + ((h - 42) / 40) * 40;
+      const s2 = Math.min(1, sat * 0.92), l2 = l * 0.8;
+      const cc = (1 - Math.abs(2 * l2 - 1)) * s2, x = cc * (1 - Math.abs(((h / 60) % 2) - 1)), m = l2 - cc / 2;
+      const [rr, g2, bb] = h < 60 ? [cc, x, 0] : h < 120 ? [x, cc, 0] : [0, cc, x];
+      px[i] = (rr + m) * 255; px[i + 1] = (g2 + m) * 255; px[i + 2] = (bb + m) * 255;
+    }
+  }
+  g.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = map.flipY;
+  t.anisotropy = 4;
+  map.dispose();
+  return t;
 }
 
 /** the forest floor, painted in code (brush dabs of moss, leaves and small flowers): one small canvas, mirrored-repeated so it has no seams */
@@ -176,6 +215,7 @@ function makeGround(): THREE.CanvasTexture {
   return t;
 }
 
+const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
 const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
 const smooth = (a: number, b: number, v: number) => {
@@ -235,14 +275,25 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   }, [mn]);
   const brushSrc = '/brushui/trail-0.webp';
   const urls = useMemo(
-    () => [art.backdrop, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
+    () => [art.backdrop, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, GROUND_SRC, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [skin, robe, mini, lo, works.join('|')],
   );
   const tex = useTextures(urls, aniso);
   const models = useModels(art.models ?? [], (i) => lo && i === 0 && (art.models?.length ?? 0) > 2);
-  const ground = useMemo(() => makeGround(), []);
-  useEffect(() => () => ground.dispose(), [ground]);
+  // the forest floor: the painted tile if it is there, else the one drawn in code; repeated (mirrored) every 32 units
+  const GROUND_TILE = 32;
+  const groundPainted = tex[GROUND_SRC];
+  const groundCode = useMemo(() => makeGround(), []);
+  const ground = useMemo(() => {
+    const g = groundPainted ?? groundCode;
+    g.wrapS = g.wrapT = THREE.MirroredRepeatWrapping;
+    const n = ((FAR + 60) * 2) / GROUND_TILE;
+    g.repeat.set(n, n);
+    g.needsUpdate = true;
+    return g;
+  }, [groundPainted, groundCode, FAR]);
+  useEffect(() => () => groundCode.dispose(), [groundCode]);
   const dab = useMemo(() => makeDab(), []);
   useEffect(() => () => dab.dispose(), [dab]);
 
@@ -250,9 +301,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const colA = useMemo(() => new THREE.Color(skin.fog), [skin]);
   const colB = useMemo(() => new THREE.Color(skin.finaleSky), [skin]);
   const colS = useMemo(() => new THREE.Color(skin.sky), [skin]);
+  const hazeTree = useMemo(() => new THREE.Color("#6f8c80"), [skin]);
   const colTmp = useMemo(() => new THREE.Color(), []);
   useEffect(() => {
-    scene.fog = new THREE.Fog(skin.fog, FAR * 0.66, FAR);
+    scene.fog = new THREE.Fog(skin.fog, FAR * 0.9, FAR * 1.6);
     scene.background = new THREE.Color(skin.sky);
     return () => {
       scene.fog = null;
@@ -282,6 +334,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const slotWL = useRef<(THREE.Mesh | null)[]>([]);
   const slotWR = useRef<(THREE.Mesh | null)[]>([]);
   const slotTag = useRef<(THREE.Mesh | null)[]>([]);
+  const farTree = useRef<THREE.InstancedMesh>(null);
+  const farInfo = useRef({ x: 0, z: 0, h: 204, on: false, n: 0 });
   const modelRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const groundRef = useRef<THREE.Mesh>(null);
   const shafts = useRef<THREE.InstancedMesh>(null);
@@ -306,9 +360,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     return { l: mk(art.wings.left), r: mk(art.wings.right), wl: art.wings.left, wr: art.wings.right };
   }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
   const landscape = size.width > size.height * 1.15;
-  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 1.5 : 2.6, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
+  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(), []);
-  const trailPts = useMemo(() => Array.from({ length: 28 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
+  const trailPts = useMemo(() => Array.from({ length: 36 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
   const trailHead = useRef(0);
   const trailAcc = useRef(0);
   const fpsRef = useRef({ n: 0, t: 0, v: 0, min: 999 });
@@ -433,7 +487,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     if (pano.current) pano.current.position.set(cx, cy * 0.5 + 28, cz);
     // the tiny planet: its top is under you; the ground follows in whole mirror-periods so its painting never swims
     BEND.center.value.set(px, 0, pz);
-    if (groundRef.current) groundRef.current.position.set(Math.round(px / 48) * 48, -0.05, Math.round(pz / 48) * 48);
+    if (groundRef.current) groundRef.current.position.set(Math.round(px / (GROUND_TILE * 2)) * GROUND_TILE * 2, -0.05, Math.round(pz / (GROUND_TILE * 2)) * GROUND_TILE * 2);
 
     // decor: group the alive cells' cards by kind, then write the pooled instances (nothing is created or destroyed)
     bucket.forEach((b) => (b.length = 0));
@@ -444,7 +498,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       const dz = d.z - oz - cz;
       const dist = Math.hypot(dx, dz);
       if (d.model != null) {
-        if (dist < (d.landmark ? lim + 150 : lim + 20)) mbucket[d.model]?.push({ d, dist });
+        if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist });
       } else if (dist < lim) bucket[d.card]?.push({ d, dist });
     };
     for (const c of W.active(st.x, st.z)) for (const d of c.decor) consider(d);
@@ -458,7 +512,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       for (const { d, dist } of list) {
         if (n >= cap) break;
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
-        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : smooth(3, 11, dist));
+        // (soft clouds keep well away from the lens: up close they would only be a milky wash)
+        const dist3 = Math.hypot(dist, d.y - cy);
+        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : cd.opacity ? smooth(35, 90, dist3) : smooth(3, 11, dist));
         if (fade <= 0.01) continue;
         const sc = d.scale * fade;
         const hh = cd.h * sc;
@@ -480,11 +536,13 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       if (!im) return;
       let n = 0;
       const cap = caps.models[mi] ?? 40;
-      for (const { d } of list) {
+      for (const { d, dist } of list) {
         if (n >= cap) break;
+        // far trees rise out of the planet's horizon instead of popping in (landmarks are handled by the far silhouette)
+        const grow = d.landmark ? 1 : 0.05 + 0.95 * smooth(0, 1, (FAR + 12 - dist) / 40);
         tmp.p.set(d.x - ox, d.y, d.z - oz);
         tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
-        tmp.s.set(d.scale, d.scale, d.scale);
+        tmp.s.set(d.scale, d.scale * grow, d.scale);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         im.setMatrixAt(n, tmp.m);
         im.setColorAt(n, tmp.c.setRGB(0.5 + 0.2 * d.tint, 0.84 + 0.1 * Math.sin(d.tint * 9), 0.52 + 0.18 * (1 - d.tint)));
@@ -496,6 +554,27 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     });
 
     (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1) };
+
+    // the world-tree seen from afar: a hazy silhouette of the nearest landmark (or the finale's grove) beyond the fog; the planet's own horizon hides it when too far
+    {
+      const fi = farInfo.current;
+      if (fi.n++ % 15 === 0) {
+        const tgt = st.finale && st.finale.arrived < 0 ? { x: st.finale.x, z: st.finale.z, h: 260 } : (() => { const l = W.nearestLandmark(st.x, st.z, 14); return l ? { x: l.x, z: l.z, h: 204 } : null; })();
+        fi.on = !!tgt && Math.hypot(tgt.x - st.x, tgt.z - st.z) > FAR * 1.12;
+        if (tgt) { fi.x = tgt.x; fi.z = tgt.z; fi.h = tgt.h; }
+      }
+      if (farTree.current) {
+        farTree.current.count = fi.on ? 1 : 0;
+        if (fi.on) {
+          tmp.p.set(fi.x - ox, 0, fi.z - oz);
+          tmp.q.identity();
+          tmp.s.set(fi.h, fi.h, fi.h);
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          farTree.current.setMatrixAt(0, tmp.m);
+          farTree.current.instanceMatrix.needsUpdate = true;
+        }
+      }
+    }
 
     // painted light shafts: tall soft brush layers slanting through the canopy (normal blending, no glow), drifting slowly
     if (shafts.current) {
@@ -510,7 +589,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         tmp.p.set(wx - ox + sway, 38, wz - oz);
         const yaw = Math.atan2(cx - tmp.p.x, cz - tmp.p.z);
         tmp.q.setFromEuler(tmp.e.set(0, yaw, Math.PI / 2 + 0.32 + Math.sin(i) * 0.08, 'YXZ'));
-        tmp.s.set(105, 9 + (i % 4) * 3, 1);
+        // none close to the camera (a shaft right at the lens would just be a milky wash)
+        const near = smooth(30, 70, Math.hypot(wx - ox - cx, wz - oz - cz));
+        tmp.s.set(105 * near + 0.001, (9 + (i % 4) * 3) * near + 0.001, 1);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         shafts.current.setMatrixAt(i, tmp.m);
       }
@@ -710,8 +791,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     if (trail.current) {
       trailPts.forEach((p, i) => {
         p.age += dt;
-        const k = p.age / 1.1;
-        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.2 * (1 - k));
+        const k = p.age / 1.3;
+        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.34 * (1 - k) * (1 - k * 0.5));
         tmp.p.set(p.p.x - ox, p.p.y, p.p.z - oz);
         tmp.m.compose(tmp.p, tmp.q.identity(), tmp.s);
         trail.current!.setMatrixAt(i, tmp.m);
@@ -790,6 +871,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
         <meshBasicMaterial map={ground} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendg'} />
       </mesh>
+      {models[0] ? (
+        <instancedMesh ref={farTree} args={[models[0]!.geo, undefined, 1]} frustumCulled={false} renderOrder={-4}>
+          <meshBasicMaterial map={models[0]!.map ?? undefined} color={hazeTree} fog={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendf'} />
+        </instancedMesh>
+      ) : null}
       {(art.models ?? []).map((u, i) => {
         const part = models[i];
         if (!part) return null;
@@ -808,7 +894,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       {brushTex ? (
         <instancedMesh ref={shafts} args={[undefined, undefined, lo ? 7 : 14]} renderOrder={6} frustumCulled={false}>
           <planeGeometry args={[1, 1]} />
-          <meshBasicMaterial map={brushTex} color="#fff0b4" transparent opacity={0.17} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bends'} />
+          <meshBasicMaterial map={brushTex} color="#fff0b4" transparent opacity={0.13} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bends'} />
         </instancedMesh>
       ) : null}
       {Array.from({ length: NS }, (_, i) => (
@@ -882,9 +968,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           </instancedMesh>
         </>
       ) : null}
-      <instancedMesh ref={trail} args={[undefined, undefined, 28]} renderOrder={1} frustumCulled={false}>
+      <instancedMesh ref={trail} args={[undefined, undefined, 36]} renderOrder={1} frustumCulled={false}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={dab} color={robeColour} transparent depthWrite={false} opacity={0.7} />
+        <meshBasicMaterial map={dab} color={robeColour} transparent depthWrite={false} opacity={0.55} />
       </instancedMesh>
       <instancedMesh ref={motes} args={[undefined, undefined, lo ? 14 : 44]} frustumCulled={false}>
         <planeGeometry args={[1, 1]} />

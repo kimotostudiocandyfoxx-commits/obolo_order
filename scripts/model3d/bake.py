@@ -156,6 +156,10 @@ if not NOBAKE:
     idx = ndimage.distance_transform_edt(~cov, return_distances=False, return_indices=True)
     out = out[idx[0], idx[1]]
     img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+    # colour grade (the painted turnaround is sunlit and pale; in a scene with fog and toon steps it needs a little more body)
+    from PIL import ImageEnhance
+    img = ImageEnhance.Color(img).enhance(opt('sat', 1.0))
+    img = ImageEnhance.Contrast(img).enhance(opt('contrast', 1.0))
     if '--sharp' in args:
         from PIL import ImageFilter
         img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=int(100 * opt('sharp', 1.0)), threshold=2))

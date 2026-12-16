@@ -34,6 +34,8 @@ const size = mx.map((x, i) => +(x - mn[i]).toFixed(3));
 const mf = dir + 'manifest.json';
 const man = existsSync(mf) ? JSON.parse(readFileSync(mf, 'utf8')) : { planet, models: [] };
 const entry = { name, kind, file, tris: Math.round(tris), bytes: statSync(dir + file).size, tex, size, bounds: { min: mn.map((n) => +n.toFixed(3)), max: mx.map((n) => +n.toFixed(3)) }, instancing: { max: Number(arg('max', 40)), colorVariation: Number(arg('var', 0.3)), sway: Number(arg('sway', 0)), far: arg('far', 'none') } };
+const old = man.models.find((m) => m.name === name);
+if (old?.impostor) entry.impostor = old.impostor; // keep the far-LOD cards made by impostor.py
 man.models = man.models.filter((m) => m.name !== name).concat(entry);
 writeFileSync(mf, JSON.stringify(man, null, 1));
 console.log(JSON.stringify(entry));
