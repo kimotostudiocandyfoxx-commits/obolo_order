@@ -1,0 +1,58 @@
+{
+ "capYen": 190,
+ "models": [
+  {
+   "id": "p1-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/member3d/head/src/p1/front.jpg",
+    "design/style-ac/member3d/head/src/p1/left.jpg",
+    "design/style-ac/member3d/head/src/p1/back.jpg",
+    "design/style-ac/member3d/head/src/p1/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
+  },
+  {
+   "id": "p5-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/member3d/head/src/p5/front.jpg",
+    "design/style-ac/member3d/head/src/p5/left.jpg",
+    "design/style-ac/member3d/head/src/p5/back.jpg",
+    "design/style-ac/member3d/head/src/p5/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
+  },
+  {
+   "id": "p7-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/member3d/head/src/p7/front.jpg",
+    "design/style-ac/member3d/head/src/p7/left.jpg",
+    "design/style-ac/member3d/head/src/p7/back.jpg",
+    "design/style-ac/member3d/head/src/p7/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 20000
+   }
+  },
+  {
+   "id": "p5-rapid",
+   "model": "tencent:hunyuan-3d@3.1-rapid",
+   "image": "design/style-ac/member3d/head/src/p5/front.jpg",
+   "settings": {
+    "pbr": false
+   }
+  }
+ ]
+}
