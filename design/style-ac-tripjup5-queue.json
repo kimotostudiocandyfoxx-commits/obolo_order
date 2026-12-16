@@ -1,0 +1,263 @@
+{
+ "note": "依頼主 2026-12-16：木星の旅を2Dホームの世界に寄せる（マイツリー・広場・空・島・橋）",
+ "dir": "../../../design/style-ac/tripjup/home",
+ "always": "",
+ "maxYen": 220,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/home-door",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "The round-arched wooden door of the giant tree seen straight on, as it is in the reference: a big arched door with a round window glowing warm gold inside, set in the thick bark of the trunk, framed by roots and ivy, with a short flight of worn stone stairs leading up to it and small golden lanterns beside it. Cropped as a square card showing the door, the stairs and a little of the trunk around them. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/tree-home",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "The great ancient tree of the reference painting seen whole from the front, from the roots to the top: a colossal trunk with buttress roots and heavy ivy, a round arched glowing door and stone stairs at its foot, thick spreading branches hung with golden lanterns on chains, and a huge dense crown of golden-green star-shaped leaves lit warm from above. Tall card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/post-lantern",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A short square stone pillar with a mossy cap on which stands a golden iron lantern with warm lit glass, ivy climbing the pillar, a few small pale-blue glowing mushrooms at its foot, exactly like the lantern posts in the lower corners of the reference. Tall narrow card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 768,
+   "h": 1152,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/mushrooms-blue",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A cluster of small pale-blue glowing mushrooms with white-blue caps among moss, tiny ferns and small white flowers, as at the foot of the stairs in the reference. Square card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/lantern-chain",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "Three golden iron lanterns with warm lit glass hanging at different heights on thin dark chains from the top edge, like the hanging lanterns in the reference painting. Very tall narrow card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 768,
+   "h": 1536,
+   "size": [
+    768,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/cliff-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A floating cliff island with a tree-topped grassy top, mossy rock sides with ivy and a thin waterfall pouring from its edge into mist, roots hanging below, as the floating cliffs in the reference. Wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/cliff-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A smaller floating rock island with a few small trees and a tall narrow waterfall falling from its side into soft mist, vines hanging beneath, as in the reference. Tall card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/bridge-arch",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "The ancient stone arch bridge of the reference: a long curved stone viaduct with a parapet railing, ivy, and a pointed arch underneath, seen from the side, ending cleanly at both sides. Wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 768,
+   "size": [
+    1536,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/throne",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A grand old carved-wood and mossy-stone throne chair with a tall curved back, ivy and tiny flowers growing on it, golden trim, standing on a stone plinth, fairy-tale ancient forest style. Tall card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 768,
+   "h": 1152,
+   "size": [
+    768,
+    1152
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/jupiter-disc",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "The huge banded planet Jupiter as in the reference: a perfect round disc with orange, cream and brown cloud bands and the great red storm eye, soft rim, drawn only as the disc. Square card, the disc filling most of it. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/leaves-gold-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A dense cluster of golden-green star-shaped maple-like leaves on twigs, lit warm gold from above, the way the leaves look in the reference painting's tree crown. Wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 768,
+   "size": [
+    1024,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/leaves-gold-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A different dense cluster of golden-green and deep-green star-shaped leaves on twigs with a few small white blossoms, warm gold on top and teal-blue shadows below. Wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 768,
+   "size": [
+    1024,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/home-tile",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "Top-down view of an ancient plaza floor made of large mossy flagstone tiles in warm grey-brown with moss and tiny flowers in the joints, soft warm golden reflections on the polished stone, a few fallen golden leaves, exactly like the plaza floor at the bottom of the reference. Fills the whole square edge to edge as a seamless evenly detailed ground texture with no horizon, no objects standing up, no border. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/home-bark",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "Close-up flat texture of the great tree's bark: deep vertical ridges in warm brown-grey with moss and ivy patches and golden light dabs, fills the whole square edge to edge as a seamless texture, no border, nothing else. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, stone stairs, golden lanterns on chains, glowing pale-blue mushrooms, a mossy stone-tile plaza with warm reflections, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, warm gold light against teal-blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
