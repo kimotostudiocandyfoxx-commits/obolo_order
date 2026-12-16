@@ -1,0 +1,93 @@
+'use client';
+
+/**
+ * Planet mini 3D lab: orbit (drag), clip picker, head swap among sample members, ears swap, planet, camera presets.
+ * URL: ?member=p1&ear=fox&planet=jupiter&clip=planet&view=q3  (&ink=0, &speed=0.5)
+ */
+import { useEffect, useRef, useState } from 'react';
+import { EAR_KINDS, EAR_LABEL, type EarKind } from '../member3d/ears';
+import { createPlanetMini, MEMBERS, type Api, type Clip, type Planet, type State, type View } from './scene';
+
+const CLIPS: { id: Clip; label: string }[] = [
+  { id: 'planet', label: '惑星のポーズ' },
+  { id: 'idle', label: '待つ' },
+  { id: 'walk', label: '歩く' },
+  { id: 'fly', label: '飛ぶ' },
+  { id: 'swim', label: '泳ぐ' },
+  { id: 'sit', label: '座る' },
+  { id: 'cheer', label: 'よろこぶ' },
+  { id: 'wave', label: '手をふる' },
+];
+const PLANETS: { id: Planet; label: string }[] = [
+  { id: 'jupiter', label: '木星（蝶）' },
+  { id: 'uranus', label: '天王星（風船）' },
+  { id: 'none', label: 'なし' },
+];
+const VIEWS: { id: View; label: string }[] = [
+  { id: 'front', label: '前' },
+  { id: 'q3', label: 'ななめ' },
+  { id: 'side', label: '横' },
+  { id: 'behind', label: '後ろ' },
+  { id: 'behind-side', label: '後ろななめ' },
+  { id: 'top', label: '上' },
+];
+
+export function PlanetMiniLab() {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const api = useRef<Api | null>(null);
+  const [st, setSt] = useState<State | null>(null);
+  const [info, setInfo] = useState('');
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const q = new URLSearchParams(window.location.search);
+    const init: Partial<State> = {
+      member: q.get('member') ?? 'p1',
+      ear: (q.get('ear') as EarKind) ?? 'fox',
+      planet: (q.get('planet') as Planet) ?? 'jupiter',
+      clip: (q.get('clip') as Clip) ?? 'planet',
+      view: (q.get('view') as View) ?? 'q3',
+      ink: q.get('ink') !== '0',
+      speed: Number(q.get('speed') ?? 1),
+    };
+    const a = createPlanetMini(ref.current, init);
+    api.current = a;
+    a.ready.then(() => setSt(a.state()));
+    const iv = window.setInterval(() => {
+      const i = a.info();
+      setInfo(`${i.calls} draws · ${Math.round(Number(i.tris) / 100) / 10}k tris`);
+    }, 1000);
+    return () => {
+      window.clearInterval(iv);
+      a.dispose();
+    };
+  }, []);
+
+  const set = (s: Partial<State>) => {
+    if (!api.current) return;
+    void api.current.set(s).then(() => setSt(api.current!.state()));
+  };
+  const row = <T extends string>(items: { id: T; label: string }[], cur: T | undefined, on: (v: T) => void) => (
+    <div className="flex flex-wrap gap-1">
+      {items.map((x) => (
+        <button key={x.id} onClick={() => on(x.id)} className={`rounded-full px-2.5 py-1 text-xs ${cur === x.id ? 'bg-[#7a2a22] text-white' : 'bg-white/70 text-[#4a3a30]'}`}>
+          {x.label}
+        </button>
+      ))}
+    </div>
+  );
+
+  return (
+    <div className="fixed inset-0 bg-[#efe6d2]">
+      <canvas ref={ref} className="h-full w-full touch-none" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 p-2 text-[11px] text-[#4a3a30]">{info}</div>
+      <div className="absolute inset-x-0 bottom-0 space-y-1.5 bg-gradient-to-t from-[#efe6d2] via-[#efe6d2]/90 to-transparent p-3 pt-8">
+        {row(PLANETS, st?.planet, (planet) => set({ planet, clip: 'planet' }))}
+        {row(CLIPS, st?.clip, (clip) => set({ clip }))}
+        {row(MEMBERS.map((m) => ({ id: m.id, label: m.id === 'none' ? '頭なし' : m.label })), st?.member, (member) => set({ member }))}
+        {row(EAR_KINDS.map((k) => ({ id: k, label: EAR_LABEL[k] })), st?.ear, (ear) => set({ ear }))}
+        {row(VIEWS, st?.view, (view) => set({ view }))}
+      </div>
+    </div>
+  );
+}
