@@ -1,0 +1,173 @@
+{
+ "note": "依頼主 2026-12-16：ホームの空の惑星をタップ→横スワイプで行き先の惑星を選ぶ（/lab/planet-picker）。9つの惑星を、それぞれのホームの絵のタッチと色で、同じ光の向きの一組として描く",
+ "dir": "../../../design/style-ac/picker/art",
+ "always": "",
+ "maxYen": 110,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "picker/moon",
+   "refs": [
+    "apps/web/public/ac/stage/moon.webp"
+   ],
+   "prompt": "The Moon of a crystal cathedral world: a pale silver-white and ice-blue moon with soft craters painted as round brush dabs, faint veins of pale blue crystal, and a tiny cluster of white gothic crystal spires catching light on its upper limb. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/mercury",
+   "refs": [
+    "apps/web/public/ac/stage/mercury.webp"
+   ],
+   "prompt": "An ocean planet of night seas: deep navy and indigo water with long silver moon-path glints, bands of green and violet aurora light curling round its upper half like ribbons, and a few tiny island castles with warm gold window lights. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/venus",
+   "refs": [
+    "apps/web/public/ac/stage/venus.webp"
+   ],
+   "prompt": "A golden cloud planet: the whole globe is billowing peach, apricot and warm gold cumulus clouds with rose-pink shadows, and two thin delicate swirls of gold light circling it like fine orbit threads, a tiny domed gold pavilion on a cloud at the top. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/mars",
+   "refs": [
+    "apps/web/public/ac/stage/mars.webp"
+   ],
+   "prompt": "A crimson cinema planet: deep red and wine-coloured globe with darker maroon seas, a thin tilted golden ring, purple-violet dusk on its shadow side, and small clusters of warm amber city lights and tiny dark spires along its lit edge. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/jupiter",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A forest giant planet: broad horizontal bands in cream, amber and soft orange, with bands of mossy green and deep forest green like canopy seen from above, thin white waterfall streaks between bands, and one great round storm painted as a swirl of golden leaves. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/saturn",
+   "refs": [
+    "apps/web/public/ac/stage/saturn.webp"
+   ],
+   "prompt": "A pastel music planet with wide rings: the globe in soft bands of peach, pink, lavender and mint; its wide tilted rings are painted like the grooves of a vinyl record in pastel rainbow colours — many fine concentric brush lines with a shimmer of iridescent light. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/uranus",
+   "refs": [
+    "apps/web/public/ac/stage/uranus.webp"
+   ],
+   "prompt": "A pale sky-blue fashion planet with a thin tilted ring: the globe in soft aqua, powder blue and mint with cream cloud swirls like ribbons, a slim pastel pink-and-cream ring, and three tiny striped hot-air balloons floating just above its lit side. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/neptune",
+   "refs": [
+    "apps/web/public/ac/stage/neptune.webp"
+   ],
+   "prompt": "A deep-water planet like a great bubble of sea: rich aqua, teal and ultramarine currents painted as flowing brush strokes, pearly soap-bubble iridescence on its lit side, tiny pink-violet jellyfish shapes and coral-pink dots drifting in the water, a few small bubbles clinging to its edge. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "picker/pluto",
+   "refs": [
+    "apps/web/public/ac/stage/pluto.webp"
+   ],
+   "prompt": "A small snowy library planet: lavender-blue and pale violet snowfields with soft white drifts, a faint green-teal aurora veil over its upper limb, tiny warm lantern lights of a snow-covered library on a hill, and a few small glowing book pages fluttering off its lit side like birds. One single planet, centred, the whole planet (and its rings, if any) fully inside the picture with clear margin on every side, seen from space as a round globe. Transparent background: nothing else in the picture — no stars, no sky, no frame, no text, no letters, no people. Paint it in the painterly animated feature-film touch of the reference picture (this planet's own home painting) and in that painting's palette: visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, luminous colour. Lighting as one set of nine planets: warm sunlight from the upper left, a soft painted terminator shadow on the lower right in a cool tint of the planet's own colour (never black), a thin bright painted rim on the lit side. No glow halo, no lens flare, no glossy 3D render, no photo.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
