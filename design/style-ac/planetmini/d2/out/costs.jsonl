@@ -1,0 +1,10 @@
+{"id":"b2-gpt-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023854,"picUsd":0.023254}
+{"id":"b2-gpt-back","model":"openai:gpt-image@2.5-sunburst","usd":0.031274,"picUsd":0.030674}
+{"id":"b2-flash-left","model":"bytedance:seedream@5.0-flash","usd":0.01986,"picUsd":0.01926}
+{"id":"b2-flash-back","model":"bytedance:seedream@5.0-flash","usd":0.01986,"picUsd":0.01926}
+{"id":"i2-jupiter-gpt","model":"openai:gpt-image@2.5-sunburst","usd":0.040261000000000005,"picUsd":0.039661}
+{"id":"i2-jupiter-nb2","model":"google:4@3","usd":0.07039000000000001,"picUsd":0.06979}
+{"id":"i2-jupiter-flash","model":"bytedance:seedream@5.0-flash","usd":0.01986,"picUsd":0.01926}
+{"id":"i2-uranus-gpt","model":"openai:gpt-image@2.5-sunburst","usd":0.032841,"picUsd":0.032241}
+{"id":"i2-uranus-nb2","model":"google:4@3","usd":0.07039000000000001,"picUsd":0.06979}
+{"id":"i2-uranus-flash","model":"bytedance:seedream@5.0-flash","usd":0.01986,"picUsd":0.01926}
