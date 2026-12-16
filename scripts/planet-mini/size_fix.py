@@ -6,6 +6,6 @@ meta_f = sys.argv[1]
 meta = json.load(open(meta_f)); chk = json.loads(sys.stdin.read())
 for k, r in chk['R'].items():
     if not r or k not in meta: continue
-    meta[k]['fit'] = round(meta[k].get('fit', 1.0) * (chk['target'] / r) ** 1.1, 4)
+    meta[k]['fit'] = round(meta[k].get('fit', 1.0) * (chk['target'] / r) ** 0.6, 4)
 json.dump(meta, open(meta_f, 'w'), indent=1)
 print({k: v.get('fit') for k, v in meta.items()})

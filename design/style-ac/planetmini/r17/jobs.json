@@ -1,0 +1,244 @@
+{
+ "capYen": 100,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "B-jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner has become a fluffy round moth-butterfly creature with two pairs of soft rounded ivory and pale-gold wings with leaf-green patterns, the chibi rides on its soft back hugging a rolled scroll, flying. The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-uranus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p1-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner has inflated into a big round balloon creature floating above, the chibi walks below holding its curly ribbon string with one raised hand, a happy skip. The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p5-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner has become a soft translucent jelly creature (a plump slime-jellyfish dome with a few short soft tentacles, still in its red and cream swirl colouring but glassy), the chibi sits sunk into its top up to the waist. The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-venus",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p3-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner has become a big fluffy cloud creature (soft white puffs tinted with its red-and-cream swirl at the edges), the chibi sits sunk into the top of it, arms spread happily. The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-mars",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p4-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner has become a round UFO creature: a flying saucer body whose glass dome is its face with the big dot eyes, the chibi sits inside the cockpit with only the chest and head visible, waving. The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-neptune",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p6-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner has become a round shell creature like a cute hermit clam whose two shell halves open; the chibi sits inside the opened shell from the waist up, waving; little bubbles. The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-saturn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p8-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On this planet the partner is in its home form, the round kororin ball, and the chibi's head and shoulders peek out behind its top (the chibi hugs it from behind). The chibi and the partner are fused into one happy pose (riding / inside / holding), not standing apart. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-pluto-owl",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p7-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On Pluto the partner has become a BOOK-OWL: a round little owl whose body is a closed old red book with a cream lattice border and whose two wings are fanning pages, its round face (the same dot eyes, blush and \u03c9 mouth) on the front cover; it flaps its page-wings, the chibi rides on its back holding on with one hand, pointing ahead with the other. Mood: far, cold, quiet starry night, a faint heart-shaped plain far below. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-pluto-ink",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p7-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On Pluto the partner has become an INK-BLOT BIRD: a soft round slime of dark-blue night ink (with its red-and-cream swirl only as a faint glaze) with two flowing ink-wings and a little ink tail, the same face, small ink droplets dancing around; the chibi rides on its back. Mood: quiet, mysterious, starry, a faint heart-shaped plain far below. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-pluto-pages",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p7-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, travelling with their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character. On Pluto the partner has become a STORY-BIRD made of many folded book pages (cream pages with faint handwritten lines and a red ribbon), a round soft page-ball body with the same tiny face, page wings flapping; the chibi rides on it holding the red ribbon like reins. Mood: quiet, far, starry, a faint heart-shaped plain far below. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  },
+  {
+   "id": "B-morph",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A three-panel strip, left to right, of ONE cute original creature transforming (the round ball of the reference: two shiny dot eyes, pink blush, \u03c9 mouth, deep red with cream galaxy swirls): panel 1 it is a plump translucent slime-jellyfish; panel 2 it spins into a swirl of painted ink brush strokes (red and cream ink ribbons, its face still visible in the middle, no glow, no sparkles of light); panel 3 it is a fluffy cloud creature with the same face. Three panels separated by thin white gaps, same size and centring. Soft gouache painted style, clean brown outlines, plain white background, no text."
+  },
+  {
+   "id": "B-colours",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Three copies side by side of the SAME cute round ball creature of the reference (same face, same swirl pattern and shape), recoloured: left deep red with cream swirls (as the reference), middle deep blue with pale-gold swirls, right forest green with cream swirls; the face, blush and stars stay the same. Soft gouache painted style, clean brown outline, plain white background, no text."
+  },
+  {
+   "id": "D-jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/src/saturn-design-crop.jpg",
+    "design/style-ac/planetmini/src/body-master-gpt.webp",
+    "design/style-ac/planetmini/src/heads/p2-front.jpg"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed 2-heads-tall chibi (big head about 45% of the height, short round body, small round hands) of the person in the THIRD reference picture (keep their face, skin tone, hair and their animal ears), wearing ONLY the red robe of the SECOND reference picture (deep red wool robe open at the front over a charcoal inner tunic and black trousers, cream lattice trim bands, a round blue gem brooch with two silver bead strands ending in blue tassels, little black boots), its hood FOLDED DOWN behind the neck, flying with two soft rounded ivory and pale-gold fairy wings on their back, hugging a scroll; beside them flies their small partner (about a third of the chibi's size): their PARTNER creature: the SAME soft round living creature as the round ball of the FIRST reference picture (exactly the same face: two shiny black dot eyes with a white catch-light, soft pink blush, a small \u03c9 cat mouth; exactly the same colouring: deep red with cream galaxy swirls and tiny cream stars), squishy like a soft slime, with NO ears, NO human features; it is an original character, here with two tiny ivory wings. Painted in exactly the art style of the THIRD reference picture (soft hand-painted storybook gouache, visible brush strokes, matte colours, clean brown-black outlines). Copy ONLY the painting style and the liveliness from the THIRD picture, NOT its clothes: the clothes are only the red robe. No glow, no sparkles, no text. Plain flat pure white background, no shadow, no ground. Centered, everything inside the frame with a margin."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c17-partner",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@B-jupiter",
+    "@B-uranus",
+    "@B-mercury",
+    "@B-venus",
+    "@B-mars",
+    "@B-neptune",
+    "@B-saturn",
+    "@B-pluto-owl",
+    "@B-pluto-ink",
+    "@B-pluto-pages",
+    "@B-morph",
+    "@D-jupiter"
+   ],
+   "prompt": "Concept review for a teen (15-20) app. The first seven pictures show ONE partner creature (same face, same red-and-cream swirl colour) transforming per planet while carrying its owner, a chibi in a red robe: Jupiter moth mount, Uranus balloon creature, Mercury jelly, Venus cloud, Mars UFO creature, Neptune shell creature, Saturn kororin ball. Then three Pluto options (book-owl, ink-blot bird, story-bird of pages), a 3-frame transformation strip, and a pattern-D picture (small partner flying beside instead of carrying). Answer: (1) is the partner recognisable as the SAME character in all forms (0-10, which forms break it); (2) cuteness and appeal per form 0-10; (3) best Pluto option with reasons (themes: far, cold, quiet, mysterious, stories); (4) does it resemble any famous existing character too closely (name it if yes); (5) pattern B (partner carries) vs D (partner beside): which is more appealing and why. Compact markdown."
+  }
+ ]
+}

@@ -16,7 +16,7 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -268,7 +268,7 @@ type Built = {
   ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color;
 };
 
-export type Api = { bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
+export type Api = { headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
 
 export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> = {}): Api {
   const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init };
@@ -329,7 +329,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   /** a member's Tripo head: front to +z, the neck (narrowest slice in the lower third) put on the socket, scaled so the skull is the body's head size */
   async function headOf(m: MemberDef) {
-    if (heads.has(m.id)) return heads.get(m.id)!;
+    const hk = `${m.id}:${S.hairCap ?? 0.1}`;
+    if (heads.has(hk)) return heads.get(hk)!;
     const g = await load(m.head);
     const { geo, map } = flatten(g, m.yaw ?? -90);
     const bb = geo.boundingBox!;
@@ -398,14 +399,39 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     geo.translate(0, -neckY, 0);
     geo.scale(k, k, k);
     geo.translate(0, lift, 0.0);
+    // PERCEPTUAL GATE (client 2026-12-16): people read the whole head silhouette, not only the face. The face keeps its
+    // size; hair volume beyond the skull is squeezed radially toward the skull so the silhouette is at most HAIR_CAP over
+    // the standard (a short-hair head: half-width 2.1 x interocular). Long hair / braids below the chin get a longer cap.
+    let top = (1 - neckY) * k;
+    if (meta && !meta.flag && S.hairCap !== 0) {
+      const io = meta.eyeFrac * k, eyeL = (meta.eyeY - neckY) * k + lift;
+      const C = new THREE.Vector3(0, eyeL + 0.25 * io, 0);
+      const R0 = 1.75 * io, Rcap = 2.1 * io * (1 + (S.hairCap ?? 0.1)), Rdown = 3.0 * io;
+      const pa = geo.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
+      let up = 0, dn = 0;
+      for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).sub(C); const r = v.length(); if (v.y > -0.6 * R0) up = Math.max(up, r); else dn = Math.max(dn, r); }
+      const cu = up > Rcap ? (Rcap - R0) / (up - R0) : 1, cd = dn > Rdown ? (Rdown - R0) / (dn - R0) : 1;
+      if (cu < 1 || cd < 1) {
+        for (let i = 0; i < pa.count; i++) {
+          v.fromBufferAttribute(pa, i).sub(C); const r = v.length(); if (r <= R0) continue;
+          const w = Math.min(1, Math.max(0, (-v.y / R0 - 0.3) / 0.6)); // 0 on the head, 1 below the chin
+          const c = cu * (1 - w) + cd * w;
+          v.multiplyScalar((R0 + (r - R0) * c) / r).add(C); pa.setXYZ(i, v.x, v.y, v.z);
+        }
+        pa.needsUpdate = true;
+        info[`head_${m.id}_hairSqueeze`] = `${cu.toFixed(2)}/${cd.toFixed(2)}`;
+      }
+      geo.computeBoundingBox(); const bb2 = geo.boundingBox!;
+      top = bb2.max.y;
+      info[`head_${m.id}_silW_io`] = +((bb2.max.x - bb2.min.x) / io).toFixed(2);
+    }
     geo.computeVertexNormals();
     if (map) map.colorSpace = THREE.SRGBColorSpace;
     const mesh = new THREE.Mesh(geo, paintMat(map));
     const inkM = new THREE.Mesh(geo, inkMat(0.004));
     const grp = new THREE.Group(); grp.add(mesh, inkM);
-    const top = (1 - neckY) * k;
     const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 } };
-    heads.set(m.id, res);
+    heads.set(hk, res);
     info[`head_${m.id}_tris`] = geo.index!.count / 3;
     return res;
   }
@@ -1054,7 +1080,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   async function apply(prev: State | null) {
     if (!B) return;
-    if (!prev || prev.member !== S.member) {
+    if (!prev || prev.member !== S.member || prev.hairCap !== S.hairCap) {
       if (B.head) B.headSock.remove(B.head);
       B.head = null; B.headInfo = null;
       const m = MEMBERS.find((x) => x.id === S.member);
@@ -1111,6 +1137,29 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       await apply(prev);
       // settle springs for still shots
       if (frozen && B?.propTick) for (let i = 0; i < 60; i++) { pose(S.clip, t); B.root.updateMatrixWorld(true); B.propTick(t, 1 / 60); }
+    },
+    /** the current head alone, front, orthographic, at rest (bones zeroed), 800 px: for the exact eye measure (size gate) */
+    headShot() {
+      const b = B!; const hd = b.head!;
+      for (const k of Object.keys(b.bones)) b.bones[k].rotation.set(0, 0, 0);
+      b.bones.root.position.set(0, 0, 0); b.fig.position.set(0, 0, 0); b.fig.rotation.set(0, 0, 0); b.root.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(hd.children[0]);
+      const cx = (bb.min.x + bb.max.x) / 2, cy = (bb.min.y + bb.max.y) / 2, half = Math.max(bb.max.x - bb.min.x, bb.max.y - bb.min.y) * 0.55;
+      const oc = new THREE.OrthographicCamera(-half, half, half, -half, 0.01, 20); oc.position.set(cx, cy, 5); oc.lookAt(cx, cy, 0);
+      const keep = new Set<THREE.Object3D>(); hd.traverse((o) => keep.add(o));
+      const hidden: THREE.Object3D[] = [];
+      // the head hangs under the body's bones: hide other meshes by material, never an ancestor of the head
+      const hiddenM: THREE.Material[] = [];
+      scene.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && !keep.has(o)) { for (const mt of [m.material].flat() as THREE.Material[]) if (mt.visible) { mt.visible = false; hiddenM.push(mt); } } });
+      hd.children[1].visible = false;
+      const sz = new THREE.Vector2(); renderer.getSize(sz); const pr = renderer.getPixelRatio();
+      renderer.setPixelRatio(1); renderer.setSize(800, 800, false);
+      const bgk = scene.background; scene.background = new THREE.Color(0xffffff);
+      renderer.render(scene, oc);
+      const data = canvas.toDataURL('image/png');
+      scene.background = bgk; hidden.forEach((o) => (o.visible = true)); hiddenM.forEach((mt) => (mt.visible = true)); hd.children[1].visible = S.ink;
+      renderer.setPixelRatio(pr); renderer.setSize(sz.x, sz.y, false);
+      return { data, x0: cx - half, y1: cy + half, upp: (2 * half) / 800 };
     },
     bench(frames) {
       const t0 = performance.now();
