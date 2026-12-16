@@ -2,42 +2,11 @@
  "planet": "uranus",
  "models": [
   {
-   "name": "shop",
-   "kind": "shop",
-   "file": "shop.glb",
-   "tris": 6990,
-   "bytes": 534740,
-   "tex": 1024,
-   "size": [
-    0.855,
-    1,
-    0.824
-   ],
-   "bounds": {
-    "min": [
-     -0.427,
-     0,
-     -0.412
-    ],
-    "max": [
-     0.427,
-     1,
-     0.412
-    ]
-   },
-   "instancing": {
-    "max": 16,
-    "colorVariation": 0.15,
-    "sway": 0,
-    "far": "none"
-   }
-  },
-  {
    "name": "balloon",
    "kind": "balloon",
    "file": "balloon.glb",
    "tris": 5000,
-   "bytes": 367476,
+   "bytes": 356780,
    "tex": 1024,
    "size": [
     0.707,
@@ -60,6 +29,37 @@
     "max": 12,
     "colorVariation": 0.25,
     "sway": 0.01,
+    "far": "none"
+   }
+  },
+  {
+   "name": "shop",
+   "kind": "shop",
+   "file": "shop.glb",
+   "tris": 6990,
+   "bytes": 520180,
+   "tex": 1024,
+   "size": [
+    0.855,
+    1,
+    0.824
+   ],
+   "bounds": {
+    "min": [
+     -0.427,
+     0,
+     -0.412
+    ],
+    "max": [
+     0.427,
+     1,
+     0.412
+    ]
+   },
+   "instancing": {
+    "max": 16,
+    "colorVariation": 0.15,
+    "sway": 0,
     "far": "none"
    }
   }
