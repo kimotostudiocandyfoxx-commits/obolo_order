@@ -89,12 +89,15 @@ function fountainGeo() {
   ]);
 }
 function planterGeo() {
-  return merged([
-    part(new THREE.CylinderGeometry(0.5, 0.38, 0.55, 12), '#c9774f', 0, 0.275, 0),
-    part(new THREE.SphereGeometry(0.46, 10, 8), '#6fa85a', 0, 0.72, 0),
-    part(new THREE.SphereGeometry(0.2, 8, 6), '#f08aa0', 0.22, 1.0, 0.1),
-    part(new THREE.SphereGeometry(0.18, 8, 6), '#f4cf5c', -0.2, 0.98, -0.12),
-  ]);
+  // a wooden basket of blossoms
+  const parts: THREE.BufferGeometry[] = [part(new THREE.CylinderGeometry(0.55, 0.42, 0.55, 10), '#c9955f', 0, 0.275, 0), part(new THREE.SphereGeometry(0.5, 8, 5), '#7fb26a', 0, 0.62, 0)];
+  const cs = ['#f6a8c0', '#fff4f0', '#d9c6f2', '#ffd9a0', '#9fd8c8'];
+  for (let i = 0; i < 11; i++) {
+    const a = i * 2.4;
+    const r = 0.18 + (i % 3) * 0.13;
+    parts.push(part(new THREE.SphereGeometry(0.14, 5, 4), cs[i % 5], Math.sin(a) * r, 0.82 + (i % 2) * 0.12, Math.cos(a) * r));
+  }
+  return merged(parts);
 }
 /** a bunting span across the street (along +z, 9.4 long), sagging, with little coloured flags */
 function buntingGeo(): THREE.BufferGeometry {
@@ -402,7 +405,7 @@ export class TownScene {
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
     // the home-matching ground pictures (painted from the Uranus home art); the town still draws without them
     const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.anisotropy = aniso), t), () => null);
-    const [plazaTex, meadowTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp')]);
+    const [plazaTex, meadowTex, streetTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp'), optTex('/lab/uranus-town/ground-street.webp')]);
     const mk = (p: Part, cap: number, ink: number, inkCap: number, sway = 0) => {
       const mat = toonMaterial(p.map, { sway });
       const im = inkMaterial(ink);
@@ -506,6 +509,7 @@ export class TownScene {
     const mood = paintGroundMood(this.w, this.hi ? 112 : 80);
     this.disposables.push(floor, mood);
     if (plazaTex) this.disposables.push(plazaTex);
+    if (streetTex) this.disposables.push(streetTex);
     if (meadowTex) this.disposables.push(meadowTex);
     this.groundMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -518,6 +522,8 @@ export class TownScene {
         uPave: { value: floor },
         uPlaza: { value: plazaTex ?? floor },
         uMeadow: { value: meadowTex ?? floor },
+        uStreet: { value: streetTex ?? floor },
+        uHasStreet: { value: streetTex ? 1 : 0 },
         uHasPlaza: { value: plazaTex ? 1 : 0 },
         uHasMeadow: { value: meadowTex ? 1 : 0 },
         uHome: { value: new THREE.Vector3(...HOME_DIR) },
@@ -549,7 +555,7 @@ export class TownScene {
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uPave; uniform sampler2D uPlaza; uniform sampler2D uMeadow; uniform float uHasPlaza; uniform float uHasMeadow; uniform vec3 uHome; uniform samplerCube uMood; uniform vec3 uFog; uniform vec2 uFogNF; uniform float uR;
+        uniform sampler2D uPave; uniform sampler2D uStreet; uniform float uHasStreet; uniform sampler2D uPlaza; uniform sampler2D uMeadow; uniform float uHasPlaza; uniform float uHasMeadow; uniform vec3 uHome; uniform samplerCube uMood; uniform vec3 uFog; uniform vec2 uFogNF; uniform float uR;
         varying vec3 vDir; varying float vDepth; varying float vFlat;
         float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float sn2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -565,6 +571,11 @@ export class TownScene {
           vec3 p3 = q * uR;
           float tone = sn2(p3.xz / 6.0 + p3.y * 0.21) - 0.5;
           c *= 0.92 + tone * 0.12;
+          if (uHasStreet > 0.5) {
+            float ks = uR * 0.105;
+            vec3 sv = texture2D(uStreet, q.yz * ks, bias).rgb * w.x + texture2D(uStreet, q.xz * ks + 0.37, bias).rgb * w.y + texture2D(uStreet, q.xy * ks + 0.71, bias).rgb * w.z;
+            c = sv * (0.96 + tone * 0.1);
+          }
           // the plaza round My Shop is paved with the home painting's own stones, fading into the town paving
           float hd = acos(clamp(dot(q, normalize(uHome)), -1.0, 1.0)) * uR;
           if (uHasPlaza > 0.5) {

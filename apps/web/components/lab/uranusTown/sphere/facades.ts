@@ -157,6 +157,33 @@ function build(spec: FacadeSpec, k: number): THREE.BufferGeometry {
       }
     }
   }
+  // --- ivy and blossoms (the concept art's flower-covered fronts): painted leaf and blossom dabs along the edges, the awning and the windows
+  {
+    const leaf = [col('#7fb26a'), col('#8fc477'), col('#6aa05e')];
+    const bloom = ['#f6a8c0', '#fff4f0', '#d9c6f2', '#ffd9a0', '#f6a8c0'].map(col);
+    let n = 0;
+    const dab = (x: number, y: number, z: number, r: number, c: THREE.Color, rot: number) => {
+      const ca = Math.cos(rot) * r;
+      const sa = Math.sin(rot) * r;
+      quad(m, [x - ca, y - sa, z], [x + sa, y - ca, z], [x + ca, y + sa, z], [x - sa, y + ca, z], c);
+    };
+    const run = (x0: number, y0: number, x1: number, y1: number, cnt: number, z: number) => {
+      for (let i = 0; i < cnt; i++) {
+        const t = (i + 0.5) / cnt;
+        const jx = Math.sin((i + k) * 12.9) * 0.1;
+        const jy = Math.cos((i + k) * 7.7) * 0.06;
+        const x = x0 + (x1 - x0) * t + jx;
+        const y = y0 + (y1 - y0) * t + jy;
+        dab(x, y, z, 0.13 + (i % 3) * 0.03, leaf[(i + n) % 3], i * 1.7);
+        if (i % 2 === 0) dab(x + 0.07, y + 0.05, z + 0.02, 0.075, bloom[(i + k + n) % 5], i * 0.9);
+      }
+      n++;
+    };
+    run(xl + 0.08, 0.7, xl + 0.12, H - 0.7, Math.round(H * 1.5), f + 0.1);
+    run(xr - 0.08, 0.7, xr - 0.12, H - 0.7, Math.round(H * 1.5), f + 0.1);
+    run(xl, 3.3, xr, 3.3, Math.round(W * 3), f + 0.14);
+    for (let st = 0; st < spec.stories; st++) run(xl + 0.3, 3.7 + st * 1.7, xr - 0.3, 3.7 + st * 1.7, Math.round(W * 2), f + 0.1);
+  }
   // --- the roof
   const topY = H;
   if (spec.roof === 'dome') {
