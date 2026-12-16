@@ -21,6 +21,8 @@ const CLIPS: { id: Clip; label: string }[] = [
 const PLANETS: { id: Planet; label: string }[] = [
   { id: 'jupiter', label: '木星（蝶）' },
   { id: 'uranus', label: '天王星（風船）' },
+  { id: 'mars', label: '火星（UFO）' },
+  { id: 'pluto', label: '冥王星（本）' },
   { id: 'none', label: 'なし' },
 ];
 const VIEWS: { id: View; label: string }[] = [

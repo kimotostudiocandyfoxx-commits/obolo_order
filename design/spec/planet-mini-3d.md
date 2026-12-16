@@ -51,8 +51,47 @@ Icons (Jupiter p2, Uranus p1) on GPT / NB2 / Flash: `d2/sheet-icons.jpg`. GPT wi
 ## 5. Planet icon set = design lock (cheap pictures BEFORE any 3D vehicle)
 One GPT picture per planet (~4-6 yen): a sample member's chibi in the robe fused with the vehicle, white bg. `design/style-ac/planetmini/icons/`. A 3D vehicle is built only from a locked icon.
 
-## 6. Planet pose sets and props (code first, generated only when code cannot paint it)
-(see the table filled in during the build)
+## 6. Planet pose sets and props (all on the shared skeleton; per member nothing is generated)
+| planet | form (icon locked, `planetmini/icons/icon-set.jpg`) | pose set (clip + sockets) | prop build | status |
+|---|---|---|---|---|
+| Jupiter | butterfly: wings from the back, antennae, hugs a scroll | `fly`: lean 0.36, banking roll, legs tucked and kicking, both hands on the scroll at the chest, head tilted 8 deg | wings = the painted pair (`wings.webp`, GPT 3.7 yen) on two hinged planes at `back`, 3 strokes + glide in 2.4 s; antennae + scroll baked vertex-colour meshes | built, 4+ rounds |
+| Uranus | walks holding a bunch of 5 balloons | `walkBalloon`: walk cycle, right arm out and up holding the strings at `hand_R`, bounce, a look up at the balloons every few seconds | balloons = ONE InstancedMesh (one painted texture tinted per balloon) on springs from the hand, strings = one LineSegments | built, 4+ rounds |
+| Mercury | sits astride a jellyfish bell, holds two tentacles as reins | `sit` at `seat` on the bell top, hands at rein sockets, `swim` bob | bell = opaque painted lathe (no dither), tentacles = ribbon strips waved in the vertex shader (code, 0 yen) | icon only |
+| Mars | in the open cockpit of a round saucer, one hand on the rim, one waving | `sit` (legs hidden in the hull) + `wave` arm | saucer = lathe + painted band texture (code) or the existing `ufo3d` model re-skinned in the robe palette | icon only |
+| Venus | surfs a cloud board | `surf`: knees bent, arms out, hem and hair blown back | cloud board = merged spheres + trim strip (code) | icon only |
+| Pluto | sits on a big open book whose covers flap | `sit` on the pages, one hand on a page edge, other pointing | book = 2 cover boxes + page block, covers hinge at the spine (code, flapping like wings) | icon only |
+| Neptune | pops out of a shell submarine hatch | waist-up in the hatch (legs hidden), `wave` | shell sub = Tripo 4-view from the icon (47 yen, too curved for code) | icon only |
+| Saturn | kororin ball (exception, own body) | existing kororin (`lib/kororin`) | robe-red galaxy + folded hood + brooch (icon) | icon only |
 
-## 7. End-to-end per member (server jobs)
-(see section filled in during the build)
+Batching (asked): build the remaining vehicles **two planets per batch** (Mars + Pluto: both "sit in/on a code-built vehicle"; Mercury + Venus: both soft, shader-animated; Neptune alone because it needs a Tripo model). All at once does not degrade the generation itself (each vehicle is its own prompt and model), but it does degrade the review: every vehicle needs 4 look-fix rounds from 5 angles with motion, and a batch of 6 means 120 sheets before anything is fixed; two at a time keeps the shared skeleton changes (seat socket, new clip) tested on two cases before they spread.
+
+## 7. End-to-end per member (server jobs, automatic after the profile face photo)
+The face photo is used once and never stored in git; every test here uses synthetic people only (`rig/m43/art/people/s*`, `planetmini/h5/out/photo-*`).
+| step | job | model / tool | yen | time | gate (auto) | on fail |
+|---|---|---|---|---|---|---|
+| 0 | look/persona (exists) | existing look pipeline | 0 extra | - | existing | existing |
+| 1 | hood-down painted head sheet, 4 views (method D, exists for the chat figure) | GPT Image 2.5 | (13, already paid) | 35 s | existing face gates | existing |
+| 2 | chibi head FRONT: same person, chibi proportions, no animal ears, no clothes, hats off, hijab/turban kept | GPT Image 2.5 (ref = step-1 sheet or the photo + house style) | 3.8 | 20 s | Gemini 3.8 Flash critic (~0.3 yen): likeness >= 6/10, no ears, no clothes, single front head; alpha cut one piece | re-roll once with the failure words; then fall back (step 7) |
+| 3 | chibi LEFT + BACK from the front (right = mirror) | GPT Image 2.5 | 7.4 | 45 s | hair colour of the 3 views within dE 12; the back has < 5% skin; the side's nose points left | re-roll the failing view once |
+| 4 | 4 clean views (same height, white) | runner `views` (sharp) | 0 | 1 s | - | - |
+| 5 | 3D head | Tripo 3.1 4-view, faceLimit 12k | 47 | 90 s | `qa_head.mjs`: tris <= 12.5k, open edges <= 1.5%, one piece >= 97%, neck/skull <= 0.62, aspect 0.8-1.7, skin at the front, no garment band | re-run Tripo once (47); then fall back |
+| 6 | game head: 4k tris, 1024 WebP, meshopt; neck + skin + hair colour measured, ears/antennae sockets | `optimize.mjs` + fit (the scene's `headOf`, to be moved into the job) | 0 | 5 s | render 4 angles at 256 px, Gemini critic vs the photo: likeness >= 6, "no seam / no floating hair" | flag for a person to look (admin list) |
+| 7 | fallback | the 2D planet mini (exists) in outings + the kororin ball | 0 | - | - | - |
+- Per member: 3.8 + 7.4 + 47 + critics ~1 = **about 59 yen** (+ 13 for step 1 if not already made; + 47 x ~10% Tripo retries = +5): ~64 yen expected, 300 members ~19,000 yen. Cheaper option measured: side/back on FLUX.2 klein KV (0.8 yen for both) -> ~53 yen (see h6 sheet).
+- Latency: ~3 minutes end to end (steps 2-6), off the profile flow (a background job; the member keeps using the 2D mini until the head is ready).
+- Storage: one GLB per member, 110-160 KB (4k tris + 1024 WebP), in object storage next to the look (`members/<id>/head3d.glb`), versioned by the look; body, ears, props are shared static files (body 162 KB, wings 120 KB).
+- Per planet: nothing per member (props and poses are code); a new planet = one icon + one prop build.
+- Privacy: the photo feeds only steps 1-2 (as today's look); renders for the critic are of the painted head, not the photo, except the one likeness check, which sends the photo to Gemini through Runware like the existing look jobs.
+
+## 8. Runtime budget (measured in the lab, swiftshader; draw calls and triangles are the honest numbers)
+| scene | draw calls | triangles |
+|---|---|---|
+| 1 mini, no prop | 7 | 21k (body 6.6k + head 4k, both doubled by the ink hull) |
+| 1 Jupiter mini (wings, antennae, scroll) | 13 | 23k |
+| 12 Jupiter minis | 109 | 220k (210k without ink) |
+| 12 Uranus minis | 68 | 215k |
+Before merging the small parts (ears, antennae, scroll, balloons, strings) 12 minis took 198-284 calls; baking plain-coloured parts to one vertex-colour mesh and instancing the balloons cut it by 45-75%.
+Rules: ink hull only for the nearest 4; head 3k tris for the 5th-12th; more than 12 -> the 2D planet mini as a billboard (already made per member); a unique head is one mesh + one 1024 texture (~1.4 MB GPU with mips) per member: cap 12 near.
+
+## 9. Look rounds (defects found -> fixed)
+(filled below)

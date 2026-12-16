@@ -28,6 +28,7 @@ const err = await page.evaluate('window.__err'); if (err) { console.log('ERR', e
 const imgs = [];
 for (const sh of cfg.shots) { await page.evaluate((s) => window.pm.set(s), sh.s); imgs.push(Buffer.from((await page.evaluate(() => window.pm.shot())).split(',')[1], 'base64')); }
 console.log(JSON.stringify(await page.evaluate(() => window.pm.info())));
+for (const bn of cfg.bench ?? []) { await page.evaluate((s) => window.pm.set(s), bn.s); await page.evaluate(() => window.pm.bench(10)); const ms = await page.evaluate((f) => window.pm.bench(f), bn.frames ?? 40); const inf = await page.evaluate(() => window.pm.info()); console.log('BENCH', bn.label, JSON.stringify({ ms: +ms.toFixed(1), calls: inf.calls, tris: inf.tris })); }
 await b.close(); srv.close();
 const sharp = createRequire('/tmp/claude-0/m3d-tools/x.js')('sharp');
 const cols = cfg.cols || imgs.length, rows = Math.ceil(imgs.length / cols);

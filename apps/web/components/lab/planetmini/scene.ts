@@ -8,12 +8,14 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
 
-export type Planet = 'jupiter' | 'uranus' | 'none';
+export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -169,6 +171,27 @@ function skyTex() {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+/** one vertex-coloured mesh from a group of plain-coloured meshes (ears, antennae, scroll): one draw call instead of many */
+function bake(g: THREE.Object3D): THREE.Mesh {
+  g.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(g.matrixWorld).invert();
+  const parts: THREE.BufferGeometry[] = [];
+  g.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (!m.isMesh) return;
+    let geo = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+    geo.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, m.matrixWorld));
+    for (const k of Object.keys(geo.attributes)) if (k !== 'position' && k !== 'normal') geo.deleteAttribute(k);
+    const c = ((m.material as THREE.MeshLambertMaterial).color ?? new THREE.Color(1, 1, 1)).clone();
+    const col = new Float32Array(geo.attributes.position.count * 3);
+    for (let i = 0; i < col.length; i += 3) { col[i] = c.r; col[i + 1] = c.g; col[i + 2] = c.b; }
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    parts.push(geo);
+  });
+  const merged = mergeGeometries(parts)!;
+  return new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true }));
+}
+
 // ---------- loading ----------
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder as never);
@@ -228,7 +251,7 @@ type Built = {
   ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color;
 };
 
-export type Api = { set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
+export type Api = { bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
 
 export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> = {}): Api {
   const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init };
@@ -357,6 +380,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const fur = new THREE.MeshLambertMaterial({ color: hi.hair.clone().multiplyScalar(1.05) });
     const inner = new THREE.MeshLambertMaterial({ color: new THREE.Color(0xf2b9b0) });
     const s = earSpec(kind);
+    const tmp = new THREE.Group();
     const scale = ({ fox: 1.7, cat: 1.8, rabbit: 1.35, bear: 1.9, hamster: 2.2 } as Record<EarKind, number>)[kind]; // ears sized for the chibi head
     for (const side of [1, -1]) {
       const e = buildEar(kind, fur, inner);
@@ -368,8 +392,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       e.rotation.z = -ang * 1.05 - side * s.tilt * 0.35;
       e.rotation.x = -0.12;
       e.userData.side = side;
-      B.ears.add(e);
+      tmp.add(e);
     }
+    B.ears.add(bake(tmp));
   }
 
   // ---------- props ----------
@@ -381,6 +406,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     B.bones.farm_R.children.filter((c) => c.userData.prop).forEach((c) => B!.bones.farm_R.remove(c));
     B.bones.chest.children.filter((c) => c.userData.prop).forEach((c) => B!.bones.chest.remove(c));
     B.headSock.children.filter((c) => c.userData.prop).forEach((c) => B!.headSock.remove(c));
+    B.fig.children.filter((c) => c.userData.prop).forEach((c) => B!.fig.remove(c));
     B.propTick = null;
   }
 
@@ -415,24 +441,28 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const antMat = new THREE.MeshLambertMaterial({ color: 0x3a2a22 });
     const tip = new THREE.MeshLambertMaterial({ color: 0x2f4fa8 });
     const hi = b.headInfo;
+    const antG = new THREE.Group();
     for (const side of [1, -1]) {
       const pts: THREE.Vector3[] = [];
       for (let i = 0; i <= 12; i++) { const t = i / 12; pts.push(new THREE.Vector3(side * (0.02 + 0.05 * t + (t > 0.7 ? 0.03 * Math.sin((t - 0.7) * 14) : 0)), 0.17 * t, 0.02 + 0.02 * t + (t > 0.7 ? -0.025 * (1 - Math.cos((t - 0.7) * 14)) : 0))); }
       const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.006, 6), antMat);
       const ball = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), tip); ball.position.copy(pts[pts.length - 1]);
-      const a = new THREE.Group(); a.add(tube, ball); a.userData.prop = 1;
+      const a = new THREE.Group(); a.add(tube, ball);
       a.position.set(side * 0.04, (hi?.top ?? 0.35) - 0.035, 0.03);
-      b.headSock.add(a);
+      antG.add(a);
     }
+    const ant = bake(antG); ant.userData.prop = 1; b.headSock.add(ant);
     // scroll hugged in both arms (on the chest, in front)
-    const paper = new THREE.MeshLambertMaterial({ map: brushTex('#e9dcbc', '#f7efd8', '#c9b48a', 128, 3) });
+    const paper = new THREE.MeshLambertMaterial({ color: 0xe9dcbc });
     const cord = new THREE.MeshLambertMaterial({ color: 0xa7322a });
     const sc = new THREE.Group(); sc.userData.prop = 1;
     const roll = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.2, 16), paper);
     const band = new THREE.Mesh(new THREE.TorusGeometry(0.031, 0.006, 6, 16), cord); band.rotation.x = Math.PI / 2;
-    sc.add(roll, band);
-    sc.position.set(0.0, 0.04, 0.12); sc.rotation.z = 0.55; sc.rotation.x = 0.15;
-    b.bones.chest.add(sc);
+    const end1 = new THREE.Mesh(new THREE.CircleGeometry(0.03, 16), new THREE.MeshLambertMaterial({ color: 0xc9b48a })); end1.position.y = 0.1; end1.rotation.x = -Math.PI / 2;
+    sc.add(roll, band, end1);
+    const scm = bake(sc); scm.userData.prop = 1;
+    scm.position.set(0.0, 0.04, 0.12); scm.rotation.z = 0.55; scm.rotation.x = 0.15;
+    b.bones.chest.add(scm);
     b.propTick = (t) => {
       // flap: 3 strokes then a glide (the 2D Jupiter rhythm), 2.4 s cycle
       const c = (t % 2.4) / 2.4;
@@ -444,44 +474,117 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   async function uranusProp() {
     const b = B!;
-    const cols: [string, string, string][] = [['#b8372f', '#e0705e', '#6e1d18'], ['#efe3c6', '#fffaf0', '#b9a57f'], ['#2f56a6', '#6f8fd6', '#18306a'], ['#c9443a', '#ee8a70', '#7a221c'], ['#e9d8ae', '#fff6dc', '#b59e6c']];
+    // one InstancedMesh (one painted cream texture tinted per balloon) + one ink + one LineSegments for all strings
+    const cols = ['#b8372f', '#f1e6c9', '#2f56a6', '#c9443a', '#eadbb2'];
     const hand = new THREE.Object3D(); hand.userData.prop = 1; hand.position.set(-0.075, -0.115, 0.0);
     b.bones.farm_R.add(hand);
-    const balloons: { m: THREE.Mesh; rest: THREE.Vector3; vel: THREE.Vector3; pos: THREE.Vector3; line: THREE.Line }[] = [];
-    const lineMat = new THREE.LineBasicMaterial({ color: 0x4a3a30 });
     const rests = [[-0.08, 0.5, 0], [-0.25, 0.42, 0.04], [0.06, 0.45, -0.05], [-0.17, 0.64, -0.06], [-0.01, 0.66, 0.05]];
-    rests.forEach((r, i) => {
-      const geo = new THREE.SphereGeometry(0.115, 24, 18);
-      const p = geo.attributes.position as THREE.BufferAttribute;
-      for (let k = 0; k < p.count; k++) { const y = p.getY(k); p.setY(k, y * 1.15 - (y < 0 ? 0.012 * (y / 0.1) ** 2 : 0)); p.setX(k, p.getX(k) * (1 - 0.18 * Math.max(0, -y / 0.1) ** 3)); p.setZ(k, p.getZ(k) * (1 - 0.18 * Math.max(0, -y / 0.1) ** 3)); }
-      geo.computeVertexNormals();
-      const [base, li, da] = cols[i % cols.length];
-      const m = new THREE.Mesh(geo, paintMat(balloonTex(base, li, da, i + 2)));
-      const knot = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.022, 8), new THREE.MeshLambertMaterial({ color: new THREE.Color(da) })); knot.position.y = -0.122; knot.rotation.x = Math.PI; m.add(knot);
-      const ink = new THREE.Mesh(geo, inkMat(0.004)); m.add(ink);
-      b.prop.add(m);
-      const lg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
-      const line = new THREE.Line(lg, lineMat); b.prop.add(line);
-      balloons.push({ m, rest: new THREE.Vector3(...r), vel: new THREE.Vector3(), pos: new THREE.Vector3(), line });
-    });
-    const hp = new THREE.Vector3();
+    const N = rests.length;
+    let geo: THREE.BufferGeometry = new THREE.SphereGeometry(0.115, 24, 18);
+    const p = geo.attributes.position as THREE.BufferAttribute;
+    for (let k = 0; k < p.count; k++) { const y = p.getY(k); const pinch = 1 - 0.18 * Math.max(0, -y / 0.1) ** 3; p.setY(k, y * 1.15 - (y < 0 ? 0.012 * (y / 0.1) ** 2 : 0)); p.setX(k, p.getX(k) * pinch); p.setZ(k, p.getZ(k) * pinch); }
+    const knot = new THREE.ConeGeometry(0.014, 0.022, 8); knot.rotateX(Math.PI); knot.translate(0, -0.132, 0);
+    geo = mergeGeometries([geo.toNonIndexed(), knot.toNonIndexed()])!;
+    geo.computeVertexNormals();
+    const mat = paintMat(balloonTex('#d8d0c0', '#ffffff', '#8a8070', 7));
+    const inst = new THREE.InstancedMesh(geo, mat, N);
+    const ink = new THREE.InstancedMesh(geo, inkMat(0.004), N);
+    cols.forEach((c, i) => inst.setColorAt(i, new THREE.Color(c).multiplyScalar(1.25)));
+    inst.frustumCulled = false; ink.frustumCulled = false;
+    b.prop.add(inst, ink);
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 6), 3));
+    const strings = new THREE.LineSegments(sg, new THREE.LineBasicMaterial({ color: 0x4a3a30 })); strings.frustumCulled = false; b.prop.add(strings);
+    const st = rests.map((r) => ({ rest: new THREE.Vector3(...r), vel: new THREE.Vector3(), pos: new THREE.Vector3() }));
+    const hp = new THREE.Vector3(), M = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), one = new THREE.Vector3(1, 1, 1);
     let first = true;
     b.propTick = (t, dt) => {
       hand.getWorldPosition(hp);
       b.prop.worldToLocal(hp);
-      balloons.forEach((bl, i) => {
-        // spring toward (hand + rest), buoyant sway; strings stay taut-ish
+      const sp = sg.attributes.position as THREE.BufferAttribute;
+      st.forEach((bl, i) => {
+        // spring toward (hand + rest) with a buoyant sway; the string runs from the hand to the knot
         const target = hp.clone().add(bl.rest).add(new THREE.Vector3(Math.sin(t * 1.3 + i) * 0.02, Math.sin(t * 0.9 + i * 2) * 0.012, Math.cos(t * 1.1 + i) * 0.02));
         if (first) bl.pos.copy(target);
         const acc = target.clone().sub(bl.pos).multiplyScalar(28).sub(bl.vel.clone().multiplyScalar(5));
         bl.vel.addScaledVector(acc, Math.min(dt, 0.05)); bl.pos.addScaledVector(bl.vel, Math.min(dt, 0.05));
-        bl.m.position.copy(bl.pos);
-        const d = bl.pos.clone().sub(hp); bl.m.rotation.z = -Math.atan2(d.x, d.y) * 0.8; bl.m.rotation.x = Math.atan2(d.z, d.y) * 0.8;
-        const a = bl.line.geometry.attributes.position as THREE.BufferAttribute;
-        a.setXYZ(0, hp.x, hp.y, hp.z); a.setXYZ(1, bl.pos.x - Math.sin(bl.m.rotation.z) * -0.13, bl.pos.y - 0.13, bl.pos.z); a.needsUpdate = true;
+        const d = bl.pos.clone().sub(hp);
+        e.set(Math.atan2(d.z, d.y) * 0.8, 0, -Math.atan2(d.x, d.y) * 0.8); q.setFromEuler(e);
+        M.compose(bl.pos, q, one); inst.setMatrixAt(i, M); ink.setMatrixAt(i, M);
+        const knotW = new THREE.Vector3(0, -0.14, 0).applyQuaternion(q).add(bl.pos);
+        sp.setXYZ(i * 2, hp.x, hp.y, hp.z); sp.setXYZ(i * 2 + 1, knotW.x, knotW.y, knotW.z);
       });
+      inst.instanceMatrix.needsUpdate = true; ink.instanceMatrix.needsUpdate = true; sp.needsUpdate = true;
       first = false;
     };
+  }
+
+
+  /** a painted lattice trim strip (cream lattice on red), tiling along u */
+  function latticeTex(bg = '#9e2f27', line = '#f0dfc0') {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 64;
+    const x = c.getContext('2d')!;
+    x.fillStyle = line; x.fillRect(0, 0, 256, 64);
+    x.fillStyle = bg; x.fillRect(0, 9, 256, 46);
+    x.strokeStyle = line; x.lineWidth = 3.2;
+    for (let i = -64; i < 320; i += 22) { x.beginPath(); x.moveTo(i, 10); x.lineTo(i + 44, 54); x.stroke(); x.beginPath(); x.moveTo(i + 44, 10); x.lineTo(i, 54); x.stroke(); }
+    const b = brushTex('#000', '#fff', '#000', 64, 5).image as HTMLCanvasElement; x.globalAlpha = 0.12; x.drawImage(b, 0, 0, 256, 64); x.globalAlpha = 1;
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; return t;
+  }
+
+  /** the vehicle group follows the rider's fig (bob/tilt) but sits under the seat */
+  function vehicle(): THREE.Group { const g = new THREE.Group(); g.userData.prop = 1; B!.fig.add(g); return g; }
+
+  function marsProp() {
+    const g = vehicle();
+    // saucer: a lathe hull with an open cockpit ring; the rider sits in it up to the waist
+    const prof = [[0.0, -0.2], [0.1, -0.19], [0.2, -0.15], [0.31, -0.08], [0.4, -0.02], [0.44, 0.03], [0.42, 0.07], [0.32, 0.1], [0.21, 0.13], [0.2, 0.12], [0.19, 0.03]].map(([r, y]) => new THREE.Vector2(r, y));
+    const hull = new THREE.Mesh(new THREE.LatheGeometry(prof, 40), paintMat(brushTex('#a4342b', '#c9564a', '#6c1d17', 256, 11)));
+    const ink = new THREE.Mesh(hull.geometry, inkMat(0.005));
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.43, 0.075, 48, 1, true), paintMat(latticeTex(), 0xffffff, { side: THREE.DoubleSide }));
+    (band.material as THREE.MeshLambertMaterial).map!.repeat.set(8, 1); band.position.y = 0.025;
+    const gems = new THREE.Group();
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.2; const m = new THREE.Mesh(new THREE.SphereGeometry(0.034, 12, 8), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); m.position.set(Math.sin(a) * 0.445, 0.025, Math.cos(a) * 0.445); m.scale.set(1, 1, 0.6); m.lookAt(0, 0.025, 0); gems.add(m); const s2 = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 6, 16), new THREE.MeshLambertMaterial({ color: 0xd8c08a })); s2.position.copy(m.position); s2.lookAt(0, 0.025, 0); gems.add(s2); }
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.018, 8, 32), new THREE.MeshLambertMaterial({ color: 0xe9d8b4 })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.125; gems.add(rim);
+    const det = bake(gems);
+    g.add(hull, ink, band, det);
+    g.position.y = 0.04; // hull top at the rider's hips
+  }
+
+  function plutoProp() {
+    const g = vehicle();
+    // an open book under the rider: two covers hinged at the spine (running front to back), page blocks on them
+    const coverTex = brushTex('#9b2d25', '#c4503f', '#5e1a15', 256, 21);
+    const cover = (side: number) => {
+      const hinge = new THREE.Group();
+      const w = 0.5, d = 0.62;
+      const c = new THREE.Mesh(new THREE.BoxGeometry(w, 0.025, d), [paintMat(coverTex), paintMat(coverTex), paintMat(coverTex), paintMat(coverTex), paintMat(coverTex), paintMat(coverTex)]);
+      c.position.set(side * w / 2, -0.012, 0);
+      const trim = new THREE.Mesh(new THREE.PlaneGeometry(w * 0.92, d * 0.92), paintMat(latticeFrame()));
+      trim.rotation.x = Math.PI / 2; trim.position.set(side * w / 2, -0.026, 0);
+      const pages = new THREE.Mesh(new THREE.BoxGeometry(w * 0.94, 0.05, d * 0.94), paintMat(brushTex('#f1e6cc', '#fffaf0', '#cbbd99', 128, 4)));
+      pages.position.set(side * w * 0.48, 0.025, 0);
+      const ink = new THREE.Mesh(c.geometry, inkMat(0.004)); ink.position.copy(c.position);
+      hinge.add(c, trim, pages, ink);
+      return hinge;
+    };
+    const L = cover(1), R = cover(-1);
+    const clasp = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), new THREE.MeshLambertMaterial({ color: 0x2f56c0 })); clasp.position.set(0.4, -0.01, 0.28); L.add(clasp);
+    g.add(L, R);
+    g.position.y = 0.0; g.position.z = -0.04;
+    B!.propTick = (t) => {
+      // the covers flap like slow wings (the pages stay open under the rider)
+      const f = Math.sin(t * 2.2);
+      L.rotation.z = 0.28 + 0.2 * f; R.rotation.z = -(0.28 + 0.2 * f);
+    };
+  }
+  /** cream lattice border frame for the book covers */
+  function latticeFrame() {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const x = c.getContext('2d')!; x.clearRect(0, 0, 256, 256);
+    x.strokeStyle = '#efdcb8'; x.lineWidth = 6; x.strokeRect(10, 10, 236, 236); x.lineWidth = 2; x.strokeRect(24, 24, 208, 208);
+    x.lineWidth = 2;
+    for (let i = 10; i < 246; i += 12) { x.beginPath(); x.moveTo(i, 10); x.lineTo(i + 12, 24); x.moveTo(i + 12, 10); x.lineTo(i, 24); x.moveTo(i, 232); x.lineTo(i + 12, 246); x.moveTo(i + 12, 232); x.lineTo(i, 246); x.moveTo(10, i); x.lineTo(24, i + 12); x.moveTo(10, i + 12); x.lineTo(24, i); x.moveTo(232, i); x.lineTo(246, i + 12); x.moveTo(232, i + 12); x.lineTo(246, i); x.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
   }
 
   async function setPlanet(p: Planet) {
@@ -489,6 +592,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     clearProp();
     if (p === 'jupiter') await jupiterProp();
     if (p === 'uranus') await uranusProp();
+    if (p === 'mars') marsProp();
+    if (p === 'pluto') plutoProp();
   }
 
   // ---------- clips (bone eulers from code; the planet clip = the planet's pose set) ----------
@@ -499,7 +604,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (const k of Object.keys(bn)) bn[k].rotation.set(0, 0, 0);
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
-    const c = clip === 'planet' ? (S.planet === 'jupiter' ? 'fly' : S.planet === 'uranus' ? 'walkBalloon' : 'idle') : clip;
+    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
     const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
@@ -517,22 +622,23 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         E(bn.foot_L, Math.max(0, 0.5 * Math.sin(w + 1.2)), 0, 0); E(bn.foot_R, Math.max(0, -0.5 * Math.sin(w + 1.2)), 0, 0);
         E(bn.hem, 0.08 * Math.sin(w * 2) - 0.06, 0, 0.05 * s);
         E(bn.hips, 0, 0.12 * s, 0.04 * s); E(bn.chest, 0.06, -0.15 * s, -0.03 * s);
-        bn.root.position.y = 0.018 * Math.abs(Math.cos(w));
+        bn.root.position.y = (c === 'walkBalloon' ? 0.03 : 0.018) * Math.abs(Math.cos(w));
         E(bn.head, -0.05 + 0.04 * Math.cos(w * 2), 0.1 * s, 0.06 * Math.sin(w));
         E(bn.uarm_L, 0.5 * s, 0, -0.45); E(bn.farm_L, -0.2, 0, 0);
-        if (c === 'walkBalloon') { E(bn.uarm_R, -0.1, 0, -0.95 - 0.05 * s); E(bn.farm_R, 0, 0, -0.95); E(bn.chest, 0.06, -0.15 * s, 0.06); E(bn.head, -0.14, 0.2, 0.08 + 0.05 * Math.sin(w)); }
+        if (c === 'walkBalloon') { E(bn.uarm_R, -0.1, 0, -0.95 - 0.05 * s); E(bn.farm_R, 0, 0, -0.95); E(bn.chest, 0.04, -0.12 * s, 0.08); const look = Math.max(0, Math.sin(t * 0.8)) ** 4; E(bn.head, -0.1 - 0.35 * look, 0.2 + 0.2 * look, 0.1 + 0.05 * Math.sin(w)); B.fig.rotation.z = 0.06; }
         else { E(bn.uarm_R, -0.5 * s, 0, 0.45); E(bn.farm_R, -0.2, 0, 0); }
         break;
       }
       case 'fly': {
         // body leaning into the flight, legs tucked back and kicking, arms hugging (the scroll)
         const f = Math.sin(t * 2.6);
-        B.fig.rotation.x = 0.38; B.fig.position.set(0, 0.42 + 0.03 * Math.sin(t * 2.6 * 1.25), 0);
+        // lean into the flight, a lazy banking roll and a bob in time with the wing strokes (the 2D mini's tilt)
+        B.fig.rotation.set(0.36 + 0.04 * Math.sin(t * 2.6), 0.18 * Math.sin(t * 0.45), 0.12 * Math.sin(t * 0.7)); B.fig.position.set(0.05 * Math.sin(t * 0.45), 0.42 + 0.035 * Math.sin(t * 2.6 * 1.25), 0);
         E(bn.thigh_L, 0.55 + 0.25 * f, 0, 0.05); E(bn.thigh_R, 0.7 - 0.25 * f, 0, -0.05);
         E(bn.foot_L, 0.7, 0, 0); E(bn.foot_R, 0.9, 0, 0);
         E(bn.hem, 0.45 + 0.08 * Math.sin(t * 5), 0, 0.04 * f);
         E(bn.uarm_L, -1.0, 0, -0.25); E(bn.farm_L, -0.6, 0, -0.5); E(bn.uarm_R, -1.0, 0, 0.25); E(bn.farm_R, -0.6, 0, 0.5);
-        E(bn.head, -0.42 + 0.05 * f, 0.1 * Math.sin(t * 0.6), 0.06 * Math.sin(t * 0.9));
+        E(bn.head, -0.42 + 0.05 * f, 0.1 * Math.sin(t * 0.6), 0.14 + 0.06 * Math.sin(t * 0.9));
         break;
       }
       case 'swim': {
@@ -544,6 +650,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         E(bn.head, -1.2, 0, 0);
         break;
       }
+      case 'sitWave':
+      case 'sitPoint':
       case 'sit': {
         E(bn.thigh_L, -1.35, 0, 0.12); E(bn.thigh_R, -1.35, 0, -0.12);
         E(bn.foot_L, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2)), 0, 0); E(bn.foot_R, 1.2 + 0.25 * Math.max(0, Math.sin(t * 2 + 2)), 0, 0);
@@ -551,6 +659,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         bn.root.position.y = -0.1;
         E(bn.uarm_L, -0.7, 0, -0.35); E(bn.farm_L, -0.4, 0, 0); E(bn.uarm_R, -0.7, 0, 0.35); E(bn.farm_R, -0.4, 0, 0);
         E(bn.head, 0.04 * Math.sin(t * 1.2), 0.15 * Math.sin(t * 0.6), 0.05);
+        if (c === 'sitWave') { E(bn.uarm_R, 0.25, 0, -1.25); E(bn.farm_R, 0, 0, -1.0 + 0.45 * Math.sin(t * 7)); E(bn.uarm_L, -0.3, 0, -0.75); E(bn.farm_L, -0.3, 0, 0); E(bn.head, 0.02, 0.15, 0.14 + 0.04 * Math.sin(t * 3.5)); }
+        if (c === 'sitPoint') { E(bn.uarm_L, -1.35, 0, -0.35); E(bn.farm_L, -0.1, 0, 0); E(bn.uarm_R, -0.2, 0, 0.6); E(bn.farm_R, -0.6, 0, 0); E(bn.head, -0.05, 0.25, -0.08); }
+        if (S.planet === 'mars' || S.planet === 'pluto') {
+          // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
+          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : { y: 0.53, bob: 0.04, f: 2.2, tilt: 0.08 };
+          B.fig.position.y = ride.y + ride.bob * Math.sin(t * ride.f); B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = 0.05 * Math.sin(t * ride.f * 0.7);
+          bn.root.position.y = -0.1;
+        }
         break;
       }
       case 'cheer': {
@@ -570,14 +686,35 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
     }
     // ears twitch
-    B.ears.children.forEach((e, i) => { e.rotation.x = -0.12 + (Math.sin(t * 1.7 + i) > 0.97 ? 0.25 : 0); });
+    // ear twitch: the whole pair (one baked mesh)
+    B.ears.rotation.x = Math.sin(t * 1.7) > 0.985 ? 0.08 : 0;
+  }
+
+  // ---------- crowd (perf check): n-1 clones of the mini, each its own skeleton copying the main pose ----------
+  let crowd: { root: THREE.Object3D; bones: THREE.Bone[]; src: THREE.Bone[] }[] = [];
+  function setCrowd(n: number) {
+    if (!B) return;
+    for (const c of crowd) scene.remove(c.root);
+    crowd = [];
+    const src: THREE.Bone[] = []; B.root.traverse((o) => { if ((o as THREE.Bone).isBone) src.push(o as THREE.Bone); });
+    for (let i = 1; i < n; i++) {
+      const r = skClone(B.root);
+      const ring = Math.ceil(i / 6), a = (i % 6) / 6 * Math.PI * 2 + ring;
+      r.position.set(Math.sin(a) * 0.75 * ring, 0, -Math.abs(Math.cos(a)) * 0.9 * ring);
+      const bones: THREE.Bone[] = []; r.traverse((o) => { if ((o as THREE.Bone).isBone) bones.push(o as THREE.Bone); });
+      scene.add(r); crowd.push({ root: r, bones, src });
+    }
+  }
+  function syncCrowd() {
+    for (const c of crowd) c.bones.forEach((b, i) => { const s0 = c.src[i]; if (s0) { b.quaternion.copy(s0.quaternion); b.position.copy(s0.position); } });
   }
 
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
     const d = S.dist ?? (S.planet === 'uranus' || flying ? 3.6 : 3.0);
-    const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : 0.58;
+    const riding = S.clip === 'planet' && (S.planet === 'mars' || S.planet === 'pluto');
+    const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? 0.78 : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw, pitch] = deg[v];
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
@@ -609,6 +746,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
     if (!prev || prev.planet !== S.planet || prev.member !== S.member) await setPlanet(S.planet);
+    if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
     B.ink.visible = S.ink;
     if (B.head) B.head.children[1].visible = S.ink;
     if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist)) placeCam(S.view);
@@ -621,6 +759,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (!frozen) t += dt * S.speed;
     pose(S.clip, t);
     B?.propTick?.(t, dt);
+    if (crowd.length) syncCrowd();
     controls.update();
     renderer.render(scene, cam);
   };
@@ -645,6 +784,12 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       await apply(prev);
       // settle springs for still shots
       if (frozen && B?.propTick) for (let i = 0; i < 60; i++) { pose(S.clip, t); B.root.updateMatrixWorld(true); B.propTick(t, 1 / 60); }
+    },
+    bench(frames) {
+      const t0 = performance.now();
+      for (let i = 0; i < frames; i++) { t += 1 / 60; pose(S.clip, t); B?.propTick?.(t, 1 / 60); if (crowd.length) syncCrowd(); renderer.render(scene, cam); }
+      renderer.getContext().finish();
+      return (performance.now() - t0) / frames;
     },
     shot() {
       pose(S.clip, t); B?.root.updateMatrixWorld(true); B?.propTick?.(t, 0.001);
