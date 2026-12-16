@@ -1025,6 +1025,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   const FORMS: Partial<Record<Planet, Form>> = {
     none: { file: 'bati-base.glb', width: 0.62, sink: 0, face: 0.45, faceW: 0.36, arm: [-0.3, -0.25, 0.05], mode: 'beside' },
     uranus: { file: 'bati-uranus.glb', width: 0.62, sink: 0, face: 0.42, faceW: 0.32, arm: [-0.32, -0.3, 0.14], mode: 'float' },
+    neptune: { file: 'bati-neptune.glb', width: 1.0, sink: 0.5, face: 0.7, faceW: 0.34, arm: [0.48, -0.2, 0.12], mode: 'seat' },
+    jupiter: { file: 'bati-jupiter.glb', width: 1.25, sink: 0.22, face: 0.5, faceW: 0.3, arm: [-0.42, -0.3, 0.16], mode: 'seat' },
     mars: { file: 'bati-mars.glb', width: 1.05, sink: 0.44, face: 0.62, faceW: 0.36, arm: [0.5, -0.22, 0.1], mode: 'seat' },
   };
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
@@ -1130,7 +1132,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn') { saturnPose(t, lastDt); return; }
-    const c = clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip;
+    const pc = clip === 'planet' && partnerOn() && S.planet === 'jupiter' ? 'sitCheer' : null;
+    const c = pc ?? (clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip);
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
     const armsDown = (a = 0.35) => { E(bn.uarm_L, 0, 0, -a); E(bn.uarm_R, 0, 0, a); };
@@ -1191,9 +1194,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         if (c === 'sitPoint') { E(bn.uarm_L, -1.35, 0, -0.35); E(bn.farm_L, -0.1, 0, 0); E(bn.uarm_R, -0.2, 0, 0.6); E(bn.farm_R, -0.6, 0, 0); E(bn.head, -0.05, 0.25, -0.08); }
         if (c === 'sitCheer') { const j = Math.sin(t * 2.4); E(bn.uarm_L, 0.1, 0, 1.0 + 0.15 * j); E(bn.uarm_R, 0.1, 0, -1.0 - 0.15 * j); E(bn.farm_L, 0, 0, 0.5); E(bn.farm_R, 0, 0, -0.5); E(bn.head, -0.06, 0.15 * Math.sin(t * 0.7), 0.12 * Math.sin(t * 1.2)); }
         if (c === 'sitReins') { E(bn.thigh_L, -1.2, 0, 0.45); E(bn.thigh_R, -1.2, 0, -0.45); E(bn.uarm_L, -0.9, 0, -0.2); E(bn.farm_L, -0.5, 0, 0.2); E(bn.uarm_R, -0.9, 0, 0.2); E(bn.farm_R, -0.5, 0, -0.2); E(bn.head, -0.12, 0.1 * Math.sin(t * 0.7), 0.1); }
-        if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet)) {
+        if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet) || (S.planet === 'jupiter' && partnerOn())) {
           // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
-          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.5, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
+          const ride = S.planet === 'mars' ? { y: 0.5, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.5, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
           B.fig.position.y = ride.y + ride.bob * Math.sin(t * ride.f); B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = 0.05 * Math.sin(t * ride.f * 0.7);
           bn.root.position.y = -0.1;
         }

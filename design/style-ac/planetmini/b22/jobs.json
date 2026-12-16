@@ -1,0 +1,79 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "pluto-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/r17/out/B-pluto-ink.webp",
+    "design/style-ac/planetmini/b20/out/tuft-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Pluto form: Bati has become an ink-blot bird: a plump soft round rose-pink slime body whose two wings and short tail are flowing ribbons of night-blue ink that fade at the tips into small ink droplets, the split two-leaf tuft on top, tiny nub feet; a rider can sit on its back. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Seen exactly from the FRONT. Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "pluto-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-front",
+    "design/style-ac/planetmini/r17/out/B-pluto-ink.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure rotated 90 degrees: seen exactly from its LEFT side in full side profile. Bati's Pluto form: Bati has become an ink-blot bird: a plump soft round rose-pink slime body whose two wings and short tail are flowing ribbons of night-blue ink that fade at the tips into small ink droplets, the split two-leaf tuft on top, tiny nub feet; a rider can sit on its back. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  },
+  {
+   "id": "pluto-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-front",
+    "design/style-ac/planetmini/r17/out/B-pluto-ink.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact figure. Draw the SAME figure seen exactly from directly BEHIND. Bati's Pluto form: Bati has become an ink-blot bird: a plump soft round rose-pink slime body whose two wings and short tail are flowing ribbons of night-blue ink that fade at the tips into small ink droplets, the split two-leaf tuft on top, tiny nub feet; a rider can sit on its back. IMPORTANT: draw it WITHOUT any face: no eyes, no mouth, no blush, a smooth blank body (the face is added later). Orthographic turnaround reference for a 3D modeller: exactly one figure, centred with a margin, camera level, no perspective, even flat light, NO cast shadow, NO ground. Soft hand-painted storybook gouache, visible brush strokes, matte colours, clean soft brown outlines, no glow, plain flat pure white background, no text."
+  }
+ ],
+ "views": [
+  {
+   "id": "pluto",
+   "front": "@pluto-front",
+   "left": "@pluto-left",
+   "back": "@pluto-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "pluto-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b22/out/views-pluto/front.jpg",
+    "design/style-ac/planetmini/b22/out/views-pluto/left.jpg",
+    "design/style-ac/planetmini/b22/out/views-pluto/back.jpg",
+    "design/style-ac/planetmini/b22/out/views-pluto/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 8000
+   }
+  }
+ ]
+}
