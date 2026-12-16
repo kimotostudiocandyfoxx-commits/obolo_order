@@ -27,12 +27,14 @@ export type TripView = {
   fps: () => number;
   /** the lowest half-second fps so far (for the debug readout) */
   fpsMin: () => number;
+  /** rolling trips: was the member's own monument at the centre tapped? */
+  pickHome?: (clientX: number, clientY: number) => boolean;
 };
 
-type Tex = Record<string, THREE.Texture | undefined>;
+export type Tex = Record<string, THREE.Texture | undefined>;
 
 /** load pictures without suspending; a missing one (art still painting) just isn't drawn */
-function useTextures(urls: string[], aniso: number): Tex {
+export function useTextures(urls: string[], aniso: number): Tex {
   const [tex, setTex] = useState<Tex>({});
   const key = urls.join('|');
   useEffect(() => {
@@ -62,7 +64,7 @@ function useTextures(urls: string[], aniso: number): Tex {
 }
 
 /** a soft painted dab (for the ink trail, motes and Bluena's swirl) — one small canvas, made once */
-function makeDab(): THREE.CanvasTexture {
+export function makeDab(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
@@ -89,9 +91,9 @@ function makeDab(): THREE.CanvasTexture {
 }
 
 /** the shared planet bend (lib/trip3d/bend.ts): every world material wraps onto the tiny-planet sphere under the player */
-const bendPatch = bendCompile;
+export const bendPatch = bendCompile;
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
-const SWIRL_INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a'];
+export const SWIRL_INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a'];
 
 /** giant 3D trees: load each GLB once (geometry in world-unit-height space + its painted texture) for instancing */
 type ModelPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
@@ -218,7 +220,7 @@ function makeGround(): THREE.CanvasTexture {
 const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
 const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
-const smooth = (a: number, b: number, v: number) => {
+export const smooth = (a: number, b: number, v: number) => {
   const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
@@ -980,10 +982,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   );
 }
 
-const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
+export const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
 
 /** pause the whole canvas while the tab is hidden */
-function PauseWhenHidden({ paused }: { paused: boolean }) {
+export function PauseWhenHidden({ paused }: { paused: boolean }) {
   const { setFrameloop } = useThree();
   useEffect(() => {
     const on = () => setFrameloop(document.hidden || paused ? 'never' : 'always');

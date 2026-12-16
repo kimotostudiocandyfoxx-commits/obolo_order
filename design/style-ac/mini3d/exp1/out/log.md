@@ -28,3 +28,32 @@
 - 2026-12-16T08:46 boogu-jup-p2-side [boogu:image@0.1-edit]: failed (A: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do | B: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do)
 - 2026-12-16T08:46 boogu-ura-p2-side [boogu:image@0.1-edit]: failed (A: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do | B: 400 [{"code":"unsupportedParameter","message":"Unsupported use of 'width' parameter. This parameter is not supported for the selected model.","parameter":"width","documentation":"https://runware.ai/do)
 - 2026-12-16T08:46 run total: $0.1590 (about ¥24.7)
+- 2026-12-16T08:48 flash-jup-p2-q3 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 22 s
+- 2026-12-16T08:49 flash-jup-p2-back [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 24 s
+- 2026-12-16T08:49 flash-ura-p2-q3 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 18 s
+- 2026-12-16T08:49 flash-ura-p2-back [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 20 s
+- 2026-12-16T08:49 klein4b-jup-p2-q3 [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 12 s
+- 2026-12-16T08:50 klein4b-jup-p2-back [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 12 s
+- 2026-12-16T08:50 klein4b-ura-p2-q3 [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 14 s
+- 2026-12-16T08:50 klein4b-ura-p2-back [runware:400@4]: ok, $0.0027 (¥0.42; picture $0.0021), 8 s
+- 2026-12-16T08:50 klein9b-jup-p2-q3 [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 10 s
+- 2026-12-16T08:50 klein9b-jup-p2-back [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 7 s
+- 2026-12-16T08:50 klein9b-ura-p2-q3 [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 8 s
+- 2026-12-16T08:51 klein9b-ura-p2-back [runware:400@2]: ok, $0.0033 (¥0.52; picture $0.0027), 10 s
+- 2026-12-16T08:51 klein9bkv-jup-p2-q3 [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 9 s
+- 2026-12-16T08:51 klein9bkv-jup-p2-back [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 9 s
+- 2026-12-16T08:51 klein9bkv-ura-p2-q3 [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 8 s
+- 2026-12-16T08:51 klein9bkv-ura-p2-back [runware:400@6]: ok, $0.0025 (¥0.40; picture $0.0019), 8 s
+- 2026-12-16T08:51 pimage-jup-p2-q3 [prunaai:2@1]: ok, $0.0094 (¥1.46; picture $0.0088), 15 s
+- 2026-12-16T08:52 pimage-jup-p2-back [prunaai:2@1]: ok, $0.0094 (¥1.46; picture $0.0088), 10 s
+- 2026-12-16T08:52 pimage-ura-p2-q3 [prunaai:2@1]: ok, $0.0094 (¥1.46; picture $0.0088), 14 s
+- 2026-12-16T08:52 pimage-ura-p2-back [prunaai:2@1]: ok, $0.0094 (¥1.46; picture $0.0088), 9 s
+- 2026-12-16T08:52 qwenturbo-jup-p2-q3 [alibaba:qwen-image@2.1-turbo]: ok, $0.0147 (¥2.28; picture $0.0141), 20 s
+- 2026-12-16T08:53 qwenturbo-jup-p2-back [alibaba:qwen-image@2.1-turbo]: ok, $0.0147 (¥2.28; picture $0.0141), 17 s
+- 2026-12-16T08:53 qwenturbo-ura-p2-q3 [alibaba:qwen-image@2.1-turbo]: ok, $0.0147 (¥2.28; picture $0.0141), 25 s
+- 2026-12-16T08:53 qwenturbo-ura-p2-back [alibaba:qwen-image@2.1-turbo]: ok, $0.0147 (¥2.28; picture $0.0141), 17 s
+- 2026-12-16T08:54 qwenplus-jup-p2-q3 [runware:108@22]: ok, $0.0155 (¥2.40; picture $0.0149), 45 s
+- 2026-12-16T08:55 qwenplus-jup-p2-back [runware:108@22]: ok, $0.0185 (¥2.87; picture $0.0179), 39 s
+- 2026-12-16T08:55 qwenplus-ura-p2-q3 [runware:108@22]: ok, $0.0170 (¥2.64; picture $0.0164), 36 s
+- 2026-12-16T08:56 qwenplus-ura-p2-back [runware:108@22]: ok, $0.0155 (¥2.40; picture $0.0149), 39 s
+- 2026-12-16T08:56 run total: $0.2768 (about ¥42.9)

@@ -3,234 +3,364 @@
  "flat": "#00ff00",
  "jobs": [
   {
-   "id": "flash-jup-p2-side",
+   "id": "flash-jup-p3-q3",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 4,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "flash-jup-p3-side",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 4,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "flash-jup-p3-back",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 4,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "flash-ura-p3-q3",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 4,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "flash-ura-p3-side",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 4,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "flash-ura-p3-back",
+   "model": "bytedance:seedream@5.0-flash",
+   "maxRefs": 4,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein4b-jup-p3-q3",
+   "model": "runware:400@4",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein4b-jup-p3-side",
+   "model": "runware:400@4",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein4b-jup-p3-back",
+   "model": "runware:400@4",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein4b-ura-p3-q3",
+   "model": "runware:400@4",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein4b-ura-p3-side",
+   "model": "runware:400@4",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein4b-ura-p3-back",
+   "model": "runware:400@4",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9b-jup-p3-q3",
+   "model": "runware:400@2",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9b-jup-p3-side",
+   "model": "runware:400@2",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9b-jup-p3-back",
+   "model": "runware:400@2",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9b-ura-p3-q3",
+   "model": "runware:400@2",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9b-ura-p3-side",
+   "model": "runware:400@2",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9b-ura-p3-back",
+   "model": "runware:400@2",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9bkv-jup-p3-q3",
+   "model": "runware:400@6",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9bkv-jup-p3-side",
+   "model": "runware:400@6",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9bkv-jup-p3-back",
+   "model": "runware:400@6",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/jupiter/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9bkv-ura-p3-q3",
+   "model": "runware:400@6",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9bkv-ura-p3-side",
+   "model": "runware:400@6",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "klein9bkv-ura-p3-back",
+   "model": "runware:400@6",
+   "maxRefs": 3,
+   "refs": [
+    "apps/web/public/ac/sample/uranus/p3.webp"
+   ],
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen from directly BEHIND (back view): the back of the head, the hair or hood from behind and the back of the outfit; no face visible. Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "size": [
+    1024,
+    1024
+   ]
+  },
+  {
+   "id": "flash-jup-p2-q3v2",
    "model": "bytedance:seedream@5.0-flash",
    "maxRefs": 4,
    "refs": [
     "apps/web/public/ac/sample/jupiter/p2.webp"
    ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
    "size": [
     1024,
     1024
    ]
   },
   {
-   "id": "flash-ura-p2-side",
+   "id": "flash-ura-p2-q3v2",
    "model": "bytedance:seedream@5.0-flash",
    "maxRefs": 4,
    "refs": [
     "apps/web/public/ac/sample/uranus/p2.webp"
    ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
    "size": [
     1024,
     1024
    ]
   },
   {
-   "id": "klein4b-jup-p2-side",
-   "model": "runware:400@4",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "klein4b-ura-p2-side",
-   "model": "runware:400@4",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "klein9b-jup-p2-side",
-   "model": "runware:400@2",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "klein9b-ura-p2-side",
-   "model": "runware:400@2",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "klein9bkv-jup-p2-side",
+   "id": "klein9bkv-jup-p2-q3v2",
    "model": "runware:400@6",
    "maxRefs": 3,
    "refs": [
     "apps/web/public/ac/sample/jupiter/p2.webp"
    ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
    "size": [
     1024,
     1024
    ]
   },
   {
-   "id": "klein9bkv-ura-p2-side",
+   "id": "klein9bkv-ura-p2-q3v2",
    "model": "runware:400@6",
    "maxRefs": 3,
    "refs": [
     "apps/web/public/ac/sample/uranus/p2.webp"
    ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "pimage-jup-p2-side",
-   "model": "prunaai:2@1",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "pimage-ura-p2-side",
-   "model": "prunaai:2@1",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "qwenturbo-jup-p2-side",
-   "model": "alibaba:qwen-image@2.1-turbo",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "qwenturbo-ura-p2-side",
-   "model": "alibaba:qwen-image@2.1-turbo",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "qwenedit-jup-p2-side",
-   "model": "runware:108@20",
-   "maxRefs": 2,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "qwenedit-ura-p2-side",
-   "model": "runware:108@20",
-   "maxRefs": 2,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "qwenplus-jup-p2-side",
-   "model": "runware:108@22",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "qwenplus-ura-p2-side",
-   "model": "runware:108@22",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "boogu-jup-p2-side",
-   "model": "boogu:image@0.1-edit",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/jupiter/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, dressed as a butterfly: curly antennae on the hood, two big butterfly wings on its back, flying gently and hugging a rolled-up paper scroll with a red cord. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical wings, antennae and scroll, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
-   "size": [
-    1024,
-    1024
-   ]
-  },
-  {
-   "id": "boogu-ura-p2-side",
-   "model": "boogu:image@0.1-edit",
-   "maxRefs": 3,
-   "refs": [
-    "apps/web/public/ac/sample/uranus/p2.webp"
-   ],
-   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in full SIDE PROFILE view facing the left edge of the picture (we see the head and the body from the side, the face in profile). Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
+   "prompt": "The reference picture is a finished painted super-deformed 2-heads-tall chibi character, hanging from a bunch of balloons, with a gift box. Draw EXACTLY THE SAME character and the same props: identical face, hairstyle, skin tone, outfit colours and patterns, identical balloons and gift box, same proportions and size, in exactly the same art style (soft hand-drawn kawaii chibi illustration, gentle watercolour-like colouring, clean brown-black outlines, sticker-like) — but seen in a clear THREE-QUARTER view: the whole body and head turned about 45 degrees towards the left edge of the picture, the nose and the gaze pointing to the left, the far cheek and far eye partly hidden, the body showing more of one shoulder than the other (it must NOT look like a frontal view). Keep the same drawing scale as the reference and no white outline or sticker border around the character. Centered, the whole character and every prop inside the frame with a margin. On a flat pure chroma-key green (#00FF00) background (nothing on the character is green), no shadow, no ground. No text.",
    "size": [
     1024,
     1024
