@@ -21,8 +21,9 @@ function cutHead(body, C) { // delete the blank-face head (skin + dark hair tria
     const flip = m.material.map.flipY ? 1 : 0; const keep = []; const v3 = new THREE.Vector3(); let cut = 0;
     for (let t = 0; t < idx.count; t += 3) { const cen = new THREE.Vector3(); let cu = 0, cv = 0; for (let k = 0; k < 3; k++) { const i = idx.getX(t + k); v3.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); cen.add(v3); cu += uv.getX(i) / 3; cv += uv.getY(i) / 3; } cen.multiplyScalar(1 / 3);
       let del = false;
-      if (cen.y > C.y0 && Math.abs(cen.x) < C.x && cen.z > C.z0) { const vv = flip ? 1 - cv : cv; const i = ((Math.min(c.height - 1, Math.floor(vv * c.height)) * c.width) + Math.min(c.width - 1, Math.floor(cu * c.width))) * 4; const r = px[i], g2 = px[i + 1], b = px[i + 2];
-        if ((r > 190 && g2 > 120 && g2 < 200 && b < 170 && r - b > 60) || (C.dark && r < 70 && g2 < 70 && b < 70 && Math.abs(cen.x) < C.dark.x && cen.y > C.dark.y0 && cen.z > C.dark.z0)) del = true; }
+      if (C.ell) { const e = C.ell; const dx = (cen.x - e.c[0]) / e.r[0], dy = (cen.y - e.c[1]) / e.r[1], dz = (cen.z - e.c[2]) / e.r[2]; if (dx * dx + dy * dy + dz * dz < 1) { const vv = flip ? 1 - cv : cv; const i = ((Math.min(c.height - 1, Math.floor(vv * c.height)) * c.width) + Math.min(c.width - 1, Math.floor(cu * c.width))) * 4; if (px[i + 1] > e.g * px[i]) del = true; } }
+      else      if (!del && C.y0 !== undefined && cen.y > C.y0 && Math.abs(cen.x) < C.x && cen.z > C.z0) { const vv = flip ? 1 - cv : cv; const i = ((Math.min(c.height - 1, Math.floor(vv * c.height)) * c.width) + Math.min(c.width - 1, Math.floor(cu * c.width))) * 4; const r = px[i], g2 = px[i + 1], b = px[i + 2];
+        if ((C.nonRed ? g2 > 0.45 * r : (r > 190 && g2 > 120 && g2 < 200 && b < 170 && r - b > 60)) || (C.dark && r < 70 && g2 < 70 && b < 70 && Math.abs(cen.x) < C.dark.x && cen.y > C.dark.y0 && cen.z > C.dark.z0)) del = true; }
       if (del) cut++; else keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)); }
     geo.setIndex(keep); console.log('cut tris', cut); });
 }
@@ -37,7 +38,7 @@ function analyse(body) { // bbox (body units) of skin-coloured triangles above y
       for (let k = 0; k < 3; k++) { const i = idx.getX(t + k); v3.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld); ws.push(v3.clone()); cu += uv.getX(i) / 3; cv += uv.getY(i) / 3; }
       const cen = ws[0].clone().add(ws[1]).add(ws[2]).multiplyScalar(1 / 3); if (cen.y < 0.8) continue;
       const [r, gg, b] = col(cu, flip ? 1 - cv : cv);
-      if (r > 190 && gg > 120 && gg < 200 && b < 170 && r - b > 60) { ws.forEach((w) => bb.skin.expandByPoint(w)); ns++; }
+      if (gg > 0.30 * r && cen.y > 0.5) { ws.forEach((w) => bb.skin.expandByPoint(w)); ns++; }
       else if (r < 60 && gg < 60 && b < 60) ws.forEach((w) => bb.dark.expandByPoint(w)); }
     out.skin = [bb.skin.min.toArray().map((n) => +n.toFixed(3)), bb.skin.max.toArray().map((n) => +n.toFixed(3))]; out.dark = [bb.dark.min.toArray().map((n) => +n.toFixed(3)), bb.dark.max.toArray().map((n) => +n.toFixed(3))]; out.ns = ns; });
   return out;
@@ -47,6 +48,8 @@ let S = null;
 window.setup = async (o) => {
   S = o; scene.remove(root); root = new THREE.Group(); scene.add(root);
   const body = (await load(o.body)).scene;
+  if (o.byaw) body.rotation.y = THREE.MathUtils.degToRad(o.byaw);
+  body.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(body), sz = box.getSize(new THREE.Vector3());
   body.position.y -= box.min.y; body.position.x -= (box.min.x + box.max.x) / 2; body.position.z -= (box.min.z + box.max.z) / 2;
   body.position.multiplyScalar(1 / sz.y); body.scale.multiplyScalar(1 / sz.y);
@@ -69,25 +72,45 @@ async function buildHead(o) {
   const wrap = new THREE.Group(); wrap.add(h); wrap.rotation.y = THREE.MathUtils.degToRad(o.hyaw || 0); wrap.updateMatrixWorld(true);
   const hb = new THREE.Box3().setFromObject(wrap), hs = hb.getSize(new THREE.Vector3());
   const iw = info.img[0], ih = info.img[1];
-  const sc = hs.x / (iw * (o.imgW ?? 0.92)); // mesh units per image px (width of hair silhouette ~ image width)
+  const sc = hs.x / (iw * (o.imgW ?? 1.0)); // mesh units per image px (width of hair silhouette ~ image width)
   const chinPx = info.chinPx, topPx = 0;
   const chinY = hb.max.y - (chinPx - topPx) * sc;
   const cutY = chinY - (o.cutBelow ?? 14) * sc;
   // cut the neck / garment below cutY (remove triangles with centroid below)
-  h.traverse((m) => { if (!m.isMesh) return; m.updateWorldMatrix(true, false); const geo = m.geometry; const pos = geo.attributes.position; const idx = geo.index; const keep = []; const v = new THREE.Vector3(); const mat = new THREE.Matrix4().copy(wrap.matrixWorld).invert().multiply(m.matrixWorld); const cy = new THREE.Matrix4().copy(m.matrixWorld);
-    const wm = m.matrixWorld;
-    for (let t = 0; t < idx.count; t += 3) { let y = 0; for (let k = 0; k < 3; k++) { v.fromBufferAttribute(pos, idx.getX(t + k)).applyMatrix4(wm); y += v.y / 3; } if (y > cutY) keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)); }
-    geo.setIndex(keep); });
+  h.traverse((m) => { if (!m.isMesh) return; m.updateWorldMatrix(true, false); const geo = m.geometry; const pos = geo.attributes.position; const uv = geo.attributes.uv; const idx = geo.index; const keep = []; const v = new THREE.Vector3();
+    const img = m.material.map.image; const cvs = document.createElement('canvas'); cvs.width = img.width; cvs.height = img.height; const cx2 = cvs.getContext('2d'); cx2.drawImage(img, 0, 0); const pxd = cx2.getImageData(0, 0, cvs.width, cvs.height).data; const fl = m.material.map.flipY ? 1 : 0;
+    const wm = m.matrixWorld; const nearY = chinY - (hb.max.y - chinY) * 0.02; const whiteBand = chinY + (hb.max.y - chinY) * 0.22 * 0; 
+    for (let t = 0; t < idx.count; t += 3) { let y = 0, cu = 0, cv = 0; for (let k = 0; k < 3; k++) { const i = idx.getX(t + k); v.fromBufferAttribute(pos, i).applyMatrix4(wm); y += v.y / 3; cu += uv.getX(i) / 3; cv += uv.getY(i) / 3; }
+      let ok = y > cutY;
+      if (ok && y < chinY + (hb.max.y - chinY) * 0.06) { const vv = fl ? 1 - cv : cv; const q = ((Math.min(cvs.height - 1, Math.floor(vv * cvs.height)) * cvs.width) + Math.min(cvs.width - 1, Math.floor(cu * cvs.width))) * 4; const r0 = pxd[q], g0 = pxd[q + 1], b0 = pxd[q + 2]; const mn = Math.min(r0, g0, b0), mxx = Math.max(r0, g0, b0); if (mn > 190 && (mxx - mn) / (mxx + 1) < 0.12) ok = false; }
+      if (ok) keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)); }
+    geo.setIndex(keep);
+    // drop floating fragments: keep connected components with at least 3% of the largest one
+    const n = pos.count, par = new Int32Array(n).map((_, i) => i); const f = (a) => { while (par[a] !== a) { par[a] = par[par[a]]; a = par[a]; } return a; };
+    for (let t = 0; t < keep.length; t += 3) { const a = f(keep[t]), b2 = f(keep[t + 1]), c2 = f(keep[t + 2]); par[b2] = a; par[f(c2)] = a; }
+    const cnt = new Map(); for (let t = 0; t < keep.length; t += 3) { const r2 = f(keep[t]); cnt.set(r2, (cnt.get(r2) || 0) + 1); }
+    let mainRoot = -1, mx = 0; cnt.forEach((c3, r3) => { if (c3 > mx) { mx = c3; mainRoot = r3; } });
+    const mb = new THREE.Box3(), cb = new Map(); const vv3 = new THREE.Vector3();
+    for (let t = 0; t < keep.length; t += 3) { const r4 = f(keep[t]); for (let k = 0; k < 3; k++) { vv3.fromBufferAttribute(pos, keep[t + k]).applyMatrix4(wm); if (r4 === mainRoot) mb.expandByPoint(vv3); } }
+    // floating fragment = small component whose own box does not touch the main body's box (shrunk a little)
+    mb.expandByScalar(-(mb.max.x - mb.min.x) * 0.02);
+    const cbox = new Map(); for (let t = 0; t < keep.length; t += 3) { const r4 = f(keep[t]); if (!cbox.has(r4)) cbox.set(r4, new THREE.Box3()); for (let k = 0; k < 3; k++) { vv3.fromBufferAttribute(pos, keep[t + k]).applyMatrix4(wm); cbox.get(r4).expandByPoint(vv3); } }
+    const drop = new Set(); cbox.forEach((bx, r4) => { if (r4 !== mainRoot && cnt.get(r4) < mx * 0.06 && !mb.containsBox(bx)) drop.add(r4); });
+    const k2 = []; for (let t = 0; t < keep.length; t += 3) if (!(window.__dropFrag && drop.has(f(keep[t])))) k2.push(keep[t], keep[t + 1], keep[t + 2]);
+    window.__dropped = (window.__dropped || 0) + drop.size;
+    geo.setIndex(k2); });
   const pivot = new THREE.Group(); const cx = (hb.min.x + hb.max.x) / 2, cz = o.neckZ ?? (hb.min.z + hb.max.z) / 2;
   wrap.position.set(-cx, -cutY, -cz); pivot.add(wrap);
   const k = o.faceH / (hb.max.y - chinY); // body units per mesh unit
   pivot.scale.set(k, k, k * (o.depth ?? 1)); pivot.position.set(o.hx || 0, o.hy, o.hz || 0);
+  const skin0 = new THREE.Color().setRGB(...info.skin.map((c) => c / 255), THREE.SRGBColorSpace);
+  if (o.neckR) { const nk = new THREE.Mesh(new THREE.CylinderGeometry(o.neckR * 0.92 / k, o.neckR / k, o.neckLen / k, 20, 1, true), new THREE.MeshBasicMaterial({ color: skin0.clone().multiplyScalar(0.93), side: THREE.DoubleSide })); nk.position.y = (o.neckTop ?? 0.01) / k - o.neckLen / k / 2; pivot.add(nk); }
   const P = Object.assign({ steps: 0, brush: 0, grain: 0, hue: 0, sat: 1, val: 1, rimY: -9, rimSoft: 0.05, rimShadow: 0 }, o.fx || {});
   const skin = new THREE.Color().setRGB(...info.skin.map((c) => c / 255), THREE.SRGBColorSpace);
   // face-state overlay: head-front image px -> mesh coords (x via sc from left edge of silhouette, y from top)
   const stateTex = await new Promise((ok) => new THREE.TextureLoader().load(`/r/apps/web/public/rig/member-43d/faces/${o.id}-front-states.webp`, ok));
   stateTex.colorSpace = THREE.SRGBColorSpace;
-  const FS = { uTex: { value: stateTex }, uOn: { value: 1 }, uM: { value: new THREE.Vector4() }, uMa: { value: new THREE.Vector4() }, uE: { value: new THREE.Vector4() }, uEa: { value: new THREE.Vector4() }, uSkin: { value: new THREE.Vector3(skin.r, skin.g, skin.b) },
+  const FS = { uTex: { value: stateTex }, uOn: { value: o.states === 0 ? 0 : 1 }, uM: { value: new THREE.Vector4() }, uMa: { value: new THREE.Vector4() }, uE: { value: new THREE.Vector4() }, uEa: { value: new THREE.Vector4() }, uSkin: { value: new THREE.Vector3(skin.r, skin.g, skin.b) }, uEc: { value: new THREE.Vector4() }, uEr: { value: new THREE.Vector2(0.03, 0.03) }, uBlink: { value: 0 },
     uMap: { value: new THREE.Vector4(hb.min.x - 0, hb.max.y, sc, 0) }, uAtlas: { value: new THREE.Vector2(stateTex.image.width, stateTex.image.height) }, uCx: { value: cx }, uCz: { value: cz } };
   const meshes = [];
   h.traverse((m) => { if (!m.isMesh) return; const old = m.material; const mat = paintedMaterial(THREE, old.map, g, P); meshes.push(m);
@@ -97,17 +120,23 @@ async function buildHead(o) {
       s.vertexShader = s.vertexShader.replace('varying vec3 vW;', 'varying vec3 vW; varying vec3 vN; varying vec3 vH;').replace('vW = (modelMatrix', 'vN = normalize(mat3(' + 'rotM) * normal); vH = (rotM * vec4(position,1.0)).xyz; vW = (modelMatrix').replace('varying vec3 vW;', 'uniform mat4 rotM; varying vec3 vW;');
       s.vertexShader = s.vertexShader.replace('uniform mat4 rotM; varying vec3 vW;', 'uniform mat4 rotM; varying vec3 vW;');
       s.uniforms.rotM = { value: new THREE.Matrix4().makeRotationY(THREE.MathUtils.degToRad(o.hyaw || 0)).multiply(new THREE.Matrix4().compose(m.position, m.quaternion, m.scale)) };
-      s.fragmentShader = s.fragmentShader.replace('varying vec3 vW;', 'varying vec3 vW; varying vec3 vN; varying vec3 vH; uniform sampler2D uTex; uniform float uOn; uniform vec4 uM,uMa,uE,uEa,uMap; uniform vec2 uAtlas; uniform vec3 uSkin; uniform float uCx,uCz;')
+      s.fragmentShader = s.fragmentShader.replace('varying vec3 vW;', 'varying vec3 vW; varying vec3 vN; varying vec3 vH; uniform sampler2D uTex; uniform float uOn; uniform vec4 uM,uMa,uE,uEa,uMap; uniform vec4 uEc; uniform vec2 uEr; uniform float uBlink; uniform vec2 uAtlas; uniform vec3 uSkin; uniform float uCx,uCz;')
        .replace('vec3 pc = diffuseColor.rgb;', `vec3 pc = diffuseColor.rgb;
         // white garment/halo from the generator -> member skin
-        float wh = smoothstep(0.80, 0.93, min(pc.r, min(pc.g, pc.b)));
+        float mn = min(pc.r, min(pc.g, pc.b)); float sat = (max(pc.r, max(pc.g, pc.b)) - mn) / (max(pc.r, max(pc.g, pc.b)) + 0.001); float wh = smoothstep(0.80, 0.92, mn) * (1.0 - smoothstep(0.06, 0.14, sat));
         pc = mix(pc, uSkin * (0.9 + 0.1 * dot(pc, vec3(0.33))), wh);
         // face states projected along the head's forward axis (conforms to the mesh, fades at the sides)
         if (uOn > 0.5) {
           float face = smoothstep(0.55, 0.80, vN.z);
-          float px = (vH.x + uCx - uMap.x) / uMap.z; float py = (uMap.y - vH.y) / uMap.z;
           vec4 R[2]; R[0] = uM; R[1] = uE; vec4 A[2]; A[0] = uMa; A[1] = uEa;
-          for (int i = 0; i < 2; i++) { vec2 q = (vec2(px, py) - R[i].xy) / R[i].zw; if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && A[i].z > 0.0) { vec2 uvA = (A[i].xy + q * A[i].zw) / uAtlas; vec4 st = texture2D(uTex, uvA); pc = mix(pc, st.rgb, st.a * face); } }
+          for (int i = 0; i < 2; i++) { vec2 q = vec2((vH.x - R[i].x) / R[i].z, (R[i].y - vH.y) / R[i].w); if (q.x > 0.0 && q.x < 1.0 && q.y > 0.0 && q.y < 1.0 && A[i].z > 0.0) { vec2 uvA = (A[i].xy + q * A[i].zw) / uAtlas; uvA.y = 1.0 - uvA.y; vec4 st = texture2D(uTex, uvA); pc = mix(pc, st.rgb, st.a * face); } }
+        }
+        if (uBlink > 0.001) {
+          float faceM = smoothstep(0.55, 0.80, vN.z);
+          for (int i = 0; i < 2; i++) { vec2 c = i == 0 ? uEc.xy : uEc.zw; vec2 d = (vH.xy - c) / uEr; float inside = 1.0 - smoothstep(0.88, 1.0, length(d));
+            float lid = 1.0 - 1.55 * uBlink; float below = smoothstep(lid - 0.12, lid, d.y);
+            pc = mix(pc, uSkin, inside * below * faceM);
+            float line = (1.0 - smoothstep(0.0, 0.16, abs(d.y - lid))) * (1.0 - smoothstep(0.7, 1.0, length(d))); pc = mix(pc, vec3(0.16,0.09,0.07), line * faceM * 0.9); }
         }`);
     };
     mat.customProgramCacheKey = () => 'painted-head-states-' + o.id;
@@ -117,14 +146,29 @@ async function buildHead(o) {
   const cellOf = (name, kind) => info.cells[name]?.[kind];
   const setState = (mouthName, eyeName) => {
     const mc = cellOf(mouthName, 'm'), ec = eyeName ? cellOf(eyeName, 'e') : null;
-    if (mc) { FS.uM.value.set(mr[2][0], mr[2][1], mw * mr[1], mh * mr[1]); FS.uMa.value.set(mc[0], mc[1], mw, mh); }
-    if (er && ec) { const ew = info.eyes[2], eh = info.eyes[3]; FS.uE.value.set(er[2][0], er[2][1], ew * er[1], eh * er[1]); FS.uEa.value.set(ec[0], ec[1], ew, eh); } else FS.uEa.value.set(0, 0, 0, 0);
+    const rg = info.reg; if (!rg) return; if (rg.eyeC) { FS.uEc.value.set(rg.eyeC[0][0], rg.eyeC[0][1], rg.eyeC[1][0], rg.eyeC[1][1]); FS.uEr.value.set(...rg.eyeR); }
+    if (mc) { FS.uM.value.set(...rg.mouth); FS.uMa.value.set(mc[0], mc[1], mw, mh); }
+    if (rg.eyes && ec) { const ew = info.eyes[2], eh = info.eyes[3]; FS.uE.value.set(...rg.eyes); FS.uEa.value.set(ec[0], ec[1], ew, eh); } else FS.uEa.value.set(0, 0, 0, 0);
   };
   setState(o.mouth || 'v_m', o.eye || 'v_m');
-  return { pivot, setState, FS, k, info };
+  const ortho = () => {
+    const vis = []; root.traverse((c) => { if (c.isMesh && !pivot.getObjectById(c.id)) { vis.push([c, c.visible]); c.visible = false; } });
+    const x0 = hb.min.x, x1 = hb.max.x, y0 = cutY, y1 = hb.max.y;
+    const toW = (x, y) => [k * (x - cx) + (o.hx || 0), k * (y - cutY) + o.hy];
+    const [wx0, wy0] = toW(x0, y0), [wx1, wy1] = toW(x1, y1);
+    const oc = new THREE.OrthographicCamera(wx0, wx1, wy1, wy0, 0.01, 20); oc.position.set(0, 0, 5); oc.lookAt(0, 0, 0);
+    const bg = scene.background; scene.background = null; r.setClearColor(0x000000, 0); r.setSize(1024, Math.round(1024 * (wy1 - wy0) / (wx1 - wx0)));
+    pivot.scale.z = pivot.scale.x; FS.uOn.value = 0; const rm = []; pivot.traverse((c) => { if (c.isMesh && c.geometry && c.material.side === THREE.BackSide) { rm.push(c); c.visible = false; } });
+    r.render(scene, oc); const url = r.domElement.toDataURL('image/png');
+    scene.background = bg; r.setSize(W, H); r.setClearColor(0xffffff, 1); FS.uOn.value = o.states === 0 ? 0 : 1; vis.forEach(([c, v]) => (c.visible = v)); rm.forEach((c) => (c.visible = true));
+    return { url, bounds: { x0, x1, y0, y1 }, size: [1024, Math.round(1024 * (wy1 - wy0) / (wx1 - wx0))] };
+  };
+  return { pivot, setState, FS, k, info, ortho, sc, hb, cutY };
 }
+window.orthoHead = () => window.__head.ortho();
 window.setState = (m, e) => window.__head.setState(m, e);
-window.shot = (v) => { // v: {yaw, fy (focus height), fh (visible height), pitch}
+window.setBlink = (b) => { if (window.__head) window.__head.FS.uBlink.value = b; };
+window.shot = (v) => { if (v.state && window.__head) window.__head.setState(v.state[0], v.state[1]); if (window.__head) window.__head.FS.uBlink.value = v.blink || 0; // v: {yaw, fy (focus height), fh (visible height), pitch}
   const fov = cam.fov * Math.PI / 180, d = (v.fh / 2) / Math.tan(fov / 2);
   const a = THREE.MathUtils.degToRad(v.yaw), p = THREE.MathUtils.degToRad(v.pitch || 0);
   cam.position.set(Math.sin(a) * Math.cos(p) * d, v.fy + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d); cam.lookAt(0, v.fy, 0);

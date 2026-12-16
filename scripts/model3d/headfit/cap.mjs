@@ -1,0 +1,22 @@
+// node cap.mjs cfg.json out.jpg  -> cfg: {setup:{...}, views:[{yaw,fy,fh,pitch}], cols}
+import http from 'node:http'; import { readFileSync, existsSync, writeFileSync } from 'node:fs'; import { extname, resolve, join } from 'node:path'; import { createRequire } from 'node:module';
+const ROOT = '/tmp/claude-0/wt-m3head'; const THREE = join(ROOT, 'apps/web/node_modules/three');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
+const [cfgf, out] = process.argv.slice(2); const cfg = JSON.parse(readFileSync(cfgf, 'utf8'));
+const srv = http.createServer((req, res) => { const u = new URL(req.url, 'http://x'); let f = u.pathname === '/' ? join(ROOT, 'apps/web/public/lab/member3d-head/viewer.html') : u.pathname.startsWith('/three/') ? join(THREE, u.pathname.slice(7)) : u.pathname.startsWith('/f/') ? join(ROOT, 'apps/web/public/lab/member3d-head', u.pathname.slice(3)) : u.pathname.startsWith('/r/') ? join(ROOT, decodeURIComponent(u.pathname.slice(3))) : null; if (!f || !existsSync(f)) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': MIME[extname(f)] || 'application/octet-stream' }); res.end(readFileSync(f)); }).listen(0);
+await new Promise((r) => srv.on('listening', r)); const port = srv.address().port;
+const req = createRequire(join(ROOT, 'apps/web/package.json')); const { chromium } = req('@playwright/test');
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'] });
+const W = cfg.w || 390, H = cfg.h || 520;
+const page = await b.newPage({ viewport: { width: W, height: H } });
+page.on('console', (m) => { if (m.type() === 'error') console.log('console', m.text()); }); page.on('pageerror', (e) => console.log('pageerror', e.message));
+await page.goto(`http://localhost:${port}/`); await page.waitForFunction('window.__loaded', null, { timeout: 30000 });
+const url = (p) => (p && !p.startsWith('/r/') ? '/r/' + p : p);
+const s = cfg.setup; s.body = url(s.body); if (s.head) s.head = url(s.head);
+await page.evaluate((s) => window.setup(s), s); await page.waitForFunction('window.__ready', null, { timeout: 60000 });
+const imgs = []; for (const v of cfg.views) imgs.push(Buffer.from((await page.evaluate((v) => window.shot(v), v)).split(',')[1], 'base64'));
+console.log(JSON.stringify(await page.evaluate(() => window.__an)));
+await b.close(); srv.close();
+const sharp = createRequire('/tmp/claude-0/m3d-tools/x.js')('sharp'); const cols = cfg.cols || imgs.length, rows = Math.ceil(imgs.length / cols);
+await sharp({ create: { width: W * cols, height: H * rows, channels: 3, background: '#fff' } }).composite(imgs.map((i, k) => ({ input: i, left: (k % cols) * W, top: Math.floor(k / cols) * H }))).jpeg({ quality: 88 }).toFile(out);
+console.log('ok', out);
