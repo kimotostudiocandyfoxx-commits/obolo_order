@@ -1,0 +1,155 @@
+{
+ "note": "依頼主 2026-12-16：門番のコロリン（フード＋金の飾り＋かわいい顔）のデザインを全メンバーに。ルートa＝共通の球（顔なし・顔あり）、ルートb＝メンバーごとに描く（合成の3人、実在の人物なし）。",
+ "dir": "../../../design/style-ac/kororin/art",
+ "png": true,
+ "maxYen": 40,
+ "expectYen": 3,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "master/blank-a",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep midnight blue and indigo with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep midnight blue with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. The hood has NO ears. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. The ball has NO FACE AT ALL: no eyes, no mouth, no blush, no cheeks — the front of the glass shows only the galaxy and the gold chain. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "master/blank-b",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep midnight blue and indigo with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep midnight blue with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. The hood has NO ears. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. The ball has NO FACE AT ALL: no eyes, no mouth, no blush, no cheeks — the front of the glass shows only the galaxy and the gold chain. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "master/face-a",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep midnight blue and indigo with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep midnight blue with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. The hood has NO ears. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "b/m1-a",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep teal and turquoise with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep teal with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. Two small pointed FOX ears in teal with cream insides are sewn onto the top of the hood. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. Tiny round thin gold glasses are drawn on the mascot face around the dot eyes, and three tiny freckle dots sit on each cheek above the blush. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "b/m1-b",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep teal and turquoise with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep teal with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. Two small pointed FOX ears in teal with cream insides are sewn onto the top of the hood. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. Tiny round thin gold glasses are drawn on the mascot face around the dot eyes, and three tiny freckle dots sit on each cheek above the blush. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "b/m2-a",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep violet and plum purple with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep violet with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. Two long soft RABBIT ears in violet with pale pink insides stand up from the top of the hood. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. Small round dark sunglasses with gold rims sit on the mascot face over the eyes (the eyes are hidden behind them). ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "b/m2-b",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in deep violet and plum purple with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is deep violet with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. Two long soft RABBIT ears in violet with pale pink insides stand up from the top of the hood. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. Small round dark sunglasses with gold rims sit on the mascot face over the eyes (the eyes are hidden behind them). ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "b/m3-a",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in warm amber, burnt orange and dark brown with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is warm amber-brown with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. Two small round BEAR ears in amber-brown are sewn onto the top of the hood. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. Two short thick dark eyebrows sit above the dot eyes and one tiny mole dot is under the left eye. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  },
+  {
+   "id": "b/m3-b",
+   "model": "alibaba:qwen-image@2.1-turbo",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": true,
+   "refs": [
+    "design/style-ac/satmer/ball/cast-monban.png"
+   ],
+   "prompt": "A round ball-shaped mascot that is a translucent painted crystal-glass orb, a ROUND BALL first, about 60% of the frame wide. Inside the clear glass a deep night sky swirls like a tiny galaxy of soft paint, stars and gold sparkles, painted densely and MAINLY in warm amber, burnt orange and dark brown with gold stars (do NOT copy the colours of the reference picture, only its design and painting style). On top of the ball sits a small pointed HOOD, like a tiny wizard's cowl resting on the ball: it is warm amber-brown with a thin gold trim and one small gold emblem on its front; the hood is EMPTY (only a dark opening, nobody and no face inside it) and it is small, about a quarter of the ball's width. Two small round BEAR ears in amber-brown are sewn onto the top of the hood. A thin GOLD FILIGREE ornament hangs down the centre front of the ball, from under the hood to the bottom: a fine vertical gold chain with three tiny compass-star medallions, delicate and thin. On the front of the ball, on both sides of the gold chain, is the simple mascot face — the ONLY face in the picture: two small shiny black dot eyes with one white highlight each, a tiny ω-shaped cat mouth between them and a soft round pink blush on each cheek; the face is small, cute and low on the ball. Two short thick dark eyebrows sit above the dot eyes and one tiny mole dot is under the left eye. ABSOLUTELY NO HUMAN: no human face, no human head, no person, no portrait, no human eyes, nose or lips, no skin, no hands, no arms, no legs, no body — nobody peeking out of, inside or behind the ball or the hood. The glass orb, its swirling galaxy and its highlights are painted like the reference picture (a painterly fantasy anime-film illustration: rich oil-paint brushwork, luminous glazes, soft light from the upper left, crisp and clear colours — NOT a glossy 3D render, NOT a flat sticker). The glass edge takes the ball's own colours: NO white outline, NO white rim and NO white glow or halo around the ball. Front view, centered, the ball, the hood and every ornament fully inside the frame with a margin. On a perfectly flat, solid pure chroma-key green (#00FF00) background — one single even colour everywhere around it, also in the gaps, with no gradient, no pattern, no floor, no shadow, no light spill and no other objects; nothing on the character is that colour or close to it (nothing on the character is green), no shadow, no ground. No text."
+  }
+ ]
+}
