@@ -3196,6 +3196,21 @@
    "id": "V023-1080",
    "draftOf": "V023",
    "model": "bytedance:seedance@2.5"
+  },
+  {
+   "id": "ls-test-V023",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/t-V023.mp4",
+   "audio": "design/mv-art/lipsync/t-V023.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
   }
  ],
  "redo": [],
