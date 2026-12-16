@@ -2,7 +2,7 @@
 
 状態: 動く（2026-12-16）。見本: `/lab/model3d`（「場面で見る」＝390x780の木星の森と天王星の街、「比べる」＝A/B/Cの並べ比べ）。
 置き場: `scripts/model3d/`（1手順＝1コマンド）、`apps/web/public/models3d/<星>/`（使えるモデル＋`manifest.json`）、`apps/web/lib/model3d/props.ts`（実行時の筆の見た目）、比べた画像 `design/style-ac/model3d/compare/`。
-費用: この検証で **約 ¥571 / 上限 ¥1,000**（内訳は 8. 費用）。
+費用: この検証で **約 ¥710 / 上限 ¥1,000**（追加の木・街灯 ¥124 込み）（内訳は 8. 費用）。
 
 ## 0. 先に結論
 
@@ -165,7 +165,7 @@ node scripts/model3d/scene-shot.mjs out.jpg http://localhost:PORT "scene=jupiter
 ## 10. 残り
 
 - 実機（iPhone）の fps と メモリ。KTX2 ETC1S に切り替えるかの判断。
-- 木星の「森の木」（旅の絵 `tree.webp` と同じ見た目）、街灯、浮島の4枚→3D（絵が返らず保留。再実行 ¥62×3）。
+- 森の木（`tree-forest`、旅の絵 `tree.webp` から）と街灯（`lamp`）は完成（¥62×2）。浮島の4方向の絵は3回とも「絵が返らない」ためカードのまま。
 - 本物の旅・街に差し込む（`TripCanvas` / `TownCanvas` のカードを `PropInstances` に替える。今は `/lab/model3d` の再現場面で確認）。
 - 3D のお店の入口（前面）を街の向きに合わせる細かい調整、近景のふちの太さの再調整。
 - 空・床の背景は旅のものを使う（この見本は無地）。

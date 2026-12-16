@@ -121,6 +121,46 @@
     "trisFor2Cards": 4,
     "switchDistance": 45
    }
+  },
+  {
+   "name": "tree-forest",
+   "kind": "tree-forest",
+   "file": "tree-forest.glb",
+   "tris": 5996,
+   "bytes": 489056,
+   "tex": 1024,
+   "size": [
+    0.789,
+    1,
+    0.847
+   ],
+   "bounds": {
+    "min": [
+     -0.394,
+     0,
+     -0.423
+    ],
+    "max": [
+     0.394,
+     1,
+     0.423
+    ]
+   },
+   "instancing": {
+    "max": 40,
+    "colorVariation": 0.3,
+    "sway": 0.018,
+    "far": "impostor"
+   },
+   "impostor": {
+    "cards": [
+     "tree-forest-card-a.webp",
+     "tree-forest-card-b.webp"
+    ],
+    "aspect": 0.834,
+    "trisFor2Cards": 4,
+    "switchDistance": 45
+   }
   }
  ]
 }
