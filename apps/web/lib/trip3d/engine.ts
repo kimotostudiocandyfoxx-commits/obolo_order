@@ -10,7 +10,8 @@
  * wings; tapping one sends Bluena out to draw its work in. A trip ends by time (with a big finale), by an exit button, or both.
  * See design/spec/trip-engine.md.
  */
-import { World, advanceFrame, creatureAt, cross, fromLocal, hash32, offsetDir, orthonormalize, startFrame, toLocal, turnFrame, type Creature, type Decor, type Frame, type V3, type WorldCfg } from './world';
+import { World, creatureAt, creatureId, hash32, type Creature, type WorldCfg } from './world';
+import { RING_HIT, RING_LIFT, groundH, newRollState, ringsNear, wantDir, type RingPad, type RollCfg, type RollState } from './roll';
 
 export type TripSkinMotion = {
   /** forward speed while held (world units per second) — moderate for comfort */
@@ -28,8 +29,15 @@ export type TripSkinMotion = {
   finale: number;
   /** the collect button (landscape) looks this far ahead; taps have NO range limit (anything drawn can be tapped) */
   captureRange: number;
+  /** the medium's inertia (movement family 'fly' presets): how fast turning / climbing ease in and out (1/s). Air (Jupiter) 3.2 / 4; water (Neptune) is heavier, 2.2 / 2.6 */
+  turnEase?: number;
+  climbEase?: number;
+  /** where the trip starts (height); default = the band's floor + 22 (above the Jupiter forest) */
+  startY?: number;
   /** calm mode stretches tap-dashes (1 = normal) */
   dashScale?: number;
+  /** set = the ground-rolling kind of trip (Saturn's kororin race): momentum, terrain, jumps, boost rings (see ./roll.ts); unset = free flight */
+  roll?: RollCfg;
 };
 
 export type BluenaPhase = 'idle' | 'out' | 'absorb' | 'back';
@@ -39,10 +47,11 @@ export type CollectedWork = { work: number; itemId: number; at: number; stars: 0
 export type EndReason = 'finale' | 'time' | 'exit';
 export type TripState = {
   t: number;
-  /** the player's orientation on the closed planet (sphere.ts): P up/position, T forward, B right. The planet turns under the player; there is no latitude/longitude */
-  frame: Frame;
-  /** altitude above the ground */
+  /** absolute position and heading */
+  x: number;
   y: number;
+  z: number;
+  yaw: number;
   /** current turn rate (rad/s, smoothed) — the figure banks with it */
   yawRate: number;
   speed: number;
@@ -53,19 +62,19 @@ export type TripState = {
   bl: Bluena;
   /** works collected into Bluena, in order — the shape the Moon's sorting later rates / deletes */
   collected: CollectedWork[];
+  /** the finale: where the great grove is (null before it starts), and the burst when you arrive */
   /** creatures spawned ahead to keep the sky lively (ids −1000, −1001 …) */
   spawned: number;
-  /** the finale: the burst when you arrive home (null before the finale starts); `bdir` is where the ink ring opens, in front of you */
-  finale: { arrived: number; bdir: V3 } | null;
+  finale: { x: number; z: number; arrived: number; /** where the arrival burst opens (in front of you) */ bx: number; bz: number } | null;
   /** the automatic dash toward a tapped creature (null when steering) */
-  dash: { id: number; t: number; dur: number; e: number; bl: boolean } | null;
+  dash: { id: number; t: number; dur: number; sx: number; sy: number; sz: number; syaw: number; bl: boolean; /** sideways detour round a trunk, eased back out */ ox: number; oz: number } | null;
   /** one tap waiting for Bluena to be free (taps in a chain) */
   queue: number | null;
   /** chained catches: how many in a row (a catch within COMBO_GAP seconds of the last), and when the last one landed */
   combo: number;
   lastCatch: number;
-  /** this frame's change of the local frame, for the camera: a world-fixed point p becomes R(−th)·(p − (tx, tz)) (R = rotation about up) */
-  mv: { tx: number; tz: number; th: number };
+  /** rolling trips only: velocity, camera heading, boost… (null in flight) */
+  roll: RollState | null;
   ended: boolean;
   reason: EndReason | null;
 };
@@ -98,10 +107,14 @@ export function seeded(seed: number): () => number {
 
 export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripState {
   const world = new World(cfg, selfMini);
+  // a rolling trip starts a little way from the member's own monument at the centre, facing it
+  if (m.roll) world.extraDecor.push({ card: m.roll.homeCard, tint: 0.5, x: 0, y: 0, z: 0, scale: m.roll.homeScale, phase: 0, flip: false, landmark: true, solid: m.roll.homeScale * 0.3, top: 999 });
   return {
     t: 0,
-    frame: startFrame(cfg),
-    y: m.yRange[0] + 22,
+    x: 0,
+    y: m.roll ? groundH(cfg.seed, cfg.cell, m.roll, 0, 26) + m.roll.r : m.startY ?? m.yRange[0] + 22,
+    z: m.roll ? 26 : 0,
+    yaw: 0,
     yawRate: 0,
     speed: 0,
     vy: 0,
@@ -115,58 +128,56 @@ export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripS
     queue: null,
     combo: 0,
     lastCatch: -99,
-    mv: { tx: 0, tz: 0, th: 0 },
+    roll: m.roll ? newRollState() : null,
     ended: false,
     reason: null,
   };
 }
 
-const LOC = { x: 0, z: 0, arc: 0 };
-/** a planet direction in the player's local flat frame (x right, z −forward) */
-export const localOf = (st: TripState, dir: V3, out = { x: 0, z: 0, arc: 0 }) => toLocal(st.frame, dir, st.world.R, out);
-
-/** turn left by `ang` (rad); the camera follows through `mv` */
-function turn(st: TripState, ang: number) {
-  st.frame = turnFrame(st.frame, ang);
-  st.mv.th += ang;
-}
-/** move the player by a local displacement (x right, z back) along the ground; the camera follows through `mv` */
-function moveLocal(st: TripState, x: number, z: number) {
-  const d = Math.hypot(x, z);
-  if (d < 1e-9) return;
-  st.frame = advanceFrame(st.frame, Math.atan2(x, -z), d / st.world.R);
-  const th = st.mv.th;
-  st.mv.tx += x * Math.cos(th) + z * Math.sin(th);
-  st.mv.tz += -x * Math.sin(th) + z * Math.cos(th);
-}
+/** forward unit vector of a heading */
+export const fwd = (yaw: number) => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
 
 /** advance one frame */
 export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotion): TripState {
   dt = clamp(dt, 0, 0.1);
   st.t += dt;
-  st.mv = { tx: 0, tz: 0, th: 0 };
   // a new finger-hold hands control back to steering at once
   if (st.dash && inp.hold && st.dash.t > 0.08) cancelDash(st);
   if (st.dash) {
     stepDash(st, dt, m);
-  } else {
-    const hold = inp.hold && !st.ended;
-    const want = hold ? m.speed : 0;
-    st.speed += (want - st.speed) * ease(m.accel, dt);
-    if (Math.abs(st.speed) < 0.01 && !hold) st.speed = 0;
-    // turning: the finger's side turns you (eased in and out so a turn starts and ends softly); no turning when not holding
-    const wantTurn = hold ? -clamp(inp.dx, -1, 1) * m.turn : 0;
-    st.yawRate += (wantTurn - st.yawRate) * ease(3.2, dt);
-    turn(st, st.yawRate * dt);
-    moveLocal(st, 0, -st.speed * dt);
-    st.flown += st.speed * dt;
-    // climbing: finger up/down; gentle, and the band's edges let go softly
-    const wy = hold ? clamp(inp.dy, -1, 1) * m.steer : 0;
-    st.vy += (wy - st.vy) * ease(4, dt);
-    st.y = clamp(st.y + st.vy * dt, m.yRange[0], m.yRange[1]);
+    st.world.active(st.x, st.z);
+    topUpCreatures(st, m);
+    if (!st.ended && st.t >= m.duration + 25) end(st, 'time');
+    stepFinale(st, m);
+    stepBluena(st, dt);
+    return st;
   }
-  st.frame = orthonormalize(st.frame);
-  st.world.active(st.frame);
+  if (m.roll) {
+    rollMove(st, inp, dt, m, m.roll);
+    st.world.active(st.x, st.z);
+    topUpCreatures(st, m);
+    stepFinale(st, m);
+    if (!st.ended && st.t >= m.duration + 25) end(st, 'time');
+    stepBluena(st, dt);
+    return st;
+  }
+  const hold = inp.hold && !st.ended;
+  const want = hold ? m.speed : 0;
+  st.speed += (want - st.speed) * ease(m.accel, dt);
+  if (Math.abs(st.speed) < 0.01 && !hold) st.speed = 0;
+  // turning: the finger's side turns you (eased in and out so a turn starts and ends softly); no turning when not holding
+  const wantTurn = hold ? -clamp(inp.dx, -1, 1) * m.turn : 0;
+  st.yawRate += (wantTurn - st.yawRate) * ease(m.turnEase ?? 3.2, dt);
+  st.yaw += st.yawRate * dt;
+  const f = fwd(st.yaw);
+  st.x += f.x * st.speed * dt;
+  st.z += f.z * st.speed * dt;
+  st.flown += st.speed * dt;
+  // climbing: finger up/down; gentle, and the band's edges let go softly
+  const wy = hold ? clamp(inp.dy, -1, 1) * m.steer : 0;
+  st.vy += (wy - st.vy) * ease(m.climbEase ?? 4, dt);
+  st.y = clamp(st.y + st.vy * dt, m.yRange[0], m.yRange[1]);
+  st.world.active(st.x, st.z);
   pushOutOfTrunks(st);
   topUpCreatures(st, m);
   stepFinale(st, m);
@@ -174,6 +185,114 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
   stepBluena(st, dt);
   return st;
 }
+
+/**
+ * Rolling (see ./roll.ts): the finger gives a direction on the ground (its "up" is the camera's forward); the ball accelerates
+ * that way and keeps its momentum; slopes pull it; a crest or a mound can throw it into the air; a boost ring multiplies
+ * the top speed for a moment; rocks bump it. The heading `yaw` follows the velocity and the camera follows the heading slowly.
+ */
+function rollMove(st: TripState, inp: TripInput, dt: number, m: TripSkinMotion, c: RollCfg) {
+  const R = st.roll!;
+  const W = st.world;
+  const seed = W.cfg.seed;
+  const cell = W.cfg.cell;
+  const hold = inp.hold && !st.ended;
+  const g0 = groundH(seed, cell, c, st.x, st.z) + c.r;
+  const grounded = st.y <= g0 + 0.08 && st.vy <= 1.5;
+  R.air = !grounded;
+  let ax = 0;
+  let az = 0;
+  if (hold) {
+    const w = wantDir(R.camYaw, inp.dx, inp.dy);
+    ax = w.x * w.k * c.accel;
+    az = w.z * w.k * c.accel;
+  }
+  if (grounded) {
+    const e = 0.6;
+    const gx = (groundH(seed, cell, c, st.x + e, st.z) - groundH(seed, cell, c, st.x - e, st.z)) / (2 * e);
+    const gz = (groundH(seed, cell, c, st.x, st.z + e) - groundH(seed, cell, c, st.x, st.z - e)) / (2 * e);
+    ax -= gx * c.slope;
+    az -= gz * c.slope;
+  } else (ax *= 0.3), (az *= 0.3);
+  R.boost = Math.max(0, R.boost - dt);
+  const vmax = m.speed * (R.boost > 0 ? c.boostMul : 1);
+  R.vx += ax * dt;
+  R.vz += az * dt;
+  const drag = grounded ? (hold ? c.drag : c.drag * 2.2) : 0.12;
+  const k = Math.exp(-drag * dt);
+  R.vx *= k;
+  R.vz *= k;
+  let sp = Math.hypot(R.vx, R.vz);
+  if (sp > vmax) {
+    const s2 = (vmax + (sp - vmax) * Math.exp(-2.2 * dt)) / sp;
+    R.vx *= s2;
+    R.vz *= s2;
+    sp = Math.hypot(R.vx, R.vz);
+  }
+  const x0 = st.x;
+  const z0 = st.z;
+  st.x += R.vx * dt;
+  st.z += R.vz * dt;
+  pushOutOfTrunks(st);
+  // bump: the push-out direction is the rock's surface; bounce the velocity off it a little
+  const px = st.x - (x0 + R.vx * dt);
+  const pz = st.z - (z0 + R.vz * dt);
+  const pl = Math.hypot(px, pz);
+  if (pl > 1e-4) {
+    const nx = px / pl;
+    const nz = pz / pl;
+    const vn = R.vx * nx + R.vz * nz;
+    if (vn < 0) {
+      R.vx -= 1.35 * vn * nx;
+      R.vz -= 1.35 * vn * nz;
+      if (st.t - R.bumpAt > 0.4 && -vn > 2) R.bumpAt = st.t;
+    }
+  }
+  st.flown += Math.hypot(st.x - x0, st.z - z0);
+  // vertical: gravity, the ground, and carrying the ground's own rise over a crest
+  const g1 = groundH(seed, cell, c, st.x, st.z) + c.r;
+  const vyPrev = st.vy;
+  st.vy -= c.gravity * dt;
+  let y = st.y + st.vy * dt;
+  if (y <= g1) {
+    if (R.air && vyPrev < -4) {
+      R.landAt = st.t;
+      R.landK = Math.min(1, -vyPrev / 14);
+    }
+    st.vy = Math.max(-3, Math.min(14, (g1 - st.y) / Math.max(dt, 1e-3)));
+    y = g1;
+  }
+  st.y = y;
+  // heading and camera
+  sp = Math.hypot(R.vx, R.vz);
+  st.speed = sp;
+  if (sp > 1.4) {
+    const want = Math.atan2(-R.vx, -R.vz);
+    const d = Math.atan2(Math.sin(want - st.yaw), Math.cos(want - st.yaw));
+    st.yaw += d * (1 - Math.exp(-5 * dt));
+    st.yawRate = d * 5;
+  } else st.yawRate *= 0.9;
+  const cd = Math.atan2(Math.sin(st.yaw - R.camYaw), Math.cos(st.yaw - R.camYaw));
+  R.camYaw += cd * (1 - Math.exp(-(sp > 1.4 ? 1.7 : 0.4) * dt));
+  // boost rings
+  for (const r of ringsNear(seed, cell, c, st.x, st.z, ringTmp)) {
+    if (R.ringsHit.has(r.id)) continue;
+    const gy = groundH(seed, cell, c, r.x, r.z) + RING_LIFT;
+    if (Math.hypot(st.x - r.x, st.z - r.z) < RING_HIT && Math.abs(st.y - gy) < 3.4) {
+      R.ringsHit.add(r.id);
+      R.rings++;
+      R.boost = c.boostTime;
+      R.ringAt = st.t;
+      R.ringPos = { x: r.x, y: gy, z: r.z };
+      const f = fwd(st.yaw);
+      const s3 = Math.max(sp, m.speed * 0.8) * 1.25;
+      R.vx = f.x * s3;
+      R.vz = f.z * s3;
+    }
+  }
+  if (R.ringsHit.size > 400) R.ringsHit.clear();
+}
+const ringTmp: RingPad[] = [];
 
 const tmpPos = { x: 0, y: 0, z: 0, vx: 0, vz: 0 };
 const easeIO = (k: number) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
@@ -184,28 +303,38 @@ function stepDash(st: TripState, dt: number, m: TripSkinMotion) {
   const c = st.world.creature(d.id);
   d.t += dt;
   if (!c) return cancelDash(st);
-  creatureAt(c, st.t, st.frame, st.world.R, tmpPos);
-  // aim for a point beside it, on our side (local coordinates: the player is at the origin)
-  const len = Math.max(0.001, Math.hypot(tmpPos.x, tmpPos.z));
+  creatureAt(c, st.t, tmpPos);
+  // aim for a point beside it, on our side
+  const dx = tmpPos.x - d.sx;
+  const dz = tmpPos.z - d.sz;
+  const len = Math.max(0.001, Math.hypot(dx, dz));
   const stop = Math.min(DASH_STOP, len * 0.5);
-  const gx = tmpPos.x - (tmpPos.x / len) * stop;
-  const gz = tmpPos.z - (tmpPos.z / len) * stop;
-  const gy = clamp(tmpPos.y - 0.4, m.yRange[0], m.yRange[1]);
+  const gx = tmpPos.x - (dx / len) * stop;
+  const gz = tmpPos.z - (dz / len) * stop;
+  const gy = m.roll ? groundH(st.world.cfg.seed, st.world.cfg.cell, m.roll, gx, gz) + m.roll.r : clamp(tmpPos.y - 0.4, m.yRange[0], m.yRange[1]);
   const k = Math.min(1, d.t / d.dur);
   const e = easeIO(k);
-  // the share of what is LEFT to cover this frame: converges exactly on arrival, however the target and trunks move us meanwhile
-  const f = e >= 1 ? 1 : clamp((e - d.e) / (1 - d.e), 0, 1);
-  d.e = e;
-  moveLocal(st, gx * f, gz * f);
+  const px = st.x;
+  const pz = st.z;
+  const bx = d.sx + (gx - d.sx) * e;
+  const bz = d.sz + (gz - d.sz) * e;
+  if (k >= 0.97) (d.ox = 0), (d.oz = 0);
+  st.x = bx + d.ox;
+  st.z = bz + d.oz;
+  pushOutOfTrunks(st);
+  // keep the detour, easing it away toward arrival
+  d.ox = (st.x - bx) * Math.exp(-2.5 * dt);
+  d.oz = (st.z - bz) * Math.exp(-2.5 * dt);
   const py = st.y;
-  st.y += (gy - st.y) * f;
-  // face the creature (the short way, quickly at first, so the camera swings behind us)
-  const az = Math.atan2(tmpPos.x, -tmpPos.z);
-  turn(st, -az * (1 - Math.exp(-7 * dt)));
-  st.yawRate = -az * 7 * 0.6;
-  st.speed = dt > 0 ? (Math.hypot(gx, gz) * f) / dt : st.speed;
+  st.y = d.sy + (gy - d.sy) * e + (m.roll ? Math.sin(Math.PI * k) * m.roll.hop : 0);
+  // face the creature (turn the short way, quickly at first, so the camera swings behind us)
+  const wantYaw = Math.atan2(-dx, -dz);
+  const dy = Math.atan2(Math.sin(wantYaw - st.yaw), Math.cos(wantYaw - st.yaw));
+  st.yaw += dy * (1 - Math.exp(-7 * dt));
+  st.yawRate = (dy * 7) * 0.6;
+  st.speed = dt > 0 ? Math.hypot(st.x - px, st.z - pz) / dt : st.speed;
   st.vy = dt > 0 ? (st.y - py) / dt : 0;
-  st.flown += Math.hypot(gx, gz) * f;
+  st.flown += Math.hypot(st.x - px, st.z - pz);
   // Bluena opens as we arrive
   if (!d.bl && d.dur - d.t <= BL_OUT && st.bl.phase !== 'out' && st.bl.phase !== 'absorb') {
     d.bl = true;
@@ -214,12 +343,19 @@ function stepDash(st: TripState, dt: number, m: TripSkinMotion) {
   if (k >= 1) {
     st.dash = null;
     // carry on with the heading toward the creature, at a good share of cruising speed, so the next tap chains smoothly
-    creatureAt(c, st.t, st.frame, st.world.R, tmpPos);
-    turn(st, -Math.atan2(tmpPos.x, -tmpPos.z));
+    st.yaw = wantYaw;
     st.yawRate = 0;
     st.speed = Math.min(st.speed, m.speed) * 0.8;
     st.vy = 0;
+    if (st.roll) syncRoll(st);
   }
+}
+/** a rolling trip's velocity follows the heading and speed (after a dash, or when one is cancelled) */
+function syncRoll(st: TripState) {
+  const f = fwd(st.yaw);
+  st.roll!.vx = f.x * st.speed;
+  st.roll!.vz = f.z * st.speed;
+  st.roll!.air = false;
 }
 function cancelDash(st: TripState) {
   const d = st.dash;
@@ -228,42 +364,46 @@ function cancelDash(st: TripState) {
     // we left before arriving: Bluena comes home without it
     st.bl = { phase: 'back', t: 0, target: null };
   }
+  // keep a flying speed so the hand-over is smooth
+  st.speed = Math.max(st.speed, 0);
+  if (st.roll) syncRoll(st);
 }
 
 /** soft collision: great trunks and crowns push you sideways (you never fly through a tree; go round, or rise above the crown) */
 function pushOutOfTrunks(st: TripState) {
   const W = st.world;
-  const test = (d: Decor) => {
+  const test = (d: { x: number; z: number; solid?: number; top?: number; crown?: { y0: number; y1: number; r: number } }) => {
     let r = 0;
     if (d.solid && st.y <= (d.top ?? 0)) r = d.solid;
     if (d.crown && st.y >= d.crown.y0 - 2 && st.y <= d.crown.y1 + 1) r = Math.max(r, d.crown.r + 7); // + the camera behind you
     if (!r) return;
-    const L = toLocal(st.frame, d.dir, W.R, LOC);
-    const rr = r + 8; // trunks keep you (and the camera behind you) well clear
-    const dist = Math.hypot(L.x, L.z);
-    if (dist >= rr) return;
-    const dd = dist || 0.001;
+    const dx = st.x - d.x;
+    const dz = st.z - d.z;
+    const rr = r + (st.roll ? 1.3 : 8); // trunks keep you (and the camera behind you) well clear; a rolling ball only needs its own size
+    const dist2 = dx * dx + dz * dz;
+    if (dist2 >= rr * rr) return;
+    const dist = Math.sqrt(dist2) || 0.001;
     // slide out along the surface
-    moveLocal(st, (-L.x / dd) * (rr - dist), (-L.z / dd) * (rr - dist));
+    st.x = d.x + (dx / dist) * rr;
+    st.z = d.z + (dz / dist) * rr;
     st.speed *= 0.985;
-    // glide round it: bend the heading away from the trunk, so a straight flight at it slides past
-    const into = -L.z / dd; // 1 = flying straight at the trunk
-    if (into > 0.05) turn(st, (L.x > 0 ? 1 : -1) * Math.min(1, into * 1.4) * 0.045);
+    // glide round it: turn the heading toward the tangent (the side we are already leaning to), so a straight flight at a trunk slides past
+    const f = fwd(st.yaw);
+    const into = -(f.x * dx + f.z * dz) / dist; // 1 = flying straight at the trunk
+    if (into > 0.05) {
+      const side = f.x * dz - f.z * dx >= 0 ? -1 : 1; // on the right of it → bear right (yaw falls)
+      st.yaw += side * Math.min(1, into * 1.4) * 0.045;
+    }
   };
-  for (const c of W.active(st.frame)) {
-    if (c.decor.length === 0) continue;
-    const near = toLocal(st.frame, c.center, W.R, LOC);
-    if (Math.hypot(near.x, near.z) > W.cfg.view + 150) continue;
-    for (const d of c.decor) if (d.solid || d.crown) test(d);
+  for (const c of W.active(st.x, st.z)) {
+    if (Math.abs(c.cx * W.cfg.cell + W.cfg.cell / 2 - st.x) > W.cfg.cell * 3.2 || Math.abs(c.cz * W.cfg.cell + W.cfg.cell / 2 - st.z) > W.cfg.cell * 3.2) continue;
+    for (const d of c.decor) test(d);
   }
-  for (const d of W.extraDecor) if (d.solid || d.crown) test(d);
+  for (const d of W.extraDecor) test(d);
 }
 
 const liveTmp: Creature[] = [];
-/**
- * The population rule: keep 6–12 characters alive around you, and always a few IN FRONT of you (collecting is the game): when too
- * few (you collected them) new ones appear AHEAD, among and above the trees.
- */
+/** the population rule: keep 6–12 characters alive around you; when too few (you collected them) new ones appear AHEAD, among and above the trees */
 function topUpCreatures(st: TripState, m: TripSkinMotion) {
   const W = st.world;
   const slot = Math.floor(st.t * 2);
@@ -271,24 +411,23 @@ function topUpCreatures(st: TripState, m: TripSkinMotion) {
   // forget spawned ones far behind
   for (let i = W.extraCreatures.length - 1; i >= 0; i--) {
     const c = W.extraCreatures[i];
-    if (c.id <= -1000 && (W.taken.has(c.id) || toLocal(st.frame, c.dir, W.R, LOC).arc > 300)) W.extraCreatures.splice(i, 1);
+    if (c.id <= -1000 && (W.taken.has(c.id) || (c.x - st.x) ** 2 + (c.z - st.z) ** 2 > 260 * 260)) W.extraCreatures.splice(i, 1);
   }
-  const live = W.creaturesNear(st.frame, 180, liveTmp);
-  let front = 0;
-  for (const c of live) {
-    const L = toLocal(st.frame, c.dir, W.R, LOC);
-    if (L.arc > 30 && L.arc < 150 && Math.abs(Math.atan2(L.x, -L.z)) < 0.8) front++;
-  }
-  if (live.length >= 6 && front >= 3) return;
+  const sp = W.cfg.creatures.spawn ?? [95, 150];
+  const live = W.creaturesNear(st.x, st.z, sp[1] + 30, liveTmp).length;
+  if (live >= 6) return;
   const h = hash32(W.cfg.seed, st.spawned, 991);
   const u = (n: number) => ((hash32(h, n, 7) >>> 0) % 10000) / 10000;
-  const az = (u(1) - 0.5) * (front < 3 ? 1.2 : 2.4);
-  const dist = 80 + u(2) * 60;
-  const story = u(3) < 0.15;
+  const f = fwd(st.yaw + (u(1) - 0.5) * 1.6);
+  const dist = (m.roll ? 80 : sp[0]) + u(2) * (m.roll ? 55 : sp[1] - sp[0]);
+  const story = !m.roll && u(3) < 0.15;
   let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
   if (!story && who >= W.selfMini) who++;
-  W.extraCreatures.push({ id: -1000 - st.spawned++, dir: fromLocal(st.frame, Math.sin(az) * dist, -Math.cos(az) * dist, W.R), y: m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14), kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+  const gd = W.cfg.creatures.ground;
+  const sy = gd && !story ? gd[0] + u(5) * (gd[1] - gd[0]) : gd ? W.cfg.creatures.y[0] + u(5) * (W.cfg.creatures.y[1] - W.cfg.creatures.y[0]) : m.roll ? 0 : m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14);
+  W.extraCreatures.push({ id: -1000 - st.spawned++, still: !!gd && !story, x: st.x + f.x * dist, y: sy, z: st.z + f.z * dist, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
 }
+void creatureId;
 
 function end(st: TripState, why: EndReason) {
   if (st.ended) return;
@@ -298,24 +437,45 @@ function end(st: TripState, why: EndReason) {
 /** the exit button */
 export const exitTrip = (st: TripState) => end(st, 'exit');
 
-/** the finale: near the end the way home lights up — a ring of friends and islands appears round My Tree; reaching it ends the trip with a burst */
+/** the finale: shortly before the end a great grove appears ahead — giant tree, islands, a ring of creatures; reaching it ends the trip with a burst */
 function stepFinale(st: TripState, m: TripSkinMotion) {
   const w = st.world;
-  const home = w.home();
   if (!st.finale && st.t >= m.duration - m.finale) {
-    st.finale = { arrived: -1, bdir: home.dir };
-    for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, dir: offsetDir(home.dir, k * 2.1, 70, w.R), y: 70 + k * 18, scale: 5, phase: k, flip: k === 1, landmark: true });
+    const f = fwd(st.yaw);
+    const fx = st.x + f.x * 190;
+    const fz = st.z + f.z * 190;
+    st.finale = { x: fx, z: fz, arrived: -1, bx: fx, bz: fz };
+    if (m.roll) {
+      // a rolling trip's finale: a great gate on the ground with a ring of kororins round it
+      w.extraDecor.push({ card: m.roll.gateCard, tint: 0.5, x: fx, y: 0, z: fz, scale: m.roll.gateScale, phase: 0, flip: false, landmark: true });
+      const n = 14;
+      for (let k = 0; k < n; k++) {
+        const a = (k / n) * Math.PI * 2;
+        const rr = 16 + (k % 3) * 5;
+        const r = seeded(1000 + k);
+        w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: 0, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: 'side', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
+      }
+      return;
+    }
+    if (w.cfg.finale) for (const pr of w.cfg.finale.props) w.extraDecor.push({ card: pr.card, tint: 0.5, x: fx + pr.dx, y: pr.y, z: fz + pr.dz, scale: pr.scale, phase: pr.dx, flip: pr.dx < 0, landmark: true });
+    const gt = (model: number, x: number, z: number, h: number) => ({ card: -1, model, tint: 0.5, x, y: 0, z, scale: h, phase: 0, flip: false, landmark: true, solid: 0.085 * h, top: 0.55 * h, crown: { y0: 0.5 * h, y1: h, r: 0.46 * h } });
+    if (!w.cfg.finale) w.extraDecor.push(gt(0, fx, fz, 260));
+    if (!w.cfg.finale) for (let k = 0; k < 6; k++) w.extraDecor.push(gt(k % 2, fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
+    if (!w.cfg.finale) for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, x: fx + (k - 1) * 60, y: 90 + k * 20, z: fz + (k % 2 ? -70 : 60), scale: 5, phase: k, flip: k === 1, landmark: true });
     const n = 14;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
+      const rr = 52 + (k % 3) * 9;
       const r = seeded(1000 + k);
-      w.extraCreatures.push({ id: -1 - k, dir: offsetDir(home.dir, a, 52 + (k % 3) * 9, w.R), y: 24 + (k % 4) * 9, kind: 'mini', who: 1 + (k % 8), view: k % 3 === 0 ? 'back' : k % 3 === 1 ? 'side' : 'front', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
+      w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: w.cfg.creatures.ground ? w.cfg.creatures.ground[0] + (k % 3) : 24 + (k % 4) * 9, still: !!w.cfg.creatures.ground, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: k % 3 === 0 ? 'back' : k % 3 === 1 ? 'side' : 'front', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
     }
   }
   const fn = st.finale;
-  if (fn && fn.arrived < 0 && toLocal(st.frame, home.dir, w.R, LOC).arc < 80) {
+  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < (m.roll ? m.roll.arrive : 80)) {
     fn.arrived = st.t;
-    fn.bdir = fromLocal(st.frame, 0, -30, w.R);
+    const f = fwd(st.yaw);
+    fn.bx = st.x + f.x * 30;
+    fn.bz = st.z + f.z * 30;
   }
   if (fn && fn.arrived >= 0 && st.t - fn.arrived >= FINALE_BURST && st.bl.phase === 'idle') end(st, 'finale');
 }
@@ -351,10 +511,13 @@ function stepBluena(st: TripState, dt: number): void {
   }
 }
 
-/** distance from you (arc, plus the height difference) and the angle off your heading (rad, 0 = dead ahead) to a planet point at altitude y */
-export function relTo(st: TripState, c: { dir: V3; y: number }) {
-  const L = toLocal(st.frame, c.dir, st.world.R, LOC);
-  return { dist: Math.hypot(L.arc, c.y - st.y), ang: Math.abs(Math.atan2(L.x, -L.z)) };
+/** distance from you (3D) and the angle off your heading (rad, 0 = dead ahead) */
+export function relTo(st: TripState, c: { x: number; y: number; z: number }) {
+  const dx = c.x - st.x;
+  const dz = c.z - st.z;
+  const f = fwd(st.yaw);
+  const ang = Math.abs(Math.atan2(f.x * dz - f.z * dx, f.x * dx + f.z * dz));
+  return { dist: Math.hypot(dx, c.y - st.y, dz), ang };
 }
 
 /** can this creature be tapped now? Anything drawn can — no reach limit. Only: still free, the trip is on, and it is not already the one we are going for */
@@ -377,9 +540,9 @@ export function capture(st: TripState, id: number, m: TripSkinMotion): boolean {
     st.queue = id;
     return true;
   }
-  creatureAt(it, st.t, st.frame, st.world.R, tmpPos);
-  const dist = Math.hypot(tmpPos.x, tmpPos.y - st.y, tmpPos.z);
-  st.dash = { id, t: 0, dur: dashTime(dist) * (m?.dashScale ?? 1), e: 0, bl: false };
+  creatureAt(it, st.t, tmpPos);
+  const dist = Math.hypot(tmpPos.x - st.x, tmpPos.y - st.y, tmpPos.z - st.z);
+  st.dash = { id, t: 0, dur: dashTime(dist) * (m?.dashScale ?? 1), sx: st.x, sy: st.y, sz: st.z, syaw: st.yaw, bl: false, ox: 0, oz: 0 };
   if (b.phase === 'absorb' || b.phase === 'back') st.bl = { phase: 'idle', t: 0, target: null };
   return true;
 }
@@ -388,7 +551,7 @@ export function capture(st: TripState, id: number, m: TripSkinMotion): boolean {
 export function nearestTarget(st: TripState, m: TripSkinMotion): Creature | null {
   let best: Creature | null = null;
   let score = Infinity;
-  for (const it of st.world.creaturesNear(st.frame, m.captureRange)) {
+  for (const it of st.world.creaturesNear(st.x, st.z, m.captureRange)) {
     if (!canCapture(st, it)) continue;
     const r = relTo(st, it);
     if (r.ang > 1.2) continue;
@@ -401,30 +564,21 @@ export function nearestTarget(st: TripState, m: TripSkinMotion): Creature | null
 /** 0..1 how far through the trip's time */
 export const progress = (st: TripState, m: TripSkinMotion) => clamp(st.t / m.duration, 0, 1);
 
-/** the soft compass: the way home — My Tree (the return point) — its distance (arc) and bearing relative to your heading (+ = to the right) */
-export function compass(st: TripState): { dist: number; bearing: number; kind: 'home' } | null {
-  const home = st.world.home();
-  if (!home) return null;
-  const L = toLocal(st.frame, home.dir, st.world.R, LOC);
-  return { dist: L.arc, bearing: Math.atan2(L.x, -L.z), kind: 'home' };
+/** the soft compass: the nearest unvisited landmark (or the finale's grove) — its distance and bearing relative to your heading (+ = to the right) */
+export function compass(st: TripState): { dist: number; bearing: number } | null {
+  const tgt = st.finale && st.finale.arrived < 0 ? st.finale : st.roll ? { x: 0, z: 0 } : st.world.nearestLandmark(st.x, st.z);
+  if (!tgt) return null;
+  const dx = tgt.x - st.x;
+  const dz = tgt.z - st.z;
+  const f = fwd(st.yaw);
+  return { dist: Math.hypot(dx, dz), bearing: -Math.atan2(f.x * dz - f.z * dx, f.x * dx + f.z * dz) };
 }
-/** the nearest friend's tree not visited yet (a second, quieter target), same shape */
-export function friendCompass(st: TripState): { dist: number; bearing: number } | null {
-  const lm = st.world.nearestFriendTree(st.frame);
-  if (!lm) return null;
-  const L = toLocal(st.frame, lm.dir, st.world.R, LOC);
-  return { dist: L.arc, bearing: Math.atan2(L.x, -L.z) };
-}
-/** is the player at home (within `r` of My Tree's trunk)? */
-export const nearHome = (st: TripState, r = 60) => toLocal(st.frame, st.world.home().dir, st.world.R, LOC).arc < r;
-/** mark friends' trees you have reached (call a few times a second) */
+/** mark landmarks you have reached (call a few times a second) */
 export function visitLandmarks(st: TripState): number {
-  for (const lm of st.world.landmarks()) {
-    if (lm.home || st.world.visited.has(lm.id)) continue;
-    if (toLocal(st.frame, lm.dir, st.world.R, LOC).arc < 75) {
-      st.world.visited.add(lm.id);
-      return lm.id;
-    }
+  const lm = st.world.nearestLandmark(st.x, st.z, 3);
+  if (lm && Math.hypot(lm.x - st.x, lm.z - st.z) < 75 && !st.world.visited.has(lm.id)) {
+    st.world.visited.add(lm.id);
+    return lm.id;
   }
   return 0;
 }

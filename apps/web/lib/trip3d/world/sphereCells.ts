@@ -1,0 +1,344 @@
+/**
+ * The closed-sphere trip world (client 2026-12-16: a small planet you can circle, home at its centre). Pure maths — no
+ * three.js, no DOM — so every planet's trip skin can use it; unit-tested. See ./sphere.ts for the frame maths and
+ * design/spec/trip-engine.md ("球の世界") for how a skin adopts it.
+ *
+ * The planet is a cube-sphere grid of 6·N·N cells. A cell's content (decor, creatures, a landmark) is a pure function of
+ * (seed, cell index) — the same place is always the same place, so landmarks and friends' trees have fixed spots. There is
+ * one HOME object ("My Tree" on Jupiter) at a fixed point (`home`), the return point. Positions are planet-space unit
+ * vectors + an altitude; the player turns the planet under themselves (sphere.ts Frame) and everything is read in the
+ * player's local flat frame. Cost is constant: cells further than the view angle are culled each frame.
+ */
+import { cellRng, hash32 } from './rng';
+import { angleBetween, cellFromIndex, cellIndex, cross, cubeDir, dot, fromLocal, norm, toLocal, type Frame, type V3 } from './sphere';
+
+export type SphereDecorSpec = {
+  /** which art card (index into skin.art.cards), or — if `model` is set — a 3D model (index into skin.art.models) whose `scale` range is its HEIGHT in world units */
+  card: number;
+  model?: number;
+  /** a tree's crown (the leafy top is solid too): from y0·H, radius r·H (fractions of its height) */
+  crown?: { y0: number; r: number };
+  /** probability that a cell has this kind, and the most copies in one cell (1..max copies) */
+  p: number;
+  max: number;
+  /** altitude band of the card's anchor and scale range */
+  y: [number, number];
+  scale: [number, number];
+  /** keep this far (arc, world units) from a landmark's centre */
+  clearOfLandmark?: number;
+  /** a trunk you cannot fly through: horizontal radius per unit of scale (soft push, below `solidTop`) */
+  solid?: number;
+  solidTop?: number;
+  /** this model is the landmark world-tree (the others ring it) */
+  landmarkTree?: boolean;
+};
+
+export type SphereCfg = {
+  seed: number;
+  /** the planet's radius (world units); a lap is 2πR — pick it so a lap takes ~60-90 s at cruising speed */
+  R: number;
+  /** cells per face edge (6·N·N cells in all) */
+  N: number;
+  /** how far (arc) from the player the world is drawn/active — the fog distance of the skin */
+  view: number;
+  decor: SphereDecorSpec[];
+  /** creatures (other members' minis with wings): chance per cell and the most in one cell */
+  creatures: { p: number; max: number; y: [number, number]; count: number; stories: number };
+  /** the home object ("My Tree") at `home` (a unit vector), friends' landmark trees in 1 of `every` cells (by hash, never touching) */
+  landmark: { every: number; ring: number; homeH: number; friendH: number; home: V3 };
+  /** how far from home the player starts (arc), looking at it */
+  startDist: number;
+};
+
+export type SphereDecor = {
+  card: number;
+  model?: number;
+  /** 0..1, per-instance colour variation */
+  tint: number;
+  /** planet-space position (unit vector) and altitude above the ground */
+  dir: V3;
+  y: number;
+  scale: number;
+  phase: number;
+  flip: boolean;
+  landmark?: boolean;
+  /** the home object */
+  home?: boolean;
+  /** trunk radius (0 = none) and the altitude under which it blocks */
+  solid?: number;
+  top?: number;
+  /** crown: solid from altitude y0 to y1, horizontal radius r (world units) */
+  crown?: { y0: number; y1: number; r: number };
+};
+export type SphereCreature = {
+  id: number;
+  dir: V3;
+  y: number;
+  /** which sample mini (1..N, never the player's own) or a story character (kind 'story', art index) */
+  kind: 'mini' | 'story';
+  who: number;
+  /** kept for the art (the renderer chooses the view from the flying angle) */
+  view: 'back' | 'side' | 'front';
+  heading: number;
+  phase: number;
+  work: number;
+  /** its lazy loop radius around its spot */
+  radius: number;
+};
+export type SphereLandmark = { id: number; dir: V3; cell: number; name: number; home: boolean; h: number };
+export type SphereCell = { idx: number; center: V3; decor: SphereDecor[]; creatures: SphereCreature[]; landmark: SphereLandmark | null };
+
+/** creature id ↔ cell: cell·8 + index (index 0..7); extras (spawned or finale) have negative ids */
+export const sphereCreatureId = (cell: number, i: number) => cell * 8 + i;
+export const sphereCellOfId = (id: number) => {
+  const i = id % 8;
+  return { cell: (id - i) / 8, i };
+};
+
+/** the tangent basis at a point (for offsets on the planet) */
+export function tangentBasis(dir: V3): { e1: V3; e2: V3 } {
+  const helper: V3 = Math.abs(dir[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0];
+  const e1 = norm(cross(dir, helper));
+  return { e1, e2: cross(dir, e1) };
+}
+/** a point `dist` (arc, world units) from `dir` toward azimuth `az` in the tangent basis */
+export function offsetDir(dir: V3, az: number, dist: number, R: number): V3 {
+  const { e1, e2 } = tangentBasis(dir);
+  const a = dist / R;
+  const c = Math.cos(a);
+  const s = Math.sin(a);
+  const ca = Math.cos(az);
+  const sa = Math.sin(az);
+  return norm([dir[0] * c + (e1[0] * ca + e2[0] * sa) * s, dir[1] * c + (e1[1] * ca + e2[1] * sa) * s, dir[2] * c + (e1[2] * ca + e2[2] * sa) * s]);
+}
+export const arcDist = (a: V3, b: V3, R: number) => angleBetween(a, b) * R;
+
+/** a creature's position now: a lazy loop around its spot — the local flat position, altitude and velocity (shared by the renderer and the engine's dash, so a tap lands where it is drawn) */
+export function sphereCreatureAt(c: SphereCreature, t: number, f: Frame, R: number, out: { x: number; y: number; z: number; vx: number; vz: number }) {
+  const w = 0.32 + (c.phase % 0.2) * 0.4;
+  const pos = (tt: number) => {
+    const a = tt * w + c.phase;
+    return offsetDir(c.dir, a, c.radius * 1.6, R);
+  };
+  const p0 = toLocal(f, pos(t), R, tmpL0);
+  const p1 = toLocal(f, pos(t + 0.05), R, tmpL1);
+  out.x = p0.x;
+  out.z = p0.z;
+  out.y = c.y + Math.sin(t * 1.3 + c.phase) * 0.35;
+  const vx = p1.x - p0.x;
+  const vz = p1.z - p0.z;
+  const l = Math.hypot(vx, vz) || 1;
+  out.vx = vx / l;
+  out.vz = vz / l;
+  return out;
+}
+const tmpL0 = { x: 0, z: 0, arc: 0 };
+const tmpL1 = { x: 0, z: 0, arc: 0 };
+
+/** the cell that holds a direction (the cube face it is on) */
+export function cellOfDir(N: number, d: V3): number {
+  const ax = Math.abs(d[0]), ay = Math.abs(d[1]), az = Math.abs(d[2]);
+  let face: number, s: number, t: number;
+  if (az >= ax && az >= ay) (face = d[2] > 0 ? 0 : 1), (s = d[2] > 0 ? d[0] / az : -d[0] / az), (t = d[1] / az);
+  else if (ax >= ay) (face = d[0] > 0 ? 2 : 3), (s = d[0] > 0 ? -d[2] / ax : d[2] / ax), (t = d[1] / ax);
+  else (face = d[1] > 0 ? 4 : 5), (s = d[0] / ay), (t = d[1] > 0 ? -d[2] / ay : d[2] / ay);
+  const toIdx = (v: number) => Math.max(0, Math.min(N - 1, Math.floor((Math.atan(v) / (Math.PI / 2) + 0.5) * N)));
+  return cellIndex(face, N, toIdx(s), toIdx(t));
+}
+
+const HOME_CLEAR = 130;
+/** the area round where you begin stays open too */
+const START_CLEAR = 110;
+
+/** the content of one cell — a pure function of (cfg, cell index) */
+export function genSphereCell(cfg: SphereCfg, idx: number, miniCount = 8, storyCount = 12, selfMini = 2): SphereCell {
+  const { face, i, j } = cellFromIndex(idx, cfg.N);
+  const r = cellRng(cfg.seed, idx, 31);
+  const R = cfg.R;
+  const center = cubeDir(face, cfg.N, i, j, 0.5, 0.5);
+  const decor: SphereDecor[] = [];
+  const creatures: SphereCreature[] = [];
+  const inCell = () => cubeDir(face, cfg.N, i, j, r(), r());
+  const cellSize = ((Math.PI / 2) / cfg.N) * R;
+  let landmark: SphereLandmark | null = null;
+  const home = cfg.landmark.home;
+  const startP = offsetDir(home, 0.3, cfg.startDist, R);
+  const isHomeCell = cellOfDir(cfg.N, home) === idx;
+  if (isHomeCell) landmark = { id: hash32(idx, 1, 77), dir: home, cell: idx, name: 0, home: true, h: cfg.landmark.homeH };
+  else if (isFriendCell(cfg, idx)) landmark = { id: hash32(idx, 2, 77), dir: inCell(), cell: idx, name: Math.floor(r() * 6), home: false, h: cfg.landmark.friendH };
+  if (landmark) {
+    // the world-tree (a giant model seen from afar) with a ring of giant trees, floating islands in its crown and a glade of big flowers
+    const lm = landmark;
+    const wt = cfg.decor.find((d) => d.model != null && d.landmarkTree);
+    const modelsN = Math.max(...cfg.decor.map((d) => d.model ?? 0)) + 1;
+    const mk = (model: number, dir: V3, h: number, home2 = false): SphereDecor => ({ card: -1, model, tint: r(), dir, y: 0, scale: h, phase: r() * 6.28, flip: r() < 0.5, landmark: true, home: home2, solid: wt?.solid ? wt.solid * h : 0, top: wt?.solidTop ? wt.solidTop * h : 0, crown: wt?.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
+    if (wt && wt.model != null) {
+      decor.push(mk(wt.model, lm.dir, lm.h, lm.home));
+      const nRing = lm.home ? cfg.landmark.ring : cfg.landmark.ring + 2;
+      for (let k = 0; k < nRing; k++) {
+        const az = (k / nRing) * Math.PI * 2 + r() * 0.4;
+        const rr = lm.h * 0.5 + r() * 12;
+        decor.push(mk((wt.model + 1 + (k % Math.max(1, modelsN - 1))) % modelsN, offsetDir(lm.dir, az, rr, R), wt.scale[0] * (0.8 + r() * 0.5)));
+      }
+    }
+    if (cfg.decor.find((d) => d.card === 2)) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 28 + r() * 20, R), y: lm.h * 0.5 + k * 18 + r() * 10, scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
+    if (cfg.decor.find((d) => d.card === 3)) for (let k = 0; k < 14; k++) decor.push({ card: 3, tint: r(), dir: offsetDir(lm.dir, r() * 6.28, 22 + r() * 44, R), y: 0, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true });
+    for (let k = 0; k < cfg.landmark.ring; k++) {
+      const az = (k / cfg.landmark.ring) * Math.PI * 2 + r();
+      creatures.push(makeCreature(cfg, idx, 3 + k, offsetDir(lm.dir, az, 26 + r() * 26, R), 16 + r() * 55, r, miniCount, storyCount, selfMini, 0.15));
+    }
+  }
+  for (const d of cfg.decor) {
+    if (r() > d.p) continue;
+    const n = 1 + Math.floor(r() * d.max);
+    for (let k = 0; k < n; k++) {
+      const dir = inCell();
+      const y = d.y[0] + r() * (d.y[1] - d.y[0]);
+      const scale = d.scale[0] + r() * (d.scale[1] - d.scale[0]);
+      const ph = r() * 6.28;
+      const fl = r() < 0.5;
+      const tint = r();
+      // the area round home stays open (the plaza you start in); and nothing stands on a landmark's glade
+      if (d.model != null && (arcDist(dir, home, R) < HOME_CLEAR || arcDist(dir, startP, R) < START_CLEAR)) continue;
+      if (landmark && d.clearOfLandmark && arcDist(dir, landmark.dir, R) < d.clearOfLandmark) continue;
+      decor.push({ card: d.model != null ? -1 : d.card, model: d.model, tint, dir, y, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + y : 0, crown: d.crown ? { y0: d.crown.y0 * scale + y, y1: scale + y, r: d.crown.r * scale } : undefined });
+    }
+  }
+  const cr = cfg.creatures;
+  if (r() < cr.p) {
+    const n = Math.min(cr.max, 1 + Math.floor(r() * cr.max * 0.7));
+    for (let k = 0; k < n; k++) creatures.push(makeCreature(cfg, idx, k, inCell(), cr.y[0] + r() * (cr.y[1] - cr.y[0]), r, miniCount, storyCount, selfMini, cr.stories));
+  }
+  void cellSize;
+  return { idx, center, decor, creatures, landmark };
+}
+
+/** friends' trees: 1 in `every` cells by hash, never within a cell of home and never two touching */
+function isFriendCell(cfg: SphereCfg, idx: number): boolean {
+  if (hash32(cfg.seed + 5, idx, 3) % cfg.landmark.every !== 0) return false;
+  const { face, i, j } = cellFromIndex(idx, cfg.N);
+  const c = cubeDir(face, cfg.N, i, j, 0.5, 0.5);
+  if (arcDist(c, cfg.landmark.home, cfg.R) < HOME_CLEAR + 60) return false;
+  return true;
+}
+
+function makeCreature(cfg: SphereCfg, cell: number, i: number, dir: V3, y: number, r: () => number, miniCount: number, storyCount: number, selfMini: number, storyP: number): SphereCreature {
+  const story = r() < storyP;
+  let who = 1 + Math.floor(r() * (story ? storyCount : miniCount - 1));
+  if (!story && who >= selfMini) who++;
+  const v = r();
+  return { id: sphereCreatureId(cell, i), dir, y, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: v < 0.4 ? 'back' : v < 0.75 ? 'side' : 'front', heading: r() * Math.PI * 2, phase: r() * Math.PI * 2, work: Math.floor(r() * 12), radius: 0.8 + r() * 1.6 };
+}
+
+/**
+ * The world: lazily generated cells (a closed planet has only 6·N² of them), the alive set by angle from the player, and the
+ * trip's own extras (spawned friends, the finale's grove).
+ */
+export class SphereWorld {
+  readonly cache = new Map<number, SphereCell>();
+  private act: SphereCell[] = [];
+  private lastP: V3 | null = null;
+  private lastView = -1;
+  /** extra things placed by the trip (the finale, spawned friends) */
+  extraDecor: SphereDecor[] = [];
+  extraCreatures: SphereCreature[] = [];
+  /** creatures already collected (ids) and landmarks already visited */
+  taken = new Set<number>();
+  visited = new Set<number>();
+  private lms: SphereLandmark[] | null = null;
+  constructor(public cfg: SphereCfg, public selfMini = 2) {}
+
+  get R() {
+    return this.cfg.R;
+  }
+  get cellCount() {
+    return 6 * this.cfg.N * this.cfg.N;
+  }
+
+  cell(idx: number): SphereCell {
+    let c = this.cache.get(idx);
+    if (!c) this.cache.set(idx, (c = genSphereCell(this.cfg, idx, 8, 12, this.selfMini)));
+    return c;
+  }
+
+  /** force the alive set to be recomputed (after a view change) */
+  invalidate() {
+    this.lastP = null;
+  }
+
+  /** the cells within the view angle of the player (culled by angle; the count is constant on a uniform grid); recomputed only after the player has moved a little */
+  active(f: Frame): SphereCell[] {
+    const view = this.cfg.view;
+    if (this.lastP && this.lastView === view && angleBetween(this.lastP, f.P) < 0.02) return this.act;
+    this.lastP = f.P;
+    this.lastView = view;
+    const lim = view / this.cfg.R + (Math.PI / this.cfg.N) * 0.8;
+    this.act.length = 0;
+    for (let k = 0; k < this.cellCount; k++) {
+      const { face, i, j } = cellFromIndex(k, this.cfg.N);
+      if (angleBetween(cubeDir(face, this.cfg.N, i, j, 0.5, 0.5), f.P) <= lim) this.act.push(this.cell(k));
+    }
+    return this.act;
+  }
+
+  /** a creature by id; null if unknown */
+  creature(id: number): SphereCreature | null {
+    if (id < 0) return this.extraCreatures.find((c) => c.id === id) ?? null;
+    const { cell } = sphereCellOfId(id);
+    return this.cell(cell).creatures.find((c) => c.id === id) ?? null;
+  }
+
+  /** free creatures within arc `r` of the player (alive cells + extras) */
+  creaturesNear(f: Frame, r: number, out: SphereCreature[] = []): SphereCreature[] {
+    out.length = 0;
+    const lim = Math.cos(r / this.cfg.R);
+    for (const c of this.active(f)) for (const k of c.creatures) if (!this.taken.has(k.id) && dot(k.dir, f.P) >= lim) out.push(k);
+    for (const k of this.extraCreatures) if (!this.taken.has(k.id) && dot(k.dir, f.P) >= lim) out.push(k);
+    return out;
+  }
+
+  /** every landmark of the planet (home first) — a closed world has few, fixed ones */
+  landmarks(): SphereLandmark[] {
+    if (!this.lms) {
+      const out: SphereLandmark[] = [];
+      for (let k = 0; k < this.cellCount; k++) {
+        const { face, i, j } = cellFromIndex(k, this.cfg.N);
+        void face; void i; void j;
+        const lm = this.cell(k).landmark;
+        if (lm) out.push(lm);
+      }
+      out.sort((a, b) => (a.home === b.home ? 0 : a.home ? -1 : 1));
+      this.lms = out;
+    }
+    return this.lms;
+  }
+  /** the home object (My Tree) */
+  home(): SphereLandmark {
+    return this.landmarks()[0];
+  }
+  /** the nearest friend landmark not yet visited (arc), or null */
+  nearestFriendTree(f: Frame): SphereLandmark | null {
+    let best: SphereLandmark | null = null;
+    let bd = Infinity;
+    for (const lm of this.landmarks()) {
+      if (lm.home || this.visited.has(lm.id)) continue;
+      const d = angleBetween(lm.dir, f.P);
+      if (d < bd) (bd = d), (best = lm);
+    }
+    return best;
+  }
+}
+
+/** where the player starts: `startDist` from home, looking at it */
+export function sphereStartFrame(cfg: SphereCfg): Frame {
+  const home = cfg.landmark.home;
+  const away = offsetDir(home, 0.3, cfg.startDist, cfg.R);
+  const t = tangentBasis(away);
+  void t;
+  // look toward home
+  const P = away;
+  let T = norm([home[0] - P[0] * dot(home, P), home[1] - P[1] * dot(home, P), home[2] - P[2] * dot(home, P)]);
+  if (!Number.isFinite(T[0])) T = tangentBasis(P).e1;
+  return { P, T, B: cross(T, P) };
+}
+

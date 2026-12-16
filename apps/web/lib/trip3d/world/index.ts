@@ -1,3 +1,4 @@
 export * from './rng';
-export * from './sphere';
 export * from './cells';
+export * from './sphere';
+export * from './sphereCells';
