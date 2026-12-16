@@ -85,3 +85,14 @@ Replaces the food charm, which cluttered the simple creature.
   - Overlap this creates: Bati's current "monster made from your favourite food" design must change to the slime base form. The favourite food survives only on the uchiwa.
 - Option 2: the partner is the member's own kororin, and Bati stays a separate home companion. This means more characters, and Bati and the kororin both read as "the cute companion".
 - Option 3: separate partner species. Not recommended: three companions confuse new members.
+
+## Build status (2026-12-16, lab `/lab/planet-mini`, toggle "バティと旅する")
+- **All 9 Bati forms in 3D**: Moon base (beside the member), Jupiter moth, Uranus balloon (floats above the raised hand), Mercury jelly, Venus cloud, Mars UFO (chest-up), Neptune clam, Saturn ball with ring, Pluto ink-blot bird (the ink wings keep their ink).
+  - Each is one Tripo model from faceless views (about 58 yen), recoloured by the member's palette, with the shared face decal and the uchiwa on a slime arm.
+  - Sheets: `rounds/r25-bati-all-forms.jpg` (before the critic), `rounds/r26-bati-all-forms-after-critic.jpg` (after).
+- **Moon base**: the Tripo texture had seam stripes, so the body is painted in code and smoothed below the tuft (the split tuft stays). Sheet `rounds/r22-*`.
+- **Morph**: thick ink ribbons in the member's palette swirl while the new form grows in (0.7 s). Frame strip `rounds/r23-morph-uranus-to-mars.jpg`; the critic says it reads clearly.
+- **Critic (`b24/out/c24-bati-3d.md`)**: closeness to the concept 5-7, cuteness 5-6, same Bati 5-7.
+  - Fixed after it: Saturn ring added, the cloud made airier, a light rim on the eyes for dark palettes, Saturn's geometry was reused at the wrong size (cache by file only; now by file and size).
+  - Open: the Pluto silhouette differs from the 2D concept; the clam is bulky; the Moon form sits beside the member, not fused (by design).
+- **QA**: head open edges 0 for 6 of 7 members (p1: 6 hidden edges inside the collar). Hands are visible on every seated form.

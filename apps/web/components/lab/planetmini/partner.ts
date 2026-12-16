@@ -19,7 +19,7 @@ export function faceCanvas(e: Expr): HTMLCanvasElement {
   for (const cx of [44, 212]) { x.beginPath(); x.ellipse(cx, 102, 30, 18, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = ink;
   const openEye = (cx: number, big = 1) => {
-    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, 72, 17 * big, 21 * big, 0, 0, Math.PI * 2); x.fill();
+    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, 72, 17 * big, 21 * big, 0, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(255,246,236,0.85)'; x.lineWidth = 3; x.stroke(); x.strokeStyle = ink; // a thin light rim: the eyes read on dark palettes too
     x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + 5 * big, 63, 6 * big, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(cx - 6, 81, 2.5, 0, Math.PI * 2); x.fill();
   };
   const arcEye = (cx: number, up: boolean) => { x.lineWidth = 7; x.beginPath(); if (up) x.arc(cx, 82, 16, 1.15 * Math.PI, 1.85 * Math.PI); else x.arc(cx, 66, 16, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); };
