@@ -3191,6 +3191,11 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "V023-1080",
+   "draftOf": "V023",
+   "model": "bytedance:seedance@2.5"
   }
  ],
  "redo": [],
