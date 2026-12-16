@@ -1,0 +1,51 @@
+{
+ "capYen": 12,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "q8-hat-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/h5/out/photo-hat.webp",
+    "design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (a photo): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose, a small gentle smile, soft cheeks. NO animal ears and NO hood (remove any animal ears of the reference; the hair is smooth where they were). The person in the photo wears a knit beanie: REMOVE IT COMPLETELY and draw their natural short black hair on a bare head (no hat, no beanie, no cap, nothing on the head); if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap). Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays)."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c8-members",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/q8/members-src.jpg",
+    "design/style-ac/planetmini/q8/members-3d.jpg"
+   ],
+   "prompt": "Picture 1: seven painted chibi head designs (left to right: p1, p2, p7, s03p beard, s06 afro, s13 braids, hijab). Picture 2: the same seven people as real-time 3D minis (their 3D head on a shared red robe body, with animal ears added on purpose). For each of the seven: likeness of the 3D head to its painted design 0-10, cuteness/appeal for 15-20 year olds 0-10, and concrete 3D defects you can see (seams at the neck, floating hair, wrong skin tone of the hands, ears placement, proportions, texture blur). End with the 3 most important fixes. Compact markdown."
+  },
+  {
+   "id": "c8-planets",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/q8/planets-2d.jpg",
+    "design/style-ac/planetmini/q8/planets-3d.jpg"
+   ],
+   "prompt": "Picture 1: six painted 2D planet minis (left to right: Jupiter butterfly, Uranus balloons, Mercury jellyfish, Mars UFO, Venus cloud board, Pluto flying book), the approved design. Picture 2: the same six as real-time 3D (one shared robe body, each member's own head, code-built vehicles). For each planet: how close the 3D is to the 2D design 0-10, whether it feels as alive and cute as the 2D 0-10, fusion of figure and vehicle 0-10, and the concrete defects that most reduce the cuteness. End with a ranked list of the 5 most valuable fixes. Be honest and strict. Compact markdown."
+  },
+  {
+   "id": "c8-hat",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@q8-hat-front",
+    "design/style-ac/planetmini/h5/out/photo-hat.webp"
+   ],
+   "prompt": "Picture 1 is a chibi head made from the photo in picture 2. Gate: is the beanie hat removed (true/false)? likeness 0-10, cuteness 0-10, defects. One short line each."
+  }
+ ]
+}

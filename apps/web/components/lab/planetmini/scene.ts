@@ -23,6 +23,10 @@ export const MEMBERS: MemberDef[] = [
   { id: 'p1', label: 'p1', head: `${BASE}/heads/p1.glb` },
   { id: 'p2', label: 'p2', head: `${BASE}/heads/p2.glb` },
   { id: 'p7', label: 'p7', head: `${BASE}/heads/p7.glb` },
+  { id: 's03p', label: 'beard', head: `${BASE}/heads/s03p.glb` },
+  { id: 's06', label: 'afro', head: `${BASE}/heads/s06.glb` },
+  { id: 's13', label: 'braids', head: `${BASE}/heads/s13.glb` },
+  { id: 'hijab', label: 'hijab', head: `${BASE}/heads/hijab.glb` },
   { id: 'none', label: '-', head: '' },
 ];
 
@@ -325,11 +329,21 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // skull width = widest slice in the upper half
     let wmax = 0; for (let s = Math.floor(N * 0.45); s < N; s++) wmax = Math.max(wmax, ext[s][1] - ext[s][0]);
     const sample = map ? texSampler(map) : null;
+    // the member's own skin colour (front-most vertices at mid face height, median): skin tests are relative to it,
+    // never a fixed light tone (a fixed rule failed dark skin in round h6)
+    let ref: [number, number, number] = [200, 150, 120];
+    if (sample) {
+      const uvA = geo.attributes.uv; let zMax = -9; for (let i = 0; i < pos.count; i++) zMax = Math.max(zMax, pos.getZ(i));
+      const cand: [number, number, number][] = [];
+      for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); if (y > 0.3 && y < 0.55 && pos.getZ(i) > zMax - 0.12) cand.push(sample(uvA.getX(i), uvA.getY(i))); }
+      if (cand.length) { const med = (k: number) => cand.map((c) => c[k]).sort((x, y) => x - y)[Math.floor(cand.length / 2)]; ref = [med(0), med(1), med(2)]; }
+    }
+    const isSkinM = ([r, g, b]: number[]) => Math.hypot(r - ref[0], g - ref[1], b - ref[2]) < 48 && r >= g && g >= b - 10;
     // the neck: the narrowest SKIN slice below the cheeks (long hair around the neck does not count; same rule as qa_head.mjs)
     const sk = Array.from({ length: N }, () => [9, -9]);
     if (sample) {
       const uvA = geo.attributes.uv;
-      for (let i = 0; i < pos.count; i++) { if (!isSkin(sample(uvA.getX(i), uvA.getY(i)))) continue; const s = Math.min(N - 1, Math.floor(pos.getY(i) * N)); sk[s][0] = Math.min(sk[s][0], pos.getX(i)); sk[s][1] = Math.max(sk[s][1], pos.getX(i)); }
+      for (let i = 0; i < pos.count; i++) { if (!isSkinM(sample(uvA.getX(i), uvA.getY(i)))) continue; const s = Math.min(N - 1, Math.floor(pos.getY(i) * N)); sk[s][0] = Math.min(sk[s][0], pos.getX(i)); sk[s][1] = Math.max(sk[s][1], pos.getX(i)); }
     }
     let cheekS = 0, cheek = 0;
     for (let s = 0; s < Math.floor(N * 0.7); s++) { const w = sk[s][1] - sk[s][0]; if (w > cheek) { cheek = w; cheekS = s; } }
@@ -338,7 +352,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const neckY = (neckS + 0.5) / N;
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
     const cut = m.cut ?? neckY + 0.03;
-    filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkin(col)), sample);
+    filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkinM(col)), sample);
     // colours: skin = face front middle; hair = top
     let skin = new THREE.Color(0.95, 0.75, 0.6), hair = new THREE.Color(0.25, 0.18, 0.12);
     if (sample) {
@@ -347,7 +361,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       for (let i = 0; i < P.count; i++) {
         const y = P.getY(i), z = P.getZ(i), x = P.getX(i);
         const col = sample(uv.getX(i), uv.getY(i));
-        if (y > neckY + 0.12 && y < neckY + 0.3 && z > 0 && Math.abs(x) < 0.08 && isSkin(col)) sk.push(col);
+        if (y > neckY + 0.12 && y < neckY + 0.3 && z > 0 && Math.abs(x) < 0.08 && isSkinM(col)) sk.push(col);
         if (y > 0.93) hr.push(col);
       }
       const avg = (a: number[][]) => (a.length ? a.reduce((s, c) => [s[0] + c[0], s[1] + c[1], s[2] + c[2]], [0, 0, 0]).map((v) => v / a.length / 255) : null);
@@ -781,7 +795,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'uranus' || flying ? 3.6 : 3.0);
+    const d = S.dist ?? (S.planet === 'uranus' || flying || (S.clip === 'planet' && S.planet === 'mercury') ? 3.6 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus'].includes(S.planet);
     const ty = flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
