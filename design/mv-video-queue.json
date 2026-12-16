@@ -2776,6 +2776,42 @@
     1920,
     1080
    ]
+  },
+  {
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13c-glasses-off.jpg",
+   "duration": 8,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Subjects] Only one person appears: Mikie, a calm 65-year-old woman in a navy school blazer on a sunny school rooftop. [Event script] 0-4s: With the chrome J-hook on her left wrist, Mikie slowly lifts her round black sunglasses away from her head and lowers them down out of the frame; her bare eyes are visible, calm and warm. 4-8s: She holds still and looks straight into the camera with a faint, gentle smile; a light breeze moves her hair. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] One slow, steady push-in toward her face; the background stays the same place throughout. [Continuity] Mikie's left forearm is a large chrome J-hook in a thick cuff attached at the wrist below the blazer sleeve; it is never a human hand. The sunglasses stay a single solid object, never duplicated, never melting; they simply leave the frame at the bottom. Her face stays the same person throughout. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "id": "t3b-glasses-draft",
+   "draft": true
+  },
+  {
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "frameSize": [
+    1280,
+    720
+   ],
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-13c-glasses-off.jpg",
+   "duration": 8,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Subjects] Only one person appears: Mikie, a calm 65-year-old woman in a navy school blazer on a sunny school rooftop. [Event script] 0-4s: With the chrome J-hook on her left wrist, Mikie slowly lifts her round black sunglasses away from her head and lowers them down out of the frame; her bare eyes are visible, calm and warm. 4-8s: She holds still and looks straight into the camera with a faint, gentle smile; a light breeze moves her hair. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] One slow, steady push-in toward her face; the background stays the same place throughout. [Continuity] Mikie's left forearm is a large chrome J-hook in a thick cuff attached at the wrist below the blazer sleeve; it is never a human hand. The sunglasses stay a single solid object, never duplicated, never melting; they simply leave the frame at the bottom. Her face stays the same person throughout. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "id": "t3c-glasses-720",
+   "resolution": "720p"
+  },
+  {
+   "id": "t4-leave-final",
+   "draftOf": "t4-leave-draft",
+   "model": "bytedance:seedance@2.5"
+  },
+  {
+   "id": "t5-souta-final",
+   "draftOf": "t5-souta-draft",
+   "model": "bytedance:seedance@2.5"
   }
  ],
  "redo": [],
