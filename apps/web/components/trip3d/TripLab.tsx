@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { capture, compass, exitTrip, nearestTarget, progress, startTrip, tripSummary, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import * as SE from '@/lib/trip3d/engineSphere';
 import { HOLD_MS, isTap, landscapeSide, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
-import { JUPITER, foliageSkin, type TripSkin } from '@/lib/trip3d/skins';
+import { JUPITER, foliageSkin, homeSkin, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
 import { BRUSH_FACE } from '@/lib/brushui/tokens';
 const BF = { fontFamily: BRUSH_FACE } as const;
@@ -40,7 +40,8 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   // lab-only foliage comparison switch (?foliage=a|b|c|d, letters combine)
   // default for the sphere trips: brush-stroke crowns + the light painterly pass (the lab comparison's winner, see trip-playbook.md); ?foliage=d is the baked-model baseline
   const foliageQ = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('foliage') ?? 'ab') : 'ab';
-  const skin = useMemo(() => (foliageQ ? foliageSkin(skin0, foliageQ) : skin0), [skin0, foliageQ]);
+  const homeOn = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('home') !== '0' : true;
+  const skin = useMemo(() => { const f = foliageQ ? foliageSkin(skin0, foliageQ) : skin0; return homeOn && skin0.planet === 'jupiter' ? homeSkin(f) : f; }, [skin0, foliageQ, homeOn]);
   const U = { ...(skin.canvas === 'sea' ? THEMES.sea : THEMES.forest) };
   const TXT = skin.ui ?? FOREST_UI;
   // the closed-sphere skins (Jupiter: a small planet with My Tree at its centre) run on engineSphere; the flat skins on engine
