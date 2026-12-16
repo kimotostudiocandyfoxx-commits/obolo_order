@@ -4,7 +4,7 @@ pass all of them before it ships:
   (b) seams   — colour jump across every boundary of the member's own layers (face window, head/hair part): the
                 95th percentile ΔE between 3 px inside and 3 px outside the 50 % alpha line, minus the same measure on
                 the shared painting (a real edge in the painting is not a seam)
-  (c) size    — the member's face width (landmarks) ÷ the hood/head width, within ±5 % of the shared turn3 face's
+  (c) size    — the member's face width (landmarks; on the 3/4 view the face height) ÷ the hood/head width, within ±5 % of the shared turn3 face's
   (d) ears    — hood down: each ear's base within 0.15 ear-heights of the member's hair outline, left/right bases level
                 within 6 % of the head height, each ear's axis within 25° of the head's up direction (front/back)
   (e) mouth   — facefit.qa's ΔE outside the tight mouth mask (in face-qa.json)
@@ -94,7 +94,9 @@ def face_ratio(char, pid, vid):
     crop = rgb[y0:y0 + hp['h'], x0:x0 + hp['w']]
     big = cv2.resize(crop, None, fx=2, fy=2, interpolation=cv2.INTER_CUBIC)
     g = facefit.measure(big, trust=True)
-    return g['fw'] / 2 / hp['w']
+    # round 4: a turned face's width shrinks with the turn and is measured less surely; its height (forehead mark to
+    # chin) does not — the 3/4 view's size gate is by height
+    return (g['fh'] if vid == 'q3' else g['fw']) / 2 / hp['w']
 
 
 def check(pid):
@@ -172,3 +174,32 @@ if __name__ == '__main__':
         for k, r in out[pid].items():
             print(pid, k, 'OK ' if r['ok'] else 'NG ', {x: y for x, y in r.items() if x != 'ok'})
     json.dump(out, open(SRC / 'gates.json', 'w'), indent=1)
+
+
+def hands(char='member-43'):
+    """round 4 (「飛ぶポーズで腕が3本」): (f) limbs — on every painted pose, the visible hands (skin blobs away from the
+    face) are at most two"""
+    import preview43
+    rig = json.load(open(ROOT / 'apps/web/public/rig' / char / 'rig.json'))
+    out = {}
+    for vid in rig['views']:
+        c = preview43.compose(char, '-', '-', vid).astype(np.uint8)
+        rgb = np.ascontiguousarray(c[..., :3])
+        hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV)
+        skin = ((hsv[..., 0] >= 4) & (hsv[..., 0] <= 22) & (hsv[..., 1] > 60) & (hsv[..., 1] < 190) & (hsv[..., 2] > 150) & (c[..., 3] > 200)).astype(np.uint8)
+        # the robe's cream lattice is thin lines: a 9 px opening leaves only solid skin (face, hands)
+        skin = cv2.morphologyEx(skin, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        n, l, st, cen = cv2.connectedComponentsWithStats(skin)
+        # hands and faces are compact blobs; the robe's trim is long and thin
+        def compact(i):
+            w_, h_, ar_ = st[i, cv2.CC_STAT_WIDTH], st[i, cv2.CC_STAT_HEIGHT], st[i, cv2.CC_STAT_AREA]
+            return ar_ / max(1, w_ * h_) > 0.3 and max(w_, h_) / max(1, min(w_, h_)) < 3.5
+        big = [i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 1200 and compact(i)]
+        if not big:
+            out[vid] = dict(hands=0, ok=True)
+            continue
+        top = [i for i in big if cen[i][1] < c.shape[0] * 0.3]
+        face = max(top, key=lambda i: st[i, cv2.CC_STAT_AREA]) if top else None
+        hs = [i for i in big if i != face]
+        out[vid] = dict(hands=len(hs), ok=len(hs) <= 2)
+    return out

@@ -94,7 +94,10 @@ def main(pids):
                 neck = next((b['y'] for b in v['bones'] if b['id'] == 'head'), int(head_top + (hb[3] - head_top) * 0.2))
                 ear = ((ea > 0.45) & (a < 90)).astype(np.uint8)
                 ear[int(head_top + (neck - head_top) * 0.55):] = 0  # only the head's upper half: no stray robe bits
-                ear = cv2.morphologyEx(ear, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8))
+                # round 4 (「耳以外がくっついている」): thin arcs (the hood brim's outline beyond the head) are not ears —
+                # a wide opening drops anything thinner than ~a tenth of an ear, the ears themselves stay whole
+                ear = cv2.morphologyEx(ear, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13)))
+                ear = cv2.dilate(ear, np.ones((3, 3), np.uint8)) & ((ea > 0.45) & (a < 90)).astype(np.uint8)
                 n, lab, st, _ = cv2.connectedComponentsWithStats(ear)
                 comps = sorted([i for i in range(1, n) if st[i, cv2.CC_STAT_AREA] > 60], key=lambda i: -st[i, cv2.CC_STAT_AREA])[:2]
                 bones, parts = [], []
