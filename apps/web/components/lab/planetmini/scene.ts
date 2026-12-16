@@ -50,6 +50,10 @@ const BONES: BoneDef[] = [
   { name: 'hem', parent: 'hips', j: [0, 0.2, 0] },
 ];
 const NECK_Y = 0.6;
+/** interocular / eye-to-feet of the approved 2D robe chibi (measured with YuNet, size_check.py); the gate allows +-5% */
+export const R_TARGET = 0.183;
+type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string }>;
+const headMeta: Promise<HeadMeta> = typeof window === 'undefined' ? Promise.resolve({}) : fetch('/lab/planet-mini/heads/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 
 const sm = (e0: number, e1: number, v: number) => {
   const t = Math.min(1, Math.max(0, (v - e0) / (e1 - e0)));
@@ -378,10 +382,20 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       if (b) hair = new THREE.Color().setRGB(b[0], b[1], b[2], THREE.SRGBColorSpace);
     }
     // target: skull width = 0.37 of the figure height (the chibi 2-head look), neck at the socket
-    const k = (0.41 / wmax) * (m.scale ?? 1);
+    // HEAD SIZE GATE: size by the FACE (interocular distance measured on the clean front view, heads/meta.json from
+    // head_meta.py), never by the hair box (an afro/hijab/braids box made faces 37% apart). Solve k so that
+    // interocular / eye-to-feet = R_TARGET (the approved 2D robe chibi, d2 i2-uranus-gpt: 0.183) when standing.
+    const meta = (await headMeta)[m.id];
+    const lift = m.lift ?? 0.005, S0 = NECK_Y + lift;
+    let k = (0.41 / wmax) * (m.scale ?? 1);
+    if (meta && !meta.flag) {
+      const kk = (R_TARGET * S0) / (meta.eyeFrac - R_TARGET * (meta.eyeY - neckY));
+      if (kk > 0.2 && kk < 1.2) k = kk * (meta.fit ?? 1) * (m.scale ?? 1); else info[`head_${m.id}_flag`] = 'size fallback';
+    } else info[`head_${m.id}_flag`] = meta?.flag ?? 'no eye measure';
+    info[`head_${m.id}_k`] = +k.toFixed(3);
     geo.translate(0, -neckY, 0);
     geo.scale(k, k, k);
-    geo.translate(0, m.lift ?? 0.005, 0.0);
+    geo.translate(0, lift, 0.0);
     geo.computeVertexNormals();
     if (map) map.colorSpace = THREE.SRGBColorSpace;
     const mesh = new THREE.Mesh(geo, paintMat(map));
