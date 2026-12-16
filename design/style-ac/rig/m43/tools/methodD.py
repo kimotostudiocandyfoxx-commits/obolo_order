@@ -328,6 +328,19 @@ def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42,
             tinted = np.clip(b * (np.array(skin, np.float32) / np.maximum(ref, 1)), 0, 255)
             t = np.clip(1 - dist / (0.22 * ed), 0, 1)[..., None] * low[..., None] * bskin[..., None]
             out[..., :3] = tinted * t + out[..., :3] * (1 - t)
+    # the old neck's outline the head leaves behind (thin light / dark strokes beside the neck): a thin line is what a
+    # median filter removes and a real edge is what it keeps, so only thin lines are painted over (collar shade / skin)
+    if skin is not None:
+        rws = np.arange(H)[:, None]
+        cols = np.arange(W)[None, :]
+        mouth_y = (M[:, :2] @ np.array(src[2], np.float64) + M[:, 2])[1]
+        area = (rws > mouth_y + 0.6 * ed) & (cv2.dilate((win > 8).astype(np.uint8), np.ones((11, 11), np.uint8)) > 0) & (cloth == 0) & (base[..., 3] > 100)
+        o8 = np.clip(out[..., :3], 0, 255).astype(np.uint8)
+        med = cv2.medianBlur(o8, 9)
+        line = (np.abs(o8.astype(np.int32) - med.astype(np.int32)).max(2) > 22) & area
+        line = cv2.dilate(line.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0
+        line &= area
+        out[..., :3] = np.where(line[..., None], med.astype(np.float32), out[..., :3])
     # the view's own hood cloth on top (its exact rim: one rim, never doubled)
     shell = ((cloth > 0) & (region > 0)).astype(np.float32)
     shell = cv2.GaussianBlur(shell, (0, 0), 0.7)[..., None] * (base[..., 3:] / 255)
@@ -436,7 +449,10 @@ def up(mids, only=None):
                 old[k_] = {**old.get(k_, {}), **v_} if k_ not in ('front', 'q3') else v_
             json.dump(old, open(pj_, 'w'), separators=(',', ':'))
         print('up', mid, 'mouthErr max', round(max(x['mouthErr'] for x in st.values()), 3))
-    json.dump(out_stats, open(SRC / 'gatesD-fit.json', 'w'), indent=0)
+    fresh = json.load(open(SRC / 'gatesD-fit.json')) if (SRC / 'gatesD-fit.json').exists() else {}
+    for mid_ in mids:  # several members may run side by side: write only our own entries onto the file as it is now
+        fresh[mid_] = out_stats[mid_]
+    json.dump(fresh, open(SRC / 'gatesD-fit.json', 'w'), indent=0)
 
 
 def side_up(mid):
