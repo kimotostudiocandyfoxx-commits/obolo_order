@@ -17,6 +17,7 @@ from methodD import rgba, save, R43D  # noqa: E402
 
 ORIG = HERE.parent / 'src' / 'join-orig'
 VIEWS = ('front', 'q3', 'side', 'back')
+NK = {'front': 0.18, 'back': 0.18}   # flat part of the robe's collar top (x half-width); front: no flat cut beside the neck
 ROBE_TOP = 169  # the robe part's first painted row (join43.robes keeps it)
 CFG = dict(defringe=3, shadow=0.15, neck_dark=0.16, grey_sat=70, feather=26)
 
@@ -57,6 +58,23 @@ def defringe(im, width=3):
     out = im.copy()
     out[sel, :3] = im[ny[sel], nx[sel], :3]
     return out
+
+
+def smooth_edge(im, sigma=1.7, lo=0.30, hi=0.62):
+    """stair-stepped outline (the sheet's cut-out is a binary mask upscaled): the alpha near the edge is blurred and put back through a
+    steep ramp, so the outline is a smooth curve with a 1-2 px soft edge; the inside stays solid and the colours are not touched
+    (flyaway strands thinner than ~2 px are rounded off with the stairs)"""
+    a = im[..., 3].astype(np.float32) / 255
+    b = cv2.GaussianBlur(a, (0, 0), sigma)
+    t = np.clip((b - lo) / (hi - lo), 0, 1)
+    t = t * t * (3 - 2 * t)
+    solid = cv2.erode((a > 0.97).astype(np.uint8), np.ones((7, 7), np.uint8)) > 0
+    out = np.where(solid, a, t)
+    # never grow past the old edge by more than a pixel (the colours beyond it are the sheet's haze)
+    out = np.minimum(out, cv2.dilate(a, np.ones((3, 3), np.uint8)))
+    im = im.copy()
+    im[..., 3] = np.clip(out * 255, 0, 255).astype(np.uint8)
+    return im
 
 
 def skin_mask(rgb):
@@ -116,6 +134,7 @@ def heads(mids, cfg=CFG):
             o = orig(p, f'{mid}-head-{ears}-{v}.webp')
             im = rgba(o)
             im = defringe(im, cfg['defringe'])
+            im = smooth_edge(im)
             if v != 'back':
                 im = neck_clean(im, chin_row(mid, v, im.shape[0]), cfg)
             H_ = im.shape[0]
@@ -148,7 +167,7 @@ def robes(cfg=None):
         cx, half = (plate.min() + plate.max()) / 2, (plate.max() - plate.min()) / 2
         X = np.arange(W)[None, :].repeat(H, 0)
         Y = np.arange(H)[:, None].repeat(W, 1)
-        nk = 0.4 * half
+        nk = NK.get(v, 0.4) * half
         dx = np.clip(np.abs(X - cx) - nk, 0, None)
         drop = 24.0 * np.clip(dx / 90.0, 0, 1) ** 1.5
         keep = np.clip((Y - (r0 + drop)) / 3.0 + 1.0, 0, 1)

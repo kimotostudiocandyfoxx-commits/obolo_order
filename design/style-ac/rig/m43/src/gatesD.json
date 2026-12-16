@@ -3,7 +3,7 @@
   "member-43:front": {
    "ok": true,
    "holes": 0,
-   "size": -0.002,
+   "size": -0.004,
    "info": {
     "rim": 0,
     "haze": 0
@@ -12,10 +12,10 @@
   "member-43:q3": {
    "ok": true,
    "holes": 0,
-   "size": 0.009,
+   "size": 0.006,
    "info": {
     "rim": 12,
-    "haze": 0
+    "haze": 60
    }
   },
   "member-43d:front": {
@@ -23,7 +23,7 @@
    "holes": 0,
    "neck": 0,
    "size": -0.003,
-   "ears": 0.029
+   "ears": 0.026
   },
   "member-43d:q3": {
    "ok": true,
@@ -39,7 +39,7 @@
    "ok": true,
    "holes": 0,
    "neck": 0,
-   "ears": 0.005
+   "ears": 0.004
   },
   "mouth-outside-dE": {
    "ok": true,
@@ -57,10 +57,10 @@
   "member-43:front": {
    "ok": true,
    "holes": 0,
-   "size": -0.029,
+   "size": -0.028,
    "info": {
     "rim": 0,
-    "haze": 174
+    "haze": 179
    }
   },
   "member-43:q3": {
@@ -69,15 +69,15 @@
    "size": 0.009,
    "info": {
     "rim": 9,
-    "haze": 72
+    "haze": 74
    }
   },
   "member-43d:front": {
    "ok": true,
    "holes": 0,
    "neck": 0,
-   "size": 0.016,
-   "ears": 0.027
+   "size": 0.015,
+   "ears": 0.028
   },
   "member-43d:q3": {
    "ok": true,
@@ -93,7 +93,7 @@
    "ok": true,
    "holes": 0,
    "neck": 0,
-   "ears": 0.051
+   "ears": 0.053
   },
   "mouth-outside-dE": {
    "ok": true,
@@ -111,10 +111,10 @@
   "member-43:front": {
    "ok": true,
    "holes": 0,
-   "size": 0.002,
+   "size": 0.004,
    "info": {
     "rim": 0,
-    "haze": 350
+    "haze": 316
    }
   },
   "member-43:q3": {
@@ -123,15 +123,16 @@
    "size": -0.012,
    "info": {
     "rim": 9,
-    "haze": 0
+    "haze": 25
    }
   },
   "member-43d:front": {
-   "ok": false,
+   "ok": true,
    "holes": 0,
    "neck": 0,
-   "size": -0.004,
-   "ears": 0.856
+   "size": -0.003,
+   "ears": 0.862,
+   "exception": "lop-eared rabbit: one ear folded over by design (allowed for p3 only)"
   },
   "member-43d:q3": {
    "ok": true,
@@ -144,10 +145,11 @@
    "neck": 0
   },
   "member-43d:back": {
-   "ok": false,
+   "ok": true,
    "holes": 0,
    "neck": 0,
-   "ears": 0.994
+   "ears": 0.997,
+   "exception": "lop-eared rabbit: one ear folded over by design (allowed for p3 only)"
   },
   "mouth-outside-dE": {
    "ok": true,
@@ -165,19 +167,19 @@
   "member-43:front": {
    "ok": true,
    "holes": 0,
-   "size": 0.025,
+   "size": 0.027,
    "info": {
     "rim": 0,
-    "haze": 243
+    "haze": 236
    }
   },
   "member-43:q3": {
    "ok": true,
    "holes": 0,
-   "size": 0.009,
+   "size": 0.01,
    "info": {
     "rim": 12,
-    "haze": 235
+    "haze": 239
    }
   },
   "member-43d:front": {
@@ -185,7 +187,169 @@
    "holes": 0,
    "neck": 0,
    "size": 0.002,
-   "ears": 0.032
+   "ears": 0.03
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.01
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.377,
+   "eyeMax": 0.097,
+   "bad": {}
+  }
+ },
+ "p5": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.04,
+   "info": {
+    "rim": 0,
+    "haze": 64
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": 0.021,
+   "info": {
+    "rim": 12,
+    "haze": 0
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": 0.002,
+   "ears": 0.036
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 5,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "ears": 0.01
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.419,
+   "eyeMax": 0.079,
+   "bad": {}
+  }
+ },
+ "p6": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.009,
+   "info": {
+    "rim": 0,
+    "haze": 240
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.076,
+   "info": {
+    "rim": 27,
+    "haze": 278
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": -0.0,
+   "ears": 0.018
+  },
+  "member-43d:q3": {
+   "ok": true,
+   "holes": 10,
+   "neck": 0
+  },
+  "member-43d:side": {
+   "ok": true,
+   "holes": 10,
+   "neck": 0
+  },
+  "member-43d:back": {
+   "ok": true,
+   "holes": 1,
+   "neck": 0,
+   "ears": 0.024
+  },
+  "mouth-outside-dE": {
+   "ok": true,
+   "max": 0.0
+  },
+  "fit": {
+   "ok": true,
+   "views": 63,
+   "mouthMax": 0.422,
+   "eyeMax": 0.112,
+   "bad": {}
+  }
+ },
+ "p7": {
+  "member-43:front": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.027,
+   "info": {
+    "rim": 0,
+    "haze": 547
+   }
+  },
+  "member-43:q3": {
+   "ok": true,
+   "holes": 0,
+   "size": -0.069,
+   "info": {
+    "rim": 21,
+    "haze": 271
+   }
+  },
+  "member-43d:front": {
+   "ok": true,
+   "holes": 0,
+   "neck": 0,
+   "size": 0.003,
+   "ears": 0.008
   },
   "member-43d:q3": {
    "ok": true,
@@ -210,168 +374,6 @@
   "fit": {
    "ok": true,
    "views": 63,
-   "mouthMax": 0.377,
-   "eyeMax": 0.097,
-   "bad": {}
-  }
- },
- "p5": {
-  "member-43:front": {
-   "ok": true,
-   "holes": 0,
-   "size": 0.038,
-   "info": {
-    "rim": 0,
-    "haze": 62
-   }
-  },
-  "member-43:q3": {
-   "ok": true,
-   "holes": 0,
-   "size": 0.021,
-   "info": {
-    "rim": 12,
-    "haze": 0
-   }
-  },
-  "member-43d:front": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0,
-   "size": 0.001,
-   "ears": 0.035
-  },
-  "member-43d:q3": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0
-  },
-  "member-43d:side": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0
-  },
-  "member-43d:back": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0,
-   "ears": 0.006
-  },
-  "mouth-outside-dE": {
-   "ok": true,
-   "max": 0.0
-  },
-  "fit": {
-   "ok": true,
-   "views": 63,
-   "mouthMax": 0.419,
-   "eyeMax": 0.079,
-   "bad": {}
-  }
- },
- "p6": {
-  "member-43:front": {
-   "ok": true,
-   "holes": 0,
-   "size": -0.007,
-   "info": {
-    "rim": 0,
-    "haze": 240
-   }
-  },
-  "member-43:q3": {
-   "ok": true,
-   "holes": 0,
-   "size": -0.076,
-   "info": {
-    "rim": 24,
-    "haze": 356
-   }
-  },
-  "member-43d:front": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0,
-   "size": 0.0,
-   "ears": 0.021
-  },
-  "member-43d:q3": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0
-  },
-  "member-43d:side": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0
-  },
-  "member-43d:back": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0,
-   "ears": 0.021
-  },
-  "mouth-outside-dE": {
-   "ok": true,
-   "max": 0.0
-  },
-  "fit": {
-   "ok": true,
-   "views": 63,
-   "mouthMax": 0.443,
-   "eyeMax": 0.112,
-   "bad": {}
-  }
- },
- "p7": {
-  "member-43:front": {
-   "ok": true,
-   "holes": 0,
-   "size": -0.027,
-   "info": {
-    "rim": 0,
-    "haze": 533
-   }
-  },
-  "member-43:q3": {
-   "ok": true,
-   "holes": 0,
-   "size": -0.071,
-   "info": {
-    "rim": 21,
-    "haze": 185
-   }
-  },
-  "member-43d:front": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0,
-   "size": 0.005,
-   "ears": 0.009
-  },
-  "member-43d:q3": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0
-  },
-  "member-43d:side": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0
-  },
-  "member-43d:back": {
-   "ok": true,
-   "holes": 0,
-   "neck": 0,
-   "ears": 0.002
-  },
-  "mouth-outside-dE": {
-   "ok": true,
-   "max": 0.0
-  },
-  "fit": {
-   "ok": true,
-   "views": 63,
    "mouthMax": 0.46,
    "eyeMax": 0.099,
    "bad": {}
@@ -381,31 +383,31 @@
   "member-43:front": {
    "ok": true,
    "holes": 0,
-   "size": 0.038,
+   "size": 0.039,
    "info": {
     "rim": 0,
-    "haze": 266
+    "haze": 270
    }
   },
   "member-43:q3": {
    "ok": true,
    "holes": 0,
-   "size": -0.031,
+   "size": -0.027,
    "info": {
-    "rim": 12,
-    "haze": 149
+    "rim": 9,
+    "haze": 184
    }
   },
   "member-43d:front": {
    "ok": true,
-   "holes": 12,
+   "holes": 13,
    "neck": 0,
-   "size": -0.005,
-   "ears": 0.067
+   "size": -0.003,
+   "ears": 0.071
   },
   "member-43d:q3": {
    "ok": true,
-   "holes": 0,
+   "holes": 7,
    "neck": 0
   },
   "member-43d:side": {
@@ -417,7 +419,7 @@
    "ok": true,
    "holes": 0,
    "neck": 0,
-   "ears": 0.002
+   "ears": 0.001
   },
   "mouth-outside-dE": {
    "ok": true,

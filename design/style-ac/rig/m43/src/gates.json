@@ -2,25 +2,25 @@
  "p1": {
   "member-43:front": {
    "holes": 0,
-   "rim": 9,
-   "haze": 69,
+   "rim": 0,
+   "haze": 0,
    "seam_info": 1.9,
-   "size": -0.009,
+   "size": -0.004,
    "ok": true
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 76,
+   "rim": 12,
+   "haze": 60,
    "seam_info": 0.0,
-   "size": 0.017,
+   "size": 0.006,
    "ok": true
   },
   "member-43d:front": {
    "holes": 0,
    "neck": 0,
-   "size": -0.005,
-   "ears": 0.029,
+   "size": -0.003,
+   "ears": 0.026,
    "ok": true
   },
   "member-43d:q3": {
@@ -36,7 +36,7 @@
   "member-43d:back": {
    "holes": 0,
    "neck": 0,
-   "ears": 0.005,
+   "ears": 0.004,
    "ok": true
   }
  },
@@ -44,69 +44,69 @@
   "member-43:front": {
    "holes": 0,
    "rim": 0,
-   "haze": 217,
+   "haze": 179,
    "seam_info": 1.4,
-   "size": -0.029,
+   "size": -0.028,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 125,
+   "rim": 9,
+   "haze": 74,
    "seam_info": 0.0,
-   "size": 0.008,
-   "ok": false
+   "size": 0.009,
+   "ok": true
   },
   "member-43d:front": {
-   "holes": 71,
+   "holes": 0,
    "neck": 0,
-   "size": 0.019,
-   "ears": 0.027,
-   "ok": false
+   "size": 0.015,
+   "ears": 0.028,
+   "ok": true
   },
   "member-43d:q3": {
-   "holes": 101,
+   "holes": 0,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:side": {
-   "holes": 15,
+   "holes": 0,
    "neck": 0,
    "ok": true
   },
   "member-43d:back": {
-   "holes": 53,
+   "holes": 0,
    "neck": 0,
-   "ears": 0.051,
-   "ok": false
+   "ears": 0.053,
+   "ok": true
   }
  },
  "p8": {
   "member-43:front": {
    "holes": 0,
    "rim": 0,
-   "haze": 410,
+   "haze": 270,
    "seam_info": 0.2,
    "size": 0.039,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 138,
-   "seam_info": 7.8,
-   "size": -0.03,
+   "rim": 9,
+   "haze": 184,
+   "seam_info": 2.5,
+   "size": -0.027,
    "ok": false
   },
   "member-43d:front": {
-   "holes": 88,
+   "holes": 13,
    "neck": 0,
-   "size": -0.005,
-   "ears": 0.067,
-   "ok": false
+   "size": -0.003,
+   "ears": 0.071,
+   "ok": true
   },
   "member-43d:q3": {
-   "holes": 0,
+   "holes": 7,
    "neck": 0,
    "ok": true
   },
@@ -116,50 +116,50 @@
    "ok": true
   },
   "member-43d:back": {
-   "holes": 40,
+   "holes": 0,
    "neck": 0,
-   "ears": 0.002,
-   "ok": false
+   "ears": 0.001,
+   "ok": true
   }
  },
  "p3": {
   "member-43:front": {
    "holes": 0,
    "rim": 0,
-   "haze": 447,
-   "seam_info": 1.4,
-   "size": 0.06,
+   "haze": 316,
+   "seam_info": 0.5,
+   "size": 0.004,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 99,
+   "rim": 9,
+   "haze": 25,
    "seam_info": 0.0,
-   "size": 0.009,
-   "ok": false
+   "size": -0.012,
+   "ok": true
   },
   "member-43d:front": {
-   "holes": 72,
+   "holes": 0,
    "neck": 0,
-   "size": -0.002,
-   "ears": 0.856,
+   "size": -0.003,
+   "ears": 0.862,
    "ok": false
   },
   "member-43d:q3": {
-   "holes": 32,
+   "holes": 0,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:side": {
-   "holes": 22,
+   "holes": 0,
    "neck": 0,
    "ok": true
   },
   "member-43d:back": {
-   "holes": 46,
+   "holes": 0,
    "neck": 0,
-   "ears": 0.995,
+   "ears": 0.997,
    "ok": false
   }
  },
@@ -167,65 +167,65 @@
   "member-43:front": {
    "holes": 0,
    "rim": 0,
-   "haze": 235,
-   "seam_info": 1.9,
-   "size": 0.03,
+   "haze": 236,
+   "seam_info": 1.8,
+   "size": 0.027,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 176,
+   "rim": 12,
+   "haze": 239,
    "seam_info": 0.0,
-   "size": 0.006,
+   "size": 0.01,
    "ok": false
   },
   "member-43d:front": {
-   "holes": 60,
+   "holes": 0,
    "neck": 0,
-   "size": -0.004,
-   "ears": 0.032,
-   "ok": false
+   "size": 0.002,
+   "ears": 0.03,
+   "ok": true
   },
   "member-43d:q3": {
-   "holes": 56,
+   "holes": 0,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:side": {
-   "holes": 30,
+   "holes": 0,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:back": {
-   "holes": 81,
+   "holes": 0,
    "neck": 0,
-   "ears": 0.008,
-   "ok": false
+   "ears": 0.01,
+   "ok": true
   }
  },
  "p5": {
   "member-43:front": {
    "holes": 0,
-   "rim": 37,
-   "haze": 76,
-   "seam_info": 5.0,
-   "size": 0.044,
+   "rim": 0,
+   "haze": 64,
+   "seam_info": 0.0,
+   "size": 0.04,
    "ok": true
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 147,
+   "rim": 12,
+   "haze": 0,
    "seam_info": 0.0,
-   "size": 0.019,
-   "ok": false
+   "size": 0.021,
+   "ok": true
   },
   "member-43d:front": {
-   "holes": 8,
+   "holes": 0,
    "neck": 0,
-   "size": 0.003,
-   "ears": 0.035,
+   "size": 0.002,
+   "ears": 0.036,
    "ok": true
   },
   "member-43d:q3": {
@@ -234,14 +234,14 @@
    "ok": true
   },
   "member-43d:side": {
-   "holes": 27,
+   "holes": 5,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:back": {
    "holes": 0,
    "neck": 0,
-   "ears": 0.006,
+   "ears": 0.01,
    "ok": true
   }
  },
@@ -249,42 +249,42 @@
   "member-43:front": {
    "holes": 0,
    "rim": 0,
-   "haze": 377,
+   "haze": 240,
    "seam_info": 0.2,
-   "size": 0.074,
+   "size": -0.009,
    "mouth": 0,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 933,
+   "rim": 27,
+   "haze": 278,
    "seam_info": 0.0,
-   "size": 0.094,
+   "size": -0.076,
    "mouth": 0,
    "ok": false
   },
   "member-43d:front": {
-   "holes": 50,
+   "holes": 0,
    "neck": 0,
-   "size": -0.006,
-   "ears": 0.021,
-   "ok": false
+   "size": -0.0,
+   "ears": 0.018,
+   "ok": true
   },
   "member-43d:q3": {
-   "holes": 14,
+   "holes": 10,
    "neck": 0,
    "ok": true
   },
   "member-43d:side": {
-   "holes": 38,
+   "holes": 10,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:back": {
-   "holes": 22,
+   "holes": 1,
    "neck": 0,
-   "ears": 0.031,
+   "ears": 0.024,
    "ok": true
   }
  },
@@ -292,40 +292,40 @@
   "member-43:front": {
    "holes": 0,
    "rim": 0,
-   "haze": 560,
+   "haze": 547,
    "seam_info": 1.8,
-   "size": 0.05,
+   "size": -0.027,
    "ok": false
   },
   "member-43:q3": {
    "holes": 0,
-   "rim": 0,
-   "haze": 93,
-   "seam_info": 11.9,
-   "size": 0.019,
+   "rim": 21,
+   "haze": 271,
+   "seam_info": 28.0,
+   "size": -0.069,
    "ok": false
   },
   "member-43d:front": {
-   "holes": 61,
+   "holes": 0,
    "neck": 0,
-   "size": 0.001,
-   "ears": 0.009,
-   "ok": false
+   "size": 0.003,
+   "ears": 0.008,
+   "ok": true
   },
   "member-43d:q3": {
-   "holes": 109,
+   "holes": 0,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:side": {
-   "holes": 28,
+   "holes": 0,
    "neck": 0,
-   "ok": false
+   "ok": true
   },
   "member-43d:back": {
-   "holes": 6,
+   "holes": 0,
    "neck": 0,
-   "ears": 0.002,
+   "ears": 0.008,
    "ok": true
   }
  },
