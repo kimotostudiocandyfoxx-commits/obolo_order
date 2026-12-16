@@ -1,0 +1,101 @@
+{
+ "note": "依頼主 2026-12-16：土星のコロリンのレース（地面・氷の塔・岩・アーチ）",
+ "dir": "../../../design/style-ac/tripsat/art",
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripsat/ground-a",
+   "refs": [
+    "apps/web/public/planets/saturn/race/sky-a.webp"
+   ],
+   "prompt": "Top-down view of the surface of Saturn's rings seen up close: fields of pale pearly ice pebbles and frost grains in soft stripes of pink, cream, lavender and pale gold, drifting like wide gentle bands of sand, small rounded ice rocks scattered. Fills the whole square edge to edge as a seamless, evenly detailed ground texture with no horizon, nothing standing up, no border. Paint it in the painterly animated feature-film touch of the reference picture (Saturn's own home painting: a pastel iridescent dream of pink, lavender, mint and gold clouds with a huge banded ringed Saturn in a twilight sky): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, pastel pink, lavender, mint and pale gold with cool blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no sparkles or light beams.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripsat/ground-b",
+   "refs": [
+    "apps/web/public/planets/saturn/race/sky-a.webp"
+   ],
+   "prompt": "Top-down view of a rocky ice plain on a ringed planet: smooth lavender-grey and rose rock slabs with fine cracks, patches of mint-blue frost and pale gold dust, small pebbles. Fills the whole square edge to edge as a seamless, evenly detailed ground texture with no horizon, nothing standing up, no border. Paint it in the painterly animated feature-film touch of the reference picture (Saturn's own home painting: a pastel iridescent dream of pink, lavender, mint and gold clouds with a huge banded ringed Saturn in a twilight sky): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, pastel pink, lavender, mint and pale gold with cool blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no sparkles or light beams.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripsat/spire",
+   "refs": [
+    "apps/web/public/planets/saturn/race/sky-a.webp"
+   ],
+   "prompt": "One tall slender spire of pale pearly ice crystal and layered rock, seen from the side as a single card: a cluster of three pointed translucent-looking crystal prisms in pink, lavender and mint on a small rocky base. Tall and narrow. Paint it in the painterly animated feature-film touch of the reference picture (Saturn's own home painting: a pastel iridescent dream of pink, lavender, mint and gold clouds with a huge banded ringed Saturn in a twilight sky): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, pastel pink, lavender, mint and pale gold with cool blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no sparkles or light beams. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripsat/boulder",
+   "refs": [
+    "apps/web/public/planets/saturn/race/sky-a.webp"
+   ],
+   "prompt": "One big rounded boulder of smooth rose and lavender stone with pale ice frost on top and a few small ice crystals growing from its base, seen from the side as a single card. Paint it in the painterly animated feature-film touch of the reference picture (Saturn's own home painting: a pastel iridescent dream of pink, lavender, mint and gold clouds with a huge banded ringed Saturn in a twilight sky): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, pastel pink, lavender, mint and pale gold with cool blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no sparkles or light beams. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripsat/arch",
+   "refs": [
+    "apps/web/public/planets/saturn/race/sky-a.webp"
+   ],
+   "prompt": "One natural rock arch of pale lavender-rose stone with mint ice at its feet and a ring of tiny golden pebbles along its top, seen from the front as a single card; wide. Paint it in the painterly animated feature-film touch of the reference picture (Saturn's own home painting: a pastel iridescent dream of pink, lavender, mint and gold clouds with a huge banded ringed Saturn in a twilight sky): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, pastel pink, lavender, mint and pale gold with cool blue shadows. Soft warm light from the upper left, never black shadows, no glow effects, no sparkles or light beams. Transparent background: only the object, fully inside the picture with clear margin, nothing else — no sky, no ground plane, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
