@@ -2068,3 +2068,5 @@
 | 2026-12-16T08:57 | tripsat/my-record | 約8.8円 |
 | 2026-12-16T11:10 | planetmini/design (d1, d2, icons, q8 critics) | 約114円 |
 | 2026-12-16T11:10 | planetmini/build (robe body, 7 member heads, shell sub) | 約543円 |
+| 2026-12-16T12:02 | ground-meadow | 約7.2円 |
+| 2026-12-16T12:02 | ground-plaza | 約7.2円 |
