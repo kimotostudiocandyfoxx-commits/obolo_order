@@ -437,6 +437,10 @@ def compose(vid, member=None, ear=None, hue=None):
         src = RIG / p['src']
         if p['id'] == 'face' and member:
             src = OUT / 'faces' / f'{member}-{vid.replace("@", "_")}.webp'
+            mj = RIG / 'faces' / f'{member}.json'
+            bx = (json.load(open(mj)).get(vid) or {}).get('box') if mj.exists() else None
+            if bx:  # method D: the member's face part has its own box
+                p = {**p, **bx}
         im = rgba(src).astype(np.float32)
         if p['id'] != 'face':
             im = recolour(im.astype(np.uint8), hue).astype(np.float32)

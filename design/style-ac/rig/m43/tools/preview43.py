@@ -31,6 +31,10 @@ def compose(char, pid, ears, vid, mask=None):
         src = p['src']
         if pid != '-' and p['id'] == 'face' and (base / 'faces' / f'{pid}-{vid}.webp').exists():
             src = f'faces/{pid}-{vid}.webp'
+            mj = base / 'faces' / f'{pid}.json'
+            bx = (json.load(open(mj)).get(vid) or {}).get('box') if mj.exists() else None
+            if bx:  # method D: the member's face part has its own box
+                p = {**p, **bx}
         if pid != '-' and p['id'] == 'hood' and (base / 'faces' / f'{pid}-{vid}-hood.webp').exists():
             src = f'faces/{pid}-{vid}-hood.webp'
         im = rgba(base / src).astype(np.float32)
