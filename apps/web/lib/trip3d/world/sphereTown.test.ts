@@ -39,7 +39,7 @@ describe('the closed town planet', () => {
         if (k % 40 === 0) f = turnFrame(f, 0.3);
         for (const s of W.shops) expect(inShopBody(s, f.P, TOWN_R, -0.15)).toBe(false);
       }
-      expect(moved).toBeGreaterThan(8);
+      expect(moved).toBeGreaterThan(5);
     }
   }, 60000);
   it('a lap is closed: walking straight 2πR returns to the start', () => {

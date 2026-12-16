@@ -15,14 +15,26 @@ import { advanceFrame, angleBetween, cubeDir, dot, frameAt, fromLocal, norm, rot
 
 export const TOWN_R = 32;
 export const TOWN_N = 3;
+/** the stepped round terrace My Shop stands on: radius from its centre and the top height of each step (world units) */
+export const TERRACE: [number, number][] = [
+  [10.4, 0.3],
+  [9.2, 0.6],
+  [8.0, 0.9],
+];
+/** the walker's/shop's height above the ground at arc distance `d` from My Shop's centre (smooth over each step) */
+export function terraceHeight(d: number): number {
+  let h = 0;
+  for (const [r, top] of TERRACE) h = Math.max(h, top * Math.min(1, Math.max(0, (r - d) / 0.5 + 0.5)));
+  return h;
+}
 /** the planet's own centre of My Shop (a unit vector) */
 export const HOME_DIR: V3 = [0, 0, 1];
 /** a typical shop is this tall (world units); My Shop is MINE_SCALE times that */
 export const SHOP_H = 6.2;
-export const MINE_SCALE = 2.15;
+export const MINE_SCALE = 1.85;
 /** the shop model's footprint, as fractions of its height (public/models3d/uranus/manifest.json) */
-export const SHOP_W = 0.855;
-export const SHOP_D = 0.824;
+export const SHOP_W = 0.84;
+export const SHOP_D = 0.84;
 export const FOUNTAIN_R = 1.9;
 export const LAMP_R = 0.28;
 
@@ -39,13 +51,15 @@ export interface TownShop {
   /** footprint on the ground (width across the front, depth behind it) */
   w: number;
   depth: number;
+  /** which balloon-house of the family (0 = My Shop's hero, 1..3 the ordinary ones) */
+  variant: number;
   /** colour drift 0..1 and which maker (an index the lab maps onto its list) */
   tint: number;
   maker: number;
   /** where you stand to go in (planet-space) */
   door: V3;
 }
-export type PropKind = 'lamp' | 'planter' | 'bunting';
+export type PropKind = 'lamp' | 'planter' | 'bunting' | 'urn';
 export interface TownProp {
   kind: PropKind;
   d: V3;
@@ -104,7 +118,9 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
     if (!force && !free(d, r)) return false;
     const w = h * SHOP_W;
     const depth = h * SHOP_D;
-    shops.push({ id, kind, d, fwd, h, w, depth, tint: rnd(), maker: Math.floor(rnd() * 1000), door: advanceDir(d, fwd, depth * 0.5 + 1.15, R) });
+    const tint = rnd();
+    const maker = Math.floor(rnd() * 1000);
+    shops.push({ id, kind, d, fwd, h, w, depth, variant: kind === 'mine' ? 0 : 1 + (maker % 3), tint, maker, door: advanceDir(d, fwd, depth * 0.5 + 0.6 + h * 0.06, R) });
     return true;
   };
 
@@ -116,20 +132,21 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
   // the shop stands at the home point, its front turned toward the player's start (local +z of the home frame)
   const mineFwd = headingToward(HOME_DIR, at(homeFrame, 0, 20));
   addShop(0, 'mine', HOME_DIR, mineFwd, SHOP_H * MINE_SCALE, rm, true);
-  // the forecourt: a fountain in front, lamps, the home balloon beside it
+  // the forecourt (the Uranus home painting's foreground): My Shop on a round stepped terrace, a stone urn with lavender on a
+  // pedestal and a lantern at the left foreground, the fountain and a second urn to the right, the balloon moored up the left
   const fc = advanceDir(HOME_DIR, mineFwd, 15.5, R);
   const front = frameAt(fc, advanceDir(fc, mineFwd, 3, R));
+  // near(x, z): x > 0 is the LEFT of a player who faces the shop, z < 0 is toward that player
   const near = (x: number, z: number) => at(front, x, z);
-  // the forecourt fountain stands to the right, so the way to the door is open and My Shop is seen whole
-  fountains.push({ d: near(11.8, -1), big: true });
-  for (const sx of [-1, 1]) {
-    const q = near(sx * 9.4, -3.4);
-    props.push({ kind: 'lamp', d: q, fwd: mineFwd, tint: rm() });
-    const q2 = near(sx * 10.6, 4.2);
-    props.push({ kind: 'lamp', d: q2, fwd: mineFwd, tint: rm() });
-  }
-  // the moored balloon: left of the forecourt (the way out), well clear of My Shop
-  const bd = near(-4.6, -3.6);
+  fountains.push({ d: near(-9.5, 1.5), big: true });
+  props.push({ kind: 'lamp', d: near(9.6, -4.4), fwd: mineFwd, tint: rm() });
+  props.push({ kind: 'lamp', d: near(-3.6, -6.5), fwd: mineFwd, tint: rm() });
+  props.push({ kind: 'lamp', d: near(14.5, 6.5), fwd: mineFwd, tint: rm() });
+  props.push({ kind: 'lamp', d: near(-14.2, -5.5), fwd: mineFwd, tint: rm() });
+  for (const [x, z] of [[12.6, -6.2], [-6.6, -9.4], [-13.5, 5.2]] as [number, number][]) props.push({ kind: 'urn', d: near(x, z), fwd: mineFwd, tint: rm() });
+  for (const [x, z] of [[3.4, -6.5], [-1.4, -7.2], [12.4, 4.4], [-10.6, -2.8]] as [number, number][]) props.push({ kind: 'planter', d: near(x, z), fwd: mineFwd, tint: rm() });
+  // the moored balloon: up the left of the forecourt (the way out), in the sky of the first view
+  const bd = near(14, 4);
   const bfwd = headingToward(bd, fc);
   const balloon = { d: bd, fwd: bfwd, h: 9.5, r: 3.0, stand: advanceDir(bd, bfwd, 4.6, R) };
 
@@ -205,8 +222,9 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
     return true;
   });
   // the player starts in front of My Shop, beyond the fountain, looking at the shop
-  const sd = advanceDir(HOME_DIR, mineFwd, 24, R);
-  const start = frameAt(sd, HOME_DIR);
+  // the player stands where the home painting's avatar stands: low left of the plaza, the shop up the steps to the right
+  const sd = near(7, -3.5);
+  const start = frameAt(sd, near(7, 30));
   // you board from the side you come from: the stand is on the start's side of the balloon
   balloon.stand = advanceDir(balloon.d, headingToward(balloon.d, sd), 4.4, R);
   let town: TownWorld = { R, shops, props: keep, fountains, balloon, start, moods, greens };
@@ -233,7 +251,7 @@ export function shopLocal(s: TownShop, q: V3, R: number): { x: number; o: number
 /** is planet point q inside the shop's body (grown by pad)? */
 export function inShopBody(s: TownShop, q: V3, R: number, pad: number): boolean {
   const l = shopLocal(s, q, R);
-  return Math.abs(l.x) < s.w / 2 - 0.15 + pad && Math.abs(l.o) < s.depth / 2 - 0.1 + pad;
+  return Math.hypot(l.x, l.o) < s.w / 2 - 0.05 + pad;
 }
 
 const PAD = 0.34;
@@ -244,7 +262,7 @@ function circlesOf(w: TownWorld): [V3, number][] {
     c = [];
     for (const f of w.fountains) c.push([f.d, f.big ? 2.7 : FOUNTAIN_R]);
     c.push([w.balloon.d, w.balloon.r * 0.5]);
-    for (const p of w.props) if (p.kind !== 'bunting') c.push([p.d, p.kind === 'lamp' ? LAMP_R : 0.55]);
+    for (const p of w.props) if (p.kind !== 'bunting') c.push([p.d, p.kind === 'lamp' ? LAMP_R : p.kind === 'urn' ? 0.75 : 0.55]);
     circleCache.set(w, c);
   }
   return c;
@@ -263,26 +281,15 @@ export function pushOut(w: TownWorld, q: V3, moveArc: number): V3 {
     for (const s of w.shops) {
       if (dot(s.d, cur) < Math.cos((s.h * 0.95) / R)) continue;
       const l = shopLocal(s, cur, R);
-      const hw = s.w / 2 - 0.15 + PAD;
-      const hd = s.depth / 2 - 0.1 + PAD;
-      if (Math.abs(l.x) >= hw || Math.abs(l.o) >= hd) continue;
-      const opts: [number, number, number][] = [
-        [hw - l.x, 1, 0],
-        [hw + l.x, -1, 0],
-        [hd - l.o, 0, 1],
-        [hd + l.o, 0, -1],
-      ];
-      opts.sort((a, b) => a[0] - b[0]);
-      let [pen, nx, no] = opts[0];
-      if (no !== 0 && pen < moveArc * 3 + 0.08) {
-        // head-on into the front or back: slip to the side you are on
-        const side = l.x >= 0 ? 1 : -1;
-        nx = side * 0.6;
-        no = no * 0.8;
-      }
-      const len = pen + 0.03;
+      const rr = s.w / 2 - 0.05 + PAD;
+      const dd = Math.hypot(l.x, l.o);
+      if (dd >= rr) continue;
+      // a round body: push straight out along the radius (a head-on step slides round it)
+      const k = (rr + 0.03) / (dd || 1e-6);
+      const nx = dd < 1e-6 ? rr : l.x * k;
+      const no = dd < 1e-6 ? 0 : l.o * k;
       setShopFrame(s);
-      cur = fromLocal(SF, l.x + nx * len, -(l.o + no * len), R);
+      cur = fromLocal(SF, nx, -no, R);
       moved = true;
     }
     const circles = circlesOf(w);
@@ -306,7 +313,7 @@ export function blockedAt(w: TownWorld, q: V3, pad: number): boolean {
   for (const s of w.shops) {
     if (dot(s.d, q) < Math.cos((s.h * 0.95) / R)) continue;
     const l = shopLocal(s, q, R);
-    if (Math.abs(l.x) < s.w / 2 - 0.15 + pad && Math.abs(l.o) < s.depth / 2 - 0.1 + pad) return true;
+    if (Math.hypot(l.x, l.o) < s.w / 2 - 0.05 + pad) return true;
   }
   for (const [cd, cr] of circlesOf(w)) {
     if (dot(cd, q) < Math.cos((cr + pad + 1) / R)) continue;

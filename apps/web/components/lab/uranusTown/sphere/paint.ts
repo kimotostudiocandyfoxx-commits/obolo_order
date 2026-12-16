@@ -13,7 +13,7 @@ export const PAINT = { time: { value: 0 } };
 let ramp: THREE.DataTexture | null = null;
 export function ramp3(): THREE.DataTexture {
   if (ramp) return ramp;
-  const d = new Uint8Array([176, 176, 176, 255, 218, 218, 218, 255, 255, 255, 255, 255]);
+  const d = new Uint8Array([172, 160, 188, 255, 226, 218, 208, 255, 255, 250, 232, 255]);
   ramp = new THREE.DataTexture(d, 3, 1, THREE.RGBAFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter;
   ramp.needsUpdate = true;
@@ -64,9 +64,9 @@ float paperGrain(vec2 p) {
 `;
 
 /** a bendable, tinted, painted material for an instanced model (map = its baked colours, or vertex colours when null) */
-export function toonMaterial(map: THREE.Texture | null, opts: { vertexColors?: boolean; sway?: number } = {}): THREE.MeshToonMaterial {
+export function toonMaterial(map: THREE.Texture | null, opts: { vertexColors?: boolean; sway?: number; double?: boolean } = {}): THREE.MeshToonMaterial {
   if (map) map.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.MeshToonMaterial({ map, gradientMap: ramp3(), vertexColors: !!opts.vertexColors });
+  const m = new THREE.MeshToonMaterial({ map, gradientMap: ramp3(), vertexColors: !!opts.vertexColors, side: opts.double ? THREE.DoubleSide : THREE.FrontSide });
   const sway = opts.sway ?? 0;
   m.onBeforeCompile = (s) => {
     s.uniforms.uBendC = BEND.center;
@@ -81,7 +81,7 @@ export function toonMaterial(map: THREE.Texture | null, opts: { vertexColors?: b
         .replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb = tintColour(diffuseColor.rgb, vTint);')
         .replace('#include <dithering_fragment>', '#include <dithering_fragment>\n gl_FragColor.rgb *= 1.0 + paperGrain(gl_FragCoord.xy) * 0.07;');
   };
-  m.customProgramCacheKey = () => `town-toon-${map ? 'm' : 'v'}-${sway}`;
+  m.customProgramCacheKey = () => `town-toon-${map ? 'm' : 'v'}-${sway}-${opts.double ? 'd' : 's'}`;
   return m;
 }
 

@@ -6,9 +6,10 @@ import type { AvatarHandle, AvatarProvider } from '@/lib/trip3d/avatar';
 import { BEND } from '@/lib/trip3d/bend';
 import { bendPoint } from '@/lib/trip3d/lens';
 import { dot, fromLocal, toLocal, type Frame, type V3 } from '@/lib/trip3d/world/sphere';
-import { blockedAt, SHOP_D, SHOP_W, type TownShop, type TownWorld } from '@/lib/trip3d/world/sphereTown';
+import { blockedAt, HOME_DIR, SHOP_D, SHOP_W, TERRACE, terraceHeight, type TownShop, type TownWorld } from '@/lib/trip3d/world/sphereTown';
 import { placeholderTownAvatars } from '../placeholderWalker';
 import { paintGroundMood } from './groundMood';
+import { buildHouses } from './balloonHouse';
 import { addSmoothNormals, inkMaterial, Instancer, PAINT, toonMaterial } from './paint';
 
 /**
@@ -35,7 +36,7 @@ export const CAM_UP = 3.9;
 const HAZE = '#f2dfc2';
 const CULL = 46;
 
-const MODELS = { shop: '/models3d/uranus/shop.glb', lamp: '/models3d/uranus/lamp.glb', balloon: '/models3d/uranus/balloon.glb' } as const;
+const MODELS = { lamp: '/models3d/uranus/lamp.glb', balloon: '/models3d/uranus/balloon.glb' } as const;
 type Part = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
 
 async function loadModel(url: string): Promise<Part> {
@@ -93,6 +94,40 @@ function planterGeo() {
     part(new THREE.SphereGeometry(0.18, 8, 6), '#f4cf5c', -0.2, 0.98, -0.12),
   ]);
 }
+/** the stepped round terrace under My Shop (3 low stone steps and a rim of flower-bed stones) */
+function terraceGeo() {
+  const parts: THREE.BufferGeometry[] = [];
+  const cols = ['#e3cfae', '#ead9bb', '#f0e2c6'];
+  TERRACE.forEach(([r, top], i) => parts.push(part(new THREE.CylinderGeometry(r, r + 0.1, top, 40), cols[i], 0, top / 2, 0)));
+  // a ring of small blossoms at the foot of the lowest step
+  for (let k = 0; k < 28; k++) {
+    const a = (k / 28) * Math.PI * 2;
+    parts.push(part(new THREE.SphereGeometry(0.26, 6, 5), k % 3 === 0 ? '#f08aa0' : k % 3 === 1 ? '#b79de0' : '#8fc477', Math.sin(a) * (TERRACE[0][0] + 0.35), 0.2, Math.cos(a) * (TERRACE[0][0] + 0.35)));
+  }
+  const g = merged(parts);
+  // each stone face a little different (hand-laid, painted)
+  const c = g.getAttribute('color') as THREE.BufferAttribute;
+  for (let i = 0; i < c.count; i += 3) {
+    const f = 1 + (Math.sin(i * 12.9898) * 43758.5453 - Math.floor(Math.sin(i * 12.9898) * 43758.5453) - 0.5) * 0.14;
+    for (let k = 0; k < 3; k++) c.setXYZ(i + k, c.getX(i + k) * f, c.getY(i + k) * f, c.getZ(i + k) * f);
+  }
+  return g;
+}
+/** a stone pedestal with an urn of lavender (the home painting's foreground) */
+function urnGeo() {
+  const parts = [
+    part(new THREE.BoxGeometry(0.9, 1.2, 0.9), '#d9c7a6', 0, 0.6, 0),
+    part(new THREE.BoxGeometry(1.05, 0.14, 1.05), '#e6d6b8', 0, 1.27, 0),
+    part(new THREE.CylinderGeometry(0.46, 0.3, 0.7, 12), '#cfa27c', 0, 1.7, 0),
+    part(new THREE.SphereGeometry(0.42, 8, 6), '#7aa860', 0, 2.2, 0),
+  ];
+  for (let k = 0; k < 9; k++) {
+    const a = (k / 9) * Math.PI * 2;
+    parts.push(part(new THREE.ConeGeometry(0.07, 0.6, 5), k % 2 ? '#9a86d6' : '#b79de0', Math.sin(a) * 0.28, 2.55, Math.cos(a) * 0.28));
+  }
+  parts.push(part(new THREE.ConeGeometry(0.08, 0.7, 5), '#a590dc', 0, 2.75, 0));
+  return merged(parts);
+}
 /** a shop's pennant: a pole of height 1 and a swallow-tail flag (the world scales it) */
 function flagGeo() {
   const tri = new THREE.BufferGeometry();
@@ -108,7 +143,10 @@ export class TownScene {
   private w: TownWorld;
   private R: number;
   private hi: boolean;
-  private shops!: Instancer;
+  /** the balloon-house family: 0 = My Shop's hero, 1..3 the ordinary shops (one instanced mesh each) */
+  private houses!: Instancer[];
+  private terrace!: Instancer;
+  private urns!: Instancer;
   private lamps!: Instancer;
   private balloons!: Instancer;
   private planters!: Instancer;
@@ -118,7 +156,9 @@ export class TownScene {
   private groundMesh!: THREE.Mesh;
   private groundMat!: THREE.ShaderMaterial;
   private sky!: THREE.Mesh;
-  private mist!: THREE.Mesh;
+  private skyMat!: THREE.ShaderMaterial;
+  private horizonFrac = 0.62;
+  private hazeCol = new THREE.Color(HAZE);
   private avatar: AvatarHandle | null = null;
   private avatarProvider: AvatarProvider | null = null;
   private avatarRoot = new THREE.Group();
@@ -172,11 +212,14 @@ export class TownScene {
 
   /** load models and pictures, build the instancers; resolves when the town can be drawn */
   async load(): Promise<void> {
-    const [shop, lamp, balloon] = await Promise.all([loadModel(MODELS.shop), loadModel(MODELS.lamp), loadModel(MODELS.balloon)]);
+    const [lamp, balloon] = await Promise.all([loadModel(MODELS.lamp), loadModel(MODELS.balloon)]);
     const tl = new THREE.TextureLoader();
     const texP = (u: string) => tl.loadAsync(u);
-    const [floor, sky] = await Promise.all([texP('/lab/uranus-walk3d/floor.webp'), texP('/lab/uranus-walk3d/sky.webp')]);
+    const [floor, sky] = await Promise.all([texP('/lab/uranus-walk3d/floor.webp'), texP('/lab/uranus-town/backdrop.webp')]);
     const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    // the home-matching ground pictures (painted from the Uranus home art); the town still draws without them
+    const optTex = (u: string) => texP(u).then((t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.wrapS = t.wrapT = THREE.RepeatWrapping), (t.anisotropy = aniso), t), () => null);
+    const [plazaTex, meadowTex] = await Promise.all([optTex('/lab/uranus-town/ground-plaza.webp'), optTex('/lab/uranus-town/ground-meadow.webp')]);
     const mk = (p: Part, cap: number, ink: number, inkCap: number, sway = 0) => {
       const mat = toonMaterial(p.map, { sway });
       const im = inkMaterial(ink);
@@ -186,11 +229,10 @@ export class TownScene {
       if (ins.ink) this.scene.add(ins.ink);
       return ins;
     };
-    this.shops = mk(shop, 22, 0.0045, 10);
     this.lamps = mk(lamp, 30, 0.007, 8);
     this.balloons = mk(balloon, 10, 0.0035, 4, 0.01);
-    const prop = (geo: THREE.BufferGeometry, cap: number, ink: number, inkCap: number) => {
-      const mat = toonMaterial(null, { vertexColors: true });
+    const prop = (geo: THREE.BufferGeometry, cap: number, ink: number, inkCap: number, double = false) => {
+      const mat = toonMaterial(null, { vertexColors: true, double });
       const im = inkMaterial(ink);
       this.disposables.push(mat, im, geo);
       const ins = new Instancer(geo, mat, cap, im, inkCap);
@@ -200,9 +242,12 @@ export class TownScene {
     };
     this.fountains = prop(fountainGeo(), 6, 0.02, 3);
     this.planters = prop(planterGeo(), 30, 0.03, 6);
-    this.flags = prop(flagGeo(), 24, 0.02, 0);
-    this.disposables.push(shop.geo, lamp.geo, balloon.geo);
-    if (shop.map) shop.map.anisotropy = aniso;
+    this.flags = prop(flagGeo(), 2, 0.02, 0);
+    // the balloon-house family (procedural; vertex colours; the ink hull only on the nearest few)
+    this.houses = buildHouses().map((g, i) => prop(g, i === 0 ? 2 : 22, i === 0 ? 0.004 : 0.005, i === 0 ? 1 : 5, true));
+    this.terrace = prop(terraceGeo(), 2, 0.012, 1);
+    this.urns = prop(urnGeo(), 6, 0.02, 3);
+    this.disposables.push(lamp.geo, balloon.geo);
     this.scene.add(this.ropes);
 
     // the ground: a polar disc wrapped by the bend; paving tiled on the sphere, meadows from the mood map
@@ -211,6 +256,8 @@ export class TownScene {
     floor.anisotropy = aniso;
     const mood = paintGroundMood(this.w, this.hi ? 168 : 112);
     this.disposables.push(floor, mood);
+    if (plazaTex) this.disposables.push(plazaTex);
+    if (meadowTex) this.disposables.push(meadowTex);
     this.groundMat = new THREE.ShaderMaterial({
       uniforms: {
         uP: { value: new THREE.Vector3() },
@@ -220,6 +267,11 @@ export class TownScene {
         uBendC: BEND.center,
         uBendR: BEND.radius,
         uPave: { value: floor },
+        uPlaza: { value: plazaTex ?? floor },
+        uMeadow: { value: meadowTex ?? floor },
+        uHasPlaza: { value: plazaTex ? 1 : 0 },
+        uHasMeadow: { value: meadowTex ? 1 : 0 },
+        uHome: { value: new THREE.Vector3(...HOME_DIR) },
         uMood: { value: mood },
         uFog: { value: new THREE.Color(HAZE) },
         uFogNF: { value: new THREE.Vector2(30, 74) },
@@ -248,7 +300,7 @@ export class TownScene {
           gl_Position = projectionMatrix * mv;
         }`,
       fragmentShader: /* glsl */ `
-        uniform sampler2D uPave; uniform samplerCube uMood; uniform vec3 uFog; uniform vec2 uFogNF; uniform float uR;
+        uniform sampler2D uPave; uniform sampler2D uPlaza; uniform sampler2D uMeadow; uniform float uHasPlaza; uniform float uHasMeadow; uniform vec3 uHome; uniform samplerCube uMood; uniform vec3 uFog; uniform vec2 uFogNF; uniform float uR;
         varying vec3 vDir; varying float vDepth; varying float vFlat;
         float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float sn2(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y); }
@@ -264,8 +316,19 @@ export class TownScene {
           vec3 p3 = q * uR;
           float tone = sn2(p3.xz / 6.0 + p3.y * 0.21) - 0.5;
           c *= 0.92 + tone * 0.12;
+          // the plaza round My Shop is paved with the home painting's own stones, fading into the town paving
+          float hd = acos(clamp(dot(q, normalize(uHome)), -1.0, 1.0)) * uR;
+          if (uHasPlaza > 0.5) {
+            float kp = uR * 0.17;
+            vec3 pp = texture2D(uPlaza, q.yz * kp, bias).rgb * w.x + texture2D(uPlaza, q.xz * kp + 0.31, bias).rgb * w.y + texture2D(uPlaza, q.xy * kp + 0.67, bias).rgb * w.z;
+            c = mix(c, pp * (0.94 + tone * 0.1), 1.0 - smoothstep(20.0, 34.0, hd));
+          }
           vec4 m = textureCube(uMood, q);
           vec3 grass = m.rgb * (0.78 + 0.5 * dot(c, vec3(0.3, 0.59, 0.11)));
+          if (uHasMeadow > 0.5) {
+            float kg = uR * 0.16;
+            grass = (texture2D(uMeadow, q.yz * kg, bias).rgb * w.x + texture2D(uMeadow, q.xz * kg + 0.2, bias).rgb * w.y + texture2D(uMeadow, q.xy * kg + 0.5, bias).rgb * w.z) * (0.95 + m.g * 0.1);
+          }
           c = mix(c, grass, m.a);
           float f = smoothstep(uFogNF.x, uFogNF.y, vDepth);
           vec3 col = mix(c, uFog, f);
@@ -304,40 +367,69 @@ export class TownScene {
     this.groundMesh.renderOrder = -5;
     this.scene.add(this.groundMesh);
 
-    // the sky: a painted panorama far ahead (the camera never turns, the planet does), drifting very slowly
+    // the backdrop: the home screen's own sky, islands, waterfalls and ringed planet (public/lab/uranus-town/backdrop.webp, from the
+    // home art), drawn full-screen behind everything with its horizon on the 3D horizon (the camera never turns, the planet does)
     sky.colorSpace = THREE.SRGBColorSpace;
-    sky.wrapS = THREE.RepeatWrapping;
     this.disposables.push(sky);
-    this.sky = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: sky, fog: false, depthWrite: false }));
+    {
+      const img = sky.image as HTMLImageElement;
+      const c = document.createElement('canvas');
+      c.width = 16;
+      c.height = 16;
+      const g = c.getContext('2d')!;
+      g.drawImage(img, 0, img.height * 0.58, img.width, img.height * 0.06, 0, 0, 16, 16);
+      const d = g.getImageData(0, 0, 16, 16).data;
+      let r = 0, gg = 0, b = 0;
+      for (let i = 0; i < d.length; i += 4) (r += d[i]), (gg += d[i + 1]), (b += d[i + 2]);
+      const n = d.length / 4;
+      // a little lighter than the painted band: the mist is the haze in front of it
+      this.hazeCol = new THREE.Color(Math.min(255, (r / n) * 1.28) / 255, Math.min(255, (gg / n) * 1.26) / 255, Math.min(255, (b / n) * 1.2) / 255);
+    }
+    this.skyMat = new THREE.ShaderMaterial({
+      uniforms: { uTex: { value: sky }, uRes: { value: new THREE.Vector2(390, 780) }, uTa: { value: sky.image.width / sky.image.height }, uHs: { value: 0.62 }, uHp: { value: 0.62 }, uTime: { value: 0 }, uHaze: { value: new THREE.Color() } },
+      depthTest: false,
+      depthWrite: false,
+      vertexShader: 'void main(){ gl_Position = vec4(position.xy, 0.9999, 1.0); }',
+      fragmentShader: /* glsl */ `
+        uniform sampler2D uTex; uniform vec2 uRes; uniform float uTa; uniform float uHs; uniform float uHp; uniform float uTime; uniform vec3 uHaze;
+        void main() {
+          vec2 p = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+          float ph = uRes.x / uRes.y < uTa ? uRes.y : uRes.x / uTa;
+          float pw = ph * uTa;
+          float top = uHs * uRes.y - uHp * ph;
+          vec2 uv = vec2((p.x - (uRes.x - pw) * 0.5) / pw, 1.0 - (p.y - top) / ph);
+          uv.x += sin(uTime * 0.05) * 0.004;
+          vec3 col = texture2D(uTex, clamp(uv, 0.001, 0.999)).rgb;
+          // the ground's far colour fades up into the sky at the horizon (a painted mist)
+          float fy = p.y / uRes.y;
+          col = mix(col, uHaze, smoothstep(uHs - 0.11, uHs + 0.004, fy) * 0.92);
+          gl_FragColor = vec4(col, 1.0);
+          #include <colorspace_fragment>
+        }`,
+    });
+    this.disposables.push(this.skyMat);
+    this.sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.skyMat);
     this.sky.renderOrder = -10;
     this.sky.frustumCulled = false;
     this.scene.add(this.sky);
-    // a soft mist at the horizon: the ground's far colour fades up into the sky (drawn behind everything)
-    const mc = document.createElement('canvas');
-    mc.width = 4;
-    mc.height = 128;
-    const mg = mc.getContext('2d')!;
-    const gr = mg.createLinearGradient(0, 0, 0, 128);
-    gr.addColorStop(0, 'rgba(242,223,194,0)');
-    gr.addColorStop(0.62, 'rgba(242,223,194,0.92)');
-    gr.addColorStop(1, 'rgba(242,223,194,1)');
-    mg.fillStyle = gr;
-    mg.fillRect(0, 0, 4, 128);
-    const mt = new THREE.CanvasTexture(mc);
-    mt.colorSpace = THREE.SRGBColorSpace;
-    this.disposables.push(mt);
-    this.mist = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mt, transparent: true, fog: false, depthWrite: false }));
-    this.mist.renderOrder = -9;
-    this.mist.frustumCulled = false;
-    this.scene.add(this.mist);
-
+    (this.skyMat.uniforms.uHaze.value as THREE.Color).copy(this.hazeCol);
+    this.scene.background = this.hazeCol.clone();
+    (this.scene.fog as THREE.Fog).color.copy(this.hazeCol);
+    (this.groundMat.uniforms.uFog.value as THREE.Color).copy(this.hazeCol);
     // the walker (pluggable: pass the shared 3D mini's AvatarProvider as `avatars`; its move loop 'fly' is the walk cycle in the town)
     this.avatarProvider = this.init.avatars ?? placeholderTownAvatars;
     this.avatar = this.avatarProvider.createPlayer({ who: 2, robe: this.init.robe ?? '#2f9fa0' });
     this.avatarRoot.add(this.avatar.object);
     this.resize(this.init.host.clientWidth || 390, this.init.host.clientHeight || 780);
+    this.syncRes();
   }
 
+  private syncRes() {
+    if (!this.skyMat) return;
+    const v = new THREE.Vector2();
+    this.renderer.getDrawingBufferSize(v);
+    (this.skyMat.uniforms.uRes.value as THREE.Vector2).copy(v);
+  }
   /** the world height, at distance D ahead, where the horizon line is seen (the planet's far rim) */
   private horizonY(D: number): number {
     const cam = this.camera;
@@ -352,6 +444,7 @@ export class TownScene {
     this.W = W;
     this.H = H;
     this.renderer.setSize(W, H, false);
+    this.syncRes();
     this.camera.aspect = W / H;
     const land = W > H;
     this.camera.fov = land ? 40 : 50;
@@ -365,19 +458,17 @@ export class TownScene {
     const up = (land ? CAM_UP + 0.5 : CAM_UP) * (0.55 + 0.45 * k);
     this.camera.position.set(0, up, back);
     this.camera.lookAt(0, land ? 1.5 : 1.7, -5);
-    const D = 150;
-    const sh = 2 * D * Math.tan((this.camera.fov / 2) * (Math.PI / 180)) * 1.5;
-    if (this.sky) {
-      this.sky.scale.set(sh * 1.7, sh, 1);
-      this.sky.position.set(0, this.camera.position.y + sh * 0.1, -D + back);
+    // the 3D horizon on the screen: the topmost point of the bent ground along the view line
+    this.camera.updateMatrixWorld();
+    let top = 1;
+    const tv = new THREE.Vector3();
+    for (let z = 4; z <= 90; z += 3) {
+      const [bx, by, bz] = bendPoint(0, 0, 0, 0, -z, this.R);
+      tv.set(bx, by, bz).project(this.camera);
+      top = Math.min(top, (1 - tv.y) / 2);
     }
-    if (this.mist) {
-      // the horizon sits at the screen's 60% line: a band of mist ends there
-      const hy = this.camera.position.y + (0.5 - 0.6) * 0; 
-      void hy;
-      this.mist.scale.set(sh * 1.7, sh * 0.16, 1);
-      this.mist.position.set(0, this.horizonY(D), -D + back + 1);
-    }
+    this.horizonFrac = top;
+    if (this.skyMat) this.skyMat.uniforms.uHs.value = this.horizonFrac;
   }
 
   /** the local flat position of a planet direction (x right, z −forward), or null if beyond reach */
@@ -399,7 +490,7 @@ export class TownScene {
    * `speed`: walking speed (units/s); `t`: seconds; `dt` the frame's length.
    */
   draw(t: number, dt: number, frame: Frame, rel: number, speed: number) {
-    if (!this.shops) return;
+    if (!this.houses) return;
     const t0 = performance.now();
     this.t = t;
     this.frame = frame;
@@ -439,40 +530,41 @@ export class TownScene {
       list.push({ s, x: l.x, z: l.z, d: l.arc });
     }
     list.sort((a, b) => a.d - b.d);
-    this.shops.begin();
-    this.flags.begin();
+    for (const h of this.houses) h.begin();
+    this.terrace.begin();
     for (const o of list) {
       const s = o.s;
       const ry = this.heading(s.d, s.fwd, o.x, o.z);
-      // the model is normalised to height 1 (w 0.855, d 0.824): scale by the shop's height; a drift of hue/value per copy
-      const hueT = (((s.tint * 7.3) % 1) - 0.5) * 0.16;
+      // the house is normalised to height 1 (front +z): scale by the shop's height; a small drift of hue / value per copy
+      const mine = s.kind === 'mine';
+      const hueT = mine ? 0 : (((s.tint * 7.3) % 1) - 0.5) * 0.1;
       const inkW = Math.max(0, 1 - o.d / 26);
-      const ok = this.shops.add(o.x, 0, o.z, ry, s.h, s.h, s.h, s.kind === 'mine' ? 0 : hueT, s.kind === 'mine' ? 1.1 : 0.9 + (s.tint % 0.37) * 0.5, s.kind === 'mine' ? 1.04 : 0.93 + (s.tint % 0.23) * 0.4, inkW);
+      const lift = mine ? TERRACE[TERRACE.length - 1][1] : 0;
+      const ok = this.houses[s.variant].add(o.x, lift, o.z, ry, s.h, s.h, s.h, hueT, mine ? 1.04 : 0.95 + (s.tint % 0.37) * 0.3, mine ? 1.02 : 0.95 + (s.tint % 0.23) * 0.3, inkW);
       if (ok) {
         this.seen.push({ s, x: o.x, z: o.z, ry, sc: s.h });
-        // a pennant on a tall pole beside the roof: the landmark you can see over the horizon
-        const ph = s.h * (s.kind === 'mine' ? 1.25 : 1.22);
-        const fx = o.x + Math.sin(ry + 1.1) * s.w * 0.36;
-        const fz = o.z + Math.cos(ry + 1.1) * s.w * 0.36;
-        this.flags.add(fx, 0, fz, ry + Math.sin(t * 1.3 + s.id) * 0.25, ph, ph, ph, ((s.id * 0.137) % 1) * 0.16 - 0.06, 1, 1);
+        if (mine && o.d < 26) this.terrace.add(o.x, 0, o.z, 0, 1, 1, 1, 0, 1, 1, inkW);
       }
     }
-    this.shops.end();
-    this.flags.end();
+    for (const h of this.houses) h.end();
+    this.terrace.end();
 
     // lamps, planters
     this.lamps.begin();
     this.planters.begin();
+    this.urns.begin();
     for (const p of this.w.props) {
       if (p.kind === 'bunting') continue;
       const l = this.local(p.d, 36);
       if (!l || (l.z > 8 && l.arc > 10)) continue;
       const near = Math.max(0, 1 - l.arc / 14);
       if (p.kind === 'lamp') this.lamps.add(l.x, 0, l.z, p.tint * 6.28, 3.2, 3.2, 3.2, 0, 1, 1, near);
+      else if (p.kind === 'urn') this.urns.add(l.x, 0, l.z, p.tint * 6.28, 1.0, 1.0, 1.0, (p.tint - 0.5) * 0.12, 1, 1, near);
       else this.planters.add(l.x, 0, l.z, p.tint * 6.28, 1.1, 1.1, 1.1, (p.tint - 0.5) * 0.3, 1, 1, near);
     }
     this.lamps.end();
     this.planters.end();
+    this.urns.end();
 
     // fountains
     this.fountains.begin();
@@ -525,11 +617,14 @@ export class TownScene {
       this.avatar.play(speed > 0.15 ? 'fly' : 'idle', speed / 1.8);
       this.avatar.update({ t, dt, speed, speedMax: 3.1, yawRate: 0, vy: 0 });
     }
+    {
+      // the terrace's steps: the walker climbs them (the ground itself is flat)
+      const hl = this.local(HOME_DIR, 30);
+      this.avatarRoot.position.y = hl ? terraceHeight(hl.arc) : 0;
+    }
     this.avatarRoot.visible = !this.hold;
 
-    // the sky drifts
-    const sm = this.sky.material as THREE.MeshBasicMaterial;
-    if (sm.map) sm.map.offset.x = (t * 0.002) % 1;
+    this.skyMat.uniforms.uTime.value = t;
 
     this.render(t0, dt);
   }
@@ -563,6 +658,7 @@ export class TownScene {
           this.dpr = d;
           this.renderer.setPixelRatio(d);
           this.renderer.setSize(this.W, this.H, false);
+          this.syncRes();
         }
       }
       this.stats.dpr = this.dpr;
@@ -651,7 +747,7 @@ export class TownScene {
   dispose() {
     this.avatar?.dispose();
     for (const d of this.disposables) d.dispose();
-    for (const i of [this.shops, this.lamps, this.balloons, this.planters, this.fountains, this.flags]) i?.dispose();
+    for (const i of [...(this.houses ?? []), this.terrace, this.urns, this.lamps, this.balloons, this.planters, this.fountains, this.flags]) i?.dispose();
     this.ropes.geometry.dispose();
     (this.ropes.material as THREE.Material).dispose();
     this.renderer.dispose();
