@@ -897,8 +897,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (p === 'uranus') await uranusProp();
     if (p === 'mars') marsProp();
     if (p === 'pluto') plutoProp();
-    if (p === 'mercury' && !(await creatureProp('mercury-slime.glb', 0.95, 0.24, 0.03))) mercuryProp();
-    if (p === 'venus' && !(await creatureProp('venus-cloud.glb', 1.35, 0.2, 0.02))) venusProp();
+    if (p === 'mercury' && !(await creatureProp('mercury-slime.glb', 0.95, 0.34, 0.03))) mercuryProp();
+    if (p === 'venus' && !(await creatureProp('venus-cloud.glb', 1.35, 0.3, 0.02))) venusProp();
     if (p === 'neptune') await neptuneProp();
     if (p === 'saturn') await saturnProp();
     (B.body.material as THREE.Material).visible = p !== 'saturn'; B.ink.visible = p !== 'saturn' && S.ink;
