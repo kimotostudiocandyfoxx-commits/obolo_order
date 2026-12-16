@@ -8,11 +8,11 @@
   "sill": 0.95
  },
  "lamp": {
-  "src": "/lab/uranus-walk3d/lamp.webp",
+  "src": "lamp.webp",
   "aspect": 0.2958
  },
  "planter": {
-  "src": "/lab/uranus-walk3d/planter.webp",
+  "src": "planter.webp",
   "aspect": 1.9987
  },
  "bunting": {

@@ -5,6 +5,7 @@
  * the others are listed with their agreed forms so the engine stays general. See design/spec/trip-engine.md.
  */
 import type { TripSkinMotion } from './engine';
+import type { WorldCfg } from './world';
 
 /** strong distortion stays off for fast flight */
 export const LENS_FLIGHT_MAX = 0.5;
@@ -29,41 +30,75 @@ export type TripSkin = {
   /** colours: the haze far away and the page behind the canvas */
   fog: string;
   sky: string;
+  /** the colour of the deep canopy far below, and the warm sky the finale fades to */
+  ground: string;
+  finaleSky: string;
   /** art (public paths) */
   art: {
+    /** the far painting, wrapped around you as a 360° panorama */
     backdrop?: string;
+    /** two painted tree-line bands, wrapped as rings below you (parallax when you turn) */
     bands?: string[];
-    cards?: { src: string; aspect: number; h: number; side: 'both' | 'high'; gap: number; spread: [number, number] }[];
-    clouds?: string[];
-    carriers?: string[];
+    /** giant 3D models (instanced GLB, unit height; a decor spec's `model` indexes this list) */
+    models?: string[];
+    /** decor cards (billboards): `anchor` bottom = stands on its base point, center = floats */
+    cards?: { src: string; aspect: number; h: number; anchor: 'bottom' | 'center'; opacity?: number }[];
+    /** the other members' minis seen from behind / the side / the front: path prefixes; the file is <prefix><N>.webp */
+    minis?: { back: string; side: string; front: string };
     wings?: { atlas: string; left: [number, number, number, number]; right: [number, number, number, number] };
     frame?: string;
   };
+  /** the chunk world's layout (see ./world) */
+  world: WorldCfg;
 };
 
-/** Jupiter: butterfly wings grow from your back; you fly through the forest sky to the butterflies carrying works */
+/** Jupiter: butterfly wings grow from your back; you fly (seen from behind) through the endless forest sky among other members' winged minis */
 export const JUPITER: TripSkin = {
   planet: 'jupiter',
   title: '森の蝶の旅',
-  goal: '気になる蝶を見つけたら、タップしてブルーナにしまおう',
+  goal: '気になる子を見つけたら、タップしてブルーナにしまおう',
   form: 'butterfly',
-  motion: { speed: 6.2, accel: 2.6, steer: 4.2, xRange: 4.6, yRange: [1.4, 6.4], length: 520, itemGap: 15, captureRange: 15 },
-  lens: DEFAULT_LENS,
-  fog: '#d3c88c',
+  motion: { speed: 12, accel: 2.4, steer: 7, turn: 0.95, yRange: [3, 90], duration: 150, finale: 30, captureRange: 150 },
+  lens: { fisheye: 0.15, curve: 0.55 },
+  fog: '#b7c59a',
   sky: '#f3dba8',
+  ground: '#3d5226',
+  finaleSky: '#f0b977',
   art: {
     backdrop: '/planets/jupiter/show/a-far.webp',
     bands: ['/planets/jupiter/show/a-mid.webp', '/planets/jupiter/show/a-front.webp'],
     cards: [
-      { src: '/lab/trip-jupiter/tree.webp', aspect: 1024 / 1536, h: 16, side: 'both', gap: 16, spread: [7, 13] },
-      { src: '/lab/trip-jupiter/vine.webp', aspect: 1024 / 1536, h: 7, side: 'high', gap: 23, spread: [3.5, 8] },
-      { src: '/lab/trip-jupiter/island.webp', aspect: 1.488, h: 6, side: 'high', gap: 41, spread: [9, 18] },
-      { src: '/lab/trip-jupiter/flowers.webp', aspect: 1, h: 2.2, side: 'both', gap: 11, spread: [4, 9] },
+      { src: '/lab/trip-jupiter/tree.webp', aspect: 1024 / 1536, h: 16, anchor: 'bottom' },
+      { src: '/lab/trip-jupiter/vine.webp', aspect: 1024 / 1536, h: 7, anchor: 'center' },
+      { src: '/lab/trip-jupiter/island.webp', aspect: 1.488, h: 6, anchor: 'center' },
+      { src: '/lab/trip-jupiter/flowers.webp', aspect: 1, h: 2.4, anchor: 'bottom' },
+      { src: '/ac/sky/jupiter/c0.webp', aspect: 133 / 85, h: 4.5, anchor: 'center', opacity: 0.6 },
+      { src: '/ac/sky/jupiter/c1.webp', aspect: 1.6, h: 4.5, anchor: 'center', opacity: 0.6 },
+      { src: '/ac/sky/jupiter/c2.webp', aspect: 1.6, h: 4.5, anchor: 'center', opacity: 0.6 },
     ],
-    clouds: ['/ac/sky/jupiter/c0.webp', '/ac/sky/jupiter/c1.webp', '/ac/sky/jupiter/c2.webp'],
-    carriers: ['/planets/jupiter/show/bfly-gold.webp', '/planets/jupiter/show/bfly-pink.webp', '/planets/jupiter/show/bfly-sky.webp'],
+    models: ['/models3d/jupiter/tree-A.glb', '/models3d/jupiter/tree-B.glb', '/models3d/jupiter/tree-C.glb'],
+    minis: { back: '/lab/trip-jupiter/back-p', side: '/lab/trip-jupiter/side-p', front: '/ac/sample/jupiter/p' },
     wings: { atlas: '/rig/minis2/jupiter/atlas.webp', left: [0, 0, 197, 359], right: [201, 0, 197, 356] },
     frame: '/planets/jupiter/show/frame.webp',
+  },
+  world: {
+    seed: 7,
+    cell: 40,
+    radius: 4,
+    decor: [
+      // giant trees (3D models, instanced; scale = height in units): trunks like towers, crowns you can rise above
+      { card: 0, model: 0, p: 0.05, max: 1, y: [0, 0], scale: [50, 85], landmarkTree: true, clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 0, model: 1, p: 0.17, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 0, model: 2, p: 0.17, max: 1, y: [0, 0], scale: [40, 72], clearOfLandmark: 150, solid: 0.085, solidTop: 0.55, crown: { y0: 0.5, r: 0.46 } },
+      { card: 1, p: 0.45, max: 1, y: [30, 62], scale: [2, 3.4], clearOfLandmark: 40 },
+      { card: 2, p: 0.35, max: 1, y: [38, 88], scale: [2.6, 4.2], clearOfLandmark: 40 },
+      { card: 3, p: 0.9, max: 3, y: [0, 0], scale: [2.2, 4.4] },
+      { card: 4, p: 0.4, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 5, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
+      { card: 6, p: 0.3, max: 1, y: [100, 135], scale: [6, 10] },
+    ],
+    creatures: { p: 0.14, max: 2, y: [8, 75], count: 8, stories: 0.15 },
+    landmark: { every: 70, forced: [[0, -6]], ring: 4 },
   },
 };
 

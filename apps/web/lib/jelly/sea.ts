@@ -4,15 +4,15 @@
  */
 export const SEA = {
   /** the surface, below the bell's centre by this share of the bell's height (about 60 % of the bell stays out) */
-  level: 0.16,
+  level: -0.14,
   /** how strong the jelly looks under the water (alpha at the surface), and the sideways ripple there (px per 120 px of width) */
-  under: 0.72,
+  under: 0.97,
   refract: 1.1,
   /** the sea's blue over the part under the surface: at the surface and deep */
-  tint0: 'rgba(40,78,150,0.34)',
-  tint1: 'rgba(16,30,92,0.62)',
+  tint0: 'rgba(40,92,176,0.12)',
+  tint1: 'rgba(14,34,104,0.46)',
   /** the thin sheet of water over the bell's foot */
-  sheet0: 'rgba(150,190,240,0.5)',
+  sheet0: 'rgba(170,205,245,0.28)',
   sheet1: 'rgba(40,80,150,0)',
 };
 

@@ -1,5 +1,5 @@
 {
- "capYen": 200,
+ "capYen": 120,
  "images": [
   {
    "id": "ta-shop",
@@ -32,6 +32,30 @@
     "design/style-ac/model3d/src/style-ref.jpg"
    ],
    "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: a collectible chibi figurine of the girl from the first reference (2-head chibi proportions, long dark hair, butterfly wings, cream robe with gold trim, holding a scroll and a golden staff), standing on a small round display base like a vinyl toy. Keep her face and outfit exactly like the reference; back view shows her hair and the wings from behind."
+  },
+  {
+   "id": "ta-jtree",
+   "refs": [
+    "design/style-ac/model3d/src/card-jtree.jpg",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: the Jupiter forest tree from the first reference (twisted trunk wrapped in ivy, round leafy canopy with small hanging lanterns), as a free-standing tree on a small mossy root base. Invent plausible matching side and back views."
+  },
+  {
+   "id": "ta-island",
+   "refs": [
+    "design/style-ac/model3d/src/card-island.jpg",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: the small floating rock island from the first reference (a chunk of earth with grass, two small trees and a waterfall, roots and rocks hanging underneath), as a free-standing floating island seen level from the side. Invent plausible matching side and back views (same rock, same trees, the waterfall on one side)."
+  },
+  {
+   "id": "ta-lamp",
+   "refs": [
+    "design/style-ac/model3d/src/card-lamp.jpg",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: the tall ornate street lamp post from the first reference (golden pole wrapped in roses and ivy, a round glass lantern on top, a stone base), as a free-standing lamp post. It is almost round, so the four views are nearly the same; keep the roses in the same places."
   }
  ],
  "models": [
@@ -174,6 +198,61 @@
     "pbr": false,
     "textureAlignment": "original_image",
     "faceLimit": 20000
+   }
+  },
+  {
+   "id": "vine-A-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/model3d/src/card-vine.jpg",
+   "settings": {
+    "resolution": 1024,
+    "textureSize": 2048,
+    "textureFormat": "WEBP",
+    "decimationTarget": 20000
+   }
+  },
+  {
+   "id": "flowers-A-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/model3d/src/card-flowers.jpg",
+   "settings": {
+    "resolution": 1024,
+    "textureSize": 2048,
+    "textureFormat": "WEBP",
+    "decimationTarget": 20000
+   }
+  },
+  {
+   "id": "lamp-A-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/model3d/src/card-lamp.jpg",
+   "settings": {
+    "resolution": 1024,
+    "textureSize": 2048,
+    "textureFormat": "WEBP",
+    "decimationTarget": 20000
+   }
+  },
+  {
+   "id": "jtree-A-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/model3d/src/card-jtree.jpg",
+   "settings": {
+    "resolution": 1024,
+    "textureSize": 2048,
+    "textureFormat": "WEBP",
+    "decimationTarget": 20000
+   }
+  },
+  {
+   "id": "island-A-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/model3d/src/card-island.jpg",
+   "settings": {
+    "resolution": 1024,
+    "textureSize": 2048,
+    "textureFormat": "WEBP",
+    "decimationTarget": 20000
    }
   }
  ],

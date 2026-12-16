@@ -1,0 +1,98 @@
+{
+ "planet": "jupiter",
+ "models": [
+  {
+   "name": "tree-B",
+   "kind": "tree",
+   "file": "tree-B.glb",
+   "tris": 5988,
+   "bytes": 183484,
+   "tex": 1024,
+   "size": [
+    0.985,
+    1,
+    0.961
+   ],
+   "bounds": {
+    "min": [
+     -0.492,
+     0,
+     -0.481
+    ],
+    "max": [
+     0.492,
+     1,
+     0.481
+    ]
+   },
+   "instancing": {
+    "max": 60,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "tree-A",
+   "kind": "tree",
+   "file": "tree-A.glb",
+   "tris": 22826,
+   "bytes": 446000,
+   "tex": 1024,
+   "size": [
+    0.997,
+    1,
+    0.978
+   ],
+   "bounds": {
+    "min": [
+     -0.498,
+     0,
+     -0.489
+    ],
+    "max": [
+     0.498,
+     1,
+     0.489
+    ]
+   },
+   "instancing": {
+    "max": 60,
+    "colorVariation": 0.3,
+    "sway": 0,
+    "far": "none"
+   }
+  },
+  {
+   "name": "tree-C",
+   "kind": "tree",
+   "file": "tree-C.glb",
+   "tris": 5988,
+   "bytes": 350288,
+   "tex": 1024,
+   "size": [
+    0.985,
+    1,
+    0.961
+   ],
+   "bounds": {
+    "min": [
+     -0.492,
+     0,
+     -0.481
+    ],
+    "max": [
+     0.492,
+     1,
+     0.481
+    ]
+   },
+   "instancing": {
+    "max": 60,
+    "colorVariation": 0.3,
+    "sway": 0.018,
+    "far": "impostor"
+   }
+  }
+ ]
+}

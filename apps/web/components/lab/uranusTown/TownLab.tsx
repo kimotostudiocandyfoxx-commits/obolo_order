@@ -10,7 +10,8 @@ import type { RigDef } from '@/lib/rig/rig';
 import { ROBE_COLOURS } from '@/lib/rig/gl';
 import { TownCanvas } from './TownCanvas';
 import { readLens } from '@/lib/trip3d/lens';
-import { STREETS, along, right, setLens, walkable, type Quality, type TownLayout, type TownScene } from './townScene';
+import { shopByKey } from './townWorld';
+import { HOME, along, identityOf, right, setLens, walkable, type Quality, type TownLayout, type TownScene } from './townScene';
 
 // the shop's 3D showcase loads only when you first take a work from a shelf
 const Showcase = dynamic(() => import('./Showcase'), { ssr: false });
@@ -102,8 +103,11 @@ export function TownLab() {
   const greetRef = useRef(false);
   greetRef.current = greet;
   const [toast, setToast] = useState('');
+  const [far, setFar] = useState(false);
+  const arrowRef = useRef<HTMLSpanElement>(null);
+  const farTxt = useRef<HTMLSpanElement>(null);
   const [hint, setHint] = useState(true);
-  const api = useRef<{ goShop: (i: number) => void; exit: () => void; pause: (on: boolean) => void }>({ goShop: () => {}, exit: () => {}, pause: () => {} });
+  const api = useRef<{ goShop: (i: number) => void; exit: () => void; pause: (on: boolean) => void; home: () => void }>({ goShop: () => {}, exit: () => {}, pause: () => {}, home: () => {} });
   const pending = useRef<null | (() => void)>(null);
 
   useEffect(() => {
@@ -122,19 +126,20 @@ export function TownLab() {
       walker.width = SLOT_W;
       walker.height = SLOT_H;
       const rig = new RigRenderer(walker, def, RIG);
-      await rig.load();
+      // the 2D figure (for the shop's inside) loads in the background once the town is up
+      let rigOk = false;
       // the town's canvas (React Three Fiber) mounts now; it hands back the scene once every picture is loaded
       const sc = await new Promise<TownScene>((res) => {
         ready.current = res;
         setStage({ lay: L, walker });
       });
       if (stop) return;
+      void rig.load().then(() => void (rigOk = true));
       const robe = ROBE_COLOURS[q.get('robe') ?? 'teal'] ?? undefined;
-      const nShops = L.shops.length * STREETS.length;
 
       // the walker
-      let x = 0;
-      let z = 5.2;
+      let x = HOME[0];
+      let z = HOME[1];
       let vx = 0;
       let vz = 0;
       /** the heading (the STREETS angle: 0 = −z), kept when standing */
@@ -207,7 +212,18 @@ export function TownLab() {
         };
         setSweep(Date.now());
       };
-      api.current = { goShop, exit, pause: (on) => (paused = on) };
+      const home = () => {
+        goto = null;
+        pending.current = () => {
+          x = HOME[0];
+          z = HOME[1];
+          vx = vz = 0;
+          yaw = 0;
+        };
+        setSweep(Date.now());
+      };
+      api.current = { goShop, exit, pause: (on) => (paused = on), home };
+      let lastFar = false;
 
       setInfo(sc.info());
       let lastNear: number | null = null;
@@ -272,11 +288,13 @@ export function TownLab() {
         // the 3D figure turns to the way they go (smoothed in the scene); standing, they keep their last heading
         if (sp > 0.12) yaw = Math.atan2(vx, -vz);
         if (inShopRef.current) {
+          if (!rigOk) return;
           // inside: you are the 2D rig figure, front, with your face (talking with the keeper while they greet)
           rig.render([{ view: 'front', clip: greetRef.current ? 'talk' : 'idle', x: SLOT_W / 2, y: SLOT_H * 0.985, height: SLOT_H * 0.95, seed: 3, ink: false, robe: robe ?? undefined }], t, 1);
           return;
         }
-        sc.draw(t, x, z, stepPh % 1, yaw, sp);
+        const gs = goto ? shopByKey(goto.shop) : null;
+        sc.draw(t, x, z, stepPh % 1, yaw, sp, goto ? (gs && Math.hypot(goto.x - x, goto.z - z) < 5 ? -gs.yaw : yaw) : null);
 
         // the finger's ink ring and the faint stroke from the walker toward it
         const ring = ringRef.current;
@@ -295,17 +313,23 @@ export function TownLab() {
             line.style.opacity = '0';
           }
         }
-        // the shop you're beside: its name tag over the door
-        let nearI: number | null = null;
-        let best = 3.2;
-        for (let i = 0; i < nShops; i++) {
-          const d = sc.door(i);
-          const n = Math.hypot(d.x - x, d.z - z);
-          if (n < best) {
-            best = n;
-            nearI = i;
-          }
+        // far from the home plaza: a way back, with an arrow that points the way (in the camera's frame)
+        const hdx = HOME[0] - x;
+        const hdz = HOME[1] - z;
+        const hd = Math.hypot(hdx, hdz);
+        const isFar = hd > 24;
+        if (isFar !== lastFar) {
+          lastFar = isFar;
+          setFar(isFar);
         }
+        if (isFar) {
+          const [fx, fz] = along(sc.camYaw());
+          const [rx, rz] = right(sc.camYaw());
+          if (arrowRef.current) arrowRef.current.style.transform = `rotate(${Math.atan2(hdx * rx + hdz * rz, hdx * fx + hdz * fz)}rad)`;
+          if (farTxt.current) farTxt.current.textContent = `${Math.round(hd)}`;
+        }
+        // the shop you're beside: its name tag over the door
+        const nearI: number | null = sc.nearDoor(3.2);
         if (nearI !== lastNear) {
           lastNear = nearI;
           setNear(nearI);
@@ -407,7 +431,7 @@ export function TownLab() {
     setToast(m);
     window.setTimeout(() => setToast(''), 1600);
   };
-  const shop = inShop != null ? SHOPS[inShop % SHOPS.length] : null;
+  const shop = inShop != null ? SHOPS[identityOf(inShop, SHOPS.length)] : null;
 
   return (
     <BrushUi planet="uranus" className="relative h-svh overflow-hidden select-none" style={{ background: '#f3e6d6' }}>
@@ -433,8 +457,25 @@ export function TownLab() {
             style={{ fontFamily: BRUSH_FACE, color: '#3b2140', background: 'rgba(255,248,236,.9)', borderRadius: 14, padding: '6px 14px 5px', boxShadow: '0 3px 10px rgba(80,40,70,.18)', width: 'max-content', maxWidth: 220 }}
             data-testid="utown-tag"
           >
-            <div style={{ fontSize: 'calc(15px * var(--bu, 1))', lineHeight: 1.2 }}>{SHOPS[near % SHOPS.length].name}</div>
+            <div style={{ fontSize: 'calc(15px * var(--bu, 1))', lineHeight: 1.2 }}>{SHOPS[identityOf(near, SHOPS.length)].name}</div>
             <div style={{ fontSize: 'calc(11px * var(--bu, 1))', opacity: 0.8 }}>タップでお店に入る</div>
+          </button>
+        ) : null}
+        {far && inShop == null ? (
+          <button
+            type="button"
+            onClick={() => api.current.home()}
+            className="absolute left-3 flex items-center gap-2"
+            style={{ bottom: 'max(56px, calc(env(safe-area-inset-bottom) + 44px))', fontFamily: BRUSH_FACE, color: '#3b2140', background: 'rgba(255,248,236,.92)', borderRadius: 999, padding: '7px 14px 6px 10px', boxShadow: '0 3px 10px rgba(80,40,70,.2)', fontSize: 'calc(13px * var(--bu, 1))' }}
+            data-testid="utown-home"
+          >
+            <span ref={arrowRef} style={{ display: 'inline-block', width: 22, height: 22 }}>
+              <svg viewBox="0 0 22 22" width="22" height="22" aria-hidden>
+                <path d="M11 2 C13 6 16 9 19 11 C15 11 13 11 12.4 12 L12.4 20 L9.6 20 L9.6 12 C9 11 7 11 3 11 C6 9 9 6 11 2Z" fill="#5a3360" />
+              </svg>
+            </span>
+            広場へもどる
+            <span ref={farTxt} style={{ opacity: 0.6, fontSize: '0.85em' }} />
           </button>
         ) : null}
         {inShop == null ? (

@@ -36,13 +36,6 @@ export interface ShopInfo {
 export type Quality = 'hi' | 'lo';
 export type Facing = { view: 'back' | 'side' | 'q3' | 'front'; flip: boolean };
 
-/** the plaza's radius, the fountain's (not walkable), a street's half width and length */
-export const PLAZA_R = 7.2;
-export const FOUNTAIN_R = 1.9;
-export const STREET_HW = 2.6;
-export const STREET_L = 30;
-export const SHOP_X = 3.9;
-export const SHOP_H = 5.6;
 /** the camera: this far behind and above the walker, looking a little ahead of them */
 export const CAM_BACK = 6.3;
 export const CAM_UP = 3.05;
@@ -59,23 +52,16 @@ export function setLens(l: number) {
   planet.lens = l;
   planet.R = lensRadius(l);
 }
-/** shops further than this (flat distance from the walker) are not drawn: they are under the horizon */
-export const CULL_D = 27;
-export const MAX_SHOPS_SHOWN = 12;
-
-/** the open streets leave the plaza at these angles (0 = up the screen at the start, −z), clockwise */
-export const STREETS = [0, (2 * Math.PI) / 3, (-2 * Math.PI) / 3];
-/** the closed street mouths (dressed with planters) */
-export const MOUTHS = [Math.PI / 3, Math.PI, -Math.PI / 3];
-export const SHOPS_PER_STREET = 6;
-/** a direction's unit vector along it (from the plaza out) and to its right */
+/** a heading's unit vector (angle 0 = up the screen at the start, −z) and its right */
 export const along = (a: number): [number, number] => [Math.sin(a), -Math.cos(a)];
 export const right = (a: number): [number, number] => [Math.cos(a), Math.sin(a)];
+export { CULL_D, MAX_SHOPS_SHOWN, SHOP_H, FOUNTAIN_R, HOME, CELL, walkable, doorOf, nearDoor, identityOf } from './townWorld';
 
 export interface TownScene {
   resize(W: number, H: number): void;
   /** the walker at (x, z) heading `yaw` (the STREETS angle) at `speed`; t seconds; bob 0..1 of the step */
-  draw(t: number, x: number, z: number, bob: number, yaw: number, speed: number): void;
+  draw(t: number, x: number, z: number, bob: number, yaw: number, speed: number, auto?: number | null): void;
+  // auto: while a tap walks you to a door, the camera yaw to swing to (null: you steer by hand)
   /** the camera's current yaw (the STREETS angle it looks along) */
   camYaw(): number;
   /** stop drawing (inside a shop) */
@@ -86,83 +72,12 @@ export interface TownScene {
   screen(x: number, y: number, z: number): [number, number];
   /** which shop front is under this screen point */
   pickShop(sx: number, sy: number): number | null;
-  /** the spot in front of shop i's door where the walker stands to go in */
-  door(i: number): { x: number; z: number };
+  /** the shop key whose door is within range of the walker */
+  nearDoor(range: number): number | null;
+  /** the spot in front of a shop's door where the walker stands to go in */
+  door(key: number): { x: number; z: number };
   info(): string;
   dispose(): void;
-}
-
-export interface ShopSpot {
-  street: number;
-  side: -1 | 1;
-  x: number;
-  z: number;
-  /** the shop front's yaw (its front faces the street, a little toward the plaza) */
-  yaw: number;
-  /** how far out along its street */
-  out: number;
-}
-
-export const shopSpots = (n: number): ShopSpot[] =>
-  Array.from({ length: n }, (_, i) => {
-    const street = Math.floor(i / SHOPS_PER_STREET) % STREETS.length;
-    const k = i % SHOPS_PER_STREET;
-    const a = STREETS[street];
-    const side: -1 | 1 = k % 2 ? 1 : -1;
-    const out = PLAZA_R + 4.2 + Math.floor(k / 2) * 8.6;
-    const [dx, dz] = along(a);
-    const [rx, rz] = right(a);
-    // the front's normal: toward the street's middle line, turned a little back toward the plaza
-    const nx = -side * rx * 0.82 - dx * 0.57;
-    const nz = -side * rz * 0.82 - dz * 0.57;
-    return { street, side, x: dx * out + rx * side * SHOP_X, z: dz * out + rz * side * SHOP_X, yaw: Math.atan2(nx, nz), out };
-  });
-
-const insideWalk = (x: number, z: number) => {
-  const r = Math.hypot(x, z);
-  if (r < FOUNTAIN_R) return false;
-  if (r < PLAZA_R - 0.5) return true;
-  for (const a of STREETS) {
-    const [dx, dz] = along(a);
-    const [rx, rz] = right(a);
-    const o = x * dx + z * dz;
-    const c = x * rx + z * rz;
-    if (Math.abs(c) < STREET_HW && o > PLAZA_R - 1.6 && o < PLAZA_R + STREET_L) return true;
-  }
-  return false;
-};
-
-/** in front of shop i's door, at the street's edge on that side (always walkable) */
-export const doorOf = (n: number, i: number) => {
-  const sp = shopSpots(n)[i];
-  const [dx, dz] = along(STREETS[sp.street]);
-  const [rx, rz] = right(STREETS[sp.street]);
-  const o = sp.out - 0.9;
-  const c = sp.side * (STREET_HW - 0.25);
-  return { x: dx * o + rx * c, z: dz * o + rz * c };
-};
-
-/** keep a walker step inside the walkable ground (slides along edges; round the fountain you are pushed out to its rim) */
-export function walkable(x0: number, z0: number, x1: number, z1: number): [number, number] {
-  const r = Math.hypot(x1, z1);
-  if (r < FOUNTAIN_R) {
-    const k = (FOUNTAIN_R + 0.01) / Math.max(r, 1e-4);
-    x1 = r < 1e-4 ? FOUNTAIN_R : x1 * k;
-    z1 *= r < 1e-4 ? 0 : k;
-    // walking dead-centre at the fountain: lean to one side so you slide round it instead of standing against it
-    const r0 = Math.hypot(x0, z0) || 1;
-    const tx = -z0 / r0;
-    const tz = x0 / r0;
-    const sgn = tx >= 0 ? 1 : -1;
-    x1 += tx * sgn * 0.05;
-    z1 += tz * sgn * 0.05;
-    // the push must not jump: never move further than the step asked for (plus the slide)
-    if (Math.hypot(x1 - x0, z1 - z0) > 0.25) return [x0, z0];
-  }
-  if (insideWalk(x1, z1)) return [x1, z1];
-  if (insideWalk(x1, z0)) return [x1, z0];
-  if (insideWalk(x0, z1)) return [x0, z1];
-  return [x0, z0];
 }
 
 /**

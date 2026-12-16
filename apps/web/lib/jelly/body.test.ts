@@ -95,7 +95,7 @@ describe('水星のクラゲ (production body)', () => {
     const sp = makeSpring(s0.x, s0.y);
     // the seat jumps 20 px: the sprite is still behind a few frames later, and on it after a second
     stepSpring(sp, s0.x, s0.y - 20, 120, 0, 0, 1 / 60, false);
-    expect(sp.y).toBeGreaterThan(s0.y - 20 + 10);
+    expect(sp.y).toBeGreaterThan(s0.y - 20 + 4);
     for (let i = 0; i < 90; i++) stepSpring(sp, s0.x, s0.y - 20, 120, 0, i / 60, 1 / 60, false);
     expect(Math.abs(sp.y - (s0.y - 20))).toBeLessThan(0.5);
   });

@@ -102,3 +102,4 @@
 - R98 2026-12-14T05:49Z b2586161 — Gold cut-in kept for special moments only, after-Cosmos always newest (one switch, old device choices reset, Mars film cache-busted), Saturn and Mercury polish (Japanese brush labels, new aurora, home stops drawing under full-screen views), shared UI finish, hood back view in all colours, drifting painted clouds on Saturn/Jupiter/Venus/Uranus/Pluto
 - R99 2026-12-14T08:09Z cf065086 — Uranus 3D lab v2 for trying on phones (/lab/uranus3d), Venus/Neptune/Jupiter/Pluto polish, home name-tag placer and profile fixes, painted player controls and Japanese stage words, stock-voice chat read-aloud (testers/after-Cosmos only), member 4.3-head rig and planet-mini labs
 - R100 2026-12-16T05:27Z 8469d7c5 — Jupiter trip and Uranus town labs, planet picker trial, and pnpm lockfile repair, so the labs can be tried on iPhone
+- R101 2026-12-16T06:53Z 7a02f56b — Latest Jupiter trip, Uranus town and Mercury jelly on production
