@@ -60,7 +60,8 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
     };
     const draw = (t: number, quality: number) => {
       if (!art || !body || !spring) return;
-      const step = far || quality >= 1 ? (quality >= 2 ? 16 : 12) : 8;
+      // small (far) jellies need fewer bands; a weak phone gets coarser ones before it drops a frame
+      const step = quality >= 2 ? 16 : far || quality >= 1 || W < 130 ? 12 : 8;
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -91,7 +92,7 @@ export function JellyFigure({ id, rider, far = false, fill = false, testid = 'ho
       void t;
     };
     const tick = (t: number, dt: number, quality: number) => {
-      if (!alive || !art || !body || !spring || !visible) return;
+      if (!alive || !art || !body || !spring || !visible || W < 24 || H < 24) return;
       if (still && t - lastDraw < 0.12) return;
       lastDraw = t;
       const wd = quality >= 2 ? Math.min(wantDpr, 1.25) : wantDpr;
