@@ -65,7 +65,7 @@
   },
   {
    "id": "base-left",
-   "model": "openai:gpt-image@2.5-sunburst",
+   "model": "bytedance:seedream@5.0-flash",
    "maxRefs": 2,
    "refs": [
     "@base-front",
