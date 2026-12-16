@@ -1,5 +1,5 @@
 {
- "capYen": 260,
+ "capYen": 140,
  "images": [
   {
    "id": "ta-uranus-mini",
@@ -28,19 +28,34 @@
  ],
  "models": [
   {
-   "id": "uranus-mini-rapid",
+   "id": "uranus-mini-front-rapid",
    "model": "tencent:hunyuan-3d@3.1-rapid",
-   "image": "design/style-ac/mini3d/out/ta-uranus-mini.png"
+   "image": "design/style-ac/mini3d/src/views/uranus-mini-front.jpg"
   },
   {
-   "id": "jupiter-mini-rapid",
-   "model": "tencent:hunyuan-3d@3.1-rapid",
-   "image": "design/style-ac/mini3d/out/ta-jupiter-mini.png"
+   "id": "uranus-mini-front-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/mini3d/src/views/uranus-mini-front.jpg"
   },
   {
-   "id": "body43-rapid",
+   "id": "jupiter-mini-front-rapid",
    "model": "tencent:hunyuan-3d@3.1-rapid",
-   "image": "design/style-ac/mini3d/out/ta-body43.png"
+   "image": "design/style-ac/mini3d/src/views/jupiter-mini-front.jpg"
+  },
+  {
+   "id": "jupiter-mini-front-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/mini3d/src/views/jupiter-mini-front.jpg"
+  },
+  {
+   "id": "body43-front-rapid",
+   "model": "tencent:hunyuan-3d@3.1-rapid",
+   "image": "design/style-ac/mini3d/src/views/body43-front.jpg"
+  },
+  {
+   "id": "body43-front-trellis",
+   "model": "microsoft:trellis-2@4b",
+   "image": "design/style-ac/mini3d/src/views/body43-front.jpg"
   }
  ]
 }

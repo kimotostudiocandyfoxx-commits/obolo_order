@@ -12,7 +12,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import { cfg, buildBillboards, buildInstanced, buildLit, buildQuads, buildRigLike, buildSeparate, buildSkinned, loadAtlas, makeCrowd, makeUniforms, SKINS, type Atlas, type Crowd, type Skin } from './miniParts';
+import { cfg, buildReal, loadReal, type RealBody, type RealKind, buildBillboards, buildInstanced, buildLit, buildQuads, buildRigLike, buildSeparate, buildSkinned, loadAtlas, makeCrowd, makeUniforms, SKINS, type Atlas, type Crowd, type Skin } from './miniParts';
 
 interface Stats {
   frames: number;
@@ -46,7 +46,7 @@ interface Panel {
   dispose: () => void;
 }
 
-function Rig({ q, atlas, n, onTris }: { q: URLSearchParams; atlas: Atlas; n: number; onTris: (t: number) => void }) {
+function Rig({ q, atlas, n, onTris, reals }: { q: URLSearchParams; atlas: Atlas; n: number; onTris: (t: number) => void; reals: Partial<Record<RealKind, RealBody>> }) {
   const { scene, camera, gl, size } = useThree();
   const planet = PLANET[q.get('planet') ?? 'uranus'] ?? PLANET.uranus;
   const skin = (SKINS.includes(q.get('skin') as Skin) ? q.get('skin') : planet.ball) as Skin;
@@ -103,18 +103,21 @@ function Rig({ q, atlas, n, onTris }: { q: URLSearchParams; atlas: Atlas; n: num
       if (kind === 'quad') { const b = buildQuads(crowd, atlas, uni); return { label: 'ball sprite', group: b.group, tris: b.tris, meshes: b.meshes, dispose: b.dispose }; }
       if (kind === 'bb') { const b = buildBillboards(crowd, atlas, uni); return { label: 'C billboard', group: b.group, tris: b.tris, meshes: b.meshes, dispose: b.dispose }; }
       if (kind === 'rig') { const b = buildRigLike(crowd, atlas); return { label: 'C rig', group: b.group, tris: b.tris, update: b.update, meshes: [], dispose: b.dispose }; }
-      const sk = kind.slice(5) as Skin;
+      if (kind.startsWith('real:')) { const rk = kind.slice(5) as RealKind; const rb = reals[rk]; if (rb) { const b = buildReal(rk, rb, crowd, atlas, uni, ); return { label: kind, group: b.group, tris: b.tris, meshes: b.meshes, dispose: b.dispose }; } }
+      const sk = (kind.startsWith('real:') ? (kind === 'real:body43' ? 'body' : 'mini') : kind.slice(5)) as Skin;
       const b = buildInstanced(sk, crowd, atlas, uni, { ink, trans: ablate === 'trans', acc });
       return { label: sk, group: b.group, tris: b.tris, meshes: b.meshes, dispose: b.dispose };
     };
-    const kinds = split ? [`skin:${skin}`, 'skin:body', 'bb', 'skin:mini'] : [mode === '3d' ? `skin:${skin}` : mode];
+    const realD = q.get('planet') === 'jupiter' ? 'real:jupiter' : q.get('planet') === 'mercury' ? 'skin:mini' : 'real:uranus';
+    const useReal = q.get('real') !== '0';
+    const kinds = split ? [`skin:${skin}`, useReal ? 'real:body43' : 'skin:body', 'bb', useReal ? realD : 'skin:mini'] : [mode === '3d' ? (q.get('body') ? `real:${q.get('body')}` : `skin:${skin}`) : mode];
     const ps = kinds.map(mk);
     panels.current = ps;
     st.current.built = performance.now() - t0;
     onTris(ps.reduce((a, p) => a + p.tris, 0));
     ps.forEach((p) => scene.add(p.group));
     return () => { ps.forEach((p) => { scene.remove(p.group); p.dispose(); }); };
-  }, [scene, gl, crowd, atlas, uni, skin, acc, ablate, mode, ink, onTris, split]);
+  }, [scene, gl, crowd, atlas, uni, skin, acc, ablate, mode, ink, onTris, split, reals, q]);
 
   const respawnAt = useRef(0);
   useFrame((state, dt) => {
@@ -246,10 +249,14 @@ function DomCrowd({ q, n, atlasReady }: { q: URLSearchParams; n: number; atlasRe
 export function Mini3dLab() {
   const [q, setQ] = useState<URLSearchParams | null>(null);
   const [atlas, setAtlas] = useState<Atlas | null>(null);
+  const [reals, setReals] = useState<Partial<Record<RealKind, RealBody>> | null>(null);
   const [tris, setTris] = useState(0);
   const [hud, setHud] = useState('');
   useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
   useEffect(() => { loadAtlas().then(setAtlas).catch(() => setAtlas(null)); }, []);
+  useEffect(() => {
+    Promise.all((['uranus', 'jupiter', 'body43'] as RealKind[]).map((k) => loadReal(k).then((b) => [k, b] as const).catch(() => null))).then((r) => setReals(Object.fromEntries(r.filter(Boolean) as [RealKind, RealBody][])));
+  }, []);
   const n = Math.max(1, Math.min(2000, Number(q?.get('n') ?? 12)));
   const debug = q?.get('debug') === '1';
   useEffect(() => {
@@ -272,9 +279,9 @@ export function Mini3dLab() {
     <div className="fixed inset-0" style={{ background: '#efe3c9', touchAction: 'none' }}>
       {dom ? (
         <DomCrowd q={q} n={n} atlasReady={!!atlas} />
-      ) : atlas ? (
+      ) : atlas && reals ? (
         <Canvas orthographic dpr={Number(q.get('dpr') ?? 1)} gl={{ antialias: true, powerPreference: 'high-performance' }} camera={{ position: [0, 10, 12], zoom: 1 }}>
-          <Rig q={q} atlas={atlas} n={n} onTris={setTris} />
+          <Rig q={q} atlas={atlas} n={n} onTris={setTris} reals={reals} />
         </Canvas>
       ) : null}
       {debug ? (

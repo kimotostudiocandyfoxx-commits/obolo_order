@@ -11,6 +11,8 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export type Skin = 'ball' | 'limbs' | 'wings' | 'jelly' | 'body' | 'mini';
 export type Acc = 'none' | 'balloon' | 'wings' | 'jelly';
@@ -663,6 +665,116 @@ export function buildLit(c: Crowd, shadow: boolean) {
   }
   group.add(sun, new THREE.AmbientLight('#ffffff', 0.9));
   return { group, tris: triCount(g) * c.n + 2, dispose: () => { g.dispose(); m.dispose(); sun.shadow.map?.dispose(); } };
+}
+
+// ---------------------------------------------------------------------------------------------- the real (generated) bodies
+export type RealKind = 'uranus' | 'jupiter' | 'body43';
+/** per body: height in template units, where the head is (fraction of height, and its depth), the head picture's size, wing flap */
+export const REAL: Record<RealKind, { url: string; h: number; headY: number; headZ: number; face: number; flap: number; recolour: 'robe' | 'none'; ears: number; earY: number }> = {
+  uranus: { url: '/lab/mini3d/uranus-mini.glb', h: 2.6, headY: 0.4, headZ: 0.1, face: 0.8, flap: 0, recolour: 'none', ears: 0.5, earY: 0.46 },
+  jupiter: { url: '/lab/mini3d/jupiter-mini.glb', h: 2.2, headY: 0.64, headZ: 0.1, face: 0.8, flap: 1, recolour: 'none', ears: 0.5, earY: 0.76 },
+  body43: { url: '/lab/mini3d/body43.glb', h: 2.15, headY: 0.8, headZ: 0.1, face: 0.62, flap: 0, recolour: 'robe', ears: 0.34, earY: 0.93 },
+};
+export interface RealBody { geo: THREE.BufferGeometry; map: THREE.Texture; tris: number }
+const realCache = new Map<string, Promise<RealBody>>();
+/** one mesh from the GLB (node transforms baked), feet on y = 0, centred in x/z, scaled to the template height */
+export function loadReal(kind: RealKind): Promise<RealBody> {
+  const cfg = REAL[kind];
+  if (!realCache.has(kind)) {
+    realCache.set(kind, new Promise((res, rej) => {
+      const l = new GLTFLoader();
+      l.setMeshoptDecoder(MeshoptDecoder as never);
+      l.load(cfg.url, (g) => {
+        g.scene.updateMatrixWorld(true);
+        let geo: THREE.BufferGeometry | null = null;
+        let map: THREE.Texture | null = null;
+        g.scene.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh || geo) return;
+          // quantised (normalised int) attributes: widen to float before baking the node transform
+          const src = m.geometry;
+          const fg = new THREE.BufferGeometry();
+          for (const k of ['position', 'normal', 'uv']) {
+            const at = src.getAttribute(k) as THREE.BufferAttribute;
+            const n = at.itemSize;
+            const arr = new Float32Array(at.count * n);
+            for (let i = 0; i < at.count; i++) for (let j = 0; j < n; j++) arr[i * n + j] = [at.getX(i), at.getY(i), at.getZ?.(i), at.getW?.(i)][j] as number;
+            fg.setAttribute(k, new THREE.BufferAttribute(arr, n));
+          }
+          fg.setIndex(src.index);
+          geo = fg;
+          geo.applyMatrix4(m.matrixWorld);
+          map = (m.material as THREE.MeshStandardMaterial).map;
+        });
+        if (!geo || !map) return rej(new Error('no mesh'));
+        const g2 = geo as THREE.BufferGeometry;
+        g2.computeBoundingBox();
+        const b = g2.boundingBox!;
+        const sc = cfg.h / (b.max.y - b.min.y);
+        g2.translate(-(b.max.x + b.min.x) / 2, -b.min.y, -(b.max.z + b.min.z) / 2);
+        g2.scale(sc, sc, sc);
+        for (const k of Object.keys(g2.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g2.deleteAttribute(k);
+        const t = map as THREE.Texture;
+        t.colorSpace = THREE.SRGBColorSpace;
+        res({ geo: g2, map: t, tris: (g2.index ? g2.index.count : g2.attributes.position.count) / 3 });
+      }, undefined, rej);
+    }));
+  }
+  return realCache.get(kind)!;
+}
+
+/** the generated body as ONE instanced mesh: tint recolours the red robe (B) or tints a little, wings flap in the shader (Jupiter), face and ears as for the others */
+export function buildReal(kind: RealKind, body: RealBody, c: Crowd, a: Atlas, u: Uniforms): Built {
+  const cfg = REAL[kind];
+  const group = new THREE.Group();
+  const meshes: THREE.InstancedMesh[] = [];
+  const geos: THREE.BufferGeometry[] = [];
+  const mats: THREE.Material[] = [];
+  let tris = 0;
+  const add = (g: THREE.BufferGeometry, m: THREE.Material, count: number) => {
+    attach(g, c);
+    const mesh = inst(g, m, c.n);
+    group.add(mesh); meshes.push(mesh); geos.push(g); mats.push(m);
+    tris += count * c.n;
+  };
+  const geo = body.geo.clone();
+  const bodyMat = mat(
+    `uniform float uFlap; uniform float uHalf; uniform float uPy;
+void main(){
+  setup();
+  vec3 p = position;
+  if (uFlap > 0.5) {
+    float w = smoothstep(uHalf * 0.5, uHalf, abs(p.x)) * step(p.z, 0.15);
+    float ft = uT * 9.0 * (0.8 + 0.4 * fract(iA.z * 7.0)) + iA.z * 40.0;
+    float ang = (sin(ft) * 0.55 + 0.15) * w * sign(p.x);
+    vec2 q = vec2(p.x, p.y - uPy);
+    p.x = q.x * cos(ang) - q.y * sin(ang);
+    p.y = q.x * sin(ang) + q.y * cos(ang) + uPy;
+    p.z -= abs(sin(ft)) * 0.1 * w;
+  }
+  vUv = uv; vN = rotY(normal); vObj = p;
+  gl_Position = projectionMatrix * viewMatrix * vec4(place(p), 1.0);
+}`,
+    `uniform sampler2D uMap; uniform float uRobe;
+void main(){
+  vec4 c = texture2D(uMap, vUv);
+  vec3 col = c.rgb;
+  float lum = dot(col, vec3(0.3, 0.59, 0.11));
+  if (uRobe > 0.5) {
+    float red = smoothstep(0.08, 0.3, col.r - max(col.g, col.b));
+    col = mix(col, vTint * (lum * 2.2 + 0.03), red * 0.9);
+  } else {
+    col = mix(col, col * (vTint * 0.8 + 0.4), 0.35);
+  }
+  col *= 0.8 + 0.2 * dot(normalize(vN), normalize(vec3(0.35, 0.8, 0.5)));${OUT}
+}`,
+    u, { uMap: { value: body.map }, uFlap: { value: cfg.flap }, uHalf: { value: cfg.h * 0.3 }, uPy: { value: cfg.h * 0.6 }, uRobe: { value: cfg.recolour === 'robe' ? 1 : 0 } },
+  );
+  bodyMat.uniforms.uLift.value = 0;
+  add(geo, bodyMat, body.tris);
+  add(earGeo(), earMat(u, 0, cfg.earY * cfg.h, cfg.ears), 100);
+  add(faceGeo(), faceMat(u, a, 0, cfg.face, cfg.headY * cfg.h, cfg.headZ + 0.2, true), 2);
+  return { group, meshes, tris, dispose: () => { geos.forEach((g) => g.dispose()); mats.forEach((m) => m.dispose()); } };
 }
 
 /** (C1) the 2D 4.3-head figure as ONE instanced camera-facing quad per member: the picture is chosen by view angle, nothing else moves */
