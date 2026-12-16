@@ -24,3 +24,7 @@
 - 2026-12-16T13:43 views base: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/b20/out/base-left.webp')
 - 2026-12-16T13:43 3D base-tripo: failed (ENOENT: no such file or directory, open 'design/style-ac/planetmini/b20/out/views-base/front.jpg')
 - 2026-12-16T13:43 run total: $0.0000 (about ¥0.0)
+- 2026-12-16T13:54 base-left [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 27 s
+- 2026-12-16T13:54 views base: ok
+- 2026-12-16T13:55 3D base-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 90 s
+- 2026-12-16T13:55 run total: $0.3199 (about ¥49.6)

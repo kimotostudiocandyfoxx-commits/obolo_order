@@ -9,3 +9,4 @@
 {"id":"mars-front","model":"openai:gpt-image@2.5-sunburst","usd":0.023959,"picUsd":0.023359}
 {"id":"mars-left","model":"openai:gpt-image@2.5-sunburst","usd":0.024139,"picUsd":0.023539}
 {"id":"mars-back","model":"openai:gpt-image@2.5-sunburst","usd":0.024049,"picUsd":0.023449}
+{"id":"base-left","model":"bytedance:seedream@5.0-flash","usd":0.01986,"picUsd":0.01926}
