@@ -87,3 +87,62 @@ Looked at in 3 rounds (frames in `design/style-ac/mini3d/frame*.jpg`; A | B | C 
 - Check on the iPhone: `/lab/mini3d?debug=1&n=12`, `&mode=split&n=10&planet=uranus|jupiter|mercury`, `&seg=lo&n=100`, `&mode=bb&n=100`, `&ablate=skinned&n=100`.
 
 Costs: 265 of 300 yen (151 + 114; 105 of it wasted on the whole-sheet mistake).
+
+---
+
+# Two experiments on per-planet minis (2026-12-16, later round)
+
+Code: `scripts/mini-exp/run.mjs` + `.github/workflows/mini-exp.yml` (dispatch, key only in Actions; logs `design/style-ac/mini3d/exp{1,2}/out/log.md`, per-picture cost `costs.jsonl`), `scripts/mini-exp/prep_views.py`. Lab page: `/lab/mini3d-clean` (turntables: earlier Hunyuan | Tripo raw | Tripo + baked paint; `?wire=1`, `?speed=0&yaw=90`, `?panels=old,bake`).
+
+## Experiment 1: the same mini from several angles (cost vs quality)
+
+Setup: sources = two sample members (p2 curly boy, p3 bob-haired girl) on Jupiter (butterfly) and Uranus (balloons), from `/ac/sample/<planet>/pN.webp` as the one reference (the front master). Same prompt for every model ("draw EXACTLY THE SAME character ... seen from SIDE / THREE-QUARTER / BACK", green key, then `runware:109@1` cut). Rounds: R1 side only on 9 models (p2); R2 3/4 + back on the 7 that worked (p2); R3 member p3 on the 4 best + prompt v2 (3/4 "clearly turned, must NOT look frontal", "no white sticker border") re-run for p2 3/4. 70 pictures, **¥100.5 of ¥120**. Sheets (one per model; rows = member x planet; columns = source, side, side mirrored, 3/4, back): `design/style-ac/mini3d/exp1/sheet-<model>.jpg`; raw pictures `exp1/out/<model>-<src>-<angle>.webp`.
+
+Measured price per picture (Runware `cost` + cut ¥0.1; ¥160/USD):
+
+| model (Runware id) | yen / picture | verdict |
+|---|---|---|
+| Seedream 5.0 Flash (`bytedance:seedream@5.0-flash`) | 3.18 | best identity and cleanest cut; side and back correct; 3/4 only turns with prompt v2. The reference. |
+| FLUX.2 klein 9B KV (`runware:400@6`) | 0.40 | close second: same face/outfit/props, side and back right; white sticker rim with v1 prompt (gone with v2); 3/4 stays near-frontal on symmetric butterfly; a few faded backs (Uranus p3). **Winner for angles.** |
+| FLUX.2 klein 9B (`runware:400@2`) | 0.53 | like KV, one 500 error (retry), rim |
+| FLUX.2 klein 4B (`runware:400@4`) | 0.43 | style drifts (manga eyes, pink blush), otherwise usable |
+| P-Image-Edit (`prunaai:2@1`) | 1.50 | side ok, Uranus back repainted dark: unreliable |
+| Qwen-Image 2.1 Turbo (`alibaba:qwen-image@2.1-turbo`) | 2.35 | good, but 75% of Flash price: no gain |
+| Qwen-Image-Edit-Plus (`runware:108@22`) | 2.67 | slow (35-45 s), Uranus back became a different character |
+| Qwen-Image-Edit (`runware:108@20`) | 3.18 | sticker style, one 500 error: dropped |
+| Boogu Image Edit (`boogu:image@0.1-edit`) | - | API refuses `width/height`; not tested (could be retried without size) |
+
+Findings: (1) every model keeps the identity from one reference far better than expected; the differences are style drift, white rim, and 3/4 collapsing to front. (2) Back and side are easy; true 3/4 is the weak angle on all models, so do not rely on it (8-direction turning can be side + mirror + front). (3) Mirroring the side view is free and exact for these symmetric costumes (a held scroll/box switches hands: acceptable at mini size).
+
+Cost (a "planet" = one planet's mini of one member; angles are made FROM the Flash front master; per planet; ¥160/USD):
+
+| plan | pictures / planet | ¥ / planet | ¥ / member, 8 planets | ¥ / 300 members (8 planets) | lazy: 3 visited planets, per 300 |
+|---|---|---|---|---|---|
+| today: Flash front only | 1 | 3.18 | 25.5 | 7,640 | 2,870 |
+| 4 angles all on Flash | 4 | 12.7 | 101.9 | 30,570 | 11,460 |
+| 4 angles all on Qwen Turbo (front incl.) | 4 | 9.4 | 75.2 | 22,560 | 8,460 |
+| Flash front + 3 angles (side, 3/4, back) on klein 9B KV | 4 | 4.38 | 35.1 | 10,520 | 3,950 |
+| **Flash front + side, back on klein KV + mirror (4 directions)** | 3 | 3.98 | 31.9 | 9,560 | 3,590 |
+| Flash front + side on klein KV + mirror (front, left, right) | 2 | 3.58 | 28.7 | 8,600 | 3,230 |
+
+Add-on only (angles on top of today): klein KV 3 angles = ¥1.2 / planet, ¥9.6 / member, ¥2,880 / 300; side+back+mirror = ¥0.8 / planet, ¥6.4 / member, ¥1,920 / 300. Flash for the same 3 angles would be ¥9.55 / planet, ¥76 / member, ¥22,900 / 300.
+
+**Recommended pipeline:** keep Flash for the front master only (it is the identity anchor and is already paid). Make side and back with klein 9B KV from the master, with prompt v2 (no sticker rim), then mirror the side for the other direction, and only when the member first visits that planet (lazy; angle set cached per member x planet). Cost per member goes from ¥3.2 to ¥4.0 per visited planet (+25%), about ¥3,600 per 300 members at 3 planets, vs ¥11,500 for all-Flash angles. Keep 3/4 out (or draw it only for chat close-ups on Flash). Gate: auto-check the cut (existing checks) and one retry on klein before falling back to Flash for that angle. Not tested: klein as the front master (the Saturn chibi already uses klein 4B), 8 planets other than Jupiter/Uranus, a real iPhone look at the turning.
+
+## Experiment 2: Jupiter mini as 3D from a clean 4-view
+
+Character: p2 (Jupiter) without wings/antennae/scroll, hood up. Look rounds (pictures, Flash, ¥3.1 each): R1 (`x2a-*`) came out glossy 3D-render style (lost the painted look and lighter skin); R2 (`x2b-*`, prompt "flat gouache, visible brush strokes, NOT a 3D render" + the original as second reference) kept the paint and is consistent across views. Views are single pictures (front master, left, back, 3/4) AND a one-row 4-view sheet (`x2b-sheet.webp`: this worked, 4 consistent views; the 2x2 of the earlier failure was not retried). The 3D input = front + left + back + mirror of left, scaled so the full height is equal in every view (`prep_views.py`, white background, `exp2/views/`). The earlier sheet failure (four figures) did not recur because each view was a separate image.
+
+3D: Tripo 3.1 multi-view (`tripo:v3.1@0`, faceLimit 20000, ¥47, 84 s) -> `optimize.mjs` to 8,000 tris -> `bake.py` (orientation found automatically, IoU 0.97; `--pow 8` so each texel takes the view that faces it squarely) -> WebP 1024 + meshopt. Round 1 of the bake (5k tris, pow 3) smeared the face; round 2 (8k, pow 8) is crisp.
+
+| | triangles | file | texture |
+|---|---|---|---|
+| earlier Hunyuan, one front view (with wings, other character) | 17,838 | 416 KB | 1024 WebP |
+| Tripo raw (its own texture) | 8,000 (from 19.9k) | 126 KB | 1024 WebP |
+| Tripo + baked paint | 8,000 | 194 KB | 1024 WebP |
+
+Pictures: `design/style-ac/mini3d/exp2/compare.jpg` (earlier Hunyuan front/side/back, then the baked clean model at 0/90/180/270), views `exp2/views/`, pictures `exp2/out/x2*.webp`, models `apps/web/public/lab/mini3d/clean/jupiter-clean-{raw,bake}.glb`. Cost: pictures ¥30.7 (2 rounds), Tripo ¥46.5, total **¥77 of ¥150**.
+
+Faithfulness and seams: hood, hair curls, jacket folds and brush strokes survive from every angle; back and sides are as painted (not guessed), a clear gain over the one-view Hunyuan (blocky, back invented). Weak spots: (1) eyes show a faint double contour (the face is painted flat on a guessed mesh; ~1-2 texel misregistration) and the smile line is slightly smeared; (2) hands and shoes are lumpy at 8k; (3) the hood-to-neck junction has a soft dark seam; (4) the bake is a little more saturated than the picture (sat 1.04). Raw Tripo is smoother and cleaner on the face but loses the brush texture on the hood.
+
+Production-ready would need: (a) cost: ¥77 now for one character; per member this is NOT viable at ¥47 + ¥15 each, so use ONE shared clean body and the face swap from `mini-3d.md` above (head decal), or accept 3D only for the cast; (b) a face-free head (blank oval) in the views so the member face decal replaces the soft eyes; (c) 4k-5k tris with the face and hands kept denser (weighted simplify); (d) a 2-pixel dilation of the texture islands against seams, and a view-confidence blend at the borders; (e) fix the size and orientation convention (front +z, feet y=0) in finalize; (f) device test of 8k tris x 8-12 minis (about 100k tris, see the numbers above) on a real iPhone.

@@ -103,3 +103,4 @@
 - R99 2026-12-14T08:09Z cf065086 — Uranus 3D lab v2 for trying on phones (/lab/uranus3d), Venus/Neptune/Jupiter/Pluto polish, home name-tag placer and profile fixes, painted player controls and Japanese stage words, stock-voice chat read-aloud (testers/after-Cosmos only), member 4.3-head rig and planet-mini labs
 - R100 2026-12-16T05:27Z 8469d7c5 — Jupiter trip and Uranus town labs, planet picker trial, and pnpm lockfile repair, so the labs can be tried on iPhone
 - R101 2026-12-16T06:53Z 7a02f56b — Latest Jupiter trip, Uranus town and Mercury jelly on production
+- R102 2026-12-16T09:24Z 7508f1b3 — Jupiter v5 closed sphere and My Tree for iPad, member 3D hero lab, mini3d lab, hood fixes, 3D models

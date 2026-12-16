@@ -12,3 +12,5 @@
 - 2026-12-16T09:12 x2b-q3 [bytedance:seedream@5.0-flash]: ok, $0.0199 (¥3.08; picture $0.0193), 26 s
 - 2026-12-16T09:12 x2b-sheet [bytedance:seedream@5.0-flash]: ok, $0.0193 (¥2.99; picture $0.0193), 17 s
 - 2026-12-16T09:12 run total: $0.0987 (about ¥15.3)
+- 2026-12-16T09:16 3D jupiter-clean-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 84 s
+- 2026-12-16T09:16 run total: $0.3000 (about ¥46.5)
