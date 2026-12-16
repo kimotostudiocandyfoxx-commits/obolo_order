@@ -1,93 +1,91 @@
 {
- "note": "依頼主 2026-12-14 第4弾：p6 の顔を絵のタッチで描き直し（写真っぽい）／フードを下ろした頭を「顔・髪・耳」いっしょに1枚の絵として描く（見本3人、耳は1人1種類）。",
- "dir": "../../../design/style-ac/rig/m43/art",
- "always": "",
- "maxYen": 60,
- "expectYen": 12,
- "redo": [
-  "face-p6"
- ],
- "ledger": "design/style-ac/costs.md",
- "items": [
-  {
-   "id": "face-p6",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "transparent",
-   "mask": "design/style-ac/rig/m43/src/heads-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads.png",
-    "design/style-ac/personas/people/p6-man-50s.jpg",
-    "design/style-ac/rig/art/likeness/p1-s2.jpg",
-    "design/style-ac/rig/m43/art/face-p1.alpha.png"
-   ],
-   "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT photographic skin texture, NOT 3D, NOT any existing character. The face must be painted EXACTLY in the style of the fourth picture (the same flat painterly shading, the same simplified features, the same eye style) — a cute painted character of a man in his fifties with a short grey beard, never a realistic portrait."
-  },
-  {
-   "id": "down2-p1",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "opaque",
-   "mask": "design/style-ac/rig/m43/src/heads-down2-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads-down2-fox.png",
-    "design/style-ac/personas/people/p1-teen-girl.jpg",
-    "design/style-ac/rig/m43/art/face-p1.alpha.png",
-    "design/style-ac/rig/m43/art/hair-p1.jpg"
-   ],
-   "prompt": "The first picture shows the SAME character four times with the hood down and animal (fox) ears: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE coherent painting of ONE person — the person in the second picture — with the caricature-chibi face of the third picture (that same painted face, same style) and THEIR OWN HAIR (the fourth picture shows their hair from every side: keep that hairstyle, length, colour and texture). The fox ears grow from the top of their head through their hair: keep the ears' SHAPE, SIZE and PLACE exactly as in the first picture, BOTH EARS EXACTLY THE SAME SIZE, the ears' fur coloured like their hair with a soft light inner ear, hair strands overlapping the ears' base naturally. Keep each head the same size, place and angle as in the first picture; the neck, the red collar, the brooch and the robe stay exactly where and as they are. Calm neutral face, mouth closed, eyes open, head straight. Paint everything crisp right to the edges of each box: NO fading, NO haze, NO vignette, NO glow, NO soft halo around the hair. Outside the figure the background stays plain light grey. Painterly animated feature-film touch with visible brush strokes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. Light freckles across the nose and cheeks and one small mole under the left eye."
-  },
-  {
-   "id": "down2-p2",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "opaque",
-   "mask": "design/style-ac/rig/m43/src/heads-down2-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads-down2-bear.png",
-    "design/style-ac/personas/people/p2-teen-boy.jpg",
-    "design/style-ac/rig/m43/art/face-p2.alpha.png",
-    "design/style-ac/rig/m43/art/hair-p2.jpg"
-   ],
-   "prompt": "The first picture shows the SAME character four times with the hood down and animal (bear) ears: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE coherent painting of ONE person — the person in the second picture — with the caricature-chibi face of the third picture (that same painted face, same style) and THEIR OWN HAIR (the fourth picture shows their hair from every side: keep that hairstyle, length, colour and texture). The bear ears grow from the top of their head through their hair: keep the ears' SHAPE, SIZE and PLACE exactly as in the first picture, BOTH EARS EXACTLY THE SAME SIZE, the ears' fur coloured like their hair with a soft light inner ear, hair strands overlapping the ears' base naturally. Keep each head the same size, place and angle as in the first picture; the neck, the red collar, the brooch and the robe stay exactly where and as they are. Calm neutral face, mouth closed, eyes open, head straight. Paint everything crisp right to the edges of each box: NO fading, NO haze, NO vignette, NO glow, NO soft halo around the hair. Outside the figure the background stays plain light grey. Painterly animated feature-film touch with visible brush strokes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
-  },
-  {
-   "id": "down2-p8",
-   "model": "openai:gpt-image@2.5-sunburst",
-   "quality": "high",
-   "w": 1536,
-   "h": 1024,
-   "size": [
-    1536,
-    1024
-   ],
-   "background": "opaque",
-   "mask": "design/style-ac/rig/m43/src/heads-down2-mask.png",
-   "refs": [
-    "design/style-ac/rig/m43/src/heads-down2-cat.png",
-    "design/style-ac/personas/people/p8-nb-20s.jpg",
-    "design/style-ac/rig/m43/art/face-p8.alpha.png",
-    "design/style-ac/rig/m43/art/hair-p8.jpg"
-   ],
-   "prompt": "The first picture shows the SAME character four times with the hood down and animal (cat) ears: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE coherent painting of ONE person — the person in the second picture — with the caricature-chibi face of the third picture (that same painted face, same style) and THEIR OWN HAIR (the fourth picture shows their hair from every side: keep that hairstyle, length, colour and texture). The cat ears grow from the top of their head through their hair: keep the ears' SHAPE, SIZE and PLACE exactly as in the first picture, BOTH EARS EXACTLY THE SAME SIZE, the ears' fur coloured like their hair with a soft light inner ear, hair strands overlapping the ears' base naturally. Keep each head the same size, place and angle as in the first picture; the neck, the red collar, the brooch and the robe stay exactly where and as they are. Calm neutral face, mouth closed, eyes open, head straight. Paint everything crisp right to the edges of each box: NO fading, NO haze, NO vignette, NO glow, NO soft halo around the hair. Outside the figure the background stays plain light grey. Painterly animated feature-film touch with visible brush strokes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. Round thin-rimmed glasses on the front, three-quarter and side heads."
-  }
- ]
+  "note": "依頼主 2026-12-14 第4弾：p6 の顔を絵のタッチで描き直し（写真っぽい）／フードを下ろした頭を「顔・髪・耳」いっしょに1枚の絵として描く（見本3人、耳は1人1種類）。",
+  "dir": "../../../design/style-ac/rig/m43/art",
+  "always": "",
+  "maxYen": 60,
+  "expectYen": 12,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "face-p6",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "transparent",
+      "mask": "design/style-ac/rig/m43/src/heads-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads.png",
+        "design/style-ac/personas/people/p6-man-50s.jpg",
+        "design/style-ac/rig/art/likeness/p1-s2.jpg",
+        "design/style-ac/rig/m43/art/face-p1.alpha.png"
+      ],
+      "prompt": "The first picture shows the SAME hooded character's head three times: FRONT, THREE-QUARTER and SIDE PROFILE. Edit ONLY the masked areas (the three faces inside the hood). Repaint all three faces as ONE person — the person in the second picture — as a CARICATURE-CHIBI portrait (the style of the third picture): instantly recognisable as THAT person but drawn as a cute stylised character. KEEP their skin tone, the shape of their eyes and eyebrows, their face outline, any facial hair, glasses, freckles or marks, their vibe and age feel. STYLISE: slightly bigger clearer eyes with simple highlights, a simplified small nose, a simple small mouth, a slightly rounder softer face. Whatever the photo shows, paint a CALM NEUTRAL expression with the MOUTH GENTLY CLOSED (lips together, no teeth), eyes open looking straight ahead, the head straight (not tilted), and NO sunglasses or masks. The three views must match each other exactly (the same person seen from the front, three-quarter and side). NO hair showing (the hood's dark inside frames the face). Everything outside the masks stays exactly the same. Painterly animated feature-film touch like the hood: visible brush strokes, simplified bold shapes, warm key light from the upper left. NOT a photo, NOT photographic skin texture, NOT 3D, NOT any existing character. The face must be painted EXACTLY in the style of the fourth picture (the same flat painterly shading, the same simplified features, the same eye style) — a cute painted character of a man in his fifties with a short grey beard, never a realistic portrait."
+    },
+    {
+      "id": "down2-p1",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "opaque",
+      "mask": "design/style-ac/rig/m43/src/heads-down2-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads-down2-fox.png",
+        "design/style-ac/personas/people/p1-teen-girl.jpg",
+        "design/style-ac/rig/m43/art/face-p1.alpha.png",
+        "design/style-ac/rig/m43/art/hair-p1.jpg"
+      ],
+      "prompt": "The first picture shows the SAME character four times with the hood down and animal (fox) ears: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE coherent painting of ONE person — the person in the second picture — with the caricature-chibi face of the third picture (that same painted face, same style) and THEIR OWN HAIR (the fourth picture shows their hair from every side: keep that hairstyle, length, colour and texture). The fox ears grow from the top of their head through their hair: keep the ears' SHAPE, SIZE and PLACE exactly as in the first picture, BOTH EARS EXACTLY THE SAME SIZE, the ears' fur coloured like their hair with a soft light inner ear, hair strands overlapping the ears' base naturally. Keep each head the same size, place and angle as in the first picture; the neck, the red collar, the brooch and the robe stay exactly where and as they are. Calm neutral face, mouth closed, eyes open, head straight. Paint everything crisp right to the edges of each box: NO fading, NO haze, NO vignette, NO glow, NO soft halo around the hair. Outside the figure the background stays plain light grey. Painterly animated feature-film touch with visible brush strokes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. Light freckles across the nose and cheeks and one small mole under the left eye."
+    },
+    {
+      "id": "down2-p2",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "opaque",
+      "mask": "design/style-ac/rig/m43/src/heads-down2-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads-down2-bear.png",
+        "design/style-ac/personas/people/p2-teen-boy.jpg",
+        "design/style-ac/rig/m43/art/face-p2.alpha.png",
+        "design/style-ac/rig/m43/art/hair-p2.jpg"
+      ],
+      "prompt": "The first picture shows the SAME character four times with the hood down and animal (bear) ears: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE coherent painting of ONE person — the person in the second picture — with the caricature-chibi face of the third picture (that same painted face, same style) and THEIR OWN HAIR (the fourth picture shows their hair from every side: keep that hairstyle, length, colour and texture). The bear ears grow from the top of their head through their hair: keep the ears' SHAPE, SIZE and PLACE exactly as in the first picture, BOTH EARS EXACTLY THE SAME SIZE, the ears' fur coloured like their hair with a soft light inner ear, hair strands overlapping the ears' base naturally. Keep each head the same size, place and angle as in the first picture; the neck, the red collar, the brooch and the robe stay exactly where and as they are. Calm neutral face, mouth closed, eyes open, head straight. Paint everything crisp right to the edges of each box: NO fading, NO haze, NO vignette, NO glow, NO soft halo around the hair. Outside the figure the background stays plain light grey. Painterly animated feature-film touch with visible brush strokes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character."
+    },
+    {
+      "id": "down2-p8",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "quality": "high",
+      "w": 1536,
+      "h": 1024,
+      "size": [
+        1536,
+        1024
+      ],
+      "background": "opaque",
+      "mask": "design/style-ac/rig/m43/src/heads-down2-mask.png",
+      "refs": [
+        "design/style-ac/rig/m43/src/heads-down2-cat.png",
+        "design/style-ac/personas/people/p8-nb-20s.jpg",
+        "design/style-ac/rig/m43/art/face-p8.alpha.png",
+        "design/style-ac/rig/m43/art/hair-p8.jpg"
+      ],
+      "prompt": "The first picture shows the SAME character four times with the hood down and animal (cat) ears: FRONT, THREE-QUARTER, SIDE PROFILE and BACK. Repaint the four heads as ONE coherent painting of ONE person — the person in the second picture — with the caricature-chibi face of the third picture (that same painted face, same style) and THEIR OWN HAIR (the fourth picture shows their hair from every side: keep that hairstyle, length, colour and texture). The cat ears grow from the top of their head through their hair: keep the ears' SHAPE, SIZE and PLACE exactly as in the first picture, BOTH EARS EXACTLY THE SAME SIZE, the ears' fur coloured like their hair with a soft light inner ear, hair strands overlapping the ears' base naturally. Keep each head the same size, place and angle as in the first picture; the neck, the red collar, the brooch and the robe stay exactly where and as they are. Calm neutral face, mouth closed, eyes open, head straight. Paint everything crisp right to the edges of each box: NO fading, NO haze, NO vignette, NO glow, NO soft halo around the hair. Outside the figure the background stays plain light grey. Painterly animated feature-film touch with visible brush strokes, warm key light from the upper left. NOT a photo, NOT 3D, NOT any existing character. Round thin-rimmed glasses on the front, three-quarter and side heads."
+    }
+  ]
 }

@@ -1,26 +1,8 @@
-# UI art — 2026-12-14T10:07:52.398Z
+# UI art — 2026-12-16T00:24:06.884Z
 
-openai:gpt-image@2.5-sunburst / 22枚 / 約182円
+openai:gpt-image@2.5-sunburst / 4枚 / 約52円
 
-- ✅ poselib/front-02 (35.7s, 約8.3円)
-- ✅ poselib/front-03 (36.4s, 約8.3円)
-- ✅ poselib/front-04 (36.1s, 約8.3円)
-- ✅ poselib/front-05 (36.6s, 約8.3円)
-- ✅ poselib/front-06 (35.7s, 約8.3円)
-- ✅ poselib/front-07 (32.4s, 約8.3円)
-- ✅ poselib/front-08 (37.4s, 約8.3円)
-- ✅ poselib/front-09 (36.1s, 約8.3円)
-- ✅ poselib/front-10 (35.3s, 約8.3円)
-- ✅ poselib/front-11 (34.2s, 約8.3円)
-- ✅ poselib/front-12 (33.0s, 約8.3円)
-- ✅ poselib/front-13 (36.4s, 約8.3円)
-- ✅ poselib/front-14 (35.5s, 約8.3円)
-- ✅ poselib/front-15 (36.3s, 約8.3円)
-- ✅ poselib/front-16 (35.7s, 約8.3円)
-- ✅ poselib/front-17 (34.1s, 約8.3円)
-- ✅ poselib/front-18 (38.4s, 約8.2円)
-- ✅ poselib/q3-01 (35.9s, 約8.3円)
-- ✅ poselib/q3-02 (36.4s, 約8.3円)
-- ✅ poselib/q3-03 (41.2s, 約8.3円)
-- ✅ poselib/q3-04 (38.0s, 約8.3円)
-- ✅ poselib/q3-05 (33.4s, 約8.3円)
+- ✅ down2-p1 (32.8s, 約13.2円)
+- ✅ down2-p2 (31.0s, 約13.2円)
+- ✅ down2-p8 (31.1s, 約13.2円)
+- ✅ face-p6 (33.9s, 約12.6円)
