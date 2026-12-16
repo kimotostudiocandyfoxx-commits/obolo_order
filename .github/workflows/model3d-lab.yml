@@ -35,10 +35,31 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Tools for the shrink step
+        run: |
+          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund @gltf-transform/core @gltf-transform/extensions @gltf-transform/functions meshoptimizer sharp 2>&1 | tail -1
+      - name: Models of an earlier run (artifact), so they can be shrunk too
+        run: |
+          PREV=$(node -p "require('./design/style-ac/model3d/jobs.json').prevRun||''")
+          [ -z "$PREV" ] && exit 0
+          URL=$(gh api repos/${{ github.repository }}/actions/runs/$PREV/artifacts --jq '.artifacts[0].archive_download_url')
+          mkdir -p design/style-ac/model3d/out
+          curl -sL -H "Authorization: Bearer ${{ github.token }}" "$URL" -o prev.zip && unzip -qo prev.zip -x log.md -d design/style-ac/model3d/out || true
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Make the pictures and the models
         run: |
           export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
           node scripts/model3d/run.mjs
+      - name: Shrink every model (lite = 60k triangles, 2k WebP) into out/lite
+        if: always()
+        run: |
+          mkdir -p design/style-ac/model3d/out/lite
+          for f in design/style-ac/model3d/out/*.glb; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f" .glb)
+            M3D_TOOLS=$PWD/tools node scripts/model3d/optimize.mjs "$f" design/style-ac/model3d/out/lite/$b.glb --tris 60000 --tex 2048 --fmt webp --error 0.02 || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -51,7 +72,7 @@ jobs:
           git config user.name "model3d-lab"
           git config user.email "model3d-lab@users.noreply.github.com"
           # big model files stay out of git (they go to the artifact below); pictures and the log are committed
-          [ -d design/style-ac/model3d/out ] && git add -f design/style-ac/model3d/out/log.md design/style-ac/model3d/out/*.png
+          [ -d design/style-ac/model3d/out ] && git add -f design/style-ac/model3d/out/log.md design/style-ac/model3d/out/*.png design/style-ac/model3d/out/lite
           git diff --cached --quiet && exit 0
           git commit -m "3D modelling lab: turnarounds and models [skip ci]"
           for i in 1 2 3 4; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done
