@@ -301,10 +301,18 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), s = Math.min(N - 1, Math.floor(y * N)); ext[s][0] = Math.min(ext[s][0], pos.getX(i)); ext[s][1] = Math.max(ext[s][1], pos.getX(i)); }
     // skull width = widest slice in the upper half
     let wmax = 0; for (let s = Math.floor(N * 0.45); s < N; s++) wmax = Math.max(wmax, ext[s][1] - ext[s][0]);
-    let neckS = 1, wmin = 9;
-    for (let s = 1; s < Math.floor(N * 0.4); s++) { const w = ext[s][1] - ext[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
-    const neckY = (neckS + 0.5) / N;
     const sample = map ? texSampler(map) : null;
+    // the neck: the narrowest SKIN slice below the cheeks (long hair around the neck does not count; same rule as qa_head.mjs)
+    const sk = Array.from({ length: N }, () => [9, -9]);
+    if (sample) {
+      const uvA = geo.attributes.uv;
+      for (let i = 0; i < pos.count; i++) { if (!isSkin(sample(uvA.getX(i), uvA.getY(i)))) continue; const s = Math.min(N - 1, Math.floor(pos.getY(i) * N)); sk[s][0] = Math.min(sk[s][0], pos.getX(i)); sk[s][1] = Math.max(sk[s][1], pos.getX(i)); }
+    }
+    let cheekS = 0, cheek = 0;
+    for (let s = 0; s < Math.floor(N * 0.7); s++) { const w = sk[s][1] - sk[s][0]; if (w > cheek) { cheek = w; cheekS = s; } }
+    let neckS = 1, wmin = 9;
+    for (let s = 0; s < cheekS; s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
+    const neckY = (neckS + 0.5) / N;
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
     const cut = m.cut ?? neckY + 0.03;
     filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkin(col)), sample);

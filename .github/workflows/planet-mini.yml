@@ -88,7 +88,7 @@ jobs:
         run: |
           git config user.name "planet-mini"
           git config user.email "planet-mini@users.noreply.github.com"
-          for p in "$DIR/out/log.md" "$DIR/out/costs.jsonl" "$DIR"/out/*.webp "$DIR"/out/*.txt "$DIR"/out/*.md "$DIR"/out/*.full.png "$DIR/out/lite"; do
+          for p in "$DIR/out/log.md" "$DIR/out/costs.jsonl" "$DIR"/out/*.webp "$DIR"/out/*.txt "$DIR"/out/*.md "$DIR"/out/views-* "$DIR"/out/*.full.png "$DIR/out/lite"; do
             [ -e "$p" ] && git add -f "$p"
           done
           git diff --cached --quiet && exit 0

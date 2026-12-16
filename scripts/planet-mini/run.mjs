@@ -127,6 +127,35 @@ for (const job of cfg.jobs ?? []) {
   }
 }
 
+// ---- views: 4 clean views for a multi-view 3D job, made here from pictures of this run (same as mini-exp/prep_views.py):
+//      each cut-out scaled to the same height (86% of 1024), feet/neck on one line, centred, on white; right = mirrored left.
+//      cfg.views: [{ id, front: '@a', left: '@b', back: '@c' }] -> OUT/views-<id>/{front,left,back,right}.jpg
+for (const v of cfg.views ?? []) {
+  const dir = `${OUT}/views-${v.id}`;
+  if (existsSync(`${dir}/right.jpg`) || (ONLY.length && !ONLY.includes(v.id))) continue;
+  try {
+    mkdirSync(dir, { recursive: true });
+    const size = 1024, base = Math.round(size * 0.93);
+    const one = async (src, flop) => {
+      const p = src.startsWith('@') ? `${OUT}/${src.slice(1)}.webp` : src;
+      let img = sharp(readFileSync(p)).ensureAlpha();
+      if (flop) img = img.flop();
+      const trimmed = await img.trim({ threshold: 10 }).png().toBuffer({ resolveWithObject: true });
+      const k = (size * 0.86) / trimmed.info.height;
+      const w = Math.max(1, Math.round(trimmed.info.width * k)), h = Math.max(1, Math.round(trimmed.info.height * k));
+      const fit = await sharp(trimmed.data).resize(w, h).png().toBuffer();
+      return sharp({ create: { width: size, height: size, channels: 3, background: '#ffffff' } }).composite([{ input: fit, left: Math.round((size - w) / 2), top: base - h }]).jpeg({ quality: 94 }).toBuffer();
+    };
+    writeFileSync(`${dir}/front.jpg`, await one(v.front));
+    writeFileSync(`${dir}/left.jpg`, await one(v.left));
+    writeFileSync(`${dir}/back.jpg`, await one(v.back));
+    writeFileSync(`${dir}/right.jpg`, await one(v.left, true));
+    note(`views ${v.id}: ok`);
+  } catch (e) {
+    note(`views ${v.id}: failed (${String(e.message ?? e).slice(0, 300)})`);
+  }
+}
+
 // ---- critics: Gemini (Runware chat completions) looks at pictures and answers a rubric ----
 for (const c of cfg.critics ?? []) {
   const md = `${OUT}/${c.id}.md`;
