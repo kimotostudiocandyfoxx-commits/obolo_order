@@ -12,6 +12,8 @@
 import * as THREE from 'three';
 
 export type PropEntry = {
+  /** where the files are (set by the loader; default /models3d/<planet>) */
+  dir?: string;
   name: string;
   /** missing = a cards-only prop (painted crossed cards, no mesh) */
   file?: string;

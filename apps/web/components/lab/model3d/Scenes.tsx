@@ -34,7 +34,7 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
   useEffect(() => {
     let alive = true;
     if (!entry.file) return;
-    loader.load(`/models3d/${planet}/${entry.file}`, (g) => {
+    loader.load(`${entry.dir ?? `/models3d/${planet}`}/${entry.file}`, (g) => {
       if (!alive) return disposeProp(g.scene);
       const m = firstMesh(g.scene);
       if (!m || !mesh.current) return;
@@ -88,7 +88,7 @@ function PropInstances({ planet, entry, placements, look, scale = 1, tintBase = 
     if (!imp) return;
     const tl = new THREE.TextureLoader();
     const mk = (f: string) => {
-      const t = tl.load(`/models3d/${planet}/${f}`);
+      const t = tl.load(`${entry.dir ?? `/models3d/${planet}`}/${f}`);
       t.colorSpace = THREE.SRGBColorSpace;
       return cardMaterial(t, { sway: look.sway * (entry.instancing?.sway ?? 0), hang: imp.hang });
     };
@@ -187,7 +187,9 @@ function Rig({ scene, freeze, onFps }: { scene: SceneId; freeze: number | null; 
 }
 
 export function ModelScene({ planet, manifest, scene, look, freeze, suffix, onFps }: { planet: string; manifest: Manifest; scene: SceneId; look: Look; freeze: number | null; suffix: string; onFps: (s: string) => void }) {
-  const by = (kind: string) => manifest.models.find((m) => m.kind === kind && (!suffix || m.name.endsWith(suffix))) ?? manifest.models.find((m) => m.kind === kind) ?? (kind === 'tree' ? manifest.models.find((m) => m.kind === 'tree0' && m.name.endsWith(suffix)) : undefined);
+  // C (and the cards-only D props) are the shipped models, whose names carry no suffix; A and B are the lab's comparison variants
+  const pick = (m: PropEntry) => (suffix === '-C' ? !/-(A|B)$/.test(m.name) : m.name.endsWith(suffix));
+  const by = (kind: string) => manifest.models.find((m) => m.kind === kind && pick(m)) ?? manifest.models.find((m) => m.kind === kind && !/-(A|B)$/.test(m.name));
   const lay = useMemo(() => {
     const r = rnd(11);
     const out: Record<string, Placement[]> = {};

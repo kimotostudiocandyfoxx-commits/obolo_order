@@ -67,10 +67,11 @@ export function Model3dLab() {
 
   useEffect(() => {
     setMan(null);
-    fetch(`/models3d/${PLANET[scene]}/manifest.json`).then((r) => r.json()).then(setMan).catch(() => setMan({ planet: scene, models: [] }));
+    const get = (u: string, dir: string) => fetch(u).then((r) => r.json()).then((m: Manifest) => m.models.map((e) => ({ ...e, dir }))).catch(() => []);
+    Promise.all([get(`/models3d/${PLANET[scene]}/manifest.json`, `/models3d/${PLANET[scene]}`), get(`/lab/model3d/variants/${PLANET[scene]}/manifest.json`, `/lab/model3d/variants/${PLANET[scene]}`)]).then(([a, b]) => setMan({ planet: scene, models: [...a, ...b] }));
   }, [scene]);
 
-  const tris = man ? man.models.filter((m) => m.name.endsWith('-' + variant)).map((m) => `${m.kind} ${m.tris}`).join(' · ') : '';
+  const tris = man ? man.models.filter((m) => (variant === 'C' ? !/-(A|B)$/.test(m.name) : m.name.endsWith('-' + variant))).map((m) => `${m.kind} ${m.tris}`).join(' · ') : '';
   const btn = (on: boolean) => ({ padding: '6px 10px', borderRadius: 8, border: '1px solid #0004', background: on ? '#3b2230' : '#fff8', color: on ? '#fff' : '#3b2230', fontSize: 13 });
   if (compare) return <Compare onScene={() => setCompare(false)} />;
   return (

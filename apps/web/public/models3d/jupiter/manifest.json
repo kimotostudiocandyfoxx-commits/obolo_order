@@ -2,100 +2,7 @@
  "planet": "jupiter",
  "models": [
   {
-   "name": "tree-B",
-   "kind": "tree0",
-   "file": "tree-B.glb",
-   "tris": 5988,
-   "bytes": 183484,
-   "tex": 1024,
-   "size": [
-    0.985,
-    1,
-    0.961
-   ],
-   "bounds": {
-    "min": [
-     -0.492,
-     0,
-     -0.481
-    ],
-    "max": [
-     0.492,
-     1,
-     0.481
-    ]
-   },
-   "instancing": {
-    "max": 60,
-    "colorVariation": 0.3,
-    "sway": 0,
-    "far": "none"
-   }
-  },
-  {
-   "name": "tree-A",
-   "kind": "tree0",
-   "file": "tree-A.glb",
-   "tris": 22826,
-   "bytes": 446000,
-   "tex": 1024,
-   "size": [
-    0.997,
-    1,
-    0.978
-   ],
-   "bounds": {
-    "min": [
-     -0.498,
-     0,
-     -0.489
-    ],
-    "max": [
-     0.498,
-     1,
-     0.489
-    ]
-   },
-   "instancing": {
-    "max": 60,
-    "colorVariation": 0.3,
-    "sway": 0,
-    "far": "none"
-   }
-  },
-  {
-   "name": "tree-C",
-   "kind": "tree0",
-   "file": "tree-C.glb",
-   "tris": 5988,
-   "bytes": 350288,
-   "tex": 1024,
-   "size": [
-    0.985,
-    1,
-    0.961
-   ],
-   "bounds": {
-    "min": [
-     -0.492,
-     0,
-     -0.481
-    ],
-    "max": [
-     0.492,
-     1,
-     0.481
-    ]
-   },
-   "instancing": {
-    "max": 60,
-    "colorVariation": 0.3,
-    "sway": 0.018,
-    "far": "impostor"
-   }
-  },
-  {
-   "name": "vine-D",
+   "name": "vine",
    "kind": "vine",
    "tris": 4,
    "bytes": 170708,
@@ -122,7 +29,7 @@
    }
   },
   {
-   "name": "flowers-D",
+   "name": "flowers",
    "kind": "flowers",
    "tris": 4,
    "bytes": 111584,
@@ -149,7 +56,7 @@
    }
   },
   {
-   "name": "island-D",
+   "name": "island",
    "kind": "island",
    "tris": 4,
    "bytes": 162792,
@@ -173,6 +80,46 @@
     "trisFor2Cards": 4,
     "switchDistance": 0,
     "hang": false
+   }
+  },
+  {
+   "name": "tree",
+   "kind": "tree",
+   "file": "tree.glb",
+   "tris": 5988,
+   "bytes": 367040,
+   "tex": 1024,
+   "size": [
+    0.985,
+    1,
+    0.961
+   ],
+   "bounds": {
+    "min": [
+     -0.492,
+     0,
+     -0.481
+    ],
+    "max": [
+     0.492,
+     1,
+     0.481
+    ]
+   },
+   "instancing": {
+    "max": 60,
+    "colorVariation": 0.3,
+    "sway": 0.018,
+    "far": "impostor"
+   },
+   "impostor": {
+    "cards": [
+     "tree-card-a.webp",
+     "tree-card-b.webp"
+    ],
+    "aspect": 0.951,
+    "trisFor2Cards": 4,
+    "switchDistance": 45
    }
   }
  ]
