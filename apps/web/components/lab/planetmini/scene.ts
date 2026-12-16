@@ -1076,7 +1076,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const fav = FAVS.find((x) => x.id === (S.fav ?? 'takoyaki')) ?? FAVS[0];
     await loadUchiwaFont('/lab/planet-mini/mochiy-lab.ttf');
     const fanTex = await uchiwaTexture(fav.icon, fav.word, fav.rim);
-    const arm = new THREE.Group(); arm.position.set(f.arm[0] * f.width, (bb.max.y + bb.min.y) / 2 + f.arm[1] * H * 0.2, f.arm[2]);
+    const arm = new THREE.Group(); arm.position.set(f.arm[0] * f.width * 0.8, (bb.max.y + bb.min.y) / 2 + f.arm[1] * H * 0.2, f.arm[2]); arm.scale.setScalar(Math.max(1, f.width / 0.8));
     const side = Math.sign(f.arm[0]) || 1;
     const armMat = paletteMaterial(paintMat(c.map));
     const limb = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.12, 4, 10), armMat); limb.position.set(side * 0.06, 0.06, 0); limb.rotation.z = -side * 0.9; arm.add(limb);
@@ -1298,8 +1298,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const [yaw0, pitch0] = deg[v];
     const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
-    controls.target.set(0, S.ty ?? ty, 0);
-    cam.position.set(Math.sin(a) * Math.cos(p) * d, (S.ty ?? ty) + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d);
+    const tx = partnerOn() && S.planet === 'none' && !S.solo ? 0.28 : 0; // the Moon: the member and Bati side by side
+    controls.target.set(tx, S.ty ?? ty, 0);
+    cam.position.set(tx + Math.sin(a) * Math.cos(p) * d, (S.ty ?? ty) + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d);
     cam.lookAt(controls.target);
     controls.update();
   }
@@ -1328,7 +1329,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
     }
     if (!prev || prev.member !== S.member || prev.ear !== S.ear) setEars(S.ear);
-    if (prev && prev.planet !== S.planet) morphNext = true;
+    if (prev && prev.planet !== S.planet && !frozen) morphNext = true; // still shots (frozen t) never morph
     if (prev && (prev.palette !== S.palette || prev.fav !== S.fav || prev.partner !== S.partner || prev.solo !== S.solo)) await setPlanet(S.planet);
     if (B && !S.solo) B.fig.visible = true;
     if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars)) || prev.bookFace !== S.bookFace) await setPlanet(S.planet);
