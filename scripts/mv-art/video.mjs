@@ -72,7 +72,7 @@ async function make(x) {
       deliveryMethod: 'async', outputFormat: 'MP4', includeCost: true, inputs: { draftId: id } }]);
     return poll(x, taskUUID);
   }
-  const frames = [{ image: frame(x.image, x.frameSize), frame: 'first' }];
+  const frames = [{ image: frame(x.image, x.frameSize), frame: x.lastOnly ? 'last' : (x.mid ? 'middle' : 'first') }];
   if (x.last) frames.push({ image: frame(x.last, x.frameSize), frame: 'last' });
   await api([
     {
