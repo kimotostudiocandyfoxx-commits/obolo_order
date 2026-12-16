@@ -1,16 +1,14 @@
-# UI art — 2026-12-16T06:06:22.459Z
+# UI art — 2026-12-16T06:07:15.307Z
 
-bytedance:seedream@5.0-flash / 12枚 / 約36円
+openai:gpt-image@2.5-sunburst / 10枚 / 約89円
 
-- ✅ jelly3/r-p2-cheer (18.7s, 約3.0円)
-- ✅ jelly3/r-p2-peace (21.0s, 約3.0円)
-- ✅ jelly3/r-p2-wave (20.8s, 約3.0円)
-- ✅ jelly3/r-p3-hug (18.1s, 約3.0円)
-- ✅ jelly3/r-p3-lie (24.4s, 約3.0円)
-- ✅ jelly3/r-p3-wave (17.5s, 約3.0円)
-- ✅ jelly3/r-p4-chin (24.1s, 約3.0円)
-- ✅ jelly3/r-p4-cross (18.6s, 約3.0円)
-- ✅ jelly3/r-p4-wave (20.9s, 約3.0円)
-- ✅ jelly3/r-p6-hug (17.8s, 約3.0円)
-- ✅ jelly3/r-p6-peace (22.9s, 約3.0円)
-- ✅ jelly3/r-p6-wave (19.0s, 約3.0円)
+- ✅ jelly3/coral (32.3s, 約8.9円)
+- ✅ jelly3/ice (32.0s, 約8.9円)
+- ✅ jelly3/indigo (33.3s, 約8.9円)
+- ✅ jelly3/lilac (30.6s, 約8.9円)
+- ✅ jelly3/mint (35.0s, 約8.9円)
+- ✅ jelly3/moon (32.7s, 約8.9円)
+- ✅ jelly3/peach (32.9s, 約8.9円)
+- ✅ jelly3/rainbow (34.7s, 約8.9円)
+- ✅ jelly3/sakura (36.7s, 約8.9円)
+- ✅ jelly3/sun (33.7s, 約8.9円)
