@@ -1,0 +1,45 @@
+{
+ "note": "依頼主 2026-12-16：天王星の街をホーム絵に合わせる（床・草地）",
+ "dir": "../../../design/style-ac/uranus3d/home",
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 9,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "ground-plaza",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "Top-down view looking straight down at the plaza paving of a sunny fairy-tale hill town: large irregular rounded-rectangular slabs of warm cream and golden sandstone laid in a loose pattern, dark seams between the slabs with tiny moss, clover and a few small white and lilac flowers growing in the seams, golden sunlit highlights on the slabs and soft lilac shadows. Fills the whole square edge to edge as a seamless, evenly detailed paving texture, no horizon, no objects standing up, no border. Paint it in the exact painterly touch and palette of the reference picture (Uranus's own home painting: warm golden sunlight, cream limestone, soft pink and lavender flowers, teal-blue accents, thick visible brush dabs, simplified shapes, minimal line art). Soft warm light from the upper left, never black shadows, no glow effects, no text.",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "ground-meadow",
+   "refs": [
+    "apps/web/public/ac/stage/clean/uranus.webp"
+   ],
+   "prompt": "Top-down view looking straight down at a flowering hillside meadow of a sunny fairy-tale hill town: lush fresh green grass with many lavender spikes, white daisies, small pink flowers and clover, a few golden-lit patches. Fills the whole square edge to edge as a seamless, evenly detailed ground texture, no horizon, no objects standing up, no border. Paint it in the exact painterly touch and palette of the reference picture (Uranus's own home painting: warm golden sunlight, cream limestone, soft pink and lavender flowers, teal-blue accents, thick visible brush dabs, simplified shapes, minimal line art). Soft warm light from the upper left, never black shadows, no glow effects, no text.",
+   "model": "bytedance:seedream@5.0-pro",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
