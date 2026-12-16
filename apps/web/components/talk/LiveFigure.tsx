@@ -202,8 +202,9 @@ export function LiveFigure(p: LiveFigureProps) {
       const loop = (now: number) => {
         raf = requestAnimationFrame(loop);
         const pr = props.current;
-        // 30 a second at most
-        if (now - last < 1000 / 30 - 2) return;
+        // 30 a second at most while they talk, turn or hold a pose; 20 while they only breathe
+        const busy = !!s.tr || !!s.from || s.poseUntil > 0;
+        if (now - last < 1000 / (busy ? 30 : 20) - 2) return;
         last = now;
         const dpr = Math.min(2, window.devicePixelRatio || 1);
         const w = canvas.clientWidth;

@@ -598,7 +598,7 @@ export function DachiThread({ id, thread: given, onList, onSent, onRead, onGone,
   // their rigs (look.rig — the member-look pipeline fills it; testers' 〔見本の姿〕 gives synthetic ones): the rest stand in their look
   const liveSample = useMemo(() => liveSampleOn(), []);
   const liveRigKey = people.map((p) => `${p.id}:${liveOf[p.id] ? 1 : 0}:${p.look?.rig?.face ?? ''}:${p.look?.rig?.robe ?? ''}:${p.look?.rig?.ears ?? ''}`).join('|');
-  const liveRig = useMemo(() => liveRigsOf(people, liveOf, liveSample), [liveRigKey, liveSample]); // eslint-disable-line react-hooks/exhaustive-deps
+  const liveRig = useMemo(() => liveRigsOf(people, liveOf, liveSample, (pid) => poseWho.some((w) => w.pid === pid && !!w.cast)), [liveRigKey, liveSample]); // eslint-disable-line react-hooks/exhaustive-deps
   // the cut-in of someone in ライブ: their moving figure as it is at that moment (taken once per cut-in)
   const liveCutFace = useMemo(() => (styleCut && liveOf[styleCut] && chatFx.shot ? liveSnapshot(styleCut) : null), [chatFx.shot?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const stylePoses = styles.poses;

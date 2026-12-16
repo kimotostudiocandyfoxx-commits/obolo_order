@@ -8,6 +8,7 @@
  *   ?upto=5                   a still: the first five lines, no playing      ?from=10  playing starts at line 10
  *   ?a=p2&b=p1                the two synthetic faces (public/rig/member-43/faces)
  *   ?robeA=teal&robeB=red     their robe colours (lib/rig/gl ROBE_COLOURS)   ?earsA=cat&earsB=fox  their ears
+ *   ?live=0                   no moving figures (the painted looks): the cost to compare with
  *   ?side=1                   both seen from the front side by side (else: you over the shoulder, as the 1:1 talk is)
  */
 import { useSearchParams } from 'next/navigation';
@@ -77,12 +78,13 @@ function Lab() {
   useEffect(() => {
     if (!last || last.level !== 3) return;
     const key = `cut-${shown}`;
-    const t1 = window.setTimeout(() => setCut({ key, who: last.who === 'a' ? 'みお' : 'わたし', words: last.text.replace(/！.*$/, '！'), face: liveSnapshot(last.who), mood: moodOf(last.text) }), 900);
+    const t1 = window.setTimeout(() => setCut({ key, who: last.who === 'a' ? 'みお' : 'わたし', words: last.text.replace(/！.*$/, '！'), face: liveSnapshot(last.who) ?? people.find((x) => x.id === last.who)?.look?.stand ?? null, mood: moodOf(last.text) }), 900);
     const t2 = window.setTimeout(() => setCut((c) => (c?.key === key ? null : c)), 900 + 2600);
     return () => (window.clearTimeout(t1), window.clearTimeout(t2));
   }, [shown, last]);
   const liveOf = { a: true, me: true } as const;
-  const liveRig = { a: rigA, me: rigB };
+  // ?live=0: the same talk without the moving figures (their painted looks) — to compare the cost
+  const liveRig: Record<string, LiveRigSpec> = q.get('live') === '0' ? {} : { a: rigA, me: rigB };
   const place = 'moonChat';
   return (
     <div className="fixed inset-0 flex flex-col bg-black" data-testid="chat-live-lab" data-shown={shown}>

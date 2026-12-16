@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { open, seedMember } from './helpers';
 
 /**
  * 「ライブ」, the new version's chat (client 2026-12-14, design/spec/chat-v2.md) on its lab conversation (the real TalkScene
@@ -74,4 +75,22 @@ test('ライブ with reduced motion: the figures stand still (no pose)', async (
   await expect(a).toHaveAttribute('data-ready', '1', { timeout: 60_000 });
   await page.waitForTimeout(9000);
   expect(await a.getAttribute('data-view')).toBe('q3');
+});
+
+test('ライブ in a real chat (〔コスモス後〕): without a rig everyone stands in their look; the tester’s sample gives the member one, never a story character', async ({ page }) => {
+  test.slow();
+  await page.setViewportSize({ width: 393, height: 852 });
+  await open(page, '/');
+  await seedMember(page, 'cosmos');
+  await page.goto('/moon?tab=dachi&dachi=kimorin');
+  await expect(page.locator('[data-talk-person="them"]:visible').first()).toBeVisible({ timeout: 60_000 });
+  await page.waitForTimeout(3000);
+  await expect(page.getByTestId('live-figure')).toHaveCount(0);
+  // 〔見本の姿〕: the viewer's own figure moves (KIMORIN keeps their own art)
+  await page.evaluate(() => localStorage.setItem('obolo.liveRigSample', '1'));
+  await page.reload();
+  await expect(page.locator('[data-talk-person="them"]:visible').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByTestId('live-figure')).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.locator('[data-talk-person="them"] [data-testid="live-figure"]')).toHaveCount(0);
+  await expect(page.locator('[data-talk-person="me"] [data-testid="live-figure"]')).toHaveCount(1);
 });

@@ -188,18 +188,20 @@ export function sampleRigOf(id: string): { face: string; robe: string; ears: str
   return { face: SAMPLE_FACES[n % SAMPLE_FACES.length], robe: SAMPLE_ROBES[(n >> 3) % SAMPLE_ROBES.length], ears: SAMPLE_EARS[(n >> 6) % SAMPLE_EARS.length] };
 }
 /**
- * the rigs of the people on a screen, for those in ライブ: their own (look.rig), else — only with the tester switch — a
- * sample. At most LIVE_MAX, the viewer's partner(s) first (the order given).
+ * the rigs of the people on a screen, for those in ライブ: their own (look.rig), else — only with the tester switch, and
+ * never for a story character — a sample. At most LIVE_MAX, the viewer's partner(s) first (the order given).
  */
 export function liveRigsOf<T extends { id: string; look?: { rig?: { body?: string; face: string; robe?: string | null; ears?: string | null } | null } | null }>(
   people: readonly T[],
   liveOf: Readonly<Record<string, true>>,
   sample: boolean,
+  /** story characters keep their own art (never a sample) */
+  cast: (id: string) => boolean = () => false,
 ): Record<string, { base: string; face: string; robe?: string | null; ears?: string | null }> {
   const out: Record<string, { base: string; face: string; robe?: string | null; ears?: string | null }> = {};
   for (const p of people) {
     if (!liveOf[p.id] || Object.keys(out).length >= LIVE_MAX) continue;
-    const r = p.look?.rig ?? (sample ? sampleRigOf(p.id) : null);
+    const r = p.look?.rig ?? (sample && !cast(p.id) ? sampleRigOf(p.id) : null);
     if (r?.face) out[p.id] = { base: `/rig/${('body' in r && r.body) || 'member-43'}`, face: r.face, robe: r.robe ?? null, ears: r.ears ?? null };
   }
   return out;

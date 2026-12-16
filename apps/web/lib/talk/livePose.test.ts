@@ -69,6 +69,7 @@ describe('ライブ: what a line makes the moving figure do', () => {
     expect(Object.keys(s)).toEqual(['them', 'x', 'me']);
     expect(s.x).toEqual({ base: '/rig/member-43', ...sampleRigOf('x') });
     expect(liveRigsOf(people, { x: true }, true).them).toBeUndefined();
+    expect(Object.keys(liveRigsOf(people, live, true, (id) => id === 'x'))).toEqual(['them', 'me']);
     const many = Array.from({ length: 9 }, (_, i) => ({ id: `p${i}`, look: null }));
     expect(Object.keys(liveRigsOf(many, Object.fromEntries(many.map((m) => [m.id, true as const])), true)).length).toBe(LIVE_MAX);
     expect(liveRigsOf([{ id: 'd', look: { rig: { body: 'member-43d', face: 'f' } } }], { d: true }, false).d.base).toBe('/rig/member-43d');
