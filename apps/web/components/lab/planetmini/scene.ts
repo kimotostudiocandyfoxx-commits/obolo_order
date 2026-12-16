@@ -1027,6 +1027,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     uranus: { file: 'bati-uranus.glb', width: 0.62, sink: 0, face: 0.42, faceW: 0.32, arm: [-0.32, -0.3, 0.14], mode: 'float' },
     neptune: { file: 'bati-neptune.glb', width: 1.0, sink: 0.5, face: 0.7, faceW: 0.34, arm: [0.48, -0.2, 0.12], mode: 'seat' },
     jupiter: { file: 'bati-jupiter.glb', width: 1.25, sink: 0.22, face: 0.5, faceW: 0.3, arm: [-0.42, -0.3, 0.16], mode: 'seat' },
+    pluto: { file: 'bati-pluto.glb', width: 1.2, sink: 0.24, face: 0.5, faceW: 0.3, arm: [-0.42, -0.3, 0.16], mode: 'seat' },
     mars: { file: 'bati-mars.glb', width: 1.05, sink: 0.44, face: 0.62, faceW: 0.36, arm: [0.5, -0.22, 0.1], mode: 'seat' },
   };
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
@@ -1168,7 +1169,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn') { saturnPose(t, lastDt); return; }
-    const pc = clip === 'planet' && partnerOn() && S.planet === 'jupiter' ? 'sitCheer' : null;
+    const pc = clip === 'planet' && partnerOn() && (S.planet === 'jupiter' || S.planet === 'pluto') ? (S.planet === 'pluto' ? 'sitPoint' : 'sitCheer') : null;
     const c = pc ?? (clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip);
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)

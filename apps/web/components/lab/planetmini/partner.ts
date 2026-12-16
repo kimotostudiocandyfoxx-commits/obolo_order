@@ -69,7 +69,9 @@ export function paletteMaterial(m: THREE.Material) {
     sh.fragmentShader = 'uniform vec3 uPal[3];\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
       { float l = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.0, 1.0);
         vec3 g = l < 0.5 ? mix(uPal[0], uPal[1], l * 2.0) : mix(uPal[1], uPal[2], (l - 0.5) * 2.0);
-        diffuseColor.rgb = g; }`);
+        // night ink (the Pluto wings: dark, blue-dominant paint) stays ink, every other paint takes the palette
+        float ink = step(diffuseColor.r + 0.04, diffuseColor.b) * step(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)), 0.22);
+        diffuseColor.rgb = mix(g, diffuseColor.rgb, ink); }`);
   };
   m.needsUpdate = true;
   return m;
