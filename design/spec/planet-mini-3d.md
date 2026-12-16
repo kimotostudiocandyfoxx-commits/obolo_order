@@ -116,6 +116,19 @@ Honest verdict vs the 2D minis: the heads are the win (they ARE the painted chib
 - **3D after:** Jupiter wing art redrawn (GPT) on the same hinged wings, gold antenna tips; Mercury slime and Venus cloud are Tripo models from the new icons (47 yen each, 5k tris) with breathing squash, riders sunk to the waist; Mars rider chest-up (hull raised, wider cockpit, glass windscreen); Pluto book-bird face (code, painted family face) as an option next to the plain book. Before/after `rounds/r15-before-after-feedback.jpg`.
 - Mascot family: kororin ball, slime jelly, cloud, book bird share one face (dot eyes with a catch-light, small smile, blush).
 
+## 9c. Production review fixes (2026-12-16 later): head from below, hands
+- **Head from below:** the chin looked see-through on several members. The cause was the garment cut (non-skin colours under the chin), which removed beard and hijab fabric and opened holes, so the ink shell showed through.
+  - Fix: no colour cut by default (a head with garment remnants is flagged; in production it is re-drawn, in the lab it is cut only below the neck line).
+  - Any remaining open loop is capped with a fan painted in the member's own skin texel, and the head material is double-sided.
+  - New QA gates: open boundary edges after the cap = 0, plus a below-view sheet (30 and 60 deg below, yaw 0 and 60).
+  - Result: 6 of 7 heads are fully closed. p1 keeps 6 tiny open edges inside the collar (not visible).
+  - Sheet `rounds/r20-head-from-below-before-after.jpg`.
+- **Hands:** fingers were crushed (8k decimation) and stretched (skin weights).
+  - Fix: the baked hands are removed and replaced by a clean code hand (soft palm, thumb, 4 short separated fingers) on a rigid wrist socket under each forearm bone. It does not stretch in any clip. Hands are tinted to the member's skin and have an ink shell; the idle arms are slightly out so the hands show below the bell sleeves.
+  - Remaining: small orange lining bits at the cuffs in close-up.
+  - New QA: a hands close-up sheet per clip (idle, wave, cheer, sit, walk) and per planet form.
+  - Sheet `rounds/r20-hands-before-after.jpg`.
+
 ## 10. Costs (yen, Runware price x 155/USD; all in Actions logs `planetmini/*/out/log.md`)
 | part | yen |
 |---|---|

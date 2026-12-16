@@ -1,0 +1,119 @@
+{
+ "note": "依頼主 2026-12-16：木星の旅の地形と空の目印（山・谷・空の四方向）",
+ "dir": "../../../design/style-ac/tripjup/nav",
+ "always": "",
+ "maxYen": 90,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/mountain-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A very wide range of tall jagged mountains seen from far away as one big silhouette: layered violet-blue and lavender peaks with snow-white tops, soft peach-lit slopes on the left side, thin mist at the foot, a clear bold outline that reads from a long distance. Very wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree, golden lanterns, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter, soft peach and gold clouds): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm gold light against teal-blue shadows, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 768,
+   "size": [
+    1536,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/mountain-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A different wide mountain range seen from far away: a tall central snowy peak with lower sharp ridges on both sides, deep blue-violet rock, pale gold sunlit snow, mist at the foot, one big bold silhouette. Very wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree, golden lanterns, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter, soft peach and gold clouds): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm gold light against teal-blue shadows, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 768,
+   "size": [
+    1536,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/mesa-canyon",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A wide red-orange rock mesa and canyon wall seen from far away: flat-topped buttes and layered sandstone cliffs in warm terracotta, gold and rose with teal shadows, with a deep gap between two cliffs, one big bold silhouette. Very wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree, golden lanterns, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter, soft peach and gold clouds): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm gold light against teal-blue shadows, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 768,
+   "size": [
+    1536,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/sky-moon",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A giant pale moon low in the sky, huge and round, cream and soft grey with gentle crater shading and a faint lavender rim, only the disc. Square card, the disc filling most of it. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree, golden lanterns, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter, soft peach and gold clouds): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm gold light against teal-blue shadows, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/sky-castle",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A grand fairy-tale castle with many towers and bridges floating on top of a big peach-and-white cumulus cloud, golden lit windows, seen from far away as one big recognisable silhouette. Wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree, golden lanterns, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter, soft peach and gold clouds): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm gold light against teal-blue shadows, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  },
+  {
+   "id": "tripjup/sky-aurora",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "Three or four broad flowing ribbons of colour hanging in the sky like a curtain, painted as flat soft bands of teal, green and violet with brush-stroke edges, no stars, no glow. Wide card. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree, golden lanterns, floating cliff islands with waterfalls, golden light shafts, a deep violet-blue starry sky with a huge banded Jupiter, soft peach and gold clouds): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm gold light against teal-blue shadows, never black shadows, no glow effects, no light bloom. Transparent background: only the object, fully inside the picture with clear margin, nothing else, no frame, no text, no letters, no people, no animals.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1536,
+   "h": 768,
+   "size": [
+    1536,
+    768
+   ],
+   "always": false,
+   "cut": false,
+   "background": "transparent"
+  }
+ ]
+}
