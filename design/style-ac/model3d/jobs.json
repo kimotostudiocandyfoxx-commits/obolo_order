@@ -1,5 +1,5 @@
 {
- "capYen": 150,
+ "capYen": 90,
  "images": [
   {
    "id": "ta-shop",
@@ -55,6 +55,14 @@
     "design/style-ac/model3d/src/card-lamp.jpg"
    ],
    "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in a storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: the tall ornate street lamp post from the first reference (golden pole wrapped in roses and ivy, a round glass lantern on top, a stone base), as a free-standing lamp post. It is almost round, so the four views are nearly the same; keep the roses in the same places."
+  },
+  {
+   "id": "ta-homeshop",
+   "refs": [
+    "design/style-ac/model3d/src/shop-home.png",
+    "design/style-ac/model3d/src/style-ref.jpg"
+   ],
+   "prompt": "Orthographic 3D modelling turnaround reference sheet on a pure flat white background, a 2x2 grid with generous white margins, NO text, NO labels, NO grid lines, NO ground, NO cast shadows, NO checkerboard. Top-left cell: FRONT view. Top-right cell: the SAME object rotated 90 degrees so we see its LEFT side. Bottom-left cell: BACK view. Bottom-right cell: the SAME object rotated 90 degrees so we see its RIGHT side. Exactly the same object, same design, same proportions, same scale and same height in all four cells, centred in each cell, camera level with the object's middle, no perspective distortion, even soft neutral lighting from the front (no dramatic rim light). Painted in our storybook gouache style: loose visible brush strokes, soft painterly edges, warm pastel palette with gold accents, matching the touch of the reference painting. The object: exactly the small round cream-stone SHOP BUILDING shown in the first reference picture (the home screen's shop), only this one building: a two-storey rounded tower of warm cream limestone with a teal-blue copper dome and a small gold finial on top; two big arched windows glowing warm gold on the upper floor with little flower boxes; on the ground floor, arched glass doors and windows glowing warm gold with shelves of pastel goods inside, and scalloped pink-and-white striped awnings over them; a round wooden shop sign hanging from a curly iron bracket at the front-left corner; ivy and pink and white flowers climbing the stone; flower pots and a small wooden display table of goods at the front; a low round stone plinth at the bottom. Do NOT include the taller tower behind it, no clouds, no waterfalls, no cliff, no scenery, only this free-standing building. Keep the colours of the reference exactly (cream stone, teal dome, pink stripes, warm gold lights). Invent plausible matching side and back walls (arched windows, ivy, a small back door, the awnings wrapping round the sides)."
   }
  ],
  "models": [
