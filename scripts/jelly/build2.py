@@ -21,6 +21,29 @@ SRC = ROOT / 'design/style-ac/jelly2/art/jelly2'
 OUT = ROOT / 'apps/web/public/lab/mercury-jelly2'
 
 
+def strips(im, bell, n=11):
+    """the skirt cut into n butted vertical strips (the generated tentacles touch and cross, so one-per-tentacle cuts
+    chop them; strips that move with a soft phase difference read as the same ribbons). Mask = the picture's alpha."""
+    a = np.asarray(im.getchannel('A')) > 40
+    h, w = a.shape
+    y0 = max(0, bell[1] + bell[3] - int(bell[3] * 0.12))
+    cols = np.where(a[y0 + int(bell[3] * 0.15):].any(axis=0))[0]
+    x0, x1 = int(cols.min()), int(cols.max()) + 1
+    edges = np.linspace(x0, x1, n + 1).round().astype(int)
+    out = []
+    for i in range(n):
+        xa = max(0, edges[i] - (2 if i else 0))
+        xb = min(w, edges[i + 1] + (2 if i < n - 1 else 0))
+        m = np.zeros_like(a)
+        m[y0:, xa:xb] = a[y0:, xa:xb]
+        ys, xs = np.where(m)
+        if ys.size < 40:
+            continue
+        by1 = int(ys.max()) + 2
+        out.append({'mask': m, 'box': [int(xa), int(y0), int(xb - xa), int(by1 - y0)]})
+    return out
+
+
 def jelly(variant):
     im = Image.open(SRC / f'jelly-{variant}.alpha.png').convert('RGBA')
     bbox = im.getchannel('A').point(lambda v: 255 if v > 20 else 0).getbbox()
@@ -30,8 +53,8 @@ def jelly(variant):
     al = np.asarray(im.getchannel('A')).copy()
     al[al < 18] = 0
     im.putalpha(Image.fromarray(al))
-    B.EXPECT['jelly'] = 8
-    bell, rim, tents = B.cut(im, 'jelly')
+    bell, rim, _ = B.cut(im, 'jelly')
+    tents = strips(im, bell)
     tat, tdefs = B.atlas(im, tents)
     tat.save(OUT / 'jelly-tents.webp', 'WEBP', quality=84, method=6)
     im.save(OUT / 'jelly.webp', 'WEBP', quality=84, method=6)

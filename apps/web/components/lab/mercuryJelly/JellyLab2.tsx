@@ -77,8 +77,8 @@ export default function JellyLab2() {
       const rd = defs.riders[a.r];
       const im = riders[a.r];
       const st = a.st;
-      // size: the sitter's body is about 42 % of the bell's width (measured from the picture's alpha box)
-      const k = (defs.jelly.bell[2] * st.s * 0.42) / rd.bodyW;
+      // size: the sitter's body is about 36 % of the bell's width (measured from the picture's alpha box)
+      const k = (defs.jelly.bell[2] * st.s * 0.36) / rd.bodyW;
       const sq = 1 + (-st.k) * 0.03; // a tiny squash as the bell closes
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.translate(a.rx, a.ry);
@@ -99,7 +99,7 @@ export default function JellyLab2() {
       gr.addColorStop(0, '#0d1433'); gr.addColorStop(0.6, '#1b2556'); gr.addColorStop(1, '#2a2a5e');
       g.fillStyle = gr; g.fillRect(0, 0, canvas.width, canvas.height);
       for (const a of actors) {
-        step(art.def, a.st, t, dt, { still, roam: Math.min(W, H) * 0.03 });
+        step(art.def, a.st, t, dt, { still, roam: Math.min(W, H) * 0.03, tentPhase: 0.45, tentWave: 0.4 });
         const tgt = seatOf(a.st);
         if (still) { a.rx = tgt.x; a.ry = tgt.y; a.ra = 0; }
         else {

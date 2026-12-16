@@ -175,6 +175,10 @@ export interface StepOpts {
   still?: boolean;
   /** how far the jelly may wander from home (CSS px) */
   roam?: number;
+  /** phase step between neighbouring tentacles (default 1.7; strips that butt use a small one) */
+  tentPhase?: number;
+  /** tentacle wave strength (default 1) */
+  tentWave?: number;
 }
 
 /** advance one jelly by dt seconds at time t (s) */
@@ -250,14 +254,14 @@ export function step(def: JellyDef, st: JellyState, t: number, dt: number, o: St
   const grav = 5 * U;
   st.tents.forEach((ch, i) => {
     const seg = (def.tents[i].r[3] * st.s) / (TENT_POINTS - 1);
-    const ph = st.w1 + i * 1.7;
+    const ph = st.w1 + i * (o.tentPhase ?? 1.7);
     for (let j = 1; j < ch.length; j++) {
       const p = ch[j];
       const vx = (p.x - p.px) * 0.965;
       const vy = (p.y - p.py) * 0.965;
       p.px = p.x;
       p.py = p.y;
-      const wave = Math.sin(t * 2.2 - j * 0.65 + ph) * 2.4 * U * (j / ch.length);
+      const wave = Math.sin(t * 2.2 - j * 0.65 + ph) * 2.4 * (o.tentWave ?? 1) * U * (j / ch.length);
       p.x += vx + wave * d * d;
       p.y += vy + grav * d * d;
     }
