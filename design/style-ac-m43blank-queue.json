@@ -1,0 +1,124 @@
+{
+  "note": "依頼主 2026-12-16：顔はめ込みの見直し（目・鼻・口なしの顔に、その人の目・鼻・口を貼る案）の試し。共通の立ち姿とポーズ5つの顔だけ、目鼻口を消した塗り。",
+  "dir": "../../../design/style-ac/rig/m43/blankface/art",
+  "png": false,
+  "always": "",
+  "maxYen": 55,
+  "expectYen": 7,
+  "redo": [],
+  "ledger": "design/style-ac/costs.md",
+  "items": [
+    {
+      "id": "front",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/front.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    },
+    {
+      "id": "q3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/q3.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    },
+    {
+      "id": "doya_armscross",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/doya_armscross.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    },
+    {
+      "id": "doya_armscross_q3",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/doya_armscross_q3.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    },
+    {
+      "id": "doya_chinup",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/doya_chinup.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    },
+    {
+      "id": "kime_peace",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/kime_peace.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    },
+    {
+      "id": "re_shock",
+      "model": "openai:gpt-image@2.5-sunburst",
+      "w": 1024,
+      "h": 1024,
+      "size": [
+        1024,
+        1024
+      ],
+      "always": false,
+      "refs": [
+        "design/style-ac/rig/m43/blankface/src/re_shock.png"
+      ],
+      "quality": "medium",
+      "prompt": "The reference image is a painted close-up of a character's face inside a red hood. Repaint it EXACTLY the same — same framing, hood, hood trim pattern, hair fringe, ears, neck, skin colour, lighting, brush strokes and canvas texture — but with a completely BLANK face: remove the eyes, eyelashes, eyebrows, nose, mouth, freckles and moles, and paint smooth skin in their place that continues the same soft painted shading and cheek colour around them. Keep the hair fringe and hood exactly where they are, nothing moved. Do not change the face outline, size or angle. Nothing added: no new features, no shadows where the eyes were, no lines, no text."
+    }
+  ]
+}
