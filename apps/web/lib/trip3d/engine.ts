@@ -10,7 +10,7 @@
  * wings; tapping one sends Bluena out to draw its work in. A trip ends by time (with a big finale), by an exit button, or both.
  * See design/spec/trip-engine.md.
  */
-import { World, creatureAt, type Creature, type WorldCfg } from './world';
+import { World, creatureAt, creatureId, hash32, type Creature, type WorldCfg } from './world';
 
 export type TripSkinMotion = {
   /** forward speed while held (world units per second) — moderate for comfort */
@@ -55,9 +55,11 @@ export type TripState = {
   /** works collected into Bluena, in order — the shape the Moon's sorting later rates / deletes */
   collected: CollectedWork[];
   /** the finale: where the great grove is (null before it starts), and the burst when you arrive */
+  /** creatures spawned ahead to keep the sky lively (ids −1000, −1001 …) */
+  spawned: number;
   finale: { x: number; z: number; arrived: number; /** where the arrival burst opens (in front of you) */ bx: number; bz: number } | null;
   /** the automatic dash toward a tapped creature (null when steering) */
-  dash: { id: number; t: number; dur: number; sx: number; sy: number; sz: number; syaw: number; bl: boolean } | null;
+  dash: { id: number; t: number; dur: number; sx: number; sy: number; sz: number; syaw: number; bl: boolean; /** sideways detour round a trunk, eased back out */ ox: number; oz: number } | null;
   /** one tap waiting for Bluena to be free (taps in a chain) */
   queue: number | null;
   /** chained catches: how many in a row (a catch within COMBO_GAP seconds of the last), and when the last one landed */
@@ -98,7 +100,7 @@ export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripS
   return {
     t: 0,
     x: 0,
-    y: (m.yRange[0] + m.yRange[1]) / 2,
+    y: m.yRange[0] + 22,
     z: 0,
     yaw: 0,
     yawRate: 0,
@@ -109,6 +111,7 @@ export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripS
     bl: { phase: 'idle', t: 0, target: null },
     collected: [],
     finale: null,
+    spawned: 0,
     dash: null,
     queue: null,
     combo: 0,
@@ -130,6 +133,7 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
   if (st.dash) {
     stepDash(st, dt, m);
     st.world.active(st.x, st.z);
+    topUpCreatures(st, m);
     if (!st.ended && st.t >= m.duration + 25) end(st, 'time');
     stepFinale(st, m);
     stepBluena(st, dt);
@@ -153,6 +157,7 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
   st.y = clamp(st.y + st.vy * dt, m.yRange[0], m.yRange[1]);
   st.world.active(st.x, st.z);
   pushOutOfTrunks(st);
+  topUpCreatures(st, m);
   stepFinale(st, m);
   if (!st.ended && st.t >= m.duration + 25) end(st, 'time');
   stepBluena(st, dt);
@@ -181,8 +186,15 @@ function stepDash(st: TripState, dt: number, m: TripSkinMotion) {
   const e = easeIO(k);
   const px = st.x;
   const pz = st.z;
-  st.x = d.sx + (gx - d.sx) * e;
-  st.z = d.sz + (gz - d.sz) * e;
+  const bx = d.sx + (gx - d.sx) * e;
+  const bz = d.sz + (gz - d.sz) * e;
+  if (k >= 0.97) (d.ox = 0), (d.oz = 0);
+  st.x = bx + d.ox;
+  st.z = bz + d.oz;
+  pushOutOfTrunks(st);
+  // keep the detour, easing it away toward arrival
+  d.ox = (st.x - bx) * Math.exp(-2.5 * dt);
+  d.oz = (st.z - bz) * Math.exp(-2.5 * dt);
   const py = st.y;
   st.y = d.sy + (gy - d.sy) * e;
   // face the creature (turn the short way, quickly at first, so the camera swings behind us)
@@ -218,29 +230,62 @@ function cancelDash(st: TripState) {
   st.speed = Math.max(st.speed, 0);
 }
 
-/** soft collision: great trunks push you sideways (you never fly through a tree; fly over, or round) */
+/** soft collision: great trunks and crowns push you sideways (you never fly through a tree; go round, or rise above the crown) */
 function pushOutOfTrunks(st: TripState) {
   const W = st.world;
-  const cells = W.active(st.x, st.z);
-  const test = (d: { x: number; z: number; solid?: number; top?: number }) => {
-    if (!d.solid || st.y > (d.top ?? 0)) return;
+  const test = (d: { x: number; z: number; solid?: number; top?: number; crown?: { y0: number; y1: number; r: number } }) => {
+    let r = 0;
+    if (d.solid && st.y <= (d.top ?? 0)) r = d.solid;
+    if (d.crown && st.y >= d.crown.y0 - 2 && st.y <= d.crown.y1 + 1) r = Math.max(r, d.crown.r + 7); // + the camera behind you
+    if (!r) return;
     const dx = st.x - d.x;
     const dz = st.z - d.z;
-    const rr = d.solid + 1.6;
+    const rr = r + 8; // trunks keep you (and the camera behind you) well clear
     const dist2 = dx * dx + dz * dz;
     if (dist2 >= rr * rr) return;
     const dist = Math.sqrt(dist2) || 0.001;
-    // slide out along the surface; the nearer, the stronger
+    // slide out along the surface
     st.x = d.x + (dx / dist) * rr;
     st.z = d.z + (dz / dist) * rr;
-    st.speed *= 0.97;
+    st.speed *= 0.985;
+    // glide round it: turn the heading toward the tangent (the side we are already leaning to), so a straight flight at a trunk slides past
+    const f = fwd(st.yaw);
+    const into = -(f.x * dx + f.z * dz) / dist; // 1 = flying straight at the trunk
+    if (into > 0.05) {
+      const side = f.x * dz - f.z * dx >= 0 ? -1 : 1; // on the right of it → bear right (yaw falls)
+      st.yaw += side * Math.min(1, into * 1.4) * 0.045;
+    }
   };
-  for (const c of cells) {
-    if (Math.abs(c.cx * W.cfg.cell + W.cfg.cell / 2 - st.x) > W.cfg.cell * 1.6 || Math.abs(c.cz * W.cfg.cell + W.cfg.cell / 2 - st.z) > W.cfg.cell * 1.6) continue;
+  for (const c of W.active(st.x, st.z)) {
+    if (Math.abs(c.cx * W.cfg.cell + W.cfg.cell / 2 - st.x) > W.cfg.cell * 3.2 || Math.abs(c.cz * W.cfg.cell + W.cfg.cell / 2 - st.z) > W.cfg.cell * 3.2) continue;
     for (const d of c.decor) test(d);
   }
   for (const d of W.extraDecor) test(d);
 }
+
+const liveTmp: Creature[] = [];
+/** the population rule: keep 6–12 characters alive around you; when too few (you collected them) new ones appear AHEAD, among and above the trees */
+function topUpCreatures(st: TripState, m: TripSkinMotion) {
+  const W = st.world;
+  const slot = Math.floor(st.t * 2);
+  if (slot === Math.floor((st.t - 0.02) * 2) && st.t > 0.1) return;
+  // forget spawned ones far behind
+  for (let i = W.extraCreatures.length - 1; i >= 0; i--) {
+    const c = W.extraCreatures[i];
+    if (c.id <= -1000 && (W.taken.has(c.id) || (c.x - st.x) ** 2 + (c.z - st.z) ** 2 > 260 * 260)) W.extraCreatures.splice(i, 1);
+  }
+  const live = W.creaturesNear(st.x, st.z, 180, liveTmp).length;
+  if (live >= 6) return;
+  const h = hash32(W.cfg.seed, st.spawned, 991);
+  const u = (n: number) => ((hash32(h, n, 7) >>> 0) % 10000) / 10000;
+  const f = fwd(st.yaw + (u(1) - 0.5) * 1.6);
+  const dist = 95 + u(2) * 55;
+  const story = u(3) < 0.15;
+  let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
+  if (!story && who >= W.selfMini) who++;
+  W.extraCreatures.push({ id: -1000 - st.spawned++, x: st.x + f.x * dist, y: m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14), z: st.z + f.z * dist, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+}
+void creatureId;
 
 function end(st: TripState, why: EndReason) {
   if (st.ended) return;
@@ -255,25 +300,27 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
   const w = st.world;
   if (!st.finale && st.t >= m.duration - m.finale) {
     const f = fwd(st.yaw);
-    const fx = st.x + f.x * 62;
-    const fz = st.z + f.z * 62;
+    const fx = st.x + f.x * 190;
+    const fz = st.z + f.z * 190;
     st.finale = { x: fx, z: fz, arrived: -1, bx: fx, bz: fz };
-    w.extraDecor.push({ card: 0, x: fx, y: -2, z: fz, scale: 3.4, phase: 0, flip: false, landmark: true, solid: 6.4, top: 40 });
-    for (let k = 0; k < 2; k++) w.extraDecor.push({ card: 2, x: fx + (k ? 13 : -14), y: 8 + k * 4, z: fz + (k ? -8 : 9), scale: 1.5, phase: k, flip: k === 1, landmark: true });
+    const gt = (model: number, x: number, z: number, h: number) => ({ card: -1, model, tint: 0.5, x, y: 0, z, scale: h, phase: 0, flip: false, landmark: true, solid: 0.085 * h, top: 0.55 * h, crown: { y0: 0.5 * h, y1: h, r: 0.46 * h } });
+    w.extraDecor.push(gt(0, fx, fz, 260));
+    for (let k = 0; k < 6; k++) w.extraDecor.push(gt(1 + (k % 2), fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
+    for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, x: fx + (k - 1) * 60, y: 90 + k * 20, z: fz + (k % 2 ? -70 : 60), scale: 5, phase: k, flip: k === 1, landmark: true });
     const n = 14;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
-      const rr = 9 + (k % 3) * 2.2;
+      const rr = 52 + (k % 3) * 9;
       const r = seeded(1000 + k);
-      w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: 5 + (k % 4) * 1.8, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: k % 3 === 0 ? 'back' : k % 3 === 1 ? 'side' : 'front', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
+      w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: 24 + (k % 4) * 9, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: k % 3 === 0 ? 'back' : k % 3 === 1 ? 'side' : 'front', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
     }
   }
   const fn = st.finale;
-  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < 26) {
+  if (fn && fn.arrived < 0 && Math.hypot(st.x - fn.x, st.z - fn.z) < 80) {
     fn.arrived = st.t;
     const f = fwd(st.yaw);
-    fn.bx = st.x + f.x * 16;
-    fn.bz = st.z + f.z * 16;
+    fn.bx = st.x + f.x * 30;
+    fn.bz = st.z + f.z * 30;
   }
   if (fn && fn.arrived >= 0 && st.t - fn.arrived >= FINALE_BURST && st.bl.phase === 'idle') end(st, 'finale');
 }
@@ -340,7 +387,7 @@ export function capture(st: TripState, id: number, m: TripSkinMotion): boolean {
   }
   creatureAt(it, st.t, tmpPos);
   const dist = Math.hypot(tmpPos.x - st.x, tmpPos.y - st.y, tmpPos.z - st.z);
-  st.dash = { id, t: 0, dur: dashTime(dist) * (m?.dashScale ?? 1), sx: st.x, sy: st.y, sz: st.z, syaw: st.yaw, bl: false };
+  st.dash = { id, t: 0, dur: dashTime(dist) * (m?.dashScale ?? 1), sx: st.x, sy: st.y, sz: st.z, syaw: st.yaw, bl: false, ox: 0, oz: 0 };
   if (b.phase === 'absorb' || b.phase === 'back') st.bl = { phase: 'idle', t: 0, target: null };
   return true;
 }
@@ -374,7 +421,7 @@ export function compass(st: TripState): { dist: number; bearing: number } | null
 /** mark landmarks you have reached (call a few times a second) */
 export function visitLandmarks(st: TripState): number {
   const lm = st.world.nearestLandmark(st.x, st.z, 3);
-  if (lm && Math.hypot(lm.x - st.x, lm.z - st.z) < 18 && !st.world.visited.has(lm.id)) {
+  if (lm && Math.hypot(lm.x - st.x, lm.z - st.z) < 75 && !st.world.visited.has(lm.id)) {
     st.world.visited.add(lm.id);
     return lm.id;
   }

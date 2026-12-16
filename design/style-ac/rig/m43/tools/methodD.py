@@ -29,6 +29,11 @@ ROOT = HERE.parents[4]
 R43 = ROOT / 'apps/web/public/rig/member-43'
 R43D = ROOT / 'apps/web/public/rig/member-43d'
 POS = R43 / 'poses'
+# Gate exception (design, 2026-12-16): the ears L/R area gate (+-12 %) is waived for p3 ONLY. p3's rabbit is lop-eared by design: one
+# ear stands, the other is folded over (front, 3/4, back and the hood-up front all show it the same way, mirrored in the back view),
+# so the two ears cannot have the same area (front 0.86, back 0.99). Reviewed in sheets/final: reads as intended and cute.
+EARS_LR_EXCEPTION = {'p3': 'lop-eared rabbit: one ear folded over by design (allowed for p3 only)'}
+TILT_SHARE, TILT_CAP = 0.30, 6.0   # hood-up poses: the head turns this share of the pose's eye-line angle further (at most this many degrees)
 SRC = HERE.parent / 'src'
 ART = HERE.parent / 'art'
 ANCH = SRC / 'methodD-anchors.json'
@@ -286,7 +291,21 @@ def crop_of(out, base, win):
     return np.clip(crop, 0, 255).astype(np.uint8), dict(x=int(x0), y=int(y0), w=int(x1 - x0), h=int(y1 - y0))
 
 
-def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42, 32), kf=None, force=False, shade=True):
+def extra_tilt(dst, share=TILT_SHARE, cap=TILT_CAP):
+    """a leaning / laughing pose tilts the hood further than the painted face's own eye line (the hood is the bigger shape): the head
+    follows with a little more, turning about the mouth so the neck stays under it. Returns dst with the eyes turned about the mouth."""
+    d = np.array(dst, np.float64).copy()
+    e = d[:2][np.argsort(d[:2, 0])]
+    th = math.atan2(e[1][1] - e[0][1], e[1][0] - e[0][0])
+    dl = float(np.clip(share * th, -math.radians(cap), math.radians(cap)))
+    c, s_ = math.cos(dl), math.sin(dl)
+    R = np.array([[c, -s_], [s_, c]])
+    for i in (0, 1):
+        d[i] = d[2] + R @ (d[i] - d[2])
+    return d, math.degrees(dl)
+
+
+def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42, 32), kf=None, force=False, shade=True, floor=False):
     """base: the view without its face window (float RGBA, view px); win: the window's alpha (view px, 0..255);
     dst: the view's eyes + mouth; head: the member's hood-down head (uint8 RGBA) and src its eyes + mouth.
     Returns (composite float RGBA view px, the face part crop RGBA uint8 for `box`, stats)."""
@@ -320,6 +339,12 @@ def place(base, win, box, dst, head, src, mirror=False, skin=None, hair=(60, 42,
     opening = cv2.morphologyEx(opening, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
     opening = np.maximum(opening, (win > 60).astype(np.uint8))
     allow = cv2.GaussianBlur(opening.astype(np.float32), (0, 0), 0.9)
+    if floor:
+        # a pose: the member's hair never hangs below the painted face window (long hair would lie over the brooch / collar once the
+        # head is turned further); it fades out over ~14 px at the window's bottom
+        wb = np.where((win > 30).any(1))[0].max()
+        rws = np.arange(H, dtype=np.float32)[:, None]
+        allow = allow * np.clip((wb + 8 - rws) / 14.0, 0, 1)
     ha = warped[..., 3:] / 255 * allow[..., None]
     out = base.copy()
     out[..., :3] = warped[..., :3] * ha + base[..., :3] * (1 - ha)
@@ -461,7 +486,9 @@ def up(mids, only=None):
             use, mirror = which_face(vid, dst, f['fw'])
             im, src, hm = heads_[use]
             kk = f['fw'] / hm['fw'] * corr.get(use, 1.0)
-            comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst, im, src, mirror=bool(mirror), skin=skin, hair=hair, kf=kk, shade=False)
+            dst2, dl = extra_tilt(dst)
+            comp, crop, s = place(base, win, (fp['x'], fp['y'], fp['w'], fp['h']), dst2, im, src, mirror=bool(mirror), skin=skin, hair=hair, kf=kk, shade=False, floor=True)
+            s['tilt'] = round(dl, 2)
             save(crop, POS / 'faces' / f'{mid}-{vid.replace("@", "_")}.webp', 92)
             st[vid] = s
             meta[vid] = dict(box=s['box'])
@@ -613,8 +640,11 @@ def gates(mids):
                 ok = v['holes'] <= 0 and abs(v.get('size', 0)) <= lim and 'size_err' not in v
                 r[k] = dict(ok=bool(ok), holes=v['holes'], size=v.get('size'), info=dict(rim=v['rim'], haze=v['haze']))
             else:
-                ok = v['holes'] <= 25 and v['neck'] <= 0 and abs(v.get('size', 0)) <= 0.05 and v.get('ears', 0) <= 0.12
+                exc = ('ears' in v and mid in EARS_LR_EXCEPTION and v['ears'] > 0.12)
+                ok = v['holes'] <= 25 and v['neck'] <= 0 and abs(v.get('size', 0)) <= 0.05 and (v.get('ears', 0) <= 0.12 or exc)
                 r[k] = dict(ok=bool(ok), **{a: b for a, b in v.items() if a != 'ok'})
+                if exc:
+                    r[k]['exception'] = EARS_LR_EXCEPTION[mid]
         fj = json.load(open(R43 / 'faces' / f'{mid}.json'))
         outs = [max([q['out'] for q in fj[v].get('qa', {}).values() if q.get('ok')] + [0]) for v in ('front', 'q3') if v in fj and 'qa' in fj[v]]
         r['mouth-outside-dE'] = dict(ok=bool(max(outs + [0]) <= 2), max=round(max(outs + [0]), 2))

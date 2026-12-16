@@ -13,8 +13,11 @@
 import { cellRng, hash32 } from './rng';
 
 export type DecorSpec = {
-  /** which art card (index into skin.art.cards) */
+  /** which art card (index into skin.art.cards), or — if `model` is set — a 3D model (index into skin.art.models) whose `scale` range is its HEIGHT in world units */
   card: number;
+  model?: number;
+  /** a tree's crown (the leafy top is solid too): from y0·H, radius r·H (fractions of its height) */
+  crown?: { y0: number; r: number };
   /** probability that a cell has this kind, and the most copies in one cell (≥1 copies: 1..max) */
   p: number;
   max: number;
@@ -23,6 +26,8 @@ export type DecorSpec = {
   scale: [number, number];
   /** keep this far from a landmark's centre (so the landmark stays readable) */
   clearOfLandmark?: number;
+  /** this model is the landmark's world-tree (the others ring it) */
+  landmarkTree?: boolean;
   /** a trunk you cannot fly through: horizontal radius per unit of scale (soft push, below `solidTop`) */
   solid?: number;
   solidTop?: number;
@@ -40,7 +45,7 @@ export type WorldCfg = {
   landmark: { every: number; forced: [number, number][]; ring: number };
 };
 
-export type Decor = { card: number; x: number; y: number; z: number; scale: number; phase: number; flip: boolean; landmark?: boolean; /** trunk radius (0 = none) and the height under which it blocks */ solid?: number; top?: number };
+export type Decor = { card: number; model?: number; /** 0..1, per-instance colour variation */ tint: number; /** crown: solid from y0 up to the top, horizontal radius r (world units) */ crown?: { y0: number; y1: number; r: number }; x: number; y: number; z: number; scale: number; phase: number; flip: boolean; landmark?: boolean; /** trunk radius (0 = none) and the height under which it blocks */ solid?: number; top?: number };
 export type Creature = {
   id: number;
   x: number;
@@ -76,7 +81,7 @@ export const cellOf = (cfg: WorldCfg, x: number, z: number) => ({ cx: Math.floor
 function isLandmarkCell(cfg: WorldCfg, cx: number, cz: number): boolean {
   if (cfg.landmark.forced.some(([a, b]) => a === cx && b === cz)) return true;
   // never next to the start, and never two touching (a hash that is a landmark claims its neighbours)
-  if (Math.abs(cx) <= 1 && Math.abs(cz) <= 1) return false;
+  if (Math.abs(cx) <= 4 && Math.abs(cz) <= 4) return false;
   if (hash32(cfg.seed + 5, cx, cz) % cfg.landmark.every !== 0) return false;
   for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) if ((dx || dz) && hash32(cfg.seed + 5, cx + dx, cz + dz) % cfg.landmark.every === 0 && hash32(cfg.seed + 6, cx + dx, cz + dz) > hash32(cfg.seed + 6, cx, cz)) return false;
   return true;
@@ -95,16 +100,27 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
     const lx = x0 + C * (0.35 + r() * 0.3);
     const lz = z0 + C * (0.35 + r() * 0.3);
     landmark = { id: hash32(cx, cz, 77), x: lx, y: 0, z: lz, cx, cz, name: Math.floor(r() * 6) };
-    // the great tree (the first decor kind is the tree by convention), two islands and a ring of creatures
-    const treeCard = cfg.decor.findIndex((d) => d.card === 0);
-    const ts = treeCard < 0 ? undefined : cfg.decor[treeCard];
-    decor.push({ card: treeCard < 0 ? 0 : cfg.decor[treeCard].card, x: lx, y: -1.5, z: lz, scale: 2.5, phase: r() * 6.28, flip: false, landmark: true, solid: ts?.solid ? ts.solid * 2.5 : 0, top: ts?.solidTop ? ts.solidTop * 2.5 : 0 });
+    // the world-tree (a giant model you can see from afar), a ring of giant trees round it, floating islands in its crown, a glade of big flowers
+    const wt = cfg.decor.find((d) => d.model != null && d.landmarkTree);
+    const wtH = wt ? wt.scale[1] * 2.4 : 200;
+    if (wt && wt.model != null) {
+      decor.push({ card: -1, model: wt.model, tint: r(), x: lx, y: 0, z: lz, scale: wtH, phase: r() * 6.28, flip: false, landmark: true, solid: wt.solid ? wt.solid * wtH : 0, top: wt.solidTop ? wt.solidTop * wtH : 0, crown: wt.crown ? { y0: wt.crown.y0 * wtH, y1: wtH, r: wt.crown.r * wtH } : undefined });
+      const nRing = 6;
+      for (let k = 0; k < nRing; k++) {
+        const a = (k / nRing) * Math.PI * 2 + r() * 0.4;
+        const rr = wtH * 0.62 + r() * 20;
+        const h = wt.scale[0] * (0.9 + r() * 0.5);
+        decor.push({ card: -1, model: (wt.model + 1 + (k % 2)) % 3, tint: r(), x: lx + Math.cos(a) * rr, y: 0, z: lz + Math.sin(a) * rr, scale: h, phase: r() * 6.28, flip: k % 2 === 0, landmark: true, solid: wt.solid ? wt.solid * h : 0, top: wt.solidTop ? wt.solidTop * h : 0, crown: wt.crown ? { y0: wt.crown.y0 * h, y1: h, r: wt.crown.r * h } : undefined });
+      }
+    }
     const islandSpec = cfg.decor.find((d) => d.card === 2);
-    if (islandSpec) for (let k = 0; k < 2; k++) decor.push({ card: 2, x: lx + (k ? 9 : -10), y: 6 + k * 3 + r() * 2, z: lz + (k ? -6 : 7), scale: 1.2, phase: r() * 6.28, flip: k === 1, landmark: true });
+    if (islandSpec) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), x: lx + (k - 1) * 30, y: 70 + k * 18 + r() * 10, z: lz + (k % 2 ? -34 : 30), scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
+    const flowerSpec = cfg.decor.find((d) => d.card === 3);
+    if (flowerSpec) for (let k = 0; k < 14; k++) { const a2 = r() * 6.28, rr2 = 25 + r() * 45; decor.push({ card: 3, tint: r(), x: lx + Math.cos(a2) * rr2, y: 0, z: lz + Math.sin(a2) * rr2, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true }); }
     for (let k = 0; k < cfg.landmark.ring; k++) {
       const a = (k / cfg.landmark.ring) * Math.PI * 2 + r();
-      const rr = 7 + r() * 3;
-      creatures.push(makeCreature(cfg, cx, cz, 3 + k, lx + Math.cos(a) * rr, 4 + r() * 6, lz + Math.sin(a) * rr, r, miniCount, storyCount, selfMini, 0.15));
+      const rr = 30 + r() * 28;
+      creatures.push(makeCreature(cfg, cx, cz, 3 + k, lx + Math.cos(a) * rr, 16 + r() * 55, lz + Math.sin(a) * rr, r, miniCount, storyCount, selfMini, 0.15));
     }
   }
   const lmClear = landmark;
@@ -118,8 +134,10 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
       const scale = d.scale[0] + r() * (d.scale[1] - d.scale[0]);
       const ph = r() * 6.28;
       const fl = r() < 0.5;
+      // the start stays open: no giant tree near where you begin
+      if (d.model != null && Math.abs(cx) <= 2 && Math.abs(cz) <= 2) continue;
       if (lmClear && d.clearOfLandmark && Math.hypot(x - lmClear.x, z - lmClear.z) < d.clearOfLandmark) continue;
-      decor.push({ card: d.card, x, y, z, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + y : 0 });
+      decor.push({ card: d.model != null ? -1 : d.card, model: d.model, tint: r(), x, y, z, scale, phase: ph, flip: fl, solid: d.solid ? d.solid * scale : 0, top: d.solidTop ? d.solidTop * scale + y : 0, crown: d.crown ? { y0: d.crown.y0 * scale + y, y1: scale + y, r: d.crown.r * scale } : undefined });
     }
   });
   // creatures: mostly singles, sometimes a small drifting pair (so the sky has company without being crowded)
@@ -218,7 +236,7 @@ export class World {
   }
 
   /** the nearest landmark not yet visited, searched on the sub-grid up to `maxCells` away (the soft compass) */
-  nearestLandmark(x: number, z: number, maxCells = 9): Landmark | null {
+  nearestLandmark(x: number, z: number, maxCells = 12): Landmark | null {
     const { cx, cz } = cellOf(this.cfg, x, z);
     let best: Landmark | null = null;
     let bd = Infinity;

@@ -3,6 +3,10 @@
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { BEND, bendCompile } from '@/lib/trip3d/bend';
+import { bendPoint, flightRadius } from '@/lib/trip3d/lens';
 import { BL_ABSORB, BL_BACK, BL_OUT, FINALE_BURST, step, visitLandmarks, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import { CameraFollow } from '@/lib/trip3d/follow';
 import { creatureAt, type Creature, type Decor } from '@/lib/trip3d/world';
@@ -84,14 +88,93 @@ function makeDab(): THREE.CanvasTexture {
   return t;
 }
 
-/** curved horizon: drop everything by distance² in view space (vertex shader; no extra render pass) */
-const bendUniform = { value: 0 };
-const bendPatch = (shader: { uniforms: Record<string, { value: number }>; vertexShader: string }) => {
-  shader.uniforms.uBend = bendUniform;
-  shader.vertexShader = 'uniform float uBend;\n' + shader.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n mvPosition.y -= mvPosition.z * mvPosition.z * uBend;\n gl_Position = projectionMatrix * mvPosition;');
-};
+/** the shared planet bend (lib/trip3d/bend.ts): every world material wraps onto the tiny-planet sphere under the player */
+const bendPatch = bendCompile;
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
 const SWIRL_INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a'];
+
+/** giant 3D trees: load each GLB once (geometry in world-unit-height space + its painted texture) for instancing */
+type ModelPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
+function useModels(urls: string[], skip: (i: number) => boolean): (ModelPart | null)[] {
+  const [parts, setParts] = useState<(ModelPart | null)[]>([]);
+  const key = urls.join('|');
+  useEffect(() => {
+    let live = true;
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const got: (ModelPart | null)[] = urls.map(() => null);
+    urls.forEach((u, i) => {
+      if (skip(i)) return;
+      loader.load(
+        u,
+        (g) => {
+          let mesh: THREE.Mesh | null = null;
+          g.scene.updateMatrixWorld(true);
+          g.scene.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+          if (!mesh) return;
+          const m = mesh as THREE.Mesh;
+          const geo = m.geometry.clone();
+          geo.applyMatrix4(m.matrixWorld);
+          const map = ((m.material as THREE.MeshStandardMaterial).map ?? null) as THREE.Texture | null;
+          if (map) map.colorSpace = THREE.SRGBColorSpace;
+          got[i] = { geo, map };
+          if (live) setParts(got.slice());
+        },
+        undefined,
+        (e) => console.warn('trip model failed', u, String(e)),
+      );
+    });
+    return () => {
+      live = false;
+      for (const p of got) { p?.geo.dispose(); p?.map?.dispose(); }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return parts;
+}
+
+/** the forest floor, painted in code (brush dabs of moss, leaves and small flowers): one small canvas, mirrored-repeated so it has no seams */
+function makeGround(): THREE.CanvasTexture {
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  let seed = 5;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#3c5c24';
+  g.fillRect(0, 0, S, S);
+  const greens = ['#2f4d1d', '#456a2a', '#587a30', '#6f8f3a', '#4b6b2c', '#8aa043', '#35581f', '#7a6a34'];
+  for (let i = 0; i < 90; i++) {
+    const x = r() * S, y = r() * S, rad = 30 + r() * 70;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, greens[Math.floor(r() * greens.length)] + 'aa');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 1800; i++) {
+    g.save();
+    g.translate(r() * S, r() * S);
+    g.rotate(r() * Math.PI * 2);
+    g.fillStyle = greens[Math.floor(r() * greens.length)] + (r() < 0.5 ? 'cc' : '88');
+    g.beginPath();
+    g.ellipse(0, 0, 3 + r() * 9, 1.2 + r() * 2.6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+  const fl = ['#f4e9c0', '#e9a7b8', '#f1c85a', '#b9c9f0'];
+  for (let i = 0; i < 70; i++) {
+    g.fillStyle = fl[Math.floor(r() * fl.length)];
+    g.beginPath();
+    g.arc(r() * S, r() * S, 1.6 + r() * 2.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
 
 const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
@@ -99,8 +182,8 @@ const smooth = (a: number, b: number, v: number) => {
   const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
   return k * k * (3 - 2 * k);
 };
-const NSLOT_HI = 18;
-const NSLOT_LO = 10;
+const NSLOT_HI = 12; // the population rule: 6-12 live characters
+const NSLOT_LO = 8;
 
 /** a small name tag (drawn once per assignment) */
 function drawTag(c: HTMLCanvasElement, text: string) {
@@ -128,14 +211,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
   const art = lo ? { ...skin.art, bands: [] } : skin.art;
   const lens = { fisheye: Math.min(LENS_FLIGHT_MAX, skin.lens.fisheye), curve: Math.min(LENS_FLIGHT_MAX, skin.lens.curve) };
-  const FAR = lo ? 66 : 92;
+  const FAR = lo ? 110 : 150;
+  const R = flightRadius(Math.min(0.75, skin.lens.curve));
   useEffect(() => {
-    bendUniform.value = lens.curve * 0.0045;
+    BEND.radius.value = R;
     const cam = camera as THREE.PerspectiveCamera;
     cam.fov = 55 + lens.fisheye * 30;
     cam.updateProjectionMatrix();
-    return () => { bendUniform.value = 0; };
-  }, [camera, lens.curve, lens.fisheye]);
+  }, [camera, R, lens.fisheye]);
   // a lighter trip keeps fewer cells alive (constant cost either way)
   useEffect(() => {
     st.world.cfg.radius = lo ? 3 : skin.world.radius;
@@ -152,11 +235,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   }, [mn]);
   const brushSrc = '/brushui/trail-0.webp';
   const urls = useMemo(
-    () => [art.backdrop, ...(art.bands ?? []), ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
+    () => [art.backdrop, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [skin, robe, mini, lo, works.join('|')],
   );
   const tex = useTextures(urls, aniso);
+  const models = useModels(art.models ?? [], (i) => lo && i === 0 && (art.models?.length ?? 0) > 2);
+  const ground = useMemo(() => makeGround(), []);
+  useEffect(() => () => ground.dispose(), [ground]);
   const dab = useMemo(() => makeDab(), []);
   useEffect(() => () => dab.dispose(), [dab]);
 
@@ -166,7 +252,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const colS = useMemo(() => new THREE.Color(skin.sky), [skin]);
   const colTmp = useMemo(() => new THREE.Color(), []);
   useEffect(() => {
-    scene.fog = new THREE.Fog(skin.fog, FAR * 0.62, FAR);
+    scene.fog = new THREE.Fog(skin.fog, FAR * 0.66, FAR);
     scene.background = new THREE.Color(skin.sky);
     return () => {
       scene.fog = null;
@@ -196,10 +282,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const slotWL = useRef<(THREE.Mesh | null)[]>([]);
   const slotWR = useRef<(THREE.Mesh | null)[]>([]);
   const slotTag = useRef<(THREE.Mesh | null)[]>([]);
+  const modelRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const groundRef = useRef<THREE.Mesh>(null);
+  const shafts = useRef<THREE.InstancedMesh>(null);
   const pano = useRef<THREE.Mesh>(null);
   const panoMat = useRef<THREE.MeshBasicMaterial>(null);
-  const ring = useRef<(THREE.Mesh | null)[]>([]);
-  const floor = useRef<THREE.Mesh>(null);
   const absorbG = useRef<THREE.Group>(null);
   const absorbArt = useRef<THREE.Mesh>(null);
   const slots = useMemo<Slot[]>(() => Array.from({ length: 24 }, () => ({ id: null, pos: new THREE.Vector3(), tagFor: '' })), []);
@@ -219,18 +306,27 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     return { l: mk(art.wings.left), r: mk(art.wings.right), wl: art.wings.left, wr: art.wings.right };
   }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
   const landscape = size.width > size.height * 1.15;
-  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 1.5 : 2.6, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.55 : 0.78 }), [calm, landscape]);
+  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 1.5 : 2.6, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(), []);
   const trailPts = useMemo(() => Array.from({ length: 28 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
   const trailHead = useRef(0);
   const trailAcc = useRef(0);
   const fpsRef = useRef({ n: 0, t: 0, v: 0, min: 999 });
-  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), v2: new THREE.Vector3(), e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
   const robeColour = useMemo(() => new THREE.Color(ROBE_HEX[robe] ?? '#c0453a'), [robe]);
+  // pool capacities: cards by card index, models by model index (from the skin's decor specs)
   const caps = useMemo(() => {
-    const R = skin.world.radius;
-    return skin.world.decor.map((d) => Math.ceil((2 * R + 1) ** 2 * 0.8 * d.p * (0.5 + d.max / 2) * 1.5) + 10);
-  }, [skin]);
+    const R2 = skin.world.radius;
+    const cells = (2 * R2 + 1) ** 2 * 0.8;
+    const out: number[] = cards.map(() => 6);
+    const mcap: number[] = (art.models ?? []).map(() => 6);
+    for (const d of skin.world.decor) {
+      const n = Math.ceil(cells * d.p * (0.5 + d.max / 2) * 1.6) + 4;
+      if (d.model != null) mcap[d.model] += n;
+      else out[d.card] += n;
+    }
+    return { cards: out.map((n) => n + 16), models: mcap.map((n) => n + 14) };
+  }, [skin]); // eslint-disable-line react-hooks/exhaustive-deps
   const wFrame = art.frame ? tex[art.frame] : undefined;
   const absorbFrameTex = wFrame;
 
@@ -245,7 +341,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           const sl = slots[i];
           const g = slotG.current[i];
           if (sl.id == null || !g || !g.visible || st.world.taken.has(sl.id)) continue;
-          const p = tmp.v.copy(g.position).project(camera);
+          const bp = bendPoint(st.x - st.world.origin.x, st.z - st.world.origin.z, g.position.x, g.position.y, g.position.z, BEND.radius.value);
+          const p = tmp.v.set(bp[0], bp[1], bp[2]).project(camera);
           if (p.z > 1) continue;
           const d = Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y);
           if (d < bd) (bd = d), (best = sl.id);
@@ -264,6 +361,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   }, [onView, gl, camera, st, tmp, slots, NS]);
 
   const bucket = useMemo(() => cards.map(() => [] as { d: Decor; dist: number }[]), [cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mbucket = useMemo(() => (art.models ?? []).map(() => [] as { d: Decor; dist: number }[]), [art.models?.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const near = useMemo(() => [] as Creature[], []);
   const cpos = useMemo(() => ({ x: 0, y: 0, z: 0, vx: 0, vz: 0 }), []);
   const lines = useRef<THREE.InstancedMesh>(null);
@@ -332,18 +430,22 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     const cz = camera.position.z;
 
     // the far painting is wrapped around you; the tree-line rings and the cloud-sea floor ride with the camera (parallax from turning and from decor)
-    if (pano.current) pano.current.position.set(cx, cy * 0.7 - 17, cz);
-    ring.current.forEach((m, i) => m?.position.set(cx, -15 + i * 4.5, cz));
-    if (floor.current) floor.current.position.set(cx, -38, cz);
+    if (pano.current) pano.current.position.set(cx, cy * 0.5 + 28, cz);
+    // the tiny planet: its top is under you; the ground follows in whole mirror-periods so its painting never swims
+    BEND.center.value.set(px, 0, pz);
+    if (groundRef.current) groundRef.current.position.set(Math.round(px / 48) * 48, -0.05, Math.round(pz / 48) * 48);
 
     // decor: group the alive cells' cards by kind, then write the pooled instances (nothing is created or destroyed)
     bucket.forEach((b) => (b.length = 0));
+    mbucket.forEach((b) => (b.length = 0));
     const lim = FAR + 6;
     const consider = (d: Decor) => {
       const dx = d.x - ox - cx;
       const dz = d.z - oz - cz;
       const dist = Math.hypot(dx, dz);
-      if (dist < lim) bucket[d.card]?.push({ d, dist });
+      if (d.model != null) {
+        if (dist < (d.landmark ? lim + 150 : lim + 20)) mbucket[d.model]?.push({ d, dist });
+      } else if (dist < lim) bucket[d.card]?.push({ d, dist });
     };
     for (const c of W.active(st.x, st.z)) for (const d of c.decor) consider(d);
     for (const d of W.extraDecor) consider(d);
@@ -352,11 +454,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       if (!im) return;
       const list = bucket[k];
       let n = 0;
-      const cap = caps[k] ?? 40;
+      const cap = caps.cards[k] ?? 40;
       for (const { d, dist } of list) {
         if (n >= cap) break;
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
-        const fade = smooth(0, 1, (FAR + 4 - dist) / 14) * (d.landmark ? 1 : smooth(3, 11, dist));
+        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : smooth(3, 11, dist));
         if (fade <= 0.01) continue;
         const sc = d.scale * fade;
         const hh = cd.h * sc;
@@ -371,6 +473,49 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       im.count = n;
       im.instanceMatrix.needsUpdate = true;
     });
+
+    // giant trees (3D models): instanced, each with its own turn and a gentle colour variation
+    mbucket.forEach((list, mi) => {
+      const im = modelRefs.current[mi];
+      if (!im) return;
+      let n = 0;
+      const cap = caps.models[mi] ?? 40;
+      for (const { d } of list) {
+        if (n >= cap) break;
+        tmp.p.set(d.x - ox, d.y, d.z - oz);
+        tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
+        tmp.s.set(d.scale, d.scale, d.scale);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        im.setMatrixAt(n, tmp.m);
+        im.setColorAt(n, tmp.c.setRGB(0.5 + 0.2 * d.tint, 0.84 + 0.1 * Math.sin(d.tint * 9), 0.52 + 0.18 * (1 - d.tint)));
+        n++;
+      }
+      im.count = n;
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    });
+
+    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1) };
+
+    // painted light shafts: tall soft brush layers slanting through the canopy (normal blending, no glow), drifting slowly
+    if (shafts.current) {
+      const n = shafts.current.count;
+      const B = 190;
+      for (let i = 0; i < n; i++) {
+        const bx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
+        const bz = (Math.abs(Math.sin(i * 78.233) * 12345.678) % 1) * B;
+        const wx = ((((bx - st.x) % B) + B) % B) - B / 2 + st.x;
+        const wz = ((((bz - st.z) % B) + B) % B) - B / 2 + st.z;
+        const sway = Math.sin(t * 0.15 + i) * 3;
+        tmp.p.set(wx - ox + sway, 38, wz - oz);
+        const yaw = Math.atan2(cx - tmp.p.x, cz - tmp.p.z);
+        tmp.q.setFromEuler(tmp.e.set(0, yaw, Math.PI / 2 + 0.32 + Math.sin(i) * 0.08, 'YXZ'));
+        tmp.s.set(105, 9 + (i % 4) * 3, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        shafts.current.setMatrixAt(i, tmp.m);
+      }
+      shafts.current.instanceMatrix.needsUpdate = true;
+    }
 
     // creatures: the nearest ones get a pooled slot (a mini seen from the angle it is flying at, or a winged painting)
     W.creaturesNear(st.x, st.z, FAR + 4, near);
@@ -402,14 +547,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       const dx = bx - cx;
       const dz = bz - cz;
       const dist = Math.hypot(dx, dz);
-      const fade = smooth(0, 1, (FAR + 2 - dist) / 12);
+      const fade = smooth(0, 1, (FAR + 2 - dist) / 22);
       sl.pos.set(bx, by, bz);
       g.position.set(bx, by, bz);
       g.rotation.y = Math.atan2(cx - bx, cz - bz);
       const body = slotBody.current[i];
       const story = slotStory.current[i];
       // far ones are drawn a little larger so they stay visible and tappable; ones right at the camera shrink away instead of covering the view
-      const grow = (1 + Math.min(1.3, Math.max(0, dist - 10) / 35)) * fade * smooth(1.5, 6.5, dist);
+      const grow = (1 + Math.min(2.4, Math.max(0, dist - 10) / 38)) * fade * smooth(1.5, 6.5, dist);
       const fl = 0.5 + 0.5 * Math.sin(t * (7 + (c.phase % 3)) + c.phase);
       if (c.kind === 'mini' && mn) {
         // which side we see: flying away from us = back, across = side, toward us = front
@@ -470,7 +615,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     const b = st.bl;
     const tgt = b.target != null ? W.creature(b.target) : null;
     const tslot = b.target != null ? slots.find((s) => s.id === b.target) : undefined;
-    const tgtPos = tgt ? (tslot ? tmp.v.copy(tslot.pos) : tmp.v.set(tgt.x - ox, tgt.y, tgt.z - oz)) : null;
+    const tgtFlat = tgt ? (tslot ? tslot.pos : tmp.v.set(tgt.x - ox, tgt.y, tgt.z - oz)) : null;
+    const tgtBent = tgtFlat ? bendPoint(px, pz, tgtFlat.x, tgtFlat.y, tgtFlat.z, R) : null;
+    const tgtPos = tgtBent ? tmp.v2.set(tgtBent[0], tgtBent[1], tgtBent[2]) : null;
     if (b.phase === 'idle' || !tgtPos) blPos.lerp(rest, 1 - Math.exp(-7 * dt));
     else if (b.phase === 'out') blPos.lerp(tgtPos, Math.min(1, b.t / BL_OUT) ** 2 * 0.6 + 0.08);
     else if (b.phase === 'absorb') blPos.lerp(tgtPos, 0.2);
@@ -564,7 +711,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       trailPts.forEach((p, i) => {
         p.age += dt;
         const k = p.age / 1.1;
-        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.32 * (1 - k));
+        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.2 * (1 - k));
         tmp.p.set(p.p.x - ox, p.p.y, p.p.z - oz);
         tmp.m.compose(tmp.p, tmp.q.identity(), tmp.s);
         trail.current!.setMatrixAt(i, tmp.m);
@@ -626,39 +773,44 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const wingsReady = !!wingTex;
   useEffect(() => {
     // wrapped around you: the painting repeats (mirrored, so there is no seam) 4× round the far panorama, 8× round each tree-line ring
-    // below the painting's own bottom edge it continues as its mirror image (a canopy going on down), so there is no hard edge
-    if (backTex) (backTex.wrapS = backTex.wrapT = THREE.MirroredRepeatWrapping), backTex.repeat.set(4, 190 / 120), backTex.offset.set(0, 1 - 190 / 120), (backTex.needsUpdate = true);
+    // above and below the painting's own edges it continues as its mirror image (more sky, a canopy going on down), so there is no hard edge
+    if (backTex) (backTex.wrapS = backTex.wrapT = THREE.MirroredRepeatWrapping), backTex.repeat.set(4, 230 / 120), backTex.offset.set(0, 1.28 - 230 / 120), (backTex.needsUpdate = true);
     (art.bands ?? []).forEach((u) => { const k = tex[u]; if (k) (k.wrapS = THREE.MirroredRepeatWrapping), k.repeat.set(8, 1), (k.needsUpdate = true); });
   }, [backTex, art.bands, tex]);
   return (
     <>
       {backTex ? (
         <mesh ref={pano} renderOrder={-10}>
-          <cylinderGeometry args={[150, 150, 190, 48, 1, true]} />
+          <cylinderGeometry args={[150, 150, 230, 48, 1, true]} />
           <meshBasicMaterial ref={panoMat} map={backTex} side={THREE.BackSide} fog={false} depthWrite={false} />
         </mesh>
       ) : null}
-      <mesh ref={floor} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-12}>
-        <circleGeometry args={[400, 24]} />
-        <meshBasicMaterial color={skin.ground} fog={false} depthWrite={false} />
+      {/* the forest floor: a big grid wrapped onto the planet by the shared bend; fog fades it into the haze */}
+      <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5}>
+        <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
+        <meshBasicMaterial map={ground} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendg'} />
       </mesh>
-      {(art.bands ?? []).map((u, i) => {
-        const R = i === 0 ? 74 : 48;
-        const H = i === 0 ? 70 : 50;
-        const tx = tex[u];
+      {(art.models ?? []).map((u, i) => {
+        const part = models[i];
+        if (!part) return null;
         return (
-          <mesh key={u} ref={(m) => void (ring.current[i] = m)} renderOrder={-8 + i} visible={!!tx}>
-            <cylinderGeometry args={[R, R, H, 64, 1, true]} />
-            <meshBasicMaterial map={tx} side={THREE.BackSide} transparent alphaTest={0.05} depthWrite={false} onBeforeCompile={bendPatch} />
-          </mesh>
+          <instancedMesh key={u} ref={(m) => void (modelRefs.current[i] = m)} args={[part.geo, undefined, caps.models[i] ?? 60]} frustumCulled={false}>
+            <meshBasicMaterial map={part.map ?? undefined} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendm'} />
+          </instancedMesh>
         );
       })}
       {cards.map((c, k) => (
-        <instancedMesh key={c.src} ref={(m) => void (decorRefs.current[k] = m)} args={[undefined, undefined, caps[k] ?? 40]} frustumCulled={false} visible={!(lo && c.opacity)}>
+        <instancedMesh key={c.src} ref={(m) => void (decorRefs.current[k] = m)} args={[undefined, undefined, caps.cards[k] ?? 40]} frustumCulled={false} visible={!(lo && c.opacity)}>
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial map={tex[c.src]} transparent alphaTest={0.04} opacity={c.opacity ?? 1} depthWrite={!c.opacity} side={THREE.DoubleSide} visible={!!tex[c.src]} onBeforeCompile={bendPatch} />
         </instancedMesh>
       ))}
+      {brushTex ? (
+        <instancedMesh ref={shafts} args={[undefined, undefined, lo ? 7 : 14]} renderOrder={6} frustumCulled={false}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={brushTex} color="#fff0b4" transparent opacity={0.17} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bends'} />
+        </instancedMesh>
+      ) : null}
       {Array.from({ length: NS }, (_, i) => (
         <group key={i} ref={(g) => void (slotG.current[i] = g)} visible={false}>
           <mesh ref={(m) => void (slotBody.current[i] = m)} renderOrder={3} position={[0, 0, 0]}>
@@ -689,7 +841,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
           </group>
           <mesh ref={(m) => void (slotTag.current[i] = m)} renderOrder={6} visible={false}>
             <planeGeometry args={[1.5, 0.5]} />
-            <meshBasicMaterial map={tags[i]} transparent depthWrite={false} fog={false} />
+            <meshBasicMaterial map={tags[i]} transparent depthWrite={false} fog={false} onBeforeCompile={bendPatch} />
           </mesh>
         </group>
       ))}
