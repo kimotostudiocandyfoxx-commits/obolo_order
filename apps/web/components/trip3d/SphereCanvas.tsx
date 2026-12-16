@@ -10,6 +10,10 @@ import { bendPoint } from '@/lib/trip3d/lens';
 import { BL_ABSORB, BL_BACK, BL_OUT, FINALE_BURST, type TripInput } from '@/lib/trip3d/engine';
 import { stepSphere, visitSphereLandmarks, type SphereTripState } from '@/lib/trip3d/engineSphere';
 import { CameraFollow } from '@/lib/trip3d/follow';
+import type { AvatarProvider } from '@/lib/trip3d/avatar';
+import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
+import { groundCompile, inkHullMaterial, makeCloudSea, makeSkyDome, paintCompile } from '@/lib/trip3d/paint';
+import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 import { sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
@@ -28,8 +32,10 @@ export type TripView = {
   fps: () => number;
   /** is the tap on My Tree (the home object)? tap = open the profile */
   pickHome?: (clientX: number, clientY: number) => boolean;
-  /** render stats for the ?debug=1 readout (device pixel ratio chosen, draw calls, triangles) */
-  stats?: () => { dpr: number; calls: number; tris: number };
+  /** a tap on a sky island (its index) */
+  pickIsland?: (clientX: number, clientY: number) => number | null;
+  /** render stats for the ?debug=1 readout (device pixel ratio chosen, draw calls, triangles, adaptive detail step) */
+  stats?: () => { dpr: number; calls: number; tris: number; detail: number };
   /** the lowest half-second fps so far (for the debug readout) */
   fpsMin: () => number;
 };
@@ -229,29 +235,14 @@ const smooth = (a: number, b: number, v: number) => {
 };
 const NSLOT_HI = 12; // the population rule: 6-12 live characters
 const NSLOT_LO = 8;
-
-/** a small name tag (drawn once per assignment) */
-function drawTag(c: HTMLCanvasElement, text: string) {
-  const g = c.getContext('2d')!;
-  g.clearRect(0, 0, c.width, c.height);
-  g.fillStyle = 'rgba(255,248,230,0.92)';
-  const r = 20;
-  g.beginPath();
-  g.roundRect(4, 4, c.width - 8, c.height - 8, r);
-  g.fill();
-  g.strokeStyle = 'rgba(59,42,18,0.55)';
-  g.lineWidth = 3;
-  g.stroke();
-  g.fillStyle = '#3b2a12';
-  g.font = 'bold 34px sans-serif';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  g.fillText(text, c.width / 2, c.height / 2 + 2);
-}
+/** ink outlines are drawn for the nearest trees only; impostor cards take over from the 3D models beyond this arc distance */
+const HULL_MAX = 10;
+const HULL_DIST = 80;
+const IMPOSTOR_DIST = 88;
 
 type Slot = { id: number | null; pos: THREE.Vector3; tagFor: string };
 
-function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void }) {
+function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider }) {
   const { camera, gl, size, scene } = useThree();
   const setDpr = useThree((s) => s.setDpr);
   const dprRef = useRef({ v: 0, acc: 0, n: 0 });
@@ -320,10 +311,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     };
   }, [scene, skin, FAR]);
 
-  // the player's mini (seen from behind): wing parts of one soft-warped plane flap, the body stays
-  const miniGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 18, 8), []);
-  const miniBase = useMemo(() => Float32Array.from(miniGeo.attributes.position.array as ArrayLike<number>), [miniGeo]);
-  useEffect(() => () => miniGeo.dispose(), [miniGeo]);
+  // the avatars come from a provider (lib/trip3d/avatar.ts): today the 2D sprite placeholder, later the shared 3D mini
+  const texRef = useRef(tex);
+  texRef.current = tex;
+  const provider = useMemo<AvatarProvider>(() => avatars ?? createSpriteAvatarProvider(mn ?? { back: '', side: '', front: '' }, (u) => texRef.current[u]), [avatars, mn]);
+  const player = useMemo(() => provider.createPlayer({ who: mini, robe }), [provider, mini, robe]);
+  useEffect(() => () => player.dispose(), [player]);
+  const creatureAv = useMemo(() => Array.from({ length: 24 }, () => provider.createCreature()), [provider]);
+  useEffect(() => () => { creatureAv.forEach((c) => c.dispose()); if (!avatars) provider.dispose(); }, [creatureAv, provider, avatars]);
 
   const NS = lo ? NSLOT_LO : NSLOT_HI;
   const me = useRef<THREE.Group>(null);
@@ -336,14 +331,15 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const motes = useRef<THREE.InstancedMesh>(null);
   const decorRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const slotG = useRef<(THREE.Group | null)[]>([]);
-  const slotBody = useRef<(THREE.Mesh | null)[]>([]);
   const slotStory = useRef<(THREE.Group | null)[]>([]);
   const slotArt = useRef<(THREE.Mesh | null)[]>([]);
   const slotWL = useRef<(THREE.Mesh | null)[]>([]);
   const slotWR = useRef<(THREE.Mesh | null)[]>([]);
-  const slotTag = useRef<(THREE.Mesh | null)[]>([]);
   const farTree = useRef<THREE.InstancedMesh>(null);
   const modelRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const hullRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const inkHull = useMemo(() => inkHullMaterial(), []);
+  useEffect(() => () => inkHull.dispose(), [inkHull]);
   const groundRef = useRef<THREE.Mesh>(null);
   const shafts = useRef<THREE.InstancedMesh>(null);
   const haze = useRef<THREE.Mesh>(null);
@@ -364,13 +360,45 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     return t;
   }, []);
   useEffect(() => () => hazeTex.dispose(), [hazeTex]);
+  // the sky world: a gradient dome, two painted cloud-sea layers (above My Tree's crown), tags over landmarks and islands
+  const skyCfg = skin.sphere!.sky;
+  const dome = useMemo(() => makeSkyDome(), []);
+  useEffect(() => () => dome.dispose(), [dome]);
+  const cloudTexs = useMemo(() => [makeCloudSea(3), makeCloudSea(8)], []);
+  useEffect(() => () => cloudTexs.forEach((t) => t.dispose()), [cloudTexs]);
+  const seaRefs = useRef<(THREE.Mesh | null)[]>([]);
+  const NTAG = 10;
+  const tagMesh = useRef<(THREE.Mesh | null)[]>([]);
+  const tagTex = useMemo(() => Array.from({ length: NTAG }, () => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }), []);
+  const tagTxt = useRef<string[]>([]);
+  useEffect(() => () => tagTex.forEach((t) => t.dispose()), [tagTex]);
+  const cSkyLow = useMemo(() => new THREE.Color(), []);
+  const cSkyMid = useMemo(() => new THREE.Color(), []);
+  const cSkyTop = useMemo(() => new THREE.Color(), []);
+  const SKY_FOG = useMemo(() => new THREE.Color('#dcebf2'), []);
+  const SKY_BG = useMemo(() => new THREE.Color('#8fc2ee'), []);
+  const SKY_TOP = useMemo(() => new THREE.Color('#6fb0ea'), []);
+  const FOREST_TOP = useMemo(() => new THREE.Color('#e9d9a6'), []);
+  const panoAlpha = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 128;
+    const g = c.getContext('2d')!;
+    const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, '#000');
+    gr.addColorStop(0.28, '#fff');
+    gr.addColorStop(0.7, '#fff');
+    gr.addColorStop(1, '#000');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 4, 128);
+    return new THREE.CanvasTexture(c);
+  }, []);
+  useEffect(() => () => panoAlpha.dispose(), [panoAlpha]);
   const pano = useRef<THREE.Mesh>(null);
   const panoMat = useRef<THREE.MeshBasicMaterial>(null);
   const absorbG = useRef<THREE.Group>(null);
   const absorbArt = useRef<THREE.Mesh>(null);
   const slots = useMemo<Slot[]>(() => Array.from({ length: 24 }, () => ({ id: null, pos: new THREE.Vector3(), tagFor: '' })), []);
-  const tags = useMemo(() => Array.from({ length: 24 }, () => { const c = document.createElement('canvas'); c.width = 192; c.height = 64; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }), []);
-  useEffect(() => () => tags.forEach((t) => t.dispose()), [tags]);
   const atlasTex = art.wings ? tex[art.wings.atlas] : undefined;
   const wingTex = useMemo(() => {
     const at = atlasTex;
@@ -406,6 +434,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       else out[d.card] += n;
     }
     if (w.leaves) for (const c of w.leaves.cards) out[c] += 420;
+    (art.impostors ?? []).forEach((cs, mi) => cs.forEach((c) => (out[c] += Math.ceil(mcap[mi] / cs.length) + 6)));
     return { cards: out.map((n) => n + 16), models: mcap.map((n) => n + 14) };
   }, [skin]); // eslint-disable-line react-hooks/exhaustive-deps
   const wFrame = art.frame ? tex[art.frame] : undefined;
@@ -446,7 +475,28 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         if (p.z > 1) return false;
         return Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y) < 0.28;
       },
-      stats: () => ({ dpr: dprRef.current.v, calls: gl.info.render.calls, tris: gl.info.render.triangles }),
+      pickIsland: (cx2, cy2) => {
+        const wd = st.world;
+        if (!wd.islands.length || st.y < (skyCfg?.cloud[0] ?? 1e9) - 20) return null;
+        const rect = gl.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(((cx2 - rect.left) / rect.width) * 2 - 1, -((cy2 - rect.top) / rect.height) * 2 + 1);
+        const cam = camera as THREE.PerspectiveCamera;
+        const th = Math.tan((cam.fov * Math.PI) / 360);
+        let best: number | null = null;
+        let bd = 1e9;
+        for (const isl of wd.islands) {
+          const L = toLocal(st.frame, isl.dir, wd.R, tmp.tl);
+          const bp = bendPoint(0, 0, L.x, isl.y, L.z, BEND.radius.value);
+          const p = tmp.v.set(bp[0], bp[1], bp[2]).project(camera);
+          if (p.z > 1) continue;
+          const d3 = Math.hypot(L.x - camera.position.x, isl.y - camera.position.y, L.z - camera.position.z);
+          const rN = Math.max(0.16, (isl.scale * 3.6) / (Math.max(10, d3) * th));
+          const d = Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y);
+          if (d < rN && d < bd) (bd = d), (best = isl.i);
+        }
+        return best;
+      },
+      stats: () => ({ detail: detail.current, dpr: dprRef.current.v, calls: gl.info.render.calls, tris: gl.info.render.triangles }),
       fps: () => fpsRef.current.v,
       fpsMin: () => fpsRef.current.min,
     });
@@ -463,6 +513,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const myArt = useRef<(THREE.Mesh | null)[]>([]);
   const chart = useRef({ tx: 0, tz: 0, th: 0 });
   const dashK = useRef(0);
+  /** adaptive detail 0 (full) … 2 (lightest): lowered one step when the pixel ratio is already at its floor and frames are still slow */
+  const detail = useRef(0);
 
   useFrame((_state, rawDt) => {
     const dt = Math.min(rawDt, 0.1);
@@ -492,6 +544,19 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         let nv = d.v;
         if (ft > 0.04) nv = Math.max(0.5, d.v * 0.85);
         else if (ft < 0.022 && d.v < cap) nv = Math.min(cap, d.v * 1.08);
+        // pixel ratio is already at its floor and frames are still slow → one step lighter detail (no ink outlines, fewer motes / shafts, shorter view);
+        // fast again at the full pixel ratio → one step back
+        if ((window as unknown as { __noadapt?: boolean }).__noadapt) {
+          /* look-test frames: keep the full look */
+        } else if (ft > 0.045 && d.v <= 0.56 && detail.current < 2) {
+          detail.current++;
+          st.world.cfg.view = (lo ? 110 : skin.sphere!.view) * (detail.current >= 2 ? 0.8 : 1);
+          st.world.invalidate();
+        } else if (ft < 0.02 && d.v >= cap - 0.01 && detail.current > 0) {
+          detail.current--;
+          st.world.cfg.view = (lo ? 110 : skin.sphere!.view) * (detail.current >= 2 ? 0.8 : 1);
+          st.world.invalidate();
+        }
         if (Math.abs(nv - d.v) > 0.01) (d.v = nv), setDpr(nv);
         d.acc = 0;
         d.n = 0;
@@ -522,10 +587,24 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
 
     // sky colour: toward a warm dusk as the finale nears
     const kF = smooth(0, 14, t - (skin.motion.duration - skin.motion.finale));
-    if (panoMat.current) panoMat.current.color.setRGB(1, 1 - kF * 0.12, 1 - kF * 0.28);
+    // above My Tree's crown the forest's painted backdrop gives way to an open sky (the cloud layer is what you break through)
+    const skyK = skyCfg ? smooth(skyCfg.cloud[0] - 6, skyCfg.cloud[1] + 14, st.y) : 0;
+    if (panoMat.current) {
+      panoMat.current.color.setRGB(1, 1 - kF * 0.12, 1 - kF * 0.28);
+      panoMat.current.opacity = 1 - skyK;
+    }
+    if (pano.current) pano.current.visible = skyK < 0.99;
     if (scene.fog && scene.background) {
-      (scene.fog as THREE.Fog).color.copy(colA).lerp(colB, kF * 0.85);
-      (scene.background as THREE.Color).copy(colS).lerp(colB, kF * 0.85);
+      // up in the open sky the haze is thin: the islands far across must still show
+      (scene.fog as THREE.Fog).near = FAR * 0.9 * (1 + skyK * 0.9);
+      (scene.fog as THREE.Fog).far = FAR * 1.6 * (1 + skyK * 1.4);
+      (scene.fog as THREE.Fog).color.copy(colA).lerp(colB, kF * 0.85).lerp(SKY_FOG, skyK);
+      (scene.background as THREE.Color).copy(colS).lerp(colB, kF * 0.85).lerp(SKY_BG, skyK);
+      cSkyLow.copy((scene.fog as THREE.Fog).color);
+      cSkyMid.copy(cSkyLow).lerp(SKY_BG, 0.5 * skyK + 0.15);
+      cSkyTop.copy(FOREST_TOP).lerp(colB, kF * 0.6).lerp(SKY_TOP, skyK);
+      dome.set(cSkyLow, cSkyMid, cSkyTop);
+      dome.mesh.position.copy(camera.position);
     }
 
     // you: your own mini seen from behind; heading, bank into turns, pitch with climbing, wings flap (faster when flying)
@@ -536,26 +615,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, -st.yawRate * 0.42 - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
       me.current.setRotationFromEuler(tmp.e);
     }
-    const flapHz = 1.1 + moving * 1.7 + Math.abs(st.vy) * 0.15;
-    const ph = t * flapHz * Math.PI * 2;
-    const open = 0.5 + 0.5 * Math.sin(ph);
-    {
-      const pos = miniGeo.attributes.position as THREE.BufferAttribute;
-      const sx = 0.55 + 0.45 * open;
-      for (let i = 0; i < pos.count; i++) {
-        const bx = miniBase[i * 3];
-        const by = miniBase[i * 3 + 1];
-        const a = Math.abs(bx);
-        const w = a > 0.16 ? Math.min(1, (a - 0.16) / 0.34) : 0;
-        const nx = a > 0.16 ? Math.sign(bx) * (0.16 + (a - 0.16) * sx) : bx;
-        pos.setXY(i, nx, by + w * w * 0.14 * (1 - open) * (by > -0.1 ? 1 : 0.3));
-      }
-      pos.needsUpdate = true;
-    }
+    player.update({ t, dt, speed: st.speed, speedMax: skin.motion.speed, yawRate: st.yawRate, vy: st.vy });
 
     // the camera: behind the heading, swinging round with a lag
     // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
-    follow.setLookUp((landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + st.y))));
+    follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))));
     follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
     follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
     const cx = camera.position.x;
@@ -564,7 +628,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
 
     // the far painting is wrapped around you; the tree-line rings and the cloud-sea floor ride with the camera (parallax from turning and from decor)
     // the painted sky rides with the camera; below the level horizon a haze (the planet's air) takes over down to the ground's limb — the planet is a small ball under you, so there is sky below the horizon line
-    if (pano.current) pano.current.position.set(cx, cy * 0.5 + 28, cz);
+    if (pano.current) pano.current.position.set(cx, cy * 0.5 + 24, cz);
     if (haze.current) {
       haze.current.position.set(cx, cy - 110, cz);
       (haze.current.material as THREE.MeshBasicMaterial).color.copy(colA).lerp(colB, kF * 0.85);
@@ -589,8 +653,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       const L = toLocal(st.frame, d.dir, R2, tl);
       const dist = Math.hypot(L.x - cx, L.z - cz);
       if (d.model != null) {
-        if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist, lx: L.x, lz: L.z });
-      } else if (dist < lim) bucket[d.card]?.push({ d, dist, lx: L.x, lz: L.z });
+        const imp = art.impostors?.[d.model];
+        if (imp && !d.landmark && dist > IMPOSTOR_DIST) {
+          if (dist < lim + 14) bucket[imp[Math.floor(d.phase) % imp.length]]?.push({ d, dist, lx: L.x, lz: L.z });
+        } else if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist, lx: L.x, lz: L.z });
+      } else if (dist < (d.sky ? FAR * 1.7 : lim)) bucket[d.card]?.push({ d, dist, lx: L.x, lz: L.z });
     };
     for (const c of W.active(st.frame)) for (const d of c.decor) consider(d);
     for (const d of W.extraDecor) consider(d);
@@ -605,7 +672,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
         // (soft clouds keep well away from the lens: up close they would only be a milky wash)
         const dist3 = Math.hypot(dist, d.y - cy);
-        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : cd.opacity ? smooth(35, 90, dist3) : smooth(3, 11, dist));
+        const fade = smooth(0, 1, ((d.sky ? FAR * 1.7 : FAR) + 4 - dist) / 24) * (d.landmark && !cd.nearFade ? 1 : cd.opacity ? smooth(35, 90, dist3) : cd.nearFade ? smooth(cd.nearFade * 0.35, cd.nearFade, dist) : smooth(3, 11, dist));
         if (fade <= 0.01) continue;
         const sc = d.scale * fade;
         const hh = cd.h * sc;
@@ -626,6 +693,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       const im = modelRefs.current[mi];
       if (!im) return;
       let n = 0;
+      let hn = 0;
+      const hull = hullRefs.current[mi];
       const cap = caps.models[mi] ?? 40;
       for (const { d, dist, lx, lz } of list) {
         if (n >= cap) break;
@@ -636,8 +705,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         tmp.s.set(d.scale, d.scale * grow, d.scale);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         im.setMatrixAt(n, tmp.m);
+        // per-instance tint: a leaf-green family (some trees warmer, some cooler) so a forest is not one colour
         im.setColorAt(n, tmp.c.setRGB(0.5 + 0.2 * d.tint, 0.84 + 0.1 * Math.sin(d.tint * 9), 0.52 + 0.18 * (1 - d.tint)));
         n++;
+        if (hull && hn < HULL_MAX && detail.current < 1 && dist < HULL_DIST && dist > (d.crown?.r ?? 0) + 10) hull.setMatrixAt(hn++, tmp.m);
+      }
+      if (hull) {
+        hull.count = hn;
+        hull.instanceMatrix.needsUpdate = true;
       }
       im.count = n;
       im.instanceMatrix.needsUpdate = true;
@@ -671,6 +746,57 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       }
     }
 
+    // the cloud-sea layers (world-fixed paintings that follow you): only worth drawing when you are up near/above them
+    if (skyCfg) {
+      const ch = chart.current;
+      for (let k = 0; k < 2; k++) {
+        const m = seaRefs.current[k];
+        if (!m) continue;
+        m.visible = st.y > skyCfg.cloud[0] - 70;
+        const T = 120 - k * 25;
+        m.position.set(0, k ? skyCfg.cloud[1] - 8 : skyCfg.cloud[0] + 10, 0);
+        m.rotation.set(-Math.PI / 2, -ch.th, 0, 'YXZ');
+        const u = (ch.tx + t * (k ? -0.6 : 0.4)) / T;
+        const v = -(ch.tz) / T;
+        m.scale.set(1, 1, 1);
+        cloudTexs[k].offset.set(u, v);
+        cloudTexs[k].repeat.set(460 / T, 460 / T);
+      }
+    }
+    // name tags over My Tree, friends' trees, the secret grove and the sky islands
+    {
+      let nt = 0;
+      const put = (text: string, lx: number, ly: number, lz: number, maxD: number) => {
+        const m = tagMesh.current[nt];
+        if (!m || nt >= NTAG) return;
+        const d3 = Math.hypot(lx - cx, ly - cy, lz - cz);
+        if (d3 > maxD || d3 < 10) return;
+        if (tagTxt.current[nt] !== text) {
+          tagTxt.current[nt] = text;
+          drawTag(tagTex[nt].image as HTMLCanvasElement, text);
+          tagTex[nt].needsUpdate = true;
+        }
+        m.visible = true;
+        m.position.set(lx, ly, lz);
+        m.rotation.y = Math.atan2(cx - lx, cz - lz);
+        m.scale.setScalar(1 + d3 * 0.03);
+        nt++;
+      };
+      for (const lm of W.landmarks()) {
+        const L = toLocal(st.frame, lm.dir, R2, tmp.tl);
+        put(lm.home ? 'マイツリー' : NAMES[lm.name % NAMES.length] + 'の木', L.x, lm.h + 9, L.z, FAR + 90);
+      }
+      if (W.secretDir) {
+        const L = toLocal(st.frame, W.secretDir, R2, tmp.tl);
+        put('ひみつの森', L.x, 118, L.z, 110);
+      }
+      if (skyCfg && st.y > skyCfg.cloud[0]) for (const isl of W.islands) {
+        const L = toLocal(st.frame, isl.dir, R2, tmp.tl);
+        put(isl.name, L.x, isl.y + isl.scale * 3.6, L.z, 260);
+      }
+      for (let i = nt; i < NTAG; i++) { const m = tagMesh.current[i]; if (m) m.visible = false; }
+    }
+
     // the world-trees seen from afar (My Tree and friends' trees): a hazy silhouette of each landmark beyond the fog; the planet's own horizon hides them when too far
     if (farTree.current) {
       let n = 0;
@@ -689,7 +815,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
 
     // painted light shafts: tall soft brush layers slanting through the canopy (normal blending, no glow), drifting slowly
     if (shafts.current) {
-      const n = shafts.current.count;
+      const n = detail.current >= 1 ? 5 : lo ? 7 : 14;
+      shafts.current.count = n;
       const B = 190;
       for (let i = 0; i < n; i++) {
         const bx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
@@ -747,42 +874,18 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       sl.pos.set(bx, by, bz);
       g.position.set(bx, by, bz);
       g.rotation.y = Math.atan2(cx - bx, cz - bz);
-      const body = slotBody.current[i];
       const story = slotStory.current[i];
       // far ones are drawn a little larger so they stay visible and tappable; ones right at the camera shrink away instead of covering the view
       const grow = (1 + Math.min(2.4, Math.max(0, dist - 10) / 38)) * fade * smooth(1.5, 6.5, dist);
       const fl = 0.5 + 0.5 * Math.sin(t * (7 + (c.phase % 3)) + c.phase);
+      const av = creatureAv[i];
       if (c.kind === 'mini' && mn) {
-        // which side we see: flying away from us = back, across = side, toward us = front
-        const inv = 1 / Math.max(0.001, dist);
-        const dot = vx * dx * inv + vz * dz * inv;
-        const view = dot > 0.5 ? 'back' : dot < -0.5 ? 'front' : 'side';
-        const url = (view === 'back' ? mn.back : view === 'side' ? mn.side : mn.front) + c.who + '.webp';
-        const tx = tex[url] ?? tex[`${mn.front}${c.who}.webp`];
-        if (body) {
-          const mat = body.material as THREE.MeshBasicMaterial;
-          if (tx && mat.map !== tx) (mat.map = tx), (mat.needsUpdate = true);
-          body.visible = !!tx;
-          const right = -dz * inv * vx + dx * inv * vz; // screen-right component of its motion
-          body.scale.set(2.4 * grow * (view === 'side' && right > 0 ? -1 : 1) * (0.88 + 0.12 * fl), 2.4 * grow, 1);
-        }
+        av.object.visible = true;
+        av.apply({ who: c.who, dx, dz, vx, vz, dist, grow, flutter: fl, tag: dist < 12 && !W.taken.has(c.id) ? NAMES[c.who - 1] : null });
         if (story) story.visible = false;
-        const tag = slotTag.current[i];
-        if (tag) {
-          const show = dist < 12 && !W.taken.has(c.id);
-          tag.visible = show;
-          if (show && sl.tagFor !== NAMES[c.who - 1]) {
-            sl.tagFor = NAMES[c.who - 1];
-            drawTag(tags[i].image as HTMLCanvasElement, sl.tagFor);
-            tags[i].needsUpdate = true;
-          }
-          tag.position.set(0, 1.9 * grow, 0.05);
-        }
       } else {
         // a story character: a painting with butterfly wings
-        if (body) body.visible = false;
-        const tag = slotTag.current[i];
-        if (tag) tag.visible = false;
+        av.object.visible = false;
         if (story) {
           story.visible = true;
           story.scale.setScalar(grow);
@@ -924,7 +1027,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     }
     // floating motes in the light: a fixed box that wraps around you, so there is always dust drifting past
     if (motes.current) {
-      const n = motes.current.count;
+      const n = detail.current >= 1 ? 16 : lo ? 14 : 44;
+      motes.current.count = n;
       const B = 36;
       for (let i = 0; i < n; i++) {
         const rx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
@@ -976,30 +1080,43 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
 
   const backTex = art.backdrop ? tex[art.backdrop] : undefined;
   const brushTex = tex[brushSrc];
-  const backMini = mn ? (tex[`${mn.back}${mini}.webp`] ?? tex[`${mn.front}${mini}.webp`]) : undefined;
   const wingsReady = !!wingTex;
   useEffect(() => {
     // wrapped around you: the painting repeats (mirrored, so there is no seam) 4× round the far panorama, 8× round each tree-line ring
     // above and below the painting's own edges it continues as its mirror image (more sky, a canopy going on down), so there is no hard edge
-    if (backTex) (backTex.wrapS = backTex.wrapT = THREE.MirroredRepeatWrapping), backTex.repeat.set(4, 230 / 120), backTex.offset.set(0, 1.28 - 230 / 120), (backTex.needsUpdate = true);
+    // the painting wraps once vertically (no mirrored copy above it → no kaleidoscope sky): its top fades into the sky dome, its foot into the haze
+    if (backTex) (backTex.wrapS = THREE.MirroredRepeatWrapping), (backTex.wrapT = THREE.ClampToEdgeWrapping), backTex.repeat.set(4, 1), backTex.offset.set(0, 0), (backTex.needsUpdate = true);
     (art.bands ?? []).forEach((u) => { const k = tex[u]; if (k) (k.wrapS = THREE.MirroredRepeatWrapping), k.repeat.set(8, 1), (k.needsUpdate = true); });
   }, [backTex, art.bands, tex]);
   return (
     <>
+      <primitive object={dome.mesh} />
+      {skyCfg ? [0, 1].map((k) => (
+        <mesh key={`sea${k}`} ref={(m) => void (seaRefs.current[k] = m)} renderOrder={-3 + k} visible={false}>
+          <planeGeometry args={[460, 460, 28, 28]} />
+          <meshBasicMaterial map={cloudTexs[k]} transparent opacity={k ? 0.86 : 0.95} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendsea'} />
+        </mesh>
+      )) : null}
+      {Array.from({ length: NTAG }, (_, i) => (
+        <mesh key={`tag${i}`} ref={(m) => void (tagMesh.current[i] = m)} renderOrder={6} visible={false}>
+          <planeGeometry args={[3, 0.94]} />
+          <meshBasicMaterial map={tagTex[i]} transparent depthWrite={false} fog={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendtag'} />
+        </mesh>
+      ))}
       <mesh ref={haze} renderOrder={-9}>
         <cylinderGeometry args={[148, 148, 260, 32, 1, true]} />
         <meshBasicMaterial map={hazeTex} color={skin.fog} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
       </mesh>
       {backTex ? (
         <mesh ref={pano} renderOrder={-10}>
-          <cylinderGeometry args={[150, 150, 230, 48, 1, true]} />
-          <meshBasicMaterial ref={panoMat} map={backTex} side={THREE.BackSide} fog={false} depthWrite={false} />
+          <cylinderGeometry args={[150, 150, 128, 48, 1, true]} />
+          <meshBasicMaterial ref={panoMat} map={backTex} alphaMap={panoAlpha} side={THREE.BackSide} fog={false} depthWrite={false} transparent />
         </mesh>
       ) : null}
       {/* the forest floor: a big grid wrapped onto the planet by the shared bend; fog fades it into the haze */}
       <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5}>
         <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
-        <meshBasicMaterial map={ground} onBeforeCompile={bendPatch} customProgramCacheKey={() => "bendg"} />
+        <meshBasicMaterial map={ground} onBeforeCompile={groundCompile} customProgramCacheKey={() => "paintg"} />
       </mesh>
       {models[0] ? (
         <instancedMesh ref={farTree} args={[models[0]!.geo, undefined, 8]} frustumCulled={false} renderOrder={-4}>
@@ -1011,10 +1128,15 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         if (!part) return null;
         return (
           <instancedMesh key={u} ref={(m) => void (modelRefs.current[i] = m)} args={[part.geo, undefined, caps.models[i] ?? 60]} frustumCulled={false}>
-            <meshBasicMaterial map={part.map ?? undefined} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendm'} />
+            <meshBasicMaterial map={part.map ?? undefined} side={THREE.DoubleSide} onBeforeCompile={paintCompile} customProgramCacheKey={() => 'paintm'} />
           </instancedMesh>
         );
       })}
+      {!lo ? (art.models ?? []).map((u, i) => {
+        const part = models[i];
+        if (!part) return null;
+        return <instancedMesh key={`h${u}`} ref={(m) => void (hullRefs.current[i] = m)} args={[part.geo, inkHull, HULL_MAX]} frustumCulled={false} />;
+      }) : null}
       {cards.map((c, k) => (
         <instancedMesh key={c.src} ref={(m) => void (decorRefs.current[k] = m)} args={[undefined, undefined, caps.cards[k] ?? 40]} frustumCulled={false} visible={!(lo && c.opacity)}>
           <planeGeometry args={[1, 1]} />
@@ -1029,10 +1151,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       ) : null}
       {Array.from({ length: NS }, (_, i) => (
         <group key={i} ref={(g) => void (slotG.current[i] = g)} visible={false}>
-          <mesh ref={(m) => void (slotBody.current[i] = m)} renderOrder={3} position={[0, 0, 0]}>
-            <planeGeometry args={[1, 1]} />
-            <meshBasicMaterial transparent alphaTest={0.04} side={THREE.DoubleSide} onBeforeCompile={bendPatch} />
-          </mesh>
+          <primitive object={creatureAv[i].object} />
           <group ref={(g) => void (slotStory.current[i] = g)} visible={false}>
             {wingsReady ? (
               <>
@@ -1055,10 +1174,6 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
               <meshBasicMaterial transparent alphaTest={0.04} />
             </mesh>
           </group>
-          <mesh ref={(m) => void (slotTag.current[i] = m)} renderOrder={6} visible={false}>
-            <planeGeometry args={[1.5, 0.5]} />
-            <meshBasicMaterial map={tags[i]} transparent depthWrite={false} fog={false} onBeforeCompile={bendPatch} />
-          </mesh>
         </group>
       ))}
       {Array.from({ length: MYW }, (_, i) => (
@@ -1072,11 +1187,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
         <mesh ref={absorbArt} position={[0, 0, 0.02]} renderOrder={4}><planeGeometry args={[1.38, 1.38]} /><meshBasicMaterial transparent alphaTest={0.04} fog={false} /></mesh>
       </group>
       <group ref={me}>
-        {backMini ? (
-          <mesh geometry={miniGeo} scale={[2.15, 2.15, 1]} position={[0, 0.75, 0.05]} renderOrder={2}>
-            <meshBasicMaterial map={backMini} transparent alphaTest={0.04} fog={false} side={THREE.DoubleSide} />
-          </mesh>
-        ) : null}
+        <primitive object={player.object} />
       </group>
       <group ref={bl}>
         <mesh ref={blClosed} renderOrder={4}>
@@ -1130,12 +1241,12 @@ function PauseWhenHidden({ paused }: { paused: boolean }) {
   return null;
 }
 
-export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, robe, quality, mini, calm, paused, onView }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; mini: number; calm: boolean; paused: boolean; onView: (v: TripView) => void }) {
+export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, robe, quality, mini, calm, paused, onView, avatars }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; mini: number; calm: boolean; paused: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider }) {
   const dpr: [number, number] = quality === 'hi' ? [0.5, 2] : [0.5, 1];
   return (
-    <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 260 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
+    <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 440 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
       <PauseWhenHidden paused={paused} />
-      <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} />
+      <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} />
     </Canvas>
   );
 });

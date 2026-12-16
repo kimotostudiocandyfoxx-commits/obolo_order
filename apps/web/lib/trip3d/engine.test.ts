@@ -39,9 +39,9 @@ describe('trip engine (free flight)', () => {
   });
   it('climbs and descends gently inside the band', () => {
     const st = startTrip(M, W);
-    run(st, 16, { hold: true, dx: 0, dy: 1 });
+    run(st, 60, { hold: true, dx: 0, dy: 1 });
     expect(st.y).toBeCloseTo(M.yRange[1], 5);
-    run(st, 20, { hold: true, dx: 0, dy: -1 });
+    run(st, 60, { hold: true, dx: 0, dy: -1 });
     expect(st.y).toBeCloseTo(M.yRange[0], 5);
   });
   it('forward vector matches the heading', () => {

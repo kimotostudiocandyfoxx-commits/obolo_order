@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
-import { canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
+import { CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
 import { JUPITER } from './skins';
 import { SphereWorld, advanceFrame, angleBetween, cellFromIndex, cellIndex, cellOfDir, sphereCellOfId, sphereCreatureId, cubeDir, fromLocal, frameAt, genSphereCell, offsetDir, sphereStartFrame, toLocal, turnFrame, type SphereCreature } from './world';
 
@@ -95,9 +95,9 @@ describe('trip engine (free flight on the planet)', () => {
   });
   it('climbs and descends gently inside the band', () => {
     const st = startSphereTrip(M, W);
-    run(st, 16, { hold: true, dx: 0, dy: 1 });
+    run(st, 60, { hold: true, dx: 0, dy: 1 });
     expect(st.y).toBeCloseTo(M.yRange[1], 5);
-    run(st, 20, { hold: true, dx: 0, dy: -1 });
+    run(st, 60, { hold: true, dx: 0, dy: -1 });
     expect(st.y).toBeCloseTo(M.yRange[0], 5);
   });
   it('a tap on ANY creature, near or far, starts a dash that takes 0.6-1.3 s, then Bluena catches it', () => {
@@ -254,3 +254,52 @@ describe('population rule', () => {
   });
 });
 
+
+describe('the sky layer and the secret grove', () => {
+  it('flying straight up breaks through the cloud layer (My Tree is the highest crown, the clouds sit above it)', () => {
+    const st = startSphereTrip(M, W);
+    expect(W.landmark.homeH).toBeLessThan(W.sky!.cloud[0]);
+    run(st, 50, { hold: true, dx: 0, dy: 1 });
+    expect(inSky(W, st.y)).toBe(true);
+    expect(st.sky.broke).toBe(true);
+  });
+  it('has four genre islands above the clouds, and a tap-dash takes you to one and back down returns you below', () => {
+    const st = startSphereTrip(M, W);
+    expect(st.world.islands.map((i) => i.name)).toEqual(['おすすめ', 'トレンド', '友達', '新着']);
+    for (const i of st.world.islands) expect(i.y).toBeGreaterThan(W.sky!.cloud[1]);
+    run(st, 50, { hold: true, dx: 0, dy: 1 });
+    expect(flyToIsland(st, 2, M)).toBe(true);
+    for (let k = 0; k < 60 * 4; k++) stepSphere(st, still, 1 / 60, M);
+    expect(st.sky.at).toBe(2);
+    const L = toLocal(st.frame, st.world.islands[2].dir, W.R);
+    expect(Math.hypot(L.x, L.z)).toBeLessThan(40);
+    run(st, 60, { hold: true, dx: 0, dy: -1 });
+    expect(inSky(W, st.y)).toBe(false);
+  });
+  it('the antipode holds a secret grove with other people, and live friends stay below the clouds in the forest', () => {
+    const st = startSphereTrip(M, W);
+    const sd = st.world.secretDir!;
+    const h = W.landmark.home;
+    expect(sd[2]).toBeCloseTo(-h[2], 9);
+    expect(st.world.extraCreatures.filter((c) => c.id <= -100 && c.id > -200).length).toBe(10);
+    run(st, 5);
+    for (const c of st.world.creaturesNear(st.frame, 180)) expect(c.y).toBeLessThan(W.sky!.cloud[0]);
+    expect(CANOPY_TOP).toBeLessThan(W.sky!.cloud[0]);
+  });
+  it('a chain of three taps takes under 8 seconds (population keeps friends in front of the camera)', () => {
+    const st = startSphereTrip(M, W);
+    run(st, 3);
+    const t0 = st.t;
+    let got = 0;
+    for (let n = 0; n < 3; n++) {
+      const t = nearestTargetSphere(st, M);
+      expect(t).not.toBeNull();
+      captureSphere(st, t!.id, M);
+      const before = st.collected.length;
+      for (let k = 0; k < 60 * 6 && st.collected.length === before; k++) stepSphere(st, still, 1 / 60, M);
+      got += st.collected.length - before;
+    }
+    expect(got).toBe(3);
+    expect(st.t - t0).toBeLessThan(8);
+  });
+});
