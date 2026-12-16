@@ -1,0 +1,256 @@
+import { describe, expect, it } from 'vitest';
+import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
+import { canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
+import { JUPITER } from './skins';
+import { SphereWorld, advanceFrame, angleBetween, cellFromIndex, cellIndex, cellOfDir, sphereCellOfId, sphereCreatureId, cubeDir, fromLocal, frameAt, genSphereCell, offsetDir, sphereStartFrame, toLocal, turnFrame, type SphereCreature } from './world';
+
+const M = JUPITER.motion;
+const W = JUPITER.sphere!;
+const run = (st: SphereTripState, sec: number, inp = { hold: true, dx: 0, dy: 0 }) => {
+  for (let t = 0; t < sec; t += 1 / 60) stepSphere(st, inp, 1 / 60, M);
+  return st;
+};
+const hold = { hold: true, dx: 0, dy: 0 };
+const still = { hold: false, dx: 0, dy: 0 };
+/** a creature placed `arc` ahead of the player (local flat), at altitude y */
+const placeAhead = (st: SphereTripState, id: number, arc: number, y: number, az = 0): SphereCreature => ({ id, dir: fromLocal(st.frame, Math.sin(az) * arc, -Math.cos(az) * arc, W.R), y, kind: 'mini', who: 3, view: 'side', heading: 0, phase: 0, work: 1, radius: 0 });
+
+describe('sphere maths (a closed planet turned under the player)', () => {
+  it('local ↔ planet is a round trip, and what is ahead is −z', () => {
+    const f = sphereStartFrame(W);
+    const q = fromLocal(f, 30, -80, W.R);
+    const L = toLocal(f, q, W.R);
+    expect(L.x).toBeCloseTo(30, 5);
+    expect(L.z).toBeCloseTo(-80, 5);
+    expect(toLocal(f, fromLocal(f, 0, -50, W.R), W.R).z).toBeCloseTo(-50, 5);
+  });
+  it('a lap along a great circle (2πR) comes back to the start, in either direction, with the heading kept', () => {
+    let f = sphereStartFrame(W);
+    const p0 = f.P;
+    const t0 = f.T;
+    const lap = 2 * Math.PI * W.R;
+    for (let k = 0; k < 1000; k++) f = advanceFrame(f, 0, (lap / 1000) / W.R);
+    expect(angleBetween(f.P, p0)).toBeLessThan(1e-6);
+    expect(angleBetween(f.T, t0)).toBeLessThan(1e-6);
+    let g = sphereStartFrame(W);
+    for (let k = 0; k < 1000; k++) g = advanceFrame(g, 1.1, (lap / 1000) / W.R);
+    expect(angleBetween(g.P, p0)).toBeLessThan(1e-6);
+  });
+  it('has no pole: flying straight through every face never degenerates', () => {
+    let f = frameAt([0, 1, 0], [0, 0, 1]); // standing on a cube-sphere pole
+    for (let k = 0; k < 3000; k++) f = advanceFrame(turnFrame(f, 0.002), 0, 0.01);
+    expect(Math.hypot(...f.P)).toBeCloseTo(1, 9);
+    expect(Math.abs(f.T[0] * f.P[0] + f.T[1] * f.P[1] + f.T[2] * f.P[2])).toBeLessThan(1e-9);
+  });
+  it('the cube-sphere cells are 6·N², fixed, each point belongs to the cell that made it, and they are nearly equal in area', () => {
+    const N = W.N;
+    expect(new Set(Array.from({ length: 6 * N * N }, (_, k) => k)).size).toBe(216);
+    for (let k = 0; k < 6 * N * N; k++) {
+      const { face, i, j } = cellFromIndex(k, N);
+      expect(cellIndex(face, N, i, j)).toBe(k);
+      expect(cellOfDir(N, cubeDir(face, N, i, j, 0.5, 0.5))).toBe(k);
+      expect(cellOfDir(N, cubeDir(face, N, i, j, 0.2, 0.8))).toBe(k);
+    }
+    const ang = (k: number) => { const { face, i, j } = cellFromIndex(k, N); return angleBetween(cubeDir(face, N, i, j, 0, 0), cubeDir(face, N, i, j, 1, 1)); };
+    const sizes = Array.from({ length: 6 * N * N }, (_, k) => ang(k));
+    expect(Math.max(...sizes) / Math.min(...sizes)).toBeLessThan(1.6);
+  });
+});
+
+describe('trip engine (free flight on the planet)', () => {
+  it('moves only while held and eases to a stop on release', () => {
+    const st = startSphereTrip(M, W);
+    run(st, 0.5, still);
+    expect(st.flown).toBe(0);
+    run(st, 2, hold);
+    expect(st.flown).toBeGreaterThan(8);
+    run(st, 3, still);
+    expect(st.speed).toBe(0);
+  });
+  it('starts looking at home (My Tree) about startDist away', () => {
+    const st = startSphereTrip(M, W);
+    const c = compassSphere(st)!;
+    expect(c.dist).toBeGreaterThan(W.startDist - 3);
+    expect(c.dist).toBeLessThan(W.startDist + 3);
+    expect(Math.abs(c.bearing)).toBeLessThan(0.05);
+    expect(c.kind).toBe('home');
+  });
+  it('turns toward the finger in every direction and keeps going: you can circle the planet and come back (a closed world)', () => {
+    const left = run(startSphereTrip(M, W), 1.2, { hold: true, dx: -1, dy: 0 });
+    const right = run(startSphereTrip(M, W), 1.2, { hold: true, dx: 1, dy: 0 });
+    // the heading turned: the home that was dead ahead is now to the right (we turned left) or left
+    expect(Math.abs(compassSphere(left)!.bearing)).toBeGreaterThan(0.3);
+    expect(Math.sign(compassSphere(right)!.bearing)).toBe(-Math.sign(compassSphere(left)!.bearing));
+    // straight on for a lap (the planet's circumference) passes home again: home is on the great circle we fly
+    const st = startSphereTrip(M, W);
+    let seenHomeNear = 0;
+    let t = 0;
+    const lapT = (2 * Math.PI * W.R) / M.speed;
+    for (; t < lapT * 1.3; t += 1 / 60) {
+      stepSphere(st, hold, 1 / 60, M);
+      if (nearHomeSphere(st, 85)) seenHomeNear++;
+    }
+    expect(seenHomeNear).toBeGreaterThan(5);
+    expect(st.flown).toBeGreaterThan(2 * Math.PI * W.R * 0.85);
+  });
+  it('climbs and descends gently inside the band', () => {
+    const st = startSphereTrip(M, W);
+    run(st, 16, { hold: true, dx: 0, dy: 1 });
+    expect(st.y).toBeCloseTo(M.yRange[1], 5);
+    run(st, 20, { hold: true, dx: 0, dy: -1 });
+    expect(st.y).toBeCloseTo(M.yRange[0], 5);
+  });
+  it('a tap on ANY creature, near or far, starts a dash that takes 0.6-1.3 s, then Bluena catches it', () => {
+    for (const d of [10, 40, 90]) {
+      const st = startSphereTrip(M, W);
+      const it = placeAhead(st, -5000 - d, d, st.y, 0.6); // off the line to home (My Tree is straight ahead at the start)
+      st.world.extraCreatures.push(it);
+      expect(canCaptureSphere(st, it, M)).toBe(true);
+      expect(captureSphere(st, it.id, M)).toBe(true);
+      const dur = st.dash!.dur;
+      expect(dur).toBeGreaterThanOrEqual(0.6);
+      expect(dur).toBeLessThanOrEqual(1.3);
+      run(st, dur + 0.05, still);
+      expect(st.dash).toBeNull();
+      const L = localOfSphere(st, it.dir);
+      expect(Math.hypot(L.x, L.z)).toBeLessThan(9);
+      run(st, BL_OUT + BL_ABSORB + BL_BACK + 0.3, still);
+      expect(st.collected.map((c) => c.itemId)).toEqual([it.id]);
+      expect(st.bl.phase).toBe('idle');
+    }
+  });
+  it('a chain of five far taps takes about 6-9 seconds and builds a combo; a new hold hands control back', () => {
+    const st = startSphereTrip(M, W);
+    const ids: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const c = placeAhead(st, -6000 - i, 70 + i * 12, 40, (i - 2) * 0.25);
+      st.world.extraCreatures.push(c);
+      ids.push(c.id);
+    }
+    let t = 0;
+    for (const id of ids) {
+      captureSphere(st, id, M);
+      for (let k = 0; k < 600 && (st.dash || st.bl.phase === 'out' || (st.bl.phase === 'absorb' && st.bl.t < 0.3)); k++) (stepSphere(st, still, 1 / 60, M), (t += 1 / 60));
+    }
+    run(st, 2, still);
+    expect(st.collected).toHaveLength(5);
+    expect(t).toBeGreaterThan(4);
+    expect(t).toBeLessThan(10);
+    expect(st.combo).toBe(5);
+    const s2 = startSphereTrip(M, W);
+    const c2 = placeAhead(s2, -7000, 120, 40);
+    s2.world.extraCreatures.push(c2);
+    captureSphere(s2, c2.id, M);
+    run(s2, 0.3, still);
+    run(s2, 0.1, hold);
+    expect(s2.dash).toBeNull();
+  });
+  it('nearestTargetSphere picks the creature in front that is easiest to reach', () => {
+    const st = startSphereTrip(M, W);
+    const a = placeAhead(st, -8001, 60, st.y, 0.1);
+    const b = placeAhead(st, -8002, 30, st.y, 1.4);
+    st.world.extraCreatures.push(a, b);
+    expect(nearestTargetSphere(st, M)?.id).toBe(a.id);
+  });
+  it('ends by the exit button, with the reason', () => {
+    const st = startSphereTrip(M, W);
+    exitSphereTrip(st);
+    expect(st.ended).toBe(true);
+    expect(st.reason).toBe('exit');
+  });
+  it('the finale rings My Tree with friends near the end, and arriving home ends the trip with a burst', () => {
+    const m = { ...M, duration: 12, finale: 8 };
+    const st = startSphereTrip(m, W);
+    for (let t = 0; t < 5; t += 1 / 60) stepSphere(st, hold, 1 / 60, m);
+    expect(st.finale).not.toBeNull();
+    expect(st.world.extraCreatures.filter((c) => c.id < 0 && c.id > -100).length).toBeGreaterThanOrEqual(14);
+    // fly home (steer toward the compassSphere)
+    for (let t = 0; t < 60 && !st.ended; t += 1 / 60) {
+      const c = compassSphere(st)!;
+      stepSphere(st, { hold: true, dx: Math.max(-1, Math.min(1, c.bearing * 2)), dy: 0 }, 1 / 60, m);
+    }
+    expect(st.ended).toBe(true);
+    expect(st.reason).toBe('finale');
+  });
+  it('collected works can be rated and deleted later, and the summary counts the rest', () => {
+    const st = startSphereTrip(M, W);
+    st.collected.push({ work: 1, itemId: 5, at: 1, stars: 0, removed: false }, { work: 2, itemId: 6, at: 2, stars: 0, removed: false });
+    st.collected = rateWork(st.collected, 5, 3);
+    expect(st.collected[0].stars).toBe(3);
+    st.collected = removeWork(st.collected, 6);
+    expect(sphereSummary(st)).toMatchObject({ count: 1, works: [1] });
+  });
+  it('trunks push you away, and you glide round a tree flown straight at', () => {
+    const st = startSphereTrip(M, W);
+    st.y = 20;
+    const tree = { card: -1, model: 0, tint: 0.5, dir: fromLocal(st.frame, 3, -50, W.R), y: 0, scale: 60, phase: 0, flip: false, solid: 5, top: 33 };
+    st.world.extraDecor.push(tree);
+    run(st, 10, hold);
+    const L = localOfSphere(st, tree.dir);
+    expect(Math.hypot(L.x, L.z)).toBeGreaterThanOrEqual(5 + 8 - 0.5);
+    expect(st.flown).toBeGreaterThan(60);
+  });
+});
+
+describe('closed sphere world', () => {
+  it('same place = same content (deterministic), different seed = different', () => {
+    expect(genSphereCell(W, 17)).toEqual(genSphereCell(W, 17));
+    expect(JSON.stringify(genSphereCell(W, 17))).not.toBe(JSON.stringify(genSphereCell({ ...W, seed: 99 }, 17)));
+  });
+  it('creature ids round-trip to their cell', () => {
+    expect(sphereCellOfId(sphereCreatureId(215, 5))).toEqual({ cell: 215, i: 5 });
+    expect(sphereCellOfId(sphereCreatureId(0, 0))).toEqual({ cell: 0, i: 0 });
+  });
+  it('has exactly one home (My Tree) at the fixed home point, and a few fixed friends trees, none near home', () => {
+    const w = new SphereWorld(W, 2);
+    const lms = w.landmarks();
+    expect(lms.filter((l) => l.home)).toHaveLength(1);
+    expect(lms[0].home).toBe(true);
+    expect(angleBetween(lms[0].dir, W.landmark.home)).toBeLessThan(1e-9);
+    const friends = lms.filter((l) => !l.home);
+    expect(friends.length).toBeGreaterThanOrEqual(2);
+    expect(friends.length).toBeLessThan(20);
+    for (const f of friends) expect(angleBetween(f.dir, W.landmark.home) * W.R).toBeGreaterThan(150);
+    expect(new SphereWorld(W, 2).landmarks().map((l) => l.id)).toEqual(lms.map((l) => l.id));
+  });
+  it('the alive cell count is constant wherever you are (culled by angle) and the cache is bounded by the planet', () => {
+    const w = new SphereWorld(W);
+    let f = sphereStartFrame(W);
+    const counts = new Set<number>();
+    for (let k = 0; k < 300; k++) {
+      f = advanceFrame(turnFrame(f, 0.01), 0, 0.02);
+      counts.add(w.active(f).length);
+    }
+    const spread = Math.max(...counts) - Math.min(...counts);
+    expect(spread).toBeLessThanOrEqual(Math.ceil(Math.max(...counts) * 0.35));
+    expect(w.cache.size).toBeLessThanOrEqual(6 * W.N * W.N);
+  });
+  it('keeps the home plaza open, never puts your own mini in the sky, and has a steady density of creatures', () => {
+    const w = new SphereWorld(W, 2);
+    let cr = 0;
+    for (let k = 0; k < 6 * W.N * W.N; k++) {
+      const c = w.cell(k);
+      cr += c.creatures.length;
+      for (const q of c.creatures) if (q.kind === 'mini') expect(q.who).not.toBe(2);
+      for (const d of c.decor) if (d.model != null && !d.landmark) expect(angleBetween(d.dir, W.landmark.home) * W.R).toBeGreaterThan(125);
+    }
+    expect(cr).toBeGreaterThan(10);
+    expect(cr).toBeLessThan(80);
+    void offsetDir;
+  });
+});
+
+describe('population rule', () => {
+  it('keeps at least 6 characters alive around you (and some ahead), spawning new ones when you collect them', () => {
+    const st = startSphereTrip(M, W);
+    run(st, 3, hold);
+    const live = () => st.world.creaturesNear(st.frame, 180).length;
+    expect(live()).toBeGreaterThanOrEqual(6);
+    for (const c of st.world.creaturesNear(st.frame, 600)) st.world.taken.add(c.id);
+    run(st, 14, still);
+    expect(live()).toBeGreaterThanOrEqual(6);
+    expect(live()).toBeLessThanOrEqual(14);
+    expect(st.world.extraCreatures.filter((c) => c.id <= -1000).length).toBeGreaterThanOrEqual(6);
+  });
+});
+

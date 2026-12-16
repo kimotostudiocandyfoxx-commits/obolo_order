@@ -1,0 +1,1105 @@
+'use client';
+
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { BEND, bendCompile } from '@/lib/trip3d/bend';
+import { bendPoint } from '@/lib/trip3d/lens';
+import { BL_ABSORB, BL_BACK, BL_OUT, FINALE_BURST, type TripInput } from '@/lib/trip3d/engine';
+import { stepSphere, visitSphereLandmarks, type SphereTripState } from '@/lib/trip3d/engineSphere';
+import { CameraFollow } from '@/lib/trip3d/follow';
+import { sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
+import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
+
+/**
+ * The trip's 3D view (client 2026-12-16; design/spec/trip-engine.md). Loaded only on the trip route (dynamic import)
+ * and fully disposed when you leave. Everything is a painted picture in a real 3D space: unlit MeshBasicMaterial,
+ * sRGB textures, no tone mapping (`flat`), output encoded once — the paintings' own colours, never darker.
+ * One loop: this canvas's useFrame steps the shared engine and then draws.
+ */
+
+export type TripView = {
+  /** screen-space pick: the item under a tap, if any */
+  pick: (clientX: number, clientY: number) => number | null;
+  /** where your figure is on screen (for steering toward the finger) */
+  anchor: () => { x: number; y: number };
+  fps: () => number;
+  /** is the tap on My Tree (the home object)? tap = open the profile */
+  pickHome?: (clientX: number, clientY: number) => boolean;
+  /** render stats for the ?debug=1 readout (device pixel ratio chosen, draw calls, triangles) */
+  stats?: () => { dpr: number; calls: number; tris: number };
+  /** the lowest half-second fps so far (for the debug readout) */
+  fpsMin: () => number;
+};
+
+type Tex = Record<string, THREE.Texture | undefined>;
+
+/** load pictures without suspending; a missing one (art still painting) just isn't drawn */
+function useTextures(urls: string[], aniso: number): Tex {
+  const [tex, setTex] = useState<Tex>({});
+  const key = urls.join('|');
+  useEffect(() => {
+    let live = true;
+    const loader = new THREE.TextureLoader();
+    const got: Tex = {};
+    for (const u of urls)
+      loader.load(
+        u,
+        (t) => {
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = aniso;
+          got[u] = t;
+          if (live) setTex((p) => ({ ...p, [u]: t }));
+          else t.dispose();
+        },
+        undefined,
+        () => undefined,
+      );
+    return () => {
+      live = false;
+      for (const t of Object.values(got)) t?.dispose();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, aniso]);
+  return tex;
+}
+
+/** a soft painted dab (for the ink trail, motes and Bluena's swirl) — one small canvas, made once */
+function makeDab(): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d')!;
+  const r = (s: number) => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const rnd = r(11);
+  for (let i = 0; i < 26; i++) {
+    const a = rnd() * Math.PI * 2;
+    const d = rnd() * 14;
+    const x = 64 + Math.cos(a) * d * 2;
+    const y = 64 + Math.sin(a) * d * 2;
+    const rr = 18 + rnd() * 20;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rr);
+    gr.addColorStop(0, 'rgba(255,255,255,0.55)');
+    gr.addColorStop(0.5, 'rgba(255,255,255,0.4)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(x, y, rr, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** the shared planet bend (lib/trip3d/bend.ts): every world material wraps onto the tiny-planet sphere under the player */
+const bendPatch = bendCompile;
+const AXIS_Z = new THREE.Vector3(0, 0, 1);
+const SWIRL_INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a'];
+
+/** giant 3D trees: load each GLB once (geometry in world-unit-height space + its painted texture) for instancing */
+type ModelPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
+function useModels(urls: string[], skip: (i: number) => boolean): (ModelPart | null)[] {
+  const [parts, setParts] = useState<(ModelPart | null)[]>([]);
+  const key = urls.join('|');
+  useEffect(() => {
+    let live = true;
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const got: (ModelPart | null)[] = urls.map(() => null);
+    urls.forEach((u, i) => {
+      if (skip(i)) return;
+      loader.load(
+        u,
+        (g) => {
+          let mesh: THREE.Mesh | null = null;
+          g.scene.updateMatrixWorld(true);
+          g.scene.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+          if (!mesh) return;
+          const m = mesh as THREE.Mesh;
+          const geo = m.geometry.clone();
+          geo.applyMatrix4(m.matrixWorld);
+          const map = ((m.material as THREE.MeshStandardMaterial).map ?? null) as THREE.Texture | null;
+          if (map) map.colorSpace = THREE.SRGBColorSpace;
+          got[i] = { geo, map: map ? regrade(map) : null };
+          if (live) setParts(got.slice());
+        },
+        undefined,
+        (e) => console.warn('trip model failed', u, String(e)),
+      );
+    });
+    return () => {
+      live = false;
+      for (const p of got) { p?.geo.dispose(); p?.map?.dispose(); }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  return parts;
+}
+
+/**
+ * Regrade a tree's painted texture once at load: the generated models came out yellow-olive; lean the yellows toward leaf green,
+ * deepen them a little and keep the browns (trunks) and the golden lantern highlights.
+ */
+function regrade(map: THREE.Texture): THREE.Texture {
+  const img = map.image as CanvasImageSource & { width: number; height: number };
+  if (!img || !img.width) return map;
+  const c = document.createElement('canvas');
+  c.width = img.width;
+  c.height = img.height;
+  const g = c.getContext('2d', { willReadFrequently: true })!;
+  g.drawImage(img, 0, 0);
+  const d = g.getImageData(0, 0, c.width, c.height);
+  const px = d.data;
+  for (let i = 0; i < px.length; i += 4) {
+    const r = px[i] / 255, gg = px[i + 1] / 255, b = px[i + 2] / 255;
+    const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b), l = (mx + mn) / 2, dl = mx - mn;
+    if (dl < 0.04) continue;
+    const sat = l > 0.5 ? dl / (2 - mx - mn) : dl / (mx + mn);
+    let h = mx === r ? ((gg - b) / dl) % 6 : mx === gg ? (b - r) / dl + 2 : (r - gg) / dl + 4;
+    h = (h * 60 + 360) % 360;
+    // yellow-olive (45..80°) → leaf green (85..125°); browns (<40°) and bright lantern gold (high lightness) stay
+    if (h > 42 && h < 82 && l < 0.74) {
+      h = 82 + ((h - 42) / 40) * 40;
+      const s2 = Math.min(1, sat * 0.92), l2 = l * 0.8;
+      const cc = (1 - Math.abs(2 * l2 - 1)) * s2, x = cc * (1 - Math.abs(((h / 60) % 2) - 1)), m = l2 - cc / 2;
+      const [rr, g2, bb] = h < 60 ? [cc, x, 0] : h < 120 ? [x, cc, 0] : [0, cc, x];
+      px[i] = (rr + m) * 255; px[i + 1] = (g2 + m) * 255; px[i + 2] = (bb + m) * 255;
+    }
+  }
+  g.putImageData(d, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.flipY = map.flipY;
+  t.anisotropy = 4;
+  map.dispose();
+  return t;
+}
+
+/** the forest floor, painted in code (brush dabs of moss, leaves and small flowers): one small canvas, mirrored-repeated so it has no seams */
+function makeGround(): THREE.CanvasTexture {
+  const S = 512;
+  const c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  let seed = 5;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#3c5c24';
+  g.fillRect(0, 0, S, S);
+  const greens = ['#2f4d1d', '#456a2a', '#587a30', '#6f8f3a', '#4b6b2c', '#8aa043', '#35581f', '#7a6a34'];
+  for (let i = 0; i < 90; i++) {
+    const x = r() * S, y = r() * S, rad = 30 + r() * 70;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad);
+    gr.addColorStop(0, greens[Math.floor(r() * greens.length)] + 'aa');
+    gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr;
+    g.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  }
+  for (let i = 0; i < 1800; i++) {
+    g.save();
+    g.translate(r() * S, r() * S);
+    g.rotate(r() * Math.PI * 2);
+    g.fillStyle = greens[Math.floor(r() * greens.length)] + (r() < 0.5 ? 'cc' : '88');
+    g.beginPath();
+    g.ellipse(0, 0, 3 + r() * 9, 1.2 + r() * 2.6, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+  const fl = ['#f4e9c0', '#e9a7b8', '#f1c85a', '#b9c9f0'];
+  for (let i = 0; i < 70; i++) {
+    g.fillStyle = fl[Math.floor(r() * fl.length)];
+    g.beginPath();
+    g.arc(r() * S, r() * S, 1.6 + r() * 2.2, 0, Math.PI * 2);
+    g.fill();
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
+const NAMES = ['ミオ', 'ソラ', 'ハル', 'リン', 'カイ', 'ナギ', 'ユウ', 'レン'];
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+const smooth = (a: number, b: number, v: number) => {
+  const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+const NSLOT_HI = 12; // the population rule: 6-12 live characters
+const NSLOT_LO = 8;
+
+/** a small name tag (drawn once per assignment) */
+function drawTag(c: HTMLCanvasElement, text: string) {
+  const g = c.getContext('2d')!;
+  g.clearRect(0, 0, c.width, c.height);
+  g.fillStyle = 'rgba(255,248,230,0.92)';
+  const r = 20;
+  g.beginPath();
+  g.roundRect(4, 4, c.width - 8, c.height - 8, r);
+  g.fill();
+  g.strokeStyle = 'rgba(59,42,18,0.55)';
+  g.lineWidth = 3;
+  g.stroke();
+  g.fillStyle = '#3b2a12';
+  g.font = 'bold 34px sans-serif';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text, c.width / 2, c.height / 2 + 2);
+}
+
+type Slot = { id: number | null; pos: THREE.Vector3; tagFor: string };
+
+function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void }) {
+  const { camera, gl, size, scene } = useThree();
+  const setDpr = useThree((s) => s.setDpr);
+  const dprRef = useRef({ v: 0, acc: 0, n: 0 });
+  const aniso = Math.min(8, gl.capabilities.getMaxAnisotropy());
+  const art = lo ? { ...skin.art, bands: [] } : skin.art;
+  const lens = { fisheye: Math.min(LENS_FLIGHT_MAX, skin.lens.fisheye), curve: Math.min(LENS_FLIGHT_MAX, skin.lens.curve) };
+  const FAR = lo ? 110 : skin.sphere!.view;
+  // the planet is CLOSED: its radius is the world's (skin.sphere!.R); the bend wraps the local flat frame back onto exactly that sphere
+  const R = skin.sphere!.R;
+  useEffect(() => {
+    BEND.radius.value = R;
+    const cam = camera as THREE.PerspectiveCamera;
+    cam.fov = 55 + lens.fisheye * 30;
+    cam.updateProjectionMatrix();
+  }, [camera, R, lens.fisheye]);
+  // a lighter trip keeps fewer cells alive (constant cost either way)
+  useEffect(() => {
+    st.world.cfg.view = lo ? 110 : skin.sphere!.view;
+    st.world.invalidate();
+  }, [st, lo, skin]);
+
+  const cards = art.cards ?? [];
+  const mn = art.minis;
+  const miniUrls = useMemo(() => {
+    if (!mn) return [] as string[];
+    const out: string[] = [];
+    for (let n = 1; n <= 8; n++) out.push(`${mn.back}${n}.webp`, `${mn.side}${n}.webp`, `${mn.front}${n}.webp`);
+    return out;
+  }, [mn]);
+  const brushSrc = '/brushui/trail-0.webp';
+  const urls = useMemo(
+    () => [art.backdrop, ...cards.filter((c) => !(lo && c.opacity)).map((c) => c.src), ...miniUrls, art.wings?.atlas, art.frame, brushSrc, GROUND_SRC, '/ui/bluena/orb-closed.webp', '/ui/bluena/orb-open.webp', ...works].filter(Boolean) as string[],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [skin, robe, mini, lo, works.join('|')],
+  );
+  const tex = useTextures(urls, aniso);
+  const models = useModels(art.models ?? [], (i) => lo && i === 0 && (art.models?.length ?? 0) > 2);
+  // the forest floor: the painted tile if it is there, else the one drawn in code; repeated (mirrored) every 32 units
+  const GROUND_TILE = 32;
+  const groundPainted = tex[GROUND_SRC];
+  const groundCode = useMemo(() => makeGround(), []);
+  const ground = useMemo(() => {
+    const g = groundPainted ?? groundCode;
+    g.wrapS = g.wrapT = THREE.RepeatWrapping;
+    const n = ((FAR + 60) * 2) / GROUND_TILE;
+    g.repeat.set(n, n);
+    g.needsUpdate = true;
+    return g;
+  }, [groundPainted, groundCode, FAR]);
+  useEffect(() => () => groundCode.dispose(), [groundCode]);
+  const dab = useMemo(() => makeDab(), []);
+  useEffect(() => () => dab.dispose(), [dab]);
+
+  // the painted sky: fog and page colour are the painting's haze; the finale fades them to a warm dusk
+  const colA = useMemo(() => new THREE.Color(skin.fog), [skin]);
+  const colB = useMemo(() => new THREE.Color(skin.finaleSky), [skin]);
+  const colS = useMemo(() => new THREE.Color(skin.sky), [skin]);
+  const hazeTree = useMemo(() => new THREE.Color("#6f8c80"), [skin]);
+  const colTmp = useMemo(() => new THREE.Color(), []);
+  useEffect(() => {
+    scene.fog = new THREE.Fog(skin.fog, FAR * 0.9, FAR * 1.6);
+    scene.background = new THREE.Color(skin.sky);
+    return () => {
+      scene.fog = null;
+      scene.background = null;
+    };
+  }, [scene, skin, FAR]);
+
+  // the player's mini (seen from behind): wing parts of one soft-warped plane flap, the body stays
+  const miniGeo = useMemo(() => new THREE.PlaneGeometry(1, 1, 18, 8), []);
+  const miniBase = useMemo(() => Float32Array.from(miniGeo.attributes.position.array as ArrayLike<number>), [miniGeo]);
+  useEffect(() => () => miniGeo.dispose(), [miniGeo]);
+
+  const NS = lo ? NSLOT_LO : NSLOT_HI;
+  const me = useRef<THREE.Group>(null);
+  const swirlBrush = useRef<THREE.InstancedMesh>(null);
+  const burst = useRef<THREE.InstancedMesh>(null);
+  const bl = useRef<THREE.Group>(null);
+  const blOpen = useRef<THREE.Mesh>(null);
+  const blClosed = useRef<THREE.Mesh>(null);
+  const trail = useRef<THREE.InstancedMesh>(null);
+  const motes = useRef<THREE.InstancedMesh>(null);
+  const decorRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const slotG = useRef<(THREE.Group | null)[]>([]);
+  const slotBody = useRef<(THREE.Mesh | null)[]>([]);
+  const slotStory = useRef<(THREE.Group | null)[]>([]);
+  const slotArt = useRef<(THREE.Mesh | null)[]>([]);
+  const slotWL = useRef<(THREE.Mesh | null)[]>([]);
+  const slotWR = useRef<(THREE.Mesh | null)[]>([]);
+  const slotTag = useRef<(THREE.Mesh | null)[]>([]);
+  const farTree = useRef<THREE.InstancedMesh>(null);
+  const modelRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const groundRef = useRef<THREE.Mesh>(null);
+  const shafts = useRef<THREE.InstancedMesh>(null);
+  const haze = useRef<THREE.Mesh>(null);
+  const hazeTex = useMemo(() => {
+    const c = document.createElement('canvas');
+    c.width = 4;
+    c.height = 256;
+    const g = c.getContext('2d')!;
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, 'rgba(255,255,255,0)');
+    gr.addColorStop(0.14, 'rgba(255,255,255,0.4)');
+    gr.addColorStop(0.32, 'rgba(255,255,255,0.85)');
+    gr.addColorStop(1, 'rgba(255,255,255,1)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c);
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  useEffect(() => () => hazeTex.dispose(), [hazeTex]);
+  const pano = useRef<THREE.Mesh>(null);
+  const panoMat = useRef<THREE.MeshBasicMaterial>(null);
+  const absorbG = useRef<THREE.Group>(null);
+  const absorbArt = useRef<THREE.Mesh>(null);
+  const slots = useMemo<Slot[]>(() => Array.from({ length: 24 }, () => ({ id: null, pos: new THREE.Vector3(), tagFor: '' })), []);
+  const tags = useMemo(() => Array.from({ length: 24 }, () => { const c = document.createElement('canvas'); c.width = 192; c.height = 64; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }), []);
+  useEffect(() => () => tags.forEach((t) => t.dispose()), [tags]);
+  const atlasTex = art.wings ? tex[art.wings.atlas] : undefined;
+  const wingTex = useMemo(() => {
+    const at = atlasTex;
+    if (!at || !art.wings) return null;
+    const mk = (r: [number, number, number, number]) => {
+      const t = at.clone();
+      t.needsUpdate = true;
+      t.repeat.set(r[2] / at.image.width, r[3] / at.image.height);
+      t.offset.set(r[0] / at.image.width, 1 - (r[1] + r[3]) / at.image.height);
+      return t;
+    };
+    return { l: mk(art.wings.left), r: mk(art.wings.right), wl: art.wings.left, wr: art.wings.right };
+  }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
+  const landscape = size.width > size.height * 1.15;
+  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
+  const blPos = useMemo(() => new THREE.Vector3(), []);
+  const trailPts = useMemo(() => Array.from({ length: 36 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
+  const trailHead = useRef(0);
+  const trailAcc = useRef(0);
+  const fpsRef = useRef({ n: 0, t: 0, v: 0, min: 999 });
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), v2: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 }, tl2: { x: 0, z: 0, arc: 0 }, e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
+  const robeColour = useMemo(() => new THREE.Color(ROBE_HEX[robe] ?? '#c0453a'), [robe]);
+  // pool capacities: cards by card index, models by model index (from the skin's decor specs)
+  const caps = useMemo(() => {
+    // alive cells ≈ the share of the planet within the view angle (+ margin)
+    const w = skin.sphere!;
+    const cells = Math.min(6 * w.N * w.N, Math.ceil(6 * w.N * w.N * ((1 - Math.cos((w.view + 60) / w.R)) / 2) * 1.3) + 8);
+    const out: number[] = cards.map(() => 6);
+    const mcap: number[] = (art.models ?? []).map(() => 6);
+    for (const d of skin.sphere!.decor) {
+      const n = Math.ceil(cells * d.p * (0.5 + d.max / 2) * 1.6) + 4;
+      if (d.model != null) mcap[d.model] += n;
+      else out[d.card] += n;
+    }
+    return { cards: out.map((n) => n + 16), models: mcap.map((n) => n + 14) };
+  }, [skin]); // eslint-disable-line react-hooks/exhaustive-deps
+  const wFrame = art.frame ? tex[art.frame] : undefined;
+  const absorbFrameTex = wFrame;
+
+  useEffect(() => {
+    onView({
+      pick: (cx, cy) => {
+        const rect = gl.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+        let best: number | null = null;
+        let bd = 0.24;
+        for (let i = 0; i < NS; i++) {
+          const sl = slots[i];
+          const g = slotG.current[i];
+          if (sl.id == null || !g || !g.visible || st.world.taken.has(sl.id)) continue;
+          const bp = bendPoint(0, 0, g.position.x, g.position.y, g.position.z, BEND.radius.value);
+          const p = tmp.v.set(bp[0], bp[1], bp[2]).project(camera);
+          if (p.z > 1) continue;
+          const d = Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y);
+          if (d < bd) (bd = d), (best = sl.id);
+        }
+        return best;
+      },
+      anchor: () => {
+        const rect = gl.domElement.getBoundingClientRect();
+        const p = tmp.p.set(0, st.y + 0.7, 0).project(camera);
+        return { x: rect.left + ((p.x + 1) / 2) * rect.width, y: rect.top + ((1 - p.y) / 2) * rect.height };
+      },
+      pickHome: (cx, cy) => {
+        const rect = gl.domElement.getBoundingClientRect();
+        const ndc = new THREE.Vector2(((cx - rect.left) / rect.width) * 2 - 1, -((cy - rect.top) / rect.height) * 2 + 1);
+        const home = st.world.home();
+        const L = toLocal(st.frame, home.dir, st.world.R, tmp.tl);
+        // the trunk's mid-height, and a generous radius round it
+        const bp = bendPoint(0, 0, L.x, home.h * 0.35, L.z, BEND.radius.value);
+        const p = tmp.v.set(bp[0], bp[1], bp[2]).project(camera);
+        if (p.z > 1) return false;
+        return Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y) < 0.28;
+      },
+      stats: () => ({ dpr: dprRef.current.v, calls: gl.info.render.calls, tris: gl.info.render.triangles }),
+      fps: () => fpsRef.current.v,
+      fpsMin: () => fpsRef.current.min,
+    });
+  }, [onView, gl, camera, st, tmp, slots, NS]);
+
+  const bucket = useMemo(() => cards.map(() => [] as { d: Decor; dist: number; lx: number; lz: number }[]), [cards.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mbucket = useMemo(() => (art.models ?? []).map(() => [] as { d: Decor; dist: number; lx: number; lz: number }[]), [art.models?.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const near = useMemo(() => [] as Creature[], []);
+  const cpos = useMemo(() => ({ x: 0, y: 0, z: 0, vx: 0, vz: 0 }), []);
+  const lines = useRef<THREE.InstancedMesh>(null);
+  const chart = useRef({ tx: 0, tz: 0, th: 0 });
+  const dashK = useRef(0);
+
+  useFrame((_state, rawDt) => {
+    const dt = Math.min(rawDt, 0.1);
+    const f = fpsRef.current;
+    f.n++;
+    f.t += rawDt;
+    if (f.t > 0.5) {
+      f.v = Math.round(f.n / f.t);
+      f.min = Math.min(f.min, f.v);
+      f.n = 0;
+      f.t = 0;
+    }
+    // adaptive resolution (a big iPad screen must not blow the frame time): every second the pixel ratio follows the measured frame time,
+    // starting from a pixel budget; ?q=lo halves the budget
+    {
+      const d = dprRef.current;
+      if (d.v === 0) {
+        const budget = lo ? 0.7e6 : 1.7e6;
+        d.v = Math.max(0.55, Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(budget / Math.max(1, size.width * size.height))));
+        setDpr(d.v);
+      }
+      d.acc += rawDt;
+      d.n++;
+      if (d.acc >= 1) {
+        const ft = d.acc / d.n;
+        const cap = Math.min(window.devicePixelRatio || 1, lo ? 1 : 2);
+        let nv = d.v;
+        if (ft > 0.04) nv = Math.max(0.5, d.v * 0.85);
+        else if (ft < 0.022 && d.v < cap) nv = Math.min(cap, d.v * 1.08);
+        if (Math.abs(nv - d.v) > 0.01) (d.v = nv), setDpr(nv);
+        d.acc = 0;
+        d.n = 0;
+      }
+    }
+    stepSphere(st, inp.current, dt, skin.motion);
+    const W = st.world;
+    // the planet turns under the player: the player is always at the local origin facing −z; everything else is read in that frame
+    const ox = 0;
+    const oz = 0;
+    const t = st.t;
+    const px = 0;
+    const pz = 0;
+    const R2 = W.R;
+    const tl = tmp.tl;
+    // the chart: where the world-fixed ground/dust is, relative to the player (accumulated from the per-frame frame change)
+    {
+      const ch = chart.current;
+      const c0 = Math.cos(ch.th), s0 = Math.sin(ch.th);
+      ch.tx += st.mv.tx * c0 + st.mv.tz * s0;
+      ch.tz += -st.mv.tx * s0 + st.mv.tz * c0;
+      ch.th += st.mv.th;
+    }
+    const moving = st.speed / skin.motion.speed;
+    // test hook: hold Bluena's absorb at a given point (?debug=1 pages only)
+    const hb = (window as unknown as { __trip?: { holdBl?: number } }).__trip?.holdBl;
+    if (hb != null && st.bl.target != null) (st.bl.phase = 'absorb'), (st.bl.t = hb * BL_ABSORB), W.taken.add(st.bl.target);
+
+    // sky colour: toward a warm dusk as the finale nears
+    const kF = smooth(0, 14, t - (skin.motion.duration - skin.motion.finale));
+    if (panoMat.current) panoMat.current.color.setRGB(1, 1 - kF * 0.12, 1 - kF * 0.28);
+    if (scene.fog && scene.background) {
+      (scene.fog as THREE.Fog).color.copy(colA).lerp(colB, kF * 0.85);
+      (scene.background as THREE.Color).copy(colS).lerp(colB, kF * 0.85);
+    }
+
+    // you: your own mini seen from behind; heading, bank into turns, pitch with climbing, wings flap (faster when flying)
+    const bobAmp = calm ? 0.06 : 0.12;
+    if (me.current) {
+      const bob = Math.sin(t * 2.1) * bobAmp + Math.sin(t * 5.3) * 0.02;
+      me.current.position.set(px, st.y + bob, pz);
+      tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, -st.yawRate * 0.42 - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
+      me.current.setRotationFromEuler(tmp.e);
+    }
+    const flapHz = 1.1 + moving * 1.7 + Math.abs(st.vy) * 0.15;
+    const ph = t * flapHz * Math.PI * 2;
+    const open = 0.5 + 0.5 * Math.sin(ph);
+    {
+      const pos = miniGeo.attributes.position as THREE.BufferAttribute;
+      const sx = 0.55 + 0.45 * open;
+      for (let i = 0; i < pos.count; i++) {
+        const bx = miniBase[i * 3];
+        const by = miniBase[i * 3 + 1];
+        const a = Math.abs(bx);
+        const w = a > 0.16 ? Math.min(1, (a - 0.16) / 0.34) : 0;
+        const nx = a > 0.16 ? Math.sign(bx) * (0.16 + (a - 0.16) * sx) : bx;
+        pos.setXY(i, nx, by + w * w * 0.14 * (1 - open) * (by > -0.1 ? 1 : 0.3));
+      }
+      pos.needsUpdate = true;
+    }
+
+    // the camera: behind the heading, swinging round with a lag
+    // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
+    follow.setLookUp((landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + st.y))));
+    follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
+    follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
+    const cx = camera.position.x;
+    const cy = camera.position.y;
+    const cz = camera.position.z;
+
+    // the far painting is wrapped around you; the tree-line rings and the cloud-sea floor ride with the camera (parallax from turning and from decor)
+    // the painted sky rides with the camera; below the level horizon a haze (the planet's air) takes over down to the ground's limb — the planet is a small ball under you, so there is sky below the horizon line
+    if (pano.current) pano.current.position.set(cx, cy * 0.5 + 28, cz);
+    if (haze.current) {
+      haze.current.position.set(cx, cy - 110, cz);
+      (haze.current.material as THREE.MeshBasicMaterial).color.copy(colA).lerp(colB, kF * 0.85);
+    }
+    // the tiny planet: its top is under you; the ground follows in whole mirror-periods so its painting never swims
+    BEND.center.value.set(px, 0, pz);
+    if (groundRef.current) {
+      // the ground is a world-fixed painting: turn the mesh to the chart's axes and slide its texture by where the player is on the chart
+      const ch = chart.current;
+      groundRef.current.position.set(0, -0.05, 0);
+      groundRef.current.rotation.set(-Math.PI / 2, -ch.th, 0, 'YXZ');
+      const n = ((FAR + 60) * 2) / GROUND_TILE;
+      ground.offset.set(ch.tx / GROUND_TILE, -ch.tz / GROUND_TILE);
+      void n;
+    }
+
+    // decor: group the alive cells' cards by kind, then write the pooled instances (nothing is created or destroyed)
+    bucket.forEach((b) => (b.length = 0));
+    mbucket.forEach((b) => (b.length = 0));
+    const lim = FAR + 6;
+    const consider = (d: Decor) => {
+      const L = toLocal(st.frame, d.dir, R2, tl);
+      const dist = Math.hypot(L.x - cx, L.z - cz);
+      if (d.model != null) {
+        if (dist < (d.landmark ? FAR * 1.12 : lim + 14)) mbucket[d.model]?.push({ d, dist, lx: L.x, lz: L.z });
+      } else if (dist < lim) bucket[d.card]?.push({ d, dist, lx: L.x, lz: L.z });
+    };
+    for (const c of W.active(st.frame)) for (const d of c.decor) consider(d);
+    for (const d of W.extraDecor) consider(d);
+    cards.forEach((cd, k) => {
+      const im = decorRefs.current[k];
+      if (!im) return;
+      const list = bucket[k];
+      let n = 0;
+      const cap = caps.cards[k] ?? 40;
+      for (const { d, dist, lx, lz } of list) {
+        if (n >= cap) break;
+        // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
+        // (soft clouds keep well away from the lens: up close they would only be a milky wash)
+        const dist3 = Math.hypot(dist, d.y - cy);
+        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : cd.opacity ? smooth(35, 90, dist3) : smooth(3, 11, dist));
+        if (fade <= 0.01) continue;
+        const sc = d.scale * fade;
+        const hh = cd.h * sc;
+        const bob = cd.anchor === 'center' ? Math.sin(t * 0.4 + d.phase) * 0.25 : 0;
+        const yc = d.y + bob + (cd.anchor === 'bottom' ? hh / 2 : 0);
+        tmp.p.set(lx, yc, lz);
+        tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
+        tmp.s.set(cd.h * cd.aspect * sc * (d.flip ? -1 : 1), hh, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        im.setMatrixAt(n++, tmp.m);
+      }
+      im.count = n;
+      im.instanceMatrix.needsUpdate = true;
+    });
+
+    // giant trees (3D models): instanced, each with its own turn and a gentle colour variation
+    mbucket.forEach((list, mi) => {
+      const im = modelRefs.current[mi];
+      if (!im) return;
+      let n = 0;
+      const cap = caps.models[mi] ?? 40;
+      for (const { d, dist, lx, lz } of list) {
+        if (n >= cap) break;
+        // far trees rise out of the planet's horizon instead of popping in (landmarks are handled by the far silhouette)
+        const grow = d.landmark ? 1 : 0.05 + 0.95 * smooth(0, 1, (FAR + 12 - dist) / 40);
+        tmp.p.set(lx, d.y, lz);
+        tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
+        tmp.s.set(d.scale, d.scale * grow, d.scale);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        im.setMatrixAt(n, tmp.m);
+        im.setColorAt(n, tmp.c.setRGB(0.5 + 0.2 * d.tint, 0.84 + 0.1 * Math.sin(d.tint * 9), 0.52 + 0.18 * (1 - d.tint)));
+        n++;
+      }
+      im.count = n;
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    });
+
+    (window as unknown as { __tripdbg?: unknown }).__tripdbg = { models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
+
+    // the world-trees seen from afar (My Tree and friends' trees): a hazy silhouette of each landmark beyond the fog; the planet's own horizon hides them when too far
+    if (farTree.current) {
+      let n = 0;
+      for (const lm of W.landmarks()) {
+        const L = toLocal(st.frame, lm.dir, R2, tl);
+        if (L.arc < FAR * 1.12 || n >= 8) continue;
+        tmp.p.set(L.x, 0, L.z);
+        tmp.q.identity();
+        tmp.s.set(lm.h, lm.h, lm.h);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        farTree.current.setMatrixAt(n++, tmp.m);
+      }
+      farTree.current.count = n;
+      farTree.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // painted light shafts: tall soft brush layers slanting through the canopy (normal blending, no glow), drifting slowly
+    if (shafts.current) {
+      const n = shafts.current.count;
+      const B = 190;
+      for (let i = 0; i < n; i++) {
+        const bx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
+        const bz = (Math.abs(Math.sin(i * 78.233) * 12345.678) % 1) * B;
+        const ch = chart.current;
+        const ux = ((((bx - ch.tx) % B) + B) % B) - B / 2;
+        const uz = ((((bz - ch.tz) % B) + B) % B) - B / 2;
+        const wx = ux * Math.cos(ch.th) - uz * Math.sin(ch.th);
+        const wz = ux * Math.sin(ch.th) + uz * Math.cos(ch.th);
+        const sway = Math.sin(t * 0.15 + i) * 3;
+        tmp.p.set(wx + sway, 38, wz);
+        const yaw = Math.atan2(cx - tmp.p.x, cz - tmp.p.z);
+        tmp.q.setFromEuler(tmp.e.set(0, yaw, Math.PI / 2 + 0.32 + Math.sin(i) * 0.08, 'YXZ'));
+        // none close to the camera (a shaft right at the lens would just be a milky wash)
+        const near = smooth(30, 70, Math.hypot(wx - cx, wz - cz));
+        tmp.s.set(105 * near + 0.001, (9 + (i % 4) * 3) * near + 0.001, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        shafts.current.setMatrixAt(i, tmp.m);
+      }
+      shafts.current.instanceMatrix.needsUpdate = true;
+    }
+
+    // creatures: the nearest ones get a pooled slot (a mini seen from the angle it is flying at, or a winged painting)
+    W.creaturesNear(st.frame, FAR + 4, near);
+    const arcOf = (c: Creature) => Math.acos(Math.max(-1, Math.min(1, c.dir[0] * st.frame.P[0] + c.dir[1] * st.frame.P[1] + c.dir[2] * st.frame.P[2])));
+    near.sort((a, b) => arcOf(a) - arcOf(b));
+    const top = near.length > NS ? near.slice(0, NS) : near;
+    for (let i = 0; i < NS; i++) if (slots[i].id != null && !top.some((c) => c.id === slots[i].id)) slots[i].id = null;
+    for (const c of top) {
+      if (slots.some((s, i) => i < NS && s.id === c.id)) continue;
+      const free = slots.findIndex((s, i) => i < NS && s.id == null);
+      if (free >= 0) slots[free].id = c.id;
+    }
+    const absorbing = st.bl.phase === 'absorb' ? st.bl.target : null;
+    for (let i = 0; i < NS; i++) {
+      const g = slotG.current[i];
+      if (!g) continue;
+      const sl = slots[i];
+      const c = sl.id != null ? W.creature(sl.id) : null;
+      if (!c || (W.taken.has(c.id) && c.id !== absorbing)) {
+        g.visible = false;
+        continue;
+      }
+      // a lazy loop around its spot, heading along the loop (the same loop the dash aims at)
+      const cp = sphereCreatureAt(c, t, st.frame, R2, cpos);
+      const vx = cp.vx;
+      const vz = cp.vz;
+      const bx = cp.x - ox;
+      const bz = cp.z - oz;
+      const by = cp.y;
+      const dx = bx - cx;
+      const dz = bz - cz;
+      const dist = Math.hypot(dx, dz);
+      const fade = smooth(0, 1, (FAR + 2 - dist) / 22);
+      sl.pos.set(bx, by, bz);
+      g.position.set(bx, by, bz);
+      g.rotation.y = Math.atan2(cx - bx, cz - bz);
+      const body = slotBody.current[i];
+      const story = slotStory.current[i];
+      // far ones are drawn a little larger so they stay visible and tappable; ones right at the camera shrink away instead of covering the view
+      const grow = (1 + Math.min(2.4, Math.max(0, dist - 10) / 38)) * fade * smooth(1.5, 6.5, dist);
+      const fl = 0.5 + 0.5 * Math.sin(t * (7 + (c.phase % 3)) + c.phase);
+      if (c.kind === 'mini' && mn) {
+        // which side we see: flying away from us = back, across = side, toward us = front
+        const inv = 1 / Math.max(0.001, dist);
+        const dot = vx * dx * inv + vz * dz * inv;
+        const view = dot > 0.5 ? 'back' : dot < -0.5 ? 'front' : 'side';
+        const url = (view === 'back' ? mn.back : view === 'side' ? mn.side : mn.front) + c.who + '.webp';
+        const tx = tex[url] ?? tex[`${mn.front}${c.who}.webp`];
+        if (body) {
+          const mat = body.material as THREE.MeshBasicMaterial;
+          if (tx && mat.map !== tx) (mat.map = tx), (mat.needsUpdate = true);
+          body.visible = !!tx;
+          const right = -dz * inv * vx + dx * inv * vz; // screen-right component of its motion
+          body.scale.set(2.4 * grow * (view === 'side' && right > 0 ? -1 : 1) * (0.88 + 0.12 * fl), 2.4 * grow, 1);
+        }
+        if (story) story.visible = false;
+        const tag = slotTag.current[i];
+        if (tag) {
+          const show = dist < 12 && !W.taken.has(c.id);
+          tag.visible = show;
+          if (show && sl.tagFor !== NAMES[c.who - 1]) {
+            sl.tagFor = NAMES[c.who - 1];
+            drawTag(tags[i].image as HTMLCanvasElement, sl.tagFor);
+            tags[i].needsUpdate = true;
+          }
+          tag.position.set(0, 1.9 * grow, 0.05);
+        }
+      } else {
+        // a story character: a painting with butterfly wings
+        if (body) body.visible = false;
+        const tag = slotTag.current[i];
+        if (tag) tag.visible = false;
+        if (story) {
+          story.visible = true;
+          story.scale.setScalar(grow);
+          const artM = slotArt.current[i];
+          if (artM) {
+            const url = works[c.work % works.length];
+            const mat = artM.material as THREE.MeshBasicMaterial;
+            if (tex[url] && mat.map !== tex[url]) (mat.map = tex[url]!), (mat.needsUpdate = true);
+          }
+          const wl = slotWL.current[i];
+          const wr = slotWR.current[i];
+          const sw = 0.35 + 0.65 * fl;
+          if (wl) wl.scale.x = sw * (wingTex ? wingTex.wl[2] / wingTex.wl[3] : 0.55) * 2.6;
+          if (wr) wr.scale.x = sw * (wingTex ? wingTex.wr[2] / wingTex.wr[3] : 0.55) * 2.6;
+        }
+      }
+      g.visible = fade > 0.02;
+    }
+
+    // Bluena: follows at your shoulder with a lag; on a tap it flies out, opens, draws the work in, comes back
+    const hx = 1;
+    const hz = 0;
+    const fx = 0;
+    const fz = -1;
+    const rest = tmp.p.set(px + hx * 1.15 - fx * 0.1, st.y + 0.95 + Math.sin(t * 1.7) * 0.1, pz + hz * 1.15 - fz * 0.1);
+    const b = st.bl;
+    const tgt = b.target != null ? W.creature(b.target) : null;
+    const tslot = b.target != null ? slots.find((s) => s.id === b.target) : undefined;
+    const tgtFlat = tgt ? (tslot ? tslot.pos : (() => { const c2 = sphereCreatureAt(tgt, t, st.frame, R2, cpos); return tmp.v.set(c2.x, c2.y, c2.z); })()) : null;
+    const tgtBent = tgtFlat ? bendPoint(px, pz, tgtFlat.x, tgtFlat.y, tgtFlat.z, R) : null;
+    const tgtPos = tgtBent ? tmp.v2.set(tgtBent[0], tgtBent[1], tgtBent[2]) : null;
+    if (b.phase === 'idle' || !tgtPos) blPos.lerp(rest, 1 - Math.exp(-7 * dt));
+    else if (b.phase === 'out') blPos.lerp(tgtPos, Math.min(1, b.t / BL_OUT) ** 2 * 0.6 + 0.08);
+    else if (b.phase === 'absorb') blPos.lerp(tgtPos, 0.2);
+    else blPos.lerp(rest, Math.min(1, 0.12 + (b.t / BL_BACK) * 0.5));
+    const blLook = Math.atan2(cx - blPos.x, cz - blPos.z);
+    if (bl.current) {
+      bl.current.position.copy(blPos);
+      bl.current.rotation.set(0, blLook, Math.sin(t * 1.3) * 0.08);
+      const pulse = b.phase === 'absorb' ? 1.15 + Math.sin((b.t / BL_ABSORB) * Math.PI) * 0.25 : 1;
+      bl.current.scale.setScalar(pulse);
+    }
+    const isOpen = b.phase === 'out' || b.phase === 'absorb';
+    if (blOpen.current) blOpen.current.visible = isOpen;
+    if (blClosed.current) blClosed.current.visible = !isOpen;
+
+    // the work card shrinking into Bluena while absorbing (the creature itself is already gone), and Bluena's ink swirl
+    const kk = b.phase === 'absorb' && tgtPos ? Math.min(1, (b.t / BL_ABSORB) * 1.15) : -1;
+    const cardPos = tmp.p;
+    if (absorbG.current) {
+      absorbG.current.visible = kk >= 0;
+      if (kk >= 0 && tgtPos && tgt) {
+        cardPos.copy(tgtPos).lerp(blPos, kk);
+        absorbG.current.position.copy(cardPos);
+        absorbG.current.scale.setScalar(Math.max(0.02, 1.2 * (1 - kk * 0.98)));
+        absorbG.current.rotation.set(0, blLook, kk * 5);
+        const wm = absorbArt.current?.material as THREE.MeshBasicMaterial | undefined;
+        const url = works[tgt.work % works.length];
+        if (wm && tex[url] && wm.map !== tex[url]) (wm.map = tex[url]!), (wm.needsUpdate = true);
+      }
+    }
+    if (swirlBrush.current) {
+      const n = swirlBrush.current.count;
+      for (let i = 0; i < n; i++) {
+        let sc = 0.0001;
+        let a = 0;
+        tmp.p.copy(blPos);
+        if (kk >= 0 && tgtPos) {
+          const r0 = 0.55 + (i % 4) * 0.28;
+          const ang = (i / n) * Math.PI * 2 + kk * 7;
+          const rr = r0 * (1 - kk) + 0.1;
+          tmp.p.set(tgtPos.x + (blPos.x - tgtPos.x) * kk + Math.cos(ang) * rr * Math.cos(blLook), tgtPos.y + (blPos.y - tgtPos.y) * kk + Math.sin(ang) * rr * 0.85, tgtPos.z + (blPos.z - tgtPos.z) * kk - Math.cos(ang) * rr * Math.sin(blLook) + 0.1);
+          a = ang + Math.PI / 2;
+          sc = (1 - kk * 0.55) * (kk > 0.88 ? (1 - kk) / 0.12 : 1);
+        }
+        tmp.q.setFromEuler(tmp.e.set(0, blLook, a, 'YXZ'));
+        tmp.s.set(Math.max(0.0001, sc) * 1.5, Math.max(0.0001, sc) * 0.34, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        swirlBrush.current.setMatrixAt(i, tmp.m);
+        swirlBrush.current.setColorAt(i, tmp.c.set(SWIRL_INK[i % SWIRL_INK.length]));
+      }
+      swirlBrush.current.instanceMatrix.needsUpdate = true;
+      if (swirlBrush.current.instanceColor) swirlBrush.current.instanceColor.needsUpdate = true;
+    }
+
+    // the finale's arrival: a big ring of ink strokes opens around the grove
+    if (burst.current) {
+      const fn = st.finale;
+      const k = fn && fn.arrived >= 0 ? Math.min(1, (t - fn.arrived) / FINALE_BURST) : -1;
+      const n = burst.current.count;
+      const bL = fn ? toLocal(st.frame, fn.bdir, R2, tmp.tl2) : tmp.tl2;
+      for (let i = 0; i < n; i++) {
+        let sc = 0.0001;
+        tmp.p.set(0, -50, 0);
+        let a = 0;
+        if (k >= 0 && fn) {
+          const ring2 = i % 3;
+          const ang = (i / n) * Math.PI * 2 * 3 + k * 2.2 * (ring2 + 1);
+          const rr = (3 + k * (14 + ring2 * 5)) * (0.6 + 0.4 * Math.sin(i));
+          tmp.p.set(bL.x + Math.cos(ang) * rr, st.y + 1 + ring2 * 2.4 + Math.sin(ang * 2) * 2 + k * 4, bL.z + Math.sin(ang) * rr);
+          a = ang + Math.PI / 2;
+          sc = 4.2 * Math.sin(Math.min(1, k * 1.1) * Math.PI) ** 0.7;
+        }
+        tmp.q.setFromEuler(tmp.e.set(0, Math.atan2(cx - tmp.p.x, cz - tmp.p.z), a, 'YXZ'));
+        tmp.s.set(Math.max(0.0001, sc), Math.max(0.0001, sc) * 0.3, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        burst.current.setMatrixAt(i, tmp.m);
+        burst.current.setColorAt(i, tmp.c.set(SWIRL_INK[i % SWIRL_INK.length]));
+      }
+      burst.current.instanceMatrix.needsUpdate = true;
+      if (burst.current.instanceColor) burst.current.instanceColor.needsUpdate = true;
+    }
+
+    // a light ink trail in your robe colour while you fly (behind you along the heading)
+    trailAcc.current += dt * (0.2 + moving * 2.4) * 20;
+    while (trailAcc.current > 1) {
+      trailAcc.current -= 1;
+      const p = trailPts[trailHead.current++ % trailPts.length];
+      const ch = chart.current;
+      const lx = (Math.random() - 0.5) * 0.5;
+      const lz = 0.7 + (Math.random() - 0.5) * 0.5;
+      // stored on the chart (world-fixed): chart = T + R(Θ)·local
+      p.p.set(ch.tx + lx * Math.cos(ch.th) + lz * Math.sin(ch.th), st.y + 0.3 + (Math.random() - 0.5) * 0.3, ch.tz - lx * Math.sin(ch.th) + lz * Math.cos(ch.th));
+      p.age = 0;
+    }
+    if (trail.current) {
+      trailPts.forEach((p, i) => {
+        p.age += dt;
+        const k = p.age / 1.3;
+        tmp.s.setScalar(k >= 1 ? 0.0001 : 0.22 * (1 - k) * (1 - k * 0.5));
+        const ch = chart.current;
+        const ux = p.p.x - ch.tx;
+        const uz = p.p.z - ch.tz;
+        tmp.p.set(ux * Math.cos(ch.th) - uz * Math.sin(ch.th), p.p.y, ux * Math.sin(ch.th) + uz * Math.cos(ch.th));
+        tmp.m.compose(tmp.p, tmp.q.identity(), tmp.s);
+        trail.current!.setMatrixAt(i, tmp.m);
+      });
+      trail.current.instanceMatrix.needsUpdate = true;
+    }
+    // floating motes in the light: a fixed box that wraps around you, so there is always dust drifting past
+    if (motes.current) {
+      const n = motes.current.count;
+      const B = 36;
+      for (let i = 0; i < n; i++) {
+        const rx = (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1) * B;
+        const rz = (Math.abs(Math.sin(i * 78.233) * 12345.678) % 1) * B;
+        const ch = chart.current;
+        const ux = ((((rx - ch.tx) % B) + B) % B) - B / 2;
+        const uz = ((((rz - ch.tz) % B) + B) % B) - B / 2;
+        const wx = ux * Math.cos(ch.th) - uz * Math.sin(ch.th);
+        const wz = ux * Math.sin(ch.th) + uz * Math.cos(ch.th);
+        tmp.p.set(wx + Math.sin(t * 0.5 + i) * 0.3, 0.5 + ((i * 3.7) % 14) + Math.sin(t * 0.8 + i) * 0.3, wz);
+        tmp.s.setScalar(0.09 + (i % 3) * 0.04);
+        tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        motes.current.setMatrixAt(i, tmp.m);
+      }
+      motes.current.instanceMatrix.needsUpdate = true;
+    }
+    // speed lines during a tap-dash: a few ink strokes streaming past at the screen's edges (brush strokes, not glow)
+    dashK.current += ((st.dash ? 1 : 0) - dashK.current) * (1 - Math.exp(-(st.dash ? 14 : 6) * dt));
+    if (lines.current) {
+      const n = lines.current.count;
+      const k = dashK.current;
+      camera.updateMatrixWorld();
+      for (let i = 0; i < n; i++) {
+        let sc = 0.0001;
+        tmp.p.set(0, -50, 0);
+        if (k > 0.05) {
+          const ang = (i / n) * Math.PI * 2 + Math.sin(i * 3.1) * 0.3;
+          const rr = 1.6 + ((i * 7) % 5) * 0.45;
+          const zz = -(3 + ((((t * 9 + i * 1.37) % 1) + 1) % 1) * 9);
+          tmp.v.set(Math.cos(ang) * rr * 1.1, Math.sin(ang) * rr * 1.5, zz).applyMatrix4(camera.matrixWorld);
+          tmp.p.copy(tmp.v);
+          sc = k * (0.9 + (i % 3) * 0.3);
+        }
+        tmp.q.copy(camera.quaternion);
+        tmp.e.set(0, 0, Math.atan2(Math.sin((i / n) * Math.PI * 2), Math.cos((i / n) * Math.PI * 2)), 'XYZ');
+        tmp.q.multiply(new THREE.Quaternion().setFromEuler(tmp.e));
+        tmp.s.set(Math.max(0.0001, sc) * 1.5, Math.max(0.0001, sc) * 0.07, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        lines.current.setMatrixAt(i, tmp.m);
+        lines.current.setColorAt(i, tmp.c.set(SWIRL_INK[(i + 3) % 3 === 0 ? 0 : 1]));
+      }
+      lines.current.instanceMatrix.needsUpdate = true;
+      if (lines.current.instanceColor) lines.current.instanceColor.needsUpdate = true;
+    }
+    // ground-hugging: landmarks are noticed when you reach them (a few times a second is plenty)
+    if (Math.floor(t * 4) !== Math.floor((t - dt) * 4)) visitSphereLandmarks(st);
+  });
+
+  const backTex = art.backdrop ? tex[art.backdrop] : undefined;
+  const brushTex = tex[brushSrc];
+  const backMini = mn ? (tex[`${mn.back}${mini}.webp`] ?? tex[`${mn.front}${mini}.webp`]) : undefined;
+  const wingsReady = !!wingTex;
+  useEffect(() => {
+    // wrapped around you: the painting repeats (mirrored, so there is no seam) 4× round the far panorama, 8× round each tree-line ring
+    // above and below the painting's own edges it continues as its mirror image (more sky, a canopy going on down), so there is no hard edge
+    if (backTex) (backTex.wrapS = backTex.wrapT = THREE.MirroredRepeatWrapping), backTex.repeat.set(4, 230 / 120), backTex.offset.set(0, 1.28 - 230 / 120), (backTex.needsUpdate = true);
+    (art.bands ?? []).forEach((u) => { const k = tex[u]; if (k) (k.wrapS = THREE.MirroredRepeatWrapping), k.repeat.set(8, 1), (k.needsUpdate = true); });
+  }, [backTex, art.bands, tex]);
+  return (
+    <>
+      <mesh ref={haze} renderOrder={-9}>
+        <cylinderGeometry args={[148, 148, 260, 32, 1, true]} />
+        <meshBasicMaterial map={hazeTex} color={skin.fog} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
+      </mesh>
+      {backTex ? (
+        <mesh ref={pano} renderOrder={-10}>
+          <cylinderGeometry args={[150, 150, 230, 48, 1, true]} />
+          <meshBasicMaterial ref={panoMat} map={backTex} side={THREE.BackSide} fog={false} depthWrite={false} />
+        </mesh>
+      ) : null}
+      {/* the forest floor: a big grid wrapped onto the planet by the shared bend; fog fades it into the haze */}
+      <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5}>
+        <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, 72, 72]} />
+        <meshBasicMaterial map={ground} onBeforeCompile={bendPatch} customProgramCacheKey={() => "bendg"} />
+      </mesh>
+      {models[0] ? (
+        <instancedMesh ref={farTree} args={[models[0]!.geo, undefined, 8]} frustumCulled={false} renderOrder={-4}>
+          <meshBasicMaterial map={models[0]!.map ?? undefined} color={hazeTree} fog={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendf'} />
+        </instancedMesh>
+      ) : null}
+      {(art.models ?? []).map((u, i) => {
+        const part = models[i];
+        if (!part) return null;
+        return (
+          <instancedMesh key={u} ref={(m) => void (modelRefs.current[i] = m)} args={[part.geo, undefined, caps.models[i] ?? 60]} frustumCulled={false}>
+            <meshBasicMaterial map={part.map ?? undefined} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendm'} />
+          </instancedMesh>
+        );
+      })}
+      {cards.map((c, k) => (
+        <instancedMesh key={c.src} ref={(m) => void (decorRefs.current[k] = m)} args={[undefined, undefined, caps.cards[k] ?? 40]} frustumCulled={false} visible={!(lo && c.opacity)}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={tex[c.src]} transparent alphaTest={0.04} opacity={c.opacity ?? 1} depthWrite={!c.opacity} side={THREE.DoubleSide} visible={!!tex[c.src]} onBeforeCompile={bendPatch} />
+        </instancedMesh>
+      ))}
+      {brushTex ? (
+        <instancedMesh ref={shafts} args={[undefined, undefined, lo ? 7 : 14]} renderOrder={6} frustumCulled={false}>
+          <planeGeometry args={[1, 1]} />
+          <meshBasicMaterial map={brushTex} color="#fff0b4" transparent opacity={0.13} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bends'} />
+        </instancedMesh>
+      ) : null}
+      {Array.from({ length: NS }, (_, i) => (
+        <group key={i} ref={(g) => void (slotG.current[i] = g)} visible={false}>
+          <mesh ref={(m) => void (slotBody.current[i] = m)} renderOrder={3} position={[0, 0, 0]}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial transparent alphaTest={0.04} side={THREE.DoubleSide} onBeforeCompile={bendPatch} />
+          </mesh>
+          <group ref={(g) => void (slotStory.current[i] = g)} visible={false}>
+            {wingsReady ? (
+              <>
+                <mesh ref={(m) => void (slotWL.current[i] = m)} position={[-1.25, 0.5, -0.05]} scale={[1.2, 2.6, 1]} renderOrder={2}>
+                  <planeGeometry args={[1, 1]} />
+                  <meshBasicMaterial map={wingTex!.l} transparent alphaTest={0.04} side={THREE.DoubleSide} />
+                </mesh>
+                <mesh ref={(m) => void (slotWR.current[i] = m)} position={[1.25, 0.5, -0.05]} scale={[1.2, 2.6, 1]} renderOrder={2}>
+                  <planeGeometry args={[1, 1]} />
+                  <meshBasicMaterial map={wingTex!.r} transparent alphaTest={0.04} side={THREE.DoubleSide} />
+                </mesh>
+              </>
+            ) : null}
+            <mesh renderOrder={3}>
+              <planeGeometry args={[2.1, 2.1]} />
+              <meshBasicMaterial map={wFrame} transparent alphaTest={0.04} visible={!!wFrame} />
+            </mesh>
+            <mesh ref={(m) => void (slotArt.current[i] = m)} position={[0, 0, 0.01]} renderOrder={3}>
+              <planeGeometry args={[1.45, 1.45]} />
+              <meshBasicMaterial transparent alphaTest={0.04} />
+            </mesh>
+          </group>
+          <mesh ref={(m) => void (slotTag.current[i] = m)} renderOrder={6} visible={false}>
+            <planeGeometry args={[1.5, 0.5]} />
+            <meshBasicMaterial map={tags[i]} transparent depthWrite={false} fog={false} onBeforeCompile={bendPatch} />
+          </mesh>
+        </group>
+      ))}
+      <group ref={absorbG} visible={false}>
+        <mesh renderOrder={4}><planeGeometry args={[2.0, 2.0]} /><meshBasicMaterial map={absorbFrameTex} transparent alphaTest={0.04} fog={false} visible={!!absorbFrameTex} /></mesh>
+        <mesh ref={absorbArt} position={[0, 0, 0.02]} renderOrder={4}><planeGeometry args={[1.38, 1.38]} /><meshBasicMaterial transparent alphaTest={0.04} fog={false} /></mesh>
+      </group>
+      <group ref={me}>
+        {backMini ? (
+          <mesh geometry={miniGeo} scale={[2.15, 2.15, 1]} position={[0, 0.75, 0.05]} renderOrder={2}>
+            <meshBasicMaterial map={backMini} transparent alphaTest={0.04} fog={false} side={THREE.DoubleSide} />
+          </mesh>
+        ) : null}
+      </group>
+      <group ref={bl}>
+        <mesh ref={blClosed} renderOrder={4}>
+          <planeGeometry args={[0.95, 0.95]} />
+          <meshBasicMaterial map={tex['/ui/bluena/orb-closed.webp']} transparent alphaTest={0.05} fog={false} visible={!!tex['/ui/bluena/orb-closed.webp']} />
+        </mesh>
+        <mesh ref={blOpen} renderOrder={4} visible={false}>
+          <planeGeometry args={[1.1, 1.1]} />
+          <meshBasicMaterial map={tex['/ui/bluena/orb-open.webp']} transparent alphaTest={0.05} fog={false} />
+        </mesh>
+      </group>
+      {brushTex ? (
+        <>
+          <instancedMesh ref={swirlBrush} args={[undefined, undefined, 24]} renderOrder={5} frustumCulled={false}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={brushTex} transparent depthWrite={false} fog={false} />
+          </instancedMesh>
+          <instancedMesh ref={lines} args={[undefined, undefined, 22]} renderOrder={7} frustumCulled={false}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={brushTex} transparent depthWrite={false} depthTest={false} fog={false} opacity={0.55} side={THREE.DoubleSide} />
+          </instancedMesh>
+          <instancedMesh ref={burst} args={[undefined, undefined, 36]} renderOrder={5} frustumCulled={false}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={brushTex} transparent depthWrite={false} fog={false} side={THREE.DoubleSide} />
+          </instancedMesh>
+        </>
+      ) : null}
+      <instancedMesh ref={trail} args={[undefined, undefined, 36]} renderOrder={1} frustumCulled={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={dab} color={robeColour} transparent depthWrite={false} opacity={0.55} />
+      </instancedMesh>
+      <instancedMesh ref={motes} args={[undefined, undefined, lo ? 14 : 44]} frustumCulled={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={dab} color="#fff3c4" transparent depthWrite={false} opacity={0.75} />
+      </instancedMesh>
+    </>
+  );
+}
+
+const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', cobalt: '#3a5fb0', violet: '#7a54b0', emerald: '#3f8f5a', amber: '#d08a2c', rose: '#d0708c', silver: '#9aa3ad', auto: '#c0453a' };
+
+/** pause the whole canvas while the tab is hidden */
+function PauseWhenHidden({ paused }: { paused: boolean }) {
+  const { setFrameloop } = useThree();
+  useEffect(() => {
+    const on = () => setFrameloop(document.hidden || paused ? 'never' : 'always');
+    on();
+    document.addEventListener('visibilitychange', on);
+    return () => document.removeEventListener('visibilitychange', on);
+  }, [setFrameloop, paused]);
+  return null;
+}
+
+export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, robe, quality, mini, calm, paused, onView }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; mini: number; calm: boolean; paused: boolean; onView: (v: TripView) => void }) {
+  const dpr: [number, number] = quality === 'hi' ? [0.5, 2] : [0.5, 1];
+  return (
+    <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 260 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
+      <PauseWhenHidden paused={paused} />
+      <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} />
+    </Canvas>
+  );
+});
