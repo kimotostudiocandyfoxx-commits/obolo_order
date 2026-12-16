@@ -28,6 +28,11 @@ export type TripSkinMotion = {
   finale: number;
   /** the collect button (landscape) looks this far ahead; taps have NO range limit (anything drawn can be tapped) */
   captureRange: number;
+  /** the medium's inertia (movement family 'fly' presets): how fast turning / climbing ease in and out (1/s). Air (Jupiter) 3.2 / 4; water (Neptune) is heavier, 2.2 / 2.6 */
+  turnEase?: number;
+  climbEase?: number;
+  /** where the trip starts (height); default = the band's floor + 22 (above the Jupiter forest) */
+  startY?: number;
   /** calm mode stretches tap-dashes (1 = normal) */
   dashScale?: number;
 };
@@ -100,7 +105,7 @@ export function startTrip(m: TripSkinMotion, cfg: WorldCfg, selfMini = 2): TripS
   return {
     t: 0,
     x: 0,
-    y: m.yRange[0] + 22,
+    y: m.startY ?? m.yRange[0] + 22,
     z: 0,
     yaw: 0,
     yawRate: 0,
@@ -145,7 +150,7 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
   if (Math.abs(st.speed) < 0.01 && !hold) st.speed = 0;
   // turning: the finger's side turns you (eased in and out so a turn starts and ends softly); no turning when not holding
   const wantTurn = hold ? -clamp(inp.dx, -1, 1) * m.turn : 0;
-  st.yawRate += (wantTurn - st.yawRate) * ease(3.2, dt);
+  st.yawRate += (wantTurn - st.yawRate) * ease(m.turnEase ?? 3.2, dt);
   st.yaw += st.yawRate * dt;
   const f = fwd(st.yaw);
   st.x += f.x * st.speed * dt;
@@ -153,7 +158,7 @@ export function step(st: TripState, inp: TripInput, dt: number, m: TripSkinMotio
   st.flown += st.speed * dt;
   // climbing: finger up/down; gentle, and the band's edges let go softly
   const wy = hold ? clamp(inp.dy, -1, 1) * m.steer : 0;
-  st.vy += (wy - st.vy) * ease(4, dt);
+  st.vy += (wy - st.vy) * ease(m.climbEase ?? 4, dt);
   st.y = clamp(st.y + st.vy * dt, m.yRange[0], m.yRange[1]);
   st.world.active(st.x, st.z);
   pushOutOfTrunks(st);
@@ -274,16 +279,19 @@ function topUpCreatures(st: TripState, m: TripSkinMotion) {
     const c = W.extraCreatures[i];
     if (c.id <= -1000 && (W.taken.has(c.id) || (c.x - st.x) ** 2 + (c.z - st.z) ** 2 > 260 * 260)) W.extraCreatures.splice(i, 1);
   }
-  const live = W.creaturesNear(st.x, st.z, 180, liveTmp).length;
+  const sp = W.cfg.creatures.spawn ?? [95, 150];
+  const live = W.creaturesNear(st.x, st.z, sp[1] + 30, liveTmp).length;
   if (live >= 6) return;
   const h = hash32(W.cfg.seed, st.spawned, 991);
   const u = (n: number) => ((hash32(h, n, 7) >>> 0) % 10000) / 10000;
   const f = fwd(st.yaw + (u(1) - 0.5) * 1.6);
-  const dist = 95 + u(2) * 55;
+  const dist = sp[0] + u(2) * (sp[1] - sp[0]);
   const story = u(3) < 0.15;
   let who = 1 + Math.floor(u(4) * (story ? 12 : 7));
   if (!story && who >= W.selfMini) who++;
-  W.extraCreatures.push({ id: -1000 - st.spawned++, x: st.x + f.x * dist, y: m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14), z: st.z + f.z * dist, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
+  const gd = W.cfg.creatures.ground;
+  const sy = gd && !story ? gd[0] + u(5) * (gd[1] - gd[0]) : gd ? W.cfg.creatures.y[0] + u(5) * (W.cfg.creatures.y[1] - W.cfg.creatures.y[0]) : m.yRange[0] + 8 + u(5) * (m.yRange[1] - m.yRange[0] - 14);
+  W.extraCreatures.push({ id: -1000 - st.spawned++, still: !!gd && !story, x: st.x + f.x * dist, y: sy, z: st.z + f.z * dist, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 0.8 + u(9) * 1.6 });
 }
 void creatureId;
 
@@ -303,16 +311,17 @@ function stepFinale(st: TripState, m: TripSkinMotion) {
     const fx = st.x + f.x * 190;
     const fz = st.z + f.z * 190;
     st.finale = { x: fx, z: fz, arrived: -1, bx: fx, bz: fz };
+    if (w.cfg.finale) for (const pr of w.cfg.finale.props) w.extraDecor.push({ card: pr.card, tint: 0.5, x: fx + pr.dx, y: pr.y, z: fz + pr.dz, scale: pr.scale, phase: pr.dx, flip: pr.dx < 0, landmark: true });
     const gt = (model: number, x: number, z: number, h: number) => ({ card: -1, model, tint: 0.5, x, y: 0, z, scale: h, phase: 0, flip: false, landmark: true, solid: 0.085 * h, top: 0.55 * h, crown: { y0: 0.5 * h, y1: h, r: 0.46 * h } });
-    w.extraDecor.push(gt(0, fx, fz, 260));
-    for (let k = 0; k < 6; k++) w.extraDecor.push(gt(k % 2, fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
-    for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, x: fx + (k - 1) * 60, y: 90 + k * 20, z: fz + (k % 2 ? -70 : 60), scale: 5, phase: k, flip: k === 1, landmark: true });
+    if (!w.cfg.finale) w.extraDecor.push(gt(0, fx, fz, 260));
+    if (!w.cfg.finale) for (let k = 0; k < 6; k++) w.extraDecor.push(gt(k % 2, fx + Math.cos(k * 1.05) * 150, fz + Math.sin(k * 1.05) * 150, 70 + (k % 3) * 12));
+    if (!w.cfg.finale) for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, x: fx + (k - 1) * 60, y: 90 + k * 20, z: fz + (k % 2 ? -70 : 60), scale: 5, phase: k, flip: k === 1, landmark: true });
     const n = 14;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
       const rr = 52 + (k % 3) * 9;
       const r = seeded(1000 + k);
-      w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: 24 + (k % 4) * 9, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: k % 3 === 0 ? 'back' : k % 3 === 1 ? 'side' : 'front', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
+      w.extraCreatures.push({ id: -1 - k, x: fx + Math.cos(a) * rr, y: w.cfg.creatures.ground ? w.cfg.creatures.ground[0] + (k % 3) : 24 + (k % 4) * 9, still: !!w.cfg.creatures.ground, z: fz + Math.sin(a) * rr, kind: 'mini', who: 1 + (k % 8), view: k % 3 === 0 ? 'back' : k % 3 === 1 ? 'side' : 'front', heading: a + Math.PI / 2, phase: r() * 6.28, work: k % 12, radius: 1.2 });
     }
   }
   const fn = st.finale;

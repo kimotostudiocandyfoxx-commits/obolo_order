@@ -40,9 +40,21 @@ export type WorldCfg = {
   radius: number;
   decor: DecorSpec[];
   /** creatures (other members' minis with wings): chance per cell and the most in one cell (rest 0..max) */
-  creatures: { p: number; max: number; y: [number, number]; count: number; stories: number };
+  creatures: {
+    p: number; max: number; y: [number, number]; count: number; stories: number;
+    /** shell skins (Neptune): a non-story creature sits still at this height band (a game shell on the seabed); stories keep drifting (floating bubbles) */
+    ground?: [number, number];
+    /** distance band ahead where topUp spawns new ones (default 95–150) */
+    spawn?: [number, number];
+  };
   /** a landmark in 1 of `every` cells (by hash), plus forced ones, which must always exist (the start's first sight) */
-  landmark: { every: number; forced: [number, number][]; ring: number };
+  landmark: {
+    every: number; forced: [number, number][]; ring: number;
+    /** a skin's own landmark set-dressing (cards placed round the landmark); when given, the forest's island/flower extras are skipped */
+    props?: { card: number; n: number; r: [number, number]; y: [number, number]; scale: [number, number] }[];
+  };
+  /** the finale's set-dressing (cards, offsets from the finale centre) for skins without giant tree models; the creature ring is the same */
+  finale?: { props: { card: number; dx: number; dz: number; y: number; scale: number }[] };
 };
 
 export type Decor = { card: number; model?: number; /** 0..1, per-instance colour variation */ tint: number; /** crown: solid from y0 up to the top, horizontal radius r (world units) */ crown?: { y0: number; y1: number; r: number }; x: number; y: number; z: number; scale: number; phase: number; flip: boolean; landmark?: boolean; /** trunk radius (0 = none) and the height under which it blocks */ solid?: number; top?: number };
@@ -61,6 +73,8 @@ export type Creature = {
   phase: number;
   work: number;
   radius: number;
+  /** sits still (a shell on the seabed) */
+  still?: boolean;
 };
 export type Landmark = { id: number; x: number; y: number; z: number; cx: number; cz: number; name: number };
 export type CellData = { cx: number; cz: number; decor: Decor[]; creatures: Creature[]; landmark: Landmark | null };
@@ -115,9 +129,14 @@ export function genCell(cfg: WorldCfg, cx: number, cz: number, miniCount = 8, st
       }
     }
     const islandSpec = cfg.decor.find((d) => d.card === 2);
-    if (islandSpec) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), x: lx + (k - 1) * 30, y: 70 + k * 18 + r() * 10, z: lz + (k % 2 ? -34 : 30), scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
+    if (islandSpec && !cfg.landmark.props) for (let k = 0; k < 3; k++) decor.push({ card: 2, tint: r(), x: lx + (k - 1) * 30, y: 70 + k * 18 + r() * 10, z: lz + (k % 2 ? -34 : 30), scale: 4.4, phase: r() * 6.28, flip: k === 1, landmark: true });
     const flowerSpec = cfg.decor.find((d) => d.card === 3);
-    if (flowerSpec) for (let k = 0; k < 14; k++) { const a2 = r() * 6.28, rr2 = 25 + r() * 45; decor.push({ card: 3, tint: r(), x: lx + Math.cos(a2) * rr2, y: 0, z: lz + Math.sin(a2) * rr2, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true }); }
+    if (flowerSpec && !cfg.landmark.props) for (let k = 0; k < 14; k++) { const a2 = r() * 6.28, rr2 = 25 + r() * 45; decor.push({ card: 3, tint: r(), x: lx + Math.cos(a2) * rr2, y: 0, z: lz + Math.sin(a2) * rr2, scale: 2.6 + r() * 2.2, phase: r() * 6.28, flip: r() < 0.5, landmark: true }); }
+    for (const pr of cfg.landmark.props ?? []) for (let k = 0; k < pr.n; k++) {
+      const a = (k / pr.n) * Math.PI * 2 + r() * 0.6;
+      const rr = pr.r[0] + r() * (pr.r[1] - pr.r[0]);
+      decor.push({ card: pr.card, tint: r(), x: lx + Math.cos(a) * rr, y: pr.y[0] + r() * (pr.y[1] - pr.y[0]), z: lz + Math.sin(a) * rr, scale: pr.scale[0] + r() * (pr.scale[1] - pr.scale[0]), phase: r() * 6.28, flip: r() < 0.5, landmark: true });
+    }
     for (let k = 0; k < cfg.landmark.ring; k++) {
       const a = (k / cfg.landmark.ring) * Math.PI * 2 + r();
       const rr = 30 + r() * 28;
@@ -156,16 +175,21 @@ function makeCreature(cfg: WorldCfg, cx: number, cz: number, i: number, x: numbe
   let who = 1 + Math.floor(r() * (story ? storyCount : miniCount - 1));
   if (!story && who >= selfMini) who++;
   const v = r();
-  return { id: creatureId(cx, cz, i), x, y, z, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: v < 0.4 ? 'back' : v < 0.75 ? 'side' : 'front', heading: r() * Math.PI * 2, phase: r() * Math.PI * 2, work: Math.floor(r() * 12), radius: 0.8 + r() * 1.6 };
+  const c: Creature = { id: creatureId(cx, cz, i), x, y, z, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: v < 0.4 ? 'back' : v < 0.75 ? 'side' : 'front', heading: r() * Math.PI * 2, phase: r() * Math.PI * 2, work: Math.floor(r() * 12), radius: 0.8 + r() * 1.6 };
+  const gd = cfg.creatures.ground;
+  if (gd && !story) (c.y = gd[0] + r() * (gd[1] - gd[0])), (c.still = true);
+  else if (gd) c.y = cfg.creatures.y[0] + r() * (cfg.creatures.y[1] - cfg.creatures.y[0]);
+  return c;
 }
 
 /** a creature's position at time t: a lazy loop around its spot (shared by the renderer and the engine's dash, so a tap lands where it is drawn) */
 export function creatureAt(c: Creature, t: number, out: { x: number; y: number; z: number; vx: number; vz: number }) {
   const w = 0.32 + (c.phase % 0.2) * 0.4;
   const a = t * w + c.phase;
-  out.x = c.x + Math.cos(a) * c.radius * 1.6;
-  out.z = c.z + Math.sin(a) * c.radius * 1.6;
-  out.y = c.y + Math.sin(t * 1.3 + c.phase) * 0.35;
+  const k = c.still ? 0 : 1;
+  out.x = c.x + Math.cos(a) * c.radius * 1.6 * k;
+  out.z = c.z + Math.sin(a) * c.radius * 1.6 * k;
+  out.y = c.y + Math.sin(t * 1.3 + c.phase) * 0.35 * k;
   out.vx = -Math.sin(a);
   out.vz = Math.cos(a);
   return out;
