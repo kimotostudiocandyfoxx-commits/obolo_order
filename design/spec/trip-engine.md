@@ -81,3 +81,6 @@
 
 ## 未了
 実機（iPhone）での感触・fps（横持ちも）、本物の作品の受け渡し（今はキャストの絵が作品の代わり）、効果音の差し替えとコンボ音程、他の惑星の皮、3Dモデル（`public/models3d/jupiter/`）への木の差し替え、ストーリーの登場人物の羽つき絵（今は羽つきの額絵）、フィナーレ音楽。
+
+## 球の世界の2つ目の使い手: 天王星の街（2026-12-16）
+`world/sphere.ts` の Frame・toLocal・fromLocal と曲げシェーダは、街でもそのまま使う（半径 32、歩く、固定配置）。街の世界は `world/sphereTown.ts`、歩く人は `world/townWalk.ts` + `townNav.ts`（A*）、描画は `components/lab/uranusTown/sphere/`。木星のエンジン（`engineSphere.ts`）は飛ぶ・集めるゲームなので使わない。歩く人の差し替え口は `lib/trip3d/avatar.ts`。詳細は `uranus-town.md` v4 と `trip-playbook-uranus.md`。
