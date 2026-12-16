@@ -332,7 +332,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
     const cz = camera.position.z;
 
     // the far painting is wrapped around you; the tree-line rings and the cloud-sea floor ride with the camera (parallax from turning and from decor)
-    if (pano.current) pano.current.position.set(cx, cy * 0.7 - 17, cz);
+    if (pano.current) pano.current.position.set(cx, cy * 0.7 - 3.4, cz);
     ring.current.forEach((m, i) => m?.position.set(cx, -15 + i * 4.5, cz));
     if (floor.current) floor.current.position.set(cx, -38, cz);
 
@@ -356,7 +356,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
       for (const { d, dist } of list) {
         if (n >= cap) break;
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
-        const fade = smooth(0, 1, (FAR + 4 - dist) / 14) * (d.landmark ? 1 : smooth(3, 11, dist));
+        const fade = smooth(0, 1, (FAR + 4 - dist) / 24) * (d.landmark ? 1 : smooth(3, 11, dist));
         if (fade <= 0.01) continue;
         const sc = d.scale * fade;
         const hh = cd.h * sc;
@@ -626,15 +626,15 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView }: { skin: T
   const wingsReady = !!wingTex;
   useEffect(() => {
     // wrapped around you: the painting repeats (mirrored, so there is no seam) 4× round the far panorama, 8× round each tree-line ring
-    // below the painting's own bottom edge it continues as its mirror image (a canopy going on down), so there is no hard edge
-    if (backTex) (backTex.wrapS = backTex.wrapT = THREE.MirroredRepeatWrapping), backTex.repeat.set(4, 190 / 120), backTex.offset.set(0, 1 - 190 / 120), (backTex.needsUpdate = true);
+    // above and below the painting's own edges it continues as its mirror image (more sky, a canopy going on down), so there is no hard edge
+    if (backTex) (backTex.wrapS = backTex.wrapT = THREE.MirroredRepeatWrapping), backTex.repeat.set(4, 230 / 120), backTex.offset.set(0, 1.28 - 230 / 120), (backTex.needsUpdate = true);
     (art.bands ?? []).forEach((u) => { const k = tex[u]; if (k) (k.wrapS = THREE.MirroredRepeatWrapping), k.repeat.set(8, 1), (k.needsUpdate = true); });
   }, [backTex, art.bands, tex]);
   return (
     <>
       {backTex ? (
         <mesh ref={pano} renderOrder={-10}>
-          <cylinderGeometry args={[150, 150, 190, 48, 1, true]} />
+          <cylinderGeometry args={[150, 150, 230, 48, 1, true]} />
           <meshBasicMaterial ref={panoMat} map={backTex} side={THREE.BackSide} fog={false} depthWrite={false} />
         </mesh>
       ) : null}

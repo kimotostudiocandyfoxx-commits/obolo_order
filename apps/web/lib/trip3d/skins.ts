@@ -58,7 +58,7 @@ export const JUPITER: TripSkin = {
   form: 'butterfly',
   motion: { speed: 7, accel: 2.4, steer: 3.2, turn: 1.05, yRange: [1.5, 15], duration: 150, finale: 30, captureRange: 80 },
   lens: DEFAULT_LENS,
-  fog: '#bcc29a',
+  fog: '#a3b088',
   sky: '#f3dba8',
   ground: '#3d5226',
   finaleSky: '#f0b977',
