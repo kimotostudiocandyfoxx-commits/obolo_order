@@ -10,6 +10,7 @@
  * in the player's local flat frame (toLocal), exactly as the Jupiter sphere world does.
  */
 import { cellRng, hash32 } from './rng';
+import { FACADES, FACADE_D } from './facadeKit';
 import { findPath } from './townNav';
 import { advanceFrame, angleBetween, cubeDir, dot, frameAt, fromLocal, norm, rotate, toLocal, type Frame, type V3 } from './sphere';
 
@@ -29,6 +30,9 @@ export function terraceHeight(d: number): number {
 }
 /** the planet's own centre of My Shop (a unit vector) */
 export const HOME_DIR: V3 = [0, 0, 1];
+export const ANTI_DIR: V3 = [0, 0, -1];
+/** the shopping streets: half width of the street between the facade rows */
+export const STREET_HALF = 3.7;
 /** a typical shop is this tall (world units); My Shop is MINE_SCALE times that */
 export const SHOP_H = 6.2;
 export const MINE_SCALE = 1.85;
@@ -51,7 +55,9 @@ export interface TownShop {
   /** footprint on the ground (width across the front, depth behind it) */
   w: number;
   depth: number;
-  /** which balloon-house of the family (0 = My Shop's hero, 1..3 the ordinary ones) */
+  /** 'round' = a balloon-house (circle footprint), 'box' = a street facade module (rectangle: w across the front, depth behind it) */
+  shape: 'round' | 'box';
+  /** which balloon-house of the family (0 = My Shop's hero, 1..3 landmarks) or, for a facade, which module of the kit */
   variant: number;
   /** colour drift 0..1 and which maker (an index the lab maps onto its list) */
   tint: number;
@@ -59,7 +65,7 @@ export interface TownShop {
   /** where you stand to go in (planet-space) */
   door: V3;
 }
-export type PropKind = 'lamp' | 'planter' | 'bunting' | 'urn';
+export type PropKind = 'lamp' | 'planter' | 'bunting' | 'urn' | 'stand';
 export interface TownProp {
   kind: PropKind;
   d: V3;
@@ -83,6 +89,9 @@ export interface TownWorld {
   moods: ('plaza' | 'lane' | 'garden' | 'open' | 'home')[];
   /** meadow patches (centre, radius) for the ground */
   greens: { d: V3; r: number }[];
+  /** the street centre lines, sampled about every 1.5 units (the ground paves them; the rest is meadow) and the street half width */
+  streetPts: V3[];
+  streetHalf: number;
 }
 
 export const advanceDir = (d: V3, fwd: V3, arc: number, R: number): V3 => advanceFrame({ P: d, T: fwd, B: [0, 0, 0] }, 0, arc / R).P;
@@ -120,7 +129,7 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
     const depth = h * SHOP_D;
     const tint = rnd();
     const maker = Math.floor(rnd() * 1000);
-    shops.push({ id, kind, d, fwd, h, w, depth, variant: kind === 'mine' ? 0 : 1 + (maker % 3), tint, maker, door: advanceDir(d, fwd, depth * 0.5 + 0.6 + h * 0.06, R) });
+    shops.push({ id, kind, shape: 'round', d, fwd, h, w, depth, variant: kind === 'mine' ? 0 : 1 + (maker % 3), tint, maker, door: advanceDir(d, fwd, depth * 0.5 + 0.6 + h * 0.06, R) });
     return true;
   };
 
@@ -144,75 +153,113 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
   props.push({ kind: 'lamp', d: near(14.5, 6.5), fwd: mineFwd, tint: rm() });
   props.push({ kind: 'lamp', d: near(-14.2, -5.5), fwd: mineFwd, tint: rm() });
   for (const [x, z] of [[12.6, -6.2], [-6.6, -9.4], [-13.5, 5.2]] as [number, number][]) props.push({ kind: 'urn', d: near(x, z), fwd: mineFwd, tint: rm() });
-  for (const [x, z] of [[-1.4, -7.2], [13.4, 1.4], [-10.6, -2.8]] as [number, number][]) props.push({ kind: 'planter', d: near(x, z), fwd: mineFwd, tint: rm() });
+  for (const [x, z] of [[13.4, 1.4], [-10.6, -2.8]] as [number, number][]) props.push({ kind: 'planter', d: near(x, z), fwd: mineFwd, tint: rm() });
   // the moored balloon: up the left of the forecourt (the way out), in the sky of the first view
   const bd = near(12.2, 9.2);
   const bfwd = headingToward(bd, fc);
   const balloon = { d: bd, fwd: bfwd, h: 9.5, r: 3.0, stand: advanceDir(bd, bfwd, 4.6, R) };
 
-  // --- the cells
-  const C = 6 * N * N;
-  for (let idx = 0; idx < C; idx++) {
-    const face = Math.floor(idx / (N * N));
-    const i = Math.floor((idx % (N * N)) / N);
-    const j = idx % N;
-    const c = cubeDir(face, N, i, j, 0.5, 0.5);
-    const homeish = angleBetween(c, HOME_DIR) * R < 17.5;
-    const r = cellRng(seed, idx, 17);
-    const u = r();
-    const mood: TownWorld['moods'][number] = homeish ? 'home' : u < 0.2 ? 'plaza' : u < 0.52 ? 'lane' : u < 0.8 ? 'garden' : 'open';
-    moods.push(mood);
-    if (mood === 'home') continue;
-    const cf = frameAt(c, Math.abs(c[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
-    const P = (x: number, z: number) => at(cf, x, z);
-    const H = SHOP_H * (0.92 + r() * 0.2);
-    const add = (x: number, z: number, tx: number, tz: number, yawJitter = 0) => {
-      const d = P(x, z);
-      let fwd = toward(cf, x, z, tx, tz);
-      if (yawJitter) fwd = turnHeading(d, fwd, yawJitter);
-      addShop(idx * 8 + shops.length % 8, 'other', d, fwd, H * (0.94 + r() * 0.12), r);
-    };
-    if (mood === 'plaza') {
-      const fd = c;
-      if (free(fd, FOUNTAIN_R)) fountains.push({ d: fd, big: false });
-      const a0 = r() * Math.PI * 2;
-      for (let k = 0; k < 4; k++) {
-        const a = a0 + (k * Math.PI) / 2 + (r() - 0.5) * 0.25;
-        add(Math.sin(a) * 6.4, -Math.cos(a) * 6.4, 0, 0);
-      }
-      for (let k = 0; k < 4; k++) {
-        const a = a0 + Math.PI / 4 + (k * Math.PI) / 2;
-        props.push({ kind: k % 2 ? 'planter' : 'lamp', d: P(Math.sin(a) * 3.9, -Math.cos(a) * 3.9), fwd: [0, 0, 1], tint: r() });
-      }
-    } else if (mood === 'lane') {
-      const a0 = r() * Math.PI;
-      const qx = Math.cos(a0);
-      const qz = Math.sin(a0);
-      const tx = -qz;
-      const tz = qx;
-      const gap = 3.9;
-      for (const side of [-1, 1])
-        for (const k of [-1, 1]) {
-          const t = k * 3.3 + (r() - 0.5) * 0.5;
-          add(qx * gap * side + tx * t, qz * gap * side + tz * t, tx * t, tz * t, (r() - 0.5) * 0.2);
-        }
-      props.push({ kind: 'bunting', d: c, fwd: P(tx * 4, tz * 4), tint: r() });
-      for (const side of [-1, 1]) props.push({ kind: 'lamp', d: P(qx * (gap - 0.9) * side, qz * (gap - 0.9) * side), fwd: [0, 0, 1], tint: r() });
-    } else if (mood === 'garden') {
-      greens.push({ d: P((r() - 0.5) * 4, (r() - 0.5) * 4), r: 5 + r() * 2.5 });
-      const a = r() * Math.PI * 2;
-      for (const side of [-1, 1]) add(Math.sin(a) * 4.6 * side + (r() - 0.5) * 2, -Math.cos(a) * 4.6 * side + (r() - 0.5) * 2, 0, 0, (r() - 0.5) * 3);
-      for (let k = 0; k < 4; k++) {
-        const b = r() * Math.PI * 2;
-        const dd = 1 + r() * 3;
-        props.push({ kind: k % 2 ? 'planter' : 'lamp', d: P(Math.sin(b) * dd, -Math.cos(b) * dd), fwd: [0, 0, 1], tint: r() });
-      }
-    } else {
-      greens.push({ d: P((r() - 0.5) * 4, (r() - 0.5) * 4), r: 6 + r() * 3 });
-      add((r() - 0.5) * 6, (r() - 0.5) * 6, 0, 0, r() * Math.PI * 2);
-      for (let k = 0; k < 4; k++) props.push({ kind: k % 3 ? 'planter' : 'lamp', d: P((r() - 0.5) * 12, (r() - 0.5) * 12), fwd: [0, 0, 1], tint: r() });
+  // --- the shopping streets (client 2026-12-16: a place where you feel you are walking through a shopping street)
+  // Four avenues leave the plaza round My Shop along great circles (the first one is the way you arrive by), two ring streets run round the
+  // planet at arc 40 and 66 from My Shop, and the far side has a plaza of its own. Every street is lined on both sides by continuous rows of
+  // facade modules (the kit in components/lab/uranusTown/sphere/facades.ts) whose fronts face the street, so every door is on the street.
+  const rs = cellRng(seed, 31, 7);
+  const lateralOf = (p: V3, t: V3): V3 => norm([p[1] * t[2] - p[2] * t[1], p[2] * t[0] - p[0] * t[2], p[0] * t[1] - p[1] * t[0]]);
+  type Sample = { p: V3; c: V3 };
+  const centres: V3[][] = [];
+  const rows: Sample[][] = [];
+  const streetPts: V3[] = [];
+  const dirAt = (ang: number) => turnHeading(HOME_DIR, mineFwd, ang);
+  const pathPoint = (ang: number, sArc: number) => advanceDir(HOME_DIR, dirAt(ang), sArc, R);
+  // avenues
+  for (let k = 0; k < 4; k++) {
+    const ang = (k * Math.PI) / 2;
+    const cs: V3[] = [];
+    const left: Sample[] = [];
+    const right: Sample[] = [];
+    for (let sArc = 0; sArc <= 100; sArc += 1) {
+      const c = pathPoint(ang, sArc);
+      cs.push(c);
+      // the tangent along the avenue (away from My Shop)
+      const t = headingToward(c, pathPoint(ang, sArc + 0.5));
+      const lat = lateralOf(c, t);
+      left.push({ p: advanceDir(c, lat, STREET_HALF + FACADE_D / 2, R), c });
+      right.push({ p: advanceDir(c, lat, -(STREET_HALF + FACADE_D / 2), R), c });
+    }
+    centres.push(cs);
+    rows.push(left, right);
+  }
+  // rings
+  for (const s0 of [40, 66]) {
+    const rho = R * Math.sin(s0 / R);
+    const n = Math.round((2 * Math.PI * rho) / 1);
+    const cs: V3[] = [];
+    const inner: Sample[] = [];
+    const outer: Sample[] = [];
+    for (let i = 0; i <= n; i++) {
+      const th = (i / n) * Math.PI * 2;
+      const c = pathPoint(th, s0);
+      cs.push(c);
+      inner.push({ p: pathPoint(th, s0 - (STREET_HALF + FACADE_D / 2)), c });
+      outer.push({ p: pathPoint(th, s0 + (STREET_HALF + FACADE_D / 2)), c });
+    }
+    centres.push(cs);
+    rows.push(inner, outer);
+  }
+  for (const cs of centres) for (let i = 0; i < cs.length; i += 2) streetPts.push(cs[i]);
+  const crossClear = STREET_HALF + 2.2;
+  const nearOtherStreet = (m: V3, own: number) => {
+    for (let j = 0; j < centres.length; j++) {
+      if (j === own) continue;
+      for (const q of centres[j]) if (dot(q, m) > Math.cos((crossClear + 1) / R) && angleBetween(q, m) * R < crossClear) return true;
+    }
+    return false;
+  };
+  let fid = 1;
+  rows.forEach((row, ri) => {
+    const own = ri < 8 ? Math.floor(ri / 2) : 4 + Math.floor((ri - 8) / 2);
+    let pos = 0;
+    let guard = 0;
+    while (pos < row.length - 4 && guard++ < 400) {
+      const mod = Math.floor(rs() * FACADES.length);
+      const wMod = FACADES[mod].w;
+      const mid = Math.min(row.length - 1, Math.max(0, Math.round(pos + wMod / 2)));
+      pos += wMod;
+      const sm = row[mid];
+      const aHome = angleBetween(sm.p, HOME_DIR) * R;
+      const aAnti = angleBetween(sm.p, ANTI_DIR) * R;
+      if (aHome < 19.5 || aAnti < 15 || nearOtherStreet(sm.p, own)) continue;
+      const fwd = headingToward(sm.p, sm.c);
+      const H = FACADES[mod].h;
+      const depth = FACADE_D;
+      const tint = rs();
+      const maker = Math.floor(rs() * 1000);
+      shops.push({ id: fid++, kind: 'other', shape: 'box', d: sm.p, fwd, h: H, w: wMod, depth, variant: mod, tint, maker, door: advanceDir(sm.p, fwd, depth * 0.5 + 1.1, R) });
+    }
+  });
+  // street furniture: lamp posts at the kerb (alternating sides), bunting across the street, goods stands in front of some facades
+  centres.forEach((cs, si) => {
+    for (let i = 6; i < cs.length - 6; i += 9) {
+      const c = cs[i];
+      if (angleBetween(c, HOME_DIR) * R < 19 || angleBetween(c, ANTI_DIR) * R < 15 || nearOtherStreet(c, si)) continue;
+      const t = headingToward(c, cs[i + 1]);
+      const lat = lateralOf(c, t);
+      props.push({ kind: 'lamp', d: advanceDir(c, lat, (i / 9) % 2 ? STREET_HALF - 0.5 : -(STREET_HALF - 0.5), R), fwd: t, tint: rs() });
+      if (i % 18 === 6) props.push({ kind: 'bunting', d: c, fwd: lat, tint: rs() });
+    }
+  });
+  for (const s of shops) if (s.shape === 'box' && s.maker % 5 === 0) props.push({ kind: 'stand', d: advanceDir(s.d, s.fwd, s.depth / 2 + 2.5, R), fwd: s.fwd, tint: ((s.maker * 7) % 100) / 100 });
+  // the far plaza: a fountain and the balloon-house landmarks round it
+  {
+    const af = frameAt(ANTI_DIR, [0, 1, 0]);
+    fountains.push({ d: ANTI_DIR, big: true });
+    for (let k = 0; k < 4; k++) {
+      const a = (k * Math.PI) / 2 + 0.78;
+      const d = at(af, Math.sin(a) * 11, -Math.cos(a) * 11);
+      addShop(1000 + k, 'other', d, headingToward(d, ANTI_DIR), SHOP_H * 0.95, rs);
     }
   }
+
   // nothing stands inside a shop, a fountain or the balloon's mooring
   const keep = props.filter((p) => {
     if (p.kind === 'bunting') return true;
@@ -223,11 +270,11 @@ export function buildTown(seed = 7, R = TOWN_R, N = TOWN_N): TownWorld {
   });
   // the player starts in front of My Shop, beyond the fountain, looking at the shop
   // the player stands where the home painting's avatar stands: low left of the plaza, the shop up the steps to the right
-  const sd = near(5, -3.5);
-  const start = frameAt(sd, near(5, 30));
+  const sd = pathPoint(0, 37);
+  const start = frameAt(sd, HOME_DIR);
   // you board from the side you come from: the stand is on the start's side of the balloon
   balloon.stand = advanceDir(balloon.d, headingToward(balloon.d, sd), 4.4, R);
-  let town: TownWorld = { R, shops, props: keep, fountains, balloon, start, moods, greens };
+  let town: TownWorld = { R, shops, props: keep, fountains, balloon, start, moods, greens, streetPts, streetHalf: STREET_HALF };
   // every door must be reachable on foot: a shop whose door sits in a closed pocket is not built
   const ok = town.shops.filter((s) => findPath(town, start.P, s.door) != null || s.kind === 'mine');
   if (ok.length !== town.shops.length) town = { ...town, shops: ok };
@@ -251,6 +298,7 @@ export function shopLocal(s: TownShop, q: V3, R: number): { x: number; o: number
 /** is planet point q inside the shop's body (grown by pad)? */
 export function inShopBody(s: TownShop, q: V3, R: number, pad: number): boolean {
   const l = shopLocal(s, q, R);
+  if (s.shape === 'box') return Math.abs(l.x) < s.w / 2 + pad && Math.abs(l.o) < s.depth / 2 + pad;
   return Math.hypot(l.x, l.o) < s.w / 2 - 0.05 + pad;
 }
 
@@ -262,7 +310,7 @@ function circlesOf(w: TownWorld): [V3, number][] {
     c = [];
     for (const f of w.fountains) c.push([f.d, f.big ? 2.7 : FOUNTAIN_R]);
     c.push([w.balloon.d, w.balloon.r * 0.5]);
-    for (const p of w.props) if (p.kind !== 'bunting') c.push([p.d, p.kind === 'lamp' ? LAMP_R : p.kind === 'urn' ? 0.75 : 0.55]);
+    for (const p of w.props) if (p.kind !== 'bunting') c.push([p.d, p.kind === 'lamp' ? LAMP_R : p.kind === 'urn' ? 0.75 : p.kind === 'stand' ? 0.8 : 0.55]);
     circleCache.set(w, c);
   }
   return c;
@@ -279,8 +327,20 @@ export function pushOut(w: TownWorld, q: V3, moveArc: number): V3 {
   for (let pass = 0; pass < 4; pass++) {
     let moved = false;
     for (const s of w.shops) {
-      if (dot(s.d, cur) < Math.cos((s.h * 0.95) / R)) continue;
+      if (dot(s.d, cur) < Math.cos((Math.max(s.h, s.w) * 0.95) / R)) continue;
       const l = shopLocal(s, cur, R);
+      if (s.shape === 'box') {
+        const hw = s.w / 2 + PAD;
+        const hd = s.depth / 2 + PAD;
+        if (Math.abs(l.x) >= hw || Math.abs(l.o) >= hd) continue;
+        const opts: [number, number, number][] = [[hw - l.x, 1, 0], [hw + l.x, -1, 0], [hd - l.o, 0, 1], [hd + l.o, 0, -1]];
+        opts.sort((p, q) => p[0] - q[0]);
+        const [pen, bx, bo] = opts[0];
+        setShopFrame(s);
+        cur = fromLocal(SF, l.x + bx * (pen + 0.03), -(l.o + bo * (pen + 0.03)), R);
+        moved = true;
+        continue;
+      }
       const rr = s.w / 2 - 0.05 + PAD;
       const dd = Math.hypot(l.x, l.o);
       if (dd >= rr) continue;
@@ -311,9 +371,9 @@ export function pushOut(w: TownWorld, q: V3, moveArc: number): V3 {
 export function blockedAt(w: TownWorld, q: V3, pad: number): boolean {
   const R = w.R;
   for (const s of w.shops) {
-    if (dot(s.d, q) < Math.cos((s.h * 0.95) / R)) continue;
+    if (dot(s.d, q) < Math.cos((Math.max(s.h, s.w) * 0.95) / R)) continue;
     const l = shopLocal(s, q, R);
-    if (Math.hypot(l.x, l.o) < s.w / 2 - 0.05 + pad) return true;
+    if (s.shape === 'box' ? Math.abs(l.x) < s.w / 2 + pad && Math.abs(l.o) < s.depth / 2 + pad : Math.hypot(l.x, l.o) < s.w / 2 - 0.05 + pad) return true;
   }
   for (const [cd, cr] of circlesOf(w)) {
     if (dot(cd, q) < Math.cos((cr + pad + 1) / R)) continue;

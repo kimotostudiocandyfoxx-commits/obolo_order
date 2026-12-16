@@ -34,13 +34,13 @@ describe('the town walker', () => {
       k.goTo(s.door);
       let t = 0;
       let done = false;
-      while (t < MAX_AUTO_S + 4 && !done) {
+      while (t < MAX_AUTO_S + 6 && !done) {
         k.step(1 / 30);
         t += 1 / 30;
         done = k.arrived(0.5);
       }
       expect(done).toBe(true);
-      expect(t).toBeLessThan(MAX_AUTO_S + 3);
+      expect(t).toBeLessThan(MAX_AUTO_S + 5);
       expect(angleBetween(k.frame.P, s.door) * TOWN_R).toBeLessThan(0.9);
     }
   });
