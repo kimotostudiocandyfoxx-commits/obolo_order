@@ -2,7 +2,7 @@
 Mercury jelly v2 (lab 2026-12-16): the jelly-only picture (design/style-ac/jelly2/art/jelly2/jelly-<k>.alpha.png) is cut
 into bell + tentacle atlas exactly like build.py; the vehicle-free seated riders (design/style-ac/jelly2/art/jelly2/
 rider-pN.png, background already removed) are trimmed and MEASURED: size (alpha box) and seat (where the hips rest).
-Writes apps/web/public/lab/mercury-jelly2 (jelly.webp, jelly-lit.webp, jelly-tents.webp, rider-pN.webp, defs.json).
+Writes apps/web/public/mercury-jelly (jelly.webp, jelly-lit.webp, jelly-tents.webp, rider-pN.webp, defs.json).
 
   python3 scripts/jelly/build2.py a        (jelly variant a or b)
 """
@@ -18,7 +18,7 @@ import build as B  # noqa: E402
 
 ROOT = B.ROOT
 SRC = ROOT / 'design/style-ac/jelly2/art/jelly2'
-OUT = ROOT / 'apps/web/public/lab/mercury-jelly2'
+OUT = ROOT / 'apps/web/public/mercury-jelly'
 
 
 def strips(im, bell, n=11):

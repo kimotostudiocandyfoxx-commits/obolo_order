@@ -2,7 +2,7 @@
 
 /**
  * Lab (2026-12-16, v2): Mercury jelly with the member's own GENERATED painted mini on top. The jelly is one painted,
- * jelly-only picture (public/lab/mercury-jelly2, cut by scripts/jelly/build2.py: bell + tentacle atlas) moved in code
+ * jelly-only picture (public/mercury-jelly, cut by scripts/jelly/build2.py: bell + tentacle atlas) moved in code
  * (lib/jelly: bell pulse, push, verlet tentacles). The mini is a vehicle-free seated sprite, measured when it loads
  * (size, hip seat), and moves as ONE whole picture with a little lag: a spring follows the seat point on the bell, with
  * a sway and a squash when the bell closes. No glow; normal blending only.
@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from 'react';
 import { hitBell, makeJelly, step, type JellyDef, type JellyState } from '@/lib/jelly/jelly';
 import { drawJelly, loadImage } from '@/lib/jelly/render';
 
-const BASE = '/lab/mercury-jelly2';
+const BASE = '/mercury-jelly';
 interface RiderDef { id: string; src: string; w: number; h: number; seatY: number; seatX: number; bodyW: number }
 interface Defs { jelly: JellyDef & { seat: { x: number; y: number } }; riders: RiderDef[] }
 

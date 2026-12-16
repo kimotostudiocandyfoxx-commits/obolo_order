@@ -12,6 +12,7 @@ import { castMercuryWorks, castOfWork } from '@/lib/planetTemplate/castWorks';
 import type { HomePerson } from '@/lib/planetTemplate/people';
 import { songQueue } from '@/lib/player/mercury';
 import { radio, useRadio } from '@/lib/player/radio';
+import { JellyFigure } from '@/components/mercury/JellyFigure';
 import { HARBOUR_MINI_SCALE, PIER_PATH } from '@/lib/planetTemplate/mercury';
 import type { TemplateHooks } from '../PlanetTemplateHome';
 import type { OpenWork, WorkOpener } from '../WorkView';
@@ -133,7 +134,7 @@ export function mercuryHooks(o: { load: (w: HomeWork) => Promise<PlanetSongView 
     ),
     // client 2026-12-07 (水星のショー): 船のパレード / 島めぐり — everyone's songs on the night sea
     show: ({ people, own, onOpenPerson, onClose, auto }) => <MercuryShow people={people} own={own} load={o.load} onOpenPerson={onOpenPerson} onClose={onClose} auto={auto} />,
-    personFigure: mercuryShip,
+    personFigure: mercuryJelly,
     useLeavers: usePlayedLeave,
   };
 }
@@ -199,6 +200,17 @@ function usePlayedLeave(leave: (ids: string[]) => void) {
  */
 /** a home mini's width against the home's figure slot (104 px): HARBOUR_MINI_SCALE (client 2026-12-06: bigger than other planets' residents) */
 export const HOME_SHIP_SCALE = HARBOUR_MINI_SCALE;
+
+/** client 2026-12-16 (水星のクラゲ): a person on the home is a jelly with their mini riding it (components/mercury/JellyFigure) */
+export function mercuryJelly(p: HomePerson, _i?: number, far?: boolean, fill?: boolean): ReactNode {
+  if (fill) return <JellyFigure id={p.id} rider={p.jellyRider} far={far} fill />;
+  return (
+    <div className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2" style={{ width: `${JELLY_SCALE * 100}%` }}>
+      <JellyFigure id={p.id} rider={p.jellyRider} far={far} />
+    </div>
+  );
+}
+export const JELLY_SCALE = 1.75;
 
 export function mercuryShip(p: HomePerson, _i?: number, far?: boolean): ReactNode {
   const w = p.works[0];

@@ -186,7 +186,7 @@ export interface TemplateHooks {
   show?: (o: { people: HomePerson[]; own: ProfilePerson; onOpenPerson: (id: string) => void; onClose: () => void; /** client 2026-12-08: started from the seat (watch) or the vehicle (play) — the picker is skipped */ auto?: ShowAuto }) => ReactNode;
   /** a person's own drawing on the home in place of their figure picture (Mercury: their ship with their DJ, client 2026-12-04); null: the usual figure */
   /** `far`: the figure is in the back row (small on the screen — a lighter picture will do, audit M8) */
-  personFigure?: (p: HomePerson, i: number, far?: boolean) => ReactNode | null;
+  personFigure?: (p: HomePerson, i: number, far?: boolean, fill?: boolean) => ReactNode | null;
   /** client 2026-12-06 (Mars): the name under a figure larger, glowing and underlined in this colour (their rider's) */
   nameColour?: (p: HomePerson) => string | null;
   /**
@@ -1084,7 +1084,7 @@ export function PlanetTemplateHome({
     cast: isCastPerson(person.id),
     // client 2026-12-14: Mars shows the ~2-head UFO minis (the cast's painted ムーフォー, the member's Mars figure)
     figure: (planet === "mars" ? marsHomeFigure(person) : null) ?? picOf(person) ?? null,
-    node: acStage?.figures === "dedicated" ? hooks.personFigure?.(person, n, false) ?? undefined : undefined,
+    node: acStage?.figures === "dedicated" ? hooks.personFigure?.(person, n, false, true) ?? undefined : undefined,
     // the planet's own drawing of the figure picture, as on the homes of before (Jupiter: only the wings flap)
     draw: hooks.figure && (person.figure || cfg.standIn) ? (src: string) => hooks.figure!({ src, i: n, fill: true, wings: person.figure ? person.wings : null }) : undefined,
   });

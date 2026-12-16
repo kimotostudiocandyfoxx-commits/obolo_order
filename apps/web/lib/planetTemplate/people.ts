@@ -15,6 +15,8 @@ export interface HomePerson {
   face: string | null;
   /** Saturn: the chibi that pops out of their kororin (author.figure, figureFor's chibi; else their older chibi picture) */
   chibi?: string | null;
+  /** Mercury: their seated, vehicle-free mini for the jelly (author.mini.rider, the per-member mini job's no-vehicle variant); none: a sample rider */
+  jellyRider?: string | null;
   works: HomeWork[];
 }
 
@@ -82,7 +84,7 @@ export function peopleOf(view: PlanetHomeView | null | undefined): HomePerson[] 
   for (const w of works) {
     let p = by.get(w.author.id);
     if (!p) {
-      p = { id: w.author.id, name: w.author.name, rel: w.rel, figure: planet === 'mars' ? marsRiderPicture(w.author.id, w) : figureOfAuthor(w.author, planet), wings: w.author.wings ?? null, chibi: planet === 'saturn' ? (w.author.figure ?? w.author.chibi ?? null) : null, sprite: PLANET_HOMES[planet].art.sprite, face: w.author.pic ?? null, works: [] };
+      p = { id: w.author.id, name: w.author.name, rel: w.rel, figure: planet === 'mars' ? marsRiderPicture(w.author.id, w) : figureOfAuthor(w.author, planet), wings: w.author.wings ?? null, chibi: planet === 'saturn' ? (w.author.figure ?? w.author.chibi ?? null) : null, jellyRider: planet === 'mercury' ? ((w.author.mini as { rider?: string | null } | null | undefined)?.rider ?? null) : null, sprite: PLANET_HOMES[planet].art.sprite, face: w.author.pic ?? null, works: [] };
       by.set(w.author.id, p);
     }
     p.works.push(w);

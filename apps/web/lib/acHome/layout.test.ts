@@ -105,7 +105,10 @@ describe('acPlan — a crowd planet (client 2026-12-11: kororins, ships, riders,
     // client 2026-12-14: Mars no longer the full-size riders on glowing discs — the ~2-head minis in their little UFOs, hovering
     expect(AC_STAGES.mars!.hover).toBeUndefined();
     expect(AC_STAGES.mars!.idle).toBe('hover');
-    for (const p of ['mercury', 'mars', 'jupiter', 'venus', 'uranus', 'pluto', 'neptune'] as AcPlace[]) expect(AC_STAGES[p]!.figures).toBe('mini');
+    for (const p of ['mars', 'jupiter', 'venus', 'uranus', 'pluto', 'neptune'] as AcPlace[]) expect(AC_STAGES[p]!.figures).toBe('mini');
+    // client 2026-12-16: Mercury's members ride a code-moved jellyfish (components/mercury/JellyFigure), a dedicated figure
+    expect(AC_STAGES.mercury!.figures).toBe('dedicated');
+    expect(AC_STAGES.mercury!.figAspect).toBeCloseTo(1 / 1.5, 3);
   });
   it('a phone shows more people than the full-size rule (at least 6), the things placed first, no mirroring', () => {
     for (const p of PLANETS) {
