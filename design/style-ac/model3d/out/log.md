@@ -29,3 +29,7 @@
 - 2026-12-16T06:43 3D jtree-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.015 (¥2), 25 s
 - 2026-12-16T06:44 3D island-A-trellis [microsoft:trellis-2@4b]: ok, files main, $0.042 (¥7), 59 s
 - 2026-12-16T06:44 run total: $0.084 (about ¥13)
+- 2026-12-16T07:53 image ta-jtree: ok 2048x2048, $0.100 (¥15), 106 s
+- 2026-12-16T07:55 image ta-island: failed (no picture came back)
+- 2026-12-16T07:57 image ta-lamp: failed (no picture came back)
+- 2026-12-16T07:57 run total: $0.100 (about ¥15)
