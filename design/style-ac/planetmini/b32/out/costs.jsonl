@@ -6,3 +6,15 @@
 {"id":"jupiter-b","model":"openai:gpt-image@2.5-sunburst","usd":0.024384,"picUsd":0.023784}
 {"id":"uranus-a","model":"openai:gpt-image@2.5-sunburst","usd":0.024234,"picUsd":0.023634}
 {"id":"uranus-b","model":"openai:gpt-image@2.5-sunburst","usd":0.024339,"picUsd":0.023739}
+{"id":"mars-front","model":"openai:gpt-image@2.5-sunburst","usd":0.030914,"picUsd":0.030314}
+{"id":"mars-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023809,"picUsd":0.023209}
+{"id":"mars-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023679,"picUsd":0.023079}
+{"id":"neptune-front","model":"openai:gpt-image@2.5-sunburst","usd":0.023494,"picUsd":0.022894}
+{"id":"neptune-left","model":"openai:gpt-image@2.5-sunburst","usd":0.030969,"picUsd":0.030369}
+{"id":"neptune-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023549,"picUsd":0.022949}
+{"id":"jupiter-front","model":"openai:gpt-image@2.5-sunburst","usd":0.023494,"picUsd":0.022894}
+{"id":"jupiter-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023679,"picUsd":0.023079}
+{"id":"jupiter-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023549,"picUsd":0.022949}
+{"id":"uranus-front","model":"openai:gpt-image@2.5-sunburst","usd":0.023494,"picUsd":0.022894}
+{"id":"uranus-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023679,"picUsd":0.023079}
+{"id":"uranus-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023549,"picUsd":0.022949}
