@@ -1,0 +1,17 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c27-bati-vehicles",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/rounds/r27-plain-round-vehicles.jpg",
+    "design/style-ac/planetmini/rounds/r27-vs-user-refs.jpg",
+    "design/style-ac/planetmini/rounds/r27-addons.jpg"
+   ],
+   "prompt": "Picture 1: real-time 3D renders of one plain round partner creature (Bati, same face decal, member's chosen colour) in 9 forms that should read as a VEHICLE or MOUNT fused with the rider: Moon base (walks beside), Jupiter moth the rider hugs, Uranus balloon with the rider in a basket under it, Mercury jelly and Venus cloud with the rider inside up to the chest and hands on the rim, Mars UFO with rider chest-up, Neptune open clam with rider inside, Saturn ball with rider on top, Pluto ink-blot bird the rider hugs. Each holds a small fan with the rider's favourite thing. Picture 2: the two target references (left two: older cloud and jelly vehicles the client liked) versus our current Venus and Mercury (right two). Picture 3: optional add-ons on 2 forms each (moon mark, sun mark, ears matching the rider, tiny nubs). For each form: reads as a vehicle/mount 0-10, rider fusion 0-10, cuteness 0-10, worst defect. Then: how close are the current Venus/Mercury to the references and what differs most; is each add-on readable; the 5 most valuable fixes. Strict, compact markdown."
+  }
+ ]
+}

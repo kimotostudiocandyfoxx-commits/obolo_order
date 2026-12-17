@@ -105,6 +105,18 @@ export function PlanetMiniLab() {
         {st?.partner !== false && row(Object.keys(PALETTES).map((k) => ({ id: k, label: k })), st?.palette ?? 'rose', (palette) => set({ palette }))}
         {st?.partner !== false && row(FAVS.map((f) => ({ id: f.id, label: f.word })), st?.fav ?? 'takoyaki', (fav) => set({ fav }))}
         {st?.partner !== false && row(EXPRS.map((e) => ({ id: e, label: e })), st?.expr ?? 'normal', (expr) => set({ expr }))}
+        {st?.partner !== false &&
+          row(
+            [
+              { id: 'none' as const, label: 'かざりなし' },
+              { id: 'moon' as const, label: '月のしるし' },
+              { id: 'sun' as const, label: '太陽のしるし' },
+              { id: 'ears' as const, label: 'おそろいの耳' },
+              { id: 'nubs' as const, label: 'ちいさなつの' },
+            ],
+            st?.addon ?? 'none',
+            (addon) => set({ addon }),
+          )}
         {st?.planet === 'pluto' &&
           row(
             [
