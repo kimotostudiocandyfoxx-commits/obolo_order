@@ -1,0 +1,83 @@
+{
+ "note": "依頼主 2026-12-17: 筆の木の絵 (A layer: painted tree art, world-fixed crossed planes)",
+ "dir": "../../../design/style-ac/tripjup/trees",
+ "always": "",
+ "maxYen": 70,
+ "expectYen": 14,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/tree-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A broad round-crowned tree with golden-green leaves and a thick twisting brown trunk with several main branches reaching into the crown. A single whole tree standing alone, seen from the front at eye level, full tree from the roots to the top of the crown, centred, on a plain flat pale cream background (nothing else, no ground, no sky, no other plants, no text, no people). Its crown is built from thousands of small, medium and a few large visible brush strokes of thick paint in many slightly different colours layered over each other like a Van Gogh oil painting, warm sunlit side and cool violet-green shaded side with strong light and shadow separation, a few hanging vines and small flowers. Paint it in the exact painterly animated feature-film touch and palette of the reference picture (Jupiter's home painting), visible brush strokes, simplified bold shapes, minimal line art, never black shadows, no glow, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/tree-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A tall tree with a violet and lilac blossom crown in layered clumps, slender curving trunk with roots flaring at the base. A single whole tree standing alone, seen from the front at eye level, full tree from the roots to the top of the crown, centred, on a plain flat pale cream background (nothing else, no ground, no sky, no other plants, no text, no people). Its crown is built from thousands of small, medium and a few large visible brush strokes of thick paint in many slightly different colours layered over each other like a Van Gogh oil painting, warm sunlit side and cool violet-green shaded side with strong light and shadow separation, a few hanging vines and small flowers. Paint it in the exact painterly animated feature-film touch and palette of the reference picture (Jupiter's home painting), visible brush strokes, simplified bold shapes, minimal line art, never black shadows, no glow, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/tree-c",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A teal and blue-green tree with a tiered layered crown of leaf clusters on visible horizontal branches, strong trunk. A single whole tree standing alone, seen from the front at eye level, full tree from the roots to the top of the crown, centred, on a plain flat pale cream background (nothing else, no ground, no sky, no other plants, no text, no people). Its crown is built from thousands of small, medium and a few large visible brush strokes of thick paint in many slightly different colours layered over each other like a Van Gogh oil painting, warm sunlit side and cool violet-green shaded side with strong light and shadow separation, a few hanging vines and small flowers. Paint it in the exact painterly animated feature-film touch and palette of the reference picture (Jupiter's home painting), visible brush strokes, simplified bold shapes, minimal line art, never black shadows, no glow, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/tree-d",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A warm coral-pink and orange autumn tree with a wide umbrella crown, gnarled leaning trunk with ivy. A single whole tree standing alone, seen from the front at eye level, full tree from the roots to the top of the crown, centred, on a plain flat pale cream background (nothing else, no ground, no sky, no other plants, no text, no people). Its crown is built from thousands of small, medium and a few large visible brush strokes of thick paint in many slightly different colours layered over each other like a Van Gogh oil painting, warm sunlit side and cool violet-green shaded side with strong light and shadow separation, a few hanging vines and small flowers. Paint it in the exact painterly animated feature-film touch and palette of the reference picture (Jupiter's home painting), visible brush strokes, simplified bold shapes, minimal line art, never black shadows, no glow, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}

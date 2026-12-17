@@ -316,11 +316,14 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
 
   const works = visiting ? ownWorkSrcs : WORKS;
   return (
-    <main className="fixed inset-0 overflow-hidden select-none" style={{ background: skin.sky, touchAction: 'none', '--ink': U.ink, '--paper': U.paper, '--accent': U.accent, '--paper2': U.paper2, '--deep': U.deep } as React.CSSProperties}>
+    <main className={`fixed inset-0 overflow-hidden select-none${simple ? ' tp-paint' : ''}`} style={{ background: skin.sky, touchAction: 'none', '--ink': U.ink, '--paper': U.paper, '--accent': U.accent, '--paper2': U.paper2, '--deep': U.deep } as React.CSSProperties}>
       <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="trip-stage">
         {skin.canvas === 'sphere' ? <SphereCanvas key={run} skin={sk} st={st as never} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done' || inside} onView={(v) => (view.current = v)} /> : skin.canvas === 'roll' ? <RollCanvas key={run} skin={sk} st={st} inp={inp} works={works} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : skin.canvas === 'sea' ? <SeaCanvas key={run} onHome={() => { setToast('マイ貝：プロフィールがひらくよ（試作）'); window.setTimeout(() => setToast(''), 2200); }} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />}
       </div>
 
+      {simple ? (
+        <style>{`.tp-paint .tp-pill{background:linear-gradient(#f6e8bf,#e2c78f)!important;border:2px solid rgba(74,48,22,.72)!important;border-radius:15px 9px 16px 10px/10px 15px 9px 16px!important;font-family:"Hiragino Mincho ProN","Yu Mincho",serif!important;box-shadow:inset 0 0 0 1px rgba(255,244,214,.55),0 2px 0 rgba(60,40,20,.28)!important;color:#3a2814!important}`}</style>
+      ) : null}
       {/* top: the trip's title and a slim progress brush; Bluena's count */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-4" style={{ paddingTop: 'calc(env(safe-area-inset-top) + 12px)' }}>
         <div>
@@ -329,7 +332,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
             <div className="h-full rounded-full bg-[color:var(--accent)]" style={{ width: `${Math.round(hud.prog * 100)}%` }} />
           </div>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] font-bold text-[color:var(--ink)]" style={{ fontSize: 14 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-count">
+        <div className="tp-pill flex items-center gap-1.5 rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] font-bold text-[color:var(--ink)]" style={{ fontSize: 14 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-count">
           <img src="/ui/bluena/orb-closed.webp" alt="" style={{ width: 20 * F, height: 20 * F }} />
           ブルーナ {hud.count}
           {hud.combo >= 2 ? <span className="ml-1 rounded-full bg-[#c0453a] px-1.5 text-white" style={{ fontSize: 12 * F }} data-testid="trip-combo">×{hud.combo}</span> : null}
@@ -365,7 +368,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
         </>
       ) : null}
       {phase === 'fly' ? (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={toggleCalm} className="absolute right-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${56 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-calm" aria-pressed={calm}>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={toggleCalm} className="tp-pill absolute right-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${56 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-calm" aria-pressed={calm}>
           {calm ? 'ゆったり：入' : 'ゆったり'}
         </button>
       ) : null}
@@ -375,12 +378,12 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
           <svg width={34 * F} height={34 * F} viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
             <path d="M0 -13 L8 9 L0 4 L-8 9 Z" fill="var(--ink)" opacity="0.8" />
           </svg>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-2 text-[color:var(--ink)]" style={{ ...BF, fontSize: 11 * F }}>{sphere ? (visiting ? `${member.name}のツリー` : 'マイツリー') : TXT.compass} {Math.round(hud.comp.dist)}</span>
+          <span className="tp-pill rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-2 text-[color:var(--ink)]" style={{ ...BF, fontSize: 11 * F }}>{sphere ? (visiting ? `${member.name}のツリー` : 'マイツリー') : TXT.compass} {Math.round(hud.comp.dist)}</span>
         </div>
       ) : null}
       {toast ? <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-[color:var(--ink)] drop-shadow-[0_1px_0_var(--paper)]" style={{ ...BF, fontSize: 18 * F }}>{toast}</div> : null}
       {phase === 'fly' ? (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => E.exit(st)} className="absolute left-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${56 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-exit">
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => E.exit(st)} className="tp-pill absolute left-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${56 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-exit">
           おわる
         </button>
       ) : null}
@@ -388,7 +391,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
       {debug ? <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 font-mono text-white" style={{ fontSize: 12 * F }} data-testid="trip-fps">{hud.fps} fps (min {hud.fpsMin}) {quality}{hud.stats ? ` · res ${hud.stats.dpr.toFixed(2)} · ${hud.stats.calls} calls · ${Math.round(hud.stats.tris / 1000)}k tris · d${hud.stats.detail ?? 0}` : ''}</div> : null}
 
       {simple && visiting && phase === 'fly' && !inside ? (
-        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => { const u = new URL(window.location.href); u.searchParams.delete('visit'); window.location.href = u.toString(); }} className="absolute right-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_90%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${96 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-back-home">じぶんのツリーへ</button>
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => { const u = new URL(window.location.href); u.searchParams.delete('visit'); window.location.href = u.toString(); }} className="tp-pill absolute right-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_90%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${96 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-back-home">じぶんのツリーへ</button>
       ) : null}
       {inside ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={big} bg={GALLERY_BG} onExit={() => go(false)} /> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
