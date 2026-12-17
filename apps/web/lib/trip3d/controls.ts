@@ -41,3 +41,61 @@ export function stickVector(ox: number, oy: number, cx: number, cy: number, radi
 
 /** landscape split: which half a touch belongs to */
 export const landscapeSide = (x: number, width: number): 'stick' | 'button' => (x < width / 2 ? 'stick' : 'button');
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Steering schemes (client 2026-12-17: "pressing beside the player makes them go diagonally forward — I cannot turn sideways")
+// ---------------------------------------------------------------------------------------------------------------------------------
+/**
+ * `legacy`: the old scheme — constant forward speed while held, the finger's side sets a turn rate (a finger beside you = a diagonal).
+ * `a` TURN-THEN-GO: the finger's angle from your forward direction (straight up on screen = ahead). Within ~35° you go forward and
+ *    steer gently toward it; further round (the side and the back) you PIVOT in place (fast yaw toward the finger, almost no forward
+ *    motion) until aligned, then move. The zones blend smoothly, nothing snaps.
+ * `b` STICK-LIKE: the heading turns at a rate proportional to the finger's horizontal offset (far to the side = fast turn), the
+ *    forward speed is set by how far above / below you the finger is (below = hover and turn back).
+ * `c` = `a` with the camera swinging round faster while you pivot, and a small ink ring at the finger (drawn by the page).
+ */
+export type CtlScheme = 'legacy' | 'a' | 'b' | 'c';
+export type SteerCmd = {
+  /** turn rate, rad/s, right +. */
+  turnRight: number;
+  /** forward speed factor 0..1 */
+  go: number;
+  /** climb 0..1 (the finger well above you) */
+  climb: number;
+  /** 0..1 how much it is a pivot in place (for the camera / cursor) */
+  pivot: number;
+  /** remembered side for a finger exactly behind you (so it does not flip between left and right) */
+  sign: number;
+};
+
+const sstep = (a: number, b: number, x: number) => {
+  const k = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+const clampN = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+
+/**
+ * The steering command for a finger at (fx, up) — its offset from your figure on screen, in units of the reach (right +, up +).
+ * `tm` is the planet's normal turn rate (rad/s; calm mode already scaled). Pure and deterministic.
+ */
+export function steerCommand(scheme: Exclude<CtlScheme, 'legacy'>, fx: number, up: number, tm: number, prevSign = 1): SteerCmd {
+  const r = Math.hypot(fx, up);
+  if (r < 0.14) return { turnRight: 0, go: 0, climb: 0, pivot: 0, sign: prevSign };
+  if (scheme === 'b') {
+    const ax = Math.abs(fx);
+    const sign = fx === 0 ? prevSign : Math.sign(fx);
+    const back = sstep(0, -0.5, up); // 0..1 below you
+    const rate = sign * tm * 2.6 * Math.pow(clampN((ax - 0.08) / 0.92, 0, 1.2), 1.15) * (1 + 0.3 * back);
+    const go = sstep(-0.55, 0.35, up);
+    return { turnRight: rate, go, climb: up > 0.6 ? clampN((up - 0.6) / 0.4, 0, 1) : 0, pivot: back, sign };
+  }
+  // a / c: the angle from straight ahead (0 = up on screen, ±π = behind)
+  const phi = Math.atan2(fx, up);
+  const aphi = Math.abs(phi);
+  const sign = aphi > 2.9 ? prevSign : phi >= 0 ? 1 : -1;
+  const w = sstep(0.5, 0.95, aphi); // 0 in the forward zone (≲30°), 1 in the pivot zone (≳54°)
+  const fwdRate = tm * 1.25 * clampN(phi / 0.61, -1, 1);
+  const pivotRate = clampN(3.6 * (aphi > 2.9 ? sign * aphi : phi), -tm * 2.4, tm * 2.4);
+  const go = (1 - sstep(0.62, 1.15, aphi)) * (0.35 + 0.65 * sstep(0.14, 0.5, r));
+  return { turnRight: (1 - w) * fwdRate + w * pivotRate, go, climb: up > 0.55 && aphi < 0.75 ? clampN((up - 0.55) / 0.45, 0, 1) : 0, pivot: w, sign };
+}

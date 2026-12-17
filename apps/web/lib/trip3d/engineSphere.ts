@@ -7,6 +7,7 @@
  */
 import { ABSORB_CUT, BL_ABSORB, BL_BACK, BL_OUT, COMBO_GAP, DASH_STOP, FINALE_BURST, dashTime, seeded, type Bluena, type CollectedWork, type EndReason, type TripInput, type TripSkinMotion } from './engine';
 import { terrainAt } from './world/terrain';
+import { steerCommand } from './controls';
 import { CATEGORIES, MAX_PUSHED, slotAzimuth, type PushedTree } from './categoryTrees';
 import { arcDist } from './world';
 import { SphereWorld, advanceFrame, fromLocal, offsetDir, orthonormalize, sphereCreatureAt, sphereStartFrame, toLocal, turnFrame, hash32, type Frame, type SphereCfg, type SphereCreature, type SphereDecor, type V3 } from './world';
@@ -45,6 +46,8 @@ export type SphereTripState = {
   mv: { tx: number; tz: number; th: number };
   /** the category trees alive now (simple world): My Tree's pushed ring + the wandering 2-3 that grow ahead of you */
   trees: CatTree[];
+  /** which side a finger exactly behind you turns toward (kept so it does not flip) */
+  ctlSign: number;
   /** a visited member's butterflies round the home tree: the mini they wear and their fresh works (indices into the works list); null = My Tree's own friends */
   homeHost: { who: number; works: number[] } | null;
   /** the pushed list (shape stored per member: see categoryTrees.ts); the order is the slot order */
@@ -59,6 +62,8 @@ export type SphereTripState = {
 
 /** the forest's canopy tops out here (the highest crown is My Tree's); the cloud layer sits above it, and the sky world above that */
 export const CANOPY_TOP = 80;
+/** where a held flight settles in the steering schemes (a low flight over the plaza and the trees) */
+const CRUISE_Y = 14;
 /** is this altitude up in the sky world (above the cloud layer)? */
 export const inSky = (cfg: SphereCfg, y: number) => !!cfg.sky && y > cfg.sky.cloud[1] + 4;
 
@@ -83,6 +88,7 @@ export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2,
 function makeState(m: TripSkinMotion, cfg: SphereCfg, world: SphereWorld): SphereTripState {
   return {
     trees: [],
+    ctlSign: 1,
     homeHost: null,
     pushed: [],
     cluster: { center: null, seq: 0, uid: 1, host: 1, nextCheck: 0 },
@@ -142,17 +148,22 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
     stepSphereDash(st, dt, m);
   } else {
     const hold = inp.hold && !st.ended;
-    const want = hold ? m.speed : 0;
-    st.speed += (want - st.speed) * ease(m.accel, dt);
+    // the steering scheme (controls.ts): a / b / c read the finger's offset from your figure; legacy reads dx / dy
+    const scheme = hold && inp.ctl && m.ctl && m.ctl !== 'legacy' ? m.ctl : null;
+    const cmd = scheme ? steerCommand(scheme, inp.ctl!.fx, inp.ctl!.up, m.turn, st.ctlSign) : null;
+    if (cmd) st.ctlSign = cmd.sign;
+    const want = hold ? m.speed * (cmd ? cmd.go : 1) : 0;
+    st.speed += (want - st.speed) * ease(cmd ? Math.max(m.accel, 5) : m.accel, dt);
     if (Math.abs(st.speed) < 0.01 && !hold) st.speed = 0;
     // turning: the finger's side turns you (eased in and out so a turn starts and ends softly); no turning when not holding
-    const wantTurn = hold ? -clamp(inp.dx, -1, 1) * m.turn : 0;
-    st.yawRate += (wantTurn - st.yawRate) * ease(3.2, dt);
+    const wantTurn = cmd ? -cmd.turnRight : hold ? -clamp(inp.dx, -1, 1) * m.turn : 0;
+    st.yawRate += (wantTurn - st.yawRate) * ease(cmd ? 7 : 3.2, dt);
     turnSphere(st, st.yawRate * dt);
     moveLocalSphere(st, 0, -st.speed * dt);
     st.flown += st.speed * dt;
     // climbing: finger up/down; gentle, and the band's edges let go softly
-    const wy = hold ? clamp(inp.dy, -1, 1) * m.steer : 0;
+    // schemes: climb while the finger is well above you; otherwise a held flight settles gently toward a low cruising height
+    const wy = cmd ? cmd.climb * m.steer - (cmd.climb === 0 && st.y > CRUISE_Y ? Math.min(3, (st.y - CRUISE_Y) * 0.5) : 0) : hold ? clamp(inp.dy, -1, 1) * m.steer : 0;
     st.vy += (wy - st.vy) * ease(4, dt);
     st.y = clamp(st.y + st.vy * dt, m.yRange[0], m.yRange[1]);
   }

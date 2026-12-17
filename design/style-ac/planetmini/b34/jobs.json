@@ -1,0 +1,406 @@
+{
+ "capYen": 130,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "jupiter-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents an ART work (a painting) in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small framed painting on a little easel-back frame, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a small framed painting with two soft painted wings) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as an ART work (a painting) by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "jupiter-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a small framed painting with two soft painted wings, with one thin curling ink ribbon) placed differently. LEFT: the winged painting hovers in FRONT and a little ABOVE the person, facing the viewer. MIDDLE: the winged painting flutters beside the person's right shoulder. RIGHT: three small winged paintings circle slowly around the person like butterflies. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "mercury-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents a SONG in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small round music box with a tiny crank and a note-shaped key, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a small round music box whose lid shows a spinning tiny record) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as a SONG by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "mercury-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a small round music box whose lid shows a spinning tiny record, with one thin curling ink ribbon) placed differently. LEFT: the music box floats BEHIND the person, leaving a trail of small painted notes. MIDDLE: the music box orbits around the person at waist height. RIGHT: the music box sits on the partner creature's head, notes rising from it. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "mars-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents a VIDEO / film in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a soft round film reel with a short film strip curling out, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a little round floating cinema screen showing a tiny picture next to a film reel) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as a VIDEO / film by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "mars-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a little round floating cinema screen showing a tiny picture next to a film reel, with one thin curling ink ribbon) placed differently. LEFT: a small floating screen hovers in FRONT below the person's chin, tilted to the viewer. MIDDLE: a film reel rolls along beside the partner creature like a wheel. RIGHT: a little projector on the partner creature throws a soft painted picture panel ahead. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "venus-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents a RADIO show in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small retro round radio with a dial and a short antenna, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a round vintage microphone on a tiny stand) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as a RADIO show by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "venus-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a round vintage microphone on a tiny stand, with one thin curling ink ribbon) placed differently. LEFT: the little radio rides on the partner creature in front of the person, soft painted wave lines rising. MIDDLE: a microphone floats beside the person's mouth level, to the right. RIGHT: a small radio hangs below the partner creature like a lantern. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "uranus-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents GOODS (merch) in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small gift box with a ribbon and a hanging tag, a mug peeking out, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a small parcel hanging from a tiny round balloon) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as GOODS (merch) by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "uranus-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a small parcel hanging from a tiny round balloon, with one thin curling ink ribbon) placed differently. LEFT: a bundle of small parcels hangs BELOW the partner creature on short ribbons. MIDDLE: one parcel on a tiny balloon floats above and behind the person. RIGHT: a small gift box is held in front by the partner creature. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "pluto-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents a STORY / book in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small thick storybook with a soft cover and a ribbon bookmark, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a small book flapping its covers like wings) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as a STORY / book by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "pluto-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a small book flapping its covers like wings, with one thin curling ink ribbon) placed differently. LEFT: the book flaps beside the person like a little bird. MIDDLE: the book floats open in FRONT of the person like a reading stand. RIGHT: two or three small books orbit slowly around the person. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "neptune-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents a GAME in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small soft round handheld game console with two buttons, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a round soap bubble with a little game controller inside) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as a GAME by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "neptune-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a round soap bubble with a little game controller inside, with one thin curling ink ribbon) placed differently. LEFT: the game bubble floats in FRONT of the person, held with the free hand. MIDDLE: several small game bubbles rise behind the person. RIGHT: a big game bubble encloses the partner creature's front like a visor. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "saturn-abc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A design sheet of THREE panels side by side (left, middle, right), each showing one small floating object that represents a VOICE recording in a cute pastel fantasy world where every work is made by magic. LEFT panel (strongly magical): the object materialising from a spell: a soft painted magic circle/sigil under it, curling ink-glyph ribbons around it, small rune marks (painted ink, no glow). MIDDLE panel (not magical): just the tangible clean object: a small vinyl record disc in a pastel sleeve, gently floating, a soft shadow. RIGHT panel (hybrid): the same tangible object (a small vinyl record disc with a tiny cute round speaker) with ONE small magic accent: a single thin curling ink ribbon with a few tiny dots trailing from it. Each object must be instantly recognisable as a VOICE recording by its silhouette. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "saturn-place",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A placement study of THREE panels side by side, seen from a game camera behind and a little above at three-quarters. In each panel: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand, and the content object (a small vinyl record disc with a tiny cute round speaker, with one thin curling ink ribbon) placed differently. LEFT: the record lies UNDER the partner creature as the thing they ride. MIDDLE: a few small records orbit the partner ball's ring. RIGHT: a record spins on edge beside the partner ball like a wheel. The object must never cover the person's face or the fan. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "jupiter-moments",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b34/src/bluena.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A storyboard of THREE panels side by side for an ART work (a painting) (a small framed painting with two soft painted wings, with one thin curling ink ribbon). LEFT: outside: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand; the winged painting hovers in FRONT and a little ABOVE the person, facing the viewer. MIDDLE: tap preview: the object comes close to the viewer and plays lightly (opens / spins / shows a tiny moving picture; small painted notes or ink dots, no glow). RIGHT: keeping it: a small round white puck-shaped device with a blue globe screen (the third reference) pulls the object in with a soft painted brush-stroke trail, the object shrinking into it. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "mercury-moments",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b34/src/bluena.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A storyboard of THREE panels side by side for a SONG (a small round music box whose lid shows a spinning tiny record, with one thin curling ink ribbon). LEFT: outside: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand; the music box floats BEHIND the person, leaving a trail of small painted notes. MIDDLE: tap preview: the object comes close to the viewer and plays lightly (opens / spins / shows a tiny moving picture; small painted notes or ink dots, no glow). RIGHT: keeping it: a small round white puck-shaped device with a blue globe screen (the third reference) pulls the object in with a soft painted brush-stroke trail, the object shrinking into it. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "neptune-moments",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b34/src/bluena.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A storyboard of THREE panels side by side for a GAME (a round soap bubble with a little game controller inside, with one thin curling ink ribbon). LEFT: outside: a small cute chibi person in a red robe (a made-up character) riding the soft round pastel partner creature from the first reference, holding a little round fan on a stick in the LEFT hand; the game bubble floats in FRONT of the person, held with the free hand. MIDDLE: tap preview: the object comes close to the viewer and plays lightly (opens / spins / shows a tiny moving picture; small painted notes or ink dots, no glow). RIGHT: keeping it: a small round white puck-shaped device with a blue globe screen (the third reference) pulls the object in with a soft painted brush-stroke trail, the object shrinking into it. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "saturn-ride-board",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Saturn race concept (voice recordings are vinyl records picked up on the ground): the chibi person and the soft round pastel partner ball (with a thin ring like a planet) ride ON TOP of a big vinyl record disc used like a hover-board, gliding low over a soft painted ground race track. The chibi person is a small cute made-up character in a red robe holding a little round fan on a stick. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "saturn-ride-roll",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Saturn race concept (voice recordings are vinyl records picked up on the ground): the soft round pastel partner ball (with a thin ring like a planet) rolls along the ground like a wheel over small records lying on a race track, picking them up onto its ring, the chibi person sitting on top of the ball. The chibi person is a small cute made-up character in a red robe holding a little round fan on a stick. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  },
+  {
+   "id": "saturn-ride-wheel",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Saturn race concept (voice recordings are vinyl records picked up on the ground): a big vinyl record disc rolls on its edge like a unicycle wheel along a race track, the soft round pastel partner ball (with a thin ring) sits on top of it and the chibi person on the ball. The chibi person is a small cute made-up character in a red robe holding a little round fan on a stick. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte, cute and round, the same family as the reference creature (a soft round pastel slime with a calm dot-eye face). Plain soft cream background, no text, no letters, no logos, no glow, no lens flare."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c34-content-abc",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@jupiter-abc",
+    "@mercury-abc",
+    "@mars-abc",
+    "@venus-abc",
+    "@uranus-abc",
+    "@pluto-abc",
+    "@neptune-abc",
+    "@saturn-abc"
+   ],
+   "prompt": "Eight design sheets, one per planet content type in order: jupiter art, mercury song, mars video, venus radio, uranus goods, pluto story/book, neptune game, saturn voice record. Each has three panels: LEFT = strongly magical, MIDDLE = not magical tangible object, RIGHT = hybrid (object + one thin ink ribbon). For each planet and panel score: recognisable as its content 0-10, style fit (soft painted pastel) 0-10, clean at small size 0-10. Then: which pattern (A magical, B tangible, C hybrid) is best overall and why (readability, cleanliness, consistency, cost to animate); the weakest objects to redesign. Compact markdown table + short verdict."
+  },
+  {
+   "id": "c34-placement",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@jupiter-place",
+    "@mercury-place",
+    "@mars-place",
+    "@venus-place",
+    "@uranus-place",
+    "@pluto-place",
+    "@neptune-place",
+    "@saturn-place"
+   ],
+   "prompt": "Eight placement studies (same planet order: jupiter art, mercury song, mars video, venus radio, uranus goods, pluto book, neptune game, saturn record), each with three placements (left, middle, right) of the content object around a rider on a partner creature, seen from a 3/4 game camera. For each planet: score each placement for readability from the camera 0-10, not covering the face/fan 0-10, fits the content 0-10, and pick the best placement. Compact markdown."
+  },
+  {
+   "id": "c34-moments-saturn",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@jupiter-moments",
+    "@mercury-moments",
+    "@neptune-moments",
+    "@saturn-ride-board",
+    "@saturn-ride-roll",
+    "@saturn-ride-wheel"
+   ],
+   "prompt": "The first three pictures: storyboards (outside, tap preview, kept into a small round device with a brush trail) for art, song and game objects: are the three moments clear 0-10, problems. The last three: Saturn race variants where the rider and the partner ball ride on the voice records (record board, rolling ball over records, record wheel): fun 0-10, readability 0-10, feasibility in a simple 3D game 0-10; pick the best. Compact markdown."
+  }
+ ]
+}

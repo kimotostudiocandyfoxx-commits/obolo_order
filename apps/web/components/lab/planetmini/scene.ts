@@ -1074,7 +1074,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     neptune: { file: 'bati-neptune-v2.glb', width: 1.0, sink: 0.52, face: 0.72, faceW: 0.42, mode: 'seat', asIs: true },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
-    jupiter: { file: 'bati-jupiter-v2.glb', width: 0.85, sink: 0.68, face: 0.55, faceW: 0.36, mode: 'hugged', asIs: true },
+    jupiter: { file: 'bati-jupiter-v2.glb', width: 1.2, sink: 0.82, face: 0.55, faceW: 0.36, mode: 'hugged', asIs: true },
     pluto: { file: 'bati-pluto-v2.glb', width: 1.2, sink: 0.3, face: 0.55, faceW: 0.36, mode: 'seat', asIs: true },
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
@@ -1084,7 +1084,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     mars: { file: 'bati-mars-v2.glb', width: 1.1, sink: 0.34, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, dome: true, faceDecal: true },
   };
 
-  const HUG_Z = 0.36; // Jupiter: Bati's centre in front of the member's chest
+  const HUG_Z = 0.5; // Jupiter: Bati's centre in front of the member's chest
   const CARRY_Y = 0.58; // Moon: Bati held against the member's right hip (client: not a pet walking beside)
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
   let morph = { t: -1, ribbons: null as THREE.Group | null };
@@ -1221,16 +1221,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const basket = new THREE.Mesh(new THREE.LatheGeometry(prof, 28), paintMat(bt, 0xffffff, { side: THREE.DoubleSide }));
       basket.position.y = 0.12; basket.scale.set(1.45, 1.1, 1.45); v.add(basket, new THREE.Mesh(basket.geometry, inkMat(0.004)));
       const rp: number[] = [];
-      // Bati's two tiny soft arms reach down from the balloon and HOLD the ropes (client 2026-12-17: Bati carries the member)
-      const yb = f.sink + bb.min.y, handY = yb + H * 0.2, armMat = new THREE.MeshLambertMaterial({ color: 0xf6c9d8 });
-      const hands: THREE.Vector3[] = [];
-      for (const sd of [1, -1]) {
-        const root = new THREE.Vector3(sd * f.width * 0.3, yb + H * 0.42, 0.04), hand = new THREE.Vector3(sd * 0.27, handY, 0.06); hands.push(hand);
-        const arm = new THREE.Mesh(new THREE.CapsuleGeometry(0.028, root.distanceTo(hand), 4, 10), armMat); arm.position.copy(root).lerp(hand, 0.5); arm.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), root.clone().sub(hand).normalize());
-        const mitt = new THREE.Mesh(new THREE.SphereGeometry(0.042, 14, 10), armMat); mitt.position.copy(hand);
-        const ag = new THREE.Group(); ag.add(arm, mitt); v.add(bake(ag)); v.add(new THREE.Mesh(arm.geometry.clone().applyMatrix4(arm.matrix.compose(arm.position, arm.quaternion, arm.scale)), inkMat(0.004)));
+      // no new arms (client 2026-12-17): the ropes go up and are HOOKED on balloon-Bati's own short wavy tentacles at its
+      // bottom (a small loop at each tentacle tip), so Bati carries the member by its little legs
+      const yb = f.sink + bb.min.y, loopMat = new THREE.MeshLambertMaterial({ color: 0x8a6038 });
+      for (const a of [0, Math.PI, -Math.PI / 3, (-2 * Math.PI) / 3]) {
+        const tip = new THREE.Vector3(Math.cos(a) * f.width * 0.11, yb + H * 0.03, Math.sin(a) * f.width * 0.11);
+        rp.push(Math.cos(a) * 0.36, 0.33, Math.sin(a) * 0.36, tip.x, tip.y, tip.z);
+        const loop = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.009, 6, 16), loopMat); loop.position.copy(tip).add(new THREE.Vector3(0, 0.02, 0)); loop.rotation.y = -a; v.add(loop);
       }
-      for (const a of [0, Math.PI, -Math.PI / 3, (-2 * Math.PI) / 3]) { const h = hands[Math.cos(a) >= 0 ? 0 : 1]; rp.push(Math.cos(a) * 0.36, 0.33, Math.sin(a) * 0.36, h.x, h.y - 0.02, h.z); } // every rope ends in one of Bati's hands
       const ropeMat = new THREE.MeshLambertMaterial({ color: 0x8a6038 });
       for (let k = 0; k < rp.length; k += 6) { const a3 = new THREE.Vector3(rp[k], rp[k + 1], rp[k + 2]), b3 = new THREE.Vector3(rp[k + 3], rp[k + 4], rp[k + 5]); const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, a3.distanceTo(b3), 6), ropeMat); rope.position.copy(a3).lerp(b3, 0.5); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b3.clone().sub(a3).normalize()); v.add(rope); }
     }
@@ -1368,7 +1366,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         const f2 = Math.sin(t * 2.6);
         B.fig.position.set(0, 0.55 + 0.06 * f2, 0); B.fig.rotation.set(0.12 + 0.03 * f2, 0, 0.06 * Math.sin(t * 0.9));
         E(bn.thigh_L, 0.25 + 0.15 * f2, 0, 0.08); E(bn.thigh_R, 0.35 - 0.15 * f2, 0, -0.08); E(bn.foot_L, 0.5, 0, 0); E(bn.foot_R, 0.6, 0, 0); E(bn.hem, 0.25, 0, 0);
-        E(bn.uarm_L, -1.2, 0, -0.15); E(bn.farm_L, -0.5, 0, 1.15); E(bn.uarm_R, -1.2, 0, 0.15); E(bn.farm_R, -0.5, 0, -1.15);
+        E(bn.uarm_L, -1.25, 0, -0.45); E(bn.farm_L, -0.35, 0, 1.0); E(bn.uarm_R, -1.25, 0, 0.45); E(bn.farm_R, -0.35, 0, -1.0); // arms spread round the bigger Bati
         E(bn.chest, 0.15, 0, 0); E(bn.head, 0.05, 0.3, 0.2); // cheek tilted onto Bati's head, face still to the camera
         break;
       }
@@ -1443,7 +1441,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       B.root.updateMatrixWorld(true);
       const hp = B.grip.localToWorld(new THREE.Vector3(0, -0.03, 0.02)); B.fig.worldToLocal(hp);
       B.fan.position.copy(hp); // the stick runs through the fist
-      const tilt = (waving ? 0.5 + 0.4 * Math.sin(t * 6) : (c === 'hug' ? 0.8 : c === 'hugFront' ? 1.05 : 0.7) + 0.05 * Math.sin(t * 2.3)) + B.fig.rotation.z;
+      const tilt = (waving ? 0.5 + 0.4 * Math.sin(t * 6) : (c === 'hug' ? 0.8 : c === 'hugFront' ? 1.3 : 0.7) + 0.05 * Math.sin(t * 2.3)) + B.fig.rotation.z;
       B.fan.rotation.set(-B.fig.rotation.x + 0.05, 0.6, -tilt); // leaning out and turned toward the 3/4 camera: clear of the head
       for (const ch of B.fan.children) if (ch.userData.level) ch.rotation.z = tilt * 0.85; // the word stays level (readable)
     }
@@ -1473,9 +1471,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
+    const d = S.dist ?? (S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.5 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
-    const ty = S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 1.2 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
+    const ty = S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 1.05 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw0, pitch0] = deg[v];
     const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;
