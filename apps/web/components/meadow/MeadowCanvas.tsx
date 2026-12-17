@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
+import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -17,7 +17,7 @@ export type MeadowView = {
   /** screen point → friend id / tree uid / null */
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | null;
   anchor: () => { x: number; y: number };
-  stats: () => { calls: number; tris: number; fps: number };
+  stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number };
 };
 
 const QP0 = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
@@ -28,7 +28,9 @@ const HOME_YAW = Number(typeof window !== 'undefined' ? new URLSearchParams(wind
 const QS = (k: string, d: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null) ?? d;
 const QP = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
 const AHEAD = QP('ahead', 4.5);
-const DEBUG_BAKE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('bakedebug');
+/** ?q=hi|lo fixes the quality (no adaptive steps); ?nosimplify keeps the hero's full meshes */
+const FIXED_Q = typeof window !== 'undefined' && !!new URLSearchParams(window.location.search).get('q');
+const NO_SIMPLIFY = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('nosimplify');
 /** the hero's height in world units (1/6-1/8 of the screen at the default framing) */
 const HERO_H = 2.9;
 /** soft crown colours per category (pink blossom, gold, mint, lavender, peach, sky, lemon, coral, lilac, teal, rose, apple) */
@@ -72,6 +74,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const kB = QP('bend', 0.011), hC = Math.sin(PITCH) * DIST, bC = Math.cos(PITCH) * DIST;
     let elH = Math.PI / 2;
     for (let u = 0; u < 200; u += 0.5) elH = Math.min(elH, Math.atan((hC + kB * u * u) / (bC + u)));
+    const USE_GLB0 = !new URLSearchParams(window.location.search).has('prochome');
+    // the felt / nihonga trees break up when simplified to a phone budget: the category trees stay the round toon trees unless ?cattrees=glb
+    const CAT_GLB0 = new URLSearchParams(window.location.search).get('cattrees') === 'glb';
+    /** quality tier: 0 full, 1 lighter (no far crowns' detail, fewer small cards), 2 lightest (30 fps safe) — set by the frame-time watcher */
+    let tier = (() => { const q = new URLSearchParams(window.location.search); const t = Number(q.get('tier')); return q.get('q') === 'lo' ? 2 : q.get('q') === 'hi' ? 0 : t >= 0 && t <= 2 ? t : 0; })();
     const disposables: { dispose(): void }[] = [];
     let gone = false;
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
@@ -142,20 +149,24 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       puffMesh.frustumCulled = false;
     }
     scene.add(puffMesh);
+    let cloudMesh!: THREE.InstancedMesh;
+    const cloudPos: { x: number; z: number }[] = [];
+    const cloudMats: THREE.Matrix4[] = [];
     // round 3D cloud clusters hugging the cliff foot all round (the sea of clouds the meadow floats in)
     {
       const r = rng(31);
-      const n = 18;
-      const cm = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#7e7a9e'), emissiveIntensity: 0.55 }, 'cl')), n);
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+      const n = 14;
+      cloudMesh = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#7e7a9e'), emissiveIntensity: 0.55 }, 'cl')), n);
+      const q = new THREE.Quaternion();
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + r() * 0.1;
         const [x, z] = polar(a, edgeR(a) + 2.6 + r() * 2.5);
         const sc = 4.2 + r() * 2.8;
-        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -3.9 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
+        cloudPos.push({ x, z });
+        cloudMats.push(new THREE.Matrix4().compose(new THREE.Vector3(x, -3.9 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
       }
-      cm.frustumCulled = false;
-      scene.add(cm);
+      cloudMesh.frustumCulled = false;
+      scene.add(cloudMesh);
     }
 
     // the island: grass top, path, lip and layered cliff
@@ -193,39 +204,57 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       scene.add(m);
     }
 
-    // trees: instanced trunks and crowns (per-instance crown colour); My Tree bigger with a door
+    // trees: one instanced trunk draw and two crown draws (near = full lumps, far = the 5-lump LOD), per-instance crown colour and
+    // an occluder fade; instances are re-sorted into near / far a few times a second (cheap: ~20 trees)
     const trees = st.trees;
-    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 't')), trees.length);
-    const crownGeos = [keep(crownGeo(3)), keep(crownGeo(8)), keep(crownGeo(21))];
-    const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'cr'), 9, 'cr'));
-    const crownMeshes = crownGeos.map((cg) => new THREE.InstancedMesh(cg, crownMat, trees.length));
-    const crownCount = [0, 0, 0];
+    const procTrees = trees.filter((t) => (t.kind === 'home' ? !USE_GLB0 : t.kind === 'plain' || !CAT_GLB0));
+    const nT = Math.max(1, procTrees.length);
+    const fadeGeo = (g: THREE.BufferGeometry) => { g.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(nT), 1)); return g; };
+    const trunkMesh = new THREE.InstancedMesh(keep(fadeGeo(trunkGeo())), keep(fadeable(toon({ color: new THREE.Color('#d39447') }, 't'), true, 't')), nT);
+    const crownMat = keep(fadeable(leafy(toon({ color: 0xffffff, vertexColors: true }, 'cr'), 9, 'cr'), true, 'cr'));
+    const crownNear = new THREE.InstancedMesh(keep(fadeGeo(crownGeo(3))), crownMat, nT);
+    const crownFar = new THREE.InstancedMesh(keep(fadeGeo(crownGeoLo(3))), crownMat, nT);
+    const treeM = procTrees.map((t) => {
+      const H = t.h;
+      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0));
+      const c = new THREE.Color();
+      if (t.kind === 'cat') c.set(['#f79fbd', '#f6b14a', '#f8a6c2', '#79d6b4'][trees.filter((x) => x.kind === 'cat').indexOf(t) % 4]);
+      else if (t.cat >= 0) c.set(CROWNS[t.cat % CROWNS.length]);
+      else c.set(t.kind === 'home' ? '#62b85a' : t.uid % 2 ? PAL.crown : '#6dbd5c');
+      return { t, crown: new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.15, H, H * 1.15)), c, fade: 0 };
+    });
     {
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
-      trees.forEach((t, i) => {
-        if (t.kind === 'home' ? !new URLSearchParams(window.location.search).has('prochome') : t.kind !== 'plain' && new URLSearchParams(window.location.search).get('cattrees') === 'glb') return;
-        const H = t.h;
-        q.setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0));
-        trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.25, H, H * 1.25)));
-        const k = t.uid % 3;
-        const ci = crownCount[k]++;
-        crownMeshes[k].setMatrixAt(ci, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.15, H, H * 1.15)));
-        if (t.kind === 'cat') c.set(['#f79fbd', '#f6b14a', '#f8a6c2', '#79d6b4'][trees.filter((x) => x.kind === 'cat').indexOf(t) % 4]);
-        else if (t.cat >= 0) c.set(CROWNS[t.cat % CROWNS.length]);
-        else c.set(t.kind === 'home' ? '#62b85a' : t.uid % 2 ? PAL.crown : '#6dbd5c');
-        crownMeshes[k].setColorAt(ci, c);
-      });
-      crownMeshes.forEach((cm, k) => { cm.count = crownCount[k]; cm.frustumCulled = false; if (cm.instanceColor) cm.instanceColor.needsUpdate = true; scene.add(cm); });
-      trunkMesh.frustumCulled = false;
-      scene.add(trunkMesh);
+      const m = new THREE.Matrix4();
+      procTrees.forEach((t, i) => trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.25, t.h, t.h * 1.25))));
+      trunkMesh.count = procTrees.length;
+      for (const im of [trunkMesh, crownNear, crownFar]) (im.frustumCulled = false), scene.add(im);
     }
+    const NEAR_TREE = 13;
+    const sortTrees = (fx: number, fz: number) => {
+      let n = 0, f = 0;
+      const tf = trunkMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+      const nf = crownNear.geometry.attributes.aFade as THREE.InstancedBufferAttribute, ff = crownFar.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+      treeM.forEach((e, i) => {
+        tf.setX(i, e.fade);
+        if (Math.hypot(e.t.x - fx, e.t.z - fz) < NEAR_TREE && tier < 2) {
+          crownNear.setMatrixAt(n, e.crown), crownNear.setColorAt(n, e.c), nf.setX(n++, e.fade);
+        } else crownFar.setMatrixAt(f, e.crown), crownFar.setColorAt(f, e.c), ff.setX(f++, e.fade);
+      });
+      crownNear.count = n;
+      crownFar.count = f;
+      for (const im of [crownNear, crownFar]) {
+        im.instanceMatrix.needsUpdate = true;
+        if (im.instanceColor) im.instanceColor.needsUpdate = true;
+        (im.geometry.attributes.aFade as THREE.InstancedBufferAttribute).needsUpdate = true;
+      }
+      tf.needsUpdate = true;
+    };
     // our 3D gouache trees (GLB): My Tree (tree-mytree-g3d: door, steps) and the felt / nihonga trees for the pushed ring and the
     // category trees (simplified at load), toon-lit with their painted texture; the leaf colour is re-tinted per tree (bark kept)
     const gl = new GLTFLoader();
     gl.setMeshoptDecoder(MeshoptDecoder);
-    const USE_GLB = !new URLSearchParams(window.location.search).has('prochome');
-    // the felt / nihonga trees break up when simplified to a phone budget: the category trees stay the round toon trees unless ?cattrees=glb
-    const CAT_GLB = new URLSearchParams(window.location.search).get('cattrees') === 'glb';
+    const USE_GLB = USE_GLB0;
+    const CAT_GLB = CAT_GLB0;
     const loadGlb = (url: string) =>
       new Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>((ok) =>
         gl.load(url, (gq) => {
@@ -265,10 +294,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return m;
     };
     const glbTrees: { kind: 'home' | 'a' | 'b'; url: string; list: typeof trees; tris: number }[] = [
-      { kind: 'home', url: '/lab/planet-mini/tree-mytree-g3d.glb', list: trees.filter((t) => t.kind === 'home'), tris: 0 },
+      { kind: 'home', url: '/lab/planet-mini/tree-mytree-g3d.glb', list: trees.filter((t) => t.kind === 'home'), tris: QP('hometris', 0) },
       { kind: 'a', url: '/lab/planet-mini/tree-felt-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 0) : [], tris: QP('cattris', 1400) },
       { kind: 'b', url: '/lab/planet-mini/tree-nihonga-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 1) : [], tris: QP('cattris', 1400) },
     ];
+    let homeFade: { value: number } | null = null;
     if (USE_GLB)
       void (async () => {
         const { SimplifyModifier } = await import('three/examples/jsm/modifiers/SimplifyModifier.js');
@@ -284,7 +314,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
             geo = new SimplifyModifier().modify(merged, remove);
           }
           keep(geo);
-          const im = new THREE.InstancedMesh(geo, keep(leafMat(got.map, 'leaf' + T.kind)), T.list.length);
+          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
+          if (T.kind === 'home') homeFade = lm.userData.fade!;
+          const im = new THREE.InstancedMesh(geo, lm, T.list.length);
           const crown = new Float32Array(T.list.length * 3);
           const m = new THREE.Matrix4(), q = new THREE.Quaternion(), c = new THREE.Color();
           T.list.forEach((t, i) => {
@@ -316,10 +348,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
-    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu')), bushes.length);
+    const bushGeo0 = keep(bushGeo());
+    bushGeo0.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(bushes.length), 1));
+    const bushMesh = new THREE.InstancedMesh(bushGeo0, keep(fadeable(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu'), true, 'bu')), bushes.length);
+    const bushMats = bushes.map((b, i) => new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0, b.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s)));
+    const bushFade = bushes.map(() => 0);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-      bushes.forEach((b, i) => bushMesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0, b.z), q.setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s))));
+      void m;
+      void q;
       bushMesh.frustumCulled = false;
       scene.add(bushMesh);
     }
@@ -373,18 +410,31 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     bushes.forEach((b, i) => setBlob(trees.length + i, b.x, b.z, 1.4 * b.s));
     scene.add(blobMesh);
 
-    // friends: other members on their winged Bati, baked ONCE from the same 3D rig into small textures (front 3/4 view, the scene's light);
-    // the painted card stands in until its bake is done. No per-frame upload: the bake is a render-to-texture at load.
-    const loader = new THREE.TextureLoader();
+    // friends: other members on their winged Bati, baked ONCE from the same 3D rig into one 4x2 atlas (front 3/4 view, the scene's
+    // light) and drawn as ONE instanced draw of camera-facing cards (per-instance atlas cell). No per-frame texture upload.
+    const FRIEND_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
+    const CELL = 256;
+    const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * 2, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
+    const MAXF = 24;
     const fGeo = keep(new THREE.PlaneGeometry(1, 1));
-    const fMats: THREE.MeshBasicMaterial[] = [];
-    for (let w = 1; w <= 8; w++) {
-      const t = keep(loader.load(`/ac/sample/jupiter/p${w}.webp`));
-      t.colorSpace = THREE.SRGBColorSpace;
-      fMats[w] = keep(bend(new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.35, side: THREE.DoubleSide, visible: false }), 'f'));
+    const fCell = new THREE.InstancedBufferAttribute(new Float32Array(MAXF), 1);
+    fGeo.setAttribute('aCell', fCell);
+    const fMat = keep(bend(new THREE.MeshBasicMaterial({ map: atlas.texture, alphaTest: 0.5, side: THREE.DoubleSide }), 'fa'));
+    {
+      const prev = fMat.onBeforeCompile;
+      fMat.onBeforeCompile = (sh, r) => {
+        prev?.call(fMat, sh, r);
+        sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), floor(aCell / 4.0))) * vec2(0.25, 0.5);\n#endif');
+      };
+      const k0 = fMat.customProgramCacheKey.bind(fMat);
+      fMat.customProgramCacheKey = () => k0() + 'atlas';
     }
-    const friendObjs = new Map<number, THREE.Mesh>();
-    const FRIEND_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab', 'p1', 'p7', 's06'];
+    const friendMesh = new THREE.InstancedMesh(fGeo, fMat, MAXF);
+    friendMesh.count = 0;
+    friendMesh.frustumCulled = false;
+    friendMesh.visible = false;
+    scene.add(friendMesh);
+    const cellOf = (who: number) => who % FRIEND_MEMBERS.length;
     const bakeScene = new THREE.Scene();
     bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.55));
     const bakeSun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.65);
@@ -392,51 +442,40 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     bakeScene.add(bakeSun);
     const bakeCam = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
     async function bakeFriends(createPlanetMini: typeof import('@/components/lab/planetmini/scene').createPlanetMini) {
-      const done = new Map<string, THREE.Texture>();
-      for (let w = 1; w <= 8 && !gone; w++) {
-        const id = FRIEND_MEMBERS[w];
-        let tex = done.get(id);
-        if (!tex) {
-          const a = createPlanetMini(document.createElement('canvas'), { member: id, planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
-          await a.ready;
-          if (gone) return a.dispose();
-          a.tick?.(0);
-          const root = a.root?.();
-          if (!root) continue;
-          bakeScene.add(root);
-          root.updateMatrixWorld(true);
-          const bb = new THREE.Box3().setFromObject(root);
-          const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
-          const r = Math.max(sz.x, sz.y) * 0.52;
-          const d = r / Math.tan(THREE.MathUtils.degToRad(11));
-          // seen from in front, a little above (as the trip camera sees a friend facing it)
-          bakeCam.position.set(c.x + d * 0.55, c.y + d * 0.3, c.z + d * 0.78);
-          bakeCam.lookAt(c);
-          const rt = keep(new THREE.WebGLRenderTarget(256, 256, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
-          renderer.setRenderTarget(rt);
-          renderer.setClearColor(0x000000, 0);
-          renderer.clear();
-          renderer.render(bakeScene, bakeCam);
-          renderer.setRenderTarget(null);
-          bakeScene.remove(root);
-          a.dispose();
-          if (DEBUG_BAKE) {
-            const px = new Uint8Array(256 * 256 * 4);
-            renderer.readRenderTargetPixels(rt, 0, 0, 256, 256, px);
-            ((window as unknown as { __bakes?: Uint8Array[] }).__bakes ??= []).push(px);
-          }
-          tex = rt.texture;
-          done.set(id, tex);
-        }
-        const m = fMats[w];
-        m.map = tex;
-        m.alphaTest = 0.5;
-        m.needsUpdate = true;
-        m.visible = true;
+      for (let i = 0; i < FRIEND_MEMBERS.length && !gone; i++) {
+        const a = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i], planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
+        await a.ready;
+        if (gone) return a.dispose();
+        a.tick?.(0);
+        const root = a.root?.();
+        if (!root) continue;
+        bakeScene.add(root);
+        root.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(root);
+        const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+        const r = Math.max(sz.x, sz.y) * 0.52;
+        const d = r / Math.tan(THREE.MathUtils.degToRad(11));
+        bakeCam.position.set(c.x + d * 0.55, c.y + d * 0.3, c.z + d * 0.78);
+        bakeCam.lookAt(c);
+        const x0 = (i % 4) * CELL, y0 = Math.floor(i / 4) * CELL;
+        atlas.viewport.set(x0, y0, CELL, CELL);
+        atlas.scissor.set(x0, y0, CELL, CELL);
+        atlas.scissorTest = true;
+        renderer.setRenderTarget(atlas);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(bakeScene, bakeCam);
+        atlas.scissorTest = false;
+        atlas.viewport.set(0, 0, CELL * 4, CELL * 2);
+        renderer.setRenderTarget(null);
+        bakeScene.remove(root);
+        a.dispose();
+        if (i === 0) friendMesh.visible = true;
       }
     }
 
-    // the player: the member lying on the winged Jupiter Bati (the planet-mini rig built into this scene, no second context)
+    // the player: the member lying on the winged Jupiter Bati (the planet-mini rig built into this scene, no second context);
+    // its heavy plain meshes (Bati, wings) are simplified once after load (the skinned body and the face are kept as they are)
     const player = new THREE.Group();
     scene.add(player);
     let mini: { tick?: (dt: number) => void; dispose: () => void } | null = null;
@@ -447,7 +486,6 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (gone) return a.dispose();
       const root = a.root?.();
       if (root) {
-        // fit the figure (member + Bati + wings) to a readable height, feet of the Bati at the hover point
         root.updateMatrixWorld(true);
         const bb = new THREE.Box3().setFromObject(root);
         const h = Math.max(0.01, bb.max.y - bb.min.y);
@@ -459,23 +497,88 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       mini = a;
       await bakeFriends(createPlanetMini);
+      if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
     });
+    async function simplifyHero(root: THREE.Object3D) {
+      const { SimplifyModifier } = await import('three/examples/jsm/modifiers/SimplifyModifier.js');
+      const under = (o: THREE.Object3D) => { for (let p = o.parent; p; p = p.parent) if ((p as THREE.Bone).isBone) return true; return false; };
+      const list: THREE.Mesh[] = [];
+      root.traverse((o) => {
+        const m = o as THREE.Mesh;
+        // never the face (a textured mesh hanging under the head bone)
+        if (!m.isMesh || !m.visible || (under(m) && !!m.geometry.attributes.uv)) return;
+        const n = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
+        if (n > 3000) list.push(m);
+      });
+      for (const m of list) {
+        if (gone) return;
+        await new Promise((r) => setTimeout(r, 30));
+        const g0 = m.geometry;
+        const n = (g0.index ? g0.index.count : g0.attributes.position.count) / 3;
+        const skinned = !!(m as THREE.SkinnedMesh).isSkinnedMesh;
+        const src = g0.clone().deleteAttribute('color') as THREE.BufferGeometry;
+        const skinI = src.attributes.skinIndex as THREE.BufferAttribute | undefined, skinW = src.attributes.skinWeight as THREE.BufferAttribute | undefined;
+        if (skinned) src.deleteAttribute('skinIndex').deleteAttribute('skinWeight');
+        const merged = mergeVertices(src, 1e-4);
+        const keepTris = skinned ? 3800 : 4600;
+        const g = new SimplifyModifier().modify(merged, Math.round(merged.attributes.position.count * (1 - keepTris / n)));
+        if (g.attributes.position.count <= 3) continue;
+        if (skinned && skinI && skinW) {
+          // the simplified vertices are a subset of the original positions: copy each one's bone indices / weights from its twin
+          const key = (x: number, y: number, z: number) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+          const P0 = g0.attributes.position as THREE.BufferAttribute, map = new Map<string, number>();
+          for (let i = 0; i < P0.count; i++) map.set(key(P0.getX(i), P0.getY(i), P0.getZ(i)), i);
+          const P = g.attributes.position as THREE.BufferAttribute;
+          const si = new Float32Array(P.count * 4), sw = new Float32Array(P.count * 4);
+          let miss = 0;
+          for (let i = 0; i < P.count; i++) {
+            const j = map.get(key(P.getX(i), P.getY(i), P.getZ(i)));
+            if (j == null) { miss++; sw[i * 4] = 1; continue; }
+            for (let c = 0; c < 4; c++) (si[i * 4 + c] = skinI.getComponent(j, c)), (sw[i * 4 + c] = skinW.getComponent(j, c));
+          }
+          if (miss > P.count * 0.02) continue;
+          g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint16Array(si), 4));
+          g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4));
+        }
+        m.geometry = g;
+        keep(g);
+      }
+    }
 
     // ---- frame loop ----
     const focus = new THREE.Vector3();
         const JUP_DIR = dirAt(-QP('jupaz', 0.085), topEl + THREE.MathUtils.degToRad(QP('jupel', 3.6)), 420);
     BEND.uBend.value = QP('bend', 0.011);
-    let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0;
+    let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, fpsMin = 99, slow = 0, fast = 0, sortT = 0;
+    // adaptive resolution: the pixel ratio steps down while the frame rate is low and back up when there is room
+    const DPRS = [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
+    let dprI = tier >= 2 ? DPRS.length - 2 : tier === 1 ? Math.min(1, DPRS.length - 1) : 0;
     const v3 = new THREE.Vector3();
     const camLook = new THREE.Vector3();
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
+      renderer.setPixelRatio(DPRS[dprI]);
       renderer.setSize(w, h, false);
       cam.aspect = w / h;
       cam.updateProjectionMatrix();
     };
     resize();
     window.addEventListener('resize', resize);
+    const applyTier = () => {
+      tuftMesh.visible = tier < 2;
+      flowerMesh.count = tier < 2 ? flowers.length : Math.floor(flowers.length / 2);
+      band.visible = tier < 2;
+    };
+    applyTier();
+    // the occluder test: things standing between the camera (south, above) and the player fade out
+    const blocks = (x: number, z: number, r: number) => {
+      const dz = z - st.z;
+      if (dz < -0.5 || dz > 13) return 0;
+      const dx = Math.abs(x - st.x) - r;
+      return dx > 1.6 ? 0 : Math.min(1, (1.6 - Math.max(0, dx)) / 1.2) * Math.min(1, (dz + 0.5) / 1.5);
+    };
+    const fadeTo = (cur: number, want: number, dt: number) => cur + (want - cur) * Math.min(1, dt * 8);
+    const cloudN = cloudMats.length;
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
@@ -484,9 +587,27 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       last = now;
       frames++;
       fpsT += dt;
-      if (fpsT > 0.5) (fps = frames / fpsT), (frames = 0), (fpsT = 0);
+      if (fpsT > 0.5) {
+        fps = frames / fpsT;
+        if (st.t > 3) fpsMin = Math.min(fpsMin, fps);
+        frames = 0;
+        fpsT = 0;
+        // step the pixel ratio (and then the tier) down after ~2 s under 45 fps, up after ~6 s over 57 fps
+        if (st.t > 2 && !FIXED_Q) {
+          slow = fps < 45 ? slow + 1 : 0;
+          fast = fps > 57 ? fast + 1 : 0;
+          if (slow >= 4) {
+            slow = 0;
+            if (dprI < DPRS.length - 1) (dprI++, resize());
+            else if (tier < 2) (tier++, applyTier());
+          } else if (fast >= 12) {
+            fast = 0;
+            if (tier > 0 && dprI === DPRS.length - 1) (tier--, applyTier());
+            else if (dprI > 0) (dprI--, resize());
+          }
+        }
+      }
       stepMeadow(st, inp.current, dt);
-      // camera: behind (south of) the player, eased; the figure sits a little below the middle
       focus.lerp(v3.set(st.x, 0, st.z - AHEAD), 1 - Math.exp(-6 * dt));
       if (focus.lengthSq() === 0 && st.t < 0.1) focus.set(st.x, 0, st.z - AHEAD);
       BEND.uFocus.value.set(focus.x, focus.z);
@@ -497,36 +618,71 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       jup.position.copy(cam.position).add(JUP_DIR);
       jup.lookAt(cam.position);
       band.position.copy(cam.position);
-      // player
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
       player.rotation.y = Math.PI - st.face;
-      mini?.tick?.(dt);
+      mini?.tick?.(tier >= 2 && frames % 2 ? 0 : dt * (tier >= 2 ? 2 : 1));
       setBlob(nStatic, st.x, st.z, 1.2);
-      // friends
-      let bi = nStatic + 1;
-      const seen = new Set<number>();
-      for (const f of st.friends) {
-        seen.add(f.id);
-        let o = friendObjs.get(f.id);
-        if (!o) {
-          o = new THREE.Mesh(fGeo, fMats[f.who] ?? fMats[1]);
-          friendObjs.set(f.id, o);
-          scene.add(o);
-        }
-        const s = 3.6 * (f.taken ? 1 - f.pop : 1);
-        o.visible = s > 0.02;
-        const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15;
-        o.position.set(f.x, y + s * 0.32, f.z);
-        o.quaternion.copy(cam.quaternion);
-        o.scale.set(s * (1 + Math.sin(st.t * 9 + f.ph) * 0.04), s, 1);
-        if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.55 * (s / 3) * (fMats[f.who]?.visible ? 1 : 0));
+      // occluder fades (trees, bushes, My Tree) every frame (smooth), LOD / culling a few times a second
+      for (const e of treeM) e.fade = fadeTo(e.fade, blocks(e.t.x, e.t.z, e.t.h * 0.35), dt);
+      for (let i = 0; i < bushes.length; i++) bushFade[i] = fadeTo(bushFade[i], blocks(bushes[i].x, bushes[i].z, 1.4 * bushes[i].s), dt);
+      if (homeFade) { const h = trees.find((t) => t.kind === 'home')!; homeFade.value = fadeTo(homeFade.value, blocks(h.x, h.z, 3.5) * 0.9, dt); }
+      sortT -= dt;
+      {
+        // fades change every frame: write them straight into the instance attributes
+        const tf = trunkMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+        treeM.forEach((e, i) => tf.setX(i, e.fade));
+        tf.needsUpdate = true;
       }
+      if (sortT <= 0) {
+        sortT = 0.25;
+        sortTrees(focus.x, focus.z);
+        // bushes and cloud clusters: only those near the view are drawn
+        let nb = 0;
+        const bf = bushMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+        for (let i = 0; i < bushes.length; i++) if (Math.hypot(bushes[i].x - focus.x, bushes[i].z - focus.z) < 22) (bushMesh.setMatrixAt(nb, bushMats[i]), bf.setX(nb++, bushFade[i]));
+        bushMesh.count = nb;
+        bushMesh.instanceMatrix.needsUpdate = true;
+        bf.needsUpdate = true;
+        let nc = 0;
+        for (let i = 0; i < cloudN; i++) if (Math.hypot(cloudPos[i].x - focus.x, cloudPos[i].z - focus.z) < 28) cloudMesh.setMatrixAt(nc++, cloudMats[i]);
+        cloudMesh.count = nc;
+        cloudMesh.instanceMatrix.needsUpdate = true;
+      } else {
+        // between the re-sorts the crown fades still follow (same order as the last sort)
+        const nf = crownNear.geometry.attributes.aFade as THREE.InstancedBufferAttribute, ff = crownFar.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+        let n = 0, f = 0;
+        for (const e of treeM) if (Math.hypot(e.t.x - focus.x, e.t.z - focus.z) < NEAR_TREE && tier < 2) nf.setX(n++, e.fade); else ff.setX(f++, e.fade);
+        if (n === crownNear.count && f === crownFar.count) (nf.needsUpdate = true), (ff.needsUpdate = true);
+        const bf = bushMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+        let nb = 0;
+        for (let i = 0; i < bushes.length; i++) if (Math.hypot(bushes[i].x - focus.x, bushes[i].z - focus.z) < 22) bf.setX(nb++, bushFade[i]);
+        bf.needsUpdate = true;
+      }
+      // friends: one instanced draw (max MAXF, nearest first when there are more)
+      let bi = nStatic + 1, fi = 0;
+      const mm = new THREE.Matrix4(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+      for (const f of st.friends) {
+        if (fi >= MAXF) break;
+        const s = 3.6 * (f.taken ? 1 - f.pop : 1);
+        if (s < 0.02) continue;
+        const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15;
+        pos.set(f.x, y + s * 0.32, f.z);
+        sc.set(s * (1 + Math.sin(st.t * 9 + f.ph) * 0.04), s, 1);
+        friendMesh.setMatrixAt(fi, mm.compose(pos, cam.quaternion, sc));
+        fCell.setX(fi++, cellOf(f.who));
+        if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, friendMesh.visible ? 0.55 * (s / 3) : 0);
+      }
+      friendMesh.count = fi;
+      friendMesh.instanceMatrix.needsUpdate = true;
+      fCell.needsUpdate = true;
       for (; bi < blobMesh.count; bi++) setBlob(bi, 0, -999, 0);
-      for (const [id, o] of friendObjs) if (!seen.has(id)) (scene.remove(o), friendObjs.delete(id));
       blobMesh.instanceMatrix.needsUpdate = true;
       renderer.render(scene, cam);
+      lastCalls = renderer.info.render.calls;
+      lastTris = renderer.info.render.triangles;
     };
+    let lastCalls = 0, lastTris = 0;
     loop();
 
     const proj = (x: number, y: number, z: number) => {
@@ -556,7 +712,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
         return { x: p.x, y: p.y };
       },
-      stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles, fps }),
+      stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier }),
     });
     (window as unknown as { __meadow?: unknown }).__meadow = { st, renderer, scene, cam };
 
@@ -567,6 +723,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       mini?.dispose();
       for (const d of disposables) d.dispose();
       renderer.dispose();
+      // give the WebGL context back now (the gallery opens its own while the meadow is closed: one context at a time)
+      renderer.forceContextLoss();
       renderer.domElement.remove();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps

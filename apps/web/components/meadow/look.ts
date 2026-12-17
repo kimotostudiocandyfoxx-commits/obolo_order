@@ -233,7 +233,7 @@ export function pathTex() {
 // geometry
 // ------------------------------------------------------------------------------------------------------------------------------
 
-const SEG = 84;
+const SEG = 64;
 /** the meadow top: a polar grid out to the lobed edge, patch colours in vertex colours, world-space uv for the pattern */
 export function groundGeo() {
   const RINGS = 16;
@@ -333,18 +333,58 @@ export function lump(r: number, x: number, y: number, z: number, seed: number, d
 export function crownGeo(seed: number) {
   const r = rng(seed);
   const parts = [lump(0.26, 0, 0.7, 0, seed, 1)];
-  const n = 7;
+  const n = 5;
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2 + r() * 0.4;
-    parts.push(lump(0.15 + r() * 0.04, Math.cos(a) * 0.25, 0.57 + r() * 0.12, Math.sin(a) * 0.25, seed + k + 1));
+    parts.push(lump(0.17 + r() * 0.04, Math.cos(a) * 0.25, 0.57 + r() * 0.12, Math.sin(a) * 0.25, seed + k + 1));
   }
-  for (let k = 0; k < 4; k++) {
-    const a = (k / 4) * Math.PI * 2 + 0.7 + r() * 0.4;
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2 + 0.7 + r() * 0.4;
     parts.push(lump(0.13 + r() * 0.03, Math.cos(a) * 0.13, 0.82 + r() * 0.06, Math.sin(a) * 0.13, seed + k + 20));
   }
   parts.push(lump(0.13, 0, 0.95, 0, seed + 9));
   return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.72, 0, 0.65));
 }
+
+/** the far LOD of a crown: the same silhouette from 5 bigger lumps (~40 % of the triangles) */
+export function crownGeoLo(seed: number) {
+  const r = rng(seed);
+  const parts = [lump(0.3, 0, 0.72, 0, seed, 1)];
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + r() * 0.4;
+    parts.push(lump(0.2, Math.cos(a) * 0.22, 0.6 + r() * 0.08, Math.sin(a) * 0.22, seed + k + 1));
+  }
+  return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.72, 0, 0.65));
+}
+
+/**
+ * see-through for things between the camera and the player: an instanced float `aFade` (0 = solid .. 1 = gone) or, for a single mesh,
+ * the uniform `uFade`, dissolves the surface with a 4x4 ordered dither (no transparency sorting, no extra draw)
+ */
+export function fadeable<M extends THREE.Material>(m: M, instanced: boolean, key = ''): M & { userData: { fade?: { value: number } } } {
+  const prev = m.onBeforeCompile;
+  const u = { value: 0 };
+  (m.userData as { fade?: { value: number } }).fade = u;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uFade = u;
+    sh.vertexShader = (instanced ? 'attribute float aFade;\n' : 'uniform float uFade;\n') + 'varying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = ' + (instanced ? 'aFade' : 'uFade') + ';');
+    sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace(
+      'void main() {',
+      `void main() {
+  if (vFade > 0.01) {
+    ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0));
+    int i = q.x + q.y * 4;
+    float b = float(i == 0 ? 0 : i == 1 ? 8 : i == 2 ? 2 : i == 3 ? 10 : i == 4 ? 12 : i == 5 ? 4 : i == 6 ? 14 : i == 7 ? 6 : i == 8 ? 3 : i == 9 ? 11 : i == 10 ? 1 : i == 11 ? 9 : i == 12 ? 15 : i == 13 ? 7 : i == 14 ? 13 : 5) / 16.0;
+    if (b < vFade * 0.85) discard;
+  }`,
+    );
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'fade' + (instanced ? 'i' : 'u') + key;
+  return m as M & { userData: { fade?: { value: number } } };
+}
+
 
 /** vertex colours that darken the undersides of round lumps a little (a cheap baked occlusion: lumps read as lumps) */
 export function shadeUnder(g: THREE.BufferGeometry, lo = 0.72) {
@@ -365,12 +405,12 @@ export function trunkGeo() {
   const prof: THREE.Vector2[] = [];
   const pts: [number, number][] = [[0.13, 0], [0.105, 0.025], [0.082, 0.08], [0.068, 0.2], [0.062, 0.4], [0.058, 0.55], [0, 0.56]];
   for (const [x, y] of pts) prof.push(new THREE.Vector2(x, y));
-  const lathe = new THREE.LatheGeometry(prof, 12);
+  const lathe = new THREE.LatheGeometry(prof, 9);
   lathe.deleteAttribute('uv');
   const roots: THREE.BufferGeometry[] = [lathe];
   for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + 0.4;
-    const s = new THREE.SphereGeometry(0.045, 7, 5);
+    const s = new THREE.SphereGeometry(0.045, 6, 3);
     s.deleteAttribute('uv');
     s.scale(2.9, 0.9, 1.25);
     s.rotateY(-a);
@@ -437,9 +477,9 @@ export function pathGeo(points: [number, number][], width = 3) {
 export function cloudGeo(seed: number) {
   const r = rng(seed);
   const parts = [lump(0.62, 0, 0.1, 0, seed, 1)];
-  for (let k = 0; k < 3; k++) {
-    const a = (k / 3) * Math.PI * 2 + r();
-    parts.push(lump(0.46 + r() * 0.15, Math.cos(a) * 0.6, r() * 0.15 - 0.05, Math.sin(a) * 0.45, seed + k + 1));
+  for (let k = 0; k < 2; k++) {
+    const a = (k / 2) * Math.PI * 2 + r();
+    parts.push(lump(0.5 + r() * 0.15, Math.cos(a) * 0.6, r() * 0.15 - 0.05, Math.sin(a) * 0.45, seed + k + 1));
   }
   const g = plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, -0.1, 0, 0.6);
   const n = g.attributes.normal as THREE.BufferAttribute;

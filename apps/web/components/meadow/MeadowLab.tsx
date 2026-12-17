@@ -69,7 +69,7 @@ export function MeadowLab() {
     const id = window.setInterval(() => {
       const s = view.current?.stats();
       const pv = st.preview != null ? st.friends.find((f) => f.id === st.preview) : null;
-      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `${Math.round(s.fps)}fps ${s.calls}calls ${(s.tris / 1000).toFixed(1)}k` : '' });
+      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier}` : '' });
       // the little round map
       const c = map.current;
       if (!c) return;
@@ -188,15 +188,17 @@ export function MeadowLab() {
 
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-      <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} paused={inside} onView={(v) => (view.current = v)} />
+      {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
+      {!inside && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />}
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n}</span>
         </div>
-        {debug && <div style={{ ...token, fontSize: 10, fontWeight: 500 }}>{hud.stats}</div>}
+        
       </div>
+      {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 92, top: 'calc(max(12px, env(safe-area-inset-top)) + 52px)', fontSize: 11, fontWeight: 600, borderRadius: 10, pointerEvents: 'none', lineHeight: 1.3 }}>{hud.stats}</div>}
       {/* top-right: the round map in a parchment rim */}
       <div style={{ position: 'absolute', top: 'max(10px, env(safe-area-inset-top))', right: 10, width: 70, height: 70, borderRadius: 99, background: PAPER, boxShadow: '0 2px 0 #d9c49a', border: `2px solid ${INK}22`, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
         <canvas ref={map} width={124} height={124} style={{ width: 62, height: 62 }} />
