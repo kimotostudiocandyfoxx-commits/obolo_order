@@ -1,0 +1,83 @@
+{
+ "capYen": 48,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "g1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Camera: third-person, close behind and slightly above the player, looking across the garden toward the home tree. Vertical phone game screen, storybook opaque gouache look (matte gouache on warm cream paper, visible soft brush texture, soft warm umber outlines, calm warm tones, soft 3-tone shading, NO white blowout, no overexposed highlights, no glow, no bloom, no light rays). The world is a SMALL ROUND GARDEN PLATE floating in Jupiter's painted sky: a round grassy plate with a soft, thick, rounded raised rim like a plump ceramic bowl or tray edge (cream-painted, gently glazed matte), the whole garden visible as a cosy bounded space. In the centre stands the big home tree from the second reference (plump flared trunk, round wooden door with stone steps, puffy scalloped gouache canopy). Around it a ring of up to 8 smaller plump puffy trees in the same style (different soft colours: green, pink blossom, sage), and 2-3 slightly different trees inside the ring. The player from the first reference (a chibi girl lying on a big round soft pastel creature with butterfly wings) flies low inside the garden. Beyond the rim: the soft painted Jupiter sky with a small banded Jupiter and clouds. Small tidy HUD: round wooden tokens in the corners, a paper avatar badge top-left, no readable text, no emoji. Synthetic generic person, not a real one."
+  },
+  {
+   "id": "g2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Camera: higher view from above at about 45 degrees, the whole round garden plate visible with its rounded rim, the player small but readable. Vertical phone game screen, storybook opaque gouache look (matte gouache on warm cream paper, visible soft brush texture, soft warm umber outlines, calm warm tones, soft 3-tone shading, NO white blowout, no overexposed highlights, no glow, no bloom, no light rays). The world is a SMALL ROUND GARDEN PLATE floating in Jupiter's painted sky: a round grassy plate with a soft, thick, rounded raised rim like a plump ceramic bowl or tray edge (cream-painted, gently glazed matte), the whole garden visible as a cosy bounded space. In the centre stands the big home tree from the second reference (plump flared trunk, round wooden door with stone steps, puffy scalloped gouache canopy). Around it a ring of up to 8 smaller plump puffy trees in the same style (different soft colours: green, pink blossom, sage), and 2-3 slightly different trees inside the ring. The player from the first reference (a chibi girl lying on a big round soft pastel creature with butterfly wings) flies low inside the garden. Beyond the rim: the soft painted Jupiter sky with a small banded Jupiter and clouds. Small tidy HUD: round wooden tokens in the corners, a paper avatar badge top-left, no readable text, no emoji. Synthetic generic person, not a real one."
+  },
+  {
+   "id": "g3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Camera: third-person behind the player, who flies toward one of the 2 GATES in the rim: a soft rounded arch in the rim with a short stone path and little lanterns (painted, unlit) leading OUT over the rim to a floating path of stepping stones into the sky toward 'outside'. Vertical phone game screen, storybook opaque gouache look (matte gouache on warm cream paper, visible soft brush texture, soft warm umber outlines, calm warm tones, soft 3-tone shading, NO white blowout, no overexposed highlights, no glow, no bloom, no light rays). The world is a SMALL ROUND GARDEN PLATE floating in Jupiter's painted sky: a round grassy plate with a soft, thick, rounded raised rim like a plump ceramic bowl or tray edge (cream-painted, gently glazed matte), the whole garden visible as a cosy bounded space. In the centre stands the big home tree from the second reference (plump flared trunk, round wooden door with stone steps, puffy scalloped gouache canopy). Around it a ring of up to 8 smaller plump puffy trees in the same style (different soft colours: green, pink blossom, sage), and 2-3 slightly different trees inside the ring. The player from the first reference (a chibi girl lying on a big round soft pastel creature with butterfly wings) flies low inside the garden. Beyond the rim: the soft painted Jupiter sky with a small banded Jupiter and clouds. Small tidy HUD: round wooden tokens in the corners, a paper avatar badge top-left, no readable text, no emoji. Synthetic generic person, not a real one."
+  },
+  {
+   "id": "g4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Camera: higher three-quarter view at dusk-gold hour (warm, calm, not bright), showing the rim with both gates on opposite sides, the ring of trees and the home tree, cosy and simple. Vertical phone game screen, storybook opaque gouache look (matte gouache on warm cream paper, visible soft brush texture, soft warm umber outlines, calm warm tones, soft 3-tone shading, NO white blowout, no overexposed highlights, no glow, no bloom, no light rays). The world is a SMALL ROUND GARDEN PLATE floating in Jupiter's painted sky: a round grassy plate with a soft, thick, rounded raised rim like a plump ceramic bowl or tray edge (cream-painted, gently glazed matte), the whole garden visible as a cosy bounded space. In the centre stands the big home tree from the second reference (plump flared trunk, round wooden door with stone steps, puffy scalloped gouache canopy). Around it a ring of up to 8 smaller plump puffy trees in the same style (different soft colours: green, pink blossom, sage), and 2-3 slightly different trees inside the ring. The player from the first reference (a chibi girl lying on a big round soft pastel creature with butterfly wings) flies low inside the garden. Beyond the rim: the soft painted Jupiter sky with a small banded Jupiter and clouds. Small tidy HUD: round wooden tokens in the corners, a paper avatar badge top-left, no readable text, no emoji. Synthetic generic person, not a real one."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c60-garden",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@g1",
+    "@g2",
+    "@g3",
+    "@g4"
+   ],
+   "prompt": "Four concept screens (g1-g4) for a mobile 3D 'garden' world: a small round bounded garden plate with a raised rounded rim, a home tree in the centre, a ring of trees, gates at the rim, a winged chibi rider. Audience 15-20. Score each 0-10: cute, premium/storybook gouache look, clarity of where to go (bounded and readable), calm warm tones without white blowout, buildability in a light real-time 3D engine. Pick the best 2 and give 3 concrete critiques each (layout, rim shape, gate readability, camera height). Ignore glow suggestions (house rule: no glow). Compact markdown."
+  }
+ ]
+}
