@@ -682,7 +682,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     if (me.current) {
       const bob = Math.sin(t * 2.1) * bobAmp + Math.sin(t * 5.3) * 0.02;
       me.current.position.set(px, st.y + bob, pz);
-      tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, -st.yawRate * 0.42 - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
+      tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, Math.max(-0.5, Math.min(0.5, -st.yawRate * 0.42)) - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
       me.current.setRotationFromEuler(tmp.e);
     }
     player.update({ t, dt, speed: st.speed, speedMax: skin.motion.speed, yawRate: st.yawRate, vy: st.vy });
@@ -691,6 +691,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
     follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0) - (terrainCfg ? 6.5 * smooth(12, 75, st.y) * (1 - smooth(135, 185, st.y)) : 0));
     follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
+    // scheme c: the camera swings round faster while you pivot (so the world you turn toward arrives under your finger)
+    follow.setYawRate((calm ? 2.2 : 3.2) + (skin.motion.ctl === 'c' ? Math.min(4.5, Math.abs(st.yawRate) * 1.6) : 0));
     follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
     const cx = camera.position.x;
     const cy = camera.position.y;
