@@ -1,0 +1,16 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c50-audit",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b50/src/all.jpg",
+    "design/style-ac/planetmini/b50/src/neck.jpg"
+   ],
+   "prompt": "QA audit of a small chibi rider on 9 different creature vehicles (picture 1: each at front and 45 degrees; picture 2: neck/collar close-ups). List every remaining defect per vehicle: crushed or missing neck, messy collar, rider parts clipping through the creature (hands, arms, legs), floating parts, rider not properly inside/on the vehicle. Score each vehicle 0-10. Compact markdown table plus fixes."
+  }
+ ]
+}

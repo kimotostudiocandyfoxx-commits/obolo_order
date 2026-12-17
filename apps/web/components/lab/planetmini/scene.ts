@@ -68,6 +68,7 @@ const segDist = (p: THREE.Vector3, a: number[], b: number[]) => {
   return p.distanceTo(A.add(ab.multiplyScalar(t)));
 };
 
+const NECK_KEEP = 0.02; // head units below the neck's narrowest slice kept
 /** per-vertex weights (capsule distance + regional gates), 4 influences */
 function skinWeights(geo: THREE.BufferGeometry) {
   const pos = geo.attributes.position as THREE.BufferAttribute;
@@ -250,7 +251,7 @@ function boundaryEdges(geo: THREE.BufferGeometry) {
 /** QA: open boundary edges left (0 = closed head) */
 function openEdges(geo: THREE.BufferGeometry) { return boundaryEdges(geo).length; }
 /** cap every boundary loop with a centre fan; the new vertices take one skin texel; returns the number of loops capped */
-function capHoles(geo: THREE.BufferGeometry, su: number, sv: number) {
+function capHoles(geo: THREE.BufferGeometry, su: number, sv: number, lift = -0.002, rMax = Infinity) {
   const edges = boundaryEdges(geo);
   if (!edges.length) return 0;
   const adj = new Map<number, number[]>();
@@ -271,8 +272,13 @@ function capHoles(geo: THREE.BufferGeometry, su: number, sv: number) {
     // the loop's own vertices again, with the skin texel (so the cap is flat skin, not stretched hair)
     const base = P.length / 3;
     for (const i of loop) { P.push(pa.getX(i), pa.getY(i), pa.getZ(i)); U.push(su, sv); }
-    const ci = P.length / 3; P.push(c.x, c.y - 0.002, c.z); U.push(su, sv);
-    for (let k = 0; k < loop.length; k++) { const a = base + k, b = base + ((k + 1) % loop.length); I.push(ci, b, a); }
+    // the fan centre goes UP inside the neck (lift): a jagged garment-cut loop then closes into the head, not as flat
+    // skin shards fanning out over the collar (client 2026-12-17: 'the neck is a crushed blob')
+    const ci = P.length / 3; P.push(c.x, c.y + lift, c.z); U.push(su, sv);
+    // rMax: only the part of the loop round the neck is closed; a fan out to far loop points (a jagged garment cut running
+    // out to the hair) made flat skin shards over the collar
+    const far = (q: number) => Math.hypot(P[q * 3] - c.x, P[q * 3 + 2] - c.z) > rMax;
+    for (let k = 0; k < loop.length; k++) { const a = base + k, b = base + ((k + 1) % loop.length); if (far(a) || far(b)) continue; I.push(ci, b, a); }
   }
   geo.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
@@ -502,12 +508,15 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // garment remnants under the chin: cut ONLY for a head that is flagged (m.cut); cutting by colour took away
     // beards and hijab fabric and opened holes (round 2026-12-16). In production a flagged head is re-drawn instead.
     if (m.cut !== undefined) filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkinM(col)), sample);
+    // a short neck (client 2026-12-17: 'the neck/collar is a crushed blob'): the head's own long neck stump hung over the
+    // robe's collar as flat skin wedges; keep only a short neck below the narrowest slice, the collar does the rest
+    filterTris(geo, (c, col) => !(c.y < neckY - NECK_KEEP && isSkinM(col)), sample);
     // CLOSE THE HEAD (client 2026-12-16: from below the chin was see-through): every open boundary loop left by the
     // garment cut (or by Tripo) is capped with a fan of triangles painted with the member's own skin texel
     if (sample) {
       const uvA = geo.attributes.uv as THREE.BufferAttribute; let su = 0.5, sv = 0.5, best = 1e9;
       for (let i = 0; i < pos.count; i++) { const y = pos.getY(i); const col = sample(uvA.getX(i), uvA.getY(i)); if (!isSkinM(col)) continue; const dd = Math.abs(y - (neckY + 0.06)) + Math.abs(pos.getX(i)); if (dd < best) { best = dd; su = uvA.getX(i); sv = uvA.getY(i); } }
-      info[`head_${m.id}_capped`] = capHoles(geo, su, sv);
+      info[`head_${m.id}_capped`] = capHoles(geo, su, sv, -0.002, wmin * 0.75);
       info[`head_${m.id}_open`] = openEdges(geo);
     }
     // colours: skin = face front middle; hair = top
@@ -1096,7 +1105,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
-    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.55, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
+    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.32, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
     // Jupiter = jup2-a (r47 top, client 2026-12-17): built from the cleaned pick alone (b46), separate flapping wings
@@ -1108,7 +1117,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // their own painted faces (asIs: no code face, no palette, no reshaping)
     mercury: { file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
     venus: { file: 'venus-cloud.glb', width: 1.35, sink: 0.3, face: 0.45, faceW: 0.55, mode: 'seat', asIs: true, tint: 0.85 }, // the cream/orange cloud takes the family's soft pastel (client 2026-12-17)
-    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.46, face: 0.58, faceW: 0.5, mode: 'seat', ring: true, asIs: true },
+    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.32, face: 0.58, faceW: 0.5, mode: 'seat', ring: true, asIs: true },
     // Mars = the client's pick (user-pick-mars.png, b35): soft jelly-saucer body, its own painted face, a clear glass dome in code
     mars: { file: 'bati-mars-v3.glb', width: 1.05, sink: 0.36, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, faceDecal: true }, // no glass dome (client 2026-12-17): a plain round opening; Tripo dropped the painted face, the code calm face goes on
   };
@@ -1499,7 +1508,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn' && !partnerOn()) { saturnPose(t, lastDt); return; }
-    const pc = clip === 'planet' && partnerOn() ? (({ none: 'ride', jupiter: 'lie', pluto: 'rim', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'ride', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
+    const pc = clip === 'planet' && partnerOn() ? (({ none: 'ride', jupiter: 'lie', pluto: 'rim', saturn: 'ride', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
     const c = pc ?? (clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip);
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
@@ -1598,7 +1607,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         if (c === 'sitReins') { E(bn.thigh_L, -1.2, 0, 0.45); E(bn.thigh_R, -1.2, 0, -0.45); E(bn.uarm_L, -0.9, 0, -0.2); E(bn.farm_L, -0.5, 0, 0.2); E(bn.uarm_R, -0.9, 0, 0.2); E(bn.farm_R, -0.5, 0, -0.2); E(bn.head, -0.12, 0.1 * Math.sin(t * 0.7), 0.1); }
         if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet) || (['jupiter', 'saturn', 'uranus', 'none'].includes(S.planet) && partnerOn())) {
           // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
-          const ride = S.planet === 'none' ? { y: 0.15, bob: 0.008, f: 4, tilt: 0.02 } : S.planet === 'mars' ? { y: 0.6, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.5, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'saturn' ? { y: 0.62, bob: 0.06, f: 3.0, tilt: 0.08 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : S.planet === 'uranus' ? { y: 0.55, bob: 0.05, f: 1.1, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
+          const ride = S.planet === 'none' ? { y: 0.15, bob: 0.008, f: 4, tilt: 0.02 } : S.planet === 'mars' ? { y: 0.6, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.66, bob: 0.03, f: 1.3, tilt: 0.05 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'saturn' ? { y: 0.62, bob: 0.06, f: 3.0, tilt: 0.08 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : S.planet === 'uranus' ? { y: 0.55, bob: 0.05, f: 1.1, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
           B.fig.position.y = ride.y - (c === 'hug' ? 0.14 : 0) + ride.bob * Math.sin(t * ride.f); if (c === 'hug') B.fig.position.z = S.planet === 'pluto' ? -0.16 : 0.08; // Pluto: sit on the bird's back, its head stays in front B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = (c === 'hug' ? 0.75 : 0) + 0.05 * Math.sin(t * ride.f * 0.7);
           bn.root.position.y = -0.1;
           if (c === 'ride') { E(bn.root, -RIDE_BACK, 0, 0); bn.root.position.z = -RIDE_Z; }
