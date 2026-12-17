@@ -14,6 +14,17 @@
    ],
    "prompt": "These are in-game screenshots of a painterly fantasy flight game (a small butterfly-winged character flying over a tiny planet, giant painted trees, butterflies are collectible items). Images: a = phone portrait frames (start by the big home tree; a leafy category tree; flying low among trees), b = phone: a new tree growing and after collecting a butterfly, c1 and c2 = iPad landscape, d = iPad portrait flying low. Changes in this round: NEW: painted grove of generated tree illustrations (crossed world-fixed planes) in the distance, flow-aligned strokes + impasto relief lighting, painted parchment HUD pills, plus earlier finer strokes/sun/swirl sky. Score each 0-10 (be strict, 5 = average mobile game): beauty, depth, richness (not empty), polish (no glitches/artifacts), readability (can a player tell trees, butterflies, the player), premium feel, motion-comfort risk from what you can see. Question: would this pass as a premium painterly game (think Okami, Journey, Gris level art direction)? What makes it look cheap? Then list the 8 most concrete defects (where in which image, what is wrong, how to fix) ordered by impact, and the 3 biggest wins to try next. Compact markdown, a score table first.",
    "max": 2500
+  },
+  {
+   "id": "c-t1",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@t1-far",
+    "@t1-mid",
+    "@t1-near"
+   ],
+   "prompt": "Three screenshots of a painterly fantasy flight game, each shows FIVE tree-rendering variants side by side as five columns, left to right: 1 = current 3D brush-stroke crowns, 2 = painted illustration trees (cards), 3 = petal/flower sprites (watercolour A), 4 = round watercolour dabs on thin dark branches (B), 5 = hybrid with a pale colour-zone wash (C). Image t1-far = looking at the giant home tree from far (it is the large tree in the middle), t1-mid = flying past far painted trees, t1-near = standing near the giant home tree. Score each of the five variants 0-10 for: beauty, painterly premium feel, match with the painted sky and ground, believable tree structure (branches attached, no floating pieces), and how it would hold up close. Rank them, list the 6 most concrete defects per top-2 variant with fixes, and answer: which direction should the game commit to? Compact markdown with a table first.",
+   "max": 2500
   }
  ]
 }
