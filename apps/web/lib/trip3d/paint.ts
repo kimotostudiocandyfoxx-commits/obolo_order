@@ -33,7 +33,7 @@ export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
         diffuseColor.rgb *= mix(1.0, (q + 0.03) / (l + 0.03), 0.5);
         // the baked models' brightest, flattest greens (big polygon leaves) are pulled toward the painted olive-green of the leaf cards
         float gx = diffuseColor.g - max(diffuseColor.r, diffuseColor.b);
-        if (uLeafCut > 0.5 && gx > 0.2) discard;
+        if (uLeafCut > 0.5 && gx > 0.15) discard;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.9, 0.72), smoothstep(0.25, 0.6, gx));
         // bark: the trunk and branches (not leafy) are graded toward the home painting's warm brown-grey with teal-cool shade
         float barkK = max(1.0 - smoothstep(0.0, 0.1, gx), 1.0 - smoothstep(0.26, 0.34, vPP.y));
@@ -262,7 +262,7 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
         vec3 nW = normalize(mat3(modelMatrix) * (RM * nO));
         float ndl = dot(nW, uSun);
         vec3 tint = mix(vec3(0.8, 0.86, 1.1), vec3(1.14, 1.04, 0.84), smoothstep(-0.45, 0.55, ndl));
-        float shade = 0.74 + 0.5 * smoothstep(-0.7, 0.75, ndl);
+        float shade = 0.62 + 0.72 * smoothstep(-0.75, 0.8, ndl);
         // mostly the crown's own surface normal (rigid), a little toward the eye so an edge-on stroke never thins to a sliver
         nW = normalize(mix(nW, normalize(cameraPosition - wc.xyz), 0.5));
         vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), nW) + vec3(0.0001, 0.0, 0.0));
@@ -506,7 +506,7 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
         vec3 nW = normalize(mat3(modelMatrix) * (RM * nO));
         float ndl = dot(nW, uSun);
         vec3 tint = mix(vec3(0.8, 0.86, 1.1), vec3(1.14, 1.04, 0.84), smoothstep(-0.45, 0.55, ndl));
-        float shade = 0.74 + 0.5 * smoothstep(-0.7, 0.75, ndl);
+        float shade = 0.62 + 0.72 * smoothstep(-0.75, 0.8, ndl);
         // mostly the crown's own surface normal (rigid), a little toward the eye so an edge-on stroke never thins to a sliver
         nW = normalize(mix(nW, normalize(cameraPosition - wc.xyz), 0.5));
         vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), nW) + vec3(0.0001, 0.0, 0.0));

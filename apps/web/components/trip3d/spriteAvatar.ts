@@ -12,18 +12,45 @@ export type SpriteArt = { back: string; side: string; front: string };
 export function drawTag(c: HTMLCanvasElement, text: string) {
   const g = c.getContext('2d')!;
   g.clearRect(0, 0, c.width, c.height);
-  g.fillStyle = 'rgba(255,248,230,0.92)';
+  // a painted parchment banner: warm paper with a ragged brush edge, a few bristle streaks, dark-ink lettering (no web pill)
+  let sd = 3;
+  for (let i = 0; i < text.length; i++) sd = (sd * 31 + text.charCodeAt(i)) % 9973;
+  const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  const W = c.width, H = c.height;
   g.beginPath();
-  g.roundRect(4, 4, c.width - 8, c.height - 8, 20);
+  const N = 28;
+  for (let i = 0; i <= N; i++) { const x = 10 + ((W - 20) * i) / N; g.lineTo(x, 12 + rnd() * 5); }
+  g.quadraticCurveTo(W - 2, H / 2, W - 12, H - 12 - rnd() * 4);
+  for (let i = N; i >= 0; i--) { const x = 10 + ((W - 20) * i) / N; g.lineTo(x, H - 12 - rnd() * 5); }
+  g.quadraticCurveTo(2, H / 2, 10, 12);
+  g.closePath();
+  const gr = g.createLinearGradient(0, 0, 0, H);
+  gr.addColorStop(0, '#f3e2b4');
+  gr.addColorStop(1, '#dcc08a');
+  g.fillStyle = gr;
   g.fill();
-  g.strokeStyle = 'rgba(59,42,18,0.55)';
+  g.strokeStyle = 'rgba(74,48,22,0.7)';
   g.lineWidth = 3;
   g.stroke();
-  g.fillStyle = '#3b2a12';
-  g.font = 'bold 34px sans-serif';
+  g.save();
+  g.clip();
+  for (let i = 0; i < 16; i++) {
+    g.strokeStyle = `rgba(120,80,40,${0.05 + rnd() * 0.08})`;
+    g.lineWidth = 1 + rnd() * 2;
+    g.beginPath();
+    const y = 14 + rnd() * (H - 28);
+    g.moveTo(8, y);
+    g.lineTo(W - 8, y + (rnd() - 0.5) * 6);
+    g.stroke();
+  }
+  g.restore();
+  g.fillStyle = '#2f2012';
+  let fs = 36;
+  g.font = `bold ${fs}px "Hiragino Mincho ProN", "Yu Mincho", serif`;
+  while (g.measureText(text).width > W - 44 && fs > 18) { fs -= 2; g.font = `bold ${fs}px "Hiragino Mincho ProN", "Yu Mincho", serif`; }
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(text, c.width / 2, c.height / 2 + 2);
+  g.fillText(text, W / 2, H / 2 + 2);
 }
 
 export function createSpriteAvatarProvider(art: SpriteArt, tex: (url: string) => THREE.Texture | undefined): AvatarProvider {

@@ -38,7 +38,7 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
   const FAR = lo ? 90 : skin.sphere!.view;
   const atlas = useMemo(() => makeStrokeAtlas(), []);
   const strokeGeo = useMemo(() => {
-    const g = makeCrownStrokes(lo ? 160 : 320, 31, 0.085) as THREE.BufferGeometry;
+    const g = makeCrownStrokes(lo ? 160 : 360, 31, 0.066) as THREE.BufferGeometry;
     g.setAttribute('aC0', new THREE.InstancedBufferAttribute(new Float32Array(MAXC * 3), 3));
     g.setAttribute('aC2', new THREE.InstancedBufferAttribute(new Float32Array(MAXC * 3), 3));
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAXC), 1));
