@@ -3,7 +3,7 @@
  * by every form and every member, all made in code (0 yen per member):
  *  - the face: ONE painted face style drawn on a canvas, 6 expressions, put on each form as a decal;
  *  - the palette: the member's colour as a 3-stop gradient map over the painted (neutral rose) body texture;
- *  - the oshi-katsu uchiwa: the favourite thing's sticker + the word lettered with a real font (OFL Mochiy Pop One).
+ *  - the oshi-katsu uchiwa: the favourite thing's sticker + ONLY the favourite word, big, in a plain bold font (OFL M PLUS Rounded 1c).
  */
 import * as THREE from 'three';
 
@@ -85,54 +85,48 @@ export function paletteMaterial(m: THREE.Material, soft = 0, keepInk = true) {
 /** the uchiwa face (drawn in code; the word with the real font), 512 px */
 let fontReady: Promise<void> | null = null;
 export function loadUchiwaFont(url: string) {
-  fontReady ??= new FontFace('MochiyLab', `url(${url})`).load().then((f) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(f); }).catch(() => undefined);
+  // url: the uchiwa word font (M PLUS Rounded 1c ExtraBold subset, OFL)
+  fontReady ??= new FontFace('UchiwaWord', `url(${url})`).load().then((f) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(f); }).catch(() => undefined);
   return fontReady;
 }
-/** idol-support (oshi-katsu) phrases around the favourite thing; {w} = the favourite word. Two lines each. */
-export const UCHIWA_PHRASES: [string, string][] = [['{w}', 'LOVE♡'], ['こっち', '向いて♡'], ['ファンサ', 'して！'], ['{w}', '大好き！'], ['推しは', '{w}'], ['{w}', '最高！']];
-/** a few bright fan colours (the background); the lettering is white with a dark outline and a drop shadow */
 const FAN_BG = ['#ff6fa8', '#4f8ff0', '#ffb43a', '#9a6ff0', '#3fc49a', '#ff7a5a'];
 const star = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); };
 const heart = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number) => { x.beginPath(); x.moveTo(cx, cy + r * 0.9); x.bezierCurveTo(cx - r * 1.4, cy - r * 0.1, cx - r * 0.6, cy - r * 1.1, cx, cy - r * 0.35); x.bezierCurveTo(cx + r * 0.6, cy - r * 1.1, cx + r * 1.4, cy - r * 0.1, cx, cy + r * 0.9); x.closePath(); };
 /**
- * the idol uchiwa face (client 2026-12-17: "like supporting an idol"): a bright fan with painted stripes, stars, hearts
- * and glitter dabs (paint, no glow), a small sticker of the favourite thing, and two lines of BIG lettering
- * (the real OFL font, white fill, dark outline, drop shadow). 512 px, round-ish uchiwa shape.
+ * the idol uchiwa face (client 2026-12-17): a bright festival fan (sunburst stripes, stars, hearts, glitter dabs; paint,
+ * no glow), a small sticker of the favourite thing, and ONLY the favourite word: one line, big, centred, a plain bold
+ * rounded font (M PLUS Rounded 1c ExtraBold, OFL) in dark ink with a clean white outline on a pale plate. Fits 2-8 chars.
  */
-export async function uchiwaTexture(iconUrl: string, word: string, rim: string, phrase = 0) {
+export async function uchiwaTexture(iconUrl: string, word: string, rim: string) {
   await fontReady;
   const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
   const x = c.getContext('2d')!, cx = S / 2, R = S / 2 - 6;
-  const bg = FAN_BG[phrase % FAN_BG.length] ?? rim;
+  const bg = rim;
   x.save(); x.beginPath(); x.ellipse(cx, cx, R, R * 0.96, 0, 0, Math.PI * 2); x.closePath(); x.fillStyle = bg; x.fill(); x.clip();
-  // sunburst stripes, lighter
   x.fillStyle = 'rgba(255,255,255,0.22)';
   for (let k = 0; k < 16; k += 2) { const a0 = (k / 16) * Math.PI * 2, a1 = ((k + 1) / 16) * Math.PI * 2; x.beginPath(); x.moveTo(cx, cx); x.arc(cx, cx, R * 1.5, a0, a1); x.closePath(); x.fill(); }
-  // an inner pale band near the rim + polka glitter dabs
   x.lineWidth = 18; x.strokeStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(cx, cx, R - 22, R * 0.96 - 22, 0, 0, Math.PI * 2); x.stroke();
-  let seed = 7 + phrase * 13; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  for (let k = 0; k < 70; k++) { const a = rnd() * Math.PI * 2, r = R * (0.3 + 0.68 * rnd()); x.fillStyle = ['#fff6a8', '#ffffff', '#ffd1ec', '#c8f4ff'][k % 4]; x.globalAlpha = 0.85; x.beginPath(); x.arc(cx + Math.cos(a) * r, cx + Math.sin(a) * r, 2 + rnd() * 4, 0, Math.PI * 2); x.fill(); }
+  let seed = 7 + word.length * 13; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 60; k++) { const a = rnd() * Math.PI * 2, r = R * (0.55 + 0.43 * rnd()); x.fillStyle = ['#fff6a8', '#ffffff', '#ffd1ec', '#c8f4ff'][k % 4]; x.globalAlpha = 0.85; x.beginPath(); x.arc(cx + Math.cos(a) * r, cx + Math.sin(a) * r, 2 + rnd() * 4, 0, Math.PI * 2); x.fill(); }
   x.globalAlpha = 1;
   x.lineWidth = 4; x.strokeStyle = '#4a2a22';
-  for (const [px, py, r] of [[96, 120, 30], [420, 150, 24], [80, 380, 22], [430, 400, 30]] as const) { star(x, px, py, r); x.fillStyle = '#fff36a'; x.fill(); x.stroke(); }
-  for (const [px, py, r] of [[150, 70, 20], [360, 66, 22], [250, 462, 18]] as const) { heart(x, px, py, r); x.fillStyle = '#ff4f8a'; x.fill(); x.stroke(); }
+  for (const [px, py, r] of [[90, 150, 28], [424, 160, 24], [96, 392, 22], [420, 396, 28]] as const) { star(x, px, py, r); x.fillStyle = '#fff36a'; x.fill(); x.stroke(); }
+  for (const [px, py, r] of [[150, 64, 20], [362, 64, 22], [256, 470, 18]] as const) { heart(x, px, py, r); x.fillStyle = '#ff4f8a'; x.fill(); x.stroke(); }
   x.restore();
   x.lineWidth = 8; x.strokeStyle = '#4a2a22'; x.beginPath(); x.ellipse(cx, cx, R - 3, R * 0.96 - 3, 0, 0, Math.PI * 2); x.stroke();
   // the favourite thing, a small sticker at the top
   const img = await new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = iconUrl; });
-  if (img) { const k = Math.min(130 / img.width, 100 / img.height), w = img.width * k, h = img.height * k; x.fillStyle = '#fffaf2'; x.strokeStyle = '#4a2a22'; x.lineWidth = 5; x.beginPath(); x.ellipse(cx, 100, w / 2 + 16, h / 2 + 12, 0, 0, Math.PI * 2); x.fill(); x.stroke(); x.drawImage(img, cx - w / 2, 100 - h / 2, w, h); }
-  // two lines of big lettering
-  const lines = (UCHIWA_PHRASES[phrase % UCHIWA_PHRASES.length] ?? UCHIWA_PHRASES[0]).map((l) => l.replace('{w}', word));
+  if (img) { const k = Math.min(110 / img.width, 84 / img.height), w = img.width * k, h = img.height * k; x.fillStyle = '#fffaf2'; x.strokeStyle = '#4a2a22'; x.lineWidth = 5; x.beginPath(); x.ellipse(cx, 112, w / 2 + 14, h / 2 + 10, 0, 0, Math.PI * 2); x.fill(); x.stroke(); x.drawImage(img, cx - w / 2, 112 - h / 2, w, h); }
+  // the word: one line, as big as fits (2 chars ~ 190 px, 8 chars ~ 52 px)
+  const font = (px: number) => `${px}px UchiwaWord, sans-serif`;
+  let size = 200; x.font = font(size);
+  while (x.measureText(word).width > 420 && size > 40) { size -= 4; x.font = font(size); }
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-  lines.forEach((t, i) => {
-    let size = 120; x.font = `${size}px MochiyLab, sans-serif`;
-    while (x.measureText(t).width > 400 && size > 50) { size -= 4; x.font = `${size}px MochiyLab, sans-serif`; }
-    const ty = 250 + i * 128;
-    x.fillStyle = 'rgba(60,20,40,0.55)'; x.fillText(t, cx + 7, ty + 8); // drop shadow
-    x.lineWidth = 22; x.strokeStyle = '#4a2a22'; x.strokeText(t, cx, ty);
-    x.lineWidth = 10; x.strokeStyle = i ? '#ffe45a' : '#ffffff'; x.strokeText(t, cx, ty);
-    x.fillStyle = i ? '#ff3f7a' : bg; x.fillText(t, cx, ty);
-  });
+  const ty = 300, tw = x.measureText(word).width;
+  x.fillStyle = 'rgba(255,252,244,0.92)'; x.strokeStyle = '#4a2a22'; x.lineWidth = 5;
+  x.beginPath(); x.roundRect(cx - tw / 2 - 26, ty - size * 0.62, tw + 52, size * 1.24, size * 0.4); x.fill(); x.stroke();
+  x.lineWidth = Math.max(10, size * 0.16); x.strokeStyle = '#ffffff'; x.strokeText(word, cx, ty + size * 0.04);
+  x.fillStyle = '#2a1430'; x.fillText(word, cx, ty + size * 0.04);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
