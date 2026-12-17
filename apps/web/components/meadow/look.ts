@@ -10,13 +10,13 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
 
 export const PAL = {
   grass: '#80cc46',
-  grassL: '#a4dc58',
-  grassD: '#5aae44',
+  grassL: '#9be15d',
+  grassD: '#6ebf3b',
   path: '#efd596',
-  cliffLip: '#eaa060',
-  cliff1: '#d98236',
-  cliff2: '#bf6a2c',
-  cliff3: '#a8521f',
+  cliffLip: '#eeaa68',
+  cliff1: '#dd8a45',
+  cliff2: '#c8753b',
+  cliff3: '#a95d2e',
   trunk: '#d79c5e',
   crown: '#5fb257',
   skyTop: '#8cc0f2',
@@ -106,7 +106,7 @@ export function grassTex() {
     for (let n = 0; n < 11; n++) {
       // a small cluster of 4-7 triangles of one tone
       const cx = r() * 256, cy = r() * 256, k = r();
-      const fill = k < 0.5 ? 'rgba(236,255,150,1)' : k < 0.8 ? 'rgba(186,226,160,1)' : 'rgba(170,220,200,1)';
+      const fill = k < 0.55 ? 'rgba(240,255,170,1)' : k < 0.85 ? 'rgba(206,236,186,1)' : 'rgba(196,232,214,1)';
       const m = 4 + Math.floor(r() * 4);
       for (let i = 0; i < m; i++) tri(cx + (r() - 0.5) * 60, cy + (r() - 0.5) * 60, 7 + r() * 3, (r() - 0.5) * 0.6, fill);
     }
@@ -248,11 +248,10 @@ export function groundGeo() {
       const x = Math.cos(a) * r, z = CZ + Math.sin(a) * r;
       pos.push(x, 0, z);
       uv.push(x / 6, z / 6);
-      // large soft patches of lighter and darker green
+      // a soft radial tone (light in the middle, deeper green toward the rim) with gentle large patches
+      c.copy(cL).lerp(cD, THREE.MathUtils.smoothstep(f, 0.25, 1.0));
       const n = Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09 - 0.4) + 0.6 * Math.sin((x + z) * 0.05 + 2);
-      c.copy(cM);
-      if (n > 0.55) c.lerp(cL, Math.min(1, (n - 0.55) * 1.6));
-      else if (n < -0.6) c.lerp(cD, Math.min(1, (-0.6 - n) * 1.4));
+      c.lerp(cM, 0.25 + 0.15 * n);
       colr.push(c.r, c.g, c.b);
     }
   }
@@ -275,11 +274,15 @@ export function groundGeo() {
 export function cliffGeo() {
   // [radial offset, y, colour]
   const P: [number, number, string][] = [
-    [0, 0, PAL.grass], [0.42, -0.16, PAL.grass], [0.62, -0.45, PAL.grassD], [0.5, -0.78, PAL.grassD], [0.22, -0.92, PAL.grassD],
-    [0.12, -0.95, PAL.cliffLip], [0.3, -1.4, PAL.cliffLip], [0.32, -1.9, PAL.cliff1], [0.3, -2.9, PAL.cliff1], [0.12, -3.15, PAL.cliff1],
-    [0.0, -3.22, PAL.cliff2], [0.14, -3.6, PAL.cliff2], [0.1, -4.9, PAL.cliff2], [-0.15, -5.15, PAL.cliff2],
-    [-0.3, -5.2, PAL.cliff3], [-0.4, -6.4, PAL.cliff3], [-1.6, -8.4, PAL.cliff3], [-5, -11, PAL.cliff3],
+    // the rounded grass lip rolling over the edge
+    [0, 0, PAL.grass], [0.38, -0.12, PAL.grass], [0.62, -0.42, PAL.grassD], [0.58, -0.72, '#4e9a36'], [0.36, -0.9, '#4e9a36'],
+    // band 1: light clay, a soft bulge, a rounded step in
+    [0.3, -0.9, PAL.cliffLip], [0.48, -1.3, PAL.cliffLip], [0.5, -2.0, PAL.cliffLip], [0.36, -2.35, PAL.cliffLip],
+    [0.2, -2.38, PAL.cliff1], [0.42, -2.75, PAL.cliff1], [0.45, -3.7, PAL.cliff1], [0.28, -4.05, PAL.cliff1],
+    [0.1, -4.08, PAL.cliff2], [0.3, -4.45, PAL.cliff2], [0.26, -5.6, PAL.cliff2], [0.0, -6.0, PAL.cliff2],
+    [-0.1, -6.02, PAL.cliff3], [-0.3, -7.2, PAL.cliff3], [-1.6, -8.8, PAL.cliff3], [-5, -11, PAL.cliff3],
   ];
+
   const pos: number[] = [], colr: number[] = [], idx: number[] = [];
   const c = new THREE.Color();
   for (let j = 0; j <= SEG; j++) {
@@ -378,7 +381,7 @@ export function trunkGeo() {
 /** a plump bush: 3-4 round balls (unit = about 1 wide) */
 export function bushGeo() {
   const parts = [lump(0.5, 0, 0.4, 0, 1), lump(0.38, 0.48, 0.3, 0.1, 2), lump(0.36, -0.45, 0.28, 0.12, 3), lump(0.3, 0.05, 0.25, 0.42, 4)];
-  return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0.66);
+  return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0.52);
 }
 
 /** a short grass tuft: three bent blades */

@@ -140,14 +140,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     // round 3D cloud clusters hugging the cliff foot all round (the sea of clouds the meadow floats in)
     {
       const r = rng(31);
-      const n = 34;
+      const n = 44;
       const cm = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff }, 'cl')), n);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + r() * 0.1;
-        const [x, z] = polar(a, edgeR(a) + 1.5 + r() * 3);
-        const sc = 2.6 + r() * 2;
-        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -7.6 + r() * 1.4, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
+        const [x, z] = polar(a, edgeR(a) + 3.2 + r() * 3);
+        const sc = 2.8 + r() * 2.2;
+        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -5.6 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
       }
       cm.frustumCulled = false;
       scene.add(cm);
@@ -310,7 +310,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
-    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(toon({ color: new THREE.Color('#4aab42'), vertexColors: true }, 'bu')), bushes.length);
+    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu')), bushes.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       bushes.forEach((b, i) => bushMesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0, b.z), q.setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s))));
