@@ -47,6 +47,11 @@ export class CameraFollow {
     this.cfg = { ...this.cfg, lookUp: v };
   }
 
+  /** how fast the camera swings round to your heading (the pivot of scheme c swings it faster) */
+  setYawRate(v: number) {
+    this.cfg = { ...this.cfg, yawRate: v };
+  }
+
   /** the camera's own heading (lags yours) */
   get heading() {
     return this.yaw;

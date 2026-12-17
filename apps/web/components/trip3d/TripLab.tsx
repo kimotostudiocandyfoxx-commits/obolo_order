@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { capture, compass, exitTrip, nearestTarget, progress, startTrip, tripSummary, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import * as SE from '@/lib/trip3d/engineSphere';
-import { HOLD_MS, isTap, landscapeSide, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
+import { HOLD_MS, isTap, landscapeSide, steerCommand, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
 import { JUPITER, foliageSkin, homeSkin, simpleSkin, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
 import { CATEGORIES, MAX_PUSHED, loadPushed, pushCategory, savePushed, unpushCategory } from '@/lib/trip3d/categoryTrees';
@@ -80,7 +80,11 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   const motion = useMemo(() => {
     const m = q.get('short') === '1' ? { ...skin.motion, duration: 45, finale: 18 } : skin.motion;
     // calm (motion-sickness care): slower, gentler steering and turning
-    return calm ? { ...m, speed: m.speed * 0.7, steer: m.steer * 0.75, turn: m.turn * 0.72, dashScale: 1.35 } : m;
+    // the steering scheme: ?ctl=a|b|c|legacy (the simple Jupiter's default is c, the classic worlds keep the legacy scheme)
+    const cq = q.get('ctl');
+    const ctl = cq === 'a' || cq === 'b' || cq === 'c' || cq === 'legacy' ? cq : skin.sphere?.simple ? 'c' : 'legacy';
+    const m2 = { ...m, ctl } as typeof m;
+    return calm ? { ...m2, speed: m.speed * 0.7, steer: m.steer * 0.75, turn: m.turn * 0.72, dashScale: 1.35 } : m2;
   }, [q, skin, calm]);
   const sk = useMemo(() => {
     const l = (q.get('lens') ?? '').split(',').map(Number);
@@ -106,6 +110,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   const skyHintSeen = useRef(false);
   const [hud, setHud] = useState<{ count: number; prog: number; fps: number; fpsMin: number; stats: { dpr: number; calls: number; tris: number; detail?: number } | null; ended: boolean; canGrab: boolean; combo: number; comp: { dist: number; bearing: number } | null }>({ count: 0, prog: 0, fps: 0, fpsMin: 0, stats: null, ended: false, canGrab: false, combo: 0, comp: null });
   const [toast, setToast] = useState('');
+  const [ring, setRing] = useState<{ x: number; y: number; pivot: number; dir: number; go: number } | null>(null);
   // the simple Jupiter's category trees: the tapped tree's panel (name, a few posts, 推す), and the pushed list (shape stored per member)
   const simple = !!skin.sphere?.simple;
   const [panel, setPanel] = useState<{ uid: number; cat: number } | null>(null);
@@ -230,6 +235,8 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     let hold = false;
     let dx = 0;
     let dy = 0;
+    let ctlv: { fx: number; up: number } | undefined;
+    let fing: { x: number; y: number } | undefined;
     for (const t of touches.current.values()) {
       if (!t.hold) continue;
       if (t.side === 'stick') {
@@ -237,6 +244,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
         hold = true;
         dx = v.dx;
         dy = v.dy;
+        ctlv = { fx: v.dx, up: v.dy };
         setStick({ ox: t.x0, oy: t.y0, kx: v.knobX, ky: v.knobY });
       } else if (t.side === 'any') {
         const a = view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.6 };
@@ -244,9 +252,16 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
         hold = true;
         dx = v.dx;
         dy = v.dy;
+        ctlv = { fx: (t.x - a.x) / reach(), up: (a.y - t.y) / reach() };
+        fing = { x: t.x, y: t.y };
       }
     }
-    inp.current = { hold, dx, dy };
+    inp.current = { hold, dx, dy, ctl: hold ? ctlv : undefined };
+    // scheme c: a small ink ring at the finger, with an arrow for what the player will do (forward / pivot left or right)
+    if (motion.ctl === 'c' && hold && fing && ctlv) {
+      const c = steerCommand('a', ctlv.fx, ctlv.up, 1);
+      setRing({ x: fing.x, y: fing.y, pivot: c.pivot, dir: Math.sign(c.turnRight), go: c.go });
+    } else setRing(null);
   };
 
   const down = (e: React.PointerEvent) => {
@@ -376,6 +391,16 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
       ) : null}
       {inside ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={big} bg={GALLERY_BG} onExit={() => go(false)} /> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
+      {ring ? (
+        <svg className="pointer-events-none absolute" style={{ left: ring.x - 34 * F, top: ring.y - 34 * F, width: 68 * F, height: 68 * F, opacity: 0.85 }} viewBox="-34 -34 68 68" data-testid="trip-ring">
+          <circle r="22" fill="none" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" strokeDasharray="34 8 20 8" />
+          {ring.pivot > 0.5 ? (
+            <path d={ring.dir > 0 ? 'M-9 -2 A9 9 0 1 1 9 -2 M9 -2 l-5 -3 m5 3 l3 -5' : 'M9 -2 A9 9 0 1 0 -9 -2 M-9 -2 l5 -3 m-5 3 l-3 -5'} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
+          ) : (
+            <path d={`M0 8 L0 -8 M-6 -3 L0 -9 L6 -3`} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" opacity={0.4 + 0.6 * ring.go} />
+          )}
+        </svg>
+      ) : null}
       {simple && panel && phase === 'fly' && !inside ? (() => {
         const cat = CATEGORIES[panel.cat];
         const on = pushedIds.includes(cat.id);
