@@ -250,6 +250,28 @@ function boundaryEdges(geo: THREE.BufferGeometry) {
 }
 /** QA: open boundary edges left (0 = closed head) */
 function openEdges(geo: THREE.BufferGeometry) { return boundaryEdges(geo).length; }
+/** Taubin smoothing (lambda/mu, keeps the volume and silhouette) on welded positions + seam-free normals */
+function softenGeo(geo: THREE.BufferGeometry, passes: number) {
+  const pa = geo.attributes.position as THREE.BufferAttribute, key = (i: number) => `${pa.getX(i).toFixed(4)},${pa.getY(i).toFixed(4)},${pa.getZ(i).toFixed(4)}`;
+  const ids = new Map<string, number>(), wid = new Int32Array(pa.count); let nW = 0;
+  for (let i = 0; i < pa.count; i++) { const k = key(i); let w = ids.get(k); if (w === undefined) { w = nW++; ids.set(k, w); } wid[i] = w; }
+  const nb: Set<number>[] = Array.from({ length: nW }, () => new Set()); const idx = geo.index;
+  const tri = (t: number) => (idx ? idx.getX(t) : t), nT = idx ? idx.count : pa.count;
+  for (let t3 = 0; t3 < nT; t3 += 3) { const a = wid[tri(t3)], b = wid[tri(t3 + 1)], c = wid[tri(t3 + 2)]; nb[a].add(b).add(c); nb[b].add(a).add(c); nb[c].add(a).add(b); }
+  const P = new Float32Array(nW * 3); for (let i = 0; i < pa.count; i++) { P[wid[i] * 3] = pa.getX(i); P[wid[i] * 3 + 1] = pa.getY(i); P[wid[i] * 3 + 2] = pa.getZ(i); }
+  for (let pass = 0; pass < passes * 2; pass++) {
+    const f = pass % 2 ? -0.53 : 0.5, Q = P.slice();
+    for (let w = 0; w < nW; w++) { const n = nb[w].size; if (!n) continue; let ax = 0, ay = 0, az = 0; for (const j of nb[w]) { ax += Q[j * 3]; ay += Q[j * 3 + 1]; az += Q[j * 3 + 2]; } P[w * 3] = Q[w * 3] + f * (ax / n - Q[w * 3]); P[w * 3 + 1] = Q[w * 3 + 1] + f * (ay / n - Q[w * 3 + 1]); P[w * 3 + 2] = Q[w * 3 + 2] + f * (az / n - Q[w * 3 + 2]); }
+  }
+  for (let i = 0; i < pa.count; i++) pa.setXYZ(i, P[wid[i] * 3], P[wid[i] * 3 + 1], P[wid[i] * 3 + 2]);
+  pa.needsUpdate = true; geo.computeVertexNormals();
+  // average the normals of vertices that share a position (UV seams): no shading crease along the seams
+  const na = geo.attributes.normal as THREE.BufferAttribute, N = new Float32Array(nW * 3);
+  for (let i = 0; i < pa.count; i++) { N[wid[i] * 3] += na.getX(i); N[wid[i] * 3 + 1] += na.getY(i); N[wid[i] * 3 + 2] += na.getZ(i); }
+  for (let i = 0; i < pa.count; i++) { const w = wid[i]; const l = Math.hypot(N[w * 3], N[w * 3 + 1], N[w * 3 + 2]) || 1; na.setXYZ(i, N[w * 3] / l, N[w * 3 + 1] / l, N[w * 3 + 2] / l); }
+  na.needsUpdate = true; geo.computeBoundingBox();
+}
+
 /** cap every boundary loop with a centre fan; the new vertices take one skin texel; returns the number of loops capped */
 function capHoles(geo: THREE.BufferGeometry, su: number, sv: number, lift = -0.002, rMax = Infinity) {
   const edges = boundaryEdges(geo);
@@ -1093,7 +1115,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and and how it is painted
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number; faceTilt?: number; smoothGeo?: number; tallBack?: number; tipStar?: boolean; sx?: number; widen?: number; hornUp?: number; puff?: number; feelers?: boolean; smoothFront?: number; sz?: number; well?: [number, number, number]; handlebar?: boolean; flankWings?: boolean; feelerStretch?: number };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number; faceTilt?: number; smoothGeo?: number; tallBack?: number; tipStar?: boolean; sx?: number; widen?: number; hornUp?: number; puff?: number; feelers?: boolean; smoothFront?: number; softPasses?: number; sz?: number; well?: [number, number, number]; handlebar?: boolean; flankWings?: boolean; feelerStretch?: number };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
@@ -1105,7 +1127,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
-    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.42, sz: 1.5, well: [0.32, 0.24, 0.24], face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
+    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.42, sz: 1.5, well: [0.32, 0.3, 0.3], softPasses: 16, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
     // Jupiter = jup2-a (r47 top, client 2026-12-17): built from the cleaned pick alone (b46), separate flapping wings
@@ -1115,9 +1137,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     pluto: { file: 'bati-pluto-single.glb', width: 1.1, sink: 0.84, face: 0.7, faceW: 0.82, mode: 'seat', asIs: true, yaw: -90, widen: 1.3, hornUp: 1.25, faceDecal: true, smoothGeo: 4, smoothFront: 0.3 }, // ONE face: the painted face is cleared from the texture (faceclear.py) and its sculpted dents smoothed (the ink hull showed them as a ghost face); the crisp code face in the pick's place
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
-    mercury: { file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
-    venus: { file: 'venus-cloud.glb', width: 1.35, sink: 0.36, face: 0.45, faceW: 0.55, mode: 'seat', asIs: true, tint: 0.85 }, // the cream/orange cloud takes the family's soft pastel (client 2026-12-17)
-    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.3, face: 0.58, faceW: 0.5, mode: 'seat', ring: true, asIs: true, well: [0.3, 0.23, 0.23] },
+    mercury: { softPasses: 0, file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
+    venus: { softPasses: 0, file: 'venus-cloud.glb', width: 1.35, sink: 0.36, face: 0.45, faceW: 0.55, mode: 'seat', asIs: true, tint: 0.85 }, // the cream/orange cloud takes the family's soft pastel (client 2026-12-17)
+    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.3, face: 0.58, faceW: 0.5, mode: 'seat', ring: true, asIs: true, well: [0.22, 0.32, 0.32], softPasses: 10 },
     // Mars = the client's pick (user-pick-mars.png, b35): soft jelly-saucer body, its own painted face, a clear glass dome in code
     mars: { file: 'bati-mars-v3.glb', width: 1.05, sink: 0.36, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, faceDecal: true }, // no glass dome (client 2026-12-17): a plain round opening; Tripo dropped the painted face, the code calm face goes on
   };
@@ -1155,10 +1177,17 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       c.geo.computeBoundingBox(); const b0 = c.geo.boundingBox!, H0 = b0.max.y - b0.min.y;
       if (f.well) {
         const [d, rx, rz] = f.well;
+        // the bowl REPLACES whatever dip the build had (a stepped ledge): every top vertex inside the ellipse goes onto one
+        // clean surface = the rim height minus a cosine bowl (round bottom, rolled rim), blended out toward the rim
+        const ring: number[] = [];
+        for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); if (y < b0.max.y - 0.35 * H0) continue; const e = (pa.getX(i) / rx) ** 2 + (pa.getZ(i) / rz) ** 2; if (e > 1 && e < 1.4) ring.push(y); }
+        ring.sort((a, b) => a - b); const yRim = ring.length ? ring[Math.floor(ring.length * 0.5)] : b0.max.y;
         for (let i = 0; i < pa.count; i++) {
-          const y = pa.getY(i); if (y < b0.max.y - 0.3 * H0) continue;
-          const e = (pa.getX(i) / rx) ** 2 + (pa.getZ(i) / rz) ** 2; if (e >= 1) continue;
-          pa.setY(i, y - d * (1 - e) ** 0.6);
+          const y = pa.getY(i); if (y < b0.max.y - 0.35 * H0) continue;
+          const e = (pa.getX(i) / rx) ** 2 + (pa.getZ(i) / rz) ** 2; if (e >= 1.2) continue;
+          const r = Math.sqrt(e), bowl = r < 1 ? 0.5 + 0.5 * Math.cos(Math.PI * r) : 0;
+          const w = 1 - Math.min(1, Math.max(0, (r - 0.85) / 0.25)) ** 2; // 1 inside, easing out over the rim
+          pa.setY(i, y + ((yRim - d * bowl) - y) * w);
         }
       }
       pa.needsUpdate = true; c.geo.computeVertexNormals(); c.geo.computeBoundingBox(); c.geo.userData.welled = true;
@@ -1231,6 +1260,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     }
     const bodyMat = (f.asIs ? (f.tint ? tintMaterial(paintMat(bodyMap), f.tint, 0.5, 0.72, 1.0) : paintMat(bodyMap)) : paletteMaterial(paintMat(bodyMap), f.soft ?? 0, !f.inkToPalette)) as THREE.MeshLambertMaterial;
     if (f.airy) bodyMat.emissive = new THREE.Color(f.airy, f.airy, f.airy); // the cloud: lighter, airier (critic: "doughy")
+    // SOFT (client 2026-12-17: 'Bati looks faceted; it is a soft creature'): Taubin smoothing (shrink-free) on welded
+    // positions, then normals averaged across UV seams so no hard creases show; the painted texture stays (UVs untouched)
+    if (!c.geo.userData.soft) { softenGeo(c.geo, f.softPasses ?? 6); c.geo.userData.soft = true; }
     const body = new THREE.Mesh(c.geo, bodyMat);
     sq.add(body, new THREE.Mesh(c.geo, inkMat(0.004)));
     // the face decal: find the front surface by a ray at the face height, a plane hugging it
