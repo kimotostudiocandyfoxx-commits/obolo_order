@@ -1,0 +1,47 @@
+{
+ "note": "依頼主 2026-12-17：マイツリーの中のギャラリーの背景",
+ "dir": "../../../design/style-ac/tripjup/gallery",
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/gallery-a",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "The inside of a huge hollow ancient tree seen from its centre looking at the curved inner wall: warm brown-gold bark ridges rising up to a high round opening far above where golden light shafts pour in, ivy and small leaves on the wall, a few golden lanterns hanging on chains, soft warm violet shadows, a wide open calm space in the middle with nothing standing in it, no door, no people, no text. Tall portrait picture, fills the whole frame edge to edge. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, golden lanterns on chains, golden light shafts, soft peach and gold light against teal-blue and warm violet shadows): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm and soft, never black shadows, no glow effects, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/gallery-b",
+   "refs": [
+    "apps/web/public/ac/stage/jupiter.webp"
+   ],
+   "prompt": "A hollow tree interior like a grand round hall: curved walls of golden bark with carved spiral stairs winding up along the inside wall, ivy, hanging lanterns, soft golden god-rays from a round skylight high above, warm violet shadows, the centre of the room empty and calm, no people, no text. Tall portrait picture, fills the whole frame edge to edge. Paint it in the exact painterly animated feature-film touch, palette and lighting of the reference picture (Jupiter's own home painting: a giant ancient tree with ivy and a round glowing door, golden lanterns on chains, golden light shafts, soft peach and gold light against teal-blue and warm violet shadows): visible soft brush strokes and dabs of thick paint, simplified bold shapes, minimal line art, clean and pure fairy-tale mood, warm and soft, never black shadows, no glow effects, no light bloom.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1536,
+   "size": [
+    1024,
+    1536
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
