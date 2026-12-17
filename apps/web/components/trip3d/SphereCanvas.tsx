@@ -364,7 +364,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const useA = foliage.includes('a');
   const strokeAtlas = useMemo(() => (useA ? makeStrokeAtlas() : null), [useA]);
   const strokeGeo = useMemo(() => (useA ? { near: makeCrownStrokes(lo ? 200 : 420, 11, 0.1), far: makeCrownStrokes(300, 23, 0.13) } : null), [useA, lo]);
-  const strokeMat = useMemo(() => (strokeAtlas ? strokeMaterial(strokeAtlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6, skin.homeLook ? ['#38582f', '#6b8b39', '#cdb552', '#4b7b5e'] : ['#2f5a26', '#5f9034', '#9bb844', '#3f8458']) : null), [strokeAtlas, skin.fog, FAR]);
+  const strokeMat = useMemo(() => (strokeAtlas ? strokeMaterial(strokeAtlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6, skin.homeLook ? ['#2f5a3a', '#7da23f', '#e0c85a', '#58a07a'] : ['#2f5a26', '#5f9034', '#9bb844', '#3f8458']) : null), [strokeAtlas, skin.fog, FAR]);
   useEffect(() => () => { strokeAtlas?.dispose(); strokeGeo?.near.dispose(); strokeGeo?.far.dispose(); strokeMat?.dispose(); }, [strokeAtlas, strokeGeo, strokeMat]);
   const coreRef = useRef<THREE.InstancedMesh>(null);
   // the crown's core: an ellipsoid shaded from a shadowed teal-green underside to a sunlit golden-green top (the shade between the strokes)
@@ -487,6 +487,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     return { l: mk(art.wings.left), r: mk(art.wings.right), wl: art.wings.left, wr: art.wings.right };
   }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
   const landscape = size.width > size.height * 1.15;
+  PAINT.leafCut.value = skin.sphere?.simple && useA ? 1 : 0;
   const gentle = skin.motion.ctl === 'c' || skin.motion.ctl === 'slow';
   const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(), []);

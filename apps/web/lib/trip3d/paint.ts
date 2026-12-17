@@ -19,9 +19,10 @@ export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
   shader.uniforms.uBark = PAINT.bark;
   shader.uniforms.uBarkTex = PAINT.barkTex;
   shader.uniforms.uHasBark = PAINT.hasBark;
+  shader.uniforms.uLeafCut = PAINT.leafCut;
   shader.vertexShader = shader.vertexShader.replace('void main() {', 'varying vec3 vPP;\nvoid main() {\n  vPP = position;');
   shader.fragmentShader = shader.fragmentShader
-    .replace('void main() {', `varying vec3 vPP;\nuniform float uCut;\nuniform float uBark;\nuniform sampler2D uBarkTex;\nuniform float uHasBark;\n${NOISE}\nvoid main() {`)
+    .replace('void main() {', `varying vec3 vPP;\nuniform float uCut;\nuniform float uBark;\nuniform sampler2D uBarkTex;\nuniform float uHasBark;\nuniform float uLeafCut;\n${NOISE}\nvoid main() {`)
     .replace(
       '#include <color_fragment>',
       `#include <color_fragment>
@@ -32,6 +33,7 @@ export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
         diffuseColor.rgb *= mix(1.0, (q + 0.03) / (l + 0.03), 0.5);
         // the baked models' brightest, flattest greens (big polygon leaves) are pulled toward the painted olive-green of the leaf cards
         float gx = diffuseColor.g - max(diffuseColor.r, diffuseColor.b);
+        if (uLeafCut > 0.5 && gx > 0.2) discard;
         diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.86, 0.9, 0.72), smoothstep(0.25, 0.6, gx));
         // bark: the trunk and branches (not leafy) are graded toward the home painting's warm brown-grey with teal-cool shade
         float barkK = max(1.0 - smoothstep(0.0, 0.1, gx), 1.0 - smoothstep(0.26, 0.34, vPP.y));
@@ -142,7 +144,7 @@ export function makeCloudSea(seed = 3): THREE.CanvasTexture {
 void BEND;
 
 /** shared paint uniforms: `cut` = a tree model's height fraction above which its baked crown is not drawn (the stroke foliage replaces it); 0 = draw all */
-export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
+export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, /** 1 = drop the baked models' flat lime leaf polygons (the brush-stroke crown replaces them) */ leafCut: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
 
 /** a stroke atlas (2×2 cells): short thick brush strokes with bristle streaks and dry-brush ends, luminance in the colour, shape in the alpha; drawn once in code */
 export function makeStrokeAtlas(): THREE.CanvasTexture {
