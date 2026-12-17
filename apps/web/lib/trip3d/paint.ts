@@ -356,11 +356,11 @@ export function makeKuwahara(): THREE.ShaderMaterial {
           float depthEdge = smoothstep(0.03, 0.12, de);
           float gx = LU(vec2(1.5, 0.0)) - LU(vec2(-1.5, 0.0)), gy = LU(vec2(0.0, 1.5)) - LU(vec2(0.0, -1.5));
           float colEdge = smoothstep(0.16, 0.36, length(vec2(gx, gy)));
-          float edge = max(depthEdge, colEdge * 0.55) * mk;
+          float edge = max(depthEdge, colEdge * 0.55) * mk * (1.0 - 0.75 * smoothstep(80.0, 260.0, d0)); // outlines thin out with distance
           if (uWorld < 1.5) {
             // W1 storybook gouache: matte 3-tone, warm brown outline with a little width variation, cream paper grain
             float l = dot(best, vec3(.299, .587, .114));
-            float tone = mix(mix(0.5, 0.82, smoothstep(0.16, 0.26, l)), 1.07, smoothstep(0.42, 0.56, l));
+            float tone = mix(mix(0.55, 0.84, smoothstep(0.12, 0.3, l)), 1.0, smoothstep(0.38, 0.62, l));
             best = mix(best, best * tone / max(l, 0.1), 0.75 * mk);
             float wv = 0.75 + 0.5 * H(floor(cp / 7.0));
             best = mix(best, vec3(0.2, 0.1, 0.045), clamp(edge * wv, 0.0, 1.0) * 0.88);
@@ -372,7 +372,7 @@ export function makeKuwahara(): THREE.ShaderMaterial {
             best *= vec3(1.06, 1.0, 0.92);
             float n = H(floor(cp / 5.0)) * 0.7 + H(floor(cp / 2.0)) * 0.3;
             float ink = smoothstep(0.3, 0.5, edge * (0.6 + n)) * step(0.2, n + edge * 0.5);
-            best = mix(best, vec3(0.08, 0.06, 0.11), ink * 0.92);
+            best = mix(best, vec3(0.16, 0.1, 0.09), ink * 0.9); // deep sepia ink
           }
         }
         gl_FragColor = vec4(best, 1.0);
