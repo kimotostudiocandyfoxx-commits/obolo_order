@@ -82,7 +82,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     // calm (motion-sickness care): slower, gentler steering and turning
     // the steering scheme: ?ctl=a|b|c|legacy (the simple Jupiter's default is c, the classic worlds keep the legacy scheme)
     const cq = q.get('ctl');
-    const ctl = cq === 'a' || cq === 'b' || cq === 'c' || cq === 'legacy' ? cq : skin.sphere?.simple ? 'c' : 'legacy';
+    const ctl = cq === 'a' || cq === 'b' || cq === 'c' || cq === 'slow' || cq === 'legacy' ? cq : skin.sphere?.simple ? 'c' : 'legacy';
     const m2 = { ...m, ctl } as typeof m;
     return calm ? { ...m2, speed: m.speed * 0.7, steer: m.steer * 0.75, turn: m.turn * 0.72, dashScale: 1.35 } : m2;
   }, [q, skin, calm]);
@@ -258,8 +258,8 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     }
     inp.current = { hold, dx, dy, ctl: hold ? ctlv : undefined };
     // scheme c: a small ink ring at the finger, with an arrow for what the player will do (forward / pivot left or right)
-    if (motion.ctl === 'c' && hold && fing && ctlv) {
-      const c = steerCommand('a', ctlv.fx, ctlv.up, 1);
+    if ((motion.ctl === 'c' || motion.ctl === 'slow') && hold && fing && ctlv) {
+      const c = steerCommand(motion.ctl, ctlv.fx, ctlv.up, 1);
       setRing({ x: fing.x, y: fing.y, pivot: c.pivot, dir: Math.sign(c.turnRight), go: c.go });
     } else setRing(null);
   };

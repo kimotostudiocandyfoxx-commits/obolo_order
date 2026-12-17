@@ -50,7 +50,7 @@ export function paintCompile(shader: THREE.WebGLProgramParametersWithUniforms) {
         float a2 = pNoise(lp * 2.3 + 5.0);
         diffuseColor.rgb *= mix(1.0, 0.78 + 0.5 * a1 * (0.6 + 0.8 * a2), leafy);
         diffuseColor.rgb *= mix(1.0, 0.8, leafy * smoothstep(0.05, 0.0, abs(a1 - 0.5)));
-        float gr = pHash(gl_FragCoord.xy * 0.75);
+        float gr = pHash(vPP.xz * 210.0 + vPP.y * 137.0);
         diffuseColor.rgb *= 0.955 + 0.09 * gr;
       }`,
     );
@@ -142,7 +142,7 @@ export function makeCloudSea(seed = 3): THREE.CanvasTexture {
 void BEND;
 
 /** shared paint uniforms: `cut` = a tree model's height fraction above which its baked crown is not drawn (the stroke foliage replaces it); 0 = draw all */
-export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
+export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
 
 /** a stroke atlas (2×2 cells): short thick brush strokes with bristle streaks and dry-brush ends, luminance in the colour, shape in the alpha; drawn once in code */
 export function makeStrokeAtlas(): THREE.CanvasTexture {
@@ -237,6 +237,7 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
       uBendC: BEND.center,
       uBendR: BEND.radius,
       uTime: PAINT.time,
+      uSun: PAINT.sun,
       uPal: { value: pal },
       uFogC: { value: fogCol },
       uFogNF: { value: new THREE.Vector2(near, far) },
@@ -244,7 +245,7 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB;
-      uniform float uTime; uniform vec3 uPal[4];
+      uniform float uTime; uniform vec3 uSun; uniform vec3 uPal[4];
       varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
       ${BEND_GLSL}
       void main() {
@@ -252,23 +253,32 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
         float sc = length(instanceMatrix[0].xyz);
         float ssc = sqrt(sc * 52.0); // stroke size grows slower than the crown: a colossal crown has more strokes, not much bigger ones
         float sw = uTime * 0.9 + aB.z;
-        wc.xyz += vec3(sin(sw + wc.z * 0.03), 0.0, cos(sw * 0.8 + wc.x * 0.03)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
+        wc.xyz += vec3(sin(sw + aCenter.z * 2.0), 0.0, cos(sw * 0.8 + aCenter.x * 2.0)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
+        // a fixed brush patch lying on the crown (tangent to the ellipsoid), not a view-facing card: it turns rigidly with the tree
+        vec3 nO = normalize(aCenter + vec3(0.0001));
+        mat3 RM = mat3(normalize(instanceMatrix[0].xyz), normalize(instanceMatrix[1].xyz), normalize(instanceMatrix[2].xyz));
+        vec3 nW = normalize(mat3(modelMatrix) * (RM * nO));
+        float ndl = dot(nW, uSun);
+        vec3 tint = mix(vec3(0.8, 0.86, 1.1), vec3(1.14, 1.04, 0.84), smoothstep(-0.45, 0.55, ndl));
+        float shade = 0.74 + 0.5 * smoothstep(-0.7, 0.75, ndl);
+        // mostly the crown's own surface normal (rigid), a little toward the eye so an edge-on stroke never thins to a sliver
+        nW = normalize(mix(nW, normalize(cameraPosition - wc.xyz), 0.5));
+        vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), nW) + vec3(0.0001, 0.0, 0.0));
+        vec3 t2 = cross(nW, t1);
+        float cr = cos(aA.x), sr = sin(aA.x);
+        vec2 q0 = aCorner * vec2(aA.y, aA.z) * ssc * 1.0;
+        vec2 q = vec2(q0.x * cr - q0.y * sr, q0.x * sr + q0.y * cr);
+        wc.xyz += t1 * q.x + t2 * q.y;
         wc = bendWorld(wc);
         vec4 vc = viewMatrix * wc;
-        // a stroke on the crown's silhouette is seen edge-on: narrower; the ones facing us full width
-        vec3 nrm = normalize(mat3(viewMatrix) * mat3(instanceMatrix) * normalize(aCenter + vec3(0.0001)));
-        float f = 0.5 + 0.5 * abs(nrm.z);
-        float cr = cos(aA.x), sr = sin(aA.x);
-        vec2 q = aCorner * vec2(aA.y * (0.55 + 0.45 * f), aA.z) * ssc;
-        vc.xy += vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
         gl_Position = projectionMatrix * vc;
         vDepth = -vc.z;
         vUv = aCorner + 0.5;
         vCell = aA.w;
         float p = aB.x * 4.0;
         vec3 base = p < 1.0 ? mix(uPal[0], uPal[1], p) : p < 2.0 ? mix(uPal[1], uPal[2], p - 1.0) : p < 3.0 ? mix(uPal[2], uPal[3], p - 2.0) : mix(uPal[3], uPal[0], p - 3.0);
-        float light = 0.55 + 0.75 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.1 * f;
-        vCol = base * aB.y * light * instanceColor * 1.8;
+        float light = 0.55 + 0.75 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.05;
+        vCol = base * aB.y * light * instanceColor * 1.8 * tint * shade;
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
@@ -276,7 +286,7 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
       void main() {
         vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
         vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
-        if (t.a < 0.45) discard;
+        if (t.a < 0.45 || vDepth < 2.2) discard;
         vec3 c = vCol * (0.55 + 0.9 * t.r);
         float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
         gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
@@ -288,12 +298,13 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
 /** the painterly screen pass: a cheap Kuwahara-style filter (4 sectors × 6 taps; flat patches of colour with kept edges, like oil paint) over the rendered frame */
 export function makeKuwahara(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { tx: { value: null }, px: { value: new THREE.Vector2(1, 1) } },
+    uniforms: { tx: { value: null }, px: { value: new THREE.Vector2(1, 1) }, uPaper: { value: 1 } },
     depthTest: false,
     depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D tx; uniform vec2 px; varying vec2 vUv;
+      uniform sampler2D tx; uniform vec2 px; uniform float uPaper; varying vec2 vUv;
+      float H(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       vec3 S(vec2 o){ return texture2D(tx, vUv + o * px).rgb; }
       void main(){
         vec3 best = S(vec2(0.0)); float bv = 1e9;
@@ -307,6 +318,13 @@ export function makeKuwahara(): THREE.ShaderMaterial {
           float v = ((la-lm)*(la-lm) + (lb-lm)*(lb-lm) + (lc-lm)*(lc-lm) + (ld-lm)*(ld-lm) + (le-lm)*(le-lm) + (lf-lm)*(lf-lm)) / 6.0;
           if (v < bv) { bv = v; best = m; }
         }
+        // canvas: a fixed woven weave + a few coarse bristle streaks (screen-fixed like a canvas under the paint, never flickering), a slightly warmer shade in the darks
+        vec2 cp = vUv / px;
+        float weave = 0.5 + 0.25 * sin(cp.x * 1.9) + 0.25 * sin(cp.y * 1.9);
+        float streak = H(vec2(floor(cp.x / 3.0), floor(cp.y / 40.0))) - 0.5;
+        float lum = dot(best, vec3(.333));
+        best *= 1.0 + uPaper * (0.05 * (weave - 0.5) + 0.035 * streak);
+        best += uPaper * vec3(0.018, 0.006, -0.012) * (1.0 - lum);
         gl_FragColor = vec4(best, 1.0);
         #include <colorspace_fragment>
       }`,
@@ -465,11 +483,11 @@ export function terrainGroundCompile(terrainGlsl: string) {
  */
 export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: number, far: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uSun: PAINT.sun, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB; attribute vec3 aC0; attribute vec3 aC2; attribute float aGrow;
-      uniform float uTime;
+      uniform float uTime; uniform vec3 uSun;
       varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
       ${BEND_GLSL}
       void main() {
@@ -479,22 +497,32 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
         float sc = length(instanceMatrix[0].xyz);
         float ssc = sqrt(sc * 52.0);
         float sw = uTime * 0.9 + aB.z;
-        wc.xyz += vec3(sin(sw + wc.z * 0.03), 0.0, cos(sw * 0.8 + wc.x * 0.03)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
+        wc.xyz += vec3(sin(sw + aCenter.z * 2.0), 0.0, cos(sw * 0.8 + aCenter.x * 2.0)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
+        // a fixed brush patch lying on the crown (tangent to the ellipsoid), not a view-facing card: it turns rigidly with the tree
+        vec3 nO = normalize(aCenter + vec3(0.0001));
+        mat3 RM = mat3(normalize(instanceMatrix[0].xyz), normalize(instanceMatrix[1].xyz), normalize(instanceMatrix[2].xyz));
+        vec3 nW = normalize(mat3(modelMatrix) * (RM * nO));
+        float ndl = dot(nW, uSun);
+        vec3 tint = mix(vec3(0.8, 0.86, 1.1), vec3(1.14, 1.04, 0.84), smoothstep(-0.45, 0.55, ndl));
+        float shade = 0.74 + 0.5 * smoothstep(-0.7, 0.75, ndl);
+        // mostly the crown's own surface normal (rigid), a little toward the eye so an edge-on stroke never thins to a sliver
+        nW = normalize(mix(nW, normalize(cameraPosition - wc.xyz), 0.5));
+        vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), nW) + vec3(0.0001, 0.0, 0.0));
+        vec3 t2 = cross(nW, t1);
+        float cr = cos(aA.x), sr = sin(aA.x);
+        vec2 q0 = aCorner * vec2(aA.y, aA.z) * ssc * g;
+        vec2 q = vec2(q0.x * cr - q0.y * sr, q0.x * sr + q0.y * cr);
+        wc.xyz += t1 * q.x + t2 * q.y;
         wc = bendWorld(wc);
         vec4 vc = viewMatrix * wc;
-        vec3 nrm = normalize(mat3(viewMatrix) * mat3(instanceMatrix) * normalize(aCenter + vec3(0.0001)));
-        float f = 0.5 + 0.5 * abs(nrm.z);
-        float cr = cos(aA.x), sr = sin(aA.x);
-        vec2 q = aCorner * vec2(aA.y * (0.55 + 0.45 * f), aA.z) * ssc * g;
-        vc.xy += vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
         gl_Position = projectionMatrix * vc;
         vDepth = -vc.z;
         vUv = aCorner + 0.5;
         vCell = aA.w;
         float p = aB.x;
         vec3 base = p < 0.5 ? mix(aC0, instanceColor, p * 2.0) : mix(instanceColor, aC2, p * 2.0 - 1.0);
-        float light = 0.62 + 0.62 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.1 * f;
-        vCol = base * aB.y * light;
+        float light = 0.62 + 0.62 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.05;
+        vCol = base * aB.y * light * tint * shade;
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
@@ -502,7 +530,7 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
       void main() {
         vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
         vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
-        if (t.a < 0.45) discard;
+        if (t.a < 0.45 || vDepth < 2.2) discard;
         vec3 c = vCol * (0.55 + 0.9 * t.r);
         float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
         gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
@@ -520,4 +548,82 @@ export function trunkGeometry(family: number): THREE.LatheGeometry {
   ];
   const pts = (P[family] ?? P[0]).map(([r, y]) => new THREE.Vector2(r, y));
   return new THREE.LatheGeometry(pts, 16);
+}
+
+/**
+ * The branch frame of a category tree, in unit tree space (x/z in crown radii, y in tree heights — the instance scales it by (r, H, r)):
+ * buttress roots at the foot, six main limbs that fork and REACH INTO the crown volume (their tips end inside the leaf mass, so a crown is
+ * never floating), and hanging vines under the crown. One merged geometry with vertex colours (bark brown, vine green).
+ */
+export function limbGeometry(): THREE.BufferGeometry {
+  const pos: number[] = [], col: number[] = [], idx: number[] = [];
+  const bark = new THREE.Color('#8a6a4a'), dark = new THREE.Color('#5a4630'), vine = new THREE.Color('#5c8a3c');
+  const tube = (pts: [number, number, number][], r0: number, r1: number, c0: THREE.Color, c1: THREE.Color) => {
+    const S = 6;
+    const base = pos.length / 3;
+    for (let i = 0; i < pts.length; i++) {
+      const t = i / (pts.length - 1);
+      const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)];
+      let tx = b[0] - a[0], ty = b[1] - a[1], tz = b[2] - a[2];
+      const tl = Math.hypot(tx, ty, tz) || 1;
+      tx /= tl; ty /= tl; tz /= tl;
+      // any normal to the tangent
+      let nx = ty, ny = -tx, nz = 0;
+      if (Math.hypot(nx, ny) < 0.2) (nx = 0), (ny = tz), (nz = -ty);
+      const nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
+      const r = r0 + (r1 - r0) * t;
+      const c = c0.clone().lerp(c1, t);
+      for (let k = 0; k < S; k++) {
+        const an = (k / S) * Math.PI * 2;
+        const cs = Math.cos(an), sn = Math.sin(an);
+        pos.push(pts[i][0] + (nx * cs + bx * sn) * r, pts[i][1] + (ny * cs + by * sn) * r * 0.5, pts[i][2] + (nz * cs + bz * sn) * r);
+        col.push(c.r, c.g, c.b);
+      }
+    }
+    for (let i = 0; i < pts.length - 1; i++)
+      for (let k = 0; k < S; k++) {
+        const a = base + i * S + k, b = base + i * S + ((k + 1) % S), c = a + S, d = b + S;
+        idx.push(a, b, c, b, d, c);
+      }
+  };
+  let s = 7;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  // buttress roots: out along the ground and up into the trunk
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 + 0.4;
+    const rr = 0.2 + rnd() * 0.08;
+    tube([[Math.cos(a) * rr, 0.004, Math.sin(a) * rr], [Math.cos(a) * rr * 0.6, 0.03, Math.sin(a) * rr * 0.6], [Math.cos(a) * 0.045, 0.14, Math.sin(a) * 0.045]], 0.018, 0.034, dark, bark);
+  }
+  // six main limbs from the trunk's upper half out into the crown, each forking once; tips end well inside the leaf mass
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const y0 = 0.34 + (i % 3) * 0.08;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const e = 0.52 + 0.06 * ((i * 3) % 2);
+    const mid: [number, number, number] = [ca * e * 0.5, y0 + 0.14, sa * e * 0.5];
+    const tip: [number, number, number] = [ca * e, 0.74 + 0.06 * (i % 2), sa * e];
+    tube([[ca * 0.02, y0, sa * 0.02], mid, tip], 0.03, 0.012, bark, dark);
+    for (const sgn of [-1, 1]) {
+      const fa = a + sgn * 0.55;
+      const f: [number, number, number] = [Math.cos(fa) * (e + 0.16), 0.82 + 0.05 * sgn, Math.sin(fa) * (e + 0.16)];
+      tube([mid, [(mid[0] + f[0]) * 0.5, (mid[1] + f[1]) * 0.5 + 0.02, (mid[2] + f[2]) * 0.5], f], 0.016, 0.006, bark, dark);
+    }
+  }
+  // a short leader up the middle of the crown
+  tube([[0, 0.5, 0], [0.02, 0.7, 0.01], [0, 0.86, -0.02]], 0.03, 0.01, bark, dark);
+  // hanging vines under the crown's rim
+  for (let i = 0; i < 9; i++) {
+    const a = rnd() * Math.PI * 2;
+    const rr = 0.45 + rnd() * 0.35;
+    const y = 0.58 + rnd() * 0.06;
+    const len = 0.12 + rnd() * 0.16;
+    tube([[Math.cos(a) * rr, y, Math.sin(a) * rr], [Math.cos(a) * rr * 1.02, y - len * 0.5, Math.sin(a) * rr * 1.02], [Math.cos(a) * rr * 1.03, y - len, Math.sin(a) * rr * 1.03]], 0.006, 0.003, vine, vine);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return g;
 }

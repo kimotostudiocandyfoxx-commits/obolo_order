@@ -108,3 +108,4 @@
 - R104 2026-12-16T14:00Z 6685986a — Uranus town v6 (candy-pastel shopping street, My Shop), Jupiter terrain and navigation, planet mini lab fixes and sheets
 - R105 2026-12-17T03:32Z 835851ff — Jupiter trip: My Tree, pushed-tree ring, ink-stroke category trees, push panel, in-tree winged gallery, 88-hour rule, friend visit; planet-mini and design labs
 - R106 2026-12-17T05:20Z d0ceb725 — simple Jupiter with turn-then-go steering (scheme C default, ctl=a|b|c|legacy), planet-mini lab with Bati forms (work in progress), design files
+- R107 2026-12-17T06:15Z 954ab253 — Jupiter comfort steering, trees no longer look rotating, lower player, closer trees, home-painting backdrop panels, painterly canvas pass, lab and design files

@@ -7,7 +7,7 @@
  */
 import { ABSORB_CUT, BL_ABSORB, BL_BACK, BL_OUT, COMBO_GAP, DASH_STOP, FINALE_BURST, dashTime, seeded, type Bluena, type CollectedWork, type EndReason, type TripInput, type TripSkinMotion } from './engine';
 import { terrainAt } from './world/terrain';
-import { steerCommand } from './controls';
+import { isGentle, steerCommand } from './controls';
 import { CATEGORIES, MAX_PUSHED, slotAzimuth, type PushedTree } from './categoryTrees';
 import { arcDist } from './world';
 import { SphereWorld, advanceFrame, fromLocal, offsetDir, orthonormalize, sphereCreatureAt, sphereStartFrame, toLocal, turnFrame, hash32, type Frame, type SphereCfg, type SphereCreature, type SphereDecor, type V3 } from './world';
@@ -48,6 +48,8 @@ export type SphereTripState = {
   trees: CatTree[];
   /** which side a finger exactly behind you turns toward (kept so it does not flip) */
   ctlSign: number;
+  /** angular acceleration (rad/s2) of the heading, smoothed (the gentle schemes) */
+  yawAcc: number;
   /** a visited member's butterflies round the home tree: the mini they wear and their fresh works (indices into the works list); null = My Tree's own friends */
   homeHost: { who: number; works: number[] } | null;
   /** the pushed list (shape stored per member: see categoryTrees.ts); the order is the slot order */
@@ -89,6 +91,7 @@ function makeState(m: TripSkinMotion, cfg: SphereCfg, world: SphereWorld): Spher
   return {
     trees: [],
     ctlSign: 1,
+    yawAcc: 0,
     homeHost: null,
     pushed: [],
     cluster: { center: null, seq: 0, uid: 1, host: 1, nextCheck: 0 },
@@ -157,7 +160,16 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
     if (Math.abs(st.speed) < 0.01 && !hold) st.speed = 0;
     // turning: the finger's side turns you (eased in and out so a turn starts and ends softly); no turning when not holding
     const wantTurn = cmd ? -cmd.turnRight : hold ? -clamp(inp.dx, -1, 1) * m.turn : 0;
-    st.yawRate += (wantTurn - st.yawRate) * ease(cmd ? 7 : 3.2, dt);
+    if (cmd && isGentle(m.ctl)) {
+      // gentle schemes: the yaw rate follows the wish through an acceleration limit (up 1.6, down 2.6 rad/s2) that is itself smoothed (no jerk)
+      const gap = wantTurn - st.yawRate;
+      const lim = Math.abs(wantTurn) > Math.abs(st.yawRate) && wantTurn * (st.yawRate || wantTurn) > 0 ? 1.6 : 2.6;
+      st.yawAcc += (clamp(gap * 3, -lim, lim) - st.yawAcc) * ease(9, dt);
+      st.yawRate += st.yawAcc * dt;
+    } else {
+      if (!cmd || !hold) st.yawAcc = 0;
+      st.yawRate += (wantTurn - st.yawRate) * ease(cmd ? 7 : 3.2, dt);
+    }
     turnSphere(st, st.yawRate * dt);
     moveLocalSphere(st, 0, -st.speed * dt);
     st.flown += st.speed * dt;
@@ -603,7 +615,7 @@ export function stepCategoryTrees(st: SphereTripState, dt: number) {
     const wander = st.trees.filter((x) => !x.pushed && x.state !== 'dying');
     const cl = st.cluster.center;
     // far enough from My Tree (its own ring is there) and not beyond the soft outer limit: a new set of 2-3 grows when the last is left behind
-    if (homeArc > 45 && homeArc < (W.cfg.view ?? 150) * 2.1 && (wander.length === 0 || (cl && arcDist(st.frame.P, cl, W.R) > 62))) spawnCluster(st, wander);
+    if (homeArc > 45 && homeArc < (W.cfg.view ?? 150) * 2.1 && (wander.length === 0 || (cl && arcDist(st.frame.P, cl, W.R) > 48))) spawnCluster(st, wander);
     // butterflies: keep each host's few round it (collected ones are replaced)
     const hosts: { id: number; dir: V3; r: number; y: number }[] = [{ id: 0, dir: home, r: 18, y: 10 }];
     for (const t of st.trees) if (t.state !== 'dying') hosts.push({ id: t.uid, dir: t.dir, r: t.r + 4, y: 6 });
@@ -632,14 +644,14 @@ function spawnCluster(st: SphereTripState, old: CatTree[]) {
   const L = { x: 0, z: 0, arc: 0 };
   void L;
   while (placed.length < n && tries++ < 40) {
-    // 25-45 units out, ahead of the player, spread across the view so you CHOOSE between them
+    // 15-30 units out, ahead of the player, spread across the view so you CHOOSE between them
     const slot = placed.length;
     const a = ((slot + 0.5) / n - 0.5) * 1.0 + (rnd(10 + tries) - 0.5) * 0.2;
-    const d = 27 + rnd(20 + tries) * 18;
+    const d = 15 + rnd(20 + tries) * 15;
     const dir = fromLocal(st.frame, Math.sin(a) * d, -Math.cos(a) * d, W.R);
-    if (arcDist(dir, home, W.R) < (W.cfg.ringR ?? 22) + 16) continue;
-    if (placed.some((p) => arcDist(p, dir, W.R) < 18)) continue;
-    if (st.trees.some((t) => t.state !== 'dying' && arcDist(t.dir, dir, W.R) < 18)) continue;
+    if (arcDist(dir, home, W.R) < (W.cfg.ringR ?? 22) + 9) continue;
+    if (placed.some((p) => arcDist(p, dir, W.R) < 14)) continue;
+    if (st.trees.some((t) => t.state !== 'dying' && arcDist(t.dir, dir, W.R) < 14)) continue;
     placed.push(dir);
   }
   placed.forEach((dir, i) => {

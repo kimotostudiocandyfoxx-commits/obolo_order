@@ -115,3 +115,8 @@
 
 ## 12. 操作（他の惑星でも同じ）
 `steerCommand`（角度 → 回る速さ・前進・上昇）を使う。モーションに `ctl: 'c'` を足せば、指の位置（自分の図からのずれ）で動く。飛ぶ・泳ぐ惑星は同じ。歩く（天王星）は前進を「歩き」に替えるだけ。比べ方: `controls.test.ts` のスクリプトの指（90°、Uターン、スラローム、遠い蝶）を新しい動きでも回して数字を並べる。
+
+## 13. Comfort turning and rigid objects (R107)
+- A heading turn the player sees should stay under ~1 rad/s with angular acceleration under ~2 rad/s2; ahead = soft curve, pivot only beside/behind. See controls.ts `steerCommand('c'|'slow')` and the comfort test.
+- On a sphere the local frame turns with the player: every object with its own Y angle needs `localYaw(frame, dir, R)` added, or it seems to rotate. Never leave camera-facing or screen-space noise on objects.
+- Painterly direction (user, R107): do not chase model fidelity; layer brush strokes (big/medium/small), a canvas overlay, painted far panels. Next steps: generated painted tree layers, multi-scale strokes, swirl sky.
