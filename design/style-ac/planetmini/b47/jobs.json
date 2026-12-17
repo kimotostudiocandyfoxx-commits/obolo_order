@@ -1,0 +1,35 @@
+{
+ "capYen": 10,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c47-moon",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-moon-trike-main.png",
+    "design/style-ac/planetmini/b47/src/moon-after.jpg"
+   ],
+   "prompt": "Picture 1 is the target design (a crescent-moon trike creature carrying a small rider). Picture 2 shows our 3D version from front, 3/4, side and back. Rate 0-10 and list concrete fixes: (1) is the rider SEATED deep in the seat hollow, relaxed, leaning back along the seat, only the upper body visible, legs hidden; (2) are both hands on the steering wheel and does the wheel read clearly; (3) does the vehicle match the target (3 wheels, one face on the front, round plump body, crescent back with the hanging star); (4) anything that looks wrong or floating. Compact markdown."
+  },
+  {
+   "id": "c47-jupiter",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b47/src/jup-after.jpg"
+   ],
+   "prompt": "Picture 1 is the target (a round pastel creature with butterfly wings, a small rider lying on its back). Picture 2 is our 3D version from 3/4, side, back, front. Rate 0-10 and list concrete fixes: (1) do the wings grow believably from the LEFT and RIGHT FLANKS of the body (symmetric pair, a plausible hinge), not from the top; (2) are the creature's own two feather-like feelers on top longer, fluffy and uncrushed, and does the rider hold them with both hands; (3) is the top of the body naturally rounded (not squashed); (4) anything that looks wrong. Compact markdown."
+  },
+  {
+   "id": "c47-faces",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-pluto.png",
+    "design/style-ac/planetmini/user-pick-neptune.png",
+    "design/style-ac/planetmini/b47/src/faces-after.jpg"
+   ],
+   "prompt": "Pictures 1-2 are the targets (Pluto crescent creature, Neptune star creature). Picture 3: rows 1-2 our 3D versions at 0/30/45/60 degrees, row 3 Pluto alone close up. Rate 0-10 and list concrete fixes: (1) does Pluto show exactly ONE face (no leftover/ghost eyes, mouth or smudges near it); (2) are the eyes crisp at every angle; (3) how close are both faces to the targets (eye size, spacing, position, smile, cheeks). Compact markdown."
+  }
+ ]
+}
