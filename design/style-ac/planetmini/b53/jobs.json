@@ -1,0 +1,32 @@
+{
+ "capYen": 55,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c53-design",
+   "model": "google:gemini@3.8-flash",
+   "max": 4000,
+   "images": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/rounds/r56-tree-concepts.jpg"
+   ],
+   "prompt": "You are an art director. Picture 1: our player characters (painterly caricature chibis, 2 heads tall, believable faces and clothes). Picture 2: their creature companion (soft pastel brush-painted creature). Picture 3: our first tree concepts, which the owner finds 'a bit cheap-game-like'. Design 8 DISTINCT original tree directions that sit BETWEEN cheap puffy cartoon and realistic, matching the characters: painterly, believable bark and leaf-mass shading, soft rounded plump proportions (still cute, no sharp thin twigs), premium storybook feel, brush texture, no glow, no faces. Examples of directions: storybook gouache, thick-brush oil, soft anime-film background painting, lacquer/ukiyo-e hint, felt/plush leaves, watercolour wash with ink line, etc. For EACH direction give: a short name, one-line why it matches the characters, and a ready-to-use IMAGE PROMPT (80-120 words) describing one tree (shape, trunk, canopy, colours, paint technique, outline) on a plain flat white background, front view. Make direction 8 a 'My Tree' home tree with a small round door and steps in the best-matching style. Output strictly as a JSON array of 8 objects {name, why, prompt} and nothing else."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mytree-single",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b52/out/tree-mytree.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}
