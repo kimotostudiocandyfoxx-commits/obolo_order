@@ -9,9 +9,9 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#80cc46',
-  grassL: '#9be15d',
-  grassD: '#6ebf3b',
+  grass: '#86c95a',
+  grassL: '#a2dc6c',
+  grassD: '#70b84c',
   path: '#efd596',
   cliffLip: '#eeaa68',
   cliff1: '#dd8a45',
@@ -405,7 +405,7 @@ export function tuftGeo() {
 
 /** the path ribbon along a smooth curve through the points (v along the length, u across), lying just above the grass */
 export function pathGeo(points: [number, number][], width = 3) {
-  const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+  const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.35);
   const N = 90;
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
   const len = curve.getLength();

@@ -205,7 +205,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         const k = t.uid % 3;
         const ci = crownCount[k]++;
         crownMeshes[k].setMatrixAt(ci, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.15, H, H * 1.15)));
-        if (t.cat >= 0) c.set(CROWNS[t.cat % CROWNS.length]);
+        if (t.kind === 'cat') c.set(['#f79fbd', '#f6b14a', '#f8a6c2', '#79d6b4'][trees.filter((x) => x.kind === 'cat').indexOf(t) % 4]);
+        else if (t.cat >= 0) c.set(CROWNS[t.cat % CROWNS.length]);
         else c.set(t.kind === 'home' ? '#62b85a' : t.uid % 2 ? PAL.crown : '#6dbd5c');
         crownMeshes[k].setColorAt(ci, c);
       });
@@ -357,7 +358,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // blob shadows (trees, bushes, the player, friends): one instanced draw, rewritten for the movers each frame
     const nStatic = trees.length + bushes.length;
-    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.38, depthWrite: false }), 'bl')), nStatic + 1 + 60);
+    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
     blobMesh.frustumCulled = false;
     blobMesh.renderOrder = 1;
     const bm = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
