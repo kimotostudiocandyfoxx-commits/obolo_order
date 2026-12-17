@@ -66,13 +66,17 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     const cam = new THREE.PerspectiveCamera(FOV, 1, 0.5, 900);
     const topEl = PITCH - THREE.MathUtils.degToRad(FOV / 2);
     const dirAt = (az: number, el: number, d: number) => new THREE.Vector3(Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(d);
+    // the globe's horizon as seen from this camera: the shallowest ray that still touches the bent ground
+    const kB = QP('bend', 0.011), hC = Math.sin(PITCH) * DIST, bC = Math.cos(PITCH) * DIST;
+    let elH = Math.PI / 2;
+    for (let u = 0; u < 200; u += 0.5) elH = Math.min(elH, Math.atan((hC + kB * u * u) / (bC + u)));
     const disposables: { dispose(): void }[] = [];
     let gone = false;
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#b8d890'), 0.75));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff0c8'), 2.6);
+    scene.add(new THREE.HemisphereLight(new THREE.Color('#c8eeff'), new THREE.Color('#a8d070'), 1.0));
+    const sun = new THREE.DirectionalLight(new THREE.Color('#fff3d1'), 2.2);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
@@ -83,9 +87,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         side: THREE.BackSide,
         depthWrite: false,
         fog: false,
-        uniforms: { a: { value: new THREE.Color(PAL.skyTop) }, b: { value: new THREE.Color(PAL.skyMid) }, c: { value: new THREE.Color(PAL.skyLow) }, top: { value: -Math.sin(PITCH - THREE.MathUtils.degToRad(FOV / 2)) } },
+        uniforms: { a: { value: new THREE.Color(PAL.skyTop) }, b: { value: new THREE.Color(PAL.skyMid) }, c: { value: new THREE.Color(PAL.skyLow) }, top: { value: -Math.sin(elH) } },
         vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(-0.095, -0.055, h)); col = mix(col, a, smoothstep(-0.05, 0.01, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
+        fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(0.0, 0.1, h)); col = mix(col, a, smoothstep(0.1, 0.26, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
       })),
     );
     sky.renderOrder = -10;
@@ -102,10 +106,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       const bm = keep(new THREE.MeshBasicMaterial({ map: null as unknown as THREE.Texture, transparent: true, depthWrite: false, fog: false }));
       const bandTex = keep(cloudTex());
       bm.map = bandTex;
-      const el0 = PITCH - THREE.MathUtils.degToRad(FOV / 2);
       for (let i = 0; i < 30; i++) {
         const az = -0.5 + (i / 29) * 1.0 + (r() - 0.5) * 0.05;
-        const el = el0 + THREE.MathUtils.degToRad(QP('bandel', 5.6) + r() * 1.2);
+        const el = elH - THREE.MathUtils.degToRad(QP('bandel', 2.2) + r() * 1.4);
         const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 0.625)), bm);
         m.position.copy(dirAt(az, el, 380));
         m.scale.setScalar(26 + r() * 18);
@@ -190,7 +193,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // trees: instanced trunks and crowns (per-instance crown colour); My Tree bigger with a door
     const trees = st.trees;
-    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#c8873a') }, 't')), trees.length);
+    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#bd7837') }, 't')), trees.length);
     const crownGeos = [keep(crownGeo(3)), keep(crownGeo(8)), keep(crownGeo(21))];
     const crownMat = keep(toon({ color: 0xffffff, vertexColors: true }, 'cr'));
     const crownMeshes = crownGeos.map((cg) => new THREE.InstancedMesh(cg, crownMat, trees.length));

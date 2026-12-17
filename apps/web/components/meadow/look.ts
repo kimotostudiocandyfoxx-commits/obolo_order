@@ -9,10 +9,10 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#86c95a',
-  grassL: '#a2dc6c',
-  grassD: '#70b84c',
-  path: '#efd596',
+  grass: '#8dd040',
+  grassL: '#b0e45a',
+  grassD: '#74bc3e',
+  path: '#e8ca7e',
   cliffLip: '#eeaa68',
   cliff1: '#dd8a45',
   cliff2: '#c8753b',
@@ -341,7 +341,7 @@ export function crownGeo(seed: number) {
     parts.push(lump(0.13 + r() * 0.03, Math.cos(a) * 0.13, 0.82 + r() * 0.06, Math.sin(a) * 0.13, seed + k + 20));
   }
   parts.push(lump(0.13, 0, 0.95, 0, seed + 9));
-  return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())));
+  return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.72, 0, 0.65));
 }
 
 /** vertex colours that darken the undersides of round lumps a little (a cheap baked occlusion: lumps read as lumps) */
@@ -381,7 +381,7 @@ export function trunkGeo() {
 /** a plump bush: 3-4 round balls (unit = about 1 wide) */
 export function bushGeo() {
   const parts = [lump(0.5, 0, 0.4, 0, 1), lump(0.38, 0.48, 0.3, 0.1, 2), lump(0.36, -0.45, 0.28, 0.12, 3), lump(0.3, 0.05, 0.25, 0.42, 4)];
-  return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0.52);
+  return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.2, 0.1, 0.6), 0.52);
 }
 
 /** a short grass tuft: three bent blades */
@@ -405,6 +405,8 @@ export function tuftGeo() {
 
 /** the path ribbon along a smooth curve through the points (v along the length, u across), lying just above the grass */
 export function pathGeo(points: [number, number][], width = 3) {
+  const curve0 = 0;
+  void curve0;
   const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'catmullrom', 0.35);
   const N = 90;
   const pos: number[] = [], uv: number[] = [], idx: number[] = [];
@@ -468,4 +470,16 @@ export function tuftTex() {
     for (const [a, l, w] of L) leaf(a, l, w, '#3e9a4e');
     for (const [a, l, w] of L) leaf(a * 0.96, l * 0.9, w * 0.55, '#4fb05a');
   });
+}
+
+/** plush shading: bend each vertex normal toward the direction from a centre (the whole cluster shades like one soft ball) */
+export function plushNormals(g: THREE.BufferGeometry, cx: number, cy: number, cz: number, k = 0.7) {
+  const p = g.attributes.position as THREE.BufferAttribute, n = g.attributes.normal as THREE.BufferAttribute;
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    a.set(p.getX(i) - cx, (p.getY(i) - cy) * 1.15, p.getZ(i) - cz).normalize();
+    b.fromBufferAttribute(n, i).lerp(a, k).normalize();
+    n.setXYZ(i, b.x, b.y, b.z);
+  }
+  return g;
 }

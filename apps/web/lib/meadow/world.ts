@@ -62,7 +62,7 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
     out.push({ x: Math.cos(a) * RING_R, z: Math.sin(a) * RING_R, h: 5.4, kind: 'ring', cat, uid: uid++ });
   });
   const free = CATEGORIES.map((_, i) => i).filter((i) => !pushed.some((p) => p.categoryId === CATEGORIES[i].id));
-  const catAt: [number, number][] = [[-8.5, -6], [9, -5.5], [-10.5, 15], [10.5, 17]];
+  const catAt: [number, number][] = [[-8.5, -6], [9, -5.5], [-8.2, 13.5], [8.6, 15]];
   catAt.forEach(([x, z], i) => out.push({ x, z, h: 5.6, kind: 'cat', cat: free[(i * 3 + 1) % free.length], uid: uid++ }));
   // plain trees near the rim (none in the gate's way or in front of the camera's start)
   [-2.45, -1.85, -1.3, 0.25, 2.6, 3.3].forEach((a, i) => {
@@ -137,6 +137,12 @@ function addFriend(st: MeadowState, host: number, r: () => number, selfMini: num
   const e = edgeAt(ax, az) - 3;
   const rr = islandD(ax, az);
   if (rr > e) (ax *= e / rr), (az = CZ + (az - CZ) * (e / rr));
+  // keep friends apart (no clumps of overlapping riders)
+  for (let k = 0; k < 8 && st.friends.some((o) => Math.hypot(o.ax - ax, o.az - az) < 3.2); k++) {
+    const a2 = r() * Math.PI * 2;
+    ax += Math.cos(a2) * 2.5;
+    az += Math.sin(a2) * 2.5;
+  }
   let who = 1 + Math.floor(r() * 7);
   if (who >= selfMini) who++;
   st.friends.push({ id: st.seq++, who, ax, az, rad: 0.8 + r() * 1.4, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 });
