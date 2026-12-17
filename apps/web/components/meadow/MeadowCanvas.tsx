@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, pathGeo, pathTex, toon, trunkGeo, tuftGeo } from './look';
+import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -21,13 +21,13 @@ export type MeadowView = {
 };
 
 const QP0 = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
-const PITCH = THREE.MathUtils.degToRad(Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pitch') : '') || 42);
-const DIST = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dist') : '') || 44;
-const FOV = QP0('fov', 36);
+const PITCH = THREE.MathUtils.degToRad(Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pitch') : '') || 33);
+const DIST = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dist') : '') || 30;
+const FOV = QP0('fov', 38);
 const HOME_YAW = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('homeyaw') : '') || -Math.PI / 2;
 const QS = (k: string, d: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null) ?? d;
 const QP = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
-const AHEAD = QP('ahead', 7);
+const AHEAD = QP('ahead', 4.5);
 const DEBUG_BAKE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('bakedebug');
 /** the hero's height in world units (1/6-1/8 of the screen at the default framing) */
 const HERO_H = 2.9;
@@ -71,9 +71,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#c8e6a0'), 0.95));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2d0'), 2.3);
-    sun.position.set(-0.6, 1, 0.35);
+    scene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#b8d890'), 0.75));
+    const sun = new THREE.DirectionalLight(new THREE.Color('#fff0c8'), 2.6);
+    sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
     // sky dome (not bent): blue top, lavender middle, peach horizon
@@ -333,11 +333,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       }
       return out;
     };
-    const tufts = scatter(150, 41, 30);
-    const tuftMesh = new THREE.InstancedMesh(keep(tuftGeo()), keep(toon({ color: new THREE.Color('#72c35e'), side: THREE.DoubleSide }, 'tu')), tufts.length);
+    const tufts = scatter(90, 41, 30);
+    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#e8f4e0') }), 'tu')), tufts.length);
     {
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-      tufts.forEach((t, i) => tuftMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q.setFromEuler(new THREE.Euler(0, t.k * 6, 0)), new THREE.Vector3(t.s * 1.3, t.s * 1.2, t.s * 1.3))));
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.45, 0, 0));
+      tufts.forEach((t, i) => tuftMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(t.s * 1.1, t.s * 0.9, 1))));
       tuftMesh.frustumCulled = false;
       scene.add(tuftMesh);
     }
@@ -357,7 +357,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // blob shadows (trees, bushes, the player, friends): one instanced draw, rewritten for the movers each frame
     const nStatic = trees.length + bushes.length;
-    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2f6a3a'), transparent: true, opacity: 0.28, depthWrite: false }), 'bl')), nStatic + 1 + 60);
+    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.38, depthWrite: false }), 'bl')), nStatic + 1 + 60);
     blobMesh.frustumCulled = false;
     blobMesh.renderOrder = 1;
     const bm = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));

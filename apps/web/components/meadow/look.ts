@@ -9,9 +9,9 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#84d548',
-  grassL: '#a2e35a',
-  grassD: '#62b944',
+  grass: '#78c94a',
+  grassL: '#98da58',
+  grassD: '#5aae44',
   path: '#efd596',
   cliffLip: '#eaa060',
   cliff1: '#d98236',
@@ -57,7 +57,7 @@ let grad: THREE.DataTexture | null = null;
 /** the soft 3-step toon ramp (shadow / mid / light with short soft edges) */
 export function toonRamp() {
   if (grad) return grad;
-  const v = [120, 120, 120, 120, 150, 196, 210, 210, 214, 236, 255, 255, 255, 255, 255, 255];
+  const v = [128, 128, 128, 128, 140, 180, 196, 200, 204, 230, 255, 255, 255, 255, 255, 255];
   const d = new Uint8Array(v.length * 4);
   v.forEach((x, i) => d.set([x, x, x, 255], i * 4));
   grad = new THREE.DataTexture(d, v.length, 1, THREE.RGBAFormat);
@@ -106,9 +106,9 @@ export function grassTex() {
     for (let n = 0; n < 11; n++) {
       // a small cluster of 4-7 triangles of one tone
       const cx = r() * 256, cy = r() * 256, k = r();
-      const fill = k < 0.5 ? 'rgba(244,255,140,1)' : k < 0.8 ? 'rgba(160,214,140,1)' : 'rgba(140,204,180,1)';
+      const fill = k < 0.5 ? 'rgba(236,255,150,1)' : k < 0.8 ? 'rgba(186,226,160,1)' : 'rgba(170,220,200,1)';
       const m = 4 + Math.floor(r() * 4);
-      for (let i = 0; i < m; i++) tri(cx + (r() - 0.5) * 46, cy + (r() - 0.5) * 46, 4.5 + r() * 2.2, (r() - 0.5) * 0.6, fill);
+      for (let i = 0; i < m; i++) tri(cx + (r() - 0.5) * 60, cy + (r() - 0.5) * 60, 7 + r() * 3, (r() - 0.5) * 0.6, fill);
     }
     // a few three-leaf tufts
     for (let n = 0; n < 3; n++) {
@@ -443,4 +443,25 @@ export function cloudGeo(seed: number) {
   }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
+}
+
+/** a leafy grass tuft (5-7 rounded leaves fanning up, two greens), painted once; drawn as small camera-tilted cards */
+export function tuftTex() {
+  return canvasTex(128, 128, (g) => {
+    const leaf = (a: number, len: number, w: number, col: string) => {
+      g.save();
+      g.translate(64, 120);
+      g.rotate(a);
+      g.fillStyle = col;
+      g.beginPath();
+      g.moveTo(0, 0);
+      g.bezierCurveTo(-w, -len * 0.35, -w * 0.6, -len * 0.85, 0, -len);
+      g.bezierCurveTo(w * 0.6, -len * 0.85, w, -len * 0.35, 0, 0);
+      g.fill();
+      g.restore();
+    };
+    const L: [number, number, number][] = [[-0.95, 62, 15], [0.95, 60, 15], [-0.5, 86, 17], [0.5, 84, 17], [-0.12, 100, 18], [0.18, 92, 17]];
+    for (const [a, l, w] of L) leaf(a, l, w, '#2f8a4c');
+    for (const [a, l, w] of L) leaf(a * 0.96, l * 0.9, w * 0.55, '#4fb05a');
+  });
 }
