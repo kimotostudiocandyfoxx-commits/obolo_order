@@ -1,0 +1,17 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c51-audit",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b51/src/all.jpg",
+    "design/style-ac/planetmini/b51/src/nep.jpg",
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "prompt": "QA of a chibi rider on 9 creature vehicles (picture 1: each at front and 45 degrees). Picture 2: the star vehicle at 0/30/45/60/90/150/180 degrees and alone; picture 3 is its target. Per vehicle score 0-10 and list remaining real defects only: rider not inside/on the vehicle (behind it, floating), parts clipping through the creature, crushed neck, creature face not a calm two-dot-eye face (extra brows or marks), colours off the soft pastel family. For the star: is the rider INSIDE the hollow at the top, in front of/within the star, not behind it. Compact markdown table + top 3 fixes."
+  }
+ ]
+}
