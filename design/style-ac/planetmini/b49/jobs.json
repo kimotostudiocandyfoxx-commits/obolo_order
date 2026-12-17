@@ -1,0 +1,26 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c49-moon",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-moon-trike-main.png",
+    "design/style-ac/planetmini/b49/src/moon.jpg"
+   ],
+   "prompt": "Picture 1 is the target trike creature (the hanging star was removed on purpose). Picture 2: our 3D version front/3/4/side/back. Rate 0-10 with concrete fixes: (1) does the steering wheel stay INSIDE the cockpit, never in front of the creature's face or over its eyes; (2) is the rider seated deep and relaxed, legs hidden; (3) any leftover marks, holes or artefacts at the crescent tip. Compact markdown."
+  },
+  {
+   "id": "c49-faces",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-pluto.png",
+    "design/style-ac/planetmini/user-pick-neptune.png",
+    "design/style-ac/planetmini/b49/src/faces.jpg"
+   ],
+   "prompt": "Pictures 1-2 are targets (Pluto crescent, Neptune upright star). Picture 3: rows 1-2 our 3D versions at 0/30/45/60 degrees, row 3 Pluto alone. Rate 0-10 with concrete fixes: (1) is Pluto's face clean, bright and light (no dark, smoky or dirty patches), one face only; (2) is Neptune now an upright plump star like the target, face big, cute and unobstructed, rider in the top opening; (3) eyes crisp at every angle. Compact markdown."
+  }
+ ]
+}
