@@ -1209,7 +1209,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const rp: number[] = [];
       for (const a of [0, Math.PI, -Math.PI / 3, (-2 * Math.PI) / 3]) { rp.push(Math.cos(a) * 0.36, 0.33, Math.sin(a) * 0.36, Math.cos(a) * 0.3, f.sink + bb.min.y + H * 0.42, Math.sin(a) * 0.3); } // basket and balloon both ride in the figure
       const ropeMat = new THREE.MeshLambertMaterial({ color: 0x8a6038 });
-      for (let k = 0; k < rp.length; k += 6) { const a3 = new THREE.Vector3(rp[k], rp[k + 1], rp[k + 2]), b3 = new THREE.Vector3(rp[k + 3], rp[k + 4], rp[k + 5]); const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, a3.distanceTo(b3), 6), ropeMat); rope.position.copy(a3).lerp(b3, 0.5); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b3.clone().sub(a3).normalize()); v.add(rope); }
+      for (let k = 0; k < rp.length; k += 6) { const a3 = new THREE.Vector3(rp[k], rp[k + 1], rp[k + 2]), b3 = new THREE.Vector3(rp[k + 3], rp[k + 4], rp[k + 5]); const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, a3.distanceTo(b3), 6), ropeMat); rope.position.copy(a3).lerp(b3, 0.5); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b3.clone().sub(a3).normalize()); v.add(rope); }
     }
     const handW = new THREE.Vector3(), tmp = new THREE.Vector3(), vel = new THREE.Vector3();
     let first = true;
