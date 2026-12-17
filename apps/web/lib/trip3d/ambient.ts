@@ -312,11 +312,11 @@ export function makeWatercolorAtlas(): THREE.CanvasTexture {
 /** a 3D tree mesh (g3d look) with the card's look: painted texture, per-instance hue turn (aHue), ground-up reveal by height (aGrow), dither cross-fade (aHide), wind sway, fog */
 export function meshTreeMaterial(map: THREE.Texture, fogCol: THREE.Color, near: number, far: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: map }, uTime: PAINT.time, uBendC: BEND.center, uBendR: BEND.radius, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    uniforms: { uMap: { value: map }, uSun: PAINT.sun, uToon: { value: (() => { try { return new URLSearchParams(window.location.search).get('world') === 'w1' ? 1 : 0; } catch { return 0; } })() }, uTime: PAINT.time, uBendC: BEND.center, uBendR: BEND.radius, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute float aHue; attribute float aGrow; attribute float aHide; uniform float uTime;
-      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vHide; varying float vY;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vHide; varying float vY; varying vec3 vN;
       ${BEND_GLSL}
       void main() {
         vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
@@ -326,10 +326,13 @@ export function meshTreeMaterial(map: THREE.Texture, fogCol: THREE.Color, near: 
         vec4 vc = viewMatrix * wp;
         gl_Position = projectionMatrix * vc;
         vDepth = -vc.z; vUv = uv; vHue = aHue; vGrow = aGrow; vHide = aHide; vY = position.y;
+        vN = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * normal);
       }`,
     fragmentShader: /* glsl */ `
-      uniform sampler2D uMap; uniform vec3 uFogC; uniform vec2 uFogNF;
-      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vHide; varying float vY;
+      uniform sampler2D uMap; uniform vec3 uFogC; uniform vec2 uFogNF; uniform vec3 uSun; uniform float uToon;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vHide; varying float vY; varying vec3 vN;
+      float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hh(i), hh(i + vec2(1.0, 0.0)), f.x), mix(hh(i + vec2(0.0, 1.0)), hh(i + vec2(1.0, 1.0)), f.x), f.y); }
       void main() {
         if (vHide > 0.001 && fract(sin(dot(gl_FragCoord.xy, vec2(63.7, 17.31))) * 43758.5453) < vHide) discard;
         if (vGrow < 0.999 && vY > vGrow * 1.1) discard;
@@ -340,6 +343,18 @@ export function meshTreeMaterial(map: THREE.Texture, fogCol: THREE.Color, near: 
         vec3 yiq = R2Y * t.rgb;
         yiq.yz = vec2(yiq.y * cs - yiq.z * sn, yiq.y * sn + yiq.z * cs);
         vec3 c = clamp(Y2R * yiq, 0.0, 1.0);
+        if (uToon > 0.5) {
+          // W1 storybook gouache: desaturated warm olive greens (no blown-out highlights), a soft 3-tone read from the sun, paint mottling and bristle marks
+          float l = dot(c, vec3(0.299, 0.587, 0.114));
+          c = mix(vec3(l), c, 0.74);
+          c *= vec3(0.92, 0.86, 0.68);
+          c = c / (1.0 + 0.5 * c) * 1.3;
+          float ndl = dot(normalize(vN), uSun);
+          float m = (vn(vUv * 46.0) - 0.5) * 0.16 + (vn(vUv * 11.0) - 0.5) * 0.14 + (vn(vec2(vUv.x * 90.0, vUv.y * 9.0)) - 0.5) * 0.08;
+          float tone = ndl * 0.5 + 0.5 + m;
+          float t = 0.5 * smoothstep(0.26, 0.42, tone) + 0.5 * smoothstep(0.56, 0.72, tone);
+          c *= mix(0.5, 1.0, t) * mix(vec3(0.86, 0.92, 1.1), vec3(1.05, 1.0, 0.9), t);
+        }
         float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
         gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
         #include <colorspace_fragment>

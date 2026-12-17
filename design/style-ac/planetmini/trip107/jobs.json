@@ -56,6 +56,17 @@
    ],
    "prompt": "Three screenshots (near the home tree, mid, far) of a painterly fantasy flight game with real 3D low-poly trees. Each screenshot shows THREE looks side by side as three columns: left = current painterly look (no world filter), middle = W1 'storybook gouache' (matte flat 3-tone, warm brown outline, cream paper grain), right = W4 'thick oil + shodo ink line' (impasto relief, warm daylight, dark calligraphy-brush-like edge line, broken dry-brush ends). The small cute character in the red hoodie (face and body) must stay smooth in all looks. Score each of the three looks 0-10 for: premium feel, cuteness / storybook charm, unity (tree, sky, ground, characters look like one world), distinctiveness (memorable identity), and feasibility on a phone (looks clean, not noisy). Say which look the game should commit to, and list the 5 most concrete defects of each of W1 and W4 with fixes. Compact markdown, a score table first.",
    "max": 2500
+  },
+  {
+   "id": "c-w1t",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@w1t-target",
+    "@w1t-before",
+    "@w1t-after"
+   ],
+   "prompt": "Image w1t-target = the target art direction panel 'W1 storybook opaque gouache' (matte gouache on cream paper, visible bristle marks, soft warm olive-green foliage, warm brown bark, soft brown outlines). Image w1t-before and w1t-after = three in-game screenshots each (near, mid, far) of a 3D low-poly tree in a painterly game, BEFORE and AFTER a gouache treatment of the tree (toned canopy, 3-tone shading, paint mottling, smoother soft brown outline). Score before and after 0-10 for: fidelity to the target W1 look (colour, matte gouache feel, outline softness), absence of blown-out colours, smooth rounded outline (no jagged polygon edges), fit with the painted sky and ground, cuteness/premium feel. Then list the 6 most concrete remaining defects of AFTER with fixes. Compact markdown, a score table first.",
+   "max": 2000
   }
  ]
 }

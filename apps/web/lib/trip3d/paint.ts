@@ -349,21 +349,23 @@ export function makeKuwahara(): THREE.ShaderMaterial {
         if (uWorld > 0.5) {
           // WORLD LOOKS (lab, ?world=w1|w4): face mask (the figure and its face stay smooth), depth + colour edges, then the look's own grade
           float dm = length((vUv - uAnchor.xy) * vec2(px.y / px.x, 1.0));
-          float mk = smoothstep(uAnchor.z, uAnchor.z * 1.7, dm);
+          float mk = smoothstep(uAnchor.z, uAnchor.z * 2.6, dm);
           float d0 = lin(vUv);
-          float e1 = abs(lin(vUv + vec2(px.x * 2.0, 0.0)) - d0), e2 = abs(lin(vUv - vec2(px.x * 2.0, 0.0)) - d0), e3 = abs(lin(vUv + vec2(0.0, px.y * 2.0)) - d0), e4 = abs(lin(vUv - vec2(0.0, px.y * 2.0)) - d0);
+          // a softly blurred depth (5 taps) so the outline of a faceted low-poly silhouette comes out rounded, not jagged
+          float db = (lin(vUv + vec2(px.x * 1.6, 0.0)) + lin(vUv - vec2(px.x * 1.6, 0.0)) + lin(vUv + vec2(0.0, px.y * 1.6)) + lin(vUv - vec2(0.0, px.y * 1.6)) + d0) * 0.2;
+          float e1 = abs(lin(vUv + vec2(px.x * 3.4, 0.0)) - db), e2 = abs(lin(vUv - vec2(px.x * 3.4, 0.0)) - db), e3 = abs(lin(vUv + vec2(0.0, px.y * 3.4)) - db), e4 = abs(lin(vUv - vec2(0.0, px.y * 3.4)) - db);
           float de = max(max(e1, e2), max(e3, e4)) / max(d0, 1.0);
-          float depthEdge = smoothstep(0.03, 0.12, de);
+          float depthEdge = smoothstep(0.02, 0.1, de);
           float gx = LU(vec2(1.5, 0.0)) - LU(vec2(-1.5, 0.0)), gy = LU(vec2(0.0, 1.5)) - LU(vec2(0.0, -1.5));
           float colEdge = smoothstep(0.16, 0.36, length(vec2(gx, gy)));
-          float edge = max(depthEdge, colEdge * 0.55) * mk * (1.0 - 0.75 * smoothstep(80.0, 260.0, d0)); // outlines thin out with distance
+          float edge = max(depthEdge, colEdge * 0.55) * mk * (1.0 - 0.6 * smoothstep(120.0, 320.0, d0)); // outlines thin out with distance
           if (uWorld < 1.5) {
             // W1 storybook gouache: matte 3-tone, warm brown outline with a little width variation, cream paper grain
             float l = dot(best, vec3(.299, .587, .114));
             float tone = mix(mix(0.55, 0.84, smoothstep(0.12, 0.3, l)), 1.0, smoothstep(0.38, 0.62, l));
-            best = mix(best, best * tone / max(l, 0.1), 0.75 * mk);
+            best = mix(best, best * tone / max(l, 0.1), 0.42 * mk);
             float wv = 0.75 + 0.5 * H(floor(cp / 7.0));
-            best = mix(best, vec3(0.2, 0.1, 0.045), clamp(edge * wv, 0.0, 1.0) * 0.88);
+            best = mix(best, vec3(0.3, 0.17, 0.09), clamp(edge * wv, 0.0, 1.0) * 0.85);
             best = mix(best, best * vec3(1.05, 1.0, 0.9), 0.35) + (H(cp * 0.5) - 0.5) * 0.03 * mk;
           } else {
             // W4 thick oil: relief from the luminance gradient (light from the upper left), warm daylight, a shodo-like ink edge (thickness varies, dry-brush breaks)
