@@ -49,6 +49,10 @@ def hist(M, C):
 
 pk = Image.open(pick).convert('RGB')
 PM, PC = fit(mask_of(pk), np.asarray(pk))
+# --erode N: the approved pictures carry a thick painted outline; trim it so the 3D (thin ink shell) is not punished
+if int(opt('erode', '0')):
+    from scipy import ndimage
+    PM = ndimage.binary_erosion(PM, iterations=int(opt('erode', '0')))
 PH = hist(PM, PC)
 im = Image.open(sheet).convert('RGB')
 rows = []

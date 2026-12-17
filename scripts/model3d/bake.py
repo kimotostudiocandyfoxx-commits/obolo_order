@@ -91,6 +91,9 @@ assign = {}
 for iou, name, k, s in cand:
     if name in assign or k in used: continue
     assign[name] = (k, s, iou); used.add(k)
+# --swapfb: front and back are near-symmetric silhouettes (a flat starfish, a ball) and can be picked the wrong way round:
+# swap them when the face lands on the back (checked by eye / the fidelity gate)
+if '--swapfb' in args and 'front' in assign and 'back' in assign: assign['front'], assign['back'] = assign['back'], assign['front']
 print({n: (a[0] * 90, round(a[2], 3)) for n, a in assign.items()})
 
 S = np.mean([a[1] for a in assign.values()])
