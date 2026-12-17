@@ -233,7 +233,7 @@ export function pathTex() {
 // geometry
 // ------------------------------------------------------------------------------------------------------------------------------
 
-const SEG = 112;
+const SEG = 84;
 /** the meadow top: a polar grid out to the lobed edge, patch colours in vertex colours, world-space uv for the pattern */
 export function groundGeo() {
   const RINGS = 16;
@@ -372,7 +372,7 @@ export function trunkGeo() {
     const a = (k / 4) * Math.PI * 2 + 0.4;
     const s = new THREE.SphereGeometry(0.045, 7, 5);
     s.deleteAttribute('uv');
-    s.scale(2.4, 0.8, 1.1);
+    s.scale(2.9, 0.9, 1.25);
     s.rotateY(-a);
     s.translate(Math.cos(a) * 0.1, 0.02, Math.sin(a) * 0.1);
     roots.push(s);
@@ -382,7 +382,7 @@ export function trunkGeo() {
 
 /** a plump bush: 3-4 round balls (unit = about 1 wide) */
 export function bushGeo() {
-  const parts = [lump(0.5, 0, 0.4, 0, 1), lump(0.38, 0.48, 0.3, 0.1, 2), lump(0.36, -0.45, 0.28, 0.12, 3), lump(0.3, 0.05, 0.25, 0.42, 4)];
+  const parts = [lump(0.52, 0, 0.4, 0, 1), lump(0.4, 0.48, 0.3, 0.12, 2), lump(0.38, -0.45, 0.28, 0.14, 3)];
   return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.2, 0.1, 0.6), 0.52);
 }
 

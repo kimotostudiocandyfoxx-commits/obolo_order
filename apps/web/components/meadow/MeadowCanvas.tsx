@@ -77,7 +77,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#f2f0ff'), new THREE.Color('#b8d070'), 1.15));
+    scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color('#b8d070'), 1.2));
     const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.1);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
@@ -145,13 +145,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // round 3D cloud clusters hugging the cliff foot all round (the sea of clouds the meadow floats in)
     {
       const r = rng(31);
-      const n = 26;
+      const n = 18;
       const cm = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#7e7a9e'), emissiveIntensity: 0.55 }, 'cl')), n);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + r() * 0.1;
         const [x, z] = polar(a, edgeR(a) + 2.6 + r() * 2.5);
-        const sc = 3.4 + r() * 2.6;
+        const sc = 4.2 + r() * 2.8;
         cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -3.9 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
       }
       cm.frustumCulled = false;
@@ -171,15 +171,6 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     cliff.frustumCulled = false;
     scene.add(cliff);
 
-    // flat round stepping stones on the path near My Tree's door
-    {
-      const pts: [number, number, number][] = [[0.4, 6.4, 0.75], [1.6, 7.6, 0.6], [3.2, 8.3, 0.7]];
-      const sm = new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(1, 1.05, 0.18, 12)), keep(toon({ color: new THREE.Color('#e2dccb') }, 'ss')), pts.length);
-      const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-      pts.forEach(([x, z, r], i) => sm.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.07, z), q, new THREE.Vector3(r, 1, r * 0.85))));
-      sm.frustumCulled = false;
-      scene.add(sm);
-    }
     // the gate and the stepping clouds out
     const g = gate();
     const wood = keep(toon({ color: new THREE.Color('#c98b55') }, 'w'));
@@ -204,7 +195,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // trees: instanced trunks and crowns (per-instance crown colour); My Tree bigger with a door
     const trees = st.trees;
-    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#bd7837') }, 't')), trees.length);
+    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 't')), trees.length);
     const crownGeos = [keep(crownGeo(3)), keep(crownGeo(8)), keep(crownGeo(21))];
     const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'cr'), 9, 'cr'));
     const crownMeshes = crownGeos.map((cg) => new THREE.InstancedMesh(cg, crownMat, trees.length));
