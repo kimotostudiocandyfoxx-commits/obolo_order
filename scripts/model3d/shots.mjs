@@ -26,7 +26,7 @@ for (const c of cells) {
   const [spec, file] = c.split('=');
   const [style, dist, yaw] = spec.split(':');
   const page = await browser.newPage({ viewport: { width: 390, height: 780 } });
-  await page.goto(`http://localhost:${port}/?glb=/f${resolve(file)}&style=${style}&dist=${dist}&yaw=${yaw || 0}`);
+  await page.goto(`http://localhost:${port}/?glb=/f${resolve(file)}&style=${style}&dist=${dist}&yaw=${yaw || 0}${process.env.BG ? `&bg=${encodeURIComponent(process.env.BG)}` : ""}`);
   await page.waitForFunction('window.__ready', null, { timeout: 60000 });
   console.log(file, spec, await page.title());
   shots.push(await page.screenshot({ type: 'png' }));
