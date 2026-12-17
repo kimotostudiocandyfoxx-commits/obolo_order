@@ -122,7 +122,7 @@ export type MeadowInput = { hold: boolean; /** wanted direction in world xz (uni
 export const SPEED = 7.5;
 export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
-  const st: MeadowState = { t: 0, x: 0, z: 15, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, seq: 0 };
+  const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, seq: 0 };
   const r = rng(7);
   // My Tree's friends: 10 round it; 3 round each category / ring tree
   for (let i = 0; i < 7; i++) addFriend(st, 0, r, selfMini);

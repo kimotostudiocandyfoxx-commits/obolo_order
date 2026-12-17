@@ -32,7 +32,7 @@ const DEBUG_BAKE = typeof window !== 'undefined' && new URLSearchParams(window.l
 /** the hero's height in world units (1/6-1/8 of the screen at the default framing) */
 const HERO_H = 2.9;
 /** soft crown colours per category (pink blossom, gold, mint, lavender, peach, sky, lemon, coral, lilac, teal, rose, apple) */
-export const CROWNS = ['#f4a3bd', '#f3b65a', '#8fd6bd', '#bfb0ef', '#f5bf8c', '#9fc8ef', '#efd768', '#f39d8a', '#ddb2ee', '#7cc8a2', '#f0a6b8', '#a3d265'];
+export const CROWNS = ['#f79fbd', '#f6b14a', '#79d6b4', '#b9a4f4', '#f7b57c', '#8cc4f4', '#f2d45a', '#f5907c', '#e0a2f2', '#6fcf9a', '#f39ab4', '#9fd456'];
 
 /** meshopt-quantised attributes (normalised ints) clamp once transformed: copy them to plain floats first */
 export function floatGeo(src: THREE.BufferGeometry) {
@@ -147,7 +147,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         const a = (i / n) * Math.PI * 2 + r() * 0.1;
         const [x, z] = polar(a, edgeR(a) + 1.5 + r() * 3);
         const sc = 2.6 + r() * 2;
-        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -5.2 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
+        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -7.6 + r() * 1.4, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
       }
       cm.frustumCulled = false;
       scene.add(cm);
@@ -251,7 +251,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
   { vec3 c0 = diffuseColor.rgb;
     float leaf = smoothstep(0.6, 0.8, c0.g / max(c0.r, 0.02));
     float lum = dot(c0, vec3(0.3, 0.55, 0.15));
-    vec3 tinted = vCrown * clamp(0.55 + lum * 0.85, 0.0, 1.25);
+    vec3 tinted = mix(vCrown * 0.62, vCrown * 1.12 + vec3(0.08, 0.07, -0.04), smoothstep(0.18, 0.62, lum));
     diffuseColor.rgb = mix(c0 * vec3(1.0, 0.93, 0.86), tinted, leaf); }`,
         );
         inner?.call(m, sh, r);
@@ -333,8 +333,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       }
       return out;
     };
-    const tufts = scatter(90, 41, 30);
-    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#e8f4e0') }), 'tu')), tufts.length);
+    const tufts = scatter(45, 41, 22);
+    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu')), tufts.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.45, 0, 0));
       tufts.forEach((t, i) => tuftMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(t.s * 1.1, t.s * 0.9, 1))));

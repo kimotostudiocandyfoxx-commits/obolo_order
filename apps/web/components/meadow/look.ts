@@ -9,8 +9,8 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#78c94a',
-  grassL: '#98da58',
+  grass: '#80cc46',
+  grassL: '#a4dc58',
   grassD: '#5aae44',
   path: '#efd596',
   cliffLip: '#eaa060',
@@ -21,7 +21,7 @@ export const PAL = {
   crown: '#5fb257',
   skyTop: '#8cc0f2',
   skyMid: '#b8c6f2',
-  skyLow: '#ffd9c4',
+  skyLow: '#fdd6bd',
   cloud: '#fbf8f4',
   cloudS: '#d6d6f2',
 };
@@ -298,7 +298,7 @@ export function cliffGeo() {
   for (let j = 0; j < SEG; j++)
     for (let i = 0; i < n - 1; i++) {
       const a = j * n + i, b = (j + 1) * n + i;
-      idx.push(a, a + 1, b, b, a + 1, b + 1);
+      idx.push(a, b, a + 1, b, b + 1, a + 1);
     }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -347,8 +347,9 @@ export function shadeUnder(g: THREE.BufferGeometry, lo = 0.72) {
   const c = new Float32Array(n.count * 3);
   for (let i = 0; i < n.count; i++) {
     const y = n.getY(i);
-    const k = lo + (1 - lo) * THREE.MathUtils.smoothstep(y, -0.7, 0.6);
-    c.set([k, k, k * 1.02 > 1 ? 1 : k * 1.02], i * 3);
+    // undersides darker and a little cooler, tops a little warmer (multiplied by the crown colour)
+    const k = THREE.MathUtils.smoothstep(y, -0.7, 0.75);
+    c.set([lo + (1 - lo) * k, lo + 0.04 + (0.96 - lo) * k, Math.min(1, lo + 0.12) + (0.78 - lo - 0.12) * k], i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
@@ -461,7 +462,7 @@ export function tuftTex() {
       g.restore();
     };
     const L: [number, number, number][] = [[-0.95, 62, 15], [0.95, 60, 15], [-0.5, 86, 17], [0.5, 84, 17], [-0.12, 100, 18], [0.18, 92, 17]];
-    for (const [a, l, w] of L) leaf(a, l, w, '#2f8a4c');
+    for (const [a, l, w] of L) leaf(a, l, w, '#3e9a4e');
     for (const [a, l, w] of L) leaf(a * 0.96, l * 0.9, w * 0.55, '#4fb05a');
   });
 }

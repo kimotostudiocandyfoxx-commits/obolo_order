@@ -13,6 +13,18 @@ import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
  */
 const INK = '#6b4a2e';
 const PAPER = '#fff6de';
+const round: React.CSSProperties = { background: PAPER, borderRadius: 999, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0 };
+/** simple brush-weight line icons (umber), no emoji */
+function Icon({ k }: { k: 'pouch' | 'home' | 'map' }) {
+  const p = { fill: 'none', stroke: INK, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+      {k === 'pouch' && (<><path {...p} d="M7 9c-2 2-3 5-2 8 1 2 3 3 7 3s6-1 7-3c1-3 0-6-2-8z" fill="#f6c9d6" /><path {...p} d="M8 9h8M9 9l-1-3h8l-1 3" /></>)}
+      {k === 'home' && (<><path {...p} d="M4 11l8-6 8 6" /><path {...p} d="M6 10v9h12v-9" fill="#f2e2b8" /><path {...p} d="M10 19v-5h4v5" /></>)}
+      {k === 'map' && (<><path {...p} d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" fill="#cfe8b0" /><path {...p} d="M9 4v14M15 6v14" /></>)}
+    </svg>
+  );
+}
 const token: React.CSSProperties = { background: PAPER, color: INK, border: `2px solid ${INK}33`, borderRadius: 999, boxShadow: '0 2px 0 #d9c49a', fontWeight: 700, fontSize: 13, padding: '6px 12px', lineHeight: 1 };
 
 function labPushed(): PushedTree[] {
@@ -145,17 +157,23 @@ export function MeadowLab() {
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />
+      {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
-        <div style={{ ...token, display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span style={{ width: 16, height: 16, borderRadius: 99, background: 'radial-gradient(circle at 35% 35%, #fde3ec, #f3b8cc)', border: `1.5px solid ${INK}66` }} />
-          {hud.n}
+        <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
+          <Icon k="pouch" />
+          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n}</span>
         </div>
         {debug && <div style={{ ...token, fontSize: 10, fontWeight: 500 }}>{hud.stats}</div>}
       </div>
-      <canvas ref={map} width={124} height={124} style={{ position: 'absolute', top: 'max(10px, env(safe-area-inset-top))', right: 10, width: 62, height: 62, pointerEvents: 'none' }} />
-      <button onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('おうちにもどるよ（試作）')} style={{ ...token, position: 'absolute', top: 'calc(max(10px, env(safe-area-inset-top)) + 70px)', right: 12, fontSize: 12 }}>
-        もどる
-      </button>
+      {/* top-right: the round map in a parchment rim */}
+      <div style={{ position: 'absolute', top: 'max(10px, env(safe-area-inset-top))', right: 10, width: 70, height: 70, borderRadius: 99, background: PAPER, boxShadow: '0 2px 0 #d9c49a', border: `2px solid ${INK}22`, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
+        <canvas ref={map} width={124} height={124} style={{ width: 62, height: 62 }} />
+      </div>
+      {/* bottom-right: small round tokens (home, map) */}
+      <div style={{ position: 'absolute', right: 12, bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 4px)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('おうちにもどるよ（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="home" /></button>
+        <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="map" /></button>
+      </div>
       {hud.atGate && (
         <button onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('外の世界へ（準備中）')} style={{ ...token, position: 'absolute', bottom: 'calc(max(18px, env(safe-area-inset-bottom)) + 40px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
           そとへ出る
