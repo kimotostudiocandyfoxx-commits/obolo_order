@@ -1076,7 +1076,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     neptune: { file: 'bati-neptune-v3.glb', width: 1.1, sink: 0.44, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true, flatFront: 0.22 }, // starfish: a flatter front where the face sits
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
-    jupiter: { file: 'bati-jupiter-v2.glb', width: 1.2, sink: 0.82, face: 0.55, faceW: 0.36, mode: 'hugged', asIs: true },
+    // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
+    jupiter: { file: 'bati-jupiter-v2.glb', width: 1.25, sink: 0.62, face: 0.55, faceW: 0.36, mode: 'seat', asIs: true },
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
     pluto: { file: 'bati-pluto-v3.glb', width: 1.1, sink: 0.66, face: 0.79, faceW: 0.64, mode: 'seat', asIs: true, faceDecal: true }, // the painted face came out faint: the code face over it
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
@@ -1088,6 +1089,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     mars: { file: 'bati-mars-v3.glb', width: 1.05, sink: 0.36, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, faceDecal: true }, // no glass dome (client 2026-12-17): a plain round opening; Tripo dropped the painted face, the code calm face goes on
   };
 
+  const LIE_Y = 0.1, LIE_Z = -0.6; // Jupiter: where the lying member's feet rest on Bati's back
   const HUG_Z = 0.5; // Jupiter: Bati's centre in front of the member's chest
   const CARRY_Y = 0.58; // Moon: Bati held against the member's right hip (client: not a pet walking beside)
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
@@ -1337,7 +1339,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn' && !partnerOn()) { saturnPose(t, lastDt); return; }
-    const pc = clip === 'planet' && partnerOn() ? (({ none: 'carry', jupiter: 'hugFront', pluto: 'rim', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
+    const pc = clip === 'planet' && partnerOn() ? (({ none: 'carry', jupiter: 'lie', pluto: 'rim', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
     const c = pc ?? (clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip);
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
@@ -1382,6 +1384,17 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         E(bn.hem, 0.3 + 0.1 * f, 0, 0);
         E(bn.uarm_L, -1.4 - 0.6 * Math.sin(t * 1.5), 0, -0.2 - 0.5 * Math.sin(t * 1.5)); E(bn.uarm_R, -1.4 - 0.6 * Math.sin(t * 1.5), 0, 0.2 + 0.5 * Math.sin(t * 1.5));
         E(bn.head, -1.2, 0, 0);
+        break;
+      }
+      case 'lie': {
+        // lying prone on Bati's round back: cheek on it (head turned to the camera side), arms round its sides, legs
+        // trailing behind; the left hand still holds the uchiwa up (client pick 2026-12-17)
+        const f2 = Math.sin(t * 2.2);
+        // the body lies (root bone), Bati (in the figure group) stays level under it
+        B.fig.position.set(0, 0.55 + 0.05 * f2, 0); E(bn.root, 1.32 + 0.02 * f2, 0, 0); bn.root.position.set(0, LIE_Y, LIE_Z);
+        E(bn.thigh_L, 0.15, 0, 0.12); E(bn.thigh_R, 0.25 + 0.1 * Math.max(0, f2), 0, -0.12); E(bn.foot_L, 0.5, 0, 0); E(bn.foot_R, 0.7, 0, 0); E(bn.hem, 0.2, 0, 0);
+        E(bn.uarm_L, -0.2, 0, -0.95); E(bn.farm_L, -0.6, 0, 0.6); E(bn.uarm_R, -0.2, 0, 0.95); E(bn.farm_R, -0.6, 0, -0.6);
+        E(bn.chest, -0.1, 0, 0); E(bn.head, -0.9, 0.85, 0.2);
         break;
       }
       case 'hugFront': {
@@ -1494,9 +1507,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.5 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
+    const d = S.dist ?? (S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
-    const ty = S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 1.05 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
+    const ty = S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 0.75 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw0, pitch0] = deg[v];
     const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;
