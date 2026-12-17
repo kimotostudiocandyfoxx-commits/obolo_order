@@ -16,8 +16,9 @@ export const EXPRS: Expr[] = ['normal', 'happy', 'wow', 'sleepy', 'effort', 'che
  * soft rosy cheeks; every expression keeps those proportions.
  */
 export function faceCanvas(e: Expr, light = false): HTMLCanvasElement {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 160;
-  const x = c.getContext('2d')!;
+  // drawn at 2x (512 x 320) for crisp eyes at 3/4 angles (client 2026-12-17: "blurry eyes"); same 256 x 160 design space
+  const c = document.createElement('canvas'); c.width = 512; c.height = 320;
+  const x = c.getContext('2d')!; x.scale(2, 2);
   const ink = light ? '#fff4e4' : '#2a1d17', EL = 78, ER = 178, EY = 70;
   for (const cx of [EL - 20, ER + 20]) { const g = x.createRadialGradient(cx, 100, 2, cx, 100, 26); g.addColorStop(0, 'rgba(240,120,130,0.6)'); g.addColorStop(1, 'rgba(240,120,130,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, 100, 26, 17, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = ink;
@@ -45,7 +46,7 @@ const faceTex = new Map<string, THREE.CanvasTexture>();
 /** light = cream lines for the dark palettes (night): the dot eyes stay readable */
 export function faceTexture(e: Expr, light = false) {
   let t = faceTex.get(e + light);
-  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light)); t.colorSpace = THREE.SRGBColorSpace; faceTex.set(e + light, t); }
+  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; faceTex.set(e + light, t); }
   return t;
 }
 

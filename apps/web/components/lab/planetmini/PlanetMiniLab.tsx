@@ -57,6 +57,7 @@ export function PlanetMiniLab() {
       ink: q.get('ink') !== '0',
       speed: Number(q.get('speed') ?? 1),
       content: q.get('content') === 'disc' ? 'disc' : 'none',
+      uchiwa: q.get('uchiwa') === '1',
       n: Number(q.get('n') ?? 1),
     };
     const a = createPlanetMini(ref.current, init);
