@@ -1324,21 +1324,32 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const star = new THREE.Mesh(sg, new THREE.MeshLambertMaterial({ color: 0xfbe3a0 })); const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 5), new THREE.MeshLambertMaterial({ color: 0x8a6a4a }));
       const hang = new THREE.Group(); hang.position.copy(tip).add(new THREE.Vector3(0, -0.02, 0.06)); thread.position.y = -0.06; star.position.y = -0.15; hang.add(thread, star, new THREE.Mesh(sg, inkMat(0.004)).translateY(-0.15)); sq.add(hang);
     }
-    if (f.feelers) {
-      // full fluffy feelers (the build squashed them): a soft tapering stalk curving up and forward, a feather-like
-      // fluffy tip; at the front of the top, where the lying member's hands hold them
-      const mid = PALETTE_UNIFORM.value[2].clone().convertLinearToSRGB();
-      const stalkM = new THREE.MeshLambertMaterial({ color: 0xf6e7ef }), tipM = new THREE.MeshLambertMaterial({ color: 0xfff6ee });
-      void mid;
-      for (const sd of [1, -1]) {
-        const base = new THREE.Vector3(sd * f.width * 0.13, bb.max.y - H * 0.16, (bb.min.z + bb.max.z) / 2 + (bb.max.z - bb.min.z) * 0.38);
-        const curve = new THREE.QuadraticBezierCurve3(base, base.clone().add(new THREE.Vector3(sd * 0.03, H * 0.35, 0.02)), base.clone().add(new THREE.Vector3(sd * 0.1, H * 0.48, 0.12)));
-        const stalk = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.022 * f.width, 8, false), stalkM);
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.075 * f.width, 16, 12), tipM); tip.scale.set(0.7, 1.25, 0.45); tip.position.copy(curve.getPoint(1)).add(new THREE.Vector3(0, 0.04, 0)); tip.rotation.z = -sd * 0.3;
-        const fg = new THREE.Group(); fg.add(stalk, tip); sq.add(bake(fg));
-        for (const m of [stalk, tip]) { const ink = new THREE.Mesh(m.geometry, inkMat(0.004)); ink.position.copy(m.position); ink.rotation.copy(m.rotation); ink.scale.copy(m.scale); sq.add(ink); }
+    // full fluffy feelers (the build squashed them): soft stalks rising from the top front, passing through the lying
+    // member's two hands (she holds them), each with a fluffy puff tip; fitted to the posed hands on the first frames
+    const feelG = new THREE.Group(); sq.add(feelG); let feelFit = 0;
+    const buildFeelers = (hs: THREE.Vector3[]) => {
+      feelG.clear();
+      const stalkM = new THREE.MeshLambertMaterial({ color: 0xf6e4ec }), tipM = new THREE.MeshLambertMaterial({ color: 0xfff3f0 }), tipM2 = new THREE.MeshLambertMaterial({ color: 0xf8d8e6 });
+      const zc = (bb.min.z + bb.max.z) / 2, dz = bb.max.z - bb.min.z;
+      for (let i = 0; i < 2; i++) {
+        const sd = i ? -1 : 1, h = hs[i];
+        const base = new THREE.Vector3(sd * f.width * 0.12, bb.max.y - H * 0.14, zc + dz * 0.36);
+        // always a tall upright stalk; it bends through the hand when the hand is along its way (between base and tip)
+        const top = base.clone().add(new THREE.Vector3(sd * 0.1, H * 0.62, 0.1));
+        const mid = base.clone().lerp(top, 0.45);
+        const grip = h && h.y > base.y + H * 0.08 && h.y < top.y - H * 0.12 && h.distanceTo(mid) < H * 0.5 ? h.clone().add(new THREE.Vector3(0, 0, 0.03)) : mid;
+        const curve = new THREE.CatmullRomCurve3([base, base.clone().lerp(grip, 0.5), grip, top]);
+        const stalk = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.024 * f.width, 8, false), stalkM);
+        const puff = new THREE.Group(); puff.position.copy(top);
+        const r = 0.06 * f.width;
+        puff.add(new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), tipM));
+        for (let k = 0; k < 14; k++) { const yy = 1 - (2 * (k + 0.5)) / 14, rr = Math.sqrt(1 - yy * yy), a = k * 2.39996; const m = new THREE.Mesh(new THREE.SphereGeometry(r * 0.5, 10, 8), k % 3 ? tipM : tipM2); m.position.set(Math.cos(a) * rr * r * 0.8, yy * r * 0.95 + r * 0.2, Math.sin(a) * rr * r * 0.8); puff.add(m); } // a round fluffy pompom
+        const fg = new THREE.Group(); fg.add(stalk, puff); feelG.add(bake(fg));
+        const ink = new THREE.Mesh(stalk.geometry, inkMat(0.004)); feelG.add(ink);
+        for (const m of puff.children as THREE.Mesh[]) { const im = new THREE.Mesh(m.geometry, inkMat(0.004)); im.position.copy(m.position).add(puff.position); feelG.add(im); }
       }
-    }
+    };
+    if (f.feelers) buildFeelers([]);
     if (f.ring) {
       // Saturn: Bati becomes a kororin-like ball with a painted ring (the story's kororin stays its own thing)
       const ring = new THREE.Mesh(new THREE.TorusGeometry(f.width * 0.62, 0.035, 10, 64), paintMat(latticeTex('#e9d3a8', '#fff6e0')));
@@ -1383,7 +1394,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const k = Math.sin(t * 2.4);
       sq.scale.set((1 + 0.03 * k) * (f.sx ?? 1), 1 - 0.04 * k, 1 + 0.03 * k);
       // the face blinks now and then (the uchiwa follows the member's hand in pose())
-      if (wingL && wingR) { const fl = 0.25 + 0.35 * Math.sin(t * 6.5); wingR.rotation.set(-0.35, 0.55 + fl, 0.5); wingL.rotation.set(-0.35, -0.55 - fl, -0.5); } // rising and spreading back/out; soft flap about the hinge
+      // open like the pick (spread out to the sides, facing front), raised and tilted back a little; a soft flap about the hinge
+      if (wingL && wingR) { const fl = 0.18 + 0.22 * Math.sin(t * 6.5); wingR.rotation.set(-0.3, 0.2 + fl, 0.3); wingL.rotation.set(-0.3, -0.2 - fl, -0.3); }
+      // feelers pass through the member's hands once the pose has settled (a few frames)
+      if (f.feelers && feelFit < 3 && !S.solo) { feelFit++; if (feelFit === 3) { sq.updateMatrixWorld(true); const hs = b.hands.map((h) => sq.worldToLocal(h.getWorldPosition(new THREE.Vector3()))); buildFeelers(hs); } }
       blinkT += dt; const blink = !frozen && (blinkT % 3.2) < 0.13;
       fm.map = faceTexture(blink ? 'sleepy' : (S.expr ?? (S.clip === 'cheer' ? 'cheer' : 'normal')), darkPal);
       if (f.mode === 'beside') { if (S.solo) { g.position.set(0, H, 0); g.rotation.y = 0; g.scale.setScalar(1); } else { g.position.set(-0.06, CARRY_Y + 0.01 * Math.sin(t * 2.2), 0.2); g.rotation.y = 0.15; g.scale.setScalar(0.68); } }
@@ -1517,8 +1531,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         // the body lies (root bone), Bati (in the figure group) stays level under it
         B.fig.position.set(0, 0.62 + 0.05 * f2, 0); E(bn.root, 1.32 + 0.02 * f2, 0, 0); bn.root.position.set(0, LIE_Y, LIE_Z);
         E(bn.thigh_L, 0.15, 0, 0.12); E(bn.thigh_R, 0.25 + 0.1 * Math.max(0, f2), 0, -0.12); E(bn.foot_L, 0.5, 0, 0); E(bn.foot_R, 0.7, 0, 0); E(bn.hem, 0.2, 0, 0);
-        if (B.fan.visible) { E(bn.uarm_L, 1.25, 0, 0.75); E(bn.farm_L, 0.2, 0, 0.6); } else { E(bn.uarm_L, -2.55, 0, -0.25); E(bn.farm_L, -0.25, 0, 0.2); } // no uchiwa: both hands forward to the feelers
-        E(bn.uarm_R, B.fan.visible ? -0.2 : -2.55, 0, B.fan.visible ? 0.95 : 0.25); E(bn.farm_R, B.fan.visible ? -0.6 : -0.25, 0, B.fan.visible ? -0.6 : -0.2);
+        if (B.fan.visible) { E(bn.uarm_L, 1.25, 0, 0.75); E(bn.farm_L, 0.2, 0, 0.6); } else { E(bn.uarm_L, -2.3, 0, -0.8); E(bn.farm_L, -0.2, 0, 0.15); } // no uchiwa: both hands forward to the feelers
+        E(bn.uarm_R, B.fan.visible ? -0.2 : -2.3, 0, B.fan.visible ? 0.95 : 0.8); E(bn.farm_R, B.fan.visible ? -0.6 : -0.2, 0, B.fan.visible ? -0.6 : -0.15);
         E(bn.chest, -0.1, 0, 0); E(bn.head, -0.9, 0.85, 0.2);
         break;
       }
