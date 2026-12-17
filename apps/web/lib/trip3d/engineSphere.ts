@@ -568,7 +568,7 @@ export function syncPushedTrees(st: SphereTripState, instant = false) {
     }
     // a wandering tree of that category just became yours: it dissolves where it stood, and grows in its slot
     const h = CAT_TREE_H * CATEGORIES[cat].size;
-    const nt: CatTree = { uid: st.cluster.uid++, cat, dir, h, r: h * 0.38, k: instant ? 1 : 0, state: instant ? 'live' : 'grow', pushed: true, born: st.t, nextFill: st.t + 0.5 };
+    const nt: CatTree = { uid: st.cluster.uid++, cat, dir, h, r: h * 0.5, k: instant ? 1 : 0, state: instant ? 'live' : 'grow', pushed: true, born: st.t, nextFill: st.t + 0.5 };
     st.trees.push(nt);
     for (let k = 0; k < HOST_COUNT(nt.uid); k++) spawnHostCreature(st, nt.uid, dir, nt.r + 4, 6 + (k % 3) * 5);
   });
@@ -685,7 +685,7 @@ export function flowTrees(st: SphereTripState, mode: 'near' | 'mid' | 'far' = st
     for (let j = 0; j < CATEGORIES.length; j++) { const c = (st.flow.rotor + j) % CATEGORIES.length; if (free.includes(c)) { cat = c; break; } }
     if (cat < 0) return;
     const h = CAT_TREE_H * CATEGORIES[cat].size;
-    st.trees.push({ uid: st.cluster.uid++, cat, dir, h, r: h * 0.38, k: 0, state: 'grow', pushed: false, born: st.t, nextFill: st.t });
+    st.trees.push({ uid: st.cluster.uid++, cat, dir, h, r: h * 0.5, k: 0, state: 'grow', pushed: false, born: st.t, nextFill: st.t });
     st.flow.recent.push(cat);
     if (st.flow.recent.length > 4) st.flow.recent.shift();
     st.flow.last = st.t;
