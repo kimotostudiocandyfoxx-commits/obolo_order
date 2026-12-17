@@ -1105,7 +1105,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
-    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.32, sz: 1.5, well: [0.32, 0.24, 0.24], face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
+    neptune: { file: 'bati-neptune-up4.glb', width: 1.3, sink: 0.42, sz: 1.5, well: [0.32, 0.24, 0.24], face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
     // Jupiter = jup2-a (r47 top, client 2026-12-17): built from the cleaned pick alone (b46), separate flapping wings
