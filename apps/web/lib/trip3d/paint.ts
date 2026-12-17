@@ -194,7 +194,7 @@ export function makeStrokeAtlas(): THREE.CanvasTexture {
  * every tree instances (the instance matrix places and sizes the crown: x/z = crown radius, y = half crown height). Attributes per stroke:
  * aCenter (unit-ellipsoid position), aA = (rotation, width, height, atlas cell), aB = (palette, brightness, sway phase, 0).
  */
-export function makeCrownStrokes(n: number, seed: number, size: number): THREE.InstancedBufferGeometry | THREE.BufferGeometry {
+export function makeCrownStrokes(n: number, seed: number, size: number, cellMin = 0, cellN = 4): THREE.InstancedBufferGeometry | THREE.BufferGeometry {
   const geo = new THREE.BufferGeometry();
   let s = seed;
   const r = () => (s = (s * 16807) % 2147483647) / 2147483647;
@@ -209,7 +209,7 @@ export function makeCrownStrokes(n: number, seed: number, size: number): THREE.I
     x = (x / l) * rad; y = (y / l) * rad; z = (z / l) * rad;
     const rot = (r() - 0.5) * 1.5 + (r() < 0.5 ? 0.35 : -0.35);
     const sz = size * (0.75 + r() * 0.75);
-    const cell = Math.floor(r() * 4);
+    const cell = cellMin + Math.floor(r() * cellN);
     const pal = r(), br = 0.8 + r() * 0.4, ph = r() * 6.28;
     for (let k = 0; k < 4; k++) {
       const v = i * 4 + k;
@@ -502,7 +502,7 @@ export function terrainGroundCompile(terrainGlsl: string) {
  */
 export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: number, far: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uSun: PAINT.sun, uFlow: PAINT.flow, uImp: PAINT.imp, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uSun: PAINT.sun, uFlow: PAINT.flow, uImp: PAINT.imp, uWc: { value: 0 }, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB; attribute vec3 aC0; attribute vec3 aC2; attribute float aGrow;
@@ -512,10 +512,12 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
       ${BEND_GLSL}
       void main() {
         float delay = aB.z * 0.0875;
-        float g = smoothstep(delay, delay + 0.42, aGrow);
+        float zoneF = step(5.0, aGrow);
+        float gk = aGrow - 10.0 * zoneF;
+        float g = smoothstep(delay, delay + 0.42, gk);
         vec4 wc = modelMatrix * instanceMatrix * vec4(aCenter, 1.0);
         float sc = length(instanceMatrix[0].xyz);
-        float ssc = sqrt(sc * 52.0);
+        float ssc = sqrt(sc * 52.0) * mix(1.0, 0.55, zoneF);
         float sw = uTime * 0.9 + aB.z;
         wc.xyz += vec3(sin(sw + aCenter.z * 2.0), 0.0, cos(sw * 0.8 + aCenter.x * 2.0)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
         // a fixed brush patch lying on the crown (tangent to the ellipsoid), not a view-facing card: it turns rigidly with the tree
@@ -544,7 +546,7 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
         vDepth = -vc.z;
         vUv = aCorner + 0.5;
         vCell = aA.w;
-        float p = aB.x;
+        float p = mix(aB.x, fract((atan(aCenter.z, aCenter.x) / 6.2832 + 0.5) + (aB.x - 0.5) * 0.22), zoneF);
         vec3 base = p < 0.5 ? mix(aC0, instanceColor, p * 2.0) : mix(instanceColor, aC2, p * 2.0 - 1.0);
         float light = 0.62 + 0.62 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.05;
         vCol = base * aB.y * light * tint * shade;
@@ -552,7 +554,7 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
     fragmentShader: /* glsl */ `
       uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
       varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell; varying vec3 vN; varying vec3 vT1; varying vec3 vT2; varying float vNdl; varying vec2 vRot;
-      uniform float uImp; uniform vec3 uSun;
+      uniform float uImp; uniform vec3 uSun; uniform float uWc;
       void main() {
         vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
         vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
@@ -568,6 +570,7 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
           vec3 nb = normalize(vN - (g.x * vT1 + g.y * vT2) * 4.0);
           c *= 1.0 + 1.5 * (dot(nb, uSun) - vNdl);
         }
+        if (uWc > 0.5) c = mix(c, vec3(1.0, 0.97, 0.9), 0.2); // watercolour: pale, paper showing through
         float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
         gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
         #include <colorspace_fragment>
@@ -591,7 +594,9 @@ export function trunkGeometry(family: number): THREE.LatheGeometry {
  * buttress roots at the foot, six main limbs that fork and REACH INTO the crown volume (their tips end inside the leaf mass, so a crown is
  * never floating), and hanging vines under the crown. One merged geometry with vertex colours (bark brown, vine green).
  */
-export function limbGeometry(): THREE.BufferGeometry {
+export function limbGeometry(opt: { thick?: number; vines?: boolean } = {}): THREE.BufferGeometry {
+  const TH = opt.thick ?? 1;
+  const VINES = opt.vines ?? false; // no hanging vine lines (client R108)
   const pos: number[] = [], col: number[] = [], idx: number[] = [];
   const bark = new THREE.Color('#8a6a4a'), dark = new THREE.Color('#5a4630'), vine = new THREE.Color('#5c8a3c');
   const tube = (pts: [number, number, number][], r0: number, r1: number, c0: THREE.Color, c1: THREE.Color) => {
@@ -609,7 +614,7 @@ export function limbGeometry(): THREE.BufferGeometry {
       const nl = Math.hypot(nx, ny, nz) || 1;
       nx /= nl; ny /= nl; nz /= nl;
       const bx = ty * nz - tz * ny, by = tz * nx - tx * nz, bz = tx * ny - ty * nx;
-      const r = r0 + (r1 - r0) * t;
+      const r = (r0 + (r1 - r0) * t) * TH;
       const c = c0.clone().lerp(c1, t);
       for (let k = 0; k < S; k++) {
         const an = (k / S) * Math.PI * 2;
@@ -650,7 +655,7 @@ export function limbGeometry(): THREE.BufferGeometry {
   // a short leader up the middle of the crown
   tube([[0, 0.5, 0], [0.02, 0.7, 0.01], [0, 0.86, -0.02]], 0.03, 0.01, bark, dark);
   // hanging vines under the crown's rim
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < (VINES ? 9 : 0); i++) {
     const a = rnd() * Math.PI * 2;
     const rr = 0.45 + rnd() * 0.35;
     const y = 0.58 + rnd() * 0.06;

@@ -13,11 +13,12 @@ import { CameraFollow } from '@/lib/trip3d/follow';
 import type { AvatarProvider } from '@/lib/trip3d/avatar';
 import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
 import { terrainGLSL } from '@/lib/trip3d/world/terrain';
-import { makeBirdTex, makeBlobTex, makeMistTex, makePetalTex, makeSwirlSky } from '@/lib/trip3d/ambient';
+import { cardMaterial, makeBirdTex, makeBlobTex, makeMistTex, makePetalTex, makeSwirlSky } from '@/lib/trip3d/ambient';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 /** ?look=all|a|b|c|d: which painterly layers are on (default all) */
 const lookHas = (k: string) => { try { const l = new URLSearchParams(window.location.search).get('look') ?? 'all'; return l === 'all' || l === k; } catch { return false; } };
+import { treeLook } from '@/lib/trip3d/treeStyle';
 import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
@@ -344,6 +345,18 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const birds = useRef<THREE.InstancedMesh>(null);
   const mist = useRef<THREE.InstancedMesh>(null);
   const swirl = useRef<THREE.Mesh>(null);
+  // My Tree as a painted illustration (R108 feedback: the 3D model looks cheap up close): two crossed world-fixed planes
+  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && new URLSearchParams(window.location.search).get('trees') === 'card'; } catch { return false; } }, [skin]);
+  const homeCard = useMemo(() => {
+    if (!homeCardOn) return null;
+    const g = new THREE.PlaneGeometry(2 / 3, 1);
+    g.translate(0, 0.5, 0);
+    g.setAttribute('aHue', new THREE.InstancedBufferAttribute(new Float32Array(2), 1));
+    g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array([1, 1]), 1));
+    return { geo: g, mat: cardMaterial('/lab/trip-jupiter/trees/home-a.webp', new THREE.Color(skin.fog), 150, 260) };
+  }, [homeCardOn, skin.fog]);
+  const homeCardRef = useRef<THREE.InstancedMesh>(null);
+  const wcHome = useMemo(() => { const l = treeLook(); return !!skin.sphere?.simple && (l === 'petal' || l === 'dab' || l === 'hybrid'); }, [skin]);
   const brushFx = useMemo(() => {
     let look = 'all';
     try { look = new URLSearchParams(window.location.search).get('look') ?? 'all'; } catch { /* ssr */ }
@@ -832,6 +845,21 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       for (const { d, dist, lx, lz } of list) {
         if (n >= cap) break;
         // far trees rise out of the planet's horizon instead of popping in (landmarks are handled by the far silhouette)
+        if (d.home && wcHome) continue; // watercolour tree variants draw My Tree in CategoryTrees
+        if (d.home && homeCard && homeCardRef.current) {
+          // My Tree: the painted card pair (height 64), fixed to the planet; the 3D model is not drawn
+          const yawH = d.phase + localYaw(st.frame, d.dir, R2);
+          for (let c = 0; c < 2; c++) {
+            tmp.p.set(lx, 0, lz);
+            tmp.q.setFromAxisAngle(Y_AXIS, yawH + c * Math.PI * 0.5);
+            tmp.s.set(64, 64, 64);
+            tmp.m.compose(tmp.p, tmp.q, tmp.s);
+            homeCardRef.current.setMatrixAt(c, tmp.m);
+          }
+          homeCardRef.current.count = 2;
+          homeCardRef.current.instanceMatrix.needsUpdate = true;
+          continue;
+        }
         const grow = d.landmark ? 1 : 0.05 + 0.95 * smooth(0, 1, (FAR + 12 - dist) / 40);
         const yawFix = localYaw(st.frame, d.dir, R2);
         tmp.p.set(lx, d.y, lz);
@@ -1567,6 +1595,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={dab} color={robeColour} transparent depthWrite={false} opacity={0.55} />
       </instancedMesh>
+      {homeCard ? <instancedMesh ref={homeCardRef} args={[homeCard.geo, homeCard.mat, 2]} frustumCulled={false} /> : null}
       {fx ? (
         <>
           <mesh ref={swirl} renderOrder={-11} frustumCulled={false}>
