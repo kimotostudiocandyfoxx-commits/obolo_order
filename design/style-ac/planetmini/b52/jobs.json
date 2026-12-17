@@ -1,0 +1,148 @@
+{
+ "capYen": 32,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "tree-parasol",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b48/out/nep-clean.full.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Paint a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 4-5 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a round parasol: a wide round dome canopy on a short sturdy trunk. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: fresh mint green and soft sage canopy, warm caramel trunk. Seen from the front, camera level. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, the whole tree centred with a margin."
+  },
+  {
+   "id": "tree-parasol-turn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@tree-parasol",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "The FIRST reference is this exact tree. Paint a turnaround reference sheet of the SAME tree for a 3D modeller: four views side by side in one row, equal size, aligned on one baseline: FRONT, 3/4 view, SIDE view, TOP view (seen from above). Exactly the same tree in every view (same lobes, colours, trunk, paint). a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 4-5 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a round parasol: a wide round dome canopy on a short sturdy trunk. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: fresh mint green and soft sage canopy, warm caramel trunk. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, each view with a margin, small plain labels are NOT allowed."
+  },
+  {
+   "id": "tree-teardrop",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b48/out/nep-clean.full.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Paint a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 3-4 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a tall soft teardrop/flame-shaped canopy stacked in puffs, narrower at the top. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: soft teal-green and pale lime canopy with a hint of lilac in the shadows, cocoa trunk. Seen from the front, camera level. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, the whole tree centred with a margin."
+  },
+  {
+   "id": "tree-teardrop-turn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@tree-teardrop",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "The FIRST reference is this exact tree. Paint a turnaround reference sheet of the SAME tree for a 3D modeller: four views side by side in one row, equal size, aligned on one baseline: FRONT, 3/4 view, SIDE view, TOP view (seen from above). Exactly the same tree in every view (same lobes, colours, trunk, paint). a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 3-4 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a tall soft teardrop/flame-shaped canopy stacked in puffs, narrower at the top. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: soft teal-green and pale lime canopy with a hint of lilac in the shadows, cocoa trunk. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, each view with a margin, small plain labels are NOT allowed."
+  },
+  {
+   "id": "tree-mushroom",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b48/out/nep-clean.full.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Paint a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 5-6 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a wide flat umbrella/mushroom canopy, wider than tall, drooping soft rounded edges. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: peach-pink blossom canopy with cream highlights, warm brown trunk. Seen from the front, camera level. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, the whole tree centred with a margin."
+  },
+  {
+   "id": "tree-mushroom-turn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@tree-mushroom",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "The FIRST reference is this exact tree. Paint a turnaround reference sheet of the SAME tree for a 3D modeller: four views side by side in one row, equal size, aligned on one baseline: FRONT, 3/4 view, SIDE view, TOP view (seen from above). Exactly the same tree in every view (same lobes, colours, trunk, paint). a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 5-6 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a wide flat umbrella/mushroom canopy, wider than tall, drooping soft rounded edges. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: peach-pink blossom canopy with cream highlights, warm brown trunk. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, each view with a margin, small plain labels are NOT allowed."
+  },
+  {
+   "id": "tree-mytree",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b48/out/nep-clean.full.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Paint a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 5-6 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a BIG cosy home tree: a very thick round trunk with a small round wooden door with a round window and three soft rounded stone steps up to it, a big round cloud canopy above. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: fresh green canopy with warm yellow-green highlights, warm caramel trunk, a pastel blue round door. Seen from the front, camera level. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, the whole tree centred with a margin."
+  },
+  {
+   "id": "tree-mytree-turn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@tree-mytree",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "The FIRST reference is this exact tree. Paint a turnaround reference sheet of the SAME tree for a 3D modeller: four views side by side in one row, equal size, aligned on one baseline: FRONT, 3/4 view, SIDE view, TOP view (seen from above). Exactly the same tree in every view (same lobes, colours, trunk, paint). a stylised ORIGINAL TREE: a thick short round trunk with a flared soft base and a gentle taper, no sharp edges, only 2-3 thick soft curved branches (NO thin twigs), the canopy made of 5-6 big overlapping puffy cloud-like lobes (not individual leaves), the edge of each lobe dotted with small soft brush-stroke leaf dabs so the silhouette reads painted and soft; overall shape: a BIG cosy home tree: a very thick round trunk with a small round wooden door with a round window and three soft rounded stone steps up to it, a big round cloud canopy above. Plump, calm and premium looking, like a soft toy, in the same family as the references. Colours: fresh green canopy with warm yellow-green highlights, warm caramel trunk, a pastel blue round door. Original design for a cute game world of chibi, plump, soft 'puni-puni' characters (see the references: the same soft opal pastel watercolour/brush paint, thin warm dark-brown outline, rounded plump calm shapes). Visible soft brush texture, pastel 3-tone shading (light, mid, shadow) painted, no glow, no light rays, no face, no eyes, no limbs, no characters, no text, no emoji. Plain flat pure white background, no ground, no cast shadow, each view with a margin, small plain labels are NOT allowed."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c52-trees",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "@tree-parasol-turn",
+    "@tree-teardrop-turn",
+    "@tree-mushroom-turn",
+    "@tree-mytree-turn"
+   ],
+   "prompt": "Picture 1 shows the game's style (soft chibi creature, brush paint). The others are turnaround sheets (front, 3/4, side, top) of 4 original tree designs for that world: parasol, teardrop, mushroom/umbrella, and a big 'My Tree' home with a door. For each tree score 0-10: cute, premium (not cheap), consistent with the creature style, brush-paint look, turnaround consistency (usable for 3D); list one fix each, and say which one to build first. Compact markdown table."
+  }
+ ]
+}
