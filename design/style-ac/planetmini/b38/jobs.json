@@ -1,5 +1,5 @@
 {
- "capYen": 70,
+ "capYen": 110,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -161,6 +161,108 @@
    "outW": 1536,
    "keepFull": true,
    "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form, round and soft with small fluffy feathery cherub wings (no halo), seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters. A small cute chibi person in a red robe (a made-up character): the small person simply FLOATS in front of the creature, both flying in the same direction, the person slightly above. The creature is BIG compared with the person and has its face on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "trike-nubs",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/user-ref-record-trike.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): a plump round soft Bati body standing on three soft round wheel-nubs (ONE small wheel in front, TWO wheels at the back), the person seated chest-up in a round opening on top, seen at three-quarters from the front, with the big calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front of the body. RIGHT (smaller): the SAME seen from BEHIND at three-quarters, showing the two rear wheels. A small cute chibi person in a red robe (a made-up character) rides it. Simple and cute, NO hard machinery, NO chrome, NO metal, the wheels round and soft. The third reference is only the idea (a trike with record wheels); keep the soft opal pastel creature look of the first two references. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "trike-records",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/user-ref-record-trike.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): a soft Bati trike whose three wheels (ONE in front, TWO at the back) are soft vinyl-record discs with grooves and a small gold centre label, kept in pastel opal like the third reference's idea, seen at three-quarters from the front, with the big calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front of the body. RIGHT (smaller): the SAME seen from BEHIND at three-quarters, showing the two rear wheels. A small cute chibi person in a red robe (a made-up character) rides it. Simple and cute, NO hard machinery, NO chrome, NO metal, the wheels round and soft. The third reference is only the idea (a trike with record wheels); keep the soft opal pastel creature look of the first two references. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "trike-handlebar",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/user-ref-record-trike.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): an elongated soft cozy Bati trike (ONE front wheel, TWO rear wheels) with a tiny soft handlebar at the front; the person sits on it holding the handlebar, seen at three-quarters from the front, with the big calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front of the body. RIGHT (smaller): the SAME seen from BEHIND at three-quarters, showing the two rear wheels. A small cute chibi person in a red robe (a made-up character) rides it. Simple and cute, NO hard machinery, NO chrome, NO metal, the wheels round and soft. The third reference is only the idea (a trike with record wheels); keep the soft opal pastel creature look of the first two references. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "trike-cloud",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/user-ref-record-trike.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): a soft Bati trike whose three wheels (ONE in front, TWO at the back) are fluffy cloud puff balls, seen at three-quarters from the front, with the big calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front of the body. RIGHT (smaller): the SAME seen from BEHIND at three-quarters, showing the two rear wheels. A small cute chibi person in a red robe (a made-up character) rides it. Simple and cute, NO hard machinery, NO chrome, NO metal, the wheels round and soft. The third reference is only the idea (a trike with record wheels); keep the soft opal pastel creature look of the first two references. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "trike-crescent",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/user-ref-record-trike.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): a crescent-moon shaped soft Bati trike (ONE front wheel, TWO rear wheels) with a tiny star hanging at the crescent's upper tip; the person sits in the crescent's hollow, seen at three-quarters from the front, with the big calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front of the body. RIGHT (smaller): the SAME seen from BEHIND at three-quarters, showing the two rear wheels. A small cute chibi person in a red robe (a made-up character) rides it. Simple and cute, NO hard machinery, NO chrome, NO metal, the wheels round and soft. The third reference is only the idea (a trike with record wheels); keep the soft opal pastel creature look of the first two references. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "trike-bubble",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/user-ref-record-trike.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): a soft Bati trike (ONE front wheel, TWO rear wheels) with a clear round bubble-dome canopy over the seated person, seen at three-quarters from the front, with the big calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front of the body. RIGHT (smaller): the SAME seen from BEHIND at three-quarters, showing the two rear wheels. A small cute chibi person in a red robe (a made-up character) rides it. Simple and cute, NO hard machinery, NO chrome, NO metal, the wheels round and soft. The third reference is only the idea (a trike with record wheels); keep the soft opal pastel creature look of the first two references. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
   }
  ],
  "critics": [
@@ -181,6 +283,20 @@
     "@jupnh-float"
    ],
    "prompt": "Picture 1: the client's favourite partner-creature style. Then ten candidate designs: six where a small person hugs the big winged creature, then four non-hug ones (seat in a round opening, lying on its back, floating holding a wing tip, floating in front) for the partner's JUPITER form (butterfly, moth, dragonfly, leaf, lantern, angel), each with a front 3/4 panel and a back panel, For each: cuteness 0-10, wings soft and not scary 0-10, the person-creature relation reads (front and back) 0-10, style match to picture 1 0-10, fits a golden-lantern giant-tree world 0-10, suitable for a 4-view 3D build 0-10, one-line verdict. Rank them. Compact markdown."
+  },
+  {
+   "id": "c38-trike",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "@trike-nubs",
+    "@trike-records",
+    "@trike-handlebar",
+    "@trike-cloud",
+    "@trike-crescent",
+    "@trike-bubble"
+   ],
+   "prompt": "Picture 1: the approved style of the partner creature. Then six candidate TRIKE forms of the partner (one front wheel, two rear wheels; nubs, record wheels, handlebar, cloud wheels, crescent, bubble dome), each with a front 3/4 and a back panel. For each: cuteness 0-10, reads as a three-wheeler 0-10, soft (not mechanical) 0-10, face readable 0-10, style match 0-10, suitable for a 4-view 3D build 0-10, one-line verdict. Rank them. Compact markdown."
   }
  ]
 }
