@@ -1,0 +1,84 @@
+{
+ "capYen": 25,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "moon-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/src/ref-cloud.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's basic Moon form: a small round soft slime-ball creature that a child can hug in their arms, a plain smooth round top (no tuft, no ears, no horns), tiny soft nub feet, slightly squashed like a mochi. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "moon-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/src/ref-cloud.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's basic Moon form: a small round soft slime-ball creature that a child can hug in their arms, a plain smooth round top (no tuft, no ears, no horns), tiny soft nub feet, slightly squashed like a mochi. Make it even rounder and chubbier, a bit more like a soft toy. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "pluto-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/src/ref-cloud.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Pluto form, an ink-blot bird: a plump round soft opal slime bird with a clearly readable bird head on the front (the calm face, plus a tiny rounded orange beak just under the eyes), two rounded chubby wings and a short tail made of soft night-blue ink that fades at the tips into a few round ink droplets; the back is a soft round saddle a small person can sit on and hug. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "pluto-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/src/ref-cloud.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Pluto form, an ink-blot bird: a plump round soft opal slime bird with a clearly readable bird head on the front (the calm face, plus a tiny rounded orange beak just under the eyes), two rounded chubby wings and a short tail made of soft night-blue ink that fades at the tips into a few round ink droplets; the back is a soft round saddle a small person can sit on and hug. Make it even rounder and chubbier, a bit more like a soft toy. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c31-moon-pluto-2d",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-liked-mercury-venus.png",
+    "@moon-a",
+    "@moon-b",
+    "@pluto-a",
+    "@pluto-b"
+   ],
+   "prompt": "Picture 1: the client's favourite 3D creatures (jelly, cloud) carrying a person. Pictures moon-a/moon-b: candidate 2D designs of the partner's round basic form (to be hugged); pluto-a/pluto-b: candidate ink-bird forms (to be ridden). For each candidate: style match to picture 1 (soft opal paint, calm dot-eye face, outline) 0-10, cuteness 0-10, silhouette readability 0-10 (for the bird: head, beak, wings, tail readable), suitability to turn into a 3D model from 4 views 0-10, worst defect. Then pick the best moon and the best pluto, and say if each reaches 7/10 overall. Strict, compact markdown."
+  }
+ ]
+}
