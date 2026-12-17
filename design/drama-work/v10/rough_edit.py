@@ -53,11 +53,13 @@ def make_vids():
 
 
 if __name__ == '__main__':
-    part, last = sys.argv[1], int(sys.argv[2]); name = sys.argv[3] if len(sys.argv) > 3 else 'rough'
+    part, last = sys.argv[1], sys.argv[2]; name = sys.argv[3] if len(sys.argv) > 3 else 'rough'
     make_vids(); B.VIDD = VDIR
-    shots = json.load(open(SCR + '/design/' + part + '_shots.json'))
-    t_end = max(s['t'] + s['dur'] for s in shots if s['n'] <= last)
     orig = B.timeline
+    segs0, _ = orig(part)   # last: 終わりにする絵の名前（例 p1-05-18-souta-envelope-c）か、先頭からの拍の数
+    idx = [i for i, s in enumerate(segs0) if s['bt']['img'] == last]
+    e = segs0[idx[-1]] if idx else segs0[int(last) - 1]
+    t_end = e['t'] + e['dur']
     def tl(p):
         segs, total = orig(p); keep = [s for s in segs if s['t'] < t_end - 0.05]
         for s in keep: s['dur'] = min(s['dur'], t_end - s['t'])

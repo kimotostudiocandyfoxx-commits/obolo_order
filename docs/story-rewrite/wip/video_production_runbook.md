@@ -101,6 +101,10 @@
 - `design/drama-work/v10/rough_edit.py`：`LIPSYNC=0 python3 rough_edit.py p1 <終わりのショット番号> <出力名>`。queue のクリップを絵ごとに拾って、絵コンテ動画の音（声・効果音・BGM）に入れ替える。出力は scratchpad/drama/out/<出力名>.mp4（1080p、約170MB）。
 - 屋上の終わり（ショット107）までの通し版 M1_rooftop_rough を作成（約359秒、OPは静止画のまま、動画が無いカットは静止画）。
 
+## 4l. 冒頭の台本変更（M-R535）
+- 冒頭は「…ナガレを、作るか。」＝門（V010）、「何かの欲望…偶然」＝眠るソウタ（V011）、そして目覚め。V012 は不要。
+- 通し版の再生成は `rough_edit.py p1 p1-05-18-souta-envelope-c M1_rooftop_rough`（終わりは絵の名前で指定）。
+
 ## 5. 画像の場所
 - 絵コンテの絵：`design/mv-art/out/mikiemv/ac/*.jpg`（1920×1080）。名前の引き方は `build.find(name,'p1'|'p2')`（p1 は hw- 接頭辞や -arm 版を優先）。
 - 完成クリップ：`design/mv-art/video/<id>.mp4`（`git add -f` が必要な場合あり。Actions が自動コミットする）。
