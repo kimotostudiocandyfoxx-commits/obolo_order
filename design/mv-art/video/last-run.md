@@ -1,25 +1,9 @@
-# MV video — 2026-12-17T09:30:39.109Z
+# MV video — 2026-12-17T12:41:00.664Z
 
-21 clips / about $8.73
+1 clips / about $0.00
 
-- ✅ C01 ($0.42)
-- ✅ C02 ($0.42)
-- ✅ C03 ($0.42)
-- ✅ C04 ($0.42)
-- ✅ C05 ($0.42)
-- ✅ C06 ($0.42)
-- ✅ C07 ($0.42)
-- ✅ C08 ($0.42)
-- ✅ C09 ($0.42)
-- ✅ C10 ($0.42)
-- ✅ C11 ($0.42)
-- ✅ C12 ($0.42)
-- ✅ C13 ($0.42)
-- ✅ C14 ($0.42)
-- ✅ C15 ($0.42)
-- ✅ C16 ($0.42)
-- ✅ C17 ($0.42)
-- ✅ C18 ($0.42)
-- ✅ C19 ($0.42)
-- ✅ C20 ($0.42)
-- ✅ C21 ($0.42)
+- ❌ C22: Error: Command failed: ffmpeg -y -loglevel error -i design/mv-art/out/mikiemv/ac/s1-d12-mouth-a.jpg -vf scale=1920:1080:flags=lanczos -q:v 2 /tmp/frame-d2d0efa7-f6ac-476b-b9ac-80e40ca77bb4.jpg
+[in#0 @ 0x5d68cfec5c80] Error opening input: No such file or directory
+Error opening input file design/mv-art/out/mikiemv/ac/s1-d12-mouth-a.jpg.
+Error opening input files: No such file or directory
+
