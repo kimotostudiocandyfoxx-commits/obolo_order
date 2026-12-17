@@ -1,0 +1,31 @@
+{
+ "capYen": 100,
+ "flat": "#ffffff",
+ "jobs": [],
+ "models3d": [
+  {
+   "id": "felt-3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b54/out/t4.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "nihonga-3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b54/out/t5.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}
