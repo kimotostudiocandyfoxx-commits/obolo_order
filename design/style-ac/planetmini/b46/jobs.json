@@ -1,0 +1,90 @@
+{
+ "capYen": 120,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "trike-clean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-moon-trike-main.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Reproduce the reference picture EXACTLY (the same soft crescent-moon trike creature, same angle, same proportions, same rounded plump body, same colours, same soft outline and paint), but REMOVE the person: the pink seat is empty. It has EXACTLY THREE wheels: ONE front wheel under the face and TWO rear wheels. ONE calm face on the front (two small dark dot eyes, one tiny smile, rosy cheeks). Change nothing else. Plain flat pure white background, no text."
+  },
+  {
+   "id": "jup-clean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b46/src/jup2a-front.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Reproduce the creature in the reference EXACTLY (same plump low round opal body, same two fluffy feelers on top, same calm face, same small round feet, same angle and colours), but REMOVE the person AND REMOVE the butterfly wings (the wings are added later as separate parts): the back is a smooth low rounded surface. Change nothing else. Plain flat pure white background, no text."
+  },
+  {
+   "id": "jup-wing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b46/src/jup2a-front.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "From the creature in the reference, draw ONLY its RIGHT butterfly wing pair (upper and lower wing joined at their root on the LEFT edge of the picture), laid flat and seen straight on, exactly its colours (cream with soft pastel lilac/pink inner patches), thin dark brown outline, soft watercolour, matte. Plain flat pure white background, no shadow, nothing else."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "trike3-single",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b46/out/trike-clean.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "jup4-single",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b46/out/jup-clean.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ],
+ "critics": [
+  {
+   "id": "c46-clean",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-moon-trike-main.png",
+    "@trike-clean",
+    "design/style-ac/planetmini/b46/src/jup2a-front.png",
+    "@jup-clean"
+   ],
+   "prompt": "Pairs: picture 2 should be picture 1 without the person (and exactly three wheels, one face); picture 4 should be picture 3 without the person and without the wings. Fidelity of each 0-10, wheel count of picture 2, problems. Compact."
+  }
+ ]
+}
