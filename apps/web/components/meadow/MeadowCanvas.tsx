@@ -20,16 +20,17 @@ export type MeadowView = {
   stats: () => { calls: number; tris: number; fps: number };
 };
 
+const QP0 = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
 const PITCH = THREE.MathUtils.degToRad(Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pitch') : '') || 42);
-const DIST = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dist') : '') || 34;
-const FOV = 36;
+const DIST = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dist') : '') || 44;
+const FOV = QP0('fov', 36);
 const HOME_YAW = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('homeyaw') : '') || -Math.PI / 2;
 const QS = (k: string, d: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null) ?? d;
 const QP = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
 const AHEAD = QP('ahead', 7);
 const DEBUG_BAKE = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('bakedebug');
 /** the hero's height in world units (1/6-1/8 of the screen at the default framing) */
-const HERO_H = 2.3;
+const HERO_H = 2.9;
 /** soft crown colours per category (pink blossom, gold, mint, lavender, peach, sky, lemon, coral, lilac, teal, rose, apple) */
 export const CROWNS = ['#f4a3bd', '#f3b65a', '#8fd6bd', '#bfb0ef', '#f5bf8c', '#9fc8ef', '#efd768', '#f39d8a', '#ddb2ee', '#7cc8a2', '#f0a6b8', '#a3d265'];
 
@@ -90,7 +91,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     sky.renderOrder = -10;
     scene.add(sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(jupiterTex()), transparent: true, fog: false, depthWrite: false })));
-    jup.scale.setScalar(34);
+    jup.scale.setScalar(26);
     jup.renderOrder = -7;
     scene.add(jup);
 
@@ -174,7 +175,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // trees: instanced trunks and crowns (per-instance crown colour); My Tree bigger with a door
     const trees = st.trees;
-    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d8914a') }, 't')), trees.length);
+    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#c8873a') }, 't')), trees.length);
     const crownGeos = [keep(crownGeo(3)), keep(crownGeo(8)), keep(crownGeo(21))];
     const crownMat = keep(toon({ color: 0xffffff, vertexColors: true }, 'cr'));
     const crownMeshes = crownGeos.map((cg) => new THREE.InstancedMesh(cg, crownMat, trees.length));
@@ -294,7 +295,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
-    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(toon({ color: new THREE.Color('#62c25a'), vertexColors: true }, 'bu')), bushes.length);
+    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(toon({ color: new THREE.Color('#4aab42'), vertexColors: true }, 'bu')), bushes.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       bushes.forEach((b, i) => bushMesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0, b.z), q.setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s))));
@@ -488,7 +489,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
           friendObjs.set(f.id, o);
           scene.add(o);
         }
-        const s = 3.0 * (f.taken ? 1 - f.pop : 1);
+        const s = 3.6 * (f.taken ? 1 - f.pop : 1);
         o.visible = s > 0.02;
         const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15;
         o.position.set(f.x, y + s * 0.32, f.z);

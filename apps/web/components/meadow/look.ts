@@ -9,14 +9,14 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#7ccf48',
-  grassL: '#9ee05a',
+  grass: '#84d548',
+  grassL: '#a2e35a',
   grassD: '#62b944',
   path: '#efd596',
-  cliffLip: '#f2b07e',
-  cliff1: '#e48d58',
-  cliff2: '#cf7448',
-  cliff3: '#ae5c3e',
+  cliffLip: '#eaa060',
+  cliff1: '#d98236',
+  cliff2: '#bf6a2c',
+  cliff3: '#a8521f',
   trunk: '#d79c5e',
   crown: '#5fb257',
   skyTop: '#8cc0f2',
@@ -103,10 +103,10 @@ export function grassTex() {
       }
     };
     // a loose jittered grid of small triangles (two tones), like a printed pattern: low contrast
-    for (let n = 0; n < 7; n++) {
+    for (let n = 0; n < 11; n++) {
       // a small cluster of 4-7 triangles of one tone
       const cx = r() * 256, cy = r() * 256, k = r();
-      const fill = k < 0.5 ? 'rgba(240,252,150,1)' : k < 0.8 ? 'rgba(170,220,150,1)' : 'rgba(150,210,190,1)';
+      const fill = k < 0.5 ? 'rgba(244,255,140,1)' : k < 0.8 ? 'rgba(160,214,140,1)' : 'rgba(140,204,180,1)';
       const m = 4 + Math.floor(r() * 4);
       for (let i = 0; i < m; i++) tri(cx + (r() - 0.5) * 46, cy + (r() - 0.5) * 46, 4.5 + r() * 2.2, (r() - 0.5) * 0.6, fill);
     }
@@ -171,7 +171,7 @@ export function jupiterTex() {
     g.beginPath();
     g.arc(128, 128, 120, 0, Math.PI * 2);
     g.clip();
-    const bands = ['#f3dcc0', '#e7b98f', '#f6e4cc', '#d9a07a', '#f1d6b6', '#c98d6c', '#efd9bf', '#e0b08a', '#f5e2c8'];
+    const bands = ['#f6e6d2', '#efcfae', '#f7e8d6', '#e9c09e', '#f4e1ca', '#e2b494', '#f3e2cd', '#ecc7a6', '#f7eadb'];
     bands.forEach((b, i) => {
       g.fillStyle = b;
       g.fillRect(0, 8 + i * 27, 256, 30);
