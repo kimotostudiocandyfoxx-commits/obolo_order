@@ -1,0 +1,27 @@
+# runs
+
+- 2026-12-17T09:56 w1-s1 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 38 s
+- 2026-12-17T09:56 w1-s2 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 39 s
+- 2026-12-17T09:57 w1-s3 [openai:gpt-image@2.5-sunburst]: ok, $0.0674 (¥10.45; picture $0.0674), 36 s
+- 2026-12-17T09:57 w1-s4 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 36 s
+- 2026-12-17T09:58 w2-s1 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.47; picture $0.0675), 37 s
+- 2026-12-17T09:59 w2-s2 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 36 s
+- 2026-12-17T09:59 w2-s3 [openai:gpt-image@2.5-sunburst]: ok, $0.0674 (¥10.45; picture $0.0674), 35 s
+- 2026-12-17T10:00 w2-s4 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 36 s
+- 2026-12-17T10:01 w3-s1 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.47; picture $0.0675), 37 s
+- 2026-12-17T10:01 w3-s2 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 38 s
+- 2026-12-17T10:02 w3-s3 [openai:gpt-image@2.5-sunburst]: ok, $0.0674 (¥10.45; picture $0.0674), 40 s
+- 2026-12-17T10:02 w3-s4 [openai:gpt-image@2.5-sunburst]: ok, $0.0365 (¥5.66; picture $0.0365), 21 s
+- 2026-12-17T10:03 w4-s1 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 37 s
+- 2026-12-17T10:03 w4-s2 [openai:gpt-image@2.5-sunburst]: ok, $0.0674 (¥10.45; picture $0.0674), 37 s
+- 2026-12-17T10:04 w4-s3 [openai:gpt-image@2.5-sunburst]: ok, $0.0674 (¥10.44; picture $0.0674), 34 s
+- 2026-12-17T10:05 w4-s4 [openai:gpt-image@2.5-sunburst]: ok, $0.0674 (¥10.44; picture $0.0674), 35 s
+- 2026-12-17T10:05 w5-s1 [openai:gpt-image@2.5-sunburst]: ok, $0.0675 (¥10.46; picture $0.0675), 36 s
+- 2026-12-17T10:05 w5-s2: skipped (cap ¥170)
+- 2026-12-17T10:05 w5-s3: skipped (cap ¥170)
+- 2026-12-17T10:05 w5-s4: skipped (cap ¥170)
+- 2026-12-17T10:05 w6-s1: skipped (cap ¥170)
+- 2026-12-17T10:05 w6-s2: skipped (cap ¥170)
+- 2026-12-17T10:05 w6-s3: skipped (cap ¥170)
+- 2026-12-17T10:05 w6-s4: skipped (cap ¥170)
+- 2026-12-17T10:05 run total: $1.1159 (about ¥173.0)
