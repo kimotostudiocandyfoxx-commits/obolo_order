@@ -4113,6 +4113,305 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "O01",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-01-aerial.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Cherry petals drift across the frame; lantern lights flicker softly, mist moves over the valley, the red car sits still. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady pull-back, ending about 10% wider. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O02",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-02-car-n.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Petals fall and swirl past the gate; lantern light glows and shimmers on the wet stone, the red car stays parked. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O03",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-04-tracking-n3-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks forward with a confident steady stride, her coat hem swaying; petals blow past her. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O04",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-05-hero-walk-n-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks toward the camera under the gate with a steady stride; petals drift down, lantern light glows. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O05",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-02-gate-n-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks slowly forward out of the gate; petals swirl around her and the lanterns glow. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O06",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-08-neon-crane-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks through the rainy neon alley, steam drifts, rain falls, neon reflections shimmer on the wet street. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O07",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-07-hokkaido.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Snow blows across the road and sparkles in the headlight-like light rays; the mountains glow at dusk. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O08",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-09-neon-low-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Low angle: the woman strides toward the camera, steam rises, neon reflections ripple on the wet pavement. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O09",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-13-drive.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman drives the open convertible along a coastal road at sunset; her hair and collar flutter in the wind, the sun flares. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O10",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-12-necklace-party.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Light glints and sparkles across the jewelled necklace as the fabric moves gently with breathing; golden confetti falls. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O11",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-party-b-k-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks down the red carpet; camera flashes pop softly in the crowd, confetti drifts down. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O12",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-16-party-in-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks forward through the dancing party crowd; stage lights sweep and confetti falls. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O13",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-19-monday-a-k2.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The two sit on the red sofa: the man scrolls his phone and glances at the woman; she sits calm and still; glasses sparkle in the lights. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O14",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-14-leap-k.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman leaps forward through the air toward the camera, jacket flowing, petals swirling around her; the red car sits below. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O15",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-16-run-k.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman runs forward fast, her hair streaming, debris and dust flying up behind her; strong motion blur on the background. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O16",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-26-run3.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The three run forward together with fast determined strides, hair flowing, petals blowing past. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O17",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-19-gym-top-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Top-down view: the dancers move in sync with small steps and the woman walks forward, light rays sweep across the floor. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O18",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-28-run4-k.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The group runs forward in sync toward the camera, splashes of water and sparkles flying up from the wet street. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O19",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-24-line-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Students strike a dance pose in two rows; the woman walks forward between them; sunbeams stream through the windows. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O20",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-22-park-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Children in yellow hats dance their steps in the playground and the woman strides forward; petals drift on the breeze. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O21",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw2-38-lead-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks forward leading a huge crowd; sunlight flares over the city, petals fall. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] One slow, steady push-in, ending about 10% closer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O22",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-26-pose-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The students and men strain and brace their stance as the woman walks calmly forward; light rays pulse across the scene. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "O23",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/op-hw-27-gate-arm.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman walks slowly away from the camera toward the open school gate; petals drift and sunbeams shine through the gate. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Smooth tracking shot following the subject at a natural pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
