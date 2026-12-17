@@ -63,8 +63,8 @@ function ringCanvas(p: ContentPlanet): HTMLCanvasElement {
       break;
     }
     case 'mercury': case 'saturn': { // vinyl grooves (+ note marks for songs, a label dot for voice)
-      for (let k = 1; k <= 4; k++) brushArc(x, cx, cx, R - 30 - k * 10, 3, INK, 0.3 + k * 0.4, 0.3 + k * 0.4 + 1.6);
-      if (p === 'mercury') for (const a of [-0.9, -2.3, 0.6, 2.5]) { const [nx, ny] = at(a, R + 70); x.beginPath(); x.ellipse(nx, ny, 18, 13, -0.4, 0, Math.PI * 2); x.fillStyle = INK; x.fill(); x.fillRect(nx + 14, ny - 60, 7, 60); x.beginPath(); x.moveTo(nx + 21, ny - 60); x.quadraticCurveTo(nx + 50, ny - 45, nx + 40, ny - 20); x.stroke(); }
+      for (let k = 1; k <= 4; k++) brushArc(x, cx, cx, R - 30 - k * 12, 6, INK, 0.3 + k * 0.4, 0.3 + k * 0.4 + 1.6);
+      if (p === 'mercury') for (const a of [-0.9, -2.3, 0.6, 2.5]) { const [nx, ny] = at(a, R + 70); x.beginPath(); x.ellipse(nx, ny, 28, 20, -0.4, 0, Math.PI * 2); x.fillStyle = INK; x.fill(); x.fillRect(nx + 22, ny - 80, 10, 80); x.lineWidth = 10; x.beginPath(); x.moveTo(nx + 32, ny - 80); x.quadraticCurveTo(nx + 70, ny - 60, nx + 56, ny - 28); x.stroke(); x.lineWidth = 6; }
       else { const [lx, ly] = at(-0.7, R + 64); x.beginPath(); x.arc(lx, ly, 26, 0, Math.PI * 2); x.fillStyle = col; x.fill(); x.stroke(); x.beginPath(); x.arc(lx, ly, 6, 0, Math.PI * 2); x.fillStyle = INK; x.fill(); }
       break;
     }
@@ -86,7 +86,8 @@ function ringCanvas(p: ContentPlanet): HTMLCanvasElement {
       for (let k = 0; k < 5; k++) brushArc(x, cx, cx + 6 + k * 7, R + 24 + k * 4, 4, k % 2 ? '#fff6ee' : INK, Math.PI * 0.18, Math.PI * 0.82);
       break;
     }
-    case 'neptune': { // bubble dots
+    case 'neptune': { // bubble dots + shell scallops along the bottom
+      for (let k = 0; k < 9; k++) { const a = Math.PI * 0.2 + (k / 8) * Math.PI * 0.6; const [sx, sy] = at(a, R + 26); x.beginPath(); x.arc(sx, sy, 22, a - Math.PI / 2, a + Math.PI / 2); x.fillStyle = '#ffe6ee'; x.fill(); x.lineWidth = 5; x.stroke(); }
       for (let k = 0; k < 16; k++) { const a = (k / 16) * Math.PI * 2 + 0.2, rr = R + 40 + (k % 3) * 16; const [bx, by] = at(a, rr); x.beginPath(); x.arc(bx, by, 9 + (k % 4) * 5, 0, Math.PI * 2); x.fillStyle = 'rgba(220,245,255,0.9)'; x.fill(); x.lineWidth = 4; x.stroke(); }
       break;
     }
@@ -206,7 +207,8 @@ export function createContentDiscs(scene: THREE.Scene, cam: THREE.PerspectiveCam
       const R = lod === 'big' ? 0.62 : lod === 'small' ? 0.26 : 0.14;
       // behind the pair (away from the camera) and a little above the head; landscape: shifted to the side away
       // from the uchiwa (the member's left hand); portrait: straight above
-      disc.g.position.copy(head).addScaledVector(flatAway, lod === 'big' ? 0.75 : 0.4).addScaledVector(up, R * (portrait ? 1.05 : 0.85) + 0.05);
+      // above the head like a halo/moon (the concepts, b35), a little behind so it never covers a face
+      disc.g.position.copy(head).addScaledVector(flatAway, lod === 'big' ? 0.45 : 0.3).addScaledVector(up, R * (portrait ? 1.25 : 1.1) + 0.12);
       if (!portrait && lod === 'big') disc.g.position.addScaledVector(right, -R * 0.35);
       disc.g.quaternion.copy(cam.quaternion);
       disc.g.scale.setScalar(R);

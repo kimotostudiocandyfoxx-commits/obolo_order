@@ -1073,10 +1073,12 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   const FORMS: Partial<Record<Planet, Form>> = {
     none: { file: 'bati-moon-v2.glb', width: 0.62, sink: 0, face: 0.5, faceW: 0.38, mode: 'beside', asIs: true },
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
-    neptune: { file: 'bati-neptune-v2.glb', width: 1.0, sink: 0.52, face: 0.72, faceW: 0.42, mode: 'seat', asIs: true },
+    // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
+    neptune: { file: 'bati-neptune-v3.glb', width: 1.1, sink: 0.44, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     jupiter: { file: 'bati-jupiter-v2.glb', width: 1.2, sink: 0.82, face: 0.55, faceW: 0.36, mode: 'hugged', asIs: true },
-    pluto: { file: 'bati-pluto-v2.glb', width: 1.2, sink: 0.3, face: 0.55, faceW: 0.36, mode: 'seat', asIs: true },
+    // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
+    pluto: { file: 'bati-pluto-v3.glb', width: 1.1, sink: 0.66, face: 0.62, faceW: 0.5, mode: 'seat', asIs: true },
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
     mercury: { file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
@@ -1198,7 +1200,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const R = f.width * 0.47, y0 = bb.max.y - H * 0.06;
       const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
       dome.position.y = y0; dome.scale.y = 1.45;
-      const edge = new THREE.Mesh(new THREE.SphereGeometry(R * 1.01, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6a5a7a, side: THREE.BackSide, transparent: true, opacity: 0.3 }));
+      const edge = new THREE.Mesh(new THREE.SphereGeometry(R * 1.01, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6a5a7a, side: THREE.BackSide, transparent: true, opacity: 0.18 }));
       edge.position.copy(dome.position); edge.scale.copy(dome.scale);
       const hl = new THREE.Mesh(new THREE.TorusGeometry(R * 0.82, 0.012, 6, 24, 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
       hl.position.set(0, y0 + R * 0.25, R * 0.35); hl.rotation.set(-0.5, 0.5, 1.6);
@@ -1324,7 +1326,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn' && !partnerOn()) { saturnPose(t, lastDt); return; }
-    const pc = clip === 'planet' && partnerOn() ? (({ none: 'carry', jupiter: 'hugFront', pluto: 'hug', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
+    const pc = clip === 'planet' && partnerOn() ? (({ none: 'carry', jupiter: 'hugFront', pluto: 'rim', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
     const c = pc ?? (clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip);
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
@@ -1490,7 +1492,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
     const tx = partnerOn() && !S.solo ? 0.12 : 0; // keep the member's uchiwa (left hand) in frame
     // the content disc sits behind-above the pair: frame both (a little higher and further)
-    const dd = d + (S.content === 'disc' && S.dist === undefined ? 1.1 : 0), tyy = (S.ty ?? ty) + (S.content === 'disc' && S.ty === undefined ? 0.45 : 0);
+    const dd = d + (S.content === 'disc' && S.dist === undefined ? 1.6 : 0), tyy = (S.ty ?? ty) + (S.content === 'disc' && S.ty === undefined ? 0.8 : 0);
     controls.target.set(tx, tyy, 0);
     cam.position.set(tx + Math.sin(a) * Math.cos(p) * dd, tyy + Math.sin(p) * dd, Math.cos(a) * Math.cos(p) * dd);
     cam.lookAt(controls.target);

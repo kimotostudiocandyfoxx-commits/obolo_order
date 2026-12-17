@@ -120,3 +120,61 @@ Jupiter's tree gallery reuses the same winged card for art. Inside the tree, the
 Client 2026-12-17: the Moon shows **no content object and no disc** (works in progress can be many per person). On the
 Moon it is Bati and the member only. The disc (§9) applies to the 8 content planets; Saturn keeps the ride-on record and
 also gets the disc if it reads well.
+
+## 9. The content shown by magic: a round thumbnail disc (client 2026-12-17; replaces the small objects at rest)
+
+The small objects (§3) do not read on a phone. On every content planet (not the Moon) the content is a **large round
+"hologram" disc**, as if shown by magic: it sits above and a little behind the pair, faces the camera, shows the
+work's thumbnail, and its outline is a hand-painted **ink-brush ring** (dry brush, drawn in stroke by stroke, drifting
+slowly; no glow).
+
+- Concepts: `rounds/r37-disc-concepts.jpg` (b35: Jupiter, Mercury, Saturn; idle / tap preview / keep).
+- Critic c35: the ring tells the type 6-7, it does not cover faces 6-7, the 3 moments are clear 6-7. Its fixes:
+  - Mercury: bolder notes and grooves (done in the lab).
+  - Jupiter: a brush or scroll motif on the rim, to read as art.
+  - Saturn: drop the ground record from the disc concept (the race ride stays; the disc carries the waveform).
+- Lab demo: `/lab/planet-mini?content=disc` (`components/lab/planetmini/contentDisc.ts`). Rows for idle, tap
+  (preview), double tap (keep) and 1/8/12 people. Sheet: `rounds/r37-disc-lab.jpg`.
+
+**(a) Size and placement**
+- The target's disc has a radius of about 0.6 of the member's height, which reads as big as the pair.
+- Its centre sits above the head (1.1 R above it in landscape, 1.25 R in portrait) and 0.45 m behind the pair, away from the camera. It is drawn behind them, so it never covers the member's face, the uchiwa or Bati's face.
+- Landscape: shifted a little to the side away from the uchiwa. Portrait: straight above.
+- The camera frames the pair plus the disc.
+
+**(b) Ring per type (one family)**
+- The base is the same for every planet: one ink-brush ring in the type's colour, with a fine ink line inside and outside it.
+- One mark per type:
+
+| Planet | Mark on the ring |
+| --- | --- |
+| Jupiter | gilded frame ring + tiny wings |
+| Mercury | groove rings + bold notes |
+| Mars | film perforations |
+| Venus | wave arcs |
+| Uranus | ribbon bow |
+| Pluto | page edges |
+| Neptune | bubbles and shell scallops |
+| Saturn | record grooves + a label dot |
+
+**(c) Level of detail (LOD) with 8-12 people**
+- The tapped or targeted person gets the big disc.
+- The next 3 nearest (closer than 9 m) get a small disc (R 0.26) with the thumbnail.
+- The next 4 (closer than 12 m) get only a tiny ring in the type's colour.
+- Everyone further away gets nothing.
+
+**(d) Tap preview:** the disc comes to the centre in front of the camera and grows. The picture plays (in the app: the clip, song, video or voice; in the lab: a slow pan), and the ring spins a little faster.
+
+**(e) Keep (double tap):** the ring unwinds (the stroke reveal runs backwards) into one painted brush-stroke trail. The trail pulls the disc, shrinking, along a curve into Bluena at the bottom right. Bluena is drawn as a white puck with a blue globe.
+
+**(f) Cost and weight**
+- Each visible disc is 2 draws: one textured circle plus one ring quad. The ring is a tiny shader (reveal, drift, opacity).
+- The ring textures are 8 canvases made once.
+- Thumbnails load lazily, only for discs at the small size or bigger.
+- At most 4 thumbnails are on screen.
+
+**(g) How it combines with §3**
+- At rest, the disc replaces the small objects.
+- The tangible objects come back only inside a moment, if wanted: on a debut, or as the shape the disc folds into while it is pulled into Bluena.
+- Saturn keeps the record ride (§4) and also shows its disc above (waveform).
+- The Moon shows nothing (§8).
