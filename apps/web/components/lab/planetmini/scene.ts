@@ -1084,14 +1084,15 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and and how it is painted
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
   // image-first forms (client 2026-12-17): a cute 2D design approved first (b31), then a 4-view Tripo build with its own
   // painted face (asIs): Moon (also Saturn's ball) and Pluto
   const FORMS: Partial<Record<Planet, Form>> = {
-    none: { file: 'bati-moon-v2.glb', width: 0.62, sink: 0, face: 0.5, faceW: 0.38, mode: 'beside', asIs: true },
+    // Moon = the client's pick (user-pick-moon-trike.png, b40): the crescent TRIKE (one front wheel, two rear, pink seat, tiny handlebar)
+    none: { file: 'bati-moon-trike.glb', width: 0.95, sink: 0.4, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: 0.32 },
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     neptune: { file: 'bati-neptune-v3.glb', width: 1.1, sink: 0.44, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true, flatFront: 0.22 }, // starfish: a flatter front where the face sits
@@ -1271,7 +1272,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const disc = new THREE.Mesh(new THREE.CircleGeometry(FAN_R, 48), new THREE.MeshBasicMaterial({ map: fanTex, side: THREE.DoubleSide })); disc.scale.y = 0.96; disc.position.y = 0.16 + FAN_R;
     const back = new THREE.Mesh(new THREE.CircleGeometry(FAN_R + 0.006, 48), new THREE.MeshBasicMaterial({ color: 0x4a2a22, side: THREE.DoubleSide })); back.scale.y = 0.96; back.position.set(0, disc.position.y, -0.003);
     disc.userData.level = back.userData.level = 1; fan.add(stick, disc, back); fan.visible = true; b.grip.visible = true; b.hands[0].visible = false;
-    if (f.mode === 'seat' || f.mode === 'cradle') g.position.set(0, f.sink, 0);
+    if (f.mode === 'seat' || f.mode === 'cradle') g.position.set(0, f.sink, f.seatZ ?? 0); // seatZ: the seat is not at the model's centre (Moon trike)
     if (f.mode === 'hugged') { g.position.set(0, f.sink, HUG_Z); g.rotation.x = -0.12; }
     if (f.mode === 'cradle') {
       // Uranus: the member rides in a little woven basket hung under balloon-Bati (four ropes): one vehicle, not a balloon on a string
@@ -1377,7 +1378,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     bn.root.position.set(0, 0, 0);
     B.fig.rotation.set(0, 0, 0); B.fig.position.set(0, 0, 0);
     if (S.planet === 'saturn' && !partnerOn()) { saturnPose(t, lastDt); return; }
-    const pc = clip === 'planet' && partnerOn() ? (({ none: 'carry', jupiter: 'lie', pluto: 'rim', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
+    const pc = clip === 'planet' && partnerOn() ? (({ none: 'rim', jupiter: 'lie', pluto: 'rim', saturn: 'rim', mercury: 'rim', venus: 'rim', mars: 'rim', neptune: 'rim', uranus: 'rim' } as Partial<Record<Planet, string>>)[S.planet] ?? null) : null;
     const c = pc ?? (clip === 'planet' ? ({ jupiter: 'fly', uranus: 'walkBalloon', mars: 'sitWave', pluto: 'sitPoint', mercury: 'sitReins', venus: 'sitCheer', neptune: 'sitWave', saturn: 'idle', none: 'idle' } as Record<Planet, string>)[S.planet] : clip);
     const br = Math.sin(t * 2.2);
     // arms: rest A-pose in the model; z rotation lowers (+ for left? left arm is +x: rotate -z lowers it)
@@ -1467,9 +1468,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
           B.fig.rotation.x = 0.55; E(bn.thigh_L, 0.35, 0, 0.3); E(bn.thigh_R, 0.45, 0, -0.3); E(bn.foot_L, 0.6, 0, 0); E(bn.foot_R, 0.7, 0, 0); E(bn.hem, 0.4, 0, 0);
           E(bn.uarm_L, -1.55, 0, -0.55); E(bn.farm_L, -0.3, 0, 0.9); E(bn.uarm_R, -1.55, 0, 0.55); E(bn.farm_R, -0.3, 0, -0.9); E(bn.head, -0.5, 0.15 * Math.sin(t * 0.6), 0.1); }
         if (c === 'sitReins') { E(bn.thigh_L, -1.2, 0, 0.45); E(bn.thigh_R, -1.2, 0, -0.45); E(bn.uarm_L, -0.9, 0, -0.2); E(bn.farm_L, -0.5, 0, 0.2); E(bn.uarm_R, -0.9, 0, 0.2); E(bn.farm_R, -0.5, 0, -0.2); E(bn.head, -0.12, 0.1 * Math.sin(t * 0.7), 0.1); }
-        if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet) || (['jupiter', 'saturn', 'uranus'].includes(S.planet) && partnerOn())) {
+        if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet) || (['jupiter', 'saturn', 'uranus', 'none'].includes(S.planet) && partnerOn())) {
           // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
-          const ride = S.planet === 'mars' ? { y: 0.6, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.42, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'saturn' ? { y: 0.62, bob: 0.06, f: 3.0, tilt: 0.08 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : S.planet === 'uranus' ? { y: 0.55, bob: 0.05, f: 1.1, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
+          const ride = S.planet === 'none' ? { y: 0.5, bob: 0.008, f: 4, tilt: 0.02 } : S.planet === 'mars' ? { y: 0.6, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.42, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'saturn' ? { y: 0.62, bob: 0.06, f: 3.0, tilt: 0.08 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : S.planet === 'uranus' ? { y: 0.55, bob: 0.05, f: 1.1, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
           B.fig.position.y = ride.y - (c === 'hug' ? 0.14 : 0) + ride.bob * Math.sin(t * ride.f); if (c === 'hug') B.fig.position.z = S.planet === 'pluto' ? -0.16 : 0.08; // Pluto: sit on the bird's back, its head stays in front B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = (c === 'hug' ? 0.75 : 0) + 0.05 * Math.sin(t * ride.f * 0.7);
           bn.root.position.y = -0.1;
         }
@@ -1547,9 +1548,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
+    const d = S.dist ?? (S.planet === 'none' && partnerOn() ? 3.7 : S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
-    const ty = S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 0.75 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
+    const ty = S.planet === 'none' && partnerOn() ? 0.95 : S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 0.75 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw0, pitch0] = deg[v];
     const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;
