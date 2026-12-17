@@ -43,14 +43,50 @@ function brushArc(x: CanvasRenderingContext2D, cx: number, cy: number, r: number
   x.globalAlpha = 1;
 }
 
-/** the ring texture (1024, transparent): ink brush ring + the type's marks */
+/**
+ * one real-brush stroke along a circle (client 2026-12-17: "more brush-like"): thick in the middle, thin at both ends,
+ * made of bristle lines with dry gaps at the edges, a soft ink bleed underneath, lively wobble
+ */
+function brushStroke(x: CanvasRenderingContext2D, cx: number, cy: number, r: number, w: number, col: string, a0: number, a1: number) {
+  const steps = 220, N = 22;
+  // ink bleed: the same path, blurred and faint (paint soaking into paper; not a glow: darker, under the stroke)
+  x.save(); x.filter = 'blur(5px)'; x.globalAlpha = 0.22; x.strokeStyle = col; x.lineWidth = w * 0.9; x.beginPath();
+  for (let i = 0; i <= steps; i++) { const a = a0 + ((a1 - a0) * i) / steps; const px = cx + Math.cos(a) * r, py = cy + Math.sin(a) * r; if (i) x.lineTo(px, py); else x.moveTo(px, py); }
+  x.stroke(); x.restore();
+  const wob = rnd() * 10;
+  for (let b = 0; b < N; b++) {
+    const o = (b / (N - 1) - 0.5), edge = Math.abs(o) * 2; // 0 centre .. 1 edge bristle
+    x.strokeStyle = col; x.globalAlpha = 0.55 + 0.4 * (1 - edge) * rnd(); x.lineWidth = (w / N) * (1.9 - edge * 0.6); x.lineCap = 'round';
+    x.beginPath(); let pen = false;
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, a = a0 + (a1 - a0) * u;
+      const taper = Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, u * 1.08 - 0.02))), 0.55); // thick to thin
+      if (edge > taper + 0.05 || rnd() < 0.012 + edge * edge * 0.09) { if (pen) x.stroke(); x.beginPath(); pen = false; continue; } // dry bristle gaps
+      const rr = r + o * w * taper + Math.sin(a * 5 + wob) * w * 0.08 + Math.sin(a * 13 + wob * 2) * w * 0.03;
+      const px = cx + Math.cos(a) * rr, py = cy + Math.sin(a) * rr;
+      if (!pen) { x.moveTo(px, py); pen = true; } else x.lineTo(px, py);
+    }
+    if (pen) x.stroke();
+  }
+  x.globalAlpha = 1;
+}
+/** shade a hex colour (k < 1 darker, > 1 lighter) */
+function shade(hex: string, k: number) { const c = new THREE.Color(hex); if (k < 1) c.multiplyScalar(k); else c.lerp(new THREE.Color(1, 1, 1), k - 1); return `#${c.getHexString()}`; }
+
+/** the ring texture (1024, transparent): real-brush ring (2-3 overlapping strokes, paper grain, splatter) + the type's marks */
 function ringCanvas(p: ContentPlanet): HTMLCanvasElement {
   seed = 7 + p.length * 31;
   const S = 1024, c = document.createElement('canvas'); c.width = c.height = S;
   const x = c.getContext('2d')!, cx = S / 2, R = S * 0.4, col = RING_COL[p];
-  brushArc(x, cx, cx, R, 46, col);
-  brushArc(x, cx, cx, R + 18, 10, INK);
-  brushArc(x, cx, cx, R - 22, 7, INK);
+  // 2-3 overlapping strokes in slightly different tones, each starting where a hand would lift and land again
+  brushStroke(x, cx, cx, R, 62, col, -2.2, -2.2 + Math.PI * 2 * 0.97);
+  brushStroke(x, cx, cx, R + 10, 30, shade(col, 0.72), -0.4, 2.9);
+  brushStroke(x, cx, cx, R - 12, 24, shade(col, 1.35), 2.4, 2.4 + Math.PI * 1.25);
+  brushStroke(x, cx, cx, R + 36, 8, INK, -1.9, -1.9 + Math.PI * 1.7);
+  // paper grain on the band + a few splatter dabs
+  for (let k = 0; k < 900; k++) { const a = rnd() * Math.PI * 2, rr = R + (rnd() - 0.5) * 80; x.fillStyle = rnd() < 0.5 ? 'rgba(255,250,240,0.35)' : 'rgba(60,40,50,0.12)'; x.fillRect(cx + Math.cos(a) * rr, cx + Math.sin(a) * rr, 2, 2); }
+  for (let k = 0; k < 9; k++) { const a = rnd() * Math.PI * 2, rr = R + 50 + rnd() * 40; x.fillStyle = k % 3 ? col : INK; x.globalAlpha = 0.7; x.beginPath(); x.arc(cx + Math.cos(a) * rr, cx + Math.sin(a) * rr, 3 + rnd() * 7, 0, Math.PI * 2); x.fill(); }
+  x.globalAlpha = 1;
   x.lineWidth = 6; x.strokeStyle = INK; x.fillStyle = col;
   const at = (a: number, r: number) => [cx + Math.cos(a) * r, cx + Math.sin(a) * r] as const;
   switch (p) {
@@ -121,6 +157,16 @@ function thumbCanvas(p: ContentPlanet): HTMLCanvasElement {
   return c;
 }
 
+/** the thumbnail inside a soft painted vignette (brushy paper edge, no glow) */
+function vignette(src: HTMLCanvasElement): HTMLCanvasElement {
+  const S = src.width, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d')!;
+  x.drawImage(src, 0, 0);
+  const g = x.createRadialGradient(S / 2, S / 2, S * 0.36, S / 2, S / 2, S * 0.5); g.addColorStop(0, 'rgba(250,244,236,0)'); g.addColorStop(1, 'rgba(250,244,236,0.6)');
+  x.fillStyle = g; x.fillRect(0, 0, S, S);
+  seed = 3; for (let k = 0; k < 60; k++) { const a = rnd() * Math.PI * 2, rr = S * (0.4 + 0.1 * rnd()); x.fillStyle = 'rgba(250,244,236,0.35)'; x.beginPath(); x.ellipse(S / 2 + Math.cos(a) * rr, S / 2 + Math.sin(a) * rr, 18 + rnd() * 30, 6 + rnd() * 8, a + Math.PI / 2, 0, Math.PI * 2); x.fill(); }
+  return c;
+}
+
 const texCache = new Map<string, THREE.CanvasTexture>();
 function tex(key: string, make: () => HTMLCanvasElement) {
   let t = texCache.get(key);
@@ -149,7 +195,7 @@ function ringMaterial(map: THREE.Texture) {
       void main(){
         vec2 d = vUv - 0.5; float a = atan(d.y, d.x);
         float u = fract((a + 3.14159265) / 6.2831853 + 0.25);
-        if (u > uReveal) discard;
+        float rr = length(d); if (uReveal < 0.999 && u > uReveal + 0.015 * sin(rr * 90.0)) discard;
         float cs = cos(uSpin), sn = sin(uSpin); vec2 r = vec2(cs * d.x - sn * d.y, sn * d.x + cs * d.y) + 0.5;
         vec4 c = texture2D(map, r); if (c.a < 0.02) discard;
         gl_FragColor = vec4(c.rgb, c.a * uOpacity);
@@ -173,7 +219,7 @@ export function createContentDiscs(scene: THREE.Scene, cam: THREE.PerspectiveCam
 
   function make(): Disc {
     const g = new THREE.Group();
-    const tmat = new THREE.MeshBasicMaterial({ map: tex(`thumb-${planet}`, () => thumbCanvas(planet)), transparent: true, opacity: 0.92, depthWrite: false }); // a little see-through: shown by magic
+    const tmat = new THREE.MeshBasicMaterial({ map: tex(`thumb-${planet}`, () => vignette(thumbCanvas(planet))), transparent: true, opacity: 0.92, depthWrite: false }); // a little see-through: shown by magic
     const thumb = new THREE.Mesh(new THREE.CircleGeometry(0.78, 64), tmat);
     const mat = ringMaterial(tex(`ring-${planet}`, () => ringCanvas(planet)));
     const ring = new THREE.Mesh(new THREE.PlaneGeometry(2.5, 2.5), mat); ring.position.z = 0.001;
@@ -196,7 +242,6 @@ export function createContentDiscs(scene: THREE.Scene, cam: THREE.PerspectiveCam
     while (discs.length < people.length) discs.push(make());
     cam.getWorldDirection(fwd); right.crossVectors(fwd, cam.up).normalize(); up.crossVectors(right, fwd).normalize();
     const flatAway = new THREE.Vector3(fwd.x, 0, fwd.z).normalize();
-    const portrait = cam.aspect < 0.9;
     // LOD: the target is big; then by distance: small discs (3), tiny rings (4), nothing beyond
     const order = people.map((p, i) => ({ i, d: i === 0 ? -1 : p.distanceTo(cam.position) })).sort((a, b) => a.d - b.d);
     discs.forEach((d) => (d.g.visible = false));
@@ -209,9 +254,9 @@ export function createContentDiscs(scene: THREE.Scene, cam: THREE.PerspectiveCam
       const R = lod === 'big' ? 0.62 : lod === 'small' ? 0.26 : 0.14;
       // behind the pair (away from the camera) and a little above the head; landscape: shifted to the side away
       // from the uchiwa (the member's left hand); portrait: straight above
-      // above the head like a halo/moon (the concepts, b35), a little behind so it never covers a face
-      disc.g.position.copy(head).addScaledVector(flatAway, lod === 'big' ? 0.45 : 0.3).addScaledVector(up, R * (portrait ? 1.25 : 1.1) + 0.12);
-      if (!portrait && lod === 'big') disc.g.position.addScaledVector(right, -R * 0.35);
+      // ONE placement for every planet (client 2026-12-17): a halo-like backdrop slightly above and behind the head
+      // (away from the camera), same offset and size ratio everywhere; never in front of a face or the uchiwa
+      disc.g.position.copy(head).addScaledVector(flatAway, lod === 'big' ? 0.4 : 0.25).addScaledVector(up, R * 0.75 + 0.12);
       disc.g.quaternion.copy(cam.quaternion);
       disc.g.scale.setScalar(R);
       disc.thumb.visible = lod !== 'ring';

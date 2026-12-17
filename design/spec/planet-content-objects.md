@@ -178,3 +178,17 @@ slowly; no glow).
 - The tangible objects come back only inside a moment, if wanted: on a debut, or as the shape the disc folds into while it is pulled into Bluena.
 - Saturn keeps the record ride (§4) and also shows its disc above (waveform).
 - The Moon shows nothing (§8).
+
+### 9.1 Update (client 2026-12-17): real brush ring, one placement for all
+
+- **Ring:** painted like a real brush.
+  - Each stroke is thick in the middle and thin at the ends, built from bristle lines with dry gaps at the edges.
+  - A faint ink bleed sits under the stroke (darker, not a glow).
+  - 2-3 overlapping strokes in slightly different tones, plus paper grain and a few splatter dabs.
+  - The stroke draws in with a slight wobble.
+- **Thumbnail:** sits inside a soft painted paper vignette.
+- **Placement, one rule on every planet (portrait and landscape alike):**
+  - The centre is 0.75 R + 0.12 m above the head and 0.4 m behind it (away from the camera).
+  - Same radius ratio everywhere. It is a halo-like backdrop and never covers a face or the uchiwa.
+  - Uranus: the balloon sits in front of the disc. This is accepted: the disc stays behind it.
+- Sheet: `rounds/r41-disc-brush-placement.jpg`.

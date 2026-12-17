@@ -572,6 +572,26 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const mesh = new THREE.Mesh(geo, paintMat(map, 0xffffff, { side: THREE.DoubleSide }));
     const inkM = new THREE.Mesh(geo, inkMat(0.004));
     const grp = new THREE.Group(); grp.add(mesh, inkM);
+    // closed smiling eyes (the lying Jupiter pose, client pick 2026-12-17): two painted patches in the member's own skin
+    // colour with a happy closed-eye arc, put on the face by rays at the measured eye positions (heads/meta.json)
+    if (meta && !meta.flag) {
+      const io = meta.eyeFrac * k, ey = (meta.eyeY - neckY) * k + lift;
+      const c = document.createElement('canvas'); c.width = 128; c.height = 96; const x = c.getContext('2d')!;
+      const sk = skin.clone().convertLinearToSRGB(); const g = x.createRadialGradient(64, 50, 8, 64, 50, 60);
+      g.addColorStop(0, `rgba(${Math.round(sk.r * 255)},${Math.round(sk.g * 255)},${Math.round(sk.b * 255)},1)`); g.addColorStop(0.78, `rgba(${Math.round(sk.r * 255)},${Math.round(sk.g * 255)},${Math.round(sk.b * 255)},1)`); g.addColorStop(1, `rgba(${Math.round(sk.r * 255)},${Math.round(sk.g * 255)},${Math.round(sk.b * 255)},0)`);
+      x.fillStyle = g; x.beginPath(); x.ellipse(64, 50, 60, 44, 0, 0, Math.PI * 2); x.fill();
+      x.strokeStyle = '#3a2118'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.arc(64, 66, 30, 1.18 * Math.PI, 1.82 * Math.PI); x.stroke();
+      const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+      const shut = new THREE.Group(); shut.name = 'closedEyes'; shut.visible = false;
+      const rc = new THREE.Raycaster();
+      for (const sd of [1, -1]) {
+        const ex = sd * io / 2; rc.set(new THREE.Vector3(ex, ey, 5), new THREE.Vector3(0, 0, -1)); const hit = rc.intersectObject(mesh)[0];
+        const pl = new THREE.Mesh(new THREE.PlaneGeometry(io * 0.98, io * 0.74), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }));
+        pl.position.set(ex, ey, (hit ? hit.point.z : 0) + 0.004); if (hit?.face) pl.lookAt(pl.position.clone().add(hit.face.normal.clone().setZ(Math.max(0.6, hit.face.normal.z)).normalize()));
+        shut.add(pl);
+      }
+      grp.add(shut);
+    }
     const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 } };
     heads.set(hk, res);
     info[`head_${m.id}_tris`] = geo.index!.count / 3;
@@ -1332,8 +1352,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   // ---------- clips (bone eulers from code; the planet clip = the planet's pose set) ----------
   const E = (b: THREE.Bone, x = 0, y = 0, z = 0) => b.rotation.set(x, y, z);
+  let shutEyes = false;
   function pose(clip: Clip, t: number) {
     if (!B) return;
+    shutEyes = false;
     const bn = B.bones;
     for (const k of Object.keys(bn)) bn[k].rotation.set(0, 0, 0);
     bn.root.position.set(0, 0, 0);
@@ -1387,13 +1409,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         break;
       }
       case 'lie': {
+        shutEyes = true;
         // lying prone on Bati's round back: cheek on it (head turned to the camera side), arms round its sides, legs
         // trailing behind; the left hand still holds the uchiwa up (client pick 2026-12-17)
         const f2 = Math.sin(t * 2.2);
         // the body lies (root bone), Bati (in the figure group) stays level under it
         B.fig.position.set(0, 0.55 + 0.05 * f2, 0); E(bn.root, 1.32 + 0.02 * f2, 0, 0); bn.root.position.set(0, LIE_Y, LIE_Z);
         E(bn.thigh_L, 0.15, 0, 0.12); E(bn.thigh_R, 0.25 + 0.1 * Math.max(0, f2), 0, -0.12); E(bn.foot_L, 0.5, 0, 0); E(bn.foot_R, 0.7, 0, 0); E(bn.hem, 0.2, 0, 0);
-        E(bn.uarm_L, -0.2, 0, -0.95); E(bn.farm_L, -0.6, 0, 0.6); E(bn.uarm_R, -0.2, 0, 0.95); E(bn.farm_R, -0.6, 0, -0.6);
+        E(bn.uarm_L, 1.25, 0, 0.75); E(bn.farm_L, 0.2, 0, 0.6); E(bn.uarm_R, -0.2, 0, 0.95); E(bn.farm_R, -0.6, 0, -0.6); // left arm up behind (the uchiwa above the back, clear of the face)
         E(bn.chest, -0.1, 0, 0); E(bn.head, -0.9, 0.85, 0.2);
         break;
       }
@@ -1473,7 +1496,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (B.fan.visible) {
       // the LEFT hand (the side toward the 3/4 camera, so the head never hides the fan)
       const waving = c === 'cheer' || c === 'wave';
-      if (c !== 'cheer' && c !== 'hug' && c !== 'hugFront') { E(bn.uarm_L, -0.4, 0, 1.1); E(bn.farm_L, -0.1, 0, 0.95 + 0.05 * Math.sin(t * 1.7)); } // the arm a little forward: the fan stays in front of the head plane
+      if (c !== 'cheer' && c !== 'hug' && c !== 'hugFront' && c !== 'lie') { E(bn.uarm_L, -0.4, 0, 1.1); E(bn.farm_L, -0.1, 0, 0.95 + 0.05 * Math.sin(t * 1.7)); } // the arm a little forward: the fan stays in front of the head plane
       B.root.updateMatrixWorld(true);
       const hp = B.grip.localToWorld(new THREE.Vector3(0, -0.03, 0.02)); B.fig.worldToLocal(hp);
       B.fan.position.copy(hp); // the stick runs through the fist
@@ -1481,6 +1504,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       B.fan.rotation.set(-B.fig.rotation.x + 0.05, 0.6, -tilt); // leaning out and turned toward the 3/4 camera: clear of the head
       for (const ch of B.fan.children) if (ch.userData.level) ch.rotation.z = tilt * 0.85; // the word stays level (readable)
     }
+    { const sh = B.head?.getObjectByName('closedEyes'); if (sh) sh.visible = shutEyes; }
     // ear twitch: the whole pair (one baked mesh)
     B.ears.rotation.x = Math.sin(t * 1.7) > 0.985 ? 0.08 : 0;
   }
