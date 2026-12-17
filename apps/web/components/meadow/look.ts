@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { edgeR, rng } from '@/lib/meadow/world';
+import { CZ, edgeR, rng } from '@/lib/meadow/world';
 
 /**
  * The meadow's look kit (design/spec/meadow-look.md): the curved-world bend shared by every world material, soft 3-step toon
@@ -9,9 +9,9 @@ import { edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#74ca52',
-  grassL: '#9adb62',
-  grassD: '#5db54c',
+  grass: '#7ccf48',
+  grassL: '#9ee05a',
+  grassD: '#62b944',
   path: '#efd596',
   cliffLip: '#f2b07e',
   cliff1: '#e48d58',
@@ -103,14 +103,15 @@ export function grassTex() {
       }
     };
     // a loose jittered grid of small triangles (two tones), like a printed pattern: low contrast
-    for (let i = 0; i < 9; i++)
-      for (let j = 0; j < 9; j++) {
-        const x = (i + 0.5) * 28.4 + (r() - 0.5) * 14, y = (j + 0.5) * 28.4 + (r() - 0.5) * 14;
-        const k = r();
-        tri(x, y, 3 + r() * 1.8, (r() - 0.5) * 0.8, k < 0.5 ? 'rgba(240,252,160,1)' : k < 0.85 ? 'rgba(178,222,170,1)' : 'rgba(160,212,200,1)');
-      }
+    for (let n = 0; n < 7; n++) {
+      // a small cluster of 4-7 triangles of one tone
+      const cx = r() * 256, cy = r() * 256, k = r();
+      const fill = k < 0.5 ? 'rgba(240,252,150,1)' : k < 0.8 ? 'rgba(170,220,150,1)' : 'rgba(150,210,190,1)';
+      const m = 4 + Math.floor(r() * 4);
+      for (let i = 0; i < m; i++) tri(cx + (r() - 0.5) * 46, cy + (r() - 0.5) * 46, 4.5 + r() * 2.2, (r() - 0.5) * 0.6, fill);
+    }
     // a few three-leaf tufts
-    for (let n = 0; n < 6; n++) {
+    for (let n = 0; n < 3; n++) {
       const x = r() * 256, y = r() * 256;
       for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
         g.fillStyle = 'rgba(175,220,175,0.9)';
@@ -236,17 +237,17 @@ export function groundGeo() {
   const RINGS = 16;
   const pos: number[] = [], uv: number[] = [], colr: number[] = [], idx: number[] = [];
   const cM = col(PAL.grass), cL = col(PAL.grassL), cD = col(PAL.grassD), c = new THREE.Color();
-  pos.push(0, 0, 0);
-  uv.push(0, 0);
+  pos.push(0, 0, CZ);
+  uv.push(0, CZ / 6);
   colr.push(cM.r, cM.g, cM.b);
   for (let i = 1; i <= RINGS; i++) {
     const f = Math.pow(i / RINGS, 0.8);
     for (let j = 0; j < SEG; j++) {
       const a = (j / SEG) * Math.PI * 2;
       const r = edgeR(a) * f;
-      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      const x = Math.cos(a) * r, z = CZ + Math.sin(a) * r;
       pos.push(x, 0, z);
-      uv.push(x / 5, z / 5);
+      uv.push(x / 6, z / 6);
       // large soft patches of lighter and darker green
       const n = Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09 - 0.4) + 0.6 * Math.sin((x + z) * 0.05 + 2);
       c.copy(cM);
@@ -288,7 +289,7 @@ export function cliffGeo() {
     const wob = Math.sin(a * 9 + 1) * 0.25 + Math.sin(a * 14) * 0.15;
     for (const [dr, y, hex] of P) {
       const r = r0 + dr + (y < -1 ? wob : 0);
-      pos.push(Math.cos(a) * r, y + (y < -3 ? Math.sin(a * 6) * 0.25 : 0), Math.sin(a) * r);
+      pos.push(Math.cos(a) * r, y + (y < -3 ? Math.sin(a * 6) * 0.25 : 0), CZ + Math.sin(a) * r);
       c.set(hex);
       colr.push(c.r, c.g, c.b);
     }
@@ -326,13 +327,17 @@ function lump(r: number, x: number, y: number, z: number, seed: number, detail =
 /** a plump crown: 5-6 round leaf lumps clustered (unit tree height = 1; the crown sits from ~0.42 to 1) */
 export function crownGeo(seed: number) {
   const r = rng(seed);
-  const parts = [lump(0.27, 0, 0.7, 0, seed, 2)];
-  const n = 5;
+  const parts = [lump(0.26, 0, 0.7, 0, seed, 1)];
+  const n = 7;
   for (let k = 0; k < n; k++) {
-    const a = (k / n) * Math.PI * 2 + r() * 0.5;
-    parts.push(lump(0.18 + r() * 0.05, Math.cos(a) * 0.2, 0.6 + r() * 0.08, Math.sin(a) * 0.2, seed + k + 1));
+    const a = (k / n) * Math.PI * 2 + r() * 0.4;
+    parts.push(lump(0.15 + r() * 0.04, Math.cos(a) * 0.24, 0.58 + r() * 0.1, Math.sin(a) * 0.24, seed + k + 1));
   }
-  parts.push(lump(0.17, (r() - 0.5) * 0.1, 0.88, (r() - 0.5) * 0.1, seed + 9));
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + 0.7 + r() * 0.4;
+    parts.push(lump(0.13 + r() * 0.03, Math.cos(a) * 0.13, 0.82 + r() * 0.06, Math.sin(a) * 0.13, seed + k + 20));
+  }
+  parts.push(lump(0.13, 0, 0.95, 0, seed + 9));
   return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())));
 }
 
@@ -361,7 +366,7 @@ export function trunkGeo() {
     const a = (k / 4) * Math.PI * 2 + 0.4;
     const s = new THREE.SphereGeometry(0.045, 7, 5);
     s.deleteAttribute('uv');
-    s.scale(1.9, 0.75, 0.9);
+    s.scale(2.4, 0.8, 1.1);
     s.rotateY(-a);
     s.translate(Math.cos(a) * 0.1, 0.02, Math.sin(a) * 0.1);
     roots.push(s);

@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { HOVER_Y, bushSpots, distToPath, edgeR, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, pathGeo, pathTex, toon, trunkGeo, tuftGeo } from './look';
 
 /**
@@ -20,8 +20,8 @@ export type MeadowView = {
   stats: () => { calls: number; tris: number; fps: number };
 };
 
-const PITCH = THREE.MathUtils.degToRad(Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pitch') : '') || 36);
-const DIST = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dist') : '') || 32;
+const PITCH = THREE.MathUtils.degToRad(Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pitch') : '') || 42);
+const DIST = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('dist') : '') || 34;
 const FOV = 36;
 const HOME_YAW = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('homeyaw') : '') || -Math.PI / 2;
 const QS = (k: string, d: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null) ?? d;
@@ -63,14 +63,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     scene.background = new THREE.Color(PAL.skyMid);
     scene.fog = new THREE.Fog(new THREE.Color('#e9d9e8'), 70, 190);
     const cam = new THREE.PerspectiveCamera(FOV, 1, 0.5, 900);
+    const topEl = PITCH - THREE.MathUtils.degToRad(FOV / 2);
+    const dirAt = (az: number, el: number, d: number) => new THREE.Vector3(Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)).multiplyScalar(d);
     const disposables: { dispose(): void }[] = [];
     let gone = false;
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#bfe0a0'), 1.1));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 2.1);
-    sun.position.set(-0.7, 1, 0.15);
+    scene.add(new THREE.HemisphereLight(new THREE.Color('#dfe3ff'), new THREE.Color('#c8e6a0'), 0.95));
+    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2d0'), 2.3);
+    sun.position.set(-0.6, 1, 0.35);
     scene.add(sun);
 
     // sky dome (not bent): blue top, lavender middle, peach horizon
@@ -82,18 +84,38 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         fog: false,
         uniforms: { a: { value: new THREE.Color(PAL.skyTop) }, b: { value: new THREE.Color(PAL.skyMid) }, c: { value: new THREE.Color(PAL.skyLow) }, top: { value: -Math.sin(PITCH - THREE.MathUtils.degToRad(FOV / 2)) } },
         vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(-0.2, -0.1, h)); col = mix(col, a, smoothstep(-0.1, 0.0, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
+        fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(-0.095, -0.055, h)); col = mix(col, a, smoothstep(-0.05, 0.01, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
       })),
     );
     sky.renderOrder = -10;
     scene.add(sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(jupiterTex()), transparent: true, fog: false, depthWrite: false })));
-    jup.scale.setScalar(70);
-    jup.renderOrder = -9;
+    jup.scale.setScalar(34);
+    jup.renderOrder = -7;
     scene.add(jup);
 
+    // the cloud band on the horizon (sky layer: follows the camera, drawn behind the world, never bent)
+    const band = new THREE.Group();
+    {
+      const r = rng(23);
+      const bm = keep(new THREE.MeshBasicMaterial({ map: null as unknown as THREE.Texture, transparent: true, depthWrite: false, fog: false }));
+      const bandTex = keep(cloudTex());
+      bm.map = bandTex;
+      const el0 = PITCH - THREE.MathUtils.degToRad(FOV / 2);
+      for (let i = 0; i < 30; i++) {
+        const az = -0.5 + (i / 29) * 1.0 + (r() - 0.5) * 0.05;
+        const el = el0 + THREE.MathUtils.degToRad(QP('bandel', 5.6) + r() * 1.2);
+        const m = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 0.625)), bm);
+        m.position.copy(dirAt(az, el, 380));
+        m.scale.setScalar(26 + r() * 18);
+        m.lookAt(0, 0, 0);
+        m.renderOrder = -8;
+        band.add(m);
+      }
+    }
+    scene.add(band);
     // the cloud sea: a soft disc far below + puffs round the island
-    const sea = new THREE.Mesh(keep(new THREE.CircleGeometry(420, 48)), keep(bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#efeaf6') }), 'b')));
+    const sea = new THREE.Mesh(keep(new THREE.CircleGeometry(420, 48).translate(0, -CZ, 0)), keep(bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#efeaf6') }), 'b')));
     sea.rotation.x = -Math.PI / 2;
     sea.position.y = -9;
     scene.add(sea);
@@ -103,8 +125,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       const r = rng(11);
       for (let i = 0; i < 70; i++) {
         const a = r() * Math.PI * 2;
-        const d = edgeR(a) + 4 + r() * (i < 40 ? 22 : 80);
-        puffs.push({ x: Math.cos(a) * d, y: -7.5 + r() * 3.5, z: Math.sin(a) * d, s: 9 + r() * 12 });
+        const [x, z] = polar(a, edgeR(a) + 4 + r() * (i < 40 ? 22 : 80));
+        puffs.push({ x, y: -7.5 + r() * 3.5, z, s: 9 + r() * 12 });
       }
     }
     const puffMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.625)), keep(bend(new THREE.MeshBasicMaterial({ map: cTex, transparent: true, alphaTest: 0.3, depthWrite: true }), 'p')), puffs.length);
@@ -152,7 +174,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // trees: instanced trunks and crowns (per-instance crown colour); My Tree bigger with a door
     const trees = st.trees;
-    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color(PAL.trunk) }, 't')), trees.length);
+    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d8914a') }, 't')), trees.length);
     const crownGeos = [keep(crownGeo(3)), keep(crownGeo(8)), keep(crownGeo(21))];
     const crownMat = keep(toon({ color: 0xffffff, vertexColors: true }, 'cr'));
     const crownMeshes = crownGeos.map((cg) => new THREE.InstancedMesh(cg, crownMat, trees.length));
@@ -163,7 +185,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         if (t.kind === 'home' ? !new URLSearchParams(window.location.search).has('prochome') : t.kind !== 'plain' && new URLSearchParams(window.location.search).get('cattrees') === 'glb') return;
         const H = t.h;
         q.setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0));
-        trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * (t.kind === 'home' ? 1.3 : 1.05), H, H * (t.kind === 'home' ? 1.3 : 1.05))));
+        trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.25, H, H * 1.25)));
         const k = t.uid % 3;
         const ci = crownCount[k]++;
         crownMeshes[k].setMatrixAt(ci, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.15, H, H * 1.15)));
@@ -284,18 +306,18 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       const out: { x: number; z: number; s: number; k: number }[] = [];
       const centres: [number, number][] = [];
       for (let i = 0; i < clusters; i++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * (edgeR(a) - 3);
-        centres.push([Math.cos(a) * d, Math.sin(a) * d]);
+        const a = r() * Math.PI * 2;
+        centres.push(polar(a, Math.sqrt(r()) * (edgeR(a) - 3)));
       }
       for (let i = 0; out.length < n && i < n * 20; i++) {
         const [cx, cz] = centres[i % clusters];
         const x = cx + (r() - 0.5) * 6, z = cz + (r() - 0.5) * 6;
-        if (Math.hypot(x, z) > edgeR(Math.atan2(z, x)) - 1.5 || distToPath(x, z) < 2 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 5 : 1.6))) continue;
+        if (Math.hypot(x, z - CZ) > edgeR(Math.atan2(z - CZ, x)) - 1.5 || distToPath(x, z) < 2 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 5 : 1.6))) continue;
         out.push({ x, z, s: 0.7 + r() * 0.6, k: r() });
       }
       return out;
     };
-    const tufts = scatter(110, 41, 22);
+    const tufts = scatter(150, 41, 30);
     const tuftMesh = new THREE.InstancedMesh(keep(tuftGeo()), keep(toon({ color: new THREE.Color('#72c35e'), side: THREE.DoubleSide }, 'tu')), tufts.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
@@ -303,7 +325,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       tuftMesh.frustumCulled = false;
       scene.add(tuftMesh);
     }
-    const flowers = scatter(90, 77, 14);
+    const flowers = scatter(140, 77, 22);
     const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl')), flowers.length);
     {
       const m = new THREE.Matrix4(), c = new THREE.Color();
@@ -416,8 +438,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // ---- frame loop ----
     const focus = new THREE.Vector3();
-    const JUP_DIR = new THREE.Vector3(-0.42, -Math.sin(PITCH - THREE.MathUtils.degToRad(FOV / 2)) + 0.07, -1).normalize().multiplyScalar(420);
-    BEND.uBend.value = QP('bend', 0.0065);
+        const JUP_DIR = dirAt(-QP('jupaz', 0.085), topEl + THREE.MathUtils.degToRad(QP('jupel', 3.6)), 420);
+    BEND.uBend.value = QP('bend', 0.011);
     let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0;
     const v3 = new THREE.Vector3();
     const camLook = new THREE.Vector3();
@@ -448,6 +470,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       sky.position.copy(cam.position);
       jup.position.copy(cam.position).add(JUP_DIR);
       jup.lookAt(cam.position);
+      band.position.copy(cam.position);
       // player
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
@@ -471,7 +494,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         o.position.set(f.x, y + s * 0.32, f.z);
         o.quaternion.copy(cam.quaternion);
         o.scale.set(s * (1 + Math.sin(st.t * 9 + f.ph) * 0.04), s, 1);
-        if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.7 * (s / 2));
+        if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.55 * (s / 3) * (fMats[f.who]?.visible ? 1 : 0));
       }
       for (; bi < blobMesh.count; bi++) setBlob(bi, 0, -999, 0);
       for (const [id, o] of friendObjs) if (!seen.has(id)) (scene.remove(o), friendObjs.delete(id));

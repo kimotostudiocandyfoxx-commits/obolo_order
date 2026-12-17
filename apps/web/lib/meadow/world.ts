@@ -11,13 +11,19 @@ export const HOVER_Y = 1.0;
 export function edgeR(a: number): number {
   return 33 + 3 * Math.sin(3 * a + 0.6) + 2 * Math.sin(5 * a + 1.9) + 1.1 * Math.sin(7 * a + 0.3);
 }
-export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z, x));
+/** the island's centre: My Tree stands north of it (its back near the north rim, the wide front yard south, toward the camera) */
+export const CZ = 11;
+export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z - CZ, x));
+/** distance from the island's centre */
+export const islandD = (x: number, z: number) => Math.hypot(x, z - CZ);
+/** a point at angle a, distance d from the island's centre */
+export const polar = (a: number, d: number): [number, number] => [Math.cos(a) * d, CZ + Math.sin(a) * d];
 
 /** the one way out: a gate on the north-east edge, the path from My Tree's door to it (polyline), stepping clouds beyond */
 export const GATE_A = -0.95;
 export function gate() {
-  const r = edgeR(GATE_A) - 1.2;
-  return { x: Math.cos(GATE_A) * r, z: Math.sin(GATE_A) * r, a: GATE_A };
+  const [x, z] = polar(GATE_A, edgeR(GATE_A) - 1.2);
+  return { x, z, a: GATE_A };
 }
 export function pathPoints(): [number, number][] {
   const g = gate();
@@ -27,7 +33,7 @@ export function pathPoints(): [number, number][] {
 /** stepping clouds from the gate out over the cloud sea */
 export function steps(): { x: number; z: number; r: number }[] {
   const g = gate();
-  const ux = Math.cos(GATE_A), uz = Math.sin(GATE_A);
+  const ux = Math.cos(GATE_A), uz = Math.sin(GATE_A); // outward from the centre
   return [0, 1, 2, 3].map((k) => ({ x: g.x + ux * (4.2 + k * 3.6), z: g.z + uz * (4.2 + k * 3.6) + Math.sin(k * 1.7) * 0.8, r: 1.5 - k * 0.12 }));
 }
 
@@ -52,13 +58,12 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
     out.push({ x: Math.cos(a) * RING_R, z: Math.sin(a) * RING_R, h: 5.4, kind: 'ring', cat, uid: uid++ });
   });
   const free = CATEGORIES.map((_, i) => i).filter((i) => !pushed.some((p) => p.categoryId === CATEGORIES[i].id));
-  const catAt: [number, number][] = [[-21, -9], [-18, 13], [7, -23], [23, 11]];
+  const catAt: [number, number][] = [[-19, 0], [-17, 25], [19, -4], [20, 24]];
   catAt.forEach(([x, z], i) => out.push({ x, z, h: 5.6, kind: 'cat', cat: free[(i * 3 + 1) % free.length], uid: uid++ }));
-  const plainAt: [number, number][] = [[-29, 1], [-24, -19], [-9, -30], [19, -23], [30, -3], [26, 21], [-26, 20]];
-  plainAt.forEach(([x, z]) => {
-    const r = Math.hypot(x, z), e = edgeAt(x, z) - 4.5;
-    const k = r > e ? e / r : 1;
-    out.push({ x: x * k, z: z * k, h: 5 + ((x * 7 + z * 3) & 3) * 0.4, kind: 'plain', cat: -1, uid: uid++ });
+  // plain trees near the rim (none in the gate's way or in front of the camera's start)
+  [-2.75, -2.25, -1.55, 0.05, 0.6, 2.55, 3.1, 3.55].forEach((a, i) => {
+    const [x, z] = polar(a, edgeR(a) - 4.5 - (i % 2) * 1.5);
+    out.push({ x, z, h: 5 + (i % 3) * 0.5, kind: 'plain', cat: -1, uid: uid++ });
   });
   return out;
 }
@@ -67,12 +72,11 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
 export function bushSpots(trees: TreeSpot[]) {
   const r = rng(91);
   const out: { x: number; z: number; s: number }[] = [];
-  for (let i = 0; out.length < 16 && i < 400; i++) {
+  for (let i = 0; out.length < 22 && i < 600; i++) {
     const a = r() * Math.PI * 2;
-    const d = edgeR(a) - 3 - r() * 9;
-    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const [x, z] = polar(a, edgeR(a) - 3 - r() * (out.length < 12 ? 6 : 22));
     if (Math.abs(a - GATE_A) < 0.25) continue;
-    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < 4.5) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 6)) continue;
+    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 7 : 4)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5.5) || Math.hypot(x, z - 12) < 4) continue;
     out.push({ x, z, s: 0.9 + r() * 0.5 });
   }
   return out;
@@ -123,12 +127,12 @@ export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
 }
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {
   const t = st.trees.find((x) => x.uid === host)!;
-  const a = r() * Math.PI * 2;
+  const a = host === 0 ? Math.PI * (0.1 + r() * 0.8) + (r() < 0.25 ? Math.PI : 0) : r() * Math.PI * 2;
   const d = host === 0 ? 6 + r() * 13 : 3.5 + r() * 2.5;
   let ax = t.x + Math.cos(a) * d, az = t.z + Math.sin(a) * d;
   const e = edgeAt(ax, az) - 3;
-  const rr = Math.hypot(ax, az);
-  if (rr > e) (ax *= e / rr), (az *= e / rr);
+  const rr = islandD(ax, az);
+  if (rr > e) (ax *= e / rr), (az = CZ + (az - CZ) * (e / rr));
   let who = 1 + Math.floor(r() * 7);
   if (who >= selfMini) who++;
   st.friends.push({ id: st.seq++, who, ax, az, rad: 0.8 + r() * 1.4, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 });
@@ -139,7 +143,7 @@ const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * Math.min(dt, 0.1
 
 /** may the player stand here? the island (minus a margin), plus the gate and the stepping clouds */
 export function inside(x: number, z: number): boolean {
-  if (Math.hypot(x, z) < edgeAt(x, z) - 1.6) return true;
+  if (islandD(x, z) < edgeAt(x, z) - 1.6) return true;
   const g = gate();
   if (Math.hypot(x - g.x, z - g.z) < 2.6) return true;
   return steps().some((s) => Math.hypot(x - s.x, z - s.z) < s.r + 0.6);

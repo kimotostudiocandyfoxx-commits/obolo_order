@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
-import { dashTo, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
+import { CZ, dashTo, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 
 /**
@@ -43,7 +43,8 @@ export function MeadowLab() {
       const c = map.current;
       if (!c) return;
       const g = c.getContext('2d')!;
-      const W = c.width, k = W / 2 / 52;
+      const W = c.width, k = W / 2 / 40;
+      const oy = -CZ * k;
       g.clearRect(0, 0, W, W);
       g.save();
       g.beginPath();
@@ -61,20 +62,20 @@ export function MeadowLab() {
       g.strokeStyle = '#efd596';
       g.lineWidth = 3;
       g.beginPath();
-      for (const [x, z] of pathPoints()) g.lineTo(W / 2 + x * k, W / 2 + z * k);
+      for (const [x, z] of pathPoints()) g.lineTo(W / 2 + x * k, W / 2 + oy + z * k);
       g.stroke();
       for (const t of st.trees) {
         g.fillStyle = t.kind === 'home' ? '#3f8f45' : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
-        g.arc(W / 2 + t.x * k, W / 2 + t.z * k, t.kind === 'home' ? 4.5 : 2.4, 0, Math.PI * 2);
+        g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, t.kind === 'home' ? 4.5 : 2.4, 0, Math.PI * 2);
         g.fill();
       }
       const gt = gate();
       g.fillStyle = '#b77a45';
-      g.fillRect(W / 2 + gt.x * k - 3, W / 2 + gt.z * k - 3, 6, 6);
+      g.fillRect(W / 2 + gt.x * k - 3, W / 2 + oy + gt.z * k - 3, 6, 6);
       g.fillStyle = '#e8584a';
       g.beginPath();
-      g.arc(W / 2 + st.x * k, W / 2 + st.z * k, 3.6, 0, Math.PI * 2);
+      g.arc(W / 2 + st.x * k, W / 2 + oy + st.z * k, 3.6, 0, Math.PI * 2);
       g.fill();
       g.restore();
       g.strokeStyle = `${INK}88`;
