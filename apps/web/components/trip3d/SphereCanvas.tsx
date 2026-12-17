@@ -15,6 +15,7 @@ import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
 import { terrainGLSL } from '@/lib/trip3d/world/terrain';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
+import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
@@ -33,6 +34,8 @@ export type TripView = {
   fps: () => number;
   /** is the tap on My Tree (the home object)? tap = open the profile */
   pickHome?: (clientX: number, clientY: number) => boolean;
+  /** a tap on a category tree (its uid) */
+  pickTree?: (clientX: number, clientY: number) => number | null;
   /** a tap on a sky island (its index) */
   pickIsland?: (clientX: number, clientY: number) => number | null;
   /** render stats for the ?debug=1 readout (device pixel ratio chosen, draw calls, triangles, adaptive detail step) */
@@ -246,7 +249,7 @@ const IMPOSTOR_DIST = 88;
 
 type Slot = { id: number | null; pos: THREE.Vector3; tagFor: string };
 
-function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider }) {
+function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, treeApi }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider; treeApi?: React.MutableRefObject<TreeApi | null> }) {
   const { camera, gl, size, scene } = useThree();
   const setDpr = useThree((s) => s.setDpr);
   const dprRef = useRef({ v: 0, acc: 0, n: 0 });
@@ -385,8 +388,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
   const plazaCode = useMemo(() => (skin.homeLook ? makeStoneTile() : null), [skin.homeLook]);
   const plazaAlpha = useMemo(() => (skin.homeLook ? makeRadialAlpha() : null), [skin.homeLook]);
   useEffect(() => () => { plazaCode?.dispose(); plazaAlpha?.dispose(); }, [plazaCode, plazaAlpha]);
-  const PLAZA_R = 100;
-  const PLAZA_TILE = 15;
+  const PLAZA_R = skin.sphere!.simple ? 44 : 100;
+  const PLAZA_TILE = skin.sphere!.simple ? 7.5 : 15;
   const plazaMap = useMemo(() => {
     const t = tex[PLAZA_SRC] ?? plazaCode;
     if (!t) return null;
@@ -531,6 +534,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         if (p.z > 1) return false;
         return Math.hypot((p.x - ndc.x) * (rect.width / rect.height), p.y - ndc.y) < 0.28;
       },
+      pickTree: (cx3, cy3) => treeApi?.current?.pickTree(cx3, cy3) ?? null,
       pickIsland: (cx2, cy2) => {
         const wd = st.world;
         if (!wd.islands.length || st.y < (skyCfg?.cloud[0] ?? 1e9) - 20) return null;
@@ -733,6 +737,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
     // decor: group the alive cells' cards by kind, then write the pooled instances (nothing is created or destroyed)
     bucket.forEach((b) => (b.length = 0));
     mbucket.forEach((b) => (b.length = 0));
+    // a fixed card (the door) faces the start, whatever angle you look from
+    let fixedYaw = 0;
+    if (skin.sphere!.simple) {
+      const hm = W.home();
+      const a0 = toLocal(st.frame, hm.dir, R2, tmp.tl);
+      const a1 = toLocal(st.frame, offsetDir(hm.dir, 0.3, skin.sphere!.startDist, R2), R2, tmp.tl2);
+      fixedYaw = Math.atan2(a1.x - a0.x, a1.z - a0.z);
+    }
     const lim = FAR + 6;
     const consider = (d: Decor) => {
       const L = toLocal(st.frame, d.dir, R2, tl);
@@ -764,7 +776,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
         const bob = cd.anchor === 'center' ? Math.sin(t * 0.4 + d.phase) * 0.25 : 0;
         const yc = d.y + bob + (cd.anchor === 'bottom' ? hh / 2 : 0);
         tmp.p.set(lx, yc, lz);
-        tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
+        tmp.q.setFromAxisAngle(Y_AXIS, d.fixed ? fixedYaw : Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
         tmp.s.set(cd.h * cd.aspect * sc * (d.flip ? -1 : 1), hh, 1);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         im.setMatrixAt(n++, tmp.m);
@@ -1338,7 +1350,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars }: 
           <meshBasicMaterial map={tex[c.src]} transparent alphaTest={0.04} opacity={c.opacity ?? 1} depthWrite={!c.opacity} side={THREE.DoubleSide} visible={!!tex[c.src]} fog={!c.noFog} onBeforeCompile={bendPatch} customProgramCacheKey={() => (c.noFog ? 'bendnf' : 'bendc')} />
         </instancedMesh>
       ))}
-      {brushTex ? (
+      {brushTex && !skin.sphere!.simple ? (
         <instancedMesh ref={shafts} args={[undefined, undefined, lo ? 7 : 14]} renderOrder={6} frustumCulled={false}>
           <planeGeometry args={[1, 1]} />
           <meshBasicMaterial map={brushTex} color="#fff0b4" transparent opacity={0.13} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bends'} />
@@ -1486,11 +1498,13 @@ function PauseWhenHidden({ paused }: { paused: boolean }) {
 
 export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, robe, quality, mini, calm, paused, onView, avatars }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; mini: number; calm: boolean; paused: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider }) {
   const dpr: [number, number] = quality === 'hi' ? [0.5, 2] : [0.5, 1];
+  const treeApi = useRef<TreeApi | null>(null);
   return (
     <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 440 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
       <PauseWhenHidden paused={paused} />
       {(skin.foliage ?? '').includes('b') && quality === 'hi' ? <PostPass /> : null}
-      <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} />
+      <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} treeApi={treeApi} />
+      {skin.sphere?.simple ? <CategoryTrees st={st} skin={skin} lo={quality === 'lo'} treeApi={treeApi} /> : null}
     </Canvas>
   );
 });

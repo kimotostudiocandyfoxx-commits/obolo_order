@@ -63,6 +63,8 @@
 - **地形と空の目印（R19 続き）**: 川の輪・湖（島に秘密の森）・山脈・峡谷をデータで固定（`world/terrain.ts`、地面1枚のシェーダ）、遠景の山・台地カード、空の4方向（`art.skyCards`）。置き物は地形に従う。手順は `trip-playbook.md` §9、画像は `design/style-ac/tripjup/nav-*.jpg`。
 - 詳しくは `trip-jupiter-design.md`（配置・見え方・操作）、`trip-playbook.md`（コピー手順）。
 
+- **シンプル木星（2026-12-17、既定）**: マイツリーだけ＋カテゴリーの木（リング8＋外で下から生える2〜3本）。詳しくは `trip-jupiter-simple.md`。上の球版の森・地形・空・島は `?v=classic`。
+
 ## 構成
 - `apps/web/lib/trip3d/engine.ts` 状態と計算だけ（three なし）。`world/`（rng, cells, index）、`controls.ts` 縦横の操作、`follow.ts` 追従カメラ（進行方向の後ろ・遅れて回り込む）、`skins.ts` 惑星ごとの皮、`lens.ts`。テスト: `engine.test.ts`（22件前後。決定性、セル数一定、原点付け替え、ダッシュ時間、5連続タップ 5〜9 秒、フィナーレ、コンパス）。
 - `components/trip3d/TripCanvas.tsx`（R3F、three 0.169のまま）/ `TripLab.tsx`（入力・HUD・終わり）。ページは dynamic import（ssr off）。

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
-import { CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
-import { JUPITER, homeSkin } from './skins';
+import { pushTreeCategory, unpushTreeCategory, CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
+import { JUPITER, homeSkin, simpleSkin } from './skins';
 import { terrainAt } from './world/terrain';
 import { SphereWorld, advanceFrame, angleBetween, cellFromIndex, cellIndex, cellOfDir, sphereCellOfId, sphereCreatureId, cubeDir, fromLocal, frameAt, genSphereCell, offsetDir, sphereStartFrame, toLocal, turnFrame, type SphereCreature } from './world';
 
@@ -341,5 +341,67 @@ describe('terrain on the planet', () => {
     expect(t.lake).toBe(0);
     expect(t.h).toBeGreaterThan(-1);
     for (const c of w.extraCreatures.filter((c) => c.id <= -100 && c.id > -200)) expect(terrainAt(WT.terrain!, c.dir).water).toBeLessThan(0.3);
+  });
+});
+
+describe('simple Jupiter: My Tree, pushed ring and category trees', () => {
+  const SS = simpleSkin(JUPITER);
+  const WS = SS.sphere!;
+  const MS = SS.motion;
+  const runS = (st: SphereTripState, sec: number, inp = { hold: true, dx: 0, dy: 0 }) => { for (let t = 0; t < sec; t += 1 / 60) stepSphere(st, inp, 1 / 60, MS); return st; };
+  it('starts with only My Tree, its butterflies and the pushed ring (no wandering trees, no forest, no terrain, no sky layer)', () => {
+    const st = startSphereTrip(MS, WS, 2, { pushed: [{ categoryId: 'ramen', pushedAt: 1 }, { categoryId: 'kpop', pushedAt: 2 }] });
+    expect(st.trees.length).toBe(2);
+    expect(st.trees.every((t) => t.pushed && t.state === 'live' && t.k === 1)).toBe(true);
+    for (const i of [0, 1, 2, 3, 4, 5]) expect(st.world.cell(i).decor.filter((d) => d.model == null || d.landmark !== true).length).toBeLessThan(40);
+    expect(WS.terrain).toBeUndefined();
+    expect(WS.sky).toBeUndefined();
+    expect(WS.landmark.homeH).toBeLessThan(60);
+    expect(MS.yRange[1]).toBeLessThanOrEqual(60);
+    expect(st.world.extraCreatures.filter((c) => c.host === 0).length).toBe(8);
+  });
+  it('the pushed ring stands round My Tree at fixed slots; inside the ring is yours, nothing wandering grows there', () => {
+    const list = ['ramen', 'kpop', 'game', 'cat', 'illust', 'music', 'fashion', 'photo'].map((categoryId, i) => ({ categoryId, pushedAt: i }));
+    const st = startSphereTrip(MS, WS, 2, { pushed: list });
+    expect(st.trees.length).toBe(8);
+    const home = st.world.home().dir;
+    for (const t of st.trees) expect(Math.abs(angleBetween(t.dir, home) * WS.R - (WS.ringR ?? 22))).toBeLessThan(0.5);
+    run(st, 3);
+    expect(st.trees.filter((t) => !t.pushed).length).toBe(0);
+  });
+  it('flying out past the ring grows 2-3 unpushed trees 25-45 units from you; they stay with their butterflies; the cap holds', () => {
+    const st = startSphereTrip(MS, WS, 2, { pushed: [] });
+    runS(st, 12, { hold: true, dx: 0, dy: 0 });
+    // heading toward My Tree from the start: turn away and leave
+    const away = { hold: true, dx: 1, dy: 0 };
+    runS(st, 2.2, away);
+    runS(st, 12, { hold: true, dx: 0, dy: 0 });
+    const w = st.trees.filter((t) => !t.pushed && t.state !== 'dying');
+    {
+      expect(w.length).toBeGreaterThanOrEqual(2);
+      expect(w.length).toBeLessThanOrEqual(3);
+      for (const t of w) {
+        const L = localOfSphere(st, t.dir);
+        expect(L.arc).toBeLessThan(120);
+        expect(st.world.extraCreatures.filter((c) => c.host === t.uid).length).toBeGreaterThan(0);
+      }
+    }
+    for (let k = 0; k < 6; k++) runS(st, 6, { hold: true, dx: k % 2 ? 0.4 : -0.4, dy: 0 });
+    expect(st.trees.filter((t) => !t.pushed).length).toBeLessThanOrEqual(8);
+  });
+  it('push / unpush: the list keeps its slot order, max 8, a full ring says so', () => {
+    const st = startSphereTrip(MS, WS, 2, { pushed: [] });
+    // make a wandering tree by hand
+    st.trees.push({ uid: 99, cat: 0, dir: st.frame.P, h: 18, r: 7, k: 1, state: 'live', pushed: false, born: 0, nextFill: 0 });
+    expect(pushTreeCategory(st, 99)).toBe('ok');
+    expect(st.pushed.map((p) => p.categoryId)).toEqual(['ramen']);
+    expect(st.trees.find((t) => t.uid === 99)!.state).toBe('dying');
+    expect(st.trees.some((t) => t.pushed && t.cat === 0)).toBe(true);
+    expect(pushTreeCategory(st, 99)).toBe('already');
+    for (let i = 1; i < 8; i++) { st.trees.push({ uid: 100 + i, cat: i, dir: st.frame.P, h: 18, r: 7, k: 1, state: 'live', pushed: false, born: 0, nextFill: 0 }); expect(pushTreeCategory(st, 100 + i)).toBe('ok'); }
+    st.trees.push({ uid: 200, cat: 9, dir: st.frame.P, h: 18, r: 7, k: 1, state: 'live', pushed: false, born: 0, nextFill: 0 });
+    expect(pushTreeCategory(st, 200)).toBe('full');
+    expect(unpushTreeCategory(st, 'ramen')).toBe(true);
+    expect(st.pushed.length).toBe(7);
   });
 });

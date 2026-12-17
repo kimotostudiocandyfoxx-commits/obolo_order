@@ -438,3 +438,54 @@ export function homeSkin(skin: TripSkin): TripSkin {
     },
   };
 }
+
+/**
+ * The SIMPLE Jupiter (client 2026-12-17; design/spec/trip-jupiter-simple.md): the sphere ground, the 2D-home plaza look and My Tree
+ * (a third of the old size) — and nothing else but category trees that grow ahead of you and their butterflies. Dropped (kept behind
+ * `?v=classic`): all extra forest trees, the terrain (river, lake, mountains, canyon, far silhouettes), the sky layer and islands, the
+ * secret grove, the four sky landmarks (only the banded Jupiter stays) and high flight.
+ */
+export function simpleSkin(skin: TripSkin): TripSkin {
+  const hs = homeSkin(skin);
+  if (!hs.sphere) return hs;
+  const C = HOME_CARD;
+  const tree = hs.sphere.decor.filter((d) => d.model != null && d.landmarkTree).map((d) => ({ ...d, p: 0 }));
+  const set: NonNullable<SphereCfg['homeSet']> = [
+    { card: C.door, az: 0.3, dist: 5.8, y: 0, scale: 11, fixed: true },
+    { card: C.post, x: -6, f: 11, y: 0, scale: 5.5 },
+    { card: C.post, x: 7, f: 10, y: 0, scale: 5.5 },
+    { card: C.post, x: -13, f: 21, y: 0, scale: 5 },
+    { card: C.post, x: 14, f: 20, y: 0, scale: 5 },
+    { card: C.mush, x: -3.5, f: 8, y: 0, scale: 2.2 },
+    { card: C.mush, x: 4, f: 12, y: 0, scale: 2 },
+    { card: C.mush, x: -9, f: 14, y: 0, scale: 3, flip: true },
+    { card: C.mush, x: 10, f: 12, y: 0, scale: 2.8, flip: true },
+    { card: C.throne, x: 9, f: 17, y: 0, scale: 8 },
+    { card: C.chain, az: 1.2, dist: 6, y: 30, scale: 16 },
+    { card: C.chain, az: 2.6, dist: 7, y: 32, scale: 18, flip: true },
+    { card: C.chain, az: 4.4, dist: 6, y: 29, scale: 15 },
+  ];
+  const sp: SphereCfg = {
+    ...hs.sphere,
+    simple: true,
+    ringR: 24,
+    view: 110,
+    startDist: 30,
+    startYaw: 0.35,
+    decor: tree,
+    creatures: { ...hs.sphere.creatures, p: 0 },
+    leaves: undefined,
+    terrain: undefined,
+    sky: undefined,
+    homeSet: set,
+    landmark: { ...hs.sphere.landmark, every: 1e9, ring: 0, homeH: 45, friendH: 45 },
+  };
+  const jupiter = hs.art.skyCards?.find((c) => c.src.includes('jupiter-disc'));
+  if (jupiter) Object.assign(jupiter, { size: 46, elev: 26, az: 0.5 });
+  return {
+    ...hs,
+    sphere: sp,
+    motion: { ...hs.motion, yRange: [3, 55], startY: 5 },
+    art: { ...hs.art, models: hs.art.models?.slice(0, 1), homeBackdrop: undefined, skyCards: jupiter ? [jupiter] : [] },
+  };
+}
