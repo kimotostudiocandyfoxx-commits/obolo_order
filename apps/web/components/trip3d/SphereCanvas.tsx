@@ -12,6 +12,7 @@ import { stepSphere, visitSphereLandmarks, type SphereTripState } from '@/lib/tr
 import { CameraFollow } from '@/lib/trip3d/follow';
 import type { AvatarProvider } from '@/lib/trip3d/avatar';
 import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
+import { createMini3dProvider } from './mini3dAvatar';
 import { terrainGLSL } from '@/lib/trip3d/world/terrain';
 import { cardMaterial, makeBirdTex, makeBlobTex, makeMistTex, makePetalTex, makeSwirlSky } from '@/lib/trip3d/ambient';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
@@ -22,7 +23,7 @@ import { MIX_ORDER, g3dNear, treeLook, type TreeLook } from '@/lib/trip3d/treeSt
 import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
-import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
+import { HOME_CARD, LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
 /**
  * The trip's 3D view (client 2026-12-16; design/spec/trip-engine.md). Loaded only on the trip route (dynamic import)
@@ -326,7 +327,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   // the avatars come from a provider (lib/trip3d/avatar.ts): today the 2D sprite placeholder, later the shared 3D mini
   const texRef = useRef(tex);
   texRef.current = tex;
-  const provider = useMemo<AvatarProvider>(() => avatars ?? createSpriteAvatarProvider(mn ?? { back: '', side: '', front: '' }, (u) => texRef.current[u]), [avatars, mn]);
+  const provider = useMemo<AvatarProvider>(() => {
+    const base = avatars ?? createSpriteAvatarProvider(mn ?? { back: '', side: '', front: '' }, (u) => texRef.current[u]);
+    let on = false;
+    try { on = new URLSearchParams(window.location.search).get('avatar') === '3d'; } catch { /* ssr */ }
+    return on ? createMini3dProvider(base) : base;
+  }, [avatars, mn]);
   const player = useMemo(() => provider.createPlayer({ who: mini, robe }), [provider, mini, robe]);
   useEffect(() => () => player.dispose(), [player]);
   const creatureAv = useMemo(() => Array.from({ length: 24 }, () => provider.createCreature()), [provider]);
@@ -359,6 +365,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   }, [homeCardOn, skin.fog]);
   const homeCardRef = useRef<THREE.InstancedMesh>(null);
   const homeSplat = useMemo(() => treeLook() === 'splat', []);
+  const g3dHome = useMemo(() => treeLook() === 'g3d', []);
   const wcHome = useMemo(() => { const l = treeLook(); return !!skin.sphere?.simple && (l === 'petal' || l === 'dab' || l === 'hybrid'); }, [skin]);
   const brushFx = useMemo(() => {
     let look = 'all';
@@ -822,6 +829,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       const cap = caps.cards[k] ?? 40;
       for (const { d, dist, lx, lz } of list) {
         if (n >= cap) break;
+        if (g3dHome && d.card === HOME_CARD.door && dist < 110) continue; // the mesh tree has its own door
         // far ones grow in from the haze; ones right beside the camera shrink away instead of blocking the view
         // (soft clouds keep well away from the lens: up close they would only be a milky wash)
         const dist3 = Math.hypot(dist, d.y - cy);

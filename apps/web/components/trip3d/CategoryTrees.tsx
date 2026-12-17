@@ -15,7 +15,7 @@ import { meshTreeMaterial } from '@/lib/trip3d/ambient';
 import { useTreeGlbs } from './treeGlb';
 import { CATEGORIES as CATS2 } from '@/lib/trip3d/categoryTrees';
 import { makeBlobTex } from '@/lib/trip3d/ambient';
-import { localYaw, toLocal } from '@/lib/trip3d/world';
+import { localYaw, offsetDir, toLocal } from '@/lib/trip3d/world';
 import { drawTag } from './spriteAvatar';
 
 /**
@@ -34,6 +34,7 @@ const CARD_HUE = [75, 275, 185, 12, 210, 345, 95, 22];
 /** the watercolour splat trees (multicolour: only a small hue turn per category) */
 const SPLAT_SRC = ['a', 'b', 'c'].map((k) => `/lab/trip-jupiter/trees/splat-${k}.webp`);
 const ORN_ON: boolean = JSON.parse('false'); // the round glowing dots are gone (client R108)
+const G3D_TURN = 0; // tuned by frames: the model's door vs +z
 const MAXC = MAX * 4; // crown parts: the main crown + up to 3 lobes per tree
 const LOBES = [2, 3, 1, 2, 3, 2, 1, 3, 2, 1, 3, 2];
 const NTAG = 12;
@@ -172,7 +173,7 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
   const inkRef = useRef<THREE.InstancedMesh>(null);
   const ORN_MAX = MAX * 16;
   const INK_MAX = MAX * 14;
-  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), c0: new THREE.Color(), c2: new THREE.Color(), white: new THREE.Color(1, 1, 1), e: new THREE.Euler(0, 0, 0, 'YXZ'), v: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 } }), []);
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), c0: new THREE.Color(), c2: new THREE.Color(), white: new THREE.Color(1, 1, 1), e: new THREE.Euler(0, 0, 0, 'YXZ'), v: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 }, tl2: { x: 0, z: 0, arc: 0 } }), []);
   const Y = useMemo(() => new THREE.Vector3(0, 1, 0), []);
 
   useEffect(() => () => {
@@ -429,7 +430,9 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
       const mp = meshParts[2], im = meshRefs.current[2];
       if (mp && im && nh > 0.02) {
         tmp.p.set(HL.x, 0, HL.z);
-        tmp.q.setFromAxisAngle(Y, localYaw(st.frame, hm.dir, R) + 0.35);
+        // the door faces the start point (the same bearing the old door card uses)
+        const a1 = toLocal(st.frame, offsetDir(hm.dir, 0.3, skin.sphere!.startDist ?? 30, R), R, tmp.tl2);
+        tmp.q.setFromAxisAngle(Y, Math.atan2(a1.x - HL.x, a1.z - HL.z) + G3D_TURN);
         tmp.s.set(40, 40, 40);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         im.setMatrixAt(0, tmp.m);

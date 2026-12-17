@@ -18,7 +18,7 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number; plain?: boolean; nofan?: boolean; uchiwa?: boolean };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number; plain?: boolean; nofan?: boolean; uchiwa?: boolean; /** render with a transparent background and no ground disc (the trip's live 3D avatar) */ transparent?: boolean };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -409,12 +409,12 @@ export type Api = { play: () => void; headShot: () => { data: string; x0: number
 
 export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> = {}): Api {
   const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init };
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: !!init.transparent });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const scene = new THREE.Scene();
-  const skyBg = skyTex(); scene.background = skyBg;
+  const skyBg = skyTex(); scene.background = init.transparent ? null : skyBg;
   scene.add(new THREE.AmbientLight(0xffffff, 1.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(0.6, 1.4, 1.0); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
@@ -1779,7 +1779,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (B && !S.solo) B.fig.visible = true;
     if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars)) || prev.bookFace !== S.bookFace) await setPlanet(S.planet);
     HUE.value = S.hue ?? 0;
-    scene.background = S.plain ? new THREE.Color(0xffffff) : skyBg; ground.visible = !S.plain; // plain: the fidelity gate renders on white
+    scene.background = S.transparent ? null : S.plain ? new THREE.Color(0xffffff) : skyBg; ground.visible = !S.plain && !S.transparent; // plain: the fidelity gate renders on white
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
     B.ink.visible = S.ink && S.planet !== 'saturn';
     if (B.head) B.head.children[1].visible = S.ink;
