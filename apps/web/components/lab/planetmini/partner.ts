@@ -136,3 +136,30 @@ export const FAVS: { id: string; word: string; icon: string; rim: string }[] = [
   { id: 'ramen', word: 'ラーメン', icon: '/lab/planet-mini/fav/ramen.webp', rim: '#e08a2e' },
   { id: 'cat', word: 'ねこ', icon: '/lab/planet-mini/fav/cat.webp', rim: '#8a62c8' },
 ];
+
+/**
+ * a gentle family tint for the painted (asIs) forms: the member's palette mixed over the paint by `amount`, the luminance
+ * squeezed into [lo, hi] of the palette ramp, a soft opal drift (pink / lilac / pale blue, from the UVs); the face lines
+ * (dark paint) and strong small features (cheeks, belt, gem: saturated paint) keep their own colour.
+ */
+export function tintMaterial(m: THREE.Material, amount: number, lo = 0.45, hi = 0.95, opal = 0.5) {
+  const old = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    old.call(m, sh, r);
+    sh.uniforms.uPal = PALETTE_UNIFORM;
+    sh.fragmentShader = 'uniform vec3 uPal[3];\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      { vec3 c = diffuseColor.rgb; float l0 = dot(c, vec3(0.299, 0.587, 0.114));
+        float l = mix(${lo.toFixed(3)}, ${hi.toFixed(3)}, clamp(l0 * 1.6, 0.0, 1.0));
+        vec3 g = l < 0.5 ? mix(uPal[0], uPal[1], l * 2.0) : mix(uPal[1], uPal[2], (l - 0.5) * 2.0);
+        #ifdef USE_MAP
+        float w = sin(vMapUv.x * 11.0 + vMapUv.y * 7.0) * 0.5 + 0.5, w2 = sin(vMapUv.y * 13.0 - vMapUv.x * 5.0) * 0.5 + 0.5;
+        g *= mix(vec3(1.0), mix(vec3(1.0, 0.86, 0.95), vec3(0.88, 0.92, 1.1), w) * mix(0.97, 1.03, w2), ${opal.toFixed(3)});
+        #endif
+        float sat = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+        float keep = max(1.0 - smoothstep(0.06, 0.16, l0), smoothstep(0.22, 0.4, sat / max(0.05, max(c.r, max(c.g, c.b)))));
+        diffuseColor.rgb = mix(c, mix(c, g, ${amount.toFixed(3)}), 1.0 - keep); }`);
+  };
+  m.customProgramCacheKey = () => `tint${amount}${lo}${hi}${opal}`;
+  m.needsUpdate = true;
+  return m;
+}

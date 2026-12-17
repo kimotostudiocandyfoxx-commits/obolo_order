@@ -138,3 +138,14 @@ Replaces the food charm, which cluttered the simple creature.
 - Runner fix: a 3D job saved only as `out/lite/<id>.glb` counts as built (b31 paid twice for Moon/Pluto, ¥94, before this).
 - Sheet: `rounds/r33-image-first-all-forms.jpg` (reference, round 30, approved 2D, 3D front and 3/4).
 - Open: Neptune's top shell hides behind the rider; a critic pass on r33 (after the R105 hold).
+
+## Round 34 (2026-12-17): family colour on Venus, Jupiter hug, Uranus carries, Pluto face, Mars proposals
+
+- Venus: the liked cloud keeps shape/face/belt but takes the family pastel (`tintMaterial`: the member's palette over the
+  paint, opal drift, dark face lines and saturated belt/gem/cheeks kept).
+- Jupiter: new mode `hugged`: winged Bati is held in front of the member's chest, both arms round it, cheek on its head,
+  legs dangling; the left hand still holds the uchiwa stick (pose `hugFront`).
+- Uranus: Bati's two tiny soft arms reach down from the balloon and hold the four basket ropes.
+- Queued (b33, after the R105 hold): Pluto front view with the shared calm face (no beak) + Tripo rebuild; six Mars
+  concept proposals (rover, gacha capsule, crescent, egg pod, donut ring, star) with a critic ranking; critic on r33/r34.
+- Sheet: `rounds/r34-fixes.jpg`.

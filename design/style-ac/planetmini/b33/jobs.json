@@ -1,0 +1,169 @@
+{
+ "capYen": 110,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "pluto-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/pluto-c.webp",
+    "design/style-ac/planetmini/b31/out/moon-front.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the approved ink-bird body (keep its round body, chubby wings with night-blue ink tips and the ink tail exactly). The SECOND reference shows the face every form must have. Draw the bird seen exactly from the FRONT with THAT face: two small dark dot eyes set wide with one tiny catch-light, a tiny simple smile, soft rosy cheeks; NO beak, NO bird mouth. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "mars-rover",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form as a round MARS ROVER: a soft round opal slime body with four tiny soft round wheels, a little antenna with a round tip, one small soft solar-panel flap on the back, a dusty pale-red tint at the bottom, the rider in a front seat hollow. A small cute chibi child in a red robe (a generic made-up character, big round head) rides it as described, fused with the vehicle like the reference jelly: inside up to the chest with both hands on the rim. Draw the creature's calm face clearly on its front. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references. One creature with its rider, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-gacha",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form as a GACHA CAPSULE toy: the bottom half is Bati's soft opal slime body with the face, the top half is a clear round capsule dome; the rider sits inside the capsule, little red dust specks around the feet. A small cute chibi child in a red robe (a generic made-up character, big round head) rides it as described, fused with the vehicle like the reference jelly: inside up to the chest with both hands on the rim. Draw the creature's calm face clearly on its front. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references. One creature with its rider, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-crescent",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form as a soft CRESCENT MOON seat: a plump crescent of opal slime tilted like a cradle, the face on the outer curve, the rider sits in the crescent's hollow, a tiny star hanging from one tip. A small cute chibi child in a red robe (a generic made-up character, big round head) rides it as described, fused with the vehicle like the reference jelly: inside up to the chest with both hands on the rim. Draw the creature's calm face clearly on its front. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references. One creature with its rider, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-pod",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form as a round EGG POD: a soft opal slime egg with two tiny round fins, a wide soft visor opening at the top front where the rider sits, the face below the visor, faint pale-red crater dots. A small cute chibi child in a red robe (a generic made-up character, big round head) rides it as described, fused with the vehicle like the reference jelly: inside up to the chest with both hands on the rim. Draw the creature's calm face clearly on its front. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references. One creature with its rider, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-donut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form as a soft DONUT RING: a plump opal slime ring like a float, the rider sits in the hole, the face on the front of the ring, a few round crater dimples painted on top like sprinkles. A small cute chibi child in a red robe (a generic made-up character, big round head) rides it as described, fused with the vehicle like the reference jelly: inside up to the chest with both hands on the rim. Draw the creature's calm face clearly on its front. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references. One creature with its rider, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-star",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form as a soft round STAR: a chubby five-pointed star of opal slime with rounded points, a seat hollow in the middle top where the rider sits, the face in the middle, a light pale-red dust glow-free tint on the points. A small cute chibi child in a red robe (a generic made-up character, big round head) rides it as described, fused with the vehicle like the reference jelly: inside up to the chest with both hands on the rim. Draw the creature's calm face clearly on its front. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references. One creature with its rider, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  }
+ ],
+ "views": [
+  {
+   "id": "pluto",
+   "front": "@pluto-front",
+   "left": "@pluto-left",
+   "back": "@pluto-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "pluto2-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b33/out/views-pluto/front.jpg",
+    "design/style-ac/planetmini/b33/out/views-pluto/left.jpg",
+    "design/style-ac/planetmini/b33/out/views-pluto/back.jpg",
+    "design/style-ac/planetmini/b33/out/views-pluto/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ],
+ "critics": [
+  {
+   "id": "c33-mars-concepts",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-liked-mercury-venus.png",
+    "@mars-rover",
+    "@mars-gacha",
+    "@mars-crescent",
+    "@mars-pod",
+    "@mars-donut",
+    "@mars-star"
+   ],
+   "prompt": "Picture 1: the client's favourite partner creatures (soft opal jelly, cloud) carrying a person. The other six pictures: concept proposals for the partner's MARS form (rover, gacha capsule, crescent seat, egg pod, donut ring, star). For each: fits Mars (red planet, dust, rovers, craters) 0-10, cuteness 0-10, style match to picture 1 0-10, rider fusion 0-10, suitable for a 4-view 3D build 0-10, one-line verdict. Then rank them and name the best 3. Strict, compact markdown."
+  },
+  {
+   "id": "c33-r33-3d",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-liked-mercury-venus.png",
+    "design/style-ac/planetmini/rounds/r33-image-first-all-forms.jpg",
+    "design/style-ac/planetmini/rounds/r34-fixes.jpg"
+   ],
+   "prompt": "Picture 1: the client's favourite 3D partner creatures. Picture 2: all 9 forms of the partner (rows: reference, before, approved 2D, 3D front, 3D 3/4). Picture 3: the latest fixes (Venus cloud recoloured to the family pastel, Jupiter: the member hugs Bati, Uranus: Bati's little arms hold the basket ropes). For each 3D form: style match to the reference 0-10, cuteness 0-10, rider fusion 0-10, worst defect. Then the 5 most valuable fixes. Strict, compact markdown."
+  }
+ ]
+}
