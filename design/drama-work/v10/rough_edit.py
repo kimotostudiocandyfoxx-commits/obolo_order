@@ -22,7 +22,7 @@ def clip_map():
     for x in q:
         if 'image' not in x or x.get('kind') == 'lipsync': continue
         nm = os.path.basename(x['image'])[:-4]
-        if not re.match(r'^[VW]\d', x['id']) and not x['id'].startswith('t'): continue
+        if not re.match(r'^[VWC]\d', x['id']) and not x['id'].startswith('t'): continue
         by.setdefault(nm, []).append(x['id'])
     ALT = {'s1-d19-drill': ['V028c']}   # 作り直した版を使う絵（床が削れない版）
     by.update(ALT)
@@ -35,7 +35,7 @@ def clip_map():
             if f: have.append((i, f[0]))
         if not have: continue
         # V073a/V073b のように、番号が同じで末尾の英字だけ違うものをつなぐ
-        base = re.match(r'^([VW]\d+)', have[0][0])
+        base = re.match(r'^([VWC]\d+)', have[0][0])
         grp = [p for i, p in have if base and i.startswith(base.group(1)) and re.match(r'^' + base.group(1) + r'[a-z]?$', i)]
         out[nm] = grp or [have[0][1]]
     return out
