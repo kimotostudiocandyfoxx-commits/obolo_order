@@ -13,6 +13,7 @@ import { CameraFollow } from '@/lib/trip3d/follow';
 import type { AvatarProvider } from '@/lib/trip3d/avatar';
 import { createSpriteAvatarProvider, drawTag } from './spriteAvatar';
 import { terrainGLSL } from '@/lib/trip3d/world/terrain';
+import { makeBirdTex, makeBlobTex, makeMistTex, makePetalTex, makeSwirlSky } from '@/lib/trip3d/ambient';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
@@ -336,6 +337,17 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const blClosed = useRef<THREE.Mesh>(null);
   const trail = useRef<THREE.InstancedMesh>(null);
   const motes = useRef<THREE.InstancedMesh>(null);
+  const petals = useRef<THREE.InstancedMesh>(null);
+  const birds = useRef<THREE.InstancedMesh>(null);
+  const mist = useRef<THREE.InstancedMesh>(null);
+  const swirl = useRef<THREE.Mesh>(null);
+  const brushFx = useMemo(() => {
+    let look = 'all';
+    try { look = new URLSearchParams(window.location.search).get('look') ?? 'all'; } catch { /* ssr */ }
+    return !!skin.sphere?.simple && (look === 'all' || look === 'd');
+  }, [skin]);
+  const fx = useMemo(() => (brushFx ? { petal: makePetalTex(), bird: makeBirdTex(), mist: makeMistTex(), sky: makeSwirlSky() } : null), [brushFx]);
+  useEffect(() => () => { fx?.petal.dispose(); fx?.bird.dispose(); fx?.mist.dispose(); fx?.sky.dispose(); }, [fx]);
   const decorRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const slotG = useRef<(THREE.Group | null)[]>([]);
   const slotStory = useRef<(THREE.Group | null)[]>([]);
@@ -479,7 +491,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const trailHead = useRef(0);
   const trailAcc = useRef(0);
   const fpsRef = useRef({ n: 0, t: 0, v: 0, min: 999 });
-  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), v2: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 }, tl2: { x: 0, z: 0, arc: 0 }, e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), v: new THREE.Vector3(), v2: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 }, tl2: { x: 0, z: 0, arc: 0 }, e: new THREE.Euler(0, 0, 0, 'YXZ') }), []);
   const robeColour = useMemo(() => new THREE.Color(ROBE_HEX[robe] ?? '#c0453a'), [robe]);
   // pool capacities: cards by card index, models by model index (from the skin's decor specs)
   const caps = useMemo(() => {
@@ -1237,6 +1249,84 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       }
       motes.current.instanceMatrix.needsUpdate = true;
     }
+    // the sun is planet-fixed: its direction in the local flat frame turns with the planet (lit and shaded sides of the crowns stay put on the trees)
+    {
+      const psi = localYaw(st.frame, st.frame.P, R2);
+      const b = psi + 0.7;
+      PAINT.sun.value.set(Math.sin(b) * 0.8, 0.6, Math.cos(b) * 0.8).normalize();
+    }
+    // brush effects (look d): drifting petal / pollen dabs, ink birds far off, long horizontal mist strokes, the swirling sky (world-fixed)
+    if (fx) {
+      const ch = chart.current;
+      const wrap = (v: number, B: number) => ((((v) % B) + B) % B) - B / 2;
+      const to = (ux: number, uz: number) => [ux * Math.cos(ch.th) - uz * Math.sin(ch.th), ux * Math.sin(ch.th) + uz * Math.cos(ch.th)] as const;
+      if (petals.current) {
+        const n = detail.current >= 1 ? 18 : lo ? 22 : 56;
+        petals.current.count = n;
+        const B = 44;
+        const pal = ['#f2a4bc', '#f3cf6a', '#fff2d8', '#bba6ea', '#f08a5a'];
+        for (let i = 0; i < n; i++) {
+          const rx = (Math.abs(Math.sin(i * 12.9898 + 1.3) * 43758.5453) % 1) * B;
+          const rz = (Math.abs(Math.sin(i * 78.233 + 2.1) * 12345.678) % 1) * B;
+          const ux = wrap(rx - ch.tx + Math.sin(t * 0.3 + i) * 1.2, B);
+          const uz = wrap(rz - ch.tz + t * 0.4 * (0.5 + (i % 3) * 0.3), B);
+          const [wx, wz] = to(ux, uz);
+          const wy = 1 + ((i * 5.3) % 20) - ((t * (0.35 + (i % 4) * 0.1)) % 20);
+          tmp.p.set(wx, wy < 0.3 ? wy + 20 : wy, wz);
+          tmp.q.setFromAxisAngle(AXIS_Z, t * (0.8 + (i % 5) * 0.3) + i).premultiply(tmp.q2.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z)));
+          tmp.s.setScalar(0.22 + (i % 4) * 0.06);
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          petals.current.setMatrixAt(i, tmp.m);
+          petals.current.setColorAt(i, tmp.c.set(pal[i % pal.length]));
+        }
+        petals.current.instanceMatrix.needsUpdate = true;
+        if (petals.current.instanceColor) petals.current.instanceColor.needsUpdate = true;
+      }
+      if (birds.current) {
+        const n = detail.current >= 2 ? 0 : 9;
+        birds.current.count = n;
+        const B = 260;
+        for (let i = 0; i < n; i++) {
+          const rx = (Math.abs(Math.sin(i * 31.7 + 0.5) * 9371.3) % 1) * B;
+          const rz = (Math.abs(Math.sin(i * 17.3 + 4.1) * 7211.9) % 1) * B;
+          const a = t * (0.16 + (i % 3) * 0.05) + i * 2;
+          const ux = wrap(rx - ch.tx + Math.cos(a) * 18, B);
+          const uz = wrap(rz - ch.tz + Math.sin(a) * 18, B);
+          const [wx, wz] = to(ux, uz);
+          tmp.p.set(wx, 20 + (i % 4) * 7 + Math.sin(t * 0.7 + i) * 1.5, wz);
+          tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
+          const flap = 0.55 + 0.45 * Math.sin(t * (5 + (i % 3)) + i);
+          tmp.s.set(2.4, 2.4 * flap, 1);
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          birds.current.setMatrixAt(i, tmp.m);
+        }
+        birds.current.instanceMatrix.needsUpdate = true;
+      }
+      if (mist.current) {
+        const n = detail.current >= 1 ? 8 : 16;
+        mist.current.count = n;
+        const B = 110;
+        for (let i = 0; i < n; i++) {
+          const rx = (Math.abs(Math.sin(i * 5.7 + 0.9) * 5231.7) % 1) * B;
+          const rz = (Math.abs(Math.sin(i * 9.1 + 3.3) * 3317.2) % 1) * B;
+          const ux = wrap(rx - ch.tx + t * 0.6, B);
+          const uz = wrap(rz - ch.tz, B);
+          const [wx, wz] = to(ux, uz);
+          tmp.p.set(wx, 1.4 + (i % 3) * 0.7, wz);
+          tmp.q.setFromAxisAngle(Y_AXIS, Math.atan2(cx - tmp.p.x, cz - tmp.p.z));
+          tmp.s.set(16 + (i % 4) * 4, 2.6, 1);
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          mist.current.setMatrixAt(i, tmp.m);
+        }
+        mist.current.instanceMatrix.needsUpdate = true;
+      }
+      if (swirl.current) {
+        swirl.current.position.set(cx, cy, cz);
+        swirl.current.rotation.y = -ch.th;
+        (fx.sky.uniforms.uTime as { value: number }).value = t;
+        swirl.current.visible = skyK < 0.98;
+      }
+    }
     // speed lines during a tap-dash: a few ink strokes streaming past at the screen's edges (brush strokes, not glow)
     dashK.current += ((st.dash ? 1 : 0) - dashK.current) * (1 - Math.exp(-(st.dash ? 14 : 6) * dt));
     if (lines.current) {
@@ -1301,7 +1391,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       {skin.homeLook && art.homeBackdrop && tex[art.homeBackdrop] ? (
         <group ref={panelRef}>
           {/* the painted far view (cliffs with falls, bridge, clouds, Jupiter): ahead of the start, and twice more round the planet (one mirrored) so every direction has a backdrop */}
-          {(skin.sphere?.simple ? [0, 1, 2, 3, 4].map((i) => [Math.PI - 0.62 + i * 1.26, 1.26, i % 2 ? -1 : 1, [0, -12, 8, -6, 12][i]]) : [[Math.PI - 0.5, 1.0, 1, 0]]).map(([t0, len, flip, dy], i) => (
+          {(skin.sphere?.simple ? [0, 1, 2, 3, 4].map((i) => [Math.PI - 0.78 + i * 1.26, 1.5, i % 2 ? -1 : 1, [0, -12, 8, -6, 12][i]]) : [[Math.PI - 0.5, 1.0, 1, 0]]).map(([t0, len, flip, dy], i) => (
             <mesh key={i} position={[0, dy, 0]} scale={[flip, 1, 1]} renderOrder={-9}>
               <cylinderGeometry args={[148, 148, 250, 28, 1, true, flip < 0 ? -(t0 + len) : t0, len]} />
               <meshBasicMaterial map={tex[art.homeBackdrop!]} color={['#ffffff', '#e8e0f0', '#d8d0e8', '#f0e8f4', '#e0d8ee'][i] ?? '#ffffff'} side={THREE.DoubleSide} transparent depthWrite={false} fog={false} />
@@ -1450,6 +1540,26 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={dab} color={robeColour} transparent depthWrite={false} opacity={0.55} />
       </instancedMesh>
+      {fx ? (
+        <>
+          <mesh ref={swirl} renderOrder={-11} frustumCulled={false}>
+            <sphereGeometry args={[135, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2]} />
+            <primitive object={fx.sky} attach="material" />
+          </mesh>
+          <instancedMesh ref={petals} args={[undefined, undefined, 56]} frustumCulled={false}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={fx.petal} transparent alphaTest={0.2} depthWrite={false} side={THREE.DoubleSide} />
+          </instancedMesh>
+          <instancedMesh ref={birds} args={[undefined, undefined, 9]} frustumCulled={false}>
+            <planeGeometry args={[1, 0.5]} />
+            <meshBasicMaterial map={fx.bird} color="#2a2f66" transparent alphaTest={0.2} depthWrite={false} side={THREE.DoubleSide} />
+          </instancedMesh>
+          <instancedMesh ref={mist} args={[undefined, undefined, 16]} frustumCulled={false} renderOrder={2}>
+            <planeGeometry args={[1, 1]} />
+            <meshBasicMaterial map={fx.mist} color="#f4dfc0" transparent opacity={0.4} depthWrite={false} side={THREE.DoubleSide} />
+          </instancedMesh>
+        </>
+      ) : null}
       <instancedMesh ref={motes} args={[undefined, undefined, lo ? 14 : 44]} frustumCulled={false}>
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={dab} color="#fff3c4" transparent depthWrite={false} opacity={0.75} />

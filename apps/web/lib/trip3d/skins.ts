@@ -488,7 +488,15 @@ export function simpleSkin(skin: TripSkin): TripSkin {
     view: 110,
     startDist: 30,
     startYaw: 0.35,
-    decor: tree,
+    decor: [
+      ...tree,
+      // light ground life streamed with the planet: flower tufts, small flowers and mushrooms (non-interactive)
+      { card: 3, p: 0.9, max: 3, y: [0, 0], scale: [0.55, 1.1] },
+      { card: 7, p: 0.7, max: 2, y: [0, 0], scale: [0.3, 0.55] },
+      { card: 8, p: 0.7, max: 2, y: [0, 0], scale: [0.3, 0.55] },
+      { card: 9, p: 0.5, max: 1, y: [0, 0], scale: [0.22, 0.4] },
+      { card: 10, p: 0.5, max: 1, y: [0, 0], scale: [0.22, 0.4] },
+    ],
     creatures: { ...hs.sphere.creatures, p: 0 },
     leaves: undefined,
     terrain: undefined,
