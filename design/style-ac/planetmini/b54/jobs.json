@@ -1,0 +1,209 @@
+{
+ "capYen": 60,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "t1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Single plump oak-style tree, game asset, front view on a flat white background. Bulbous rounded canopy divided into pillowy cloud-like foliage clusters, grounded by a stout, twisting trunk with flared roots. Medium brown bark rendered with painterly gouache strokes, showing mossy accents and soft woodgrain. Canopy painted in rich moss green, sage, and warm ochre highlights using dry-brush opaque gouache technique with visible bristle textures. Dimensional volume sculpted through soft directional shadows rather than flat outlines. Subtle semi-soft dark brown contoured edge, no black outlines. Premium picture book illustration style, painterly and cozy. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t1-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@t1"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is this exact tree seen from the front. Paint the SAME tree (same shape, trunk, canopy masses, colours and paint technique) seen from a 3/4 angle, about 40 degrees to the left, camera level, for a 3D modeller. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Single chubby fantasy pine tree, game asset, front view on a flat white background. Tear-shaped tiered canopy composed of dense, rounded needle clusters stacked softly, supported by a thick, sturdy cedar-toned trunk. Deep umber bark showing chunky impasto brush marks and weathered warm highlights. Foliage rendered with rich oil paint dabs in emerald, olive, and pale celadon, displaying tactile oily bristle textures and thick blended edges. Volumetric spherical lighting creates deep interior shadows without harsh edges. Clean silhouette with no hard black outline, defined entirely by paint edge contrast. Classic storybook oil illustration, painterly, tangible, and charmingly plump. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t2-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@t2"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is this exact tree seen from the front. Paint the SAME tree (same shape, trunk, canopy masses, colours and paint technique) seen from a 3/4 angle, about 40 degrees to the left, camera level, for a 3D modeller. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Single rounded parasol tree, game asset, front view on a flat white background. Broad dome-shaped canopy composed of fluffy, billowing leaf clusters sitting atop a chunky, gently curved trunk with gentle surface grooves. Warm tan bark rendered with soft anime background painting techniques, showing believable tree bark striations. Canopy painted in lush mint green, warm chartreuse, and turquoise undertones with soft dappled sunlight and painterly feathered transitions. Delicate, warm charcoal pencil outline providing crisp structure without breaking the painterly softness. Hand-painted anime scenic background art style, clean, volumetric, rich, and whimsical. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t3-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@t3"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is this exact tree seen from the front. Paint the SAME tree (same shape, trunk, canopy masses, colours and paint technique) seen from a 3/4 angle, about 40 degrees to the left, camera level, for a 3D modeller. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Single plump mushroom-shaped deciduous tree, game asset, front view on a flat white background. Heavy, cloud-like canopy with compact rounded lobes resting on a short, rotund trunk with thick root bases. Chestnut bark detailed with velvety fibrous shading and subtle warm wood cracks. Canopy rendered in dusty rose, peach, and blush pink with tactile boiled-wool and felted texture, showing soft matte stippling and plump dimensional massing. Gentle organic shading gives immense cuddly weight. Very faint colored-pencil contour defining the outer edges cleanly against white. Tactile handcrafted storybook aesthetic, cozy, volumetric, and delightfully plump. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t4-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@t4"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is this exact tree seen from the front. Paint the SAME tree (same shape, trunk, canopy masses, colours and paint technique) seen from a 3/4 angle, about 40 degrees to the left, camera level, for a 3D modeller. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t5",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Single stylized teardrop tree, game asset, front view on a flat white background. Upright plump teardrop canopy formed from overlapping curved cloud-plates, atop a stout, elegant trunk with flared base. Driftwood-colored bark with delicate sumi-ink dry brush striations and muted sienna washes. Foliage rendered with traditional mineral pigment textures, blending matte jade, celadon, and dusty gold with granular paper tooth. Soft interior volume shaded with graded washes rather than flat planes. Fine, fluid sepia brush contour tracing the exterior silhouette cleanly. Nihonga picture book style, serene, tactile, painterly, and harmoniously rounded. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t5-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@t5"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is this exact tree seen from the front. Paint the SAME tree (same shape, trunk, canopy masses, colours and paint technique) seen from a 3/4 angle, about 40 degrees to the left, camera level, for a 3D modeller. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t6",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Single large 'My Tree' home tree, game asset, front view on a flat white background. Plump, sweeping umbrella canopy with billowing cloud-puffs, anchored by a massive hollow trunk featuring an arched miniature wooden door, tiny round brass handle, and two stacked sandstone steps. Warm oak bark rendered with rich gouache brushwork, moss-tinted cracks, and soft wood grain. Canopy painted in golden spring greens and soft lime using thick creamy gouache strokes. Realistic directional shadows frame the door entrance snugly. Soft, hand-drawn warm umber contour edge. Whimsical painterly storybook home tree, inviting, volumetric, and cozy. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  },
+  {
+   "id": "t6-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@t6"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is this exact tree seen from the front. Paint the SAME tree (same shape, trunk, canopy masses, colours and paint technique) seen from a 3/4 angle, about 40 degrees to the left, camera level, for a 3D modeller. Match the painterly family of the references (the characters' painted caricature look and the soft brush-painted creature): cute, plump, premium storybook painting, not a cheap cartoon. No glow, no face, no characters, no text. Plain flat pure white background, no ground, no cast shadow, whole tree centred with a margin."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c54-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b53/src/members.jpg",
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "@t1",
+    "@t2",
+    "@t3",
+    "@t4",
+    "@t5",
+    "@t6"
+   ],
+   "prompt": "Pictures 1-2: our characters and their creature (painterly caricature chibis, soft brush-painted creature). Pictures 3-8: six tree designs: t1 = Layered Storybook Gouache; t2 = Impasto Oil Study; t3 = Hand-Painted Scenic Anime Film; t4 = Textured Wool-Felt Storybook; t5 = Earthy Nihonga Mineral Pigment; t6 = Painterly Storybook 'My Tree'. Rank them. Score each 0-10: cute, premium, matches the characters, brush/paint look, not cheap-game-like. Then say which 2 to build in 3D and one improvement each. Compact markdown table."
+  }
+ ]
+}
