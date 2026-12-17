@@ -1092,7 +1092,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // painted face (asIs): Moon (also Saturn's ball) and Pluto
   const FORMS: Partial<Record<Planet, Form>> = {
     // Moon = the client's pick (user-pick-moon-trike.png, b40): the crescent TRIKE (one front wheel, two rear, pink seat, tiny handlebar)
-    none: { file: 'bati-moon-trike.glb', width: 1.8, sink: 1.15, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: -0.38, handlebar: true },
+    none: { file: 'bati-moon-trike.glb', width: 1.8, sink: 1.22, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: -0.38, handlebar: true },
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
@@ -1115,7 +1115,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   const LIE_Y = 0.1, LIE_Z = -0.6; // Jupiter: where the lying member's feet rest on Bati's back
   const LIE_REACH = 0.62;
-  const RIDE_BACK = 0.12, RIDE_Z = 0.06; // Moon trike: reclined along the seat back, hips back in the seat // no uchiwa: she lies a little further forward so both hands hold the feelers up the stalk
+  const RIDE_BACK = 0.2, RIDE_Z = 0.06; // Moon trike: reclined along the seat back, hips back in the seat // no uchiwa: she lies a little further forward so both hands hold the feelers up the stalk
   const HUG_Z = 0.5; // Jupiter: Bati's centre in front of the member's chest
   const CARRY_Y = 0.58; // Moon: Bati held against the member's right hip (client: not a pet walking beside)
   const partnerOn = () => S.partner !== false && !!FORMS[S.planet];
@@ -1314,7 +1314,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
           // hinged at the shoulder line just behind the head, either side of the spine, on the top surface (like a butterfly's thorax)
           const hinge = new THREE.Group();
           // flankWings (client 2026-12-17, corrected): a butterfly pair growing from the LEFT and RIGHT FLANKS of the body, lower down
-          if (f.flankWings) hinge.position.set(sd * bb.max.x * 0.8, bb.min.y + f.width * 0.37, (bb.min.z + bb.max.z) / 2 - (bb.max.z - bb.min.z) * 0.08);
+          if (f.flankWings) hinge.position.set(sd * bb.max.x * 0.8, bb.min.y + f.width * 0.37, (bb.min.z + bb.max.z) / 2 + (bb.max.z - bb.min.z) * 0.06);
           else hinge.position.set(sd * f.width * 0.1, bb.max.y - H * 0.06, (bb.min.z + bb.max.z) / 2 + (bb.max.z - bb.min.z) * 0.12);
           const w = new THREE.Mesh(geo, mat); w.scale.x = sd; hinge.add(w); sq.add(hinge);
           if (sd > 0) wingR = hinge; else wingL = hinge;
@@ -1364,10 +1364,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const mid = hs[0].clone().add(hs[1]).multiplyScalar(0.5), half = Math.max(0.12, hs[0].distanceTo(hs[1]) / 2 + 0.05);
       // a soft steering wheel like the pick (the rider holds its rim at both sides), on a short column down into the body
       const barM = new THREE.MeshLambertMaterial({ color: 0xf7d6e2 }), hubM = new THREE.MeshLambertMaterial({ color: 0xfff1e6 });
-      const wheel = new THREE.Mesh(new THREE.TorusGeometry(half - 0.03, 0.022, 10, 32), barM); wheel.position.copy(mid).add(new THREE.Vector3(0, -0.06, 0.07)); wheel.rotation.x = -1.05;
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(half - 0.03, 0.032, 12, 32), barM); wheel.position.copy(mid).add(new THREE.Vector3(0, -0.06, 0.07)); wheel.rotation.x = -1.05;
       const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 14), hubM); hub.position.copy(wheel.position); hub.rotation.x = -1.05 + Math.PI / 2;
       const spoke = new THREE.Mesh(new THREE.BoxGeometry((half - 0.03) * 2, 0.018, 0.018), barM); spoke.position.copy(wheel.position); spoke.rotation.x = -1.05;
-      const colH = 0.32, col = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.032, colH, 10), barM); col.rotation.x = 0.5; col.position.copy(wheel.position).add(new THREE.Vector3(0, -Math.cos(0.5) * colH / 2, Math.sin(0.5) * colH / 2));
+      const colH = 0.42, col = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.05, colH, 12), barM); col.rotation.x = 0.5; col.position.copy(wheel.position).add(new THREE.Vector3(0, -Math.cos(0.5) * colH / 2, Math.sin(0.5) * colH / 2));
       const parts: THREE.Mesh[] = [wheel, hub, spoke, col];
       const grp = new THREE.Group(); parts.forEach((m) => grp.add(m)); barG.add(bake(grp));
       for (const m of parts) { const ink = new THREE.Mesh(m.geometry, inkMat(0.004)); ink.position.copy(m.position); ink.rotation.copy(m.rotation); barG.add(ink); }
