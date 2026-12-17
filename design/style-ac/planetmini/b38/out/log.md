@@ -1,0 +1,21 @@
+# runs
+
+- 2026-12-17T05:08 jup-butterfly [openai:gpt-image@2.5-sunburst]: ok, $0.0368 (¥5.71; picture $0.0362), 31 s
+- 2026-12-17T05:08 jup-moth [openai:gpt-image@2.5-sunburst]: ok, $0.0369 (¥5.71; picture $0.0363), 27 s
+- 2026-12-17T05:09 jup-dragonfly [openai:gpt-image@2.5-sunburst]: ok, $0.0368 (¥5.71; picture $0.0362), 28 s
+- 2026-12-17T05:09 jup-leaf [openai:gpt-image@2.5-sunburst]: ok, $0.0368 (¥5.71; picture $0.0362), 21 s
+- 2026-12-17T05:09 jup-lantern [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 24 s
+- 2026-12-17T05:10 jup-angel [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 26 s
+- 2026-12-17T05:10 jupnh-seat [openai:gpt-image@2.5-sunburst]: ok, $0.0367 (¥5.69; picture $0.0361), 30 s
+- 2026-12-17T05:11 jupnh-lie [openai:gpt-image@2.5-sunburst]: ok, $0.0367 (¥5.69; picture $0.0361), 23 s
+- 2026-12-17T05:11 jupnh-tether [openai:gpt-image@2.5-sunburst]: ok, $0.0311 (¥4.82; picture $0.0305), 26 s
+- 2026-12-17T05:11 jupnh-float [openai:gpt-image@2.5-sunburst]: ok, $0.0311 (¥4.82; picture $0.0305), 26 s
+- 2026-12-17T05:12 trike-nubs [openai:gpt-image@2.5-sunburst]: ok, $0.0437 (¥6.78; picture $0.0431), 24 s
+- 2026-12-17T05:12 trike-records [openai:gpt-image@2.5-sunburst]: ok, $0.0437 (¥6.78; picture $0.0431), 25 s
+- 2026-12-17T05:13 trike-handlebar [openai:gpt-image@2.5-sunburst]: ok, $0.0437 (¥6.77; picture $0.0431), 23 s
+- 2026-12-17T05:13 trike-cloud [openai:gpt-image@2.5-sunburst]: ok, $0.0436 (¥6.77; picture $0.0430), 19 s
+- 2026-12-17T05:14 trike-crescent [openai:gpt-image@2.5-sunburst]: ok, $0.0437 (¥6.78; picture $0.0431), 31 s
+- 2026-12-17T05:14 trike-bubble [openai:gpt-image@2.5-sunburst]: ok, $0.0437 (¥6.77; picture $0.0431), 27 s
+- 2026-12-17T05:14 critic c38-jupiter: 200, usage {"completion_tokens":845,"completion_tokens_details":{"reasoning_tokens":1941},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":12163,"total_tokens":14949}
+- 2026-12-17T05:15 critic c38-trike: 200, usage {"completion_tokens":509,"completion_tokens_details":{"reasoning_tokens":1124},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":7762,"total_tokens":9395}
+- 2026-12-17T05:15 run total: $0.6078 (about ¥94.2)
