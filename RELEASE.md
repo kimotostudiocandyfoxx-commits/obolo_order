@@ -112,3 +112,4 @@
 - R108 2026-12-17T07:26Z 994ebf46 — Jupiter continuous tree spawn, painted far grove, finer strokes, paint modes, painted parchment HUD, planet-mini lab Bati forms
 - R109 2026-12-17T08:46Z cc6774a6 — Jupiter card trees, mix switch, sky fix
 - R110 2026-12-17T11:06Z 22d0dd5e — Jupiter lab looks (w1/w4, g3d, avatar3d, splat), soft Bati
+- R111 2026-12-17T14:58Z 19218c7e — Jupiter meadow lab (light), garden prototypes
