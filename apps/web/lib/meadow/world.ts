@@ -130,8 +130,8 @@ export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, seq: 0 };
   const r = rng(7);
   // My Tree's friends: 10 round it; 3 round each category / ring tree
-  for (let i = 0; i < 7; i++) addFriend(st, 0, r, selfMini);
-  for (const t of trees) if (t.kind === 'ring' || t.kind === 'cat') addFriend(st, t.uid, r, selfMini);
+  for (let i = 0; i < 5; i++) addFriend(st, 0, r, selfMini);
+  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && t.uid % 2 === 1)) addFriend(st, t.uid, r, selfMini);
   return st;
 }
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {

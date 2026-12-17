@@ -77,8 +77,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#e4f2ff'), new THREE.Color('#a8c860'), 1.15));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#ffeccc'), 2.1);
+    scene.add(new THREE.HemisphereLight(new THREE.Color('#f2f0ff'), new THREE.Color('#b8d070'), 1.15));
+    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.1);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
@@ -91,7 +91,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         fog: false,
         uniforms: { a: { value: new THREE.Color(PAL.skyTop) }, b: { value: new THREE.Color(PAL.skyMid) }, c: { value: new THREE.Color(PAL.skyLow) }, top: { value: -Math.sin(elH) } },
         vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-        fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(0.0, 0.1, h)); col = mix(col, a, smoothstep(0.1, 0.26, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
+        fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; uniform float top; varying vec3 vp; void main(){ float h = vp.y - top; vec3 col = mix(c, b, smoothstep(0.0, 0.13, h)); col = mix(col, a, smoothstep(0.16, 0.34, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
       })),
     );
     sky.renderOrder = -10;
@@ -152,7 +152,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const a = (i / n) * Math.PI * 2 + r() * 0.1;
         const [x, z] = polar(a, edgeR(a) + 2.6 + r() * 2.5);
         const sc = 3.4 + r() * 2.6;
-        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -4.6 + r() * 1.8, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
+        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -3.9 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
       }
       cm.frustumCulled = false;
       scene.add(cm);

@@ -9,8 +9,8 @@ import { CZ, edgeR, rng } from '@/lib/meadow/world';
  */
 
 export const PAL = {
-  grass: '#8dd040',
-  grassL: '#b0e45a',
+  grass: '#92d248',
+  grassL: '#b6e462',
   grassD: '#74bc3e',
   path: '#e8ca7e',
   cliffLip: '#eeaa68',
@@ -20,7 +20,7 @@ export const PAL = {
   trunk: '#d79c5e',
   crown: '#5fb257',
   skyTop: '#8cc0f2',
-  skyMid: '#b8c6f2',
+  skyMid: '#c4bdf0',
   skyLow: '#fdd6bd',
   cloud: '#fbf8f4',
   cloudS: '#d6d6f2',

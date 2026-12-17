@@ -220,7 +220,7 @@ export function MeadowLab() {
         </div>
       )}
       {hud.preview && !tree && (
-        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 8px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10, width: 'min(320px, calc(100vw - 92px))' }}>
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 66, bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 8px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={WORK_SRC(hud.preview.work)} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12, border: `2px solid ${INK}22` }} />
           <div style={{ flex: 1, fontSize: 12, lineHeight: 1.4 }}>もう一度タップでブルーナにしまう</div>
