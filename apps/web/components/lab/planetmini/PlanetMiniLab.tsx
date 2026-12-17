@@ -56,6 +56,8 @@ export function PlanetMiniLab() {
       view: (q.get('view') as View) ?? 'q3',
       ink: q.get('ink') !== '0',
       speed: Number(q.get('speed') ?? 1),
+      content: q.get('content') === 'disc' ? 'disc' : 'none',
+      n: Number(q.get('n') ?? 1),
     };
     const a = createPlanetMini(ref.current, init);
     api.current = a;
@@ -105,6 +107,34 @@ export function PlanetMiniLab() {
         {st?.partner !== false && row(Object.keys(PALETTES).map((k) => ({ id: k, label: k })), st?.palette ?? 'rose', (palette) => set({ palette }))}
         {st?.partner !== false && row(FAVS.map((f) => ({ id: f.id, label: f.word })), st?.fav ?? 'takoyaki', (fav) => set({ fav }))}
         {st?.partner !== false && row(EXPRS.map((e) => ({ id: e, label: e })), st?.expr ?? 'normal', (expr) => set({ expr }))}
+        {row(
+          [
+            { id: 'none' as const, label: 'コンテンツなし' },
+            { id: 'disc' as const, label: 'コンテンツの円（魔法のサムネイル）' },
+          ],
+          st?.content ?? 'none',
+          (content) => set({ content }),
+        )}
+        {st?.content === 'disc' &&
+          row(
+            [
+              { id: 'idle' as const, label: 'ふだん' },
+              { id: 'preview' as const, label: 'タップ（プレビュー）' },
+              { id: 'keep' as const, label: 'ダブルタップ（しまう）' },
+            ],
+            st?.act ?? 'idle',
+            (act) => set({ act }),
+          )}
+        {st?.content === 'disc' &&
+          row(
+            [
+              { id: '1', label: '1人' },
+              { id: '8', label: '8人' },
+              { id: '12', label: '12人' },
+            ],
+            String(st?.n ?? 1),
+            (v) => set({ n: Number(v) }),
+          )}
         {st?.partner !== false &&
           row(
             [

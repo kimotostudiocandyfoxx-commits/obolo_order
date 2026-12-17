@@ -115,6 +115,8 @@ Jupiter's tree gallery reuses the same winged card for art. Inside the tree, the
 2. Add them to the planet mini lab: a content row, placements per planet, and the tap preview and keep animation with Bluena's brush stroke.
 3. Saturn: build the record board and the ring pickup in the lab's Saturn ride.
 
-## 8. Question for the user
+## 8. Moon: no content (decided)
 
-- Moon: the Moon is the atelier, where things are made. Should the Moon show a content object at all, for example the work being made, still unfinished, floating beside the member? Or no content on the Moon?
+Client 2026-12-17: the Moon shows **no content object and no disc** (works in progress can be many per person). On the
+Moon it is Bati and the member only. The disc (§9) applies to the 8 content planets; Saturn keeps the ride-on record and
+also gets the disc if it reads well.

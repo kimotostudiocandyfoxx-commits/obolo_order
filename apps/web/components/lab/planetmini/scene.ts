@@ -11,13 +11,14 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
+import { createContentDiscs, type DiscAct } from './contentDisc';
 import { FAVS, PALETTE_UNIFORM, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, tintMaterial, uchiwaTexture, type Expr } from './partner';
 
 export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venus' | 'neptune' | 'saturn' | 'none';
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs' };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -1479,8 +1480,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;
     const a = THREE.MathUtils.degToRad(yaw), p = THREE.MathUtils.degToRad(pitch);
     const tx = partnerOn() && !S.solo ? 0.12 : 0; // keep the member's uchiwa (left hand) in frame
-    controls.target.set(tx, S.ty ?? ty, 0);
-    cam.position.set(tx + Math.sin(a) * Math.cos(p) * d, (S.ty ?? ty) + Math.sin(p) * d, Math.cos(a) * Math.cos(p) * d);
+    // the content disc sits behind-above the pair: frame both (a little higher and further)
+    const dd = d + (S.content === 'disc' && S.dist === undefined ? 1.1 : 0), tyy = (S.ty ?? ty) + (S.content === 'disc' && S.ty === undefined ? 0.45 : 0);
+    controls.target.set(tx, tyy, 0);
+    cam.position.set(tx + Math.sin(a) * Math.cos(p) * dd, tyy + Math.sin(p) * dd, Math.cos(a) * Math.cos(p) * dd);
     cam.lookAt(controls.target);
     controls.update();
   }
@@ -1517,9 +1520,23 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
     B.ink.visible = S.ink && S.planet !== 'saturn';
     if (B.head) B.head.children[1].visible = S.ink;
-    if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist || prev.yaw !== S.yaw || prev.pitch !== S.pitch || prev.ty !== S.ty)) placeCam(S.view);
+    if (S.view !== 'free' && (!prev || prev.view !== S.view || prev.clip !== S.clip || prev.planet !== S.planet || prev.dist !== S.dist || prev.yaw !== S.yaw || prev.pitch !== S.pitch || prev.ty !== S.ty || prev.content !== S.content)) placeCam(S.view);
   }
 
+  // the content shown by magic: a round thumbnail disc behind-above each person (contentDisc.ts; ?content=disc)
+  const discs = createContentDiscs(scene, cam);
+  let actT = 0, lastAct: DiscAct = 'idle';
+  const headW = new THREE.Vector3();
+  function tickDiscs(dt: number) {
+    if (!B || S.content !== 'disc' || S.planet === 'none') { discs.update(t, [], 'idle', 0); return; } // the Moon shows no content (client 2026-12-17: works in progress can be many)
+    discs.setPlanet(S.planet);
+    const act = S.act ?? 'idle';
+    if (act !== lastAct) { actT = 0; lastAct = act; }
+    actT += dt / (act === 'keep' ? 1.3 : 0.8);
+    B.root.updateMatrixWorld(true); B.headSock.getWorldPosition(headW); headW.y += 0.25;
+    const people = [headW.clone(), ...crowd.map((c) => headW.clone().sub(B!.root.position).add(c.root.position))];
+    discs.update(t, people, act, S.actP ?? Math.min(1, actT), frozen);
+  }
   let t = S.t ?? 0, last = performance.now(), raf = 0, frozen = S.t !== undefined;
   // (lastDt is declared near the top of the scene)
   const loop = () => {
@@ -1529,6 +1546,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     pose(S.clip, t);
     B?.propTick?.(t, dt);
     if (crowd.length) syncCrowd();
+    tickDiscs(dt);
     controls.update();
     renderer.render(scene, cam);
   };
