@@ -2082,3 +2082,7 @@
 | 2026-12-16T13:38 | tripjup/sky-castle | 約7.2円 |
 | 2026-12-17T03:08 | tripjup/gallery-a | 約8.2円 |
 | 2026-12-17T03:08 | tripjup/gallery-b | 約8.2円 |
+| 2026-12-17T06:59 | tripjup/tree-b | 約8.9円 |
+| 2026-12-17T06:59 | tripjup/tree-c | 約8.9円 |
+| 2026-12-17T06:59 | tripjup/tree-d | 約8.9円 |
+| 2026-12-17T06:59 | tripjup/tree-a | 約8.9円 |
