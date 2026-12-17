@@ -1,0 +1,70 @@
+{
+ "capYen": 30,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "ta",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "keepFull": false,
+   "prompt": "Vertical phone game screenshot (9:19.5), a cute cosy life-sim island game look: simple clean 3D with soft toon / cel shading, bright cheerful but soft colours, smooth flat-ish surfaces, soft round blob shadows, no outlines on the ground, no texture noise, no glow, no bloom, no light rays, no text except tiny UI. Camera: low third-person follow camera behind and above the player, tilted about 40 degrees down, narrow lens; the ground curves away like a small round globe so the far meadow rolls down at the horizon. The player (from the first reference: a chibi person lying on a plump round pink pastel creature with white butterfly wings) hovers just above the grass in the lower middle of the screen, about 1/7 of the screen height, seen from behind, with a soft blob shadow. The world: a bounded rounded meadow island floating in Jupiter's sky. Fresh grass green #6CC35A with a subtle repeating pattern of small triangles and three-leaf tufts in close greens, a few small white, yellow and pink flowers and short grass tufts in clusters, a sandy winding dirt path. Plump round trees: crowns made of 4-7 clustered round leaf lumps, clean light-brown trunks with flared roots; a ring of these trees round the big home tree from the second reference (plump flared trunk, round wooden door, stone steps, puffy crown); some crowns pink blossom, some golden orange, some mint. Plump rounded bushes made of 3-5 round balls. Two or three other small chibi people on round pastel winged creatures hovering low around the meadow. The meadow ends in a rounded grass lip over layered orange-brown earth cliffs with rounded steps, dropping into a soft sea of puffy white clouds with lavender shadows. Sky: soft blue at the top, lavender in the middle and warm peach near the horizon, a small banded Jupiter planet low in the sky. Tiny clean UI: small rounded cream parchment tokens in the corners, a tiny round map top-right, no readable text, no emoji. Synthetic generic person, not a real one. Framing: mid view, the home tree on the left third, the ring of trees behind, the cliff edge and cloud sea visible on the right side."
+  },
+  {
+   "id": "tb",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "keepFull": false,
+   "prompt": "Vertical phone game screenshot (9:19.5), a cute cosy life-sim island game look: simple clean 3D with soft toon / cel shading, bright cheerful but soft colours, smooth flat-ish surfaces, soft round blob shadows, no outlines on the ground, no texture noise, no glow, no bloom, no light rays, no text except tiny UI. Camera: low third-person follow camera behind and above the player, tilted about 40 degrees down, narrow lens; the ground curves away like a small round globe so the far meadow rolls down at the horizon. The player (from the first reference: a chibi person lying on a plump round pink pastel creature with white butterfly wings) hovers just above the grass in the lower middle of the screen, about 1/7 of the screen height, seen from behind, with a soft blob shadow. The world: a bounded rounded meadow island floating in Jupiter's sky. Fresh grass green #6CC35A with a subtle repeating pattern of small triangles and three-leaf tufts in close greens, a few small white, yellow and pink flowers and short grass tufts in clusters, a sandy winding dirt path. Plump round trees: crowns made of 4-7 clustered round leaf lumps, clean light-brown trunks with flared roots; a ring of these trees round the big home tree from the second reference (plump flared trunk, round wooden door, stone steps, puffy crown); some crowns pink blossom, some golden orange, some mint. Plump rounded bushes made of 3-5 round balls. Two or three other small chibi people on round pastel winged creatures hovering low around the meadow. The meadow ends in a rounded grass lip over layered orange-brown earth cliffs with rounded steps, dropping into a soft sea of puffy white clouds with lavender shadows. Sky: soft blue at the top, lavender in the middle and warm peach near the horizon, a small banded Jupiter planet low in the sky. Tiny clean UI: small rounded cream parchment tokens in the corners, a tiny round map top-right, no readable text, no emoji. Synthetic generic person, not a real one. Framing: the player flying along the sandy path toward the edge of the meadow, where a simple wooden arch gate stands at the cliff edge with round stepping stones floating out over the cloud sea (the way to the outside); the home tree behind on the left."
+  },
+  {
+   "id": "tc",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "keepFull": false,
+   "prompt": "Vertical phone game screenshot (9:19.5), a cute cosy life-sim island game look: simple clean 3D with soft toon / cel shading, bright cheerful but soft colours, smooth flat-ish surfaces, soft round blob shadows, no outlines on the ground, no texture noise, no glow, no bloom, no light rays, no text except tiny UI. Camera: low third-person follow camera behind and above the player, tilted about 40 degrees down, narrow lens; the ground curves away like a small round globe so the far meadow rolls down at the horizon. The player (from the first reference: a chibi person lying on a plump round pink pastel creature with white butterfly wings) hovers just above the grass in the lower middle of the screen, about 1/7 of the screen height, seen from behind, with a soft blob shadow. The world: a bounded rounded meadow island floating in Jupiter's sky. Fresh grass green #6CC35A with a subtle repeating pattern of small triangles and three-leaf tufts in close greens, a few small white, yellow and pink flowers and short grass tufts in clusters, a sandy winding dirt path. Plump round trees: crowns made of 4-7 clustered round leaf lumps, clean light-brown trunks with flared roots; a ring of these trees round the big home tree from the second reference (plump flared trunk, round wooden door, stone steps, puffy crown); some crowns pink blossom, some golden orange, some mint. Plump rounded bushes made of 3-5 round balls. Two or three other small chibi people on round pastel winged creatures hovering low around the meadow. The meadow ends in a rounded grass lip over layered orange-brown earth cliffs with rounded steps, dropping into a soft sea of puffy white clouds with lavender shadows. Sky: soft blue at the top, lavender in the middle and warm peach near the horizon, a small banded Jupiter planet low in the sky. Tiny clean UI: small rounded cream parchment tokens in the corners, a tiny round map top-right, no readable text, no emoji. Synthetic generic person, not a real one. Framing: closer view near the home tree: the player in front of the big home tree with its door, two friends hovering nearby, a pink blossom tree and a golden tree beside, flowers in the grass, the cliff edge and clouds at the top of the screen."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c-pick",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@ta",
+    "@tb",
+    "@tc"
+   ],
+   "max": 3000,
+   "prompt": "Three target mockups (ta, tb, tc) for a mobile 3D meadow world. The goal: look as close as possible to the simple, cute, bright, clean look of a cosy life-sim island game (soft toon shading, fresh green grass with a subtle triangle/tuft pattern, plump round trees with clustered leaf lumps, rounded layered orange-brown cliff edge, soft sky), while keeping our own characters (chibi on a pink winged creature) and the gouache home tree with a door. Score each 0-10 on: palette, ground, trees, shading, cliff/cloud edge, sky, UI, charm, cleanliness, buildability in light real-time 3D (<=15k triangles, toon materials). Pick ONE best target to implement and list the 8 most important visual rules to copy from it (concrete: colours, shapes, proportions, camera). Compact markdown."
+  }
+ ]
+}
