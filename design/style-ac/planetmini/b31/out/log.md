@@ -20,3 +20,10 @@
 - 2026-12-17T03:12 3D moon-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 89 s
 - 2026-12-17T03:13 3D pluto-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 82 s
 - 2026-12-17T03:13 run total: $0.6705 (about ¥103.9)
+- 2026-12-17T03:16 moon-left2 [openai:gpt-image@2.5-sunburst]: ok, $0.0237 (¥3.67; picture $0.0231), 22 s
+- 2026-12-17T03:16 moon-back2 [openai:gpt-image@2.5-sunburst]: ok, $0.0235 (¥3.65; picture $0.0229), 18 s
+- 2026-12-17T03:16 views moon2: ok
+- 2026-12-17T03:17 3D moon-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 84 s
+- 2026-12-17T03:19 3D pluto-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 73 s
+- 2026-12-17T03:20 3D moon2-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 96 s
+- 2026-12-17T03:20 run total: $0.9472 (about ¥146.8)
