@@ -1,0 +1,152 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "mars-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form, a little UFO: a soft round opal slime saucer with a wide soft rim all around, a clear round glass-like bubble dome on top where a small person sits inside up to the chest (draw the dome empty), the calm face painted big on the front of the saucer body, three tiny soft round nub feet underneath. Soft and squishy like a mochi, not mechanical, no metal, no lights. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Mars form, a little UFO: a soft round opal slime saucer with a wide soft rim all around, a clear round glass-like bubble dome on top where a small person sits inside up to the chest (draw the dome empty), the calm face painted big on the front of the saucer body, three tiny soft round nub feet underneath. Soft and squishy like a mochi, not mechanical, no metal, no lights. Make it even rounder and chubbier, like a soft toy, with a very simple silhouette. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "neptune-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Neptune form, an open clam: a soft round opal slime clam shell with gentle wide scalloped ribs, the top shell opened up like a hood or umbrella behind, the bottom shell a deep round cushion seat where a small person sits inside up to the chest (draw it empty), the calm face painted big on the front of the bottom shell, a tiny pearl at the back. Soft, squishy, not glossy, not hard. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "neptune-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Neptune form, an open clam: a soft round opal slime clam shell with gentle wide scalloped ribs, the top shell opened up like a hood or umbrella behind, the bottom shell a deep round cushion seat where a small person sits inside up to the chest (draw it empty), the calm face painted big on the front of the bottom shell, a tiny pearl at the back. Soft, squishy, not glossy, not hard. Make it even rounder and chubbier, like a soft toy, with a very simple silhouette. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "jupiter-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Jupiter form, a winged friend a small person hugs while flying: a plump round opal slime body like a soft round bun, with two big soft rounded butterfly-moth wings in pale golden cream with soft spots, tiny feelers with round tips, the calm face painted big on the front. Very soft and friendly, not insect-like, no legs. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "jupiter-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Jupiter form, a winged friend a small person hugs while flying: a plump round opal slime body like a soft round bun, with two big soft rounded butterfly-moth wings in pale golden cream with soft spots, tiny feelers with round tips, the calm face painted big on the front. Very soft and friendly, not insect-like, no legs. Make it even rounder and chubbier, like a soft toy, with a very simple silhouette. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "uranus-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Uranus form, a balloon: a big round soft opal slime balloon creature, the calm face painted big on the front, a small soft knot at its bottom with a few soft ribbons; it will carry a little woven basket on ropes far below it (do NOT draw the basket or ropes, only the balloon). Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "uranus-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/src/ref-jelly.png",
+    "design/style-ac/planetmini/b31/out/moon-a.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Bati's Uranus form, a balloon: a big round soft opal slime balloon creature, the calm face painted big on the front, a small soft knot at its bottom with a few soft ribbons; it will carry a little woven basket on ropes far below it (do NOT draw the basket or ropes, only the balloon). Make it even rounder and chubbier, like a soft toy, with a very simple silhouette. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c32-forms-2d",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-liked-mercury-venus.png",
+    "@mars-a",
+    "@mars-b",
+    "@neptune-a",
+    "@neptune-b",
+    "@jupiter-a",
+    "@jupiter-b",
+    "@uranus-a",
+    "@uranus-b"
+   ],
+   "prompt": "Picture 1: the client's favourite 3D creatures (jelly, cloud). The other pictures: 2D candidate designs of the same partner's other forms (mars = UFO with a dome to sit in, neptune = open clam to sit in, jupiter = winged bun to hug, uranus = balloon). For each: style match to picture 1 (soft opal paint, calm dot-eye face, outline) 0-10, cuteness 0-10, readable as its object 0-10, suitable for a 4-view 3D build 0-10, worst defect. Then pick the best of a/b per form and say if it reaches 7/10. Strict, compact markdown."
+  }
+ ]
+}
