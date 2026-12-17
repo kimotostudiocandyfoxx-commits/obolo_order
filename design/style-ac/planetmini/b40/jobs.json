@@ -1,0 +1,79 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "moon-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-moon-trike.png",
+    "design/style-ac/planetmini/b38/out/trike-crescent.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the client's approved Moon partner creature (a soft crescent-moon shaped three-wheeled trike). Draw the SAME creature seen exactly from the FRONT (straight on), with its calm face (two small dark dot eyes with one catch-light, tiny smile, rosy cheeks) on the front of the body. Draw ONLY the creature body: NO person inside and an EMPTY soft pink seat and the tiny soft handlebar in front of it. Keep its soft pastel rainbow-opal crescent body standing upright, the tiny star hanging from the crescent's upper tip, and its THREE soft round wheels (ONE in front, TWO at the back), the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "moon-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-front",
+    "design/style-ac/planetmini/user-pick-moon-trike.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view. Draw ONLY the creature body: NO person inside and an EMPTY soft pink seat and the tiny soft handlebar in front of it. Keep its soft pastel rainbow-opal crescent body standing upright, the tiny star hanging from the crescent's upper tip, and its THREE soft round wheels (ONE in front, TWO at the back), the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "moon-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-front",
+    "design/style-ac/planetmini/user-pick-moon-trike.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Draw ONLY the creature body: NO person inside and an EMPTY soft pink seat and the tiny soft handlebar in front of it. Keep its soft pastel rainbow-opal crescent body standing upright, the tiny star hanging from the crescent's upper tip, and its THREE soft round wheels (ONE in front, TWO at the back), the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  }
+ ],
+ "views": [
+  {
+   "id": "moon",
+   "front": "@moon-front",
+   "left": "@moon-left",
+   "back": "@moon-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "moontrike-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b40/out/views-moon/front.jpg",
+    "design/style-ac/planetmini/b40/out/views-moon/left.jpg",
+    "design/style-ac/planetmini/b40/out/views-moon/back.jpg",
+    "design/style-ac/planetmini/b40/out/views-moon/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}
