@@ -1,0 +1,139 @@
+{
+ "capYen": 90,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "mars-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-mars.png",
+    "design/style-ac/planetmini/b31/out/moon-front.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the client's approved Mars partner creature. Draw the SAME creature seen exactly from the FRONT (straight on), with its calm face (two small dark dot eyes with one catch-light, tiny smile, rosy cheeks) on the front of the body. Draw ONLY the creature body: NO person inside and NO glass dome (the dome is added later): the top is an open round seat hole with a soft rounded rim. Keep its soft pastel opal jelly-saucer body, the three small round feet underneath, the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "mars-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-front",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view. Draw ONLY the creature body: NO person inside and NO glass dome (the dome is added later): the top is an open round seat hole with a soft rounded rim. Keep its soft pastel opal jelly-saucer body, the three small round feet underneath, the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "mars-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-front",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Draw ONLY the creature body: NO person inside and NO glass dome (the dome is added later): the top is an open round seat hole with a soft rounded rim. Keep its soft pastel opal jelly-saucer body, the three small round feet underneath, the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "disc-jupiter",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A concept of THREE panels side by side. In each: a small cute chibi person in a red robe (a made-up character) holding a little round fan on a stick in the LEFT hand, riding the soft round pastel partner creature from the first reference, seen from a game camera behind and a little above at three-quarters. Behind them and a little ABOVE, a LARGE flat circular magic thumbnail disc facing the camera like a halo or a moon, about twice the person's head-and-body height, showing a painting (a soft landscape picture) inside, its outline drawn as a hand-painted INK-BRUSH ring with dry-brush texture: a gilded frame-like ring with two tiny painted wings on its sides. The disc never covers the person's face, the fan or the creature's face. LEFT panel: outside, idle. MIDDLE panel: tap preview: the disc grows toward the viewer and its picture comes alive (painted motion marks). RIGHT panel: keeping it: the brush ring unwinds into a single painted brush-stroke trail that pulls the disc, shrinking, into a small round white puck-shaped device with a blue globe screen at the bottom right. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte. No text, no letters, no logos, no glow, no light rays, no lens flare."
+  },
+  {
+   "id": "disc-mercury",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A concept of THREE panels side by side. In each: a small cute chibi person in a red robe (a made-up character) holding a little round fan on a stick in the LEFT hand, riding the soft round pastel partner creature from the first reference, seen from a game camera behind and a little above at three-quarters. Behind them and a little ABOVE, a LARGE flat circular magic thumbnail disc facing the camera like a halo or a moon, about twice the person's head-and-body height, showing album art for a song (a soft pastel cover picture) inside, its outline drawn as a hand-painted INK-BRUSH ring with dry-brush texture: fine concentric groove rings like a vinyl record with a few small painted music-note marks. The disc never covers the person's face, the fan or the creature's face. LEFT panel: outside, idle. MIDDLE panel: tap preview: the disc grows toward the viewer and its picture comes alive (painted motion marks). RIGHT panel: keeping it: the brush ring unwinds into a single painted brush-stroke trail that pulls the disc, shrinking, into a small round white puck-shaped device with a blue globe screen at the bottom right. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte. No text, no letters, no logos, no glow, no light rays, no lens flare."
+  },
+  {
+   "id": "disc-saturn",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A concept of THREE panels side by side. In each: a small cute chibi person in a red robe (a made-up character) holding a little round fan on a stick in the LEFT hand, riding the soft round pastel partner creature from the first reference, seen from a game camera behind and a little above at three-quarters. Behind them and a little ABOVE, a LARGE flat circular magic thumbnail disc facing the camera like a halo or a moon, about twice the person's head-and-body height, showing a voice recording shown as a soft painted waveform picture inside, its outline drawn as a hand-painted INK-BRUSH ring with dry-brush texture: record groove rings, and the pair rides on a big vinyl record used as a hover board. The disc never covers the person's face, the fan or the creature's face. LEFT panel: outside, idle. MIDDLE panel: tap preview: the disc grows toward the viewer and its picture comes alive (painted motion marks). RIGHT panel: keeping it: the brush ring unwinds into a single painted brush-stroke trail that pulls the disc, shrinking, into a small round white puck-shaped device with a blue globe screen at the bottom right. Soft hand-painted storybook watercolour/gouache, pastel colours with a gentle opal sheen, thin dark brown outlines, matte. No text, no letters, no logos, no glow, no light rays, no lens flare."
+  }
+ ],
+ "views": [
+  {
+   "id": "mars",
+   "front": "@mars-front",
+   "left": "@mars-left",
+   "back": "@mars-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mars3-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b35/out/views-mars/front.jpg",
+    "design/style-ac/planetmini/b35/out/views-mars/left.jpg",
+    "design/style-ac/planetmini/b35/out/views-mars/back.jpg",
+    "design/style-ac/planetmini/b35/out/views-mars/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ],
+ "critics": [
+  {
+   "id": "c35-discs",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@disc-jupiter",
+    "@disc-mercury",
+    "@disc-saturn"
+   ],
+   "prompt": "Three concepts of a large circular magic thumbnail disc shown behind-above a rider on a partner creature (jupiter = art with a gilded winged ring, mercury = song with vinyl-groove ring and notes, saturn = voice with record rings, riding a record). Each has three panels: idle, tap preview, kept into a small device with a brush trail. Score: content type recognisable from the ring 0-10, readability at game size 0-10, does not cover faces/fan 0-10, cuteness/style fit 0-10, clarity of the 3 moments 0-10. Then the main problems and fixes. Compact markdown."
+  }
+ ]
+}
