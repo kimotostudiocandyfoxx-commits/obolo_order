@@ -3,16 +3,16 @@
  "jobs": [],
  "critics": [
   {
-   "id": "c-r6",
+   "id": "c-r7",
    "model": "google:gemini@3.8-flash",
    "images": [
-    "@r6-a",
-    "@r6-b",
-    "@r6-c1",
-    "@r6-c2",
-    "@r6-d"
+    "@r7-a",
+    "@r7-b",
+    "@r7-c1",
+    "@r7-c2",
+    "@r7-d"
    ],
-   "prompt": "These are in-game screenshots of a painterly fantasy flight game (a small butterfly-winged character flying over a tiny planet, giant painted trees, butterflies are collectible items). Images: a = phone portrait frames (start by the big home tree; a leafy category tree; flying low among trees), b = phone: a new tree growing and after collecting a butterfly, c1 and c2 = iPad landscape, d = iPad portrait flying low. Changes in this round: finer base strokes + 3 fine layers, stronger painted sun shading on crowns, parchment painted name tags instead of white pills, lime leaf polygons removed from My Tree, swirl sky, panels overlapping. Score each 0-10 (be strict, 5 = average mobile game): beauty, depth, richness (not empty), polish (no glitches/artifacts), readability (can a player tell trees, butterflies, the player), premium feel, motion-comfort risk from what you can see. Question: would this pass as a premium painterly game (think Okami, Journey, Gris level art direction)? What makes it look cheap? Then list the 8 most concrete defects (where in which image, what is wrong, how to fix) ordered by impact, and the 3 biggest wins to try next. Compact markdown, a score table first.",
+   "prompt": "These are in-game screenshots of a painterly fantasy flight game (a small butterfly-winged character flying over a tiny planet, giant painted trees, butterflies are collectible items). Images: a = phone portrait frames (start by the big home tree; a leafy category tree; flying low among trees), b = phone: a new tree growing and after collecting a butterfly, c1 and c2 = iPad landscape, d = iPad portrait flying low. Changes in this round: NEW: painted grove of generated tree illustrations (crossed world-fixed planes) in the distance, flow-aligned strokes + impasto relief lighting, painted parchment HUD pills, plus earlier finer strokes/sun/swirl sky. Score each 0-10 (be strict, 5 = average mobile game): beauty, depth, richness (not empty), polish (no glitches/artifacts), readability (can a player tell trees, butterflies, the player), premium feel, motion-comfort risk from what you can see. Question: would this pass as a premium painterly game (think Okami, Journey, Gris level art direction)? What makes it look cheap? Then list the 8 most concrete defects (where in which image, what is wrong, how to fix) ordered by impact, and the 3 biggest wins to try next. Compact markdown, a score table first.",
    "max": 2500
   }
  ]
