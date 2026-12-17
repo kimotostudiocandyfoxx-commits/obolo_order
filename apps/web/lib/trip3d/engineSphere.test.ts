@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { writeFileSync } from 'node:fs';
 import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
 import { pushTreeCategory, unpushTreeCategory, CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
 import { JUPITER, homeSkin, simpleSkin } from './skins';
@@ -370,7 +371,7 @@ describe('simple Jupiter: My Tree, pushed ring and category trees', () => {
     run(st, 3);
     expect(st.trees.filter((t) => !t.pushed).length).toBe(0);
   });
-  it('flying out past the ring grows 2-3 unpushed trees 25-45 units from you; they stay with their butterflies; the cap holds', () => {
+  it('flying out past the ring keeps 3-5 unpushed trees round you; they stay with their butterflies; the cap holds', () => {
     const st = startSphereTrip(MS, WS, 2, { pushed: [] });
     runS(st, 12, { hold: true, dx: 0, dy: 0 });
     // heading toward My Tree from the start: turn away and leave
@@ -380,7 +381,7 @@ describe('simple Jupiter: My Tree, pushed ring and category trees', () => {
     const w = st.trees.filter((t) => !t.pushed && t.state !== 'dying');
     {
       expect(w.length).toBeGreaterThanOrEqual(2);
-      expect(w.length).toBeLessThanOrEqual(3);
+      expect(w.length).toBeLessThanOrEqual(7);
       for (const t of w) {
         const L = localOfSphere(st, t.dir);
         expect(L.arc).toBeLessThan(120);
@@ -440,5 +441,59 @@ describe('rigid trees (an object keeps its planet heading while you turn and mov
   });
   it('negative control: without it the same tree swings by several units', () => {
     expect(spread(false)).toBeGreaterThan(3);
+  });
+});
+
+describe('the continuous tree flow', () => {
+  const fly = (mode: 'near' | 'mid' | 'far', secs: number, finger: (t: number) => { fx: number; up: number }) => {
+    const sk = simpleSkin(JUPITER);
+    const m = { ...sk.motion, ctl: 'c' as const, spawn: mode };
+    const st = startSphereTrip(m, { ...sk.sphere!, seed: 5 }, 2, { pushed: [] });
+    st.y = 6;
+    const series: { t: number; inView: number; alive: number }[] = [];
+    const born: number[] = [];
+    const cats: number[] = [];
+    const seen = new Set<number>();
+    for (let t = 0; t < secs; t += 1 / 30) {
+      const f = finger(t);
+      stepSphere(st, { hold: true, dx: f.fx, dy: f.up, ctl: f }, 1 / 30, m);
+      for (const tr of st.trees) if (!tr.pushed && !seen.has(tr.uid)) (seen.add(tr.uid), born.push(t), cats.push(tr.cat));
+      if (Math.round(t * 30) % 15 === 0) {
+        const live = st.trees.filter((x) => !x.pushed && x.state !== 'dying');
+        const inView = live.filter((x) => { const L = toLocal(st.frame, x.dir, st.world.R); return Math.hypot(L.x, L.z) < 75 && L.z < 8; }).length;
+        series.push({ t: +t.toFixed(1), inView, alive: live.length });
+      }
+    }
+    // gaps between births, once the flow has started
+    const gaps = born.slice(1).map((b, i) => b - born[i]);
+    return { series, born, cats, gaps, maxLive: Math.max(...series.map((x) => x.alive)) };
+  };
+  const straight = (t: number) => ({ fx: 0, up: 0.85 });
+  const wander = (t: number) => ({ fx: 0.7 * Math.sin(t / 6) + (Math.floor(t / 35) % 2 ? 1.0 : 0), up: 0.8 });
+  it('a straight 3-minute flight keeps meeting varied trees: never more than the cap, never a long gap, no near repeats', () => {
+    const out: Record<string, unknown> = {};
+    for (const mode of ['near', 'mid', 'far'] as const) {
+      const r = fly(mode, 180, straight);
+      out[mode] = r;
+      const first = r.born[0] ?? 999;
+      expect(first).toBeLessThan(25);
+      expect(r.born.length).toBeGreaterThan(14);
+      expect(Math.max(...r.gaps)).toBeLessThan(7);
+      expect(r.maxLive).toBeLessThanOrEqual(7);
+      // from 30 s on there is always at least one tree in view
+      const after = r.series.filter((x) => x.t > 30);
+      let run = 0, worst = 0;
+      for (const x of after) { run = x.inView < 1 ? run + 0.5 : 0; worst = Math.max(worst, run); }
+      expect(worst).toBeLessThanOrEqual(4); // the view is never empty for more than ~4 s
+      // categories: no repeat within 4 births
+      for (let i = 4; i < r.cats.length; i++) expect(r.cats.slice(i - 4, i)).not.toContain(r.cats[i]);
+      console.log('flow', mode, JSON.stringify({ n: r.born.length, first, maxGap: +Math.max(...r.gaps).toFixed(1), maxLive: r.maxLive, minInView: Math.min(...after.map((x) => x.inView)), cats: new Set(r.cats).size }));
+    }
+    const w = fly('mid', 180, wander);
+    out.wander = w;
+    expect(w.born.length).toBeGreaterThan(8);
+    expect(Math.max(...w.gaps)).toBeLessThan(15);
+    if (process.env.FLOW_DUMP) writeFileSync(process.env.FLOW_DUMP, JSON.stringify(out));
+    console.log('flow wander', JSON.stringify({ n: w.born.length, maxGap: +Math.max(...w.gaps).toFixed(1), maxLive: w.maxLive }));
   });
 });

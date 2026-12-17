@@ -83,7 +83,8 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     // the steering scheme: ?ctl=a|b|c|legacy (the simple Jupiter's default is c, the classic worlds keep the legacy scheme)
     const cq = q.get('ctl');
     const ctl = cq === 'a' || cq === 'b' || cq === 'c' || cq === 'slow' || cq === 'legacy' ? cq : skin.sphere?.simple ? 'c' : 'legacy';
-    const m2 = { ...m, ctl } as typeof m;
+    const sq = q.get('spawn');
+    const m2 = { ...m, ctl, spawn: sq === 'near' || sq === 'far' ? sq : 'mid' } as typeof m;
     return calm ? { ...m2, speed: m.speed * 0.7, steer: m.steer * 0.75, turn: m.turn * 0.72, dashScale: 1.35 } : m2;
   }, [q, skin, calm]);
   const sk = useMemo(() => {

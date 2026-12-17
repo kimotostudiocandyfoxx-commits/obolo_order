@@ -36,6 +36,8 @@ export type TripSkinMotion = {
   startY?: number;
   /** the steering scheme (controls.ts): legacy | a | b | c; default legacy */
   ctl?: 'legacy' | 'a' | 'b' | 'c' | 'slow';
+  /** where new outer trees grow: near | mid | far (simple Jupiter; ?spawn=) */
+  spawn?: 'near' | 'mid' | 'far';
   /** calm mode stretches tap-dashes (1 = normal) */
   dashScale?: number;
   /** set = the ground-rolling kind of trip (Saturn's kororin race): momentum, terrain, jumps, boost rings (see ./roll.ts); unset = free flight */

@@ -48,6 +48,10 @@ export type SphereTripState = {
   trees: CatTree[];
   /** which side a finger exactly behind you turns toward (kept so it does not flip) */
   ctlSign: number;
+  /** the continuous tree flow: switched on once you have left My Tree's zone; last spawn time, rotating category pointer, recent categories */
+  flowOn: boolean;
+  flow: { last: number; rotor: number; recent: number[] };
+  spawnMode: 'near' | 'mid' | 'far';
   /** angular acceleration (rad/s2) of the heading, smoothed (the gentle schemes) */
   yawAcc: number;
   /** a visited member's butterflies round the home tree: the mini they wear and their fresh works (indices into the works list); null = My Tree's own friends */
@@ -91,6 +95,9 @@ function makeState(m: TripSkinMotion, cfg: SphereCfg, world: SphereWorld): Spher
   return {
     trees: [],
     ctlSign: 1,
+    flowOn: false,
+    flow: { last: -9, rotor: 0, recent: [] },
+    spawnMode: m.spawn ?? 'mid',
     yawAcc: 0,
     homeHost: null,
     pushed: [],
@@ -611,11 +618,9 @@ export function stepCategoryTrees(st: SphereTripState, dt: number) {
   }
   if (st.t >= st.cluster.nextCheck) {
     st.cluster.nextCheck = st.t + 0.25;
-    const homeArc = arcDist(st.frame.P, home, W.R);
-    const wander = st.trees.filter((x) => !x.pushed && x.state !== 'dying');
-    const cl = st.cluster.center;
-    // far enough from My Tree (its own ring is there) and not beyond the soft outer limit: a new set of 2-3 grows when the last is left behind
-    if (homeArc > 45 && homeArc < (W.cfg.view ?? 150) * 2.1 && (wander.length === 0 || (cl && arcDist(st.frame.P, cl, W.R) > 48))) spawnCluster(st, wander);
+    // a continuous flow of outer trees (see spawnFlow): away from My Tree there are always a few round you
+    if (arcDist(st.frame.P, home, W.R) > 40) st.flowOn = true;
+    if (st.flowOn) flowTrees(st);
     // butterflies: keep each host's few round it (collected ones are replaced)
     const hosts: { id: number; dir: V3; r: number; y: number }[] = [{ id: 0, dir: home, r: 18, y: 10 }];
     for (const t of st.trees) if (t.state !== 'dying') hosts.push({ id: t.uid, dir: t.dir, r: t.r + 4, y: 6 });
@@ -631,46 +636,60 @@ export function stepCategoryTrees(st: SphereTripState, dt: number) {
   }
 }
 
-function spawnCluster(st: SphereTripState, old: CatTree[]) {
+/** spawn presets (?spawn=near|mid|far): distance range ahead of the player (units); the speed adds a little */
+export const SPAWN_RANGE = { near: [22, 38], mid: [30, 52], far: [42, 72] } as const;
+export const FLOW_TARGET = 4;
+export const FLOW_CAP = 7;
+
+/**
+ * The continuous tree flow (R107, "fly toward the horizon and keep meeting new trees"): about 4 live outer trees within view at all times
+ * (cap 7). When fewer, one more grows (at most one per ~1.1 s) at a distance ahead of you (faster flight = a bit farther), mostly in the
+ * direction of travel but sometimes anywhere round you; never on the straight line you are flying, never within 17 units of another tree,
+ * never inside My Tree's ring. Categories rotate (steps of 5 through the list: neighbouring trees differ in colour), skipping the ones in
+ * use, pushed, or spawned lately. Trees left far behind (or beyond the cap) dissolve.
+ */
+export function flowTrees(st: SphereTripState, mode: 'near' | 'mid' | 'far' = st.spawnMode) {
   const W = st.world;
   const home = W.home().dir;
-  for (const t of old) t.state = 'dying';
-  const seq = st.cluster.seq++;
-  const rnd = (k: number) => ((hash32(W.cfg.seed, seq, 313 + k) >>> 0) % 10000) / 10000;
-  const free = CATEGORIES.map((_, i) => i).filter((i) => !st.trees.some((t) => t.cat === i && t.state !== 'dying') && !st.pushed.some((p) => p.categoryId === CATEGORIES[i].id));
-  const n = Math.min(free.length, 2 + (rnd(0) < 0.5 ? 1 : 0));
-  const placed: V3[] = [];
-  let tries = 0;
+  const ringR = W.cfg.ringR ?? 22;
+  const outer = st.trees.filter((t) => !t.pushed && t.state !== 'dying');
   const L = { x: 0, z: 0, arc: 0 };
-  void L;
-  while (placed.length < n && tries++ < 40) {
-    // 15-30 units out, ahead of the player, spread across the view so you CHOOSE between them
-    const slot = placed.length;
-    const a = ((slot + 0.5) / n - 0.5) * 1.0 + (rnd(10 + tries) - 0.5) * 0.2;
-    const d = 15 + rnd(20 + tries) * 15;
-    const dir = fromLocal(st.frame, Math.sin(a) * d, -Math.cos(a) * d, W.R);
-    if (arcDist(dir, home, W.R) < (W.cfg.ringR ?? 22) + 9) continue;
-    if (placed.some((p) => arcDist(p, dir, W.R) < 14)) continue;
-    if (st.trees.some((t) => t.state !== 'dying' && arcDist(t.dir, dir, W.R) < 14)) continue;
-    placed.push(dir);
-  }
-  placed.forEach((dir, i) => {
-    const pickI = Math.floor(rnd(50 + i) * free.length);
-    const cat = free.splice(Math.min(pickI, free.length - 1), 1)[0];
+  // dissolve what is far behind, then anything over the cap (farthest first)
+  const withD = outer.map((t) => ({ t, d: arcDist(st.frame.P, t.dir, W.R) })).sort((a, b) => a.d - b.d);
+  for (const { t, d } of withD) { const l = toLocal(st.frame, t.dir, W.R, L); if (d > 115 || (d > 70 && l.z > 20)) t.state = 'dying'; }
+  const live = withD.filter((x) => x.t.state !== 'dying');
+  while (live.length > FLOW_CAP) live.pop()!.t.state = 'dying';
+  // trees count while they are ahead of you or beside you (one you have passed no longer fills the view)
+  const inView = live.filter((x) => { const l = toLocal(st.frame, x.t.dir, W.R, L); return x.d < 88 && l.z < 10; }).length;
+  if (inView >= FLOW_TARGET || live.length >= FLOW_CAP || st.t - st.flow.last < 1.1) return;
+  const seq = st.cluster.seq++;
+  const rnd = (k: number) => ((hash32(W.cfg.seed, seq, 713 + k) >>> 0) % 10000) / 10000;
+  const [d0, d1] = SPAWN_RANGE[mode];
+  const used = new Set<number>();
+  for (const t of st.trees) if (t.state !== 'dying') used.add(t.cat);
+  const free = CATEGORIES.map((_, i) => i).filter((i) => !used.has(i) && !st.pushed.some((p) => p.categoryId === CATEGORIES[i].id) && !st.flow.recent.includes(i));
+  if (!free.length) return;
+  for (let k = 0; k < 24; k++) {
+    const fwd = rnd(k * 3) < 0.75;
+    const a = fwd ? (rnd(k * 3 + 1) - 0.5) * 1.9 : (rnd(k * 3 + 1) - 0.5) * Math.PI * 2;
+    const d = d0 + rnd(k * 3 + 2) * (d1 - d0) + Math.min(14, st.speed * 1.2);
+    const x = Math.sin(a) * d;
+    const z = -Math.cos(a) * d;
+    if (z < 0 && Math.abs(x) < 6.5) continue; // not on the flight line
+    const dir = fromLocal(st.frame, x, z, W.R);
+    if (arcDist(dir, home, W.R) < ringR + 14) continue;
+    if (st.trees.some((t) => t.state !== 'dying' && arcDist(t.dir, dir, W.R) < 17)) continue;
+    // rotating category choice
+    st.flow.rotor = (st.flow.rotor + 5) % CATEGORIES.length;
+    let cat = -1;
+    for (let j = 0; j < CATEGORIES.length; j++) { const c = (st.flow.rotor + j) % CATEGORIES.length; if (free.includes(c)) { cat = c; break; } }
+    if (cat < 0) return;
     const h = CAT_TREE_H * CATEGORIES[cat].size;
     st.trees.push({ uid: st.cluster.uid++, cat, dir, h, r: h * 0.38, k: 0, state: 'grow', pushed: false, born: st.t, nextFill: st.t });
-  });
-  if (placed.length) {
-    let cx = 0, cy = 0, cz = 0;
-    for (const p of placed) (cx += p[0]), (cy += p[1]), (cz += p[2]);
-    const l = Math.hypot(cx, cy, cz) || 1;
-    st.cluster.center = [cx / l, cy / l, cz / l];
-  }
-  // cap: at most ~6 live wandering trees (dying ones count until gone)
-  const live = st.trees.filter((t) => !t.pushed);
-  while (live.length > 6) {
-    const o = live.shift()!;
-    if (o.state !== 'dying') o.state = 'dying';
+    st.flow.recent.push(cat);
+    if (st.flow.recent.length > 4) st.flow.recent.shift();
+    st.flow.last = st.t;
+    return;
   }
 }
 

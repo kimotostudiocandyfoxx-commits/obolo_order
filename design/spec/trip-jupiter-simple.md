@@ -26,3 +26,6 @@
 - **友達のツリー**（ラボ `?visit=friend1|friend2`、モック。ツリーのパネルの「この木のともだちのツリーへ（試作）」でも）: その人の外の蝶（新作）、**その人のリング**（最大8、`ringPublic` が true の時だけ。モックの friend2 は false）、同じ扉からその人の古い作品のギャラリー。リングの木をタップすると同じ「推す」パネルで、押すと**自分の**リストに入る。「じぶんのツリーへ」で戻る。
 - データ形（サーバー生成の予定）: `Member = { id, name, mini, works: [{id, title, createdAt, src}], pushed: [categoryId…], ringPublic }`。
 - 背景絵: `design/style-ac-tripjup7-queue.json`（2枚、約20円）。
+
+## R107 flow spawning
+Outer category trees now come as a continuous flow (engineSphere.ts `flowTrees`): about 4 in view (ahead or beside), cap 7, one new tree at most every 1.1 s, 75% in the travel cone, never on the flight line (|x| < 6.5), 17 units apart, outside My Tree's ring (+14), rotating categories (step 5, no repeat within 4, none already pushed or alive), trees far behind dissolve. Distance presets `?spawn=near|mid|far` = 22-38 / 30-52 / 42-72 units ahead (+ up to 14 with speed); default mid. Test: scripted 3-minute straight flight (near 72 / mid 69 / far 63 births, max gap 1.9 / 2.4 / 3.7 s, max 7 alive, all 12 categories) and a wandering flight (92 births, max gap 12.5 s while circling). Plot: design/style-ac/tripjup/spawn-flow.png.
