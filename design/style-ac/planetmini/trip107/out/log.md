@@ -11,3 +11,5 @@
 - 2026-12-17T08:28 run total: $0.0000 (about ¥0.0)
 - 2026-12-17T08:29 critic c-t1: 200, usage {"completion_tokens":1251,"completion_tokens_details":{"reasoning_tokens":1078},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":3537,"total_tokens":5866}
 - 2026-12-17T08:29 run total: $0.0000 (about ¥0.0)
+- 2026-12-17T09:20 critic c-sp1: 200, usage {"completion_tokens":548,"completion_tokens_details":{"reasoning_tokens":471},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":2437,"total_tokens":3456}
+- 2026-12-17T09:20 run total: $0.0000 (about ¥0.0)
