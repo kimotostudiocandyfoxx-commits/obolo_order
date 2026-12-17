@@ -1,5 +1,5 @@
 {
- "capYen": 40,
+ "capYen": 110,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -77,6 +77,35 @@
     "@nep-back"
    ],
    "prompt": "Picture 1 is the target (an upright plump pastel star creature with a rider). The others are a cleaned front view (rider removed), a 3/4, a side and a back view meant as a 3D turnaround. Rate 0-10 and note fixes: (1) does the cleaned front match the target exactly, with ONE big cute face and an empty top opening; (2) are the 3/4, side and back consistent with it (same star shape and thickness, upright, soft cushion depth, no face on the back); (3) are the eyes large, clear and unobstructed in the front and 3/4; (4) which views are usable for a 3D build. Compact markdown."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "nep5-single",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b48/out/nep-clean.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "nep5-4v",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b48/out/nep-clean.full.png",
+    "design/style-ac/planetmini/b48/out/nep-side.full.png",
+    "design/style-ac/planetmini/b48/out/nep-back.full.png",
+    "design/style-ac/planetmini/b48/src/nep-right.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
   }
  ]
 }

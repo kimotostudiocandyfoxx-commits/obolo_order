@@ -1309,7 +1309,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       if (wt) {
         const img = wt.image as { width: number; height: number }, wh = f.flankWings ? f.width * 0.95 : H * 1.6, ww = wh * (img.width / img.height);
         const geo = new THREE.PlaneGeometry(ww, wh); geo.translate(ww / 2, wh * 0.1, 0);
-        const mat = new THREE.MeshLambertMaterial({ map: wt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
+        const mat = new THREE.MeshLambertMaterial({ map: wt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide, emissiveMap: wt, emissive: new THREE.Color(0.35, 0.35, 0.35) }); // self-lit a little: the far/back side of a thin wing stays pastel, not grey
         for (const sd of [1, -1]) {
           // hinged at the shoulder line just behind the head, either side of the spine, on the top surface (like a butterfly's thorax)
           const hinge = new THREE.Group();
