@@ -1,1 +1,0 @@
-Mochiy Pop One, Copyright 2021 The Mochiy Pop One Project Authors (https://github.com/fontdasu/Mochiypop). SIL Open Font License 1.1 (https://openfontlicense.org). Lab subset (a few words) made with fontTools from the @fontsource/mochiy-pop-one package.
