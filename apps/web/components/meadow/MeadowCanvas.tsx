@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
+import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -75,8 +75,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
-    scene.add(new THREE.HemisphereLight(new THREE.Color('#c8eeff'), new THREE.Color('#a8d070'), 1.0));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff3d1'), 2.2);
+    scene.add(new THREE.HemisphereLight(new THREE.Color('#e4f2ff'), new THREE.Color('#a8c860'), 1.15));
+    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2dc'), 2.0);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
@@ -143,14 +143,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     // round 3D cloud clusters hugging the cliff foot all round (the sea of clouds the meadow floats in)
     {
       const r = rng(31);
-      const n = 44;
-      const cm = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff }, 'cl')), n);
+      const n = 26;
+      const cm = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#7e7a9e'), emissiveIntensity: 0.55 }, 'cl')), n);
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       for (let i = 0; i < n; i++) {
         const a = (i / n) * Math.PI * 2 + r() * 0.1;
-        const [x, z] = polar(a, edgeR(a) + 3.2 + r() * 3);
-        const sc = 2.8 + r() * 2.2;
-        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -5.6 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
+        const [x, z] = polar(a, edgeR(a) + 2.6 + r() * 2.5);
+        const sc = 3.4 + r() * 2.6;
+        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -4.6 + r() * 1.8, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
       }
       cm.frustumCulled = false;
       scene.add(cm);
@@ -162,7 +162,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     ground.frustumCulled = false;
     scene.add(ground);
     const pTex = keep(pathTex());
-    const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: pTex, transparent: true, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
+    const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: pTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
     path.frustumCulled = false;
     scene.add(path);
     const cliff = new THREE.Mesh(keep(cliffGeo()), keep(toon({ vertexColors: true }, 'c')));
@@ -195,7 +195,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     const trees = st.trees;
     const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#bd7837') }, 't')), trees.length);
     const crownGeos = [keep(crownGeo(3)), keep(crownGeo(8)), keep(crownGeo(21))];
-    const crownMat = keep(toon({ color: 0xffffff, vertexColors: true }, 'cr'));
+    const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'cr'), 9, 'cr'));
     const crownMeshes = crownGeos.map((cg) => new THREE.InstancedMesh(cg, crownMat, trees.length));
     const crownCount = [0, 0, 0];
     {
@@ -314,7 +314,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
-    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu')), bushes.length);
+    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu')), bushes.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion();
       bushes.forEach((b, i) => bushMesh.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0, b.z), q.setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s))));
@@ -450,6 +450,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
         const h = Math.max(0.01, bb.max.y - bb.min.y);
         root.scale.setScalar(HERO_H / h);
         root.position.y = (-bb.min.y * HERO_H) / h;
+        // no ink hulls in this look (the meadow has no outlines; also halves the hero's triangles)
+        root.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).side === THREE.BackSide) m.visible = false; });
         player.add(root);
       }
       mini = a;

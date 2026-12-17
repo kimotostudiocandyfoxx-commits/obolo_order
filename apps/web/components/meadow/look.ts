@@ -217,7 +217,9 @@ export function pathTex() {
     for (let y = 0; y <= 256; y += 2) g.lineTo(32 - (23 + Math.sin((y / 256) * Math.PI * 4) * 2.5 + Math.sin((y / 256) * Math.PI * 10) * 1.2), y);
     for (let y = 256; y >= 0; y -= 2) g.lineTo(32 + (23 + Math.sin((y / 256) * Math.PI * 6 + 1) * 2.5 + Math.sin((y / 256) * Math.PI * 8) * 1.2), y);
     g.closePath();
+    g.filter = 'blur(3px)';
     g.fill();
+    g.filter = 'none';
     g.fillStyle = 'rgba(214,180,120,0.55)';
     for (let i = 0; i < 18; i++) {
       g.beginPath();
@@ -331,12 +333,12 @@ export function lump(r: number, x: number, y: number, z: number, seed: number, d
 export function crownGeo(seed: number) {
   const r = rng(seed);
   const parts = [lump(0.26, 0, 0.7, 0, seed, 1)];
-  const n = 7;
+  const n = 5;
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2 + r() * 0.4;
-    parts.push(lump(0.15 + r() * 0.04, Math.cos(a) * 0.24, 0.58 + r() * 0.1, Math.sin(a) * 0.24, seed + k + 1));
+    parts.push(lump(0.17 + r() * 0.04, Math.cos(a) * 0.24, 0.58 + r() * 0.1, Math.sin(a) * 0.24, seed + k + 1));
   }
-  for (let k = 0; k < 4; k++) {
+  for (let k = 0; k < 3; k++) {
     const a = (k / 4) * Math.PI * 2 + 0.7 + r() * 0.4;
     parts.push(lump(0.13 + r() * 0.03, Math.cos(a) * 0.13, 0.82 + r() * 0.06, Math.sin(a) * 0.13, seed + k + 20));
   }
@@ -435,14 +437,14 @@ export function pathGeo(points: [number, number][], width = 3) {
 export function cloudGeo(seed: number) {
   const r = rng(seed);
   const parts = [lump(0.62, 0, 0.1, 0, seed, 1)];
-  for (let k = 0; k < 4; k++) {
-    const a = (k / 4) * Math.PI * 2 + r();
-    parts.push(lump(0.42 + r() * 0.15, Math.cos(a) * 0.6, r() * 0.15 - 0.05, Math.sin(a) * 0.45, seed + k + 1));
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI * 2 + r();
+    parts.push(lump(0.46 + r() * 0.15, Math.cos(a) * 0.6, r() * 0.15 - 0.05, Math.sin(a) * 0.45, seed + k + 1));
   }
-  const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
+  const g = plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, -0.1, 0, 0.6);
   const n = g.attributes.normal as THREE.BufferAttribute;
   const c = new Float32Array(n.count * 3);
-  const top = new THREE.Color(PAL.cloud), low = new THREE.Color('#cfd0f4'), t = new THREE.Color();
+  const top = new THREE.Color('#ffffff'), low = new THREE.Color('#d8d4f6'), t = new THREE.Color();
   for (let i = 0; i < n.count; i++) {
     t.copy(low).lerp(top, THREE.MathUtils.smoothstep(n.getY(i), -0.5, 0.35));
     c.set([t.r, t.g, t.b], i * 3);
@@ -482,4 +484,24 @@ export function plushNormals(g: THREE.BufferGeometry, cx: number, cy: number, cz
     n.setXYZ(i, b.x, b.y, b.z);
   }
   return g;
+}
+
+/** leafy dapple on round foliage: a cheap 3D scallop pattern in object space (lighter leaf clumps, darker gaps), no texture */
+export function leafy<M extends THREE.Material>(m: M, freq = 9, key = ''): M {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    sh.vertexShader = 'varying vec3 vLeafP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeafP = position;');
+    sh.fragmentShader = 'varying vec3 vLeafP;\n' + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+  { vec3 q = vLeafP * ${freq.toFixed(1)};
+    float f = sin(q.x + 1.7 * sin(q.y * 0.7)) * sin(q.y * 1.1 + 1.3) * sin(q.z + 2.1 + 1.3 * sin(q.x * 0.6));
+    float d = smoothstep(-0.15, 0.45, f);
+    diffuseColor.rgb *= mix(vec3(0.84, 0.88, 0.92), vec3(1.07, 1.07, 0.98), d); }`,
+    );
+    prev?.call(m, sh, r);
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'leafy' + key;
+  return m;
 }

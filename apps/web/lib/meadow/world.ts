@@ -13,7 +13,9 @@ export const RZ = 20;
 export function edgeR(a: number): number {
   // a long rounded meadow (narrow across, so its cliff rims stay in view on both sides; long toward the camera for the front yard)
   const e = 1 / Math.sqrt((Math.cos(a) / RX) ** 2 + (Math.sin(a) / RZ) ** 2);
-  return e + 1.6 * Math.sin(3 * a + 0.6) + 1.1 * Math.sin(5 * a + 1.9) + 0.7 * Math.sin(7 * a + 0.3);
+  // plus soft scallops along the rim (rounded grass lobes)
+  const sc = Math.abs(Math.sin(a * 13 + 0.4));
+  return e + 1.6 * Math.sin(3 * a + 0.6) + 1.1 * Math.sin(5 * a + 1.9) + 0.7 * Math.sin(7 * a + 0.3) + 0.75 * Math.sqrt(sc) - 0.5;
 }
 /** the island's centre: My Tree stands north of it (its back near the north rim, the wide front yard south, toward the camera) */
 export const CZ = 6;
