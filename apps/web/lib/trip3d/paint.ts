@@ -457,3 +457,67 @@ export function terrainGroundCompile(terrainGlsl: string) {
       );
   };
 }
+
+/**
+ * The category trees' stroke crowns (simple Jupiter): the same view-facing brush strokes as `strokeMaterial`, but each tree carries its
+ * own three-stop palette (instance attributes aC0 / instanceColor / aC2 = dark / mid / light) and its own growth `aGrow` (0..1):
+ * strokes pop in one by one as it grows and fly away one by one as it dissolves (a random delay per stroke from aB.z).
+ */
+export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: number, far: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB; attribute vec3 aC0; attribute vec3 aC2; attribute float aGrow;
+      uniform float uTime;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      ${BEND_GLSL}
+      void main() {
+        float delay = aB.z * 0.0875;
+        float g = smoothstep(delay, delay + 0.42, aGrow);
+        vec4 wc = modelMatrix * instanceMatrix * vec4(aCenter, 1.0);
+        float sc = length(instanceMatrix[0].xyz);
+        float ssc = sqrt(sc * 52.0);
+        float sw = uTime * 0.9 + aB.z;
+        wc.xyz += vec3(sin(sw + wc.z * 0.03), 0.0, cos(sw * 0.8 + wc.x * 0.03)) * 0.012 * sc * (0.5 + 0.5 * aCenter.y);
+        wc = bendWorld(wc);
+        vec4 vc = viewMatrix * wc;
+        vec3 nrm = normalize(mat3(viewMatrix) * mat3(instanceMatrix) * normalize(aCenter + vec3(0.0001)));
+        float f = 0.5 + 0.5 * abs(nrm.z);
+        float cr = cos(aA.x), sr = sin(aA.x);
+        vec2 q = aCorner * vec2(aA.y * (0.55 + 0.45 * f), aA.z) * ssc * g;
+        vc.xy += vec2(q.x * cr - q.y * sr, q.x * sr + q.y * cr);
+        gl_Position = projectionMatrix * vc;
+        vDepth = -vc.z;
+        vUv = aCorner + 0.5;
+        vCell = aA.w;
+        float p = aB.x;
+        vec3 base = p < 0.5 ? mix(aC0, instanceColor, p * 2.0) : mix(instanceColor, aC2, p * 2.0 - 1.0);
+        float light = 0.62 + 0.62 * clamp(aCenter.y * 0.7 + 0.45, 0.0, 1.0) + 0.1 * f;
+        vCol = base * aB.y * light;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      void main() {
+        vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
+        vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
+        if (t.a < 0.45) discard;
+        vec3 c = vCol * (0.55 + 0.9 * t.r);
+        float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
+        gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+}
+
+/** the lathe profiles of the three trunk families (radius, height) in unit height; radially symmetric, so the look never changes as you move round */
+export function trunkGeometry(family: number): THREE.LatheGeometry {
+  const P: [number, number][][] = [
+    [[0.15, 0], [0.1, 0.07], [0.076, 0.3], [0.065, 0.66], [0.057, 1]],
+    [[0.135, 0], [0.088, 0.05], [0.115, 0.22], [0.095, 0.48], [0.062, 0.74], [0.057, 1]],
+    [[0.17, 0], [0.095, 0.09], [0.068, 0.3], [0.092, 0.52], [0.065, 0.78], [0.057, 1]],
+  ];
+  const pts = (P[family] ?? P[0]).map(([r, y]) => new THREE.Vector2(r, y));
+  return new THREE.LatheGeometry(pts, 16);
+}

@@ -7,6 +7,8 @@
  */
 import { ABSORB_CUT, BL_ABSORB, BL_BACK, BL_OUT, COMBO_GAP, DASH_STOP, FINALE_BURST, dashTime, seeded, type Bluena, type CollectedWork, type EndReason, type TripInput, type TripSkinMotion } from './engine';
 import { terrainAt } from './world/terrain';
+import { CATEGORIES, MAX_PUSHED, slotAzimuth, type PushedTree } from './categoryTrees';
+import { arcDist } from './world';
 import { SphereWorld, advanceFrame, fromLocal, offsetDir, orthonormalize, sphereCreatureAt, sphereStartFrame, toLocal, turnFrame, hash32, type Frame, type SphereCfg, type SphereCreature, type SphereDecor, type V3 } from './world';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
@@ -41,6 +43,12 @@ export type SphereTripState = {
   lastCatch: number;
   /** this frame's change of the local frame, for the camera: a world-fixed point p becomes R(−th)·(p − (tx, tz)) (R = rotation about up) */
   mv: { tx: number; tz: number; th: number };
+  /** the category trees alive now (simple world): My Tree's pushed ring + the wandering 2-3 that grow ahead of you */
+  trees: CatTree[];
+  /** the pushed list (shape stored per member: see categoryTrees.ts); the order is the slot order */
+  pushed: PushedTree[];
+  /** where the current wandering cluster stands (null before the first) and counters for deterministic choices / unique ids */
+  cluster: { center: V3 | null; seq: number; uid: number; host: number; nextCheck: number };
   /** the sky layer (above My Tree's crown, above the clouds): the tap-dash to a genre island, and where you are */
   sky: { dash: { i: number; t: number; dur: number; e: number } | null; at: number | null; atT: number; broke: boolean; brokeAt: number };
   ended: boolean;
@@ -52,9 +60,28 @@ export const CANOPY_TOP = 80;
 /** is this altitude up in the sky world (above the cloud layer)? */
 export const inSky = (cfg: SphereCfg, y: number) => !!cfg.sky && y > cfg.sky.cloud[1] + 4;
 
-export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2): SphereTripState {
+/** a category tree: grows from below in ~1 s (k 0→1), dissolves by strokes (k →0); its butterflies fly round it */
+export type CatTree = { uid: number; cat: number; dir: V3; h: number; r: number; k: number; state: 'grow' | 'live' | 'dying'; pushed: boolean; born: number; nextFill: number };
+export const CAT_TREE_H = 18;
+export const TREE_GROW = 1.0;
+export const TREE_DISSOLVE = 0.8;
+
+export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2, opts: { pushed?: PushedTree[] } = {}): SphereTripState {
   const world = new SphereWorld(cfg, selfMini);
+  const st = makeState(m, cfg, world);
+  if (cfg.simple) {
+    st.pushed = (opts.pushed ?? []).slice(0, MAX_PUSHED);
+    syncPushedTrees(st, true);
+    // My Tree's own butterflies (friends and oshi), a ring that refills as you collect them
+    for (let i = 0; i < 8; i++) spawnHostCreature(st, 0, world.home().dir, 12 + (i % 3) * 5, 8 + (i % 4) * 6, true);
+  }
+  return st;
+}
+function makeState(m: TripSkinMotion, cfg: SphereCfg, world: SphereWorld): SphereTripState {
   return {
+    trees: [],
+    pushed: [],
+    cluster: { center: null, seq: 0, uid: 1, host: 1, nextCheck: 0 },
     t: 0,
     frame: sphereStartFrame(cfg),
     y: m.startY ?? m.yRange[0] + 22,
@@ -135,7 +162,8 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
   }
   if (!st.sky.broke && inSky(st.world.cfg, st.y)) (st.sky.broke = true), (st.sky.brokeAt = st.t);
   pushOutOfTrunksSphere(st);
-  topUpSphereCreatures(st, m);
+  if (st.world.cfg.simple) stepCategoryTrees(st, dt);
+  else topUpSphereCreatures(st, m);
   stepSphereFinale(st, m);
   if (!st.ended && st.t >= m.duration + 25) endSphere(st, 'time');
   stepSphereBluena(st, dt);
@@ -268,6 +296,18 @@ function pushOutOfTrunksSphere(st: SphereTripState) {
     for (const d of c.decor) if (d.solid || d.crown) test(d);
   }
   for (const d of W.extraDecor) if (d.solid || d.crown) test(d);
+  // category trees: a slim trunk and a round crown you fly round (or over)
+  for (const t of st.trees) {
+    if (t.k < 0.5) continue;
+    const L = toLocal(st.frame, t.dir, W.R, LOC);
+    const dist = Math.hypot(L.x, L.z) || 0.001;
+    let r = 0;
+    if (st.y <= t.h * 0.6) r = t.h * 0.08 + 3;
+    if (st.y >= t.h * 0.45 && st.y <= t.h + 1) r = Math.max(r, t.r * 0.9 + 4);
+    if (!r || dist >= r + 5) continue;
+    moveLocalSphere(st, (-L.x / dist) * (r + 5 - dist), (-L.z / dist) * (r + 5 - dist));
+    st.speed *= 0.985;
+  }
 }
 
 const liveTmp: SphereCreature[] = [];
@@ -320,7 +360,7 @@ function stepSphereFinale(st: SphereTripState, m: TripSkinMotion) {
   const home = w.home();
   if (!st.finale && st.t >= m.duration - m.finale) {
     st.finale = { arrived: -1, bdir: home.dir };
-    for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, dir: offsetDir(home.dir, k * 2.1, 70, w.R), y: 70 + k * 18, scale: 5, phase: k, flip: k === 1, landmark: true });
+    if (!w.cfg.simple) for (let k = 0; k < 3; k++) w.extraDecor.push({ card: 2, tint: 0.5, dir: offsetDir(home.dir, k * 2.1, 70, w.R), y: 70 + k * 18, scale: 5, phase: k, flip: k === 1, landmark: true });
     const n = 14;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
@@ -450,3 +490,156 @@ export function visitSphereLandmarks(st: SphereTripState): number {
 export const sphereSummary = (st: SphereTripState) => ({ count: st.collected.filter((c) => !c.removed).length, works: st.collected.filter((c) => !c.removed).map((c) => c.work), seconds: Math.round(st.t), flown: Math.round(st.flown), landmarks: st.world.visited.size });
 /** 0..1 how far through the trip's time */
 export const sphereProgress = (st: SphereTripState, m: TripSkinMotion) => clamp(st.t / m.duration, 0, 1);
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// The SIMPLE world's category trees (client 2026-12-17): see categoryTrees.ts and design/spec/trip-jupiter-simple.md
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+/** the trees' butterflies: how many each host keeps (My Tree 8, a category tree 4); collected ones are replaced after a short pause */
+const HOST_COUNT = (host: number) => (host === 0 ? 8 : 4);
+let creatureSeq = 0;
+
+/** a butterfly of `host` appears round it (its spot: round the tree, in the crown's height) */
+export function spawnHostCreature(st: SphereTripState, host: number, dir: V3, dist: number, y: number, first = false) {
+  const W = st.world;
+  const n = creatureSeq++;
+  const h = hash32(W.cfg.seed, n, 4141);
+  const u = (k: number) => ((hash32(h, k, 9) >>> 0) % 10000) / 10000;
+  const story = u(1) < 0.2;
+  let who = 1 + Math.floor(u(2) * (story ? 12 : 7));
+  if (!story && who >= W.selfMini) who++;
+  W.extraCreatures.push({ id: -6000 - n, dir: offsetDir(dir, u(3) * 6.28, dist * (0.75 + u(4) * 0.5), W.R), y: y + u(5) * 4, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 1 + u(9) * 1.6, host });
+  void first;
+}
+
+/** make the live tree list match the pushed list (the ring round My Tree); new ones grow, removed ones dissolve */
+export function syncPushedTrees(st: SphereTripState, instant = false) {
+  const W = st.world;
+  const ringR = W.cfg.ringR ?? 22;
+  const home = W.home().dir;
+  st.pushed.forEach((p, i) => {
+    const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
+    if (cat < 0) return;
+    const t = st.trees.find((x) => x.pushed && x.cat === cat && x.state !== 'dying');
+    const dir = offsetDir(home, slotAzimuth(i), ringR, W.R);
+    if (t) {
+      t.dir = dir;
+      return;
+    }
+    // a wandering tree of that category just became yours: it dissolves where it stood, and grows in its slot
+    const h = CAT_TREE_H * CATEGORIES[cat].size;
+    const nt: CatTree = { uid: st.cluster.uid++, cat, dir, h, r: h * 0.38, k: instant ? 1 : 0, state: instant ? 'live' : 'grow', pushed: true, born: st.t, nextFill: st.t + 0.5 };
+    st.trees.push(nt);
+    for (let k = 0; k < HOST_COUNT(nt.uid); k++) spawnHostCreature(st, nt.uid, dir, nt.r + 4, 6 + (k % 3) * 5);
+  });
+  // pushed trees whose category is no longer pushed dissolve
+  for (const t of st.trees) if (t.pushed && t.state !== 'dying' && !st.pushed.some((p) => CATEGORIES[t.cat]?.id === p.categoryId)) t.state = 'dying';
+}
+
+/** 推す: the pushed list gets the category (the ring grows a tree); false if full / already */
+export function pushTreeCategory(st: SphereTripState, uid: number): 'ok' | 'full' | 'already' | 'none' {
+  const t = st.trees.find((x) => x.uid === uid);
+  if (!t) return 'none';
+  const id = CATEGORIES[t.cat].id;
+  if (st.pushed.some((p) => p.categoryId === id)) return 'already';
+  if (st.pushed.length >= MAX_PUSHED) return 'full';
+  st.pushed.push({ categoryId: id, pushedAt: Date.now() });
+  // the tapped wandering tree dissolves in the field (it will stand in the ring from now on)
+  if (!t.pushed) t.state = 'dying';
+  syncPushedTrees(st);
+  return 'ok';
+}
+/** 推すをやめる */
+export function unpushTreeCategory(st: SphereTripState, categoryId: string): boolean {
+  const i = st.pushed.findIndex((p) => p.categoryId === categoryId);
+  if (i < 0) return false;
+  st.pushed.splice(i, 1);
+  syncPushedTrees(st);
+  return true;
+}
+
+/** one frame of the category trees: growth / dissolve, the wandering cluster ahead of you, the butterflies of every host */
+export function stepCategoryTrees(st: SphereTripState, dt: number) {
+  const W = st.world;
+  const home = W.home().dir;
+  for (const t of st.trees) {
+    if (t.state === 'grow') {
+      t.k = Math.min(1, t.k + dt / TREE_GROW);
+      if (t.k >= 1) t.state = 'live';
+    } else if (t.state === 'dying') t.k = Math.max(0, t.k - dt / TREE_DISSOLVE);
+  }
+  for (let i = st.trees.length - 1; i >= 0; i--) {
+    const t = st.trees[i];
+    if (t.state === 'dying' && t.k <= 0) {
+      // its butterflies go with it
+      for (let j = W.extraCreatures.length - 1; j >= 0; j--) if (W.extraCreatures[j].host === t.uid) W.extraCreatures.splice(j, 1);
+      st.trees.splice(i, 1);
+    }
+  }
+  if (st.t >= st.cluster.nextCheck) {
+    st.cluster.nextCheck = st.t + 0.25;
+    const homeArc = arcDist(st.frame.P, home, W.R);
+    const wander = st.trees.filter((x) => !x.pushed && x.state !== 'dying');
+    const cl = st.cluster.center;
+    // far enough from My Tree (its own ring is there) and not beyond the soft outer limit: a new set of 2-3 grows when the last is left behind
+    if (homeArc > 45 && homeArc < (W.cfg.view ?? 150) * 2.1 && (wander.length === 0 || (cl && arcDist(st.frame.P, cl, W.R) > 62))) spawnCluster(st, wander);
+    // butterflies: keep each host's few round it (collected ones are replaced)
+    const hosts: { id: number; dir: V3; r: number; y: number }[] = [{ id: 0, dir: home, r: 18, y: 10 }];
+    for (const t of st.trees) if (t.state !== 'dying') hosts.push({ id: t.uid, dir: t.dir, r: t.r + 4, y: 6 });
+    for (let j = W.extraCreatures.length - 1; j >= 0; j--) {
+      const c = W.extraCreatures[j];
+      if (c.host != null && W.taken.has(c.id)) W.extraCreatures.splice(j, 1);
+    }
+    for (const h of hosts) {
+      let n = 0;
+      for (const c of W.extraCreatures) if (c.host === h.id) n++;
+      if (n < HOST_COUNT(h.id)) spawnHostCreature(st, h.id, h.dir, h.r, h.y + (n % 4) * 5);
+    }
+  }
+}
+
+function spawnCluster(st: SphereTripState, old: CatTree[]) {
+  const W = st.world;
+  const home = W.home().dir;
+  for (const t of old) t.state = 'dying';
+  const seq = st.cluster.seq++;
+  const rnd = (k: number) => ((hash32(W.cfg.seed, seq, 313 + k) >>> 0) % 10000) / 10000;
+  const free = CATEGORIES.map((_, i) => i).filter((i) => !st.trees.some((t) => t.cat === i && t.state !== 'dying') && !st.pushed.some((p) => p.categoryId === CATEGORIES[i].id));
+  const n = Math.min(free.length, 2 + (rnd(0) < 0.5 ? 1 : 0));
+  const placed: V3[] = [];
+  let tries = 0;
+  const L = { x: 0, z: 0, arc: 0 };
+  void L;
+  while (placed.length < n && tries++ < 40) {
+    // 25-45 units out, ahead of the player, spread across the view so you CHOOSE between them
+    const slot = placed.length;
+    const a = ((slot + 0.5) / n - 0.5) * 1.0 + (rnd(10 + tries) - 0.5) * 0.2;
+    const d = 27 + rnd(20 + tries) * 18;
+    const dir = fromLocal(st.frame, Math.sin(a) * d, -Math.cos(a) * d, W.R);
+    if (arcDist(dir, home, W.R) < (W.cfg.ringR ?? 22) + 16) continue;
+    if (placed.some((p) => arcDist(p, dir, W.R) < 18)) continue;
+    if (st.trees.some((t) => t.state !== 'dying' && arcDist(t.dir, dir, W.R) < 18)) continue;
+    placed.push(dir);
+  }
+  placed.forEach((dir, i) => {
+    const pickI = Math.floor(rnd(50 + i) * free.length);
+    const cat = free.splice(Math.min(pickI, free.length - 1), 1)[0];
+    const h = CAT_TREE_H * CATEGORIES[cat].size;
+    st.trees.push({ uid: st.cluster.uid++, cat, dir, h, r: h * 0.38, k: 0, state: 'grow', pushed: false, born: st.t, nextFill: st.t });
+  });
+  if (placed.length) {
+    let cx = 0, cy = 0, cz = 0;
+    for (const p of placed) (cx += p[0]), (cy += p[1]), (cz += p[2]);
+    const l = Math.hypot(cx, cy, cz) || 1;
+    st.cluster.center = [cx / l, cy / l, cz / l];
+  }
+  // cap: at most ~6 live wandering trees (dying ones count until gone)
+  const live = st.trees.filter((t) => !t.pushed);
+  while (live.length > 6) {
+    const o = live.shift()!;
+    if (o.state !== 'dying') o.state = 'dying';
+  }
+}
+
+/** a category tree by its uid */
+export const catTreeByUid = (st: SphereTripState, uid: number) => st.trees.find((t) => t.uid === uid) ?? null;

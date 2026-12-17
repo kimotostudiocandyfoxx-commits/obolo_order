@@ -1,0 +1,274 @@
+'use client';
+
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef, type MutableRefObject } from 'react';
+import * as THREE from 'three';
+import { BEND, bendCompile } from '@/lib/trip3d/bend';
+import { bendPoint } from '@/lib/trip3d/lens';
+import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
+import type { SphereTripState } from '@/lib/trip3d/engineSphere';
+import { catStrokeMaterial, makeCrownStrokes, makeStrokeAtlas, paintCompile, trunkGeometry } from '@/lib/trip3d/paint';
+import type { TripSkin } from '@/lib/trip3d/skins';
+import { toLocal } from '@/lib/trip3d/world';
+import { drawTag } from './spriteAvatar';
+
+/**
+ * The category trees of the simple Jupiter (client 2026-12-17): radially symmetric stylised trees — a lathe trunk (three shape
+ * families, painted bark) under a round crown of instanced brush strokes with a dark core, hanging ornaments in the category's colour
+ * — so the look never changes as you move round them. They GROW from below in ~1 s (ink strokes sweep up the trunk, the trunk forms,
+ * the crown's strokes pop in one by one) and dissolve stroke by stroke. All instanced: 3 trunk families + core + strokes + ornaments
+ * + the ink + the name tags are a handful of draw calls however many trees there are (≤ 16).
+ */
+export type TreeApi = { pickTree: (clientX: number, clientY: number) => number | null };
+
+const MAX = 16;
+const NTAG = 12;
+const INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a', '#e0a040'];
+const smooth = (a: number, b: number, v: number) => {
+  const k = Math.min(1, Math.max(0, (v - a) / (b - a)));
+  return k * k * (3 - 2 * k);
+};
+
+export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; skin: TripSkin; lo: boolean; treeApi: MutableRefObject<TreeApi | null> }) {
+  const { camera, gl, scene } = useThree();
+  const R = skin.sphere!.R;
+  const FAR = lo ? 90 : skin.sphere!.view;
+  const atlas = useMemo(() => makeStrokeAtlas(), []);
+  const strokeGeo = useMemo(() => {
+    const g = makeCrownStrokes(lo ? 160 : 320, 31, 0.085) as THREE.BufferGeometry;
+    g.setAttribute('aC0', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3));
+    g.setAttribute('aC2', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3));
+    g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1));
+    return g;
+  }, [lo]);
+  const strokeMat = useMemo(() => catStrokeMaterial(atlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6), [atlas, skin.fog, FAR]);
+  const trunkGeos = useMemo(() => [0, 1, 2].map(trunkGeometry), []);
+  const trunkMat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
+    m.onBeforeCompile = paintCompile;
+    m.customProgramCacheKey = () => 'painttrunk';
+    return m;
+  }, []);
+  const coreGeo = useMemo(() => {
+    const g = new THREE.SphereGeometry(1, 14, 10);
+    const n = g.attributes.normal as THREE.BufferAttribute;
+    const cols = new Float32Array(n.count * 3);
+    for (let i = 0; i < n.count; i++) {
+      const v = 0.5 + 0.55 * Math.pow(n.getY(i) * 0.5 + 0.5, 1.2);
+      cols.set([v, v, v], i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+    return g;
+  }, []);
+  const coreMat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ vertexColors: true });
+    m.onBeforeCompile = bendCompile;
+    m.customProgramCacheKey = () => 'bendcat';
+    return m;
+  }, []);
+  const ornGeo = useMemo(() => new THREE.IcosahedronGeometry(1, 1), []);
+  const ornMat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    m.onBeforeCompile = bendCompile;
+    m.customProgramCacheKey = () => 'bendorn';
+    return m;
+  }, []);
+  const inkGeo = useMemo(() => new THREE.PlaneGeometry(1, 1), []);
+  const inkTex = useMemo(() => {
+    const t = new THREE.TextureLoader().load('/brushui/trail-0.webp');
+    t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  }, []);
+  const inkMat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ map: inkTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    m.onBeforeCompile = bendCompile;
+    m.customProgramCacheKey = () => 'bendink';
+    return m;
+  }, [inkTex]);
+  const tagTex = useMemo(() => Array.from({ length: NTAG }, () => { const c = document.createElement('canvas'); c.width = 256; c.height = 80; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }), []);
+  const tagMats = useMemo(() => tagTex.map((tx) => { const m = new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, fog: false }); m.onBeforeCompile = bendCompile; m.customProgramCacheKey = () => 'bendcattag'; return m; }), [tagTex]);
+  const tagTxt = useRef<string[]>([]);
+  const tagMesh = useRef<(THREE.Mesh | null)[]>([]);
+  const trunkRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const coreRef = useRef<THREE.InstancedMesh>(null);
+  const strokeRef = useRef<THREE.InstancedMesh>(null);
+  const ornRef = useRef<THREE.InstancedMesh>(null);
+  const inkRef = useRef<THREE.InstancedMesh>(null);
+  const ORN_MAX = MAX * 16;
+  const INK_MAX = MAX * 14;
+  const tmp = useMemo(() => ({ m: new THREE.Matrix4(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), s: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Color(), c0: new THREE.Color(), c2: new THREE.Color(), white: new THREE.Color(1, 1, 1), e: new THREE.Euler(0, 0, 0, 'YXZ'), v: new THREE.Vector3(), tl: { x: 0, z: 0, arc: 0 } }), []);
+  const Y = useMemo(() => new THREE.Vector3(0, 1, 0), []);
+
+  useEffect(() => () => {
+    atlas.dispose(); strokeGeo.dispose(); strokeMat.dispose(); trunkGeos.forEach((g) => g.dispose()); trunkMat.dispose(); coreGeo.dispose(); coreMat.dispose(); ornGeo.dispose(); ornMat.dispose(); inkGeo.dispose(); inkTex.dispose(); inkMat.dispose(); tagTex.forEach((t) => t.dispose()); tagMats.forEach((m) => m.dispose());
+  }, [atlas, strokeGeo, strokeMat, trunkGeos, trunkMat, coreGeo, coreMat, ornGeo, ornMat, inkGeo, inkTex, inkMat, tagTex, tagMats]);
+
+  // the pick used by the page: a tap on a tree (butterflies are tried first by the page)
+  useEffect(() => {
+    treeApi.current = {
+      pickTree: (cx, cy) => {
+        const rect = gl.domElement.getBoundingClientRect();
+        const ndcX = ((cx - rect.left) / rect.width) * 2 - 1;
+        const ndcY = -((cy - rect.top) / rect.height) * 2 + 1;
+        const th = Math.tan(((camera as THREE.PerspectiveCamera).fov * Math.PI) / 360);
+        let best: number | null = null;
+        let bd = 1e9;
+        for (const t of st.trees) {
+          if (t.k < 0.5 || t.state === 'dying') continue;
+          const L = toLocal(st.frame, t.dir, R, tmp.tl);
+          const bp = bendPoint(0, 0, L.x, t.h * 0.62, L.z, BEND.radius.value);
+          const p = tmp.v.set(bp[0], bp[1], bp[2]).project(camera);
+          if (p.z > 1) continue;
+          const d3 = Math.hypot(L.x - camera.position.x, t.h * 0.62 - camera.position.y, L.z - camera.position.z);
+          const rN = Math.max(0.12, (t.r * 1.15) / (Math.max(8, d3) * th));
+          const d = Math.hypot((p.x - ndcX) * (rect.width / rect.height), p.y - ndcY);
+          if (d < rN && d < bd) (bd = d), (best = t.uid);
+        }
+        return best;
+      },
+    };
+    return () => { treeApi.current = null; };
+  }, [treeApi, gl, camera, st, R, tmp]);
+
+  useFrame(() => {
+    const t = st.t;
+    const fog = scene.fog as THREE.Fog | null;
+    if (fog) {
+      strokeMat.uniforms.uFogC.value.copy(fog.color);
+      strokeMat.uniforms.uFogNF.value.set(fog.near, fog.far);
+    }
+    const cnt = [0, 0, 0];
+    let nStroke = 0, nCore = 0, nOrn = 0, nInk = 0, nTag = 0;
+    const c0 = strokeGeo.attributes.aC0 as THREE.InstancedBufferAttribute;
+    const c2 = strokeGeo.attributes.aC2 as THREE.InstancedBufferAttribute;
+    const gr = strokeGeo.attributes.aGrow as THREE.InstancedBufferAttribute;
+    const cam = camera.position;
+    for (const tr of st.trees) {
+      if (nStroke >= MAX) break;
+      const L = toLocal(st.frame, tr.dir, R, tmp.tl);
+      const dist = Math.hypot(L.x - cam.x, L.z - cam.z);
+      if (dist > FAR + 40) continue;
+      const cat = CATEGORIES[tr.cat];
+      const k = tr.k;
+      const kt = smooth(0, 0.55, k);
+      const kc = smooth(0.25, 1, k);
+      const H = tr.h;
+      const fam = cat.trunk;
+      const tIm = trunkRefs.current[fam];
+      if (tIm && cnt[fam] < MAX) {
+        const s = Math.max(0.01, H * 0.64 * kt);
+        tmp.p.set(L.x, 0, L.z);
+        tmp.q.setFromAxisAngle(Y, tr.uid * 1.3);
+        tmp.s.set(s, s, s);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        tIm.setMatrixAt(cnt[fam], tmp.m);
+        tIm.setColorAt(cnt[fam], tmp.c.set(cat.crown[0]).lerp(tmp.white, 0.78));
+        cnt[fam]++;
+      }
+      const ry = H * 0.26;
+      const cy = H * 0.76 * (0.55 + 0.45 * kt);
+      const rr = tr.r;
+      if (strokeRef.current) {
+        tmp.p.set(L.x, cy, L.z);
+        tmp.q.setFromAxisAngle(Y, tr.uid * 2.1);
+        tmp.s.set(Math.max(0.01, rr * kc), Math.max(0.01, ry * kc), Math.max(0.01, rr * kc));
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        strokeRef.current.setMatrixAt(nStroke, tmp.m);
+        strokeRef.current.setColorAt(nStroke, tmp.c.set(cat.crown[1]));
+        tmp.c0.set(cat.crown[0]);
+        tmp.c2.set(cat.crown[2]);
+        c0.setXYZ(nStroke, tmp.c0.r, tmp.c0.g, tmp.c0.b);
+        c2.setXYZ(nStroke, tmp.c2.r, tmp.c2.g, tmp.c2.b);
+        gr.setX(nStroke, k);
+        nStroke++;
+        if (coreRef.current) {
+          tmp.s.set(Math.max(0.01, rr * 0.8 * kc), Math.max(0.01, ry * 0.78 * kc), Math.max(0.01, rr * 0.8 * kc));
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          coreRef.current.setMatrixAt(nCore, tmp.m);
+          coreRef.current.setColorAt(nCore, tmp.c.set(cat.crown[0]).multiplyScalar(1.15));
+          nCore++;
+        }
+      }
+      if (ornRef.current && kc > 0.5) {
+        const o = cat.ornament;
+        for (let i = 0; i < o.n && nOrn < ORN_MAX; i++) {
+          const f = (i * 0.618) % 1;
+          const a = i * 2.399 + tr.uid;
+          const rho = (0.45 + 0.5 * f) * rr * kc;
+          const sz = (0.9 + 0.5 * f) * (H / 18) * 0.45 * kc;
+          tmp.p.set(L.x + Math.cos(a) * rho, cy - ry * kc * (0.5 + 0.35 * (1 - f)) + Math.sin(t * 1.4 + i) * 0.12, L.z + Math.sin(a) * rho);
+          tmp.q.identity();
+          tmp.s.set(o.shape[0] * sz, o.shape[1] * sz, o.shape[2] * sz);
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          ornRef.current.setMatrixAt(nOrn, tmp.m);
+          ornRef.current.setColorAt(nOrn, tmp.c.set(o.colour));
+          nOrn++;
+        }
+      }
+      if (inkRef.current && k > 0.01 && k < 0.99) {
+        for (let i = 0; i < 14 && nInk < INK_MAX; i++) {
+          const u = i / 14;
+          const prog = Math.min(1, Math.max(0, k * 1.35 - u * 0.45));
+          if (prog <= 0) continue;
+          const ang = u * 6.28 * 2.3 + tr.uid;
+          const rad = 1.4 + 1.5 * (1 - prog) + (i % 3) * 0.5;
+          tmp.p.set(L.x + Math.cos(ang) * rad, H * 0.95 * prog, L.z + Math.sin(ang) * rad);
+          tmp.q.setFromAxisAngle(Y, Math.atan2(cam.x - tmp.p.x, cam.z - tmp.p.z));
+          tmp.e.set(0, 0, 1.45 + Math.sin(i) * 0.15, 'YXZ');
+          tmp.q.multiply(tmp.q2.setFromEuler(tmp.e));
+          const sc = (0.7 + 0.5 * ((i * 0.37) % 1)) * Math.sin(Math.PI * Math.min(1, prog * 1.1));
+          tmp.s.set(2.6 * Math.max(0.01, sc), 0.9 * Math.max(0.01, sc), 1);
+          tmp.m.compose(tmp.p, tmp.q, tmp.s);
+          inkRef.current.setMatrixAt(nInk, tmp.m);
+          inkRef.current.setColorAt(nInk, tmp.c.set(INK[i % INK.length]));
+          nInk++;
+        }
+      }
+      if (k > 0.7 && tr.state !== 'dying' && nTag < NTAG && dist < FAR) {
+        const m = tagMesh.current[nTag];
+        if (m) {
+          const name = tr.pushed ? `${cat.name}（推し）` : cat.name;
+          if (tagTxt.current[nTag] !== name) {
+            tagTxt.current[nTag] = name;
+            drawTag(tagTex[nTag].image as HTMLCanvasElement, name);
+            tagTex[nTag].needsUpdate = true;
+          }
+          m.visible = true;
+          m.position.set(L.x, H + 5, L.z);
+          m.rotation.y = Math.atan2(cam.x - L.x, cam.z - L.z);
+          m.scale.setScalar(1 + Math.max(0, dist - 14) * 0.022);
+          nTag++;
+        }
+      }
+    }
+    for (let i = nTag; i < NTAG; i++) { const m = tagMesh.current[i]; if (m) m.visible = false; }
+    trunkRefs.current.forEach((im, i) => { if (!im) return; im.count = cnt[i]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
+    for (const [im, n] of [[strokeRef.current, nStroke], [coreRef.current, nCore], [ornRef.current, nOrn], [inkRef.current, nInk]] as const) {
+      if (!im) continue;
+      im.count = n;
+      im.instanceMatrix.needsUpdate = true;
+      if (im.instanceColor) im.instanceColor.needsUpdate = true;
+    }
+    c0.needsUpdate = true;
+    c2.needsUpdate = true;
+    gr.needsUpdate = true;
+  });
+
+  const seedColour = (m: THREE.InstancedMesh | null) => { if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(1, 1, 1)); };
+  return (
+    <>
+      {trunkGeos.map((g, i) => (
+        <instancedMesh key={`tr${i}`} ref={(m) => { trunkRefs.current[i] = m; seedColour(m); }} args={[g, trunkMat, MAX]} frustumCulled={false} />
+      ))}
+      <instancedMesh ref={(m) => { coreRef.current = m; seedColour(m); }} args={[coreGeo, coreMat, MAX]} frustumCulled={false} />
+      <instancedMesh ref={(m) => { strokeRef.current = m; seedColour(m); }} args={[strokeGeo, strokeMat, MAX]} frustumCulled={false} />
+      <instancedMesh ref={(m) => { ornRef.current = m; seedColour(m); }} args={[ornGeo, ornMat, ORN_MAX]} frustumCulled={false} />
+      <instancedMesh ref={(m) => { inkRef.current = m; seedColour(m); }} args={[inkGeo, inkMat, INK_MAX]} frustumCulled={false} renderOrder={5} />
+      {tagMats.map((mat, i) => (
+        <mesh key={`tg${i}`} ref={(m) => void (tagMesh.current[i] = m)} renderOrder={6} visible={false} material={mat}>
+          <planeGeometry args={[3.2, 1]} />
+        </mesh>
+      ))}
+    </>
+  );
+}

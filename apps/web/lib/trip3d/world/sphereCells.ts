@@ -58,10 +58,13 @@ export type SphereCfg = {
    */
   /** the 2D home's world, in 3D: which way you face at the start (rad, + = turn right of My Tree, so the tree stands left like the home painting) */
   startYaw?: number;
+  /** the SIMPLE world (client 2026-12-17): only My Tree + category trees that grow ahead of you + their butterflies; ringR = the arc radius of the pushed-trees ring round My Tree */
+  simple?: boolean;
+  ringR?: number;
   /** fixed terrain landmarks (river ring, lake with the secret island, mountains, canyon): see world/terrain.ts */
   terrain?: TerrainCfg;
   /** things set round My Tree by hand (cards: lantern posts, blue mushrooms, the door at the trunk's foot, floating cliffs, the bridge, the throne…): either `az`/`dist` (azimuth from My Tree's tangent basis, arc distance) or `x`/`f` (metres right / ahead of where you start, facing the start heading); altitude y, size scale */
-  homeSet?: ({ card: number; y: number; scale: number; flip?: boolean; far?: boolean } & ({ az: number; dist: number } | { x: number; f: number }))[];
+  homeSet?: ({ card: number; y: number; scale: number; flip?: boolean; far?: boolean; fixed?: boolean } & ({ az: number; dist: number } | { x: number; f: number }))[];
   sky?: { cloud: [number, number]; islandCard: number; islands: { name: string; az: number; dist: number; y: number; scale: number }[]; secret?: boolean };
 };
 export type SkyIsland = { i: number; name: string; dir: V3; y: number; scale: number };
@@ -80,6 +83,8 @@ export type SphereDecor = {
   landmark?: boolean;
   /** a hand-set piece round My Tree (always drawn within the view) */
   setPiece?: boolean;
+  /** stands facing the start (not a billboard turning to the camera: the door must not seem to follow you round the tree) */
+  fixed?: boolean;
   /** a far silhouette (mountain range, mesa): drawn out to ~2.6× the view distance, not fogged away */
   far?: boolean;
   /** a sky island (drawn only when you are up in the sky layer's reach; never collides) */
@@ -106,6 +111,8 @@ export type SphereCreature = {
   work: number;
   /** its lazy loop radius around its spot */
   radius: number;
+  /** the tree (or My Tree = 0) whose butterfly it is: it flies round that tree and goes when the tree goes */
+  host?: number;
 };
 export type SphereLandmark = { id: number; dir: V3; cell: number; name: number; home: boolean; h: number };
 export type SphereCell = { idx: number; center: V3; decor: SphereDecor[]; creatures: SphereCreature[]; landmark: SphereLandmark | null };
@@ -322,7 +329,7 @@ export class SphereWorld {
     const sky = cfg.sky;
     this.secretDir = sky?.secret ? [-cfg.landmark.home[0], -cfg.landmark.home[1], -cfg.landmark.home[2]] : null;
     const f0 = sphereStartFrame(cfg);
-    (cfg.homeSet ?? []).forEach((h, i) => this.extraDecor.push({ card: h.card, tint: 0.5, dir: 'az' in h ? offsetDir(cfg.landmark.home, h.az, h.dist, cfg.R) : fromLocal(f0, h.x, -h.f, cfg.R), y: h.y, scale: h.scale, phase: i * 1.7, flip: !!h.flip, landmark: true, setPiece: true, far: !!h.far }));
+    (cfg.homeSet ?? []).forEach((h, i) => this.extraDecor.push({ card: h.card, tint: 0.5, dir: 'az' in h ? offsetDir(cfg.landmark.home, h.az, h.dist, cfg.R) : fromLocal(f0, h.x, -h.f, cfg.R), y: h.y, scale: h.scale, phase: i * 1.7, flip: !!h.flip, landmark: true, setPiece: true, far: !!h.far, fixed: !!h.fixed }));
     if (!sky) return;
     sky.islands.forEach((is, i) => {
       const dir = offsetDir(cfg.landmark.home, is.az, is.dist, cfg.R);

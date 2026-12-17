@@ -5,8 +5,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { capture, compass, exitTrip, nearestTarget, progress, startTrip, tripSummary, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import * as SE from '@/lib/trip3d/engineSphere';
 import { HOLD_MS, isTap, landscapeSide, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
-import { JUPITER, foliageSkin, homeSkin, type TripSkin } from '@/lib/trip3d/skins';
+import { JUPITER, foliageSkin, homeSkin, simpleSkin, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
+import { CATEGORIES, MAX_PUSHED, loadPushed, savePushed } from '@/lib/trip3d/categoryTrees';
 import { BRUSH_FACE } from '@/lib/brushui/tokens';
 const BF = { fontFamily: BRUSH_FACE } as const;
 import type { TripView } from './TripCanvas';
@@ -36,12 +37,25 @@ type Touch = { id: number; x0: number; y0: number; x: number; y: number; t0: num
 const FOREST_UI = { hint: '長押しで進む・ゆびの方へ曲がる・見えた子をタップで飛んでいく', hintLand: '左でうごく・右でしまう', compass: '大きな木', landmarks: '本の大きな木に会ったよ' };
 const THEMES = { forest: { ink: '#3b2a12', paper: '#fff8e6', accent: '#6b8a3a', paper2: '#fff6dd', deep: '#2a1f10' }, sea: { ink: '#16315a', paper: '#eaf4ff', accent: '#3d79b8', paper2: '#eaf4ff', deep: '#0f2547' } };
 
+/** the pushed list: the lab's ?pushed=ramen,kpop,… (for checks) or the stored one */
+function labPushed() {
+  const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('pushed') : null;
+  if (q) return q.split(',').filter((id) => CATEGORIES.some((c) => c.id === id)).slice(0, MAX_PUSHED).map((categoryId, i) => ({ categoryId, pushedAt: i }));
+  return loadPushed();
+}
+
 export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   // lab-only foliage comparison switch (?foliage=a|b|c|d, letters combine)
   // default for the sphere trips: brush-stroke crowns + the light painterly pass (the lab comparison's winner, see trip-playbook.md); ?foliage=d is the baked-model baseline
   const foliageQ = typeof window !== 'undefined' ? (new URLSearchParams(window.location.search).get('foliage') ?? 'ab') : 'ab';
   const homeOn = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('home') !== '0' : true;
-  const skin = useMemo(() => { const f = foliageQ ? foliageSkin(skin0, foliageQ) : skin0; return homeOn && skin0.planet === 'jupiter' ? homeSkin(f) : f; }, [skin0, foliageQ, homeOn]);
+  const classic = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('v') === 'classic' : false;
+  const skin = useMemo(() => {
+    const f = foliageQ ? foliageSkin(skin0, foliageQ) : skin0;
+    if (skin0.planet !== 'jupiter' || !f.sphere) return f;
+    // the simple Jupiter is the default (client 2026-12-17); ?v=classic keeps the old forest / terrain / sky world, ?home=0 the older one still
+    return classic ? (homeOn ? homeSkin(f) : f) : simpleSkin(f);
+  }, [skin0, foliageQ, homeOn, classic]);
   const U = { ...(skin.canvas === 'sea' ? THEMES.sea : THEMES.forest) };
   const TXT = skin.ui ?? FOREST_UI;
   // the closed-sphere skins (Jupiter: a small planet with My Tree at its centre) run on engineSphere; the flat skins on engine
@@ -70,7 +84,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     return { ...skin, motion, lens };
   }, [skin, motion, q]);
   const [run, setRun] = useState(0);
-  const st = useMemo<TripState>(() => (sphere ? E.start(motion, { ...skin.sphere!, seed: skin.sphere!.seed + run * 31 }, mini) : E.start(motion, { ...skin.world, seed: skin.world.seed + run * 31 }, mini)), [motion, run, skin, mini]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useMemo<TripState>(() => (sphere ? (E.start as unknown as (m: unknown, c: unknown, mini: number, o: unknown) => TripState)(motion, { ...skin.sphere!, seed: skin.sphere!.seed + run * 31 }, mini, { pushed: labPushed() }) : E.start(motion, { ...skin.world, seed: skin.world.seed + run * 31 }, mini)), [motion, run, skin, mini]); // eslint-disable-line react-hooks/exhaustive-deps
   const inp = useRef<TripInput>({ hold: false, dx: 0, dy: 0 });
   const view = useRef<TripView | null>(null);
   const touches = useRef(new Map<number, Touch>());
@@ -82,6 +96,35 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   const skyHintSeen = useRef(false);
   const [hud, setHud] = useState<{ count: number; prog: number; fps: number; fpsMin: number; stats: { dpr: number; calls: number; tris: number; detail?: number } | null; ended: boolean; canGrab: boolean; combo: number; comp: { dist: number; bearing: number } | null }>({ count: 0, prog: 0, fps: 0, fpsMin: 0, stats: null, ended: false, canGrab: false, combo: 0, comp: null });
   const [toast, setToast] = useState('');
+  // the simple Jupiter's category trees: the tapped tree's panel (name, a few posts, 推す), and the pushed list (shape stored per member)
+  const simple = !!skin.sphere?.simple;
+  const [panel, setPanel] = useState<{ uid: number; cat: number } | null>(null);
+  const [pushedIds, setPushedIds] = useState<string[]>(() => (typeof window === 'undefined' ? [] : labPushed().map((p) => p.categoryId)));
+  const [panelNote, setPanelNote] = useState('');
+  useEffect(() => {
+    if (!simple || !panel) return;
+    const id = window.setInterval(() => {
+      if (!(st as unknown as SE.SphereTripState).trees.some((t) => t.uid === panel.uid && t.state !== 'dying')) setPanel(null);
+    }, 300);
+    return () => window.clearInterval(id);
+  }, [simple, panel, st]);
+  const togglePush = () => {
+    if (!panel) return;
+    const s2 = st as unknown as SE.SphereTripState;
+    const id = CATEGORIES[panel.cat].id;
+    if (s2.pushed.some((p) => p.categoryId === id)) {
+      SE.unpushTreeCategory(s2, id);
+      setPanelNote('');
+    } else {
+      const r = SE.pushTreeCategory(s2, panel.uid);
+      if (r === 'full') { setPanelNote(`推せる木は${MAX_PUSHED}本まで。ほかの木の「推すをやめる」をしてから推してね`); return; }
+      if (r === 'ok') playSe('confirm');
+      setPanelNote('');
+    }
+    savePushed(s2.pushed);
+    setPushedIds(s2.pushed.map((p) => p.categoryId));
+    if (!s2.trees.some((t) => t.uid === panel.uid && t.state !== 'dying')) setPanel(null);
+  };
   const fpsSamples = useRef<number[]>([]);
   const [stick, setStick] = useState<{ ox: number; oy: number; kx: number; ky: number } | null>(null);
   const [hint, setHint] = useState(true);
@@ -205,7 +248,11 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     if (t && t.side !== 'button' && isTap(performance.now() - t.t0, Math.hypot(t.x - t.x0, t.y - t.y0))) {
       const id = view.current?.pick(t.x, t.y);
       const isl = id == null && sphere ? (view.current as unknown as { pickIsland?: (x: number, y: number) => number | null } | null)?.pickIsland?.(t.x, t.y) ?? null : null;
-      if (isl != null) {
+      const tu = id == null && isl == null && simple ? (view.current as unknown as { pickTree?: (x: number, y: number) => number | null } | null)?.pickTree?.(t.x, t.y) ?? null : null;
+      if (tu != null) {
+        const tt = (st as unknown as SE.SphereTripState).trees.find((x) => x.uid === tu);
+        if (tt) { setPanel({ uid: tu, cat: tt.cat }); setPanelNote(''); playSe('tap'); }
+      } else if (isl != null) {
         if (SE.flyToIsland(st as never, isl, motion)) playSe('tap');
       } else if (id == null && view.current?.pickHome?.(t.x, t.y)) { setToast(sphere ? 'マイツリー：プロフィールがひらくよ（試作）' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
       if (id != null) {
@@ -272,7 +319,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
         </button>
       ) : null}
 
-      {phase === 'fly' && hud.comp && hud.comp.dist > 34 ? (
+      {phase === 'fly' && hud.comp && hud.comp.dist > (simple ? 20 : 34) ? (
         <div className="pointer-events-none absolute left-3 flex flex-col items-center" style={{ top: `calc(env(safe-area-inset-top) + ${92 * (big ? 1.55 : 1)}px)`, opacity: 0.85 }} data-testid="trip-compass">
           <svg width={34 * F} height={34 * F} viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
             <path d="M0 -13 L8 9 L0 4 L-8 9 Z" fill="var(--ink)" opacity="0.8" />
@@ -289,6 +336,28 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
 
       {debug ? <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 font-mono text-white" style={{ fontSize: 12 * F }} data-testid="trip-fps">{hud.fps} fps (min {hud.fpsMin}) {quality}{hud.stats ? ` · res ${hud.stats.dpr.toFixed(2)} · ${hud.stats.calls} calls · ${Math.round(hud.stats.tris / 1000)}k tris · d${hud.stats.detail ?? 0}` : ''}</div> : null}
 
+      {simple && panel && phase === 'fly' ? (() => {
+        const cat = CATEGORIES[panel.cat];
+        const on = pushedIds.includes(cat.id);
+        const posts = [0, 1, 2].map((i) => works[(panel.cat * 3 + i) % works.length]);
+        return (
+          <div className="absolute inset-x-0 bottom-0 flex justify-center px-3" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom) + 12px)' }} onPointerDown={(e) => e.stopPropagation()} data-testid="trip-tree-panel">
+            <div className="w-full rounded-2xl border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_94%,transparent)] p-3 text-[color:var(--ink)]" style={{ maxWidth: 420 * Math.min(1.5, F) }}>
+              <div className="flex items-center justify-between gap-2">
+                <div style={{ ...BF, fontSize: 20 * F }}>{cat.name}の木</div>
+                <button type="button" onClick={() => setPanel(null)} className="rounded-full px-3 py-1" style={{ fontSize: 13 * F }} aria-label="とじる">とじる</button>
+              </div>
+              <div className="mt-2 flex gap-2">
+                {posts.map((src, i) => <img key={i} src={src} alt="" className="rounded-lg border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] object-cover" style={{ width: 64 * F, height: 64 * F }} />)}
+              </div>
+              <button type="button" onClick={togglePush} className="mt-3 w-full rounded-full py-2 font-bold" style={{ background: on ? 'transparent' : 'var(--accent)', color: on ? 'var(--ink)' : '#fff', border: '2px solid var(--accent)', fontSize: 16 * F }} data-testid="trip-push">
+                {on ? '推すをやめる' : '推す'}
+              </button>
+              {panelNote ? <div className="mt-2 text-center" style={{ fontSize: 12 * F }}>{panelNote}</div> : <div className="mt-2 text-center opacity-70" style={{ fontSize: 12 * F }}>{on ? 'マイツリーのそばに立っているよ' : '推すと、いつもマイツリーのそばに立つよ'}（{pushedIds.length}/{MAX_PUSHED}）</div>}
+            </div>
+          </div>
+        );
+      })() : null}
       {phase === 'done' ? <Done lm={TXT.landmarks} stat={E.summary(st)} count={E.summary(st).count} works={E.summary(st).works.map((w) => works[w])} onAgain={() => (setRun((r) => r + 1), setPhase('fly'), (lastCount.current = 0), setHint(true))} /> : null}
     </main>
   );
