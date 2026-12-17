@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, pathGeo, pathTex, toon, trunkGeo, tuftGeo } from './look';
+import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, flowerTex, grassTex, groundGeo, jupiterTex, pathGeo, pathTex, toon, trunkGeo, tuftGeo } from './look';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -137,6 +137,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       puffMesh.frustumCulled = false;
     }
     scene.add(puffMesh);
+    // round 3D cloud clusters hugging the cliff foot all round (the sea of clouds the meadow floats in)
+    {
+      const r = rng(31);
+      const n = 34;
+      const cm = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff }, 'cl')), n);
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * Math.PI * 2 + r() * 0.1;
+        const [x, z] = polar(a, edgeR(a) + 1.5 + r() * 3);
+        const sc = 2.6 + r() * 2;
+        cm.setMatrixAt(i, m.compose(new THREE.Vector3(x, -5.2 + r() * 1.6, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(sc, sc * 0.8, sc)));
+      }
+      cm.frustumCulled = false;
+      scene.add(cm);
+    }
 
     // the island: grass top, path, lip and layered cliff
     const gTex = keep(grassTex());

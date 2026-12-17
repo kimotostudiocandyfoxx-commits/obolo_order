@@ -8,15 +8,15 @@ import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees
 
 export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
-export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || 15;
-export const RZ = 30;
+export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || 14;
+export const RZ = 20;
 export function edgeR(a: number): number {
   // a long rounded meadow (narrow across, so its cliff rims stay in view on both sides; long toward the camera for the front yard)
   const e = 1 / Math.sqrt((Math.cos(a) / RX) ** 2 + (Math.sin(a) / RZ) ** 2);
   return e + 1.6 * Math.sin(3 * a + 0.6) + 1.1 * Math.sin(5 * a + 1.9) + 0.7 * Math.sin(7 * a + 0.3);
 }
 /** the island's centre: My Tree stands north of it (its back near the north rim, the wide front yard south, toward the camera) */
-export const CZ = 12;
+export const CZ = 6;
 export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z - CZ, x));
 /** distance from the island's centre */
 export const islandD = (x: number, z: number) => Math.hypot(x, z - CZ);
@@ -32,7 +32,7 @@ export function gate() {
 export function pathPoints(): [number, number][] {
   const g = gate();
   // from the door (south face of My Tree) curving round its east side, through the meadow, to the gate
-  return [[0, 5], [5, 8.5], [10, 7], [12.5, 1], [g.x - 0.5, g.z + 3], [g.x, g.z]];
+  return [[0, 5], [4, 7.5], [8.5, 6], [10.5, 0.5], [g.x - 0.3, g.z + 3], [g.x, g.z]];
 }
 /** stepping clouds from the gate out over the cloud sea */
 export function steps(): { x: number; z: number; r: number }[] {
@@ -48,7 +48,7 @@ export function rng(seed: number) {
 }
 
 export type TreeSpot = { x: number; z: number; h: number; kind: 'home' | 'ring' | 'cat' | 'plain'; cat: number; uid: number };
-export const RING_R = 11;
+export const RING_R = 9;
 /** the trees: My Tree, the pushed ring (up to 8, the open south side kept free for the door and path), category trees, plain trees */
 export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
   const out: TreeSpot[] = [{ x: 0, z: 0, h: 9, kind: 'home', cat: -1, uid: 0 }];
@@ -62,10 +62,10 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
     out.push({ x: Math.cos(a) * RING_R, z: Math.sin(a) * RING_R, h: 5.4, kind: 'ring', cat, uid: uid++ });
   });
   const free = CATEGORIES.map((_, i) => i).filter((i) => !pushed.some((p) => p.categoryId === CATEGORIES[i].id));
-  const catAt: [number, number][] = [[-12.5, 8], [12.5, 13], [-10, 28], [9, 31]];
+  const catAt: [number, number][] = [[-8.5, -6], [9, -5.5], [-10.5, 15], [10.5, 17]];
   catAt.forEach(([x, z], i) => out.push({ x, z, h: 5.6, kind: 'cat', cat: free[(i * 3 + 1) % free.length], uid: uid++ }));
   // plain trees near the rim (none in the gate's way or in front of the camera's start)
-  [-2.6, -2.1, -1.4, 0.3, 0.75, 2.4, 2.85, 3.5].forEach((a, i) => {
+  [-2.45, -1.85, -1.3, 0.25, 2.6, 3.3].forEach((a, i) => {
     const [x, z] = polar(a, edgeR(a) - 3.2 - (i % 2) * 1.2);
     out.push({ x, z, h: 5 + (i % 3) * 0.5, kind: 'plain', cat: -1, uid: uid++ });
   });
@@ -76,11 +76,11 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
 export function bushSpots(trees: TreeSpot[]) {
   const r = rng(91);
   const out: { x: number; z: number; s: number }[] = [];
-  for (let i = 0; out.length < 22 && i < 600; i++) {
+  for (let i = 0; out.length < 14 && i < 600; i++) {
     const a = r() * Math.PI * 2;
-    const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 12 ? 4 : 14));
+    const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : 10));
     if (Math.abs(a - GATE_A) < 0.25) continue;
-    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 7 : 4)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5.5) || Math.hypot(x, z - 12) < 4) continue;
+    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : 3.5)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x, z - 15) < 4) continue;
     out.push({ x, z, s: 0.9 + r() * 0.5 });
   }
   return out;
@@ -122,17 +122,17 @@ export type MeadowInput = { hold: boolean; /** wanted direction in world xz (uni
 export const SPEED = 7.5;
 export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
-  const st: MeadowState = { t: 0, x: 0, z: 12, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, seq: 0 };
+  const st: MeadowState = { t: 0, x: 0, z: 15, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, seq: 0 };
   const r = rng(7);
   // My Tree's friends: 10 round it; 3 round each category / ring tree
-  for (let i = 0; i < 10; i++) addFriend(st, 0, r, selfMini);
-  for (const t of trees) if (t.kind === 'ring' || t.kind === 'cat') for (let k = 0; k < 2; k++) addFriend(st, t.uid, r, selfMini);
+  for (let i = 0; i < 7; i++) addFriend(st, 0, r, selfMini);
+  for (const t of trees) if (t.kind === 'ring' || t.kind === 'cat') addFriend(st, t.uid, r, selfMini);
   return st;
 }
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {
   const t = st.trees.find((x) => x.uid === host)!;
   const a = host === 0 ? Math.PI * (0.1 + r() * 0.8) + (r() < 0.25 ? Math.PI : 0) : r() * Math.PI * 2;
-  const d = host === 0 ? 6 + r() * 10 : 3.5 + r() * 2.5;
+  const d = host === 0 ? 5 + r() * 9 : 3 + r() * 2;
   let ax = t.x + Math.cos(a) * d, az = t.z + Math.sin(a) * d;
   const e = edgeAt(ax, az) - 3;
   const rr = islandD(ax, az);

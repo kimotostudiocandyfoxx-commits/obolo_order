@@ -309,7 +309,7 @@ export function cliffGeo() {
 }
 
 /** a round lump with smooth normals and a gentle bumpy surface (cauliflower-ish), w x h x w */
-function lump(r: number, x: number, y: number, z: number, seed: number, detail = 1) {
+export function lump(r: number, x: number, y: number, z: number, seed: number, detail = 1) {
   const g = mergeVertices(new THREE.IcosahedronGeometry(r, detail).deleteAttribute('normal').deleteAttribute('uv'));
   const p = g.attributes.position as THREE.BufferAttribute;
   const v = new THREE.Vector3();
@@ -422,5 +422,25 @@ export function pathGeo(points: [number, number][], width = 3) {
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeVertexNormals();
+  return g;
+}
+
+/** a puffy cloud cluster: 4-5 round lumps on a flat-ish base (unit ~ 2 wide), undersides shaded lavender by vertex colour */
+export function cloudGeo(seed: number) {
+  const r = rng(seed);
+  const parts = [lump(0.62, 0, 0.1, 0, seed, 1)];
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + r();
+    parts.push(lump(0.42 + r() * 0.15, Math.cos(a) * 0.6, r() * 0.15 - 0.05, Math.sin(a) * 0.45, seed + k + 1));
+  }
+  const g = mergeGeometries(parts.map((p) => p.toNonIndexed()));
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  const c = new Float32Array(n.count * 3);
+  const top = new THREE.Color(PAL.cloud), low = new THREE.Color('#cfd0f4'), t = new THREE.Color();
+  for (let i = 0; i < n.count; i++) {
+    t.copy(low).lerp(top, THREE.MathUtils.smoothstep(n.getY(i), -0.5, 0.35));
+    c.set([t.r, t.g, t.b], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
   return g;
 }
