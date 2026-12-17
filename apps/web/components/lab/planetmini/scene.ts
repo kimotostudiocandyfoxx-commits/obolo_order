@@ -1084,7 +1084,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and and how it is painted
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
@@ -1097,7 +1097,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     neptune: { file: 'bati-neptune-v3.glb', width: 1.1, sink: 0.44, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true, flatFront: 0.22 }, // starfish: a flatter front where the face sits
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
-    jupiter: { file: 'bati-jupiter-v2.glb', width: 1.25, sink: 0.62, face: 0.55, faceW: 0.36, mode: 'seat', asIs: true },
+    jupiter: { file: 'bati-jupiter-v3.glb', width: 1.1, sink: 0.36, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing.webp' },
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
     pluto: { file: 'bati-pluto-v3.glb', width: 1.1, sink: 0.66, face: 0.79, faceW: 0.64, mode: 'seat', asIs: true, faceDecal: true }, // the painted face came out faint: the code face over it
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
@@ -1242,6 +1242,21 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const rimD = new THREE.Mesh(new THREE.TorusGeometry(R, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: 0x5a4a6a })); rimD.rotation.x = Math.PI / 2; rimD.position.y = y0;
       sq.add(edge, dome, hl, bake(dots), rimD);
     }
+    let wingL: THREE.Object3D | null = null, wingR: THREE.Object3D | null = null;
+    if (f.wings) {
+      // separate painted wing pair (b39: one generated wing, mirrored), hinged at the back so they can flap
+      const wt = await new Promise<THREE.Texture | null>((ok) => new THREE.TextureLoader().load(`${BASE}/${f.wings}`, (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
+      if (wt) {
+        const img = wt.image as { width: number; height: number }, wh = H * 1.25, ww = wh * (img.width / img.height);
+        const geo = new THREE.PlaneGeometry(ww, wh); geo.translate(ww / 2, wh * 0.1, 0);
+        const mat = new THREE.MeshLambertMaterial({ map: wt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
+        for (const sd of [1, -1]) {
+          const hinge = new THREE.Group(); hinge.position.set(sd * f.width * 0.12, bb.max.y - H * 0.28, (bb.min.z + bb.max.z) / 2 - (bb.max.z - bb.min.z) * 0.12);
+          const w = new THREE.Mesh(geo, mat); w.scale.x = sd; hinge.add(w); sq.add(hinge);
+          if (sd > 0) wingR = hinge; else wingL = hinge;
+        }
+      }
+    }
     if (f.ring) {
       // Saturn: Bati becomes a kororin-like ball with a painted ring (the story's kororin stays its own thing)
       const ring = new THREE.Mesh(new THREE.TorusGeometry(f.width * 0.62, 0.035, 10, 64), paintMat(latticeTex('#e9d3a8', '#fff6e0')));
@@ -1286,6 +1301,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       const k = Math.sin(t * 2.4);
       sq.scale.set(1 + 0.03 * k, 1 - 0.04 * k, 1 + 0.03 * k);
       // the face blinks now and then (the uchiwa follows the member's hand in pose())
+      if (wingL && wingR) { const fl = 0.35 + 0.45 * Math.sin(t * 6.5); wingR.rotation.set(0.15, fl, 0.25); wingL.rotation.set(0.15, -fl, -0.25); } // soft flapping
       blinkT += dt; const blink = !frozen && (blinkT % 3.2) < 0.13;
       fm.map = faceTexture(blink ? 'sleepy' : (S.expr ?? (S.clip === 'cheer' ? 'cheer' : 'normal')), darkPal);
       if (f.mode === 'beside') { if (S.solo) { g.position.set(0, H, 0); g.rotation.y = 0; g.scale.setScalar(1); } else { g.position.set(-0.06, CARRY_Y + 0.01 * Math.sin(t * 2.2), 0.2); g.rotation.y = 0.15; g.scale.setScalar(0.68); } }
@@ -1414,7 +1430,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         // trailing behind; the left hand still holds the uchiwa up (client pick 2026-12-17)
         const f2 = Math.sin(t * 2.2);
         // the body lies (root bone), Bati (in the figure group) stays level under it
-        B.fig.position.set(0, 0.55 + 0.05 * f2, 0); E(bn.root, 1.32 + 0.02 * f2, 0, 0); bn.root.position.set(0, LIE_Y, LIE_Z);
+        B.fig.position.set(0, 0.62 + 0.05 * f2, 0); E(bn.root, 1.32 + 0.02 * f2, 0, 0); bn.root.position.set(0, LIE_Y, LIE_Z);
         E(bn.thigh_L, 0.15, 0, 0.12); E(bn.thigh_R, 0.25 + 0.1 * Math.max(0, f2), 0, -0.12); E(bn.foot_L, 0.5, 0, 0); E(bn.foot_R, 0.7, 0, 0); E(bn.hem, 0.2, 0, 0);
         E(bn.uarm_L, 1.25, 0, 0.75); E(bn.farm_L, 0.2, 0, 0.6); E(bn.uarm_R, -0.2, 0, 0.95); E(bn.farm_R, -0.6, 0, -0.6); // left arm up behind (the uchiwa above the back, clear of the face)
         E(bn.chest, -0.1, 0, 0); E(bn.head, -0.9, 0.85, 0.2);
