@@ -1,5 +1,5 @@
 {
- "capYen": 170,
+ "capYen": 240,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -177,6 +177,38 @@
    "outW": 1024,
    "keepFull": true,
    "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (no face visible, just the smooth back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "moon-left2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-front",
+    "@moon-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view, just the smooth painted side. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "moon-back2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-front",
+    "@moon-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
   }
  ],
  "critics": [
@@ -218,6 +250,12 @@
    "front": "@pluto-front",
    "left": "@pluto-left",
    "back": "@pluto-back"
+  },
+  {
+   "id": "moon2",
+   "front": "@moon-front",
+   "left": "@moon-left2",
+   "back": "@moon-back2"
   }
  ],
  "models3d": [
@@ -244,6 +282,21 @@
     "design/style-ac/planetmini/b31/out/views-pluto/left.jpg",
     "design/style-ac/planetmini/b31/out/views-pluto/back.jpg",
     "design/style-ac/planetmini/b31/out/views-pluto/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "moon2-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b31/out/views-moon2/front.jpg",
+    "design/style-ac/planetmini/b31/out/views-moon2/left.jpg",
+    "design/style-ac/planetmini/b31/out/views-moon2/back.jpg",
+    "design/style-ac/planetmini/b31/out/views-moon2/right.jpg"
    ],
    "settings": {
     "pbr": false,

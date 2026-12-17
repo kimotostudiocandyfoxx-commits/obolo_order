@@ -1067,17 +1067,19 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
+  // image-first forms (client 2026-12-17): a cute 2D design approved first (b31), then a 4-view Tripo build with its own
+  // painted face (asIs): Moon (also Saturn's ball) and Pluto
   const FORMS: Partial<Record<Planet, Form>> = {
-    none: { file: 'bati-base.glb', width: 0.62, sink: 0, face: 0.5, faceW: 0.38, mode: 'beside', codePaint: true, tuft: 0.34 },
+    none: { file: 'bati-moon-v2.glb', width: 0.62, sink: 0, face: 0.5, faceW: 0.38, mode: 'beside', asIs: true },
     uranus: { file: 'bati-uranus.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', tuft: 0.16 },
     neptune: { file: 'bati-neptune.glb', width: 1.0, sink: 0.52, face: 0.72, faceW: 0.42, mode: 'seat', tuft: 0.12, soft: 0.85 },
     jupiter: { file: 'bati-jupiter.glb', width: 1.25, sink: 0.3, face: 0.55, faceW: 0.36, mode: 'seat', tuft: 0 },
-    pluto: { file: 'bati-pluto.glb', width: 1.2, sink: 0.3, face: 0.55, faceW: 0.36, mode: 'seat', tuft: 0.14, beak: true },
+    pluto: { file: 'bati-pluto-v2.glb', width: 1.2, sink: 0.3, face: 0.55, faceW: 0.36, mode: 'seat', asIs: true },
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
     mercury: { file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
     venus: { file: 'venus-cloud.glb', width: 1.35, sink: 0.3, face: 0.45, faceW: 0.55, mode: 'seat', asIs: true },
-    saturn: { file: 'bati-base.glb', width: 1.0, sink: 0.46, face: 0.58, faceW: 0.5, mode: 'seat', codePaint: true, ring: true, tuft: 0.24 },
+    saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.46, face: 0.58, faceW: 0.5, mode: 'seat', ring: true, asIs: true },
     mars: { file: 'bati-mars.glb', width: 1.1, sink: 0.46, face: 0.66, faceW: 0.46, mode: 'seat', tuft: 0.12, soft: 0.85 },
   };
 
