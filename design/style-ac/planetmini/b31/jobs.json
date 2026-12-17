@@ -1,5 +1,5 @@
 {
- "capYen": 25,
+ "capYen": 45,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -65,6 +65,70 @@
    "outW": 1024,
    "keepFull": true,
    "prompt": "Bati's Pluto form, an ink-blot bird: a plump round soft opal slime bird with a clearly readable bird head on the front (the calm face, plus a tiny rounded orange beak just under the eyes), two rounded chubby wings and a short tail made of soft night-blue ink that fades at the tips into a few round ink droplets; the back is a soft round saddle a small person can sit on and hug. Make it even rounder and chubbier, a bit more like a soft toy. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "pluto-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-a",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the approved design of this bird (keep its body, face, beak, colours and paint exactly). Change only: both chubby wings now have soft night-blue ink tips that fade into the opal, the short tail is a soft night-blue ink splash, and there are NO separate floating droplets (any drops stay attached to the tail). Keep the soft round back a small person can sit on. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "moon-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-a",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the approved design of this creature. Draw the SAME creature seen exactly from the FRONT (straight on), with its face. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "moon-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-front",
+    "@moon-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "moon-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@moon-front",
+    "@moon-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (no face visible, just the smooth back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
   }
  ],
  "critics": [
@@ -79,6 +143,27 @@
     "@pluto-b"
    ],
    "prompt": "Picture 1: the client's favourite 3D creatures (jelly, cloud) carrying a person. Pictures moon-a/moon-b: candidate 2D designs of the partner's round basic form (to be hugged); pluto-a/pluto-b: candidate ink-bird forms (to be ridden). For each candidate: style match to picture 1 (soft opal paint, calm dot-eye face, outline) 0-10, cuteness 0-10, silhouette readability 0-10 (for the bird: head, beak, wings, tail readable), suitability to turn into a 3D model from 4 views 0-10, worst defect. Then pick the best moon and the best pluto, and say if each reaches 7/10 overall. Strict, compact markdown."
+  },
+  {
+   "id": "c31b-pluto-moonviews",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@pluto-a",
+    "@pluto-c",
+    "@moon-a",
+    "@moon-front",
+    "@moon-left",
+    "@moon-back"
+   ],
+   "prompt": "Pictures pluto-a and pluto-c: two versions of a cute ink-bird partner creature (soft opal slime body, calm dot-eye face, tiny beak). Is pluto-c better than pluto-a (bird readability: head, beak, wings, tail), and does it reach 7/10 for cuteness and readability? Pictures moon-a (approved design) and moon-front/left/back (a turnaround for a 3D modeller): are the three views consistent with moon-a and with each other (shape, proportions, colours, face only on the front), usable for a 4-view 3D build? Score consistency 0-10 and list problems. Strict, compact markdown."
+  }
+ ],
+ "views": [
+  {
+   "id": "moon",
+   "front": "@moon-front",
+   "left": "@moon-left",
+   "back": "@moon-back"
   }
  ]
 }
