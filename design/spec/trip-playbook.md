@@ -120,3 +120,13 @@
 - A heading turn the player sees should stay under ~1 rad/s with angular acceleration under ~2 rad/s2; ahead = soft curve, pivot only beside/behind. See controls.ts `steerCommand('c'|'slow')` and the comfort test.
 - On a sphere the local frame turns with the player: every object with its own Y angle needs `localYaw(frame, dir, R)` added, or it seems to rotate. Never leave camera-facing or screen-space noise on objects.
 - Painterly direction (user, R107): do not chase model fidelity; layer brush strokes (big/medium/small), a canvas overlay, painted far panels. Next steps: generated painted tree layers, multi-scale strokes, swirl sky.
+
+## 14. Painterly recipe (R107 direction: do not chase model fidelity; make the picture hand-painted)
+Switch: `?look=base|b|c|d|all` (default all); sheet design/style-ac/tripjup/look-sheet.jpg.
+1. Backdrop = painted panels (home art) wrapped round the planet, overlapping and alternately mirrored; a swirling brush sky dome behind them (look d: ambient.ts `makeSwirlSky`), stars as dabs.
+2. Foliage = instanced brush strokes on a crown ellipsoid, several scales layered (big structure 0.066-0.1, medium 0.05, small 0.03, tiny 0.017; counts 300 / 600 / 1000+), world-fixed seeds, per-stroke palette/brightness variation, one shared per-part attribute set so every layer follows the same growth. LOD: finer layers only for the nearest parts (instances sorted near first). Strokes lie on the crown surface (half toward the eye), never pure billboards.
+3. Light = a planet-fixed sun turned into the local frame each frame (`PAINT.sun`); crowns get a warm lit side and a cool shaded side; no per-frame randomness.
+4. Screen pass = Kuwahara + a fixed canvas weave (look c).
+5. Effects as brush (look d): petals/pollen dabs, birds as two ink strokes, mist as long horizontal strokes, blob shadows; nothing glows.
+6. Remove baked polygon leaves where strokes replace them (`PAINT.leafCut`); in-world tags are painted parchment (drawTag).
+Critic loop: planet-mini.yml with a trip107 jobs.json (critics only), frames as webp in out/; scores per round in design/style-ac/planetmini/trip107/out/c-r*.md.
