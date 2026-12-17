@@ -1,0 +1,59 @@
+{
+ "note": "依頼主 2026-12-17: 水彩ドット木 (splat) 3案",
+ "dir": "../../../design/style-ac/tripjup/splat",
+ "always": "",
+ "maxYen": 40,
+ "expectYen": 10,
+ "redo": [],
+ "ledger": "design/style-ac/costs.md",
+ "items": [
+  {
+   "id": "tripjup/splat-a",
+   "refs": [],
+   "prompt": "A watercolour painting of ONE whole tree on a pure plain white background, seen from the front: a thin black trunk, widest at the base and splitting into a few forks, with many thin black branches and twigs that stay clearly visible through the canopy. The canopy is made of hundreds of round watercolour dabs and blots of many sizes with soft wet edges and slightly darker rims, overlapping, plus translucent wet wash patches underneath them, and loose splatter dots and tiny droplets scattered around and beyond the canopy edge. At the foot of the trunk a small loose smear of red and blue-violet paint. Handmade, loose, bright and airy, paper-white gaps showing between the dabs, no outlines around the dabs, no text, no watermark, no signature, nothing else in the picture. Colours: pink, magenta, coral and rose on the left half, golden yellow and orange on the upper right, sky blue and cobalt at the lower right, with a few purple and lilac dabs throughout.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/splat-b",
+   "refs": [],
+   "prompt": "A watercolour painting of ONE whole tree on a pure plain white background, seen from the front: a thin black trunk, widest at the base and splitting into a few forks, with many thin black branches and twigs that stay clearly visible through the canopy. The canopy is made of hundreds of round watercolour dabs and blots of many sizes with soft wet edges and slightly darker rims, overlapping, plus translucent wet wash patches underneath them, and loose splatter dots and tiny droplets scattered around and beyond the canopy edge. At the foot of the trunk a small loose smear of red and blue-violet paint. Handmade, loose, bright and airy, paper-white gaps showing between the dabs, no outlines around the dabs, no text, no watermark, no signature, nothing else in the picture. Colours: golden yellow, amber and orange dominant, with magenta and pink dabs on the left, violet and lilac at the lower left, and cobalt blue dabs at the lower right.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  },
+  {
+   "id": "tripjup/splat-c",
+   "refs": [],
+   "prompt": "A watercolour painting of ONE whole tree on a pure plain white background, seen from the front: a thin black trunk, widest at the base and splitting into a few forks, with many thin black branches and twigs that stay clearly visible through the canopy. The canopy is made of hundreds of round watercolour dabs and blots of many sizes with soft wet edges and slightly darker rims, overlapping, plus translucent wet wash patches underneath them, and loose splatter dots and tiny droplets scattered around and beyond the canopy edge. At the foot of the trunk a small loose smear of red and blue-violet paint. Handmade, loose, bright and airy, paper-white gaps showing between the dabs, no outlines around the dabs, no text, no watermark, no signature, nothing else in the picture. Colours: rose pink and magenta dominant, with soft sky blue and teal washes on the lower right, yellow and orange dabs on the right, and purple dabs on the left.",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "quality": "high",
+   "w": 1024,
+   "h": 1024,
+   "size": [
+    1024,
+    1024
+   ],
+   "always": false,
+   "cut": false,
+   "background": "opaque"
+  }
+ ]
+}
