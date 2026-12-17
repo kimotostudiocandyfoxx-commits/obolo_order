@@ -4698,6 +4698,34 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "LS1",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-d12-mouth-a.jpg",
+   "refAudio": "design/mv-art/lipsync/LS1.mp3",
+   "duration": 5,
+   "prompt": "Extreme close-up on the teacher's mouth. The lips move naturally in sync with @Audio1, which is the teacher speaking quietly and gravely. A thin shaft of light and dust motes drift across his lips and chin. Only the lips and jaw move. Hand-painted oil/gouache animated feature film look, keep the first image's brush strokes and colours. No text, no subtitles.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "LS2",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-d08-sit.jpg",
+   "refAudio": "design/mv-art/lipsync/LS2.mp3",
+   "duration": 4,
+   "prompt": "The boy at the desk speaks quietly with natural small mouth movements in sync with @Audio1, glancing around the classroom with relief; classmates behind him shift slightly. Locked-off camera. Hand-painted oil/gouache animated feature film look, keep the first image's brush strokes and colours. Only the boy's mouth moves; everyone else keeps their mouth closed. No text, no subtitles.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],

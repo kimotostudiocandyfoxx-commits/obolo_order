@@ -72,6 +72,15 @@ async function make(x) {
       deliveryMethod: 'async', outputFormat: 'MP4', includeCost: true, inputs: { draftId: id } }]);
     return poll(x, taskUUID);
   }
+  // own-audio test (2026-12-17): { refAudio: '<mp3/wav>' } passes the line as inputs.referenceAudios together with the picture as
+  // inputs.referenceImages, so that Seedance itself moves the mouth to the voice (reference-to-video, cannot use frameImages).
+  if (x.refAudio) {
+    const audioId = await upload(x.refAudio);
+    await api([{ taskType: 'videoInference', taskUUID, model: x.model ?? 'bytedance:seedance@2.5', positivePrompt: x.prompt, duration: x.duration ?? 5,
+      resolution: x.draft ? '480p' : (x.resolution ?? '720p'), deliveryMethod: 'async', outputFormat: 'MP4', includeCost: true,
+      inputs: { referenceImages: [frame(x.image, x.frameSize)], referenceAudios: [audioId] }, settings: { audio: true, ...(x.draft ? { draft: true } : {}) } }]);
+    return poll(x, taskUUID);
+  }
   const frames = [{ image: frame(x.image, x.frameSize), frame: x.lastOnly ? 'last' : (x.mid ? 'middle' : 'first') }];
   if (x.last) frames.push({ image: frame(x.last, x.frameSize), frame: 'last' });
   await api([
