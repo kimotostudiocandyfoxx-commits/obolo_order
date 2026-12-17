@@ -1618,7 +1618,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     actT += dt / (act === 'keep' ? 1.3 : 0.8);
     B.root.updateMatrixWorld(true); B.headSock.getWorldPosition(headW); headW.y += 0.25;
     const people = [headW.clone(), ...crowd.map((c) => headW.clone().sub(B!.root.position).add(c.root.position))];
-    discs.update(t, people, act, S.actP ?? Math.min(1, actT), frozen);
+    const face = new THREE.Vector3(0, 0, 1).applyQuaternion(B.fig.getWorldQuaternion(new THREE.Quaternion())); // the member's facing
+    discs.update(t, people, act, S.actP ?? Math.min(1, actT), frozen, people.map(() => face));
   }
   let t = S.t ?? 0, last = performance.now(), raf = 0, frozen = S.t !== undefined;
   // (lastDt is declared near the top of the scene)

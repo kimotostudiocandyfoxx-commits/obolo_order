@@ -1,0 +1,96 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "trike-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-moon-trike.png",
+    "design/style-ac/planetmini/b38/out/trike-crescent.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The references are the client's approved Moon partner creature, a soft crescent-moon trike. Draw it seen exactly from its RIGHT SIDE in full profile, facing RIGHT (the front is on the right of the picture). LAYOUT (important): it is a three-wheeled trike that drives FORWARD. At the FRONT: the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the rounded nose of the body, ONE soft front wheel under it and a tiny soft handlebar just behind the nose. In the MIDDLE: an EMPTY soft pink seat. At the BACK: the tall soft crescent rises behind the seat and curls FORWARD over the seat, a tiny star hanging from its tip above the seat; TWO soft rear wheels at the back corners. Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "trike-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@trike-side",
+    "design/style-ac/planetmini/user-pick-moon-trike.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the SIDE view of this exact trike (front on the right). Draw the SAME trike seen exactly from the FRONT (camera level): the face in the middle of the front, the front wheel below it, the handlebar and the pink seat just visible above, the crescent rising BEHIND the seat with its tip curling forward and the star hanging, the two rear wheels peeking out at the sides behind. LAYOUT (important): it is a three-wheeled trike that drives FORWARD. At the FRONT: the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the rounded nose of the body, ONE soft front wheel under it and a tiny soft handlebar just behind the nose. In the MIDDLE: an EMPTY soft pink seat. At the BACK: the tall soft crescent rises behind the seat and curls FORWARD over the seat, a tiny star hanging from its tip above the seat; TWO soft rear wheels at the back corners. Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "trike-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@trike-side",
+    "design/style-ac/planetmini/user-pick-moon-trike.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the SIDE view of this exact trike (front on the right). Draw the SAME trike seen exactly from directly BEHIND (camera level): the back of the tall crescent, the two rear wheels, no face. LAYOUT (important): it is a three-wheeled trike that drives FORWARD. At the FRONT: the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the rounded nose of the body, ONE soft front wheel under it and a tiny soft handlebar just behind the nose. In the MIDDLE: an EMPTY soft pink seat. At the BACK: the tall soft crescent rises behind the seat and curls FORWARD over the seat, a tiny star hanging from its tip above the seat; TWO soft rear wheels at the back corners. Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "trike-left",
+   "mirror": "trike-side"
+  }
+ ],
+ "views": [
+  {
+   "id": "trike",
+   "front": "@trike-front",
+   "left": "@trike-left",
+   "back": "@trike-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "trike2-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b43/out/views-trike/front.jpg",
+    "design/style-ac/planetmini/b43/out/views-trike/left.jpg",
+    "design/style-ac/planetmini/b43/out/views-trike/back.jpg",
+    "design/style-ac/planetmini/b43/out/views-trike/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ],
+ "critics": [
+  {
+   "id": "c43-trike-views",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-moon-trike.png",
+    "@trike-side",
+    "@trike-front",
+    "@trike-back"
+   ],
+   "prompt": "Picture 1: the approved trike design (face at the front, crescent at the back curling over the seat). Then side/front/back views. Are they consistent with picture 1's layout (face front, seat middle, crescent back, 1 front wheel, 2 rear wheels)? Score 0-10 and list problems. Compact."
+  }
+ ]
+}

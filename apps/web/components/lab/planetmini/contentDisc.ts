@@ -188,7 +188,7 @@ function bluenaCanvas(): HTMLCanvasElement {
 /** ring shader: the painted ring is drawn in stroke by stroke (reveal by angle), drifts slowly, fades */
 function ringMaterial(map: THREE.Texture) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false,
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
     uniforms: { map: { value: map }, uReveal: { value: 1 }, uSpin: { value: 0 }, uOpacity: { value: 1 } },
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `uniform sampler2D map; uniform float uReveal, uSpin, uOpacity; varying vec2 vUv;
@@ -233,12 +233,13 @@ export function createContentDiscs(scene: THREE.Scene, cam: THREE.PerspectiveCam
     discs.length = 0;
   }
 
+  const WORLD_UP = new THREE.Vector3(0, 1, 0), Z_AXIS = new THREE.Vector3(0, 0, 1);
   const fwd = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), tmp = new THREE.Vector3(), q = new THREE.Quaternion();
   /**
    * people: head positions (world) of everyone on screen, the target first. act/actP: the target's moment and its
    * progress 0..1 (preview: coming to the front; keep: pulled into Bluena).
    */
-  function update(t: number, people: THREE.Vector3[], act: DiscAct, actP: number, still = false) {
+  function update(t: number, people: THREE.Vector3[], act: DiscAct, actP: number, still = false, facing: THREE.Vector3[] = []) {
     while (discs.length < people.length) discs.push(make());
     cam.getWorldDirection(fwd); right.crossVectors(fwd, cam.up).normalize(); up.crossVectors(right, fwd).normalize();
     const flatAway = new THREE.Vector3(fwd.x, 0, fwd.z).normalize();
@@ -252,26 +253,32 @@ export function createContentDiscs(scene: THREE.Scene, cam: THREE.PerspectiveCam
       if (lod === 'none') return;
       disc.g.visible = true;
       const R = lod === 'big' ? 0.62 : lod === 'small' ? 0.26 : 0.14;
-      // behind the pair (away from the camera) and a little above the head; landscape: shifted to the side away
-      // from the uchiwa (the member's left hand); portrait: straight above
-      // ONE placement for every planet (client 2026-12-17): a halo-like backdrop slightly above and behind the head
-      // (away from the camera), same offset and size ratio everywhere; never in front of a face or the uchiwa
-      disc.g.position.copy(head).addScaledVector(flatAway, lod === 'big' ? 0.4 : 0.25).addScaledVector(up, R * 0.75 + 0.12);
-      disc.g.quaternion.copy(cam.quaternion);
+      // ONE placement for every planet (client 2026-12-17): slightly above the head, same offset and size ratio everywhere
+      // ON THE MEMBER'S BACK and turned the way the member faces (client 2026-12-17): a real 3D plane, not a billboard.
+      // fwd = where the member looks (flattened). Seen from behind, the thumbnail fades and only the brush ring stays.
+      const fwd0 = (facing[i] ?? flatAway.clone().negate()).clone().setY(0).normalize();
+      disc.g.position.copy(head).addScaledVector(fwd0, -(lod === 'big' ? 0.4 : 0.25)).addScaledVector(WORLD_UP, R * 0.75 + 0.12);
+      disc.g.quaternion.setFromUnitVectors(Z_AXIS, fwd0);
+      const front = fwd0.dot(tmp.copy(cam.position).sub(disc.g.position).setY(0).normalize()); // 1: camera in front of the member, -1: behind
+      // seen from behind, the disc (now between the camera and the member) rises clear of the head: only the ring shows
+      disc.g.position.addScaledVector(WORLD_UP, Math.max(0, -front) * R * 1.1);
       disc.g.scale.setScalar(R);
       disc.thumb.visible = lod !== 'ring';
+      const keepThumb = disc.thumb.visible;
       // the stroke draws in when a disc appears, then the ring drifts slowly
       if (disc.born < 0 || still) disc.born = still ? t - 10 : t;
       disc.mat.uniforms.uReveal.value = Math.min(1, (t - disc.born) / 0.9);
       disc.mat.uniforms.uSpin.value = 0.05 * t + i;
       disc.mat.uniforms.uOpacity.value = lod === 'ring' ? 0.8 : 1;
       disc.tmat.opacity = 0.92;
+      { const thumbA = THREE.MathUtils.smoothstep(front, -0.35, 0.05); disc.tmat.opacity = 0.92 * thumbA; if (thumbA < 0.02) disc.thumb.visible = false; disc.mat.uniforms.uOpacity.value *= THREE.MathUtils.lerp(0.55, 1, thumbA); }
       disc.thumb.scale.setScalar(1); (disc.tmat.map as THREE.Texture).offset.set(0, 0); (disc.tmat.map as THREE.Texture).repeat.set(1, 1);
       if (i === 0 && act === 'preview') {
         // the disc comes to the front of the camera and grows; its picture plays (a slow pan here, the clip in the app)
         const e = 1 - Math.pow(1 - Math.min(1, actP), 3);
         tmp.copy(cam.position).addScaledVector(fwd, 2.7).addScaledVector(up, 0.05);
         disc.g.position.lerp(tmp, e); disc.g.scale.setScalar(THREE.MathUtils.lerp(R, 0.62, e));
+        disc.g.quaternion.slerp(cam.quaternion, e); disc.thumb.visible = keepThumb; disc.tmat.opacity = 0.92; // the preview turns to the viewer
         const m = disc.tmat.map as THREE.Texture; m.repeat.set(0.8, 0.8); m.offset.set(0.1 + 0.08 * Math.sin(t * 0.8), 0.1 + 0.06 * Math.cos(t * 0.6)); m.wrapS = m.wrapT = THREE.MirroredRepeatWrapping;
         disc.mat.uniforms.uSpin.value = 0.4 * t;
       }
