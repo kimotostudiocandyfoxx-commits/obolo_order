@@ -29,6 +29,8 @@ const MAX = 16;
 const CARD_SRC = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((k) => `/lab/trip-jupiter/trees/tree-${k}.webp`);
 /** the dominant hue (deg) of each picture, for choosing the nearest one */
 const CARD_HUE = [75, 275, 185, 12, 210, 345, 95, 22];
+/** the watercolour splat trees (multicolour: only a small hue turn per category) */
+const SPLAT_SRC = ['a', 'b', 'c'].map((k) => `/lab/trip-jupiter/trees/splat-${k}.webp`);
 const ORN_ON: boolean = JSON.parse('false'); // the round glowing dots are gone (client R108)
 const MAXC = MAX * 4; // crown parts: the main crown + up to 3 lobes per tree
 const LOBES = [2, 3, 1, 2, 3, 2, 1, 3, 2, 1, 3, 2];
@@ -65,22 +67,24 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
   const blobTex = useMemo(() => makeBlobTex(), []);
   const shadowRef = useRef<THREE.InstancedMesh>(null);
   // painted-illustration trees (R108 feedback): one picture per slot, hue-shifted per category
-  const cardMode = look === 'card';
+  const cardMode = look === 'card' || look === 'splat';
+  const srcs = look === 'splat' ? SPLAT_SRC : CARD_SRC;
   const cardRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
-  const cardGeos = useMemo(() => CARD_SRC.map(() => {
+  const cardGeos = useMemo(() => srcs.map(() => {
     const g = new THREE.PlaneGeometry(1, 1);
     g.translate(0, 0.5, 0);
     g.setAttribute('aHue', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 1));
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 1));
     return g;
-  }), []);
-  const cardMats = useMemo(() => CARD_SRC.map((src) => cardMaterial(src, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6)), [skin.fog, FAR]);
+  }), [srcs]);
+  const cardMats = useMemo(() => srcs.map((src) => cardMaterial(src, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6)), [skin.fog, FAR, srcs]);
   // which picture a category takes (the one whose own hue is nearest, neighbours differ) and how far its hue turns
   const { cardPic, cardHue } = useMemo(() => {
     const hueOf = (hex: string) => { const c = new THREE.Color(hex); const o = { h: 0, s: 0, l: 0 }; c.getHSL(o); return o.h * 360; };
     const pic: number[] = [];
     const hue: number[] = [];
     CATEGORIES.forEach((cat, i) => {
+      if (look === 'splat') { pic.push(i % SPLAT_SRC.length); hue.push(((((i * 53) % 100) - 50) * Math.PI) / 180); return; }
       const th = hueOf(cat.crown[1]);
       let best = 0, bd = 1e9;
       CARD_HUE.forEach((bh, j) => { let d = Math.abs(((th - bh + 540) % 360) - 180); d += ((i + j) % 3) * 12; if (d < bd) (bd = d), (best = j); });
@@ -89,7 +93,7 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
       hue.push((Math.max(-70, Math.min(70, rot)) * Math.PI) / 180);
     });
     return { cardPic: pic, cardHue: hue };
-  }, []);
+  }, [look]);
   const strokeMat = useMemo(() => catStrokeMaterial(atlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6), [atlas, skin.fog, FAR]);
   const limbGeo = useMemo(() => limbGeometry({ thick: wc ? wc.limb : 1 }), [wc]);
   const limbRef = useRef<THREE.InstancedMesh>(null);

@@ -4,13 +4,13 @@
  * petal (A) = many petal / flower sprites with wet edges on thin dark branches, dab (B) = round dabs + splatter on a thin dark trunk
  * with the branches showing through, hybrid (C) = B's skeleton + A's petals + wet colour-zone washes behind.
  */
-export type TreeLook = 'stroke' | 'card' | 'petal' | 'dab' | 'hybrid';
+export type TreeLook = 'stroke' | 'card' | 'petal' | 'dab' | 'hybrid' | 'splat';
 /** the order of looks round the categories in ?trees=mix (My Tree is a card) */
-export const MIX_ORDER: TreeLook[] = ['card', 'stroke', 'petal', 'dab', 'hybrid'];
+export const MIX_ORDER: TreeLook[] = ['card', 'stroke', 'splat', 'petal', 'dab', 'hybrid'];
 export const treeLook = (): TreeLook | 'mix' => {
   try {
     const v = new URLSearchParams(window.location.search).get('trees');
-    return v === 'stroke' || v === 'petal' || v === 'dab' || v === 'hybrid' || v === 'mix' ? v : 'card';
+    return v === 'stroke' || v === 'petal' || v === 'dab' || v === 'hybrid' || v === 'splat' || v === 'mix' ? v : 'card';
   } catch {
     return 'card';
   }

@@ -346,16 +346,18 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const mist = useRef<THREE.InstancedMesh>(null);
   const swirl = useRef<THREE.Mesh>(null);
   // My Tree as a painted illustration (R108 feedback: the 3D model looks cheap up close): two crossed world-fixed planes
-  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && (treeLook() === 'card' || treeLook() === 'mix'); } catch { return false; } }, [skin]);
+  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && (treeLook() === 'card' || treeLook() === 'mix' || treeLook() === 'splat'); } catch { return false; } }, [skin]);
   const homeCard = useMemo(() => {
     if (!homeCardOn) return null;
-    const g = new THREE.PlaneGeometry(2 / 3, 1);
+    const splat = treeLook() === 'splat';
+    const g = new THREE.PlaneGeometry(splat ? 1 : 2 / 3, 1);
     g.translate(0, 0.5, 0);
     g.setAttribute('aHue', new THREE.InstancedBufferAttribute(new Float32Array(2), 1));
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array([1, 1]), 1));
-    return { geo: g, mat: cardMaterial('/lab/trip-jupiter/trees/home-a.webp', new THREE.Color(skin.fog), 150, 260) };
+    return { geo: g, mat: cardMaterial(splat ? '/lab/trip-jupiter/trees/splat-a.webp' : '/lab/trip-jupiter/trees/home-a.webp', new THREE.Color(skin.fog), 150, 260) };
   }, [homeCardOn, skin.fog]);
   const homeCardRef = useRef<THREE.InstancedMesh>(null);
+  const homeSplat = useMemo(() => treeLook() === 'splat', []);
   const wcHome = useMemo(() => { const l = treeLook(); return !!skin.sphere?.simple && (l === 'petal' || l === 'dab' || l === 'hybrid'); }, [skin]);
   const brushFx = useMemo(() => {
     let look = 'all';
@@ -852,7 +854,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
           for (let c = 0; c < 2; c++) {
             tmp.p.set(lx, 0, lz);
             tmp.q.setFromAxisAngle(Y_AXIS, yawH + c * Math.PI * 0.5);
-            tmp.s.set(64, 64, 64);
+            tmp.s.set(homeSplat ? 76 : 64, homeSplat ? 76 : 64, homeSplat ? 76 : 64);
             tmp.m.compose(tmp.p, tmp.q, tmp.s);
             homeCardRef.current.setMatrixAt(c, tmp.m);
           }
