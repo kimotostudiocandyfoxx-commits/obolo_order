@@ -1592,7 +1592,7 @@ const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', 
 function PostPass() {
   const { gl, scene, camera } = useThree();
   const rt = useMemo(() => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: 0 }), []);
-  const mat = useMemo(() => { const m = makeKuwahara(); try { if (new URLSearchParams(window.location.search).get('look') === 'base') m.uniforms.uPaper.value = 0; } catch { /* ssr */ } return m; }, []);
+  const mat = useMemo(() => { const m = makeKuwahara(); try { const lk = new URLSearchParams(window.location.search).get('look') ?? 'all'; if (lk !== 'all' && lk !== 'c') m.uniforms.uPaper.value = 0; } catch { /* ssr */ } return m; }, []);
   const quad = useMemo(() => {
     const sc = new THREE.Scene();
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
