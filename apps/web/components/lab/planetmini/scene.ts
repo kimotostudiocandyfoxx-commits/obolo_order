@@ -1084,7 +1084,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and and how it is painted
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number; faceTilt?: number; smoothGeo?: number; tallBack?: number; tipStar?: boolean; sx?: number };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
@@ -1092,15 +1092,17 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // painted face (asIs): Moon (also Saturn's ball) and Pluto
   const FORMS: Partial<Record<Planet, Form>> = {
     // Moon = the client's pick (user-pick-moon-trike.png, b40): the crescent TRIKE (one front wheel, two rear, pink seat, tiny handlebar)
-    none: { file: 'bati-moon-trike.glb', width: 0.95, sink: 0.4, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: 0.32 },
+    none: { file: 'bati-moon-trike.glb', width: 1.45, sink: 0.62, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: 0, yaw: 90, tallBack: 1.7 },
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
-    neptune: { file: 'bati-neptune-v3.glb', width: 1.1, sink: 0.44, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true, flatFront: 0.22 }, // starfish: a flatter front where the face sits
+    // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
+    neptune: { file: 'bati-neptune-v4.glb', width: 1.3, sink: 0.12, face: 0.55, faceW: 0.42, mode: 'seat', asIs: true, faceDecal: true, faceTilt: 0.75, smoothGeo: 4 },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
     jupiter: { file: 'bati-jupiter-v3.glb', width: 1.1, sink: 0.36, lowBack: 0.5, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing.webp' },
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
-    pluto: { file: 'bati-pluto-v3.glb', width: 1.1, sink: 0.66, face: 0.79, faceW: 0.64, mode: 'seat', asIs: true, faceDecal: true }, // the painted face came out faint: the code face over it
+    // Pluto = the pick rebuilt faithfully (b44: the pick itself, member removed, as a single-image build; fidelity gate)
+    pluto: { file: 'bati-pluto-single.glb', width: 1.1, sink: 0.84, face: 0.79, faceW: 0.64, mode: 'seat', asIs: true, yaw: -90, sx: 1.45 },
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
     mercury: { file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
@@ -1119,6 +1121,27 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   async function partnerProp(p: Planet): Promise<boolean> {
     const f = FORMS[p]; if (!f) return false;
     const c = await creatureGeo(f.file, f.width, f.yaw ?? -90); if (!c) return false;
+    if (f.tallBack && !c.geo.userData.tall) {
+      // the Moon trike's crescent should rise tall behind the seat and curl over it (the pick; Tripo made it low):
+      // stretch everything above the seat line upward, more toward the back
+      c.geo.computeBoundingBox(); const b0 = c.geo.boundingBox!, H0 = b0.max.y - b0.min.y, D0 = b0.max.z - b0.min.z, seatY = b0.min.y + 0.5 * H0;
+      const pa = c.geo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); if (y <= seatY) continue; const back = Math.min(1, Math.max(0, (b0.max.z - pa.getZ(i)) / D0)); pa.setY(i, seatY + (y - seatY) * (1 + (f.tallBack - 1) * (0.4 + 0.6 * back))); }
+      pa.needsUpdate = true; c.geo.computeVertexNormals(); c.geo.computeBoundingBox(); c.geo.userData.tall = true;
+    }
+    if (f.smoothGeo && !c.geo.userData.smoothed) {
+      // Tripo sculpted the painted face into the surface (eye dents, a smile groove): smooth them out (positions only,
+      // neighbours found by welded position so UV seams move together)
+      const pa = c.geo.attributes.position as THREE.BufferAttribute, key = (i: number) => `${pa.getX(i).toFixed(4)},${pa.getY(i).toFixed(4)},${pa.getZ(i).toFixed(4)}`;
+      const ids = new Map<string, number>(), wid = new Int32Array(pa.count); let nW = 0;
+      for (let i = 0; i < pa.count; i++) { const k = key(i); let w = ids.get(k); if (w === undefined) { w = nW++; ids.set(k, w); } wid[i] = w; }
+      const nb: Set<number>[] = Array.from({ length: nW }, () => new Set()); const idx = c.geo.index!;
+      for (let t3 = 0; t3 < idx.count; t3 += 3) { const a1 = wid[idx.getX(t3)], b1 = wid[idx.getX(t3 + 1)], c1 = wid[idx.getX(t3 + 2)]; nb[a1].add(b1).add(c1); nb[b1].add(a1).add(c1); nb[c1].add(a1).add(b1); }
+      const P = new Float32Array(nW * 3); for (let i = 0; i < pa.count; i++) { P[wid[i] * 3] = pa.getX(i); P[wid[i] * 3 + 1] = pa.getY(i); P[wid[i] * 3 + 2] = pa.getZ(i); }
+      for (let pass = 0; pass < f.smoothGeo; pass++) { const Q = P.slice(); for (let w = 0; w < nW; w++) { if (!nb[w].size) continue; let ax = 0, ay = 0, az = 0; for (const j of nb[w]) { ax += Q[j * 3]; ay += Q[j * 3 + 1]; az += Q[j * 3 + 2]; } const n = nb[w].size; P[w * 3] = Q[w * 3] * 0.5 + ax / n * 0.5; P[w * 3 + 1] = Q[w * 3 + 1] * 0.5 + ay / n * 0.5; P[w * 3 + 2] = Q[w * 3 + 2] * 0.5 + az / n * 0.5; } }
+      for (let i = 0; i < pa.count; i++) pa.setXYZ(i, P[wid[i] * 3], P[wid[i] * 3 + 1], P[wid[i] * 3 + 2]);
+      pa.needsUpdate = true; c.geo.computeVertexNormals(); c.geo.computeBoundingBox(); c.geo.userData.smoothed = true;
+    }
     if (f.lowBack && !c.geo.userData.lowBack) {
       // a lower back (client 2026-12-17): the top hump is pressed down so the lying member's face, arms and body show
       c.geo.computeBoundingBox(); const b0 = c.geo.boundingBox!, H0 = b0.max.y - b0.min.y, cut = b0.max.y - 0.45 * H0;
@@ -1178,6 +1201,17 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const fwAbs = f.faceW; // the face decal width (figure units)
     const fg = new THREE.PlaneGeometry(fwAbs, fwAbs * 0.625, 10, 6); fg.translate(0, bb.max.y - f.face * H, 0);
     const fp = fg.attributes.position as THREE.BufferAttribute, rc = new THREE.Raycaster();
+    if (f.faceTilt) {
+      // a lying form (the flat starfish): the face goes on the top-front surface, projected from above-front
+      const tl = f.faceTilt, dir = new THREE.Vector3(0, -Math.sin(tl), -Math.cos(tl)), v = new THREE.Vector3(0, Math.cos(tl), -Math.sin(tl));
+      const c0 = new THREE.Vector3(0, bb.max.y, (bb.min.z + bb.max.z) / 2 + (bb.max.z - bb.min.z) * f.face * 0.5);
+      for (let i = 0; i < fp.count; i++) {
+        const gx = fp.getX(i), gy = fp.getY(i) - (bb.max.y - f.face * H);
+        const o = c0.clone().addScaledVector(new THREE.Vector3(1, 0, 0), gx).addScaledVector(v, gy).addScaledVector(dir, -5);
+        rc.set(o, dir); const h2 = rc.intersectObject(body)[0];
+        if (h2) { const pn = h2.point.clone().addScaledVector(dir, -0.006); fp.setXYZ(i, pn.x, pn.y, pn.z); }
+      }
+    } else
     for (let i = 0; i < fp.count; i++) { rc.set(new THREE.Vector3(fp.getX(i), fp.getY(i), 5), new THREE.Vector3(0, 0, -1)); const h2 = rc.intersectObject(body)[0]; fp.setZ(i, (h2 ? h2.point.z : fz) + 0.005); }
     const face = new THREE.Mesh(fg, fm); if (!f.asIs || f.faceDecal) sq.add(face); // Mars: Tripo dropped the painted face, the code face (same calm style) goes on
     if (f.beak) {
@@ -1265,6 +1299,15 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         }
       }
     }
+    if (f.tipStar) {
+      // a tiny pale-yellow star hanging on a thread from the crescent's tip (the pick)
+      const pa = c.geo.attributes.position as THREE.BufferAttribute; let ti = 0; for (let i = 1; i < pa.count; i++) if (pa.getY(i) > pa.getY(ti)) ti = i;
+      const tip = new THREE.Vector3(pa.getX(ti), pa.getY(ti), pa.getZ(ti));
+      const sh = new THREE.Shape(); for (let k = 0; k < 10; k++) { const a = Math.PI / 2 + (k * Math.PI) / 5, r = k % 2 ? 0.032 : 0.075; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (k) sh.lineTo(x, y); else sh.moveTo(x, y); }
+      const sg = new THREE.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 2 }); sg.center();
+      const star = new THREE.Mesh(sg, new THREE.MeshLambertMaterial({ color: 0xfbe3a0 })); const thread = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.12, 5), new THREE.MeshLambertMaterial({ color: 0x8a6a4a }));
+      const hang = new THREE.Group(); hang.position.copy(tip).add(new THREE.Vector3(0, -0.02, 0.06)); thread.position.y = -0.06; star.position.y = -0.15; hang.add(thread, star, new THREE.Mesh(sg, inkMat(0.004)).translateY(-0.15)); sq.add(hang);
+    }
     if (f.ring) {
       // Saturn: Bati becomes a kororin-like ball with a painted ring (the story's kororin stays its own thing)
       const ring = new THREE.Mesh(new THREE.TorusGeometry(f.width * 0.62, 0.035, 10, 64), paintMat(latticeTex('#e9d3a8', '#fff6e0')));
@@ -1307,7 +1350,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     let blinkT = 0;
     b.propTick = (t, dt) => {
       const k = Math.sin(t * 2.4);
-      sq.scale.set(1 + 0.03 * k, 1 - 0.04 * k, 1 + 0.03 * k);
+      sq.scale.set((1 + 0.03 * k) * (f.sx ?? 1), 1 - 0.04 * k, 1 + 0.03 * k);
       // the face blinks now and then (the uchiwa follows the member's hand in pose())
       if (wingL && wingR) { const fl = 0.35 + 0.45 * Math.sin(t * 6.5); wingR.rotation.set(0.15, fl, 0.25); wingL.rotation.set(0.15, -fl, -0.25); } // soft flapping
       blinkT += dt; const blink = !frozen && (blinkT % 3.2) < 0.13;
@@ -1479,7 +1522,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         if (c === 'sitReins') { E(bn.thigh_L, -1.2, 0, 0.45); E(bn.thigh_R, -1.2, 0, -0.45); E(bn.uarm_L, -0.9, 0, -0.2); E(bn.farm_L, -0.5, 0, 0.2); E(bn.uarm_R, -0.9, 0, 0.2); E(bn.farm_R, -0.5, 0, -0.2); E(bn.head, -0.12, 0.1 * Math.sin(t * 0.7), 0.1); }
         if (['mars', 'pluto', 'mercury', 'neptune', 'venus'].includes(S.planet) || (['jupiter', 'saturn', 'uranus', 'none'].includes(S.planet) && partnerOn())) {
           // ride: the vehicle's bob and tilt carry the rider (the seat socket is the vehicle top)
-          const ride = S.planet === 'none' ? { y: 0.5, bob: 0.008, f: 4, tilt: 0.02 } : S.planet === 'mars' ? { y: 0.6, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.42, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'saturn' ? { y: 0.62, bob: 0.06, f: 3.0, tilt: 0.08 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : S.planet === 'uranus' ? { y: 0.55, bob: 0.05, f: 1.1, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
+          const ride = S.planet === 'none' ? { y: 0.45, bob: 0.008, f: 4, tilt: 0.02 } : S.planet === 'mars' ? { y: 0.6, bob: 0.03, f: 1.6, tilt: 0.06 } : S.planet === 'neptune' ? { y: 0.42, bob: 0.04, f: 1.3, tilt: 0.07 } : S.planet === 'mercury' ? { y: 0.74, bob: 0.05, f: 1.8, tilt: 0.05 } : S.planet === 'jupiter' ? { y: 0.7, bob: 0.06, f: 2.6, tilt: 0.1 } : S.planet === 'saturn' ? { y: 0.62, bob: 0.06, f: 3.0, tilt: 0.08 } : S.planet === 'venus' ? { y: 0.62, bob: 0.05, f: 1.4, tilt: 0.06 } : S.planet === 'uranus' ? { y: 0.55, bob: 0.05, f: 1.1, tilt: 0.06 } : { y: 0.6, bob: 0.04, f: 2.2, tilt: 0.08 };
           B.fig.position.y = ride.y - (c === 'hug' ? 0.14 : 0) + ride.bob * Math.sin(t * ride.f); if (c === 'hug') B.fig.position.z = S.planet === 'pluto' ? -0.16 : 0.08; // Pluto: sit on the bird's back, its head stays in front B.fig.rotation.z = ride.tilt * Math.sin(t * ride.f * 0.5); B.fig.rotation.x = (c === 'hug' ? 0.75 : 0) + 0.05 * Math.sin(t * ride.f * 0.7);
           bn.root.position.y = -0.1;
         }
@@ -1557,7 +1600,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'none' && partnerOn() ? 3.7 : S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
+    const d = S.dist ?? (S.planet === 'none' && partnerOn() ? 4.6 : S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
     const ty = S.planet === 'none' && partnerOn() ? 0.95 : S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 0.75 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
