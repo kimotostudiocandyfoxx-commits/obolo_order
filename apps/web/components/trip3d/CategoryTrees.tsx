@@ -10,7 +10,7 @@ import type { SphereTripState } from '@/lib/trip3d/engineSphere';
 import { catStrokeMaterial, limbGeometry, makeCrownStrokes, makeStrokeAtlas, paintCompile, trunkGeometry } from '@/lib/trip3d/paint';
 import type { TripSkin } from '@/lib/trip3d/skins';
 import { cardMaterial, makeWatercolorAtlas } from '@/lib/trip3d/ambient';
-import { WC, treeLook } from '@/lib/trip3d/treeStyle';
+import { WC, type TreeLook } from '@/lib/trip3d/treeStyle';
 import { CATEGORIES as CATS2 } from '@/lib/trip3d/categoryTrees';
 import { makeBlobTex } from '@/lib/trip3d/ambient';
 import { localYaw, toLocal } from '@/lib/trip3d/world';
@@ -39,11 +39,10 @@ const smooth = (a: number, b: number, v: number) => {
   return k * k * (3 - 2 * k);
 };
 
-export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; skin: TripSkin; lo: boolean; treeApi: MutableRefObject<TreeApi | null> }) {
+export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: SphereTripState; skin: TripSkin; lo: boolean; treeApi: MutableRefObject<TreeApi | null>; look: TreeLook; /** ?trees=mix: this instance draws only the categories with index % n === k */ slot?: { k: number; n: number } }) {
   const { camera, gl, scene } = useThree();
   const R = skin.sphere!.R;
   const FAR = lo ? 90 : skin.sphere!.view;
-  const look = useMemo(() => treeLook(), []);
   const wc = look === 'petal' || look === 'dab' || look === 'hybrid' ? WC[look] : null;
   const atlas = useMemo(() => (wc ? makeWatercolorAtlas() : makeStrokeAtlas()), [wc]);
   const strokeGeo = useMemo(() => {
@@ -204,11 +203,11 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
     const gr = strokeGeo.attributes.aGrow as THREE.InstancedBufferAttribute;
     const cam = camera.position;
     // My Tree as a tree of the same look (watercolour variants): a giant one with its own colour zones (the pushed categories' colours, else gold / pink / teal)
-    const homeTree = wc ? { uid: -1, cat: 0, dir: st.world.home().dir, h: 60, r: 25, k: 1, state: 'live', pushed: false, born: 0, nextFill: 0 } : null;
+    const homeTree = wc && !slot ? { uid: -1, cat: 0, dir: st.world.home().dir, h: 60, r: 25, k: 1, state: 'live', pushed: false, born: 0, nextFill: 0 } : null;
     const zoneCols = ['#d86a9a', '#e8b64a', '#3aa89a'];
     const pushedCols = st.pushed.map((p) => CATS2.find((c) => c.id === p.categoryId)?.crown[1]).filter(Boolean) as string[];
     const homeCat = { ...CATEGORIES[0], crown: [0, 1, 2].map((i) => pushedCols[i] ?? zoneCols[i]) as [string, string, string] };
-    const order = (homeTree ? [homeTree as unknown as (typeof st.trees)[number], ...st.trees] : st.trees).map((tr) => { const l = toLocal(st.frame, tr.dir, R, tmp.tl); return { tr, d: Math.hypot(l.x - cam.x, l.z - cam.z) }; }).sort((a, b) => a.d - b.d);
+    const order = (homeTree ? [homeTree as unknown as (typeof st.trees)[number], ...st.trees] : slot ? st.trees.filter((t) => t.cat % slot.n === slot.k) : st.trees).map((tr) => { const l = toLocal(st.frame, tr.dir, R, tmp.tl); return { tr, d: Math.hypot(l.x - cam.x, l.z - cam.z) }; }).sort((a, b) => a.d - b.d);
     const nearN = LAYERS.map(() => 0);
     for (const { tr } of order) {
       if (nStroke + 4 > MAXC) break;
@@ -363,7 +362,7 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
         }
       }
     }
-    if (shadowRef.current && nShadow < MAX + 1) {
+    if (shadowRef.current && nShadow < MAX + 1 && (!slot || slot.k === 0)) {
       const hm = st.world.home();
       const HL = toLocal(st.frame, hm.dir, R, tmp.tl);
       if (Math.hypot(HL.x - cam.x, HL.z - cam.z) < FAR + 40) {

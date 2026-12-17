@@ -1,16 +1,18 @@
 /**
- * Tree looks for the simple Jupiter (?trees=stroke|card|petal|dab|hybrid; default stroke = the released look):
+ * Tree looks for the simple Jupiter (?trees=stroke|card|petal|dab|hybrid; default card since R109; mix = the categories alternate through all five looks):
  * stroke = the 3D brush-stroke crowns, card = painted illustration cards, and three watercolour lab variants after the user's samples:
  * petal (A) = many petal / flower sprites with wet edges on thin dark branches, dab (B) = round dabs + splatter on a thin dark trunk
  * with the branches showing through, hybrid (C) = B's skeleton + A's petals + wet colour-zone washes behind.
  */
 export type TreeLook = 'stroke' | 'card' | 'petal' | 'dab' | 'hybrid';
-export const treeLook = (): TreeLook => {
+/** the order of looks round the categories in ?trees=mix (My Tree is a card) */
+export const MIX_ORDER: TreeLook[] = ['card', 'stroke', 'petal', 'dab', 'hybrid'];
+export const treeLook = (): TreeLook | 'mix' => {
   try {
     const v = new URLSearchParams(window.location.search).get('trees');
-    return v === 'card' || v === 'petal' || v === 'dab' || v === 'hybrid' ? v : 'stroke';
+    return v === 'stroke' || v === 'petal' || v === 'dab' || v === 'hybrid' || v === 'mix' ? v : 'card';
   } catch {
-    return 'stroke';
+    return 'card';
   }
 };
 export type WcLayer = { n: number; size: number; cells: [number, number]; near: number };

@@ -18,7 +18,7 @@ import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, grou
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 /** ?look=all|a|b|c|d: which painterly layers are on (default all) */
 const lookHas = (k: string) => { try { const l = new URLSearchParams(window.location.search).get('look') ?? 'all'; return l === 'all' || l === k; } catch { return false; } };
-import { treeLook } from '@/lib/trip3d/treeStyle';
+import { MIX_ORDER, treeLook, type TreeLook } from '@/lib/trip3d/treeStyle';
 import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
@@ -346,7 +346,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const mist = useRef<THREE.InstancedMesh>(null);
   const swirl = useRef<THREE.Mesh>(null);
   // My Tree as a painted illustration (R108 feedback: the 3D model looks cheap up close): two crossed world-fixed planes
-  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && new URLSearchParams(window.location.search).get('trees') === 'card'; } catch { return false; } }, [skin]);
+  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && (treeLook() === 'card' || treeLook() === 'mix'); } catch { return false; } }, [skin]);
   const homeCard = useMemo(() => {
     if (!homeCardOn) return null;
     const g = new THREE.PlaneGeometry(2 / 3, 1);
@@ -1679,13 +1679,25 @@ function PauseWhenHidden({ paused }: { paused: boolean }) {
 export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, robe, quality, mini, calm, paused, onView, avatars }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; quality: 'hi' | 'lo'; mini: number; calm: boolean; paused: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider }) {
   const dpr: [number, number] = quality === 'hi' ? [0.5, 2] : [0.5, 1];
   const treeApi = useRef<TreeApi | null>(null);
+  // ?trees=mix: five tree sets (one per look); a tap goes to whichever set has a tree under the finger
+  const mixApis = useMemo(() => MIX_ORDER.map(() => ({ current: null as TreeApi | null })), []);
+  useEffect(() => {
+    if (treeLook() !== 'mix') return;
+    treeApi.current = { pickTree: (x, y) => { for (const a of mixApis) { const r = a.current?.pickTree(x, y); if (r != null) return r; } return null; } };
+  }, [mixApis]);
   return (
     <Canvas flat dpr={dpr} gl={{ antialias: quality === 'hi', alpha: false, powerPreference: 'high-performance' }} camera={{ fov: 55, near: 0.1, far: 440 }} style={{ position: 'absolute', inset: 0, touchAction: 'none' }}>
       <PauseWhenHidden paused={paused} />
       {(skin.foliage ?? '').includes('b') && quality === 'hi' ? <PostPass /> : null}
       <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} treeApi={treeApi} />
       {skin.sphere?.simple && lookHas('a') ? <PaintedGrove st={st} skin={skin} /> : null}
-      {skin.sphere?.simple ? <CategoryTrees st={st} skin={skin} lo={quality === 'lo'} treeApi={treeApi} /> : null}
+      {skin.sphere?.simple ? (
+        treeLook() === 'mix' ? (
+          MIX_ORDER.map((lk, k) => <CategoryTrees key={`mix${k}`} st={st} skin={skin} lo={quality === 'lo'} treeApi={mixApis[k]} look={lk} slot={{ k, n: MIX_ORDER.length }} />)
+        ) : (
+          <CategoryTrees st={st} skin={skin} lo={quality === 'lo'} treeApi={treeApi} look={treeLook() as TreeLook} />
+        )
+      ) : null}
     </Canvas>
   );
 });
