@@ -1,0 +1,342 @@
+{
+ "capYen": 170,
+ "flat": "#efe8dc",
+ "jobs": [
+  {
+   "id": "mercury-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile game screenshot, in-game third-person perspective. In the lower center, a painted caricature chibi girl with lifelike features rides inside a soft pink jelly creature Bati with short dangling tentacles. Orbiting her waist is an open miniature wooden music box with a spinning record. Around her, two other riders drift along stepped terraces shaped like giant lacquer vinyl records. In the background, a warm painted turntable tower stands against a matte twilight sky. Architectural elements feature mid-century acoustic horns and canvas canopies. The scene uses visible brushwork, hand-inked line art, and a palette of deep slate, cream, terracotta, and muted indigo. Top corners feature flat minimalist HUD icons on paper circles with no glow effects. Matte hand-painted lighting with soft cast shadows. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mercury-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile third-person game screenshot. Lower-middle foreground shows the chibi member riding a cute pastel pink jellyfish Bati with tiny tentacles. An open tiny music box with a spinning record floats at her waist. Nearby, another rider floats across a shallow pale turquoise watercolor lagoon over weather-worn wooden boardwalks. Ceramic wind chime towers and pastel porcelain buoys dot the water, while folded paper sound-boats drift toward a cozy pier lighthouse in the distance. Hand-painted art style with rough paper texture, delicate black ink outlines, and sunny daytime washes of seafoam green, peach, and soft sand. Flat minimalist HUD framing the top edge with unadorned blank parchment circles. Soft painted diffuse lighting with zero bloom or neon. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mercury-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 third-person mobile game view. In the lower-middle, the chibi member rides inside the soft pastel pink Bati jelly, flanked by an orbiting open music box with a spinning miniature record. Camera captures a downward dramatic angle over a massive terraced red sandstone amphitheater during golden hour. Other Bati riders glide between colossal brass horn monuments and giant tuning fork monoliths. Canvas sails cast sharp matte shadows on stepped stone terraces leading to a central sunlit bronze stage. Hand-painted visual style with strong ink outlines, rich impasto gouache textures, and a bold palette of burnt sienna, warm ochre, and dusk violet. Minimalist flat HUD badges at the screen corners. Painted sunlit rim highlights without light blooms. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mercury-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile game screenshot, in-game third-person perspective. In the lower-middle third, the member chibi rides her bell-shaped pastel pink Bati jelly, with an open miniature music box orbiting her waist. She glides along a wide, curving ribbon of textured white washi paper lined with painted staff notation. Other players drift among floating giant origami cranes and carved wooden musical clef statues rising out of a soft sea of lavender and powdered-rose clouds. In the far background rests a delicate folded-paper pavilion. Aesthetic is traditional Japanese book illustration with visible paper grain, soft dry-brush gradients, and precise ink line art. Clean, flat off-white HUD badges top the composition. Pure matte illumination, completely free of glow effects. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mars-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mars-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Mobile game screenshot, 2:3 vertical aspect ratio, third-person perspective. A cute anime-faced chibi girl sits inside a soft pink pot-shaped hovering creature in the lower-middle third. She floats above smooth terracotta desert sand inside a grand canyon carved with terraced amphitheaters. Around her, generic chibi riders in identical pink pods carry small rounded floating video cards. High on the central red-rock mesa stands an open-air drive-in screen cut into stone. Flat-gouache and ink-line aesthetic, matte paper texture, warm sunset rim lighting with zero glow. Minimal HUD with rounded cream placeholder buttons at the bottom edge. High camera angle looking down into the cinematic basin with a rich desert palette of terracotta red, apricot, and deep earth tones. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mars-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mars-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Mobile game screenshot, 2:3 portrait ratio, third-person low-angle camera. In the lower-middle, a chibi girl with realistic painted eyes sits inside a round pastel pink pot creature, hovering above a charming curved street paved with painted filmstrip patterns. Quaint wooden editing shacks and vintage paper lanterns frame the cozy twilight alley. Other floating riders hover nearby, each carrying a rounded video thumbnail card. At the street's end stands a stylized retro cinema landmark. Hand-painted watercolor and sumi ink style, matte finish without bloom or glow. Minimal translucent grey UI icons at bottom. Warm amber, deep slate teal, and terracotta tones, casting a peaceful dusk atmosphere across the detailed retro town. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mars-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mars-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile game capture, third-person viewpoint. Lower-center shows a distinct cute girl chibi riding within her chubby pink pot-like UFO creature, floating over chic pastel-painted rooftop decking. Scaffolding, acoustic foam partitions, and matte paper studio props surround the fashionable soundstage. Several chibi companions hover along catwalks carrying floating tablet-like video previews. In the background rises a stylish pavilion theatre under a lavender-tinted sky. Visible gouache brushwork and delicate ink contours, flat matte texture, diffused daylight without neon or shine. Clean placeholder circular interface icons along the top and bottom corners. Muted purple, lilac, and cream tones, creating an airy high-fashion creative set. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "mars-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/mars-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 phone screen third-person in-game view. Lower-middle foreground highlights a chibi member with dark hair and detailed painted face seated inside a round, smiling pastel-pink pot creature, hovering over a mirror-like pastel shallow lagoon. Subtle painted ink ripple rings spread beneath the pod. Other players float across the water carrying rounded portrait screens. In the distance stands a grand curved white cyclorama screen framed by stylized origami reeds against a pale peach dawn sky. Hand-painted matte aesthetic with visible sumi-e outlines, zero lens flares or glow effects. Minimal UI frames at screen edges. Cool cyan, slate blue, and blush palette, creating an artistic and peaceful open world. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "uranus-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/uranus-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical portrait 2:3 in-game mobile screenshot of a charming artisan shopping canal street. In the lower-middle third, a cute 2-heads-tall chibi member with realistic face likeness rides in a woven hanging basket beneath a soft pastel pink jelly balloon Bati, drifting along stone bridges. Nearby, two other chibi balloon riders drift above painted wooden kiosks showcasing stickers and acrylic stands. A prominent landmark shop decorated with striped awnings stands proudly on a sunlit stone terrace. Hand-painted art style with visible sumi ink contour lines, matte textured paper canvas, and flat shaded gouache tones without glow or bloom. Palette features soft apricot, denim blue, terracotta, and warm cream under crisp morning sunlight. Screen borders show a minimalist paper-tape HUD with blank geometric placeholder icons. Warm, whimsical boutique atmosphere. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "uranus-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/uranus-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical portrait 2:3 mobile game screenshot showing a stylish multi-level terrace shopping plaza. In the lower-middle third, the 2-heads-tall chibi member with a realistic painted face likeness floats inside a woven basket beneath a pink jelly balloon Bati, navigating rooftop boardwalks. Other chibi riders glide between minimalist timber cubes, browsing hanging tote bags and zine displays. The player's landmark designer boutique rises atop the highest wooden platform against a painted sky. Hand-crafted rendering with visible brushstrokes, ink outlines, and tactile matte paper grain, completely free of bloom or glow effects. Sophisticated palette of slate grey, muted gold, off-white, and denim blue beneath cool, overcast daylight with clean cast shadows. Subtle minimalist interface overlays feature blank monochromatic placeholder button shapes. Urban, curated indie pop-up aesthetic. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "uranus-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/uranus-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical portrait 2:3 mobile game screenshot depicting a grand tiered cliffside marketplace bathed in late golden hour. The cute 2-heads-tall chibi member with believable portrait features rides inside a woven basket suspended beneath a soft pink jelly balloon Bati, positioned clearly in the lower-middle third. Background reveals terraced stone steps where other chibi merchants browse open-air terracotta stalls laden with mugs and keychains. At the cliff's pinnacle, a grand landmark pavilion shop overlooks the curved amphitheater street. The visual style uses expressive ink outlines, matte gouache brushwork, and rough watercolor paper texture with zero glow or neon lighting. Palette combines deep terracotta, amber gold, warm sand, and charcoal indigo under dramatic low-angled sunlight. Minimalist woodcut-inspired HUD frames the view with blank geometric placeholder tabs. Dramatic and vibrant bazaar feel. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "uranus-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/uranus-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical portrait 2:3 mobile game screenshot showing a whimsical floating papercraft wharf over pastel twilight clouds. In the lower-middle third, the 2-heads-tall chibi member with realistic face likeness sits in a woven basket hung under a pastel pink jelly balloon Bati, floating over folded origami boardwalks. Several companion riders drift nearby past floating pavilion kiosks displaying handmade pin badges and art prints. An iconic windmill-topped papercraft shop marks the player's personal landmark in the midground. Hand-painted aesthetic features visible dry-brush textures, fine ink line art, and pressed paper grain without any bloom, neon, or artificial lighting. Delicate color palette of lavender, soft violet, lilac mist, and deep slate under gentle twilight ambiance. Sparse, elegant HUD consists of blank pastel paper-folded placeholder shapes along screen corners. Dreamy, serene craft-fair atmosphere. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "saturn-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/saturn-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile game screenshot, dynamic third-person perspective. Lower-middle foreground shows a 2-head-tall chibi girl with a realistic painted face riding a soft pastel-pink round Bati creature, gliding atop a black vinyl record. The Bati has a floating ring holding small vinyl discs. In the background, dramatic stepped terraced tracks wind down a grand canyon toward a giant monumental record player landmark under a hand-painted amber-crimson sunset sky. Other chibi riders glide along parallel grooves carrying pastel sound spheres. Matte watercolor and ink textures, sharp outline styling, no glow or bloom effects. Top and bottom edges feature minimal blank paper-textured circular HUD icons. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "saturn-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/saturn-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile game screenshot, low third-person chase camera. Lower-middle framing features the cute 2-head-tall chibi rider sitting on the round pastel-pink Bati with a floating ring, cruising on a glossy vinyl hoverboard. Winding elevated vinyl tracks cut through a stylized matte-painted twilight city with papercraft retro record storefronts. Other miniature riders skate on nearby tracks collecting rolling sound beads. Visible ink linework, gouache paint texture, clean cool-indigo and dusty rose palette with painted flat ambient light, zero bloom. Minimalist flat paper sticker UI placeholders in corners. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "saturn-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/saturn-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile screenshot, relaxing third-person behind-the-character view. Lower-middle view shows the chibi girl caricature rider on the chubby pink Bati creature, sliding smoothly on a pastel vinyl record along a soft cream-colored pathway. In the midground, gentle felt-textured rolling hills feature blooming porcelain bells and rolling voice beads. A massive pastel vinyl record landmark anchors the sunny background under painted paper clouds. Other cute chibi riders roll alongside. Hand-painted matte gouache style, delicate sumi-e ink contours, soft spring palette, matte natural lighting without digital glow. Simple rounded blank paper HUD elements at screen margins. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  },
+  {
+   "id": "saturn-4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/w1/src/saturn-rider.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "cut": false,
+   "prompt": "Vertical 2:3 mobile game screenshot, sweeping over-the-shoulder third-person angle. Lower center showcases the chibi girl with realistic painted facial features riding the round pink Saturn Bati with its ivory ring, surfing atop an oversized vinyl record. She races across floating concentric track arcs suspended in a deep midnight-indigo void. Enormous tilted gramophone styluses and a monumental spinning record landmark dominate the surreal background. Nearby players glide on spiraling vinyl paths. Distinct Japanese hand-painted aesthetic, rich gouache textures, deep ink washes, no light bloom or glowing shaders. Small blank papercraft interface placeholders at screen edges. REFERENCE PICTURE = the exact hero: keep this member's face likeness, dark brown hair with two small round bun ears, red jacket, and this exact Bati shape and pastel pink colour with its cute small face; render them in the world's painted style but recognisably the same, 2 heads tall. Other people are generic synthetic chibi riders with varied looks (not copies of the hero). Content objects have no faces. Rendering: hand-painted with visible brush strokes and thin ink outlines, matte paper grain, premium art direction. No glow, no bloom, no neon, no emissive light. No readable text, letters, numbers or logos, no emoji; the HUD is a few small blank painted shapes only. Full-bleed vertical phone screen."
+  }
+ ],
+ "critics": [
+  {
+   "id": "rank-mercury",
+   "model": "google:gemini@3.8-flash",
+   "max": 4000,
+   "images": [
+    "design/style-ac/planetmini/w1/src/mercury-rider.jpg",
+    "@mercury-1",
+    "@mercury-2",
+    "@mercury-3",
+    "@mercury-4"
+   ],
+   "prompt": "You judge world concepts for the planet MERCURY of a Japanese mobile app for 15-20 year olds (planet content: songs (music box content, jelly Bati)). First picture = our real member + Bati model (chibi, 2 heads tall, painted caricature face, soft pastel Bati) - the reference the world must fit. Then four key visuals (in-game phone screens):\nPicture mercury-1: 'Groovy Terraces' - A stylish twilight city of tiered vinyl plateaus and mid-century listening cafes under a painted plum sky.\nPicture mercury-2: 'Furin Cove' - A cozy watercolor seaside where paper sound boats drift among porcelain wind chime towers and wooden docks.\nPicture mercury-3: 'Echo Caldera' - A bold, sun-baked sandstone amphitheater ringing with giant acoustic horns and brass sound sculptures.\nPicture mercury-4: 'Score Shallows' - A dreamlike sky realm where undulating sheets of giant washi music paper curl through sunset clouds.\nScore each 0-10 (be strict, 5 = average mobile game): excitement for 15-20 year olds, premium feel, cute, unity with our chibi + brush/ink look (first picture), feasibility as a real-time 3D phone world (WebGL), performance safety (10 = light), hero likeness kept. Then RANK the four 1-4 with a one-line reason each, say what makes the weaker ones look cheap or generic, and give the 3 most concrete changes that would make the #1 better. Compact markdown, score table first."
+  },
+  {
+   "id": "rank-mars",
+   "model": "google:gemini@3.8-flash",
+   "max": 4000,
+   "images": [
+    "design/style-ac/planetmini/w1/src/mars-rider.jpg",
+    "@mars-1",
+    "@mars-2",
+    "@mars-3",
+    "@mars-4"
+   ],
+   "prompt": "You judge world concepts for the planet MARS of a Japanese mobile app for 15-20 year olds (planet content: videos (floating screen content, pot/UFO Bati)). First picture = our real member + Bati model (chibi, 2 heads tall, painted caricature face, soft pastel Bati) - the reference the world must fit. Then four key visuals (in-game phone screens):\nPicture mars-1: 'Canyon Drive-In' - A terracotta desert canyon terraced with natural red-rock amphitheaters and open-air screen walls.\nPicture mars-2: 'Projector Alley' - A cosy twilight alleyway lined with retro wooden editing kiosks, paper lanterns, and filmstrip pavements.\nPicture mars-3: 'Studio Heights' - A stylish pastel backlot suspended above lavender clouds, crisscrossed with camera dollies and soundstage decks.\nPicture mars-4: 'Mirage Lagoon' - A serene dreamscape of shallow pastel water reflecting the sky, dotted with giant canvas cycloramas and paper reeds.\nScore each 0-10 (be strict, 5 = average mobile game): excitement for 15-20 year olds, premium feel, cute, unity with our chibi + brush/ink look (first picture), feasibility as a real-time 3D phone world (WebGL), performance safety (10 = light), hero likeness kept. Then RANK the four 1-4 with a one-line reason each, say what makes the weaker ones look cheap or generic, and give the 3 most concrete changes that would make the #1 better. Compact markdown, score table first."
+  },
+  {
+   "id": "rank-uranus",
+   "model": "google:gemini@3.8-flash",
+   "max": 4000,
+   "images": [
+    "design/style-ac/planetmini/w1/src/uranus-rider.jpg",
+    "@uranus-1",
+    "@uranus-2",
+    "@uranus-3",
+    "@uranus-4"
+   ],
+   "prompt": "You judge world concepts for the planet URANUS of a Japanese mobile app for 15-20 year olds (planet content: goods shopping street with My Shop (balloon jelly Bati with basket)). First picture = our real member + Bati model (chibi, 2 heads tall, painted caricature face, soft pastel Bati) - the reference the world must fit. Then four key visuals (in-game phone screens):\nPicture uranus-1: 'Pastel Mews' - A sunlit cobblestone canal alley lined with cozy awnings and artisan craft storefronts.\nPicture uranus-2: 'Atelier Terrace' - A chic multi-level rooftop boardwalk district of modular studio boutiques and open-air decks.\nPicture uranus-3: 'Amber Steps' - A dramatic cliffside amphitheater market bathed in warm golden-hour light and tiered bazaars.\nPicture uranus-4: 'Origami Wharf' - A dreamlike floating marina of folded-paper piers and windmill pavilions hovering above pastel clouds.\nScore each 0-10 (be strict, 5 = average mobile game): excitement for 15-20 year olds, premium feel, cute, unity with our chibi + brush/ink look (first picture), feasibility as a real-time 3D phone world (WebGL), performance safety (10 = light), hero likeness kept. Then RANK the four 1-4 with a one-line reason each, say what makes the weaker ones look cheap or generic, and give the 3 most concrete changes that would make the #1 better. Compact markdown, score table first."
+  },
+  {
+   "id": "rank-saturn",
+   "model": "google:gemini@3.8-flash",
+   "max": 4000,
+   "images": [
+    "design/style-ac/planetmini/w1/src/saturn-rider.jpg",
+    "@saturn-1",
+    "@saturn-2",
+    "@saturn-3",
+    "@saturn-4"
+   ],
+   "prompt": "You judge world concepts for the planet SATURN of a Japanese mobile app for 15-20 year olds (planet content: voices (ride a vinyl record like a hoverboard, ringed ball Bati)). First picture = our real member + Bati model (chibi, 2 heads tall, painted caricature face, soft pastel Bati) - the reference the world must fit. Then four key visuals (in-game phone screens):\nPicture saturn-1: 'Groove Caldera' - A sweeping, sunset-lit amphitheater of stepped vinyl terraces and brass echo-canyons.\nPicture saturn-2: 'Neo Groove Street' - A stylish papercraft twilight cityscape where elevated vinyl rails weave through retro storefronts.\nPicture saturn-3: 'Pastel Ribbon Meadow' - A cosy, sunlit meadow of felt rolling hills crossed by breezy magnetic tape paths.\nPicture saturn-4: 'Celestial Needle Reef' - A surreal midnight expanse of floating vinyl archipelagos and towering phonograph styluses.\nScore each 0-10 (be strict, 5 = average mobile game): excitement for 15-20 year olds, premium feel, cute, unity with our chibi + brush/ink look (first picture), feasibility as a real-time 3D phone world (WebGL), performance safety (10 = light), hero likeness kept. Then RANK the four 1-4 with a one-line reason each, say what makes the weaker ones look cheap or generic, and give the 3 most concrete changes that would make the #1 better. Compact markdown, score table first."
+  },
+  {
+   "id": "family",
+   "model": "google:gemini@3.8-flash",
+   "max": 4000,
+   "images": [
+    "design/style-ac/planetmini/b57/src/app-jupiter.jpg",
+    "design/style-ac/planetmini/rounds/r58-trees-3d-four.jpg",
+    "@mercury-1",
+    "@mercury-2",
+    "@mercury-3",
+    "@mercury-4",
+    "@mars-1",
+    "@mars-2",
+    "@mars-3",
+    "@mars-4",
+    "@uranus-1",
+    "@uranus-2",
+    "@uranus-3",
+    "@uranus-4",
+    "@saturn-1",
+    "@saturn-2",
+    "@saturn-3",
+    "@saturn-4"
+   ],
+   "prompt": "First two pictures: JUPITER of our app (current screen, and its four candidate painted 3D trees). Jupiter is special: trees are its hard part. Then 16 world key visuals for four other planets (mercury-1..4, mars-1..4, uranus-1..4, saturn-1..4). The user thinks other planets need not be matched to Jupiter's look. Question: which patterns would form a coherent FAMILY with Jupiter (same brush/ink, chibi, palette temperature, UI feel) WITHOUT being copies of Jupiter's painted storybook trees? For each planet name the most family-coherent pattern and the one that breaks the family most, and list 4 shared rules (outline, paint, palette, UI) that would keep all planets one app while letting each planet have its own identity. Compact markdown."
+  }
+ ]
+}
