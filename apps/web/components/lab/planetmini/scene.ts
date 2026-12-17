@@ -405,11 +405,13 @@ type Built = {
   ears: THREE.Group; prop: THREE.Group; propTick: ((t: number, dt: number) => void) | null; handTint: THREE.Color; hands: THREE.Group[]; grip: THREE.Group; fan: THREE.Group;
 };
 
-export type Api = { play: () => void; headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
+export type Api = { /** embed mode: the built figure (member + partner) to add to another scene, and one animation step */ root?: () => THREE.Group | null; tick?: (dt: number) => void; play: () => void; headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
 
-export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> = {}): Api {
-  const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init };
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: !!init.transparent });
+export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> & { /** build only (no renderer, no loop, no WebGL context): the caller adds root() to its own scene and calls tick(dt) (the meadow, ?world=meadow) */ embed?: boolean } = {}): Api {
+  const { embed, ...init0 } = init;
+  const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init0 };
+  const stub = { setSize() {}, setPixelRatio() {}, render() {}, dispose() {}, getPixelRatio: () => 1, getSize: (v: THREE.Vector2) => v, getContext: () => ({ finish() {} }), info: { render: { calls: 0, triangles: 0 } }, outputColorSpace: '', toneMapping: 0 };
+  const renderer = embed ? (stub as unknown as THREE.WebGLRenderer) : new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: !!init.transparent });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setPixelRatio(init.transparent ? 1 : Math.min(2, window.devicePixelRatio || 1)); // the trip's live avatar: 1x (a 512x384 canvas is enough)
@@ -1821,12 +1823,20 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     resize();
     B = await buildBody();
     await apply(null);
+    if (embed) return;
     window.addEventListener('resize', resize);
     loop();
   })();
 
   return {
     ready,
+    root: () => B?.root ?? null,
+    tick(dt: number) {
+      lastDt = dt;
+      if (!frozen) t += dt * S.speed;
+      pose(S.clip, t);
+      B?.propTick?.(t, dt);
+    },
     state: () => ({ ...S }),
     info: () => ({ ...info, calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
     async set(s) {

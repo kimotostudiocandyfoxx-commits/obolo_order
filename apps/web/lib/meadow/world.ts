@@ -1,0 +1,227 @@
+/**
+ * The Jupiter MEADOW (lab `?world=meadow`, client 2026-12-17; design/spec/meadow-look.md): a small bounded flat meadow island floating
+ * in Jupiter's sky, built fresh (not the sphere trip engine). Pure layout + game state, no three.js, unit-tested (world.test.ts).
+ * Coordinates: x right, z toward the camera (south), y up; My Tree at the origin; the camera never turns (you move toward the finger).
+ * The world is flat for all gameplay maths; only the renderer bends it into a small globe.
+ */
+import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees';
+
+export const HOVER_Y = 1.0;
+/** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
+export function edgeR(a: number): number {
+  return 33 + 3 * Math.sin(3 * a + 0.6) + 2 * Math.sin(5 * a + 1.9) + 1.1 * Math.sin(7 * a + 0.3);
+}
+export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z, x));
+
+/** the one way out: a gate on the north-east edge, the path from My Tree's door to it (polyline), stepping clouds beyond */
+export const GATE_A = -0.95;
+export function gate() {
+  const r = edgeR(GATE_A) - 1.2;
+  return { x: Math.cos(GATE_A) * r, z: Math.sin(GATE_A) * r, a: GATE_A };
+}
+export function pathPoints(): [number, number][] {
+  const g = gate();
+  // from the door (south face of My Tree) curving round its east side, through the meadow, to the gate
+  return [[0, 5], [4, 8.5], [10, 8], [15, 3], [17, -4], [g.x - 3, g.z + 4], [g.x, g.z]];
+}
+/** stepping clouds from the gate out over the cloud sea */
+export function steps(): { x: number; z: number; r: number }[] {
+  const g = gate();
+  const ux = Math.cos(GATE_A), uz = Math.sin(GATE_A);
+  return [0, 1, 2, 3].map((k) => ({ x: g.x + ux * (4.2 + k * 3.6), z: g.z + uz * (4.2 + k * 3.6) + Math.sin(k * 1.7) * 0.8, r: 1.5 - k * 0.12 }));
+}
+
+/** a tiny deterministic random */
+export function rng(seed: number) {
+  let s = seed >>> 0 || 1;
+  return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+}
+
+export type TreeSpot = { x: number; z: number; h: number; kind: 'home' | 'ring' | 'cat' | 'plain'; cat: number; uid: number };
+export const RING_R = 11;
+/** the trees: My Tree, the pushed ring (up to 8, the open south side kept free for the door and path), category trees, plain trees */
+export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
+  const out: TreeSpot[] = [{ x: 0, z: 0, h: 9, kind: 'home', cat: -1, uid: 0 }];
+  let uid = 1;
+  pushed.slice(0, MAX_PUSHED).forEach((p, i) => {
+    const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
+    if (cat < 0) return;
+    // slots fan from the back (north) round both sides, leaving the south (door) open
+    const order = [0, 1, -1, 2, -2, 3, -3, 4];
+    const a = -Math.PI / 2 + (order[i] * Math.PI) / 4.6;
+    out.push({ x: Math.cos(a) * RING_R, z: Math.sin(a) * RING_R, h: 5.4, kind: 'ring', cat, uid: uid++ });
+  });
+  const free = CATEGORIES.map((_, i) => i).filter((i) => !pushed.some((p) => p.categoryId === CATEGORIES[i].id));
+  const catAt: [number, number][] = [[-21, -9], [-18, 13], [7, -23], [23, 11]];
+  catAt.forEach(([x, z], i) => out.push({ x, z, h: 5.6, kind: 'cat', cat: free[(i * 3 + 1) % free.length], uid: uid++ }));
+  const plainAt: [number, number][] = [[-29, 1], [-24, -19], [-9, -30], [19, -23], [30, -3], [26, 21], [-26, 20]];
+  plainAt.forEach(([x, z]) => {
+    const r = Math.hypot(x, z), e = edgeAt(x, z) - 4.5;
+    const k = r > e ? e / r : 1;
+    out.push({ x: x * k, z: z * k, h: 5 + ((x * 7 + z * 3) & 3) * 0.4, kind: 'plain', cat: -1, uid: uid++ });
+  });
+  return out;
+}
+
+/** bushes (clusters of 3-5 balls) and flower clusters: deterministic spots on the meadow, off the path and away from trunks */
+export function bushSpots(trees: TreeSpot[]) {
+  const r = rng(91);
+  const out: { x: number; z: number; s: number }[] = [];
+  for (let i = 0; out.length < 16 && i < 400; i++) {
+    const a = r() * Math.PI * 2;
+    const d = edgeR(a) - 3 - r() * 9;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    if (Math.abs(a - GATE_A) < 0.25) continue;
+    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < 4.5) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 6)) continue;
+    out.push({ x, z, s: 0.9 + r() * 0.5 });
+  }
+  return out;
+}
+export function distToPath(x: number, z: number): number {
+  const p = pathPoints();
+  let best = 1e9;
+  for (let i = 0; i < p.length - 1; i++) {
+    const [ax, az] = p[i], [bx, bz] = p[i + 1];
+    const dx = bx - ax, dz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
+    best = Math.min(best, Math.hypot(x - ax - dx * t, z - az - dz * t));
+  }
+  return best;
+}
+
+// --------------------------------------------------------------------------------------------------------------------------
+// game state
+// --------------------------------------------------------------------------------------------------------------------------
+export type Friend = { id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number };
+export type MeadowState = {
+  t: number;
+  x: number;
+  z: number;
+  /** facing (rad, 0 = toward −z / north, + = turning right/east) — the figure turns, the camera does not */
+  face: number;
+  vx: number;
+  vz: number;
+  trees: TreeSpot[];
+  friends: Friend[];
+  dash: { id: number; t: number; dur: number; x0: number; z0: number } | null;
+  collected: number[];
+  /** standing on the gate / the steps (the way out) */
+  atGate: boolean;
+  seq: number;
+};
+export type MeadowInput = { hold: boolean; /** wanted direction in world xz (unit or 0) */ dx: number; dz: number; /** 0..1 how far the finger is */ amt: number };
+
+export const SPEED = 7.5;
+export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
+  const trees = treeSpots(pushed);
+  const st: MeadowState = { t: 0, x: 0, z: 12, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, seq: 0 };
+  const r = rng(7);
+  // My Tree's friends: 10 round it; 3 round each category / ring tree
+  for (let i = 0; i < 10; i++) addFriend(st, 0, r, selfMini);
+  for (const t of trees) if (t.kind === 'ring' || t.kind === 'cat') for (let k = 0; k < 2; k++) addFriend(st, t.uid, r, selfMini);
+  return st;
+}
+function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {
+  const t = st.trees.find((x) => x.uid === host)!;
+  const a = r() * Math.PI * 2;
+  const d = host === 0 ? 6 + r() * 13 : 3.5 + r() * 2.5;
+  let ax = t.x + Math.cos(a) * d, az = t.z + Math.sin(a) * d;
+  const e = edgeAt(ax, az) - 3;
+  const rr = Math.hypot(ax, az);
+  if (rr > e) (ax *= e / rr), (az *= e / rr);
+  let who = 1 + Math.floor(r() * 7);
+  if (who >= selfMini) who++;
+  st.friends.push({ id: st.seq++, who, ax, az, rad: 0.8 + r() * 1.4, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 });
+}
+
+const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
+const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * Math.min(dt, 0.1));
+
+/** may the player stand here? the island (minus a margin), plus the gate and the stepping clouds */
+export function inside(x: number, z: number): boolean {
+  if (Math.hypot(x, z) < edgeAt(x, z) - 1.6) return true;
+  const g = gate();
+  if (Math.hypot(x - g.x, z - g.z) < 2.6) return true;
+  return steps().some((s) => Math.hypot(x - s.x, z - s.z) < s.r + 0.6);
+}
+
+export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): MeadowState {
+  dt = clamp(dt, 0, 0.1);
+  st.t += dt;
+  for (const f of st.friends) {
+    const a = st.t * f.w + f.ph;
+    f.x = f.ax + Math.cos(a) * f.rad;
+    f.z = f.az + Math.sin(a) * f.rad;
+    if (f.taken) f.pop = Math.min(1, f.pop + dt / 0.5);
+  }
+  if (inp.hold && st.dash && st.dash.t > 0.1) st.dash = null;
+  if (st.dash) {
+    const d = st.dash;
+    const f = st.friends.find((x) => x.id === d.id);
+    d.t += dt;
+    if (!f) st.dash = null;
+    else {
+      const k = Math.min(1, d.t / d.dur);
+      const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      const dx = f.x - d.x0, dz = f.z - d.z0, len = Math.hypot(dx, dz) || 1;
+      const stop = Math.min(1.6, len * 0.5);
+      const nx = d.x0 + dx * e - (dx / len) * stop * e, nz = d.z0 + dz * e - (dz / len) * stop * e;
+      st.vx = (nx - st.x) / Math.max(dt, 1e-3);
+      st.vz = (nz - st.z) / Math.max(dt, 1e-3);
+      st.x = nx;
+      st.z = nz;
+      st.face = turnToward(st.face, Math.atan2(dx, -dz), dt, 12);
+      if (k >= 1) {
+        if (!f.taken) (f.taken = true), st.collected.push(f.id);
+        st.dash = null;
+      }
+    }
+  } else {
+    const want = inp.hold ? SPEED * clamp(inp.amt, 0.35, 1) : 0;
+    const tx = inp.hold ? inp.dx * want : 0, tz = inp.hold ? inp.dz * want : 0;
+    st.vx += (tx - st.vx) * ease(inp.hold ? 7 : 5, dt);
+    st.vz += (tz - st.vz) * ease(inp.hold ? 7 : 5, dt);
+    if (inp.hold && (inp.dx || inp.dz)) st.face = turnToward(st.face, Math.atan2(inp.dx, -inp.dz), dt, 9);
+    let nx = st.x + st.vx * dt, nz = st.z + st.vz * dt;
+    if (!inside(nx, nz)) {
+      // slide along the edge: try each axis alone, else stop
+      if (inside(nx, st.z)) nz = st.z;
+      else if (inside(st.x, nz)) nx = st.x;
+      else (nx = st.x), (nz = st.z), (st.vx *= 0.5), (st.vz *= 0.5);
+    }
+    st.x = nx;
+    st.z = nz;
+  }
+  // trunks push you round them
+  for (const t of st.trees) {
+    const rr = t.kind === 'home' ? 3.4 : 1.4;
+    const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
+    if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
+  }
+  const g = gate();
+  st.atGate = Math.hypot(st.x - g.x, st.z - g.z) < 3 || steps().some((s) => Math.hypot(st.x - s.x, st.z - s.z) < s.r + 0.6);
+  // collected friends are replaced after a while somewhere round their host
+  for (let i = st.friends.length - 1; i >= 0; i--) {
+    const f = st.friends[i];
+    if (f.taken && f.pop >= 1) {
+      st.friends.splice(i, 1);
+      addFriend(st, f.host, rng(st.seq * 31 + 5), 2);
+    }
+  }
+  return st;
+}
+function turnToward(a: number, b: number, dt: number, rate: number) {
+  let d = b - a;
+  while (d > Math.PI) d -= Math.PI * 2;
+  while (d < -Math.PI) d += Math.PI * 2;
+  return a + d * ease(rate, dt);
+}
+
+/** tap a friend: dash to it (eased, short); Bati takes it on arrival */
+export function dashTo(st: MeadowState, id: number): boolean {
+  const f = st.friends.find((x) => x.id === id);
+  if (!f || f.taken) return false;
+  const dist = Math.hypot(f.x - st.x, f.z - st.z);
+  st.dash = { id, t: 0, dur: clamp(0.35 + dist * 0.045, 0.45, 1.4), x0: st.x, z0: st.z };
+  return true;
+}

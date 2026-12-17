@@ -1,0 +1,421 @@
+import * as THREE from 'three';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { edgeR, rng } from '@/lib/meadow/world';
+
+/**
+ * The meadow's look kit (design/spec/meadow-look.md): the curved-world bend shared by every world material, soft 3-step toon
+ * materials, and the procedural pieces (ground, layered cliff, plump trees, bushes, tufts, flowers, cloud puffs, path) — all small
+ * canvases made once and low-poly geometry, no post pass.
+ */
+
+export const PAL = {
+  grass: '#74ca52',
+  grassL: '#9adb62',
+  grassD: '#5db54c',
+  path: '#efd596',
+  cliffLip: '#f2b07e',
+  cliff1: '#e48d58',
+  cliff2: '#cf7448',
+  cliff3: '#ae5c3e',
+  trunk: '#d79c5e',
+  crown: '#5fb257',
+  skyTop: '#8cc0f2',
+  skyMid: '#b8c6f2',
+  skyLow: '#ffd9c4',
+  cloud: '#fbf8f4',
+  cloudS: '#d6d6f2',
+};
+
+/** the globe bend: y -= k * |xz - focus|^2 (the meadow rolls away like a small planet); shared uniforms for every world material */
+export const BEND = { uBend: { value: 0.006 }, uFocus: { value: new THREE.Vector2() } };
+export const bendY = (x: number, z: number) => -BEND.uBend.value * ((x - BEND.uFocus.value.x) ** 2 + (z - BEND.uFocus.value.y) ** 2);
+
+export function bend<M extends THREE.Material>(m: M, key = ''): M {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uBend = BEND.uBend;
+    sh.uniforms.uFocus = BEND.uFocus;
+    sh.vertexShader = 'uniform float uBend;\nuniform vec2 uFocus;\n' + sh.vertexShader.replace(
+      '#include <project_vertex>',
+      `vec4 mvPosition = vec4( transformed, 1.0 );
+#ifdef USE_INSTANCING
+  mvPosition = instanceMatrix * mvPosition;
+#endif
+vec4 bw = modelMatrix * mvPosition;
+vec2 bd = bw.xz - uFocus;
+bw.y -= uBend * dot(bd, bd);
+mvPosition = viewMatrix * bw;
+gl_Position = projectionMatrix * mvPosition;`,
+    );
+  };
+  m.customProgramCacheKey = () => 'bend' + key;
+  return m;
+}
+
+let grad: THREE.DataTexture | null = null;
+/** the soft 3-step toon ramp (shadow / mid / light with short soft edges) */
+export function toonRamp() {
+  if (grad) return grad;
+  const v = [120, 120, 120, 120, 150, 196, 210, 210, 214, 236, 255, 255, 255, 255, 255, 255];
+  const d = new Uint8Array(v.length * 4);
+  v.forEach((x, i) => d.set([x, x, x, 255], i * 4));
+  grad = new THREE.DataTexture(d, v.length, 1, THREE.RGBAFormat);
+  grad.minFilter = grad.magFilter = THREE.LinearFilter;
+  grad.needsUpdate = true;
+  return grad;
+}
+export const toon = (o: THREE.MeshToonMaterialParameters = {}, key = '') => bend(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), ...o }), key);
+
+const col = (h: string) => new THREE.Color(h);
+
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true, repeat = false) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c);
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** the grass pattern: near-white tile with small soft triangles and three-leaf tufts in close greens (multiplied by the patch colour) */
+export function grassTex() {
+  return canvasTex(256, 256, (g) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 256, 256);
+    const r = rng(5);
+    const tri = (x: number, y: number, s: number, rot: number, fill: string) => {
+      for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+        g.save();
+        g.translate(x + ox, y + oy);
+        g.rotate(rot);
+        g.fillStyle = fill;
+        g.beginPath();
+        g.moveTo(0, -s);
+        g.lineTo(s * 0.9, s * 0.6);
+        g.lineTo(-s * 0.9, s * 0.6);
+        g.closePath();
+        g.fill();
+        g.restore();
+      }
+    };
+    // a loose jittered grid of small triangles (two tones), like a printed pattern: low contrast
+    for (let i = 0; i < 9; i++)
+      for (let j = 0; j < 9; j++) {
+        const x = (i + 0.5) * 28.4 + (r() - 0.5) * 14, y = (j + 0.5) * 28.4 + (r() - 0.5) * 14;
+        const k = r();
+        tri(x, y, 3 + r() * 1.8, (r() - 0.5) * 0.8, k < 0.5 ? 'rgba(240,252,160,1)' : k < 0.85 ? 'rgba(178,222,170,1)' : 'rgba(160,212,200,1)');
+      }
+    // a few three-leaf tufts
+    for (let n = 0; n < 6; n++) {
+      const x = r() * 256, y = r() * 256;
+      for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) {
+        g.fillStyle = 'rgba(175,220,175,0.9)';
+        for (let k = 0; k < 3; k++) {
+          const a = -Math.PI / 2 + (k - 1) * 0.9;
+          g.beginPath();
+          g.ellipse(x + ox + Math.cos(a) * 4, y + oy + Math.sin(a) * 4, 4.2, 2.4, a, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+    }
+  }, true, true);
+}
+
+/** a soft round blob (shadows) */
+export function blobTex() {
+  return canvasTex(64, 64, (g) => {
+    const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)');
+    gr.addColorStop(0.55, 'rgba(255,255,255,0.8)');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 64, 64);
+  }, false);
+}
+
+/** a puffy cloud: overlapping round lumps, white tops, lavender undersides, soft rim (alpha) */
+export function cloudTex() {
+  return canvasTex(256, 160, (g) => {
+    const r = rng(17);
+    const lumps: [number, number, number][] = [];
+    for (let i = 0; i < 9; i++) lumps.push([40 + r() * 176, 70 + r() * 40 - Math.sin(((i + 0.5) / 9) * Math.PI) * 26, 26 + r() * 22]);
+    lumps.push([128, 105, 60]);
+    // shadow layer then light layer offset upward: a soft cel look
+    for (const [x, y, s] of lumps) {
+      g.fillStyle = PAL.cloudS;
+      g.beginPath();
+      g.arc(x, y + 4, s, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const [x, y, s] of lumps) {
+      g.fillStyle = PAL.cloud;
+      g.beginPath();
+      g.arc(x - s * 0.08, y - s * 0.16, s * 0.9, 0, Math.PI * 2);
+      g.fill();
+    }
+    // flat bottom
+    g.globalCompositeOperation = 'destination-out';
+    g.fillRect(0, 140, 256, 20);
+  });
+}
+
+/** a small banded Jupiter (soft, painted, no glow) */
+export function jupiterTex() {
+  return canvasTex(256, 256, (g) => {
+    g.save();
+    g.beginPath();
+    g.arc(128, 128, 120, 0, Math.PI * 2);
+    g.clip();
+    const bands = ['#f3dcc0', '#e7b98f', '#f6e4cc', '#d9a07a', '#f1d6b6', '#c98d6c', '#efd9bf', '#e0b08a', '#f5e2c8'];
+    bands.forEach((b, i) => {
+      g.fillStyle = b;
+      g.fillRect(0, 8 + i * 27, 256, 30);
+    });
+    g.fillStyle = '#d58b6a';
+    g.beginPath();
+    g.ellipse(160, 170, 22, 12, 0, 0, Math.PI * 2);
+    g.fill();
+    // soft shade on the lower right
+    const gr = g.createRadialGradient(100, 90, 30, 128, 128, 140);
+    gr.addColorStop(0, 'rgba(255,255,255,0.15)');
+    gr.addColorStop(1, 'rgba(120,110,170,0.35)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 256);
+    g.restore();
+  });
+}
+
+/** a little flower (white petals, warm centre): tinted per instance */
+export function flowerTex() {
+  return canvasTex(64, 64, (g) => {
+    g.translate(32, 32);
+    for (let k = 0; k < 5; k++) {
+      g.rotate((Math.PI * 2) / 5);
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.ellipse(0, -12, 8, 11, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#ffd25a';
+    g.beginPath();
+    g.arc(0, 0, 7, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
+/** the path's cross-section: sandy dirt fading out with a slightly wavy edge (u across, v along) */
+export function pathTex() {
+  return canvasTex(64, 256, (g) => {
+    const r = rng(3);
+    g.fillStyle = PAL.path;
+    g.beginPath();
+    for (let y = 0; y <= 256; y += 2) g.lineTo(32 - (23 + Math.sin((y / 256) * Math.PI * 4) * 2.5 + Math.sin((y / 256) * Math.PI * 10) * 1.2), y);
+    for (let y = 256; y >= 0; y -= 2) g.lineTo(32 + (23 + Math.sin((y / 256) * Math.PI * 6 + 1) * 2.5 + Math.sin((y / 256) * Math.PI * 8) * 1.2), y);
+    g.closePath();
+    g.fill();
+    g.fillStyle = 'rgba(214,180,120,0.55)';
+    for (let i = 0; i < 18; i++) {
+      g.beginPath();
+      g.ellipse(14 + r() * 36, r() * 256, 2.5, 1.6, 0, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, true, true);
+}
+
+// ------------------------------------------------------------------------------------------------------------------------------
+// geometry
+// ------------------------------------------------------------------------------------------------------------------------------
+
+const SEG = 112;
+/** the meadow top: a polar grid out to the lobed edge, patch colours in vertex colours, world-space uv for the pattern */
+export function groundGeo() {
+  const RINGS = 16;
+  const pos: number[] = [], uv: number[] = [], colr: number[] = [], idx: number[] = [];
+  const cM = col(PAL.grass), cL = col(PAL.grassL), cD = col(PAL.grassD), c = new THREE.Color();
+  pos.push(0, 0, 0);
+  uv.push(0, 0);
+  colr.push(cM.r, cM.g, cM.b);
+  for (let i = 1; i <= RINGS; i++) {
+    const f = Math.pow(i / RINGS, 0.8);
+    for (let j = 0; j < SEG; j++) {
+      const a = (j / SEG) * Math.PI * 2;
+      const r = edgeR(a) * f;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r;
+      pos.push(x, 0, z);
+      uv.push(x / 5, z / 5);
+      // large soft patches of lighter and darker green
+      const n = Math.sin(x * 0.11 + 1.3) * Math.cos(z * 0.09 - 0.4) + 0.6 * Math.sin((x + z) * 0.05 + 2);
+      c.copy(cM);
+      if (n > 0.55) c.lerp(cL, Math.min(1, (n - 0.55) * 1.6));
+      else if (n < -0.6) c.lerp(cD, Math.min(1, (-0.6 - n) * 1.4));
+      colr.push(c.r, c.g, c.b);
+    }
+  }
+  for (let j = 0; j < SEG; j++) idx.push(0, 1 + ((j + 1) % SEG), 1 + j);
+  for (let i = 1; i < RINGS; i++)
+    for (let j = 0; j < SEG; j++) {
+      const a = 1 + (i - 1) * SEG + j, b = 1 + (i - 1) * SEG + ((j + 1) % SEG), c2 = a + SEG, d = b + SEG;
+      idx.push(a, b, c2, b, d, c2);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** the edge: a rounded grass lip rolling over, then orange-brown earth layers with rounded steps, tapering under the clouds */
+export function cliffGeo() {
+  // [radial offset, y, colour]
+  const P: [number, number, string][] = [
+    [0, 0, PAL.grass], [0.42, -0.16, PAL.grass], [0.62, -0.45, PAL.grassD], [0.5, -0.78, PAL.grassD], [0.22, -0.92, PAL.grassD],
+    [0.12, -0.95, PAL.cliffLip], [0.3, -1.4, PAL.cliffLip], [0.32, -1.9, PAL.cliff1], [0.3, -2.9, PAL.cliff1], [0.12, -3.15, PAL.cliff1],
+    [0.0, -3.22, PAL.cliff2], [0.14, -3.6, PAL.cliff2], [0.1, -4.9, PAL.cliff2], [-0.15, -5.15, PAL.cliff2],
+    [-0.3, -5.2, PAL.cliff3], [-0.4, -6.4, PAL.cliff3], [-1.6, -8.4, PAL.cliff3], [-5, -11, PAL.cliff3],
+  ];
+  const pos: number[] = [], colr: number[] = [], idx: number[] = [];
+  const c = new THREE.Color();
+  for (let j = 0; j <= SEG; j++) {
+    const a = (j / SEG) * Math.PI * 2;
+    const r0 = edgeR(a);
+    // the layers wobble a little round the island (not machined)
+    const wob = Math.sin(a * 9 + 1) * 0.25 + Math.sin(a * 14) * 0.15;
+    for (const [dr, y, hex] of P) {
+      const r = r0 + dr + (y < -1 ? wob : 0);
+      pos.push(Math.cos(a) * r, y + (y < -3 ? Math.sin(a * 6) * 0.25 : 0), Math.sin(a) * r);
+      c.set(hex);
+      colr.push(c.r, c.g, c.b);
+    }
+  }
+  const n = P.length;
+  for (let j = 0; j < SEG; j++)
+    for (let i = 0; i < n - 1; i++) {
+      const a = j * n + i, b = (j + 1) * n + i;
+      idx.push(a, a + 1, b, b, a + 1, b + 1);
+    }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
+/** a round lump with smooth normals and a gentle bumpy surface (cauliflower-ish), w x h x w */
+function lump(r: number, x: number, y: number, z: number, seed: number, detail = 1) {
+  const g = mergeVertices(new THREE.IcosahedronGeometry(r, detail).deleteAttribute('normal').deleteAttribute('uv'));
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    const k = 1 + 0.07 * Math.sin(v.x * 5.1 + seed) * Math.sin(v.y * 4.3 + seed * 2) * Math.sin(v.z * 4.7 - seed);
+    v.multiplyScalar(k);
+    v.y *= 0.86;
+    p.setXYZ(i, v.x + x, v.y + y, v.z + z);
+  }
+  g.computeVertexNormals();
+  return g;
+}
+
+/** a plump crown: 5-6 round leaf lumps clustered (unit tree height = 1; the crown sits from ~0.42 to 1) */
+export function crownGeo(seed: number) {
+  const r = rng(seed);
+  const parts = [lump(0.27, 0, 0.7, 0, seed, 2)];
+  const n = 5;
+  for (let k = 0; k < n; k++) {
+    const a = (k / n) * Math.PI * 2 + r() * 0.5;
+    parts.push(lump(0.18 + r() * 0.05, Math.cos(a) * 0.2, 0.6 + r() * 0.08, Math.sin(a) * 0.2, seed + k + 1));
+  }
+  parts.push(lump(0.17, (r() - 0.5) * 0.1, 0.88, (r() - 0.5) * 0.1, seed + 9));
+  return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())));
+}
+
+/** vertex colours that darken the undersides of round lumps a little (a cheap baked occlusion: lumps read as lumps) */
+export function shadeUnder(g: THREE.BufferGeometry, lo = 0.72) {
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  const c = new Float32Array(n.count * 3);
+  for (let i = 0; i < n.count; i++) {
+    const y = n.getY(i);
+    const k = lo + (1 - lo) * THREE.MathUtils.smoothstep(y, -0.7, 0.6);
+    c.set([k, k, k * 1.02 > 1 ? 1 : k * 1.02], i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+  return g;
+}
+
+/** a clean trunk with a flared base and soft roots (unit tree height) */
+export function trunkGeo() {
+  const prof: THREE.Vector2[] = [];
+  const pts: [number, number][] = [[0.13, 0], [0.105, 0.025], [0.082, 0.08], [0.068, 0.2], [0.062, 0.4], [0.058, 0.55], [0, 0.56]];
+  for (const [x, y] of pts) prof.push(new THREE.Vector2(x, y));
+  const lathe = new THREE.LatheGeometry(prof, 12);
+  lathe.deleteAttribute('uv');
+  const roots: THREE.BufferGeometry[] = [lathe];
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI * 2 + 0.4;
+    const s = new THREE.SphereGeometry(0.045, 7, 5);
+    s.deleteAttribute('uv');
+    s.scale(1.9, 0.75, 0.9);
+    s.rotateY(-a);
+    s.translate(Math.cos(a) * 0.1, 0.02, Math.sin(a) * 0.1);
+    roots.push(s);
+  }
+  return mergeGeometries(roots.map((g) => g.toNonIndexed()));
+}
+
+/** a plump bush: 3-4 round balls (unit = about 1 wide) */
+export function bushGeo() {
+  const parts = [lump(0.5, 0, 0.4, 0, 1), lump(0.38, 0.48, 0.3, 0.1, 2), lump(0.36, -0.45, 0.28, 0.12, 3), lump(0.3, 0.05, 0.25, 0.42, 4)];
+  return shadeUnder(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0.66);
+}
+
+/** a short grass tuft: three bent blades */
+export function tuftGeo() {
+  const pos: number[] = [];
+  for (let k = 0; k < 3; k++) {
+    const a = (k / 3) * Math.PI + 0.3;
+    const lean = (k - 1) * 0.18;
+    const cx = Math.cos(a), cz = Math.sin(a);
+    const w = 0.11;
+    pos.push(-cx * w, 0, -cz * w, cx * w, 0, cz * w, lean * 1.6, 0.26 + (k === 1 ? 0.07 : 0), lean * 0.4);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  // blades read lit from above: point the normals up
+  const nrm = g.attributes.normal as THREE.BufferAttribute;
+  for (let i = 0; i < nrm.count; i++) nrm.setXYZ(i, 0, 1, 0.3);
+  return g;
+}
+
+/** the path ribbon along a smooth curve through the points (v along the length, u across), lying just above the grass */
+export function pathGeo(points: [number, number][], width = 3) {
+  const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
+  const N = 90;
+  const pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  const len = curve.getLength();
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = curve.getPointAt(t), d = curve.getTangentAt(t);
+    const w = (width / 2) * (1 + 0.18 * Math.sin(t * 17));
+    const nx = -d.z, nz = d.x;
+    pos.push(p.x + nx * w, 0.04, p.z + nz * w, p.x - nx * w, 0.04, p.z - nz * w);
+    uv.push(0, (t * len) / 6, 1, (t * len) / 6);
+    if (i < N) {
+      const a = i * 2;
+      idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
