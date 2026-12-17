@@ -1361,13 +1361,13 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const barG = new THREE.Group(); sq.add(barG); let barFit = 0;
     const buildBar = (hs: THREE.Vector3[]) => {
       barG.clear(); if (hs.length < 2) return;
-      const mid = hs[0].clone().add(hs[1]).multiplyScalar(0.5), half = Math.max(0.12, hs[0].distanceTo(hs[1]) / 2 + 0.05);
+      const mid = hs[0].clone().add(hs[1]).multiplyScalar(0.5), half = Math.max(0.1, hs[0].distanceTo(hs[1]) / 2 + 0.03);
       // a soft steering wheel like the pick (the rider holds its rim at both sides), on a short column down into the body
       const barM = new THREE.MeshLambertMaterial({ color: 0xf7d6e2 }), hubM = new THREE.MeshLambertMaterial({ color: 0xfff1e6 });
-      const wheel = new THREE.Mesh(new THREE.TorusGeometry(half - 0.03, 0.032, 12, 32), barM); wheel.position.copy(mid).add(new THREE.Vector3(0, -0.06, 0.07)); wheel.rotation.x = -1.05;
-      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 14), hubM); hub.position.copy(wheel.position); hub.rotation.x = -1.05 + Math.PI / 2;
-      const spoke = new THREE.Mesh(new THREE.BoxGeometry((half - 0.03) * 2, 0.018, 0.018), barM); spoke.position.copy(wheel.position); spoke.rotation.x = -1.05;
-      const colH = 0.42, col = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.05, colH, 12), barM); col.rotation.x = 0.5; col.position.copy(wheel.position).add(new THREE.Vector3(0, -Math.cos(0.5) * colH / 2, Math.sin(0.5) * colH / 2));
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(half - 0.03, 0.032, 12, 32), barM); wheel.position.copy(mid).add(new THREE.Vector3(0, -0.03, 0.03)); wheel.rotation.x = -1.3; // inside the cockpit, nearly flat: never over Bati's face
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.03, 14), hubM); hub.position.copy(wheel.position); hub.rotation.x = -1.3 + Math.PI / 2;
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry((half - 0.03) * 2, 0.018, 0.018), barM); spoke.position.copy(wheel.position); spoke.rotation.x = -1.3;
+      const colH = 0.3, col = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.05, colH, 12), barM); col.rotation.x = 0.5; col.position.copy(wheel.position).add(new THREE.Vector3(0, -Math.cos(0.5) * colH / 2, Math.sin(0.5) * colH / 2));
       const parts: THREE.Mesh[] = [wheel, hub, spoke, col];
       const grp = new THREE.Group(); parts.forEach((m) => grp.add(m)); barG.add(bake(grp));
       for (const m of parts) { const ink = new THREE.Mesh(m.geometry, inkMat(0.004)); ink.position.copy(m.position); ink.rotation.copy(m.rotation); barG.add(ink); }
@@ -1591,7 +1591,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
           // folded down inside the body (not seen), both hands forward on the handlebar
           E(bn.thigh_L, -1.5, 0, 0.1); E(bn.thigh_R, -1.5, 0, -0.1); E(bn.foot_L, 1.75, 0, 0); E(bn.foot_R, 1.75, 0, 0); E(bn.hem, -1.1, 0, 0);
           E(bn.chest, -0.06, 0, 0); E(bn.head, 0.1 + 0.03 * Math.sin(t * 1.2), 0.1 * Math.sin(t * 0.6), 0.04 * Math.sin(t * 0.9));
-          E(bn.uarm_L, -0.95, 0, -0.12); E(bn.farm_L, -0.55, 0, 0.1); E(bn.uarm_R, -0.95, 0, 0.12); E(bn.farm_R, -0.55, 0, -0.1); }
+          E(bn.uarm_L, -0.5, 0, -0.1); E(bn.farm_L, -0.8, 0, 0.1); E(bn.uarm_R, -0.5, 0, 0.1); E(bn.farm_R, -0.8, 0, -0.1); } // hands low, inside the hollow
         if (c === 'hug') { // hugging Bati's body from on top (Jupiter moth, Pluto ink bird): lying forward, arms around it
           B.fig.rotation.x = 0.55; E(bn.thigh_L, 0.35, 0, 0.3); E(bn.thigh_R, 0.45, 0, -0.3); E(bn.foot_L, 0.6, 0, 0); E(bn.foot_R, 0.7, 0, 0); E(bn.hem, 0.4, 0, 0);
           E(bn.uarm_L, -1.55, 0, -0.55); E(bn.farm_L, -0.3, 0, 0.9); E(bn.uarm_R, -1.55, 0, 0.55); E(bn.farm_R, -0.3, 0, -0.9); E(bn.head, -0.5, 0.15 * Math.sin(t * 0.6), 0.1); }

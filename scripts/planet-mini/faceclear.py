@@ -37,11 +37,15 @@ for f in cur.faces[sel]:
     uv = cur.visual.uv[f]; dr.polygon([(u * W2, (1 - v) * H2) for u, v in uv], fill=255)
 m = ndimage.binary_dilation(np.asarray(mask) > 0, iterations=3)
 # fill from the ring of body colour around each masked chart island, then a soft blur
-f2 = a.copy(); f2[m] = 0; w = (~m).astype(float)
+# only clean body paint feeds the fill: no ink outlines, no dark or shaded texels (they made a smoky face)
+la = a.mean(2); clean = (la > np.percentile(la, 35)) & ~m
+f2 = a.copy(); f2[~clean] = 0; w = clean.astype(float)
 num = ndimage.gaussian_filter(f2, (30, 30, 0)); den = ndimage.gaussian_filter(w, 30)[..., None]
 fill = num / np.maximum(den, 1e-3)
 # where the island is too big for the ring to reach, use the median body colour of the selection's border
-fill[den[..., 0] < 0.02] = np.median(a[ndimage.binary_dilation(m, iterations=6) & ~m], 0)
+fill[den[..., 0] < 0.02] = np.median(a[clean], 0)
+if '--bright' in sys.argv:  # lift the cleared face area to the body's light pastel (the pick's light cream face area)
+    tgt = np.percentile(a[clean], 70, axis=0); fill = fill * 0.4 + tgt * 0.6
 a[m] = ndimage.gaussian_filter(np.where(m[..., None], fill, a), (4, 4, 0))[m]
 cur.visual = trimesh.visual.TextureVisuals(uv=cur.visual.uv, material=trimesh.visual.material.PBRMaterial(baseColorTexture=Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), metallicFactor=0, roughnessFactor=1))
 cur.export(sys.argv[3]); print('cleared tris', int(sel.sum()), 'px', int(m.sum()))
