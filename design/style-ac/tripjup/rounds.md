@@ -1,7 +1,8 @@
 
-## R107 (feedback round: comfort turning, rigid trees, backdrop, low player, richer trees)
-- Rigid trees: `localYaw` (world/sphereCells.ts) corrects every tree/crown/ornament Y angle for the local frame's parallel transport; crown strokes are now fixed brush patches on the crown surface (half toward the eye so no slivers), sway phase from the stroke's own position, grain from object space. Tests: feature point spread < 0.6 units across 6 frames with the correction, > 3 units without (engineSphere.test.ts).
-- Comfort turning (`?ctl=c` default, `?ctl=slow`, `a`, `legacy`): diagonal = soft curve, pivot only beyond ~75 deg (0.62 -> 1.0 rad/s), yaw rate through an accel limit (1.6 up / 2.6 down rad/s2, smoothed). Metrics (maxW rad/s, maxAcc, maxJerk, t90 s): a@90 2.28/13.4/804/0.78; c@90 0.70/1.39/24.9/2.47; c@175 1.02/1.56/24.9/1.88; slow@175 0.67/1.34/24.9/2.58. Plot: comfort-yawrate.png. Bank <= 0.08, camera yaw rate constant 2.0.
-- Player lowered via projection shift (about 70% down portrait, 58% landscape). New trees spawn 15-30 units ahead. Category trees got limbs reaching into the crown, roots, vines, 1-3 crown lobes per category.
-- Backdrop: the home painting restored as five panels round the planet (alternating mirrored), plus far cliffs/mountains ring and more mushrooms. Canvas weave overlay in the painterly pass (`?look=base` turns it off).
-- Frames: r107-phone.png, r107-ipad.png. Not done this round: critic passes, generated tree art layers, swirling sky strokes.
+## R107 critic rounds (Gemini via planet-mini.yml critics; planetmini/trip107/out/c-r*.md)
+| round | what | beauty | depth | richness | polish | readability | premium | comfort |
+|---|---|---|---|---|---|---|---|---|
+| r1 | baseline (look=base) | 5 | 6 | 5 | 4 | 5 | 4 | 6 |
+| r4 | all brush layers, sun, swirl sky, effects | 6 | 5.5 | 6.5 | 3.5 | 5 | 3.5 | 6 |
+| r6 | finer strokes, sun shading, parchment tags | 6.5 | 6.5 | 7 | 4 | 5.5 | 4.5 | 6 |
+Critic verdict every round: not yet premium; the painted backdrop is the strongest part, foreground (player/orb/HUD pills/flat canopies) lags. Open items: NPR shading of player and orb, diegetic HUD, ground seams/horizon fringe, vines.
