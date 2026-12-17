@@ -14,7 +14,7 @@ b('intro2-10-uturn2', ('K','ナガレ、この世は全て、ナガレである�
 b('intro2-10b-crowd', ('K','流されて生きるか。'), sfx='whoosh')
 b('intro2-11-converge', d=1.8)
 b('intro2-gate-sinister-empty', ('K','ナガレを、作るか。'), sfx='shine', note='門が開くような演出はここ（M-R535）')
-b('s0-08-phone', ('K','何かの欲望。何かの閃き。何かの偶然。'), sfx='notifs', bgm=('intro', 'stop'), note='「いつだって、何かによって…」は削除（M-R535）。そのまま目覚めへ')
+b('s0-08-phone', ('K','何かの欲望。何かの閃き。何かの偶然。何かによって、何かが生まれる。'), sfx='notifs', bgm=('intro', 'stop'), note='「何かによって、何かが生まれる」まで読む（M-R539）。そのまま目覚めへ')
 # 1 late + transfer student
 b('s0-09-eyes', d=0.9, sfx='ping'); b('p1-01-wake', ('S','やべぇ！'))
 b('s1-d02-gate', ('SN','俺の名前はソウタ。遅刻は、今月4回目'))
