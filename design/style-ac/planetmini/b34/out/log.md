@@ -1,0 +1,28 @@
+# runs
+
+- 2026-12-17T04:13 jupiter-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 26 s
+- 2026-12-17T04:14 jupiter-place [openai:gpt-image@2.5-sunburst]: ok, $0.0367 (¥5.70; picture $0.0361), 28 s
+- 2026-12-17T04:14 mercury-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 25 s
+- 2026-12-17T04:15 mercury-place [openai:gpt-image@2.5-sunburst]: ok, $0.0676 (¥10.48; picture $0.0670), 34 s
+- 2026-12-17T04:15 mars-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 25 s
+- 2026-12-17T04:16 mars-place [openai:gpt-image@2.5-sunburst]: ok, $0.0368 (¥5.70; picture $0.0362), 28 s
+- 2026-12-17T04:16 venus-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0320 (¥4.96; picture $0.0307), 24 s
+- 2026-12-17T04:17 venus-place [openai:gpt-image@2.5-sunburst]: ok, $0.0367 (¥5.70; picture $0.0361), 30 s
+- 2026-12-17T04:17 uranus-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.86; picture $0.0307), 27 s
+- 2026-12-17T04:18 uranus-place [openai:gpt-image@2.5-sunburst]: ok, $0.0312 (¥4.83; picture $0.0306), 24 s
+- 2026-12-17T04:18 pluto-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 25 s
+- 2026-12-17T04:18 pluto-place [openai:gpt-image@2.5-sunburst]: ok, $0.0367 (¥5.69; picture $0.0361), 28 s
+- 2026-12-17T04:19 neptune-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 25 s
+- 2026-12-17T04:19 neptune-place [openai:gpt-image@2.5-sunburst]: ok, $0.0367 (¥5.69; picture $0.0361), 25 s
+- 2026-12-17T04:20 saturn-abc [openai:gpt-image@2.5-sunburst]: ok, $0.0313 (¥4.85; picture $0.0307), 23 s
+- 2026-12-17T04:20 saturn-place [openai:gpt-image@2.5-sunburst]: ok, $0.0312 (¥4.83; picture $0.0306), 26 s
+- 2026-12-17T04:21 jupiter-moments [openai:gpt-image@2.5-sunburst]: ok, $0.0492 (¥7.62; picture $0.0486), 30 s
+- 2026-12-17T04:21 mercury-moments [openai:gpt-image@2.5-sunburst]: ok, $0.0492 (¥7.62; picture $0.0486), 31 s
+- 2026-12-17T04:22 neptune-moments [openai:gpt-image@2.5-sunburst]: ok, $0.0491 (¥7.62; picture $0.0485), 29 s
+- 2026-12-17T04:22 saturn-ride-board [openai:gpt-image@2.5-sunburst]: ok, $0.0308 (¥4.78; picture $0.0302), 27 s
+- 2026-12-17T04:22 saturn-ride-roll [openai:gpt-image@2.5-sunburst]: ok, $0.0309 (¥4.78; picture $0.0303), 20 s
+- 2026-12-17T04:23 saturn-ride-wheel [openai:gpt-image@2.5-sunburst]: ok, $0.0308 (¥4.78; picture $0.0302), 20 s
+- 2026-12-17T04:23 critic c34-content-abc: 200, usage {"completion_tokens":669,"completion_tokens_details":{"reasoning_tokens":826},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":8843,"total_tokens":10338}
+- 2026-12-17T04:23 critic c34-placement: 200, usage {"completion_tokens":1170,"completion_tokens_details":{"reasoning_tokens":648},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":8805,"total_tokens":10623}
+- 2026-12-17T04:23 critic c34-moments-saturn: 200, usage {"completion_tokens":332,"completion_tokens_details":{"reasoning_tokens":712},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":6636,"total_tokens":7680}
+- 2026-12-17T04:23 run total: $0.8048 (about ¥124.7)
