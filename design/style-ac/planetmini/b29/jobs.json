@@ -1,0 +1,18 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c29-liked-style",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-liked-mercury-venus.png",
+    "design/style-ac/planetmini/rounds/r29-before-after.jpg",
+    "design/style-ac/planetmini/rounds/r29-all-forms.jpg",
+    "design/style-ac/planetmini/rounds/r29-uchiwa-grip.jpg"
+   ],
+   "prompt": "Picture 1: the reference renders the client LIKED (older Mercury slime-jelly and Venus cloud: soft painted pastel body, thin dark outline, calm simple face of two small dot eyes, tiny smile, rosy cheeks; the member fused in with hands on the rim). Picture 2: before (round 28) and after (round 29) rows of all 9 forms of the partner Bati (Moon, Jupiter winged, Uranus balloon with basket, Mercury jelly, Venus cloud, Mars UFO, Neptune clam, Saturn ball, Pluto ink bird). Picture 3: after, front and 3/4 views. Picture 4: close-ups of the member's hand holding an idol-support (oshi-katsu) uchiwa fan on a stick. Goals: every form in the liked style (face, soft painted material, fusion), Moon not a walking pet (now carried on the hip), Uranus balloon high above on ropes with a basket, Jupiter = member hugging the winged Bati, Pluto bird readable, uchiwa big, bright, idol-like, held by the member beside the face without covering any face. For each form: style match to the liked reference 0-10, fusion 0-10, cuteness 0-10, worst defect. Then: uchiwa (idol feel, readability, grip believable, covers faces?), the 5 most valuable fixes. Strict, compact markdown."
+  }
+ ]
+}

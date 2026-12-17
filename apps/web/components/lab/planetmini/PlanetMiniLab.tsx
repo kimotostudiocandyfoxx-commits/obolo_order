@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { EAR_KINDS, EAR_LABEL, type EarKind } from '../member3d/ears';
 import { createPlanetMini, MEMBERS, type Api, type Clip, type Planet, type State, type View } from './scene';
-import { EXPRS, FAVS, PALETTES } from './partner';
+import { EXPRS, FAVS, PALETTES, UCHIWA_PHRASES } from './partner';
 
 const CLIPS: { id: Clip; label: string }[] = [
   { id: 'planet', label: '惑星のポーズ' },
@@ -105,6 +105,12 @@ export function PlanetMiniLab() {
         {st?.partner !== false && row(Object.keys(PALETTES).map((k) => ({ id: k, label: k })), st?.palette ?? 'rose', (palette) => set({ palette }))}
         {st?.partner !== false && row(FAVS.map((f) => ({ id: f.id, label: f.word })), st?.fav ?? 'takoyaki', (fav) => set({ fav }))}
         {st?.partner !== false && row(EXPRS.map((e) => ({ id: e, label: e })), st?.expr ?? 'normal', (expr) => set({ expr }))}
+        {st?.partner !== false &&
+          row(
+            UCHIWA_PHRASES.map((p, i) => ({ id: String(i), label: p.join('').replace('{w}', '★') })),
+            String(st?.phrase ?? 0),
+            (v) => set({ phrase: Number(v) }),
+          )}
         {st?.partner !== false &&
           row(
             [

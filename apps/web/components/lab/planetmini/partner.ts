@@ -10,39 +10,42 @@ import * as THREE from 'three';
 export type Expr = 'normal' | 'happy' | 'wow' | 'sleepy' | 'effort' | 'cheer';
 export const EXPRS: Expr[] = ['normal', 'happy', 'wow', 'sleepy', 'effort', 'cheer'];
 
-/** the face on a transparent canvas (eyes with a catch-light, blush, the ω mouth); 256 x 160, centred */
-export function faceCanvas(e: Expr): HTMLCanvasElement {
+/**
+ * the face on a transparent canvas, 256 x 160, centred. Calm style after the forms the client liked (2026-12-17,
+ * user-ref-liked-mercury-venus.png): two small dark dot eyes set wide with one small catch-light, a tiny smile,
+ * soft rosy cheeks; every expression keeps those proportions.
+ */
+export function faceCanvas(e: Expr, light = false): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = 256; c.height = 160;
   const x = c.getContext('2d')!;
-  const ink = '#2a1d17';
-  x.fillStyle = 'rgba(240,120,130,0.55)';
-  for (const cx of [44, 212]) { x.beginPath(); x.ellipse(cx, 102, 30, 18, 0, 0, Math.PI * 2); x.fill(); }
+  const ink = light ? '#fff4e4' : '#2a1d17', EL = 78, ER = 178, EY = 70;
+  for (const cx of [EL - 20, ER + 20]) { const g = x.createRadialGradient(cx, 100, 2, cx, 100, 26); g.addColorStop(0, 'rgba(240,120,130,0.6)'); g.addColorStop(1, 'rgba(240,120,130,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, 100, 26, 17, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = ink;
-  const openEye = (cx: number, big = 1) => {
-    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, 72, 17 * big, 21 * big, 0, 0, Math.PI * 2); x.fill(); x.strokeStyle = 'rgba(255,246,236,0.85)'; x.lineWidth = 3; x.stroke(); x.strokeStyle = ink; // a thin light rim: the eyes read on dark palettes too
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + 5 * big, 63, 6 * big, 0, Math.PI * 2); x.fill(); x.beginPath(); x.arc(cx - 6, 81, 2.5, 0, Math.PI * 2); x.fill();
+  const dotEye = (cx: number, big = 1) => {
+    x.fillStyle = ink; x.beginPath(); x.ellipse(cx, EY, 11 * big, 13.5 * big, 0, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(255,246,236,0.7)'; x.lineWidth = 2; x.stroke(); x.strokeStyle = ink; // reads on dark palettes too
+    x.fillStyle = light ? '#2a1d17' : '#fff'; x.beginPath(); x.arc(cx + 3.5 * big, EY - 5 * big, 3.6 * big, 0, Math.PI * 2); x.fill();
   };
-  const arcEye = (cx: number, up: boolean) => { x.lineWidth = 7; x.beginPath(); if (up) x.arc(cx, 82, 16, 1.15 * Math.PI, 1.85 * Math.PI); else x.arc(cx, 66, 16, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); };
-  const omega = (open = false) => {
-    x.lineWidth = 6; x.beginPath(); x.arc(116, 104, 12, 0.05 * Math.PI, 0.95 * Math.PI); x.stroke(); x.beginPath(); x.arc(140, 104, 12, 0.05 * Math.PI, 0.95 * Math.PI); x.stroke();
-    if (open) { x.fillStyle = '#b4424d'; x.beginPath(); x.ellipse(128, 120, 12, 9, 0, 0, Math.PI); x.fill(); x.strokeStyle = ink; x.lineWidth = 4; x.stroke(); }
-  };
+  const arcEye = (cx: number, up: boolean) => { x.lineWidth = 5; x.beginPath(); if (up) x.arc(cx, EY + 8, 11, 1.15 * Math.PI, 1.85 * Math.PI); else x.arc(cx, EY - 4, 11, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); };
+  const smile = (w = 11) => { x.lineWidth = 4; x.beginPath(); x.arc(128, 90, w, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); };
+  const open = (w: number, h: number) => { x.fillStyle = '#b4424d'; x.beginPath(); x.moveTo(128 - w, 96); x.quadraticCurveTo(128, 96 + h * 2, 128 + w, 96); x.closePath(); x.fill(); x.strokeStyle = ink; x.lineWidth = 3.5; x.stroke(); };
   switch (e) {
-    case 'normal': openEye(84); openEye(172); omega(); break;
-    case 'happy': arcEye(84, true); arcEye(172, true); omega(true); break;
-    case 'cheer': arcEye(84, true); arcEye(172, true); x.fillStyle = '#b4424d'; x.beginPath(); x.ellipse(128, 108, 20, 16, 0, 0, Math.PI); x.fill(); x.lineWidth = 5; x.stroke(); break;
-    case 'wow': openEye(84, 1.15); openEye(172, 1.15); x.lineWidth = 5; x.beginPath(); x.ellipse(128, 114, 8, 10, 0, 0, Math.PI * 2); x.stroke(); break;
-    case 'sleepy': arcEye(84, false); arcEye(172, false); omega(); x.fillStyle = 'rgba(200,230,255,0.8)'; x.strokeStyle = ink; x.lineWidth = 3; x.beginPath(); x.arc(160, 118, 9, 0, Math.PI * 2); x.fill(); x.stroke(); break;
-    case 'effort': x.lineWidth = 7; for (const [cx, d] of [[84, 1], [172, -1]] as const) { x.beginPath(); x.moveTo(cx - 14 * d, 62); x.lineTo(cx + 12 * d, 72); x.lineTo(cx - 14 * d, 82); x.stroke(); } x.lineWidth = 6; x.beginPath(); x.moveTo(112, 110); x.quadraticCurveTo(128, 102, 144, 110); x.stroke(); break;
+    case 'normal': dotEye(EL); dotEye(ER); smile(); break;
+    case 'happy': arcEye(EL, true); arcEye(ER, true); open(9, 7); break;
+    case 'cheer': arcEye(EL, true); arcEye(ER, true); open(13, 11); break;
+    case 'wow': dotEye(EL, 1.15); dotEye(ER, 1.15); x.lineWidth = 3.5; x.beginPath(); x.ellipse(128, 100, 6, 7.5, 0, 0, Math.PI * 2); x.stroke(); break;
+    case 'sleepy': arcEye(EL, false); arcEye(ER, false); smile(8); break;
+    case 'effort': x.lineWidth = 5; for (const [cx, d] of [[EL, 1], [ER, -1]] as const) { x.beginPath(); x.moveTo(cx - 10 * d, EY - 8); x.lineTo(cx + 9 * d, EY); x.lineTo(cx - 10 * d, EY + 8); x.stroke(); } x.lineWidth = 4; x.beginPath(); x.moveTo(118, 96); x.quadraticCurveTo(128, 90, 138, 96); x.stroke(); break;
   }
   return c;
 }
 
 /** one CanvasTexture per expression, shared by every Bati and every form */
-const faceTex = new Map<Expr, THREE.CanvasTexture>();
-export function faceTexture(e: Expr) {
-  let t = faceTex.get(e);
-  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e)); t.colorSpace = THREE.SRGBColorSpace; faceTex.set(e, t); }
+const faceTex = new Map<string, THREE.CanvasTexture>();
+/** light = cream lines for the dark palettes (night): the dot eyes stay readable */
+export function faceTexture(e: Expr, light = false) {
+  let t = faceTex.get(e + light);
+  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light)); t.colorSpace = THREE.SRGBColorSpace; faceTex.set(e + light, t); }
   return t;
 }
 
@@ -61,18 +64,20 @@ export function setPalette(id: string) {
 setPalette('rose');
 
 /** patch a body material: its painted colours become the member's palette (by luminance, so the brush marks stay) */
-export function paletteMaterial(m: THREE.Material) {
+/** soft (0..1) pulls the painted light/dark range together: glossy Tripo paint (clam, UFO) reads as soft painted slime */
+export function paletteMaterial(m: THREE.Material, soft = 0, keepInk = true) {
   const old = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     old.call(m, sh, r);
     sh.uniforms.uPal = PALETTE_UNIFORM;
     sh.fragmentShader = 'uniform vec3 uPal[3];\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
-      { float l = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.0, 1.0);
+      { float l = clamp(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)) * 1.6, 0.0, 1.0); l = mix(l, 0.42 + 0.4 * smoothstep(0.0, 1.0, l), ${soft.toFixed(3)});
         vec3 g = l < 0.5 ? mix(uPal[0], uPal[1], l * 2.0) : mix(uPal[1], uPal[2], (l - 0.5) * 2.0);
         // night ink (the Pluto wings: dark, blue-dominant paint) stays ink, every other paint takes the palette
         float ink = step(diffuseColor.r + 0.04, diffuseColor.b) * step(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)), 0.22);
-        diffuseColor.rgb = mix(g, diffuseColor.rgb, ink); }`);
+        diffuseColor.rgb = mix(g, diffuseColor.rgb, ink * ${keepInk ? '1.0' : '0.0'}); }`);
   };
+  m.customProgramCacheKey = () => `pal${soft}${keepInk}`;
   m.needsUpdate = true;
   return m;
 }
@@ -83,22 +88,52 @@ export function loadUchiwaFont(url: string) {
   fontReady ??= new FontFace('MochiyLab', `url(${url})`).load().then((f) => { (document.fonts as unknown as { add: (f: FontFace) => void }).add(f); }).catch(() => undefined);
   return fontReady;
 }
-export async function uchiwaTexture(iconUrl: string, word: string, rim: string) {
+/** idol-support (oshi-katsu) phrases around the favourite thing; {w} = the favourite word. Two lines each. */
+export const UCHIWA_PHRASES: [string, string][] = [['{w}', 'LOVE♡'], ['こっち', '向いて♡'], ['ファンサ', 'して！'], ['{w}', '大好き！'], ['推しは', '{w}'], ['{w}', '最高！']];
+/** a few bright fan colours (the background); the lettering is white with a dark outline and a drop shadow */
+const FAN_BG = ['#ff6fa8', '#4f8ff0', '#ffb43a', '#9a6ff0', '#3fc49a', '#ff7a5a'];
+const star = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number) => { x.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? r * 0.45 : r; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } x.closePath(); };
+const heart = (x: CanvasRenderingContext2D, cx: number, cy: number, r: number) => { x.beginPath(); x.moveTo(cx, cy + r * 0.9); x.bezierCurveTo(cx - r * 1.4, cy - r * 0.1, cx - r * 0.6, cy - r * 1.1, cx, cy - r * 0.35); x.bezierCurveTo(cx + r * 0.6, cy - r * 1.1, cx + r * 1.4, cy - r * 0.1, cx, cy + r * 0.9); x.closePath(); };
+/**
+ * the idol uchiwa face (client 2026-12-17: "like supporting an idol"): a bright fan with painted stripes, stars, hearts
+ * and glitter dabs (paint, no glow), a small sticker of the favourite thing, and two lines of BIG lettering
+ * (the real OFL font, white fill, dark outline, drop shadow). 512 px, round-ish uchiwa shape.
+ */
+export async function uchiwaTexture(iconUrl: string, word: string, rim: string, phrase = 0) {
   await fontReady;
   const S = 512, c = document.createElement('canvas'); c.width = c.height = S;
-  const x = c.getContext('2d')!, cx = S / 2, R = S / 2 - 8, r2 = R - 26;
-  x.fillStyle = rim; x.beginPath(); x.arc(cx, cx, R, 0, Math.PI * 2); x.fill(); x.lineWidth = 6; x.strokeStyle = '#5a3a2a'; x.stroke();
-  x.fillStyle = '#fffaf2'; x.beginPath(); x.arc(cx, cx, r2, 0, Math.PI * 2); x.fill();
+  const x = c.getContext('2d')!, cx = S / 2, R = S / 2 - 6;
+  const bg = FAN_BG[phrase % FAN_BG.length] ?? rim;
+  x.save(); x.beginPath(); x.ellipse(cx, cx, R, R * 0.96, 0, 0, Math.PI * 2); x.closePath(); x.fillStyle = bg; x.fill(); x.clip();
+  // sunburst stripes, lighter
+  x.fillStyle = 'rgba(255,255,255,0.22)';
+  for (let k = 0; k < 16; k += 2) { const a0 = (k / 16) * Math.PI * 2, a1 = ((k + 1) / 16) * Math.PI * 2; x.beginPath(); x.moveTo(cx, cx); x.arc(cx, cx, R * 1.5, a0, a1); x.closePath(); x.fill(); }
+  // an inner pale band near the rim + polka glitter dabs
+  x.lineWidth = 18; x.strokeStyle = 'rgba(255,255,255,0.55)'; x.beginPath(); x.ellipse(cx, cx, R - 22, R * 0.96 - 22, 0, 0, Math.PI * 2); x.stroke();
+  let seed = 7 + phrase * 13; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  for (let k = 0; k < 70; k++) { const a = rnd() * Math.PI * 2, r = R * (0.3 + 0.68 * rnd()); x.fillStyle = ['#fff6a8', '#ffffff', '#ffd1ec', '#c8f4ff'][k % 4]; x.globalAlpha = 0.85; x.beginPath(); x.arc(cx + Math.cos(a) * r, cx + Math.sin(a) * r, 2 + rnd() * 4, 0, Math.PI * 2); x.fill(); }
+  x.globalAlpha = 1;
+  x.lineWidth = 4; x.strokeStyle = '#4a2a22';
+  for (const [px, py, r] of [[96, 120, 30], [420, 150, 24], [80, 380, 22], [430, 400, 30]] as const) { star(x, px, py, r); x.fillStyle = '#fff36a'; x.fill(); x.stroke(); }
+  for (const [px, py, r] of [[150, 70, 20], [360, 66, 22], [250, 462, 18]] as const) { heart(x, px, py, r); x.fillStyle = '#ff4f8a'; x.fill(); x.stroke(); }
+  x.restore();
+  x.lineWidth = 8; x.strokeStyle = '#4a2a22'; x.beginPath(); x.ellipse(cx, cx, R - 3, R * 0.96 - 3, 0, 0, Math.PI * 2); x.stroke();
+  // the favourite thing, a small sticker at the top
   const img = await new Promise<HTMLImageElement | null>((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = iconUrl; });
-  if (img) { const k = Math.min((r2 * 1.25) / img.width, (r2 * 0.95) / img.height); x.drawImage(img, cx - (img.width * k) / 2, cx - r2 * 0.88, img.width * k, img.height * k); }
-  const size = word.length <= 3 ? 92 : word.length <= 4 ? 76 : 62;
-  x.font = `${size}px MochiyLab, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
-  const ty = cx + r2 * 0.45;
-  x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = '#fff'; x.strokeText(word, cx, ty);
-  x.lineWidth = 5; x.strokeStyle = '#4a2a22'; x.strokeText(word, cx, ty);
-  x.fillStyle = rim; x.fillText(word, cx, ty);
-  x.fillStyle = '#fff'; for (const a of [-2.6, 0.35]) { const px = cx + Math.cos(a) * (R - 13), py = cx + Math.sin(a) * (R - 13); x.beginPath(); x.arc(px, py, 7, 0, Math.PI * 2); x.fill(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  if (img) { const k = Math.min(130 / img.width, 100 / img.height), w = img.width * k, h = img.height * k; x.fillStyle = '#fffaf2'; x.strokeStyle = '#4a2a22'; x.lineWidth = 5; x.beginPath(); x.ellipse(cx, 100, w / 2 + 16, h / 2 + 12, 0, 0, Math.PI * 2); x.fill(); x.stroke(); x.drawImage(img, cx - w / 2, 100 - h / 2, w, h); }
+  // two lines of big lettering
+  const lines = (UCHIWA_PHRASES[phrase % UCHIWA_PHRASES.length] ?? UCHIWA_PHRASES[0]).map((l) => l.replace('{w}', word));
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+  lines.forEach((t, i) => {
+    let size = 120; x.font = `${size}px MochiyLab, sans-serif`;
+    while (x.measureText(t).width > 400 && size > 50) { size -= 4; x.font = `${size}px MochiyLab, sans-serif`; }
+    const ty = 250 + i * 128;
+    x.fillStyle = 'rgba(60,20,40,0.55)'; x.fillText(t, cx + 7, ty + 8); // drop shadow
+    x.lineWidth = 22; x.strokeStyle = '#4a2a22'; x.strokeText(t, cx, ty);
+    x.lineWidth = 10; x.strokeStyle = i ? '#ffe45a' : '#ffffff'; x.strokeText(t, cx, ty);
+    x.fillStyle = i ? '#ff3f7a' : bg; x.fillText(t, cx, ty);
+  });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 export const FAVS: { id: string; word: string; icon: string; rim: string }[] = [
