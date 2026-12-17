@@ -1,0 +1,19 @@
+{
+ "capYen": 30,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c-r1",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@r1-a",
+    "@r1-b",
+    "@r1-c1",
+    "@r1-c2",
+    "@r1-d"
+   ],
+   "prompt": "These are in-game screenshots of a painterly fantasy flight game (a small butterfly-winged character flying over a tiny planet, giant painted trees, butterflies are collectible items). Images: a = phone portrait frames (start by the big home tree; a leafy category tree; flying low among trees), b = phone: a new tree growing and after collecting a butterfly, c1 and c2 = iPad landscape, d = iPad portrait flying low. Changes in this round: baseline: painted panels backdrop, lobed category trees with limbs, no brush effects, no canvas overlay (look=base). Score each 0-10 (be strict, 5 = average mobile game): beauty, depth, richness (not empty), polish (no glitches/artifacts), readability (can a player tell trees, butterflies, the player), premium feel, motion-comfort risk from what you can see. Question: would this pass as a premium painterly game (think Okami, Journey, Gris level art direction)? What makes it look cheap? Then list the 8 most concrete defects (where in which image, what is wrong, how to fix) ordered by impact, and the 3 biggest wins to try next. Compact markdown, a score table first.",
+   "max": 2500
+  }
+ ]
+}
