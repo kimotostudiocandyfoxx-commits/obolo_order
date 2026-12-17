@@ -1,0 +1,19 @@
+{
+ "capYen": 3,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c59-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b57/src/members.jpg",
+    "design/style-ac/planetmini/b57/src/bati-forms.jpg",
+    "design/style-ac/planetmini/rounds/r59-world-w1.jpg",
+    "design/style-ac/planetmini/rounds/r59-world-w2.jpg",
+    "design/style-ac/planetmini/rounds/r59-world-w3.jpg",
+    "design/style-ac/planetmini/rounds/r59-world-w4.jpg"
+   ],
+   "prompt": "Pictures 1-2: our real members (painted caricature chibis with face likeness) and their companion creature forms. Pictures 3-6: four world-look directions W1-W4, each as 4 phone screens (Jupiter trip, home with companion, planet select, inside My Tree). For a 15-20 year old audience, score each direction 0-10 on: premium (not cheap), cute, unity of trees/companion/members/planets/UI, 15-20 appeal, feasibility in a real-time 3D + brush-shader engine, performance risk (10 = low risk). Then rank them, say which to pick and what to borrow from the others, and where pushing that direction could hurt the members' face likeness. Compact markdown table + short notes."
+  }
+ ]
+}
