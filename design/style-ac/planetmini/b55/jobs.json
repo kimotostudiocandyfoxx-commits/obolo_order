@@ -1,0 +1,62 @@
+{
+ "capYen": 110,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "mytree-g",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b54/out/t6.full.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Reproduce this exact storybook gouache home tree (the same wood door, stone steps, moss, canopy and trunk), with two small changes: softer, rounder bark edges (no sharp ridges or hard dark crevices) and lighter, warmer shadows overall (pastel-leaning, airy). Keep everything else EXACTLY the same (shape, proportions, colours, paint technique, outline, framing). Plain flat pure white background, no ground, no cast shadow, no text."
+  },
+  {
+   "id": "anime-g",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b54/out/t3.full.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Reproduce this exact soft anime-film background tree (the same twisting trunk, canopy and colours), with one small change: add a few small rounded leaf clumps on the lower branches near the trunk so it feels plump and toy-like. Keep everything else EXACTLY the same (shape, proportions, colours, paint technique, outline, framing). Plain flat pure white background, no ground, no cast shadow, no text."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mytree-g3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b55/out/mytree-g.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "anime-g3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b55/out/anime-g.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}
