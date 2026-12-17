@@ -122,3 +122,19 @@ Replaces the food charm, which cluttered the simple creature.
   lettering with outline and drop shadow; phrases `UCHIWA_PHRASES` ({w}LOVE♡, こっち向いて♡, ファンサして！, {w}大好き！,
   推しは{w}, {w}最高！), lab picker. Font: Mochiy Pop One (OFL) subset to ASCII + kana + the phrase kanji (59 KB).
 - Sheets: `rounds/r30-all-forms.jpg`, `rounds/r30-before-after.jpg`, `rounds/r30-uchiwa-grip.jpg`; critic b29 (style 5-7).
+
+## Round 31-33 (2026-12-17): the liked models back, image-first forms, word-only uchiwa
+
+- Mercury and Venus use the exact models the client liked (`mercury-slime.glb`, `venus-cloud.glb`; form flag `asIs`:
+  their own paint and face, no code face, no palette, no reshaping).
+- Every other form is now IMAGE FIRST: a 2D design with GPT Image 2.5 (refs: crops of the liked jelly and cloud), picked by
+  eye + critic (b31: Moon, Pluto; b32: Mars, Neptune, Jupiter, Uranus), then front/left/back turnaround from the picked
+  design (side and back with NO face), 4-view Tripo 3.1, `optimize.mjs` 8k tris. Files `bati-*-v2.glb`, all `asIs`.
+  Saturn = the Moon ball + ring. Mars: Tripo lost the painted face, so the code calm face goes on (`faceDecal`), plus a
+  faint code glass dome (the dome was left out of the model so the rider shows).
+- Uchiwa: ONLY the favourite word, one line, auto-fit (2-8 chars), M PLUS Rounded 1c ExtraBold (OFL subset
+  `uchiwa-word.ttf`), dark ink on a pale plate with a white outline; festival paint kept. Held leaning out and turned to
+  the 3/4 camera; the word stays level.
+- Runner fix: a 3D job saved only as `out/lite/<id>.glb` counts as built (b31 paid twice for Moon/Pluto, ¥94, before this).
+- Sheet: `rounds/r33-image-first-all-forms.jpg` (reference, round 30, approved 2D, 3D front and 3/4).
+- Open: Neptune's top shell hides behind the rider; a critic pass on r33 (after the R105 hold).
