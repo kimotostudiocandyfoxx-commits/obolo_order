@@ -6,3 +6,6 @@
 {"id":"moon-front","model":"openai:gpt-image@2.5-sunburst","usd":0.023494,"picUsd":0.022894}
 {"id":"moon-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023514,"picUsd":0.022914}
 {"id":"moon-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023518999999999998,"picUsd":0.022919}
+{"id":"pluto-front","model":"openai:gpt-image@2.5-sunburst","usd":0.023494,"picUsd":0.022894}
+{"id":"pluto-left","model":"openai:gpt-image@2.5-sunburst","usd":0.023514,"picUsd":0.022914}
+{"id":"pluto-back","model":"openai:gpt-image@2.5-sunburst","usd":0.023518999999999998,"picUsd":0.022919}

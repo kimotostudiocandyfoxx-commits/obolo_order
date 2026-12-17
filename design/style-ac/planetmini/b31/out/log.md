@@ -13,3 +13,10 @@
 - 2026-12-17T03:08 views moon: ok
 - 2026-12-17T03:08 critic c31b-pluto-moonviews: 200, usage {"completion_tokens":240,"completion_tokens_details":{"reasoning_tokens":856},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":6720,"total_tokens":7816}
 - 2026-12-17T03:08 run total: $0.0949 (about ¥14.7)
+- 2026-12-17T03:10 pluto-front [openai:gpt-image@2.5-sunburst]: ok, $0.0235 (¥3.64; picture $0.0229), 23 s
+- 2026-12-17T03:10 pluto-left [openai:gpt-image@2.5-sunburst]: ok, $0.0235 (¥3.64; picture $0.0229), 17 s
+- 2026-12-17T03:10 pluto-back [openai:gpt-image@2.5-sunburst]: ok, $0.0235 (¥3.65; picture $0.0229), 19 s
+- 2026-12-17T03:10 views pluto: ok
+- 2026-12-17T03:12 3D moon-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 89 s
+- 2026-12-17T03:13 3D pluto-tripo [tripo:v3.1@0]: ok, $0.300 (¥47), 82 s
+- 2026-12-17T03:13 run total: $0.6705 (about ¥103.9)
