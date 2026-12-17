@@ -144,7 +144,7 @@ export function makeCloudSea(seed = 3): THREE.CanvasTexture {
 void BEND;
 
 /** shared paint uniforms: `cut` = a tree model's height fraction above which its baked crown is not drawn (the stroke foliage replaces it); 0 = draw all */
-export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, /** 1 = drop the baked models' flat lime leaf polygons (the brush-stroke crown replaces them) */ leafCut: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
+export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, /** 1 = drop the baked models' flat lime leaf polygons (the brush-stroke crown replaces them) */ leafCut: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** ?paint=: stroke orientation follows the form (0..1) and impasto relief lighting (0/1) */ flow: { value: 1 }, imp: { value: 1 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
 
 /** a stroke atlas (2×2 cells): short thick brush strokes with bristle streaks and dry-brush ends, luminance in the colour, shape in the alpha; drawn once in code */
 export function makeStrokeAtlas(): THREE.CanvasTexture {
@@ -239,7 +239,7 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
       uBendC: BEND.center,
       uBendR: BEND.radius,
       uTime: PAINT.time,
-      uSun: PAINT.sun,
+      uSun: PAINT.sun, uFlow: PAINT.flow, uImp: PAINT.imp,
       uPal: { value: pal },
       uFogC: { value: fogCol },
       uFogNF: { value: new THREE.Vector2(near, far) },
@@ -248,7 +248,8 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
     vertexShader: /* glsl */ `
       attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB;
       uniform float uTime; uniform vec3 uSun; uniform vec3 uPal[4];
-      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell; varying vec3 vN; varying vec3 vT1; varying vec3 vT2; varying float vNdl; varying vec2 vRot;
+      uniform float uFlow;
       ${BEND_GLSL}
       void main() {
         vec4 wc = modelMatrix * instanceMatrix * vec4(aCenter, 1.0);
@@ -263,11 +264,16 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
         float ndl = dot(nW, uSun);
         vec3 tint = mix(vec3(0.8, 0.86, 1.1), vec3(1.14, 1.04, 0.84), smoothstep(-0.45, 0.55, ndl));
         float shade = 0.62 + 0.72 * smoothstep(-0.75, 0.8, ndl);
+        vNdl = ndl;
+        vN = nW;
         // mostly the crown's own surface normal (rigid), a little toward the eye so an edge-on stroke never thins to a sliver
         nW = normalize(mix(nW, normalize(cameraPosition - wc.xyz), 0.5));
         vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), nW) + vec3(0.0001, 0.0, 0.0));
         vec3 t2 = cross(nW, t1);
-        float cr = cos(aA.x), sr = sin(aA.x);
+        float rotUse = mix(aA.x, 0.3 * sin(aB.z * 5.0) + 0.5 * aCenter.y, uFlow);
+        float cr = cos(rotUse), sr = sin(rotUse);
+        vRot = vec2(cr, sr);
+        vT1 = t1; vT2 = t2;
         vec2 q0 = aCorner * vec2(aA.y, aA.z) * ssc * 1.0;
         vec2 q = vec2(q0.x * cr - q0.y * sr, q0.x * sr + q0.y * cr);
         wc.xyz += t1 * q.x + t2 * q.y;
@@ -284,12 +290,23 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
-      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell; varying vec3 vN; varying vec3 vT1; varying vec3 vT2; varying float vNdl; varying vec2 vRot;
+      uniform float uImp; uniform vec3 uSun;
       void main() {
         vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
         vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
         if (t.a < 0.45 || vDepth < 2.2) discard;
         vec3 c = vCol * (0.55 + 0.9 * t.r);
+        if (uImp > 0.5) {
+          // impasto: the stroke's bristle ridges as a height field; the sun catches the ridges on the lit side and the shaded side darkens
+          vec2 a0 = (cell + vUv) * 0.5;
+          float e = 1.5 / 512.0;
+          float hx = texture2D(uAtlas, a0 + vec2(e, 0.0)).r - texture2D(uAtlas, a0 - vec2(e, 0.0)).r;
+          float hy = texture2D(uAtlas, a0 + vec2(0.0, e)).r - texture2D(uAtlas, a0 - vec2(0.0, e)).r;
+          vec2 g = vec2(hx * vRot.x - hy * vRot.y, hx * vRot.y + hy * vRot.x);
+          vec3 nb = normalize(vN - (g.x * vT1 + g.y * vT2) * 4.0);
+          c *= 1.0 + 1.5 * (dot(nb, uSun) - vNdl);
+        }
         float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
         gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
         #include <colorspace_fragment>
@@ -485,12 +502,13 @@ export function terrainGroundCompile(terrainGlsl: string) {
  */
 export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: number, far: number): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uSun: PAINT.sun, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    uniforms: { uAtlas: { value: atlas }, uBendC: BEND.center, uBendR: BEND.radius, uTime: PAINT.time, uSun: PAINT.sun, uFlow: PAINT.flow, uImp: PAINT.imp, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute vec2 aCorner; attribute vec3 aCenter; attribute vec4 aA; attribute vec4 aB; attribute vec3 aC0; attribute vec3 aC2; attribute float aGrow;
       uniform float uTime; uniform vec3 uSun;
-      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell; varying vec3 vN; varying vec3 vT1; varying vec3 vT2; varying float vNdl; varying vec2 vRot;
+      uniform float uFlow;
       ${BEND_GLSL}
       void main() {
         float delay = aB.z * 0.0875;
@@ -507,11 +525,16 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
         float ndl = dot(nW, uSun);
         vec3 tint = mix(vec3(0.8, 0.86, 1.1), vec3(1.14, 1.04, 0.84), smoothstep(-0.45, 0.55, ndl));
         float shade = 0.62 + 0.72 * smoothstep(-0.75, 0.8, ndl);
+        vNdl = ndl;
+        vN = nW;
         // mostly the crown's own surface normal (rigid), a little toward the eye so an edge-on stroke never thins to a sliver
         nW = normalize(mix(nW, normalize(cameraPosition - wc.xyz), 0.5));
         vec3 t1 = normalize(cross(vec3(0.0, 1.0, 0.0), nW) + vec3(0.0001, 0.0, 0.0));
         vec3 t2 = cross(nW, t1);
-        float cr = cos(aA.x), sr = sin(aA.x);
+        float rotUse = mix(aA.x, 0.3 * sin(aB.z * 5.0) + 0.5 * aCenter.y, uFlow);
+        float cr = cos(rotUse), sr = sin(rotUse);
+        vRot = vec2(cr, sr);
+        vT1 = t1; vT2 = t2;
         vec2 q0 = aCorner * vec2(aA.y, aA.z) * ssc * g;
         vec2 q = vec2(q0.x * cr - q0.y * sr, q0.x * sr + q0.y * cr);
         wc.xyz += t1 * q.x + t2 * q.y;
@@ -528,12 +551,23 @@ export function catStrokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, nea
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uAtlas; uniform vec3 uFogC; uniform vec2 uFogNF;
-      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell;
+      varying vec2 vUv; varying vec3 vCol; varying float vDepth; varying float vCell; varying vec3 vN; varying vec3 vT1; varying vec3 vT2; varying float vNdl; varying vec2 vRot;
+      uniform float uImp; uniform vec3 uSun;
       void main() {
         vec2 cell = vec2(mod(vCell, 2.0), floor(vCell / 2.0));
         vec4 t = texture2D(uAtlas, (cell + vUv) * 0.5);
         if (t.a < 0.45 || vDepth < 2.2) discard;
         vec3 c = vCol * (0.55 + 0.9 * t.r);
+        if (uImp > 0.5) {
+          // impasto: the stroke's bristle ridges as a height field; the sun catches the ridges on the lit side and the shaded side darkens
+          vec2 a0 = (cell + vUv) * 0.5;
+          float e = 1.5 / 512.0;
+          float hx = texture2D(uAtlas, a0 + vec2(e, 0.0)).r - texture2D(uAtlas, a0 - vec2(e, 0.0)).r;
+          float hy = texture2D(uAtlas, a0 + vec2(0.0, e)).r - texture2D(uAtlas, a0 - vec2(0.0, e)).r;
+          vec2 g = vec2(hx * vRot.x - hy * vRot.y, hx * vRot.y + hy * vRot.x);
+          vec3 nb = normalize(vN - (g.x * vT1 + g.y * vT2) * 4.0);
+          c *= 1.0 + 1.5 * (dot(nb, uSun) - vNdl);
+        }
         float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
         gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
         #include <colorspace_fragment>
