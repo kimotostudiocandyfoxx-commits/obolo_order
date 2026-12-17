@@ -1,5 +1,5 @@
 {
- "capYen": 40,
+ "capYen": 280,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -129,6 +129,198 @@
    "outW": 1024,
    "keepFull": true,
    "prompt": "Bati's Uranus form, a balloon: a big round soft opal slime balloon creature, the calm face painted big on the front, a small soft knot at its bottom with a few soft ribbons; it will carry a little woven basket on ropes far below it (do NOT draw the basket or ropes, only the balloon). Make it even rounder and chubbier, like a soft toy, with a very simple silhouette. Match the two reference pictures EXACTLY in style (they are the client's favourite creatures, a jelly and a cloud): a soft, plump, squishy body painted in soft watercolour/gouache, pastel opal colours that drift between pink, lilac and pale blue with a soft milky sheen, thin dark brown outline, gentle soft shading, no glossy highlights, no plastic look. The SAME calm face as the references, painted on the big front surface: two small dark dot eyes set wide apart, each with one tiny white catch-light, a tiny simple smile, soft rosy cheeks. Very cute, simple, round, readable silhouette. Ignore the people in the references (draw NO person, no rider). One single creature, centred with a margin, three-quarter front view, even soft light, plain flat pure white background, no ground, no cast shadow, no text, no glow."
+  },
+  {
+   "id": "mars-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-b",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw the saucer WITHOUT the glass dome: the top is an open round soft seat hole (the glass dome is added later). The FIRST reference is the approved design of this creature. Draw the SAME creature seen exactly from the FRONT (straight on), with its face. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "mars-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-front",
+    "@mars-b"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw the saucer WITHOUT the glass dome: the top is an open round soft seat hole (the glass dome is added later). The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view, just the smooth painted side. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "mars-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@mars-front",
+    "@mars-b"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Draw the saucer WITHOUT the glass dome: the top is an open round soft seat hole (the glass dome is added later). The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "neptune-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@neptune-a",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the approved design of this creature. Draw the SAME creature seen exactly from the FRONT (straight on), with its face. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "neptune-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@neptune-front",
+    "@neptune-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view, just the smooth painted side. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "neptune-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@neptune-front",
+    "@neptune-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "jupiter-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-a",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the approved design of this creature. Draw the SAME creature seen exactly from the FRONT (straight on), with its face. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "jupiter-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-front",
+    "@jupiter-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view, just the smooth painted side. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "jupiter-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-front",
+    "@jupiter-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "uranus-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@uranus-a",
+    "design/style-ac/planetmini/b31/src/ref-jelly.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the approved design of this creature. Draw the SAME creature seen exactly from the FRONT (straight on), with its face. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "uranus-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@uranus-front",
+    "@uranus-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view, just the smooth painted side. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "uranus-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@uranus-front",
+    "@uranus-a"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
   }
  ],
  "critics": [
@@ -147,6 +339,113 @@
     "@uranus-b"
    ],
    "prompt": "Picture 1: the client's favourite 3D creatures (jelly, cloud). The other pictures: 2D candidate designs of the same partner's other forms (mars = UFO with a dome to sit in, neptune = open clam to sit in, jupiter = winged bun to hug, uranus = balloon). For each: style match to picture 1 (soft opal paint, calm dot-eye face, outline) 0-10, cuteness 0-10, readable as its object 0-10, suitable for a 4-view 3D build 0-10, worst defect. Then pick the best of a/b per form and say if it reaches 7/10. Strict, compact markdown."
+  },
+  {
+   "id": "c32b-views",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@mars-front",
+    "@mars-left",
+    "@mars-back",
+    "@neptune-front",
+    "@neptune-left",
+    "@neptune-back",
+    "@jupiter-front",
+    "@jupiter-left",
+    "@jupiter-back",
+    "@uranus-front",
+    "@uranus-left",
+    "@uranus-back"
+   ],
+   "prompt": "Four turnarounds (front, left, back) for 3D builds of a cute partner creature's forms: mars (UFO saucer, dome left out on purpose), neptune (open clam), jupiter (winged bun), uranus (balloon). For each: consistency between the views 0-10 (shape, colours, face only on the front), problems. Compact markdown."
+  }
+ ],
+ "views": [
+  {
+   "id": "mars",
+   "front": "@mars-front",
+   "left": "@mars-left",
+   "back": "@mars-back"
+  },
+  {
+   "id": "neptune",
+   "front": "@neptune-front",
+   "left": "@neptune-left",
+   "back": "@neptune-back"
+  },
+  {
+   "id": "jupiter",
+   "front": "@jupiter-front",
+   "left": "@jupiter-left",
+   "back": "@jupiter-back"
+  },
+  {
+   "id": "uranus",
+   "front": "@uranus-front",
+   "left": "@uranus-left",
+   "back": "@uranus-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "mars-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b32/out/views-mars/front.jpg",
+    "design/style-ac/planetmini/b32/out/views-mars/left.jpg",
+    "design/style-ac/planetmini/b32/out/views-mars/back.jpg",
+    "design/style-ac/planetmini/b32/out/views-mars/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "neptune-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b32/out/views-neptune/front.jpg",
+    "design/style-ac/planetmini/b32/out/views-neptune/left.jpg",
+    "design/style-ac/planetmini/b32/out/views-neptune/back.jpg",
+    "design/style-ac/planetmini/b32/out/views-neptune/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "jupiter-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b32/out/views-jupiter/front.jpg",
+    "design/style-ac/planetmini/b32/out/views-jupiter/left.jpg",
+    "design/style-ac/planetmini/b32/out/views-jupiter/back.jpg",
+    "design/style-ac/planetmini/b32/out/views-jupiter/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "uranus-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b32/out/views-uranus/front.jpg",
+    "design/style-ac/planetmini/b32/out/views-uranus/left.jpg",
+    "design/style-ac/planetmini/b32/out/views-uranus/back.jpg",
+    "design/style-ac/planetmini/b32/out/views-uranus/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
   }
  ]
 }
