@@ -1,0 +1,22 @@
+{
+ "capYen": 5,
+ "flat": "#ffffff",
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c57-world",
+   "model": "google:gemini@3.8-flash",
+   "max": 9000,
+   "images": [
+    "design/style-ac/planetmini/b57/src/bati-forms.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg",
+    "design/style-ac/planetmini/rounds/r57-tree-directions-vs-r56.jpg",
+    "design/style-ac/planetmini/rounds/r58-trees-3d-four.jpg",
+    "design/style-ac/planetmini/b57/src/app-jupiter.jpg",
+    "design/style-ac/planetmini/b57/src/app-home.jpg",
+    "design/style-ac/planetmini/b57/src/jupiter-sky.webp"
+   ],
+   "prompt": "You are the art director of a mobile app for 15-20 year olds: a small solar system where each member (a painted caricature chibi, 2 heads tall, real-looking face likeness) rides a soft companion creature 'Bati' (pictures 1-2), visits planets, and has a home tree ('My Tree'). Picture 3-4: candidate trees (soft puffy painted trees). Pictures 5-6: the CURRENT app screens (rich detailed painted fantasy, parchment-like HUD). Picture 7: current Jupiter sky painting. Goal: find ONE unified world look for the whole app before building more. Write 6 DISTINCT world-look directions that unify trees + Bati + members + planets + UI, premium (not cheap mobile-game), cute, brush-painted, NO glow effects, no emoji, no sci-fi neon. Planets should be smaller and cuter. Keep the members' face likeness intact (they are portraits). For EACH direction give: name; one-line idea; palette (5 hex colours); outline weight; shape language/roundness; brush/paint feel; how simplified the world is; planet size/look; UI frame/buttons/typography; depth/lighting; risk to member face likeness (one line); and FOUR ready-to-use image prompts (90-130 words each, portrait 2:3 phone screen, synthetic generic people only, no text other than tiny placeholder UI shapes, no real logos): S1 Jupiter trip view: a chibi member with small butterfly wings flying low toward soft trees and a big home tree with a round door, a small HUD; S2 home screen with the member and their Bati companion; S3 planet select: several small cute planets in a calm cosmos, UI to choose; S4 inside My Tree: a cosy room inside the trunk. Output strictly a JSON array of 6 objects {name, idea, palette, outline, shapes, paint, simplify, planets, ui, depth, likeness_risk, s1, s2, s3, s4} and nothing else."
+  }
+ ]
+}
