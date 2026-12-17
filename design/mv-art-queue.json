@@ -81426,11 +81426,43 @@
     "design/mv-art/out/mikiemv/look/ac1-entrance.jpg"
    ],
    "prompt": "ONE CHANGE ONLY: the floor must be completely undamaged: smooth, clean, polished wooden floor planks with NO cracks, NO splinters, NO flying wood chips, NO debris, NO dust burst and NO hole; the drill tip simply rests lightly on the intact floor surface. Everything else stays exactly as in the first reference image. REPAINT THE FIRST REFERENCE IMAGE (the approved storyboard frame) as a finished production still. Keep its composition EXACTLY: the same camera position, angle, lens and framing; the same people in the same places, the same poses, gestures and facing directions; the same layout of the set (where the blackboard, windows, doors, desks, walls, fence, furniture and props are, and which side of the frame they are on). Do not move, add, remove or mirror anything. Change only the rendering: Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height (it will be cropped to 16:9). Anatomically correct. No text, no letters, no numbers, no logos, no brand marks, no watermark, no border. Anonymous generic people only, no real persons. ONE CHANGE ONLY: the floor must be completely undamaged: smooth, clean, polished wooden floor planks with NO cracks, NO splinters, NO flying wood chips, NO debris, NO dust burst and NO hole; the drill tip simply rests lightly on the intact floor surface. Everything else stays exactly as in the first reference image. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-d12-mouth-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d12-teacher-k.jpg"
+   ],
+   "prompt": "EXTREME CLOSE-UP of the homeroom teacher's MOUTH ONLY: the frame shows just the lower part of his face, from just under the nose to the chin, filling the whole frame; his eyes are NOT in the picture. Lips slightly parted as if beginning to say something grave, with a faint, unsettling, restrained half-smile; light grey stubble, slightly dry lips, a hint of the beige vest collar and the knot of a brown tie at the very bottom edge. Ominous mood: low-key lighting, one thin cold shaft of window light across the lips, the rest of the face falling into deep shadow, shallow depth of field with the blurred green blackboard far behind, a few dust motes in the light. Use the teacher's model sheet for his skin, stubble and age (kind tired man about sixty, grey hair). Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame; the mouth stays in the centre. Anatomically correct. No text, no letters, no logos, no watermark, no border."
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-d12-mouth-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d12-teacher-k.jpg"
+   ],
+   "prompt": "EXTREME CLOSE-UP of the homeroom teacher's MOUTH ONLY: the frame shows just the lower part of his face, from just under the nose to the chin, filling the whole frame; his eyes are NOT in the picture. Lips slightly parted as if beginning to say something grave, with a faint, unsettling, restrained half-smile; light grey stubble, slightly dry lips, a hint of the beige vest collar and the knot of a brown tie at the very bottom edge. Ominous mood: low-key lighting, one thin cold shaft of window light across the lips, the rest of the face falling into deep shadow, shallow depth of field with the blurred green blackboard far behind, a few dust motes in the light. Use the teacher's model sheet for his skin, stubble and age (kind tired man about sixty, grey hair). Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame; the mouth stays in the centre. Anatomically correct. No text, no letters, no logos, no watermark, no border."
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s1-d19-drill-nca",
-  "mikiemv/ac/raw/s1-d19-drill-ncb"
+  "mikiemv/ac/raw/s1-d12-mouth-a",
+  "mikiemv/ac/raw/s1-d12-mouth-b"
  ]
 }
