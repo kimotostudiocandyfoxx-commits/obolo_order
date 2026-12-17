@@ -363,7 +363,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const foliage = skin.foliage ?? '';
   const useA = foliage.includes('a');
   const strokeAtlas = useMemo(() => (useA ? makeStrokeAtlas() : null), [useA]);
-  const strokeGeo = useMemo(() => (useA ? { near: makeCrownStrokes(lo ? 400 : 1100, 11, 0.115), far: makeCrownStrokes(300, 23, 0.13) } : null), [useA, lo]);
+  const strokeGeo = useMemo(() => (useA ? { near: makeCrownStrokes(lo ? 200 : 420, 11, 0.1), far: makeCrownStrokes(300, 23, 0.13) } : null), [useA, lo]);
   const strokeMat = useMemo(() => (strokeAtlas ? strokeMaterial(strokeAtlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6, skin.homeLook ? ['#38582f', '#6b8b39', '#cdb552', '#4b7b5e'] : ['#2f5a26', '#5f9034', '#9bb844', '#3f8458']) : null), [strokeAtlas, skin.fog, FAR]);
   useEffect(() => () => { strokeAtlas?.dispose(); strokeGeo?.near.dispose(); strokeGeo?.far.dispose(); strokeMat?.dispose(); }, [strokeAtlas, strokeGeo, strokeMat]);
   const coreRef = useRef<THREE.InstancedMesh>(null);
@@ -384,6 +384,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   }, [skin.homeLook]);
   useEffect(() => () => coreGeo.dispose(), [coreGeo]);
   const strokeNear = useRef<THREE.InstancedMesh>(null);
+  // finer layers over My Tree's near crown (small + tiny strokes, many): the same instance matrices as the near mesh
+  const fineGeos = useMemo(() => (useA && skin.sphere?.simple ? (lo ? [[360, 0.052, 51], [620, 0.03, 53]] : [[700, 0.05, 51], [1200, 0.03, 53], [1900, 0.017, 57]]).map(([n, sz, sd]) => makeCrownStrokes(n, sd, sz)) : []), [useA, lo, skin]);
+  const fineRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const strokeFar = useRef<THREE.InstancedMesh>(null);
   const STROKE_NEAR_MAX = 24;
   const STROKE_FAR_MAX = 60;
@@ -872,6 +875,14 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
+    fineRefs.current.forEach((fm, i) => {
+      if (!fm || !strokeNear.current) return;
+      fm.count = detail.current >= 2 && i > 0 ? 0 : sNear;
+      if (!fm.count) return;
+      (fm.instanceMatrix.array as Float32Array).set((strokeNear.current.instanceMatrix.array as Float32Array).subarray(0, sNear * 16));
+      fm.instanceMatrix.needsUpdate = true;
+      if (strokeNear.current.instanceColor && fm.instanceColor) { (fm.instanceColor.array as Float32Array).set((strokeNear.current.instanceColor.array as Float32Array).subarray(0, sNear * 3)); fm.instanceColor.needsUpdate = true; }
+    });
     (window as unknown as { __tripdbg?: unknown }).__tripdbg = { scene, plaza: plazaRef.current ? [plazaRef.current.position.toArray(), plazaRef.current.rotation.y, plazaRef.current.visible] : null, sn: [sNear, sFar, strokeNear.current?.count, strokeFar.current?.count], models: modelRefs.current.map((m) => m?.count ?? -1), mb: mbucket.map((b) => b.length), loaded: models.map((m) => !!m), cards: decorRefs.current.map((m) => m?.count ?? -1), ground: groundRef.current ? { mw: groundRef.current.matrixWorld.toArray().map((v) => +v.toFixed(2)), cam: camera.position.toArray(), bs: groundRef.current.geometry.boundingSphere, p: groundRef.current.position.toArray(), r: groundRef.current.rotation.toArray(), off: [ground.offset.x, ground.offset.y], rep: [ground.repeat.x, ground.repeat.y], vis: groundRef.current.visible } : null, chart: chart.current };
 
     if (skin.homeLook) {
@@ -1467,6 +1478,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
             <meshBasicMaterial vertexColors onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendcore2'} />
           </instancedMesh>
           <instancedMesh ref={(m) => { strokeNear.current = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[strokeGeo.near, strokeMat, STROKE_NEAR_MAX]} frustumCulled={false} />
+          {fineGeos.map((g, i) => (
+            <instancedMesh key={`fl${i}`} ref={(m) => { fineRefs.current[i] = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[g, strokeMat, 8]} frustumCulled={false} />
+          ))}
           <instancedMesh ref={(m) => { strokeFar.current = m; if (m && !m.instanceColor) m.setColorAt(0, tmp.c.setRGB(0.5, 0.5, 0.5)); }} args={[strokeGeo.far, strokeMat, STROKE_FAR_MAX]} frustumCulled={false} />
         </>
       ) : null}

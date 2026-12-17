@@ -9,6 +9,7 @@ import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import type { SphereTripState } from '@/lib/trip3d/engineSphere';
 import { catStrokeMaterial, limbGeometry, makeCrownStrokes, makeStrokeAtlas, paintCompile, trunkGeometry } from '@/lib/trip3d/paint';
 import type { TripSkin } from '@/lib/trip3d/skins';
+import { makeBlobTex } from '@/lib/trip3d/ambient';
 import { localYaw, toLocal } from '@/lib/trip3d/world';
 import { drawTag } from './spriteAvatar';
 
@@ -43,6 +44,18 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAXC), 1));
     return g;
   }, [lo]);
+  // multi-scale strokes (look b): extra layers of ever smaller strokes over every crown part; they share the main layer's per-part
+  // attributes (palette, growth), so one part index feeds all layers; near trees get the finest layers (instances are sorted near first)
+  const layerOn = useMemo(() => { try { const l = new URLSearchParams(window.location.search).get('look') ?? 'all'; return l === 'all' || l === 'b'; } catch { return false; } }, []);
+  const LAYERS = useMemo(() => (lo ? [{ n: 220, size: 0.05, seed: 41, near: 1e9 }, { n: 380, size: 0.03, seed: 43, near: 55 }] : [{ n: 300, size: 0.052, seed: 41, near: 1e9 }, { n: 620, size: 0.03, seed: 43, near: 70 }, { n: 1000, size: 0.017, seed: 47, near: 38 }]), [lo]);
+  const layerGeos = useMemo(() => LAYERS.map((l) => {
+    const g = makeCrownStrokes(l.n, l.seed, l.size) as THREE.BufferGeometry;
+    for (const a of ['aC0', 'aC2', 'aGrow']) g.setAttribute(a, strokeGeo.attributes[a]);
+    return g;
+  }), [LAYERS, strokeGeo]);
+  const layerRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const blobTex = useMemo(() => makeBlobTex(), []);
+  const shadowRef = useRef<THREE.InstancedMesh>(null);
   const strokeMat = useMemo(() => catStrokeMaterial(atlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6), [atlas, skin.fog, FAR]);
   const limbGeo = useMemo(() => limbGeometry(), []);
   const limbRef = useRef<THREE.InstancedMesh>(null);
@@ -148,12 +161,14 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
       strokeMat.uniforms.uFogNF.value.set(fog.near, fog.far);
     }
     const cnt = [0, 0, 0];
-    let nStroke = 0, nCore = 0, nOrn = 0, nInk = 0, nTag = 0, nLimb = 0;
+    let nStroke = 0, nCore = 0, nOrn = 0, nInk = 0, nTag = 0, nLimb = 0, nShadow = 0;
     const c0 = strokeGeo.attributes.aC0 as THREE.InstancedBufferAttribute;
     const c2 = strokeGeo.attributes.aC2 as THREE.InstancedBufferAttribute;
     const gr = strokeGeo.attributes.aGrow as THREE.InstancedBufferAttribute;
     const cam = camera.position;
-    for (const tr of st.trees) {
+    const order = st.trees.map((tr) => { const l = toLocal(st.frame, tr.dir, R, tmp.tl); return { tr, d: Math.hypot(l.x - cam.x, l.z - cam.z) }; }).sort((a, b) => a.d - b.d);
+    const nearN = LAYERS.map(() => 0);
+    for (const { tr } of order) {
       if (nStroke + 4 > MAXC) break;
       const L = toLocal(st.frame, tr.dir, R, tmp.tl);
       const dist = Math.hypot(L.x - cam.x, L.z - cam.z);
@@ -223,6 +238,15 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
             nCore++;
           }
         }
+        LAYERS.forEach((l, li) => { if (dist < l.near) nearN[li] = nStroke; });
+      }
+      if (shadowRef.current && nShadow < MAX + 1) {
+        tmp.p.set(L.x, 0.1, L.z);
+        tmp.q.setFromAxisAngle(tmp.v.set(1, 0, 0), -Math.PI / 2);
+        const sr = rr * 1.5 * kc;
+        tmp.s.set(sr, sr, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        shadowRef.current.setMatrixAt(nShadow++, tmp.m);
       }
       if (ornRef.current && kc > 0.5) {
         const o = cat.ornament;
@@ -276,14 +300,26 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
         }
       }
     }
+    if (shadowRef.current && nShadow < MAX + 1) {
+      const hm = st.world.home();
+      const HL = toLocal(st.frame, hm.dir, R, tmp.tl);
+      if (Math.hypot(HL.x - cam.x, HL.z - cam.z) < FAR + 40) {
+        tmp.p.set(HL.x, 0.1, HL.z);
+        tmp.q.setFromAxisAngle(tmp.v.set(1, 0, 0), -Math.PI / 2);
+        tmp.s.set(26, 26, 1);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        shadowRef.current.setMatrixAt(nShadow++, tmp.m);
+      }
+    }
     for (let i = nTag; i < NTAG; i++) { const m = tagMesh.current[i]; if (m) m.visible = false; }
     trunkRefs.current.forEach((im, i) => { if (!im) return; im.count = cnt[i]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
-    for (const [im, n] of [[strokeRef.current, nStroke], [coreRef.current, nCore], [limbRef.current, nLimb], [ornRef.current, nOrn], [inkRef.current, nInk]] as const) {
+    for (const [im, n] of [[shadowRef.current, nShadow], [strokeRef.current, nStroke], [coreRef.current, nCore], [limbRef.current, nLimb], [ornRef.current, nOrn], [inkRef.current, nInk]] as const) {
       if (!im) continue;
       im.count = n;
       im.instanceMatrix.needsUpdate = true;
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
+    layerRefs.current.forEach((lm, li) => { if (!lm) return; lm.count = layerOn ? nearN[li] : 0; if (strokeRef.current && lm.count) { (lm.instanceMatrix.array as Float32Array).set((strokeRef.current.instanceMatrix.array as Float32Array).subarray(0, lm.count * 16)); lm.instanceMatrix.needsUpdate = true; if (strokeRef.current.instanceColor && lm.instanceColor) { (lm.instanceColor.array as Float32Array).set((strokeRef.current.instanceColor.array as Float32Array).subarray(0, lm.count * 3)); lm.instanceColor.needsUpdate = true; } } });
     c0.needsUpdate = true;
     c2.needsUpdate = true;
     gr.needsUpdate = true;
@@ -294,6 +330,13 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
     <>
       {trunkGeos.map((g, i) => (
         <instancedMesh key={`tr${i}`} ref={(m) => { trunkRefs.current[i] = m; seedColour(m); }} args={[g, trunkMat, MAX]} frustumCulled={false} />
+      ))}
+      <instancedMesh ref={shadowRef} args={[undefined, undefined, MAX + 1]} frustumCulled={false} renderOrder={-3}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={blobTex} color="#20182e" transparent opacity={0.38} depthWrite={false} onBeforeCompile={bendCompile} customProgramCacheKey={() => 'bendshadow'} />
+      </instancedMesh>
+      {LAYERS.map((_, li) => (
+        <instancedMesh key={`ly${li}`} ref={(m) => { layerRefs.current[li] = m; seedColour(m); }} args={[layerGeos[li], strokeMat, MAXC]} frustumCulled={false} />
       ))}
       <instancedMesh ref={(m) => { limbRef.current = m; seedColour(m); }} args={[limbGeo, limbMat, MAX]} frustumCulled={false} />
       <instancedMesh ref={(m) => { coreRef.current = m; seedColour(m); }} args={[coreGeo, coreMat, MAXC]} frustumCulled={false} />
