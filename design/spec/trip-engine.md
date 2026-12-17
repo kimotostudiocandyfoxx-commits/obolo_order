@@ -117,3 +117,6 @@
   | スラローム3門 | 1門だけ（40秒で周回） | **6.4秒で3門** | 6.2秒で3門 |
   | 横後ろの遠い蝶へ | 4.6秒 | **2.9秒** | 2.8秒 |
   → A/C が「横を向く・後ろを向く」を正確にでき、B は進みながらの曲がりは良いがその場で向けない。親指で押しっぱなしにするなら C（輪で次の動きが見える）。指を横に置きっぱなしにすると回り続ける（輪の矢印で分かる）。
+
+### Player screen position (`?pos=`)
+SphereCanvas applies a vertical projection shift so the figure sits `pos`% down the screen (default 78 portrait, 68 landscape; presets 70/75/80/85). See trip-playbook.md section 16.

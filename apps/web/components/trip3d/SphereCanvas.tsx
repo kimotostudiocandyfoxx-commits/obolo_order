@@ -722,7 +722,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
     // one-handed play: the figure sits low on the screen (about 66% down in portrait, 58% in landscape), the thumb zone stays free
     if (skin.sphere?.simple && (camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
-      camera.projectionMatrix.elements[9] = landscape ? 0.12 : 0.22;
+      // ?pos=70|75|80|85 (portrait; landscape uses pos-10): where the figure sits, % down the screen. Unshifted it sits at about 59% (portrait) / 57% (landscape).
+      const pq = Number(new URLSearchParams(window.location.search).get('pos'));
+      const want = (Number.isFinite(pq) && pq >= 55 && pq <= 92 ? pq : 78) / 100;
+      camera.projectionMatrix.elements[9] = Math.max(0, 2 * ((landscape ? want - 0.1 : want) - (landscape ? 0.57 : 0.59)));
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }
     const cx = camera.position.x;
