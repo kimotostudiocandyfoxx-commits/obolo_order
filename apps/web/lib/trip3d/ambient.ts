@@ -170,13 +170,16 @@ export function cardMaterial(src: string, fogCol: THREE.Color, near: number, far
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
       attribute float aHue; attribute float aGrow; uniform float uTime;
-      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vFace;
       ${BEND_GLSL}
       void main() {
         vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
         // a slow wind: the canopy sways, the trunk stays (offset grows with height on the card)
         float sway = 0.012 * length(instanceMatrix[1].xyz) * uv.y * uv.y;
         wp.xz += vec2(sin(uTime * 0.8 + aHue * 3.0 + wp.x * 0.04), cos(uTime * 0.65 + wp.z * 0.04)) * sway;
+        // how squarely the plane faces the eye (an edge-on plane would smear into streaks: it dissolves instead; its crossed twin carries the tree)
+        vec3 nW = normalize(mat3(modelMatrix) * mat3(instanceMatrix) * vec3(0.0, 0.0, 1.0));
+        vFace = abs(dot(nW, normalize(cameraPosition - wp.xyz)));
         wp = bendWorld(wp);
         vec4 vc = viewMatrix * wp;
         gl_Position = projectionMatrix * vc;
@@ -184,9 +187,10 @@ export function cardMaterial(src: string, fogCol: THREE.Color, near: number, far
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap; uniform vec3 uFogC; uniform vec2 uFogNF;
-      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vFace;
       void main() {
         vec4 t = texture2D(uMap, vUv);
+        if (vFace < 0.4 && fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) > smoothstep(0.08, 0.4, vFace)) discard;
         float n = fract(sin(dot(floor(vUv * 56.0), vec2(12.9898, 78.233))) * 43758.5453);
         if (vGrow < 0.999 && vUv.y > vGrow * 1.12 - 0.04 + (n - 0.5) * 0.14) discard;
         if (t.a < 0.42) discard;
