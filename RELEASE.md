@@ -110,3 +110,4 @@
 - R106 2026-12-17T05:20Z d0ceb725 — simple Jupiter with turn-then-go steering (scheme C default, ctl=a|b|c|legacy), planet-mini lab with Bati forms (work in progress), design files
 - R107 2026-12-17T06:15Z 954ab253 — Jupiter comfort steering, trees no longer look rotating, lower player, closer trees, home-painting backdrop panels, painterly canvas pass, lab and design files
 - R108 2026-12-17T07:26Z 994ebf46 — Jupiter continuous tree spawn, painted far grove, finer strokes, paint modes, painted parchment HUD, planet-mini lab Bati forms
+- R109 2026-12-17T08:46Z cc6774a6 — Jupiter card trees, mix switch, sky fix
