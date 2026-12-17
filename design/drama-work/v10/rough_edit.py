@@ -24,6 +24,8 @@ def clip_map():
         nm = os.path.basename(x['image'])[:-4]
         if not re.match(r'^[VW]\d', x['id']) and not x['id'].startswith('t'): continue
         by.setdefault(nm, []).append(x['id'])
+    ALT = {'s1-d19-drill': ['V028c']}   # 作り直した版を使う絵（床が削れない版）
+    by.update(ALT)
     out = {}
     for nm, ids in by.items():
         have = []

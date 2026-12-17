@@ -105,6 +105,10 @@
 - 冒頭は「…ナガレを、作るか。」＝門（V010）、「何かの欲望…偶然」＝眠るソウタ（V011）、そして目覚め。V012 は不要。
 - 通し版の再生成は `rough_edit.py p1 p1-05-18-souta-envelope-c M1_rooftop_rough`（終わりは絵の名前で指定）。
 
+## 4m. 2026-12-17 の直し
+- ドリルが床を踏むカット：床を削らない新しい絵 `ac/s1-d19-drill-nca.jpg` から V028c を作成（V028b は廃止）。通し版は rough_edit.py の ALT で V028c を使う。
+- ソウタのナレーション「転校生」：direction.py の SAY で「てんこうせい」とひらがな読みにして声を作り直し（旧版は vo/old/）。聞き比べを送付済み、判断待ち。
+
 ## 5. 画像の場所
 - 絵コンテの絵：`design/mv-art/out/mikiemv/ac/*.jpg`（1920×1080）。名前の引き方は `build.find(name,'p1'|'p2')`（p1 は hw- 接頭辞や -arm 版を優先）。
 - 完成クリップ：`design/mv-art/video/<id>.mp4`（`git add -f` が必要な場合あり。Actions が自動コミットする）。
