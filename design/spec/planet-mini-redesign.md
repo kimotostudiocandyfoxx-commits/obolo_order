@@ -96,3 +96,16 @@ Replaces the food charm, which cluttered the simple creature.
   - Fixed after it: Saturn ring added, the cloud made airier, a light rim on the eyes for dark palettes, Saturn's geometry was reused at the wrong size (cache by file only; now by file and size).
   - Open: the Pluto silhouette differs from the 2D concept; the clam is bulky; the Moon form sits beside the member, not fused (by design).
 - **QA**: head open edges 0 for 6 of 7 members (p1: 6 hidden edges inside the collar). Hands are visible on every seated form.
+
+## Round 27-28 (2026-12-17): vehicles, plain round Bati, add-ons
+
+- Every Bati form reads as a vehicle or mount fused with the member (client iPad refs: `design/style-ac/planetmini/user-ref-vehicle-{cloud,jelly}.png`):
+  rim pose (chest-up inside, hands on the rim) for Mercury, Venus, Mars, Neptune, Saturn, Uranus; hug pose for Jupiter and Pluto;
+  Uranus = balloon Bati over a woven basket with ropes. Big face decal on the front of each form.
+- Tuft dropped: base Bati is plain round on every form (`roundTop` in scene.ts flattens the top of each model under a dome).
+- Optional add-ons (`State.addon`, lab row): none (default), moon mark, sun mark (decal above the left eye), ears matching
+  the member's ear type, tiny nubs (top sockets found by rays, moved in front of the rider on seat forms).
+- Venus cloud has a braided belt with a gem (from the cloud reference); Mercury face moved up onto the bell.
+- Critic c27 (Gemini via Runware): forms 4-7 on vehicle/fusion/cuteness. Open items: Moon base still a walking pet,
+  Neptune shells crowd the neck, Pluto ink texture noisy, jelly translucency.
+- Sheets: `rounds/r28-plain-round-vehicles.jpg`, `rounds/r28-addons.jpg`, `rounds/r28-vs-user-refs.jpg` (r27 = before).

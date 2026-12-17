@@ -1051,7 +1051,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and where the uchiwa arm grows from
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; arm: [number, number, number]; mode: 'seat' | 'float' | 'beside' | 'cradle'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; arm: [number, number, number]; mode: 'seat' | 'float' | 'beside' | 'cradle'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
@@ -1061,8 +1061,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     neptune: { file: 'bati-neptune.glb', width: 1.0, sink: 0.52, face: 0.72, faceW: 0.42, arm: [0.48, -0.2, 0.12], mode: 'seat', tuft: 0.12 },
     jupiter: { file: 'bati-jupiter.glb', width: 1.25, sink: 0.3, face: 0.55, faceW: 0.36, arm: [-0.42, -0.3, 0.16], mode: 'seat', tuft: 0 },
     pluto: { file: 'bati-pluto.glb', width: 1.2, sink: 0.3, face: 0.55, faceW: 0.36, arm: [-0.42, -0.3, 0.16], mode: 'seat', tuft: 0.14 },
-    mercury: { file: 'bati-mercury.glb', width: 1.0, sink: 0.42, face: 0.55, faceW: 0.52, arm: [0.5, -0.1, 0.12], mode: 'seat', tuft: 0.14 },
-    venus: { file: 'bati-venus.glb', width: 1.4, sink: 0.38, face: 0.62, faceW: 0.62, arm: [0.52, -0.2, 0.12], mode: 'seat', airy: 0.28, tuft: 0.14 },
+    mercury: { file: 'bati-mercury.glb', width: 1.0, sink: 0.42, face: 0.42, faceW: 0.6, arm: [0.5, -0.1, 0.12], mode: 'seat', tuft: 0.14 },
+    venus: { file: 'bati-venus.glb', width: 1.4, sink: 0.38, face: 0.5, faceW: 0.62, arm: [0.52, -0.2, 0.12], mode: 'seat', airy: 0.28, tuft: 0.14, belt: 0.8 },
     saturn: { file: 'bati-base.glb', width: 1.0, sink: 0.46, face: 0.58, faceW: 0.5, arm: [0.5, -0.1, 0.1], mode: 'seat', codePaint: true, ring: true, tuft: 0.24 },
     mars: { file: 'bati-mars.glb', width: 1.1, sink: 0.46, face: 0.66, faceW: 0.46, arm: [0.52, -0.22, 0.1], mode: 'seat', tuft: 0.12 },
   };
@@ -1128,14 +1128,14 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
           const at = topAt(sd * W2 * (seat ? 0.56 : 0.42), seat ? bb.min.z + D2 * 1.45 : 0);
           let m: THREE.Object3D;
           if (addon === 'ears') { m = buildEar(S.ear, new THREE.MeshLambertMaterial({ color: midCol }), new THREE.MeshLambertMaterial({ color: 0xf2b9b0 })); m.scale.setScalar(2.4 * Math.max(0.8, f.width / 0.8)); m.rotation.z = -sd * 0.35; }
-          else { m = new THREE.Mesh(new THREE.SphereGeometry(0.07 * Math.max(0.8, f.width / 0.8), 14, 10), new THREE.MeshLambertMaterial({ color: midCol })); m.scale.y = 0.8; }
+          else { m = new THREE.Mesh(new THREE.SphereGeometry(0.085 * Math.max(0.8, f.width / 0.8), 14, 10), new THREE.MeshLambertMaterial({ color: midCol })); m.scale.y = 0.8; }
           m.position.copy(at).add(new THREE.Vector3(0, -0.01, 0)); grp.add(m);
         }
         sq.add(bake(grp));
       } else {
         // a small painted moon or sun mark on the forehead, above the right eye
         const c2 = document.createElement('canvas'); c2.width = c2.height = 128; const x2 = c2.getContext('2d')!;
-        x2.fillStyle = addon === 'moon' ? '#fff3c4' : '#ffd36a'; x2.strokeStyle = `#${darkCol.getHexString()}`; x2.lineWidth = 5;
+        x2.fillStyle = addon === 'moon' ? '#ffd94a' : '#ffb93a'; x2.strokeStyle = '#5a3a2a'; x2.lineWidth = 8;
         if (addon === 'moon') { x2.beginPath(); x2.arc(64, 64, 44, 0.3 * Math.PI, 1.7 * Math.PI, false); x2.arc(84, 54, 36, 1.62 * Math.PI, 0.38 * Math.PI, true); x2.closePath(); x2.fill(); x2.stroke(); }
         else { for (let k = 0; k < 8; k++) { const a2 = (k / 8) * Math.PI * 2; x2.beginPath(); x2.moveTo(64 + Math.cos(a2) * 34, 64 + Math.sin(a2) * 34); x2.lineTo(64 + Math.cos(a2 + 0.2) * 54, 64 + Math.sin(a2 + 0.2) * 54); x2.lineTo(64 + Math.cos(a2 - 0.2) * 54, 64 + Math.sin(a2 - 0.2) * 54); x2.closePath(); x2.fill(); x2.stroke(); } x2.beginPath(); x2.arc(64, 64, 30, 0, Math.PI * 2); x2.fill(); x2.stroke(); }
         const mt = new THREE.CanvasTexture(c2); mt.colorSpace = THREE.SRGBColorSpace;
@@ -1144,6 +1144,22 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         const rr = new THREE.Raycaster(new THREE.Vector3(mx, my, 5), new THREE.Vector3(0, 0, -1)); const hh = rr.intersectObject(body)[0];
         mk.position.set(mx, my, (hh ? hh.point.z : fz) + 0.007); sq.add(mk);
       }
+    }
+    if (f.belt != null) {
+      // a braided band hugging the body at one height (critic c27 + the client's cloud reference: a framing belt with a gem)
+      const yB = bb.max.y - f.belt * H, cx = (bb.max.x + bb.min.x) / 2, cz = (bb.max.z + bb.min.z) / 2, pts: THREE.Vector3[] = [];
+      const rb = new THREE.Raycaster();
+      for (let k = 0; k < 48; k++) {
+        const a2 = (k / 48) * Math.PI * 2, d = new THREE.Vector3(Math.sin(a2), 0, Math.cos(a2));
+        rb.set(new THREE.Vector3(cx, yB, cz).addScaledVector(d, 5), d.clone().negate());
+        const h4 = rb.intersectObject(body)[0];
+        pts.push(h4 ? h4.point.clone().addScaledVector(d, 0.012) : new THREE.Vector3(cx, yB, cz).addScaledVector(d, f.width * 0.4));
+      }
+      const tex = latticeTex('#d98f7a', '#f7dccb'); tex.repeat.set(24, 1);
+      const band = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.026 * f.width, 8, true), paintMat(tex));
+      const gem = new THREE.Mesh(new THREE.SphereGeometry(0.05 * f.width, 16, 12), new THREE.MeshLambertMaterial({ color: 0x3c6fc0, emissive: 0x0d1d3a }));
+      gem.scale.z = 0.6; gem.position.copy(pts[5]).add(new THREE.Vector3(0, 0, 0.02));
+      sq.add(band, new THREE.Mesh(band.geometry, inkMat(0.004)), gem);
     }
     if (f.ring) {
       // Saturn: Bati becomes a kororin-like ball with a painted ring (the story's kororin stays its own thing)
