@@ -1082,7 +1082,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     mercury: { file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
     venus: { file: 'venus-cloud.glb', width: 1.35, sink: 0.3, face: 0.45, faceW: 0.55, mode: 'seat', asIs: true, tint: 0.85 }, // the cream/orange cloud takes the family's soft pastel (client 2026-12-17)
     saturn: { file: 'bati-moon-v2.glb', width: 1.0, sink: 0.46, face: 0.58, faceW: 0.5, mode: 'seat', ring: true, asIs: true },
-    mars: { file: 'bati-mars-v2.glb', width: 1.1, sink: 0.34, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, dome: true, faceDecal: true },
+    // Mars = the client's pick (user-pick-mars.png, b35): soft jelly-saucer body, its own painted face, a clear glass dome in code
+    mars: { file: 'bati-mars-v3.glb', width: 1.05, sink: 0.36, face: 0.42, faceW: 0.6, mode: 'seat', asIs: true, dome: true, faceDecal: true }, // Tripo drops the painted face on this one: the code calm face goes on
   };
 
   const HUG_Z = 0.5; // Jupiter: Bati's centre in front of the member's chest
@@ -1192,11 +1193,19 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       sq.add(band, new THREE.Mesh(band.geometry, inkMat(0.004)), gem);
     }
     if (f.dome) {
-      // Mars: the clear dome over the seat (left out of the model on purpose): a faint painted glass cap with an ink rim
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xdff2ff, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
-      dome.position.y = bb.max.y - H * 0.08; dome.scale.y = 1.25;
-      const rimD = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: 0x5a4a6a })); rimD.rotation.x = Math.PI / 2; rimD.position.y = dome.position.y;
-      sq.add(dome, rimD);
+      // Mars: the clear glass dome over the seat (client's pick): faint tint, an ink rim, one painted highlight stroke and
+      // a band of tiny pink dots round its base inside (as in the picked design)
+      const R = f.width * 0.47, y0 = bb.max.y - H * 0.06;
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(R, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xe8f4ff, transparent: true, opacity: 0.2, depthWrite: false, side: THREE.DoubleSide }));
+      dome.position.y = y0; dome.scale.y = 1.45;
+      const edge = new THREE.Mesh(new THREE.SphereGeometry(R * 1.01, 40, 18, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x6a5a7a, side: THREE.BackSide, transparent: true, opacity: 0.3 }));
+      edge.position.copy(dome.position); edge.scale.copy(dome.scale);
+      const hl = new THREE.Mesh(new THREE.TorusGeometry(R * 0.82, 0.012, 6, 24, 0.9), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }));
+      hl.position.set(0, y0 + R * 0.25, R * 0.35); hl.rotation.set(-0.5, 0.5, 1.6);
+      const dots = new THREE.Group();
+      for (let k = 0; k < 26; k++) { const a = (k / 26) * Math.PI * 2; const d = new THREE.Mesh(new THREE.SphereGeometry(0.014 + (k % 3) * 0.004, 8, 6), new THREE.MeshLambertMaterial({ color: k % 2 ? 0xe88aa0 : 0xf4b0c0 })); d.position.set(Math.cos(a) * R * 0.93, y0 + 0.02 + (k % 2) * 0.015, Math.sin(a) * R * 0.93); dots.add(d); }
+      const rimD = new THREE.Mesh(new THREE.TorusGeometry(R, 0.012, 8, 48), new THREE.MeshBasicMaterial({ color: 0x5a4a6a })); rimD.rotation.x = Math.PI / 2; rimD.position.y = y0;
+      sq.add(edge, dome, hl, bake(dots), rimD);
     }
     if (f.ring) {
       // Saturn: Bati becomes a kororin-like ball with a painted ring (the story's kororin stays its own thing)

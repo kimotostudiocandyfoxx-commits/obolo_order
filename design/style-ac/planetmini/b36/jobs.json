@@ -1,0 +1,79 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "pluto-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-pluto.png",
+    "design/style-ac/planetmini/b31/out/moon-front.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the client's approved Pluto partner creature (a soft crescent-moon shape). Draw the SAME creature seen exactly from the FRONT (straight on), with its calm face (two small dark dot eyes with one catch-light, tiny smile, rosy cheeks) on the front of the body. Draw ONLY the creature body: NO person inside and the crescent's hollow is an empty soft seat. Keep its soft pastel rainbow-opal crescent-moon body with the tall upper tip and the tiny yellow star hanging from it, the small round feet underneath, the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "pluto-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-front",
+    "design/style-ac/planetmini/user-pick-pluto.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view. Draw ONLY the creature body: NO person inside and the crescent's hollow is an empty soft seat. Keep its soft pastel rainbow-opal crescent-moon body with the tall upper tip and the tiny yellow star hanging from it, the small round feet underneath, the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "pluto-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-front",
+    "design/style-ac/planetmini/user-pick-pluto.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Draw ONLY the creature body: NO person inside and the crescent's hollow is an empty soft seat. Keep its soft pastel rainbow-opal crescent-moon body with the tall upper tip and the tiny yellow star hanging from it, the small round feet underneath, the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  }
+ ],
+ "views": [
+  {
+   "id": "pluto",
+   "front": "@pluto-front",
+   "left": "@pluto-left",
+   "back": "@pluto-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "pluto3-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b36/out/views-pluto/front.jpg",
+    "design/style-ac/planetmini/b36/out/views-pluto/left.jpg",
+    "design/style-ac/planetmini/b36/out/views-pluto/back.jpg",
+    "design/style-ac/planetmini/b36/out/views-pluto/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}
