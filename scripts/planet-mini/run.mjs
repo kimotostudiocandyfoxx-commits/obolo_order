@@ -192,7 +192,8 @@ for (const c of cfg.critics ?? []) {
 const mime = (p) => (p.endsWith('.png') ? 'image/png' : p.endsWith('.webp') ? 'image/webp' : 'image/jpeg');
 for (const job of cfg.models3d ?? []) {
   const file = `${OUT}/${job.id}.glb`;
-  if (existsSync(file) || (ONLY.length && !ONLY.includes(job.id))) continue;
+  // the raw .glb is not kept on the branch (only out/lite/): a saved lite copy also means built, never pay twice
+  if (existsSync(file) || existsSync(`${OUT}/lite/${job.id}.glb`) || (ONLY.length && !ONLY.includes(job.id))) continue;
   if (Math.round(spent * YEN) >= CAP) {
     note(`3D ${job.id}: skipped (cap)`);
     continue;
