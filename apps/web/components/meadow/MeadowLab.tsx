@@ -1,8 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
-import { CZ, dashTo, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
+import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
+import { InkWipe } from '@/components/trip3d/InkWipe';
+import { CZ, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 
 /**
@@ -11,6 +14,11 @@ import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
  * tap a category tree = its panel (推す); the path leads to the one gate (the way out).
  * Lab switches: ?pushed=ramen,kpop ?member=p2 ?pitch=40 ?dist=24 ?debug=1
  */
+const TripGallery = dynamic(() => import('@/components/trip3d/TripGallery').then((m) => m.TripGallery), { ssr: false });
+const GALLERY_BG = '/lab/trip-jupiter/gallery/interior.webp';
+// the prototype's works are the cast's arts (production: the members' real works)
+const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
+const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
 const INK = '#6b4a2e';
 const PAPER = '#fff6de';
 const round: React.CSSProperties = { background: PAPER, borderRadius: 999, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0 };
@@ -36,12 +44,22 @@ function labPushed(): PushedTree[] {
 
 export function MeadowLab() {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
-  const [pushed, setPushed] = useState<PushedTree[]>(() => labPushed());
+  // whose meadow: mine, or a visited friend's (?visit=friend1|friend2; their ring shows only if they made it public)
+  const members = useMemo(() => mockMembers(), []);
+  const visitKey = q.get('visit');
+  const visiting = !!visitKey && visitKey !== 'me' && !!members[visitKey];
+  const member: Member = members[visiting ? visitKey! : 'me'];
+  const [pushed, setPushed] = useState<PushedTree[]>(() => (visiting ? (member.ringPublic ? member.pushed.map((categoryId, i) => ({ categoryId, pushedAt: i })) : []) : labPushed()));
+  const [inside, setInside] = useState(false);
+  const [wipeRun, setWipeRun] = useState(0);
+  const wantInside = useRef(false);
+  const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
+  const lastTap = useRef<{ id: number; t: number } | null>(null);
   const [run, setRun] = useState(0);
   const st = useMemo(() => startMeadow(pushed), [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   const view = useRef<MeadowView | null>(null);
-  const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
+  const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
   const [panel, setPanel] = useState<number | null>(null);
   const [toast, setToast] = useState('');
   const debug = q.get('debug') === '1';
@@ -50,7 +68,8 @@ export function MeadowLab() {
   useEffect(() => {
     const id = window.setInterval(() => {
       const s = view.current?.stats();
-      setHud({ n: st.collected.length, atGate: st.atGate, stats: s ? `${Math.round(s.fps)}fps ${s.calls}calls ${(s.tris / 1000).toFixed(1)}k` : '' });
+      const pv = st.preview != null ? st.friends.find((f) => f.id === st.preview) : null;
+      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `${Math.round(s.fps)}fps ${s.calls}calls ${(s.tris / 1000).toFixed(1)}k` : '' });
       // the little round map
       const c = map.current;
       if (!c) return;
@@ -123,9 +142,15 @@ export function MeadowLab() {
     if (!d) return;
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
-      if (p?.kind === 'friend') dashTo(st, p.id);
-      else if (p?.kind === 'tree') setPanel(p.uid);
-      else if (p?.kind === 'home') flash('マイツリー：なかに入れるよ（試作）');
+      if (p?.kind === 'friend') {
+        // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
+        const now = performance.now();
+        const dbl = lastTap.current?.id === p.id && now - lastTap.current.t < 450;
+        lastTap.current = { id: p.id, t: now };
+        if (st.preview === p.id || dbl) keepFriend(st, p.id);
+        else dashTo(st, p.id);
+      } else if (p?.kind === 'tree') setPanel(p.uid);
+      else if (p?.kind === 'home') goInside(true);
     }
   };
   useEffect(() => {
@@ -145,6 +170,13 @@ export function MeadowLab() {
   const isPushed = !!cat && pushed.some((p) => p.categoryId === cat.id);
   const toggle = () => {
     if (!cat) return;
+    if (visiting) {
+      const mine = loadPushed();
+      if (!pushCategory(mine, cat.id).ok) return flash('もう推しているか、8本までだよ');
+      savePushed(mine);
+      setPanel(null);
+      return flash(`${cat.name}をマイツリーのまわりに植えたよ`);
+    }
     const list = pushed.slice();
     if (isPushed) unpushCategory(list, cat.id);
     else if (!pushCategory(list, cat.id).ok) return flash('推せるのは8本までだよ');
@@ -156,7 +188,7 @@ export function MeadowLab() {
 
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-      <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />
+      <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} paused={inside} onView={(v) => (view.current = v)} />
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
@@ -187,6 +219,16 @@ export function MeadowLab() {
           <button onClick={() => setPanel(null)} style={{ ...token, fontSize: 14 }}>とじる</button>
         </div>
       )}
+      {hud.preview && !tree && (
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: '50%', transform: 'translateX(-50%)', bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 8px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10, width: 'min(320px, calc(100vw - 92px))' }}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={WORK_SRC(hud.preview.work)} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12, border: `2px solid ${INK}22` }} />
+          <div style={{ flex: 1, fontSize: 12, lineHeight: 1.4 }}>もう一度タップでブルーナにしまう</div>
+          <button onClick={() => hud.preview && keepFriend(st, hud.preview.id)} style={{ ...token, background: '#f4a98a', color: '#fff', fontSize: 14 }}>しまう</button>
+        </div>
+      )}
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}><TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /></div> : null}
+      <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}
     </div>
   );

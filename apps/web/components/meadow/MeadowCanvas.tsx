@@ -49,7 +49,9 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; onView: (v: MeadowView) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void }) {
+  const pausedRef = useRef(paused);
+  pausedRef.current = paused;
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!;
@@ -76,7 +78,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
     scene.add(new THREE.HemisphereLight(new THREE.Color('#e4f2ff'), new THREE.Color('#a8c860'), 1.15));
-    const sun = new THREE.DirectionalLight(new THREE.Color('#fff2dc'), 2.0);
+    const sun = new THREE.DirectionalLight(new THREE.Color('#ffeccc'), 2.1);
     sun.position.set(-0.75, 1, 0.55);
     scene.add(sun);
 
@@ -169,6 +171,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     cliff.frustumCulled = false;
     scene.add(cliff);
 
+    // flat round stepping stones on the path near My Tree's door
+    {
+      const pts: [number, number, number][] = [[0.4, 6.4, 0.75], [1.6, 7.6, 0.6], [3.2, 8.3, 0.7]];
+      const sm = new THREE.InstancedMesh(keep(new THREE.CylinderGeometry(1, 1.05, 0.18, 12)), keep(toon({ color: new THREE.Color('#e2dccb') }, 'ss')), pts.length);
+      const m = new THREE.Matrix4(), q = new THREE.Quaternion();
+      pts.forEach(([x, z, r], i) => sm.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.07, z), q, new THREE.Vector3(r, 1, r * 0.85))));
+      sm.frustumCulled = false;
+      scene.add(sm);
+    }
     // the gate and the stepping clouds out
     const g = gate();
     const wood = keep(toon({ color: new THREE.Color('#c98b55') }, 'w'));
@@ -321,7 +332,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       bushMesh.frustumCulled = false;
       scene.add(bushMesh);
     }
-    const scatter = (n: number, seed: number, clusters: number) => {
+    const scatter = (n: number, seed: number, clusters: number, spread = 6) => {
       const r = rng(seed);
       const out: { x: number; z: number; s: number; k: number }[] = [];
       const centres: [number, number][] = [];
@@ -331,13 +342,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       }
       for (let i = 0; out.length < n && i < n * 20; i++) {
         const [cx, cz] = centres[i % clusters];
-        const x = cx + (r() - 0.5) * 6, z = cz + (r() - 0.5) * 6;
+        const ra = r() * Math.PI * 2, rd = Math.sqrt(r()) * spread * 0.5;
+        const x = cx + Math.cos(ra) * rd, z = cz + Math.sin(ra) * rd;
         if (Math.hypot(x, z - CZ) > edgeR(Math.atan2(z - CZ, x)) - 1.5 || distToPath(x, z) < 2 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 5 : 1.6))) continue;
         out.push({ x, z, s: 0.7 + r() * 0.6, k: r() });
       }
       return out;
     };
-    const tufts = scatter(45, 41, 22);
+    const tufts = scatter(60, 41, 26, 4);
     const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu')), tufts.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.45, 0, 0));
@@ -345,7 +357,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       tuftMesh.frustumCulled = false;
       scene.add(tuftMesh);
     }
-    const flowers = scatter(140, 77, 22);
+    const flowers = scatter(170, 77, 20, 3.6);
     const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl')), flowers.length);
     {
       const m = new THREE.Matrix4(), c = new THREE.Color();
@@ -353,7 +365,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
       const tints = ['#ffffff', '#ffffff', '#ffe27a', '#ffb3c8'];
       flowers.forEach((f, i) => {
         flowerMesh.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, 0.3 * f.s, f.z), q, new THREE.Vector3(f.s, f.s, f.s)));
-        flowerMesh.setColorAt(i, c.set(tints[Math.floor(f.k * 4) % 4]));
+        flowerMesh.setColorAt(i, c.set(tints[(i % 20) % 4 === 3 && f.k < 0.3 ? 0 : (i % 20) % 4]));
       });
       flowerMesh.frustumCulled = false;
       scene.add(flowerMesh);
@@ -475,6 +487,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member }: { st: Meadow
     window.addEventListener('resize', resize);
     const loop = () => {
       raf = requestAnimationFrame(loop);
+      if (pausedRef.current) return void (last = performance.now());
       const now = performance.now();
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dashTo, edgeAt, islandD, gate, inside, startMeadow, stepMeadow, steps } from './world';
+import { dashTo, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps } from './world';
 
 const idle = { hold: false, dx: 0, dz: 0, amt: 0 };
 
@@ -20,12 +20,16 @@ describe('meadow world', () => {
     stepMeadow(st, idle, 1 / 60);
     expect(st.atGate).toBe(true);
   });
-  it('tap-dash reaches a friend and collects it', () => {
+  it('tap = fly to a friend and preview its work; second tap keeps it in Bluena', () => {
     const st = startMeadow([{ categoryId: 'ramen', pushedAt: 0 }]);
     const f = st.friends[0];
     expect(dashTo(st, f.id)).toBe(true);
     for (let i = 0; i < 120; i++) stepMeadow(st, idle, 1 / 60);
+    expect(st.preview).toBe(f.id);
+    expect(st.collected).not.toContain(f.id);
+    expect(keepFriend(st, f.id)).toBe(true);
     expect(st.collected).toContain(f.id);
+    expect(st.preview).toBe(null);
   });
   it('places the pushed ring and four category trees', () => {
     const st = startMeadow([{ categoryId: 'ramen', pushedAt: 0 }, { categoryId: 'kpop', pushedAt: 1 }]);

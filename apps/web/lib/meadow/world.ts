@@ -78,7 +78,8 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
 export function bushSpots(trees: TreeSpot[]) {
   const r = rng(91);
   const out: { x: number; z: number; s: number }[] = [];
-  for (let i = 0; out.length < 14 && i < 600; i++) {
+  for (const t of trees) if (t.kind !== 'home' && t.kind !== 'plain') out.push({ x: t.x + 1.9, z: t.z + 1.2, s: 0.65 });
+  for (let i = 0; out.length < 22 && i < 600; i++) {
     const a = r() * Math.PI * 2;
     const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : 10));
     if (Math.abs(a - GATE_A) < 0.25) continue;
@@ -117,6 +118,8 @@ export type MeadowState = {
   collected: number[];
   /** standing on the gate / the steps (the way out) */
   atGate: boolean;
+  /** the friend you flew to (its work is shown; a second tap keeps it in Bluena) */
+  preview: number | null;
   seq: number;
 };
 export type MeadowInput = { hold: boolean; /** wanted direction in world xz (unit or 0) */ dx: number; dz: number; /** 0..1 how far the finger is */ amt: number };
@@ -124,7 +127,7 @@ export type MeadowInput = { hold: boolean; /** wanted direction in world xz (uni
 export const SPEED = 7.5;
 export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
-  const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, seq: 0 };
+  const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, seq: 0 };
   const r = rng(7);
   // My Tree's friends: 10 round it; 3 round each category / ring tree
   for (let i = 0; i < 7; i++) addFriend(st, 0, r, selfMini);
@@ -188,7 +191,8 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
       st.z = nz;
       st.face = turnToward(st.face, Math.atan2(dx, -dz), dt, 12);
       if (k >= 1) {
-        if (!f.taken) (f.taken = true), st.collected.push(f.id);
+        // arrived: the friend's work shows (preview); keeping it is a second tap (keepFriend)
+        if (!f.taken) st.preview = f.id;
         st.dash = null;
       }
     }
@@ -198,6 +202,10 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
     st.vx += (tx - st.vx) * ease(inp.hold ? 7 : 5, dt);
     st.vz += (tz - st.vz) * ease(inp.hold ? 7 : 5, dt);
     if (inp.hold && (inp.dx || inp.dz)) st.face = turnToward(st.face, Math.atan2(inp.dx, -inp.dz), dt, 9);
+    if (st.preview != null) {
+      const pf = st.friends.find((x) => x.id === st.preview);
+      if (!pf || pf.taken || Math.hypot(pf.x - st.x, pf.z - st.z) > 7) st.preview = null;
+    }
     let nx = st.x + st.vx * dt, nz = st.z + st.vz * dt;
     if (!inside(nx, nz)) {
       // slide along the edge: try each axis alone, else stop
@@ -233,7 +241,17 @@ function turnToward(a: number, b: number, dt: number, rate: number) {
   return a + d * ease(rate, dt);
 }
 
-/** tap a friend: dash to it (eased, short); Bati takes it on arrival */
+/** keep a friend's work in Bluena (the second tap on a previewed friend, or a double tap) */
+export function keepFriend(st: MeadowState, id: number): boolean {
+  const f = st.friends.find((x) => x.id === id);
+  if (!f || f.taken) return false;
+  f.taken = true;
+  st.collected.push(f.id);
+  if (st.preview === id) st.preview = null;
+  return true;
+}
+
+/** tap a friend: dash to it (eased, short); its work shows on arrival */
 export function dashTo(st: MeadowState, id: number): boolean {
   const f = st.friends.find((x) => x.id === id);
   if (!f || f.taken) return false;

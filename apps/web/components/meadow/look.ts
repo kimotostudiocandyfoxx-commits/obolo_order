@@ -333,12 +333,12 @@ export function lump(r: number, x: number, y: number, z: number, seed: number, d
 export function crownGeo(seed: number) {
   const r = rng(seed);
   const parts = [lump(0.26, 0, 0.7, 0, seed, 1)];
-  const n = 5;
+  const n = 7;
   for (let k = 0; k < n; k++) {
     const a = (k / n) * Math.PI * 2 + r() * 0.4;
-    parts.push(lump(0.17 + r() * 0.04, Math.cos(a) * 0.24, 0.58 + r() * 0.1, Math.sin(a) * 0.24, seed + k + 1));
+    parts.push(lump(0.15 + r() * 0.04, Math.cos(a) * 0.25, 0.57 + r() * 0.12, Math.sin(a) * 0.25, seed + k + 1));
   }
-  for (let k = 0; k < 3; k++) {
+  for (let k = 0; k < 4; k++) {
     const a = (k / 4) * Math.PI * 2 + 0.7 + r() * 0.4;
     parts.push(lump(0.13 + r() * 0.03, Math.cos(a) * 0.13, 0.82 + r() * 0.06, Math.sin(a) * 0.13, seed + k + 20));
   }
