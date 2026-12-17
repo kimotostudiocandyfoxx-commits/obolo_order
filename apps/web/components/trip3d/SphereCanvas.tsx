@@ -16,6 +16,9 @@ import { terrainGLSL } from '@/lib/trip3d/world/terrain';
 import { makeBirdTex, makeBlobTex, makeMistTex, makePetalTex, makeSwirlSky } from '@/lib/trip3d/ambient';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
+/** ?look=all|a|b|c|d: which painterly layers are on (default all) */
+const lookHas = (k: string) => { try { const l = new URLSearchParams(window.location.search).get('look') ?? 'all'; return l === 'all' || l === k; } catch { return false; } };
+import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
@@ -1643,6 +1646,7 @@ export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, r
       <PauseWhenHidden paused={paused} />
       {(skin.foliage ?? '').includes('b') && quality === 'hi' ? <PostPass /> : null}
       <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} treeApi={treeApi} />
+      {skin.sphere?.simple && lookHas('a') ? <PaintedGrove st={st} skin={skin} /> : null}
       {skin.sphere?.simple ? <CategoryTrees st={st} skin={skin} lo={quality === 'lo'} treeApi={treeApi} /> : null}
     </Canvas>
   );
