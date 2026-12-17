@@ -4100,6 +4100,19 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "V028c",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-d19-drill-nca.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Low angle: the silver spiral drill leg is lowered slowly and its tip comes to rest on the polished wooden floor, which stays completely undamaged with no cracks, splinters or debris, while the white sneaker settles beside it; sunbeams glint across the floor. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Locked-off camera. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
