@@ -208,6 +208,8 @@ OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
+_OPN = ['hw2-01-aerial','hw2-02-car-n','hw2-04-tracking-n3-arm','hw2-05-hero-walk-n-arm','hw2-02-gate-n-arm','hw-08-neon-crane-arm','hw2-07-hokkaido','hw-09-neon-low-arm','hw-13-drive','hw-12-necklace-party','hw2-party-b-k-arm','hw2-16-party-in-arm','hw2-19-monday-a-k2','hw2-14-leap-k','hw-16-run-k','hw2-26-run3','hw-19-gym-top-arm','hw2-28-run4-k','hw-24-line-arm','hw-22-park-arm','hw2-38-lead-arm','hw-26-pose-arm','hw-27-gate-arm']
+OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}   # OP動画ドラフト（O01-O23）
 def opimg(nm):
     if nm == 'TITLE': return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'title_card.py')  # title card is drawn (title_card.py), not a picture file
     try: return find('op-' + nm, 'op')
@@ -302,7 +304,7 @@ def beat_clips(s, part, f0, f1, first):
         try: f = find(nm, part); return [f, os.path.getmtime(f), 'ph2']
         except Exception: return None
     srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])] + ([vid, os.path.getmtime(vid), round(vstart, 3)] if vid else [])
-    spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, [(st, nm, os.path.getmtime(opimg(nm))) for st, nm in OPSHOTS] if bt['img'] == 'op' else 0, 3, srcs], ensure_ascii=False)
+    spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, [(st, nm, os.path.getmtime(opimg(nm))) for st, nm in OPSHOTS] if bt['img'] == 'op' else 0, 3, srcs, os.environ.get('OPVIDEO', '0')], ensure_ascii=False)
     h = hashlib.md5(spec.encode()).hexdigest()[:12]; out = f'{CACHE}/{h}.mp4'
     VPOS['_last'] = bt['img']
     if vid:
@@ -314,6 +316,8 @@ def beat_clips(s, part, f0, f1, first):
         parts = []
         for i, (st, nm) in enumerate(OPSHOTS):
             en = OPSHOTS[i + 1][0] if i + 1 < len(OPSHOTS) else OPLEN; n = round(en * FPS) - round(st * FPS); p = f'{CACHE}/{h}_{i}.mp4'
+            ov = OPVID.get(nm) if os.environ.get('OPVIDEO', '0') == '1' else None
+            if ov and os.path.exists(ov): video_clip(ov, n, p, 0.0); parts.append(p); continue
             im = __import__('title_card').card(WW, HH) if nm == 'TITLE' else wide(Image.open(opimg(nm)))
             still_clip(im, None, n, p, zoom=0.05); parts.append(p)
         concat(parts, out); return out
