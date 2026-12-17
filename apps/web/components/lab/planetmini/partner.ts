@@ -15,16 +15,16 @@ export const EXPRS: Expr[] = ['normal', 'happy', 'wow', 'sleepy', 'effort', 'che
  * user-ref-liked-mercury-venus.png): two small dark dot eyes set wide with one small catch-light, a tiny smile,
  * soft rosy cheeks; every expression keeps those proportions.
  */
-export function faceCanvas(e: Expr): HTMLCanvasElement {
+export function faceCanvas(e: Expr, light = false): HTMLCanvasElement {
   const c = document.createElement('canvas'); c.width = 256; c.height = 160;
   const x = c.getContext('2d')!;
-  const ink = '#2a1d17', EL = 78, ER = 178, EY = 70;
+  const ink = light ? '#fff4e4' : '#2a1d17', EL = 78, ER = 178, EY = 70;
   for (const cx of [EL - 20, ER + 20]) { const g = x.createRadialGradient(cx, 100, 2, cx, 100, 26); g.addColorStop(0, 'rgba(240,120,130,0.6)'); g.addColorStop(1, 'rgba(240,120,130,0)'); x.fillStyle = g; x.beginPath(); x.ellipse(cx, 100, 26, 17, 0, 0, Math.PI * 2); x.fill(); }
   x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = ink; x.fillStyle = ink;
   const dotEye = (cx: number, big = 1) => {
     x.fillStyle = ink; x.beginPath(); x.ellipse(cx, EY, 11 * big, 13.5 * big, 0, 0, Math.PI * 2); x.fill();
     x.strokeStyle = 'rgba(255,246,236,0.7)'; x.lineWidth = 2; x.stroke(); x.strokeStyle = ink; // reads on dark palettes too
-    x.fillStyle = '#fff'; x.beginPath(); x.arc(cx + 3.5 * big, EY - 5 * big, 3.6 * big, 0, Math.PI * 2); x.fill();
+    x.fillStyle = light ? '#2a1d17' : '#fff'; x.beginPath(); x.arc(cx + 3.5 * big, EY - 5 * big, 3.6 * big, 0, Math.PI * 2); x.fill();
   };
   const arcEye = (cx: number, up: boolean) => { x.lineWidth = 5; x.beginPath(); if (up) x.arc(cx, EY + 8, 11, 1.15 * Math.PI, 1.85 * Math.PI); else x.arc(cx, EY - 4, 11, 0.15 * Math.PI, 0.85 * Math.PI); x.stroke(); };
   const smile = (w = 11) => { x.lineWidth = 4; x.beginPath(); x.arc(128, 90, w, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); };
@@ -41,10 +41,11 @@ export function faceCanvas(e: Expr): HTMLCanvasElement {
 }
 
 /** one CanvasTexture per expression, shared by every Bati and every form */
-const faceTex = new Map<Expr, THREE.CanvasTexture>();
-export function faceTexture(e: Expr) {
-  let t = faceTex.get(e);
-  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e)); t.colorSpace = THREE.SRGBColorSpace; faceTex.set(e, t); }
+const faceTex = new Map<string, THREE.CanvasTexture>();
+/** light = cream lines for the dark palettes (night): the dot eyes stay readable */
+export function faceTexture(e: Expr, light = false) {
+  let t = faceTex.get(e + light);
+  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light)); t.colorSpace = THREE.SRGBColorSpace; faceTex.set(e + light, t); }
   return t;
 }
 
@@ -64,7 +65,7 @@ setPalette('rose');
 
 /** patch a body material: its painted colours become the member's palette (by luminance, so the brush marks stay) */
 /** soft (0..1) pulls the painted light/dark range together: glossy Tripo paint (clam, UFO) reads as soft painted slime */
-export function paletteMaterial(m: THREE.Material, soft = 0) {
+export function paletteMaterial(m: THREE.Material, soft = 0, keepInk = true) {
   const old = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     old.call(m, sh, r);
@@ -74,9 +75,9 @@ export function paletteMaterial(m: THREE.Material, soft = 0) {
         vec3 g = l < 0.5 ? mix(uPal[0], uPal[1], l * 2.0) : mix(uPal[1], uPal[2], (l - 0.5) * 2.0);
         // night ink (the Pluto wings: dark, blue-dominant paint) stays ink, every other paint takes the palette
         float ink = step(diffuseColor.r + 0.04, diffuseColor.b) * step(dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)), 0.22);
-        diffuseColor.rgb = mix(g, diffuseColor.rgb, ink); }`);
+        diffuseColor.rgb = mix(g, diffuseColor.rgb, ink * ${keepInk ? '1.0' : '0.0'}); }`);
   };
-  m.customProgramCacheKey = () => `pal${soft}`;
+  m.customProgramCacheKey = () => `pal${soft}${keepInk}`;
   m.needsUpdate = true;
   return m;
 }

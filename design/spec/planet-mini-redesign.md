@@ -109,3 +109,16 @@ Replaces the food charm, which cluttered the simple creature.
 - Critic c27 (Gemini via Runware): forms 4-7 on vehicle/fusion/cuteness. Open items: Moon base still a walking pet,
   Neptune shells crowd the neck, Pluto ink texture noisy, jelly translucency.
 - Sheets: `rounds/r28-plain-round-vehicles.jpg`, `rounds/r28-addons.jpg`, `rounds/r28-vs-user-refs.jpg` (r27 = before).
+
+## Round 29-30 (2026-12-17): the liked style on every form, the member's idol uchiwa
+
+- Motif = the older Mercury jelly / Venus cloud the client liked (`user-ref-liked-mercury-venus.png`): calm face on every
+  form (two small dot eyes with one catch-light set wide, tiny smile, soft cheeks; cream lines on dark palettes), soft
+  painted body (Neptune clam and Mars UFO: palette range compressed, `soft`), member fused (rim / hug).
+- Moon: the member carries Bati in the right arm (no walking pet). Uranus: balloon-Bati high above a woven basket on four
+  ropes (none cross the face). Pluto: palette bird with a small beak.
+- Uchiwa: an idol-support fan held by the MEMBER (left hand, code fist round the stick; cheer/wave wave it); Bati's slime
+  arm removed. Fan = bright sunburst, stars, hearts, glitter dabs (paint, no glow), the favourite sticker, two lines of big
+  lettering with outline and drop shadow; phrases `UCHIWA_PHRASES` ({w}LOVE♡, こっち向いて♡, ファンサして！, {w}大好き！,
+  推しは{w}, {w}最高！), lab picker. Font: Mochiy Pop One (OFL) subset to ASCII + kana + the phrase kanji (59 KB).
+- Sheets: `rounds/r30-all-forms.jpg`, `rounds/r30-before-after.jpg`, `rounds/r30-uchiwa-grip.jpg`; critic b29 (style 5-7).
