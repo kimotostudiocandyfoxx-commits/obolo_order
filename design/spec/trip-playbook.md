@@ -130,3 +130,9 @@ Switch: `?look=base|b|c|d|all` (default all); sheet design/style-ac/tripjup/look
 5. Effects as brush (look d): petals/pollen dabs, birds as two ink strokes, mist as long horizontal strokes, blob shadows; nothing glows.
 6. Remove baked polygon leaves where strokes replace them (`PAINT.leafCut`); in-world tags are painted parchment (drawTag).
 Critic loop: planet-mini.yml with a trip107 jobs.json (critics only), frames as webp in out/; scores per round in design/style-ac/planetmini/trip107/out/c-r*.md.
+
+## 15. 3D brush strokes vs 2D (R107 answer) and the A layer
+- Answer: our crown strokes are already 3D-positioned instanced quads; the richer look comes from (1) strokes that follow the form, (2) relief lighting, (3) many finer layers, (4) painted illustrations for the far field, not from heavier geometry.
+- `?paint=flat|flow|impasto|flow+impasto` (default flow+impasto): flow = stroke rotation follows the crown (slanting with height, small per-stroke jitter) instead of random; impasto = the stroke atlas luminance used as a height field, the planet-fixed sun lights the ridges (matte, no specular). Frames: design/style-ac/tripjup/paint-sheet.jpg. Cost: no extra draw calls; scene graph at a far view is about 125 calls / 45k tris (look=base, paint=flat) vs 133 / 47.6k (all), near trees add up to 3 layers x ~1900 strokes per crown part. Hero 3D ribbon strokes (My Tree bark) were NOT built.
+- A layer = painted tree illustrations (design/style-ac-tripjup8-queue.json, 4 trees, about 36 yen) cut out by colour distance from the flat cream ground, placed as two crossed planes, planet-fixed (PaintedGrove.tsx, 28 slots round My Tree 58-178 units out), shrinking away inside ~40 units so live category trees take over. `?look=a` alone shows it.
+- Recipe for another planet: image-first (generate trees on flat ground in the planet's palette with the Van Gogh stroke wording), cut, crossed planes, then the stroke layers on the live trees in the same palette.

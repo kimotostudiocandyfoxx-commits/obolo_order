@@ -16,6 +16,9 @@ import { terrainGLSL } from '@/lib/trip3d/world/terrain';
 import { makeBirdTex, makeBlobTex, makeMistTex, makePetalTex, makeSwirlSky } from '@/lib/trip3d/ambient';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
+/** ?look=all|a|b|c|d: which painterly layers are on (default all) */
+const lookHas = (k: string) => { try { const l = new URLSearchParams(window.location.search).get('look') ?? 'all'; return l === 'all' || l === k; } catch { return false; } };
+import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
@@ -488,6 +491,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
   const landscape = size.width > size.height * 1.15;
   PAINT.leafCut.value = skin.sphere?.simple && useA ? 1 : 0;
+  {
+    let pt = 'flow+impasto';
+    try { pt = new URLSearchParams(window.location.search).get('paint') ?? pt; } catch { /* ssr */ }
+    PAINT.flow.value = pt.includes('flow') ? 1 : 0;
+    PAINT.imp.value = pt.includes('impasto') ? 1 : 0;
+  }
   const gentle = skin.motion.ctl === 'c' || skin.motion.ctl === 'slow';
   const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(), []);
@@ -1643,6 +1652,7 @@ export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, r
       <PauseWhenHidden paused={paused} />
       {(skin.foliage ?? '').includes('b') && quality === 'hi' ? <PostPass /> : null}
       <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} treeApi={treeApi} />
+      {skin.sphere?.simple && lookHas('a') ? <PaintedGrove st={st} skin={skin} /> : null}
       {skin.sphere?.simple ? <CategoryTrees st={st} skin={skin} lo={quality === 'lo'} treeApi={treeApi} /> : null}
     </Canvas>
   );
