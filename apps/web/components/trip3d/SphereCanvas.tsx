@@ -22,7 +22,7 @@ const lookHas = (k: string) => { try { const l = new URLSearchParams(window.loca
 import { MIX_ORDER, g3dNear, treeLook, type TreeLook } from '@/lib/trip3d/treeStyle';
 import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
-import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
+import { arcDist, localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { HOME_CARD, LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
 /**
@@ -112,6 +112,7 @@ function makeDab(): THREE.CanvasTexture {
 /** the shared planet bend (lib/trip3d/bend.ts): every world material wraps onto the tiny-planet sphere under the player */
 const bendPatch = bendCompile;
 const AXIS_Z = new THREE.Vector3(0, 0, 1);
+const AXIS_X = new THREE.Vector3(1, 0, 0);
 const SWIRL_INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a'];
 
 /** giant 3D trees: load each GLB once (geometry in world-unit-height space + its painted texture) for instancing */
@@ -236,6 +237,15 @@ function makeGround(): THREE.CanvasTexture {
   return t;
 }
 
+const HEART_SHAPE = (() => { const h = new THREE.Shape(); h.moveTo(0, -0.9); h.bezierCurveTo(-1.3, 0.1, -0.7, 1.0, 0, 0.35); h.bezierCurveTo(0.7, 1.0, 1.3, 0.1, 0, -0.9); return h; })();
+/** ?cam=low|mid|high (garden): follow-camera tilt about 30 / 40 / 52 degrees behind and above the player */
+const GARDEN_CAM = (() => {
+  let c = '42';
+  try { c = new URLSearchParams(window.location.search).get('cam') ?? '42'; } catch { /* ssr */ }
+  const deg = c === 'low' ? 35 : c === 'high' ? 50 : c === 'mid' ? 42 : Math.min(60, Math.max(25, Number(c) || 42));
+  const back = 11, up = back * Math.tan((deg * Math.PI) / 180);
+  return { back, up, look: -up * 0.5 };
+})();
 const GROUND_SRC = '/lab/trip-jupiter/ground-a.webp';
 const BARK_SRC = '/lab/trip-jupiter/home/home-bark.webp';
 const TREE_HOME_SRC = '/lab/trip-jupiter/home/tree-home.webp';
@@ -254,6 +264,56 @@ const HULL_DIST = 80;
 const IMPOSTOR_DIST = 88;
 
 type Slot = { id: number | null; pos: THREE.Vector3; tagFor: string };
+
+/** the cream ceramic-tray rim of a floating plate (radius R): a fat rounded lip, a darker inner edge line, the outer wall, leaf / heart motifs on top */
+function TrayRim({ R, motifs }: { R: number; motifs: number }) {
+  const unit = R / 36;
+  return (
+    <>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 1.2, 0]} renderOrder={-3}>
+        <torusGeometry args={[R + 0.4, 3.0 * Math.max(0.7, unit), 20, 200]} />
+        <meshBasicMaterial color="#e6d4b0" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendrimT'} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 1.6, 0]} renderOrder={-3}>
+        <torusGeometry args={[R - 2.2, 0.45, 10, 200]} />
+        <meshBasicMaterial color="#9a7a52" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendrim2T'} />
+      </mesh>
+      <mesh position={[0, -4.6, 0]} renderOrder={-3}>
+        <cylinderGeometry args={[R + 3, R + 0.4, 10, 200, 6, true]} />
+        <meshBasicMaterial color="#d9c49b" side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendwallT'} />
+      </mesh>
+      {[0, 1].map((kind) => (
+        <instancedMesh
+          key={kind}
+          args={[undefined, undefined, motifs]}
+          renderOrder={-2}
+          frustumCulled={false}
+          ref={(im) => {
+            if (!im) return;
+            const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
+            let n = 0;
+            for (let i = 0; i < motifs; i++) {
+              const heart = i % 8 === 3;
+              if ((kind === 1) !== heart) continue;
+              const a2 = (i / motifs) * Math.PI * 2 + 0.05;
+              e.set(-Math.PI / 2, 0, -a2 + Math.PI / 2);
+              q.setFromEuler(e);
+              v.set(Math.cos(a2) * (R + 0.4), 4.25 * Math.max(0.8, unit), Math.sin(a2) * (R + 0.4));
+              sc.set((heart ? 1.7 : 2.3) * Math.max(0.8, unit), (heart ? 1.7 : 1.0) * Math.max(0.8, unit), 1);
+              mm.compose(v, q, sc);
+              im.setMatrixAt(n++, mm);
+            }
+            im.count = n;
+            im.instanceMatrix.needsUpdate = true;
+          }}
+        >
+          {kind ? <shapeGeometry args={[HEART_SHAPE]} /> : <circleGeometry args={[1, 14]} />}
+          <meshBasicMaterial color={kind ? '#d98a8a' : '#86a85a'} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => (kind ? 'bendheartT' : 'bendleafT')} />
+        </instancedMesh>
+      ))}
+    </>
+  );
+}
 
 function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, treeApi }: { skin: TripSkin; st: SphereTripState; inp: { current: TripInput }; works: string[]; robe: string; mini: number; lo: boolean; calm: boolean; onView: (v: TripView) => void; avatars?: AvatarProvider; treeApi?: React.MutableRefObject<TreeApi | null> }) {
   const { camera, gl, size, scene } = useThree();
@@ -429,7 +489,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const plazaCode = useMemo(() => (skin.homeLook ? makeStoneTile() : null), [skin.homeLook]);
   const plazaAlpha = useMemo(() => (skin.homeLook ? makeRadialAlpha() : null), [skin.homeLook]);
   useEffect(() => () => { plazaCode?.dispose(); plazaAlpha?.dispose(); }, [plazaCode, plazaAlpha]);
-  const PLAZA_R = skin.sphere!.simple ? 44 : 100;
+  const GARDEN = skin.sphere?.garden ?? 0;
+  const ISLANDS = useMemo(() => skin.sphere?.islands ?? [], [skin]);
+  const GATE_A = 0.9; // the gate's place on the rim (plate-local angle)
+  const PLAZA_R = GARDEN ? GARDEN + 1 : skin.sphere!.simple ? 44 : 100;
   const PLAZA_TILE = skin.sphere!.simple ? 7.5 : 15;
   const plazaMap = useMemo(() => {
     const t = tex[PLAZA_SRC] ?? plazaCode;
@@ -439,6 +502,23 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     t.needsUpdate = true;
     return t;
   }, [tex, plazaCode]);
+  // the garden's floor: the painted forest-floor grass, repeated over the plate
+  const gardenMap = useMemo(() => {
+    if (!GARDEN || !groundPainted) return null;
+    const t = groundPainted.clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set((GARDEN * 2 + 2) / 14, (GARDEN * 2 + 2) / 14);
+    t.needsUpdate = true;
+    return t;
+  }, [GARDEN, groundPainted]);
+  const islandMaps = useMemo(() => ISLANDS.map((isl) => {
+    if (!groundPainted) return null;
+    const t = groundPainted.clone();
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set((isl.r * 2 + 2) / 14, (isl.r * 2 + 2) / 14);
+    t.needsUpdate = true;
+    return t;
+  }), [ISLANDS, groundPainted]);
   const shafts = useRef<THREE.InstancedMesh>(null);
   const haze = useRef<THREE.Mesh>(null);
   const hazeTex = useMemo(() => {
@@ -463,6 +543,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const dome = useMemo(() => makeSkyDome(), []);
   useEffect(() => () => dome.dispose(), [dome]);
   const cloudTexs = useMemo(() => [makeCloudSea(3), makeCloudSea(8)], []);
+  const gardenSea = useRef<THREE.Mesh>(null);
+  const islandRefs = useRef<(THREE.Group | null)[]>([]);
+  const stonesRef = useRef<THREE.InstancedMesh>(null);
   useEffect(() => () => cloudTexs.forEach((t) => t.dispose()), [cloudTexs]);
   const seaRefs = useRef<(THREE.Mesh | null)[]>([]);
   const NTAG = 10;
@@ -521,7 +604,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     PAINT.imp.value = pt.includes('impasto') ? 1 : 0;
   }
   const gentle = skin.motion.ctl === 'c' || skin.motion.ctl === 'slow';
-  const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
+  const follow = useMemo(() => new CameraFollow({ back: skin.sphere?.garden ? GARDEN_CAM.back * (landscape ? 0.85 : 1) : landscape ? 4.8 : 6.4, up: skin.sphere?.garden ? GARDEN_CAM.up * (landscape ? 0.85 : 1) : landscape ? 1.6 : 2.0, lookAhead: skin.sphere?.garden ? 3 : 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape, skin.sphere?.garden]);
   const blPos = useMemo(() => new THREE.Vector3(), []);
   const trailPts = useMemo(() => Array.from({ length: 36 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
   const trailHead = useRef(0);
@@ -738,7 +821,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
 
     // the camera: behind the heading, swinging round with a lag
     // a small planet's horizon dips below you the higher you fly: tilt the view toward it (more as you climb), so the ground fills the lower frame
-    follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0) - (terrainCfg ? 6.5 * smooth(12, 75, st.y) * (1 - smooth(135, 185, st.y)) : 0));
+    if (skin.sphere?.garden) follow.setLookUp(GARDEN_CAM.look);
+    else follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0) - (terrainCfg ? 6.5 * smooth(12, 75, st.y) * (1 - smooth(135, 185, st.y)) : 0));
     follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
     // scheme c: the camera swings round faster while you pivot (so the world you turn toward arrives under your finger)
     follow.setYawRate(gentle ? 2.0 : (calm ? 2.2 : 3.2) + (skin.motion.ctl === 'c' ? Math.min(4.5, Math.abs(st.yawRate) * 1.6) : 0));
@@ -747,7 +831,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     if (skin.sphere?.simple && (camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
       // ?pos=70|75|80|85 (portrait; landscape uses pos-10): where the figure sits, % down the screen. Unshifted it sits at about 59% (portrait) / 57% (landscape).
       const pq = Number(new URLSearchParams(window.location.search).get('pos'));
-      const want = (Number.isFinite(pq) && pq >= 55 && pq <= 92 ? pq : 78) / 100;
+      const want = (Number.isFinite(pq) && pq >= 55 && pq <= 92 ? pq : skin.sphere?.garden ? 64 : 78) / 100;
       camera.projectionMatrix.elements[9] = Math.max(0, 2 * ((landscape ? want - 0.1 : want) - (landscape ? 0.57 : 0.59)));
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }
@@ -809,7 +893,11 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       fixedYaw = Math.atan2(a1.x - a0.x, a1.z - a0.z);
     }
     const lim = FAR + 6;
+    const gardenR = skin.sphere!.garden ?? 0;
+    const homeDir0 = gardenR ? W.home().dir : null;
+    const islandDirs = homeDir0 ? ISLANDS.map((isl) => offsetDir(homeDir0, isl.az, isl.dist, R2)) : [];
     const consider = (d: Decor) => {
+      if (homeDir0 && !d.home && arcDist(d.dir, homeDir0, R2) > gardenR + 1 && !islandDirs.some((x, i) => arcDist(d.dir, x, R2) <= ISLANDS[i].r + 1)) return; // nothing outside the plates
       const L = toLocal(st.frame, d.dir, R2, tl);
       const dist = Math.hypot(L.x - cx, L.z - cz);
       if (d.model != null) {
@@ -867,7 +955,8 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
           for (let c = 0; c < 2; c++) {
             tmp.p.set(lx, 0, lz);
             tmp.q.setFromAxisAngle(Y_AXIS, yawH + c * Math.PI * 0.5);
-            tmp.s.set(homeSplat ? 76 : 64, homeSplat ? 76 : 64, homeSplat ? 76 : 64);
+            const hs0 = d.scale * (homeSplat ? 1.7 : 1.42); // the card is a little taller than the model scale (45 -> 64)
+            tmp.s.set(hs0, hs0, hs0);
             tmp.m.compose(tmp.p, tmp.q, tmp.s);
             homeCardRef.current.setMatrixAt(c, tmp.m);
           }
@@ -947,10 +1036,47 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       const A = toLocal(st.frame, home0.dir, R2, tmp.tl);
       const ax = A.x, az2 = A.z;
       const B2 = toLocal(st.frame, offsetDir(home0.dir, 0, 10, R2), R2, tmp.tl2);
+      if (gardenSea.current) {
+        gardenSea.current.position.set(cx, -9, cz);
+        const tx = cloudTexs[0];
+        tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+        tx.repeat.set(2.2, 2.2);
+        tx.offset.set(chart.current.tx / 240, -chart.current.tz / 240);
+      }
       if (plazaRef.current) {
         plazaRef.current.position.set(ax, 0.12, az2);
         plazaRef.current.rotation.y = -Math.atan2(B2.z - az2, B2.x - ax);
         plazaRef.current.visible = Math.hypot(ax, az2) < FAR + PLAZA_R;
+      }
+      if (ISLANDS.length) {
+        // each island plate and the stepping stones along its path (planet-fixed spots, placed in the local frame each frame)
+        const home1 = home0.dir;
+        const yawP = -Math.atan2(B2.z - az2, B2.x - ax);
+        ISLANDS.forEach((isl, i) => {
+          const g = islandRefs.current[i];
+          if (!g) return;
+          const Li = toLocal(st.frame, offsetDir(home1, isl.az, isl.dist, R2), R2, tmp.tl);
+          g.position.set(Li.x, 0.12, Li.z);
+          g.rotation.y = yawP;
+          g.visible = Math.hypot(Li.x, Li.z) < FAR + isl.r + 30;
+        });
+        if (stonesRef.current) {
+          const sr = stonesRef.current;
+          let n = 0;
+          ISLANDS.forEach((isl) => {
+            for (let k = 0; k < 6; k++) {
+              const d0 = GARDEN + 2.5 + ((isl.dist - isl.r - GARDEN - 5) * (k + 0.5)) / 6;
+              const Ls = toLocal(st.frame, offsetDir(home1, isl.az + Math.sin(k * 1.9) * 0.03, d0, R2), R2, tmp.tl);
+              tmp.q.setFromAxisAngle(AXIS_X, -Math.PI / 2);
+              tmp.p.set(Ls.x, 0.35, Ls.z);
+              tmp.s.set(1 - k * 0.04, 1 - k * 0.04, 1);
+              tmp.m.compose(tmp.p, tmp.q, tmp.s);
+              sr.setMatrixAt(n++, tmp.m);
+            }
+          });
+          sr.count = n;
+          sr.instanceMatrix.needsUpdate = true;
+        }
       }
       if (panelRef.current) {
         // the far view painted ahead of the start, fixed to the planet's heading (it turns with the world)
@@ -1329,7 +1455,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       const wrap = (v: number, B: number) => ((((v) % B) + B) % B) - B / 2;
       const to = (ux: number, uz: number) => [ux * Math.cos(ch.th) - uz * Math.sin(ch.th), ux * Math.sin(ch.th) + uz * Math.cos(ch.th)] as const;
       if (petals.current) {
-        const n = detail.current >= 1 ? 18 : lo ? 22 : 56;
+        const n = detail.current >= 1 ? 14 : lo ? 18 : 32;
         petals.current.count = n;
         const B = 44;
         const pal = ['#f2a4bc', '#f3cf6a', '#fff2d8', '#bba6ea', '#f08a5a'];
@@ -1351,7 +1477,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         if (petals.current.instanceColor) petals.current.instanceColor.needsUpdate = true;
       }
       if (birds.current) {
-        const n = detail.current >= 2 ? 0 : 9;
+        const n = detail.current >= 1 ? 0 : 6;
         birds.current.count = n;
         const B = 260;
         for (let i = 0; i < n; i++) {
@@ -1371,7 +1497,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         birds.current.instanceMatrix.needsUpdate = true;
       }
       if (mist.current) {
-        const n = detail.current >= 1 ? 8 : 16;
+        const n = detail.current >= 1 ? 6 : 10;
         mist.current.count = n;
         const B = 110;
         for (let i = 0; i < n; i++) {
@@ -1440,6 +1566,12 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   return (
     <>
       <primitive object={dome.mesh} />
+      {GARDEN ? (
+        <mesh ref={gardenSea} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-6}>
+          <planeGeometry args={[520, 520, 24, 24]} />
+          <meshBasicMaterial map={cloudTexs[0]} transparent opacity={0.96} depthWrite={false} side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendsea2'} />
+        </mesh>
+      ) : null}
       {skyCfg ? [0, 1].map((k) => (
         <mesh key={`sea${k}`} ref={(m) => void (seaRefs.current[k] = m)} renderOrder={-3 + k} visible={false}>
           <planeGeometry args={[460, 460, 28, 28]} />
@@ -1475,11 +1607,93 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       ) : null) : null}
       {skin.homeLook && plazaMap ? (
         <group ref={plazaRef}>
+          {GARDEN ? (
+            <>
+              {skin.sphere?.tray ? <TrayRim R={GARDEN} motifs={44} /> : null}
+              {skin.sphere?.tray ? null : <>
+              {/* the meadow's natural edge: a grass lip over a layered earthen cliff that drops into the sea of clouds, a hedge bank inside it */}
+              <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.3, 0]} renderOrder={-3}>
+                <torusGeometry args={[GARDEN + 0.6, 1.9, 14, 200]} />
+                <meshBasicMaterial color="#86a65c" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendrim'} />
+              </mesh>
+              <mesh position={[0, -4.2, 0]} renderOrder={-3}>
+                <cylinderGeometry args={[GARDEN + 1.6, GARDEN + 2.6, 9, 200, 3, true]} />
+                <meshBasicMaterial color="#a98760" side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendwall'} />
+              </mesh>
+              <mesh position={[0, -13.5, 0]} renderOrder={-3}>
+                <cylinderGeometry args={[GARDEN + 2.6, GARDEN + 1.4, 10, 200, 3, true]} />
+                <meshBasicMaterial color="#8a6a49" side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendwall2'} />
+              </mesh>
+              <instancedMesh
+                args={[undefined, undefined, 72]}
+                renderOrder={-2}
+                frustumCulled={false}
+                ref={(im) => {
+                  if (!im) return;
+                  const mm = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+                  const greens = ['#5f8a42', '#6f9a4c', '#547c3a'];
+                  let n = 0;
+                  for (let i = 0; i < 72; i++) {
+                    const a2 = (i / 72) * Math.PI * 2 + 0.03;
+                    if (Math.abs(Math.atan2(Math.sin(a2 - GATE_A), Math.cos(a2 - GATE_A))) < 0.2) continue; // the gap at the gate
+                    q.setFromAxisAngle(AXIS_Z, 0);
+                    v.set(Math.cos(a2) * (GARDEN - 2.6), 0.9, Math.sin(a2) * (GARDEN - 2.6));
+                    sc.set(2.3 + (i % 3) * 0.3, 1.5 + (i % 2) * 0.3, 2.3 + (i % 3) * 0.3);
+                    mm.compose(v, q, sc);
+                    im.setMatrixAt(n, mm);
+                    im.setColorAt(n, col.set(greens[i % 3]));
+                    n++;
+                  }
+                  im.count = n;
+                  im.instanceMatrix.needsUpdate = true;
+                  if (im.instanceColor) im.instanceColor.needsUpdate = true;
+                }}
+              >
+                <icosahedronGeometry args={[1, 1]} />
+                <meshBasicMaterial color="#ffffff" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendhedge'} />
+              </instancedMesh>
+              </>}
+              {/* the gate: an arch of cream-grey stone at the rim (high contrast against the sky) with stepping stones climbing out */}
+              {!skin.sphere?.tray ? <group position={[Math.cos(GATE_A) * (GARDEN + 0.2), 1.4, Math.sin(GATE_A) * (GARDEN + 0.2)]} rotation={[0, -GATE_A + Math.PI / 2, 0]} scale={[1.8, 1.8, 1.8]}>
+                <mesh rotation={[0, 0, 0]} position={[0, 4.1, 0]} renderOrder={-2}>
+                  <torusGeometry args={[3.1, 0.7, 12, 28, Math.PI]} />
+                  <meshBasicMaterial color="#8d8272" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendgate'} />
+                </mesh>
+                {[-3.1, 3.1].map((x) => (
+                  <mesh key={x} position={[x, 2, 0]} renderOrder={-2}>
+                    <cylinderGeometry args={[0.75, 0.9, 4.2, 12]} />
+                    <meshBasicMaterial color="#8d8272" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendgate2'} />
+                  </mesh>
+                ))}
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <mesh key={i} rotation={[-Math.PI / 2, 0, 0]} position={[Math.sin(i * 1.3) * 0.9, 0.35 + i * 0.5, -(3.5 + i * 3.1)]} renderOrder={-2}>
+                    <circleGeometry args={[1.5 - i * 0.12, 20]} />
+                    <meshBasicMaterial color="#cfc3aa" onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendstep'} />
+                  </mesh>
+                ))}
+              </group> : null}
+            </>
+          ) : null}
           <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={-4}>
-            <planeGeometry args={[PLAZA_R * 2, PLAZA_R * 2, 64, 64]} />
-            <meshBasicMaterial map={plazaMap} alphaMap={plazaAlpha} transparent depthWrite={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendplaza'} />
+            <planeGeometry args={[PLAZA_R * 2, PLAZA_R * 2, GARDEN ? 72 : 40, GARDEN ? 72 : 40]} />
+            <meshBasicMaterial map={GARDEN && gardenMap ? gardenMap : plazaMap} alphaMap={plazaAlpha} transparent depthWrite={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendplaza'} />
           </mesh>
         </group>
+      ) : null}
+      {ISLANDS.map((isl, i) => (
+        <group key={`isl${i}`} ref={(g) => void (islandRefs.current[i] = g)} visible={false}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} renderOrder={-4}>
+            <planeGeometry args={[isl.r * 2 + 2, isl.r * 2 + 2, 44, 44]} />
+            <meshBasicMaterial map={islandMaps[i] ?? plazaMap} alphaMap={plazaAlpha} transparent depthWrite={false} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendplaza'} />
+          </mesh>
+          <TrayRim R={isl.r} motifs={26} />
+        </group>
+      ))}
+      {ISLANDS.length ? (
+        <instancedMesh ref={stonesRef} args={[undefined, undefined, ISLANDS.length * 6]} renderOrder={-3} frustumCulled={false}>
+          <circleGeometry args={[1.6, 18]} />
+          <meshBasicMaterial color="#cfc3aa" side={THREE.DoubleSide} onBeforeCompile={bendPatch} customProgramCacheKey={() => 'bendstep2'} />
+        </instancedMesh>
       ) : null}
       {backTex ? (
         <mesh ref={pano} renderOrder={-10}>
@@ -1488,7 +1702,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         </mesh>
       ) : null}
       {/* the forest floor: a big grid wrapped onto the planet by the shared bend; fog fades it into the haze */}
-      <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5}>
+      <mesh ref={groundRef} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-5} visible={!GARDEN}>
         <planeGeometry args={[(FAR + 60) * 2, (FAR + 60) * 2, terrainCfg ? 100 : 72, terrainCfg ? 100 : 72]} />
         <meshBasicMaterial map={ground} onBeforeCompile={terrainCompile ?? groundCompile} customProgramCacheKey={() => (terrainCompile ? 'terrain1' : 'paintg')} />
       </mesh>
@@ -1718,7 +1932,7 @@ export const SphereCanvas = memo(function SphereCanvas({ skin, st, inp, works, r
       <PauseWhenHidden paused={paused} />
       {(skin.foliage ?? '').includes('b') && quality === 'hi' ? <PostPass /> : null}
       <World skin={skin} st={st} inp={inp} works={works} robe={robe} mini={mini} lo={quality === 'lo'} calm={calm} onView={onView} avatars={avatars} treeApi={treeApi} />
-      {skin.sphere?.simple && lookHas('a') ? <PaintedGrove st={st} skin={skin} /> : null}
+      {skin.sphere?.simple && !skin.sphere?.garden && lookHas('a') ? <PaintedGrove st={st} skin={skin} /> : null}
       {skin.sphere?.simple ? (
         treeLook() === 'mix' ? (
           MIX_ORDER.map((lk, k) => <CategoryTrees key={`mix${k}`} st={st} skin={skin} lo={quality === 'lo'} treeApi={mixApis[k]} look={lk} slot={{ k, n: MIX_ORDER.length }} />)

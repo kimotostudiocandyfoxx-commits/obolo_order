@@ -36,6 +36,8 @@ export type TripSkinMotion = {
   startY?: number;
   /** the steering scheme (controls.ts): legacy | a | b | c; default legacy */
   ctl?: 'legacy' | 'a' | 'b' | 'c' | 'slow';
+  /** the cruising height the flight settles toward (simple Jupiter: a low band, coming down needs no input) */
+  cruiseY?: number;
   /** where new outer trees grow: near | mid | far (simple Jupiter; ?spawn=) */
   spawn?: 'near' | 'mid' | 'far';
   /** calm mode stretches tap-dashes (1 = normal) */

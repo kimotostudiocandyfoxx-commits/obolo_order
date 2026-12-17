@@ -507,7 +507,85 @@ export function simpleSkin(skin: TripSkin): TripSkin {
   return {
     ...hs,
     sphere: sp,
-    motion: { ...hs.motion, yRange: [3, 55], startY: 5 },
+    motion: { ...hs.motion, yRange: [2.5, 12], startY: 5, cruiseY: 5 },
     art: { ...hs.art, models: hs.art.models?.slice(0, 1), skyCards: [] },
+  };
+}
+
+/**
+ * ?world=garden (lab): a small bounded garden instead of the open planet — a round plate (radius 22) with a soft rounded rim, My Tree in
+ * the middle, the pushed-trees ring close round it, three category trees on the plate, two gates in the rim (stubs: the way out), no infinite
+ * spawn. Everything is within a short flight.
+ */
+export function gardenSkin(skin: TripSkin): TripSkin {
+  const s0 = simpleSkin(skin);
+  if (!s0.sphere) return s0;
+  const C = HOME_CARD;
+  const G = 48;
+  const set: NonNullable<SphereCfg['homeSet']> = [
+    { card: C.door, az: 0.3, dist: 5.4, y: 0, scale: 8, fixed: true },
+    { card: C.mush, x: -9, f: 12, y: 0, scale: 2.4 },
+    { card: C.mush, x: 8, f: 15, y: 0, scale: 2.2 },
+    { card: C.mush, x: -20, f: 8, y: 0, scale: 2.8, flip: true },
+    { card: C.mush, x: 22, f: 10, y: 0, scale: 2.6, flip: true },
+    { card: C.mush, x: -6, f: 28, y: 0, scale: 2.4 },
+    { card: C.mush, x: 14, f: 30, y: 0, scale: 2.8, flip: true },
+    { card: C.mush, x: -26, f: 26, y: 0, scale: 2.5 },
+    { card: C.mush, x: 28, f: 24, y: 0, scale: 2.3, flip: true },
+  ];
+  return { ...s0, sphere: {
+      ...s0.sphere,
+      garden: G,
+      treeH: 15,
+      ringR: 22,
+      startDist: 27,
+      view: 100,
+      homeSet: set,
+      landmark: { ...s0.sphere.landmark, homeH: 30, friendH: 30 },
+      // the meadow: dense flower tufts, small flowers and mushrooms (instanced cards, only inside the plate)
+      decor: [
+        ...s0.sphere.decor.filter((d) => d.landmarkTree),
+        { card: 3, p: 1, max: 4, y: [0, 0], scale: [0.7, 1.4] },
+        { card: 7, p: 1, max: 3, y: [0, 0], scale: [0.4, 0.8] },
+        { card: 8, p: 1, max: 3, y: [0, 0], scale: [0.4, 0.8] },
+        { card: 9, p: 0.7, max: 2, y: [0, 0], scale: [0.3, 0.6] },
+        { card: 10, p: 0.7, max: 2, y: [0, 0], scale: [0.3, 0.6] },
+      ],
+    }, motion: { ...s0.motion, yRange: [3, 3], startY: 3, cruiseY: 3, steer: 0 } };
+}
+
+/**
+ * ?world=islands (lab): B of the garden comparison. A roomy round home plate (radius 36) floating in the Jupiter sky with a thick cream
+ * ceramic-tray rim (leaf / heart motifs), My Tree in the middle with the pushed ring, and four category islands (radius 17, two category
+ * trees each) over short stepping-stone paths. Same fixed low hover height as the garden.
+ */
+export function islandsSkin(skin: TripSkin): TripSkin {
+  const g = gardenSkin(skin);
+  if (!g.sphere) return g;
+  const G = 36;
+  const set: NonNullable<SphereCfg['homeSet']> = [
+    { card: HOME_CARD.door, az: 0.3, dist: 5.4, y: 0, scale: 8, fixed: true },
+    { card: HOME_CARD.mush, x: -9, f: 10, y: 0, scale: 2.4 },
+    { card: HOME_CARD.mush, x: 10, f: 13, y: 0, scale: 2.2, flip: true },
+    { card: HOME_CARD.mush, x: -16, f: 8, y: 0, scale: 2.6, flip: true },
+    { card: HOME_CARD.mush, x: 17, f: 9, y: 0, scale: 2.5 },
+  ];
+  return {
+    ...g,
+    sphere: {
+      ...g.sphere,
+      garden: G,
+      tray: true,
+      ringR: 17,
+      startDist: 20,
+      view: 120,
+      homeSet: set,
+      islands: [
+        { az: 0.5, dist: 70, r: 17 },
+        { az: 2.1, dist: 70, r: 17 },
+        { az: 3.7, dist: 70, r: 17 },
+        { az: 5.3, dist: 70, r: 17 },
+      ],
+    },
   };
 }

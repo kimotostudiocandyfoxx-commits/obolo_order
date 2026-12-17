@@ -60,6 +60,13 @@ export type SphereCfg = {
   startYaw?: number;
   /** the SIMPLE world (client 2026-12-17): only My Tree + category trees that grow ahead of you + their butterflies; ringR = the arc radius of the pushed-trees ring round My Tree */
   simple?: boolean;
+  /** the GARDEN (lab, ?world=garden): a bounded round plate of this radius round My Tree; the player stays inside, no infinite tree flow */
+  garden?: number;
+  /** ?world=islands: small category plates round the home plate (azimuth and arc distance from My Tree, radius) reached over stepping-stone paths; the home plate gets the cream tray rim */
+  islands?: { az: number; dist: number; r: number }[];
+  tray?: boolean;
+  /** category tree height override (the garden's smaller trees) */
+  treeH?: number;
   /** the home tree's name tag and compass label (a visited friend's: 「ミオのツリー」); default 「マイツリー」 */
   homeName?: string;
   ringR?: number;

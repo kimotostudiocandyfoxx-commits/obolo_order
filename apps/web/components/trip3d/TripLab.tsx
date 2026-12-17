@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { capture, compass, exitTrip, nearestTarget, progress, startTrip, tripSummary, type TripInput, type TripState } from '@/lib/trip3d/engine';
 import * as SE from '@/lib/trip3d/engineSphere';
 import { HOLD_MS, isTap, landscapeSide, steerCommand, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
-import { JUPITER, foliageSkin, homeSkin, simpleSkin, type TripSkin } from '@/lib/trip3d/skins';
+import { JUPITER, foliageSkin, gardenSkin, homeSkin, islandsSkin, simpleSkin, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
 import { CATEGORIES, MAX_PUSHED, loadPushed, pushCategory, savePushed, unpushCategory } from '@/lib/trip3d/categoryTrees';
 import { freshWorks, isOld, mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
@@ -58,6 +58,9 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     const f = foliageQ ? foliageSkin(skin0, foliageQ) : skin0;
     if (skin0.planet !== 'jupiter' || !f.sphere) return f;
     // the simple Jupiter is the default (client 2026-12-17); ?v=classic keeps the old forest / terrain / sky world, ?home=0 the older one still
+    const wq = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('world') : null;
+    if (wq === 'garden') return gardenSkin(f);
+    if (wq === 'islands') return islandsSkin(f);
     return classic ? (homeOn ? homeSkin(f) : f) : simpleSkin(f);
   }, [skin0, foliageQ, homeOn, classic]);
   const U = { ...(skin.canvas === 'sea' ? THEMES.sea : THEMES.forest) };
@@ -395,6 +398,24 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
       ) : null}
       {inside ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={big} bg={GALLERY_BG} onExit={() => go(false)} /> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
+      {phase === 'fly' && skin.sphere?.garden && hud.comp ? (() => {
+        // corner minimap (parchment): heading-up, you in the middle, the garden plate round My Tree
+        const G = skin.sphere!.garden!;
+        const sc = 38 / (G * 0.95);
+        const hx = 44 + hud.comp.dist * Math.sin(hud.comp.bearing) * sc;
+        const hy = 44 - hud.comp.dist * Math.cos(hud.comp.bearing) * sc;
+        return (
+          <svg className="pointer-events-none absolute right-3" style={{ top: `calc(env(safe-area-inset-top) + ${96 * (big ? 1.2 : 1)}px)`, width: 88 * F, height: 88 * F }} viewBox="0 0 88 88" data-testid="trip-minimap">
+            <defs><clipPath id="mmclip"><circle cx="44" cy="44" r="42" /></clipPath></defs>
+            <circle cx="44" cy="44" r="42" fill="#efe0bd" stroke="#6a4a2a" strokeWidth="2.5" />
+            <g clipPath="url(#mmclip)">
+              <circle cx={hx} cy={hy} r={G * sc} fill="#b7c98a" stroke="#e6d4b0" strokeWidth="4" />
+              <circle cx={hx} cy={hy} r="4.5" fill="#8a6a48" stroke="#4a3220" strokeWidth="1.2" />
+            </g>
+            <path d="M44 36 L49 49 L44 46 L39 49 Z" fill="#c0453a" stroke="#4a3220" strokeWidth="1.2" />
+          </svg>
+        );
+      })() : null}
       {ring ? (
         <svg className="pointer-events-none absolute" style={{ left: ring.x - 34 * F, top: ring.y - 34 * F, width: 68 * F, height: 68 * F, opacity: 0.85 }} viewBox="-34 -34 68 68" data-testid="trip-ring">
           <circle r="22" fill="none" stroke="var(--ink)" strokeWidth="3.2" strokeLinecap="round" strokeDasharray="34 8 20 8" />

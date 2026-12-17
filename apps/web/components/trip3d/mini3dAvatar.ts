@@ -32,6 +32,7 @@ export function createMini3dProvider(base: AvatarProvider): AvatarProvider & { s
       let gone = false;
       let api: { set: (s: Record<string, unknown>) => Promise<void>; dispose: () => void; info: () => Record<string, number | string> } | null = null;
       let lastSpeed = 1;
+      let frame = 0;
       void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini, MEMBERS }) => {
         if (gone) return;
         const id = MEMBERS.find((m) => m.id === `p${opts.who}`)?.id ?? MEMBERS[0].id;
@@ -65,7 +66,8 @@ export function createMini3dProvider(base: AvatarProvider): AvatarProvider & { s
             lastSpeed = sp;
             void api.set({ speed: sp });
           }
-          tex.needsUpdate = true;
+          // the texture is re-uploaded every other frame (the mini itself renders at ~30 fps)
+          if ((frame++ & 1) === 0) tex.needsUpdate = true;
         },
         dispose() {
           gone = true;

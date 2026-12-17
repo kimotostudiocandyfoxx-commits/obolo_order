@@ -10,7 +10,7 @@ import { terrainAt } from './world/terrain';
 import { isGentle, steerCommand } from './controls';
 import { CATEGORIES, MAX_PUSHED, slotAzimuth, type PushedTree } from './categoryTrees';
 import { arcDist } from './world';
-import { SphereWorld, advanceFrame, fromLocal, offsetDir, orthonormalize, sphereCreatureAt, sphereStartFrame, toLocal, turnFrame, hash32, type Frame, type SphereCfg, type SphereCreature, type SphereDecor, type V3 } from './world';
+import { SphereWorld, advanceFrame, fromLocal, offsetDir, tangentBasis, orthonormalize, sphereCreatureAt, sphereStartFrame, toLocal, turnFrame, hash32, type Frame, type SphereCfg, type SphereCreature, type SphereDecor, type V3 } from './world';
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * Math.min(dt, 0.1));
@@ -50,6 +50,8 @@ export type SphereTripState = {
   ctlSign: number;
   /** the continuous tree flow: switched on once you have left My Tree's zone; last spawn time, rotating category pointer, recent categories */
   flowOn: boolean;
+  /** the garden's fixed trees were placed */
+  gardenSeeded: boolean;
   flow: { last: number; rotor: number; recent: number[] };
   spawnMode: 'near' | 'mid' | 'far';
   /** angular acceleration (rad/s2) of the heading, smoothed (the gentle schemes) */
@@ -87,7 +89,7 @@ export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2,
     st.pushed = (opts.pushed ?? []).slice(0, MAX_PUSHED);
     syncPushedTrees(st, true);
     // My Tree's own butterflies (friends and oshi), a ring that refills as you collect them
-    for (let i = 0; i < homeHostCount(st); i++) spawnHostCreature(st, 0, world.home().dir, 12 + (i % 3) * 5, 8 + (i % 4) * 6, true);
+    for (let i = 0; i < homeHostCount(st); i++) spawnHostCreature(st, 0, world.home().dir, (world.cfg.garden ? 0.55 * world.cfg.garden : 12) + (i % 3) * (world.cfg.garden ? 7 : 5), 8 + (i % 4) * 6, true);
   }
   return st;
 }
@@ -96,6 +98,7 @@ function makeState(m: TripSkinMotion, cfg: SphereCfg, world: SphereWorld): Spher
     trees: [],
     ctlSign: 1,
     flowOn: false,
+    gardenSeeded: false,
     flow: { last: -9, rotor: 0, recent: [] },
     spawnMode: m.spawn ?? 'mid',
     yawAcc: 0,
@@ -182,7 +185,11 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
     st.flown += st.speed * dt;
     // climbing: finger up/down; gentle, and the band's edges let go softly
     // schemes: climb while the finger is well above you; otherwise a held flight settles gently toward a low cruising height
-    const wy = cmd ? cmd.climb * m.steer - (cmd.climb === 0 && st.y > CRUISE_Y ? Math.min(3, (st.y - CRUISE_Y) * 0.5) : 0) : hold ? clamp(inp.dy, -1, 1) * m.steer : 0;
+    // a finger well above you climbs; otherwise a held flight settles toward the cruising height (from above AND below: coming down needs no input);
+    // with a low cruise band (the simple Jupiter) it settles even when idle
+    const cr = m.cruiseY ?? CRUISE_Y;
+    const settle = m.cruiseY != null ? clamp((cr - st.y) * 0.7, -3.5, 3.5) : st.y > CRUISE_Y ? -Math.min(3, (st.y - CRUISE_Y) * 0.5) : 0;
+    const wy = cmd ? cmd.climb * m.steer + (cmd.climb === 0 ? settle : 0) : hold ? clamp(inp.dy, -1, 1) * m.steer : m.cruiseY != null ? settle * 0.6 : 0;
     st.vy += (wy - st.vy) * ease(4, dt);
     st.y = clamp(st.y + st.vy * dt, m.yRange[0], m.yRange[1]);
   }
@@ -196,6 +203,7 @@ export function stepSphere(st: SphereTripState, inp: TripInput, dt: number, m: T
   }
   if (!st.sky.broke && inSky(st.world.cfg, st.y)) (st.sky.broke = true), (st.sky.brokeAt = st.t);
   pushOutOfTrunksSphere(st);
+  if (st.world.cfg.garden) keepInGarden(st);
   if (st.world.cfg.simple) stepCategoryTrees(st, dt);
   else topUpSphereCreatures(st, m);
   stepSphereFinale(st, m);
@@ -312,7 +320,7 @@ function pushOutOfTrunksSphere(st: SphereTripState) {
     if (d.crown && st.y >= d.crown.y0 - 2 && st.y <= d.crown.y1 + 1) r = Math.max(r, d.crown.r + 7); // + the camera behind you
     if (!r) return;
     const L = toLocal(st.frame, d.dir, W.R, LOC);
-    const rr = r + 8; // trunks keep you (and the camera behind you) well clear
+    const rr = r + (st.world.cfg.garden ? 3 : 8); // trunks keep you (and the camera behind you) well clear
     const dist = Math.hypot(L.x, L.z);
     if (dist >= rr) return;
     const dd = dist || 0.001;
@@ -336,10 +344,11 @@ function pushOutOfTrunksSphere(st: SphereTripState) {
     const L = toLocal(st.frame, t.dir, W.R, LOC);
     const dist = Math.hypot(L.x, L.z) || 0.001;
     let r = 0;
-    if (st.y <= t.h * 0.6) r = t.h * 0.08 + 3;
-    if (st.y >= t.h * 0.45 && st.y <= t.h + 1) r = Math.max(r, t.r * 0.9 + 4);
-    if (!r || dist >= r + 5) continue;
-    moveLocalSphere(st, (-L.x / dist) * (r + 5 - dist), (-L.z / dist) * (r + 5 - dist));
+    const gm = W.cfg.garden ? 1.5 : 5; // the garden is small: trees keep you only a little clear
+    if (st.y <= t.h * 0.6) r = t.h * 0.08 + (W.cfg.garden ? 1 : 3);
+    if (st.y >= t.h * 0.45 && st.y <= t.h + 1) r = Math.max(r, t.r * (W.cfg.garden ? 0.6 : 0.9) + (W.cfg.garden ? 1 : 4));
+    if (!r || dist >= r + gm) continue;
+    moveLocalSphere(st, (-L.x / dist) * (r + gm - dist), (-L.z / dist) * (r + gm - dist));
     st.speed *= 0.985;
   }
 }
@@ -531,7 +540,7 @@ export const sphereProgress = (st: SphereTripState, m: TripSkinMotion) => clamp(
 
 /** the trees' butterflies: how many each host keeps (My Tree 8, a category tree 4); collected ones are replaced after a short pause */
 const HOST_COUNT = (host: number) => (host === 0 ? 8 : 4);
-const homeHostCount = (st: SphereTripState) => (st.homeHost ? Math.min(8, Math.max(1, st.homeHost.works.length)) : 8);
+const homeHostCount = (st: SphereTripState) => (st.world.cfg.garden ? 16 : st.homeHost ? Math.min(8, Math.max(1, st.homeHost.works.length)) : 8); // the garden: ~16 friends' minis about
 let creatureSeq = 0;
 
 /** a butterfly of `host` appears round it (its spot: round the tree, in the crown's height) */
@@ -548,7 +557,7 @@ export function spawnHostCreature(st: SphereTripState, host: number, dir: V3, di
     who = st.homeHost.who;
     work = st.homeHost.works[n % Math.max(1, st.homeHost.works.length)] ?? 0;
   }
-  W.extraCreatures.push({ id: -6000 - n, dir: offsetDir(dir, u(3) * 6.28, dist * (0.75 + u(4) * 0.5), W.R), y: y + u(5) * 4, kind: 'mini', who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work, radius: 1 + u(9) * 1.6, host });
+  W.extraCreatures.push({ id: -6000 - n, dir: offsetDir(dir, u(3) * 6.28, dist * (0.75 + u(4) * 0.5), W.R), y: W.cfg.garden ? 2.3 + u(5) * 1.4 : W.cfg.simple ? 3.2 + u(5) * 5.5 : y + u(5) * 4, kind: 'mini', who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work, radius: 1 + u(9) * 1.6, host });
   void first;
 }
 
@@ -567,7 +576,7 @@ export function syncPushedTrees(st: SphereTripState, instant = false) {
       return;
     }
     // a wandering tree of that category just became yours: it dissolves where it stood, and grows in its slot
-    const h = CAT_TREE_H * CATEGORIES[cat].size;
+    const h = (st.world.cfg.treeH ?? CAT_TREE_H) * CATEGORIES[cat].size;
     const nt: CatTree = { uid: st.cluster.uid++, cat, dir, h, r: h * 0.5, k: instant ? 1 : 0, state: instant ? 'live' : 'grow', pushed: true, born: st.t, nextFill: st.t + 0.5 };
     st.trees.push(nt);
     for (let k = 0; k < HOST_COUNT(nt.uid); k++) spawnHostCreature(st, nt.uid, dir, nt.r + 4, 6 + (k % 3) * 5);
@@ -602,6 +611,30 @@ export function unpushTreeCategory(st: SphereTripState, categoryId: string): boo
 export function stepCategoryTrees(st: SphereTripState, dt: number) {
   const W = st.world;
   const home = W.home().dir;
+  if (W.cfg.garden && !st.gardenSeeded) {
+    // the garden's fixed set: three category trees inside the plate (a bit apart from the pushed ring), no spawning afterwards
+    st.gardenSeeded = true;
+    const G = W.cfg.garden;
+    const free = CATEGORIES.map((_, i) => i).filter((i) => !st.pushed.some((p) => p.categoryId === CATEGORIES[i].id));
+    const place = (az: number, dist: number, cat: number) => {
+      const h = (W.cfg.treeH ?? CAT_TREE_H) * CATEGORIES[cat].size;
+      st.trees.push({ uid: st.cluster.uid++, cat, dir: offsetDir(home, az, dist, W.R), h, r: h * 0.5, k: 1, state: 'live', pushed: false, born: st.t, nextFill: st.t });
+    };
+    if (W.cfg.islands?.length) {
+      // two category trees on each island
+      W.cfg.islands.forEach((isl, n) => {
+        for (let k = 0; k < 2; k++) {
+          const cat = free[(n * 2 + k) % free.length];
+          const a = isl.az + (k ? 0.22 : -0.22);
+          const cx = isl.dist * Math.cos(isl.az) + 6 * Math.cos(isl.az + (k ? 1.6 : -1.6)), cz = isl.dist * Math.sin(isl.az) + 6 * Math.sin(isl.az + (k ? 1.6 : -1.6));
+          void a;
+          place(Math.atan2(cz, cx), Math.hypot(cx, cz), cat);
+        }
+      });
+    } else {
+      free.filter((_, i) => i % 3 === 1).slice(0, 4).forEach((cat, i) => place(0.7 + i * 1.7, G * 0.68, cat));
+    }
+  }
   for (const t of st.trees) {
     if (t.state === 'grow') {
       t.k = Math.min(1, t.k + dt / TREE_GROW);
@@ -619,10 +652,10 @@ export function stepCategoryTrees(st: SphereTripState, dt: number) {
   if (st.t >= st.cluster.nextCheck) {
     st.cluster.nextCheck = st.t + 0.25;
     // a continuous flow of outer trees (see spawnFlow): away from My Tree there are always a few round you
-    if (arcDist(st.frame.P, home, W.R) > 40) st.flowOn = true;
+    if (!W.cfg.garden && arcDist(st.frame.P, home, W.R) > 40) st.flowOn = true;
     if (st.flowOn) flowTrees(st);
     // butterflies: keep each host's few round it (collected ones are replaced)
-    const hosts: { id: number; dir: V3; r: number; y: number }[] = [{ id: 0, dir: home, r: 18, y: 10 }];
+    const hosts: { id: number; dir: V3; r: number; y: number }[] = [{ id: 0, dir: home, r: W.cfg.garden ? W.cfg.garden * 0.62 : 18, y: 10 }];
     for (const t of st.trees) if (t.state !== 'dying') hosts.push({ id: t.uid, dir: t.dir, r: t.r + 4, y: 6 });
     for (let j = W.extraCreatures.length - 1; j >= 0; j--) {
       const c = W.extraCreatures[j];
@@ -684,7 +717,7 @@ export function flowTrees(st: SphereTripState, mode: 'near' | 'mid' | 'far' = st
     let cat = -1;
     for (let j = 0; j < CATEGORIES.length; j++) { const c = (st.flow.rotor + j) % CATEGORIES.length; if (free.includes(c)) { cat = c; break; } }
     if (cat < 0) return;
-    const h = CAT_TREE_H * CATEGORIES[cat].size;
+    const h = (st.world.cfg.treeH ?? CAT_TREE_H) * CATEGORIES[cat].size;
     st.trees.push({ uid: st.cluster.uid++, cat, dir, h, r: h * 0.5, k: 0, state: 'grow', pushed: false, born: st.t, nextFill: st.t });
     st.flow.recent.push(cat);
     if (st.flow.recent.length > 4) st.flow.recent.shift();
@@ -695,3 +728,66 @@ export function flowTrees(st: SphereTripState, mode: 'near' | 'mid' | 'far' = st
 
 /** a category tree by its uid */
 export const catTreeByUid = (st: SphereTripState, uid: number) => st.trees.find((t) => t.uid === uid) ?? null;
+
+/** where you may be in the garden / islands world: the home plate, each island plate and the stepping-stone corridors between (planet arc distances from My Tree) */
+export function gardenZones(cfg: SphereCfg) {
+  const G = cfg.garden ?? 0;
+  const out: { az: number; dist: number; r: number }[] = [{ az: 0, dist: 0, r: G }];
+  for (const i of cfg.islands ?? []) out.push(i);
+  return out;
+}
+/** how far (arc units) a point (az, d from My Tree) lies outside the allowed zones; 0 = inside */
+export function gardenOutside(cfg: SphereCfg, az: number, d: number): number {
+  const G = cfg.garden ?? 0;
+  let best = d - (G - 2.5);
+  const px = d * Math.cos(az), pz = d * Math.sin(az);
+  for (const i of cfg.islands ?? []) {
+    const cx = i.dist * Math.cos(i.az), cz = i.dist * Math.sin(i.az);
+    best = Math.min(best, Math.hypot(px - cx, pz - cz) - (i.r - 2.5));
+    // the corridor from the home plate's edge to the island's edge (half-width 3.5)
+    const ux = Math.cos(i.az), uz = Math.sin(i.az);
+    const t = Math.min(i.dist, Math.max(0, px * ux + pz * uz));
+    best = Math.min(best, Math.hypot(px - ux * t, pz - uz * t) - 3.5);
+  }
+  return Math.max(0, best);
+}
+
+/** the garden's soft wall: past the allowed zones you are eased back toward the nearest part and your heading turns inward a little */
+function keepInGarden(st: SphereTripState) {
+  const W = st.world;
+  const cfg = W.cfg;
+  const home = W.home().dir;
+  const L = toLocal(st.frame, home, W.R, LOC);
+  const d = Math.hypot(L.x, L.z);
+  if (!cfg.islands?.length) {
+    const lim = (cfg.garden ?? 0) - 2.5;
+    if (d <= lim) return;
+    const over = d - lim;
+    moveLocalSphere(st, (L.x / d) * over * 0.5, (L.z / d) * over * 0.5);
+    st.speed *= 0.97;
+    if (-L.z < 0) turnSphere(st, (L.x > 0 ? -1 : 1) * Math.min(1, over * 0.4) * 0.03);
+    return;
+  }
+  // islands: the player's polar position about My Tree, in the planet-fixed azimuth of the home's reference tangent
+  const { e1, e2 } = tangentBasis(home);
+  const dot = (a: V3, b: V3) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const P = st.frame.P;
+  const arc = Math.acos(Math.max(-1, Math.min(1, dot(P, home)))) * W.R;
+  const x = dot(P, e1), z = dot(P, e2);
+  const az = Math.atan2(z, x);
+  const out = gardenOutside(cfg, az, arc);
+  if (out <= 0.01) return;
+  // find the nearest allowed point by sampling the zones' centres and the paths, then ease toward it
+  let tx = 0, tz = 0, bd = 1e9;
+  const px = arc * Math.cos(az), pz = arc * Math.sin(az);
+  const cand: [number, number][] = [[0, 0]];
+  for (const i of cfg.islands) for (let k = 0; k <= 8; k++) cand.push([Math.cos(i.az) * (i.dist * k) / 8, Math.sin(i.az) * (i.dist * k) / 8]);
+  for (const i of cfg.islands) cand.push([Math.cos(i.az) * i.dist, Math.sin(i.az) * i.dist]);
+  for (const [cx, cz] of cand) { const dd = Math.hypot(px - cx, pz - cz); if (dd < bd) { bd = dd; tx = cx; tz = cz; } }
+  // the target as a planet point, then its local position
+  const tdir = offsetDir(home, Math.atan2(tz, tx), Math.hypot(tx, tz), W.R);
+  const T = toLocal(st.frame, tdir, W.R, LOC);
+  const td = Math.hypot(T.x, T.z) || 1;
+  moveLocalSphere(st, (T.x / td) * out * 0.5, (T.z / td) * out * 0.5);
+  st.speed *= 0.97;
+}

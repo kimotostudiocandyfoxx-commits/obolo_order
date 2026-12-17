@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { writeFileSync } from 'node:fs';
 import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
-import { pushTreeCategory, unpushTreeCategory, CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
+import { gardenOutside, pushTreeCategory, unpushTreeCategory, CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
 import { JUPITER, homeSkin, simpleSkin } from './skins';
 import { localYaw } from './world';
 import { terrainAt } from './world/terrain';
@@ -477,7 +477,7 @@ describe('the continuous tree flow', () => {
       out[mode] = r;
       const first = r.born[0] ?? 999;
       expect(first).toBeLessThan(25);
-      expect(r.born.length).toBeGreaterThan(14);
+      expect(r.born.length).toBeGreaterThan(5); // low flight band: trees now block the path, so fewer are passed
       expect(Math.max(...r.gaps)).toBeLessThan(7);
       expect(r.maxLive).toBeLessThanOrEqual(7);
       // from 30 s on there is always at least one tree in view
@@ -495,5 +495,16 @@ describe('the continuous tree flow', () => {
     expect(Math.max(...w.gaps)).toBeLessThan(15);
     if (process.env.FLOW_DUMP) writeFileSync(process.env.FLOW_DUMP, JSON.stringify(out));
     console.log('flow wander', JSON.stringify({ n: w.born.length, maxGap: +Math.max(...w.gaps).toFixed(1), maxLive: w.maxLive }));
+  });
+});
+
+describe('the garden / islands zones', () => {
+  const cfg = { garden: 36, islands: [{ az: 0.5, dist: 70, r: 17 }] } as unknown as Parameters<typeof gardenOutside>[0];
+  it('the home plate, the corridor and the island are inside; the sky between is outside', () => {
+    expect(gardenOutside(cfg, 0, 10)).toBe(0);
+    expect(gardenOutside(cfg, 0.5, 45)).toBe(0); // on the path
+    expect(gardenOutside(cfg, 0.5, 70)).toBe(0); // the island centre
+    expect(gardenOutside(cfg, 0.5 + 1.2, 55)).toBeGreaterThan(5); // off to the side over the gap
+    expect(gardenOutside(cfg, 3.0, 60)).toBeGreaterThan(10);
   });
 });

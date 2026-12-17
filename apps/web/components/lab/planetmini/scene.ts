@@ -412,7 +412,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: !!init.transparent });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NoToneMapping;
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.setPixelRatio(init.transparent ? 1 : Math.min(2, window.devicePixelRatio || 1)); // the trip's live avatar: 1x (a 512x384 canvas is enough)
   const scene = new THREE.Scene();
   const skyBg = skyTex(); scene.background = init.transparent ? null : skyBg;
   scene.add(new THREE.AmbientLight(0xffffff, 1.6));
@@ -1803,8 +1803,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   }
   let t = S.t ?? 0, last = performance.now(), raf = 0, frozen = S.t !== undefined;
   // (lastDt is declared near the top of the scene)
+  let skip = false;
   const loop = () => {
     raf = requestAnimationFrame(loop);
+    if (init.transparent && (skip = !skip)) return; // the trip's live avatar renders at about half the display rate
     const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now; lastDt = dt;
     if (!frozen) t += dt * S.speed;
     pose(S.clip, t);

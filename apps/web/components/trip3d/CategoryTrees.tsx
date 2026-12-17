@@ -433,7 +433,8 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
         // the door faces the start point (the same bearing the old door card uses)
         const a1 = toLocal(st.frame, offsetDir(hm.dir, 0.3, skin.sphere!.startDist ?? 30, R), R, tmp.tl2);
         tmp.q.setFromAxisAngle(Y, Math.atan2(a1.x - HL.x, a1.z - HL.z) + G3D_TURN);
-        tmp.s.set(40, 40, 40);
+        const hs1 = (skin.sphere?.landmark?.homeH ?? 45) * 0.89;
+        tmp.s.set(hs1, hs1, hs1);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         im.setMatrixAt(0, tmp.m);
         (mp.geo.attributes.aHue as THREE.InstancedBufferAttribute).setX(0, 0);
