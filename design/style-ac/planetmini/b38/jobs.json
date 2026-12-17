@@ -1,0 +1,118 @@
+{
+ "capYen": 45,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "jup-butterfly",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form with two pairs of big soft rounded BUTTERFLY wings in translucent ivory and pale gold with soft pastel spots, seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters, showing the person's arms hugging around the creature. A small cute chibi person in a red robe (a made-up character) HUGS the creature: clinging to its back/top with both arms around its round body and a cheek pressed on it, legs dangling, flying together. The creature is BIG compared with the person (about twice the person's size). The creature's face is on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup-moth",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form as a fluffy MOTH-like friend: soft furry ivory wings with a fluffy collar and two short feathery antennae with round tips, seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters, showing the person's arms hugging around the creature. A small cute chibi person in a red robe (a made-up character) HUGS the creature: clinging to its back/top with both arms around its round body and a cheek pressed on it, legs dangling, flying together. The creature is BIG compared with the person (about twice the person's size). The creature's face is on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup-dragonfly",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form with FOUR long soft translucent dragonfly wings in pale gold with delicate soft veins (rounded tips, not sharp), seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters, showing the person's arms hugging around the creature. A small cute chibi person in a red robe (a made-up character) HUGS the creature: clinging to its back/top with both arms around its round body and a cheek pressed on it, legs dangling, flying together. The creature is BIG compared with the person (about twice the person's size). The creature's face is on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup-leaf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form whose wings are two big soft golden LEAVES like from a giant magic tree, with soft veins and rounded tips, seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters, showing the person's arms hugging around the creature. A small cute chibi person in a red robe (a made-up character) HUGS the creature: clinging to its back/top with both arms around its round body and a cheek pressed on it, legs dangling, flying together. The creature is BIG compared with the person (about twice the person's size). The creature's face is on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup-lantern",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form with soft ivory wings dotted with tiny warm golden lantern dabs (painted, no glow) like fairy lights in a giant-tree forest, seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters, showing the person's arms hugging around the creature. A small cute chibi person in a red robe (a made-up character) HUGS the creature: clinging to its back/top with both arms around its round body and a cheek pressed on it, legs dangling, flying together. The creature is BIG compared with the person (about twice the person's size). The creature's face is on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup-angel",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b31/out/moon-a.webp",
+    "design/style-ac/planetmini/user-pick-mars.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of TWO panels side by side. LEFT (big): Bati's Jupiter form with two small round fluffy feathery wings like a little cherub (no halo), very round and plush, seen at three-quarters from the front. RIGHT (smaller): the SAME pair seen from BEHIND at three-quarters, showing the person's arms hugging around the creature. A small cute chibi person in a red robe (a made-up character) HUGS the creature: clinging to its back/top with both arms around its round body and a cheek pressed on it, legs dangling, flying together. The creature is BIG compared with the person (about twice the person's size). The creature's face is on its front. Wings cute and soft, never scary or insect-like. Soft hand-painted storybook watercolour/gouache, pastel rainbow-opal body (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute and round, exactly the family of the references (a soft round opal slime partner with a calm face: two small dark dot eyes with a catch-light, a tiny smile, rosy cheeks). Plain white background, no text, no glow."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c38-jupiter",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-liked-mercury-venus.png",
+    "@jup-butterfly",
+    "@jup-moth",
+    "@jup-dragonfly",
+    "@jup-leaf",
+    "@jup-lantern",
+    "@jup-angel"
+   ],
+   "prompt": "Picture 1: the client's favourite partner-creature style. Then six candidate designs for the partner's JUPITER form (butterfly, moth, dragonfly, leaf, lantern, angel), each with a front 3/4 panel and a back panel, where a small person hugs the big winged creature. For each: cuteness 0-10, wings soft and not scary 0-10, the hug reads (front and back) 0-10, style match to picture 1 0-10, fits a golden-lantern giant-tree world 0-10, suitable for a 4-view 3D build 0-10, one-line verdict. Rank them. Compact markdown."
+  }
+ ]
+}
