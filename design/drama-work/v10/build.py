@@ -228,6 +228,13 @@ def pace(prev, cur, same_beat):
     else: g = 0.35
     if psp != sp and len(ptx) > 28 and ptx.endswith(('。', 'わ', 'よ', 'の', '？')) and not tx.startswith('……'): g += 0.3  # let a long speech land
     if ptx.endswith('……'): g += 0.2
+    # M-R542: narration and scene changes need air (the user found the lines packed too tightly)
+    NAR = ('K', 'SN')
+    if sp in NAR and psp != sp: g = max(g, 0.8)
+    elif sp in NAR and psp == sp: g = max(g, 0.65)
+    elif psp in NAR and sp != psp: g = max(g, 0.8)
+    elif psp != sp and not short and not ptx.endswith('！'): g = max(g, 0.5)
+    elif psp != sp: g = max(g, 0.22)
     if sp in ('M', 'Mi') and psp != sp and not short: g = max(g, 0.5)    # MISAKO and MIKIE never rush an answer
     return g
 # ---------- timeline
