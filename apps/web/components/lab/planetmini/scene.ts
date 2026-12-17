@@ -1084,7 +1084,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- Bati, the shape-shifting partner (client 2026-12-16: Bati IS the partner) ----------
   // per form: the Tripo model (neutral rose paint, no face), width, where it sits relative to the rider, the face
   // height (fraction of the model height from its top), and and how it is painted
-  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number };
+  type Form = { file: string; width: number; sink: number; face: number; faceW: number; mode: 'seat' | 'float' | 'beside' | 'cradle' | 'hugged'; codePaint?: boolean; ring?: boolean; airy?: number; tuft?: number; belt?: number; smooth?: number; soft?: number; inkToPalette?: boolean; beak?: boolean; asIs?: boolean; dome?: boolean; yaw?: number; faceDecal?: boolean; tint?: number; flatFront?: number; wings?: string; seatZ?: number; lowBack?: number };
   // vehicle shapes after the user's two references (user-ref-vehicle-cloud.png / -jelly.png): the member sits IN the body up
   // to the chest with both hands on the front rim, and the big front surface carries Bati's face (faceW = decal width).
   // tuft: share of the height at the top where the old split tuft is pressed back into a plain round top (client 2026-12-17)
@@ -1098,7 +1098,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     neptune: { file: 'bati-neptune-v3.glb', width: 1.1, sink: 0.44, face: 0.5, faceW: 0.5, mode: 'seat', asIs: true, flatFront: 0.22 }, // starfish: a flatter front where the face sits
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
-    jupiter: { file: 'bati-jupiter-v3.glb', width: 1.1, sink: 0.36, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing.webp' },
+    jupiter: { file: 'bati-jupiter-v3.glb', width: 1.1, sink: 0.36, lowBack: 0.5, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing.webp' },
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
     pluto: { file: 'bati-pluto-v3.glb', width: 1.1, sink: 0.66, face: 0.79, faceW: 0.64, mode: 'seat', asIs: true, faceDecal: true }, // the painted face came out faint: the code face over it
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
@@ -1119,6 +1119,13 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   async function partnerProp(p: Planet): Promise<boolean> {
     const f = FORMS[p]; if (!f) return false;
     const c = await creatureGeo(f.file, f.width, f.yaw ?? -90); if (!c) return false;
+    if (f.lowBack && !c.geo.userData.lowBack) {
+      // a lower back (client 2026-12-17): the top hump is pressed down so the lying member's face, arms and body show
+      c.geo.computeBoundingBox(); const b0 = c.geo.boundingBox!, H0 = b0.max.y - b0.min.y, cut = b0.max.y - 0.45 * H0;
+      const pa = c.geo.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < pa.count; i++) { const y = pa.getY(i); if (y > cut) pa.setY(i, cut + (y - cut) * f.lowBack); }
+      pa.needsUpdate = true; c.geo.computeVertexNormals(); c.geo.computeBoundingBox(); c.geo.userData.lowBack = true;
+    }
     if (f.flatFront && !c.geo.userData.flat) {
       // press the front bulge into a gentle plane round the face area (the 2D design's flat starfish front)
       c.geo.computeBoundingBox(); const b0 = c.geo.boundingBox!, H0 = b0.max.y - b0.min.y, D0 = b0.max.z - b0.min.z;

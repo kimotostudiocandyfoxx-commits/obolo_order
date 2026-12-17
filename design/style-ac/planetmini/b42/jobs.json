@@ -1,0 +1,92 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "nep-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b41/out/nep-q3-1.webp",
+    "design/style-ac/planetmini/b41/out/nep-side-2.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The references are the approved Neptune partner creature (with a rider). Draw the SAME creature seen exactly from the FRONT (straight on, camera level): a soft plush STARFISH lying flat with EXACTLY FIVE soft rounded arms, a thin puffy body (low and flat, not a ball), a round empty opening in the middle of its top where a rider sits, its calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front part of its top surface, which is tilted up a little toward the front like in the reference. Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "nep-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@nep-front",
+    "design/style-ac/planetmini/b41/out/nep-side-2.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from its LEFT side in profile (camera level): a low flat starfish profile with arm tips, the face is NOT visible from the side. a soft plush STARFISH lying flat with EXACTLY FIVE soft rounded arms, a thin puffy body (low and flat, not a ball), a round empty opening in the middle of its top where a rider sits, its calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front part of its top surface, which is tilted up a little toward the front like in the reference. Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "nep-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@nep-front",
+    "design/style-ac/planetmini/b41/out/nep-back-1.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (camera level), no face. a soft plush STARFISH lying flat with EXACTLY FIVE soft rounded arms, a thin puffy body (low and flat, not a ball), a round empty opening in the middle of its top where a rider sits, its calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on the front part of its top surface, which is tilted up a little toward the front like in the reference. Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  }
+ ],
+ "views": [
+  {
+   "id": "nep",
+   "front": "@nep-front",
+   "left": "@nep-left",
+   "back": "@nep-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "nep4-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b42/out/views-nep/front.jpg",
+    "design/style-ac/planetmini/b42/out/views-nep/left.jpg",
+    "design/style-ac/planetmini/b42/out/views-nep/back.jpg",
+    "design/style-ac/planetmini/b42/out/views-nep/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ],
+ "critics": [
+  {
+   "id": "c42-nep-views",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b41/out/nep-q3-1.webp",
+    "@nep-front",
+    "@nep-left",
+    "@nep-back"
+   ],
+   "prompt": "Picture 1: approved 3/4 design of a flat plush starfish creature (five arms). Then front/left/back turnaround views of it. Consistency 0-10, exactly five arms?, flat starfish read 0-10, problems. Compact."
+  }
+ ]
+}
