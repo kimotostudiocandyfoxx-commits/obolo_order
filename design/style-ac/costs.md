@@ -2092,3 +2092,6 @@
 | 2026-12-17T08:13 | tripjup/tree-f | 約8.9円 |
 | 2026-12-17T08:14 | tripjup/tree-g | 約8.9円 |
 | 2026-12-17T08:14 | tripjup/tree-h | 約8.9円 |
+| 2026-12-17T09:17 | tripjup/splat-a | 約8.1円 |
+| 2026-12-17T09:17 | tripjup/splat-c | 約8.1円 |
+| 2026-12-17T09:17 | tripjup/splat-b | 約8.1円 |
