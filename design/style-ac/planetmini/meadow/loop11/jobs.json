@@ -1,0 +1,18 @@
+{
+ "capYen": 5,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c",
+   "model": "google:gemini@3.8-flash",
+   "max": 3000,
+   "images": [
+    "design/style-ac/planetmini/meadow/loop11/far.webp",
+    "design/style-ac/planetmini/meadow/loop11/mid.webp",
+    "design/style-ac/planetmini/meadow/loop11/near.webp",
+    "design/style-ac/planetmini/meadow/t1/out/tc.webp"
+   ],
+   "prompt": "Compare OUR real-time game frames (far, mid, near: a phone screen of a 3D meadow world) with the TARGET mockup (tc). The goal is to look as close as possible to the target's simple, cute, bright cosy life-sim island look (soft toon shading, fresh lime grass with a subtle triangle/tuft pattern, plump round trees made of clustered leaf lumps, warm honey-brown trunks with roots, rounded layered orange-brown cliff edge into puffy clouds, blue-lavender-peach sky with a small banded Jupiter, small clean rounded parchment UI, characters readable at about 1/7 of the screen height). Our own characters (a chibi member lying on a pink winged creature) and the home tree with a door are intended.\nScore OUR frames against the target 0-10 on each: palette, ground, trees, shading, cliff/cloud edge, sky, UI, charm, cleanliness. Use the whole range honestly (10 = indistinguishable in quality and look from the target). Give a markdown table with the 9 scores and their average.\nThen list the 3 biggest visual gaps, most important first, each with ONE concrete fix a programmer can do in three.js (colours as hex, sizes, counts, shapes, camera). No glow, no post-process bloom suggestions. Compact."
+  }
+ ]
+}
