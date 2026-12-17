@@ -1,0 +1,160 @@
+{
+ "capYen": 45,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "nep-q3-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen at THREE-QUARTERS from the front-right, tilted a little so its flat star shape shows. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-q3-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen at THREE-QUARTERS from the front-right, tilted a little so its flat star shape shows. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. Keep it clearly flat like a real starfish toy. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-q3-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen at THREE-QUARTERS from the front-right, tilted a little so its flat star shape shows. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. A small person is a made-up chibi character in a red robe. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-side-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen exactly from its RIGHT SIDE in profile: a low flat starfish profile (thin body, arm tips sticking out left and right), the person's head and shoulders above it. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-side-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen exactly from its RIGHT SIDE in profile: a low flat starfish profile (thin body, arm tips sticking out left and right), the person's head and shoulders above it. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. Keep it clearly flat like a real starfish toy. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-side-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen exactly from its RIGHT SIDE in profile: a low flat starfish profile (thin body, arm tips sticking out left and right), the person's head and shoulders above it. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. A small person is a made-up chibi character in a red robe. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-back-1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen from directly BEHIND: the flat back of the starfish with its five arms, the person's back of the head above. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-back-2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen from directly BEHIND: the flat back of the starfish with its five arms, the person's back of the head above. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. Keep it clearly flat like a real starfish toy. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  },
+  {
+   "id": "nep-back-3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the client's approved Neptune partner creature with its rider. Draw the SAME creature and rider seen from directly BEHIND: the flat back of the starfish with its five arms, the person's back of the head above. It is a STARFISH: a flat, puffy five-armed star like a soft plush starfish: a thin plump disc body with five soft rounded arms, only a little thickness (seen from the side it is a low flat shape with arm tips, NOT a round ball), the calm face (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks) on its flat front, a round opening in the middle top where the small person sits chest-up with hands on the rim. A small person is a made-up chibi character in a red robe. The person is the same small chibi in a red robe. Same soft hand-painted watercolour/gouache, pastel opal colours (pink, lilac, pale blue, cream), thin dark brown outline, matte, very cute. Plain flat pure white background, no shadow, no text, no glow."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c41-neptune-views",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-neptune.png",
+    "@nep-q3-1",
+    "@nep-q3-2",
+    "@nep-q3-3",
+    "@nep-side-1",
+    "@nep-side-2",
+    "@nep-side-3",
+    "@nep-back-1",
+    "@nep-back-2",
+    "@nep-back-3"
+   ],
+   "prompt": "Picture 1: an approved front design of a soft pastel STARFISH-shaped partner creature with a rider. The other nine: candidate 3/4 views (q3-1..3), side views (side-1..3) and back views (back-1..3) of the same creature. For each: does it read as a STARFISH (flat puffy five-armed star; from the side a low flat shape, not a ball) 0-10, consistency with picture 1 0-10, cuteness 0-10. Then pick the best of each view and say if the set is usable as turnaround references for a 3D build. Compact markdown."
+  }
+ ]
+}
