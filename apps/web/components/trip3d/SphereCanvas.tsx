@@ -16,7 +16,7 @@ import { terrainGLSL } from '@/lib/trip3d/world/terrain';
 import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, groundCompile, inkHullMaterial, makeCloudSea, makeCrownStrokes, makeKuwahara, makeSkyDome, makeStrokeAtlas, paintCompile, strokeMaterial } from '@/lib/trip3d/paint';
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
-import { offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
+import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
 import { LENS_FLIGHT_MAX, type TripSkin } from '@/lib/trip3d/skins';
 
 /**
@@ -380,7 +380,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const terrainCompile = useMemo(() => (terrainCfg ? terrainGroundCompile(terrainGLSL(terrainCfg)) : null), [terrainCfg]);
   // the home's plaza: a disc of stone tile round My Tree's foot (the painted tile if it is there, else one drawn in code), fading into the moss
   const plazaRef = useRef<THREE.Group>(null);
-  const panelRef = useRef<THREE.Mesh>(null);
+  const panelRef = useRef<THREE.Group>(null);
   const skyRefs = useRef<(THREE.Mesh | null)[]>([]);
   const farCard = useRef<THREE.InstancedMesh>(null);
   const cardGeo = useMemo(() => { const g = new THREE.PlaneGeometry(1, 1); g.translate(0, 0.5, 0); return g; }, []);
@@ -472,6 +472,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     return { l: mk(art.wings.left), r: mk(art.wings.right), wl: art.wings.left, wr: art.wings.right };
   }, [atlasTex, art.wings]); // eslint-disable-line react-hooks/exhaustive-deps
   const landscape = size.width > size.height * 1.15;
+  const gentle = skin.motion.ctl === 'c' || skin.motion.ctl === 'slow';
   const follow = useMemo(() => new CameraFollow({ back: landscape ? 4.8 : 6.4, up: landscape ? 1.6 : 2.0, lookAhead: 10, lookUp: landscape ? 0.6 : 1.1, yawRate: calm ? 2.2 : 3.2, posRate: calm ? 4 : 6, lookRate: calm ? 5 : 7, vertFollow: calm ? 0.85 : 0.95 }), [calm, landscape]);
   const blPos = useMemo(() => new THREE.Vector3(), []);
   const trailPts = useMemo(() => Array.from({ length: 36 }, () => ({ p: new THREE.Vector3(), age: 9 })), []);
@@ -682,7 +683,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     if (me.current) {
       const bob = Math.sin(t * 2.1) * bobAmp + Math.sin(t * 5.3) * 0.02;
       me.current.position.set(px, st.y + bob, pz);
-      tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, Math.max(-0.5, Math.min(0.5, -st.yawRate * 0.42)) - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
+      tmp.e.set(-st.vy * 0.05 - moving * 0.1, 0, (gentle ? Math.max(-0.08, Math.min(0.08, -st.yawRate * 0.08)) : Math.max(-0.5, Math.min(0.5, -st.yawRate * 0.42))) - (inp.current.hold ? inp.current.dx * 0.1 : 0), 'YXZ');
       me.current.setRotationFromEuler(tmp.e);
     }
     player.update({ t, dt, speed: st.speed, speedMax: skin.motion.speed, yawRate: st.yawRate, vy: st.vy });
@@ -692,8 +693,13 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     follow.setLookUp(Math.max(-1.1, (landscape ? 1.5 : 1.1) - 10 * Math.tan(0.3 * Math.acos(R2 / (R2 + Math.min(st.y, 110))))) + (skin.homeLook ? 1.2 * (1 - smooth(8, 45, st.y)) : 0) - (terrainCfg ? 6.5 * smooth(12, 75, st.y) * (1 - smooth(135, 185, st.y)) : 0));
     follow.shift(camera, st.mv.tx, st.mv.tz, st.mv.th);
     // scheme c: the camera swings round faster while you pivot (so the world you turn toward arrives under your finger)
-    follow.setYawRate((calm ? 2.2 : 3.2) + (skin.motion.ctl === 'c' ? Math.min(4.5, Math.abs(st.yawRate) * 1.6) : 0));
+    follow.setYawRate(gentle ? 2.0 : (calm ? 2.2 : 3.2) + (skin.motion.ctl === 'c' ? Math.min(4.5, Math.abs(st.yawRate) * 1.6) : 0));
     follow.update(camera, tmp.v.set(px, st.y, pz), 0, dt);
+    // one-handed play: the figure sits low on the screen (about 66% down in portrait, 58% in landscape), the thumb zone stays free
+    if (skin.sphere?.simple && (camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
+      camera.projectionMatrix.elements[9] = landscape ? 0.12 : 0.22;
+      camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
+    }
     const cx = camera.position.x;
     const cy = camera.position.y;
     const cz = camera.position.z;
@@ -799,8 +805,9 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         if (n >= cap) break;
         // far trees rise out of the planet's horizon instead of popping in (landmarks are handled by the far silhouette)
         const grow = d.landmark ? 1 : 0.05 + 0.95 * smooth(0, 1, (FAR + 12 - dist) / 40);
+        const yawFix = localYaw(st.frame, d.dir, R2);
         tmp.p.set(lx, d.y, lz);
-        tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
+        tmp.q.setFromAxisAngle(Y_AXIS, d.phase + yawFix);
         tmp.s.set(d.scale, d.scale * grow, d.scale);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         im.setMatrixAt(n, tmp.m);
@@ -818,7 +825,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
             const ry = ((d.crown.y1 - cy0) / 2) * grow;
             const rx = d.home && skin.homeLook ? d.scale * 0.27 : d.crown.r * 1.12;
             tmp.p.set(lx, d.y + ((cy0 + d.crown.y1) / 2) * grow, lz);
-            tmp.q.setFromAxisAngle(Y_AXIS, d.phase);
+            tmp.q.setFromAxisAngle(Y_AXIS, d.phase + yawFix);
             tmp.s.set(rx, Math.max(0.01, ry), rx);
             tmp.m.compose(tmp.p, tmp.q, tmp.s);
             im2.setMatrixAt(k, tmp.m);
@@ -870,7 +877,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         const ch = chart.current;
         panelRef.current.position.set(cx, cy * 0.7 + 22, cz);
         panelRef.current.rotation.y = -ch.th;
-        (panelRef.current.material as THREE.MeshBasicMaterial).opacity = 1 - skyK;
+        panelRef.current.children.forEach((c) => (((c as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 1 - skyK));
         panelRef.current.visible = skyK < 0.98;
       }
       // the four compass landmarks of the sky (world-fixed, riding with the camera and turning with the world)
@@ -1292,10 +1299,15 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
         <meshBasicMaterial map={hazeTex} color={skin.fog} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
       </mesh>
       {skin.homeLook && art.homeBackdrop && tex[art.homeBackdrop] ? (
-        <mesh ref={panelRef} renderOrder={-9}>
-          <cylinderGeometry args={[148, 148, 250, 28, 1, true, Math.PI - 0.5, 1.0]} />
-          <meshBasicMaterial map={tex[art.homeBackdrop]} side={THREE.BackSide} transparent depthWrite={false} fog={false} />
-        </mesh>
+        <group ref={panelRef}>
+          {/* the painted far view (cliffs with falls, bridge, clouds, Jupiter): ahead of the start, and twice more round the planet (one mirrored) so every direction has a backdrop */}
+          {(skin.sphere?.simple ? [0, 1, 2, 3, 4].map((i) => [Math.PI - 0.62 + i * 1.26, 1.26, i % 2 ? -1 : 1, [0, -12, 8, -6, 12][i]]) : [[Math.PI - 0.5, 1.0, 1, 0]]).map(([t0, len, flip, dy], i) => (
+            <mesh key={i} position={[0, dy, 0]} scale={[flip, 1, 1]} renderOrder={-9}>
+              <cylinderGeometry args={[148, 148, 250, 28, 1, true, flip < 0 ? -(t0 + len) : t0, len]} />
+              <meshBasicMaterial map={tex[art.homeBackdrop!]} color={['#ffffff', '#e8e0f0', '#d8d0e8', '#f0e8f4', '#e0d8ee'][i] ?? '#ffffff'} side={THREE.DoubleSide} transparent depthWrite={false} fog={false} />
+            </mesh>
+          ))}
+        </group>
       ) : null}
       {skin.homeLook ? (art.skyCards ?? []).map((sc, i) => tex[sc.src] ? (
         <mesh key={sc.src} ref={(m) => void (skyRefs.current[i] = m)} renderOrder={-10}>
@@ -1455,7 +1467,7 @@ const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', 
 function PostPass() {
   const { gl, scene, camera } = useThree();
   const rt = useMemo(() => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: 0 }), []);
-  const mat = useMemo(() => makeKuwahara(), []);
+  const mat = useMemo(() => { const m = makeKuwahara(); try { if (new URLSearchParams(window.location.search).get('look') === 'base') m.uniforms.uPaper.value = 0; } catch { /* ssr */ } return m; }, []);
   const quad = useMemo(() => {
     const sc = new THREE.Scene();
     const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);

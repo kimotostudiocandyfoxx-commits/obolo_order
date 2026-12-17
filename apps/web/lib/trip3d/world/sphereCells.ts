@@ -455,3 +455,14 @@ export function sphereStartFrame(cfg: SphereCfg): Frame {
   return { P, T, B: B0 };
 }
 
+
+const tmpY0 = { x: 0, z: 0, arc: 0 };
+const tmpY1 = { x: 0, z: 0, arc: 0 };
+/** the planet-fixed heading of a spot, as a Y angle in the local flat frame: the local frame turns with the player (parallel transport on a sphere), so an object that keeps a constant Y angle there seems to rotate. Add this to the object's own turn to keep it rigid on the planet. */
+export function localYaw(f: Frame, dir: V3, R: number): number {
+  const a = toLocal(f, dir, R, tmpY0);
+  const ax = a.x;
+  const az = a.z;
+  const b = toLocal(f, offsetDir(dir, 0, 4, R), R, tmpY1);
+  return Math.atan2(b.x - ax, b.z - az);
+}

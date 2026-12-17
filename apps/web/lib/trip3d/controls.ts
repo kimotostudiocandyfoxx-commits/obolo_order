@@ -52,9 +52,14 @@ export const landscapeSide = (x: number, width: number): 'stick' | 'button' => (
  *    motion) until aligned, then move. The zones blend smoothly, nothing snaps.
  * `b` STICK-LIKE: the heading turns at a rate proportional to the finger's horizontal offset (far to the side = fast turn), the
  *    forward speed is set by how far above / below you the finger is (below = hover and turn back).
- * `c` = `a` with the camera swinging round faster while you pivot, and a small ink ring at the finger (drawn by the page).
+ * `c` (default, R107) GENTLE: a finger anywhere ahead (a diagonal included) just takes you that way along a soft curve (like the old
+ *    constant-forward scheme, no spinning). Only a finger well to the side or behind (beyond ~75 deg) pivots you in place, slowly
+ *    (0.5 rad/s rising to 1.0 behind you); the engine ramps the yaw rate in and limits angular acceleration.
+ * `slow` = `c` at about two thirds of the turn rates.
  */
-export type CtlScheme = 'legacy' | 'a' | 'b' | 'c';
+export type CtlScheme = 'legacy' | 'a' | 'b' | 'c' | 'slow';
+/** the gentle schemes (c = default, slow = the same at ~0.65 speed) share one steering law and the engine's angular-acceleration limits */
+export const isGentle = (s: CtlScheme | undefined) => s === 'c' || s === 'slow';
 export type SteerCmd = {
   /** turn rate, rad/s, right +. */
   turnRight: number;
@@ -81,6 +86,17 @@ const clampN = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 export function steerCommand(scheme: Exclude<CtlScheme, 'legacy'>, fx: number, up: number, tm: number, prevSign = 1): SteerCmd {
   const r = Math.hypot(fx, up);
   if (r < 0.14) return { turnRight: 0, go: 0, climb: 0, pivot: 0, sign: prevSign };
+  if (scheme === 'c' || scheme === 'slow') {
+    const k = scheme === 'slow' ? 0.65 : 1;
+    const phi = Math.atan2(fx, up);
+    const aphi = Math.abs(phi);
+    const sign = aphi > 2.9 ? prevSign : phi >= 0 ? 1 : -1;
+    const w = sstep(1.3, 1.75, aphi); // 0 up to ~75 deg, 1 from ~100 deg: the pivot only takes over beside / behind you
+    const fwdRate = tm * 0.9 * k * Math.sin(clampN(phi, -1.45, 1.45)) * (1 - w);
+    const pivotRate = sign * k * (0.62 + 0.4 * sstep(1.5, 2.9, aphi)) * w;
+    const go = (1 - sstep(1.15, 1.95, aphi)) * (0.4 + 0.6 * sstep(0.14, 0.5, r));
+    return { turnRight: fwdRate + pivotRate, go, climb: up > 0.55 && aphi < 0.75 ? clampN((up - 0.55) / 0.45, 0, 1) : 0, pivot: w, sign };
+  }
   if (scheme === 'b') {
     const ax = Math.abs(fx);
     const sign = fx === 0 ? prevSign : Math.sign(fx);

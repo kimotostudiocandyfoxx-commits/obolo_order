@@ -464,6 +464,22 @@ export function simpleSkin(skin: TripSkin): TripSkin {
     { card: C.chain, az: 1.2, dist: 6, y: 30, scale: 16 },
     { card: C.chain, az: 2.6, dist: 7, y: 32, scale: 18, flip: true },
     { card: C.chain, az: 4.4, dist: 6, y: 29, scale: 15 },
+    // the far view all round (untouchable, hazed by the fog): floating cliffs with falls, mountains, a mesa
+    { card: C.cliffA, az: 0.4, dist: 175, y: 48, scale: 70, far: true },
+    { card: C.cliffB, az: 1.3, dist: 185, y: 60, scale: 78, far: true },
+    { card: C.mtA, az: 2.1, dist: 235, y: 0, scale: 105, far: true },
+    { card: C.mesa, az: 3.0, dist: 240, y: 0, scale: 95, far: true },
+    { card: C.cliffA, az: 3.9, dist: 180, y: 70, scale: 72, far: true, flip: true },
+    { card: C.mtB, az: 4.8, dist: 240, y: 0, scale: 105, far: true },
+    { card: C.cliffB, az: 5.6, dist: 190, y: 52, scale: 74, far: true, flip: true },
+    // small things on the ground near My Tree
+    { card: C.mush, x: -18, f: 5, y: 0, scale: 2.4 },
+    { card: C.mush, x: 16, f: 3, y: 0, scale: 2.1, flip: true },
+    { card: C.mush, x: -5, f: 24, y: 0, scale: 2.6 },
+    { card: C.mush, x: 3, f: 30, y: 0, scale: 2.2, flip: true },
+    { card: C.mush, x: 13, f: 27, y: 0, scale: 2.8 },
+    { card: C.mush, x: -14, f: 31, y: 0, scale: 2.3, flip: true },
+    { card: C.post, x: 0, f: 36, y: 0, scale: 5 },
   ];
   const sp: SphereCfg = {
     ...hs.sphere,
@@ -480,12 +496,10 @@ export function simpleSkin(skin: TripSkin): TripSkin {
     homeSet: set,
     landmark: { ...hs.sphere.landmark, every: 1e9, ring: 0, homeH: 45, friendH: 45 },
   };
-  const jupiter = hs.art.skyCards?.find((c) => c.src.includes('jupiter-disc'));
-  if (jupiter) Object.assign(jupiter, { size: 46, elev: 26, az: 0.5 });
   return {
     ...hs,
     sphere: sp,
     motion: { ...hs.motion, yRange: [3, 55], startY: 5 },
-    art: { ...hs.art, models: hs.art.models?.slice(0, 1), homeBackdrop: undefined, skyCards: jupiter ? [jupiter] : [] },
+    art: { ...hs.art, models: hs.art.models?.slice(0, 1), skyCards: [] },
   };
 }

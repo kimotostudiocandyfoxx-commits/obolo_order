@@ -35,7 +35,7 @@ export type TripSkinMotion = {
   /** where the trip starts (height); default = the band's floor + 22 (above the Jupiter forest) */
   startY?: number;
   /** the steering scheme (controls.ts): legacy | a | b | c; default legacy */
-  ctl?: 'legacy' | 'a' | 'b' | 'c';
+  ctl?: 'legacy' | 'a' | 'b' | 'c' | 'slow';
   /** calm mode stretches tap-dashes (1 = normal) */
   dashScale?: number;
   /** set = the ground-rolling kind of trip (Saturn's kororin race): momentum, terrain, jumps, boost rings (see ./roll.ts); unset = free flight */

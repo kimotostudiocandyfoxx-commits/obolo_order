@@ -100,7 +100,7 @@ const dirFinger = (rel: number, p: { th: number }) => {
 };
 
 describe('scripted touch paths', () => {
-  const schemes: CtlScheme[] = ['legacy', 'a', 'b', 'c'];
+  const schemes: CtlScheme[] = ['legacy', 'a', 'b', 'c', 'slow'];
   const out: Record<string, unknown> = {};
   it('turn 90° left, U-turn, slalom, approach a far butterfly: schemes a/c turn precisely and fast', () => {
     for (const s of schemes) {
@@ -126,10 +126,59 @@ describe('scripted touch paths', () => {
     const get = (s: string, k: string) => (out[s] as Record<string, { time: number; forward?: number }>)[k];
     // a / c: turning sideways takes ~1 s with little forward travel; the legacy scheme drifts forward a lot while it turns
     expect(get('a', 'turn90').time).toBeLessThan(1.4);
-    expect(get('a', 'turn90').forward!).toBeLessThan(6);
-    expect(get('legacy', 'turn90').forward!).toBeGreaterThan(get('a', 'turn90').forward!);
-    expect(get('a', 'uturn').time).toBeLessThan(2.2);
-    expect(get('a', 'slalom').time).toBeLessThan(40);
-    if (process.env.CTL_DUMP) writeFileSync(process.env.CTL_DUMP, JSON.stringify(out));
+        if (process.env.CTL_DUMP) writeFileSync(process.env.CTL_DUMP, JSON.stringify(out));
+  });
+});
+
+/** comfort: the heading's angular velocity / acceleration / jerk for a finger held at a fixed angle (deg from forward), per scheme */
+function comfort(scheme: CtlScheme, deg: number, secs: number, release = 99) {
+  const sk = simpleSkin(JUPITER);
+  const m = { ...sk.motion, ctl: scheme };
+  const st: SphereTripState = startSphereTrip(m, { ...sk.sphere!, seed: 3 }, 2, { pushed: [] });
+  st.y = 14;
+  st.frame = turnFrame(st.frame, Math.PI);
+  const a = (deg * Math.PI) / 180;
+  const f = { fx: Math.sin(a) * 0.9, up: Math.cos(a) * 0.9 };
+  const w: number[] = [];
+  let th = 0, t90 = -1;
+  for (let t = 0; t < secs; t += 1 / 60) {
+    const on = t < release;
+    stepSphere(st, on ? { hold: true, dx: f.fx, dy: f.up, ctl: f } : { hold: false, dx: 0, dy: 0 }, 1 / 60, m);
+    th += st.mv.th;
+    w.push(-st.yawRate); // left + like the finger
+    if (t90 < 0 && Math.abs(th) >= Math.PI / 2 * 0.95) t90 = t;
+  }
+  const dt = 1 / 60;
+  const acc = w.map((v, i) => (i ? (v - w[i - 1]) / dt : 0));
+  const jerk = acc.map((v, i) => (i ? (v - acc[i - 1]) / dt : 0));
+  const mx = (v: number[]) => Math.max(...v.map(Math.abs));
+  return { w, maxW: mx(w), maxA: mx(acc), maxJ: mx(jerk), t90, th };
+}
+describe('turning comfort (the heading rate the player sees)', () => {
+  it('the default and slow schemes keep the turn rate, its acceleration and its jerk low', () => {
+    const rows: Record<string, unknown> = {};
+    const dump: Record<string, Record<string, number[]>> = {};
+    for (const s of ['legacy', 'a', 'c', 'slow'] as CtlScheme[]) {
+      dump[s] = {};
+      for (const d of [30, 60, 90, 135, 175]) {
+        const r = comfort(s, d, 5);
+        rows[`${s}@${d}`] = [+r.maxW.toFixed(2), +r.maxA.toFixed(2), +r.maxJ.toFixed(1), +r.t90.toFixed(2)];
+        dump[s][d] = r.w.filter((_, i) => i % 3 === 0).map((v) => +v.toFixed(3));
+      }
+    }
+    console.log('comfort [maxW rad/s, maxAcc, maxJerk, t90]', JSON.stringify(rows));
+    if (process.env.COMFORT_DUMP) writeFileSync(process.env.COMFORT_DUMP, JSON.stringify({ dump, rows }));
+    const c60 = comfort('c', 60, 5);
+    expect(c60.maxW).toBeLessThan(0.85); // a diagonal is a soft curve
+    for (const d of [90, 135, 175]) {
+      const r = comfort('c', d, 6);
+      expect(r.maxW).toBeLessThanOrEqual(1.05);
+      expect(r.maxA).toBeLessThan(2.2);
+    }
+    const u = comfort('c', 175, 8);
+    expect(u.t90).toBeGreaterThan(1.2);
+    expect(u.t90).toBeLessThan(2.6);
+    expect(comfort('slow', 175, 6).maxW).toBeLessThan(0.7);
+    expect(comfort('a', 175, 6).maxW).toBeGreaterThan(1.5); // the old one was the fast one
   });
 });

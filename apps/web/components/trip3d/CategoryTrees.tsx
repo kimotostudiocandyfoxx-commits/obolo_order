@@ -7,9 +7,9 @@ import { BEND, bendCompile } from '@/lib/trip3d/bend';
 import { bendPoint } from '@/lib/trip3d/lens';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import type { SphereTripState } from '@/lib/trip3d/engineSphere';
-import { catStrokeMaterial, makeCrownStrokes, makeStrokeAtlas, paintCompile, trunkGeometry } from '@/lib/trip3d/paint';
+import { catStrokeMaterial, limbGeometry, makeCrownStrokes, makeStrokeAtlas, paintCompile, trunkGeometry } from '@/lib/trip3d/paint';
 import type { TripSkin } from '@/lib/trip3d/skins';
-import { toLocal } from '@/lib/trip3d/world';
+import { localYaw, toLocal } from '@/lib/trip3d/world';
 import { drawTag } from './spriteAvatar';
 
 /**
@@ -22,6 +22,8 @@ import { drawTag } from './spriteAvatar';
 export type TreeApi = { pickTree: (clientX: number, clientY: number) => number | null };
 
 const MAX = 16;
+const MAXC = MAX * 4; // crown parts: the main crown + up to 3 lobes per tree
+const LOBES = [2, 3, 1, 2, 3, 2, 1, 3, 2, 1, 3, 2];
 const NTAG = 12;
 const INK = ['#2d3a8c', '#4a63b8', '#1d2358', '#6b86d0', '#c0453a', '#e0a040'];
 const smooth = (a: number, b: number, v: number) => {
@@ -36,17 +38,25 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
   const atlas = useMemo(() => makeStrokeAtlas(), []);
   const strokeGeo = useMemo(() => {
     const g = makeCrownStrokes(lo ? 160 : 320, 31, 0.085) as THREE.BufferGeometry;
-    g.setAttribute('aC0', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3));
-    g.setAttribute('aC2', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3));
-    g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAX), 1));
+    g.setAttribute('aC0', new THREE.InstancedBufferAttribute(new Float32Array(MAXC * 3), 3));
+    g.setAttribute('aC2', new THREE.InstancedBufferAttribute(new Float32Array(MAXC * 3), 3));
+    g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAXC), 1));
     return g;
   }, [lo]);
   const strokeMat = useMemo(() => catStrokeMaterial(atlas, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6), [atlas, skin.fog, FAR]);
+  const limbGeo = useMemo(() => limbGeometry(), []);
+  const limbRef = useRef<THREE.InstancedMesh>(null);
   const trunkGeos = useMemo(() => [0, 1, 2].map(trunkGeometry), []);
   const trunkMat = useMemo(() => {
     const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide });
     m.onBeforeCompile = paintCompile;
     m.customProgramCacheKey = () => 'painttrunk';
+    return m;
+  }, []);
+  const limbMat = useMemo(() => {
+    const m = new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, vertexColors: true });
+    m.onBeforeCompile = paintCompile;
+    m.customProgramCacheKey = () => 'paintlimb';
     return m;
   }, []);
   const coreGeo = useMemo(() => {
@@ -138,16 +148,17 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
       strokeMat.uniforms.uFogNF.value.set(fog.near, fog.far);
     }
     const cnt = [0, 0, 0];
-    let nStroke = 0, nCore = 0, nOrn = 0, nInk = 0, nTag = 0;
+    let nStroke = 0, nCore = 0, nOrn = 0, nInk = 0, nTag = 0, nLimb = 0;
     const c0 = strokeGeo.attributes.aC0 as THREE.InstancedBufferAttribute;
     const c2 = strokeGeo.attributes.aC2 as THREE.InstancedBufferAttribute;
     const gr = strokeGeo.attributes.aGrow as THREE.InstancedBufferAttribute;
     const cam = camera.position;
     for (const tr of st.trees) {
-      if (nStroke >= MAX) break;
+      if (nStroke + 4 > MAXC) break;
       const L = toLocal(st.frame, tr.dir, R, tmp.tl);
       const dist = Math.hypot(L.x - cam.x, L.z - cam.z);
       if (dist > FAR + 40) continue;
+      const yawFix = localYaw(st.frame, tr.dir, R);
       const cat = CATEGORIES[tr.cat];
       const k = tr.k;
       const kt = smooth(0, 0.55, k);
@@ -158,7 +169,7 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
       if (tIm && cnt[fam] < MAX) {
         const s = Math.max(0.01, H * 0.64 * kt);
         tmp.p.set(L.x, 0, L.z);
-        tmp.q.setFromAxisAngle(Y, tr.uid * 1.3);
+        tmp.q.setFromAxisAngle(Y, tr.uid * 1.3 + yawFix);
         tmp.s.set(s, s, s);
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
         tIm.setMatrixAt(cnt[fam], tmp.m);
@@ -168,32 +179,56 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
       const ry = H * 0.26;
       const cy = H * 0.76 * (0.55 + 0.45 * kt);
       const rr = tr.r;
-      if (strokeRef.current) {
-        tmp.p.set(L.x, cy, L.z);
-        tmp.q.setFromAxisAngle(Y, tr.uid * 2.1);
-        tmp.s.set(Math.max(0.01, rr * kc), Math.max(0.01, ry * kc), Math.max(0.01, rr * kc));
+      if (limbRef.current && nLimb < MAX) {
+        tmp.p.set(L.x, 0, L.z);
+        tmp.q.setFromAxisAngle(Y, tr.uid * 2.1 + yawFix);
+        tmp.s.set(Math.max(0.01, rr * kc), Math.max(0.01, H * kt), Math.max(0.01, rr * kc));
         tmp.m.compose(tmp.p, tmp.q, tmp.s);
-        strokeRef.current.setMatrixAt(nStroke, tmp.m);
-        strokeRef.current.setColorAt(nStroke, tmp.c.set(cat.crown[1]));
+        limbRef.current.setMatrixAt(nLimb, tmp.m);
+        limbRef.current.setColorAt(nLimb, tmp.c.set(1, 1, 1));
+        nLimb++;
+      }
+      if (strokeRef.current) {
+        const nl = LOBES[tr.cat % LOBES.length];
         tmp.c0.set(cat.crown[0]);
         tmp.c2.set(cat.crown[2]);
-        c0.setXYZ(nStroke, tmp.c0.r, tmp.c0.g, tmp.c0.b);
-        c2.setXYZ(nStroke, tmp.c2.r, tmp.c2.g, tmp.c2.b);
-        gr.setX(nStroke, k);
-        nStroke++;
-        if (coreRef.current) {
-          tmp.s.set(Math.max(0.01, rr * 0.8 * kc), Math.max(0.01, ry * 0.78 * kc), Math.max(0.01, rr * 0.8 * kc));
+        const qy = tr.uid * 2.1 + yawFix;
+        const cq = Math.cos(qy), sq = Math.sin(qy);
+        for (let j = 0; j <= nl; j++) {
+          // part 0 = the main crown; the lobes sit over the ends of three of the six limbs (same azimuths as limbGeometry), so every part is fed by a limb
+          let ox = 0, oz = 0, sc = nl ? 0.86 : 1, dy = 0;
+          if (j > 0) {
+            const a = (((j - 1) * 2 + (tr.cat & 1)) / 6) * Math.PI * 2;
+            const ca = Math.cos(a) * 0.46 * rr * kc, sa = Math.sin(a) * 0.46 * rr * kc;
+            ox = ca * cq + sa * sq;
+            oz = -ca * sq + sa * cq;
+            sc = 0.6;
+            dy = -ry * kc * (0.1 + 0.18 * (j % 2));
+          }
+          tmp.p.set(L.x + ox, cy + dy, L.z + oz);
+          tmp.q.setFromAxisAngle(Y, qy + j * 1.7);
+          tmp.s.set(Math.max(0.01, rr * kc * sc), Math.max(0.01, ry * kc * (j ? 0.78 : 1)), Math.max(0.01, rr * kc * sc));
           tmp.m.compose(tmp.p, tmp.q, tmp.s);
-          coreRef.current.setMatrixAt(nCore, tmp.m);
-          coreRef.current.setColorAt(nCore, tmp.c.set(cat.crown[0]).multiplyScalar(1.15));
-          nCore++;
+          strokeRef.current.setMatrixAt(nStroke, tmp.m);
+          strokeRef.current.setColorAt(nStroke, tmp.c.set(cat.crown[1]));
+          c0.setXYZ(nStroke, tmp.c0.r, tmp.c0.g, tmp.c0.b);
+          c2.setXYZ(nStroke, tmp.c2.r, tmp.c2.g, tmp.c2.b);
+          gr.setX(nStroke, k);
+          nStroke++;
+          if (coreRef.current && nCore < MAXC) {
+            tmp.s.multiply(tmp.v.set(0.8, 0.78, 0.8));
+            tmp.m.compose(tmp.p, tmp.q, tmp.s);
+            coreRef.current.setMatrixAt(nCore, tmp.m);
+            coreRef.current.setColorAt(nCore, tmp.c.set(cat.crown[0]).multiplyScalar(1.15));
+            nCore++;
+          }
         }
       }
       if (ornRef.current && kc > 0.5) {
         const o = cat.ornament;
         for (let i = 0; i < o.n && nOrn < ORN_MAX; i++) {
           const f = (i * 0.618) % 1;
-          const a = i * 2.399 + tr.uid;
+          const a = i * 2.399 + tr.uid - yawFix;
           const rho = (0.45 + 0.5 * f) * rr * kc;
           const sz = (0.9 + 0.5 * f) * (H / 18) * 0.45 * kc;
           tmp.p.set(L.x + Math.cos(a) * rho, cy - ry * kc * (0.5 + 0.35 * (1 - f)) + Math.sin(t * 1.4 + i) * 0.12, L.z + Math.sin(a) * rho);
@@ -210,7 +245,7 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
           const u = i / 14;
           const prog = Math.min(1, Math.max(0, k * 1.35 - u * 0.45));
           if (prog <= 0) continue;
-          const ang = u * 6.28 * 2.3 + tr.uid;
+          const ang = u * 6.28 * 2.3 + tr.uid - yawFix;
           const rad = 1.4 + 1.5 * (1 - prog) + (i % 3) * 0.5;
           tmp.p.set(L.x + Math.cos(ang) * rad, H * 0.95 * prog, L.z + Math.sin(ang) * rad);
           tmp.q.setFromAxisAngle(Y, Math.atan2(cam.x - tmp.p.x, cam.z - tmp.p.z));
@@ -243,7 +278,7 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
     }
     for (let i = nTag; i < NTAG; i++) { const m = tagMesh.current[i]; if (m) m.visible = false; }
     trunkRefs.current.forEach((im, i) => { if (!im) return; im.count = cnt[i]; im.instanceMatrix.needsUpdate = true; if (im.instanceColor) im.instanceColor.needsUpdate = true; });
-    for (const [im, n] of [[strokeRef.current, nStroke], [coreRef.current, nCore], [ornRef.current, nOrn], [inkRef.current, nInk]] as const) {
+    for (const [im, n] of [[strokeRef.current, nStroke], [coreRef.current, nCore], [limbRef.current, nLimb], [ornRef.current, nOrn], [inkRef.current, nInk]] as const) {
       if (!im) continue;
       im.count = n;
       im.instanceMatrix.needsUpdate = true;
@@ -260,8 +295,9 @@ export function CategoryTrees({ st, skin, lo, treeApi }: { st: SphereTripState; 
       {trunkGeos.map((g, i) => (
         <instancedMesh key={`tr${i}`} ref={(m) => { trunkRefs.current[i] = m; seedColour(m); }} args={[g, trunkMat, MAX]} frustumCulled={false} />
       ))}
-      <instancedMesh ref={(m) => { coreRef.current = m; seedColour(m); }} args={[coreGeo, coreMat, MAX]} frustumCulled={false} />
-      <instancedMesh ref={(m) => { strokeRef.current = m; seedColour(m); }} args={[strokeGeo, strokeMat, MAX]} frustumCulled={false} />
+      <instancedMesh ref={(m) => { limbRef.current = m; seedColour(m); }} args={[limbGeo, limbMat, MAX]} frustumCulled={false} />
+      <instancedMesh ref={(m) => { coreRef.current = m; seedColour(m); }} args={[coreGeo, coreMat, MAXC]} frustumCulled={false} />
+      <instancedMesh ref={(m) => { strokeRef.current = m; seedColour(m); }} args={[strokeGeo, strokeMat, MAXC]} frustumCulled={false} />
       <instancedMesh ref={(m) => { ornRef.current = m; seedColour(m); }} args={[ornGeo, ornMat, ORN_MAX]} frustumCulled={false} />
       <instancedMesh ref={(m) => { inkRef.current = m; seedColour(m); }} args={[inkGeo, inkMat, INK_MAX]} frustumCulled={false} renderOrder={5} />
       {tagMats.map((mat, i) => (

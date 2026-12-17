@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BL_ABSORB, BL_BACK, BL_OUT, rateWork, removeWork } from './engine';
 import { pushTreeCategory, unpushTreeCategory, CANOPY_TOP, flyToIsland, inSky, canCaptureSphere, captureSphere, compassSphere, exitSphereTrip, nearestTargetSphere, startSphereTrip, stepSphere, sphereSummary, localOfSphere, nearHomeSphere, type SphereTripState } from './engineSphere';
 import { JUPITER, homeSkin, simpleSkin } from './skins';
+import { localYaw } from './world';
 import { terrainAt } from './world/terrain';
 import { SphereWorld, advanceFrame, angleBetween, cellFromIndex, cellIndex, cellOfDir, sphereCellOfId, sphereCreatureId, cubeDir, fromLocal, frameAt, genSphereCell, offsetDir, sphereStartFrame, toLocal, turnFrame, type SphereCreature } from './world';
 
@@ -403,5 +404,41 @@ describe('simple Jupiter: My Tree, pushed ring and category trees', () => {
     expect(pushTreeCategory(st, 200)).toBe('full');
     expect(unpushTreeCategory(st, 'ramen')).toBe(true);
     expect(st.pushed.length).toBe(7);
+  });
+});
+
+describe('rigid trees (an object keeps its planet heading while you turn and move)', () => {
+  const R = W.R;
+  const D = offsetDir(frameAt([0, 0, 1], [0, 1, 0]).P, 0.7, 30, R);
+  /** where a feature of an asymmetric tree (a branch tip 6 units out at model yaw `phase`) lands on the planet, given the player's frame */
+  const feature = (f: ReturnType<typeof frameAt>, fix: boolean) => {
+    const phase = 1.1;
+    const L = toLocal(f, D, R);
+    const th = phase + (fix ? localYaw(f, D, R) : 0);
+    const dx = 6 * Math.sin(th);
+    const dz = 6 * Math.cos(th);
+    return fromLocal(f, L.x + dx, L.z + dz, R);
+  };
+  const frames = () => {
+    const out = [] as ReturnType<typeof frameAt>[];
+    let f = frameAt([0, 0, 1], [0, 1, 0]);
+    out.push(f);
+    for (const [ang, step] of [[0.5, 3], [-1.2, 5], [2.4, 4], [0.9, 8], [-2.8, 2]]) {
+      f = advanceFrame(turnFrame(f, ang), 0, step / R);
+      out.push(f);
+    }
+    return out;
+  };
+  const spread = (fix: boolean) => {
+    const pts = frames().map((f) => feature(f, fix));
+    let m = 0;
+    for (const a of pts) for (const b of pts) m = Math.max(m, angleBetween(a, b) * R);
+    return m;
+  };
+  it('with the local-yaw correction the feature point stays put on the planet', () => {
+    expect(spread(true)).toBeLessThan(0.6);
+  });
+  it('negative control: without it the same tree swings by several units', () => {
+    expect(spread(false)).toBeGreaterThan(3);
   });
 });
