@@ -4685,6 +4685,19 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C22",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/s1-d12-mouth-a.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Extreme close-up on the teacher's mouth: the lips part and move slowly as he speaks a few quiet, heavy words, with a faint unsettling half-smile; a thin shaft of light and dust motes drift across his lips and chin. Only the lips and jaw move. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] The teacher talks quietly with small natural mouth movements; everyone else keeps their mouth naturally closed. [Camera] Very slow, subtle push-in toward the lips. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
