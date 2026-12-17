@@ -1,0 +1,84 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "jup2-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-ref-jupiter-v2.png",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of THREE panels side by side of the SAME pair: LEFT front three-quarter view, MIDDLE side view (profile), RIGHT back three-quarter view. the Jupiter partner creature of the FIRST reference: a plump, LOW, fluffy opal-pastel round body, big soft rounded butterfly wings (cream with pastel lilac/pink inner patches) rising from its back, two soft fluffy feather-like feelers on top, the calm face (dot eyes, tiny smile, blush) on its front, small round feet. A small cute chibi person in a red robe (a made-up character) lies low on its back holding the two FEELERS with BOTH HANDS like reins, cheek or chest close to its back, legs trailing behind, a happy face clearly visible; the back is low so the person's face and body show. Pose: lying fully prone, chin up, holding the feelers close. Soft hand-painted storybook watercolour/gouache, pastel opal (cream, pink, lilac, sky blue), thin dark brown outline, matte, very cute. Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup2-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-ref-jupiter-v2.png",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of THREE panels side by side of the SAME pair: LEFT front three-quarter view, MIDDLE side view (profile), RIGHT back three-quarter view. the Jupiter partner creature of the FIRST reference: a plump, LOW, fluffy opal-pastel round body, big soft rounded butterfly wings (cream with pastel lilac/pink inner patches) rising from its back, two soft fluffy feather-like feelers on top, the calm face (dot eyes, tiny smile, blush) on its front, small round feet. A small cute chibi person in a red robe (a made-up character) lies low on its back holding the two FEELERS with BOTH HANDS like reins, cheek or chest close to its back, legs trailing behind, a happy face clearly visible; the back is low so the person's face and body show. Pose: lying-sitting low (knees tucked), leaning forward, holding the feelers like handlebars. Soft hand-painted storybook watercolour/gouache, pastel opal (cream, pink, lilac, sky blue), thin dark brown outline, matte, very cute. Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup2-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-ref-jupiter-v2.png",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of THREE panels side by side of the SAME pair: LEFT front three-quarter view, MIDDLE side view (profile), RIGHT back three-quarter view. the Jupiter partner creature of the FIRST reference: a plump, LOW, fluffy opal-pastel round body, big soft rounded butterfly wings (cream with pastel lilac/pink inner patches) rising from its back, two soft fluffy feather-like feelers on top, the calm face (dot eyes, tiny smile, blush) on its front, small round feet. A small cute chibi person in a red robe (a made-up character) lies low on its back holding the two FEELERS with BOTH HANDS like reins, cheek or chest close to its back, legs trailing behind, a happy face clearly visible; the back is low so the person's face and body show. Pose: lying prone with one cheek resting on its head between the feelers, hands round the feeler bases. Soft hand-painted storybook watercolour/gouache, pastel opal (cream, pink, lilac, sky blue), thin dark brown outline, matte, very cute. Plain white background, no text, no glow."
+  },
+  {
+   "id": "jup2-d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-ref-jupiter-v2.png",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A character sheet of THREE panels side by side of the SAME pair: LEFT front three-quarter view, MIDDLE side view (profile), RIGHT back three-quarter view. the Jupiter partner creature of the FIRST reference: a plump, LOW, fluffy opal-pastel round body, big soft rounded butterfly wings (cream with pastel lilac/pink inner patches) rising from its back, two soft fluffy feather-like feelers on top, the calm face (dot eyes, tiny smile, blush) on its front, small round feet. A small cute chibi person in a red robe (a made-up character) lies low on its back holding the two FEELERS with BOTH HANDS like reins, cheek or chest close to its back, legs trailing behind, a happy face clearly visible; the back is low so the person's face and body show. Pose: lying prone, arms stretched forward gripping the feeler tips, legs kicking happily. Soft hand-painted storybook watercolour/gouache, pastel opal (cream, pink, lilac, sky blue), thin dark brown outline, matte, very cute. Plain white background, no text, no glow."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c45-jupiter2",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-ref-jupiter-v2.png",
+    "@jup2-a",
+    "@jup2-b",
+    "@jup2-c",
+    "@jup2-d"
+   ],
+   "prompt": "Picture 1: the reference look of the partner's Jupiter form. Then four candidate sheets (front 3/4, side, back) where a small person lying on its back holds its two feelers with both hands. For each: matches the reference look 0-10, the hold-the-feelers pose reads from all three views 0-10, person's face/body visible (not buried) 0-10, cuteness 0-10, 3D-build friendly 0-10. Rank. Compact."
+  }
+ ]
+}

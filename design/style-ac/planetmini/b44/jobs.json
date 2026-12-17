@@ -1,0 +1,103 @@
+{
+ "capYen": 120,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "pluto-clean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-pluto.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Reproduce the reference picture EXACTLY (same creature, same angle, same size and position, same colours, same soft outline and paint), but REMOVE the person: the hollow seat is empty, soft and smooth where the person was. Change nothing else. Plain flat pure white background."
+  },
+  {
+   "id": "pluto-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-clean",
+    "design/style-ac/planetmini/user-pick-pluto.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is this exact creature. Draw the SAME creature seen exactly from its LEFT side in full profile, camera level: its front (the face side) on the RIGHT of the picture, the tall crescent horn at the back on the LEFT rising and curling forward over the seat, the face NOT visible. LAYOUT of this creature (keep it exactly): a fat soft rounded body at the FRONT with the calm face low on its front (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks), a soft hollow seat in the middle, and a tall soft crescent horn rising at the BACK on the right side of the picture and curling up and FORWARD over the seat, a tiny pale-yellow star hanging from its tip; small round soft feet underneath; soft rainbow-opal colours exactly like the reference (pink, lilac, sky blue, cream-yellow, pastel gradient). Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "pluto-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@pluto-clean",
+    "design/style-ac/planetmini/user-pick-pluto.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is this exact creature. Draw the SAME creature seen exactly from directly BEHIND, camera level: the back of the body and the back of the tall crescent horn rising, no face. LAYOUT of this creature (keep it exactly): a fat soft rounded body at the FRONT with the calm face low on its front (two small dark dot eyes with a catch-light, tiny smile, rosy cheeks), a soft hollow seat in the middle, and a tall soft crescent horn rising at the BACK on the right side of the picture and curling up and FORWARD over the seat, a tiny pale-yellow star hanging from its tip; small round soft feet underneath; soft rainbow-opal colours exactly like the reference (pink, lilac, sky blue, cream-yellow, pastel gradient). Draw NO person. the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  }
+ ],
+ "views": [
+  {
+   "id": "pluto",
+   "front": "@pluto-clean",
+   "left": "@pluto-side",
+   "back": "@pluto-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "pluto5-single",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b44/out/pluto-clean.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  },
+  {
+   "id": "pluto5-multi",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b44/out/views-pluto/front.jpg",
+    "design/style-ac/planetmini/b44/out/views-pluto/left.jpg",
+    "design/style-ac/planetmini/b44/out/views-pluto/back.jpg",
+    "design/style-ac/planetmini/b44/out/views-pluto/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ],
+ "critics": [
+  {
+   "id": "c44-pluto-views",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/user-pick-pluto.png",
+    "@pluto-clean",
+    "@pluto-side",
+    "@pluto-back"
+   ],
+   "prompt": "Picture 1: the approved design. Picture 2 must be the same picture with the person removed; pictures 3-4 side and back views. Score fidelity of picture 2 to picture 1 (0-10), and layout consistency of 3-4 with 1 (horn at the back curling forward, face front, feet, star) 0-10. Problems. Compact."
+  }
+ ]
+}

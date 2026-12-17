@@ -18,7 +18,7 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number; plain?: boolean; nofan?: boolean };
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number };
 
 const BASE = '/lab/planet-mini';
@@ -386,7 +386,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   const scene = new THREE.Scene();
-  scene.background = skyTex();
+  const skyBg = skyTex(); scene.background = skyBg;
   scene.add(new THREE.AmbientLight(0xffffff, 1.6));
   const sun = new THREE.DirectionalLight(0xffffff, 1.5); sun.position.set(0.6, 1.4, 1.0); scene.add(sun);
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 60);
@@ -1313,7 +1313,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       blinkT += dt; const blink = !frozen && (blinkT % 3.2) < 0.13;
       fm.map = faceTexture(blink ? 'sleepy' : (S.expr ?? (S.clip === 'cheer' ? 'cheer' : 'normal')), darkPal);
       if (f.mode === 'beside') { if (S.solo) { g.position.set(0, H, 0); g.rotation.y = 0; g.scale.setScalar(1); } else { g.position.set(-0.06, CARRY_Y + 0.01 * Math.sin(t * 2.2), 0.2); g.rotation.y = 0.15; g.scale.setScalar(0.68); } }
-      b.fig.visible = !S.solo;
+      // solo (fidelity gate): Bati alone; a riding form keeps its figure group (Bati rides in it) but hides the member
+      if (f.mode === 'beside') b.fig.visible = !S.solo; else { b.fig.visible = true; b.body.visible = !S.solo; }
+      b.fan.visible = !S.solo && !S.nofan; b.grip.visible = b.fan.visible; b.hands[0].visible = !b.fan.visible;
       if (f.mode === 'float') {
         // the balloon form floats above the member's raised hand, on a ribbon
         b.bones.farm_R.localToWorld(handW.set(-0.075, -0.115, 0)); b.root.worldToLocal(handW);
@@ -1600,6 +1602,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (B && !S.solo) B.fig.visible = true;
     if (!prev || prev.planet !== S.planet || prev.member !== S.member || (S.planet === 'saturn' && (prev.ear !== S.ear || prev.ballEars !== S.ballEars)) || prev.bookFace !== S.bookFace) await setPlanet(S.planet);
     HUE.value = S.hue ?? 0;
+    scene.background = S.plain ? new THREE.Color(0xffffff) : skyBg; ground.visible = !S.plain; // plain: the fidelity gate renders on white
     if ((S.n ?? 1) !== (prev?.n ?? 1) || (crowd.length && (prev?.member !== S.member || prev?.planet !== S.planet))) setCrowd(S.n ?? 1);
     B.ink.visible = S.ink && S.planet !== 'saturn';
     if (B.head) B.head.children[1].visible = S.ink;
