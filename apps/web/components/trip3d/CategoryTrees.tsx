@@ -10,7 +10,9 @@ import type { SphereTripState } from '@/lib/trip3d/engineSphere';
 import { catStrokeMaterial, limbGeometry, makeCrownStrokes, makeStrokeAtlas, paintCompile, trunkGeometry } from '@/lib/trip3d/paint';
 import type { TripSkin } from '@/lib/trip3d/skins';
 import { cardMaterial, makeWatercolorAtlas } from '@/lib/trip3d/ambient';
-import { WC, type TreeLook } from '@/lib/trip3d/treeStyle';
+import { G3D_URLS, WC, g3dNear, type TreeLook } from '@/lib/trip3d/treeStyle';
+import { meshTreeMaterial } from '@/lib/trip3d/ambient';
+import { useTreeGlbs } from './treeGlb';
 import { CATEGORIES as CATS2 } from '@/lib/trip3d/categoryTrees';
 import { makeBlobTex } from '@/lib/trip3d/ambient';
 import { localYaw, toLocal } from '@/lib/trip3d/world';
@@ -67,7 +69,8 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
   const blobTex = useMemo(() => makeBlobTex(), []);
   const shadowRef = useRef<THREE.InstancedMesh>(null);
   // painted-illustration trees (R108 feedback): one picture per slot, hue-shifted per category
-  const cardMode = look === 'card' || look === 'splat';
+  const g3d = look === 'g3d';
+  const cardMode = look === 'card' || look === 'splat' || g3d;
   const srcs = look === 'splat' ? SPLAT_SRC : CARD_SRC;
   const cardRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
   const cardGeos = useMemo(() => srcs.map(() => {
@@ -75,8 +78,19 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
     g.translate(0, 0.5, 0);
     g.setAttribute('aHue', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 1));
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 1));
+    g.setAttribute('aHide', new THREE.InstancedBufferAttribute(new Float32Array(MAX * 2), 1));
     return g;
   }), [srcs]);
+  // g3d: the real 3D trees (5k tris each) near, the painted card far; mesh instances share the card's per-instance hue / grow / fade attributes
+  const glbs = useTreeGlbs(G3D_URLS, g3d, -Math.PI / 2);
+  const meshRefs = useRef<(THREE.InstancedMesh | null)[]>([]);
+  const meshParts = useMemo(() => glbs.map((p) => {
+    if (!p) return null;
+    const geo = p.geo.clone();
+    const n = geo === null ? 0 : MAX * 2;
+    for (const a of ['aHue', 'aGrow', 'aHide']) geo.setAttribute(a, new THREE.InstancedBufferAttribute(new Float32Array(n), 1));
+    return { geo, mat: p.map ? meshTreeMaterial(p.map, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6) : null };
+  }), [glbs, skin.fog, FAR]);
   const cardMats = useMemo(() => srcs.map((src) => cardMaterial(src, new THREE.Color(skin.fog), FAR * 0.9, FAR * 1.6)), [skin.fog, FAR, srcs]);
   // which picture a category takes (the one whose own hue is nearest, neighbours differ) and how far its hue turns
   const { cardPic, cardHue } = useMemo(() => {
@@ -201,6 +215,7 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
     }
     const cnt = [0, 0, 0];
     const cardCnt = CARD_SRC.map(() => 0);
+    const meshCnt = [0, 0, 0];
     let nStroke = 0, nCore = 0, nOrn = 0, nInk = 0, nTag = 0, nLimb = 0, nShadow = 0;
     const c0 = strokeGeo.attributes.aC0 as THREE.InstancedBufferAttribute;
     const c2 = strokeGeo.attributes.aC2 as THREE.InstancedBufferAttribute;
@@ -294,6 +309,8 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
         if (geo && n + 2 <= MAX * 2) {
           const ht = H * 1.18 * (0.35 + 0.65 * smooth(0, 0.6, k));
           const ha = geo.attributes.aHue as THREE.InstancedBufferAttribute, ga = geo.attributes.aGrow as THREE.InstancedBufferAttribute;
+          const near3 = g3d ? g3dNear(dist, false) : 0;
+          const hideA = geo.attributes.aHide as THREE.InstancedBufferAttribute;
           for (let c = 0; c < 2; c++) {
             tmp.p.set(L.x, 0, L.z);
             tmp.q.setFromAxisAngle(Y, tr.uid * 2.1 + yawFix + c * Math.PI * 0.5);
@@ -302,6 +319,23 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
             cardRefs.current[pic]!.setMatrixAt(n + c, tmp.m);
             ha.setX(n + c, cardHue[tr.cat]);
             ga.setX(n + c, k);
+            hideA.setX(n + c, near3);
+          }
+          if (g3d && near3 > 0.02) {
+            const mi = tr.cat % 2;
+            const mp = meshParts[mi];
+            const im = meshRefs.current[mi];
+            if (mp && im && meshCnt[mi] < MAX) {
+              tmp.p.set(L.x, 0, L.z);
+              tmp.q.setFromAxisAngle(Y, tr.uid * 2.1 + yawFix);
+              tmp.s.set(ht, ht, ht);
+              tmp.m.compose(tmp.p, tmp.q, tmp.s);
+              const idx = meshCnt[mi]++;
+              im.setMatrixAt(idx, tmp.m);
+              (mp.geo.attributes.aHue as THREE.InstancedBufferAttribute).setX(idx, (((tr.cat * 47) % 120) - 60) * Math.PI / 180);
+              (mp.geo.attributes.aGrow as THREE.InstancedBufferAttribute).setX(idx, k);
+              (mp.geo.attributes.aHide as THREE.InstancedBufferAttribute).setX(idx, 1 - near3);
+            }
           }
           cardCnt[pic] += 2;
         }
@@ -386,7 +420,33 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
       if (im.instanceColor) im.instanceColor.needsUpdate = true;
     }
     layerRefs.current.forEach((lm, li) => { if (!lm) return; lm.count = layerOn ? nearN[li] : 0; if (strokeRef.current && lm.count) { (lm.instanceMatrix.array as Float32Array).set((strokeRef.current.instanceMatrix.array as Float32Array).subarray(0, lm.count * 16)); lm.instanceMatrix.needsUpdate = true; if (strokeRef.current.instanceColor && lm.instanceColor) { (lm.instanceColor.array as Float32Array).set((strokeRef.current.instanceColor.array as Float32Array).subarray(0, lm.count * 3)); lm.instanceColor.needsUpdate = true; } } });
-    cardRefs.current.forEach((im, i) => { if (!im) return; im.count = cardMode ? cardCnt[i] : 0; im.instanceMatrix.needsUpdate = true; const g = cardGeos[i]; (g.attributes.aHue as THREE.InstancedBufferAttribute).needsUpdate = true; (g.attributes.aGrow as THREE.InstancedBufferAttribute).needsUpdate = true; });
+    if (g3d) {
+      // My Tree as a 3D mesh when you are within ~100 units (the card beyond), cross-faded by dither
+      const hm = st.world.home();
+      const HL = toLocal(st.frame, hm.dir, R, tmp.tl);
+      const hd = Math.hypot(HL.x - cam.x, HL.z - cam.z);
+      const nh = g3dNear(hd, true);
+      const mp = meshParts[2], im = meshRefs.current[2];
+      if (mp && im && nh > 0.02) {
+        tmp.p.set(HL.x, 0, HL.z);
+        tmp.q.setFromAxisAngle(Y, localYaw(st.frame, hm.dir, R) + 0.35);
+        tmp.s.set(40, 40, 40);
+        tmp.m.compose(tmp.p, tmp.q, tmp.s);
+        im.setMatrixAt(0, tmp.m);
+        (mp.geo.attributes.aHue as THREE.InstancedBufferAttribute).setX(0, 0);
+        (mp.geo.attributes.aGrow as THREE.InstancedBufferAttribute).setX(0, 1);
+        (mp.geo.attributes.aHide as THREE.InstancedBufferAttribute).setX(0, 1 - nh);
+        meshCnt[2] = 1;
+      }
+    }
+    meshRefs.current.forEach((im, i) => {
+      const mp = meshParts[i];
+      if (!im || !mp) return;
+      im.count = meshCnt[i];
+      im.instanceMatrix.needsUpdate = true;
+      for (const a of ['aHue', 'aGrow', 'aHide']) (mp.geo.attributes[a] as THREE.InstancedBufferAttribute).needsUpdate = true;
+    });
+    cardRefs.current.forEach((im, i) => { if (!im) return; im.count = cardMode ? cardCnt[i] : 0; im.instanceMatrix.needsUpdate = true; const g = cardGeos[i]; (g.attributes.aHue as THREE.InstancedBufferAttribute).needsUpdate = true; (g.attributes.aGrow as THREE.InstancedBufferAttribute).needsUpdate = true; (g.attributes.aHide as THREE.InstancedBufferAttribute).needsUpdate = true; });
     c0.needsUpdate = true;
     c2.needsUpdate = true;
     gr.needsUpdate = true;
@@ -402,6 +462,7 @@ export function CategoryTrees({ st, skin, lo, treeApi, look, slot }: { st: Spher
         <planeGeometry args={[1, 1]} />
         <meshBasicMaterial map={blobTex} color="#20182e" transparent opacity={0.38} depthWrite={false} onBeforeCompile={bendCompile} customProgramCacheKey={() => 'bendshadow'} />
       </instancedMesh>
+      {meshParts.map((mp, i) => (mp && mp.mat ? <instancedMesh key={`ms${i}`} ref={(m) => void (meshRefs.current[i] = m)} args={[mp.geo, mp.mat, i === 2 ? 1 : MAX]} frustumCulled={false} /> : null))}
       {cardGeos.map((g, i) => (
         <instancedMesh key={`cd${i}`} ref={(m) => void (cardRefs.current[i] = m)} args={[g, cardMats[i], MAX * 2]} frustumCulled={false} />
       ))}

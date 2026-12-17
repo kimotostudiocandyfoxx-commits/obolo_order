@@ -144,7 +144,7 @@ export function makeCloudSea(seed = 3): THREE.CanvasTexture {
 void BEND;
 
 /** shared paint uniforms: `cut` = a tree model's height fraction above which its baked crown is not drawn (the stroke foliage replaces it); 0 = draw all */
-export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, /** 1 = drop the baked models' flat lime leaf polygons (the brush-stroke crown replaces them) */ leafCut: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** ?paint=: stroke orientation follows the form (0..1) and impasto relief lighting (0/1) */ flow: { value: 1 }, imp: { value: 1 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
+export const PAINT = { barkTex: { value: null as THREE.Texture | null }, hasBark: { value: 0 }, /** 1 = drop the baked models' flat lime leaf polygons (the brush-stroke crown replaces them) */ leafCut: { value: 0 }, cut: { value: 0 }, /** 1 = grade bark toward the home painting's warm brown */ bark: { value: 0 }, time: { value: 0 }, /** the planet-fixed sun, as a direction in the local flat frame (kept turned with the planet by the canvas) */ sun: { value: new THREE.Vector3(0.5, 0.6, -0.6).normalize() }, /** the figure's screen position (uv) for the post-pass face mask */ anchor: { value: new THREE.Vector2(0.5, 0.3) }, /** ?paint=: stroke orientation follows the form (0..1) and impasto relief lighting (0/1) */ flow: { value: 1 }, imp: { value: 1 }, /** the adaptive detail step 0..2 (set by the canvas; the painterly pass thins out with it) */ detail: 0 };
 
 /** a stroke atlas (2×2 cells): short thick brush strokes with bristle streaks and dry-brush ends, luminance in the colour, shape in the alpha; drawn once in code */
 export function makeStrokeAtlas(): THREE.CanvasTexture {
@@ -317,12 +317,14 @@ export function strokeMaterial(atlas: THREE.Texture, fogCol: THREE.Color, near: 
 /** the painterly screen pass: a cheap Kuwahara-style filter (4 sectors × 6 taps; flat patches of colour with kept edges, like oil paint) over the rendered frame */
 export function makeKuwahara(): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: { tx: { value: null }, px: { value: new THREE.Vector2(1, 1) }, uPaper: { value: 1 } },
+    uniforms: { tx: { value: null }, uDepth: { value: null }, px: { value: new THREE.Vector2(1, 1) }, uPaper: { value: 1 }, uWorld: { value: 0 }, uAnchor: { value: new THREE.Vector3(0.5, 0.3, 0.1) }, uNF: { value: new THREE.Vector2(0.1, 1000) } },
     depthTest: false,
     depthWrite: false,
     vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
     fragmentShader: /* glsl */ `
-      uniform sampler2D tx; uniform vec2 px; uniform float uPaper; varying vec2 vUv;
+      uniform sampler2D tx; uniform sampler2D uDepth; uniform vec2 px; uniform float uPaper; uniform float uWorld; uniform vec3 uAnchor; uniform vec2 uNF; varying vec2 vUv;
+      float lin(vec2 uv){ float z = texture2D(uDepth, uv).x; return 2.0 * uNF.x * uNF.y / (uNF.y + uNF.x - (2.0 * z - 1.0) * (uNF.y - uNF.x)); }
+      float LU(vec2 o){ return dot(texture2D(tx, vUv + o * px).rgb, vec3(.299, .587, .114)); }
       float H(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       vec3 S(vec2 o){ return texture2D(tx, vUv + o * px).rgb; }
       void main(){
@@ -344,6 +346,35 @@ export function makeKuwahara(): THREE.ShaderMaterial {
         float lum = dot(best, vec3(.333));
         best *= 1.0 + uPaper * (0.05 * (weave - 0.5) + 0.035 * streak);
         best += uPaper * vec3(0.018, 0.006, -0.012) * (1.0 - lum);
+        if (uWorld > 0.5) {
+          // WORLD LOOKS (lab, ?world=w1|w4): face mask (the figure and its face stay smooth), depth + colour edges, then the look's own grade
+          float dm = length((vUv - uAnchor.xy) * vec2(px.y / px.x, 1.0));
+          float mk = smoothstep(uAnchor.z, uAnchor.z * 1.7, dm);
+          float d0 = lin(vUv);
+          float e1 = abs(lin(vUv + vec2(px.x * 2.0, 0.0)) - d0), e2 = abs(lin(vUv - vec2(px.x * 2.0, 0.0)) - d0), e3 = abs(lin(vUv + vec2(0.0, px.y * 2.0)) - d0), e4 = abs(lin(vUv - vec2(0.0, px.y * 2.0)) - d0);
+          float de = max(max(e1, e2), max(e3, e4)) / max(d0, 1.0);
+          float depthEdge = smoothstep(0.03, 0.12, de);
+          float gx = LU(vec2(1.5, 0.0)) - LU(vec2(-1.5, 0.0)), gy = LU(vec2(0.0, 1.5)) - LU(vec2(0.0, -1.5));
+          float colEdge = smoothstep(0.16, 0.36, length(vec2(gx, gy)));
+          float edge = max(depthEdge, colEdge * 0.55) * mk;
+          if (uWorld < 1.5) {
+            // W1 storybook gouache: matte 3-tone, warm brown outline with a little width variation, cream paper grain
+            float l = dot(best, vec3(.299, .587, .114));
+            float tone = mix(mix(0.5, 0.82, smoothstep(0.16, 0.26, l)), 1.07, smoothstep(0.42, 0.56, l));
+            best = mix(best, best * tone / max(l, 0.1), 0.75 * mk);
+            float wv = 0.75 + 0.5 * H(floor(cp / 7.0));
+            best = mix(best, vec3(0.2, 0.1, 0.045), clamp(edge * wv, 0.0, 1.0) * 0.88);
+            best = mix(best, best * vec3(1.05, 1.0, 0.9), 0.35) + (H(cp * 0.5) - 0.5) * 0.03 * mk;
+          } else {
+            // W4 thick oil: relief from the luminance gradient (light from the upper left), warm daylight, a shodo-like ink edge (thickness varies, dry-brush breaks)
+            float relief = (LU(vec2(-1.0, 0.0)) - LU(vec2(1.0, 0.0))) * 0.9 + (LU(vec2(0.0, -1.0)) - LU(vec2(0.0, 1.0))) * -0.9;
+            best *= 1.0 + relief * 1.8 * mk;
+            best *= vec3(1.06, 1.0, 0.92);
+            float n = H(floor(cp / 5.0)) * 0.7 + H(floor(cp / 2.0)) * 0.3;
+            float ink = smoothstep(0.3, 0.5, edge * (0.6 + n)) * step(0.2, n + edge * 0.5);
+            best = mix(best, vec3(0.08, 0.06, 0.11), ink * 0.92);
+          }
+        }
         gl_FragColor = vec4(best, 1.0);
         #include <colorspace_fragment>
       }`,

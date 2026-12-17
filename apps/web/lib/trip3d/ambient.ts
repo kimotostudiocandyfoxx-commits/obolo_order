@@ -169,8 +169,8 @@ export function cardMaterial(src: string, fogCol: THREE.Color, near: number, far
     uniforms: { uMap: { value: tex }, uTime: PAINT.time, uBendC: BEND.center, uBendR: BEND.radius, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
-      attribute float aHue; attribute float aGrow; uniform float uTime;
-      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vFace;
+      attribute float aHue; attribute float aGrow; attribute float aHide; uniform float uTime;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vFace; varying float vHide;
       ${BEND_GLSL}
       void main() {
         vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
@@ -183,13 +183,14 @@ export function cardMaterial(src: string, fogCol: THREE.Color, near: number, far
         wp = bendWorld(wp);
         vec4 vc = viewMatrix * wp;
         gl_Position = projectionMatrix * vc;
-        vDepth = -vc.z; vUv = uv; vHue = aHue; vGrow = aGrow;
+        vDepth = -vc.z; vUv = uv; vHue = aHue; vGrow = aGrow; vHide = aHide;
       }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D uMap; uniform vec3 uFogC; uniform vec2 uFogNF;
-      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vFace;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vFace; varying float vHide;
       void main() {
         vec4 t = texture2D(uMap, vUv);
+        if (vHide > 0.001 && fract(sin(dot(gl_FragCoord.xy, vec2(63.7, 17.31))) * 43758.5453) < vHide) discard;
         if (vFace < 0.4 && fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) > smoothstep(0.08, 0.4, vFace)) discard;
         float n = fract(sin(dot(floor(vUv * 56.0), vec2(12.9898, 78.233))) * 43758.5453);
         if (vGrow < 0.999 && vUv.y > vGrow * 1.12 - 0.04 + (n - 0.5) * 0.14) discard;
@@ -306,4 +307,42 @@ export function makeWatercolorAtlas(): THREE.CanvasTexture {
   t.generateMipmaps = true;
   t.anisotropy = 2;
   return t;
+}
+
+/** a 3D tree mesh (g3d look) with the card's look: painted texture, per-instance hue turn (aHue), ground-up reveal by height (aGrow), dither cross-fade (aHide), wind sway, fog */
+export function meshTreeMaterial(map: THREE.Texture, fogCol: THREE.Color, near: number, far: number): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: { uMap: { value: map }, uTime: PAINT.time, uBendC: BEND.center, uBendR: BEND.radius, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    side: THREE.DoubleSide,
+    vertexShader: /* glsl */ `
+      attribute float aHue; attribute float aGrow; attribute float aHide; uniform float uTime;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vHide; varying float vY;
+      ${BEND_GLSL}
+      void main() {
+        vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        float sway = 0.01 * length(instanceMatrix[1].xyz) * position.y * position.y;
+        wp.xz += vec2(sin(uTime * 0.8 + aHue * 3.0 + wp.x * 0.04), cos(uTime * 0.65 + wp.z * 0.04)) * sway;
+        wp = bendWorld(wp);
+        vec4 vc = viewMatrix * wp;
+        gl_Position = projectionMatrix * vc;
+        vDepth = -vc.z; vUv = uv; vHue = aHue; vGrow = aGrow; vHide = aHide; vY = position.y;
+      }`,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D uMap; uniform vec3 uFogC; uniform vec2 uFogNF;
+      varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth; varying float vHide; varying float vY;
+      void main() {
+        if (vHide > 0.001 && fract(sin(dot(gl_FragCoord.xy, vec2(63.7, 17.31))) * 43758.5453) < vHide) discard;
+        if (vGrow < 0.999 && vY > vGrow * 1.1) discard;
+        vec4 t = texture2D(uMap, vUv);
+        float cs = cos(vHue), sn = sin(vHue);
+        mat3 Y2R = mat3(1.0, 1.0, 1.0, 0.956, -0.272, -1.106, 0.621, -0.647, 1.703);
+        mat3 R2Y = mat3(0.299, 0.596, 0.211, 0.587, -0.274, -0.523, 0.114, -0.322, 0.312);
+        vec3 yiq = R2Y * t.rgb;
+        yiq.yz = vec2(yiq.y * cs - yiq.z * sn, yiq.y * sn + yiq.z * cs);
+        vec3 c = clamp(Y2R * yiq, 0.0, 1.0);
+        float fg = smoothstep(uFogNF.x, uFogNF.y, vDepth);
+        gl_FragColor = vec4(mix(c, uFogC, fg), 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
 }

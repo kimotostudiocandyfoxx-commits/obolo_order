@@ -45,6 +45,17 @@
    ],
    "prompt": "TARGET LOOK CHECKLIST (a stock watercolour tree we want to reproduce in our own art): 1 thin black trunk, widest at the base, splitting into a few forks; 2 many thin dark branches clearly visible THROUGH the canopy; 3 canopy of hundreds of round watercolour dabs/blots of many sizes with wet edges; 4 translucent wet wash patches under the dabs; 5 colour zones: pink/magenta left, yellow/orange upper right, blue lower right, a few purple; 6 loose splatter dots and droplets scattered around the canopy; 7 small red/blue paint smear at the base; 8 paper-white gaps, airy, no outlines on the dabs. Image sp1-art = our three generated trees. Image sp2-scene = three in-game screenshots (loop 2: edge-on planes now dissolve instead of smearing; far = the home tree seen from afar, mid = flying past other trees, near = standing 20 units from the home tree with its door and stairs) using the first as My Tree in a painterly fantasy scene with a painted sky. Score 0-10: FIDELITY to the checklist (per item 1-8 briefly, then overall) and FITS-JUPITER-SCENE (style match with the painted sky and ground, readability, premium feel). List the 5 most concrete defects with fixes.",
    "max": 2000
+  },
+  {
+   "id": "c-w1w4",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@w1w4-near",
+    "@w1w4-mid",
+    "@w1w4-far"
+   ],
+   "prompt": "Three screenshots (near the home tree, mid, far) of a painterly fantasy flight game with real 3D low-poly trees. Each screenshot shows THREE looks side by side as three columns: left = current painterly look (no world filter), middle = W1 'storybook gouache' (matte flat 3-tone, warm brown outline, cream paper grain), right = W4 'thick oil + shodo ink line' (impasto relief, warm daylight, dark calligraphy-brush-like edge line, broken dry-brush ends). The small cute character in the red hoodie (face and body) must stay smooth in all looks. Score each of the three looks 0-10 for: premium feel, cuteness / storybook charm, unity (tree, sky, ground, characters look like one world), distinctiveness (memorable identity), and feasibility on a phone (looks clean, not noisy). Say which look the game should commit to, and list the 5 most concrete defects of each of W1 and W4 with fixes. Compact markdown, a score table first.",
+   "max": 2500
   }
  ]
 }

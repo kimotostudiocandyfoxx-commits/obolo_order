@@ -18,7 +18,7 @@ import { PAINT, TERR, terrainGroundCompile, makeRadialAlpha, makeStoneTile, grou
 import { CANOPY_TOP, flyToIsland, inSky } from '@/lib/trip3d/engineSphere';
 /** ?look=all|a|b|c|d: which painterly layers are on (default all) */
 const lookHas = (k: string) => { try { const l = new URLSearchParams(window.location.search).get('look') ?? 'all'; return l === 'all' || l === k; } catch { return false; } };
-import { MIX_ORDER, treeLook, type TreeLook } from '@/lib/trip3d/treeStyle';
+import { MIX_ORDER, g3dNear, treeLook, type TreeLook } from '@/lib/trip3d/treeStyle';
 import { PaintedGrove } from './PaintedGrove';
 import { CategoryTrees, type TreeApi } from './CategoryTrees';
 import { localYaw, offsetDir, sphereCreatureAt, toLocal, type SphereCreature as Creature, type SphereDecor as Decor } from '@/lib/trip3d/world';
@@ -346,7 +346,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
   const mist = useRef<THREE.InstancedMesh>(null);
   const swirl = useRef<THREE.Mesh>(null);
   // My Tree as a painted illustration (R108 feedback: the 3D model looks cheap up close): two crossed world-fixed planes
-  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && (treeLook() === 'card' || treeLook() === 'mix' || treeLook() === 'splat'); } catch { return false; } }, [skin]);
+  const homeCardOn = useMemo(() => { try { return !!skin.sphere?.simple && (treeLook() === 'card' || treeLook() === 'mix' || treeLook() === 'splat' || treeLook() === 'g3d'); } catch { return false; } }, [skin]);
   const homeCard = useMemo(() => {
     if (!homeCardOn) return null;
     const splat = treeLook() === 'splat';
@@ -354,6 +354,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
     g.translate(0, 0.5, 0);
     g.setAttribute('aHue', new THREE.InstancedBufferAttribute(new Float32Array(2), 1));
     g.setAttribute('aGrow', new THREE.InstancedBufferAttribute(new Float32Array([1, 1]), 1));
+    g.setAttribute('aHide', new THREE.InstancedBufferAttribute(new Float32Array(2), 1));
     return { geo: g, mat: cardMaterial(splat ? '/lab/trip-jupiter/trees/splat-a.webp' : '/lab/trip-jupiter/trees/home-a.webp', new THREE.Color(skin.fog), 150, 260) };
   }, [homeCardOn, skin.fog]);
   const homeCardRef = useRef<THREE.InstancedMesh>(null);
@@ -743,6 +744,10 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       camera.projectionMatrix.elements[9] = Math.max(0, 2 * ((landscape ? want - 0.1 : want) - (landscape ? 0.57 : 0.59)));
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     }
+    {
+      const pa = tmp.v.set(0, st.y + 0.7, 0).project(camera);
+      PAINT.anchor.value.set(pa.x * 0.5 + 0.5, pa.y * 0.5 + 0.5);
+    }
     const cx = camera.position.x;
     const cy = camera.position.y;
     const cz = camera.position.z;
@@ -858,6 +863,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
             tmp.m.compose(tmp.p, tmp.q, tmp.s);
             homeCardRef.current.setMatrixAt(c, tmp.m);
           }
+          if (treeLook() === 'g3d') { const hh = homeCard.geo.attributes.aHide as THREE.InstancedBufferAttribute; const nn = g3dNear(dist, true); hh.setX(0, nn); hh.setX(1, nn); hh.needsUpdate = true; }
           homeCardRef.current.count = 2;
           homeCardRef.current.instanceMatrix.needsUpdate = true;
           continue;
@@ -1634,7 +1640,12 @@ const ROBE_HEX: Record<string, string> = { crimson: '#c0453a', teal: '#2f8c8a', 
  */
 function PostPass() {
   const { gl, scene, camera } = useThree();
-  const rt = useMemo(() => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: 0 }), []);
+  const world = useMemo(() => { try { const w = new URLSearchParams(window.location.search).get('world'); return w === 'w1' ? 1 : w === 'w4' ? 2 : 0; } catch { return 0; } }, []);
+  const rt = useMemo(() => {
+    const r = new THREE.WebGLRenderTarget(4, 4, { depthBuffer: true, samples: 0 });
+    if (world) { r.depthTexture = new THREE.DepthTexture(4, 4); r.depthTexture.type = THREE.UnsignedIntType; }
+    return r;
+  }, [world]);
   const mat = useMemo(() => { const m = makeKuwahara(); try { const lk = new URLSearchParams(window.location.search).get('look') ?? 'all'; if (lk !== 'all' && lk !== 'c') m.uniforms.uPaper.value = 0; } catch { /* ssr */ } return m; }, []);
   const quad = useMemo(() => {
     const sc = new THREE.Scene();
@@ -1660,6 +1671,13 @@ function PostPass() {
     gl.render(scene, camera);
     gl.setRenderTarget(null);
     mat.uniforms.tx.value = rt.texture;
+    if (world) {
+      mat.uniforms.uWorld.value = world;
+      mat.uniforms.uDepth.value = rt.depthTexture;
+      const pc = camera as THREE.PerspectiveCamera;
+      mat.uniforms.uNF.value.set(pc.near, pc.far);
+      mat.uniforms.uAnchor.value.set(PAINT.anchor.value.x, PAINT.anchor.value.y, 0.11);
+    }
     mat.uniforms.px.value.set(1.15 / w, 1.15 / h);
     gl.render(quad, cam);
   }, 1);
