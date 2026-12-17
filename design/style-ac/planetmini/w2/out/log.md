@@ -1,0 +1,24 @@
+# runs
+
+- 2026-12-17T10:11 mercury-1 [openai:gpt-image@2.5-sunburst]: ok, $0.0242 (¥3.76; picture $0.0242), 22 s
+- 2026-12-17T10:12 mercury-2 [openai:gpt-image@2.5-sunburst]: ok, $0.0186 (¥2.89; picture $0.0186), 19 s
+- 2026-12-17T10:12 mercury-3 [openai:gpt-image@2.5-sunburst]: ok, $0.0242 (¥3.75; picture $0.0242), 22 s
+- 2026-12-17T10:12 mercury-4 [openai:gpt-image@2.5-sunburst]: ok, $0.0187 (¥2.89; picture $0.0187), 19 s
+- 2026-12-17T10:13 mars-1 [openai:gpt-image@2.5-sunburst]: ok, $0.0242 (¥3.75; picture $0.0242), 20 s
+- 2026-12-17T10:13 mars-2 [openai:gpt-image@2.5-sunburst]: ok, $0.0241 (¥3.74; picture $0.0241), 22 s
+- 2026-12-17T10:13 mars-3 [openai:gpt-image@2.5-sunburst]: ok, $0.0186 (¥2.88; picture $0.0186), 19 s
+- 2026-12-17T10:14 mars-4 [openai:gpt-image@2.5-sunburst]: ok, $0.0241 (¥3.74; picture $0.0241), 20 s
+- 2026-12-17T10:14 uranus-1 [openai:gpt-image@2.5-sunburst]: ok, $0.0243 (¥3.76; picture $0.0243), 22 s
+- 2026-12-17T10:15 uranus-2 [openai:gpt-image@2.5-sunburst]: ok, $0.0243 (¥3.76; picture $0.0243), 23 s
+- 2026-12-17T10:15 uranus-3 [openai:gpt-image@2.5-sunburst]: ok, $0.0552 (¥8.55; picture $0.0552), 37 s
+- 2026-12-17T10:16 uranus-4 [openai:gpt-image@2.5-sunburst]: ok, $0.0552 (¥8.56; picture $0.0552), 37 s
+- 2026-12-17T10:16 saturn-1 [openai:gpt-image@2.5-sunburst]: ok, $0.0186 (¥2.88; picture $0.0186), 22 s
+- 2026-12-17T10:17 saturn-2 [openai:gpt-image@2.5-sunburst]: ok, $0.0240 (¥3.73; picture $0.0240), 21 s
+- 2026-12-17T10:17 saturn-3 [openai:gpt-image@2.5-sunburst]: ok, $0.0241 (¥3.73; picture $0.0241), 21 s
+- 2026-12-17T10:17 saturn-4 [openai:gpt-image@2.5-sunburst]: ok, $0.0241 (¥3.73; picture $0.0241), 23 s
+- 2026-12-17T10:18 critic rank-mercury: 200, usage {"completion_tokens":597,"completion_tokens_details":{"reasoning_tokens":302},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":5777,"total_tokens":6676}
+- 2026-12-17T10:18 critic rank-mars: 200, usage {"completion_tokens":539,"completion_tokens_details":{"reasoning_tokens":1148},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":5786,"total_tokens":7473}
+- 2026-12-17T10:18 critic rank-uranus: 200, usage {"completion_tokens":648,"completion_tokens_details":{"reasoning_tokens":1452},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":5784,"total_tokens":7884}
+- 2026-12-17T10:18 critic rank-saturn: 200, usage {"completion_tokens":504,"completion_tokens_details":{"reasoning_tokens":644},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":5786,"total_tokens":6934}
+- 2026-12-17T10:19 critic family: 200, usage {"completion_tokens":696,"completion_tokens_details":{"reasoning_tokens":1735},"extra_properties":{"google":{"traffic_type":"ON_DEMAND"}},"prompt_tokens":19756,"total_tokens":22187}
+- 2026-12-17T10:19 run total: $0.4265 (about ¥66.1)
