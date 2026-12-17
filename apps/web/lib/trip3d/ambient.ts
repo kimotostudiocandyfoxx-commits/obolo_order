@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { BEND, BEND_GLSL } from './bend';
+import { PAINT } from './paint';
 
 /**
  * The brush-made ambient layer of the simple Jupiter (R107, painterly direction): petals / pollen as small brush dabs, birds as two ink
@@ -165,14 +166,17 @@ export function cardMaterial(src: string, fogCol: THREE.Color, near: number, far
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
   return new THREE.ShaderMaterial({
-    uniforms: { uMap: { value: tex }, uBendC: BEND.center, uBendR: BEND.radius, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
+    uniforms: { uMap: { value: tex }, uTime: PAINT.time, uBendC: BEND.center, uBendR: BEND.radius, uFogC: { value: fogCol }, uFogNF: { value: new THREE.Vector2(near, far) } },
     side: THREE.DoubleSide,
     vertexShader: /* glsl */ `
-      attribute float aHue; attribute float aGrow;
+      attribute float aHue; attribute float aGrow; uniform float uTime;
       varying vec2 vUv; varying float vHue; varying float vGrow; varying float vDepth;
       ${BEND_GLSL}
       void main() {
         vec4 wp = modelMatrix * instanceMatrix * vec4(position, 1.0);
+        // a slow wind: the canopy sways, the trunk stays (offset grows with height on the card)
+        float sway = 0.012 * length(instanceMatrix[1].xyz) * uv.y * uv.y;
+        wp.xz += vec2(sin(uTime * 0.8 + aHue * 3.0 + wp.x * 0.04), cos(uTime * 0.65 + wp.z * 0.04)) * sway;
         wp = bendWorld(wp);
         vec4 vc = viewMatrix * wp;
         gl_Position = projectionMatrix * vc;
