@@ -1092,14 +1092,15 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // painted face (asIs): Moon (also Saturn's ball) and Pluto
   const FORMS: Partial<Record<Planet, Form>> = {
     // Moon = the client's pick (user-pick-moon-trike.png, b40): the crescent TRIKE (one front wheel, two rear, pink seat, tiny handlebar)
-    none: { file: 'bati-moon-trike.glb', width: 1.45, sink: 0.62, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true, seatZ: 0, yaw: 90, tallBack: 1.7 },
+    none: { file: 'bati-moon-trike.glb', width: 1.8, sink: 0.62, face: 0.7, faceW: 0.4, mode: 'seat', asIs: true },
     uranus: { file: 'bati-uranus-v2.glb', width: 0.8, sink: 2.05, face: 0.42, faceW: 0.36, mode: 'cradle', asIs: true },
     // Neptune = the client's pick (user-pick-neptune.png, b37): a soft plump star Bati, the member chest-up in the round opening on top
     // Neptune = a flat plush starfish (five arms) lying flat, the member in the opening on top (client 2026-12-17: the r43 top row; b42)
     neptune: { file: 'bati-neptune-v4.glb', width: 1.3, sink: 0.08, face: 0.85, faceW: 0.58, mode: 'seat', asIs: true, faceDecal: true, faceTilt: 0.45, smoothGeo: 4, puff: 0.55 },
     // Jupiter: the member HUGS the winged Bati in front of the chest (client 2026-12-17), both fly together
     // Jupiter = the client's pick (user-pick-jupiter.png): the member LIES on round Bati's back, arms round it, cheek on it
-    jupiter: { file: 'bati-jupiter-v3.glb', width: 1.1, sink: 0.36, lowBack: 0.5, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing.webp' },
+    // Jupiter = jup2-a (r47 top, client 2026-12-17): built from the cleaned pick alone (b46), separate flapping wings
+    jupiter: { file: 'bati-jupiter-v4.glb', width: 1.6, sink: 0.4, lowBack: 0.55, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing2.webp' },
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
     // Pluto = the pick rebuilt faithfully (b44: the pick itself, member removed, as a single-image build; fidelity gate)
     pluto: { file: 'bati-pluto-single.glb', width: 1.1, sink: 0.84, face: 0.79, faceW: 0.64, mode: 'seat', asIs: true, yaw: -90, widen: 1.3, hornUp: 1.25 },
@@ -1303,7 +1304,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       // separate painted wing pair (b39: one generated wing, mirrored), hinged at the back so they can flap
       const wt = await new Promise<THREE.Texture | null>((ok) => new THREE.TextureLoader().load(`${BASE}/${f.wings}`, (t) => { t.colorSpace = THREE.SRGBColorSpace; ok(t); }, undefined, () => ok(null)));
       if (wt) {
-        const img = wt.image as { width: number; height: number }, wh = H * 1.25, ww = wh * (img.width / img.height);
+        const img = wt.image as { width: number; height: number }, wh = H * 1.6, ww = wh * (img.width / img.height);
         const geo = new THREE.PlaneGeometry(ww, wh); geo.translate(ww / 2, wh * 0.1, 0);
         const mat = new THREE.MeshLambertMaterial({ map: wt, transparent: true, alphaTest: 0.35, side: THREE.DoubleSide });
         for (const sd of [1, -1]) {
@@ -1614,9 +1615,9 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- camera ----------
   function placeCam(v: View) {
     const flying = (S.clip === 'planet' && S.planet === 'jupiter') || S.clip === 'fly' || S.clip === 'swim';
-    const d = S.dist ?? (S.planet === 'none' && partnerOn() ? 4.6 : S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 4.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
+    const d = S.dist ?? (S.planet === 'none' && partnerOn() ? 6.0 : S.planet === 'uranus' && partnerOn() ? 4.6 : S.planet === 'jupiter' && partnerOn() ? 5.0 : S.planet === 'uranus' || flying || (S.clip === 'planet' && ['mercury', 'neptune', 'pluto', 'venus', 'mars', 'saturn'].includes(S.planet)) ? 3.8 : 3.0);
     const riding = S.clip === 'planet' && ['mars', 'pluto', 'mercury', 'venus', 'neptune'].includes(S.planet);
-    const ty = S.planet === 'none' && partnerOn() ? 0.95 : S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 0.75 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
+    const ty = S.planet === 'none' && partnerOn() ? 0.85 : S.planet === 'uranus' && partnerOn() ? 1.45 : S.planet === 'jupiter' && partnerOn() ? 0.75 : S.planet === 'saturn' ? 0.75 : flying ? 0.85 : S.planet === 'uranus' ? 0.85 : riding ? (S.planet === 'mercury' ? 0.92 : 0.78) : 0.58;
     const deg: Record<View, [number, number]> = { front: [0, 6], q3: [35, 10], side: [90, 6], behind: [180, 14], 'behind-side': [140, 16], top: [30, 55], free: [35, 10] };
     const [yaw0, pitch0] = deg[v];
     const yaw = S.yaw ?? yaw0, pitch = S.pitch ?? pitch0;

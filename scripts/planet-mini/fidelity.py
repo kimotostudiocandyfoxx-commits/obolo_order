@@ -26,6 +26,11 @@ def mask_of(img, top_skip=0):
 
 
 def fit(m, rgb):
+    # drop specks (stray pixels, a far label dot): keep connected parts bigger than 2% of the silhouette
+    from scipy import ndimage
+    lab, n = ndimage.label(m)
+    if n > 1:
+        sz = ndimage.sum(m, lab, range(1, n + 1)); m = np.isin(lab, np.where(sz >= 0.02 * sz.max())[0] + 1)
     ys, xs = np.nonzero(m)
     if len(xs) < 50: return None, None
     y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
