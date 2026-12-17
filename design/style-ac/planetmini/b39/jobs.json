@@ -1,0 +1,95 @@
+{
+ "capYen": 70,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "jupiter-front",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b38/out/jup-butterfly.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the client's approved Jupiter partner creature (a round opal Bati with butterfly wings). Draw the SAME creature seen exactly from the FRONT (straight on), with its calm face (two small dark dot eyes with one catch-light, tiny smile, rosy cheeks) on the front of the body. Draw ONLY the creature body: NO person inside and NO WINGS (the wings are added later as separate parts): just the plump round soft body with a smooth rounded back a person can lie on, and the small round feet underneath. Keep its soft pastel rainbow-opal colours (cream, pink, lilac, pale blue), the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "jupiter-left",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-front",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature rotated 90 degrees: seen exactly from its LEFT side in full side profile. The face is only on the front and is NOT visible from the side: NO eye, NO cheek, NO mouth on this view. Draw ONLY the creature body: NO person inside and NO WINGS (the wings are added later as separate parts): just the plump round soft body with a smooth rounded back a person can lie on, and the small round feet underneath. Keep its soft pastel rainbow-opal colours (cream, pink, lilac, pale blue), the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "jupiter-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@jupiter-front",
+    "design/style-ac/planetmini/user-pick-jupiter.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The FIRST reference is the FRONT view of this exact creature. Draw the SAME creature seen exactly from directly BEHIND (NO eyes, NO cheeks, NO mouth: just the smooth painted back). Draw ONLY the creature body: NO person inside and NO WINGS (the wings are added later as separate parts): just the plump round soft body with a smooth rounded back a person can lie on, and the small round feet underneath. Keep its soft pastel rainbow-opal colours (cream, pink, lilac, pale blue), the soft outline and colours of the reference. Orthographic turnaround reference for a 3D modeller: exactly this one creature, centred with a margin, camera level, no perspective, even flat soft light, NO cast shadow, NO ground, plain flat pure white background, no text. Keep the exact same soft opal watercolour paint, thin dark brown outline, proportions and colours as the FIRST reference."
+  },
+  {
+   "id": "jupiter-wing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/user-pick-jupiter.png",
+    "design/style-ac/planetmini/b38/out/jup-butterfly.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "From the approved creature in the references, draw ONLY its RIGHT butterfly wing pair (the upper and lower wing joined at their root on the LEFT edge of the picture), laid flat and seen straight on: soft cream wings with soft pastel patch patterns (pink, lilac, pale blue, pale gold), thin dark brown outline, soft hand-painted watercolour, matte. The wing root is at the left middle of the picture. Plain flat pure white background, no shadow, no text, no glow, nothing else."
+  }
+ ],
+ "views": [
+  {
+   "id": "jupiter",
+   "front": "@jupiter-front",
+   "left": "@jupiter-left",
+   "back": "@jupiter-back"
+  }
+ ],
+ "models3d": [
+  {
+   "id": "jupiter3-tripo",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b39/out/views-jupiter/front.jpg",
+    "design/style-ac/planetmini/b39/out/views-jupiter/left.jpg",
+    "design/style-ac/planetmini/b39/out/views-jupiter/back.jpg",
+    "design/style-ac/planetmini/b39/out/views-jupiter/right.jpg"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 12000
+   }
+  }
+ ]
+}

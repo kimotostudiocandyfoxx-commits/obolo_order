@@ -56,6 +56,8 @@ function ringCanvas(p: ContentPlanet): HTMLCanvasElement {
   switch (p) {
     case 'jupiter': { // a gilded frame-like ring with two tiny wings
       brushArc(x, cx, cx, R + 40, 14, '#e8c870');
+      // a small paint-brush mark at the bottom: it reads as ART, not just a fancy frame (critic c35)
+      { const [bx, by] = at(Math.PI / 2, R + 30); x.save(); x.translate(bx, by); x.rotate(-0.6); x.fillStyle = '#c89a3e'; x.fillRect(-6, -70, 12, 70); x.strokeRect(-6, -70, 12, 70); x.beginPath(); x.moveTo(-10, 0); x.quadraticCurveTo(0, 46, 10, 0); x.closePath(); x.fillStyle = '#6a4a8a'; x.fill(); x.stroke(); x.restore(); }
       for (const sd of [-1, 1]) {
         const [wx, wy] = at(sd < 0 ? Math.PI : 0, R + 70);
         for (let k = 0; k < 3; k++) { x.beginPath(); x.ellipse(wx + sd * (20 + k * 26), wy - 30 + k * 22, 46 - k * 8, 18, sd * (0.5 + k * 0.25), 0, Math.PI * 2); x.fillStyle = '#fff4dc'; x.fill(); x.stroke(); }
