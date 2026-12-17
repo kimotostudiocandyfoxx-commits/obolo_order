@@ -1,0 +1,82 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "nep-clean",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b48/src/user-pick-neptune.png"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Reproduce the reference picture EXACTLY (the same upright plump pastel star creature, same angle, same shape, same face, same colours and soft outline) but REMOVE the person: the round opening in the top notch is empty. ONE face only. Change nothing else. Plain flat pure white background, no text, no ground, no cast shadow, even soft light. Keep exactly the same soft opal pastel watercolour paint (pink, lilac, pale blue, cream), the thin dark brown outline and the same proportions as the reference."
+  },
+  {
+   "id": "nep-q3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@nep-clean"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The reference is the FRONT view of this exact creature: a plump soft pillow-like FIVE-POINTED STAR creature standing UPRIGHT (not lying flat): rounded puffy star points, thick like a soft cushion (about a third as deep as it is wide), a flat-ish front face area in the middle with ONE big cute face (two dark brown dot eyes with a white catch-light, a small soft smile, rosy cheeks), and a round empty opening in the top notch between the two upper points where a small rider can sit inside. Draw the SAME creature seen from a 3/4 front-left angle (turned about 40 degrees, camera level) so its soft cushion thickness shows; the face stays on the front plane, both eyes fully visible, nothing covers them. Draw NO person. Turnaround reference for a 3D modeller, exactly this one creature, centred with a margin. Plain flat pure white background, no text, no ground, no cast shadow, even soft light. Keep exactly the same soft opal pastel watercolour paint (pink, lilac, pale blue, cream), the thin dark brown outline and the same proportions as the reference."
+  },
+  {
+   "id": "nep-side",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@nep-clean",
+    "@nep-q3"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The references are the FRONT and 3/4 views of this exact creature: a plump soft pillow-like FIVE-POINTED STAR creature standing UPRIGHT (not lying flat): rounded puffy star points, thick like a soft cushion (about a third as deep as it is wide), a flat-ish front face area in the middle with ONE big cute face (two dark brown dot eyes with a white catch-light, a small soft smile, rosy cheeks), and a round empty opening in the top notch between the two upper points where a small rider can sit inside. Draw the SAME creature seen exactly from its LEFT side in profile (camera level, orthographic): an upright soft cushion profile, rounded, about a third as deep as it is wide, the opening at the top; the face is not visible from the side. Draw NO person. Turnaround reference for a 3D modeller. Plain flat pure white background, no text, no ground, no cast shadow, even soft light. Keep exactly the same soft opal pastel watercolour paint (pink, lilac, pale blue, cream), the thin dark brown outline and the same proportions as the reference."
+  },
+  {
+   "id": "nep-back",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@nep-clean",
+    "@nep-side"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "The references are the FRONT and SIDE views of this exact creature: a plump soft pillow-like FIVE-POINTED STAR creature standing UPRIGHT (not lying flat): rounded puffy star points, thick like a soft cushion (about a third as deep as it is wide), a flat-ish front face area in the middle with ONE big cute face (two dark brown dot eyes with a white catch-light, a small soft smile, rosy cheeks), and a round empty opening in the top notch between the two upper points where a small rider can sit inside. Draw the SAME creature seen exactly from the BACK (camera level, orthographic): the same star outline mirrored, a plain soft back with NO face, the opening at the top. Draw NO person. Turnaround reference for a 3D modeller. Plain flat pure white background, no text, no ground, no cast shadow, even soft light. Keep exactly the same soft opal pastel watercolour paint (pink, lilac, pale blue, cream), the thin dark brown outline and the same proportions as the reference."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c48-views",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b48/src/user-pick-neptune.png",
+    "@nep-clean",
+    "@nep-q3",
+    "@nep-side",
+    "@nep-back"
+   ],
+   "prompt": "Picture 1 is the target (an upright plump pastel star creature with a rider). The others are a cleaned front view (rider removed), a 3/4, a side and a back view meant as a 3D turnaround. Rate 0-10 and note fixes: (1) does the cleaned front match the target exactly, with ONE big cute face and an empty top opening; (2) are the 3/4, side and back consistent with it (same star shape and thickness, upright, soft cushion depth, no face on the back); (3) are the eyes large, clear and unobstructed in the front and 3/4; (4) which views are usable for a 3D build. Compact markdown."
+  }
+ ]
+}
