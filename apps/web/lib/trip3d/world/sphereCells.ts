@@ -60,6 +60,8 @@ export type SphereCfg = {
   startYaw?: number;
   /** the SIMPLE world (client 2026-12-17): only My Tree + category trees that grow ahead of you + their butterflies; ringR = the arc radius of the pushed-trees ring round My Tree */
   simple?: boolean;
+  /** the home tree's name tag and compass label (a visited friend's: 「ミオのツリー」); default 「マイツリー」 */
+  homeName?: string;
   ringR?: number;
   /** fixed terrain landmarks (river ring, lake with the secret island, mountains, canyon): see world/terrain.ts */
   terrain?: TerrainCfg;

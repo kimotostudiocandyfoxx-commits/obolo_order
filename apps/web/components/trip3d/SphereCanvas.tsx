@@ -949,7 +949,7 @@ function World({ skin, st, inp, works, robe, mini, lo, calm, onView, avatars, tr
       };
       for (const lm of W.landmarks()) {
         const L = toLocal(st.frame, lm.dir, R2, tmp.tl);
-        put(lm.home ? 'マイツリー' : NAMES[lm.name % NAMES.length] + 'の木', L.x, lm.h + 9, L.z, FAR + 90);
+        put(lm.home ? (W.cfg.homeName ?? 'マイツリー') : NAMES[lm.name % NAMES.length] + 'の木', L.x, lm.h + 9, L.z, FAR + 90);
       }
       if (W.secretDir) {
         const L = toLocal(st.frame, W.secretDir, R2, tmp.tl);

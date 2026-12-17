@@ -45,6 +45,8 @@ export type SphereTripState = {
   mv: { tx: number; tz: number; th: number };
   /** the category trees alive now (simple world): My Tree's pushed ring + the wandering 2-3 that grow ahead of you */
   trees: CatTree[];
+  /** a visited member's butterflies round the home tree: the mini they wear and their fresh works (indices into the works list); null = My Tree's own friends */
+  homeHost: { who: number; works: number[] } | null;
   /** the pushed list (shape stored per member: see categoryTrees.ts); the order is the slot order */
   pushed: PushedTree[];
   /** where the current wandering cluster stands (null before the first) and counters for deterministic choices / unique ids */
@@ -66,20 +68,22 @@ export const CAT_TREE_H = 18;
 export const TREE_GROW = 1.0;
 export const TREE_DISSOLVE = 0.8;
 
-export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2, opts: { pushed?: PushedTree[] } = {}): SphereTripState {
+export function startSphereTrip(m: TripSkinMotion, cfg: SphereCfg, selfMini = 2, opts: { pushed?: PushedTree[]; homeHost?: { who: number; works: number[] } } = {}): SphereTripState {
   const world = new SphereWorld(cfg, selfMini);
   const st = makeState(m, cfg, world);
+  st.homeHost = opts.homeHost ?? null;
   if (cfg.simple) {
     st.pushed = (opts.pushed ?? []).slice(0, MAX_PUSHED);
     syncPushedTrees(st, true);
     // My Tree's own butterflies (friends and oshi), a ring that refills as you collect them
-    for (let i = 0; i < 8; i++) spawnHostCreature(st, 0, world.home().dir, 12 + (i % 3) * 5, 8 + (i % 4) * 6, true);
+    for (let i = 0; i < homeHostCount(st); i++) spawnHostCreature(st, 0, world.home().dir, 12 + (i % 3) * 5, 8 + (i % 4) * 6, true);
   }
   return st;
 }
 function makeState(m: TripSkinMotion, cfg: SphereCfg, world: SphereWorld): SphereTripState {
   return {
     trees: [],
+    homeHost: null,
     pushed: [],
     cluster: { center: null, seq: 0, uid: 1, host: 1, nextCheck: 0 },
     t: 0,
@@ -497,6 +501,7 @@ export const sphereProgress = (st: SphereTripState, m: TripSkinMotion) => clamp(
 
 /** the trees' butterflies: how many each host keeps (My Tree 8, a category tree 4); collected ones are replaced after a short pause */
 const HOST_COUNT = (host: number) => (host === 0 ? 8 : 4);
+const homeHostCount = (st: SphereTripState) => (st.homeHost ? Math.min(8, Math.max(1, st.homeHost.works.length)) : 8);
 let creatureSeq = 0;
 
 /** a butterfly of `host` appears round it (its spot: round the tree, in the crown's height) */
@@ -505,10 +510,15 @@ export function spawnHostCreature(st: SphereTripState, host: number, dir: V3, di
   const n = creatureSeq++;
   const h = hash32(W.cfg.seed, n, 4141);
   const u = (k: number) => ((hash32(h, k, 9) >>> 0) % 10000) / 10000;
-  const story = u(1) < 0.2;
-  let who = 1 + Math.floor(u(2) * (story ? 12 : 7));
-  if (!story && who >= W.selfMini) who++;
-  W.extraCreatures.push({ id: -6000 - n, dir: offsetDir(dir, u(3) * 6.28, dist * (0.75 + u(4) * 0.5), W.R), y: y + u(5) * 4, kind: story ? 'story' : 'mini', who: story ? who - 1 : who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work: Math.floor(u(8) * 12), radius: 1 + u(9) * 1.6, host });
+  // outside the tree the member is the winged-mini butterfly (never the winged artwork: that is inside the tree)
+  let who = 1 + Math.floor(u(2) * 7);
+  if (who >= W.selfMini) who++;
+  let work = Math.floor(u(8) * 12);
+  if (host === 0 && st.homeHost) {
+    who = st.homeHost.who;
+    work = st.homeHost.works[n % Math.max(1, st.homeHost.works.length)] ?? 0;
+  }
+  W.extraCreatures.push({ id: -6000 - n, dir: offsetDir(dir, u(3) * 6.28, dist * (0.75 + u(4) * 0.5), W.R), y: y + u(5) * 4, kind: 'mini', who, view: 'side', heading: u(6) * 6.28, phase: u(7) * 6.28, work, radius: 1 + u(9) * 1.6, host });
   void first;
 }
 
@@ -593,7 +603,7 @@ export function stepCategoryTrees(st: SphereTripState, dt: number) {
     for (const h of hosts) {
       let n = 0;
       for (const c of W.extraCreatures) if (c.host === h.id) n++;
-      if (n < HOST_COUNT(h.id)) spawnHostCreature(st, h.id, h.dir, h.r, h.y + (n % 4) * 5);
+      if (n < (h.id === 0 ? homeHostCount(st) : HOST_COUNT(h.id))) spawnHostCreature(st, h.id, h.dir, h.r, h.y + (n % 4) * 5);
     }
   }
 }

@@ -7,7 +7,9 @@ import * as SE from '@/lib/trip3d/engineSphere';
 import { HOLD_MS, isTap, landscapeSide, steerFromFinger, stickVector } from '@/lib/trip3d/controls';
 import { JUPITER, foliageSkin, homeSkin, simpleSkin, type TripSkin } from '@/lib/trip3d/skins';
 import { playSe, preloadSe } from '@/lib/brushui/sound';
-import { CATEGORIES, MAX_PUSHED, loadPushed, savePushed } from '@/lib/trip3d/categoryTrees';
+import { CATEGORIES, MAX_PUSHED, loadPushed, pushCategory, savePushed, unpushCategory } from '@/lib/trip3d/categoryTrees';
+import { freshWorks, isOld, mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
+import { InkWipe } from './InkWipe';
 import { BRUSH_FACE } from '@/lib/brushui/tokens';
 const BF = { fontFamily: BRUSH_FACE } as const;
 import type { TripView } from './TripCanvas';
@@ -24,6 +26,8 @@ const RollCanvas = dynamic(() => import('./RollCanvas').then((m) => m.RollCanvas
  * rating 1–3 stars and deleting from Bluena happen later on the Moon — st.collected already has that shape).
  * Lab switches: ?robe=teal|cobalt|… ?q=lo ?lens=fisheye,curve (0..1) ?calm=1 ?mini=1..8 ?debug=1 (fps) ?short=1 (a short trip for checks).
  */
+const GALLERY_BG = '/lab/trip-jupiter/gallery/interior.webp';
+const TripGallery = dynamic(() => import('./TripGallery').then((m) => m.TripGallery), { ssr: false });
 const TripCanvas = dynamic(() => import('./TripCanvas').then((m) => m.TripCanvas), { ssr: false });
 const SphereCanvas = dynamic(() => import('./SphereCanvas').then((m) => m.SphereCanvas), { ssr: false });
 const SeaCanvas = dynamic(() => import('./SeaCanvas').then((m) => m.SeaCanvas), { ssr: false });
@@ -84,7 +88,13 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     return { ...skin, motion, lens };
   }, [skin, motion, q]);
   const [run, setRun] = useState(0);
-  const st = useMemo<TripState>(() => (sphere ? (E.start as unknown as (m: unknown, c: unknown, mini: number, o: unknown) => TripState)(motion, { ...skin.sphere!, seed: skin.sphere!.seed + run * 31 }, mini, { pushed: labPushed() }) : E.start(motion, { ...skin.world, seed: skin.world.seed + run * 31 }, mini)), [motion, run, skin, mini]); // eslint-disable-line react-hooks/exhaustive-deps
+  // whose tree this is: the player's own (default) or a visited friend's (lab ?visit=friend1 / friend2; mock profiles)
+  const members = useMemo(() => mockMembers(), []);
+  const visitKey = q.get('visit');
+  const visiting = !!visitKey && visitKey !== 'me' && !!members[visitKey];
+  const member: Member = members[visiting ? visitKey! : 'me'];
+  const ownWorkSrcs = useMemo(() => member.works.map((w) => w.src), [member]);
+  const st = useMemo<TripState>(() => (sphere ? (E.start as unknown as (m: unknown, c: unknown, mini: number, o: unknown) => TripState)(motion, { ...skin.sphere!, seed: skin.sphere!.seed + run * 31, homeName: visiting ? `${member.name}のツリー` : undefined }, mini, visiting ? { pushed: member.ringPublic ? member.pushed.map((categoryId, i) => ({ categoryId, pushedAt: i })) : [], homeHost: { who: member.mini, works: member.works.map((w, i) => (isOld(w) ? -1 : i)).filter((i) => i >= 0) } } : { pushed: labPushed() }) : E.start(motion, { ...skin.world, seed: skin.world.seed + run * 31 }, mini)), [motion, run, skin, mini]); // eslint-disable-line react-hooks/exhaustive-deps
   const inp = useRef<TripInput>({ hold: false, dx: 0, dy: 0 });
   const view = useRef<TripView | null>(null);
   const touches = useRef(new Map<number, Touch>());
@@ -99,7 +109,12 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   // the simple Jupiter's category trees: the tapped tree's panel (name, a few posts, 推す), and the pushed list (shape stored per member)
   const simple = !!skin.sphere?.simple;
   const [panel, setPanel] = useState<{ uid: number; cat: number } | null>(null);
-  const [pushedIds, setPushedIds] = useState<string[]>(() => (typeof window === 'undefined' ? [] : labPushed().map((p) => p.categoryId)));
+  const [pushedIds, setPushedIds] = useState<string[]>(() => (typeof window === 'undefined' ? [] : (visiting ? loadPushed() : labPushed()).map((p) => p.categoryId)));
+  // inside the tree (the gallery) and the ink wipe that takes you in / out
+  const [inside, setInside] = useState(false);
+  const [wipeRun, setWipeRun] = useState(0);
+  const wantInside = useRef(false);
+  const go = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
   const [panelNote, setPanelNote] = useState('');
   useEffect(() => {
     if (!simple || !panel) return;
@@ -112,6 +127,20 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     if (!panel) return;
     const s2 = st as unknown as SE.SphereTripState;
     const id = CATEGORIES[panel.cat].id;
+    if (visiting) {
+      // at a friend's: the ring is theirs; 推す adds the category to MY list (it will stand in my own ring)
+      const mine = loadPushed();
+      if (mine.some((p) => p.categoryId === id)) unpushCategory(mine, id);
+      else {
+        const r = pushCategory(mine, id);
+        if (!r.ok && r.reason === 'full') { setPanelNote(`推せる木は${MAX_PUSHED}本まで。ほかの木の「推すをやめる」をしてから推してね`); return; }
+        playSe('confirm');
+      }
+      savePushed(mine);
+      setPushedIds(mine.map((p) => p.categoryId));
+      setPanelNote('');
+      return;
+    }
     if (s2.pushed.some((p) => p.categoryId === id)) {
       SE.unpushTreeCategory(s2, id);
       setPanelNote('');
@@ -254,7 +283,13 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
         if (tt) { setPanel({ uid: tu, cat: tt.cat }); setPanelNote(''); playSe('tap'); }
       } else if (isl != null) {
         if (SE.flyToIsland(st as never, isl, motion)) playSe('tap');
-      } else if (id == null && view.current?.pickHome?.(t.x, t.y)) { setToast(sphere ? 'マイツリー：プロフィールがひらくよ（試作）' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
+      } else if (id == null && view.current?.pickHome?.(t.x, t.y)) {
+        if (simple) {
+          // the door / trunk: into the hollow-tree gallery (older works), by an ink wipe
+          if (oldWorks(member).length) { playSe('appear'); go(true); }
+          else { setToast('まだ中に飾られた絵はないよ'); window.setTimeout(() => setToast(''), 1800); }
+        } else { setToast(sphere ? 'マイツリー：プロフィールがひらくよ（試作）' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
+      }
       if (id != null) {
         if (E.capture(st, id, motion)) playSe('tap');
       }
@@ -263,11 +298,11 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
     updateInput();
   };
 
-  const works = WORKS;
+  const works = visiting ? ownWorkSrcs : WORKS;
   return (
     <main className="fixed inset-0 overflow-hidden select-none" style={{ background: skin.sky, touchAction: 'none', '--ink': U.ink, '--paper': U.paper, '--accent': U.accent, '--paper2': U.paper2, '--deep': U.deep } as React.CSSProperties}>
       <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="trip-stage">
-        {skin.canvas === 'sphere' ? <SphereCanvas key={run} skin={sk} st={st as never} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : skin.canvas === 'roll' ? <RollCanvas key={run} skin={sk} st={st} inp={inp} works={works} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : skin.canvas === 'sea' ? <SeaCanvas key={run} onHome={() => { setToast('マイ貝：プロフィールがひらくよ（試作）'); window.setTimeout(() => setToast(''), 2200); }} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />}
+        {skin.canvas === 'sphere' ? <SphereCanvas key={run} skin={sk} st={st as never} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done' || inside} onView={(v) => (view.current = v)} /> : skin.canvas === 'roll' ? <RollCanvas key={run} skin={sk} st={st} inp={inp} works={works} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : skin.canvas === 'sea' ? <SeaCanvas key={run} onHome={() => { setToast('マイ貝：プロフィールがひらくよ（試作）'); window.setTimeout(() => setToast(''), 2200); }} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />}
       </div>
 
       {/* top: the trip's title and a slim progress brush; Bluena's count */}
@@ -324,7 +359,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
           <svg width={34 * F} height={34 * F} viewBox="-17 -17 34 34" style={{ transform: `rotate(${(hud.comp.bearing * 180) / Math.PI}deg)` }}>
             <path d="M0 -13 L8 9 L0 4 L-8 9 Z" fill="var(--ink)" opacity="0.8" />
           </svg>
-          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-2 text-[color:var(--ink)]" style={{ ...BF, fontSize: 11 * F }}>{sphere ? 'マイツリー' : TXT.compass} {Math.round(hud.comp.dist)}</span>
+          <span className="rounded-full bg-[color:color-mix(in_srgb,var(--paper)_80%,transparent)] px-2 text-[color:var(--ink)]" style={{ ...BF, fontSize: 11 * F }}>{sphere ? (visiting ? `${member.name}のツリー` : 'マイツリー') : TXT.compass} {Math.round(hud.comp.dist)}</span>
         </div>
       ) : null}
       {toast ? <div className="pointer-events-none absolute inset-x-0 top-1/3 text-center text-[color:var(--ink)] drop-shadow-[0_1px_0_var(--paper)]" style={{ ...BF, fontSize: 18 * F }}>{toast}</div> : null}
@@ -336,7 +371,12 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
 
       {debug ? <div className="pointer-events-none absolute bottom-1 left-1/2 -translate-x-1/2 rounded bg-black/50 px-2 py-0.5 font-mono text-white" style={{ fontSize: 12 * F }} data-testid="trip-fps">{hud.fps} fps (min {hud.fpsMin}) {quality}{hud.stats ? ` · res ${hud.stats.dpr.toFixed(2)} · ${hud.stats.calls} calls · ${Math.round(hud.stats.tris / 1000)}k tris · d${hud.stats.detail ?? 0}` : ''}</div> : null}
 
-      {simple && panel && phase === 'fly' ? (() => {
+      {simple && visiting && phase === 'fly' && !inside ? (
+        <button type="button" onPointerDown={(e) => e.stopPropagation()} onClick={() => { const u = new URL(window.location.href); u.searchParams.delete('visit'); window.location.href = u.toString(); }} className="absolute right-3 rounded-full border border-[color:color-mix(in_srgb,var(--ink)_33%,transparent)] bg-[color:color-mix(in_srgb,var(--paper)_90%,transparent)] text-[color:var(--ink)]" style={{ top: `calc(env(safe-area-inset-top) + ${96 * (big ? 1.2 : 1)}px)`, fontSize: 12 * F, padding: `${4 * F}px ${12 * F}px` }} data-testid="trip-back-home">じぶんのツリーへ</button>
+      ) : null}
+      {inside ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={big} bg={GALLERY_BG} onExit={() => go(false)} /> : null}
+      <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
+      {simple && panel && phase === 'fly' && !inside ? (() => {
         const cat = CATEGORIES[panel.cat];
         const on = pushedIds.includes(cat.id);
         const posts = [0, 1, 2].map((i) => works[(panel.cat * 3 + i) % works.length]);
@@ -350,6 +390,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
               <div className="mt-2 flex gap-2">
                 {posts.map((src, i) => <img key={i} src={src} alt="" className="rounded-lg border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] object-cover" style={{ width: 64 * F, height: 64 * F }} />)}
               </div>
+              {!visiting ? <button type="button" onClick={() => { const u = new URL(window.location.href); u.searchParams.set('visit', panel.cat % 2 ? 'friend2' : 'friend1'); window.location.href = u.toString(); }} className="mt-2 w-full rounded-full border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] py-1.5" style={{ fontSize: 13 * F }} data-testid="trip-visit">この木のともだちのツリーへ（試作）</button> : null}
               <button type="button" onClick={togglePush} className="mt-3 w-full rounded-full py-2 font-bold" style={{ background: on ? 'transparent' : 'var(--accent)', color: on ? 'var(--ink)' : '#fff', border: '2px solid var(--accent)', fontSize: 16 * F }} data-testid="trip-push">
                 {on ? '推すをやめる' : '推す'}
               </button>
