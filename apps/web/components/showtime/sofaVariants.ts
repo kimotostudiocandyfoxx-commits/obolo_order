@@ -22,7 +22,8 @@ import { cockpitGeometry, paint, sofaGeometry } from './sofaModel';
 export type SofaVariant = 'pouf' | 'a' | 'b' | 'c' | 'bean';
 export const SOFA_VARIANTS: readonly SofaVariant[] = ['pouf', 'a', 'b', 'c'];
 export const SOFA_NAME: Record<SofaVariant, string> = { pouf: 'まるクッション', a: 'くもソファ', b: 'にわのベンチ', c: 'きりかぶチェア', bean: 'まめソファ' };
-export const DEFAULT_SOFA: SofaVariant = 'pouf';
+/** client 2026-12-18 (after the pouf): the patchwork cloud sofa (a) is the default again; ?sofa=pouf keeps the pouf for comparison */
+export const DEFAULT_SOFA: SofaVariant = 'a';
 export function sofaVariantOf(search: string): SofaVariant {
   const v = new URLSearchParams(search).get('sofa');
   return v === 'pouf' || v === 'a' || v === 'b' || v === 'c' || v === 'bean' ? v : DEFAULT_SOFA;

@@ -24,7 +24,8 @@ describe('the meadow-style sofa designs (?sofa=a|b|c)', () => {
   it('?sofa= picks the design, with a default', () => {
     expect(sofaVariantOf('?sofa=b')).toBe('b');
     expect(sofaVariantOf('?sofa=bean')).toBe('bean');
-    expect(sofaVariantOf('')).toBe('pouf');
+    expect(sofaVariantOf('')).toBe('a');
+    expect(sofaVariantOf('?sofa=pouf')).toBe('pouf');
   });
   it('the pouf (default): under 3k triangles with its cushion, five colourways, the seated view light', () => {
     expect(triCount(currentSofaGeometry('pouf'))).toBeLessThanOrEqual(3000);

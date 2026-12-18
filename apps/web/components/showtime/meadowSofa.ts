@@ -6,10 +6,18 @@ import { showFlags } from '@/lib/showtime/flags';
 
 /**
  * The Showtime sofa standing right next to My Tree in the home meadow (lab ?world=meadow; ?showtime=off hides it).
- * Beside the tree's south-east flank, facing out over the plaza (the seated view looks at the garden like a stage).
- * Two draws: the painted sofa (one merged geometry) and its soft blob shadow.
+ * Right by My Tree's root on its east flank (client 2026-12-18): square to the line from the trunk, its BACK to the tree and its seat facing
+ * out into the meadow (the seated view looks away from the tree), clear of the round door (south face), the path and the start route.
+ * Draws: the painted sofa + its ink hull, and its soft blob shadow.
  */
-export const SOFA_SPOT = { x: 7.4, z: 5.2, yaw: 0.42 };
+/** where round the trunk (rad from +x toward +z; the door is at PI/2) and how far from its centre */
+export const SOFA_AT = { a: THREE.MathUtils.degToRad(18), r: 5.4 };
+export const SOFA_SPOT = {
+  x: Math.cos(SOFA_AT.a) * SOFA_AT.r,
+  z: Math.sin(SOFA_AT.a) * SOFA_AT.r,
+  // the sofa's front (+z local) points straight away from the trunk
+  yaw: Math.atan2(Math.cos(SOFA_AT.a), Math.sin(SOFA_AT.a)),
+};
 /** flying onto the sofa (within this of its centre) sits down */
 export const SOFA_SIT_R = 1.7;
 /** the seated eye and the forward direction in world space */

@@ -250,3 +250,11 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   The earlier candidates stay for comparison only: `?sofa=a|b|c|bean`.
 - **Author:** the creator riding with the frame is now the default; `?showauthor=off` shows the name chip only.
 - **Sheet:** `design/style-ac/tripjup/showtime-pouf-colours.jpg` (meadow phone, seated phone, meadow 820x1180).
+
+## 18. Client picks (2026-12-18, batch 4)
+- **Default sofa:** the patchwork cloud sofa (`?sofa=a`) is the default again, in its gentle pastel cushions. `?sofa=pouf` keeps the pouf for comparison.
+- **Placement:** right by My Tree's root on its east flank (18° from east, 5.4 from the trunk centre; `SOFA_AT` in `meadowSofa.ts`).
+  - It stands square to the trunk line, back to the tree, seat facing out into the meadow, so the seated view looks away from the tree.
+  - It is clear of the round door, the path and the start route.
+  - The sit-down and stand-up camera moves follow the new orientation.
+- **Sheet:** `design/style-ac/tripjup/showtime-cloud-sofa-placement.jpg` (meadow phone + 820x1180, sit-down, seated phone + 820x1180).

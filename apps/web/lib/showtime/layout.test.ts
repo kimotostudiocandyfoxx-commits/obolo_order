@@ -21,3 +21,17 @@ describe('the round picture layout', () => {
     expect(f.cy - f.r).toBeGreaterThan(0);
   });
 });
+
+import { SOFA_SPOT, seatFrame } from '@/components/showtime/meadowSofa';
+describe('the sofa by My Tree', () => {
+  it('sits near the root, its back to the trunk, the seat facing out (the seated view looks away from the tree)', () => {
+    const d = Math.hypot(SOFA_SPOT.x, SOFA_SPOT.z);
+    expect(d).toBeLessThan(6.5);
+    expect(d).toBeGreaterThan(4);
+    const { fwd } = seatFrame();
+    // forward is (almost exactly) along the radial direction away from the trunk
+    expect((fwd.x * SOFA_SPOT.x + fwd.z * SOFA_SPOT.z) / d).toBeGreaterThan(0.999);
+    // clear of the door / path (the south face, |x| < 2.5)
+    expect(Math.abs(SOFA_SPOT.x)).toBeGreaterThan(2.5);
+  });
+});
