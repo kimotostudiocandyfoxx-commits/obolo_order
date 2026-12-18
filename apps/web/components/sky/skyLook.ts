@@ -230,3 +230,51 @@ export function bigCloudTex() {
     g.fillRect(0, 200, 512, 56);
   });
 }
+
+/** a little painted butterfly (white, tinted per instance): two rounded wing pairs and a dark body, soft edge */
+export function butterflyTex() {
+  return canvasTex(64, 64, (g) => {
+    g.translate(32, 34);
+    for (const sx of [-1, 1]) {
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.ellipse(sx * 13, -8, 13, 11, sx * -0.5, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.ellipse(sx * 10, 9, 9, 8, sx * 0.5, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = 'rgba(160,120,200,0.35)';
+      g.beginPath();
+      g.arc(sx * 15, -9, 4, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.fillStyle = '#6b4a2e';
+    g.beginPath();
+    g.ellipse(0, 0, 2.6, 12, 0, 0, Math.PI * 2);
+    g.fill();
+  });
+}
+
+/** a low cloud bank seen from above (lies flat on the sea): a cluster of soft round lumps, shade on the south side, no straight edge */
+export function bankTex() {
+  return canvasTex(512, 320, (g) => {
+    const r = rng(41);
+    const L: [number, number, number][] = [];
+    for (let i = 0; i < 22; i++) {
+      const a = r() * Math.PI * 2, d = Math.sqrt(r());
+      L.push([256 + Math.cos(a) * d * 170, 160 + Math.sin(a) * d * 90, 34 + r() * 40 * (1.2 - d * 0.6)]);
+    }
+    for (const [x, y, s] of L) {
+      g.fillStyle = 'rgba(205,200,238,0.9)';
+      g.beginPath();
+      g.arc(x, y + s * 0.22, s, 0, Math.PI * 2);
+      g.fill();
+    }
+    for (const [x, y, s] of L) {
+      g.fillStyle = 'rgba(253,251,248,0.96)';
+      g.beginPath();
+      g.arc(x - s * 0.06, y - s * 0.12, s * 0.84, 0, Math.PI * 2);
+      g.fill();
+    }
+  });
+}

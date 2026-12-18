@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { dashTo, steps, type MeadowInput } from '@/lib/meadow/world';
+import { dashTo, gate, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from '@/components/meadow/MeadowCanvas';
 import { CENTRE } from '@/lib/sky/posts';
 import type { IslandScene } from '@/lib/sky/island';
 import { inRing, ringKey, swapAt, takeHome, UNDO_MS, type RingTree } from '@/lib/sky/ring';
-import { loadFollowed, setFollowed } from '@/lib/sky/store';
+import { firstTime, loadFollowed, setFollowed } from '@/lib/sky/store';
+import { playSe } from '@/lib/brushui/sound';
+import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import { SwapPicker, TreePanel, UndoChip, type PanelTree } from './IslandParts';
 import { Icon, INK, PAPER, ACCENT, round, stop, token, useHoldSteer, TOP } from './ui';
@@ -31,12 +33,20 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
   const [pending, setPending] = useState(0);
   const left = useRef(false);
+  const visit = useMemo(() => Date.now().toString(36), []);
+  const [hint, setHint] = useState('');
+  useEffect(() => {
+    const t0 = window.setTimeout(() => firstTime('island') && setHint('木をタップすると、推したり庭に持ち帰ったりできるよ'), 3200);
+    const t1 = window.setTimeout(() => setHint(''), 10000);
+    return () => (window.clearTimeout(t0), window.clearTimeout(t1));
+  }, []);
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   useEffect(() => {
     st.speedMul = 2;
     const id = window.setInterval(() => {
       const s = view.current?.stats();
-      setHud({ n: st.collected.length, atGate: st.atGate, stats: s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
+      // keeps go into the trip-wide Bluena list (by post: the same post kept again on another visit counts once)
+      setHud({ n: syncKept('island', st.collected.map((id) => sc.posts.get(id)?.id ?? `${sc.island.id}-f${id}-${visit}`)), atGate: st.atGate, stats: s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
       const sl = steps()[steps().length - 1];
       if (!left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), onLeave();
     }, 200);
@@ -48,6 +58,23 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     const id = window.setTimeout(() => setUndo(null), UNDO_MS - (Date.now() - undo.at));
     return () => window.clearTimeout(id);
   }, [undo]);
+  // a wooden sign over the island's gate: the island's name and the way back up (そらへ), following the gate on the screen
+  const gateSign = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const g = gate();
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const el = gateSign.current, pr = view.current?.project;
+      if (!el || !pr) return;
+      const p = pr(g.x, 4.6, g.z);
+      const on = p.z < 1 && p.y > 70 && p.y < window.innerHeight - 30;
+      el.style.opacity = on ? '1' : '0';
+      el.style.transform = `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
   const lastTap = useRef<{ id: number; t: number } | null>(null);
   const touch = useHoldSteer(inp, () => view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y) => {
     const p = view.current?.pick(x, y);
@@ -68,6 +95,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const posts = panel == null ? [] : sc.byTree.get(sub ? sub.id : CENTRE) ?? [];
   const pt: PanelTree | null = tree && spot ? { word: sub ? sub.word : sc.island.word, island: sc.island.word, crown: spot.crown ?? sc.island.crown, posts, sleep: !!spot.sleep, centre: !sub, followed: followed.has(ringKey(tree)), inRing: inRing(ring, tree) } : null;
   const commit = (next: RingTree[], text: string) => {
+    playSe('reward');
     setUndo({ before: ring, at: Date.now(), text });
     setRing(next);
   };
@@ -76,6 +104,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     const on = !followed.has(ringKey(tree));
     setFollowed(ringKey(tree), on);
     setFollowedS(loadFollowed());
+    playSe(on ? 'confirm' : 'cancel');
     flash(on ? `${pt!.word}を推したよ` : `${pt!.word}を推すのをやめたよ`);
   };
   const take = () => {
@@ -98,7 +127,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35 }} onView={(v) => (view.current = v)} />
+      <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: true }} onView={(v) => (view.current = v)} />
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
@@ -110,10 +139,15 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
         <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: 44, height: 44 }}><Icon k="home" /></button>
         <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: 44, height: 44 }}><Icon k="sky" /></button>
       </div>
-      {hud.atGate && !panel && (
+      <div ref={gateSign} data-gate-sign style={{ position: 'absolute', left: 0, top: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity .3s', textAlign: 'center' }}>
+        <div style={{ background: 'linear-gradient(#e3b072, #c98b55)', color: '#4a2e18', border: '2px solid #6b4a2e', borderRadius: 12, padding: '4px 10px', fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 2px 0 #8a5a33' }}>{sc.island.word}の島</div>
+        <div style={{ marginTop: 3, display: 'inline-flex', alignItems: 'center', gap: 4, background: PAPER, color: INK, border: `2px solid ${INK}33`, borderRadius: 999, padding: '2px 9px', fontSize: 11, fontWeight: 700 }}><Icon k="sky" size={14} />この先 そらへ</div>
+      </div>
+      {hint && panel == null && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + 62px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13, padding: '9px 14px', width: 'min(290px, calc(100% - 120px))', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.45, borderRadius: 16, background: '#fffaf0' }}>{hint}</div>}
+      {hud.atGate && panel == null && (
         <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + 64px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
-      <MeadowTapCard st={st} hidden={panel != null || !!swap} onPending={setPending} />
+      <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={(id) => { const p = sc.posts.get(id); return p ? { src: p.src, title: p.title, name: p.name } : null; }} />
       {pt && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
       {swap && <SwapPicker ring={ring} incoming={{ word: swap.word ?? sc.island.word, crown: '#8fd06e' }} name={catName} onPick={pick} onCancel={() => setSwap(null)} />}
       {undo && Date.now() - undo.at < UNDO_MS && <UndoChip text={undo.text} at={undo.at} ms={UNDO_MS} onUndo={() => (setRing(undo.before), setUndo(null), flash('もとにもどしたよ'))} />}

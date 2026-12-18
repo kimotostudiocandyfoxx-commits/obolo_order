@@ -7,6 +7,8 @@ import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
+import { RIM_HOLD_S, pushingOut } from '@/lib/sky/rim';
+import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
@@ -53,6 +55,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const leave = useRef(onLeave);
   leave.current = onLeave;
   const left = useRef(false);
+  const rimT = useRef(0);
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // whose meadow: mine, or a visited friend's (?visit=friend1|friend2; their ring shows only if they made it public)
   const members = useMemo(() => mockMembers(), []);
@@ -74,6 +77,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const [pending, setPending] = useState(0);
   const [run, setRun] = useState(0);
   const st = useMemo(() => { const s0 = startMeadow(pushed); s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || (q.get('look') === 'base' ? 1 : 2))); return s0; }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keptScene = useMemo(() => Date.now().toString(36), [st]);
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   const view = useRef<MeadowView | null>(null);
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
@@ -96,7 +100,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         if (dh > 6) doorArmed.current = true;
         else if (doorArmed.current && !wantInside.current && dh < 3.8 && st.z > 2.4 && Math.abs(st.x) < 1.6 && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
       }
-      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
+      // ... or holding the finger outward at the rim anywhere for a moment
+      rimT.current = leave.current && inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz) ? rimT.current + 0.25 : 0;
+      if (leave.current && !left.current && rimT.current >= RIM_HOLD_S) (left.current = true), leave.current();
+      // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
+      setHud({ n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
       const c = map.current;
       if (!c || hudOff) return;
@@ -269,7 +277,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         </div>
       )}
       <MeadowCutin onActive={setCutOn} />
-      {tapMode !== 'off' && <MeadowTapCard st={st} hidden={cutOn} onPending={setPending} />}
+      {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} />}
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{interiorOld ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /> : <InteriorRoom visitKey={visiting ? visitKey : null} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} colors={interiorOld ? undefined : WIPE_GOLD} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}

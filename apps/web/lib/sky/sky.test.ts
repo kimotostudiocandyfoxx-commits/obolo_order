@@ -219,3 +219,39 @@ describe('island scene', () => {
     expect(t[2].sleep).toBe(true);
   });
 });
+
+describe('quality pass: rim lift-off, first-run ring, back button', () => {
+  it('lifts off anywhere on the home rim only when steering outward', async () => {
+    const { pushingOut } = await import('./rim');
+    const { edgeAt, CZ } = await import('../meadow/world');
+    const a = 0.4, e = edgeAt(Math.cos(a) * 10, CZ + Math.sin(a) * 10) - 2;
+    const x = Math.cos(a) * e, z = CZ + Math.sin(a) * e;
+    expect(pushingOut(x, z, Math.cos(a), Math.sin(a))).toBe(true);
+    expect(pushingOut(x, z, -Math.cos(a), -Math.sin(a))).toBe(false);
+    expect(pushingOut(x * 0.3, CZ + (z - CZ) * 0.3, Math.cos(a), Math.sin(a))).toBe(false);
+  });
+  it('starts the sky ring empty (plant into free slots); ?ringdemo=full seeds the 8 placeholder trees', async () => {
+    const { loadRing } = await import('./store');
+    expect(loadRing('')).toEqual([]);
+    expect(loadRing('?ringdemo=full')).toHaveLength(8);
+  });
+  it('the back button lifts straight home from the sky or an island', () => {
+    expect(flowNext({ mode: 'sky', at: 'cat' }, { t: 'back' })).toEqual({ mode: 'lift', from: 'cat', to: 'home' });
+    expect(flowNext({ mode: 'island', id: 'cat' }, { t: 'back' })).toEqual({ mode: 'lift', from: 'cat', to: 'home' });
+    expect(flowNext({ mode: 'home' }, { t: 'back' })).toEqual({ mode: 'home' });
+  });
+});
+
+describe('resume after a reload', () => {
+  it('returns to a valid saved place, else home', async () => {
+    const { startFlow, validPlace, PLACE_TTL_MS } = await import('./flow');
+    const now = 1e12;
+    const sky = { mode: 'sky', at: 'ramen', x: -40, z: -100, savedAt: now - 1000 };
+    expect(startFlow('', sky, now)).toEqual({ mode: 'sky', at: 'ramen' });
+    expect(startFlow('', { mode: 'island', at: 'cat', x: 3, z: 20, savedAt: now }, now)).toEqual({ mode: 'island', id: 'cat' });
+    expect(startFlow('?start=home', sky, now)).toEqual({ mode: 'home' });
+    expect(startFlow('?start=game', sky, now)).toEqual({ mode: 'island', id: 'game' });
+    for (const bad of [null, 'x', { ...sky, at: 'nowhere' }, { ...sky, x: NaN }, { ...sky, x: 9999 }, { ...sky, savedAt: now - PLACE_TTL_MS - 1 }, { mode: 'island', at: 'home', x: 0, z: 0, savedAt: now }, { ...sky, mode: 'moon' }])
+      expect(validPlace(bad, now)).toBe(null);
+  });
+});

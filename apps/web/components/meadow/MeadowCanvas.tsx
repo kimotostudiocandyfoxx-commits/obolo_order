@@ -31,6 +31,10 @@ export type MeadowView = {
   /** screen point → friend id / tree uid / null */
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | null;
   anchor: () => { x: number; y: number };
+  /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
+  /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
+  project?: (x: number, y: number, z: number) => { x: number; y: number; z: number };
+  obstacles: () => { hero: { x: number; y: number; w: number; h: number }; friends: { id: number; x: number; y: number; w: number; h: number }[] };
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
   fx: (x: number, y: number) => void;
@@ -72,7 +76,7 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number } }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean } }) {
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const host = useRef<HTMLDivElement>(null);
@@ -282,19 +286,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     if (uchiwa) add('uchiwa', uchiwa.group);
     let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
     if (UCHIWA !== 'off' && UCHIWA !== 'proc')
-      void createUchiwaSprites(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
+      // an island scene: the big centre tree's big fan (the island word) shares the ring's atlas (one draw, one canvas)
+      void createUchiwaSprites(keep, [
+        ...ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' })),
+        ...(island ? trees.filter((t) => t.kind === 'home').map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? '', scale: island.centreFan })) : []),
+      ]).then((u) => {
         if (!u || gone) return;
         uSprites = u;
-        u.accents.forEach((a, i) => (TREE_ACCENTS[i] = a));
-        add('uchiwa', u.group);
-      });
-    // an island scene: the big centre tree holds a big fan with the island's word (its own small sprite set, +1 draw)
-    let uCentre: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
-    const centreT = island ? trees.find((t) => t.kind === 'home') : null;
-    if (centreT && UCHIWA !== 'off')
-      void createUchiwaSprites(keep, [{ x: centreT.x, z: centreT.z, h: centreT.h, word: centreT.word ?? '', scale: island!.centreFan }]).then((u) => {
-        if (!u || gone) return;
-        uCentre = u;
+        u.accents.slice(0, ring8.length).forEach((a, i) => (TREE_ACCENTS[i] = a));
         add('uchiwa', u.group);
       });
     const NEAR_TREE = 13;
@@ -804,9 +803,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // the follow keeps the same lag in distance at any player speed
       focus.lerp(v3.set(st.x, 0, st.z - AHEAD), 1 - Math.exp(-6 * Math.max(1, st.speedMul) * dt));
       if (focus.lengthSq() === 0 && st.t < 0.1) focus.set(st.x, 0, st.z - AHEAD);
-      BEND.uFocus.value.set(focus.x, focus.z);
-      cam.position.set(focus.x, Math.sin(PITCH) * DIST, focus.z + Math.cos(PITCH) * DIST);
-      camLook.copy(focus);
+      // an island arrival (sky exploration): the camera starts high over the island's middle looking down (the big tree and the whole ring
+      // in view, the way you came down from the sky), then swoops down behind the player over ~3.4 s
+      const arr = island?.arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
+      const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
+      BEND.uFocus.value.set(fX, fZ);
+      const pA = PITCH + (THREE.MathUtils.degToRad(60) - PITCH) * arr, dA = DIST * (1 + 2.4 * arr);
+      cam.position.set(fX, Math.sin(pA) * dA, fZ + Math.cos(pA) * dA);
+      if (island?.arrive && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
+      camLook.set(fX, 0, fZ);
       cam.lookAt(camLook);
       sky.position.copy(cam.position);
       jup.position.copy(cam.position).add(JUP_DIR);
@@ -982,8 +987,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       nKept = st.collected.length;
       f3d.update(dt);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
-      uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y);
-      uCentre?.update(cam.position.x, cam.position.z, dt, cam.position.y);
+      uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);
@@ -1082,6 +1086,20 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       anchor() {
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
         return { x: p.x, y: p.y };
+      },
+      project: (x, y, z) => proj(x, y, z),
+      obstacles() {
+        const a = proj(st.x, HOVER_Y + 0.6, st.z), t = proj(st.x, HOVER_Y + 0.6 + HERO_H, st.z);
+        const hh = Math.max(90, Math.abs(a.y - t.y));
+        const hero = { x: a.x - Math.max(100, hh * 0.95), y: a.y - hh * 1.05, w: Math.max(200, hh * 1.9), h: hh * 2 };
+        const friends: { id: number; x: number; y: number; w: number; h: number }[] = [];
+        for (const f of st.friends) {
+          if (f.taken) continue;
+          const c = proj(f.x, f.y, f.z), u = proj(f.x, f.y + FIG * 0.6, f.z);
+          const h = Math.max(40, Math.abs(c.y - u.y) * 2), w = h;
+          if (c.x > -w && c.x < innerWidth + w && c.y > -h && c.y < innerHeight + h) friends.push({ id: f.id, x: c.x - w / 2, y: c.y - h * 0.55, w, h });
+        }
+        return { hero, friends };
       },
       stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier, cpuMs, subMs, f3d: fv2 || kits ? Math.min(N3, st.friends.length) : f3dPool.filter((p) => p.g.visible).length }),
       fx(x, y) {
