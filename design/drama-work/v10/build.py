@@ -367,14 +367,14 @@ def rmsnorm(x, target):
 # MIKIE's Fish voice carries the reverb of her reference recording, but each take stops while the reverb is still
 # ringing. Continue it: reverb the last 0.5 s with the same decay (RT60 measured on the reference, about 0.9 s),
 # overlap it at the cut and let it decay to silence.
-TAILS = {'Mi': 0.9}
+TAILS = {'Mi': 1.4}
 def add_tail(x, rt60):
     n, ov = int(0.5 * SR), int(0.04 * SR); L = int(rt60 * 1.6 * SR)
     t = np.arange(L) / SR; ir = np.random.default_rng(7).standard_normal(L) * 10 ** (-3 * t / rt60)
     ir = np.convolve(ir, np.ones(8) / 8, 'same')  # darker tail
     from scipy.signal import fftconvolve
     w = fftconvolve(x[-n:], ir)[n - ov:n - ov + L]
-    ref = np.sqrt((x[-ov:] ** 2).mean()); w *= ref / (np.sqrt((w[:ov] ** 2).mean()) + 1e-9)
+    ref = np.sqrt((x[-int(0.15 * SR):] ** 2).mean()) * 0.8; w *= ref / (np.sqrt((w[:ov] ** 2).mean()) + 1e-9)
     w *= np.clip((L - np.arange(L)) / (0.25 * SR), 0, 1); w[:ov] *= np.linspace(0, 1, ov)
     y = np.concatenate([x, np.zeros(L - ov, np.float32)]).astype(np.float32); y[len(x) - ov:len(x)] *= np.linspace(1, 0, ov)
     y[len(x) - ov:] += w.astype(np.float32); return y
