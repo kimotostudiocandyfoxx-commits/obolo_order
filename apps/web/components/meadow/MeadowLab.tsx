@@ -7,6 +7,7 @@ import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
+import { RIM_HOLD_S, pushingOut } from '@/lib/sky/rim';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
@@ -50,6 +51,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const leave = useRef(onLeave);
   leave.current = onLeave;
   const left = useRef(false);
+  const rimT = useRef(0);
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // whose meadow: mine, or a visited friend's (?visit=friend1|friend2; their ring shows only if they made it public)
   const members = useMemo(() => mockMembers(), []);
@@ -85,6 +87,9 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       // sky exploration: standing on the last stepping cloud past the gate lifts you off (once)
       const sl = steps()[steps().length - 1];
       if (leave.current && !left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), leave.current();
+      // ... or holding the finger outward at the rim anywhere for a moment
+      rimT.current = leave.current && inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz) ? rimT.current + 0.25 : 0;
+      if (leave.current && !left.current && rimT.current >= RIM_HOLD_S) (left.current = true), leave.current();
       setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
       const c = map.current;

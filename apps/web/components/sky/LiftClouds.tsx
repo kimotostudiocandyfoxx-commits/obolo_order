@@ -7,7 +7,9 @@ import { useEffect, useRef, useState } from 'react';
  * screen in three layers (parallax), cover it for a moment (the scene below is swapped there: `onCovered`) and part below while the sky
  * scene's own camera keeps rising. Plain DOM + canvases painted once; no glow. `run` is a counter: each change plays it once.
  */
-const TOTAL = 2000;
+/** prefers-reduced-motion: a short, gentle version */
+const CALM = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const TOTAL = CALM ? 900 : 2000;
 const COVER_AT = 0.36;
 const OUT_FROM = 0.44;
 

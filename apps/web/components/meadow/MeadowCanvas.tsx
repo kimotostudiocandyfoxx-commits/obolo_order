@@ -72,7 +72,7 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number } }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean } }) {
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const host = useRef<HTMLDivElement>(null);
@@ -804,9 +804,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // the follow keeps the same lag in distance at any player speed
       focus.lerp(v3.set(st.x, 0, st.z - AHEAD), 1 - Math.exp(-6 * Math.max(1, st.speedMul) * dt));
       if (focus.lengthSq() === 0 && st.t < 0.1) focus.set(st.x, 0, st.z - AHEAD);
-      BEND.uFocus.value.set(focus.x, focus.z);
-      cam.position.set(focus.x, Math.sin(PITCH) * DIST, focus.z + Math.cos(PITCH) * DIST);
-      camLook.copy(focus);
+      // an island arrival (sky exploration): the camera starts high over the island's middle looking down (the big tree and the whole ring
+      // in view, the way you came down from the sky), then swoops down behind the player over ~3.4 s
+      const arr = island?.arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
+      const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
+      BEND.uFocus.value.set(fX, fZ);
+      const pA = PITCH + (THREE.MathUtils.degToRad(60) - PITCH) * arr, dA = DIST * (1 + 2.4 * arr);
+      cam.position.set(fX, Math.sin(pA) * dA, fZ + Math.cos(pA) * dA);
+      if (island?.arrive && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
+      camLook.set(fX, 0, fZ);
       cam.lookAt(camLook);
       sky.position.copy(cam.position);
       jup.position.copy(cam.position).add(JUP_DIR);

@@ -24,7 +24,7 @@ type Card = { id: number; who: number; key: string; from: { x: number; y: number
 
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
-export function MeadowTapCard({ st, hidden = false, onPending }: { st: MeadowState; hidden?: boolean; onPending?: (n: number) => void }) {
+export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: MeadowState; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string } | null }) {
   const [card, setCard] = useState<Card | null>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   const [pouch, setPouch] = useState({ x: 34, y: 34 });
@@ -139,14 +139,15 @@ export function MeadowTapCard({ st, hidden = false, onPending }: { st: MeadowSta
   if (kept) tf = `translate(${pouch.x - cx}px, ${pouch.y - cy}px) scale(.1)`;
   if (card.phase === 'dismiss') tf = `translate(${drag?.dx ?? 0}px, ${(drag?.dy ?? 0) + size.h * 0.5}px) rotate(${(drag?.dx ?? 0) / 20 + 10}deg) scale(.85)`;
   const stop = (e: React.PointerEvent) => e.stopPropagation();
+  const wk = workOf?.(card.id, card.who) ?? null;
   return (
     <div aria-hidden={false} style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden', visibility: hidden ? 'hidden' : 'visible' }} data-testid="meadow-tapcard" data-phase={card.phase}>
       <style>{THUMB_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}'}</style>
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: gone ? 0.9 : 1, transition: drag && card.phase === 'settle' ? 'none' : 'transform .55s cubic-bezier(.4,.1,.3,1), opacity .5s' }}>
-        <ThumbRing key={card.key} cx={cx} cy={cy} d={d} src={workSrcOf(n)} from={card.from} />
+        <ThumbRing key={card.key} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} from={card.from} />
         <BrushDabs key={`d${card.key}`} cx={cx} cy={cy} r={d / 2 + 12} n={36} seed={card.id + 3} />
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={workTitleOf(n)} shown={99} out={false} seed={card.id + 1} />
-        <div style={{ position: 'absolute', left: cx - 44, top: cy - d / 2 - 14, width: 88, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 14px ${FONT}`, border: '2px solid #d9a94b', pointerEvents: 'none' }} data-testid="tapcard-name">{friendNameOf(card.who)}</div>
+        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} />
+        <div style={{ position: 'absolute', left: cx - 44, top: cy - d / 2 - 14, width: 88, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 14px ${FONT}`, border: '2px solid #d9a94b', pointerEvents: 'none' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
         {/* the touch area: the round card and its title */}
         <div
           style={{ position: 'absolute', left: cx - d / 2 - 7, top: cy - d / 2 - 7, width: d + 14, height: d + 14 + 40, pointerEvents: card.phase === 'settle' ? 'auto' : 'none', touchAction: 'none', cursor: 'pointer' }}

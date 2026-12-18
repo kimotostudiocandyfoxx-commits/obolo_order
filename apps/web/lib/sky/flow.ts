@@ -24,7 +24,9 @@ export type FlowEvent =
   /** island: the gate / off the edge */
   | { t: 'leaveIsland' }
   /** the home token */
-  | { t: 'home' };
+  | { t: 'home' }
+  /** the browser's back button (sky or island: straight home) */
+  | { t: 'back' };
 
 export function flowNext(f: Flow, e: FlowEvent): Flow {
   switch (f.mode) {
@@ -35,14 +37,16 @@ export function flowNext(f: Flow, e: FlowEvent): Flow {
       return f.to === 'home' ? { mode: 'home' } : { mode: 'sky', at: f.from };
     case 'sky':
       if (e.t === 'land' && (e.to === 'home' || ISLAND_BY_ID.has(e.to))) return { mode: 'descend', to: e.to };
-      // the home token in the sky flies there by autopilot (the sky stays); it is the canvas that lands at the end
+      // the home token in the sky flies there by autopilot (the sky stays; the canvas lands at the end); the browser's back button
+      // ('back') lifts straight home
+      if (e.t === 'back') return { mode: 'lift', from: f.at, to: 'home' };
       return f;
     case 'descend':
       if (e.t !== 'descendDone') return f;
       return f.to === 'home' ? { mode: 'home' } : { mode: 'island', id: f.to };
     case 'island':
       if (e.t === 'leaveIsland') return { mode: 'lift', from: f.id, to: 'sky' };
-      if (e.t === 'home') return { mode: 'lift', from: f.id, to: 'home' };
+      if (e.t === 'home' || e.t === 'back') return { mode: 'lift', from: f.id, to: 'home' };
       return f;
   }
 }
