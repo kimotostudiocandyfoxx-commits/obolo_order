@@ -2,7 +2,8 @@
  * The sky exploration's scene flow (phase 1): home garden -> lift-off -> sky -> descent -> island -> (lift-off) -> sky ... -> home.
  * A pure reducer (flow.test.ts). Only one 3D scene lives at a time: home (the meadow), sky, or one island.
  */
-import { ISLAND_BY_ID, SKY_EDGE } from './islands';
+import { ISLAND_BY_ID } from './islands';
+import { identityOf } from './field';
 
 export type Flow =
   | { mode: 'home' }
@@ -36,7 +37,7 @@ export function flowNext(f: Flow, e: FlowEvent): Flow {
       if (e.t !== 'liftDone') return f;
       return f.to === 'home' ? { mode: 'home' } : { mode: 'sky', at: f.from };
     case 'sky':
-      if (e.t === 'land' && (e.to === 'home' || ISLAND_BY_ID.has(e.to))) return { mode: 'descend', to: e.to };
+      if (e.t === 'land' && (e.to === 'home' || identityOf(e.to))) return { mode: 'descend', to: e.to };
       // the home token in the sky flies there by autopilot (the sky stays; the canvas lands at the end); the browser's back button
       // ('back') lifts straight home
       if (e.t === 'back') return { mode: 'lift', from: f.at, to: 'home' };
@@ -58,9 +59,10 @@ export const PLACE_TTL_MS = 30 * 60 * 1000;
 export function validPlace(p: unknown, now = Date.now()): Place | null {
   const q = p as Partial<Place> | null;
   if (!q || typeof q !== 'object' || (q.mode !== 'sky' && q.mode !== 'island')) return null;
-  if (typeof q.at !== 'string' || !(q.at === 'home' || ISLAND_BY_ID.has(q.at)) || (q.mode === 'island' && q.at === 'home')) return null;
+  if (typeof q.at !== 'string' || !(q.at === 'home' || identityOf(q.at)) || (q.mode === 'island' && q.at === 'home')) return null;
   if (!Number.isFinite(q.x) || !Number.isFinite(q.z) || !Number.isFinite(q.savedAt) || now - q.savedAt! > PLACE_TTL_MS || q.savedAt! > now + 60000) return null;
-  if (q.mode === 'sky' && Math.hypot(q.x!, q.z!) > SKY_EDGE) return null;
+  // the field is endless; only absurd numbers (past ~1e7, float trouble) are refused
+  if (q.mode === 'sky' && Math.hypot(q.x!, q.z!) > 1e7) return null;
   if (q.mode === 'island' && Math.hypot(q.x!, q.z!) > 60) return null;
   return q as Place;
 }
