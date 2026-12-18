@@ -37,8 +37,9 @@ Reduced motion: no flap, no bob.
   hole: 0.435,                     // picture hole radius / D
   art: { frame: url|null, wing: url|null } }   // generated cut-out art; null = drawn
 ```
-Adding a planet = adding a `THEMES` entry (and art in `public/frame/<id>/` if it has some). Generated art for Jupiter: `design/style-ac/planetmini/wf1`
-(workflow Planet mini): ring (picture hole left white, cut to transparent in post), one wing (mirrored for the right), a wood texture.
+Adding a planet = adding a `THEMES` entry (and art in `public/frame/<id>/` if it has some). Generated art for Jupiter (GPT Image 2.5 through the Planet mini workflow, `design/style-ac/planetmini/wf1`, about 25 yen for three pictures): the wooden ring and one
+wing, cut out and placed in `public/frame/jupiter/{frame,wing}.webp` (the picture hole measures 0.407 D, the theme uses 0.43 D so the picture sits under the ring; the
+wing's root is at (0.9, 0.8) of its picture and is the pivot of the mirror and the flap; `wf-wood` is an unused plain wood texture). The square shape draws the ring in SVG.
 
 ## Round vs square
 Pictures are square files cut round. `shape='square'` shows the same picture in a rounded-square hole inside a rounded-square ring (same plate, wings, lock).

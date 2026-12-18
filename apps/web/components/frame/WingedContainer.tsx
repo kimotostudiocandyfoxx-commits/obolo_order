@@ -37,8 +37,13 @@ function Wing({ side, d, speed, delay, soft, theme }: { side: 'l' | 'r'; d: numb
   };
   const art = theme.art.wing;
   if (art) {
+    // generated art: sized by its aspect, its root (wingRoot) pinned on the ring's side; the right wing is the mirror
+    const [ra, rb] = theme.art.wingRoot ?? [0.9, 0.8];
+    const ah = h * 0.84; // the painted wing is fuller than the drawn one
+    const aw = ah * (theme.art.wingAspect ?? 0.8);
+    const fx = ra; // the root is the pivot of the mirror and of the flap, for both wings
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={art} alt="" draggable={false} style={{ ...style, objectFit: 'contain', ...(left ? {} : { scale: '-1 1' }) }} />;
+    return <img src={art} alt="" draggable={false} style={{ ...style, width: aw, height: ah, left: rx - aw * fx, top: ry - ah * rb, transformOrigin: `${fx * 100}% ${rb * 100}%`, ['--ang' as string]: `${theme.art.wingAng ?? g.angle}deg`, ...(left ? {} : { scale: '-1 1' }) }} />;
   }
   const R = [98, 66] as const;
   const feather = (rot: number, len: number, wd: number, o: number) => (
@@ -125,9 +130,9 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
         <span style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', boxShadow: 'inset 0 0 12px 2px rgba(50,25,5,.42)' }} />
       </div>
       <div style={{ position: 'absolute', left: cx - d / 2, top: cy - d / 2, width: d, height: d }}>
-        {th.art.frame ? (
+        {th.art.frame && !sq ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={th.art.frame} alt="" draggable={false} style={{ width: '100%', height: '100%' }} />
+          <img src={th.art.frame} alt="" draggable={false} style={{ width: '100%', height: '100%', ...(small ? {} : { filter: 'drop-shadow(0 3px 3px rgba(60,35,10,.3))' }) }} />
         ) : (
           <Ring theme={th} shape={shape} small={small} id={id} />
         )}
