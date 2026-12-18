@@ -1,53 +1,84 @@
 'use client';
 
-import type { CSSProperties } from 'react';
+import { useMemo, type CSSProperties } from 'react';
+import { brushStroke } from '@/lib/meadow/brushPath';
 import { FACE_W, type Rect } from '@/lib/meadow/cutinLayout';
+import type { Tones } from '@/lib/meadow/cutinPalette';
 
 /**
- * The meadow cut-in's band, standalone (client 2026-12-18, style D look: a moon-silver slab with rune marks): a dark blue-black band with a
- * thin silver top edge, the friend's BUST-UP at its left end (the head breaks out of the top a little; the picture is cut at the band's
- * bottom), the friend's name and the typed title on the right. Plain DOM + CSS only: no chat state, no provider, no canvas, no sound here.
- * `shown` = how many characters of the title are out (the caller types it and moves the mouth: `talk` picks the open-mouth picture).
+ * The meadow cut-in, standalone (client 2026-12-18): ONE big brush stroke sweeping across the screen (five thin strokes of similar tones laid
+ * over each other, dry-brush ragged ends, no glow; the colour set comes from lib/meadow/cutinPalette), the friend's BUST-UP large on its
+ * left (the head breaks out of the top), the friend's name under the bust on a small ink stroke, and (CutinTitle, drawn over the round
+ * thumbnail) the typed title across the thumbnail's lower edge on a dark ink brush line so it reads on any picture.
+ * Plain SVG / DOM / CSS: no chat state, no provider, no canvas, no sound.
  */
 export const BAND_FACE = '/talk/friend/stand.webp';
 export const BAND_FACE_TALK = '/talk/friend/stand-talk.webp';
-/** the standing picture's proportions: width / height; where the head top and the chest line sit (share of its height) */
+/** the standing picture: its proportions and where the head top sits (share of its height) */
 const ASPECT = 439 / 900;
 const HEAD_TOP = 0.095;
-const RUNES = 'ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛊ';
+/** the picture's height as a bust: head about 56 px tall, shoulders about as wide as the bust window */
+const BUST_IMG_H = 450;
+const NAME_H = 34;
+const INK = '#3a2410';
+const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
 export const BAND_CSS = `
-@keyframes cb-in{0%{transform:translateX(105%)}70%{transform:translateX(-1.5%)}100%{transform:none}}
-@keyframes cb-out{to{transform:translateX(105%)}}
-@keyframes cb-rune{0%,100%{opacity:.16}50%{opacity:.34}}
+@keyframes cb-in{from{clip-path:inset(-80px 100% -80px 0)}to{clip-path:inset(-80px 0 -80px 0)}}
+@keyframes cb-out{from{clip-path:inset(-80px 0 -80px 0)}to{clip-path:inset(-80px 0 -80px 100%)}}
+@keyframes cb-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;
 
-export function CutinBand({ band, name, title, shown, talk, out }: { band: Rect; name: string; title: string; shown: number; talk: boolean; out: boolean }) {
-  const chars = [...title];
-  const head = band.h * 1.7; // the picture's height: the bust fills the band
-  const w = head * ASPECT;
-  const root: CSSProperties = { position: 'absolute', left: band.x, top: band.y, width: band.w, height: band.h, animation: out ? 'cb-out .32s ease-in both' : 'cb-in .4s cubic-bezier(.2,1.1,.3,1) both', pointerEvents: 'none' };
+function Stroke({ seed, w, h, x = 0, y = 0, fill, opacity = 1, bristles = 9, tip = 0.09, wobble = 0.06 }: { seed: number; w: number; h: number; x?: number; y?: number; fill: string; opacity?: number; bristles?: number; tip?: number; wobble?: number }) {
+  const s = useMemo(() => brushStroke(seed, w, h, { bristles, tip, wobble }), [seed, w, h, bristles, tip, wobble]);
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ position: 'absolute', left: x, top: y, overflow: 'visible' }} aria-hidden>
+      <g fill={fill} opacity={opacity}>
+        <path d={s.body} />
+        {s.bristles.map((d, i) => <path key={i} d={d} />)}
+      </g>
+    </svg>
+  );
+}
+
+export function CutinBand({ band, name, talk, out, seed = 1, tones }: { band: Rect; name: string; talk: boolean; out: boolean; seed?: number; tones: Tones }) {
+  const { w, h } = band;
+  const imgW = BUST_IMG_H * ASPECT;
+  const winH = h + 22 - NAME_H;
+  const root: CSSProperties = { position: 'absolute', left: band.x, top: band.y, width: w, height: h, pointerEvents: 'none', animation: out ? 'cb-out .32s ease-in both' : 'cb-in .38s cubic-bezier(.3,.7,.2,1) both' };
   return (
     <div style={root} data-testid="meadow-cutin-band">
-      {/* the slab: slightly slanted ends, deep moon-night blue; a thin silver edge along the top */}
-      <div style={{ position: 'absolute', inset: 0, clipPath: 'polygon(0 7%, 100% 0, 100% 100%, 0 93%)', background: 'linear-gradient(100deg, #020a1a 0%, #0a2036 55%, #0d2a44 100%)', opacity: 0.94 }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 3, transform: 'skewY(-1.4deg)', transformOrigin: 'left top', background: 'linear-gradient(90deg, transparent, #cfeffc 14%, #8fe3ff 62%, #e8fbff 92%, transparent)', opacity: 0.9 }} />
-      <div style={{ position: 'absolute', left: 0, right: 0, bottom: 5, height: 1.5, background: 'linear-gradient(90deg, transparent, #8fe3ff66 30%, transparent)' }} />
-      {/* rune marks, faint, twinkling by alpha only */}
-      <div aria-hidden style={{ position: 'absolute', right: 14, bottom: 12, display: 'flex', gap: 9, fontSize: 15, color: '#cfeffc' }}>
-        {[...RUNES].slice(0, 6).map((r, i) => (
-          <span key={i} style={{ animation: `cb-rune ${2.2 + (i % 3) * 0.5}s ${i * 0.25}s ease-in-out infinite` }}>{r}</span>
-        ))}
-      </div>
-      {/* the bust-up: only above the band's bottom edge; the head may rise a little over the top */}
-      <div style={{ position: 'absolute', left: 4, top: -18, width: FACE_W, height: band.h + 18 - 6, overflow: 'hidden' }} aria-hidden>
+      {/* the sweep: a darker base, then lighter strokes with small offsets, the lightest a thin highlight, one dry streak */}
+      <Stroke seed={seed * 11 + 1} w={w} h={h} fill={tones[0]} tip={0.06} bristles={11} wobble={0.1} />
+      <Stroke seed={seed * 11 + 2} w={w - 14} h={h * 0.88} x={9} y={h * 0.05} fill={tones[1]} tip={0.06} bristles={10} wobble={0.1} />
+      <Stroke seed={seed * 11 + 3} w={w - 50} h={h * 0.62} x={30} y={h * 0.15} fill={tones[2]} bristles={7} />
+      <Stroke seed={seed * 11 + 4} w={w * 0.74} h={h * 0.2} x={w * 0.2} y={h * 0.2} fill={tones[3]} opacity={0.85} bristles={5} wobble={0.12} />
+      <Stroke seed={seed * 11 + 5} w={w * 0.6} h={h * 0.09} x={w * 0.34} y={h * 0.74} fill={tones[4]} opacity={0.55} bristles={4} wobble={0.2} />
+      {/* the bust-up: the head may rise over the band's top; cut at the chest, the name sits under it */}
+      <div style={{ position: 'absolute', left: 0, top: -22, width: FACE_W, height: winH, overflow: 'hidden' }} aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={talk ? BAND_FACE_TALK : BAND_FACE} alt="" draggable={false} style={{ position: 'absolute', width: w, height: head, left: FACE_W / 2 - w / 2, top: 8 - head * HEAD_TOP }} />
+        <img src={talk ? BAND_FACE_TALK : BAND_FACE} alt="" draggable={false} style={{ position: 'absolute', maxWidth: 'none', width: imgW, height: BUST_IMG_H, left: FACE_W / 2 - imgW / 2, top: 6 - BUST_IMG_H * HEAD_TOP }} />
       </div>
-      {/* name + title, right of the bust-up; the round thumbnail sits on the band's top edge to the right of the centre */}
-      <div style={{ position: 'absolute', left: FACE_W + 10, right: 12, top: 40, bottom: 12, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 3, color: '#fff' }}>
-        <div style={{ fontSize: 12, fontWeight: 700, letterSpacing: '.12em', color: '#a9e9ff' }}>{name}</div>
-        <div style={{ fontSize: 21, fontWeight: 800, lineHeight: 1.25, textShadow: '0 1px 0 #02101f, 0 0 0 #02101f', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontFamily: "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif" }} data-testid="meadow-cutin-title">
+      <div style={{ position: 'absolute', left: 3, bottom: 4, width: FACE_W - 8, height: NAME_H - 4 }} aria-hidden>
+        <Stroke seed={seed * 11 + 6} w={FACE_W - 8} h={NAME_H - 4} fill={INK} opacity={0.92} bristles={5} tip={0.1} wobble={0.1} />
+      </div>
+      <div style={{ position: 'absolute', left: 3, bottom: 4, width: FACE_W - 8, height: NAME_H - 4, display: 'grid', placeItems: 'center', color: '#fff4d8', fontSize: 17, fontWeight: 800, letterSpacing: '.08em', whiteSpace: 'nowrap', overflow: 'hidden', fontFamily: FONT }} data-testid="meadow-cutin-name">
+        {name}
+      </div>
+    </div>
+  );
+}
+
+/** the typed title across the lower edge of the round thumbnail, on its dark ink brush line (drawn after the thumbnail) */
+export function CutinTitle({ cx, top, title, shown, out, seed = 1 }: { cx: number; top: number; title: string; shown: number; out: boolean; seed?: number }) {
+  const chars = [...title];
+  const W = 214;
+  const H = 68;
+  return (
+    <div style={{ position: 'absolute', left: cx - W / 2, top, width: W, height: H, pointerEvents: 'none', opacity: out ? 0 : 1, transition: 'opacity .25s ease-in', animation: 'cb-fade .3s .25s both' }} data-testid="meadow-cutin-titlebox">
+      <Stroke seed={seed * 7 + 3} w={W + 20} h={H} x={-10} fill={INK} opacity={0.93} bristles={7} tip={0.08} wobble={0.08} />
+      <div style={{ position: 'absolute', inset: '8px 6px', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
+        <div style={{ color: '#fff8e6', fontSize: 21, fontWeight: 800, lineHeight: 1.22, WebkitTextStroke: '2.5px #241408', paintOrder: 'stroke fill', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontFamily: FONT }} data-testid="meadow-cutin-title">
           {chars.slice(0, shown).join('')}
           <span style={{ opacity: 0 }}>{chars.slice(shown).join('')}</span>
         </div>

@@ -97,3 +97,38 @@ describe('anchor and content', () => {
     expect(friendNameOf(-1)).toBeTruthy();
   });
 });
+
+import { wideBandRect } from './cutinLayout';
+describe('centre layout (gold sweep, thumbnail in the middle)', () => {
+  const wb = wideBandRect(screen);
+  const ctxAt2 = (cx: number, top: number): LayoutCtx => ({ screen, friend: { x: cx - 40, y: top, w: 80, h: 130 }, hud, band: wb, d: CUTIN_D });
+  it('the band is full width, near the top, off the thumb zone; the thumbnail top clears the HUD', () => {
+    expect(wb.x).toBe(0);
+    expect(wb.w).toBe(screen.w);
+    expect(hit(wb, thumbZone(screen))).toBe(false);
+    const l = layoutCutin('centre', ctxAt2(195, 520));
+    expect(l.thumb.cy - CUTIN_D / 2).toBeGreaterThanOrEqual(60);
+  });
+  for (const [name, ctx] of [['centre', ctxAt2(195, 520)], ['left', ctxAt2(40, 420)], ['right', ctxAt2(350, 420)], ['high left', ctxAt2(40, 140)]] as const)
+    it(`${name}: centred on the band, inside it vertically, clear of the bust, friend and thumb zone`, () => {
+      const l = layoutCutin('centre', ctx);
+      const b = box(l);
+      expect(l.fallback).toBe(false);
+      expect(b.x).toBeGreaterThanOrEqual(wb.x + FACE_W);
+      expect(b.x + b.w).toBeLessThanOrEqual(screen.w);
+      expect(hit(b, ctx.friend)).toBe(false);
+      expect(hit(b, thumbZone(screen))).toBe(false);
+      expect(l.thumb.cy).toBeGreaterThan(wb.y);
+      expect(l.thumb.cy).toBeLessThan(wb.y + wb.h);
+      expect(Math.abs(l.thumb.cx - screen.w / 2)).toBeLessThanOrEqual(CUTIN_D);
+    });
+  it('exactly centred when nothing is in the way', () => {
+    expect(layoutCutin('centre', ctxAt2(195, 520)).thumb.cx).toBe(195);
+  });
+  it('a friend high at the centre: the thumbnail steps aside or is flagged, never off screen', () => {
+    const l = layoutCutin('centre', ctxAt2(195, 150));
+    const b = box(l);
+    expect(b.x).toBeGreaterThanOrEqual(0);
+    expect(b.x + b.w).toBeLessThanOrEqual(screen.w);
+  });
+});

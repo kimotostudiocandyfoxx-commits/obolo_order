@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSITIONS, VariantStage } from '@/components/meadow/cutin/CutinGallery';
+import { COLOUR_ROWS, ColourStage, LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSITIONS, VariantStage } from '@/components/meadow/cutin/CutinGallery';
 import { VARIANTS } from '@/components/meadow/cutin/variants';
 import type { LayoutKind } from '@/lib/meadow/cutinLayout';
 
@@ -14,6 +14,8 @@ export default function Page() {
   const v = VARIANTS.find((x) => x.id === q.get('v'));
   const l = q.get('l') as LayoutKind | null;
   const sheet = q.get('sheet');
+  const cc = COLOUR_ROWS.find((r) => r.id === q.get('cc'));
+  if (cc) return <Shell><ColourStage colour={cc.id} pos={q.get('p') ?? 'centre'} /></Shell>;
   if (v) return <Shell><VariantStage v={v} friend={POSITIONS.centre} once={once} /></Shell>;
   if (l && LAYOUT_KINDS.includes(l)) return <Shell><LayoutStage kind={l} pos={q.get('p') ?? 'centre'} dabs={q.get('dabs') !== '0'} once={once} /></Shell>;
   if (sheet === 'variants')
@@ -21,6 +23,14 @@ export default function Page() {
       <Sheet title="既存カットイン 16パターン (390x844 メドウ画面のモック / 友達の顔 4.3頭身)">
         {VARIANTS.map((x) => (
           <Cell key={x.id} img={`/lab/cutin-gallery/v-${x.id}.png`} head={`${x.id}  ${x.name}`} lines={[`${x.seconds}  /  ${x.sound}`, x.ja]} />
+        ))}
+      </Sheet>
+    );
+  if (sheet === 'colours')
+    return (
+      <Sheet title="カットイン背景の色 (同じ筆の重ね塗り・9パターン)" cols={5}>
+        {COLOUR_ROWS.map((r) => (
+          <Cell key={r.id} img={`/lab/cutin-gallery/c-${r.id}.png`} head={`${r.no}  ${r.id}  ${r.label}`} lines={[r.hex]} />
         ))}
       </Sheet>
     );

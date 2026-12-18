@@ -7,6 +7,9 @@ import { playSe } from '@/lib/brushui/sound';
 import { bandRect, layoutCutin, LAYOUT_KINDS, thumbZone, type LayoutKind, type Rect } from '@/lib/meadow/cutinLayout';
 import { BANDS, VARIANTS, type CutinVariant } from './variants';
 import { BrushDabs, THUMB_CSS, ThumbRing } from './ThumbRing';
+import { BAND_CSS, CutinBand, CutinTitle } from './CutinBand';
+import { CUTIN_D, wideBandRect, friendBox } from '@/lib/meadow/cutinLayout';
+import { PALETTES, tonesOf, type CutColour } from '@/lib/meadow/cutinPalette';
 export { BrushDabs, ThumbRing };
 
 /**
@@ -159,3 +162,25 @@ export const LAYOUT_LABEL: Partial<Record<LayoutKind, { id: string; name: string
   away: { id: 'L3', name: '友達と反対側', ja: '友達と逆側(顔を避けた帯の上ふち)に丸サムネ。友達にもヒーローにも重なりにくいが、魔法陣から少し遠い。' },
 };
 export { LAYOUT_KINDS };
+
+/** the revised cut-in (gold sweep + centred thumbnail + title on the ink line) on the mock, in one colour set; the friend sits at `pos` */
+export function ColourStage({ colour, pos = 'centre', title = TITLE, accent = '#7ed6df' }: { colour: CutColour; pos?: string; title?: string; accent?: string }) {
+  const friend = POSITIONS[pos] ?? POSITIONS.centre;
+  const frect: Rect = { x: friend.x - FRIEND_W / 2, y: friend.feet - FRIEND_H, w: FRIEND_W, h: FRIEND_H };
+  const band = wideBandRect({ w: W, h: H }, 60, CUTIN_D);
+  const l = layoutCutin('centre', { screen: { w: W, h: H }, friend: frect, hud: [{ x: 0, y: 0, w: W, h: 60 }], band, d: CUTIN_D });
+  void friendBox;
+  return (
+    <MockMeadow friend={friend}>
+      <style>{BAND_CSS}</style>
+      <CutinBand band={band} name="ミオ" talk={false} out={false} seed={3} tones={tonesOf(colour, accent)} />
+      <ThumbRing cx={l.thumb.cx} cy={l.thumb.cy} d={l.thumb.d} />
+      <CutinTitle cx={l.thumb.cx} top={l.thumb.cy + l.thumb.d / 2 - 28} title={title} shown={99} out={false} seed={3} />
+      <BrushDabs cx={l.thumb.cx} cy={l.thumb.cy} r={l.thumb.d / 2 + 9} n={30} seed={21} />
+    </MockMeadow>
+  );
+}
+export const COLOUR_ROWS: { id: CutColour; no: number; label: string; hex: string }[] = [
+  ...(Object.keys(PALETTES) as (keyof typeof PALETTES)[]).map((k, i) => ({ id: k as CutColour, no: i + 1, label: PALETTES[k].label, hex: PALETTES[k].tones.slice(0, 4).join(' ') })),
+  { id: 'accent', no: 9, label: 'ともだちの木の色にあわせる (金とまぜる)', hex: tonesOf('accent', '#7ed6df').slice(0, 4).join(' ') },
+];

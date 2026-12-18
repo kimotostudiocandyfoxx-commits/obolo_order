@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { CUTIN_D, bandRect, friendBox, cutinEnabled, createCutinGuard, fitBand, layoutCutin, type Layout, type Rect } from '@/lib/meadow/cutinLayout';
+import { CUTIN_D, wideBandRect, friendBox, cutinEnabled, createCutinGuard, layoutCutin, type Layout, type Rect } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
 import type { MeadowTapAnchor } from '../MeadowCanvas';
-import { BAND_CSS, BAND_FACE, BAND_FACE_TALK, CutinBand } from './CutinBand';
+import { cutColourOf, tonesOf, type Tones } from '@/lib/meadow/cutinPalette';
+import { BAND_CSS, BAND_FACE, BAND_FACE_TALK, CutinBand, CutinTitle } from './CutinBand';
 import { BrushDabs, THUMB_CSS, ThumbRing } from './ThumbRing';
 
 /**
@@ -21,7 +22,7 @@ const OUT_AT = 1750;
 const TYPE_MS = 1000;
 const HUD_TOP = 60;
 
-type Shot = { key: string; name: string; title: string; src: string; layout: Layout; band: Rect; from: { x: number; y: number }; seed: number };
+type Shot = { tones: Tones; key: string; name: string; title: string; src: string; layout: Layout; band: Rect; from: { x: number; y: number }; seed: number };
 
 const shownLive = (ms: number) => ms > 250 && ms < 250 + TYPE_MS;
 const clipTitle = (t: string) => ([...t].length > 26 ? [...t].slice(0, 25).join('') + '…' : t);
@@ -48,13 +49,13 @@ export function MeadowCutin({ onActive }: { onActive?: (on: boolean) => void }) 
       if (!guard.current.tryStart(Date.now())) return;
       const screen = { w: window.innerWidth, h: window.innerHeight };
       const friend = friendBox(a);
-      const band = fitBand(bandRect(screen, HUD_TOP, CUTIN_D), friend);
-      const layout = layoutCutin('right', { screen, friend, hud: [{ x: 0, y: 0, w: screen.w, h: HUD_TOP }], band, d: CUTIN_D });
+      const band = wideBandRect(screen, HUD_TOP, CUTIN_D);
+      const layout = layoutCutin('centre', { screen, friend, hud: [{ x: 0, y: 0, w: screen.w, h: HUD_TOP }], band, d: CUTIN_D });
       const n = workNo(a.friendId, a.who);
       playSe('cutin');
       setOut(false);
       setShown(0);
-      setShot({ key: `m${Date.now()}`, name: friendNameOf(a.who), title: clipTitle(workTitleOf(n)), src: workSrcOf(n), layout, band, from: { x: a.ringX, y: a.ringY }, seed: a.friendId + 1 });
+      setShot({ tones: tonesOf(cutColourOf(window.location.search), a.accent), key: `m${Date.now()}`, name: friendNameOf(a.who), title: clipTitle(workTitleOf(n)), src: workSrcOf(n), layout, band, from: { x: a.ringX, y: a.ringY }, seed: a.friendId + 1 });
     };
     window.addEventListener('meadow:friendTap', h);
     return () => window.removeEventListener('meadow:friendTap', h);
@@ -93,8 +94,9 @@ export function MeadowCutin({ onActive }: { onActive?: (on: boolean) => void }) 
   return (
     <div aria-hidden style={{ position: 'absolute', inset: 0, zIndex: 6, pointerEvents: 'none', overflow: 'hidden' }} data-testid="meadow-cutin">
       <style>{THUMB_CSS + BAND_CSS}</style>
-      <CutinBand band={band} name={shot.name} title={shot.title} shown={shown} talk={talk} out={out} />
+      <CutinBand band={band} name={shot.name} talk={talk} out={out} seed={shot.seed} tones={shot.tones} />
       <ThumbRing cx={layout.thumb.cx} cy={layout.thumb.cy} d={layout.thumb.d} src={shot.src} from={shot.from} out={out} />
+      <CutinTitle cx={layout.thumb.cx} top={layout.thumb.cy + layout.thumb.d / 2 - 28} title={shot.title} shown={shown} out={out} seed={shot.seed} />
       {!out && <BrushDabs cx={layout.thumb.cx} cy={layout.thumb.cy} r={ring / 2 + 2} n={30} seed={shot.seed * 13} />}
     </div>
   );

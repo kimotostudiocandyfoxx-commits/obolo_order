@@ -8,7 +8,7 @@
  * corner furthest from the friend (clamped to the screen).
  */
 export type Rect = { x: number; y: number; w: number; h: number };
-export type LayoutKind = 'follow' | 'badge' | 'away' | 'right';
+export type LayoutKind = 'follow' | 'badge' | 'away' | 'right' | 'centre';
 export const LAYOUT_KINDS: readonly LayoutKind[] = ['follow', 'badge', 'away'];
 
 export type LayoutCtx = {
@@ -35,7 +35,7 @@ export const THUMB_D = 80;
 export const CUTIN_D = 160;
 export const EDGE = 8;
 /** width of the face bust-up at the band's left end (px) */
-export const FACE_W = 112;
+export const FACE_W = 104;
 /** the bottom part of the screen is the thumb zone (the hero and the controls) */
 export const thumbZone = (s: { w: number; h: number }): Rect => ({ x: 0, y: s.h * 0.72, w: s.w, h: s.h * 0.28 });
 
@@ -51,11 +51,14 @@ function candidates(kind: LayoutKind, c: LayoutCtx, d: number): { cx: number; cy
   const hi = s.w - EDGE - d / 2;
   const fx = friend.x + friend.w / 2;
   // the thumbnail's centre sits a little ABOVE the band's top edge: ~30 % of it overlaps the band
-  const cy = band.y - d * 0.2;
+  // 'centre': the thumbnail sits in the middle of the wide band, its top poking out of the band's top edge by ~0.3 d
+  const cy = kind === 'centre' ? band.y + d * 0.19 : band.y - d * 0.2;
   const left = lo;
   const right = band.x + band.w - d / 2 - 6;
   const x = (v: number) => clamp(v, lo, hi);
-  // the chosen layout: a little right of the centre; if the friend is there, slide right, then left (never onto the face zone)
+  // the revised design (2026-12-18): centred on the band; if the friend is there, slide to either side of the centre
+  if (kind === 'centre') return [{ cx: x(band.x + band.w / 2), cy }, { cx: x(band.x + band.w / 2 + d * 0.5), cy }, { cx: x(band.x + band.w / 2 - d * 0.35), cy }];
+  // the earlier layout: a little right of the centre; if the friend is there, slide right, then left (never onto the face zone)
   if (kind === 'right') return [{ cx: x(s.w / 2 + d * 0.2), cy }, { cx: x(hi), cy }, { cx: x(lo), cy }];
   if (kind === 'follow') return [{ cx: x(fx), cy }, { cx: x(fx > s.w / 2 ? fx - d : fx + d), cy }, { cx: x(fx > s.w / 2 ? left : right), cy }];
   if (kind === 'badge') return [{ cx: x(left), cy }, { cx: x(right), cy }];
@@ -68,6 +71,7 @@ export function layoutCutin(kind: LayoutKind, c: LayoutCtx): Layout {
   const list = candidates(kind, c, d);
   let pick = list.find((p) => !keep.some((r) => hit(boxOf(p.cx, p.cy, d), r, 4)));
   const fallback = !pick;
+  if (!pick && kind === 'centre') pick = list[0];
   if (!pick) {
     // last resort: the corner of the band furthest from the friend
     pick = { cx: c.screen.w - EDGE - d / 2, cy: c.band.y - d * 0.2 };
@@ -119,4 +123,9 @@ export function friendBox(a: { screenX: number; screenY: number; headTopY: numbe
   const h = Math.max(60, (a.screenY - a.headTopY) * 1.9);
   const w = h * 0.9;
   return { x: a.screenX - w / 2, y: a.headTopY, w, h };
+}
+
+/** the full-width gold brush sweep and where it sits: the thumbnail's top (band.y - 0.31 d) stays under the HUD bar */
+export function wideBandRect(screen: { w: number; h: number }, hudTop = 60, d = CUTIN_D): Rect {
+  return { x: 0, y: hudTop + 4 + d * 0.3125, w: screen.w, h: 150 };
 }
