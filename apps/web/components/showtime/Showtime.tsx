@@ -298,7 +298,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
 
       {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
       {item && settled && playing && !card && (
-        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: fr.cy + fr.r * 1.36, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           {item.authorName}
           {entry?.kind === 'item' && entry.lead !== item.source && <span style={{ font: `700 11px ${FONT}`, color: '#8a74a0' }}>{SOURCE_TAG[item.source]}</span>}
         </div>
