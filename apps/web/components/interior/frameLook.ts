@@ -1,12 +1,31 @@
 import * as THREE from 'three';
+import { FRAME_GEO } from '@/components/frame/frameGeometry';
+import { themeOf } from '@/components/frame/themes';
 import { wingTex } from './paint';
 
 /**
  * THE SWAP POINT for the look of a displayed work (one file): the frame geometry (a 1 x 1 mat quad + two wing quads, parts 0 / 1 / 2),
  * the vertex shader (ring / window pose from per-instance slot floats, front +15 %, back faded, wing flap, edit wiggle) and the fragment
- * shader (round brush-ring mat by default, `uShape` = 1 for the square mat). When the shared Jupiter frame kit (components/frame) lands,
- * replace the mat / wing painting here (e.g. sample the kit's rim and wing textures) and keep the uniforms and attributes.
+ * shader. It draws the SHARED WINGED FRAME KIT (components/frame, design/spec/winged-frame.md) in WebGL: the theme's generated wooden
+ * ring art over the picture (hole = theme.hole of D) and its painted wing art, placed by FRAME_GEO (root, rest tilt) and flapped round the
+ * root like the DOM kit (rotate -16 .. +7 deg about the rest tilt). Square (the shared setting) = the picture in a rounded square with a
+ * drawn wood ring. Until the art has loaded the round frame is drawn procedurally (no wings).
  */
+const KIT = themeOf('jupiter');
+const KW = (() => {
+  const g = FRAME_GEO.wing;
+  const ah = g.h * 0.84, aw = ah * (KIT.art.wingAspect ?? 0.8);
+  const [ru, rv] = KIT.art.wingRoot ?? [0.9, 0.8];
+  return { aw, ah, ru, rv, rx: g.rootX, ry: -g.rootY, ang: KIT.art.wingAng ?? g.angle };
+})();
+/** the kit's art as textures (ring, wing); `onLoad` fires when both are ready */
+export function loadFrameArt(onLoad: (ring: THREE.Texture, wing: THREE.Texture) => void) {
+  const L = new THREE.TextureLoader();
+  const t = (url: string) => new Promise<THREE.Texture>((res, rej) => L.load(url, (x) => ((x.colorSpace = THREE.SRGBColorSpace), (x.anisotropy = 4), res(x)), undefined, rej));
+  if (!KIT.art.frame || !KIT.art.wing) return;
+  void Promise.all([t(KIT.art.frame), t(KIT.art.wing)]).then(([r, w]) => onLoad(r, w)).catch(() => undefined);
+}
+export const KIT_HOLE = KIT.hole;
 export const frameWingTex = wingTex;
 
 export const frameVS = /* glsl */ `
@@ -49,14 +68,14 @@ void main() {
   fade *= 1.0 - fw;
   vec3 p = position;
   if (part > 0.5) {
+    // the kit's wing: rotate round its root in the frame's plane (like the DOM kit), the tip tucked a little behind
     float side = part < 1.5 ? -1.0 : 1.0;
-    float hx = side * 0.42;
-    float u = p.x - hx;
-    float flap = 0.5 + 0.5 * sin(uTime * (2.2 + 7.0 * fw) + aPhase);
-    float a = 0.2 + 0.8 * flap;
-    p.x = hx + u * cos(a);
-    p.z = -abs(u) * sin(a) - 0.02;
-    p.y += abs(u) * 0.16 * (flap - 0.5);
+    vec2 root = vec2(side * ${KW.rx.toFixed(3)}, ${KW.ry.toFixed(3)});
+    float flap = 0.5 + 0.5 * sin(uTime * (3.5 + 8.0 * fw) + aPhase);
+    float a = -side * radians(${KW.ang.toFixed(1)} + mix(16.0, -7.0, flap));
+    vec2 v = p.xy - root;
+    p.xy = root + vec2(cos(a) * v.x - sin(a) * v.y, sin(a) * v.x + cos(a) * v.y);
+    p.z = -0.02 - length(v) * 0.12 * flap;
   }
   // edit mode: every frame wiggles a little (like icons waiting to be moved)
   float wz = uWiggle * 0.05 * sin(uTime * 17.0 + aPhase * 3.0);
@@ -73,6 +92,10 @@ void main() {
 }`;
 export const frameFS = /* glsl */ `
 uniform sampler2D uAtlas;
+uniform sampler2D uRingArt;
+uniform sampler2D uWingArt;
+uniform float uArt;
+uniform float uHole;
 uniform sampler2D uWing;
 uniform vec3 uHaze;
 uniform float uHasAtlas;
@@ -93,8 +116,19 @@ void main() {
   if (vPart < 0.5) {
     vec2 q = vUv - 0.5;
     vec2 cuv0 = vec2(mod(vCell, 4.0), 3.0 - floor(vCell / 4.0));
-    if (uShape < 0.5) {
-      // ROUND (default): a hand-painted wood-gold brush ring, a thin cream mat, the work cut to a circle
+    if (uShape < 0.5 && uArt > 0.5) {
+      // ROUND with the kit: the picture in the hole (soft inner shadow), the generated wooden ring over it
+      float r = length(q);
+      vec4 ring = texture2D(uRingArt, vUv);
+      float inHole = 1.0 - smoothstep(uHole - 0.004, uHole + 0.004, r);
+      vec2 iuv = clamp(q / (uHole * 2.0) + 0.5, 0.002, 0.998);
+      vec3 img = mix(s2l(vec3(0.93, 0.87, 0.76)), texture2D(uAtlas, (cuv0 + iuv) / 4.0).rgb, uHasAtlas);
+      img *= 0.66 + 0.34 * smoothstep(uHole, uHole - 0.08, r);
+      a = max(ring.a, inHole);
+      if (a < 0.03) discard;
+      col = mix(img, ring.rgb, ring.a);
+    } else if (uShape < 0.5) {
+      // ROUND (procedural, until the kit art has loaded): a hand-painted wood-gold brush ring, a thin cream mat, the work cut to a circle
       float r = length(q);
       float ang = atan(q.y, q.x);
       float wob = (noise(vec2(ang * 2.6 + vCell, 1.7)) - 0.5) * 0.024;
@@ -121,33 +155,33 @@ void main() {
         col = mix(col, img, smoothstep(0.004, -0.002, di));
       }
     } else {
-      // SQUARE: a rounded-square mat showing the whole (square) work
-      float wob = (noise(q * 9.0 + vCell * 3.1) - 0.5) * 0.02;
-      float d = sdRR(q, vec2(0.488), 0.12) + wob;
-      a = 1.0 - smoothstep(-0.006, 0.006, d);
+      // SQUARE (the kit's square shape): the whole picture in a rounded-square hole (side 0.858 D) inside a drawn polished-wood ring
+      float d = sdRR(q, vec2(0.497), 0.15);
+      a = 1.0 - smoothstep(-0.005, 0.005, d);
       if (a < 0.02) discard;
-      float lit = clamp(0.5 + (-q.x + q.y) * 0.8, 0.0, 1.0);
-      vec3 rim = mix(s2l(vec3(0.66, 0.40, 0.20)), s2l(vec3(0.95, 0.72, 0.40)), lit);
-      rim *= 0.9 + 0.16 * noise(vec2(atan(q.y, q.x) * 7.0, length(q) * 26.0));
-      rim = mix(rim, s2l(vec3(1.0, 0.86, 0.6)), vFront * 0.25 * lit);
-      rim = mix(rim, s2l(vec3(0.40, 0.24, 0.12)), smoothstep(-0.024, -0.004, d));
-      col = rim;
-      float dm = sdRR(q, vec2(0.418), 0.09) + wob * 0.5;
-      vec3 mat = s2l(vec3(0.99, 0.945, 0.85)) * (0.95 + 0.07 * noise(q * 42.0));
-      col = mix(col, mat, smoothstep(0.004, -0.004, dm));
-      vec2 hb = vec2(0.37);
-      float di = sdRR(q, hb, 0.05);
-      col = mix(col, s2l(vec3(0.85, 0.64, 0.28)), smoothstep(0.016, 0.009, di) * step(dm, 0.0));
-      if (di < 0.004) {
-        vec2 iuv = clamp(q / (hb * 2.0) + 0.5, 0.002, 0.998);
+      float t = clamp(0.5 + (q.x + q.y) * 0.75, 0.0, 1.0);
+      vec3 wood = t < 0.35 ? mix(s2l(vec3(0.953, 0.788, 0.514)), s2l(vec3(0.831, 0.604, 0.290)), t / 0.35)
+                : t < 0.7 ? mix(s2l(vec3(0.831, 0.604, 0.290)), s2l(vec3(0.604, 0.373, 0.165)), (t - 0.35) / 0.35)
+                : mix(s2l(vec3(0.604, 0.373, 0.165)), s2l(vec3(0.788, 0.545, 0.259)), (t - 0.7) / 0.3);
+      // grain running along the band, a soft bevel highlight, the dark edges
+      float along = abs(q.x) > abs(q.y) ? q.y : q.x;
+      wood *= 0.88 + 0.2 * noise(vec2(along * 7.0 + vCell, (abs(q.x) + abs(q.y)) * 60.0));
+      float dIn = sdRR(q, vec2(0.429), 0.172);
+      float bev = smoothstep(0.03, 0.0, abs(d + 0.035));
+      wood = mix(wood, s2l(vec3(1.0, 0.91, 0.74)), bev * 0.35 * clamp(0.5 - (q.x + q.y), 0.0, 1.0));
+      wood = mix(wood, s2l(vec3(0.42, 0.24, 0.08)), smoothstep(-0.016, -0.002, d) * 0.7);
+      wood = mix(wood, s2l(vec3(0.42, 0.24, 0.08)), smoothstep(0.016, 0.0, abs(dIn)) * 0.55);
+      col = wood;
+      if (dIn < 0.0) {
+        vec2 iuv = clamp(q / 0.858 + 0.5, 0.002, 0.998);
         vec3 img = mix(s2l(vec3(0.93, 0.87, 0.76)), texture2D(uAtlas, (cuv0 + iuv) / 4.0).rgb, uHasAtlas);
-        img *= 0.8 + 0.2 * smoothstep(0.0, -0.06, di);
-        col = mix(col, img, smoothstep(0.004, -0.002, di));
+        img *= 0.66 + 0.34 * smoothstep(0.0, -0.07, dIn);
+        col = mix(wood, img, smoothstep(0.0, -0.004, dIn));
       }
     }
   } else {
-    vec4 t = texture2D(uWing, vUv);
-    a = smoothstep(0.3, 0.6, t.a);
+    vec4 t = texture2D(uWingArt, vUv);
+    a = smoothstep(0.25, 0.6, t.a) * uArt;
     if (a < 0.02) discard;
     col = t.rgb;
   }
@@ -167,8 +201,11 @@ export function frameGeo() {
     idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
   };
   quad(-0.5, -0.5, 0.5, 0.5, 0, 1, 0);
-  quad(-0.42, -0.08, -1.08, 0.58, 0, 1, 1);
-  quad(0.42, -0.08, 1.08, 0.58, 0, 1, 2);
+  // the kit's wings: the picture's root (wingRoot) sits on the ring's side (FRAME_GEO.wing.rootX / rootY); the right one is the mirror
+  const { aw, ah, ru, rv, rx, ry } = KW;
+  const y0 = ry - (1 - rv) * ah, y1 = ry + rv * ah;
+  quad(-rx - ru * aw, y0, -rx + (1 - ru) * aw, y1, 0, 1, 1);
+  quad(rx + ru * aw, y0, rx - (1 - ru) * aw, y1, 0, 1, 2);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));

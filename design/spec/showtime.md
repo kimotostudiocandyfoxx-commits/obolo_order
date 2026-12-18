@@ -20,7 +20,7 @@ A plump, luxurious sofa stands on the grass right beside the player's My Tree. T
 3. **Showtime.** Posts play, each 4–6 s, moving through segments (§2). A short brush **bumper** marks each new segment, e.g. 「ここから推しの投稿」.
 4. **Interact.**
    - **Tap the screen:** the controls fade in (pause, previous, next, close) for 3 s.
-   - **Tap the current post:** it opens as the big round **card A**. Tap the card to keep it in Bluena (it goes to the inbox, +1 with 2 s of undo); swipe it to skip.
+   - **Tap the current post:** it opens as the big round **card A**. Tap the card to keep it in Bluena (it goes to the inbox, +1; no undo (client 2026-12-18)); swipe it to skip.
    - The **author chip** opens 「この人の庭へ」 (visit this person's garden, the visitor view; this ends Showtime).
 5. **Leave.** The close button, or swiping down from the top: the camera rises out of the seat and the player is beside the sofa again.
 
@@ -171,7 +171,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - tap: icon controls fade in (close; prev / pause / next; a little house = この人の庭へ) and out after 3 s;
   - swipe left / right: next / prev;
   - swipe down: stand up;
-  - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, 2 s もどす), swipe it to skip. A post already kept just closes.
+  - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, kept at once with a +1, no undo), swipe it to skip. A post already kept just closes.
   - The only words are the author name chip, the title plate, the bumpers and the empty state.
 - **この人の庭へ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
 - **Ambient:** no break reminder (removed by client decision), no timeouts, no "are you there". It pauses only while the tab is hidden, and the viewer's own pause survives a hidden / visible cycle (`lib/showtime/machine.ts`).

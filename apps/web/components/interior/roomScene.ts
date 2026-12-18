@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
 import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, propsTex, wallTex } from './paint';
-import { frameFS, frameGeo, frameVS, frameWingTex } from './frameLook';
+import { KIT_HOLE, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
 
 /**
  * The My Tree room (design/spec/mytree-interior.md, v3 carousel): plain three.js, one WebGL context (the meadow is unmounted while the
@@ -210,6 +210,15 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   const wingT = keep(frameWingTex());
   const uTime = { value: 0 };
   const uShape = { value: 0 };
+  const uArt = { value: 0 }, uRingArt = { value: null as THREE.Texture | null }, uWingArt = { value: null as THREE.Texture | null }, uHole = { value: KIT_HOLE };
+  loadFrameArt((r, w) => {
+    if (gone) return void (r.dispose(), w.dispose());
+    keep(r);
+    keep(w);
+    uRingArt.value = r;
+    uWingArt.value = w;
+    uArt.value = 1;
+  });
   const uWiggle = { value: 0 };
   let wiggleT = 0;
   type Inst = { id: string; slot: number; cur: number; vis: number; visT: number; fly: [number, number, number, number]; phase: number };
@@ -231,7 +240,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     const mat = keep(new THREE.ShaderMaterial({
       vertexShader: frameVS,
       fragmentShader: frameFS,
-      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uWing: { value: wingT }, uHaze: { value: HAZE } },
+      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uWing: { value: wingT }, uHaze: { value: HAZE } },
       side: THREE.DoubleSide,
     }));
     mat.alphaToCoverage = true;

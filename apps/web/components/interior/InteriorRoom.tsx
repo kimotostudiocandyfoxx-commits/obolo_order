@@ -5,7 +5,9 @@ import { playSe } from '@/lib/brushui/sound';
 import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
 import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/ring';
 import { OWNER_NAMES, type MockOwner } from '@/lib/interior/mock';
-import { keepToInbox, lastSeen, loadRoom, loadSettings, markSeen, resetRoom, saveRoom, saveSettings, unkeep, type InteriorSettings } from '@/lib/interior/store';
+import { keepToInbox, lastSeen, loadRoom, loadSettings, markSeen, resetRoom, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
+import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
+import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, frameBox } from '@/components/frame';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type RoomApi, type Rect } from './roomScene';
 import { InteriorCard } from './InteriorCard';
@@ -49,9 +51,10 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   });
   const [settings, setSettings] = useState<InteriorSettings>(() => {
     const s = loadSettings();
-    const shape = q.get('shape');
-    return { ...s, shape: shape === 'square' || shape === 'round' ? shape : s.shape, hints: q.get('hints') === '1' ? false : s.hints };
+    return { ...s, hints: q.get('hints') === '1' ? false : s.hints };
   });
+  // round / square: the shared winged-frame setting (lib/frame/shape, key obolo.frameShape), the same in every place that shows works
+  const shape = useFrameShape();
   const view = useMemo(() => roomView(state, PLANET, now), [state, now]);
   const tier = Math.max(1, view.floors.length);
   const host = useRef<HTMLDivElement>(null);
@@ -86,13 +89,11 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     setToast(s);
     window.setTimeout(() => setToast((t) => (t === s ? '' : t)), ms);
   };
-  const setShape = (shape: 'round' | 'square') => {
-    const s = { ...settings, shape };
-    setSettings(s);
-    saveSettings(s);
-    api.current?.setShape(shape);
+  const setShape = (sh: 'round' | 'square') => {
+    setFrameShape(sh);
     playSe('confirm');
   };
+  useEffect(() => api.current?.setShape(shape), [shape]);
 
   // moving in: read once per visit (pure; the last visit is marked in the effect, so StrictMode's double effects cannot lose it)
   const [arrivals] = useState(() => {
@@ -108,7 +109,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   useEffect(() => {
     const a = createRoomScene(host.current!, { member, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
     api.current = a;
-    a.setShape(settings.shape);
+    a.setShape(shape);
     setFloor(0);
     if (isOwner) markSeen(now);
     setReady((r) => r + 1);
@@ -453,22 +454,28 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       data-works={view.total}
       data-front={frontWork?.id ?? ''}
       data-edit={edit ? '1' : '0'}
-      data-shape={settings.shape}
+      data-shape={shape}
     >
-      <style>{THUMB_CSS + HAND_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes ir-bob{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-56%) rotate(4deg)}}'}</style>
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes ir-bob{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-56%) rotate(4deg)}}'}</style>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
 
       {/* the front work: its title on an ink brush plate under the frame, tiny silver dabs round it (no glow) */}
       {fr && frontWork && !card && !drag && (
         <div key={frontWork.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontWork.id.length * 13 + (front?.slot ?? 0)} />
-          <div style={{ position: 'absolute', left: fr.x + fr.w / 2 - 90, top: fr.y + fr.h + 6, width: 180, height: 40, animation: 'ir-in .3s both' }} data-testid="interior-front-title">
-            <Stroke seed={frontWork.title.length * 7 + 3} w={196} h={40} x={-8} fill="#3a2410" opacity={0.9} />
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, color: '#fff4d8', font: `800 16px ${FONT}`, whiteSpace: 'nowrap' }}>
-              {frontWork.pinned && <span style={{ display: 'inline-grid', placeItems: 'center', width: 20, height: 20, borderRadius: 99, background: PAPER }}><Glyph k="pin" size={15} /></span>}
-              {frontWork.title}
-            </div>
-          </div>
+          {(() => {
+            // the kit's cream name plate, hanging over the front frame's lower edge (FRAME_GEO.plate, in ring diameters)
+            const D = fr.w, P = FRAME_GEO.plate, th = THEMES.jupiter.plate;
+            const n = [...frontWork.title].length;
+            const room = D * P.w * 1.1 - (frontWork.pinned ? D * 0.1 : 0);
+            const fs = Math.max(10, Math.min(D * 0.09, room / (Math.max(3, n) * 1.05)));
+            return (
+              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: fr.y + D * P.y - 2, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '0 8px', color: th.ink, font: `800 ${fs}px ${FONT}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
+                {frontWork.pinned && <Glyph k="pin" size={Math.round(fs * 1.05)} />}
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{frontWork.title}</span>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -553,10 +560,9 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
               <Glyph k="plus" size={30} />
             </div>
           )}
-          {/* the lifted work rides on the finger */}
-          <div style={{ position: 'absolute', left: drag.x, top: drag.y - 30, width: 96, height: 96, borderRadius: settings.shape === 'round' ? 99 : 18, overflow: 'hidden', border: '5px solid #d9a050', boxShadow: '0 10px 18px rgba(50,28,10,.35)', background: '#fbefd6', transform: 'translate(-50%,-50%) rotate(-6deg)', animation: 'ir-bob 1.2s ease-in-out infinite', pointerEvents: 'none' }} data-testid="interior-drag">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={drag.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          {/* the lifted work rides on the finger: the kit frame (a padlock while it hovers the Moon: it would become private) */}
+          <div style={{ position: 'absolute', left: drag.x - frameBox(84).w / 2, top: drag.y - 30 - 84 * FRAME_GEO.ring.cy, transform: 'rotate(-6deg)', filter: 'drop-shadow(0 10px 10px rgba(50,28,10,.35))', pointerEvents: 'none' }} data-testid="interior-drag">
+            <WingedContainer d={84} src={drag.img} theme="jupiter" shape={shape} small locked={nearMoon} speed={0.35} />
           </div>
         </>
       )}
@@ -580,7 +586,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       {shapeMenu && (
         <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: Math.min(window.innerWidth - 130, Math.max(10, shapeMenu.x - 60)), top: Math.max(70, shapeMenu.y - 76), display: 'flex', gap: 12, padding: 8, borderRadius: 99, background: `${PAPER}f0`, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', animation: 'ir-in .2s both' }} data-testid="interior-shape-menu">
           {(['round', 'square'] as const).map((k) => (
-            <button key={k} aria-label={k === 'round' ? 'まる' : 'しかく'} onClick={() => (setShape(k), setShapeMenu(null))} data-testid={`shape-${k}`} style={{ width: 48, height: 48, borderRadius: 99, background: settings.shape === k ? '#f7d9a6' : PAPER, border: `2px solid ${settings.shape === k ? '#d9a94b' : `${INK}22`}`, display: 'grid', placeItems: 'center', padding: 0 }}>
+            <button key={k} aria-label={k === 'round' ? 'まる' : 'しかく'} onClick={() => (setShape(k), setShapeMenu(null))} data-testid={`shape-${k}`} style={{ width: 48, height: 48, borderRadius: 99, background: shape === k ? '#f7d9a6' : PAPER, border: `2px solid ${shape === k ? '#d9a94b' : `${INK}22`}`, display: 'grid', placeItems: 'center', padding: 0 }}>
               <Glyph k={k === 'round' ? 'circle' : 'square'} size={26} />
             </button>
           ))}
@@ -606,11 +612,10 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
           work={cardWork}
           from={card.from}
           owner={isOwner}
-          shape={settings.shape}
+          shape={shape}
           author={isOwner ? 'わたし' : OWNER_NAMES[owner]}
           onClose={() => setCard(null)}
           onKeep={(id) => (keepToInbox(id, Date.now()), setKept((k) => k + 1))}
-          onUnkeep={(id) => (unkeep(id), setKept((k) => Math.max(0, k - 1)))}
           onPin={pin}
           onRecall={(id) => void recall(id)}
         />

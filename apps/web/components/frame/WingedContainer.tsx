@@ -139,7 +139,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
       </div>
       {locked && <Lock d={d} />}
       {!small && title && (
-        <div style={{ position: 'absolute', left: cx - (d * plate.w) / 2, top: d * plate.y, width: d * plate.w, height: d * plate.h, borderRadius: d * plate.h, background: `linear-gradient(180deg,${th.plate.bg[0]},${th.plate.bg[1]})`, border: `1.5px solid ${th.plate.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'grid', placeItems: 'center', padding: '0 6%', overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', left: cx - (d * plate.w) / 2, top: d * plate.y, width: d * plate.w, height: d * plate.h, borderRadius: d * plate.h, background: `linear-gradient(180deg,${th.plate.bg[0]},${th.plate.bg[1]})`, border: `1.5px solid ${th.plate.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'grid', placeItems: 'center', padding: `0 ${d * plate.w * 0.06}px`, overflow: 'hidden' }}>
           {(() => {
             const n = [...title].length;
             const one = n <= 8;

@@ -78,15 +78,15 @@ export function unkeep(workId: string) {
   }
 }
 
-/** the viewer's own interior settings (not the owner's: a visitor chooses too). shape: works shown round (default) or square (whole) */
-export type InteriorSettings = { shape: 'round' | 'square'; hints: boolean };
+/** the viewer's own interior settings: whether the first-visit hints were seen (round / square is the shared lib/frame/shape setting) */
+export type InteriorSettings = { hints: boolean };
 const SET = 'obolo.interior.settings';
 export function loadSettings(): InteriorSettings {
   try {
     const v = JSON.parse(get(SET) ?? '{}');
-    return { shape: v.shape === 'square' ? 'square' : 'round', hints: !!v.hints };
+    return { hints: !!v.hints };
   } catch {
-    return { shape: 'round', hints: false };
+    return { hints: false };
   }
 }
 export const saveSettings = (s: InteriorSettings) => set(SET, JSON.stringify(s));
