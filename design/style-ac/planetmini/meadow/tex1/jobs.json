@@ -1,0 +1,246 @@
+{
+ "capYen": 130,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "a-ground",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: fresh lime grass green (#8dd040 mid, lighter #b0e45a and deeper #74bc3e tones), like a sunny meadow floor seen from above, no individual grass blades, no flowers. Painting style: thick flat gouache dabs: opaque matte gouache laid down in short flat rounded dabs that overlap, each dab a slightly different close tone, soft edges, visible but gentle paint thickness. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "a-leaf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: soft green foliage clumps (#62b85a mid, #9ad46a light, #3d8a4f shade), rounded leaf-mass shapes filling the whole square, no single drawn leaves, no branches. Painting style: thick flat gouache dabs: opaque matte gouache laid down in short flat rounded dabs that overlap, each dab a slightly different close tone, soft edges, visible but gentle paint thickness. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "a-bark",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm honey-brown tree bark (#d39447 mid, #f0c07e light, #a8703f shade) with soft vertical grain. Painting style: thick flat gouache dabs: opaque matte gouache laid down in short flat rounded dabs that overlap, each dab a slightly different close tone, soft edges, visible but gentle paint thickness. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "a-cliff",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm layered clay earth (#dd8a45 mid, #eeaa68 light, #c8753b and #a95d2e deeper), horizontal soft strata bands. Painting style: thick flat gouache dabs: opaque matte gouache laid down in short flat rounded dabs that overlap, each dab a slightly different close tone, soft edges, visible but gentle paint thickness. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "b-ground",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: fresh lime grass green (#8dd040 mid, lighter #b0e45a and deeper #74bc3e tones), like a sunny meadow floor seen from above, no individual grass blades, no flowers. Painting style: broad oil-paint strokes with a clear direction: long confident brush strokes all running roughly the same diagonal way, visible bristle lines inside each stroke, rich but soft colour. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "b-leaf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: soft green foliage clumps (#62b85a mid, #9ad46a light, #3d8a4f shade), rounded leaf-mass shapes filling the whole square, no single drawn leaves, no branches. Painting style: broad oil-paint strokes with a clear direction: long confident brush strokes all running roughly the same diagonal way, visible bristle lines inside each stroke, rich but soft colour. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "b-bark",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm honey-brown tree bark (#d39447 mid, #f0c07e light, #a8703f shade) with soft vertical grain. Painting style: broad oil-paint strokes with a clear direction: long confident brush strokes all running roughly the same diagonal way, visible bristle lines inside each stroke, rich but soft colour. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "b-cliff",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm layered clay earth (#dd8a45 mid, #eeaa68 light, #c8753b and #a95d2e deeper), horizontal soft strata bands. Painting style: broad oil-paint strokes with a clear direction: long confident brush strokes all running roughly the same diagonal way, visible bristle lines inside each stroke, rich but soft colour. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "c-ground",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: fresh lime grass green (#8dd040 mid, lighter #b0e45a and deeper #74bc3e tones), like a sunny meadow floor seen from above, no individual grass blades, no flowers. Painting style: sumi ink-wash with shodo brush accents: soft watercolour-like ink wash areas in the colour, with a few loose calligraphy-brush strokes and dry-brush scratches in a slightly darker tone. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "c-leaf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: soft green foliage clumps (#62b85a mid, #9ad46a light, #3d8a4f shade), rounded leaf-mass shapes filling the whole square, no single drawn leaves, no branches. Painting style: sumi ink-wash with shodo brush accents: soft watercolour-like ink wash areas in the colour, with a few loose calligraphy-brush strokes and dry-brush scratches in a slightly darker tone. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "c-bark",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm honey-brown tree bark (#d39447 mid, #f0c07e light, #a8703f shade) with soft vertical grain. Painting style: sumi ink-wash with shodo brush accents: soft watercolour-like ink wash areas in the colour, with a few loose calligraphy-brush strokes and dry-brush scratches in a slightly darker tone. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "c-cliff",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm layered clay earth (#dd8a45 mid, #eeaa68 light, #c8753b and #a95d2e deeper), horizontal soft strata bands. Painting style: sumi ink-wash with shodo brush accents: soft watercolour-like ink wash areas in the colour, with a few loose calligraphy-brush strokes and dry-brush scratches in a slightly darker tone. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "d-ground",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: fresh lime grass green (#8dd040 mid, lighter #b0e45a and deeper #74bc3e tones), like a sunny meadow floor seen from above, no individual grass blades, no flowers. Painting style: palette-knife impasto-lite: flat knife-spread patches of paint with crisp straight edges and slight ridges, colour only, no strong shadows or 3D lighting. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "d-leaf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: soft green foliage clumps (#62b85a mid, #9ad46a light, #3d8a4f shade), rounded leaf-mass shapes filling the whole square, no single drawn leaves, no branches. Painting style: palette-knife impasto-lite: flat knife-spread patches of paint with crisp straight edges and slight ridges, colour only, no strong shadows or 3D lighting. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "d-bark",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm honey-brown tree bark (#d39447 mid, #f0c07e light, #a8703f shade) with soft vertical grain. Painting style: palette-knife impasto-lite: flat knife-spread patches of paint with crisp straight edges and slight ridges, colour only, no strong shadows or 3D lighting. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "d-cliff",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm layered clay earth (#dd8a45 mid, #eeaa68 light, #c8753b and #a95d2e deeper), horizontal soft strata bands. Painting style: palette-knife impasto-lite: flat knife-spread patches of paint with crisp straight edges and slight ridges, colour only, no strong shadows or 3D lighting. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "e-ground",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: fresh lime grass green (#8dd040 mid, lighter #b0e45a and deeper #74bc3e tones), like a sunny meadow floor seen from above, no individual grass blades, no flowers. Painting style: soft watercolour wash with paper holes: transparent wet washes that bloom into each other, small white paper specks showing through, gentle granulation. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "e-leaf",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: soft green foliage clumps (#62b85a mid, #9ad46a light, #3d8a4f shade), rounded leaf-mass shapes filling the whole square, no single drawn leaves, no branches. Painting style: soft watercolour wash with paper holes: transparent wet washes that bloom into each other, small white paper specks showing through, gentle granulation. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "e-bark",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm honey-brown tree bark (#d39447 mid, #f0c07e light, #a8703f shade) with soft vertical grain. Painting style: soft watercolour wash with paper holes: transparent wet washes that bloom into each other, small white paper specks showing through, gentle granulation. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  },
+  {
+   "id": "e-cliff",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "refs": [],
+   "prompt": "A seamless, tileable square texture that fills the entire frame edge to edge, flat and front-on (no perspective, no lighting, no shadows, no vignette, no border, no objects, no text). Subject: warm layered clay earth (#dd8a45 mid, #eeaa68 light, #c8753b and #a95d2e deeper), horizontal soft strata bands. Painting style: soft watercolour wash with paper holes: transparent wet washes that bloom into each other, small white paper specks showing through, gentle granulation. Even overall brightness across the whole tile so it repeats without visible seams; medium contrast only; a hand-painted picture-book look, not photographic."
+  }
+ ]
+}

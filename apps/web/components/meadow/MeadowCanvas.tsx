@@ -6,8 +6,9 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { BASE_LOOK, CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
-import { FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
+import { BASE_LOOK, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
+import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
 /**
@@ -38,6 +39,8 @@ const OFF = new Set((typeof window !== 'undefined' ? new URLSearchParams(window.
 const NO_SIMPLIFY = typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('nosimplify');
 /** the hero's height in world units (1/6-1/8 of the screen at the default framing) */
 const HERO_H = 2.9;
+/** a v2 friend's height in world units (a little smaller than the hero) */
+const FIG = 2.5;
 /** soft crown colours per category (pink blossom, gold, mint, lavender, peach, sky, lemon, coral, lilac, teal, rose, apple) */
 export const CROWNS = ['#f79fbd', '#f6b14a', '#79d6b4', '#b9a4f4', '#f7b57c', '#8cc4f4', '#f2d45a', '#f5907c', '#e0a2f2', '#6fcf9a', '#f39ab4', '#9fd456'];
 
@@ -190,7 +193,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // the island: grass top, path, lip and layered cliff
     const gTex = keep(FLAGS.paint ? brushGrassTex() : grassTex());
-    const ground = new THREE.Mesh(keep(groundGeo()), keep(toon({ vertexColors: true, map: gTex }, 'g')));
+    const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
+    const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
     ground.frustumCulled = false;
     add('ground', ground);
     const pTex = keep(pathTex());
@@ -441,7 +445,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // light) and drawn as ONE instanced draw of camera-facing cards (per-instance atlas cell). No per-frame texture upload.
     const FRIEND_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
     const CELL = 256;
-    const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * 2, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
+    /** friends as v2 (head + round body + leaf-arms; friendsV2.ts) everywhere but ?look=base (the R111 riders) */
+    const V2 = !BASE_LOOK;
+    const ROWS = V2 ? 4 : 2;
+    const atlas = keep(new THREE.WebGLRenderTarget(CELL * 4, CELL * ROWS, { samples: 4, colorSpace: THREE.SRGBColorSpace }));
     const MAXF = 24;
     const fGeo = keep(new THREE.PlaneGeometry(1, 1));
     const fCell = new THREE.InstancedBufferAttribute(new Float32Array(MAXF), 1);
@@ -451,7 +458,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const prev = fMat.onBeforeCompile;
       fMat.onBeforeCompile = (sh, r) => {
         prev?.call(fMat, sh, r);
-        sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), floor(aCell / 4.0))) * vec2(0.25, 0.5);\n#endif');
+        sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), floor(aCell / 4.0))) * vec2(0.25, ' + (1 / ROWS).toFixed(3) + ');\n#endif');
       };
       const k0 = fMat.customProgramCacheKey.bind(fMat);
       fMat.customProgramCacheKey = () => k0() + 'atlas';
@@ -468,6 +475,54 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     bakeSun.position.set(-0.55, 1, 0.65);
     bakeScene.add(bakeSun);
     const bakeCam = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
+    // the v2 friends: shared instanced bodies / leaf-arms, full heads for the nearest few, head cards for the rest of the N nearest
+    const N3 = Math.max(0, Math.min(20, Number(new URLSearchParams(window.location.search).get('friends3d') ?? (V2 ? 12 : 0)) || 0));
+    const FULL_HEADS = Math.min(N3, QP('fullheads', 3));
+    const fv2 = V2 ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
+    if (fv2) add('friends3d', fv2.group);
+    let v2Ready = false;
+    const bakeCell = (i: number, obj: THREE.Object3D, view: 'q3' | 'front') => {
+      bakeScene.add(obj);
+      obj.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(obj);
+      const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+      const r = Math.max(sz.x, sz.y) * 0.54;
+      const d = r / Math.tan(THREE.MathUtils.degToRad(11));
+      if (view === 'q3') bakeCam.position.set(c.x + d * 0.35, c.y + d * 0.3, c.z + d * 0.89);
+      else bakeCam.position.set(c.x, c.y + d * 0.12, c.z + d);
+      bakeCam.lookAt(c);
+      const x0 = (i % 4) * CELL, y0 = Math.floor(i / 4) * CELL;
+      atlas.viewport.set(x0, y0, CELL, CELL);
+      atlas.scissor.set(x0, y0, CELL, CELL);
+      atlas.scissorTest = true;
+      renderer.setRenderTarget(atlas);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(bakeScene, bakeCam);
+      atlas.scissorTest = false;
+      atlas.viewport.set(0, 0, CELL * 4, CELL * ROWS);
+      renderer.setRenderTarget(null);
+      bakeScene.remove(obj);
+    };
+    async function bakeV2(members: { id: string; head: string; yaw?: number }[]) {
+      if (!fv2) return;
+      const defs = FRIEND_MEMBERS.map((id) => members.find((m) => m.id === id));
+      const parts = await Promise.all(defs.map((d) => (d && d.head ? loadHead(d.head, d.yaw ?? -90) : Promise.resolve(null))));
+      if (gone) return;
+      for (const p of parts) if (p) keep(p.geo);
+      fv2.setHeads(parts);
+      // the bake happens at the origin: switch the globe bend off for it
+      const b0 = BEND.uBend.value;
+      BEND.uBend.value = 0;
+      for (let i = 0; i < FRIEND_MEMBERS.length; i++) {
+        bakeCell(i, fv2.figure(i), 'q3');
+        const h = fv2.headMesh(i);
+        if (h) bakeCell(8 + i, h, 'front');
+      }
+      BEND.uBend.value = b0;
+      friendMesh.visible = !OFF.has('friends');
+      v2Ready = true;
+    }
     async function bakeFriends(createPlanetMini: typeof import('@/components/lab/planetmini/scene').createPlanetMini) {
       for (let i = 0; i < FRIEND_MEMBERS.length && !gone; i++) {
         const a = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i], planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
@@ -493,7 +548,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         renderer.clear();
         renderer.render(bakeScene, bakeCam);
         atlas.scissorTest = false;
-        atlas.viewport.set(0, 0, CELL * 4, CELL * 2);
+        atlas.viewport.set(0, 0, CELL * 4, CELL * ROWS);
         renderer.setRenderTarget(null);
         bakeScene.remove(root);
         a.dispose();
@@ -525,11 +580,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         player.add(root);
       }
       mini = a;
-      await bakeFriends(createPlanetMini);
+      if (V2) await bakeV2((await import('@/components/lab/planetmini/scene')).MEMBERS);
+      else await bakeFriends(createPlanetMini);
       if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
       // ?friends3d=N: the N nearest friends as real 3D riders (a pool of N rigs, simplified harder; the rest stay baked cards)
-      const N3 = Math.max(0, Math.min(16, QP0('friends3d', 0)));
-      for (let i = 0; i < N3 && !gone; i++) {
+      for (let i = 0; i < (V2 ? 0 : N3) && !gone; i++) {
         const b = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
         await b.ready;
         if (gone) return b.dispose();
@@ -678,7 +733,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
       player.rotation.y = Math.PI - st.face;
-      mini?.tick?.(tier >= 2 && frames % 2 ? 0 : dt * (tier >= 2 ? 2 : 1));
+      // the hero's flap: a slow glide when idle, ramping smoothly with the Bati's speed up to a fast flutter (a time scale on its clip)
+      {
+        const sp = Math.hypot(st.vx, st.vz) / (SPEED * Math.max(1, st.speedMul));
+        const want = st.dash ? 2.8 : 0.9 + Math.min(1, sp) * 1.9;
+        flapK += (want - flapK) * Math.min(1, dt * 3);
+      }
+      mini?.tick?.(tier >= 2 && frames % 2 ? 0 : dt * flapK * (tier >= 2 ? 2 : 1));
       setBlob(nStatic, st.x, st.z, 1.2);
       // occluder fades (trees, bushes, My Tree) every frame (smooth), LOD / culling a few times a second
       for (const e of treeM) e.fade = fadeTo(e.fade, blocks(e.t.x, e.t.z, e.t.h * 0.35), dt);
@@ -719,8 +780,45 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // friends: one instanced draw (max MAXF, nearest first when there are more)
       let bi = nStatic + 1, fi = 0;
       const mm = new THREE.Matrix4(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+      // v2: the N nearest friends are 3D (shared bodies + leaf-arms; full heads for the nearest few), the rest are baked v2 cards
+      const v2List: FriendDraw[] = [];
+      const near3 = new Set<number>();
+      if (fv2 && v2Ready) {
+        const byD = st.friends.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
+        byD.forEach(({ f, d }, i) => {
+          near3.add(f.id);
+          const sF = FIG * (f.taken ? 1 - f.pop : 1);
+          if (sF < 0.02) return;
+          // turn toward the player when near or picked; otherwise along its little circle
+          const a = st.t * f.w + f.ph;
+          const target = d < 9 || st.preview === f.id || st.dash?.id === f.id;
+          const want = target ? Math.atan2(st.x - f.x, st.z - f.z) : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
+          let cur = faceOf.get(f.id) ?? want;
+          let dd = want - cur;
+          while (dd > Math.PI) dd -= Math.PI * 2;
+          while (dd < -Math.PI) dd += Math.PI * 2;
+          cur += dd * Math.min(1, dt * 5);
+          faceOf.set(f.id, cur);
+          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42;
+          // flap: a calm flutter, quicker when it moves faster or is picked
+          const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0);
+          v2List.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card' });
+        });
+        fv2.update(v2List, st.t, cam);
+      }
       for (const f of st.friends) {
         if (fi >= MAXF) break;
+        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.5 * (f.taken ? 1 - f.pop : 1)); continue; }
+        if (V2) {
+          // a far v2 card: the baked figure (cell = member), same size as the 3D one
+          const sF = FIG * 1.19 * (f.taken ? 1 - f.pop : 1);
+          if (sF < 0.02) continue;
+          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + FIG * 0.5;
+          friendMesh.setMatrixAt(fi, mm.compose(pos.set(f.x, y, f.z), cam.quaternion, sc.set(sF, sF, 1)));
+          fCell.setX(fi++, cellOf(f.who));
+          if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, friendMesh.visible ? 0.5 : 0);
+          continue;
+        }
         const s = 3.6 * (f.taken ? 1 - f.pop : 1);
         if (s < 0.02) continue;
         if (live3d.has(f.id) && !f.taken) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.6); continue; }
@@ -742,10 +840,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const sf = (src.material as THREE.Material).userData.fade as { value: number } | undefined;
         if (hf && sf) hf.value = sf.value;
       }
-      fx?.update(dt, cam, st.dash ? { x: st.x, z: st.z } : null);
+      {
+        // the brush trail rides with the Bati (its body height incl. the bob, a little behind it along the motion) when it dashes or flies fast
+        const sp = Math.hypot(st.vx, st.vz);
+        const fast = !!st.dash || sp > SPEED * st.speedMul * 0.6;
+        const ux = sp > 0.01 ? st.vx / sp : 0, uz = sp > 0.01 ? st.vz / sp : 0;
+        fx?.update(dt, cam, fast ? { x: st.x - ux * 1.1, y: HOVER_Y + bob + HERO_H * 0.28, z: st.z - uz * 1.1 } : null);
+      }
       if (fx && st.collected.length > nKept) {
         const f = st.friends.find((x) => x.id === st.collected[st.collected.length - 1]);
-        if (f) fx.splash(f.x, f.y + 1, f.z);
+        if (f) fx.splash(f.x, f.y + 0.9, f.z);
       }
       nKept = st.collected.length;
       f3d.update(dt);
@@ -759,9 +863,26 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       lastCalls = renderer.info.render.calls;
       lastTris = renderer.info.render.triangles;
     };
-    let cpuMs = 0, subMs = 0, nKept = 0;
+    let cpuMs = 0, subMs = 0, nKept = 0, flapK = 1;
+    const faceOf = new Map<number, number>();
     let lastCalls = 0, lastTris = 0;
     renderer.info.autoReset = false;
+    // ?tex=a..e: the painted tiles (colour-preserving detail; see extras.ts)
+    if (TEX_SET)
+      void (async () => {
+        const [gr, lf, bk, cf] = await Promise.all((['ground', 'leaf', 'bark', 'cliff'] as const).map((k) => loadPaintTex(TEX_SET!, k)));
+        if (gone) return;
+        if (gr) {
+          keep(gr.tex);
+          gr.tex.repeat.set(0.5, 0.5);
+          groundMat.map = gr.tex;
+          groundMat.color.setRGB(gr.inv.x, gr.inv.y, gr.inv.z);
+          groundMat.needsUpdate = true;
+        }
+        if (lf) (keep(lf.tex), paintDetail(crownMat, lf, 2.2, 'lf'), paintDetail(bushMesh.material as THREE.Material, lf, 1.6, 'lfb'));
+        if (bk) (keep(bk.tex), paintDetail(trunkMesh.material as THREE.Material, bk, 3, 'bk'));
+        if (cf) (keep(cf.tex), paintDetail(cliffMat, cf, 0.12, 'cf'));
+      })();
     const f3d = {
       // every frame: the pool's rigs sit on the N nearest friends (re-picked a few times a second), facing their way, animated
       t: 0,
@@ -784,7 +905,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           p.g.position.set(f.x, y - 0.6 + bendY(f.x, f.z), f.z);
           // facing along its little circle
           { const a = st.t * f.w + f.ph; p.g.rotation.y = Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w); }
-          p.api.tick?.(dt);
+          p.api.tick?.(dt * 1.5); // friends circle gently: a steady, livelier flap than the old 1x
         }
       },
     };
@@ -804,7 +925,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         let best: { kind: 'friend'; id: number } | null = null, bd = 46;
         for (const f of st.friends) {
           if (f.taken) continue;
-          const p = proj(f.x, f.y + 1, f.z);
+          const p = proj(f.x, V2 ? f.y : f.y + 1, f.z);
           const d = Math.hypot(p.x - x, p.y - y);
           if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id });
         }
@@ -821,14 +942,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
         return { x: p.x, y: p.y };
       },
-      stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier, cpuMs, subMs, f3d: f3dPool.filter((p) => p.g.visible).length }),
+      stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier, cpuMs, subMs, f3d: fv2 ? Math.min(N3, st.friends.length) : f3dPool.filter((p) => p.g.visible).length }),
       fx(x, y) {
         if (!fx) return;
         const r = renderer.domElement.getBoundingClientRect();
         const ray = new THREE.Raycaster();
         ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
         const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-        if (hit) fx.ripple(hit.x, hit.z);
+        if (hit) fx.ripple(hit.x, hit.z, HOVER_Y + 0.25);
       },
     });
     (window as unknown as { __meadow?: unknown }).__meadow = {
