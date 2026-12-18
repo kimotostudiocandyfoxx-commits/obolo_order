@@ -56,3 +56,7 @@ The idle frame's place is switchable for comparison: `?frameoff=ground | mid | g
 - `trail` — the `gap` spot, but the frame follows its friend on a soft spring (lagging, wings beating faster while the friend moves; reduced motion = no lag).
 - `high` — the first, far-above spot.
 Size, flap, LOD and the cap of 24 are unchanged.
+
+### Art, round 2 (wf2, 2026-12)
+Ring `public/frame/jupiter/frame.webp` = wf2-frame-b (light honey matte wood, squared three-dimensional moulding, lit/shaded side wall lower right), theme hole radius 0.375 D.
+Wing `wing.webp` = wf2-wing-a (plump cream, 3 lobes), root (0.95, 0.81), aspect 382/584. Cost of the 4 candidates about 0.062 USD (wf2 out/costs.jsonl); unused: wf2-frame-a, wf2-wing-b.

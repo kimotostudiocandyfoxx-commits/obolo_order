@@ -127,8 +127,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     drawWingFallback();
     load(theme.art.wing, (im) => {
       wg.clearRect(0, 0, 256, 256);
-      const k = Math.min(256 / im.naturalWidth, 256 / im.naturalHeight);
-      wg.drawImage(im, 0, 0, im.naturalWidth * k, im.naturalHeight * k);
+      wg.drawImage(im, 0, 0, 256, 256); // stretched to the square: the quad is wingAspect wide, so it un-stretches
       wingTex.needsUpdate = true;
     });
   } else drawWingFallback();
@@ -241,11 +240,11 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       bodyMesh.setMatrixAt(n, m);
       aCell.setX(n, cellOf(f.id, f.who));
       // wings: root on the ring's side, swung by the flap
-      const hh = sc * 0.55, ww = hh * wingAspect;
+      const hh = sc * 0.62, ww = hh * wingAspect;
       const speed = 0.62 + 0.9 * (1 - Math.min(1, px / 44)) + (n % 5) * 0.04;
       const swing = reduced ? 0 : Math.sin(((t * st0.rate) / speed) * Math.PI * 2 * 0.6 + f.ph) * 0.28;
       for (const side of [-1, 1]) {
-        v.copy(p).addScaledVector(right, side * sc * 0.42).addScaledVector(up, sc * 0.04);
+        v.copy(p).addScaledVector(right, side * sc * 0.38).addScaledVector(up, sc * 0.1).addScaledVector(fwd, 0.03);
         qz.setFromAxisAngle(zAxis, side * (0.1 + swing + 0.16));
         qq.copy(q).multiply(qz);
         s.set(side < 0 ? ww : -ww, hh, 1);
