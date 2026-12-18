@@ -1,3 +1,4 @@
+import { loadTitleFont, titleFamily, titleWeight } from '@/components/frame/fonts';
 import * as THREE from 'three';
 import { canvasTex, toonRamp } from '@/components/meadow/look';
 import { rng } from '@/lib/meadow/world';
@@ -161,6 +162,47 @@ void main(){
   });
   g.add(...wings, mat, art, ring, lip, plate);
   let title = '';
+  // the plate: a cream pill with a thin soft-brown outline and a subtle inner edge (the client's chosen plate); as wide as the text needs (1 line up to 8 characters, else 2 balanced lines)
+  const draw = () => {
+    const c = plateCv.getContext('2d')!;
+    c.clearRect(0, 0, 512, 128);
+    const chars = [...title];
+    const one = chars.length <= 8;
+    const fam = titleFamily('jupiter'), wt = titleWeight('jupiter');
+    let lines = [title], px = 54;
+    if (!one) {
+      const h = Math.ceil(chars.length / 2);
+      lines = [chars.slice(0, h).join(''), chars.slice(h).join('')];
+      px = 40;
+    }
+    c.font = `${wt} ${px}px ${fam}`;
+    let tw = Math.max(...lines.map((l) => c.measureText(l).width));
+    if (tw > 400) (px = Math.max(26, (px * 400) / tw)), (c.font = `${wt} ${px}px ${fam}`), (tw = Math.max(...lines.map((l) => c.measureText(l).width)));
+    const w = Math.min(504, Math.max(200, tw + px * 1.7)), x0 = 256 - w / 2;
+    const hh = one ? 104 : 120, y0 = 64 - hh / 2, rr = one ? hh / 2 : 40;
+    c.fillStyle = '#c8a273';
+    c.beginPath();
+    c.roundRect(x0, y0, w, hh, rr);
+    c.fill();
+    const g2 = c.createLinearGradient(0, y0, 0, y0 + hh);
+    g2.addColorStop(0, '#fffaf0');
+    g2.addColorStop(1, '#f6ead0');
+    c.fillStyle = g2;
+    c.beginPath();
+    c.roundRect(x0 + 4, y0 + 4, w - 8, hh - 8, rr - 3);
+    c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.6)';
+    c.lineWidth = 4;
+    c.beginPath();
+    c.roundRect(x0 + 8, y0 + 8, w - 16, hh - 16, rr - 7);
+    c.stroke();
+    c.fillStyle = '#4a3220';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    lines.forEach((l, n) => c.fillText(l, 256, 64 + (n - (lines.length - 1) / 2) * px * 1.12 + 2));
+    plateTex.needsUpdate = true;
+  };
+  void loadTitleFont('jupiter').then(() => title && draw());
   return {
     group: g,
     wings,
@@ -170,22 +212,7 @@ void main(){
     setTitle(t) {
       if (t === title) return;
       title = t;
-      const c = plateCv.getContext('2d')!;
-      c.clearRect(0, 0, 512, 128);
-      c.fillStyle = '#c49a6a';
-      c.beginPath();
-      c.roundRect(4, 8, 504, 112, 56);
-      c.fill();
-      c.fillStyle = '#fbf3e3';
-      c.beginPath();
-      c.roundRect(10, 13, 492, 100, 50);
-      c.fill();
-      c.fillStyle = '#4a3622';
-      c.font = `800 56px ${FONT}`;
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      c.fillText(t, 256, 66, 440);
-      plateTex.needsUpdate = true;
+      draw();
     },
     setAlpha(a) {
       for (const m of [woodMat, lipMat, matMat, wingMat, plateMat]) m.opacity = a;

@@ -1,3 +1,4 @@
+import { loadWordFont } from '@/components/frame/fonts';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PAL, canvasTex, lump, plushNormals, shadeUnder } from '@/components/meadow/look';
@@ -97,15 +98,10 @@ export async function makeCardAtlas(fans: string[], tags: string[]) {
   } catch {
     assets = null;
   }
-  try {
-    const ff = new FontFace('UchiwaWord', 'url(/lab/planet-mini/uchiwa-word.ttf)');
-    await ff.load();
-    document.fonts.add(ff);
-  } catch {
-    /* system fonts */
-  }
+  // Jupiter's uchiwa face (Yusei Magic subset, theme data in components/frame/themes.ts); characters outside the subset fall back to the rounded stack
+  const FAM = await loadWordFont('jupiter');
   await document.fonts?.ready;
-  const font = (n: number) => `800 ${n}px "UchiwaWord", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
+  const font = (n: number) => `800 ${n}px ${FAM}`;
   const ids = ['u1', 'u3', 'u4', 'u6'];
   const word = (w: string, cx: number, cy: number, maxW: number, maxH: number, col = '#4a3020') => {
     let fs = Math.round(maxH);

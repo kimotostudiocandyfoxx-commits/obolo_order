@@ -1,3 +1,4 @@
+import { loadWordFont } from '@/components/frame/fonts';
 import * as THREE from 'three';
 import { bend, bendY } from './look';
 import { fanFit } from '@/lib/sky/fanText';
@@ -109,13 +110,8 @@ export async function createUchiwaSprites(
   if (imgs.some((x) => !x)) return null;
   // the words in the bundled round ExtraBold (uchiwa-word.ttf, a subset of M PLUS Rounded 1c, OFL): a real heavy weight on every device
   // (iOS has no 900 round gothic, so the fallback drew thin, soft-looking words)
-  try {
-    const ff = new FontFace('UchiwaWord', 'url(/lab/planet-mini/uchiwa-word.ttf)');
-    await ff.load();
-    document.fonts.add(ff);
-  } catch {
-    /* the system fonts below */
-  }
+  // Jupiter's uchiwa face (Yusei Magic subset, theme data in components/frame/themes.ts); characters outside the subset fall back to the rounded stack
+  const FAM = await loadWordFont('jupiter');
   await document.fonts?.ready;
   const c = document.createElement('canvas');
   // up to 8 trees: 4 x 4 cells (tree i, mirrored MIR + i); more (an island's ring + its big tree): more rows, one atlas
@@ -123,7 +119,7 @@ export async function createUchiwaSprites(
   c.width = CELL * 4;
   c.height = CELL * ROWS;
   const g = c.getContext('2d', { willReadFrequently: true })!;
-  const font = (n: number) => `800 ${n}px "UchiwaWord", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
+  const font = (n: number) => `800 ${n}px ${FAM}`;
   const accents: string[] = [];
   const anchors: { ax: number; ay: number; bx: number; by: number; thick: number; col: string; lum: number; mir: boolean; fcx: number; fcy: number; frx: number; fry: number }[] = [];
   trees.forEach((t, i) => {
