@@ -15,16 +15,17 @@ describe('the endless island field', () => {
     for (const [x, z] of [[0, 0], [4000, 4000], [-9000, 2500]]) {
       const l = f.near(x, z, 1600);
       expect(l.length).toBeGreaterThan(20);
-      for (const a of l)
-        for (const b of l) {
-          if (a === b) continue;
-          const d = Math.hypot(a.x - b.x, a.z - b.z);
-          expect(d).toBeGreaterThanOrEqual(a.r + b.r + MIN_GAP - 1e-6);
-          if (a.identity === b.identity) expect(d).toBeGreaterThanOrEqual(MIN_SAME);
+      // plain arithmetic over every pair (one expect per region: half a million expect() calls took 5-13 s on CI)
+      const bad: string[] = [];
+      for (let i = 0; i < l.length; i++)
+        for (let j = i + 1; j < l.length; j++) {
+          const a = l[i], b = l[j], d = Math.hypot(a.x - b.x, a.z - b.z);
+          if (d < a.r + b.r + MIN_GAP - 1e-6 || (a.identity === b.identity && d < MIN_SAME)) bad.push(`${a.id} ${b.id} ${d.toFixed(1)}`);
         }
+      expect(bad).toEqual([]);
     }
     for (const i of f.near(0, 0, 400)) expect(Math.hypot(i.x, i.z) - i.r).toBeGreaterThan(HOME_CLEAR);
-  });
+  }, 30000);
   it('spaces neighbours ~0.8-2 s apart at a parity cruise of ~90 u/s (the meadow pace; mean nearest-neighbour distance)', () => {
     const f = createField(11);
     const l = f.near(0, 0, 3000);
