@@ -5368,22 +5368,26 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "ls-p1-p1-05-e-phone",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-p1-05-e-phone.mp4",
+   "audio": "design/mv-art/lipsync/p1-p1-05-e-phone.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C50",
-  "C51",
-  "C52",
-  "C53",
-  "C54",
-  "C55",
-  "C56",
-  "C57",
-  "C58",
-  "C59",
-  "C60",
-  "C61"
+  "ls-p1-p1-05-e-phone"
  ]
 }
