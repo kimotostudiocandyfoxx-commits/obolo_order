@@ -25,7 +25,7 @@ function stroke(w: number, h: number, col: string, seed: number) {
   g.quadraticCurveTo(0, h * 0.5, h * 0.5, h * 0.12);
   g.fill();
   // bristle streaks along the stroke (darker and lighter)
-  for (let i = 0; i < 26; i++) {
+  for (let i = 0; i < 12; i++) {
     const y = h * (0.12 + r() * 0.76), x0 = r() * w * 0.3, x1 = w * (0.6 + r() * 0.4);
     g.strokeStyle = r() < 0.5 ? 'rgba(160,120,60,0.12)' : 'rgba(255,255,255,0.35)';
     g.lineWidth = 1 + r() * 3;
@@ -33,11 +33,6 @@ function stroke(w: number, h: number, col: string, seed: number) {
     g.moveTo(x0, y);
     g.lineTo(x1, y + (r() - 0.5) * 6);
     g.stroke();
-  }
-  // a dry, broken tail on the left
-  g.globalCompositeOperation = 'destination-out';
-  for (let i = 0; i < 30; i++) {
-    g.fillRect(r() * h * 1.2, h * (0.1 + r() * 0.8), 10 + r() * 40, 1 + r() * 3);
   }
   return c.toDataURL('image/webp', 0.85);
 }

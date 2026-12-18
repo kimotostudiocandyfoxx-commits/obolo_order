@@ -340,7 +340,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const cardPos = (c: (typeof cards)[number], bob: number) => {
       const p = places[c.place];
       // over this island, its fan steps aside (to the right of the flier) so it never covers the figure
-      if (c.kind === 'fan') return tmpP.set(p.x + p.r * 0.3 + side[c.place] * p.r * 0.7, ISLAND_TOP + BIG_H * 0.6 + bob, p.z + p.r * 0.12);
+      if (c.kind === 'fan') return tmpP.set(p.x + p.r * 0.3 + side[c.place] * p.r * 0.12, ISLAND_TOP + BIG_H * 0.6 + bob, p.z + p.r * 0.12 - side[c.place] * p.r * 0.62);
       return tmpP.set(p.x, ISLAND_TOP - 3 + bob, p.z + p.r * 1.02);
     };
     const loop = () => {
