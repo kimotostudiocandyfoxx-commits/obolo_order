@@ -37,7 +37,7 @@ export type MeadowView = {
   /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
   project?: (x: number, y: number, z: number) => { x: number; y: number; z: number };
   /** the idle winged frames: one per near free friend (max 24), screen centre + ring diameter in CSS px, nearest first */
-  frames: () => { id: number; who: number; x: number; y: number; d: number; /** the friend's head (screen centre + radius): the frame flies just behind it, the head hides part of it */ hx: number; hy: number; hr: number; /** the friend's centre y and height (px), for the frame positions */ cy: number; h: number }[];
+  frames: () => { id: number; who: number; x: number; y: number; d: number; /** the friend's head (screen centre + radius): the frame flies just behind it, the head hides part of it */ hx: number; hy: number; hr: number; /** the friend's centre y and height (px), for the frame positions */ cy: number; h: number; /** the ground point under the friend (screen y) */ gy: number }[];
   obstacles: () => { hero: { x: number; y: number; w: number; h: number }; friends: { id: number; x: number; y: number; w: number; h: number }[] };
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
@@ -1151,18 +1151,18 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       },
       project: (x, y, z) => proj(x, y, z),
       frames() {
-        const out: { id: number; who: number; x: number; y: number; d: number; h: number; hx: number; hy: number; hr: number; cy: number }[] = [];
+        const out: { id: number; who: number; x: number; y: number; d: number; h: number; hx: number; hy: number; hr: number; cy: number; gy: number }[] = [];
         for (const f of st.friends) {
           if (f.taken) continue;
           const c = proj(f.x, f.y, f.z), u = proj(f.x, f.y + FIG * 0.6, f.z);
           const h = Math.abs(c.y - u.y) * 2;
-          const d = Math.min(44, h * 0.36);
+          const d = Math.min(52, h * 0.44);
           if (d < 20) continue;
           // the frame sits just behind the head: centred a little above the head's centre, so the head covers the lower middle of the ring
           const hr = h * 0.11, hy = c.y - h * 0.04;
           const y = hy - hr - d * 0.5 + 2; // the head just touches the ring's lower edge (the 'gap' position; MeadowFrames makes the other flavours)
           if (c.x < -d || c.x > innerWidth + d || y < -d || y > innerHeight) continue;
-          out.push({ id: f.id, who: f.who, x: c.x, y, d, h, hx: c.x, hy, hr, cy: c.y });
+          out.push({ id: f.id, who: f.who, x: c.x, y, d, h, hx: c.x, hy, hr, cy: c.y, gy: proj(f.x, 0, f.z).y });
         }
         return out.sort((a, b) => b.h - a.h).slice(0, 24);
       },
