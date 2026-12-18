@@ -5557,7 +5557,7 @@
    "id": "C77",
    "model": "bytedance:seedance@2.5",
    "always": false,
-   "image": "design/mv-art/out/mikiemv/ac/c6-n-pov.jpg",
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-pov2.jpg",
    "duration": 4,
    "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] First-person view: the right hand draws rapid small pen strokes on the sketch, the left hand holds the page; golden dust drifts in the light. [Camera] Gentle, restrained; very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; nobody's mouth moves; no text; no cuts; only people already in the first frame; faces stay visible and never distorted.",
    "frameSize": [
@@ -5570,7 +5570,7 @@
    "id": "C78",
    "model": "bytedance:seedance@2.5",
    "always": false,
-   "image": "design/mv-art/out/mikiemv/ac/c6-n-pov-b.jpg",
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-pov-b2.jpg",
    "duration": 4,
    "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] First-person view: the right hand adds the final pen stroke to the drawing and lifts the pen away, then rests; golden dust drifts in the light. [Camera] Gentle, restrained; very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; nobody's mouth moves; no text; no cuts; only people already in the first frame; faces stay visible and never distorted.",
    "frameSize": [
@@ -5609,7 +5609,7 @@
  "redo": [],
  "parallel": 1,
  "only": [
-  "C79",
-  "C80"
+  "C77",
+  "C78"
  ]
 }
