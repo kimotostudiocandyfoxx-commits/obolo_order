@@ -1,0 +1,155 @@
+{
+ "note": "Camera-facing card sprites (arm + cheering fan only). Coordinates are normalized to the image, x to the right and y down (0..1). fan: the blank cream face where the category word is drawn: ellipse centre (cx, cy), radii (rx, ry), rotation in degrees, plus the inner bounding rect. anchor: where the arm joins the trunk. Made in planetmini/b69 from the r64 design sheets.",
+ "assets": {
+  "u1": {
+   "file": "u1.webp",
+   "what": "round fan on a high curly arm",
+   "size": [
+    497,
+    732
+   ],
+   "fan": {
+    "cx": 0.565,
+    "cy": 0.258,
+    "rx": 0.3825,
+    "ry": 0.2094,
+    "rotDeg": 7.4,
+    "rect": [
+     0.2575,
+     0.0861,
+     0.8612,
+     0.4194
+    ]
+   },
+   "anchor": {
+    "x": 0.1632,
+    "y": 0.9674
+   }
+  },
+  "u2": {
+   "file": "u2.webp",
+   "what": "heart fan held by two arms",
+   "size": [
+    608,
+    631
+   ],
+   "fan": {
+    "cx": 0.4994,
+    "cy": 0.3289,
+    "rx": 0.3996,
+    "ry": 0.2292,
+    "rotDeg": -0.1,
+    "rect": [
+     0.1859,
+     0.1506,
+     0.8125,
+     0.5182
+    ]
+   },
+   "anchor": {
+    "x": 0.4538,
+    "y": 0.9578
+   }
+  },
+  "u3": {
+   "file": "u3.webp",
+   "what": "star fan on a brown stem with a clover hand",
+   "size": [
+    768,
+    711
+   ],
+   "fan": {
+    "cx": 0.6892,
+    "cy": 0.3044,
+    "rx": 0.21,
+    "ry": 0.1813,
+    "rotDeg": 6.2,
+    "rect": [
+     0.5177,
+     0.1464,
+     0.8564,
+     0.4446
+    ]
+   },
+   "anchor": {
+    "x": 0.0357,
+    "y": 0.9322
+   }
+  },
+  "u4": {
+   "file": "u4.webp",
+   "what": "round uchiwa held by a curled palm",
+   "size": [
+    565,
+    768
+   ],
+   "fan": {
+    "cx": 0.5746,
+    "cy": 0.2835,
+    "rx": 0.3533,
+    "ry": 0.2089,
+    "rotDeg": 1.1,
+    "rect": [
+     0.2932,
+     0.1125,
+     0.8499,
+     0.4448
+    ]
+   },
+   "anchor": {
+    "x": 0.1238,
+    "y": 0.9696
+   }
+  },
+  "u5": {
+   "file": "u5.webp",
+   "what": "rosette fan with ribbons on a side arm",
+   "size": [
+    635,
+    710
+   ],
+   "fan": {
+    "cx": 0.6331,
+    "cy": 0.3,
+    "rx": 0.256,
+    "ry": 0.1915,
+    "rotDeg": 2.5,
+    "rect": [
+     0.4252,
+     0.1451,
+     0.8362,
+     0.4521
+    ]
+   },
+   "anchor": {
+    "x": 0.0705,
+    "y": 0.9588
+   }
+  },
+  "u6": {
+   "file": "u6.webp",
+   "what": "square sign held by two sprout buds",
+   "size": [
+    607,
+    730
+   ],
+   "fan": {
+    "cx": 0.6076,
+    "cy": 0.2551,
+    "rx": 0.3188,
+    "ry": 0.1955,
+    "rotDeg": 0.4,
+    "rect": [
+     0.3509,
+     0.1041,
+     0.8633,
+     0.4151
+    ]
+   },
+   "anchor": {
+    "x": 0.1174,
+    "y": 0.9627
+   }
+  }
+ }
+}
