@@ -1,0 +1,17 @@
+{
+ "capYen": 3,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c70-design",
+   "model": "google:gemini@3.8-flash",
+   "max": 7000,
+   "images": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp",
+    "design/style-ac/planetmini/b60/out/g3.webp"
+   ],
+   "prompt": "You are the game/UX designer of a cosy mobile 3D app for 15-20 year olds. Picture 1: the current home meadow (toon/gouache, the player rides a pink winged creature low on screen). Picture 2: our 'oshi' trees hold a cheering fan (uchiwa) with the category word. Picture 3: the home is a round garden plate floating in the sky with a gate. New feature: OUTSIDE the garden, to find new oshi. Flow: step onto the cloud sea beyond the rim -> lifted high into the sky (short cutscene) -> fly freely at HIGH altitude with the same controls -> see floating cloud ISLANDS below; each island has one BIG tree in the centre holding a BIG uchiwa with the category word readable from above -> land on an island: same template as home (big main tree centre + ring of 8 smaller related trees = sub-concepts; posts shown as butterflies gathering at each tree) -> find new posts/oshi, push (\u63a8\u3059) a tree, or bring a tree home (\u6301\u3061\u5e30\u308b) into your 8-slot ring (swap if full). Plus a search sheet and a sky map. Rules: no glow/bloom (tiny silver paint-dab sparkles allowed), no emoji, no 'AI' word, readable Japanese category words, synthetic generic people. Write 7 ready-to-use image prompts (100-140 words each, vertical phone screen, same art style as the references) as a JSON object with keys: s1a (sky view from high altitude: 6-8 islands at varied distances, each big tree + big readable uchiwa, the player small, HUD tokens: sky map, home, search), s1b (same sky view, an alternative composition with a clearer readability hierarchy: near islands detailed, far islands simplified to big fan signs), s2 (a 3-panel vertical strip: stepping on the cloud rim, camera pulling up, bursting above the clouds), s3 (island arrival: centre big tree + ring of 8 small trees with butterfly clusters, the player arriving), s4 (two phone states side by side: a tree panel with buttons \u63a8\u3059 / \u6301\u3061\u5e30\u308b; then a swap picker grid of 8 mini trees to choose which to replace, with an undo chip), s5 (search sheet: keyword box, tag chips, results list, a small sky map with highlighted islands, a 'fly there' button), s6 (sky map overview: islands as illustrated pins on a soft parchment cloud map, home garden marked, player marker). Also add key 'notes': 5 short design recommendations. Output only the JSON."
+  }
+ ]
+}
