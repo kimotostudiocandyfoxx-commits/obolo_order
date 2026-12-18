@@ -1,0 +1,65 @@
+{
+ "capYen": 60,
+ "jobs": [
+  {
+   "id": "wf2-frame-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/style-ac/planetmini/wf2/src/ref.jpg"
+   ],
+   "maxRefs": 1,
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Make ONE ROUND wooden picture frame seen straight from the front, perfectly circular, copying the wooden frame of the big centre picture in the reference image as closely as possible: a smooth ring of warm, LIGHT, gentle honey / caramel-brown wood (not dark, not glossy, not realistic: soft matte painted look), the ring clearly not too thin (rim width about 11 percent of the outer diameter). IMPORTANT cross-section: the rim is a squared, three-dimensional moulding, like a chunky carved board bent into a ring: a FLAT-TOPPED face is visible on top with crisp but softly rounded corners, one thin inner lip toward the picture, and a visible lit / shaded side wall giving thickness on the lower-right outer side; a thin lighter highlight along the top face. NOT a rounded tube. The inside of the ring is EMPTY: fill the whole inside of the circle with flat pure white. No name plate, no wings, no ribbon, no cast shadow. Soft painterly cute-game UI asset in the warm storybook treehouse style of the reference picture (gouache / toon, gentle soft lighting, premium not cheap, soft light colours, not saturated). Plain flat pure white background, the object centred and fully inside the picture with margin, no text, no letters, no logo, no watermark."
+  },
+  {
+   "id": "wf2-frame-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/style-ac/planetmini/wf2/src/ref.jpg"
+   ],
+   "maxRefs": 1,
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Make ONE ROUND wooden picture frame seen straight from the front, perfectly circular, copying the wooden frame of the big centre picture in the reference image as closely as possible: a smooth ring of warm, LIGHT, pale golden honey wood (not dark, not glossy, not realistic: soft matte painted look), the ring clearly not too thin (rim width about 13 percent of the outer diameter). IMPORTANT cross-section: the rim is a squared, three-dimensional moulding, like a chunky carved board bent into a ring: a FLAT-TOPPED face is visible on top with crisp but softly rounded corners, one thin inner lip toward the picture, and a visible lit / shaded side wall giving thickness on the lower-right outer side; a thin lighter highlight along the top face. NOT a rounded tube. The inside of the ring is EMPTY: fill the whole inside of the circle with flat pure white. No name plate, no wings, no ribbon, no cast shadow. Soft painterly cute-game UI asset in the warm storybook treehouse style of the reference picture (gouache / toon, gentle soft lighting, premium not cheap, soft light colours, not saturated). Plain flat pure white background, the object centred and fully inside the picture with margin, no text, no letters, no logo, no watermark."
+  },
+  {
+   "id": "wf2-wing-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/style-ac/planetmini/wf2/src/ref.jpg"
+   ],
+   "maxRefs": 1,
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": true,
+   "prompt": "Make the LEFT side wing set of a magical winged picture frame, copying the wings of the reference image as closely as possible: TWO big, plump, soft cream-white wings, each made of 2-3 large rounded puffy feather lobes (rounded paddle shapes, not long pointed feathers): one larger wing pointing up and outward, one slightly smaller wing below it pointing outward and a little down, the two overlapping near their root at the lower right of the picture. Soft cream-white, minimal shading, a very faint pale lilac-pink inner tone near the root, gentle soft outlines. Only this one wing set, nothing else. Soft painterly cute-game UI asset in the warm storybook treehouse style of the reference picture (gouache / toon, gentle soft lighting, premium not cheap, soft light colours, not saturated). Plain flat pure white background, the object centred and fully inside the picture with margin, no text, no letters, no logo, no watermark."
+  },
+  {
+   "id": "wf2-wing-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "refs": [
+    "design/style-ac/planetmini/wf2/src/ref.jpg"
+   ],
+   "maxRefs": 1,
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": true,
+   "prompt": "Make the LEFT side wing set of a magical winged picture frame, copying the wings of the reference image as closely as possible: TWO big, plump, soft cream-white wings, each made of 3 large rounded puffy feather lobes (rounded paddle shapes, not long pointed feathers): one larger wing pointing up and outward, one slightly smaller wing below it pointing outward and a little down, the two overlapping near their root at the lower right of the picture. Soft cream-white, minimal shading, a very faint pale lilac-pink inner tone near the root, gentle soft outlines. Only this one wing set, nothing else. Soft painterly cute-game UI asset in the warm storybook treehouse style of the reference picture (gouache / toon, gentle soft lighting, premium not cheap, soft light colours, not saturated). Plain flat pure white background, the object centred and fully inside the picture with margin, no text, no letters, no logo, no watermark."
+  }
+ ]
+}

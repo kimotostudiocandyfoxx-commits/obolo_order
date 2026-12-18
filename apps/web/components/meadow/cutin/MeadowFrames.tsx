@@ -12,11 +12,11 @@ import type { MeadowView } from '../MeadowCanvas';
  * far, too small, or off screen are not drawn). Tapping a frame = tapping its friend ('meadow:frameTap'). While a friend's big card is open
  * ('meadow:cardopen' / 'meadow:cardclose') its small frame is away, and comes back with a little pop. Use <MeadowFrames view={ref} /> in any scene that has a MeadowView.
  */
-/** ?frameoff=ground | gap | trail | high — where the idle frame floats (default ground: hovering just above the ground under the friend, who sits above it; gap / trail / high = the earlier tries) */
-export type FrameOff = 'ground' | 'gap' | 'trail' | 'high';
+/** ?frameoff=ground | mid | gap | trail | high — where the idle frame floats (default ground: hovering just above the ground under the friend, who sits above it; gap / trail / high = the earlier tries) */
+export type FrameOff = 'ground' | 'mid' | 'gap' | 'trail' | 'high';
 export const frameOffOf = (search: string): FrameOff => {
   const v = new URLSearchParams(search).get('frameoff');
-  return v === 'gap' || v === 'high' || v === 'trail' ? v : 'ground';
+  return v === 'gap' || v === 'high' || v === 'trail' || v === 'mid' ? v : 'ground';
 };
 const D0 = 40;
 const MAX = 24;
@@ -64,7 +64,7 @@ export function MeadowFrames({ view, hidden = false }: { view: React.MutableRefO
         // target: 'gap' / 'trail' = behind-and-above the head with the head touching the ring's lower edge; 'high' = the old high spot
         const tx = f.x;
         // ground: the frame floats under the friend like a winged plate: a clear gap (about 0.2 of its size) below the friend's body, near the ground under it
-        const ty = mode === 'high' ? f.cy - f.h * 0.55 - f.d * 0.78 : mode === 'ground' ? Math.max(f.gy - 0.1 * f.d, f.cy + f.h * 0.34 + 0.7 * f.d) : f.y;
+        const ty = mode === 'high' ? f.cy - f.h * 0.55 - f.d * 0.78 : mode === 'mid' ? f.hy - f.hr - 0.35 * f.d - 0.5 * f.d : mode === 'ground' ? Math.max(f.gy - 0.1 * f.d, f.cy + f.h * 0.34 + 0.7 * f.d) : f.y;
         let sp = spring.current.get(f.id);
         if (!sp || Math.hypot(sp.x - tx, sp.y - ty) > 220) {
           sp = { x: tx, y: ty, vx: 0, vy: 0, tx, ty, rate: 1 };
