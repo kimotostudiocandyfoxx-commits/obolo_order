@@ -11,6 +11,11 @@ import { firstTime, loadFollowed, setFollowed } from '@/lib/sky/store';
 import { playSe } from '@/lib/brushui/sound';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
+import dynamic from 'next/dynamic';
+import { InkWipe } from '@/components/trip3d/InkWipe';
+/** inside an oshi tree: its curated gallery (components/oshi); ?treepanel=old|a|b keeps the panels for comparison */
+const OshiTreeRoom = dynamic(() => import('@/components/oshi/OshiTreeRoom').then((m) => m.OshiTreeRoom), { ssr: false });
+const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
 import { SwapPicker, TreePanel, type PanelTree } from './IslandParts';
 import { Icon, INK, PAPER, ACCENT, round, stop, token, useHoldSteer, TOP } from './ui';
 
@@ -27,6 +32,13 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   const view = useRef<MeadowView | null>(null);
   const [panel, setPanel] = useState<number | null>(null);
+  // tapping a tree goes inside it (unless ?treepanel=old|a|b): the island canvas closes while inside (one WebGL context), the wipe covers the swap
+  const treePanelFlag = useMemo(() => ['old', 'a', 'b'].includes(new URLSearchParams(window.location.search).get('treepanel') ?? ''), []);
+  const [inside, setInside] = useState(false);
+  const wantIn = useRef(false);
+  const [wipe, setWipe] = useState(0);
+  const returned = useRef(false);
+  const goIn = (v: boolean) => ((wantIn.current = v), setWipe((w) => w + 1));
   const [swap, setSwap] = useState<RingTree | null>(null);
   const [followed, setFollowedS] = useState(() => loadFollowed());
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
@@ -76,8 +88,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       lastTap.current = { id: p.id, t: now };
       if (st.preview === p.id || dbl) window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } }));
       else dashTo(st, p.id);
-    } else if (p?.kind === 'tree') setPanel(p.uid);
-    else if (p?.kind === 'home') setPanel(0);
+    } else if (p?.kind === 'tree') (setPanel(p.uid), !treePanelFlag && goIn(true));
+    else if (p?.kind === 'home') (setPanel(0), !treePanelFlag && goIn(true));
     else view.current?.fx(x, y);
   });
   // the tree on the panel as a ring entry (a sub tree carries its sub id and word; the big tree is the category's own tree)
@@ -120,7 +132,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: true }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />
+      {!inside && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
@@ -141,7 +153,13 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
         <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + 64px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
       <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={(id) => { const p = sc.posts.get(id); return p ? { src: p.src, title: p.title, name: p.name } : null; }} />
-      {pt && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
+      {pt && treePanelFlag && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
+      {inside && pt && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 30 }} onPointerDown={(e) => e.stopPropagation()}>
+          <OshiTreeRoom treeId={sub ? sub.id : sc.island.id} word={pt.word} crown={pt.crown} pushed={pt.followed} onPush={follow} member={member} onExit={() => goIn(false)} />
+        </div>
+      )}
+      <InkWipe run={wipe} onCovered={() => { setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} colors={WIPE_GOLD} />
       {swap && <SwapPicker ring={ring} incoming={{ word: swap.word ?? sc.island.word, crown: '#8fd06e' }} name={catName} onPick={pick} onCancel={() => setSwap(null)} />}
       {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none', color: INK }} data-stats>{hud.stats}</div>}
     </div>
