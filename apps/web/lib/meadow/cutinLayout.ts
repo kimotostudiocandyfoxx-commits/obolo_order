@@ -102,6 +102,23 @@ export function cutinEnabled(search: string): boolean {
   return !(v === 'off' || v === '0' || v === 'false');
 }
 
+/** tap feedback: 'card' (default: the big round card, pattern A), 'gold' (the gold brush cut-in first, then the card), 'off' (none: the old small preview card) */
+export type CutinMode = 'card' | 'gold' | 'off';
+export function cutinMode(search: string): CutinMode {
+  if (!cutinEnabled(search)) return 'off';
+  return new URLSearchParams(search).get('cutin') === 'gold' ? 'gold' : 'card';
+}
+
+/** the big card: ~64 % of the screen width, centred at ~52 % down but never lower than the hero allows (the hero sits ~73 % down and stays visible) */
+export function cardRect(screen: { w: number; h: number }): { cx: number; cy: number; d: number } {
+  const d = Math.min(Math.round(screen.w * 0.64), 300);
+  const cy = Math.min(screen.h * 0.52, screen.h * 0.73 - d / 2 - 96);
+  return { cx: screen.w / 2, cy: Math.round(cy), d };
+}
+/** a drag of more than this many px (any direction) is a swipe = dismiss; less is a tap = keep */
+export const SWIPE_PX = 40;
+export const UNDO_MS = 2000;
+
 /** one cut-in at a time: taps during an active one are ignored (never queued), plus a short cooldown after it ends */
 export function createCutinGuard(opts: { ms: number; cooldownMs?: number }) {
   let until = 0;
