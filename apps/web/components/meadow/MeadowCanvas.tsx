@@ -1091,7 +1091,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (bk) (keep(bk.tex), paintDetail(trunkMesh.material as THREE.Material, bk, 3, 'bk'));
         if (cf) (keep(cf.tex), paintDetail(cliffMat, cf, 0.12, 'cf'));
       })();
-    const idleFrames = new URLSearchParams(window.location.search).get('frameoff') === 'none' ? null : createIdleFrames({ keep, add, fig: FIG, bendY });
+    const idleFrames = island || new URLSearchParams(window.location.search).get('frameoff') === 'none' || (new URLSearchParams(window.location.search).get('off') ?? '').split(',').includes('hud') ? null : createIdleFrames({ keep, add, fig: FIG, bendY });
     if (idleFrames) disposables.push({ dispose: idleFrames.dispose });
     const f3d = {
       // every frame: the pool's rigs sit on the N nearest friends (re-picked a few times a second), facing their way, animated
