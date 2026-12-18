@@ -1,3 +1,4 @@
+import { debugOn } from '@/lib/debugHandle';
 import * as THREE from 'three';
 import type { AvatarClip, AvatarHandle, AvatarProvider } from '@/lib/trip3d/avatar';
 
@@ -39,7 +40,7 @@ export function createMini3dProvider(base: AvatarProvider): AvatarProvider & { s
         const a = createPlanetMini(canvas, { member: id, planet: 'jupiter', clip: 'planet', view: 'behind', dist: 8.8, partner: true, ink: true, transparent: true, nofan: true, speed: 1 }) as unknown as NonNullable<typeof api> & { ready: Promise<void> };
         api = a;
         apis.push(a);
-        (window as unknown as { __mini3d?: unknown }).__mini3d = a;
+        if (debugOn()) (window as unknown as { __mini3d?: unknown }).__mini3d = a;
         await a.ready;
         if (gone) return;
         ready = true;

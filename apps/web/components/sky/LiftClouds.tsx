@@ -54,12 +54,17 @@ export function LiftClouds({ run, onCovered, onDone, label = 'そらへ' }: { ru
   const cb = useRef({ onCovered, onDone });
   cb.current = { onCovered, onDone };
   const state = useRef({ covered: false, done: false, t0: 0, skip: false });
+  // the three full-screen layers are painted and encoded off the first frames (idle time, or at the latest when the lift starts), not at mount (audit 2026-12-18)
+  const make = useRef(() => undefined as void);
+  make.current = () => setImgs((p) => p ?? [paintLayer(window.innerWidth, window.innerHeight * 1.5, 11, true), paintLayer(window.innerWidth, window.innerHeight * 1.3, 37, false), paintLayer(window.innerWidth, window.innerHeight * 1.2, 71, false)]);
   useEffect(() => {
-    const w = window.innerWidth, h = window.innerHeight;
-    setImgs([paintLayer(w, h * 1.5, 11, true), paintLayer(w, h * 1.3, 37, false), paintLayer(w, h * 1.2, 71, false)]);
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const id = ric ? ric(() => make.current(), { timeout: 6000 }) : window.setTimeout(() => make.current(), 3000);
+    return () => (ric ? (window as unknown as { cancelIdleCallback: (i: number) => void }).cancelIdleCallback(id) : window.clearTimeout(id));
   }, []);
   useEffect(() => {
     if (run <= 0) return;
+    make.current();
     state.current = { covered: false, done: false, t0: performance.now(), skip: false };
     let raf = 0;
     const tick = () => {

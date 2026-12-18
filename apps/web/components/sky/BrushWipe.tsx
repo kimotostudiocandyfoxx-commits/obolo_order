@@ -43,15 +43,20 @@ export function BrushWipe({ run, onCovered }: { run: number; onCovered: () => vo
   const first = useRef(true);
   const cb = useRef(onCovered);
   cb.current = onCovered;
+  // painted in idle time (or at the latest when the wipe starts), not at mount (audit 2026-12-18)
+  const make = useRef(() => undefined as void);
+  make.current = () => setImgs((p) => (p.length ? p : COLS.map((c, i) => stroke(Math.round(window.innerWidth * 1.5), Math.round(window.innerHeight / 6), c, 17 + i * 31))));
   useEffect(() => {
-    const w = Math.round(window.innerWidth * 1.5), h = Math.round(window.innerHeight / 6);
-    setImgs(COLS.map((c, i) => stroke(w, h, c, 17 + i * 31)));
+    const ric = (window as unknown as { requestIdleCallback?: (f: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
+    const id = ric ? ric(() => make.current(), { timeout: 6000 }) : window.setTimeout(() => make.current(), 3000);
+    return () => (ric ? (window as unknown as { cancelIdleCallback: (i: number) => void }).cancelIdleCallback(id) : window.clearTimeout(id));
   }, []);
   useEffect(() => {
     if (first.current) {
       first.current = false;
       return;
     }
+    make.current();
     setPhase('in');
     const t1 = window.setTimeout(() => (cb.current(), setPhase('out')), 620);
     const t2 = window.setTimeout(() => setPhase('idle'), 1300);

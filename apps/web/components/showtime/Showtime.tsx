@@ -1,5 +1,6 @@
 'use client';
 
+import { setHandle } from '@/lib/debugHandle';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
@@ -109,8 +110,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
   useEffect(() => {
     const s = createStage(host.current!, { trees, reduced, domFrames });
     stage.current = s;
-    (window as unknown as { __showtime?: unknown }).__showtime = { send, stage: s, queue: () => queue.current };
+    const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
+      dropHandle();
       s.dispose();
       stage.current = null;
     };
