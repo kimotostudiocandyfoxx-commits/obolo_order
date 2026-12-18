@@ -41,7 +41,7 @@ export function brushDabTex() {
     }
   });
 }
-type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color };
+type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number };
 export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T) {
   const N = 64;
   const mat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(brushDabTex()), transparent: true, depthWrite: false, opacity: 0.85 }), 'dab'));
@@ -55,17 +55,17 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
   const r = rng(5);
   const spawn = (d: Partial<Dab> & { x: number; z: number }) => {
     if (dabs.length >= N) dabs.shift();
-    dabs.push({ y: 0.08, vx: 0, vy: 0, vz: 0, s: 0.8, rot: r() * 6.28, life: 0.6, age: 0, flat: true, col: new THREE.Color('#ffffff'), ...d });
+    dabs.push({ y: 0.08, vx: 0, vy: 0, vz: 0, s: 0.8, rot: r() * 6.28, life: 0.6, age: 0, flat: true, col: new THREE.Color('#ffffff'), g: 4, ...d });
   };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
   let trailT = 0;
   return {
     mesh,
-    /** a tap on the ground: a ring of light dabs opening out */
-    ripple(x: number, z: number) {
+    /** a tap: a ring of light dabs opening out at the fliers' height (y), not on the grass */
+    ripple(x: number, z: number, y = 0.08) {
       for (let k = 0; k < 9; k++) {
         const a = (k / 9) * Math.PI * 2;
-        spawn({ x, z, vx: Math.cos(a) * 2.2, vz: Math.sin(a) * 2.2, s: 0.55, life: 0.55, col: new THREE.Color('#fffbe8') });
+        spawn({ x, y, z, vx: Math.cos(a) * 2.2, vz: Math.sin(a) * 2.2, s: 0.55, life: 0.55, g: 0, col: new THREE.Color('#fffbe8') });
       }
     },
     /** keeping a work in Bluena: an ink splash of pastel dabs bursting up */
@@ -76,10 +76,11 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         spawn({ x, y, z, vx: Math.cos(a) * v, vy: 1 + r() * 2.5, vz: Math.sin(a) * v, s: 0.5 + r() * 0.5, life: 0.7 + r() * 0.3, flat: false, col: new THREE.Color(cols[k % 4]) });
       }
     },
-    update(dt: number, cam: THREE.Camera, trail: { x: number; z: number } | null) {
+    /** trail: where the Bati is now (its body height, already behind it along the motion), camera-facing dabs that sink only a little */
+    update(dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number } | null) {
       if (trail && (trailT -= dt) <= 0) {
-        trailT = 0.045;
-        spawn({ x: trail.x + (r() - 0.5) * 0.6, z: trail.z + (r() - 0.5) * 0.6, s: 0.7 + r() * 0.4, life: 0.5, col: new THREE.Color('#fde3ee') });
+        trailT = 0.04;
+        spawn({ x: trail.x + (r() - 0.5) * 0.5, y: trail.y + (r() - 0.5) * 0.35, z: trail.z + (r() - 0.5) * 0.5, s: 0.6 + r() * 0.35, life: 0.45, flat: false, g: 0.4, col: new THREE.Color('#fde3ee') });
       }
       for (let i = dabs.length - 1; i >= 0; i--) {
         const d = dabs[i];
@@ -92,7 +93,7 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         d.x += d.vx * dt;
         d.z += d.vz * dt;
         d.y += d.vy * dt;
-        d.vy -= 4 * dt;
+        d.vy -= d.g * dt;
         d.vx *= 0.94;
         d.vz *= 0.94;
         const s = d.s * (0.6 + k * 0.8) * (1 - k * k);
@@ -187,11 +188,34 @@ export function brushCliff(m: THREE.Material) {
 // ---------------------------------------------------------------------------------------------------------------------------------
 // ?outline=1: inverted hulls sharing the instanced meshes' geometry and instance matrices
 // ---------------------------------------------------------------------------------------------------------------------------------
+/** ?ink=shodo: the calligraphy-brush ink (width swells and tapers along the silhouette, a few dry-brush breaks where it is thin). Same draws and
+ *  triangles as the default even outline, ~+10 % frame time in software rendering, so it stays opt-in until measured on the iPad */
+export const INK_SHODO = Q().get('ink') === 'shodo';
 export function hullMaterial(width: number, key: string) {
-  const m = bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#5a3e2b'), side: THREE.BackSide }), 'hull' + key);
+  const m = bend(new THREE.MeshBasicMaterial({ color: new THREE.Color(INK_SHODO ? '#3f2a1c' : '#5a3e2b'), side: THREE.BackSide }), 'hull' + key + (INK_SHODO ? 's' : ''));
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, rr) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${width.toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
+    if (INK_SHODO) {
+      // a slow band pattern over the surface = long strokes: thick in the belly, tapering to thin tips, a few long tails
+      sh.vertexShader = 'varying float vSw;\nvarying vec3 vInkP;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+  float band = 0.5 + 0.5 * sin(dot(position, vec3(3.1, 7.3, 2.3)) * 1.7 + 2.0 * sin(position.y * 5.0 + position.x * 2.0));
+  float sw = pow(band, 1.8);
+  vSw = sw;
+  vInkP = position;
+  transformed += normalize(normal) * ${width.toFixed(4)} * (0.25 + 1.6 * sw);`,
+      );
+      sh.fragmentShader = 'varying float vSw;\nvarying vec3 vInkP;\n' + sh.fragmentShader.replace(
+        'void main() {',
+        `void main() {
+  // dry brush: thin parts break into a few streaks (restrained: only where the stroke is thin)
+  float streak = sin(vInkP.y * 70.0 + sin(vInkP.x * 11.0) * 4.0) * sin(vInkP.x * 47.0 + vInkP.z * 39.0);
+  if (vSw < 0.22 && streak > 0.55) discard;`,
+      );
+    } else {
+      sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${width.toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
+    }
     prev?.call(m, sh, rr);
   };
   return m;

@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { BASE_LOOK, CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { BASE_LOOK, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
@@ -678,7 +678,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
       player.rotation.y = Math.PI - st.face;
-      mini?.tick?.(tier >= 2 && frames % 2 ? 0 : dt * (tier >= 2 ? 2 : 1));
+      // the hero's flap: a slow glide when idle, ramping smoothly with the Bati's speed up to a fast flutter (a time scale on its clip)
+      {
+        const sp = Math.hypot(st.vx, st.vz) / (SPEED * Math.max(1, st.speedMul));
+        const want = st.dash ? 2.8 : 0.9 + Math.min(1, sp) * 1.9;
+        flapK += (want - flapK) * Math.min(1, dt * 3);
+      }
+      mini?.tick?.(tier >= 2 && frames % 2 ? 0 : dt * flapK * (tier >= 2 ? 2 : 1));
       setBlob(nStatic, st.x, st.z, 1.2);
       // occluder fades (trees, bushes, My Tree) every frame (smooth), LOD / culling a few times a second
       for (const e of treeM) e.fade = fadeTo(e.fade, blocks(e.t.x, e.t.z, e.t.h * 0.35), dt);
@@ -742,10 +748,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const sf = (src.material as THREE.Material).userData.fade as { value: number } | undefined;
         if (hf && sf) hf.value = sf.value;
       }
-      fx?.update(dt, cam, st.dash ? { x: st.x, z: st.z } : null);
+      {
+        // the brush trail rides with the Bati (its body height incl. the bob, a little behind it along the motion) when it dashes or flies fast
+        const sp = Math.hypot(st.vx, st.vz);
+        const fast = !!st.dash || sp > SPEED * st.speedMul * 0.6;
+        const ux = sp > 0.01 ? st.vx / sp : 0, uz = sp > 0.01 ? st.vz / sp : 0;
+        fx?.update(dt, cam, fast ? { x: st.x - ux * 1.1, y: HOVER_Y + bob + HERO_H * 0.28, z: st.z - uz * 1.1 } : null);
+      }
       if (fx && st.collected.length > nKept) {
         const f = st.friends.find((x) => x.id === st.collected[st.collected.length - 1]);
-        if (f) fx.splash(f.x, f.y + 1, f.z);
+        if (f) fx.splash(f.x, f.y + 0.9, f.z);
       }
       nKept = st.collected.length;
       f3d.update(dt);
@@ -759,7 +771,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       lastCalls = renderer.info.render.calls;
       lastTris = renderer.info.render.triangles;
     };
-    let cpuMs = 0, subMs = 0, nKept = 0;
+    let cpuMs = 0, subMs = 0, nKept = 0, flapK = 1;
     let lastCalls = 0, lastTris = 0;
     renderer.info.autoReset = false;
     const f3d = {
@@ -784,7 +796,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           p.g.position.set(f.x, y - 0.6 + bendY(f.x, f.z), f.z);
           // facing along its little circle
           { const a = st.t * f.w + f.ph; p.g.rotation.y = Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w); }
-          p.api.tick?.(dt);
+          p.api.tick?.(dt * 1.5); // friends circle gently: a steady, livelier flap than the old 1x
         }
       },
     };
@@ -828,7 +840,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const ray = new THREE.Raycaster();
         ray.setFromCamera(new THREE.Vector2(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1), cam);
         const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
-        if (hit) fx.ripple(hit.x, hit.z);
+        if (hit) fx.ripple(hit.x, hit.z, HOVER_Y + 0.25);
       },
     });
     (window as unknown as { __meadow?: unknown }).__meadow = {
