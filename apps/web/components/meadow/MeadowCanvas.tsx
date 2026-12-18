@@ -18,6 +18,15 @@ import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex,
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
  * materials, the globe bend, instanced pieces. The camera never turns; it follows the player from behind-above (south).
  */
+/**
+ * the anchor for the tap overlay (cut-in + round thumbnail, a DOM layer over the canvas): sent as a 'meadow:friendTap' window event
+ * (and kept in window.__meadowTap) on the tap ('start'), every frame while the friend is being flown to / previewed ('move'), and 'end'.
+ * Pixels are CSS px in the canvas. ring*: where the round thumbnail goes (above the friend's head, clear of the friend and the hero below);
+ * screen*: the friend's back magic circle (the pop starts there; circleVisible = its back faces the camera); headTopY: the top of its head.
+ */
+export type MeadowTapAnchor =
+  | { phase: 'end'; friendId: number }
+  | { phase: 'start' | 'move'; friendId: number; who: number; accent: string; t: number; screenX: number; screenY: number; circleVisible: boolean; ringX: number; ringY: number; ringR: number; headTopY: number };
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | null;
@@ -878,6 +887,41 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         });
         if (kits) kits.update(kitList, st.t, cam);
         else fv2!.update(v2List, st.t, cam);
+        // a tapped friend: its magic circle pops brush dabs up into a ring above its head, and the overlay (cut-in + round thumbnail) gets the
+        // anchor every frame as a 'meadow:friendTap' window event (start / move / end) and window.__meadowTap (see MeadowTapAnchor)
+        if (kits) {
+          const tapId = st.dash?.id ?? st.preview ?? null;
+          if (tapId !== tapNow) {
+            if (tapNow != null) emitTap({ phase: 'end', friendId: tapNow });
+            tapNow = tapId;
+            tapT = 0;
+          }
+          if (tapNow != null) {
+            const ca = kits.circleOf(tapNow);
+            if (ca) {
+              // the ring: centred above the head (screen-up), radius about one head and a half; never over the friend or the hero below it
+              const R = 0.62 * ca.s * 0.62 * 1.5;
+              const ringC: [number, number, number] = [ca.x - Math.sin(ca.face) * -0.165 * ca.s, ca.headTop + R + 0.35, ca.z - Math.cos(ca.face) * -0.165 * ca.s];
+              const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+              if (tapT === 0) fx?.ringPop([ca.x, ca.y, ca.z], ringC, R, right.x, right.z, ca.accent);
+              tapT += dt;
+              const scr = (x: number, y: number, z: number) => {
+                const v = new THREE.Vector3(x, y + bendY(x, z), z).project(cam);
+                return { x: (v.x * 0.5 + 0.5) * W(), y: (-v.y * 0.5 + 0.5) * H() };
+              };
+              const c0 = scr(...ringC), c1 = scr(ringC[0] + right.x * R, ringC[1], ringC[2] + right.z * R), circ = scr(ca.x, ca.y, ca.z), head = scr(ca.x, ca.headTop, ca.z);
+              const toCam = Math.atan2(cam.position.x - ca.x, cam.position.z - ca.z);
+              let dv = ca.face - toCam;
+              while (dv > Math.PI) dv -= Math.PI * 2;
+              while (dv < -Math.PI) dv += Math.PI * 2;
+              emitTap({
+                phase: tapT <= dt + 1e-6 ? 'start' : 'move', friendId: tapNow, who: ca.who, accent: ca.accent, t: tapT,
+                screenX: circ.x, screenY: circ.y, circleVisible: Math.abs(dv) > Math.PI / 2,
+                ringX: c0.x, ringY: c0.y, ringR: Math.hypot(c1.x - c0.x, c1.y - c0.y), headTopY: head.y,
+              });
+            }
+          }
+        }
       }
       for (const f of st.friends) {
         if (fi >= MAXF) break;
@@ -942,6 +986,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let cpuMs = 0, subMs = 0, nKept = 0, flapK = 1;
     const faceOf = new Map<number, number>();
     const noticeSet = new Set<number>();
+    let tapNow: number | null = null, tapT = 0;
+    const W = () => renderer.domElement.clientWidth || window.innerWidth, H = () => renderer.domElement.clientHeight || window.innerHeight;
+    const emitTap = (d: MeadowTapAnchor) => {
+      (window as unknown as { __meadowTap?: MeadowTapAnchor }).__meadowTap = d;
+      window.dispatchEvent(new CustomEvent<MeadowTapAnchor>('meadow:friendTap', { detail: d }));
+    };
     const NOTICE = 11, NOTICE_OUT = 13;
     let lastCalls = 0, lastTris = 0;
     renderer.info.autoReset = false;

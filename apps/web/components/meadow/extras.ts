@@ -41,9 +41,9 @@ export function brushDabTex() {
     }
   });
 }
-type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number };
+type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number; from?: [number, number, number]; to?: [number, number, number]; delay?: number; tw?: number };
 export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T) {
-  const N = 64;
+  const N = 128;
   const mat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(brushDabTex()), transparent: true, depthWrite: false, opacity: 0.85 }), 'dab'));
   const mesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), mat, N);
   mesh.frustumCulled = false;
@@ -68,6 +68,26 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         spawn({ x, y, z, vx: Math.cos(a) * 2.2, vz: Math.sin(a) * 2.2, s: 0.55, life: 0.55, g: 0, col: new THREE.Color('#fffbe8') });
       }
     },
+    /** a tapped friend's magic circle: brush dabs pop out of the circle (from) and fly up into a ring (centre to, radius R, in the camera's
+     *  plane: right = (rx, 0, rz)), where the round thumbnail of the work then shows (the overlay); they hold a moment and fade */
+    ringPop(from: [number, number, number], to: [number, number, number], R: number, rx: number, rz: number, col: string) {
+      const c0 = new THREE.Color(col), c1 = new THREE.Color('#fff6e4');
+      for (let k = 0; k < 18; k++) {
+        const a = (k / 18) * Math.PI * 2 + 0.2;
+        const tx = to[0] + Math.cos(a) * R * rx, ty = to[1] + Math.sin(a) * R, tz = to[2] + Math.cos(a) * R * rz;
+        spawn({ x: from[0], y: from[1], z: from[2], from: [...from], to: [tx, ty, tz], delay: k * 0.012, s: 0.42 + (k % 3) * 0.1, life: 0.95, flat: false, g: 0, col: k % 3 ? c0.clone() : c1.clone() });
+      }
+      this.sparkle(to, R * 1.15, rx, rz, 26, 0.25);
+    },
+    /** a refined paint sparkle (client: many tiny white / silver brush dabs that twinkle; no glow, no additive blending) round a ring */
+    sparkle(c: [number, number, number], R: number, rx: number, rz: number, n = 20, delay = 0) {
+      const cols = ['#ffffff', '#f4f1ea', '#dfe3ea', '#fffaf0'];
+      for (let k = 0; k < n; k++) {
+        const a = r() * Math.PI * 2, rr = R * (0.75 + r() * 0.55);
+        const tx = c[0] + Math.cos(a) * rr * rx, ty = c[1] + Math.sin(a) * rr, tz = c[2] + Math.cos(a) * rr * rz;
+        spawn({ x: tx, y: ty, z: tz, from: [tx, ty - 0.1, tz], to: [tx, ty + 0.15, tz], delay: delay + r() * 0.3, s: 0.1 + r() * 0.12, life: 0.9 + r() * 0.5, flat: false, g: 0, tw: 14 + r() * 10, col: new THREE.Color(cols[k % 4]) });
+      }
+    },
     /** keeping a work in Bluena: an ink splash of pastel dabs bursting up */
     splash(x: number, y: number, z: number) {
       const cols = ['#f7a9c0', '#c9b6f2', '#fff1c2', '#a9d8f0'];
@@ -75,6 +95,7 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         const a = r() * Math.PI * 2, v = 1.5 + r() * 2.5;
         spawn({ x, y, z, vx: Math.cos(a) * v, vy: 1 + r() * 2.5, vz: Math.sin(a) * v, s: 0.5 + r() * 0.5, life: 0.7 + r() * 0.3, flat: false, col: new THREE.Color(cols[k % 4]) });
       }
+      this.sparkle([x, y + 0.8, z], 1.1, 1, 0, 18, 0.05);
     },
     /** trail: where the Bati is now (its body height, already behind it along the motion), camera-facing dabs that sink only a little */
     update(dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number } | null) {
@@ -90,13 +111,21 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
       let n = 0;
       for (const d of dabs) {
         const k = d.age / d.life;
+        if (d.from && d.to) {
+          // eased flight out of the circle into the ring (0.35 s), then hold
+          const u = Math.min(1, Math.max(0, (d.age - (d.delay ?? 0)) / 0.35)), ee = 1 - Math.pow(1 - u, 3);
+          d.x = d.from[0] + (d.to[0] - d.from[0]) * ee;
+          d.y = d.from[1] + (d.to[1] - d.from[1]) * ee + Math.sin(Math.PI * u) * 0.4;
+          d.z = d.from[2] + (d.to[2] - d.from[2]) * ee;
+        }
         d.x += d.vx * dt;
         d.z += d.vz * dt;
         d.y += d.vy * dt;
         d.vy -= d.g * dt;
         d.vx *= 0.94;
         d.vz *= 0.94;
-        const s = d.s * (0.6 + k * 0.8) * (1 - k * k);
+        let s = d.s * (0.6 + k * 0.8) * (1 - k * k);
+        if (d.tw) s *= (d.age < (d.delay ?? 0) ? 0 : 1) * (0.35 + 0.65 * Math.abs(Math.sin(d.age * d.tw + d.rot)));
         p.set(d.x, Math.max(0.06, d.y), d.z);
         if (d.flat) q.setFromEuler(e.set(-Math.PI / 2, 0, d.rot));
         else q.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), d.rot));

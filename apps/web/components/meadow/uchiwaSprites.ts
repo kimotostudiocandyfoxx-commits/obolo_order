@@ -247,7 +247,7 @@ export async function createUchiwaSprites(
   /** card size (world units; the fan reads at ~1/8 of the screen); the card is slid PULL units along the line to the camera (same place on
    *  screen, in front of the leaves). Client R116: the fan hangs in clear air BESIDE the crown, and a longer arm grows to it from the trunk
    *  just above the root flare (ROOT_Y), as a tapered bark connector that starts at the sprite arm's own thickness. */
-  const S = 4.2, PULL = 3.6, ROOT_Y = 1.1, OUT = 1.2, ANCHOR_Y = 2.45;
+  const S = 4.0, PULL = 3.6, ROOT_Y = 1.1, OUT = 0.7, ANCHOR_Y = 2.45;
   const st = trees.map((t) => ({ yaw: 0, t, mir: t.x > 0 }));
   // connectors: one tube + one outline hull, instanced (2 draws)
   const cg = keep(connectorGeo());
