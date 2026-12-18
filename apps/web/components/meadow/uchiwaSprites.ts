@@ -46,6 +46,8 @@ function hsl2rgb(h: number, s: number, l: number): [number, number, number] {
 const hueDist = (a: number, b: number) => Math.abs((((a - b) % 360) + 540) % 360 - 180);
 
 /** the rim colour: saturated pixels on a ring just outside the fan face */
+/** painted (and recoloured) sprite cells by art variant + hue, kept for the session (a few MB at most: 8 combinations x 1 MB) */
+const CELL_CACHE = new Map<string, { d: ImageData; rim: ReturnType<typeof rimColour>; arms?: ReturnType<typeof armAt>[] }>();
 function rimColour(px: Uint8ClampedArray, W: number, x0: number, y0: number, dw: number, dh: number, a: Asset) {
   const f = a.fan, cols: [number, number, number, number][] = [];
   for (let i = 0; i < 360; i += 2)
@@ -132,11 +134,18 @@ export async function createUchiwaSprites(
     const x0 = ox + (CELL - dw) / 2, y0 = oy + CELL - dh - CELL * 0.06;
     // each tree has two cells: the art as drawn (cell i, fan to the right of the trunk) and mirrored (cell 8 + i, fan to the left); the card
     // picks the one whose fan points toward the middle of the screen (client R116: fans ran off the screen edge). The word is never mirrored.
-    g.drawImage(im, x0, y0, dw, dh);
     const a0 = a;
-    let d = g.getImageData(ox, oy, CELL, CELL);
-    let rim = rimColour(d.data, CELL, x0 - ox, y0 - oy, dw, dh, a);
     const to = RECOLOUR[i];
+    // the painted, recoloured cell is the same for the same art + hue on every scene mount: cached (audit #4: the per-pixel recolour
+    // and its read-backs were ~0.3 s of main thread at every sky / island entry)
+    const ck = `${v}:${to ?? '-'}:${im.width}x${im.height}`;
+    const hit = CELL_CACHE.get(ck);
+    let d: ImageData, rim: ReturnType<typeof rimColour>;
+    if (hit) (g.putImageData(hit.d, ox, oy), (d = hit.d), (rim = hit.rim));
+    else {
+    g.drawImage(im, x0, y0, dw, dh);
+    d = g.getImageData(ox, oy, CELL, CELL);
+    rim = rimColour(d.data, CELL, x0 - ox, y0 - oy, dw, dh, a);
     if (rim && to != null) {
       // turn the rim (and same-hued trims) to the new hue; the brown arm, the cream face and the outline stay
       // only the fan's rim ring (and, for the rosette u5, its same-hued ribbons below the fan) and never a bark-brown pixel: the arm stays
@@ -161,6 +170,8 @@ export async function createUchiwaSprites(
       d = g.getImageData(ox, oy, CELL, CELL);
       rim = rimColour(d.data, CELL, x0 - ox, y0 - oy, dw, dh, a);
     }
+    CELL_CACHE.set(ck, { d, rim });
+    }
     accents.push(rim?.hex ?? '#ef6f8e');
     // the mirrored copy (after the recolour)
     const mo = MIR + i, mx = (mo % 4) * CELL, my = Math.floor(mo / 4) * CELL;
@@ -169,7 +180,9 @@ export async function createUchiwaSprites(
     g.scale(-1, 1);
     g.drawImage(c, ox, oy, CELL, CELL, 0, 0, CELL, CELL);
     g.restore();
-    const dM = g.getImageData(mx, my, CELL, CELL);
+    // the mirrored pixels are read only when this cell's arm samples are not cached yet
+    let dM: ImageData | null = null;
+    const arms = (CELL_CACHE.get(ck)!.arms ??= []);
     const pair: (typeof anchors)[number][] = [];
     for (const mir of [false, true]) {
     a = mir ? { ...a0, fan: { ...a0.fan, cx: 1 - a0.fan.cx, rotDeg: -a0.fan.rotDeg }, anchor: { x: 1 - a0.anchor.x, y: a0.anchor.y } } : a0;
@@ -203,7 +216,7 @@ export async function createUchiwaSprites(
     g.restore();
     // the arm at its cut end: thickness (cell fraction) and its bark colour, for the connector that grows from the trunk
     const axp = x0c - cox + a.anchor.x * dw, ayp = y0c - coy + a.anchor.y * dh;
-    const arm = armAt((mir ? dM : d).data, axp + (mir ? -1 : 1) * CELL * 0.03, ayp - CELL * 0.045);
+    const arm = (arms[mir ? 1 : 0] ??= armAt((mir ? (dM ??= g.getImageData(mx, my, CELL, CELL)) : d).data, axp + (mir ? -1 : 1) * CELL * 0.03, ayp - CELL * 0.045));
     // the arm's own axis for the stretch: from a split point B (a third of the way from the cut end toward the fan's lower edge) to the cut
     // end A; everything past B (the forearm) is stretched along this axis so the painted arm itself reaches the trunk (client R118)
     const fbx = x0c - cox + f.cx * dw, fby = y0c - coy + (f.cy + f.ry) * dh;

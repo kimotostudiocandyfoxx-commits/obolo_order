@@ -42,6 +42,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const [swap, setSwap] = useState<RingTree | null>(null);
   const [followed, setFollowedS] = useState(() => loadFollowed());
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
+  // set only on a change (audit #3: no re-render 5 times a second while nothing moves)
+  const setHudIf = (h: typeof hud) => setHud((o) => (o.n === h.n && o.atGate === h.atGate && o.stats === h.stats ? o : h));
   const [pending, setPending] = useState(0);
   const left = useRef(false);
   const visit = useMemo(() => Date.now().toString(36), []);
@@ -57,10 +59,13 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   useEffect(() => {
     st.speedMul = 2;
+    let seen = -1, n = 0;
     const id = window.setInterval(() => {
       const s = view.current?.stats();
-      // keeps go into the trip-wide Bluena list (by post: the same post kept again on another visit counts once)
-      setHud({ n: syncKept('island', st.collected.map((id) => sc.posts.get(id)?.id ?? `${sc.island.id}-f${id}-${visit}`)), atGate: st.atGate, stats: s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
+      // keeps go into the trip-wide Bluena list (by post: the same post kept again on another visit counts once); the stored list is
+      // read only when this scene's keeps changed
+      if (st.collected.length !== seen) (seen = st.collected.length), (n = syncKept('post', st.collected.map((id) => sc.posts.get(id)?.id ?? `${sc.island.id}-f${id}-${visit}`)));
+      setHudIf({ n, atGate: st.atGate, stats: debug && s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
     }, 200);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -101,8 +106,11 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const spot = panel != null ? st.trees.find((t) => t.uid === panel) : null;
   const posts = panel == null ? [] : sc.byTree.get(sub ? sub.id : CENTRE) ?? [];
   const pt: PanelTree | null = tree && spot ? { word: sub ? sub.word : sc.island.word, island: sc.island.word, crown: spot.crown ?? sc.island.crown, posts, sleep: !!spot.sleep, centre: !sub, followed: followed.has(ringKey(tree)), inRing: inRing(ring, tree) } : null;
-  const commit = (next: RingTree[], text: string) => {
-    // client: no undo chip; the planting sound and a short note are the feedback
+  const commit = (next: RingTree[], text: string, planted: RingTree) => {
+    // client: no undo chip; the planting sound and a short note are the feedback. Taking a tree home also pushes it, but only once it
+    // is really planted (a cancelled swap picker leaves it as it was)
+    setFollowed(ringKey(planted), true);
+    setFollowedS(loadFollowed());
     playSe('reward');
     flash(text);
     setRing(next);
@@ -119,18 +127,15 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     if (!tree) return;
     const r = takeHome(ring, tree);
     if (r.kind === 'dup') return flash('もう庭にあるよ');
-    // taking a tree home also pushes it
-    setFollowed(ringKey(tree), true);
-    setFollowedS(loadFollowed());
     if (r.kind === 'full') return (setSwap(tree), setPanel(null));
-    commit(r.ring, `${pt!.word}の木を庭に植えたよ`);
+    commit(r.ring, `${pt!.word}の木を庭に植えたよ`, tree);
     setPanel(null);
   };
   const pick = (i: number) => {
     if (!swap) return;
     const r = swapAt(ring, i, swap);
     if (!r) return flash('もう庭にあるよ');
-    commit(r.ring, r.removed ? `${r.removed.word ?? catName(r.removed.categoryId)}と入れかえたよ` : `${swap.word ?? catName(swap.categoryId)}の木を庭に植えたよ`);
+    commit(r.ring, r.removed ? `${r.removed.word ?? catName(r.removed.categoryId)}と入れかえたよ` : `${swap.word ?? catName(swap.categoryId)}の木を庭に植えたよ`, swap);
     setSwap(null);
   };
   return (

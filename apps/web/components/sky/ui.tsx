@@ -139,6 +139,8 @@ export function useHoldSteer(inp: React.MutableRefObject<Steer>, anchor: () => {
   }, []);
   return {
     onPointerDown(e: React.PointerEvent) {
+      // one finger steers: a second finger while one is down is ignored
+      if (down.current && down.current.id !== e.pointerId) return;
       down.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
       capture(e);
     },
@@ -149,11 +151,14 @@ export function useHoldSteer(inp: React.MutableRefObject<Steer>, anchor: () => {
     },
     onPointerUp(e: React.PointerEvent) {
       const d = down.current;
+      if (d && d.id !== e.pointerId) return;
       down.current = null;
       inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
       if (d && performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) cb.current.onTap(e.clientX, e.clientY);
     },
-    onPointerCancel() {
+    // a cancelled touch releases the hold, never a tap
+    onPointerCancel(e: React.PointerEvent) {
+      if (down.current && down.current.id !== e.pointerId) return;
       down.current = null;
       inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
     },

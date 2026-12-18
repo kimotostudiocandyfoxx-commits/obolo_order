@@ -195,6 +195,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     inp.current = { hold: true, dx: dx / l, dz: dy / l, amt: Math.min(1, l / 110) };
   };
   const onDown = (e: React.PointerEvent) => {
+    // one finger steers: a second finger while one is down is ignored (it used to take over and end the first one's hold)
+    if (down.current && down.current.id !== e.pointerId) return;
     down.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
@@ -221,9 +223,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, []);
   const onUp = (e: React.PointerEvent) => {
     const d = down.current;
+    if (d && d.id !== e.pointerId) return;
     down.current = null;
     inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
-    if (!d) return;
+    // a cancelled touch (the browser took it over) releases the hold but is never a tap
+    if (!d || e.type === 'pointercancel') return;
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);

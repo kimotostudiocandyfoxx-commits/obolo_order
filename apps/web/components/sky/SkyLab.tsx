@@ -13,10 +13,14 @@ import { fieldFor, flyTo, startDescend, startSky, type SkyInput, type SkyState }
 import { buildIslandScene, type IslandScene } from '@/lib/sky/island';
 import { addDiscovered, firstTime, loadDiscovered, loadRing, loadVisited, markVisited, saveRing, userSeed, type Discovered } from '@/lib/sky/store';
 import type { RingTree } from '@/lib/sky/ring';
-import { SkyCanvas, skyCruise, skyLook, type SkyView } from './SkyCanvas';
-import { IslandLab } from './IslandLab';
+import dynamic from 'next/dynamic';
+import { skyCruise, skyLook } from './skyCam';
+import type { SkyView } from './SkyCanvas';
+// loaded when first needed (audit #10: the home meadow no longer pays for the sky renderer, the island scene and the map)
+const SkyCanvas = dynamic(() => import('./SkyCanvas').then((m) => m.SkyCanvas), { ssr: false });
+const IslandLab = dynamic(() => import('./IslandLab').then((m) => m.IslandLab), { ssr: false });
 import { LiftClouds } from './LiftClouds';
-import { SkyMap } from './SkyMap';
+const SkyMap = dynamic(() => import('./SkyMap').then((m) => m.SkyMap), { ssr: false });
 import { Compass, FONT, Icon, INK, PAPER, Phrased, round, stop, token, useHoldSteer, useHudScale, BOTTOM, TOP } from './ui';
 
 /**
@@ -114,6 +118,19 @@ export function SkyLab() {
     if ((f.mode === 'sky' || f.mode === 'island') && !away.current) (away.current = true), history.pushState({ sky: 1 }, '');
   }, []);
   const away = useRef(false);
+  // warm the sky and island code a few seconds after the page settles (idle), so the first lift-off does not wait for the download
+  useEffect(() => {
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    const t = window.setTimeout(() => (w.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 0)))(() => void Promise.all([import('./SkyCanvas'), import('./IslandLab')]).catch(() => undefined)), 6000);
+    return () => window.clearTimeout(t);
+  }, []);
+  // starting away from home (?start=sky|<island>, or the reload resume): the same one history entry, so Back lifts you home instead of
+  // leaving the lab (audit #14); after a reload the entry is already there (its state survives)
+  useEffect(() => {
+    if (flowRef.current.mode === 'home' || away.current) return;
+    away.current = true;
+    if (!history.state?.sky) history.pushState({ sky: 1 }, '');
+  }, []);
   useEffect(() => {
     const pop = () => {
       if (!away.current) return;
@@ -160,6 +177,7 @@ export function SkyLab() {
     const t1 = window.setTimeout(() => setHint(''), 9000);
     return () => (w.stop(), document.removeEventListener('visibilitychange', vis), window.clearTimeout(t0), window.clearTimeout(t1));
   }, [skySt]);
+  const hudKey = useRef('');
   useEffect(() => {
     if (!skySt) return;
     const id = window.setInterval(() => {
@@ -214,8 +232,11 @@ export function SkyLab() {
       // the direction banner only while no island is on the screen (client: 「北東にKポップの島」 with one right below)
       const islandOn = pins.some((p) => p.on && p.id !== 'home');
       const nearest = near[0] && !islandOn ? { word: identityOf(near[0].id)?.word ?? '', dir: compassWord(bearingDeg(skySt.x, skySt.z, near[0].x, near[0].z)) } : null;
-      const s = v.stats();
-      setSkyHud({ over: skySt.over, auto: skySt.auto?.to ?? null, edge: skySt.edge, pins: shown, nearest, homeDir: compassWord(bearingDeg(skySt.x, skySt.z, 0, 0)), stats: `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}`, descending: !!skySt.descend });
+      const s = debug ? v.stats() : null;
+      // re-render only when something shown changed (audit #3: a new object 10 times a second re-rendered the HUD while hovering still)
+      const next = { over: skySt.over, auto: skySt.auto?.to ?? null, edge: skySt.edge, pins: shown.map((p) => ({ ...p, x: Math.round(p.x), y: Math.round(p.y), a: Math.round(p.a * 20) / 20 })), nearest, homeDir: compassWord(bearingDeg(skySt.x, skySt.z, 0, 0)), stats: s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '', descending: !!skySt.descend };
+      const key = JSON.stringify(next);
+      if (key !== hudKey.current) (hudKey.current = key), setSkyHud(next);
     }, 100);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps

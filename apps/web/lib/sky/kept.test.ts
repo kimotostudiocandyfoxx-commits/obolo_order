@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KEPT_MAX, mergeKept } from './kept';
+import { KEPT_MAX, mergeKept, nextTotal } from './kept';
 
 describe('the trip-wide Bluena list', () => {
   it('adds each scene keep once and keeps scenes apart', () => {
@@ -12,5 +12,11 @@ describe('the trip-wide Bluena list', () => {
     const l = ['a:1'];
     expect(mergeKept(l, 'a', [1])).toBe(l);
     expect(mergeKept([], 'x', Array.from({ length: KEPT_MAX + 20 }, (_, i) => i))).toHaveLength(KEPT_MAX);
+  });
+  it('counts a running total that never goes down (the id list is capped, the total is not)', () => {
+    expect(nextTotal(0, 0, 2)).toBe(2);
+    expect(nextTotal(600, KEPT_MAX, 1)).toBe(601);
+    expect(nextTotal(0, 30, 0)).toBe(30);
+    expect(nextTotal(NaN, 3, 1)).toBe(4);
   });
 });

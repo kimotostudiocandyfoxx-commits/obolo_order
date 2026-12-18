@@ -15,11 +15,41 @@ const stored = (k: string) => {
   }
 };
 
-export function startWind(): { stop: () => void; level: (k: number) => void } {
+type Wind = { stop: () => void; level: (k: number) => void };
+/**
+ * the wind; before the page has been touched (no audio allowed yet, e.g. a reload straight into the sky) it waits for the first touch or
+ * key and starts then (audit #19: it used to stay silent until the next sky entry)
+ */
+export function startWind(): Wind {
   const none = { stop: () => undefined, level: () => undefined };
   if (typeof window === 'undefined') return none;
   const ua = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation;
-  if (ua && !ua.hasBeenActive) return none;
+  if (!ua || ua.hasBeenActive) return startWindNow();
+  let inner: Wind | null = null, k = 1, stopped = false;
+  const go = () => {
+    off();
+    if (stopped) return;
+    inner = startWindNow();
+    inner.level(k);
+  };
+  const off = () => (window.removeEventListener('pointerup', go, true), window.removeEventListener('keydown', go, true));
+  window.addEventListener('pointerup', go, true);
+  window.addEventListener('keydown', go, true);
+  return {
+    level(v) {
+      k = v;
+      inner?.level(v);
+    },
+    stop() {
+      stopped = true;
+      off();
+      inner?.stop();
+    },
+  };
+}
+
+function startWindNow(): Wind {
+  const none = { stop: () => undefined, level: () => undefined };
   const c = audioCtx();
   if (!c) return none;
   const vol = levelsOf(stored(MUTE_KEY), stored(MIX_KEY)).sfx * sfxGain() * 0.09;

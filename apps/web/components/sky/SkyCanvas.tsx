@@ -31,31 +31,10 @@ export type SkyView = {
   stats: () => { calls: number; tris: number; fps: number; dpr: number; live: number };
 };
 
-/** heights: cloud sea 0, island tops, the flier */
-export const ISLAND_TOP = 22;
-export const FLY_Y = 120;
-const QV = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
-const PITCH = THREE.MathUtils.degToRad(QV('skypitch', 56));
-const DIST = QV('skydist', 76);
-/** a wider lens than the meadow's: the portrait screen must hold several islands across (client R119: islands one after another) */
-const FOV = QV('skyfov', 48);
-const AHEAD = 16;
-/** the camera looks at a point this far below the flier (so the figure sits low on the screen, in the thumb zone) */
-const DROP = 16;
-/** see SkyState.look: how far north of the flier the island plane shows under it on the screen (at cruise) */
-export function skyLook(y = ISLAND_TOP) {
-  const fy = FLY_Y - DROP, camY = fy + Math.sin(PITCH) * DIST, camZ = -AHEAD + Math.cos(PITCH) * DIST;
-  const t = (camY - y) / (camY - FLY_Y);
-  return camZ * (t - 1);
-}
-/** the sky's cruise speed: the islands scroll across the screen as fast as the meadow's ground does at its default 2x speed (7.5 x 2
- *  units/s seen from 30 units away); here the island plane is ~170 units from the camera. Capped for comfort; reduced motion 70 %. */
-export function skyCruise() {
-  const camY = FLY_Y - DROP + Math.sin(PITCH) * DIST;
-  const slant = (camY - ISLAND_TOP) / Math.sin(PITCH);
-  const calm = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  return paritySpeed(15, 30, slant, QV('skyspeedcap', 110)) * (calm ? 0.7 : 1) * QV('skyspeed', 1);
-}
+// the camera rig and the cruise speed live in ./skyCam (light: SkyLab uses them without loading this renderer)
+import { AHEAD, DIST, DROP, FOV, PITCH, QV } from './skyCam';
+export { FLY_Y, ISLAND_TOP, skyCruise, skyLook } from './skyCam';
+import { FLY_Y, ISLAND_TOP, skyLook } from './skyCam';
 const HERO_H = 4.8;
 const BIG_H = 15;
 const SMALL_H = 4;
@@ -79,6 +58,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
   useEffect(() => {
     const el = host.current!;
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    // audit #4: reading every program's info log made each shader compile wait right there (~0.35 s per entry); only with ?debug=1
+    renderer.debug.checkShaderErrors = QP('debug', 0) === 1;
     // pixel ratio: ?dpr= fixes it; else start at the device's (max 2) and step down while the frame rate is low, back up when there is room
     // (like the meadow: down after ~2 s under 45 fps, up after ~6 s over 57)
     const DPR_Q = QP('dpr', 0);
@@ -382,6 +363,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const focus = new THREE.Vector3(st.x, 0, st.z - AHEAD);
     const v3 = new THREE.Vector3(), mm = new THREE.Matrix4(), tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3();
     let landedOnce = false;
+    const slot = new Map<THREE.InstancedMesh, number>(), liveIds = new Set<string>();
     const AX_X = new THREE.Vector3(1, 0, 0), AX_Y = new THREE.Vector3(0, 1, 0);
     // proposal, flag only (?skyrider=tilt): the member reads better from above, but Bati's wings turn edge-on (thin lines), so upright stays
     const RIDER_TILT = new URLSearchParams(window.location.search).get('skyrider') === 'tilt' ? PITCH - THREE.MathUtils.degToRad(QP('skyridertilt', 33)) : 0;
@@ -459,7 +441,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       }
       fx.update(dt, cam, null);
       // the live islands (bobbing a little), their shadows, the cards (minimum screen size, facing the camera)
-      const slot = new Map<THREE.InstancedMesh, number>(meshes.map((m) => [m, 0]));
+      // per-frame scratch, reused (audit #9: no new Map / Set every frame)
+      for (const m of meshes) slot.set(m, 0);
       let nb = 0;
       for (const sp of liveSpots) {
         const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
@@ -500,7 +483,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       blobs.instanceMatrix.needsUpdate = true;
       // the fans: lend a slot of the right kind to each live island (kept while it stays live), the rest hidden
       {
-        const liveIds = new Set(liveSpots.map((sp) => sp.id));
+        liveIds.clear();
+        for (const sp of liveSpots) liveIds.add(sp.id);
         for (const sl of slots) if (sl.island && !liveIds.has(sl.island)) (sl.island = null), (sl.t.hidden = true);
         for (const sp of liveSpots) {
           if (!sp.identity) continue;
@@ -590,8 +574,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       mini?.dispose();
       for (const d of disposables) d.dispose();
       renderer.dispose();
-      renderer.forceContextLoss();
       renderer.domElement.remove();
+      // dropping the context blocks for a while (~0.6 s measured): after the next scene's first build task, not inside it (audit #4)
+      window.setTimeout(() => renderer.forceContextLoss(), 400);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [st]);
