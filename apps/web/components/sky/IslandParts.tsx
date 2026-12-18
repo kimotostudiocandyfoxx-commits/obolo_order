@@ -103,20 +103,3 @@ export function SwapPicker({ ring, incoming, name, onPick, onCancel }: { ring: R
     </div>
   );
 }
-
-/** the 5 s 'もどす' (undo) chip with a shrinking bar */
-export function UndoChip({ text, at, ms, onUndo }: { text: string; at: number; ms: number; onUndo: () => void }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => tick((n) => n + 1), 100);
-    return () => window.clearInterval(id);
-  }, []);
-  const left = Math.max(0, 1 - (Date.now() - at) / ms);
-  return (
-    <div onPointerDown={stop} data-undo style={{ ...sheet, position: 'absolute', top: `calc(${TOP} + 60px)`, left: '50%', transform: 'translateX(-50%)', zIndex: 22, padding: '8px 8px 8px 14px', display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-      <span style={{ fontSize: 13, fontWeight: 700 }}>{text}</span>
-      <button onClick={onUndo} style={{ ...token, background: ACCENT, color: '#fff', fontSize: 13 }}>もどす</button>
-      <div style={{ position: 'absolute', left: 0, bottom: 0, height: 3, width: `${left * 100}%`, background: ACCENT }} />
-    </div>
-  );
-}

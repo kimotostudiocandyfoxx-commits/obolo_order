@@ -22,7 +22,7 @@ import { Icon, INK, PAPER, ACCENT, round, stop, token, useHoldSteer, TOP } from 
 /**
  * An island scene (sky exploration phase 1): the home meadow's renderer and rules on an island's layout (lib/sky/island.ts). The big
  * category tree in the middle, 8 sub-concept trees round it with their butterflies (posts). Tap a butterfly: the meadow's tap card (pattern A, MeadowTapCard);
- * tap a tree: the tree panel (推す / 持ち帰る / 閉じる), the swap picker when the home ring is full, a 5 s もどす chip. The gate / the
+ * tap a tree: the tree panel (推す / 持ち帰る / 閉じる), the swap picker when the home ring is full. The gate / the
  * last stepping cloud: back to the sky; the home token: straight home.
  */
 const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.name ?? id;

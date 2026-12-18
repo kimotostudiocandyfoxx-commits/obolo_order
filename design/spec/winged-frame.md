@@ -66,3 +66,9 @@ Wing `wing.webp` = wf2-wing-a (plump cream, 3 lobes), root (0.95, 0.81), aspect 
 - The font lives in the planet theme data: `FrameTheme.font = { title: { family, weight, url }, word: { family, url } }` (`components/frame/themes.ts`); other planets set their own, or leave it out for the default rounded stack. Helpers in `components/frame/fonts.ts`: `FRAME_FONT_CSS` (inside `FRAME_CSS`), `titleFamily/titleWeight(theme)` for DOM, `loadWordFont` (uchiwa canvases: meadow `uchiwaSprites.ts`, sky `skyLook.ts`) and `loadTitleFont` (WebGL plates: Showtime `wingedFrame.ts`).
 - The title plate: a cream pill with a thin soft-brown outline and a subtle white inner edge, centred under the ring and overlapping its lower rim. It is as wide as the text needs (CSS shape, no 9-slice image): 1 line up to 8 characters, otherwise 2 balanced lines and the pill grows taller (rounded-rect, still pill-like); never clipped or ellipsed. The Showtime WebGL plate draws the same shape on its canvas.
 - Fit: Yusei Magic is narrower than the old uchiwa face (K-Pop 273 vs 289 per 100 px, ラーメン 351 vs 400, ねこ飯 269 vs 300), so the one-line rule holds.
+
+### Audit pass (2026-12-18)
+- Meadow first-run hint (`components/meadow/MeadowHint.tsx`): no words, a painted hand plays hold-to-fly / tap a frame / tap the card / flick, twice; first time only (`meadow-hints-v1`; `?hint=1` forces, `?hint=off` never); any touch dismisses.
+- Keep is final everywhere (the dead sky `UndoChip` was removed; the gallery mocks in `CardMode` keep their old undo only as a comparison).
+- Showtime wing flaps are clamped to ~60 deg (past that a wing shows as a thin white blade). The DOM and 3D idle wings only swing in the picture plane, so they never go edge-on.
+- iPad scale: `uiScaleOf` / `useUiScale` (`lib/meadow/`): 1 on a phone, up to 1.8; HUD (pouch, map, home, minimap), the tap card (fixed place, size cap 250 x scale) and its name chip follow it.

@@ -1,5 +1,6 @@
 'use client';
 
+import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
@@ -13,7 +14,6 @@ import { createRoomScene, type RoomApi, type Rect } from './roomScene';
 import { InteriorCard } from './InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
-import { titleFamily, titleWeight } from '@/components/frame/fonts';
 
 /**
  * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
@@ -475,7 +475,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
             const room = D * P.w * 1.1 - (frontWork.pinned ? D * 0.1 : 0);
             const fs = Math.max(10, Math.min(D * 0.09, room / (Math.max(3, n) * 1.05)));
             return (
-              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: fr.y + D * P.y - 2, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '0 8px', color: th.ink, font: `${titleWeight('jupiter')} ${fs}px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
+              <div style={{ position: 'absolute', left: fr.x + D / 2, top: fr.y + D * P.y - 2, translate: '-50% 0', minWidth: D * P.w * 1.25, minHeight: D * P.h + 4, boxSizing: 'border-box', borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '2px 14px', color: th.ink, font: `${titleWeight('jupiter')} ${fs}px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
                 {frontWork.pinned && <Glyph k="pin" size={Math.round(fs * 1.05)} />}
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{frontWork.title}</span>
               </div>
