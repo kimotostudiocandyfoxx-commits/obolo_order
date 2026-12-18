@@ -8,6 +8,7 @@ import { InkWipe } from '@/components/trip3d/InkWipe';
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { RIM_HOLD_S, pushingOut } from '@/lib/sky/rim';
+import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
@@ -70,6 +71,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const [pending, setPending] = useState(0);
   const [run, setRun] = useState(0);
   const st = useMemo(() => { const s0 = startMeadow(pushed); s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || (q.get('look') === 'base' ? 1 : 2))); return s0; }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const keptScene = useMemo(() => Date.now().toString(36), [st]);
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   const view = useRef<MeadowView | null>(null);
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
@@ -90,7 +92,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       // ... or holding the finger outward at the rim anywhere for a moment
       rimT.current = leave.current && inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz) ? rimT.current + 0.25 : 0;
       if (leave.current && !left.current && rimT.current >= RIM_HOLD_S) (left.current = true), leave.current();
-      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
+      // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
+      setHud({ n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
       const c = map.current;
       if (!c || hudOff) return;

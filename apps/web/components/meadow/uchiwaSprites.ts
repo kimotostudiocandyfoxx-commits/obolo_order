@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { bend } from './look';
+import { fanLines } from '@/lib/sky/fanText';
 
 /**
  * The oshi trees' cheering fans as painted CUT-OUT SPRITES (client R115: the procedural arms / fans looked cheap next to the design sheets
@@ -104,8 +105,10 @@ export async function createUchiwaSprites(
   }
   await document.fonts?.ready;
   const c = document.createElement('canvas');
+  // up to 8 trees: 4 x 4 cells (tree i, mirrored MIR + i); more (an island's ring + its big tree): more rows, one atlas
+  const MIR = Math.max(8, trees.length), ROWS = Math.ceil((2 * MIR) / 4);
   c.width = CELL * 4;
-  c.height = CELL * 4;
+  c.height = CELL * ROWS;
   const g = c.getContext('2d', { willReadFrequently: true })!;
   const font = (n: number) => `800 ${n}px "UchiwaWord", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
   const accents: string[] = [];
@@ -151,7 +154,7 @@ export async function createUchiwaSprites(
     }
     accents.push(rim?.hex ?? '#ef6f8e');
     // the mirrored copy (after the recolour)
-    const mo = 8 + i, mx = (mo % 4) * CELL, my = Math.floor(mo / 4) * CELL;
+    const mo = MIR + i, mx = (mo % 4) * CELL, my = Math.floor(mo / 4) * CELL;
     g.save();
     g.translate(mx + CELL, my);
     g.scale(-1, 1);
@@ -169,21 +172,25 @@ export async function createUchiwaSprites(
     g.save();
     g.translate(cx, cy);
     g.rotate((f.rotDeg * Math.PI) / 180);
-    let fs = Math.round(ry * 0.85);
+    // 5+ characters (お取り寄せ, ファンアート): two lines, split where the script changes (lib/sky/fanText), each line as wide as it may be
+    const lines = fanLines(t.word), maxH = lines.length > 1 ? ry * 0.6 : ry * 0.85;
+    let fs = Math.round(maxH);
     g.font = font(fs);
-    while ((g.measureText(t.word).width > rx * (v === 1 ? 1.05 : v === 2 || v === 4 ? 1.2 : 1.45) || fs > ry * 0.85) && fs > 14) g.font = font((fs -= 2));
+    const wide = () => Math.max(...lines.map((l) => g.measureText(l).width));
+    while ((wide() > rx * (v === 1 ? 1.05 : v === 2 || v === 4 ? 1.2 : 1.45) || fs > maxH) && fs > 14) g.font = font((fs -= 2));
+    const lh = fs * 1.02, ly = (k: number) => (k - (lines.length - 1) / 2) * lh + fs * 0.04;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineJoin = 'round';
     // a cream margin, then a thin stroke in the ink colour under the fill (holds the strokes together when the fan is small on screen)
     g.lineWidth = Math.max(3, fs * 0.14);
     g.strokeStyle = 'rgba(255,250,238,0.95)';
-    g.strokeText(t.word, 0, fs * 0.04);
+    lines.forEach((l, k) => g.strokeText(l, 0, ly(k)));
     g.lineWidth = Math.max(1.5, fs * 0.045);
     g.strokeStyle = '#4a3020';
-    g.strokeText(t.word, 0, fs * 0.04);
+    lines.forEach((l, k) => g.strokeText(l, 0, ly(k)));
     g.fillStyle = '#4a3020';
-    g.fillText(t.word, 0, fs * 0.04);
+    lines.forEach((l, k) => g.fillText(l, 0, ly(k)));
     g.restore();
     // the arm at its cut end: thickness (cell fraction) and its bark colour, for the connector that grows from the trunk
     const axp = x0c - cox + a.anchor.x * dw, ayp = y0c - coy + a.anchor.y * dh;
@@ -222,7 +229,7 @@ export async function createUchiwaSprites(
       sh.vertexShader =
         'attribute float aCell;\nattribute vec4 aArm;\nattribute vec3 aLen;\nvarying float vArmT;\nvarying float vArmLum;\n' +
         sh.vertexShader
-          .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), 3.0 - floor(aCell / 4.0))) * vec2(0.25, 0.25);\n#endif')
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), ' + (ROWS - 1).toFixed(1) + ' - floor(aCell / 4.0))) * vec2(0.25, ' + (1 / ROWS).toFixed(5) + ');\n#endif')
           .replace(
             '#include <begin_vertex>',
             `vec3 transformed = vec3(position);
@@ -252,7 +259,7 @@ export async function createUchiwaSprites(
       prev?.call(mat, sh, r);
     };
     const k0 = mat.customProgramCacheKey.bind(mat);
-    mat.customProgramCacheKey = () => k0() + 'ufs3';
+    mat.customProgramCacheKey = () => k0() + 'ufs3' + ROWS;
   }
   const cards = new THREE.InstancedMesh(geo, mat, n);
   cards.frustumCulled = false;
@@ -284,7 +291,7 @@ export async function createUchiwaSprites(
         if (rel > 2) s.mir = true;
         else if (rel < -2) s.mir = false;
         const an = anchors[2 * i + (s.mir ? 1 : 0)];
-        aCell.setX(i, s.mir ? 8 + i : i);
+        aCell.setX(i, s.mir ? MIR + i : i);
         // card-local (x right, y up, centred): the cut end A, the split B, the arm axis U (B -> A)
         const Ax = an.ax - 0.5, Ay = 0.5 - an.ay, Bx = an.bx - 0.5, By = 0.5 - an.by;
         let ux = Ax - Bx, uy = Ay - By;

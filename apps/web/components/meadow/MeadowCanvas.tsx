@@ -32,6 +32,8 @@ export type MeadowView = {
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | null;
   anchor: () => { x: number; y: number };
   /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
+  /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
+  project?: (x: number, y: number, z: number) => { x: number; y: number; z: number };
   obstacles: () => { hero: { x: number; y: number; w: number; h: number }; friends: { id: number; x: number; y: number; w: number; h: number }[] };
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
@@ -284,19 +286,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     if (uchiwa) add('uchiwa', uchiwa.group);
     let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
     if (UCHIWA !== 'off' && UCHIWA !== 'proc')
-      void createUchiwaSprites(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
+      // an island scene: the big centre tree's big fan (the island word) shares the ring's atlas (one draw, one canvas)
+      void createUchiwaSprites(keep, [
+        ...ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' })),
+        ...(island ? trees.filter((t) => t.kind === 'home').map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? '', scale: island.centreFan })) : []),
+      ]).then((u) => {
         if (!u || gone) return;
         uSprites = u;
-        u.accents.forEach((a, i) => (TREE_ACCENTS[i] = a));
-        add('uchiwa', u.group);
-      });
-    // an island scene: the big centre tree holds a big fan with the island's word (its own small sprite set, +1 draw)
-    let uCentre: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
-    const centreT = island ? trees.find((t) => t.kind === 'home') : null;
-    if (centreT && UCHIWA !== 'off')
-      void createUchiwaSprites(keep, [{ x: centreT.x, z: centreT.z, h: centreT.h, word: centreT.word ?? '', scale: island!.centreFan }]).then((u) => {
-        if (!u || gone) return;
-        uCentre = u;
+        u.accents.slice(0, ring8.length).forEach((a, i) => (TREE_ACCENTS[i] = a));
         add('uchiwa', u.group);
       });
     const NEAR_TREE = 13;
@@ -991,7 +988,6 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       f3d.update(dt);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
       uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y);
-      uCentre?.update(cam.position.x, cam.position.z, dt, cam.position.y);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);
@@ -1091,6 +1087,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
         return { x: p.x, y: p.y };
       },
+      project: (x, y, z) => proj(x, y, z),
       obstacles() {
         const a = proj(st.x, HOVER_Y + 0.6, st.z), t = proj(st.x, HOVER_Y + 0.6 + HERO_H, st.z);
         const hh = Math.max(90, Math.abs(a.y - t.y));

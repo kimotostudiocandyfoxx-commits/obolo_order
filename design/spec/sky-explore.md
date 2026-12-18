@@ -229,16 +229,22 @@ Critical review of the whole journey (game feel, readability, navigation, comfor
 14. **Cold start** -> the sky canvas fades in when the flier is ready (no empty-sky flash on `?start=sky`).
 15. Lift-off clouds: fewer, softer brush streaks (read as rain before).
 
+### Done after R119 (no user decision needed)
+- The island's big fan shares the ring's sprite atlas (`createUchiwaSprites` grows rows for > 8 trees: 2048 x 2560 for 9 instead of a
+  second 2048 x 2048 canvas, ~-12 MB; one draw).
+- Far islands (> 420 units from the view, deep in the haze) drop their 3D pieces; only their fan and name tag stay, as flat cards
+  (sky near one island: 26 draws / ~41k tris instead of ~75k).
+- Adaptive pixel ratio in the sky (device ratio max 2 -> 1.5 -> 1.25 -> 1 -> 0.85 while under 45 fps, back up over 57; `?dpr=` fixes).
+- Bluena keeps are one trip-wide list (`lib/sky/kept.ts`, localStorage `sky-kept-v1`): the pouch count is the same at home and on the
+  islands and survives scene swaps; island keeps count by post (the same post kept twice counts once).
+- Resume after a reload: the sky / island and position are saved every second per tab (`sky-place-v1`, sessionStorage), checked
+  (`validPlace`: known island, finite numbers, inside the sky, < 30 min old), else home; `?start=home` forces home.
+- A wooden sign over each island's gate: the island's name and 'この先 そらへ'.
+- Long fan words go on two lines, split where the script changes (`lib/sky/fanText.ts`: お取り / 寄せ, 推し / グッズ, ファン / アート), same
+  crisp font and strokes.
+
 ### Recommended next (not done)
-- The island's big fan reuses the meadow sprite atlas (a second 2048 x 2048 canvas, ~16 MB with mips) for ONE fan: give
-  `createUchiwaSprites` a cell-count option, or put the centre fan into the ring's atlas (9 trees).
-- Sky triangles (~75k) are mostly the hero (~20k) and far islands' small crowns / bushes: cull far islands (> 330 units) by instance
-  order, or a card impostor for far islands (spec §4) when there are more than 4.
-- An adaptive pixel ratio in the sky like the meadow's (now fixed at 1).
-- Keeping a post on an island counts only in that visit (Bluena not wired for islands).
-- Resume where you were after a reload (sessionStorage of the flow and position); now a reload goes home.
-- A short orbit or 'where am I' chip on islands (island name + 'そらへ' hint near the gate).
-- Fans with long words (お取り寄せ, ファンアート) get small on ring trees; cap sub words at 4 characters or allow two lines.
+- The island's big fan sits high at the top right of the start view; a lower arm for the centre tree would frame it better.
 
 ### Needs the user's decision
 - **Ring placeholders at home**: the meadow still shows 8 sample trees round My Tree when the stored ring is empty. Keep them as

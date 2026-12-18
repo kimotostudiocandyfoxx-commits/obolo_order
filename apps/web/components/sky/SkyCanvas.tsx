@@ -25,7 +25,7 @@ export type SkyView = {
   anchor: () => { x: number; y: number };
   /** where an island's card is on the screen (CSS px), and whether it is in front of the camera */
   project: (id: string) => { x: number; y: number; front: boolean };
-  stats: () => { calls: number; tris: number; fps: number };
+  stats: () => { calls: number; tris: number; fps: number; dpr: number };
 };
 
 /** heights: cloud sea 0, island tops, the flier */
@@ -68,7 +68,12 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
   useEffect(() => {
     const el = host.current!;
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-    renderer.setPixelRatio(Math.min(QP('dpr', 1), window.devicePixelRatio || 1));
+    // pixel ratio: ?dpr= fixes it; else start at the device's (max 2) and step down while the frame rate is low, back up when there is room
+    // (like the meadow: down after ~2 s under 45 fps, up after ~6 s over 57)
+    const DPR_Q = QP('dpr', 0);
+    const DPRS = DPR_Q ? [DPR_Q] : [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
+    let dprI = 0, slow = 0, fast = 0;
+    renderer.setPixelRatio(DPRS[0]);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     el.appendChild(renderer.domElement);
     // fades in once the flier is there (no empty sky flash on a cold start; the lift-off clouds cover it otherwise)
@@ -160,7 +165,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const smallCrown = new THREE.InstancedMesh(keep(crownGeoLo(5)), crownMat, places.length * 8);
     const puffMesh = new THREE.InstancedMesh(keep(cloudGeo(7)), clumpMat, places.length * 7);
     const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'skybu'), 7, 'skybu')), places.length * 8);
-    type Inst = { mesh: THREE.InstancedMesh; i: number; base: THREE.Matrix4; place: number };
+    type Inst = { mesh: THREE.InstancedMesh; i: number; base: THREE.Matrix4; place: number; colour: THREE.Color | null };
     const insts: Inst[] = [];
     const counters = new Map<THREE.InstancedMesh, number>();
     const put = (mesh: THREE.InstancedMesh, place: number, pos: THREE.Vector3, yaw: number, scl: THREE.Vector3, colour?: string) => {
@@ -168,8 +173,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       counters.set(mesh, i + 1);
       const base = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), scl);
       mesh.setMatrixAt(i, base);
-      if (colour) mesh.setColorAt(i, new THREE.Color(colour));
-      insts.push({ mesh, i, base, place });
+      const c = colour ? new THREE.Color(colour) : null;
+      if (c) mesh.setColorAt(i, c);
+      insts.push({ mesh, i, base, place, colour: c });
     };
     const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     places.forEach((p, k) => {
@@ -336,6 +342,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     renderer.info.autoReset = false;
     const smooth = (k: number) => k * k * (3 - 2 * k);
     const side = places.map(() => 0);
+    const near = places.map(() => true);
+    const slot = new Map<THREE.InstancedMesh, number>();
+    const FAR = QP('skyfar', 420);
     const cardSize = (c: (typeof cards)[number], d: number) => (c.kind === 'fan' ? Math.max(12, d * QP('minfan', 0.062)) : Math.max(12, d * 0.05));
     const cardPos = (c: (typeof cards)[number], bob: number) => {
       const p = places[c.place];
@@ -350,7 +359,17 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       last = now;
       frames++;
       fpsT += dt;
-      if (fpsT > 0.5) (fps = frames / fpsT), (frames = 0), (fpsT = 0);
+      if (fpsT > 0.5) {
+        fps = frames / fpsT;
+        frames = 0;
+        fpsT = 0;
+        if (st.t > 2 && !DPR_Q && !document.hidden) {
+          slow = fps < 45 ? slow + 1 : 0;
+          fast = fps > 57 ? fast + 1 : 0;
+          if (slow >= 4 && dprI < DPRS.length - 1) (slow = 0), dprI++, renderer.setPixelRatio(DPRS[dprI]), resize();
+          else if (fast >= 12 && dprI > 0) (fast = 0), dprI--, renderer.setPixelRatio(DPRS[dprI]), resize();
+        }
+      }
       // the lift-off: ~2.2 s rising from just above the island up through the clouds to the cruising height (input waits)
       introT = Math.min(1, introT + dt / (CALM ? 0.8 : 2.2));
       const res = stepSky(st, introT < 0.6 ? { hold: false, dx: 0, dz: 0, amt: 0 } : inp.current, dt);
@@ -387,12 +406,24 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       }
       fx.update(dt, cam, null);
       // islands bob a little (all their instances), the cards keep a minimum screen size and face the camera
+      // far islands (past FAR from the view, deep in the haze) drop their 3D pieces: only their fan and name tag stay, as flat cards
+      places.forEach((p, k) => (near[k] = Math.hypot(p.x - focus.x, p.z - focus.z) - p.r < FAR));
+      const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh];
+      for (const m of meshes) slot.set(m, 0);
       for (const it of insts) {
+        if (!near[it.place]) continue;
+        const j = slot.get(it.mesh)!;
+        slot.set(it.mesh, j + 1);
         it.base.decompose(tmpP, tmpQ, tmpS);
         if (!CALM) tmpP.y += Math.sin(st.t * 0.5 + it.place * 1.7) * 0.6;
-        it.mesh.setMatrixAt(it.i, mm.compose(tmpP, tmpQ, tmpS));
+        it.mesh.setMatrixAt(j, mm.compose(tmpP, tmpQ, tmpS));
+        if (it.colour) it.mesh.setColorAt(j, it.colour);
       }
-      for (const m of [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh]) m.instanceMatrix.needsUpdate = true;
+      for (const m of meshes) {
+        m.count = slot.get(m)!;
+        m.instanceMatrix.needsUpdate = true;
+        if (m.instanceColor) m.instanceColor.needsUpdate = true;
+      }
       places.forEach((p, k) => (side[k] += ((st.over === p.id && !st.descend ? 1 : 0) - side[k]) * Math.min(1, dt * 4)));
       cards.forEach((c, i) => {
         const p = cardPos(c, Math.sin(st.t * 0.5 + c.place * 1.7) * 0.6);
@@ -461,7 +492,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         if (!p) return { x: 0, y: 0, front: false };
         return proj(p.x, ISLAND_TOP + BIG_H * 0.6, p.z);
       },
-      stats: () => ({ calls: lastCalls, tris: lastTris, fps }),
+      stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr: DPRS[dprI] }),
     });
     (window as unknown as { __sky?: unknown }).__sky = { st, renderer, scene, cam };
 

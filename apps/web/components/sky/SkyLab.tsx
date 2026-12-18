@@ -6,7 +6,7 @@ import { playSe } from '@/lib/brushui/sound';
 import { BrushWipe } from './BrushWipe';
 import { startWind } from './skySound';
 import { ISLANDS, ISLAND_BY_ID, bearingDeg, compassWord } from '@/lib/sky/islands';
-import { flowNext, startFlow, type Flow, type FlowEvent } from '@/lib/sky/flow';
+import { flowNext, startFlow, validPlace, type Flow, type FlowEvent } from '@/lib/sky/flow';
 import { flyTo, startDescend, startSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
 import { buildIslandScene, type IslandScene } from '@/lib/sky/island';
 import { firstTime, loadRing, loadVisited, markVisited, saveRing } from '@/lib/sky/store';
@@ -26,11 +26,22 @@ import { Compass, FONT, Icon, INK, PAPER, round, stop, token, useHoldSteer, BOTT
  */
 type Scene = { kind: 'home'; n: number } | { kind: 'sky'; st: SkyState; intro: boolean } | { kind: 'island'; sc: IslandScene };
 
+const PLACE_KEY = 'sky-place-v1';
+
 export function SkyLab() {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   const member = q.get('member') ?? 'p2';
   const debug = q.get('debug') === '1';
-  const [flow, setFlow] = useState<Flow>(() => startFlow(window.location.search));
+  // after a reload: back where you were (sky / island + position, per tab), checked; anything odd starts at home
+  const saved = useMemo(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem(PLACE_KEY) ?? 'null');
+    } catch {
+      return null;
+    }
+  }, []);
+  const place = useMemo(() => validPlace(saved), [saved]);
+  const [flow, setFlow] = useState<Flow>(() => startFlow(window.location.search, saved));
   const flowRef = useRef(flow);
   flowRef.current = flow;
   const [ring, setRingS] = useState<RingTree[]>(() => loadRing());
@@ -42,14 +53,34 @@ export function SkyLab() {
     return { kind: 'island', sc: buildIslandScene(ISLAND_BY_ID.get(id)!) };
   };
   const [scene, setScene] = useState<Scene>(() => {
-    const f = startFlow(window.location.search);
-    if (f.mode === 'sky') return { kind: 'sky', st: startSky(f.at, skyLook()), intro: false };
+    const f = startFlow(window.location.search, saved);
+    const resumed = !new URLSearchParams(window.location.search).get('start') && place;
+    if (f.mode === 'sky') {
+      const st = startSky(f.at, skyLook());
+      if (resumed) (st.x = place.x), (st.z = place.z);
+      return { kind: 'sky', st, intro: false };
+    }
     if (f.mode === 'island') {
       markVisited(f.id);
-      return { kind: 'island', sc: buildIslandScene(ISLAND_BY_ID.get(f.id)!) };
+      const sc = buildIslandScene(ISLAND_BY_ID.get(f.id)!);
+      if (resumed) (sc.st.x = place.x), (sc.st.z = place.z);
+      return { kind: 'island', sc };
     }
     return { kind: 'home', n: 0 };
   });
+  // remember the place every second while away from home (sessionStorage: this tab only)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      try {
+        if (scene.kind === 'sky') sessionStorage.setItem(PLACE_KEY, JSON.stringify({ mode: 'sky', at: 'home', x: scene.st.x, z: scene.st.z, savedAt: Date.now() }));
+        else if (scene.kind === 'island') sessionStorage.setItem(PLACE_KEY, JSON.stringify({ mode: 'island', at: scene.sc.island.id, x: scene.sc.st.x, z: scene.sc.st.z, savedAt: Date.now() }));
+        else sessionStorage.removeItem(PLACE_KEY);
+      } catch {
+        /* storage off: no resume */
+      }
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [scene]);
   const [liftRun, setLiftRun] = useState(0);
   const [wipeRun, setWipeRun] = useState(0);
   const [toast, setToast] = useState('');
@@ -128,7 +159,7 @@ export function SkyLab() {
         return { id, on, x: on ? p.x : cx + dx * Math.min(1, k), y: on ? p.y : cy + dy * Math.min(1, k), a: Math.atan2(dy, dx) };
       });
       const s = v.stats();
-      setSkyHud({ over: skySt.over, auto: skySt.auto?.to ?? null, edge: skySt.edge, pins, stats: `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)}`, descending: !!skySt.descend });
+      setSkyHud({ over: skySt.over, auto: skySt.auto?.to ?? null, edge: skySt.edge, pins, stats: `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}`, descending: !!skySt.descend });
     }, 100);
     return () => window.clearInterval(id);
   }, [skySt]);

@@ -241,3 +241,17 @@ describe('quality pass: rim lift-off, first-run ring, back button', () => {
     expect(flowNext({ mode: 'home' }, { t: 'back' })).toEqual({ mode: 'home' });
   });
 });
+
+describe('resume after a reload', () => {
+  it('returns to a valid saved place, else home', async () => {
+    const { startFlow, validPlace, PLACE_TTL_MS } = await import('./flow');
+    const now = 1e12;
+    const sky = { mode: 'sky', at: 'ramen', x: -40, z: -100, savedAt: now - 1000 };
+    expect(startFlow('', sky, now)).toEqual({ mode: 'sky', at: 'ramen' });
+    expect(startFlow('', { mode: 'island', at: 'cat', x: 3, z: 20, savedAt: now }, now)).toEqual({ mode: 'island', id: 'cat' });
+    expect(startFlow('?start=home', sky, now)).toEqual({ mode: 'home' });
+    expect(startFlow('?start=game', sky, now)).toEqual({ mode: 'island', id: 'game' });
+    for (const bad of [null, 'x', { ...sky, at: 'nowhere' }, { ...sky, x: NaN }, { ...sky, x: 9999 }, { ...sky, savedAt: now - PLACE_TTL_MS - 1 }, { mode: 'island', at: 'home', x: 0, z: 0, savedAt: now }, { ...sky, mode: 'moon' }])
+      expect(validPlace(bad, now)).toBe(null);
+  });
+});
