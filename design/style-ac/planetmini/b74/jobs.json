@@ -1,0 +1,100 @@
+{
+ "capYen": 52,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "t_stage",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b73/out/v3.webp",
+    "design/style-ac/planetmini/b72/src/card-a.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Mobile game UI concept, two vertical phone screens displayed side by side comparing growth stages of a cosy round warm-wood room inside a hollow tree trunk with a slowly turning carousel ring of winged artwork frames around a central painted paper lantern (as in the first reference); the active frame faces the viewer, rounded-rectangle canvas mats (no oval crop). Left screen: Stage 1, an intimate, tiny tree-hollow nook holding only two winged picture frames, warm timber walls, simple door. Right screen: Stage 8, an expansive grand arboreal hall inside a massive trunk with sweeping root arches, tiered viewing levels, and numerous rings displaying dozens of winged frames. Both screens share a consistent warm gouache toon style, hand-painted lantern lighting without bloom, and gentle silver paint-dab motes. Distinct contrast between starter intimacy and end-game grandeur, tailored for mobile 9:16 displays. Match the first reference's look exactly (soft toon/gouache, warm wood). No glow, no bloom, no light rays (tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese UI words large and legible. Artworks are generic paintings. Generic synthetic people only. Vertical phone screen. Keep all buttons in the bottom third."
+  },
+  {
+   "id": "t_visitor",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b73/out/v3.webp",
+    "design/style-ac/planetmini/b72/src/card-a.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Mobile game UI design, vertical 9:16 screen showing a cosy round warm-wood room inside a hollow tree trunk with a slowly turning carousel ring of winged artwork frames around a central painted paper lantern (as in the first reference); the active frame faces the viewer, rounded-rectangle canvas mats (no oval crop) in VISITOR mode with an active detail overlay. In the foreground, Pattern A card opens as a large round brush-ring frame displaying an oil-style painting, capped with an author name pill on top and a dark wooden brush banner title at the bottom. Below the card, clear minimal UI prompts suggest 'Tap to keep in Bluena' and 'Swipe down to dismiss'. The background hollow trunk room and gently flapping winged frames are softly dimmed. Warm gouache and toon render, no digital bloom, thumb-friendly touch zones, cosy fairytale mobile UX. Match the first reference's look exactly (soft toon/gouache, warm wood). No glow, no bloom, no light rays (tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese UI words large and legible. Artworks are generic paintings. Generic synthetic people only. Vertical phone screen. Keep all buttons in the bottom third."
+  },
+  {
+   "id": "t_moonscene",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b73/out/v3.webp",
+    "design/style-ac/planetmini/b72/src/meadow-final.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Mobile game 3D overview, vertical 9:16 screen. The player's private Moon sanctuary at night, rendered in cool silver, periwinkle, and slate gouache tones. In the center of a circular floating stone terrace stands My Tree, bathed in gentle moonlight. Encircling it are 8 miniature folder trees, each displaying a traditional round uchiwa paper fan inscribed with Japanese category names (推し絵, 癒し, 風景, 友だち, 宝物). Tiny silver paint-dab sparkles float across the dark sky. A curly-haired synthetic character on a winged pink mascot flies above the central lawn. Distinct nocturnal atmosphere contrasting the sunlit planet gardens. The Moon is in a calm silver/night tint (deep blue-violet sky, silver-cream highlights), clearly different from the warm daylight planet. Match the first reference's look exactly (soft toon/gouache, warm wood). No glow, no bloom, no light rays (tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese UI words large and legible. Artworks are generic paintings. Generic synthetic people only. Vertical phone screen. Keep all buttons in the bottom third."
+  },
+  {
+   "id": "t_moon2d",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b73/out/v3.webp",
+    "design/style-ac/planetmini/b72/src/meadow-final.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Mobile game UI screen, vertical 9:16 phone layout. The private Moon archive rendered in a 2D interface with a soft silver and indigo night tint. Top segmented bar displays tabs: '自分の作品' (active), '未整理' inbox, and 8 custom-colored folder pills (e.g., 推し絵, 癒し, 風景). Below, a clean responsive grid showcases stored art pieces; each card in '自分の作品' features a neat action chip toggling '木星へ飛ばす' or '月へもどす'. Calming dark-mode gouache background with faint silver star-dab particles. Thumb-friendly navigation at the bottom edge, crisp layout, high readability, cosy nighttime aesthetic. The Moon is in a calm silver/night tint (deep blue-violet sky, silver-cream highlights), clearly different from the warm daylight planet. Match the first reference's look exactly (soft toon/gouache, warm wood). No glow, no bloom, no light rays (tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese UI words large and legible. Artworks are generic paintings. Generic synthetic people only. Vertical phone screen. Keep all buttons in the bottom third."
+  },
+  {
+   "id": "t_folder",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b73/out/v3.webp",
+    "design/style-ac/planetmini/b72/src/meadow-final.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Mobile game UI design, vertical 9:16 phone screen with a bottom-sheet modal titled 'どの木にしまう？' overlaid on a cosy round warm-wood room inside a hollow tree trunk with a slowly turning carousel ring of winged artwork frames around a central painted paper lantern (as in the first reference); the active frame faces the viewer, rounded-rectangle canvas mats (no oval crop). The sheet features a square thumbnail of a saved artwork, followed by a neat grid of 8 folder chips showcasing distinct tree icons, pastel colors, and Japanese labels. The AI-suggested folder is softly highlighted with an animated brush border for quick one-tap sorting. Beneath sits a 1-to-3 star favorite rating row and a secondary 'あとで' button. Accessible bottom thumb-reach zone, warm paper-card textures, clean toon styling, effortless one-handed filing flow. Match the first reference's look exactly (soft toon/gouache, warm wood). No glow, no bloom, no light rays (tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese UI words large and legible. Artworks are generic paintings. Generic synthetic people only. Vertical phone screen. Keep all buttons in the bottom third."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c74-review",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@t_stage",
+    "@t_visitor",
+    "@t_moonscene",
+    "@t_moon2d",
+    "@t_folder"
+   ],
+   "prompt": "Five follow-up concept screens for a cosy mobile app: t_stage (tree room stage 1 vs stage 8), t_visitor (visitor browsing with a round art card), t_moonscene (the Moon: own tree in the centre + ring of 8 folder trees with named fans, night tint), t_moon2d (2D Moon screen with tabs: own works / 8 folders / inbox), t_folder (a 'which tree to file this in' sheet with folder chips, suggestion, stars). Score each 0-10 for clarity, thumb-friendliness, cuteness/premium, and buildability. List the top 5 concrete fixes. Ignore glow suggestions. Compact markdown."
+  }
+ ]
+}
