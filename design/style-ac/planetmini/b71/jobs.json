@@ -1,0 +1,134 @@
+{
+ "capYen": 80,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "s1a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile screenshot, high-angle flight view in a cosy picture-book 3D gouache style. A small chibi player rides a round pink winged creature through a sunny pastel sky filled with soft cotton clouds. Below, six distinct floating circular garden islands drift at varied distances. In the center of each island stands a large leafy tree holding an oversized circular paper uchiwa fan with bold Japanese category text such as 音楽, アニメ, 料理, and 読書 clearly legible from above. Tiny silver paint-dab sparkles drift in the breezy air without glow. Minimalist wooden UI icons sit along the borders: a folded sky map button, a home garden icon, and a magnifying glass search button. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  },
+  {
+   "id": "s3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile game screen showing landing approach at a floating circular island, cosy gouache art style. The camera trails closely behind a chibi player atop a round pink winged creature descending onto the green meadow. At island center stands a grand mother tree holding an uchiwa fan marked アニメ. Arranged neatly around the perimeter is a ring of eight smaller themed trees, each surrounded by a fluttering swarm of colourful papery butterflies representing user posts. Paved stone pathways connect the trees across soft grassy ground dotted with tiny white wildflowers. Warm daylight illumination, sharp painted contours, matte finishes, and subtle camera tilt towards the landing spot. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  },
+  {
+   "id": "s4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Side-by-side presentation of two vertical mobile UI screens with cosy carved-wood interfaces. Left screen shows an oshi tree inspection sheet: painted wooden modal displaying a tree holding a fan marked ボカロ, butterfly activity counter, recent snippet cards, and two tactile rounded buttons labelled 推す in warm ochre and 持ち帰る in soft forest green. Right screen displays the replacement flow: an overlay modal with an eight-slot circular garden grid displaying the user's currently planted mini trees with gentle highlight borders, a prompt to select a slot to swap, and a top wooden undo chip labelled 取り消す. Consistent gouache illustrations with clear typography. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  },
+  {
+   "id": "s5",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile UI mockup featuring a slide-up search bottom sheet over a softly blurred high-sky flight background. At top, a cream-coloured search input bar contains the placeholder 好きな推しを探す beside a magnifying glass. Beneath, horizontal scrolling pill chips show trending category tags: 漫画, 声優, アイドル, ゲーム. Below sits a card list of matched islands accompanied by a compact circular sky map thumbnail highlighting active island destinations with bright marker pins. At the sheet bottom, a wide prominent wooden action button reads ここへ飛ぶ with a gentle flight trail emblem. Warm storybook gouache textures, clean non-glow silver accents, and tidy Japanese typography. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  },
+  {
+   "id": "s6",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile screen displaying a full-screen sky navigation map designed as an illustrated soft parchment chart resting on cloud layers. Hand-painted circular island nodes are connected by faint dashed flight trails, each marked with an illustrated tree pin and Japanese label including 音楽, 映画, and 読書. The player's home plate is distinctly highlighted with an arched stone gate icon, while current player position is indicated by a cute miniature pink winged creature pin. A carved wooden compass rose sits in the upper corner, flanked by a home return shortcut and filter buttons. Warm muted earth tones, matte gouache finish, no lens bloom. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  },
+  {
+   "id": "s2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical three-panel storyboard strip showing a flight transition, painted in charming Ghibli-inspired matte gouache. Top panel: third-person view of the chibi player on their pink winged mount stepping from the home stone rim onto solid puffy clouds. Middle panel: dynamic upward camera pull as golden sunlight filters between rising cumulus towers, the character soaring swiftly upward through pastel mist. Bottom panel: triumphant burst into the bright open upper atmosphere, revealing a wide sea of clouds dotted with miniature floating green garden islands below. Hand-painted brush textures, crisp edges, subtle silver paint sparkles, no optical glare or lens bloom, structured as a clean mobile progression sequence. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  },
+  {
+   "id": "s1b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile gameplay perspective looking down from high altitude across an endless pastel cloudscape, rendered in warm storybook gouache textures. Strong visual readability hierarchy: one large foreground island reveals lush grass and a massive oak holding a giant fan reading カフェ, while mid-ground islands show trees holding fans reading イラスト and 映画. Distant floating islands simplify into clean circular plates topped by prominent rounded uchiwa signs. A tiny player character riding a chubby pink winged beast banks left mid-flight. Soft atmospheric perspective uses pale lavender fog rather than bloom. Flat circular wooden HUD buttons in the screen corners display a mini-map, home gate, and search token. Match the references' art style: soft toon/gouache meadow look, plump rounded trees, soft brown outlines, warm calm pastel colours, cloud sea in soft cream and lilac. No glow, no bloom, no light rays (a few tiny silver paint-dab sparkles are fine), no emoji, no logos. Japanese words must be large and legible. Generic synthetic people only. Vertical phone screen."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c71-review",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@s1a",
+    "@s1b",
+    "@s2",
+    "@s3",
+    "@s4",
+    "@s5",
+    "@s6"
+   ],
+   "prompt": "Seven concept screens for a cosy mobile 3D sky-exploration feature (15-20 year olds): s1a/s1b sky view variants, s2 lift-off strip, s3 island arrival, s4 push/take-home + swap UI, s5 search sheet, s6 sky map. Score each 0-10: clarity (can the player understand what to do), readability of the category fans/words, cuteness/premium look, buildability in a light real-time 3D engine. Pick the better sky view (s1a vs s1b). List the top 5 concrete fixes across all screens. Ignore any glow suggestion (house rule). Compact markdown."
+  }
+ ]
+}
