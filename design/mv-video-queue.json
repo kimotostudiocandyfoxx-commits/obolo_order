@@ -5028,8 +5028,52 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C31",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/p1-01-wake-r.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Immediately: the boy jerks fully upright on the bed in panic, the blanket flying off, and shouts with his mouth wide open (he says a single short word); fast camera whip and shake; dust bursts in the sunbeams. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "C32",
+   "model": "bytedance:seedance@2.5",
+   "image": "design/mv-art/out/mikiemv/ac/s1-d02-gate-r.jpg",
+   "prompt": "Painterly animated feature film: a moving oil/gouache painting; keep the brush strokes, canvas texture and colours of the first frame. Every face, costume and object keeps exactly its first-frame design; faces never change. No new characters, no text, no cuts, no white-out flashes. Fast tracking shot from behind: the boy sprints through the school gate, his bag swinging, cherry petals whirling in his wake, the camera racing after him. Nobody speaks: every mouth stays closed. ",
+   "duration": 5,
+   "always": false,
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "resolution": "1080p"
+  },
+  {
+   "id": "C33",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-03-my-bust4.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The girl stares at the woman beside her with a tense, serious look; her eyes stay fixed on her, a slow shallow breath, her lips pressing together slightly. The woman sits perfectly still beside her, unmoving. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] Everyone keeps their mouth naturally closed and responds only through their eyes and expression. Mikie's right forearm is a large gatling gauntlet with soy-sauce tanks, her left forearm a large chrome J-hook in a thick cuff, both attached at the wrist below the blazer sleeves; they are never human hands. Her right lower leg is a silver spiral drill; her left leg wears a navy sock and white sneaker. Her round black sunglasses stay correctly worn and never float or disappear (unless the shot is the one where she takes them off: then they leave once, and are never put back on). Mikie keeps her mouth naturally closed the whole time and responds only through her eyes and expression. [Camera] Very slow, subtle push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
- "parallel": 1
+ "parallel": 1,
+ "only": [
+  "C31",
+  "C32",
+  "C33"
+ ]
 }

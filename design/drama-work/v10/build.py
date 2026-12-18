@@ -271,7 +271,7 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
-VSTART = {'s1-eyes-souta-oneF': 0.15, 's1-eyes-yui-one': 0.5, 's1-eyes-yui-c': 0.5, 's0-09-eyes': 2.2, 'p1-01-wake': 0.3}
+VSTART = {'s1-eyes-souta-oneF': 0.15, 's1-eyes-yui-one': 0.5, 's1-eyes-yui-c': 0.5, 's0-09-eyes': 2.2, 'p1-01-wake': 0.3, 'p1-01-wake-r': 0.3}
 _MS = {}
 def motion_start(v):
     # AI clips ease in: the first 0.5-1 s look frozen next to hand-drawn animation. Cut the head: 0.5 s, or 1.0 s when the
