@@ -1,0 +1,114 @@
+{
+ "capYen": 55,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "crane-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend (ORIGAMI CRANE): the chibi HEAD (with hair, ears and a soft fur collar) sits nestled in the back of a small folded-paper origami crane in pastel coral paper, with big flat faceted paper wings mid-flap, crisp paper folds, painted with gouache texture; the crane is about as long as the head is wide. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
+   "id": "dandelion-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend (DANDELION): the chibi HEAD (with hair, ears and a soft fur collar) hangs gently below a big round fluffy dandelion-seed parachute canopy (soft cream-and-butter-yellow fluff, a thin stalk down to the collar), drifting softly like a seed in the wind. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
+   "id": "cloud-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend (CLOUD PUFF): the chibi HEAD (with hair, ears and a soft fur collar) rests on top of a small round cloud puff tinted soft lilac (not pure white) with two tiny stubby rounded wings on its sides, like a cosy little flying cushion. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
+   "id": "crane-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@crane-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view matching the second reference (bright soft toon green meadow with bushes and puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons): 16 tiny flying friends exactly like the first reference, cranes in varied pastel paper colours (coral, butter yellow, lilac, sky blue, peach, mint), varied generic synthetic faces and hair, some facing the camera and some facing away, spread across the meadow, each about 1/8 of the screen height. Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
+   "id": "dandelion-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@dandelion-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view matching the second reference (bright soft toon green meadow with bushes and puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons): 16 tiny flying friends exactly like the first reference, dandelion parachutes in varied soft tints (cream, butter yellow, peach, lilac, sky), varied generic synthetic faces and hair, some facing the camera and some facing away, spread across the meadow, each about 1/8 of the screen height. Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
+   "id": "cloud-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@cloud-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view matching the second reference (bright soft toon green meadow with bushes and puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons): 16 tiny flying friends exactly like the first reference, cloud puffs in varied pastel tints (lilac, peach, sky blue, butter yellow, rose), varied generic synthetic faces and hair, some facing the camera and some facing away, spread across the meadow, each about 1/8 of the screen height. Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c68-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@crane-sheet",
+    "@crane-crowd",
+    "@dandelion-sheet",
+    "@dandelion-crowd",
+    "@cloud-sheet",
+    "@cloud-crowd"
+   ],
+   "prompt": "Three ideas for a very simple flying 'friend' (only the member's own head is detailed; everything else <=300 triangles; no hands/arms), each shown as a sheet then a crowd of 16 in a green meadow: (1) origami crane, (2) dandelion seed parachute, (3) cloud puff with tiny wings. Also compare against a 4th idea WITHOUT an image: BUTTERFLY = the head on a tiny pastel sphere with large flat butterfly wings (two pairs), flapping. Score all four 0-10: cute, readable at about 1/8 screen height in a crowd (front and back), low-poly feasibility, colour/variant variety, uncanny-free (nothing creepy like hand-like shapes). Rank them, recommend one, and give one fix each. Compact markdown table."
+  }
+ ]
+}
