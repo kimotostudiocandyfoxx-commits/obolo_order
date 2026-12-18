@@ -205,10 +205,10 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 | Tap a side work | Brings it to the front. |
 | Tap the front work | Opens the big card. |
 | Pull down on floor 1 | Out by the door; the door icon grows and turns gold past 120 px. |
-| Long-press the room (not a work) | Two icons: round or square works. This is the viewer's own setting, stored in `obolo.interior.settings`. |
+| Long-press the room (not a work) | Two icons: round or square works. This is the shared winged-frame setting (`lib/frame/shape`, key `obolo.frameShape`), the same as in the meadow and Showtime. |
 
 - **The card (pattern A, the meadow card's parts):**
-  - visitor: tap = keep to Bluena (flies into the pouch, 2 s もどす); any swipe throws it off in that direction;
+  - visitor: tap = keep to Bluena (flies into the pouch, +1, **no undo**, client 2026-12-18); any swipe throws it off in that direction;
   - owner: swipe up = pin or unpin (a pin stamps onto the card); long-press = two icon buttons (pin, Moon = 月へもどす); other swipes close it.
 - **Owner edit (no edit button):**
   - long-press a work: every frame wiggles and the work lifts onto the finger;
@@ -263,3 +263,13 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 - Drag-to-reorder is built. Next: a drop indicator (a gap opening on the ring) while dragging, and haptics on lift and drop where the device allows.
 - How the 「どの星に飛ばす？」 creation prompt and the send-89th notice look (model and tests are done: `sendWork` bumps the oldest unpinned work with undo, and all 88 pinned blocks sending).
 - The floor sign texture uses the web font only if it is loaded; otherwise a system rounded font.
+
+**Shared winged frame kit (2026-12-18, `design/spec/winged-frame.md`)**
+- The room's frames are now the kit, drawn in WebGL in `components/interior/frameLook.ts`, still with one draw call per floor:
+  - the generated polished wooden ring (`public/frame/jupiter/frame.webp`) sits over the picture (hole 0.43 D);
+  - the painted wings (`wing.webp`) are placed by `FRAME_GEO` and flap round their root like the DOM kit;
+  - the square shape draws the kit's rounded-square wood ring with the whole picture.
+- The front frame's title is on the kit's cream name plate over the lower edge.
+- The big card is the DOM `WingedContainer` (ring, plate, wings), zooming out of the room frame.
+- The lifted work (edit drag) is a small `WingedContainer`. It shows the **padlock** while it hovers the Moon, because it would become private. Private works never appear in the room itself; they are on the Moon.
+- Budgets are unchanged: 13–15 draw calls and under 10k triangles at dpr 1. The kit's two textures are loaded once.

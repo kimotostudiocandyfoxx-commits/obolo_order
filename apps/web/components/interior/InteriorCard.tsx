@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { SWIPE_PX, UNDO_MS, cardRect } from '@/lib/meadow/cutinLayout';
-import { CutinTitle } from '@/components/meadow/cutin/CutinBand';
-import { BrushDabs, THUMB_CSS, ThumbRing } from '@/components/meadow/cutin/ThumbRing';
+import { SWIPE_PX, cardRect } from '@/lib/meadow/cutinLayout';
+import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
+import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { FONT, INK, PAPER, Glyph } from './ui';
 
 /**
- * The big round card of a room work, pattern A (the meadow tap card's look: ThumbRing + BrushDabs + CutinTitle, reused):
- *   visitor: tap the card = keep to Bluena (it flies into the pouch, +1 at once, a 2 s 「もどす」 chip); swipe = dismiss (it flies off in
+ * The big card of a room work, pattern A, drawn with the shared winged frame kit (components/frame WingedContainer: wooden ring, name plate,
+ * small flapping wings; round or square from the shared setting). It zooms out of the room frame:
+ *   visitor: tap the card = keep to Bluena (it flies into the pouch, +1 at once; no undo, client 2026-12-18); swipe = dismiss (it flies off in
  *     the swipe's direction)
  *   owner: no keep. Swipe UP = pin / unpin (a pin stamps on the card); long-press = two icon-only buttons fade in (pin, Moon = 月へもどす);
  *     any other swipe or a tap outside = close
@@ -17,9 +18,9 @@ import { FONT, INK, PAPER, Glyph } from './ui';
  * Text is kept to the work's own title and author.
  */
 export type CardWork = { id: string; title: string; image: string; pinned: boolean };
-type Phase = 'settle' | 'keep' | 'undo' | 'dismiss';
+type Phase = 'settle' | 'keep' | 'dismiss';
 
-export function InteriorCard({ work, from, owner, author, shape = 'round', onClose, onKeep, onUnkeep, onPin, onRecall }: {
+export function InteriorCard({ work, from, owner, author, shape = 'round', onClose, onKeep, onPin, onRecall }: {
   work: CardWork;
   shape?: 'round' | 'square';
   from: { x: number; y: number };
@@ -27,7 +28,6 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
   author: string;
   onClose: () => void;
   onKeep: (id: string) => void;
-  onUnkeep: (id: string) => void;
   onPin: (id: string) => void;
   onRecall: (id: string) => void;
 }) {
@@ -49,14 +49,16 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
   }, []);
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
 
-  const { cx, cy, d } = cardRect(size);
+  const { cx, cy, d: d0 } = cardRect(size);
+  // the kit's wings reach out beside the ring: keep the whole frame inside the width
+  const d = Math.min(d0, (size.w - 16) / 1.6);
+  const box = frameBox(d);
   const keep = () => {
     if (phase !== 'settle') return;
     playSe('confirm');
     onKeep(work.id);
     setPhase('keep');
-    later(650, () => setPhase('undo'));
-    later(650 + UNDO_MS, onClose);
+    later(700, onClose);
   };
   const dismiss = (dx: number, dy: number) => {
     if (phase !== 'settle') return;
@@ -67,15 +69,7 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
     setPhase('dismiss');
     later(420, onClose);
   };
-  const undo = () => {
-    playSe('cancel');
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    onUnkeep(work.id);
-    setPhase('settle');
-  };
-
-  const kept = phase === 'keep' || phase === 'undo';
+  const kept = phase === 'keep';
   let tf = 'none';
   if (drag && phase === 'settle') tf = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx / 30}deg)`;
   if (kept) tf = `translate(${pouch.x - cx}px, ${pouch.y - cy}px) scale(.08) rotate(-20deg)`;
@@ -84,18 +78,19 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
 
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 8, overflow: 'hidden' }} data-testid="interior-card" data-phase={phase} onPointerDown={(e) => (stop(e), phase === 'settle' && dismiss(0, 1))}>
-      <style>{THUMB_CSS + '@keyframes ic-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes ic-dim{from{opacity:0}to{opacity:1}}@keyframes ic-stamp{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}@keyframes ic-sq{0%{transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) scale(.2);opacity:0}35%{opacity:1}75%{transform:translate(-50%,-50%) scale(1.06)}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}'}</style>
+      <style>{THUMB_CSS + FRAME_CSS + '@keyframes ic-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes ic-dim{from{opacity:0}to{opacity:1}}@keyframes ic-stamp{0%{transform:scale(2.2) rotate(-30deg);opacity:0}100%{transform:none;opacity:1}}@keyframes ic-zoom{0%{transform:translate(var(--fx),var(--fy)) scale(.18);opacity:0}30%{opacity:1}75%{transform:scale(1.05)}100%{transform:none;opacity:1}}@keyframes ic-sq{0%{transform:translate(calc(-50% + var(--fx)),calc(-50% + var(--fy))) scale(.2);opacity:0}35%{opacity:1}75%{transform:translate(-50%,-50%) scale(1.06)}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}'}</style>
       {/* a soft umber veil so the card reads (no blur, no glow) */}
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 48%, rgba(60,34,14,.18), rgba(60,34,14,.46))', opacity: kept || phase === 'dismiss' ? 0 : 1, transition: 'opacity .35s', animation: 'ic-dim .3s both', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: drag && phase === 'settle' ? 'none' : phase === 'dismiss' ? 'transform .42s cubic-bezier(.5,0,.9,.6)' : 'transform .55s cubic-bezier(.4,.1,.3,1)', pointerEvents: 'none' }}>
-        {shape === 'round' ? <ThumbRing cx={cx} cy={cy} d={d} src={work.image} from={from} /> : <SquareThumb cx={cx} cy={cy} d={d} src={work.image} from={from} />}
+        <div style={{ position: 'absolute', left: cx - box.w / 2, top: cy - d * FRAME_GEO.ring.cy, animation: 'ic-zoom .55s .03s cubic-bezier(.2,1.2,.4,1) both', ['--fx' as string]: `${from.x - cx}px`, ['--fy' as string]: `${from.y - cy}px` } as React.CSSProperties} data-testid="cutin-thumb">
+          <WingedContainer d={d} src={work.image} title={work.title} theme="jupiter" shape={shape} speed={0.95} bob={false} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
+        </div>
         {work.pinned && (
           <div key={stamp} style={{ position: 'absolute', left: cx + d * 0.3, top: cy - d * 0.46, width: 40, height: 40, borderRadius: 99, background: PAPER, border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', animation: stamp ? 'ic-stamp .45s cubic-bezier(.2,1.6,.4,1) both' : 'none' }} data-testid="interior-card-pin">
             <Glyph k="pin" size={24} />
           </div>
         )}
         <BrushDabs cx={cx} cy={cy} r={d / 2 + 12} n={30} seed={work.id.length * 7 + 3} />
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={work.title} shown={99} out={false} seed={work.id.length + 1} />
         <div style={{ position: 'absolute', left: cx - 52, top: cy - d / 2 - 16, width: 104, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 14px ${FONT}`, border: '2px solid #d9a94b' }} data-testid="interior-card-author">
           {author}
         </div>
@@ -148,30 +143,6 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
         </svg>
       )}
       {kept && <BrushDabs cx={pouch.x} cy={pouch.y} r={30} n={16} seed={11} />}
-      {phase === 'undo' && (
-        <button
-          onPointerDown={stop}
-          onClick={undo}
-          style={{ position: 'absolute', left: cx - 64, top: cy - 22, width: 128, height: 46, borderRadius: 23, background: PAPER, border: `2px solid ${INK}44`, boxShadow: '0 2px 0 #d9c49a', color: INK, font: `800 16px ${FONT}`, overflow: 'hidden' }}
-          data-testid="interior-card-undo"
-        >
-          もどす
-          <span style={{ position: 'absolute', left: 10, right: 10, bottom: 5, height: 3, borderRadius: 2, background: '#d9a94b', transformOrigin: 'left', animation: `ic-undo ${UNDO_MS}ms linear both` }} />
-        </button>
-      )}
-    </div>
-  );
-}
-
-/** the square card: the whole picture on a cream mat in a painted gold-wood rounded square */
-function SquareThumb({ cx, cy, d, src, from }: { cx: number; cy: number; d: number; src: string; from: { x: number; y: number } }) {
-  const s = d + 18;
-  return (
-    <div style={{ position: 'absolute', left: cx, top: cy, width: s, height: s, borderRadius: 26, background: 'linear-gradient(135deg,#f2c27a,#b8773f)', border: '3px solid #6b4423', boxShadow: '0 4px 0 rgba(60,34,14,.35)', padding: 9, boxSizing: 'border-box', animation: 'ic-sq .55s .05s cubic-bezier(.2,1.2,.4,1) both', ['--fx' as string]: `${from.x - cx}px`, ['--fy' as string]: `${from.y - cy}px` } as React.CSSProperties} data-testid="cutin-thumb">
-      <div style={{ width: '100%', height: '100%', borderRadius: 18, background: '#fbefd6', padding: 7, boxSizing: 'border-box' }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', borderRadius: 10, display: 'block' }} />
-      </div>
     </div>
   );
 }
