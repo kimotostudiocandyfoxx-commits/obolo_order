@@ -212,7 +212,8 @@ _OPN = ['hw2-01-aerial','hw2-02-car-n','hw2-04-tracking-n3-arm','hw2-05-hero-wal
 OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}
 OPVID['hw-09-neon-low-arm'] = '/home/user/obolo_order/design/mv-art/video/O08b.mp4'
 for _n, _i in (('hw-22-park-arm', 'O20b'), ('hw-24-line-arm', 'O19b'), ('hw-26-pose-arm', 'O22b')): OPVID[_n] = f'/home/user/obolo_order/design/mv-art/video/{_i}.mp4'   # ミキエは棒立ち、周りが踊る版（M-R556）
-OPVID['hw2-16-party-in-arm'] = OPVID['hw2-16-party-in-arm']; OPSWAP_NOTE = 'M-R556'   # 頭が切れない構図で作り直した版（M-R551）   # OP動画ドラフト（O01-O23）
+for _n in ('hw-09-neon-low-arm', 'hw-22-park-arm', 'hw-24-line-arm', 'hw-26-pose-arm'):   # 作り直した版がまだ無いときは、元のクリップを使う
+    if not os.path.exists(OPVID[_n]): OPVID[_n] = '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (_OPN.index(_n) + 1)
 def opimg(nm):
     if nm == 'TITLE': return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'title_card.py')  # title card is drawn (title_card.py), not a picture file
     try: return find('op-' + nm, 'op')
