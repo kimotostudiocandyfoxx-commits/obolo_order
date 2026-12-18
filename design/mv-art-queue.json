@@ -81566,15 +81566,115 @@
     "design/mv-art/out/mikiemv/ac/hw-s1-d22c-backs.jpg"
    ],
    "prompt": "REPAINT THE FIRST REFERENCE IMAGE as a finished production still, keeping the same classroom, windows on the left, blackboard, light shafts, colours, rendering and the students seen from behind. STAGING RULE (the one thing that changes): in this classroom the teacher stands on the RIGHT side of the lectern, beside the blackboard, NOT behind the lectern; the lectern stands at the centre. The LAST reference image shows exactly this arrangement (the new student at the lectern, the teacher standing to the right of it). Shot: a MEDIUM-CLOSE two-shot, closer on the teacher: MIKIE stands at the lectern on the LEFT side of the frame, in three-quarter view, in her uniform with sunglasses, gatling gauntlet and hook arms, the drill leg and white sneaker, calm; the TEACHER stands on the RIGHT side of the frame, turned toward her (facing left), one hand open in a gesture inviting her to speak, a calm gentle expression. Students' heads from behind frame the bottom corners. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-tp-walk2-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/hw-s1-d23-walk-c.jpg",
+    "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d22c-backs.jpg"
+   ],
+   "prompt": "REPAINT THE FIRST REFERENCE IMAGE as a finished production still, keeping the same classroom, windows on the left, blackboard, light shafts, colours, rendering, camera angle, the students seen from behind, and the new student (the woman with sunglasses, gatling gauntlet, hook and drill leg) exactly as they are. ONE CHANGE ONLY (staging): the TEACHER stands on the RIGHT side of the lectern (viewer's right of it), next to the blackboard, NOT behind the lectern; the lectern stands empty. The woman walks toward the lectern in front of the blackboard from the right, mid-stride, and passes in front of the teacher's side without overlapping him. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-eyes-souta-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d20-faces-k.jpg"
+   ],
+   "prompt": "EXTREME CLOSE-UP of ONLY THE EYES: a tight horizontal crop from the eyebrows to the top of the cheekbones of an ordinary 16-year-old boy with messy black hair and natural-sized dark eyes; both eyes in sharp focus, wide in a restrained, realistic shock (the eyes opened wider than normal, pupils slightly contracted, a faint tension in the brows), NO mouth and NO nose bridge below the eyes in the frame. Serious, tense, cold mood: a single cool shaft of light across the eyes, the rest falling into shadow, the classroom a dark blur behind, a few dust motes. Realistic, restrained expression, never a cartoon over-reaction. Use the model sheet for his/her features, hair and age. Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-eyes-yui-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d20-faces-k.jpg"
+   ],
+   "prompt": "EXTREME CLOSE-UP of ONLY THE EYES: a tight horizontal crop from the eyebrows to the top of the cheekbones of a 16-year-old girl with brown hair and a high ponytail, brown eyes; both eyes in sharp focus, wide in a restrained, realistic shock (the eyes opened wider than normal, pupils slightly contracted, a faint tension in the brows), NO mouth and NO nose bridge below the eyes in the frame. Serious, tense, cold mood: a single cool shaft of light across the eyes, the rest falling into shadow, the classroom a dark blur behind, a few dust motes. Realistic, restrained expression, never a cartoon over-reaction. Use the model sheet for his/her features, hair and age. Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-tp-walk2-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/hw-s1-d23-walk-c.jpg",
+    "design/mv-art/out/mikiemv/look/cs-teacher.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d22c-backs.jpg"
+   ],
+   "prompt": "REPAINT THE FIRST REFERENCE IMAGE as a finished production still, keeping the same classroom, windows on the left, blackboard, light shafts, colours, rendering, camera angle, the students seen from behind, and the new student (the woman with sunglasses, gatling gauntlet, hook and drill leg) exactly as they are. ONE CHANGE ONLY (staging): the TEACHER stands on the RIGHT side of the lectern (viewer's right of it), next to the blackboard, NOT behind the lectern; the lectern stands empty. The woman walks toward the lectern in front of the blackboard from the right, mid-stride, and passes in front of the teacher's side without overlapping him. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-eyes-souta-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d20-faces-k.jpg"
+   ],
+   "prompt": "EXTREME CLOSE-UP of ONLY THE EYES: a tight horizontal crop from the eyebrows to the top of the cheekbones of an ordinary 16-year-old boy with messy black hair and natural-sized dark eyes; both eyes in sharp focus, wide in a restrained, realistic shock (the eyes opened wider than normal, pupils slightly contracted, a faint tension in the brows), NO mouth and NO nose bridge below the eyes in the frame. Serious, tense, cold mood: a single cool shaft of light across the eyes, the rest falling into shadow, the classroom a dark blur behind, a few dust motes. Realistic, restrained expression, never a cartoon over-reaction. Use the model sheet for his/her features, hair and age. Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-eyes-yui-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+    "design/mv-art/out/mikiemv/ac/hw-s1-d20-faces-k.jpg"
+   ],
+   "prompt": "EXTREME CLOSE-UP of ONLY THE EYES: a tight horizontal crop from the eyebrows to the top of the cheekbones of a 16-year-old girl with brown hair and a high ponytail, brown eyes; both eyes in sharp focus, wide in a restrained, realistic shock (the eyes opened wider than normal, pupils slightly contracted, a faint tension in the brows), NO mouth and NO nose bridge below the eyes in the frame. Serious, tense, cold mood: a single cool shaft of light across the eyes, the rest falling into shadow, the classroom a dark blur behind, a few dust motes. Realistic, restrained expression, never a cartoon over-reaction. Use the model sheet for his/her features, hair and age. Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s1-tp-call2-a",
-  "mikiemv/ac/raw/s1-tp-call2-b",
-  "mikiemv/ac/raw/s1-tp-door-i2-a",
-  "mikiemv/ac/raw/s1-tp-door-i2-b",
-  "mikiemv/ac/raw/s1-tp-calm3-a",
-  "mikiemv/ac/raw/s1-tp-calm3-b"
+  "mikiemv/ac/raw/s1-tp-walk2-a",
+  "mikiemv/ac/raw/s1-eyes-souta-a",
+  "mikiemv/ac/raw/s1-eyes-yui-a",
+  "mikiemv/ac/raw/s1-tp-walk2-b",
+  "mikiemv/ac/raw/s1-eyes-souta-b",
+  "mikiemv/ac/raw/s1-eyes-yui-b"
  ]
 }
