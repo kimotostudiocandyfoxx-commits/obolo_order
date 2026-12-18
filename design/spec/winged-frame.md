@@ -49,7 +49,7 @@ The user's choice is one setting (`obolo.frameShape`); default round.
 - **COLLECT** (tap a friend in the meadow / sky): the card is only for deciding keep or dismiss. The current card size is right. What it shows must be glanceable in about
   1-3 s: Jupiter = the picture itself; Saturn = a short auto-played voice sample (a few seconds); other planets = a 1-2 s highlight. No long video, no long text.
 - **ENJOY** (Showtime sofa, My Tree's interior, the Moon): immersive, as large and as long as the user wants; the same winged container, shown big.
-The idle frame's place is switchable for comparison: `?frameoff=ground | mid | gap | trail | high` (default **ground**).
+The idle frame's place is switchable for comparison: `?frameoff=ground | mid | gap | trail | high` (default **mid**; `none` turns them off).
 - `ground` — the frame floats under the friend like a winged plate (about 0.2 of its size clear below the friend's body, near the ground contact point); bigger frames (up to 52 px).
 - `mid` — above the head, centred, a comfortable gap (0.35 of the frame size) between the head top and the ring's lower edge; no overlap.
 - `gap` — behind-and-above the head, the head just touching the ring's lower edge.

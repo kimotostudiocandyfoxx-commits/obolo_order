@@ -12,11 +12,11 @@ import type { MeadowView } from '../MeadowCanvas';
  * far, too small, or off screen are not drawn). Tapping a frame = tapping its friend ('meadow:frameTap'). While a friend's big card is open
  * ('meadow:cardopen' / 'meadow:cardclose') its small frame is away, and comes back with a little pop. Use <MeadowFrames view={ref} /> in any scene that has a MeadowView.
  */
-/** ?frameoff=ground | mid | gap | trail | high — where the idle frame floats (default ground: hovering just above the ground under the friend, who sits above it; gap / trail / high = the earlier tries) */
+/** ?frameoff=ground | mid | gap | trail | high — where the idle frame floats (default mid: hovering just above the ground under the friend, who sits above it; gap / trail / high = the earlier tries) */
 export type FrameOff = 'ground' | 'mid' | 'gap' | 'trail' | 'high';
 export const frameOffOf = (search: string): FrameOff => {
   const v = new URLSearchParams(search).get('frameoff');
-  return v === 'gap' || v === 'high' || v === 'trail' || v === 'mid' ? v : 'ground';
+  return v === 'gap' || v === 'high' || v === 'trail' || v === 'mid' ? v : 'mid';
 };
 const D0 = 40;
 const MAX = 24;
