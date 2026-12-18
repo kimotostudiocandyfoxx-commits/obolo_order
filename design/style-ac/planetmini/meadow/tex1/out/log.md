@@ -21,3 +21,8 @@
 - 2026-12-18T02:06 e-bark: skipped (cap ¥130)
 - 2026-12-18T02:06 e-cliff: skipped (cap ¥130)
 - 2026-12-18T02:06 run total: $0.8556 (about ¥132.6)
+- 2026-12-18T02:16 e-ground [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 47 s
+- 2026-12-18T02:17 e-leaf [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 45 s
+- 2026-12-18T02:18 e-bark [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 48 s
+- 2026-12-18T02:18 e-cliff [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 39 s
+- 2026-12-18T02:18 run total: $0.2137 (about ¥33.1)

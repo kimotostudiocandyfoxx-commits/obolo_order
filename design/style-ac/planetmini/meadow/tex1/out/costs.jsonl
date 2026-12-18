@@ -14,3 +14,7 @@
 {"id":"d-leaf","model":"openai:gpt-image@2.5-sunburst","usd":0.053495,"picUsd":0.053495}
 {"id":"d-bark","model":"openai:gpt-image@2.5-sunburst","usd":0.053425,"picUsd":0.053425}
 {"id":"d-cliff","model":"openai:gpt-image@2.5-sunburst","usd":0.053445,"picUsd":0.053445}
+{"id":"e-ground","model":"openai:gpt-image@2.5-sunburst","usd":0.05345,"picUsd":0.05345}
+{"id":"e-leaf","model":"openai:gpt-image@2.5-sunburst","usd":0.053465,"picUsd":0.053465}
+{"id":"e-bark","model":"openai:gpt-image@2.5-sunburst","usd":0.053395,"picUsd":0.053395}
+{"id":"e-cliff","model":"openai:gpt-image@2.5-sunburst","usd":0.053415,"picUsd":0.053415}
