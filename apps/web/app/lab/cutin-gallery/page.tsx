@@ -28,7 +28,7 @@ export default function Page() {
     return (
       <Sheet title="丸サムネ レイアウト L1-L3 (友達の位置: 中央 / 左はし / 上) と 筆きらきら あり・なし" cols={6}>
         {LAYOUT_KINDS.flatMap((k) =>
-          Object.keys(POSITIONS).map((p) => <Cell key={k + p} img={`/lab/cutin-gallery/l-${k}-${p}.png`} head={`${LAYOUT_LABEL[k].id} ${LAYOUT_LABEL[k].name} / ${p}`} lines={p === 'centre' ? [LAYOUT_LABEL[k].ja] : []} />),
+          Object.keys(POSITIONS).map((p) => <Cell key={k + p} img={`/lab/cutin-gallery/l-${k}-${p}.png`} head={`${LAYOUT_LABEL[k]!.id} ${LAYOUT_LABEL[k]!.name} / ${p}`} lines={p === 'centre' ? [LAYOUT_LABEL[k]!.ja] : []} />),
         )}
         <Cell img="/lab/cutin-gallery/l-follow-centre-nodabs.png" head="L1 / centre / きらきらなし" lines={['比較用: 小さな白・銀の筆のかけらを外した版']} />
       </Sheet>
@@ -43,7 +43,7 @@ export default function Page() {
       <img src="/lab/cutin-gallery/sheet-layouts.png" alt="layouts" style={{ maxWidth: '100%' }} />
       <p><a style={{ color: '#9cf' }} href="?sheet=variants">?sheet=variants</a> / <a style={{ color: '#9cf' }} href="?sheet=layouts">?sheet=layouts</a></p>
       <ul>{VARIANTS.map((x) => <li key={x.id}><a style={{ color: '#9cf' }} href={`?v=${x.id}`}>{x.id} {x.name}</a> - {x.ja} ({x.src})</li>)}</ul>
-      <ul>{LAYOUT_KINDS.map((k) => <li key={k}><a style={{ color: '#9cf' }} href={`?l=${k}`}>{LAYOUT_LABEL[k].id} {LAYOUT_LABEL[k].name}</a></li>)}</ul>
+      <ul>{LAYOUT_KINDS.map((k) => <li key={k}><a style={{ color: '#9cf' }} href={`?l=${k}`}>{LAYOUT_LABEL[k]!.id} {LAYOUT_LABEL[k]!.name}</a></li>)}</ul>
     </main>
   );
 }

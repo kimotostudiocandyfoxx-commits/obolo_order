@@ -7,6 +7,7 @@ import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
+import { MeadowCutin } from './cutin/MeadowCutin';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -56,6 +57,8 @@ export function MeadowLab() {
   const wantInside = useRef(false);
   const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
   const lastTap = useRef<{ id: number; t: number } | null>(null);
+  // the friend-tap cut-in (?cutin=off disables it): the preview card waits until it has left
+  const [cutOn, setCutOn] = useState(false);
   const [run, setRun] = useState(0);
   const st = useMemo(() => { const s0 = startMeadow(pushed); s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || (q.get('look') === 'base' ? 1 : 2))); return s0; }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
@@ -236,7 +239,7 @@ export function MeadowLab() {
           <button onClick={() => setPanel(null)} style={{ ...token, fontSize: 14 }}>とじる</button>
         </div>
       )}
-      {hud.preview && !tree && (
+      {hud.preview && !tree && !cutOn && (
         <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 70, top: 'calc(max(12px, env(safe-area-inset-top)) + 58px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={WORK_SRC(hud.preview.work)} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12, border: `2px solid ${INK}22` }} />
@@ -244,6 +247,7 @@ export function MeadowLab() {
           <button onClick={() => hud.preview && keepFriend(st, hud.preview.id)} style={{ ...token, background: '#f4a98a', color: '#fff', fontSize: 14 }}>しまう</button>
         </div>
       )}
+      <MeadowCutin onActive={setCutOn} />
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}><TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /></div> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}

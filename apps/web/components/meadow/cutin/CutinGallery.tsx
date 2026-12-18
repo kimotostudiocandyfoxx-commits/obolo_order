@@ -6,6 +6,8 @@ import { BrushUi, InkCutIn, InkGoldCutIn } from '@/components/brushui';
 import { playSe } from '@/lib/brushui/sound';
 import { bandRect, layoutCutin, LAYOUT_KINDS, thumbZone, type LayoutKind, type Rect } from '@/lib/meadow/cutinLayout';
 import { BANDS, VARIANTS, type CutinVariant } from './variants';
+import { BrushDabs, THUMB_CSS, ThumbRing } from './ThumbRing';
+export { BrushDabs, ThumbRing };
 
 /**
  * /lab/cutin-gallery — every existing cut-in pattern on a 390x844 mock of the meadow screen, plus three layouts (L1-L3)
@@ -18,56 +20,13 @@ const W = 390;
 const H = 844;
 const FRIEND_H = 130;
 const FRIEND_W = Math.round((FRIEND_H * 439) / 900);
-const THUMB_SRC = '/planets/cast/ebi/art.webp';
 
 export const POSITIONS: Record<string, { x: number; feet: number }> = { centre: { x: 195, feet: 520 }, left: { x: 40, feet: 520 }, top: { x: 195, feet: 290 } };
 
 const FX_CSS = `
 .cg-band [data-testid=chat-fx]{height:473px!important}
-@keyframes cg-tw{0%,100%{transform:scale(.4) rotate(0);opacity:0}45%{transform:scale(1) rotate(25deg);opacity:.95}}
-@keyframes cg-pop{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}60%{transform:translate(-50%,-50%) scale(1.08);opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
-@keyframes cg-draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 @keyframes cg-fade{to{opacity:0}}
 `;
-
-function rnd(seed: number) {
-  let s = seed >>> 0 || 1;
-  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
-}
-
-/** dozens of tiny flat white / silver brush dabs, twinkling by scale and alpha only (normal blending, no glow) */
-export function BrushDabs({ cx, cy, r, n = 26, seed = 7 }: { cx: number; cy: number; r: number; n?: number; seed?: number }) {
-  const dabs = useMemo(() => {
-    const R = rnd(seed);
-    return Array.from({ length: n }, () => {
-      const a = R() * Math.PI * 2;
-      const rr = r * (0.9 + R() * 0.55);
-      return { x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr, s: 3 + R() * 5, rot: R() * 180, d: R() * 1.6, t: 1.1 + R() * 0.9, c: R() > 0.5 ? '#ffffff' : '#dfe6f2' };
-    });
-  }, [cx, cy, r, n, seed]);
-  return (
-    <>
-      {dabs.map((d, i) => (
-        <span key={i} aria-hidden style={{ position: 'absolute', left: d.x, top: d.y, width: d.s * 2.4, height: d.s, marginLeft: -d.s * 1.2, marginTop: -d.s / 2, borderRadius: '60% 40% 55% 45%', background: d.c, rotate: `${d.rot}deg`, animation: `cg-tw ${d.t}s ${d.d}s ease-in-out infinite`, pointerEvents: 'none' }} />
-      ))}
-    </>
-  );
-}
-
-/** the round work thumbnail in a hand-painted brush ring (an uneven stroke, drawn on; no glow) */
-export function ThumbRing({ cx, cy, d, src = THUMB_SRC }: { cx: number; cy: number; d: number; src?: string }) {
-  const ring = d + 14;
-  return (
-    <div style={{ position: 'absolute', left: cx, top: cy, width: ring, height: ring, animation: 'cg-pop .45s .1s cubic-bezier(.2,1.5,.4,1) both', pointerEvents: 'none' }} data-testid="cutin-thumb">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt="" style={{ position: 'absolute', inset: 7, width: d, height: d, borderRadius: '50%', objectFit: 'cover' }} />
-      <svg viewBox="0 0 100 100" width={ring} height={ring} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden>
-        <path d="M50 3.5 C77 2 97.5 23 96.5 51 C95.5 78 74 97.5 47 96 C21 94.5 3 73 4.5 47 C6 22 26 5 52 4.2" fill="none" stroke="#fff6e6" strokeWidth="6.5" strokeLinecap="round" style={{ ['--len' as string]: 330, strokeDasharray: 330, animation: 'cg-draw .5s .12s ease-out both' } as CSSProperties} />
-        <path d="M49 7.5 C73 6.5 92.5 25 91.5 50 C90.5 74 71 92 47 91 C24 90 8.5 71 9.5 48" fill="none" stroke="#d99a4e" strokeWidth="2.6" strokeLinecap="round" opacity=".85" style={{ ['--len' as string]: 300, strokeDasharray: 300, animation: 'cg-draw .5s .2s ease-out both' } as CSSProperties} />
-      </svg>
-    </div>
-  );
-}
 
 function Hud() {
   return (
@@ -83,7 +42,7 @@ function Hud() {
 export function MockMeadow({ friend, guides, children }: { friend: { x: number; feet: number }; guides?: boolean; children?: React.ReactNode }) {
   return (
     <div style={{ position: 'relative', width: W, height: H, overflow: 'hidden', background: 'linear-gradient(#a9d6f5 0%, #dff0e2 45%, #9ccf86 46%, #6fb464 100%)', transform: 'translateZ(0)', fontFamily: 'sans-serif' }} data-testid="cutin-mock">
-      <style>{FX_CSS}</style>
+      <style>{FX_CSS + THUMB_CSS}</style>
       {[[70, 380, 34], [330, 330, 30], [300, 600, 40], [60, 640, 36]].map(([x, y, s], i) => (
         <span key={i} style={{ position: 'absolute', left: x - s, top: y - s * 2.4, width: s * 2, height: s * 2.4, borderRadius: '50%', background: '#4f9b57' }} />
       ))}
@@ -193,9 +152,10 @@ export function LayoutStage({ kind, pos, dabs, once }: { kind: LayoutKind; pos: 
   );
 }
 
-export const LAYOUT_LABEL: Record<LayoutKind, { id: string; name: string; ja: string }> = {
+export const LAYOUT_LABEL: Partial<Record<LayoutKind, { id: string; name: string; ja: string }>> = {
   follow: { id: 'L1', name: 'ともだちの真上', ja: 'タップした友達の真上(帯の上ふち)に丸サムネ。魔法陣から飛び出した感じが一番出る。帯の顔のアップの上には乗らず、友達が上のほうにいるときは左右にずれる。' },
   badge: { id: 'L2', name: '帯の左(顔の右)バッジ', ja: '常に帯の顔のすぐ右に丸サムネ(友達の位置に関係なく固定)。見る場所が毎回同じで覚えやすい。顔の上には乗らない。' },
+  right: { id: 'CHOSEN', name: '採用: 中央よりちょっと右・直径160', ja: '採用レイアウト。' },
   away: { id: 'L3', name: '友達と反対側', ja: '友達と逆側(顔を避けた帯の上ふち)に丸サムネ。友達にもヒーローにも重なりにくいが、魔法陣から少し遠い。' },
 };
 export { LAYOUT_KINDS };

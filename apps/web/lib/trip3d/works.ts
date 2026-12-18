@@ -32,7 +32,7 @@ export function ago(createdAt: number, now = Date.now()): string {
 
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const SRC = CASTS.map((c) => `/planets/cast/${c}/art.webp`);
-const TITLES = ['ゆうやけの街', '星のうみ', 'ひるねの森', 'ランタンの夜', 'はこのなかの海', 'ねむる竜', 'まどべの猫', '雨あがり', 'ひかりの階段', 'かぜの音', 'おやつの時間', '白いお城', '朝のカフェ', 'ふしぎな橋', 'うたう花', 'とおい島'];
+export const TITLES = ['ゆうやけの街', '星のうみ', 'ひるねの森', 'ランタンの夜', 'はこのなかの海', 'ねむる竜', 'まどべの猫', '雨あがり', 'ひかりの階段', 'かぜの音', 'おやつの時間', '白いお城', '朝のカフェ', 'ふしぎな橋', 'うたう花', 'とおい島'];
 const make = (seed: number, hoursAgo: number[], now: number): Work[] => hoursAgo.map((h, i) => ({ id: `w${seed}-${i}`, title: TITLES[(seed * 5 + i) % TITLES.length], createdAt: now - h * HOUR, src: SRC[(seed + i * 5) % SRC.length] }));
 
 /** the lab's mock members: the player (4 fresh works, 18 older ones to page through), and two friends */
