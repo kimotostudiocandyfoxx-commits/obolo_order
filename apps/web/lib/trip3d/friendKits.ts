@@ -166,10 +166,11 @@ function craneBody() {
  * the Bati's front and two hand nubs. One mesh; aPart picks the colour (0 Bati = instance tint, 1 body = per-friend colour, 2 eyes) - 372 tris
  */
 function riderBody(pose: 'sit' | 'stand' | 'lie') {
+  // aPart: 0 Bati (instance tint), 1 robe (the robe texture on the body's own uv), 2 eyes, 3 skin (hands / feet, the member's skin)
   const part = (g: THREE.BufferGeometry, k: number) => {
     const n = g.attributes.position.count;
     g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(n).fill(k), 1));
-    if (g.attributes.uv) g.deleteAttribute('uv');
+    if (k !== 1) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
     return g.index ? g.toNonIndexed() : g;
   };
   const bati = new THREE.SphereGeometry(0.12, 10, 8);
@@ -182,18 +183,28 @@ function riderBody(pose: 'sit' | 'stand' | 'lie') {
     return g;
   };
   const eye = (x: number) => {
-    const g = new THREE.SphereGeometry(0.014, 4, 3);
-    g.scale(1, 1.3, 0.6);
-    g.translate(x, 0.155, 0.122);
+    // two small calm eyes high on the Bati's front (low dots read as nostrils)
+    const g = new THREE.SphereGeometry(0.0105, 4, 3);
+    g.scale(1, 1.35, 0.5);
+    g.translate(x, 0.182, 0.114);
     return g;
   };
-  const body = new THREE.SphereGeometry(0.068, 8, 6);
+  // the robe: a soft bell (wider at the hem, round shoulders) so the head sits ON it with no neck; uv for the robe pattern
+  const body = new THREE.SphereGeometry(0.068, 9, 6);
+  {
+    const pa = body.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const y = pa.getY(i) / 0.068; // -1 bottom .. 1 top
+      const w = 1.12 + 0.16 * Math.max(0, -y) - 0.1 * Math.max(0, y) * Math.max(0, y);
+      pa.setXYZ(i, pa.getX(i) * w, pa.getY(i), pa.getZ(i) * w);
+    }
+  }
   let limbs: THREE.BufferGeometry[];
   if (pose === 'sit') {
-    // seated: legs forward over the Bati's front, hands resting at the sides
-    body.scale(1, 1.12, 0.92);
+    // seated: legs forward over the Bati's front (bare feet), little hands on the lap at the front corners of the robe
+    body.scale(1, 1.08, 0.92);
     body.translate(0, 0.3, -0.012);
-    limbs = [nub(-0.032, 0.25, 0.07, 0.03), nub(0.032, 0.25, 0.07, 0.03), nub(-0.07, 0.28, 0.02, 0.026), nub(0.07, 0.28, 0.02, 0.026)];
+    limbs = [nub(-0.034, 0.25, 0.072, 0.027), nub(0.034, 0.25, 0.072, 0.027), nub(-0.066, 0.272, 0.04, 0.024), nub(0.066, 0.272, 0.04, 0.024)];
   } else if (pose === 'stand') {
     // standing upright on the Bati's top: two little feet under it, hands at the sides
     body.scale(0.95, 1.3, 0.9);
@@ -205,7 +216,7 @@ function riderBody(pose: 'sit' | 'stand' | 'lie') {
     body.translate(0, 0.265, -0.035);
     limbs = [nub(-0.028, 0.3, -0.12, 0.026), nub(0.028, 0.3, -0.12, 0.026), nub(-0.06, 0.255, 0.07, 0.025), nub(0.06, 0.255, 0.07, 0.025)];
   }
-  return mergeGeometries([part(bati, 0), part(body, 1), ...limbs.map((g) => part(g, 1)), part(eye(-0.04), 2), part(eye(0.04), 2)]);
+  return mergeGeometries([part(bati, 0), part(body, 1), ...limbs.map((g) => part(g, 3)), part(eye(-0.046), 2), part(eye(0.046), 2)]);
 }
 /** sit: the hero's own Bati wings (the painted pastel wing, mirrored), sized to the little Bati, hinged on its flanks - 4 tris */
 const SIT_HINGE = { x: 0.11, y: 0.15, z: -0.01 };
@@ -416,10 +427,42 @@ export type KitOptions = {
   heroWingUrl?: string;
 };
 /** the sit kit's per-friend clothing colours (by member) */
-export const SIT_CLOTHES = ['#e2675a', '#5b8fd9', '#f0b93f', '#8b6fd0', '#3fae94', '#f084ad', '#f39a4a', '#6ab0e0'];
+/** the robe every member wears (body-robe.glb: red with a cream embroidered trim), as a small painted pattern for the tiny body: the
+ *  front opening and the hem / collar bands with a little zigzag stitch, a darker sash */
+export const ROBE = { base: '#c23a2c', shade: '#9d2a20', trim: '#f7ead6', stitch: '#c23a2c', sash: '#4a3a3a' };
+function robeTex() {
+  return canvasTex(256, 128, (g) => {
+    g.fillStyle = ROBE.base;
+    g.fillRect(0, 0, 256, 128);
+    // soft fold shading toward the back and the hem
+    const gr = g.createLinearGradient(0, 0, 0, 128);
+    gr.addColorStop(0, 'rgba(0,0,0,0)');
+    gr.addColorStop(1, 'rgba(90,20,15,0.28)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, 256, 128);
+    const band = (y: number, h: number) => {
+      g.fillStyle = ROBE.trim;
+      g.fillRect(0, y, 256, h);
+      g.strokeStyle = ROBE.stitch;
+      g.lineWidth = 2;
+      g.beginPath();
+      for (let x = 0; x <= 256; x += 6) g.lineTo(x, y + (x % 12 ? h * 0.25 : h * 0.75));
+      g.stroke();
+    };
+    // collar at the top (where the head sits), the hem band low; the front opening at u 0.25 (the sphere's +z)
+    band(4, 14);
+    band(98, 12);
+    g.fillStyle = ROBE.sash;
+    g.fillRect(0, 70, 256, 7);
+    for (const x0 of [64 - 9, 64 + 5]) {
+      g.fillStyle = ROBE.trim;
+      g.fillRect(x0, 0, 5, 128);
+    }
+  });
+}
 const KIT_FLAP = { sit: 1, stand: 1, lie: 1, butterfly: 1, cloud: 2.6, crane: 1.2 } as const;
 /** neck height of the head per kit */
-const NECK = { sit: 0.355, stand: 0.4, lie: 0.255, butterfly: 0.3, cloud: 0.3, crane: 0.3 } as const;
+const NECK = { sit: 0.325, stand: 0.375, lie: 0.24, butterfly: 0.3, cloud: 0.3, crane: 0.3 } as const;
 /** how far forward the head sits (lying: at the front of the Bati) */
 const HEAD_Z = { sit: 0, stand: 0, lie: 0.1, butterfly: 0, cloud: 0, crane: 0 } as const;
 
@@ -487,16 +530,19 @@ export function createFriendKits(o: KitOptions) {
   const heroWingOnce = () => (heroWingTex ??= heroWing());
   const wingTexs = { sit: heroWingOnce, stand: heroWingOnce, lie: heroWingOnce, butterfly: butterflyWingTex, cloud: cloudWingTex, crane: () => null };
   // sit: the body colour per friend (aBodyCol) and the eye colour, on top of the Bati's instance tint
+  let robeT: THREE.Texture | null = null;
   const sitMat = () => {
-    const m = toon({ color: 0xffffff }, 'kbsit');
+    robeT ??= keep(robeTex());
+    robeT.colorSpace = THREE.SRGBColorSpace;
+    const m = toon({ color: 0xffffff, map: robeT }, 'kbsit');
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       prev?.call(m, sh, r);
       sh.vertexShader = 'attribute float aPart;\nattribute vec3 aBodyCol;\nvarying float vPart;\nvarying vec3 vBodyCol;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;\nvBodyCol = aBodyCol;');
-      sh.fragmentShader = 'varying float vPart;\nvarying vec3 vBodyCol;\n' + sh.fragmentShader.replace(
+      sh.fragmentShader = 'varying float vPart;\nvarying vec3 vBodyCol;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace(
         '#include <color_fragment>',
-        '#include <color_fragment>\n  if (vPart > 1.5) diffuseColor.rgb = vec3(0.22, 0.16, 0.13);\n  else if (vPart > 0.5) diffuseColor.rgb = vBodyCol;',
-      );
+        '#include <color_fragment>\n  if (vPart > 2.5) diffuseColor.rgb = vBodyCol;\n  else if (vPart > 1.5) diffuseColor.rgb = vec3(0.22, 0.16, 0.13);\n  else if (vPart > 0.5) diffuseColor.rgb = texture2D(map, vMapUv).rgb;',
+      ).replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n  if (vPart < 0.5) totalEmissiveRadiance += diffuseColor.rgb * 0.28;');
     };
     const k0 = m.customProgramCacheKey.bind(m);
     m.customProgramCacheKey = () => k0() + 'sitparts';
@@ -556,6 +602,35 @@ export function createFriendKits(o: KitOptions) {
   const headParts: (HeadPart | null)[] = [];
   const headMats: (THREE.Material | null)[] = [];
   const headPool: THREE.Mesh[] = [];
+  const headSkin: (THREE.Color | null)[] = [];
+  /** the member's skin: median texel of the front of the face (cheeks / nose height), from the head's own texture */
+  const skinOf = (hp: HeadPart): THREE.Color | null => {
+    const img = hp.map?.image as (CanvasImageSource & { width: number; height: number }) | undefined;
+    const uv = hp.geo.attributes.uv as THREE.BufferAttribute | undefined;
+    if (!img || !uv || !img.width) return null;
+    const W = 128, H = 128, cv = document.createElement('canvas');
+    cv.width = W;
+    cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, W, H);
+    const px = g.getImageData(0, 0, W, H).data;
+    const P = hp.geo.attributes.position as THREE.BufferAttribute;
+    let zMax = -1e9;
+    for (let i = 0; i < P.count; i++) zMax = Math.max(zMax, P.getZ(i));
+    const cols: number[][] = [];
+    const flip = hp.map!.flipY;
+    for (let i = 0; i < P.count; i++) {
+      const y = P.getY(i), z = P.getZ(i), x = P.getX(i);
+      if (y < 0.3 || y > 0.55 || Math.abs(x) < 0.05 || Math.abs(x) > 0.2 || z < zMax - 0.18) continue;
+      const u = uv.getX(i), v = flip ? 1 - uv.getY(i) : uv.getY(i);
+      const k = (Math.min(H - 1, Math.max(0, Math.floor(v * H))) * W + Math.min(W - 1, Math.max(0, Math.floor(u * W)))) * 4;
+      cols.push([px[k], px[k + 1], px[k + 2]]);
+    }
+    if (cols.length < 5) return null;
+    cols.sort((a, b) => a[0] + a[1] + a[2] - (b[0] + b[1] + b[2]));
+    const m = cols[Math.floor(cols.length * 0.6)];
+    return new THREE.Color().setRGB(m[0] / 255, m[1] / 255, m[2] / 255, THREE.SRGBColorSpace);
+  };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
   const c = new THREE.Color(), white = new THREE.Color('#ffffff'), cream = new THREE.Color('#fff7e4');
   const tb = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -565,6 +640,7 @@ export function createFriendKits(o: KitOptions) {
       list.forEach((hp, i) => {
         headParts[i] = hp;
         headMats[i] = hp ? toon({ map: hp.map ?? undefined, color: 0xffffff }, 'khead') : null;
+        headSkin[i] = hp ? skinOf(hp) : null;
       });
     },
     /** draw these friends this frame (nearest first; the first FULL ones may wear a full head) */
@@ -584,8 +660,9 @@ export function createFriendKits(o: KitOptions) {
         // the kit's colours from the accent: pastel bodies, saturated butterfly wings, paper-pastel cranes
         if (RIDER(f.kit)) {
           // the Bati in a soft pastel of the friend's accent (opal-ish), the body in the member's clothes, the hero's wings untinted
-          P.body.setColorAt(i, acc.clone().lerp(white, 0.55));
-          P.aBodyCol.setXYZ(i, ...(c.set(SIT_CLOTHES[f.who % SIT_CLOTHES.length]).toArray() as [number, number, number]));
+          P.body.setColorAt(i, acc.clone().lerp(white, 0.5));
+          const sk = headParts.length ? headSkin[f.who % headParts.length] : null;
+          P.aBodyCol.setXYZ(i, ...((sk ?? c.set('#f2c9a5')).toArray() as [number, number, number]));
           P.wings.setColorAt(i, white);
           P.aWing2.setXYZ(i, 1, 1, 1);
           c.set(f.accent);
