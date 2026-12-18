@@ -1,0 +1,214 @@
+{
+ "capYen": 68,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "p1-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design turnaround sheet of a generic chibi person riding a cute winged creature, displayed in front, three-quarter, and back views side by side on plain cream background. The rider has a simplified bean torso, mittens, and warm gouache-painted clothes. The mount is an ultra-simple pill-shaped pastel pink blob with tiny stubby feet, black bead eyes, and flat butterfly wings. Soft brown outlines, warm gouache colors, 3-tone flat shading, low-poly mobile game asset style, no bloom, no glow. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). Three views side by side on plain cream paper: front, 3/4, back."
+  },
+  {
+   "id": "p1-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p1-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile game camera angle, high-angle three-quarter view looking down over a floating circular garden meadow with rounded green and pink trees, soft stone paths, and fluffy pastel clouds. A crowd of fourteen distinct chibi riders on pink and cream pill-shaped winged companions flies forward together at uniform low altitude. High-contrast silhouettes, flat color blocks, soft brown linework, warm gouache texture, no visual noise, clear readability at distance under warm afternoon sunlight. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). The riders are exactly the design of the reference sheet, each one small (about 1/8 of the screen height), varied in colours and small options."
+  },
+  {
+   "id": "p2-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Model sheet showing front view, three-quarter view, and rear view of a simple chibi adventurer riding a dumpling creature, set against flat warm cream paper. The rider features a simple vertical capsule body, small geometric hands, and a stiff triangular shoulder cape. The mount is a spherical steamed-bun creature with small round feet, rosy cheeks, and angled teardrop wings. Warm storybook gouache finish, 3-tone shading, clean brown vector outlines, simplified low-poly form, game production art. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). Three views side by side on plain cream paper: front, 3/4, back."
+  },
+  {
+   "id": "p2-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p2-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile screenshot view from above and behind a flock of fifteen tiny chibi riders cruising over a celestial circular park. The garden features plump storybook gouache foliage, miniature cottage roofs, and paved garden rings against pale cloud banks. Riders wear colorful mini-capes while nestled on soft ivory and pastel-lavender bun creatures with fluttery card wings. Crisp shapes, flat gouache palette, soft brown contours, high contrast against green lawns, excellent miniature crowd clarity. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). The riders are exactly the design of the reference sheet, each one small (about 1/8 of the screen height), varied in colours and small options."
+  },
+  {
+   "id": "p3-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Concept model sheet of a small generic chibi figure riding a puffy cloud beast, presenting front, 3/4, and back angles on neutral cream paper. The rider wears a smooth conical gouache poncho hiding arms and legs completely. The mount is a plump three-lobed pinkish-white cloud creature with stubby tail and scalloped card wings. Soft hand-painted gouache texture, subtle three-tone values, delicate dark brown contour lines, clean mobile game asset reference sheet. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). Three views side by side on plain cream paper: front, 3/4, back."
+  },
+  {
+   "id": "p3-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p3-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Mobile vertical game perspective captured from a high trailing camera over a circular floating island garden. Sixteen stylized chibi characters wearing bright pastel ponchos ride scalloped cloud creatures above grassy lawns, blossom trees, and circular dirt pathways. The background features giant striped gas planets in warm hazy skies. Simple iconic triangle-on-cloud silhouettes, clean 3-tone gouache shading, readable shapes at small scale, warm sunlight, soft contact shadows on grass below. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). The riders are exactly the design of the reference sheet, each one small (about 1/8 of the screen height), varied in colours and small options."
+  },
+  {
+   "id": "p4-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character reference turnaround displaying front, 3/4 perspective, and back angles of a stylized chibi traveler on a flying creature, centered on plain cream background. The rider has a minimalist peg-doll torso, round bead hands, and painted tunic blocks. The mount is a wide flattened oval mochi creature with leaf-shaped planar wings and a rounded beaver tail. Gouache illustration look, brown line art, 3-tone cellular shading, low-poly budget aesthetic. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). Three views side by side on plain cream paper: front, 3/4, back."
+  },
+  {
+   "id": "p4-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p4-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Top-down angled vertical phone view overlooking a round fantasy meadow surrounded by a low carved stone wall. Twelve miniature chibi riders in bright color-blocked tunics sit on wide pastel-mint and rose mochi creatures gliding through the air. Plump gouache trees and flowerbeds dot the garden ground. Strong horizontal disc silhouettes ensure instant recognition, flat shading prevents clutter, warm golden hour palette, clean mobile UI framing. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). The riders are exactly the design of the reference sheet, each one small (about 1/8 of the screen height), varied in colours and small options."
+  },
+  {
+   "id": "p5-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Triple-angle character sheet showing front, three-quarter, and rear views of a compact chibi pilot riding an insectoid pet, arranged horizontally on cream paper. The rider features an egg-shaped torso, big round mitten hands holding simple rope reins, and a warm fleece vest. The mount is a two-lobed pastel caterpillar-loaf with circular translucent card wings and tiny stub legs. Storybook gouache style, warm 3-tone palette, soft brown ink lines, game art asset. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). Three views side by side on plain cream paper: front, 3/4, back."
+  },
+  {
+   "id": "p5-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p5-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical game view from high overhead behind a squad of thirteen chibi companions swooping low across a warm circular park. Golden grass, cobblestone rings, and dense puffy fruit trees fill the terrain under an ambient peach sky. Riders on segmented pastel loaf mounts with upright round winglets cast soft oval shadows onto garden paths. High silhouette clarity, no micro-details, flat gouache brushwork, cozy atmosphere, easily tracked friendly crowd. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). The riders are exactly the design of the reference sheet, each one small (about 1/8 of the screen height), varied in colours and small options."
+  },
+  {
+   "id": "p6-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/b57/src/members.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Game character sheet presenting front, 3/4 view, and rear view of a generic chibi avatar riding a star-shaped creature, set on warm cream paper. The rider has a teardrop torso with a chunky painted turtleneck sweater and dynamic scarf tail. The mount is a plump pastel-pink starfish cushion with rounded lobes, tiny bead eyes, and heart-shaped flat wings. 3-tone gouache shading, soft brown stroke contours, clean low-polygon read, professional concept art. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). Three views side by side on plain cream paper: front, 3/4, back."
+  },
+  {
+   "id": "p6-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p6-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile screen perspective looking down and forward at a flock of sixteen chibi players flying through an open-air circular sky garden. Whimsical puffy trees and blossom hedges surround a central treehouse dome while clouds drift below. The riders glide on pastel star-shaped cushion mounts, their trailing scarves and heart wings offering vibrant variety. Flat-color blocks, soft dark-brown linework, high visual separation, warm gouache aesthetic, clutter-free crowd composition. Storybook gouache look: warm cream, moss green, apricot and pastel colours; flat colour blocks with soft 3-tone shading; soft warm brown outline; no glow, no bloom, no text, no emoji. The head keeps a believable painted caricature face like the references (generic synthetic people, not real ones). The riders are exactly the design of the reference sheet, each one small (about 1/8 of the screen height), varied in colours and small options."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c62-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "@p1-sheet",
+    "@p1-crowd",
+    "@p2-sheet",
+    "@p2-crowd",
+    "@p3-sheet",
+    "@p3-crowd",
+    "@p4-sheet",
+    "@p4-crowd",
+    "@p5-sheet",
+    "@p5-crowd",
+    "@p6-sheet",
+    "@p6-crowd"
+   ],
+   "prompt": "Picture 1: our current member riding the Jupiter companion. Then for each of 6 simple crowd-rider patterns (p1 = Bean & Pill; p2 = Capsule & Steamed Bun; p3 = Poncho Cone & Cloud Puff; p4 = Peg Doll & Mochi Flump; p5 = Egg Harness & Loaf Caterpillar; p6 = Teardrop Cushion & Starfish Blob) a character sheet followed by a crowd view. Score each 0-10: cute, readable at about 1/8 screen height in a crowd, low-poly feasibility (~1k tri body + ~1k tri companion, flat card wings), consistency with our member heads and Jupiter companion, crowd variety via colour/hat/ear options. Rank them, pick the best 2 and give one fix each. Compact markdown table."
+  }
+ ]
+}
