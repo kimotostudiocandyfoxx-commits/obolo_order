@@ -5,6 +5,7 @@ import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { pickerSlots, type RingTree } from '@/lib/sky/ring';
 import type { Post } from '@/lib/sky/posts';
+import { TreePanel2, treePanelOf } from './TreePanel2';
 import { ACCENT, FONT, INK, PAPER, PAPER2, sheet, stop, token, BOTTOM, TOP } from './ui';
 
 /** a little round tree badge (crown colour + trunk) */
@@ -22,6 +23,8 @@ function TreeDot({ crown, size = 34, sleep = false }: { crown: string; size?: nu
 export type PanelTree = { word: string; island: string; crown: string; posts: Post[]; sleep: boolean; centre: boolean; followed: boolean; inRing: boolean };
 /** the tree panel (tap a tree on an island): 推す / 持ち帰る / 閉じる */
 export function TreePanel({ t, onFollow, onTake, onClose }: { t: PanelTree; onFollow: () => void; onTake: () => void; onClose: () => void }) {
+  const v2 = typeof window === 'undefined' ? null : treePanelOf(window.location.search);
+  if (v2) return <TreePanel2 t={t} variant={v2} onFollow={onFollow} onTake={onTake} onClose={onClose} />;
   return (
     <div onPointerDown={stop} data-tree-panel style={{ ...sheet, position: 'absolute', left: 12, right: 12, bottom: BOTTOM, zIndex: 20, padding: '14px 14px 12px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>

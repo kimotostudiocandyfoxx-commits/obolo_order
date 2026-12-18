@@ -61,3 +61,16 @@ describe('placeCard (winged frame)', () => {
     expect(p.collided).toBe(false);
   });
 });
+
+import { placeCardFixed } from './cardPlace';
+describe('placeCardFixed', () => {
+  it('depends only on the screen (same answer every time) and stays clear of the HUD', () => {
+    for (const sc of [{ w: 390, h: 844 }, { w: 820, h: 1180 }, { w: 844, h: 390 }]) {
+      const a = placeCardFixed(sc), b = placeCardFixed({ ...sc });
+      expect(a).toEqual(b);
+      expect(a.cx).toBe(Math.round(sc.w / 2));
+      expect(a.cy - a.d / 2).toBeGreaterThanOrEqual(66);
+      expect(a.cy + a.d * 0.62).toBeLessThan(sc.h * 0.75);
+    }
+  });
+});

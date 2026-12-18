@@ -76,3 +76,18 @@ export function placeCard(screen: { w: number; h: number }, hard: Box[], soft: B
   const b = best ?? { cx: Math.round(screen.w / 2), cy: Math.round(screen.h * 0.4), d: sizes[sizes.length - 1], hard: 1, soft: 0 };
   return { cx: b.cx, cy: b.cy, d: b.d, collided: b.hard > 0 || b.soft > 0 };
 }
+
+/**
+ * The winged card's FIXED place (client 2026-12-18: the card showed up in different places between taps). Before, placeCard() searched for a spot that
+ * dodged the hero and the friends nearest to the tapped one, so the answer moved with the friends' positions; now the place depends only on the screen:
+ * horizontally centred, one comfortable size, and a fixed height in the band between the HUD and the hero (upper thumb-safe area; the bottom third stays free
+ * for the thumb). Friends behind it are simply covered (the card is the moment's focus); the hero stays clear because the card ends above the hero's head.
+ * Landscape: the ring is limited by the height. Pure; tested.
+ */
+export function placeCardFixed(screen: { w: number; h: number }): Placed {
+  const d = Math.round(Math.min(screen.w * 0.56, 250, screen.h * 0.36));
+  const top = 66 + 8;
+  // the ring's centre: 36 % of the height, but never so high that the ring's top (and the name chip) touches the HUD band
+  const cy = Math.round(Math.max(top + d * 0.55, screen.h * 0.36));
+  return { cx: Math.round(screen.w / 2), cy, d, collided: false };
+}

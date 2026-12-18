@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { placeCard, type Box } from '@/lib/meadow/cardPlace';
+import { placeCard, placeCardFixed, type Box } from '@/lib/meadow/cardPlace';
 import { SWIPE_PX } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
 import { keepFriend, type MeadowState } from '@/lib/meadow/world';
@@ -121,7 +121,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       const soft: Box[] = o ? o.friends.filter((f) => f.id !== a.friendId && f.h >= 70) : [];
       const boxes = [...hard, ...soft];
       const fx = pickCardStyle(cardMixOf(window.location.search), lastFx.current);
-      const place = placeCard(screen, hard, soft, { frame: fx === 'frame' });
+      const place = fx === 'frame' && !/[?&]cardplace=free/.test(window.location.search) ? placeCardFixed(screen) : placeCard(screen, hard, soft, { frame: fx === 'frame' });
       // the card zooms out of the friend's small floating frame (its place and size from the idle frames), else from the tap anchor
       const small = view?.current?.frames().find((f) => f.id === a.friendId);
       // sounds tied to the beats: a whoosh as it leaves the friend, a chime as the frame lands
