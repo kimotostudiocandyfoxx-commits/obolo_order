@@ -8,6 +8,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { createUchiwa } from './uchiwa';
+import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
 import { createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
@@ -261,12 +262,22 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       add('crowns', crownFar);
       if (FLAGS.outline) for (const [im, w] of [[trunkMesh, 0.014], [crownNear, 0.02], [crownFar, 0.02]] as const) hulls.push([im, hullOf(im, w, 'tr' + hulls.length, keep)]);
     }
-    // the oshi uchiwa on the 8 pushed trees (uchiwa.ts; ?uchiwa=off)
+    // the oshi uchiwa on the 8 pushed trees: painted cut-out sprite cards by default (uchiwaSprites.ts, client R115), ?uchiwa=proc the
+    // procedural arms + fans (uchiwa.ts), ?uchiwa=off none. The sprites set each tree's accent (= its fan rim) for its butterflies.
     const ring8 = trees.filter((t) => t.kind === 'ring');
-    const uchiwa = !BASE_LOOK && ring8.length && new URLSearchParams(window.location.search).get('uchiwa') !== 'off'
-      ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '', yaw: BASE_LOOK ? Math.atan2(-t.x, -t.z) : Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
+    const UCHIWA = BASE_LOOK || !ring8.length ? 'off' : (new URLSearchParams(window.location.search).get('uchiwa') ?? 'sprite');
+    const uchiwa = UCHIWA === 'proc'
+      ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
       : null;
     if (uchiwa) add('uchiwa', uchiwa.group);
+    let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
+    if (UCHIWA !== 'off' && UCHIWA !== 'proc')
+      void createUchiwaSprites(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
+        if (!u || gone) return;
+        uSprites = u;
+        u.accents.forEach((a, i) => (TREE_ACCENTS[i] = a));
+        add('uchiwa', u.group);
+      });
     const NEAR_TREE = 13;
     const sortTrees = (fx: number, fz: number) => {
       let n = 0, f = 0;
@@ -882,6 +893,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       nKept = st.collected.length;
       f3d.update(dt);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
+      uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);

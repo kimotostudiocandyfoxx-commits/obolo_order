@@ -144,16 +144,15 @@ function cloudBody() {
 }
 /** crane: an origami body (8 facets), a neck kept low and forward (under the chin), a small bent beak, a raised tail - 20 tris */
 function craneBody() {
-  // long enough that the neck and the tail show past the head from the high camera
-  const F = [0, 0.24, 0.27], K = [0, 0.24, -0.27], T = [0, 0.32, 0], D = [0, 0.14, 0], L = [-0.12, 0.23, 0], R = [0.12, 0.23, 0];
-  const body: [number[], number[], number[]][] = [[T, F, R], [T, R, K], [T, K, L], [T, L, F], [D, R, F], [D, K, R], [D, L, K], [D, F, L]];
-  // neck: from the chest forward and only gently up (lowered ~18 deg vs a classic crane, so it stays under the chin), the beak bent down
-  const n1 = [-0.03, 0.21, 0.24], n2 = [0.03, 0.21, 0.24], n3 = [0, 0.28, 0.22], P = [0, 0.36, 0.6], Q = [0, 0.28, 0.69];
-  const neck: [number[], number[], number[]][] = [[n1, n2, P], [n2, n3, P], [n3, n1, P], [[-0.018, 0.355, 0.6], [0.018, 0.355, 0.6], Q], [[0.018, 0.355, 0.6], [0, 0.38, 0.59], Q], [[0, 0.38, 0.59], [-0.018, 0.355, 0.6], Q]];
-  const t1 = [-0.03, 0.21, -0.24], t2 = [0.03, 0.21, -0.24], t3 = [0, 0.28, -0.22], TT = [0, 0.56, -0.56];
+  // the iconic origami crane PROFILE, turned side-on to the viewer (the friend faces the player, the crane's long axis runs across):
+  // a diamond body, the neck rising to the left with the head bent down, the tail rising to the right, both clear of the friend's face
+  const F = [-0.27, 0.24, 0], K = [0.27, 0.24, 0], T = [0, 0.31, 0], D = [0, 0.15, 0], L = [0, 0.23, 0.11], R = [0, 0.23, -0.11];
+  const body: [number[], number[], number[]][] = [[T, F, L], [T, L, K], [T, K, R], [T, R, F], [D, L, F], [D, K, L], [D, R, K], [D, F, R]];
+  const n1 = [-0.24, 0.21, 0.05], n2 = [-0.24, 0.21, -0.05], n3 = [-0.22, 0.28, 0], P = [-0.5, 0.56, 0], Q = [-0.62, 0.46, 0];
+  const neck: [number[], number[], number[]][] = [[n1, n2, P], [n2, n3, P], [n3, n1, P], [[-0.5, 0.54, 0.028], [-0.5, 0.54, -0.028], Q], [[-0.5, 0.54, -0.028], [-0.485, 0.585, 0], Q], [[-0.485, 0.585, 0], [-0.5, 0.54, 0.028], Q]];
+  const t1 = [0.24, 0.21, 0.05], t2 = [0.24, 0.21, -0.05], t3 = [0.22, 0.28, 0], TT = [0.56, 0.54, 0];
   const tail: [number[], number[], number[]][] = [[t1, t2, TT], [t2, t3, TT], [t3, t1, TT]];
-  const g = facets([...body, ...neck, ...tail], [0, 0.24, 0]);
-  return paint(g, '#ffffff');
+  return paint(facets([...body, ...neck, ...tail], [0, 0.24, 0]), '#ffffff');
 }
 
 /** butterfly wings: two big cupped cards (3x3 grid each), pivot at the body - 36 tris */
@@ -207,9 +206,9 @@ function cloudWings() {
 /** crane: two long paper wings, each three facets with a raised fold - 6 tris */
 function craneWings() {
   const one = (side: number) => {
-    // raised in a V (paper wings, not a flat star), a crease down the middle
-    const B1 = [side * 0.05, 0.28, 0.15], B2 = [side * 0.05, 0.28, -0.17], T = [side * 0.44, 0.56, -0.12];
-    const M = [side * 0.24, 0.45, -0.02];
+    // the two wings rise from the back in a tall V behind the head (the crane is side-on, so they read as its raised wings), creased
+    const B1 = [side * 0.13, 0.29, -0.03], B2 = [-side * 0.03, 0.29, -0.06], T = [side * 0.33, 0.78, -0.2];
+    const M = [side * 0.17, 0.55, -0.08];
     const pos = [...B1, ...B2, ...M, ...B1, ...M, ...T, ...M, ...B2, ...T];
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
