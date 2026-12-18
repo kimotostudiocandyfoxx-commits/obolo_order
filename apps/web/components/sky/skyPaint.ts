@@ -18,7 +18,8 @@ function rnd(seed: number) {
   let s = seed >>> 0 || 1;
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
-export type Lump = [number, number, number];
+/** x, y, radius and (optional) the lump's own seed: copies of a lump across a tile seam paint identically (no seam) */
+export type Lump = [number, number, number, number?];
 const SHADE = '#cfc9ee', SHADE2 = '#b9b2e2', LIT = '#fdfbf7', WARM = '#ffe9dc', LINE = '#9d92c8';
 
 /** paint a cluster of lumps in a style (the cluster's own canvas space) */
@@ -36,17 +37,19 @@ export function paintLumps(g: CanvasRenderingContext2D, L: Lump[], style: CloudS
     for (const [x, y, s] of L) disc(x - s * 0.06, y - s * 0.1, s * 0.86, LIT);
     // dry-brush texture inside the lit body: short curved strokes following the lump, lilac in the low half
     g.lineCap = 'round';
-    for (const [x, y, s] of L)
+    for (const l of L) {
+      const [x, y, s] = l, lr = l[3] != null ? rnd(l[3] + 101) : r;
       for (let k = 0; k < 6; k++) {
-        const a0 = Math.PI * (0.95 + r() * 0.9), rr = s * (0.35 + r() * 0.45);
+        const a0 = Math.PI * (0.95 + lr() * 0.9), rr = s * (0.35 + lr() * 0.45);
         g.globalAlpha = 0.22;
         g.strokeStyle = Math.sin(a0) > 0.2 ? SHADE2 : '#ffffff';
-        g.lineWidth = Math.max(1.5, s * (0.05 + r() * 0.05));
+        g.lineWidth = Math.max(1.5, s * (0.05 + lr() * 0.05));
         g.beginPath();
-        g.arc(x - s * 0.06, y - s * 0.1, rr, a0, a0 + 0.6 + r() * 0.5);
+        g.arc(x - s * 0.06, y - s * 0.1, rr, a0, a0 + 0.6 + lr() * 0.5);
         g.stroke();
       }
-    for (const [x, y, s] of L) if (r() < 0.4) disc(x - s * 0.3, y - s * 0.38, s * 0.3, WARM, 0.35);
+    }
+    for (const l of L) { const [x, y, s] = l, lr = l[3] != null ? rnd(l[3]) : r; if (lr() < 0.4) disc(x - s * 0.3, y - s * 0.38, s * 0.3, WARM, 0.35); }
     g.globalAlpha = 0.5;
     g.strokeStyle = '#ffffff';
     g.lineCap = 'round';
@@ -82,17 +85,19 @@ export function paintLumps(g: CanvasRenderingContext2D, L: Lump[], style: CloudS
   } else {
     // storybook dabs: a soft shade body, then many small oval brush dabs, lit on top, lilac below
     for (const [x, y, s] of L) disc(x, y + s * 0.15, s * 0.98, SHADE, 0.85);
-    for (const [x, y, s] of L)
+    for (const l of L) {
+      const [x, y, s] = l, lr = l[3] != null ? rnd(l[3] + 202) : r;
       for (let k = 0; k < Math.max(10, s * 0.9); k++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * s * 0.92;
+        const a = lr() * Math.PI * 2, d = Math.sqrt(lr()) * s * 0.92;
         const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
         const up = (y - py) / s; // higher on the lump = lighter
-        g.globalAlpha = 0.55 + r() * 0.4;
-        g.fillStyle = up > -0.1 ? (r() < 0.8 ? LIT : WARM) : r() < 0.5 ? SHADE2 : SHADE;
+        g.globalAlpha = 0.55 + lr() * 0.4;
+        g.fillStyle = up > -0.1 ? (lr() < 0.8 ? LIT : WARM) : lr() < 0.5 ? SHADE2 : SHADE;
         g.beginPath();
-        g.ellipse(px, py, s * (0.12 + r() * 0.08), s * (0.07 + r() * 0.05), -0.4 + r() * 0.3, 0, Math.PI * 2);
+        g.ellipse(px, py, s * (0.12 + lr() * 0.08), s * (0.07 + lr() * 0.05), -0.4 + lr() * 0.3, 0, Math.PI * 2);
         g.fill();
       }
+    }
   }
   g.globalAlpha = 1;
 }
@@ -145,9 +150,10 @@ export function seaTile(style: CloudStyle = CLOUD_STYLE) {
     g.fillRect(0, 0, 512, 512);
     const r = rnd(29);
     const L: Lump[] = [];
-    for (let i = 0; i < 30; i++) L.push([r() * 512, r() * 512, 36 + r() * 56]);
+    for (let i = 0; i < 30; i++) L.push([r() * 512, r() * 512, 36 + r() * 56, 1000 + i]);
+    // each lump with its copies across the tile's edges (the same seed, so both sides paint the same strokes: no seam line)
     const wrapped: Lump[] = [];
-    for (const [x, y, s] of L) for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) if (x + ox > -s * 1.3 && x + ox < 512 + s * 1.3 && y + oy > -s * 1.3 && y + oy < 512 + s * 1.3) wrapped.push([x + ox, y + oy, s]);
+    for (const [x, y, s, sd] of L) for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) if (x + ox > -s * 1.6 && x + ox < 512 + s * 1.6 && y + oy > -s * 1.6 && y + oy < 512 + s * 1.6) wrapped.push([x + ox, y + oy, s, sd]);
     // the sea is calmer than a card: a softer version of the style
     g.globalAlpha = 1;
     paintLumps(g, wrapped, style, r);

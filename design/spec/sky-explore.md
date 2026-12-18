@@ -332,3 +332,19 @@ Sheets: `design/style-ac/tripjup/sky-cloud-styles.jpg` (the same sky view + a so
   (the client's image 2: a panel that makes you want to push the tree, its posts as the winged round frames) and the tap-card position
   consistency (the card worker's component).
 
+## 16. Cloud style a kept; seams hunted; floating fans (2026-12-18)
+Frame sheet: `design/style-ac/tripjup/sky-fan-float-seams.jpg`. Client: cloud style a (the default) stays; the cheap look in flight was
+cut edges / lines; the sky fan need not touch the root.
+- **Seams found in a recorded flight (home soar -> lift -> 5 s of flight, frames every 0.3-0.5 s) and their causes:**
+  1. Vertical lines inside cloud-sea lumps: the sea tile's lumps are painted with their copies across the tile edges, but each copy drew
+     its own random glints / dry-brush strokes, so the two sides of the tile seam did not match. Fix: every lump carries its own seed;
+     its copies paint the same strokes (`Lump[3]`), and copies now reach 1.6 radii past the edge.
+  2. Horizon clouds sliced flat: the horizon band depth-tested against the cloud sea; now drawn without the depth test (last pass).
+  3. Cloud cards with straight edges (lumps running off the canvas): every card is feathered inside its canvas (last pass).
+  4. The cloud sea ending in a straight line at the horizon: fog = the horizon colour (last pass).
+  5. Big soft blobs near the camera (mid-air clouds too high, so magnified and blurry): lowered to 30-54 (between the islands and you).
+- **Floating fans** `?skyfan=float` (new default; `thin` / `long` / `old` stay): in the sky the fan floats above and beside the crown
+  on a short slim painted handle (the rest of the painted forearm is not drawn: a soft cut along the arm), a small gap from the tree,
+  bobbing gently (~3 % of the tree height); the side still follows the shared safe-area rule. Same single draw.
+- Cost: sky 29-30 draws / ~71k tris (up to ~80k for a moment with home + 7 islands live).
+

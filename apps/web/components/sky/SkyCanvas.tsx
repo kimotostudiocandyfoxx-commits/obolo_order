@@ -259,7 +259,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const midQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.6, 0, 0));
     {
       const r = rng(71);
-      for (let i = 0; i < 56; i++) mids.push({ x: (r() - 0.5) * 1520, y: 40 + r() * 40, z: (r() - 0.5) * 1520, s: 22 + r() * 26 });
+      for (let i = 0; i < 56; i++) mids.push({ x: (r() - 0.5) * 1520, y: 30 + r() * 24, z: (r() - 0.5) * 1520, s: 22 + r() * 26 });
       if (intro) for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2 + r() * 0.4, d = 16 + r() * 22;
         mids.push({ x: st.x + Math.cos(a) * d, y: ISLAND_TOP + 14 + r() * 60, z: st.z + Math.sin(a) * d - 10, s: 30 + r() * 24, fixed: true });
@@ -297,13 +297,14 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     // kind (the same kind never stands within MIN_SAME of itself, so two are enough in view); a slot follows the island it is lent to.
     // No signboards or name tags in the sky (client): the fan tells what an island is.
     // client (iPad): the sky fans were too big with an unnatural stretch: a sky hold, much thinner and longer arm, smaller fan.
-    // ?skyfan=thin (default) | long (thinner, longer still) | old (the first sky hold)
-    const FAN_MODE = new URLSearchParams(window.location.search).get('skyfan') ?? 'thin';
-    const HOLD = FAN_MODE === 'old' ? { scale: 6, slim: 0.22, reach: 1 } : FAN_MODE === 'long' ? { scale: 3.4, slim: 0.55, reach: 2.8 } : { scale: 4, slim: 0.45, reach: 2.1 };
+    // ?skyfan=float (default: the fan floats beside the crown on a slim painted handle, a small gap from the tree, bobbing; client: no need
+    // to touch the root in the open sky) | thin (a thin long arm from the trunk) | long (thinner, longer still) | old (the first sky hold)
+    const FAN_MODE = new URLSearchParams(window.location.search).get('skyfan') ?? 'float';
+    const HOLD = FAN_MODE === 'old' ? { scale: 6, slim: 0.22, reach: 1, float: false } : FAN_MODE === 'long' ? { scale: 3.4, slim: 0.55, reach: 2.8, float: false } : FAN_MODE === 'thin' ? { scale: 4, slim: 0.45, reach: 2.1, float: false } : { scale: 4.2, slim: 0.5, reach: 1, float: true };
     const FAN_SCALE = QP('skyfanscale', HOLD.scale);
     const slots = [0, 1].flatMap(() => ISLANDS.map((i) => ({ identity: i.id, island: null as string | null, t: { x: 0, z: 0, h: BIG_H, word: i.word, scale: FAN_SCALE, y: ISLAND_TOP, hidden: true } })));
     let fans: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
-    void createUchiwaSprites(keep, slots.map((sl) => sl.t), { slim: HOLD.slim, reach: HOLD.reach }).then((u) => {
+    void createUchiwaSprites(keep, slots.map((sl) => sl.t), { slim: HOLD.slim, reach: HOLD.reach, float: HOLD.float }).then((u) => {
       if (!u || gone) return;
       fans = u;
       scene.add(u.group);
