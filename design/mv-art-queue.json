@@ -81901,11 +81901,43 @@
     "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
    ],
    "prompt": "REPAINT THE FIRST REFERENCE IMAGE keeping the characters, faces, poses, clothing, camera angle, lighting and rendering exactly as they are, and ONLY CORRECT THE BACKGROUND as follows. The wall behind the characters is the green BLACKBOARD with its wooden frame and chalk tray, and the classroom's front wall, filling the background directly behind them (NO window glass behind them); students sit in flat rows at one floor level in front of the board. The teacher must NOT appear anywhere in the picture. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, People who may appear (match whoever is in the storyboard frame; do not add or remove anyone): MIKIE (from her model sheet: elegant woman about fifty, drawn flattering, shoulder-length wavy black hair, ROUND BLACK SUNGLASSES covering her eyes, open navy blazer, pink blouse, sparkling necklace, floral knee-length skirt; her RIGHT forearm is a gunmetal multi-barrel GATLING gauntlet with two small sauce tanks, her LEFT forearm ends in a single chrome J-HOOK (one simple J curve) on a gunmetal cuff, NO human hands; her RIGHT lower leg is a silver spiral DRILL, her LEFT leg a navy sock and white sneaker; relaxed lowered shoulders, graceful); SOUTA (from his model sheet: ordinary 16-year-old boy, messy black hair, natural-sized dark eyes with no sparkle, navy blazer, white shirt, loose red tie, grey plaid trousers); YUI (from her model sheet: 16-year-old girl, brown hair in a high ponytail, navy blazer, beige cardigan, red ribbon bow, navy plaid skirt reaching the knees, navy socks); THE TEACHER (from his model sheet: kind tired man about sixty, grey hair, beige sweater vest, white shirt, brown tie, grey trousers); ordinary classmates in navy blazers.  Wide horizontal cinematic frame; keep all important content inside the central 85% of the height. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/op-hw-26-pose-arm.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+   ],
+   "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical (rendering, composition, camera, background, lighting) and change ONLY the six students around her: instead of striking a dance pose they now simply STAND UPRIGHT at ease in their places, feet together, arms hanging naturally at their sides, looking toward the camera calmly, a moment before the dance starts. The woman (Mikie) is IDENTICAL to the first reference: same pose standing still, same clothes, gear, face, sunglasses and position in the frame; the gate, school building, cherry blossoms, light and camera angle stay identical. No text, no letters, no numbers, no logos, no watermark.",
+   "id": "mikiemv/ac/raw/op-hw-26-pose-start",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false
+  },
+  {
+   "refs": [
+    "design/mv-art/out/mikiemv/ac/raw/op-hw-26-pose-arm.jpg",
+    "design/mv-art/out/mikiemv/look/cs-mikie.jpg"
+   ],
+   "prompt": "Edit the FIRST reference image. Keep EVERYTHING identical (rendering, composition, camera, background, lighting) and change ONLY the six students around her: they now hold their dance pose even LOWER and more committed than in the reference: deep wide stances, knees bent, hips low to the ground, arms locked sharply, a crisp, powerful final pose held perfectly still. Boys in trousers and girls in knee-length skirts, all fully visible. The woman (Mikie) is IDENTICAL to the first reference: same pose standing still, same clothes, gear, face, sunglasses and position in the frame; the gate, school building, cherry blossoms, light and camera angle stay identical. No text, no letters, no numbers, no logos, no watermark.",
+   "id": "mikiemv/ac/raw/op-hw-26-pose-end",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/p1-03-sm-bust3",
-  "mikiemv/ac/raw/p1-03-my-bust3"
+  "mikiemv/ac/raw/op-hw-26-pose-end",
+  "mikiemv/ac/raw/op-hw-26-pose-start"
  ]
 }
