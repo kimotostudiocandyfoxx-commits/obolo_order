@@ -1,0 +1,213 @@
+{
+ "capYen": 58,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "u1-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design turnaround sheet on plain cream paper showing one gouache-painted tree in front view and three-quarter view side-by-side. The tree features puffy cloud-like foliage and a sturdy bark trunk. A single smooth curly branch extends upward holding a flat circular uchiwa concert fan. The fan has a strawberry pink rim and displays large, thick black rounded Japanese lettering 'ラーメン' centered on its white face. Flat clean mobile game art, soft watercolor shading, distinct dark contour lines, no shadows on paper, clear silhouette presentation. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u2-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Asset concept sheet on warm cream paper featuring a soft gouache tree displayed in front and three-quarter angles. The tree has compact rounded green canopy clumps and a pale brown trunk with two short branches grasping the base of a heart-shaped cheering fan. The fan has a ruffled lavender border and crisp, dark rounded Japanese text 'アニメ' stacked across the center. Hand-painted storybook aesthetic, matte gouache texture, low-poly readable silhouettes, no gradient glow, clear orthographic character layout. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u3-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Model sheet on off-white paper displaying a stylized gouache tree in front and three-quarter view. The tree has puffy segmented leaves and a twisting brown trunk. Sprouting from the side is a flexible leafy tendril ending in three mitten-like green leaves gripping the handle of a star-shaped uchiwa fan. The star has a marigold yellow outline and bold, readable black Japanese lettering 'ゲーム' angled across the star face. Clean watercolor texture, crisp line art, low-poly reference design. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u4-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Turnaround design sheet on plain cream paper presenting a cartoon gouache tree from front and three-quarter view. The tree has pillowy sage-green foliage clusters and a thick warm wood trunk. An upward-curving bough cradles the underside of a large round paddle fan with a sky-cyan taped border. Across the fan surface, high-contrast black Japanese text '音楽' sits boldly on a white circular plate. Hand-drawn anime aesthetic, flat graphic lighting, clean outlines, mobile mesh asset reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u5-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Concept illustration sheet on cream paper showing a stylized gouache tree in two angles: front and three-quarter view. The tree features soft puffy foliage and a pale trunk. A graceful side branch curls around the handle of a round cheering fan decorated with mint-green paper ruffles and twin ribbon tails. Centered on the fan face is huge, readable dark Japanese text '旅行'. Soft Ghibli-inspired watercolor finish, clean card cutout silhouette, no glow, game asset turn sheet. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u6-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Design reference sheet on plain cream paper depicting a gouache-styled tree in front and three-quarter views. The tree has cloud-like pastel foliage and a smooth trunk. A fresh vertical sprout rises from the trunk shoulder, pinching a rounded-square cheering fan between two tiny bud leaves. The fan features a coral-orange frame and ultra-bold, boxy Japanese characters 'スポーツ' filling the white plate. Crisp outline style, soft color washes, clear low-poly mobile game asset layout. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u1-meadow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@u1-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile game screen view, third-person perspective hovering behind a tiny winged character flying over a soft green meadow. Ringed around the circular clearing stand eight puffy gouache trees. Each tree extends a high curly branch holding a round concert fan with bold category text such as 'ラーメン', 'K-POP', and 'ゲーム', each fan bordered in a distinct pastel accent color. Bright daylight, hand-painted grass texture, low-poly friendly stylized shapes, clear readable signage at a distance, charming casual game aesthetic. Match the second reference's meadow game view (bright soft toon meadow, puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons). The trees and fans are exactly the design of the first reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u2-meadow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@u2-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical smartphone gaming view from behind a small avatar riding a fluffy flying pet over a sunlit circular clearing. Eight cute storybook trees stand spaced along the meadow perimeter, each holding a scalloped heart-shaped uchiwa with two small branch arms. The fans display different hobby labels in bold Japanese like 'アニメ', '音楽', and 'ねこ', color-coded with pastel borders including lavender, mint, and peach. Hand-painted low-poly aesthetic, clear vertical composition, bright cheerful atmosphere. Match the second reference's meadow game view (bright soft toon meadow, puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons). The trees and fans are exactly the design of the first reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u3-meadow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@u3-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile screen framing an airy third-person camera trailing behind a flying fairy player. Below on lush green grass, eight stylized toon trees circle the field. Each tree extends a wavy tendril branch clutching a star-shaped cheering fan. Every fan showcases a unique category word like 'ゲーム', '旅行', and 'スポーツ' in bold typography with colorful borders including yellow, sky blue, and red. Soft sunny lighting, stylized toon textures, easily readable signage from overhead flight distance. Match the second reference's meadow game view (bright soft toon meadow, puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons). The trees and fans are exactly the design of the first reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u4-meadow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@u4-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Third-person vertical phone game camera positioned behind a character riding a floating cloud creature over a bright lawn. Evenly spaced around the circular meadow edge, eight watercolor-style trees each balance a cyan, coral, or violet bordered uchiwa on an upturned wooden bough. The fans boldly read category names including '音楽', 'ねこ', and 'K-POP' in large crisp lettering. Low-poly stylized visuals, flat gouache textures, vibrant casual social game mood, clear icon visibility. Match the second reference's meadow game view (bright soft toon meadow, puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons). The trees and fans are exactly the design of the first reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u5-meadow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@u5-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game capture from behind a small traveler floating on a winged mount over an open glade. Ringing the meadow are eight cartoon gouache trees, each holding out a round fan adorned with swaying festive ribbon tails. Each tree’s fan displays a distinct theme in legible Japanese such as '旅行', 'ラーメン', and 'スポーツ', accented in mint, yellow, and magenta. Bright daytime palette, painterly grass plane, clean mobile-friendly geometry, charming fandom atmosphere. Match the second reference's meadow game view (bright soft toon meadow, puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons). The trees and fans are exactly the design of the first reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  },
+  {
+   "id": "u6-meadow",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@u6-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical mobile game scene in third-person view tracking a player flying above a fairy meadow. Eight round gouache trees form a spacious circle on the turf, each displaying a rounded-square placard fan held aloft by a vertical sprout. Bright Japanese labels like 'スポーツ', 'アニメ', and 'K-POP' shine legibly from the fan faces in varied coral, purple, and green rims. Gentle toon shading, readable billboard text layout, sunny cute mobile game landscape. Match the second reference's meadow game view (bright soft toon meadow, puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons). The trees and fans are exactly the design of the first reference. Keep exactly the puffy round gouache/toon tree style of the reference (plump trunk, round cloud canopy, soft brown outline, warm calm colours). No glow, no emoji, no logos; the word on the fan may be simple bold rounded Japanese text."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c67-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@u1-sheet",
+    "@u1-meadow",
+    "@u2-sheet",
+    "@u2-meadow",
+    "@u3-sheet",
+    "@u3-meadow",
+    "@u4-sheet",
+    "@u4-meadow",
+    "@u5-sheet",
+    "@u5-meadow",
+    "@u6-sheet",
+    "@u6-meadow"
+   ],
+   "prompt": "Six candidate designs u1-u6 (u1 = Classic High Cheerer; u2 = Heartfelt Double-Waver; u3 = Leafy Mitten Tendril; u4 = Curled Root-Palm; u5 = Ribboned Side-Waver; u6 = Sprout Clasp Podium), each as a close sheet then a meadow view with 8 trees: each 'oshi' tree holds a cheering fan (uchiwa) with its category word on a soft arm-like branch. Score each 0-10: cute, category word readable at distance, low-poly feasibility as an add-on mesh (bent tube arm + flat fan card with a text texture), consistency with the puffy tree style, not cluttered with 8 trees. Rank them, pick the best 2, one fix each. Compact markdown table."
+  }
+ ]
+}
