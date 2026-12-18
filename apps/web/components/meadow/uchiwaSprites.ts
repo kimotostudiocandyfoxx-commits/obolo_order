@@ -111,10 +111,11 @@ export async function createUchiwaSprites(
   trees.forEach((t, i) => {
     const v = i % 6, im = imgs[v]!;
     let a = assets[ids[v]];
-    const k = (CELL * 0.98) / Math.max(im.width, im.height);
+    // a margin round every sprite: the low mips would otherwise mix the neighbouring cell's colours into the arm's cut end (R118: violet arms)
+    const k = (CELL * 0.86) / Math.max(im.width, im.height);
     const dw = im.width * k, dh = im.height * k;
     const ox = (i % 4) * CELL, oy = Math.floor(i / 4) * CELL;
-    const x0 = ox + (CELL - dw) / 2, y0 = oy + CELL - dh - 2;
+    const x0 = ox + (CELL - dw) / 2, y0 = oy + CELL - dh - CELL * 0.06;
     // each tree has two cells: the art as drawn (cell i, fan to the right of the trunk) and mirrored (cell 8 + i, fan to the left); the card
     // picks the one whose fan points toward the middle of the screen (client R116: fans ran off the screen edge). The word is never mirrored.
     g.drawImage(im, x0, y0, dw, dh);
@@ -124,11 +125,19 @@ export async function createUchiwaSprites(
     const to = RECOLOUR[i];
     if (rim && to != null) {
       // turn the rim (and same-hued trims) to the new hue; the brown arm, the cream face and the outline stay
-      const p = d.data;
+      // only the fan's rim ring (and, for the rosette u5, its same-hued ribbons below the fan) and never a bark-brown pixel: the arm stays
+      // bark brown (R118: a recolour leaked into an arm)
+      const p = d.data, F = a0.fan;
+      const ecx = x0 - ox + F.cx * dw, ecy = y0 - oy + F.cy * dh, erx = F.rx * dw, ery = F.ry * dh;
       for (let q = 0; q < p.length; q += 4) {
         if (p[q + 3] < 8) continue;
         const [h, s, l] = rgb2hsl(p[q] / 255, p[q + 1] / 255, p[q + 2] / 255);
         if (s < 0.22 || hueDist(h, rim.hue) > 34) continue;
+        if (h > 5 && h < 52 && l < 0.8) continue;
+        const px = (q >> 2) % CELL, py = Math.floor((q >> 2) / CELL);
+        const ed = Math.hypot((px - ecx) / erx, (py - ecy) / ery);
+        const ribbon = v === 4 && py > ecy && Math.abs(px - ecx) < erx * 1.3;
+        if (!(ed > 0.85 && ed < 1.5) && !ribbon) continue;
         const [r2, g2, b2] = hsl2rgb(h - rim.hue + to, Math.min(1, s * 1.05), l);
         p[q] = r2 * 255;
         p[q + 1] = g2 * 255;
@@ -151,7 +160,7 @@ export async function createUchiwaSprites(
     for (const mir of [false, true]) {
     a = mir ? { ...a0, fan: { ...a0.fan, cx: 1 - a0.fan.cx, rotDeg: -a0.fan.rotDeg }, anchor: { x: 1 - a0.anchor.x, y: a0.anchor.y } } : a0;
     const cox = mir ? mx : ox, coy = mir ? my : oy;
-    const x0c = mir ? mx + (CELL - dw) / 2 : x0, y0c = mir ? my + CELL - dh - 2 : y0;
+    const x0c = mir ? mx + (CELL - dw) / 2 : x0, y0c = mir ? my + CELL - dh - CELL * 0.06 : y0;
     // the word, in the fan face (rotated with it), fitted to the face
     const f = a.fan;
     const cx = x0c + f.cx * dw, cy = y0c + f.cy * dh, rx = f.rx * dw, ry = f.ry * dh;
@@ -244,7 +253,7 @@ export async function createUchiwaSprites(
   /** card size (world units; the fan reads at ~1/8 of the screen); the card is slid PULL units along the line to the camera (same place on
    *  screen, in front of the leaves). The painted arm's cut end lands on the trunk just above the root flare (ROOT_Y); RISE = how much
    *  higher than that the arm's stretch lifts the rest of the sprite (along the arm's own axis) */
-  const S = 4.0, PULL = 3.6, ROOT_Y = 1.45, RISE = 0.95;
+  const S = 4.55, PULL = 3.6, ROOT_Y = 1.45, RISE = 0.95;
   const st = trees.map((t) => ({ yaw: 0, t, mir: t.x > 0 }));
   let time = 0;
   return {
@@ -273,12 +282,14 @@ export async function createUchiwaSprites(
         const ab = Math.hypot(ux, uy) || 1e-3;
         (ux /= ab), (uy /= ab);
         // the trunk point (camera side, just above the root flare), slid toward the camera like the card so it stays put on screen
-        const tx = t.x + fx * 0.45 * ks, ty = ROOT_Y * ks, tz = t.z + fz * 0.45 * ks;
+        const side = s.mir ? -1 : 1; // the arm leaves the trunk on the fan's side (its flank, a little toward the camera), never across the trunk's front
+        const tx = t.x + (fx * 0.3 + rx * side * 0.32) * ks, ty = ROOT_Y * ks, tz = t.z + (fz * 0.3 + rz * side * 0.32) * ks;
         const vx = camX - tx, vy = camY - ty, vz = camZ - tz, vl = Math.hypot(vx, vy, vz) || 1;
         const k = (PULL * ks) / vl, sk = 1 - k, Sc = S * ks * sk;
         const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;
         // stretch length (world) along the arm's own axis so the sprite rises RISE above the trunk point (uy < 0: the arm points down)
-        const Lw = Math.min(3.2 * ks, Math.max(0.5, (RISE * ks * sk) / Math.max(0.25, -uy)));
+        // (and never pushes the fan more than ~1 unit sideways: a near-flat arm like u3's stem would shove its fan off the screen edge)
+        const Lw = Math.min(3.2 * ks, (1.0 * ks * sk) / Math.max(0.2, Math.abs(ux)), Math.max(0.5, (RISE * ks * sk) / Math.max(0.25, -uy)));
         // the stretched cut end sits on the trunk point, so the unstretched one is Lw back up the axis; the card centre follows from it
         const Awx = Tx - rx * ux * Lw, Awy = Ty - uy * Lw, Awz = Tz - rz * ux * Lw;
         p.set(Awx - rx * Ax * Sc, Awy - Ay * Sc, Awz - rz * Ax * Sc);
