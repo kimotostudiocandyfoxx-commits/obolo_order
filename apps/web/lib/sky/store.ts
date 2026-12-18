@@ -59,3 +59,40 @@ export function firstTime(key: string): boolean {
   write(HINTS, [...v, key]);
   return true;
 }
+
+/** the user's field seed (the endless island field is the same for them every time; later from the server) */
+export function userSeed(): number {
+  try {
+    const v = Number(localStorage.getItem('sky-seed-v1'));
+    if (Number.isFinite(v) && v > 0) return v;
+    const s = 1 + Math.floor(Math.random() * 2147483646);
+    localStorage.setItem('sky-seed-v1', String(s));
+    return s;
+  } catch {
+    return 1;
+  }
+}
+export type Discovered = { id: string; identity: string; x: number; z: number };
+const DISC = 'sky-discovered-v1';
+/** islands you have flown near (the sky map shows these + home), newest last, capped */
+export function loadDiscovered(): Discovered[] {
+  try {
+    const a = JSON.parse(localStorage.getItem(DISC) ?? '[]');
+    return Array.isArray(a) ? a.filter((d) => d && typeof d.id === 'string' && Number.isFinite(d.x) && Number.isFinite(d.z)) : [];
+  } catch {
+    return [];
+  }
+}
+export function addDiscovered(list: Discovered[]): Discovered[] {
+  const cur = loadDiscovered();
+  const have = new Set(cur.map((d) => d.id));
+  const add = list.filter((d) => !have.has(d.id));
+  if (!add.length) return cur;
+  const next = [...cur, ...add].slice(-300);
+  try {
+    localStorage.setItem(DISC, JSON.stringify(next));
+  } catch {
+    /* private window */
+  }
+  return next;
+}

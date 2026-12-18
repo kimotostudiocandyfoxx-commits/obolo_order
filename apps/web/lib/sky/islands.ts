@@ -31,8 +31,8 @@ export type Island = {
   subs: SubTree[];
 };
 
-/** the player's cruising speed in the sky (units/s); the layout keeps every island 8-15 s of flight from home */
-export const SKY_SPEED = 24;
+/** the default cruise speed (units/s); the sky sets the on-screen parity speed with the meadow at run time (field.paritySpeed) */
+export const SKY_SPEED = 84;
 /** the home garden as seen from the sky (an island at the origin) */
 export const HOME_ISLAND = { id: 'home', word: 'マイホーム', x: 0, z: 0, r: 26 };
 /** the sky's soft edge: flying further out is gently pushed back */
@@ -40,7 +40,7 @@ export const SKY_EDGE = 540;
 
 const S = (id: string, word: string, crown: string, ...keys: string[]): SubTree => ({ id, word, crown, keys });
 
-/** the four seeded islands of phase 1: an inner ring (north, east) and an outer ring (west, south-east) */
+/** the island IDENTITIES (the pool of the endless field, field.ts). x / z are the phase-1 fixed layout, kept only as data. */
 export const ISLANDS: Island[] = [
   {
     id: 'ramen', word: 'ラーメン', crown: '#f6b14a', accent: '#e9763a', x: -40, z: -258, r: 30, line: 'ラーメン好きが集まる島',
@@ -109,14 +109,4 @@ export function bearingDeg(fromX: number, fromZ: number, toX: number, toZ: numbe
 export function compassWord(deg: number): string {
   const W = ['北', '北東', '東', '南東', '南', '南西', '西', '北西'];
   return W[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
-}
-
-/** the island (or home) the point is over: within its radius + margin; nearest wins */
-export function islandUnder(x: number, z: number, margin = 6): string | null {
-  let best: string | null = null, bd = 1e9;
-  for (const i of [...ISLANDS, HOME_ISLAND]) {
-    const d = Math.hypot(x - i.x, z - i.z);
-    if (d < i.r + margin && d < bd) (bd = d), (best = i.id);
-  }
-  return best;
 }
