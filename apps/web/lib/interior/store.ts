@@ -1,5 +1,6 @@
 import { HOUR, type RoomState } from './model';
 import { mockRoom, type MockOwner } from './mock';
+import { titleForImage } from '@/lib/trip3d/artTitles';
 
 /**
  * Lab persistence of the interior (localStorage mock; production: the server). Every read and write is guarded: private windows and
@@ -38,7 +39,8 @@ export function loadRoom(owner: MockOwner, now: number): RoomState {
   try {
     const s = get(K);
     const v = s ? JSON.parse(s) : null;
-    if (valid(v)) return v;
+    // lab: older saved mocks carry titles that did not match their pictures
+    if (valid(v)) return { ...v, works: v.works.map((w) => ({ ...w, title: titleForImage(w.image, w.title) })) };
   } catch {
     /* fall through */
   }

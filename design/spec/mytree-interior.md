@@ -205,7 +205,7 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 | Tap a side work | Brings it to the front. |
 | Tap the front work | Opens the big card. |
 | Push up past floor 1 (the lowest floor) | Out by the door; a door icon at the bottom grows and turns gold past 120 px. |
-| Long-press the room (not a work) | Two icons: round or square works. This is the shared winged-frame setting (`lib/frame/shape`, key `obolo.frameShape`), the same as in the meadow and Showtime. |
+| The small corner icon (bottom left), then pick | Round or square works. It used to be a long-press on the room, which opened it by accident. This is the shared winged-frame setting (`lib/frame/shape`, key `obolo.frameShape`), the same as in the meadow and Showtime. |
 
 - **The card (pattern A, the meadow card's parts):**
   - visitor: tap = keep to Bluena (flies into the pouch, +1, **no undo**, client 2026-12-18); any swipe throws it off in that direction;
@@ -273,3 +273,14 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 - The big card is the DOM `WingedContainer` (ring, plate, wings), zooming out of the room frame.
 - The lifted work (edit drag) is a small `WingedContainer`. It shows the **padlock** while it hovers the Moon, because it would become private. Private works never appear in the room itself; they are on the Moon.
 - Budgets are unchanged: 13–15 draw calls and under 10k triangles at dpr 1. The kit's two textures are loaded once.
+
+**Audit fixes (2026-12-18):**
+- The player is drawn smaller.
+- An open card hides its source frame and the 3D plates.
+- Plates and titles use the frame title face (Kaisei Decol).
+- Wings fade when a frame turns edge-on.
+- The HUD scales on iPad.
+- The round/square choice moved to a corner icon.
+- Mock titles match their pictures.
+- Keeping is final for visitors (no undo).
+- No UI or data path shows who kept a work.

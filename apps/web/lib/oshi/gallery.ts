@@ -3,9 +3,12 @@
  * Roles (client 2026-12-18): the butterflies round the tree outside = COLLECT (the newest posts, younger than 88 h); the inside = ENJOY:
  * the tree's best 88 posts, on floors by popularity (the top floor holds the best ranks). Read-only: no edit, pin or move.
  *
- * WHICH 88 (client decision 2026-12-18): the posts kept to Bluena most (all time), ties by the newer post, then the id (`byKeeps`). The
- * choice stays a pluggable `Selector` so a later rule (a time window, seasons ...) is one function.
- * No rank numbers are shown (client): the best works simply live on the top floor.
+ * WHICH 88 (client decision 2026-12-18, `bestAndRotating`): only posts already past 88 h (younger ones are the butterflies outside);
+ *   44 BEST   = the most kept to Bluena, all time (ties: the newer post) — they live on the upper floors
+ *   44 ROTATING = the posts that most recently passed 88 h, newest first: each newcomer pushes the oldest rotating one out (FIFO), so the
+ *                 lower floors keep cycling and a new creator can get in
+ * If one half is short the other fills the room. The rule stays a pluggable `Selector`. No ranks or rank numbers anywhere (client).
+ * Privacy: keep counts are only ever used in aggregate to pick the 44; who kept a work is never stored here nor shown to anyone.
  */
 export const GALLERY_MAX = 88;
 export const PER_TIER = 11;
@@ -16,9 +19,26 @@ export type OshiPost = { id: string; title: string; image: string; authorName: s
 /** picks and orders the gallery (index 0 = rank 1) */
 export type Selector = (posts: readonly OshiPost[], n: number, now: number) => OshiPost[];
 
-/** THE rule: most kept to Bluena (all time), ties by the newer post, then id */
+/** most kept to Bluena (all time), ties by the newer post, then id */
 export const byKeeps: Selector = (posts, n) =>
   posts.slice().sort((a, b) => b.keeps - a.keeps || b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1)).slice(0, n);
+const aged = (p: OshiPost, now: number) => now - p.createdAt >= FRESH_H * HOUR;
+/** THE rule: 44 best by keeps + 44 rotating (the latest to pass 88 h), best first (they take the upper floors) */
+export const bestAndRotating: Selector = (posts, n, now) => {
+  const pool = posts.filter((p) => aged(p, now));
+  const half = Math.floor(n / 2);
+  const latest = (list: readonly OshiPost[]) => list.slice().sort((a, b) => b.createdAt - a.createdAt || (a.id < b.id ? -1 : 1));
+  let best = byKeeps(pool, half, now);
+  const ids = new Set(best.map((p) => p.id));
+  let rot = latest(pool.filter((p) => !ids.has(p.id))).slice(0, n - best.length);
+  // a short rotation lets more of the best in (and the other way round)
+  if (best.length + rot.length < n) {
+    best = byKeeps(pool, n - rot.length, now);
+    const b2 = new Set(best.map((p) => p.id));
+    rot = rot.filter((p) => !b2.has(p.id));
+  }
+  return [...best, ...rot].slice(0, n);
+};
 
 export type Tier = { /** floor index: 0 = the bottom (entrance) floor */ floor: number; /** ranks on this floor (1-based, inclusive) */ from: number; to: number; name: string; posts: OshiPost[] };
 
@@ -38,7 +58,7 @@ export function tiersOf(best: readonly OshiPost[]): Tier[] {
 }
 
 /** the gallery of a tree: select, then tier */
-export function galleryOf(posts: readonly OshiPost[], now: number, select: Selector = byKeeps): Tier[] {
+export function galleryOf(posts: readonly OshiPost[], now: number, select: Selector = bestAndRotating): Tier[] {
   return tiersOf(select(posts, GALLERY_MAX, now));
 }
 

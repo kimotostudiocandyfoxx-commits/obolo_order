@@ -12,8 +12,8 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - The room opens at the **entrance floor** and **rises** floor by floor (about 0.34 s each) to the **top floor**, where the best works are. This is a reveal.
   - A touch skips straight to the top. With reduced motion it jumps there.
   - The tree's **uchiwa word** hangs at the entrance in Jupiter's word face (Yusei Magic, from `components/frame` themes).
-  - The word is big for about 2.6 s on entering, then rests on the entrance (lowest) floor.
-  - The walls, floor, dome and haze take the tree's crown colour as a soft wash; the painting stays warm.
+  - The word is big for about 4 s on entering. It then hangs small at the top of the screen on every floor, as the marker of whose tree this is.
+  - Each tree's room has its own colour: the walls, floor, dome, haze and background take a stronger wash of the tree's crown colour, so it never reads as My Tree.
 - **Floors:** popularity tiers of 11, read-only.
 
   | Floor | Ranks |
@@ -28,15 +28,22 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - Swipe sideways to turn the carousel. Swipe **down** for the floor above (better ranks), **up** for the floor below. Push **up past the lowest floor** to leave. From **any** floor, a **long upward pull (half the screen)** leaves at once; the door icon shows while pulling. Leaving never takes many swipes.
   - Tap a side work to bring it to the front.
   - Tap the front work for card A: tap the card to keep it to Bluena (no undo); swipe to dismiss.
-  - Long-press the room to switch round or square (the shared `obolo.frameShape` setting).
+  - Round or square (the shared `obolo.frameShape` setting) is a quiet corner icon at the bottom left. Tap it, then pick a shape: two deliberate taps. It no longer opens by accident on a long-press.
   - The first-visit hand hints are shared with My Tree.
-- **Fresh posts inside:** up to 4 of the tree's fresh posts flutter in the upper part of the room as small winged frames. Tap one for its card.
+- **Fresh posts inside:** up to 4 of the tree's fresh posts flutter in the upper room as small winged frames. Each has its own seeded size, height, loop and pace, so they wander organically and never stack in a column. Tap one for its card.
 - **推す:** one heart icon (top right), the only control. In the meadow it pushes or unpushes the category tree (8 max; a visitor plants it round their own My Tree). On islands it follows or unfollows the tree.
 - **Not here:** no edit, pin, move, Moon or rename. No text buttons.
 
-## Which 88 (client decision 2026-12-18)
-- **The rule:** the posts kept to Bluena most (all time), ties by the newer post, then by id (`byKeeps`).
-- It stays a pluggable `Selector = (posts, n, now) => OshiPost[]` in `lib/oshi/gallery.ts`, so a later variant (a time window, seasons) is one function.
+## Which 88 (client decision 2026-12-18: `bestAndRotating`)
+- Only posts already past 88 h are in the room. Younger ones are the butterflies outside, and a few flutter inside.
+- **44 best:** the posts kept to Bluena most (all time), ties by the newer post. They live on the **upper floors**.
+- **44 rotating:** the posts that most recently passed 88 h, newest first.
+  - Each newcomer pushes the oldest rotating one out (FIFO), so the lower floors keep cycling and new creators get in.
+  - If one half is short, the other fills the room.
+- **No ranks:** no numbers, no medals, no floor text. The floors simply hold the works.
+- **Privacy:** keep counts are used only in aggregate to pick the best. Nothing stores or shows who kept a work: not to the creator, not to anyone. The lab inbox stores only the work id.
+- **Keeping is final:** a visitor's keep has no undo, here and everywhere. The owner's Moon-return undo in My Tree stays.
+- The rule stays a pluggable `Selector` (`lib/oshi/gallery.ts`).
 
 ## Build (prototype)
 - **Code:**
@@ -55,3 +62,11 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 ## Open questions
 - Island sub-trees use the lab mock by sub id; the server provides real per-tree posts.
 - Should the uchiwa word stay visible on every floor (small) rather than only on the entrance floor?
+
+## Audit fixes (2026-12-18, shared with My Tree)
+- **Player:** drawn small and low-left indoors (about 0.5 of the old size); it no longer covers a quarter of an iPad screen.
+- **Open card:** the work's own frame steps out of the ring and the 3D floor plates hide, so the picture never shows twice and the name chip never collides with a plate. The veil is a little deeper.
+- **Type:** titles, plates and the author chip use the frame title face (frame e, Kaisei Decol) through `titleFamily()`. The 3D plates are repainted once the face has loaded.
+- **Wings:** they fade out as a frame turns edge-on, so there are no long white blades on the side frames.
+- **iPad:** HUD icons, floor dots, the heart, the corner control, the undo and the door scale with the viewport (`hudScale`, up to 1.5x).
+- **Mock titles:** they now match their pictures (`lib/trip3d/artTitles.ts`), shared by the interior, the oshi gallery, the meadow tap card and Showtime.

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { brushStroke } from '@/lib/meadow/brushPath';
 
 /** the room's small UI kit: parchment chips, brush-ink plates and line icons (umber, no emoji; the meadow HUD's look) */
@@ -61,3 +61,27 @@ export function BrushChip({ children, onClick, testid, active = false, disabled 
     </button>
   );
 }
+
+/**
+ * The round / square setting as a quiet corner control (audit: a long-press on the room opened it by accident): a small icon showing the
+ * current shape in the bottom-left corner; tap = the two shapes slide out; tap one = set (two deliberate taps, icons only).
+ */
+export function ShapeCorner({ shape, onPick, bottom, k = 1, testid = 'shape-corner' }: { shape: 'round' | 'square'; onPick: (s: 'round' | 'square') => void; bottom: string; k?: number; testid?: string }) {
+  const [open, setOpen] = useState(false);
+  const stop = (e: React.PointerEvent) => e.stopPropagation();
+  return (
+    <div onPointerDown={stop} style={{ position: 'absolute', left: 10, bottom, display: 'flex', alignItems: 'center', gap: 8, transform: `scale(${k})`, transformOrigin: '0 100%' }} data-testid={testid}>
+      <button aria-label="かたち" onClick={() => setOpen((v) => !v)} style={{ width: 34, height: 34, borderRadius: 99, background: `${PAPER}cc`, border: `1.5px solid ${INK}33`, display: 'grid', placeItems: 'center', padding: 0, opacity: open ? 1 : 0.7 }} data-testid={`${testid}-toggle`}>
+        <Glyph k={shape === 'round' ? 'circle' : 'square'} size={18} />
+      </button>
+      {open &&
+        (['round', 'square'] as const).map((s) => (
+          <button key={s} aria-label={s === 'round' ? 'まる' : 'しかく'} onClick={() => (onPick(s), setOpen(false))} data-testid={`shape-${s}`} style={{ width: 42, height: 42, borderRadius: 99, background: shape === s ? '#f7d9a6' : PAPER, border: `2px solid ${shape === s ? '#d9a94b' : `${INK}22`}`, display: 'grid', placeItems: 'center', padding: 0, boxShadow: '0 2px 0 #d9c49a' }}>
+            <Glyph k={s === 'round' ? 'circle' : 'square'} size={22} />
+          </button>
+        ))}
+    </div>
+  );
+}
+/** HUD scale for big screens (iPad): 1 on phones, up to 1.5 */
+export const hudScale = () => (typeof window === 'undefined' ? 1 : Math.max(1, Math.min(1.5, Math.min(window.innerWidth, window.innerHeight) / 430)));
