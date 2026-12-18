@@ -7,8 +7,8 @@ import { useFrameShape } from '@/lib/frame/shape';
 import type { MeadowView } from '../MeadowCanvas';
 
 /**
- * The idle winged wooden frames (client 2026-12-18): every free friend near the camera always has its work in a small winged round frame floating above
- * its head, wings fluttering, a gentle bob. A pool of at most 24 DOM frames moved by transform each animation frame from MeadowView.frames() (friends too
+ * The idle winged wooden frames (client 2026-12-18): every free friend near the camera always has its work in a small winged round frame flying just behind
+ * its head (the head covers part of it), wings fluttering, a gentle bob. A pool of at most 24 DOM frames moved by transform each animation frame from MeadowView.frames() (friends too
  * far, too small, or off screen are not drawn). Tapping a frame = tapping its friend ('meadow:frameTap'). While a friend's big card is open
  * ('meadow:cardopen' / 'meadow:cardclose') its small frame is away, and comes back with a little pop. Use <MeadowFrames view={ref} /> in any scene that has a MeadowView.
  */
@@ -50,6 +50,14 @@ export function MeadowFrames({ view, hidden = false }: { view: React.MutableRefO
         const gone = away.current.has(f.id);
         const k0 = f.d / D0;
         el.style.transform = `translate(${f.x - BOX.w * k0 / 2}px, ${f.y - FRAME_GEO.ring.cy * f.d}px) scale(${k0})`;
+        // the friend's head hides part of the frame (a feathered disc cut out of it, in the frame's own unscaled coordinates)
+        const lx = (f.hx - f.x) / k0 + BOX.w / 2, ly = (f.hy - f.y) / k0 + FRAME_GEO.ring.cy * D0, lr = f.hr / k0;
+        const m = `radial-gradient(circle at ${lx.toFixed(1)}px ${ly.toFixed(1)}px, transparent ${(lr - 0.5).toFixed(1)}px, #000 ${(lr + 1.2).toFixed(1)}px)`;
+        if (el.dataset.m !== m) {
+          el.dataset.m = m;
+          el.style.webkitMaskImage = m;
+          el.style.maskImage = m;
+        }
         el.style.opacity = gone ? '0' : '1';
         el.style.pointerEvents = gone ? 'none' : 'auto';
         if (!gone && !shown.current.has(f.id)) {

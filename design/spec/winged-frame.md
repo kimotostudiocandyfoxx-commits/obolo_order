@@ -44,3 +44,9 @@ wing's root is at (0.9, 0.8) of its picture and is the pivot of the mirror and t
 ## Round vs square
 Pictures are square files cut round. `shape='square'` shows the same picture in a rounded-square hole inside a rounded-square ring (same plate, wings, lock).
 The user's choice is one setting (`obolo.frameShape`); default round.
+
+## Two modes for every planet (client 2026-12-18)
+- **COLLECT** (tap a friend in the meadow / sky): the card is only for deciding keep or dismiss. The current card size is right. What it shows must be glanceable in about
+  1-3 s: Jupiter = the picture itself; Saturn = a short auto-played voice sample (a few seconds); other planets = a 1-2 s highlight. No long video, no long text.
+- **ENJOY** (Showtime sofa, My Tree's interior, the Moon): immersive, as large and as long as the user wants; the same winged container, shown big.
+The idle frame flies just behind the friend's head (the head covers part of it); size, flap, LOD and the cap of 24 are unchanged.
