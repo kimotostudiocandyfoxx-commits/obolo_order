@@ -113,3 +113,4 @@
 - R109 2026-12-17T08:46Z cc6774a6 — Jupiter card trees, mix switch, sky fix
 - R110 2026-12-17T11:06Z 22d0dd5e — Jupiter lab looks (w1/w4, g3d, avatar3d, splat), soft Bati
 - R111 2026-12-17T14:58Z 19218c7e — Jupiter meadow lab (light), garden prototypes
+- R112 2026-12-18T00:43Z a4dd89c5 — Meadow lab: brush look prototype, dpr and 3D friends toggles
