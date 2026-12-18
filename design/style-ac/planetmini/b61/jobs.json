@@ -1,0 +1,17 @@
+{
+ "capYen": 3,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c61-design",
+   "model": "google:gemini@3.8-flash",
+   "max": 6000,
+   "images": [
+    "design/style-ac/planetmini/b57/src/members.jpg",
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg",
+    "design/style-ac/planetmini/rounds/r60-jupiter-garden-concepts.jpg"
+   ],
+   "prompt": "You are a character designer for a mobile game. Picture 1: our members (painted caricature chibi heads with real face likeness). Picture 2: a member riding the Jupiter companion 'Bati' (soft round pastel creature with butterfly wings). Picture 3: our garden meadow world (storybook gouache). We need a NEW ultra-simple SHARED body and Bati for friends shown as a crowd (up to 20 on screen, about 1/8 screen height each). Only the head is per-member and keeps its face. Budget: body ~1k triangles, Bati ~1k, wings as flat cards or tiny meshes. Must stay cute and readable at small size and survive low-poly: flat colour blocks, big simple shapes, 3-tone shading, soft brown outline, warm gouache palette, no glow. Variety via colour, hat, ear or scarf options. Design 6 DISTINCT patterns (e.g. bean body with mitten hands; capsule body with tiny cape; pill Bati with felt card wings; bun Bati with leaf wings; cloud-puff Bati; others you think are better). For EACH give: name; one-line idea; body shape; Bati shape; wings; pose (lying or sitting on Bati); variety options; why it reads in a crowd; and TWO image prompts (90-120 words each): 'sheet' = a character sheet of ONE rider (a generic synthetic person's head on the simple body, riding the simple Bati) shown front, 3/4 and back side by side on plain cream paper; 'crowd' = a vertical phone game view of 12-16 such riders (different colours/options, generic synthetic faces) flying low over a round storybook-gouache garden meadow with plump puffy trees, the camera behind and above. Output strictly a JSON array of 6 objects {name, idea, body, bati, wings, pose, variety, crowd_read, sheet, crowd} and nothing else."
+  }
+ ]
+}
