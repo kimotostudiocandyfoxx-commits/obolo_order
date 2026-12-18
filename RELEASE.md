@@ -124,3 +124,4 @@
 - R120 2026-12-18T08:43Z 5c3b346c — Meadow: tap card reveals, uchiwa fixes, sky quality, My Tree interior
 - R121 2026-12-18T09:35Z eadcb432 — Sky soar lift-off, winged frame kit, Showtime, interior gestures, held uchiwa sprites
 - R122 2026-12-18T11:17Z c2641e0d — Oshi tree gallery, round sofa Showtime, sky clouds and uchiwa polish
+- R123 2026-12-18T13:08Z 15ca8168 — Sky and meadow audit fixes, lazy sky layers, faster scene entry, sofa and gallery updates
