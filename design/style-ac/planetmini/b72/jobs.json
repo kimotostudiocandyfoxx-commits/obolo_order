@@ -5,7 +5,7 @@
   {
    "id": "c72-design",
    "model": "google:gemini@3.8-flash",
-   "max": 8000,
+   "max": 6000,
    "images": [
     "design/style-ac/planetmini/b72/src/meadow-final.jpg",
     "design/style-ac/planetmini/b72/src/card-a.jpg",
