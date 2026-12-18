@@ -1,0 +1,50 @@
+{
+ "capYen": 30,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "p0-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b57/src/members.jpg",
+    "design/style-ac/planetmini/b60/src/jupiter-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying companion-rider: a chibi person's HEAD only (big painted caricature head with real-looking face likeness, hair and small round bear ears, like the references) sitting directly on top of a SMALL SPHERE body about 60% of the head's width; the sphere is the companion itself, painted in a soft Jupiter-coloured banded pastel (cream, apricot and rose bands) with a tiny calm face on it (two dot eyes, small smile, rosy cheeks). Two thin flat butterfly wings grow from the back of the sphere (a larger upper pair and a smaller lower pair), made of soft pale lilac painted paper with brown outline veins, NOT metal. A tiny painted trinket (three small round beads) dangles below the sphere. No torso, no arms, no legs. Shown front, 3/4 and back side by side on plain cream paper. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm tones, no glow, no bloom, no metal or chrome, no gems that shine, no text, no emoji. Generic synthetic person, not a real one."
+  },
+  {
+   "id": "p0-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@p0-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view, camera behind and above: 14 of these tiny head-on-sphere winged riders (exactly the design of the reference: different generic synthetic faces and hair, different pastel sphere colours and small ear options) flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door, Jupiter painted in the sky. Each rider is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm tones, no glow, no bloom, no metal or chrome, no gems that shine, no text, no emoji. Generic synthetic person, not a real one."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c63-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "@p0-sheet",
+    "@p0-crowd",
+    "design/style-ac/planetmini/rounds/r61-crowd-riders-p1-p3.jpg",
+    "design/style-ac/planetmini/rounds/r61-crowd-riders-p4-p6.jpg"
+   ],
+   "prompt": "Picture 1-2: Pattern 0 (a member's head sitting directly on a small companion sphere with flat wings; sheet + crowd). Pictures 3-4: patterns p1-p6 (each row: sheet + crowd; p6 has no crowd). These are designs for a simple shared friend rider in a crowd of up to 20, only the head is per-member. Score Pattern 0 and p1-p6 0-10: cute, readable at about 1/8 screen height in a crowd, low-poly feasibility (sphere ~400 tris + flat card wings + 2.5-4k head), consistency with member heads and the Jupiter companion, crowd variety. Rank all 7 and say whether Pattern 0 should be chosen. List Pattern 0's risks: flat wings seen from the side/behind, the head-on-ball neck join, loss of clothes/body identity, mismatch with the player who lies on a big winged companion. Compact markdown."
+  }
+ ]
+}
