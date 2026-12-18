@@ -141,3 +141,22 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
   - empty-nook hint.
 - **Phase 2:** tiers 4–8, reorder by drag, the auto-send toggle, friend visits with the visitor mode everywhere, and the 3D Moon scene (centre My Tree + 8 folder trees, night tint) with folder rooms in collection mode.
 - **Phase 3:** seasonal decorations, per-planet variants (Uranus shop interior, Saturn record room, Neptune shell) reusing the same room engine and data.
+
+## 10. Concept round result (r68)
+- **Variants** (`rounds/r68-mytree-interior-variants.jpg`, Gemini out of 60):
+  - **v3, carousel ring around a central lantern: 55, picked.** Turning the ring with a horizontal swipe brings each work to a front "hero" slot. It is the cheapest to build (a cylinder room plus one instanced frame ring) and the best for thumbs.
+  - v1, spiral: 43.5. Beautiful, but browsing it needs awkward vertical 3D panning.
+  - v2, library shelves: 40.5. Too many props.
+- **Room layout, so §2 changes:** one carousel ring per page, 12 frames per ring.
+  - A **horizontal swipe turns the ring** and snaps a work to the front.
+  - A **vertical swipe changes ring** (page); higher tiers stack more rings around a taller lantern column.
+  - The front frame is about 15% bigger and the back frames are softly faded.
+  - Frames use rounded-rectangle mats, so works are never cropped to an oval.
+  - The player sits low-left and never covers the active work.
+- **Follow-ups** (`rounds/r68-mytree-interior-followups.jpg`): stage 1 vs stage 8, visitor + card, the Moon scene (own tree in the centre with 8 folder trees around it), the 2D Moon screen (phase 1) and the 「どの木にしまう？」 sheet. Gemini's fixes:
+  - simplify the stage 8 background (fewer balconies and figures);
+  - bigger tap targets with backed labels on the Moon folder trees;
+  - move the Moon 2D folder chips lower, within thumb reach;
+  - more padding between the 8 options in the folder sheet;
+  - the same HUD positions in every mode.
+- Not yet rendered: owner mode, the moving-in strip and the send/recall frames (about ¥30 more).
