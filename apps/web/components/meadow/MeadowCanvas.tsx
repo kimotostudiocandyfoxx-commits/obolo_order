@@ -984,8 +984,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       nKept = st.collected.length;
       f3d.update(dt);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
-      uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y);
-      uCentre?.update(cam.position.x, cam.position.z, dt, cam.position.y);
+      uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
+      uCentre?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);
