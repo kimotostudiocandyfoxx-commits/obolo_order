@@ -155,8 +155,8 @@ export function cockpitVariantGeometry(v: Exclude<SofaVariant, 'bean'>, aspect: 
   const r = Math.max(0.2, Math.min(0.6, edgeX * 0.36));
   const ax = (s: number) => s * (edgeX - r * 0.45);
   if (v === 'a') {
-    [[-1, C.butter], [1, C.lilac]].forEach(([s, c]) => P(puff(r, 0.4, 1.1, 18, 12).translate(ax(s as number), bottomY - 0.1, z), c as string, { under: 0.74, seed: s as number }));
-    [[-1, C.cream], [1, C.rose]].forEach(([s, c]) => P(puff(edgeX * 0.6, 0.22, 0.6, 18, 8).translate((s as number) * edgeX * 0.42, bottomY - 0.2, z + 0.25), c as string, { under: 0.8, topLift: 0.05 }));
+    // the two cloud armrests only: one smooth round lobe each at the lower corners (the flat front cushion band read as a kinked strip; gone)
+    [[-1, C.butter], [1, C.lilac]].forEach(([s, c]) => P(puff(r * 1.05, 0.46, 0.95, 24, 16).translate(ax(s as number), bottomY - 0.14, z + 0.1), c as string, { under: 0.76, mottle: 0.02, seed: s as number }));
   } else if (v === 'b') {
     for (const s of [-1, 1]) {
       // the armrest's rounded front end only (a short warm rail at each lower corner), with a side cushion
@@ -209,7 +209,7 @@ export function foregroundMaterials(keep: <T extends { dispose(): void }>(x: T) 
   const body = keep(surface(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true }), 'fg'));
   const hull = keep(new THREE.MeshBasicMaterial({ color: new THREE.Color('#5a3e2b'), side: THREE.BackSide }));
   hull.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${(SOFA_INK * (sofaVariantOf(qs()) === 'pouf' ? 0.4 : 0.7)).toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${(SOFA_INK * 0.4).toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
   };
   hull.customProgramCacheKey = () => 'fghull';
   return { body, hull, ink: FLAGS.outline };

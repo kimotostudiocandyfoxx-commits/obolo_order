@@ -490,7 +490,10 @@ void main(){
         const size = 256;
         const rt = new THREE.WebGLRenderTarget(size, size);
         rt.texture.colorSpace = THREE.SRGBColorSpace;
-        const oc = new THREE.OrthographicCamera(-H * 0.56, H * 0.56, H * 0.56, -H * 0.56, 0.05, 50);
+        // frame the WHOLE rig with a margin (its wings reach far out sideways: a height-based box cut the right wing straight off)
+        const ext = Math.max(H, bb.max.x - bb.min.x, bb.max.z - bb.min.z) * 0.62;
+        at.set((bb.min.x + bb.max.x) / 2, (bb.min.y + bb.max.y) / 2, (bb.min.z + bb.max.z) / 2);
+        const oc = new THREE.OrthographicCamera(-ext, ext, ext, -ext, 0.05, 50);
         oc.position.copy(at).add(new THREE.Vector3(2.6, 1.6, 4.6));
         oc.lookAt(at);
         bakeScene.add(rig);
