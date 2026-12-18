@@ -12,6 +12,7 @@ import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
 import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
+import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 
 /**
@@ -29,7 +30,7 @@ export type MeadowTapAnchor =
   | { phase: 'start' | 'move'; friendId: number; who: number; accent: string; t: number; screenX: number; screenY: number; circleVisible: boolean; ringX: number; ringY: number; ringR: number; headTopY: number };
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
-  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | null;
+  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | null;
   anchor: () => { x: number; y: number };
   /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
   /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
@@ -413,6 +414,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         scene.add(s);
       });
     }
+
+    // Showtime (components/showtime): the sofa next to My Tree (home meadow only; ?showtime=off hides it)
+    const sofa = !island && showtimeOn() ? createMeadowSofa(keep) : null;
+    if (sofa) add('sofa', sofa.group);
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
@@ -1075,6 +1080,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id });
         }
         if (best) return best;
+        if (sofa?.hit(proj, x, y)) return { kind: 'sofa' };
         for (const t of st.trees) {
           const H = t.h;
           const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
