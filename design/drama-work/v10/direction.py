@@ -91,6 +91,8 @@ DEFAULT = {'S': '[natural]', 'SN': '[calm, reflective narration]', 'Y': '[natura
            'AI': '[flat, robotic, overly polite]', 'MS': '[low, quiet, calm]', 'R': '[natural]', 'Rn': '[inner voice, quiet, tense]',
            'A': '[stern]', 'B': '[smooth]', 'C': '[polite]', 'M': '[calm, low, unhurried]', 'N5': '[bright, polished]', 'K': '[deep, slow, mysterious]'}
 TAG = {
+ 'ミキエさん……': '[startled, trying to sound casual, awkward, quiet]',
+ '書いた絵をSNSにあげるのが、どこが痛いの……？　てか、この飲み物、どこがおいしいのよ。': '[muttering to herself, sulky, a little hurt, low voice]',
  'あの〜、曲、始まってますよ': '[awkward, hesitant, politely pointing it out, small nervous laugh]',
  # --- part 1 ---
  'やべぇ！': '[panicked, just woke up, shouting]',
