@@ -61,3 +61,30 @@ export function ringPath(cx: number, cy: number, r: number, seed: number, amp = 
   }
   return d + 'Z';
 }
+
+/** an invented rune-like mark (not a real script): 3-5 brush segments in a `size` box, centred on 0,0 — as one SVG path. Pure and seeded. */
+export function glyphPath(seed: number, size = 10): string {
+  const R = rng(seed * 31 + 7);
+  const n = 3 + Math.floor(R() * 3);
+  const pt = () => [(R() - 0.5) * size * 0.9, (R() - 0.5) * size * 1.3] as const;
+  let d = '';
+  let prev = pt();
+  d += `M${f(prev[0])} ${f(prev[1])}`;
+  for (let i = 0; i < n; i++) {
+    const p = pt();
+    d += `L${f(p[0])} ${f(p[1])}`;
+    prev = p;
+  }
+  // a stem through the middle makes it read as a mark rather than a scribble
+  d += `M0 ${f(-size * 0.7)}L0 ${f(size * 0.7)}`;
+  return d;
+}
+
+/** a regular polygon or star ({n} points, every `skip`-th joined: skip 2 on 6 = a hexagram's triangle) as a closed path */
+export function polyPath(cx: number, cy: number, r: number, n: number, rot = 0, skip = 1): string {
+  const pts = Array.from({ length: n }, (_, i) => [cx + Math.cos(rot + (i / n) * Math.PI * 2) * r, cy + Math.sin(rot + (i / n) * Math.PI * 2) * r] as const);
+  const order: number[] = [];
+  let i = 0;
+  do { order.push(i); i = (i + skip) % n; } while (i !== 0 && order.length < n);
+  return 'M' + order.map((k) => `${f(pts[k][0])} ${f(pts[k][1])}`).join('L') + 'Z';
+}
