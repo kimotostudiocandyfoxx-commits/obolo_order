@@ -31,6 +31,8 @@ export type MeadowView = {
   /** screen point → friend id / tree uid / null */
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | null;
   anchor: () => { x: number; y: number };
+  /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
+  obstacles: () => { hero: { x: number; y: number; w: number; h: number }; friends: { id: number; x: number; y: number; w: number; h: number }[] };
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
   fx: (x: number, y: number) => void;
@@ -1082,6 +1084,19 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       anchor() {
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
         return { x: p.x, y: p.y };
+      },
+      obstacles() {
+        const a = proj(st.x, HOVER_Y + 0.6, st.z), t = proj(st.x, HOVER_Y + 0.6 + HERO_H, st.z);
+        const hh = Math.max(90, Math.abs(a.y - t.y));
+        const hero = { x: a.x - Math.max(100, hh * 0.95), y: a.y - hh * 1.05, w: Math.max(200, hh * 1.9), h: hh * 2 };
+        const friends: { id: number; x: number; y: number; w: number; h: number }[] = [];
+        for (const f of st.friends) {
+          if (f.taken) continue;
+          const c = proj(f.x, f.y, f.z), u = proj(f.x, f.y + FIG * 0.6, f.z);
+          const h = Math.max(40, Math.abs(c.y - u.y) * 2), w = h;
+          if (c.x > -w && c.x < innerWidth + w && c.y > -h && c.y < innerHeight + h) friends.push({ id: f.id, x: c.x - w / 2, y: c.y - h * 0.55, w, h });
+        }
+        return { hero, friends };
       },
       stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier, cpuMs, subMs, f3d: fv2 || kits ? Math.min(N3, st.friends.length) : f3dPool.filter((p) => p.g.visible).length }),
       fx(x, y) {

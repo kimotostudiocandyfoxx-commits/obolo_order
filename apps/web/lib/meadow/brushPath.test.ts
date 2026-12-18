@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushStroke } from './brushPath';
+import { brushStroke, ringPath } from './brushPath';
 
 describe('brushStroke', () => {
   it('is deterministic per seed and differs between seeds', () => {
@@ -19,4 +19,18 @@ describe('brushStroke', () => {
       }
     }
   });
+});
+
+describe('ringPath', () => {
+  it('is one closed path with no loose ends, near the radius', () => {
+    const d = ringPath(100, 100, 50, 3);
+    expect(d.startsWith('M')).toBe(true);
+    expect(d.endsWith('Z')).toBe(true);
+    expect((d.match(/M/g) ?? []).length).toBe(1);
+    expect((d.match(/C/g) ?? []).length).toBe(40);
+    const nums = [...d.matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((m) => Math.hypot(Number(m[1]) - 100, Number(m[2]) - 100));
+    expect(Math.min(...nums)).toBeGreaterThan(46);
+    expect(Math.max(...nums)).toBeLessThan(54);
+  });
+  it('is deterministic per seed', () => expect(ringPath(0, 0, 10, 5)).toBe(ringPath(0, 0, 10, 5)));
 });

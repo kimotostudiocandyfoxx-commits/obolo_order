@@ -258,7 +258,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         </div>
       )}
       <MeadowCutin onActive={setCutOn} />
-      {tapMode !== 'off' && <MeadowTapCard st={st} hidden={cutOn} onPending={setPending} />}
+      {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} />}
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}><TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /></div> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}
