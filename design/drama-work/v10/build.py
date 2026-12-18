@@ -298,7 +298,7 @@ def lipsynced(part, img, frames):
     return v if abs(m['frames'] - frames) <= 1 else None
 def vlen(v): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
 REVERSE = {'p1-05-e-notice2'}
-SPEEDUP = {'p1-05-e-nod': 1.6, 'p1-05-e-groove': 1.5, 'p1-05-e-stand': 1.3, 'p1-05-e-dance-a': 1.4, 'p1-05-e-dance-b': 1.5, 'p1-05-e-dance-c': 1.5, 'p1-05-e-door-bg': 1.2}
+SPEEDUP = {'p1-05-e-nod': 1.6, 'p1-05-e-groove': 1.5, 'p1-05-e-stand': 1.3, 'p1-05-e-dance-a': 1.4, 'p1-05-e-dance-b': 1.5, 'p1-05-e-dance-c': 1.5, 'p1-05-e-door-bg': 1.2, 'c6-n-draw-a3': 1.4, 'c6-n-draw-b2': 1.4, 'c6-n-pov': 1.5, 'c6-n-behind2': 1.3}
 def video_clip(v, n, out, start=0.0, fadein=False):
     # a moving shot: play from `start`; if it runs short, slow it a little (up to 1.4x) and then hold the last frame
     bn = os.path.basename(v); sp = SPEEDUP.get(bn[3:-4], 1.0) if bn.startswith('cl-') else 1.0
