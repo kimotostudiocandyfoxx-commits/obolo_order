@@ -16,19 +16,22 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  * to); each kit derives its pastel body / wing / spot colours from it.
  * The host scene injects its look: the toon ramp and a material decorator (e.g. the meadow's globe bend).
  */
-export type KitId = 'cloud' | 'butterfly' | 'crane';
-export const KITS: KitId[] = ['cloud', 'butterfly', 'crane'];
+export type KitId = 'sit' | 'cloud' | 'butterfly' | 'crane';
+export const KITS: KitId[] = ['sit', 'cloud', 'butterfly', 'crane'];
+/** the kits `mix` picks from (sit is the default on its own) */
+const MIX: KitId[] = ['cloud', 'butterfly', 'crane'];
 export type KitMode = KitId | 'mix';
-/** ?friend=cloud|butterfly|crane|mix (default mix); anything else (e.g. 'leaf') returns null so the caller can keep its own look */
+/** ?friend=sit|cloud|butterfly|crane|mix (default sit, client 2026-12-18 after R115); anything else (e.g. 'leaf') returns null so the
+ *  caller can keep its own look */
 export function kitModeFrom(q: string | null): KitMode | null {
-  if (!q) return 'mix';
+  if (!q) return 'sit';
   return q === 'mix' || (KITS as string[]).includes(q) ? (q as KitMode) : null;
 }
 /** a friend's kit: fixed per friend (a small hash of its id in mix mode) */
 export function kitOf(mode: KitMode, id: number): KitId {
   if (mode !== 'mix') return mode;
   const h = Math.imul(id + 0x9e37, 0x85ebca6b) >>> 0;
-  return KITS[(h >>> 7) % 3];
+  return MIX[(h >>> 7) % 3];
 }
 
 export type HeadPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
@@ -153,6 +156,71 @@ function craneBody() {
   const t1 = [0.24, 0.21, 0.05], t2 = [0.24, 0.21, -0.05], t3 = [0.22, 0.28, 0], TT = [0.56, 0.54, 0];
   const tail: [number[], number[], number[]][] = [[t1, t2, TT], [t2, t3, TT], [t3, t1, TT]];
   return paint(facets([...body, ...neck, ...tail], [0, 0.24, 0]), '#ffffff');
+}
+
+/**
+ * sit: the friend SEATED on a tiny Bati of its own (client 2026-12-18): a plump round Bati (smaller than the 0.5 head, a little bigger than
+ * the body) with two calm dot eyes, and on it a tiny rounded body (about half the head) in the member's clothing colour, legs forward over
+ * the Bati's front and two hand nubs. One mesh; aPart picks the colour (0 Bati = instance tint, 1 body = per-friend colour, 2 eyes) - 372 tris
+ */
+function sitBody() {
+  const part = (g: THREE.BufferGeometry, k: number) => {
+    const n = g.attributes.position.count;
+    g.setAttribute('aPart', new THREE.BufferAttribute(new Float32Array(n).fill(k), 1));
+    if (g.attributes.uv) g.deleteAttribute('uv');
+    return g.index ? g.toNonIndexed() : g;
+  };
+  const bati = new THREE.SphereGeometry(0.12, 10, 8);
+  bati.scale(1.18, 0.86, 1.05);
+  bati.translate(0, 0.14, 0);
+  plush(bati, 0, 0.14, 0, 0.35);
+  const body = new THREE.SphereGeometry(0.068, 8, 6);
+  body.scale(1, 1.12, 0.92);
+  body.translate(0, 0.3, -0.012);
+  const nub = (x: number, y: number, z: number, r: number) => {
+    const g = new THREE.SphereGeometry(r, 5, 4);
+    g.translate(x, y, z);
+    return g;
+  };
+  const eye = (x: number) => {
+    const g = new THREE.SphereGeometry(0.014, 4, 3);
+    g.scale(1, 1.3, 0.6);
+    g.translate(x, 0.155, 0.122);
+    return g;
+  };
+  return mergeGeometries([
+    part(bati, 0),
+    part(body, 1),
+    // legs forward over the Bati's front (seated), hands resting at the sides
+    part(nub(-0.032, 0.25, 0.07, 0.03), 1),
+    part(nub(0.032, 0.25, 0.07, 0.03), 1),
+    part(nub(-0.07, 0.28, 0.02, 0.026), 1),
+    part(nub(0.07, 0.28, 0.02, 0.026), 1),
+    part(eye(-0.04), 2),
+    part(eye(0.04), 2),
+  ]);
+}
+/** sit: the hero's own Bati wings (the painted pastel wing, mirrored), sized to the little Bati, hinged on its flanks - 4 tris */
+const SIT_HINGE = { x: 0.11, y: 0.15, z: -0.01 };
+function sitWings() {
+  const wh = 0.3, ww = wh * (342 / 512);
+  const one = (side: number) => {
+    const g = new THREE.PlaneGeometry(ww, wh);
+    g.translate(ww / 2, wh * 0.1, 0);
+    // the hero's resting pose (pitch -0.2, roll 0.25), then mirrored for the left
+    g.rotateZ(0.25);
+    g.rotateX(-0.2);
+    if (side < 0) {
+      g.scale(-1, 1, 1);
+      const ix = g.index!;
+      for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, a); }
+    }
+    g.translate(side * SIT_HINGE.x, SIT_HINGE.y, SIT_HINGE.z);
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(new Array(g.attributes.position.count).fill(side), 1));
+    g.computeVertexNormals();
+    return g;
+  };
+  return mergeGeometries([one(1), one(-1)]);
 }
 
 /** butterfly wings: two big cupped cards (3x3 grid each), pivot at the body - 36 tris */
@@ -337,10 +405,14 @@ export type KitOptions = {
   decorate: <M extends THREE.Material>(m: M, key: string) => M;
   headScale?: number;
   headMode?: 'full' | 'face';
+  /** the hero Bati's painted wing (one wing, root on the left), for the sit kit */
+  heroWingUrl?: string;
 };
-const KIT_FLAP = { butterfly: 1, cloud: 2.6, crane: 1.2 } as const;
+/** the sit kit's per-friend clothing colours (by member) */
+export const SIT_CLOTHES = ['#e2675a', '#5b8fd9', '#f0b93f', '#8b6fd0', '#3fae94', '#f084ad', '#f39a4a', '#6ab0e0'];
+const KIT_FLAP = { sit: 1, butterfly: 1, cloud: 2.6, crane: 1.2 } as const;
 /** neck height of the head per kit */
-const NECK = { butterfly: 0.3, cloud: 0.3, crane: 0.3 } as const;
+const NECK = { sit: 0.355, butterfly: 0.3, cloud: 0.3, crane: 0.3 } as const;
 
 export function createFriendKits(o: KitOptions) {
   const { keep, max } = o;
@@ -350,12 +422,19 @@ export function createFriendKits(o: KitOptions) {
   const flapU = { value: 0 };
   const toon = (p: THREE.MeshToonMaterialParameters, key: string) => keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, ...p }), key));
   const wingMat = (kit: KitId, map: THREE.Texture | null) => {
-    const m = toon({ map: map ?? undefined, alphaTest: map ? 0.5 : 0, side: THREE.DoubleSide }, 'kw' + kit);
+    const m = toon({ map: map ?? undefined, alphaTest: map ? (kit === 'sit' ? 0.35 : 0.5) : 0, side: THREE.DoubleSide, ...(kit === 'sit' && map ? { emissiveMap: map, emissive: new THREE.Color(0.3, 0.3, 0.3) } : {}) }, 'kw' + kit);
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       sh.uniforms.uFlapT = flapU;
       const swing =
-        kit === 'butterfly'
+        kit === 'sit'
+          ? `// the hero's stroke: a swing about the vertical axis through the flank hinge
+    vec3 piv = vec3(${SIT_HINGE.x.toFixed(3)} * aSide, ${SIT_HINGE.y.toFixed(3)}, ${SIT_HINGE.z.toFixed(3)});
+    float ang = (0.35 + 0.18 + 0.22 * sw) * aSide;
+    float c = cos(ang), s = sin(ang);
+    vec3 p = transformed - piv;
+    transformed = piv + vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);`
+          : kit === 'butterfly'
           ? `float ang = (0.68 + 0.42 * sw) * aSide;
     float c = cos(ang), s = sin(ang);
     transformed = vec3(transformed.x * c + transformed.z * s, transformed.y, -transformed.x * s + transformed.z * c);`
@@ -372,7 +451,9 @@ export function createFriendKits(o: KitOptions) {
     ${swing} }`,
       );
       sh.fragmentShader = 'varying vec3 vWing2;\n' + sh.fragmentShader;
-      if (map)
+      if (kit === 'sit') {
+        /* the painted wing as it is (like the hero's) */
+      } else if (map)
         sh.fragmentShader = sh.fragmentShader
           .replace('#include <map_fragment>', 'vec4 wingS = texture2D(map, vMapUv);\n  diffuseColor.a *= wingS.a;')
           .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vWing2, wingS.g) * (1.0 - 0.5 * wingS.b);');
@@ -385,12 +466,36 @@ export function createFriendKits(o: KitOptions) {
   };
   type Part = { body: THREE.InstancedMesh; wings: THREE.InstancedMesh; aWing2: THREE.InstancedBufferAttribute; aFlap: THREE.InstancedBufferAttribute; n: number };
   const parts = {} as Record<KitId, Part>;
-  const bodyGeos = { butterfly: butterflyBody, cloud: cloudBody, crane: craneBody };
-  const wingGeos = { butterfly: butterflyWings, cloud: cloudWings, crane: craneWings };
-  const wingTexs = { butterfly: butterflyWingTex, cloud: cloudWingTex, crane: () => null };
+  const bodyGeos = { sit: sitBody, butterfly: butterflyBody, cloud: cloudBody, crane: craneBody };
+  const wingGeos = { sit: sitWings, butterfly: butterflyWings, cloud: cloudWings, crane: craneWings };
+  const heroWing = () => {
+    const t = new THREE.TextureLoader().load(o.heroWingUrl ?? '/lab/planet-mini/jupiter-wing2.webp');
+    t.colorSpace = THREE.SRGBColorSpace;
+    t.anisotropy = 4;
+    return t;
+  };
+  const wingTexs = { sit: heroWing, butterfly: butterflyWingTex, cloud: cloudWingTex, crane: () => null };
+  // sit: the body colour per friend (aBodyCol) and the eye colour, on top of the Bati's instance tint
+  const aBodyCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+  const sitMat = () => {
+    const m = toon({ color: 0xffffff }, 'kbsit');
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      prev?.call(m, sh, r);
+      sh.vertexShader = 'attribute float aPart;\nattribute vec3 aBodyCol;\nvarying float vPart;\nvarying vec3 vBodyCol;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;\nvBodyCol = aBodyCol;');
+      sh.fragmentShader = 'varying float vPart;\nvarying vec3 vBodyCol;\n' + sh.fragmentShader.replace(
+        '#include <color_fragment>',
+        '#include <color_fragment>\n  if (vPart > 1.5) diffuseColor.rgb = vec3(0.22, 0.16, 0.13);\n  else if (vPart > 0.5) diffuseColor.rgb = vBodyCol;',
+      );
+    };
+    const k0 = m.customProgramCacheKey.bind(m);
+    m.customProgramCacheKey = () => k0() + 'sitparts';
+    return m;
+  };
   for (const kit of KITS) {
     const bg = keep(bodyGeos[kit]());
-    const body = new THREE.InstancedMesh(bg, toon({ vertexColors: true }, 'kb' + kit), max);
+    if (kit === 'sit') bg.setAttribute('aBodyCol', aBodyCol);
+    const body = new THREE.InstancedMesh(bg, kit === 'sit' ? sitMat() : toon({ vertexColors: true }, 'kb' + kit), max);
     body.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     const wg = keep(wingGeos[kit]());
     const aWing2 = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
@@ -466,7 +571,14 @@ export function createFriendKits(o: KitOptions) {
         P.wings.setMatrixAt(i, m);
         const acc = c.set(f.accent);
         // the kit's colours from the accent: pastel bodies, saturated butterfly wings, paper-pastel cranes
-        if (f.kit === 'butterfly') {
+        if (f.kit === 'sit') {
+          // the Bati in a soft pastel of the friend's accent (opal-ish), the body in the member's clothes, the hero's wings untinted
+          P.body.setColorAt(i, acc.clone().lerp(white, 0.55));
+          aBodyCol.setXYZ(i, ...(c.set(SIT_CLOTHES[f.who % SIT_CLOTHES.length]).toArray() as [number, number, number]));
+          P.wings.setColorAt(i, white);
+          P.aWing2.setXYZ(i, 1, 1, 1);
+          c.set(f.accent);
+        } else if (f.kit === 'butterfly') {
           P.body.setColorAt(i, acc.clone().lerp(white, 0.72));
           P.wings.setColorAt(i, acc);
           P.aWing2.setXYZ(i, ...(acc.clone().lerp(cream, 0.82).toArray() as [number, number, number]));
@@ -513,6 +625,7 @@ export function createFriendKits(o: KitOptions) {
         if (P.wings.instanceColor) P.wings.instanceColor.needsUpdate = true;
         P.aWing2.needsUpdate = P.aFlap.needsUpdate = true;
       }
+      aBodyCol.needsUpdate = true;
       cards.count = nc;
       pillows.count = np;
       cards.instanceMatrix.needsUpdate = pillows.instanceMatrix.needsUpdate = true;
