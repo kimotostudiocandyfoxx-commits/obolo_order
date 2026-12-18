@@ -5422,13 +5422,52 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C65",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-e-notice2.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy holds the white earbud in his raised hand, his eyes wide and startled, looking toward the right; he lifts the earbud and presses it into his ear, then holds still, the cable swinging. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Slow push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C66",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-e-walk3.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy walks slowly, calmly and unhurriedly across the sunlit rooftop toward the parapet at the left, the earbuds held loosely in his hand, his face quiet and neutral, looking down; his steps are relaxed and even, as if nothing had happened. The woman standing in the doorway in the distance stays perfectly still, watching him, and does not move at all. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Smooth tracking shot following him at his slow pace. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C67",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-e-sit3.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy lowers himself calmly onto the concrete parapet, settles, lets out a quiet breath, the earbuds around his neck, and glances once toward the door with a neutral, composed look, then holds still with a calm expression as if nothing had happened. His eyes stay open the whole time; the earbuds stay hanging around his neck and never go into his ears. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Very slow push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C62",
-  "C63",
-  "C64"
+  "C65",
+  "C66",
+  "C67"
  ]
 }
