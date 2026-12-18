@@ -1,5 +1,5 @@
 {
- "capYen": 55,
+ "capYen": 82,
  "flat": "#ffffff",
  "jobs": [
   {
@@ -48,6 +48,21 @@
    "prompt": "Character design sheet of a tiny flying friend (CLOUD PUFF): the chibi HEAD (with hair, ears and a soft fur collar) rests on top of a small round cloud puff tinted soft lilac (not pure white) with two tiny stubby rounded wings on its sides, like a cosy little flying cushion. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
   },
   {
+   "id": "butterfly-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend (BUTTERFLY): the chibi HEAD (with hair, ears and a soft fur collar) sits on top of a TINY pastel sphere body (about 35% of the head width) with a small calm dot-eye face, and two LARGE curved butterfly wing pairs (upper and lower) much wider than the head, colourful with spots and stripes (coral and butter yellow with brown veins), slightly curved and angled back so they read from the side. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
    "id": "crane-crowd",
    "model": "openai:gpt-image@2.5-sunburst",
    "maxRefs": 2,
@@ -94,6 +109,22 @@
    "outW": 768,
    "cut": false,
    "prompt": "Vertical phone game view matching the second reference (bright soft toon green meadow with bushes and puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons): 16 tiny flying friends exactly like the first reference, cloud puffs in varied pastel tints (lilac, peach, sky blue, butter yellow, rose), varied generic synthetic faces and hair, some facing the camera and some facing away, spread across the meadow, each about 1/8 of the screen height. Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
+  },
+  {
+   "id": "butterfly-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "@butterfly-sheet",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view matching the second reference (bright soft toon green meadow with bushes and puffy trees, a small player on a pink winged creature in the lower part of the screen, small round HUD buttons): 16 tiny flying friends exactly like the first reference, wings in varied contrasting colours and patterns (coral, butter yellow, lilac, sky blue, peach; spots and stripes), varied generic synthetic faces and hair, some facing the camera and some facing away, each about 1/8 of the screen height. Storybook gouache / soft toon look: flat colour blocks, soft 3-tone shading, soft warm brown outline, warm calm pastel colours, no glow, no shine, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one). No hands, no arms, no leaves that look like hands."
   }
  ],
  "critics": [
@@ -106,9 +137,11 @@
     "@dandelion-sheet",
     "@dandelion-crowd",
     "@cloud-sheet",
-    "@cloud-crowd"
+    "@cloud-crowd",
+    "@butterfly-sheet",
+    "@butterfly-crowd"
    ],
-   "prompt": "Three ideas for a very simple flying 'friend' (only the member's own head is detailed; everything else <=300 triangles; no hands/arms), each shown as a sheet then a crowd of 16 in a green meadow: (1) origami crane, (2) dandelion seed parachute, (3) cloud puff with tiny wings. Also compare against a 4th idea WITHOUT an image: BUTTERFLY = the head on a tiny pastel sphere with large flat butterfly wings (two pairs), flapping. Score all four 0-10: cute, readable at about 1/8 screen height in a crowd (front and back), low-poly feasibility, colour/variant variety, uncanny-free (nothing creepy like hand-like shapes). Rank them, recommend one, and give one fix each. Compact markdown table."
+   "prompt": "Three ideas for a very simple flying 'friend' (only the member's own head is detailed; everything else <=300 triangles; no hands/arms), each shown as a sheet then a crowd of 16 in a green meadow: (1) origami crane, (2) dandelion seed parachute, (3) cloud puff with tiny wings. The 4th idea (4th sheet + crowd) is BUTTERFLY: the head on a tiny pastel sphere with two large butterfly wing pairs. Score all four 0-10: cute, readable at about 1/8 screen height in a crowd (front and back), low-poly feasibility, colour/variant variety, uncanny-free (nothing creepy like hand-like shapes). Rank them, recommend one, and give one fix each. Compact markdown table."
   }
  ]
 }
