@@ -10,7 +10,8 @@ import type { MeadowTapAnchor, MeadowView } from '../MeadowCanvas';
 import { BAND_CSS, CutinTitle } from './CutinBand';
 import { GILD_CSS } from './GildedThumb';
 import { CardReveal, FX_CSS } from './CardReveal';
-import { CARD_BEATS, TITLE_DELAY, cardMixOf, pickCardStyle, type CardStyle } from '@/lib/meadow/cardStyle';
+import { CARD_BEATS, TITLE_DELAY, cardMixOf, pickCardStyle, type AnyStyle } from '@/lib/meadow/cardStyle';
+import { MAGIC_CSS, MagicReveal } from './MagicReveal';
 import { BrushDabs, THUMB_CSS } from './ThumbRing';
 
 /**
@@ -25,7 +26,7 @@ import { BrushDabs, THUMB_CSS } from './ThumbRing';
  * `?cutin=gold` plays the gold brush cut-in first (the card waits); `?cutin=off` shows the old small preview card instead (nothing of this).
  */
 type Phase = 'settle' | 'keep' | 'undo' | 'dismiss';
-type Card = { fx: CardStyle; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
+type Card = { fx: AnyStyle; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
 
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
@@ -41,7 +42,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
   const pendingKeep = useRef<number | null>(null);
   const downAt = useRef<{ x: number; y: number } | null>(null);
   const track = useRef<{ x: number; y: number; t: number }[]>([]);
-  const lastFx = useRef<CardStyle | null>(null);
+  const lastFx = useRef<AnyStyle | null>(null);
   const cb = useRef(onPending);
   cb.current = onPending;
 
@@ -180,11 +181,11 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
   const wk = workOf?.(card.id, card.who) ?? null;
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden', visibility: hidden ? 'hidden' : 'visible' }} data-testid="meadow-tapcard" data-phase={card.phase} data-card={`${Math.round(cx)},${Math.round(cy)},${d}`} data-fx={card.fx} data-obst={card.obst}>
-      <style>{THUMB_CSS + GILD_CSS + FX_CSS + BAND_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes mc-ripple{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}'}</style>
+      <style>{THUMB_CSS + GILD_CSS + FX_CSS + MAGIC_CSS + BAND_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes mc-ripple{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}'}</style>
       {/* a soft impact ripple on the grass under the friend (a flat painted ellipse; transform / opacity only) */}
       <span key={`r${card.key}`} aria-hidden style={{ position: 'absolute', left: card.foot.x, top: card.foot.y, width: 120, height: 44, borderRadius: '50%', border: '4px solid #fff6e6', opacity: 0, animation: 'mc-ripple .75s ease-out both' }} />
       <div key={card.key} style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: card.phase === 'dismiss' ? 0 : gone ? 0.9 : 1, transition: tr }}>
-        <CardReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />
+        {typeof card.fx === 'number' ? <MagicReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} /> : <CardReveal fx={Number(card.fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />}
         <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll delay={TITLE_DELAY[card.fx]} />
         <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
         {/* the touch area: the round card and its title */}

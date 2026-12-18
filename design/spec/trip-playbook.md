@@ -248,3 +248,11 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
   the meadow (~87 u/s seen from the sky camera = 15 u/s from the meadow's), meadow-pace spacing, origin rebasing, discovered-islands map,
   360 lift-off with a rim cue and the sky starting above the exit point. Sky 26-27 draws / <= 75k tris. Spec: sky-explore.md §13.
 
+
+## 30. Inside My Tree: the exhibition room (2026-12-18; spec: mytree-interior.md §11)
+- Pattern for any planet's "inside" room: a pure model (`lib/interior/model.ts`: floors as folders, 88 cap, arrivals floor, pins per floor, `syncRoom` as the single normaliser), ring math shared by JS picking and the vertex shader (`lib/interior/ring.ts`), and one small three.js scene (`components/interior/roomScene.ts`).
+- **Many items, one size:** a closed ring up to 12 items; beyond that, a cover-flow window (front ±3) plus a scrubber. Only the visible instances are written each frame (16 per floor), and the thumbnail atlas is a 16-cell ring buffer painted as the window moves.
+- **No real lights in the room:** everything is painted canvas textures or vertex-colour shading. Two lights are used only for the hero bake.
+- **Bake a heavy rig into a flipbook card** when it is decoration: about 20k triangles and 7 draws become 2 triangles and 1 draw, ping-ponged so the loop has no seam.
+- **StrictMode trap:** derive one-shot entry effects (such as the moving-in flights) in a `useState` initialiser and apply them once per scene instance. Effects run twice in dev and would otherwise lose them.
+- **CSS trap:** an entry animation that ends in `transform: none` cancels `translateX(-50%)` centring. Centre with `left: 0; right: 0; margin: auto; width: fit-content` instead.

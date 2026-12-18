@@ -160,3 +160,93 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
   - more padding between the 8 options in the folder sheet;
   - the same HUD positions in every mode.
 - Not yet rendered: owner mode, the moving-in strip and the send/recall frames (about ¥30 more).
+
+## 11. As built: phase 1 in the meadow lab (2026-12-18)
+Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code: `apps/web/lib/interior/*` (pure model and ring math, 25 tests), `apps/web/components/interior/*` (scene, HUD, card, floor sheet). Small additive hooks in `MeadowLab.tsx` (mount the room, fly-in door, exit at the door) and `InkWipe.tsx` (an optional `colors` prop for the gold and cream wipe).
+
+**URL flags**
+- `?interior=old`: the old gallery (`TripGallery`) instead of the room.
+- `?start=interior`: start inside.
+- `?visit=friend1|friend2`: visitor mode of a friend's room (mock).
+- `?works=0`: the empty nook.
+- `?movein=replay`: replay the moving-in flights.
+- `?interior=reset`: a fresh mock room.
+- `?debug=1`: draw calls, triangles and atlases.
+- `?hero=live|off`: the live hero rig, or no hero.
+- `?dpr=1`: fixed pixel ratio, for measuring.
+
+**Floors are folders (client decision 2026-12-18; replaces "8 floors x 11")**
+- The owner makes up to **8 floors** and decides which works go on each floor and how many (1 to 88 on a floor).
+- The only hard limit is **88 displayed works in total**. Publishing already stops at 88 published works, and `syncRoom` also caps the display at 88.
+- **Floor 1 is the entry.** The owner orders the floors in the order visitors should see them; swiping up goes to floor 2, 3, and so on.
+- Each floor has a **name** of up to 8 characters, set from preset chips (お気に入り, さいしん, らくがき, キャラ, ふうけい, たからもの, れんしゅう, きせつ) or free text.
+- An empty floor is removed automatically. A new floor is made by moving a work to it ("べつの階へ" → "あたらしい階をつくる"), so an empty floor never exists.
+- Deleting a floor moves its works to the floor before it (floor 1's works go to the next floor), with undo.
+- **Arrivals:** a work that turns 88 h old lands on the auto floor **「ついたばかり」** at the end, newest first, after any pins there. If 8 floors already exist, it lands on the last floor. The owner sorts arrivals into folders later.
+  - Recommendation: keep it this way. Arrivals never disturb the curated entry floor, and the moving-in flight has an obvious place to go.
+- **Pins** work per floor: pinned works come first on their floor, in pin order. Unpinning puts the work in the first place after the pins. A work moved to another floor loses its pin.
+- **Data:** `RoomState = { works: InteriorWork[], floors: { id, name, workIds[] }[] }`, with `works` as in §3 (`planetId|null`, `publishedAt`, `pinned`). The order of `floors` is the visiting order. `syncRoom` is the one normaliser. It drops works that are not inside and drops duplicates, places arrivals, puts pins first, removes empty floors, and enforces at most 8 floors and at most 88 works.
+- **Growth:** the stage (1, 3, 6, 11, 22, 33, 55, 88) follows the total displayed count and sets the size of the lanterns and the extra plants. The number of floors only sets the height of the building.
+
+**Showing any number of works on a floor** (`lib/interior/ring.ts`)
+- Up to 12 works: a closed **carousel ring** with `max(n, 6)` places, so a small floor is a partial ring with a work on each side of the front.
+- More than 12: a **cover-flow window** on the same arc. Only the front ±3 works are shown, the edges fade, and it wraps around. A slim **scrubber** with "12 / 40" jumps anywhere.
+- Frames stay the same size whatever the count. The front frame is 15 % bigger; frames toward the back are smaller and fade into the room's haze. The floors above and below are dimmed (`uDim`).
+
+**Owner and visitor**
+- **Swipes:**
+  - a horizontal swipe turns the carousel and snaps to a work (a throw carries on through several works);
+  - a vertical swipe pages between floors;
+  - pulling down on floor 1 more than 120 px leaves through the door (a hint chip "したへひっぱると そとへ" appears).
+- **Taps:** tapping a side work turns it to the front; tapping the front work opens the round card A.
+- **Visitor card:** the card is the meadow card's look, reused (`ThumbRing`, `BrushDabs`, `CutinTitle`).
+  - Tap = keep to the Bluena inbox: the card flies into the pouch, +1, with a 2 s 「もどす」.
+  - Swipe = the card flies off in the direction of the swipe.
+- **Owner card:** shows ピン and 月へもどす.
+- **Owner edit mode (ならべかえ):** acts on the front work: まえへ, ピン, うしろへ, べつの階へ (floor picker with a new floor), 月へもどす (the frame flies off, with a 4 s undo).
+- **The 階 sheet:**
+  - for everyone: the list of floors (number, name, count, a mini fan of the first two works); tap a floor to jump there;
+  - owner in edit mode: also rename, ▲▼ reorder and delete, with undo.
+- **HUD:**
+  - pouch (top left);
+  - a brush plate with whose room, the floor number and the floor name (top centre);
+  - the Moon room token (top right, "じゅんびちゅう");
+  - a floor ladder (right edge);
+  - the bottom bar: とびら / 階 / ならべかえ (owner) or はじめから (visitor).
+- **Moving in:** on the owner's first entry after works passed 88 h, the room opens on their floor facing the newest arrival. Up to 3 winged frames fly in (from the window on floor 1, from the left on higher floors) with the toast 「3つの作品が ひっこしてきたよ」. Others arrive silently. The last visit is kept in `localStorage`.
+- **Empty room:** a painted easel in the nook and the hint 「88時間たった作品がここに飾られるよ」.
+- **Entry and exit:** a gold and cream brush wipe (`InkWipe` with colours). The meadow canvas is unmounted while inside, so only one WebGL context exists. On exit the player stands in front of the door, and the door is armed again only after the player flies away.
+
+**Look**
+- All room textures are painted at runtime on canvas, so there are no image downloads:
+  - honey-wood boards and a shelf with pots and ivy;
+  - a rug with a leaf border;
+  - a domed rafter ceiling;
+  - a bark column with ivy;
+  - a cream paper lantern with pink blossoms on every floor;
+  - mossy daises with blossoms;
+  - a gold-wood rail;
+  - a round window with a meadow view, a round door, plants and a mushroom stool;
+  - drifting cream paint-dab petals.
+- Frames are painted in the fragment shader: a rounded-rectangle wood-gold rim with an ink edge, a cream mat, a gold aperture line and the work from the atlas with a soft inner shadow. Painted feather wings flap gently in the vertex shader.
+- Small silver paint-dab sparkles around the front frame. No glow and no bloom.
+- Each floor has a painted name plate on its dais (shown on the neighbouring floors; the current floor's name is on the HUD plate).
+- The hero (the member on winged Bati) is baked once into a 12-frame flipbook and drawn as one card, low left, clear of the front work. It flies up and down with the camera between floors.
+
+**Measured** (390 x 844, dpr 1, swiftshader, with the meadow unmounted)
+
+| View | Draw calls | Triangles |
+| --- | --- | --- |
+| Floor 1, mock room (5 floors, 72 works) | 13–15 | 9.2–9.8k |
+| Visitor (2 floors) | 14 | 4.1k |
+| Empty nook | 12 | 2.2k |
+
+- Thumbnail atlases: at most 3 live (the current floor ±1), each 1024² (16 cells of 256 px, a ring buffer for windows). They are released two floors away.
+- The live hero rig would add about 20k triangles and 7 draws; that is why it is baked.
+
+**Open questions**
+- Where to keep the Moon-room link once the Moon screen exists (a top-right token for now).
+- Whether visitors should start at floor 1 or at the owner's chosen floor.
+- Drag-to-reorder: phase 1 uses chips; dragging a frame along the ring is phase 2.
+- How the 「どの星に飛ばす？」 creation prompt and the send-89th notice look (model and tests are done: `sendWork` bumps the oldest unpinned work with undo, and all 88 pinned blocks sending).
+- The floor sign texture uses the web font only if it is loaded; otherwise a system rounded font.

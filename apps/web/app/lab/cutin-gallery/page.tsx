@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { CardFxStage, FX_NOTES, FX_TIMES } from '@/components/meadow/cutin/CardFxGallery';
-import { CARD_STYLES, CARD_STYLE_NAME } from '@/lib/meadow/cardStyle';
+import { CARD_STYLES, CARD_STYLE_NAME, OLD_STYLES, type AnyStyle } from '@/lib/meadow/cardStyle';
 import { CARD_FRAMES, CARD_NOTES, CardStage, type CardFrame, type CardVariant } from '@/components/meadow/cutin/CardMode';
 import { COLOUR_ROWS, ColourStage, LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSITIONS, VariantStage } from '@/components/meadow/cutin/CutinGallery';
 import { VARIANTS } from '@/components/meadow/cutin/variants';
@@ -18,9 +18,10 @@ export default function Page() {
   const l = q.get('l') as LayoutKind | null;
   const sheet = q.get('sheet');
   if (q.get('mode') === 'cardfx') {
-    const sn = Number(q.get('s')) as 1 | 2 | 3 | 4 | 5 | 6;
+    const sq = q.get('s') ?? '';
+    const sn: AnyStyle = (OLD_STYLES as readonly string[]).includes(sq) ? (sq as AnyStyle) : (CARD_STYLES as readonly number[]).includes(Number(sq)) ? (Number(sq) as AnyStyle) : 1;
     const tt = q.get('t');
-    return <Shell><CardFxStage s={(CARD_STYLES as readonly number[]).includes(sn) ? sn : 1} t={tt != null ? Number(tt) : undefined} controls={tt == null} /></Shell>;
+    return <Shell><CardFxStage s={sn} t={tt != null ? Number(tt) : undefined} controls={tt == null} /></Shell>;
   }
   const cv = q.get('v') as CardVariant | null;
   if (q.get('mode') === 'card') return <Shell><CardStage v={cv && 'ABCD'.includes(cv) ? cv : 'B'} f={(CARD_FRAMES as string[]).includes(q.get('f') ?? '') ? (q.get('f') as CardFrame) : undefined} /></Shell>;
@@ -39,7 +40,7 @@ export default function Page() {
   if (sheet === 'cardfx')
     return (
       <main style={{ background: '#16181f', color: '#eee', padding: 16, font: '13px/1.5 sans-serif', width: 1330 }} data-testid="sheet">
-        <h1 style={{ fontSize: 18, margin: '0 0 12px' }}>カードの出し方 6パターン (80 / 220 / 380 / 600 / 1100 ms)</h1>
+        <h1 style={{ fontSize: 18, margin: '0 0 12px' }}>カードの出し方 6パターン: 筆 + 魔法陣 (120 / 350 / 650 / 950 / 1500 ms)</h1>
         {CARD_STYLES.map((n) => (
           <div key={n} style={{ display: 'grid', gridTemplateColumns: '240px repeat(5, 200px)', gap: 8, marginBottom: 12, alignItems: 'start' }}>
             <div><b style={{ fontSize: 15 }}>{n} {CARD_STYLE_NAME[n]}</b><div style={{ opacity: 0.85, marginTop: 6 }}>{FX_NOTES[n].motion}</div><div style={{ opacity: 0.7, marginTop: 4 }}>枠: {FX_NOTES[n].frame}</div><div style={{ opacity: 0.7, marginTop: 4 }}>音: {FX_NOTES[n].sound}</div></div>
