@@ -5578,19 +5578,38 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C79",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-close.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Yui calmly closes her notebook with one hand as if nothing happened, then looks up toward the right with a faintly awkward, restrained expression; very subtle motion. [Camera] Gentle, restrained; very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; nobody's mouth moves; no text; no cuts; only people already in the first frame; faces stay visible and never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C80",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-mikie.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The woman sits calmly, slight dignified head tilt, her mouth stays closed and still; soft golden light and dust drift; she does not speak. [Camera] Gentle, restrained; very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; nobody's mouth moves; no text; no cuts; only people already in the first frame; faces stay visible and never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C70",
-  "C71",
-  "C72",
-  "C73",
-  "C74",
-  "C75",
-  "C76",
-  "C77",
-  "C78"
+  "C79",
+  "C80"
  ]
 }
