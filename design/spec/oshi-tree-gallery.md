@@ -9,7 +9,8 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 
 ## Experience
 - **Entering:** tap the tree. A short gold brush wipe plays and you are inside the tree.
-  - It opens on the **top floor**, which holds ranks 1–11.
+  - The room opens at the **entrance floor** and **rises** floor by floor (about 0.34 s each) to the **top floor**, where the best works are. This is a reveal.
+  - A touch skips straight to the top. With reduced motion it jumps there.
   - The tree's **uchiwa word** hangs at the entrance in Jupiter's word face (Yusei Magic, from `components/frame` themes).
   - The word is big for about 2.6 s on entering, then rests on the entrance (lowest) floor.
   - The walls, floor, dome and haze take the tree's crown colour as a soft wash; the painting stays warm.
@@ -22,10 +23,9 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   | … | … |
   | Entrance (lowest) | the last ranks |
 
-  - The floor plate shows the ranks (for example 「12〜22位」).
-  - The front work wears a small rank medal (gold for ranks 1–3) and its title on the frame kit's cream plate.
+  - **No rank numbers anywhere** (client decision): no medals, no floor plate text, only the quiet floor dots. The front work shows only its title on the frame kit's cream plate.
 - **Gestures:** the same as My Tree.
-  - Swipe sideways to turn the carousel. Swipe **down** for the floor above (better ranks), **up** for the floor below. Push **up past the lowest floor** to leave.
+  - Swipe sideways to turn the carousel. Swipe **down** for the floor above (better ranks), **up** for the floor below. Push **up past the lowest floor** to leave. From **any** floor, a **long upward pull (half the screen)** leaves at once; the door icon shows while pulling. Leaving never takes many swipes.
   - Tap a side work to bring it to the front.
   - Tap the front work for card A: tap the card to keep it to Bluena (no undo); swipe to dismiss.
   - Long-press the room to switch round or square (the shared `obolo.frameShape` setting).
@@ -34,14 +34,9 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **推す:** one heart icon (top right), the only control. In the meadow it pushes or unpushes the category tree (8 max; a visitor plants it round their own My Tree). On islands it follows or unfollows the tree.
 - **Not here:** no edit, pin, move, Moon or rename. No text buttons.
 
-## Which 88 (pluggable; the client decides later)
-- `lib/oshi/gallery.ts` defines `Selector = (posts, n, now) => OshiPost[]` (rank order). `galleryOf(posts, now, select)` selects, then splits into tiers.
-- The **placeholder** is `byKeeps`: the most kept to Bluena (all time), ties by the newer post, then by id.
-- Ideas the client may pick later:
-  - keeps in a time window;
-  - keeps weighted by the keepers' activity;
-  - a seasonal reset;
-  - an editor's or the creators' own picks mixed in.
+## Which 88 (client decision 2026-12-18)
+- **The rule:** the posts kept to Bluena most (all time), ties by the newer post, then by id (`byKeeps`).
+- It stays a pluggable `Selector = (posts, n, now) => OshiPost[]` in `lib/oshi/gallery.ts`, so a later variant (a time window, seasons) is one function.
 
 ## Build (prototype)
 - **Code:**
@@ -58,10 +53,5 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - an island: `?world=meadow&start=ramen`, then tap the centre tree.
 
 ## Open questions
-- Entrance on the top floor (best first) means leaving takes a push past the lowest floor: up to 8 swipes for a full tree. Alternatives:
-  - a fast fling skips floors;
-  - enter at the bottom and rise to the top as a reveal;
-  - push up anywhere with a long pull.
-- Which 88 (see above), and whether visitors see the rank numbers.
 - Island sub-trees use the lab mock by sub id; the server provides real per-tree posts.
 - Should the uchiwa word stay visible on every floor (small) rather than only on the entrance floor?

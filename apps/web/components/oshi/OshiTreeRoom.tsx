@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
 import { keepToInbox, loadSettings, saveSettings } from '@/lib/interior/store';
-import { byKeeps, freshOf, galleryOf, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
+import { byKeeps, freshOf, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
 import { mockTreePosts } from '@/lib/oshi/mock';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, themeOf } from '@/components/frame';
@@ -13,14 +13,17 @@ import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type Rect, type RoomApi } from '@/components/interior/roomScene';
 import { InteriorCard } from '@/components/interior/InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from '@/components/interior/Hand';
-import { FONT, Glyph, INK, PAPER, Stroke } from '@/components/interior/ui';
+import { FONT, Glyph, INK, PAPER } from '@/components/interior/ui';
 
 /**
  * Inside an OSHI TREE (design/spec/oshi-tree-gallery.md): the tree's curated gallery, built on the My Tree room engine
  * (components/interior/roomScene: carousel ring per floor, the winged frame kit, the shared round / square setting).
  * Outside, the butterflies round the tree are the newest posts (collect); inside are the tree's best 88 (enjoy), on floors by popularity:
- * the TOP floor holds ranks 1-11 and the room opens there. Read-only: no edit, pin or move.
- *   swipe sideways = turn; swipe DOWN = the floor above (better ranks), UP = the floor below; push UP past the lowest floor = out
+ * the TOP floor holds the best. No rank numbers anywhere (client). Read-only: no edit, pin or move.
+ *   entering: the room opens at the entrance floor and RISES floor by floor to the top (a reveal; a touch skips to the top; reduced
+ *     motion jumps there)
+ *   swipe sideways = turn; swipe DOWN = the floor above, UP = the floor below; push UP past the lowest floor = out; from ANY floor a long
+ *     upward pull (half the screen) = out at once (so leaving never takes many swipes)
  *   tap a side work = to the front; tap the front work = card A (tap = keep to Bluena, no undo; swipe = away)
  *   the tree's fresh posts flutter inside as small winged frames (tap one = its card)
  *   one 推す heart (top right); the tree's uchiwa word hangs at the entrance (shown on entering and on the entrance floor)
@@ -64,8 +67,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const [card, setCard] = useState<{ id: string; from: { x: number; y: number } } | null>(null);
   const [kept, setKept] = useState(0);
   const [pull, setPull] = useState(0);
-  const [plate, setPlate] = useState(0);
-  const [plateOn, setPlateOn] = useState(true);
   const [wordOn, setWordOn] = useState(true);
   const [shapeMenu, setShapeMenu] = useState<{ x: number; y: number } | null>(null);
   const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
@@ -73,26 +74,40 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const [stats, setStats] = useState('');
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   const seenHints = useRef(loadSettings().hints);
+  const rising = useRef<boolean | null>(null);
+  const riseTimer = useRef(0);
 
   // the scene: the tree's colour on the walls; floors named by ranks; it opens on the top floor (the best)
   useEffect(() => {
-    const a = createRoomScene(host.current!, { member, tint: crown, numberSigns: false, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
+    const a = createRoomScene(host.current!, { member, tint: crown, numberSigns: false, onFront: setFront, onFloor: setFloor });
     api.current = a;
     a.setShape(shape);
-    a.setWorks(tiers.map((t) => ({ name: t.name, items: t.posts.map((p) => ({ id: p.id, image: p.image })) })), { stage: 6 });
-    a.jumpFloor(startFloor(tiers));
+    // no floor names (no rank numbers): the plates stay hidden
+    a.setWorks(tiers.map((t) => ({ name: '', items: t.posts.map((p) => ({ id: p.id, image: p.image })) })), { stage: 6 });
+    a.jumpFloor(0);
+    // the reveal: rise from the entrance to the best floor, one floor at a time
+    const top = startFloor(tiers);
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    let id = 0;
+    if (reduce) a.jumpFloor(top);
+    else if (top > 0) {
+      let f = 0;
+      id = window.setInterval(() => {
+        if (rising.current === false || f >= top) return window.clearInterval(id);
+        a.goFloor(++f);
+      }, 340);
+      rising.current = true;
+      riseTimer.current = window.setTimeout(() => (rising.current = false), 900 + top * 340);
+    }
     return () => {
+      window.clearInterval(id);
+      window.clearTimeout(riseTimer.current);
       a.dispose();
       api.current = null;
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => api.current?.setShape(shape), [shape]);
 
-  useEffect(() => {
-    setPlateOn(true);
-    const t = window.setTimeout(() => setPlateOn(false), 1700);
-    return () => window.clearTimeout(t);
-  }, [plate]);
   // the tree's word: big on entering, then it rests on the entrance floor
   useEffect(() => {
     const t = window.setTimeout(() => setWordOn(false), 2600);
@@ -132,13 +147,18 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
 
   const cur = tiers[floor];
   const frontPost = front && tiers[front.floor] ? tiers[front.floor].posts[front.slot] ?? null : null;
-  const frontRank = front && tiers[front.floor] ? tiers[front.floor].from + front.slot : 0;
 
   // ---- gestures (the My Tree room's, read-only) ----------------------------------------------------------------------------------
   type G = { x: number; y: number; t: number; id: number; axis: '' | 'h' | 'v'; lx: number; ly: number; lt: number; vx: number; vy: number; f0: number; pick: { floor: number; slot: number } | null; timer: number | null };
   const g = useRef<G | null>(null);
   const onDown = (e: React.PointerEvent) => {
     if (card) return;
+    // a touch during the rise skips to the top
+    if (rising.current) {
+      rising.current = false;
+      window.clearTimeout(riseTimer.current);
+      api.current?.goFloor(startFloor(tiers));
+    }
     hintsDone();
     setShapeMenu(null);
     const a = api.current;
@@ -174,7 +194,11 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     else if (s.axis === 'v') {
       // the room follows the finger: down = the floor above; pushing up on the entrance floor = out
       if (s.f0 === 0 && dy < 0) (a.setPull(-dy), setPull(-dy));
-      else a.liftBy(my / PX_PER_FLOOR);
+      else {
+        a.liftBy(my / PX_PER_FLOOR);
+        // a long upward pull on a higher floor: the door shows, release = out
+        setPull(dy < 0 && isLongExit(dy * 1.4, H) ? EXIT_PULL_PX + 1 : 0);
+      }
     }
   };
   const onUp = (e: React.PointerEvent) => {
@@ -200,6 +224,12 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
         if (-dy > EXIT_PULL_PX) (playSe('transition'), onExit());
         return;
       }
+      if (isLongExit(dy, H)) {
+        setPull(0);
+        playSe('transition');
+        return onExit();
+      }
+      setPull(0);
       const f = snapFloor(s.f0, -dy, -s.vy, tiers.length);
       if (f !== s.f0) playSe('swipe');
       a.goFloor(f);
@@ -246,7 +276,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       {/* the front work: rank + title on the kit's cream plate, tiny silver dabs (no glow) */}
       {fr && frontPost && !card && (
         <div key={frontPost.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-          <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontRank * 7} />
+          <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontPost.id.length * 7 + (front?.slot ?? 0)} />
           {(() => {
             const D = fr.w, P = FRAME_GEO.plate, th = THEMES.jupiter.plate;
             const n = [...frontPost.title].length;
@@ -257,10 +287,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
               </div>
             );
           })()}
-          {/* the rank, a small gold medal on the frame's upper-left */}
-          <div style={{ position: 'absolute', left: fr.x - 6, top: fr.y - 4, minWidth: 30, height: 30, padding: '0 6px', borderRadius: 99, background: frontRank <= 3 ? 'linear-gradient(180deg,#f6d77e,#d9a94b)' : PAPER, border: `2px solid ${frontRank <= 3 ? '#a8762a' : `${INK}44`}`, color: INK, font: `800 14px ${FONT}`, display: 'grid', placeItems: 'center', boxShadow: '0 2px 0 rgba(80,50,20,.25)', animation: 'or-in .3s both' }} data-testid="oshi-rank">
-            {frontRank}
-          </div>
         </div>
       )}
 
@@ -301,11 +327,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
         </svg>
       </button>
 
-      {/* the floor plate (ranks) for a moment after a floor change */}
-      <div style={{ position: 'absolute', top, left: '50%', marginLeft: -80, width: 160, height: 44, opacity: (plateOn && !wordOn && !card && cur) ? 1 : 0, transition: 'opacity .5s', pointerEvents: 'none' }} data-testid="oshi-plate">
-        <Stroke seed={23 + floor} w={160} h={44} fill="#3a2410" opacity={0.85} />
-        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff4d8', font: `800 17px ${FONT}` }}>{cur?.name}</div>
-      </div>
       {tiers.length > 1 && (
         <div style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="oshi-floors">
           {tiers.map((t, i) => (

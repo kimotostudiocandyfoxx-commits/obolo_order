@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { GALLERY_MAX, HOUR, byKeeps, freshOf, galleryOf, startFloor, tiersOf, type OshiPost, type Selector } from './gallery';
+import { GALLERY_MAX, HOUR, byKeeps, freshOf, galleryOf, isLongExit, startFloor, tiersOf, type OshiPost, type Selector } from './gallery';
 import { mockTreePosts, treeInfo } from './mock';
 
 const NOW = 1_800_000_000_000;
 const p = (id: string, keeps: number, hAgo = 200): OshiPost => ({ id, title: id, image: `/${id}.webp`, authorName: 'x', createdAt: NOW - hAgo * HOUR, keeps });
 
-describe('the 88 (placeholder selector)', () => {
+describe('the 88 (most kept to Bluena)', () => {
   it('most kept first, ties by recency, then id; at most 88', () => {
     const list = [p('a', 5), p('b', 9), p('c', 5, 100), p('d', 0), p('e', 5, 100)];
     expect(byKeeps(list, 88, NOW).map((x) => x.id)).toEqual(['b', 'c', 'e', 'a', 'd']);
@@ -37,6 +37,14 @@ describe('floors by popularity', () => {
     expect(startFloor([])).toBe(0);
     const t2 = tiersOf(Array.from({ length: 15 }, (_, i) => p(`r${i}`, 99 - i)));
     expect(t2.map((x) => x.posts.length)).toEqual([4, 11]);
+  });
+});
+
+describe('leaving', () => {
+  it('a long upward pull (half the screen) leaves from any floor', () => {
+    expect(isLongExit(-430, 844)).toBe(true);
+    expect(isLongExit(-300, 844)).toBe(false);
+    expect(isLongExit(500, 844)).toBe(false);
   });
 });
 
