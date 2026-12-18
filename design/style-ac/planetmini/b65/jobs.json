@@ -1,0 +1,116 @@
+{
+ "capYen": 48,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "r1-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg",
+    "design/style-ac/planetmini/b64/out/v2-sheet.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD (hair and small round bear ears, like the first reference) on a soft fur collar, on a SMALL round sphere body (about 55% of the head width) with a calm face (two dark dot eyes, small smile, rosy cheeks) and polka dots. Two THICK, plump LEAF wings attach LOW on the sides of the sphere like shoulders, so they clearly read as the friend's ARMS; each leaf ends in a slightly rounded leaf-bud 'mitten hand' tip; a painted midrib, a clear soft brown outline, two-tone colour (lighter front, darker edge). The sphere is cream with coral dots and the leaf arms are CORAL with a darker coral edge. Pose: one leaf arm WAVING up high, the other relaxed. A tiny acorn charm. No torso, no legs. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). The second reference is the earlier version: keep its idea, but make the leaves thicker, lower, arm-like and warm-coloured. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline (clearly visible on the wings), warm calm tones, no glow, no shine, no text, no emoji. Generic synthetic person, not a real one."
+  },
+  {
+   "id": "r2-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg",
+    "design/style-ac/planetmini/b64/out/v2-sheet.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD (hair and small round bear ears, like the first reference) on a soft fur collar, on a SMALL round sphere body (about 55% of the head width) with a calm face (two dark dot eyes, small smile, rosy cheeks) and polka dots. Two THICK, plump LEAF wings attach LOW on the sides of the sphere like shoulders, so they clearly read as the friend's ARMS; each leaf ends in a slightly rounded leaf-bud 'mitten hand' tip; a painted midrib, a clear soft brown outline, two-tone colour (lighter front, darker edge). The sphere is pale peach with butter-yellow dots and the leaf arms are BUTTER YELLOW with a warm ochre edge. Pose: both leaf arms RELAXED down and slightly forward, like a cosy shrug. A tiny acorn charm. No torso, no legs. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). The second reference is the earlier version: keep its idea, but make the leaves thicker, lower, arm-like and warm-coloured. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline (clearly visible on the wings), warm calm tones, no glow, no shine, no text, no emoji. Generic synthetic person, not a real one."
+  },
+  {
+   "id": "r3-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg",
+    "design/style-ac/planetmini/b64/out/v2-sheet.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD (hair and small round bear ears, like the first reference) on a soft fur collar, on a SMALL round sphere body (about 55% of the head width) with a calm face (two dark dot eyes, small smile, rosy cheeks) and polka dots. Two THICK, plump LEAF wings attach LOW on the sides of the sphere like shoulders, so they clearly read as the friend's ARMS; each leaf ends in a slightly rounded leaf-bud 'mitten hand' tip; a painted midrib, a clear soft brown outline, two-tone colour (lighter front, darker edge). The sphere is pale lilac with cream dots and the leaf arms are LILAC with a deeper violet edge. Pose: both leaf arms meet in front and HOLD the acorn charm like hands. A tiny acorn charm. No torso, no legs. Four views side by side on plain cream paper: front, 3/4, back, side (edge-on). The second reference is the earlier version: keep its idea, but make the leaves thicker, lower, arm-like and warm-coloured. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline (clearly visible on the wings), warm calm tones, no glow, no shine, no text, no emoji. Generic synthetic person, not a real one."
+  },
+  {
+   "id": "r1-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@r1-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny friends with leaf-arm wings (exactly the design of the reference) in VARIED warm colours that contrast with the green grass: coral, butter yellow, lilac, peach, cream, sky blue; varied generic synthetic faces and hair; a mix of poses (waving, relaxed, holding the charm); some facing the camera, some facing away; flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline (clearly visible on the wings), warm calm tones, no glow, no shine, no text, no emoji. Generic synthetic person, not a real one."
+  },
+  {
+   "id": "r2-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@r2-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny friends with leaf-arm wings (exactly the design of the reference) in VARIED warm colours that contrast with the green grass: coral, butter yellow, lilac, peach, cream, sky blue; varied generic synthetic faces and hair; a mix of poses (waving, relaxed, holding the charm); some facing the camera, some facing away; flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline (clearly visible on the wings), warm calm tones, no glow, no shine, no text, no emoji. Generic synthetic person, not a real one."
+  },
+  {
+   "id": "r3-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@r3-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny friends with leaf-arm wings (exactly the design of the reference) in VARIED warm colours that contrast with the green grass: coral, butter yellow, lilac, peach, cream, sky blue; varied generic synthetic faces and hair; a mix of poses (waving, relaxed, holding the charm); some facing the camera, some facing away; flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline (clearly visible on the wings), warm calm tones, no glow, no shine, no text, no emoji. Generic synthetic person, not a real one."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c65-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b64/out/v2-sheet.webp",
+    "design/style-ac/planetmini/b64/out/v2-crowd.webp",
+    "@r1-sheet",
+    "@r1-crowd",
+    "@r2-sheet",
+    "@r2-crowd",
+    "@r3-sheet",
+    "@r3-crowd"
+   ],
+   "prompt": "Pictures 1-2: the original friend design v2 (head on a small sphere with long mint leaf wings; sheet + crowd). Then three refinements r1 (coral, waving), r2 (butter yellow, relaxed), r3 (lilac, holding the charm), each sheet + crowd, where the leaf wings should read as the friend's arms. Score v2, r1, r2, r3 0-10: cute, wings read as arms/hands (natural), readable in a crowd on a green meadow (contrast, silhouette), low-poly feasibility (sphere ~300 tris, leaf arms as a few slightly curved cards, head 2.5-4k), variety potential. Explain in 2-3 plain sentences exactly WHY v2 was weak in its crowd view. Rank all four and give one fix for the winner. Compact markdown."
+  }
+ ]
+}
