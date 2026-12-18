@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { BASE_LOOK, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { createUchiwa } from './uchiwa';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
@@ -259,6 +260,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       add('crowns', crownFar);
       if (FLAGS.outline) for (const [im, w] of [[trunkMesh, 0.014], [crownNear, 0.02], [crownFar, 0.02]] as const) hulls.push([im, hullOf(im, w, 'tr' + hulls.length, keep)]);
     }
+    // the oshi uchiwa on the 8 pushed trees (uchiwa.ts; ?uchiwa=off)
+    const ring8 = trees.filter((t) => t.kind === 'ring');
+    const uchiwa = !BASE_LOOK && ring8.length && new URLSearchParams(window.location.search).get('uchiwa') !== 'off'
+      ? createUchiwa(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(-t.x, -t.z) })))
+      : null;
+    if (uchiwa) add('uchiwa', uchiwa.group);
     const NEAR_TREE = 13;
     const sortTrees = (fx: number, fz: number) => {
       let n = 0, f = 0;
@@ -854,6 +861,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       nKept = st.collected.length;
       f3d.update(dt);
+      uchiwa?.update(cam.position.x, cam.position.z, dt);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);

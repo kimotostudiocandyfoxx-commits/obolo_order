@@ -16,7 +16,12 @@ export const LEAF_COLS = ['#f4806a', '#f5c842', '#b993ef', '#f7a86e', '#f1dfae',
 export const BODY_COLS = ['#fde3dc', '#fff2c6', '#ece2fb', '#fde6d4', '#fffaf0', '#e3f0fc'];
 const DOT_COLS = ['#f4937e', '#e8b742', '#a989e0', '#f09a66', '#d9c49a', '#6fa8de'];
 
-export const HEAD = { y: 0.36, h: 0.62 };
+/** friends' look: 'butterfly' (default, client 2026-12-18: an extra-small body with big butterfly wings) or 'leaf' (?friend=leaf, the v2 leaf arms) */
+export const FRIEND_LOOK: 'butterfly' | 'leaf' = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('friend') === 'leaf' ? 'leaf' : 'butterfly';
+const BF = FRIEND_LOOK === 'butterfly';
+export const HEAD = { y: BF ? 0.3 : 0.36, h: 0.62 };
+/** the second wing colour (spots / bands) per friend */
+const WING2 = ['#fff3c4', '#f47f6b', '#fff6e0', '#8f74d8', '#f08a6a', '#fffbe8'];
 
 /** the leaf: a soft painted leaf (white, tinted per friend) with a vein, a soft brown rim and a rounded "mitten" tip */
 function leafTex() {
@@ -64,6 +69,82 @@ function leafTex() {
   });
 }
 
+/**
+ * a butterfly wing pair texture (one side; mirrored by the geometry's uv): alpha = wing shape, R = base, G = spot / band mask, B = the soft
+ * dark rim and veins; the shader paints base = instance colour, spots = second colour (aWing2)
+ */
+function wingTex() {
+  return canvasTex(256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    const upper = () => { g.beginPath(); g.moveTo(10, 150); g.bezierCurveTo(40, 40, 170, -10, 236, 40); g.bezierCurveTo(262, 70, 230, 128, 150, 140); g.closePath(); };
+    const lower = () => { g.beginPath(); g.moveTo(10, 150); g.bezierCurveTo(70, 150, 190, 150, 200, 200); g.bezierCurveTo(206, 246, 120, 258, 70, 220); g.bezierCurveTo(40, 200, 20, 175, 10, 150); g.closePath(); };
+    for (const sh of [upper, lower]) {
+      sh();
+      g.fillStyle = 'rgb(255,0,0)';
+      g.fill();
+      g.lineWidth = 9;
+      g.strokeStyle = 'rgb(255,0,255)';
+      g.stroke();
+    }
+    // spots and a band (G)
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgb(0,255,0)';
+    for (const [x, y, r] of [[190, 52, 16], [150, 40, 10], [212, 86, 9], [150, 200, 14], [112, 222, 9]] as [number, number, number][]) {
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.lineWidth = 14;
+    g.strokeStyle = 'rgb(0,255,0)';
+    g.beginPath();
+    g.moveTo(70, 120);
+    g.quadraticCurveTo(140, 96, 196, 118);
+    g.stroke();
+    // veins (B)
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgb(0,0,150)';
+    for (const [x, y] of [[200, 40], [220, 100], [180, 200], [100, 220]] as [number, number][]) {
+      g.beginPath();
+      g.moveTo(14, 150);
+      g.quadraticCurveTo((14 + x) / 2, (150 + y) / 2 - 10, x, y);
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }, false);
+}
+/** two big wing cards (one per side, slightly bent along the body and angled back so they never go edge-on), pivot at the body */
+function wingsGeo() {
+  const one = (side: number) => {
+    const pos: number[] = [], uv: number[] = [], sd: number[] = [], idx: number[] = [];
+    // 3 x 3 grid: u along the span (0 at the body), v up; a gentle cup (z back toward the tips)
+    const N = 3;
+    for (let j = 0; j <= N; j++)
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, v = j / N;
+        const x = side * (0.03 + u * 0.62);
+        const y = 0.06 + v * 0.62;
+        const z = -0.05 - u * u * 0.12 - (v - 0.5) * (v - 0.5) * 0.06;
+        pos.push(x, y, z);
+        uv.push(u, v);
+        sd.push(side);
+      }
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
+        if (side > 0) idx.push(a, b, c, b, d, c);
+        else idx.push(a, c, b, b, c, d);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(sd, 1));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  return mergeGeometries([one(1), one(-1)]);
+}
+
 /** the leaf-arm card: a gently curved strip from the shoulder outwards (+x), 8 segments; both arms in one geometry (aSide = ±1) */
 function armsGeo() {
   const one = (side: number) => {
@@ -97,9 +178,9 @@ function armsGeo() {
 
 /** the round body (dots are painted in the shader), the collar and the acorn (vertex coloured, not tinted) */
 function bodyGeo() {
-  const g = new THREE.SphereGeometry(0.17, 12, 9);
+  const g = new THREE.SphereGeometry(BF ? 0.1 : 0.17, 12, 9);
   g.scale(1, 0.95, 1);
-  g.translate(0, 0.25, 0);
+  g.translate(0, BF ? 0.22 : 0.25, 0);
   g.deleteAttribute('uv');
   return g;
 }
@@ -111,17 +192,17 @@ function extrasGeo() {
     if (g.attributes.uv) g.deleteAttribute('uv');
     return g.index ? g.toNonIndexed() : g;
   };
-  const collar = new THREE.TorusGeometry(0.115, 0.045, 6, 14);
+  const collar = new THREE.TorusGeometry(BF ? 0.075 : 0.115, BF ? 0.032 : 0.045, 6, 14);
   collar.rotateX(Math.PI / 2);
-  collar.translate(0, 0.395, 0);
+  collar.translate(0, BF ? 0.31 : 0.395, 0);
   const nut = new THREE.SphereGeometry(0.05, 8, 6);
   nut.scale(1, 1.15, 1);
-  nut.translate(0, 0.02, 0);
+  nut.translate(0, BF ? 0.06 : 0.02, 0);
   const cap = new THREE.SphereGeometry(0.055, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2);
   cap.scale(1, 0.6, 1);
-  cap.translate(0, 0.055, 0);
+  cap.translate(0, BF ? 0.095 : 0.055, 0);
   const string = new THREE.CylinderGeometry(0.006, 0.006, 0.05, 4);
-  string.translate(0, 0.095, 0);
+  string.translate(0, BF ? 0.13 : 0.095, 0);
   return mergeGeometries([col(collar, '#fff6e6'), col(nut, '#b4743f'), col(cap, '#7a5233'), col(string, '#7a5233')]);
 }
 
@@ -198,24 +279,38 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
   body.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
   const extras = new THREE.InstancedMesh(keep(extrasGeo()), keep(toon({ vertexColors: true }, 'fx2')), max);
   // leaf-arms: the flap in the vertex shader (rotation about the shoulder, mirrored per side)
-  const leafMat = keep(bend(new THREE.MeshToonMaterial({ map: keep(leafTex()), alphaTest: 0.5, side: THREE.DoubleSide, gradientMap: (bodyMat as THREE.MeshToonMaterial).gradientMap }), 'fleaf'));
+  const leafMat = keep(bend(new THREE.MeshToonMaterial({ map: keep(BF ? wingTex() : leafTex()), alphaTest: 0.5, side: THREE.DoubleSide, gradientMap: (bodyMat as THREE.MeshToonMaterial).gradientMap }), BF ? 'fwing' : 'fleaf'));
   {
     const prev = leafMat.onBeforeCompile;
     leafMat.onBeforeCompile = (sh, r) => {
       sh.uniforms.uFlapT = flapU;
-      sh.vertexShader = 'uniform float uFlapT;\nattribute float aSide;\nattribute vec2 aFlap;\n' + sh.vertexShader.replace(
+      sh.vertexShader = 'uniform float uFlapT;\nattribute float aSide;\nattribute vec2 aFlap;\nattribute vec3 aWing2;\nvarying vec3 vWing2;\n' + sh.vertexShader.replace(
         '#include <begin_vertex>',
-        `#include <begin_vertex>
-  { float ang = (0.18 + 0.32 * sin(uFlapT * aFlap.x + aFlap.y)) * aSide;
+        BF
+          ? `#include <begin_vertex>
+  { // butterfly: both wings swing back about the body's vertical axis (mirrored), never fully edge-on (0.25 .. 1.1 rad)
+    vWing2 = aWing2;
+    float ang = (0.68 + 0.42 * sin(uFlapT * aFlap.x + aFlap.y)) * aSide;
+    float c = cos(ang), s = sin(ang);
+    transformed = vec3(transformed.x * c + transformed.z * s, transformed.y, -transformed.x * s + transformed.z * c); }`
+          : `#include <begin_vertex>
+  { vWing2 = aWing2;
+    float ang = (0.18 + 0.32 * sin(uFlapT * aFlap.x + aFlap.y)) * aSide;
     vec3 piv = vec3(0.12 * aSide, 0.29, 0.03);
     vec3 p = transformed - piv;
     float c = cos(ang), s = sin(ang);
     transformed = piv + vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }`,
       );
+      if (BF)
+        sh.fragmentShader = 'varying vec3 vWing2;\n' + sh.fragmentShader
+          .replace('#include <map_fragment>', 'vec4 wingS = texture2D(map, vMapUv);\n  diffuseColor.a *= wingS.a;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vWing2, wingS.g) * (1.0 - 0.55 * wingS.b);');
       prev?.call(leafMat, sh, r);
     };
   }
-  const aGeo = keep(armsGeo());
+  const aGeo = keep(BF ? wingsGeo() : armsGeo());
+  const aWing2 = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+  aGeo.setAttribute('aWing2', aWing2);
   const aFlap = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2);
   aGeo.setAttribute('aFlap', aFlap);
   const arms = new THREE.InstancedMesh(aGeo, leafMat, max);
@@ -265,6 +360,7 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
         body.setColorAt(n, c.set(BODY_COLS[k]));
         aDot.setXYZ(n, ...(c.set(DOT_COLS[k]).toArray() as [number, number, number]));
         arms.setColorAt(n, c.set(LEAF_COLS[k]));
+        aWing2.setXYZ(n, ...(c.set(WING2[k]).toArray() as [number, number, number]));
         aFlap.setXY(n, f.flap, f.ph);
         if (f.head === 'full' && headParts[f.who % headParts.length]) {
           let h = headPool[nh];
@@ -291,7 +387,7 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
       for (const im of [body, extras, arms, cards]) im.instanceMatrix.needsUpdate = true;
       if (body.instanceColor) body.instanceColor.needsUpdate = true;
       if (arms.instanceColor) arms.instanceColor.needsUpdate = true;
-      aDot.needsUpdate = aFlap.needsUpdate = aCell.needsUpdate = true;
+      aDot.needsUpdate = aFlap.needsUpdate = aCell.needsUpdate = aWing2.needsUpdate = true;
     },
     /** a stand-alone figure (for baking the far cards): returns a group with plain meshes in the given member's colours */
     figure(who: number) {
