@@ -255,3 +255,35 @@ Critical review of the whole journey (game feel, readability, navigation, comfor
 - **Island arrival**: the establishing shot from above (now) vs landing straight behind the player (faster).
 - **Butterflies in the sky**: generic painted butterflies now; should they be real posts (tappable, 'news from far islands')?
 
+## 13. R119 play feedback: endless field, speed parity, 360 lift-off (2026-12-18)
+Client: islands too far apart, the sky slower than the home meadow, islands should keep appearing wherever you fly (browsing, not
+searching), and lifting off from anywhere on the home rim. Frames: `design/style-ac/tripjup/sky-endless-flight.jpg` (a 12 s flight NE,
+one frame every 1.5 s).
+- **Endless field** (`lib/sky/field.ts`, tests in `field.test.ts`): the cloud sea is cut into 110-unit chunks; each chunk places 0-2
+  islands from a seed (chunk coords + the user's seed, `sky-seed-v1`; `?seed=` for tests), anywhere in the chunk (no lanes), radius
+  13-19, look variants (tint shift, outline stretch, rotation, cloud ring). Rules, all deterministic and independent of query order:
+  no island within 50 of home; a clear gap of 40 between rims (the stronger of two by a seeded priority stays); no two of the same
+  identity within 170 (an island picks the first identity in its weighted preference order not taken by a stronger kept neighbour,
+  recursively along rising priority, memoised; if all are taken it is left out). Identity pool = the 4 islands with weights
+  (`Pool`; later per-user recommendation weights). `nearestOf(identity, x, z)` = 'fly to category X' (ring-by-ring search, tested).
+  Instance ids `ramen@cx_cz_k`: visited / discovered / resume keep them; a bare identity (`?start=ramen`) = its nearest instance to home.
+- **Speed parity** (`paritySpeed`, `skyCruise()`): the meadow moves 15 u/s seen from 30 units; the sky's island plane is ~175 units
+  from its camera, so the cruise is ~87 u/s (cap 110, reduced motion 70 %, `?skyspeed=` factor). The meadow's feel: speed from the
+  finger's distance (35-100 %), the same get-up-to-speed / stop / turn rates as at its 2x speed; the camera follow keeps the same lag.
+- **Spacing**: chunk 110 = the meadow's oshi-tree spacing seen from the sky camera, so islands come by at the meadow's pace (~1-1.5 s
+  between neighbours, several in view, the next ones on the horizon). NOTE vs the 3-5 s target: at parity speed, 3-5 s would mean
+  5-8 screen widths between islands (you would see one rarely); the meadow-pace spacing reads as 'one after another'. `?skychunk` is not
+  a flag (constant); tune CHUNK if the user wants fewer.
+- **Camera**: pitch 56, distance 76, lens 48 (wider than the meadow's: a portrait screen holds 1-3 islands across, more toward the
+  horizon), the figure in the thumb zone. Flags `?skypitch=` `?skydist=` `?skyfov=`.
+- **Streaming / LOD**: islands within ~300 of a point ahead of the view are real 3D (at most 7 + home, hysteresis +50,
+  `updateLive`, tested); islands to ~420 show their fan + name tag cards (bent with the globe); beyond, the edge chips. Decorations
+  (cloud clumps, banks, mid-air clouds, butterflies) are wrapped sets round you; the sea follows in whole tiles. Origin rebasing: all
+  drawing is relative to an origin that moves in 2000-unit steps (flying 250 000 units out renders the same).
+- **Navigation**: edge chips = the 3 nearest off-screen islands + 'ホームへ（方角）' always (tap = autopilot there); the compass hint names
+  the nearest island, or '〇〇の島の上'. Home token = autopilot home + land. Sky map = the islands you have discovered (flown within
+  700) near you (decluttered, up to ~1500 away) + home (or an arrow to it), ここへ飛ぶ, ホームへ飛ぶ.
+- **360 lift-off**: hold outward at any point of the home rim for 0.7 s (or the gate / its last stepping cloud). At the rim a small
+  chip 'そとへ向けて押しつづけると そらへ' fills while you push. The sky starts above that rim point, facing outward (the gate = south).
+- **Cost** (software rendering, dpr 1): sky 26-27 draws / 66-75k tris while flying (hero ~20k); island scenes and home unchanged.
+
