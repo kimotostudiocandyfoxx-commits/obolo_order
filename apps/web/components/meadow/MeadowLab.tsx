@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
-import { CZ, RX, RZ, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
+import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 
 /**
@@ -98,8 +98,17 @@ export function MeadowLab() {
       g.beginPath();
       for (const [x, z] of pathPoints()) g.lineTo(W / 2 + x * k, W / 2 + oy + z * k);
       g.stroke();
+      // the clusters: each oshi tree in its accent with its butterflies as dots round it (My Tree's own cluster in white)
+      const ringIx = new Map(st.trees.filter((t) => t.kind === 'ring').map((t, i) => [t.uid, i] as const));
+      for (const f of st.friends) {
+        if (f.taken) continue;
+        const i = ringIx.get(f.host);
+        g.fillStyle = i == null ? '#ffffff' : TREE_ACCENTS[i % TREE_ACCENTS.length];
+        g.fillRect(W / 2 + f.x * k - 1, W / 2 + oy + f.z * k - 1, 2, 2);
+      }
       for (const t of st.trees) {
-        g.fillStyle = t.kind === 'home' ? '#3f8f45' : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
+        const ri = ringIx.get(t.uid);
+        g.fillStyle = t.kind === 'home' ? '#3f8f45' : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
         g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, t.kind === 'home' ? 4.5 : 2.4, 0, Math.PI * 2);
         g.fill();

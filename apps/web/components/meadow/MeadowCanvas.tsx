@@ -6,11 +6,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { BASE_LOOK, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { createUchiwa } from './uchiwa';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
+import { createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
+import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -263,7 +264,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the oshi uchiwa on the 8 pushed trees (uchiwa.ts; ?uchiwa=off)
     const ring8 = trees.filter((t) => t.kind === 'ring');
     const uchiwa = !BASE_LOOK && ring8.length && new URLSearchParams(window.location.search).get('uchiwa') !== 'off'
-      ? createUchiwa(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(-t.x, -t.z) })))
+      ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '', yaw: BASE_LOOK ? Math.atan2(-t.x, -t.z) : Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
       : null;
     if (uchiwa) add('uchiwa', uchiwa.group);
     const NEAR_TREE = 13;
@@ -484,10 +485,25 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     bakeScene.add(bakeSun);
     const bakeCam = new THREE.PerspectiveCamera(22, 1, 0.1, 50);
     // the v2 friends: shared instanced bodies / leaf-arms, full heads for the nearest few, head cards for the rest of the N nearest
-    const N3 = Math.max(0, Math.min(20, Number(new URLSearchParams(window.location.search).get('friends3d') ?? (V2 ? 12 : 0)) || 0));
+    // friend kits (lib/trip3d/friendKits.ts, client R114): ?friend=cloud|butterfly|crane|mix (default mix); every friend is a light 3D kit
+    // (instanced: 2 draws per kit + head cards + a few full heads), so no far cards; ?friend=leaf keeps the v2 leaf-arm friends
+    const qs0 = new URLSearchParams(window.location.search);
+    const KIT_MODE = V2 ? kitModeFrom(qs0.get('friend')) : null;
+    const N3 = Math.max(0, Math.min(KIT_MODE ? 48 : 20, Number(qs0.get('friends3d') ?? (KIT_MODE ? 48 : V2 ? 12 : 0)) || 0));
     const FULL_HEADS = Math.min(N3, QP('fullheads', 3));
-    const fv2 = V2 ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
+    const fv2 = V2 && !KIT_MODE ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
+    const kits = KIT_MODE
+      ? createFriendKits({
+          keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
+          headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.6) || 0.6)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
+        })
+      : null;
     if (fv2) add('friends3d', fv2.group);
+    if (kits) add('friends3d', kits.group);
+    // each friend's accent: the colour of the oshi tree it gathers round (its uchiwa rim), My Tree's own cluster in mixed pastels
+    const accentOfHost = new Map<number, number>();
+    trees.filter((t) => t.kind === 'ring').forEach((t, i) => accentOfHost.set(t.uid, i));
+    const accentOf = (host: number, who: number) => (accentOfHost.has(host) ? TREE_ACCENTS[accentOfHost.get(host)! % TREE_ACCENTS.length] : HOME_ACCENTS[who % HOME_ACCENTS.length]);
     let v2Ready = false;
     const bakeCell = (i: number, obj: THREE.Object3D, view: 'q3' | 'front') => {
       bakeScene.add(obj);
@@ -513,18 +529,19 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       bakeScene.remove(obj);
     };
     async function bakeV2(members: { id: string; head: string; yaw?: number }[]) {
-      if (!fv2) return;
+      const fk = fv2 ?? kits;
+      if (!fk) return;
       const defs = FRIEND_MEMBERS.map((id) => members.find((m) => m.id === id));
       const parts = await Promise.all(defs.map((d) => (d && d.head ? loadHead(d.head, d.yaw ?? -90) : Promise.resolve(null))));
       if (gone) return;
       for (const p of parts) if (p) keep(p.geo);
-      fv2.setHeads(parts);
+      fk.setHeads(parts);
       // the bake happens at the origin: switch the globe bend off for it
       const b0 = BEND.uBend.value;
       BEND.uBend.value = 0;
       for (let i = 0; i < FRIEND_MEMBERS.length; i++) {
-        bakeCell(i, fv2.figure(i), 'q3');
-        const h = fv2.headMesh(i);
+        if (fv2) bakeCell(i, fv2.figure(i), 'q3');
+        const h = fk.headMesh(i);
         if (h) bakeCell(8 + i, h, 'front');
       }
       BEND.uBend.value = b0;
@@ -790,8 +807,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const mm = new THREE.Matrix4(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
       // v2: the N nearest friends are 3D (shared bodies + leaf-arms; full heads for the nearest few), the rest are baked v2 cards
       const v2List: FriendDraw[] = [];
+      const kitList: KitDraw[] = [];
       const near3 = new Set<number>();
-      if (fv2 && v2Ready) {
+      if ((fv2 || kits) && v2Ready) {
         const byD = st.friends.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
         byD.forEach(({ f, d }, i) => {
           near3.add(f.id);
@@ -810,9 +828,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42;
           // flap: a calm flutter, quicker when it moves faster or is picked
           const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0);
-          v2List.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card' });
+          if (kits) kitList.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', kit: kitOf(KIT_MODE!, f.id), accent: accentOf(f.host, f.who) });
+          else v2List.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card' });
         });
-        fv2.update(v2List, st.t, cam);
+        if (kits) kits.update(kitList, st.t, cam);
+        else fv2!.update(v2List, st.t, cam);
       }
       for (const f of st.friends) {
         if (fi >= MAXF) break;
@@ -877,9 +897,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let lastCalls = 0, lastTris = 0;
     renderer.info.autoReset = false;
     // ?tex=a..e: the painted tiles (colour-preserving detail; see extras.ts)
-    if (TEX_SET)
+    // default look (client R114): the ink-wash set `c` on the ground grass only; ?tex=a..e paints every part (tests)
+    const GROUND_SET = TEX_SET ?? (BASE_LOOK ? null : 'c');
+    if (GROUND_SET)
       void (async () => {
-        const [gr, lf, bk, cf] = await Promise.all((['ground', 'leaf', 'bark', 'cliff'] as const).map((k) => loadPaintTex(TEX_SET!, k)));
+        const [gr, lf, bk, cf] = await Promise.all((['ground', 'leaf', 'bark', 'cliff'] as const).map((k) => (k === 'ground' || TEX_SET ? loadPaintTex(GROUND_SET, k) : Promise.resolve(null))));
         if (gone) return;
         if (gr) {
           keep(gr.tex);
@@ -951,7 +973,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
         return { x: p.x, y: p.y };
       },
-      stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier, cpuMs, subMs, f3d: fv2 ? Math.min(N3, st.friends.length) : f3dPool.filter((p) => p.g.visible).length }),
+      stats: () => ({ calls: lastCalls, tris: lastTris, fps, fpsMin: fpsMin === 99 ? fps : fpsMin, dpr: DPRS[dprI], tier, cpuMs, subMs, f3d: fv2 || kits ? Math.min(N3, st.friends.length) : f3dPool.filter((p) => p.g.visible).length }),
       fx(x, y) {
         if (!fx) return;
         const r = renderer.domElement.getBoundingClientRect();

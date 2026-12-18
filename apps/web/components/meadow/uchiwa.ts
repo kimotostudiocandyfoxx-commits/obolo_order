@@ -170,7 +170,7 @@ function drawFan(g: CanvasRenderingContext2D, ox: number, oy: number, shape: str
   g.restore();
 }
 
-export function createUchiwa(keep: <T extends { dispose(): void }>(x: T) => T, trees: { x: number; z: number; h: number; word: string; yaw: number }[]) {
+export function createUchiwa(keep: <T extends { dispose(): void }>(x: T) => T, trees: { x: number; z: number; h: number; word: string; yaw: number; rim?: string }[]) {
   const group = new THREE.Group();
   const n = trees.length;
   const variantOf = (i: number) => (i % 6) as Variant;
@@ -192,7 +192,7 @@ export function createUchiwa(keep: <T extends { dispose(): void }>(x: T) => T, t
   c.width = 1024;
   c.height = 768;
   const g = c.getContext('2d')!;
-  trees.forEach((t, i) => drawFan(g, (i % 4) * 256, Math.floor(i / 4) * 384, VARIANTS[variantOf(i)].shape, t.word, RIMS[i % RIMS.length]));
+  trees.forEach((t, i) => drawFan(g, (i % 4) * 256, Math.floor(i / 4) * 384, VARIANTS[variantOf(i)].shape, t.word, t.rim ?? RIMS[i % RIMS.length]));
   const tex = keep(new THREE.CanvasTexture(c));
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;

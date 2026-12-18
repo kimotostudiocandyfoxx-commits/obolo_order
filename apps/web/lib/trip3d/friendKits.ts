@@ -1,0 +1,537 @@
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+
+/**
+ * FRIEND KITS (client 2026-12-18, R114 feedback): light "simplified friend" bodies that carry a member's own head, shared by every planet
+ * scene. Three kits, all procedural, shared and instanced (per kit: 1 body draw + 1 wing draw, whatever the crowd size):
+ *   cloud     - the head on a small pastel cloud cushion (4 low puffs, tinted, never plain white) with two tiny stubby wings that flap fast
+ *   butterfly - a tiny plain sphere body (no face, no dots) with a soft collar, and two BIG spotted wings that swing back and forth
+ *   crane     - a low-poly paper crane (flat facets) in pastel paper, wings flap up and down; the crane's neck is kept low (under the chin)
+ * Heads: the member's full 3D head for the nearest few (1 draw each), a camera-facing head card from a baked atlas for the rest (1 draw),
+ * or with headMode 'face' a "pillow" head for everyone (the head card bulged into a dome, 256 tris, 1 draw). The head is scaled against
+ * the body (headScale, ~0.6: a hero-sized head on a tiny body reads creepy).
+ * Units: 1 = the figure height; the caller scales (s). Every body is <= 300 triangles. Colours: one accent per friend (the tree it belongs
+ * to); each kit derives its pastel body / wing / spot colours from it.
+ * The host scene injects its look: the toon ramp and a material decorator (e.g. the meadow's globe bend).
+ */
+export type KitId = 'cloud' | 'butterfly' | 'crane';
+export const KITS: KitId[] = ['cloud', 'butterfly', 'crane'];
+export type KitMode = KitId | 'mix';
+/** ?friend=cloud|butterfly|crane|mix (default mix); anything else (e.g. 'leaf') returns null so the caller can keep its own look */
+export function kitModeFrom(q: string | null): KitMode | null {
+  if (!q) return 'mix';
+  return q === 'mix' || (KITS as string[]).includes(q) ? (q as KitMode) : null;
+}
+/** a friend's kit: fixed per friend (a small hash of its id in mix mode) */
+export function kitOf(mode: KitMode, id: number): KitId {
+  if (mode !== 'mix') return mode;
+  const h = Math.imul(id + 0x9e37, 0x85ebca6b) >>> 0;
+  return KITS[(h >>> 7) % 3];
+}
+
+export type HeadPart = { geo: THREE.BufferGeometry; map: THREE.Texture | null };
+/** a member's head GLB: first mesh, plain floats, front to +z (yaw), unit height, neck at y 0 */
+export function loadHead(url: string, yawDeg: number): Promise<HeadPart | null> {
+  return new Promise((ok) => {
+    const l = new GLTFLoader();
+    l.setMeshoptDecoder(MeshoptDecoder);
+    l.load(
+      url,
+      (gq) => {
+        let mesh: THREE.Mesh | null = null;
+        gq.scene.updateMatrixWorld(true);
+        gq.scene.traverse((o) => { if (!mesh && (o as THREE.Mesh).isMesh) mesh = o as THREE.Mesh; });
+        if (!mesh) return ok(null);
+        const m0 = mesh as THREE.Mesh;
+        const src = m0.geometry;
+        const g = new THREE.BufferGeometry();
+        for (const k of ['position', 'normal', 'uv']) {
+          const at = src.attributes[k] as THREE.BufferAttribute | undefined;
+          if (!at) continue;
+          const f = new Float32Array(at.count * at.itemSize);
+          for (let i = 0; i < at.count; i++) for (let c = 0; c < at.itemSize; c++) f[i * at.itemSize + c] = at.getComponent(i, c);
+          g.setAttribute(k, new THREE.BufferAttribute(f, at.itemSize));
+        }
+        if (src.index) g.setIndex(Array.from(src.index.array as ArrayLike<number>));
+        g.applyMatrix4(m0.matrixWorld);
+        g.rotateY(THREE.MathUtils.degToRad(yawDeg));
+        g.computeBoundingBox();
+        const b = g.boundingBox!;
+        const h = b.max.y - b.min.y;
+        g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+        g.scale(1 / h, 1 / h, 1 / h);
+        if (!g.attributes.normal) g.computeVertexNormals();
+        const map = (m0.material as THREE.MeshStandardMaterial).map ?? null;
+        if (map) map.colorSpace = THREE.SRGBColorSpace;
+        ok({ geo: g, map });
+      },
+      undefined,
+      () => ok(null),
+    );
+  });
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// geometry and textures
+// ---------------------------------------------------------------------------------------------------------------------------------
+function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  draw(c.getContext('2d')!);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = 4;
+  return t;
+}
+/** paint the whole geometry one vertex colour (so pieces can share a draw and still differ) */
+function paint(g: THREE.BufferGeometry, hex: string) {
+  const c = new THREE.Color(hex), n = g.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) a.set([c.r, c.g, c.b], i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  if (g.attributes.uv) g.deleteAttribute('uv');
+  return g.index ? g.toNonIndexed() : g;
+}
+/** soft "plush" normals: bend them toward the direction from a centre (rounder toon shading on low-poly balls) */
+function plush(g: THREE.BufferGeometry, cx: number, cy: number, cz: number, k = 0.5) {
+  const p = g.attributes.position as THREE.BufferAttribute, n = g.attributes.normal as THREE.BufferAttribute;
+  const a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    a.set(p.getX(i) - cx, (p.getY(i) - cy) * 1.15, p.getZ(i) - cz).normalize();
+    b.fromBufferAttribute(n, i).lerp(a, k).normalize();
+    n.setXYZ(i, b.x, b.y, b.z);
+  }
+  return g;
+}
+/** flat triangles (paper facets), each wound to face away from a centre */
+function facets(tris: [number[], number[], number[]][], centre: number[]) {
+  const pos: number[] = [];
+  const A = new THREE.Vector3(), B = new THREE.Vector3(), C = new THREE.Vector3(), N = new THREE.Vector3(), M = new THREE.Vector3(), O = new THREE.Vector3(...centre);
+  for (const [a, b, c] of tris) {
+    A.fromArray(a), B.fromArray(b), C.fromArray(c);
+    N.subVectors(B, A).cross(C.clone().sub(A));
+    M.copy(A).add(B).add(C).multiplyScalar(1 / 3).sub(O);
+    if (N.dot(M) < 0) pos.push(...a, ...c, ...b);
+    else pos.push(...a, ...b, ...c);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+/** butterfly: a tiny plain ball with a soft collar (vertex-coloured; the instance colour tints both) - 240 tris */
+function butterflyBody() {
+  const b = new THREE.SphereGeometry(0.1, 10, 7);
+  b.translate(0, 0.21, 0);
+  plush(b, 0, 0.21, 0, 0.3);
+  const c = new THREE.TorusGeometry(0.072, 0.03, 5, 12);
+  c.rotateX(Math.PI / 2);
+  c.translate(0, 0.3, 0);
+  return mergeGeometries([paint(b, '#ffffff'), paint(c, '#fff4e2')]);
+}
+/** cloud: four low puffs (a cushion the head sits in) - 256 tris */
+function cloudBody() {
+  const puffs: [number, number, number, number][] = [[0, 0.22, 0, 0.16], [-0.14, 0.19, 0.02, 0.105], [0.14, 0.19, 0.02, 0.105], [0, 0.2, -0.11, 0.115]];
+  const gs = puffs.map(([x, y, z, r]) => {
+    const g = new THREE.SphereGeometry(r, 8, 5);
+    g.scale(1, 0.78, 1);
+    g.translate(x, y, z);
+    return paint(plush(g, 0, 0.2, 0, 0.45), '#ffffff');
+  });
+  return mergeGeometries(gs);
+}
+/** crane: an origami body (8 facets), a neck kept low and forward (under the chin), a small bent beak, a raised tail - 20 tris */
+function craneBody() {
+  // long enough that the neck and the tail show past the head from the high camera
+  const F = [0, 0.24, 0.27], K = [0, 0.24, -0.27], T = [0, 0.32, 0], D = [0, 0.14, 0], L = [-0.12, 0.23, 0], R = [0.12, 0.23, 0];
+  const body: [number[], number[], number[]][] = [[T, F, R], [T, R, K], [T, K, L], [T, L, F], [D, R, F], [D, K, R], [D, L, K], [D, F, L]];
+  // neck: from the chest forward and only gently up (lowered ~18 deg vs a classic crane, so it stays under the chin), the beak bent down
+  const n1 = [-0.03, 0.21, 0.24], n2 = [0.03, 0.21, 0.24], n3 = [0, 0.28, 0.22], P = [0, 0.36, 0.6], Q = [0, 0.28, 0.69];
+  const neck: [number[], number[], number[]][] = [[n1, n2, P], [n2, n3, P], [n3, n1, P], [[-0.018, 0.355, 0.6], [0.018, 0.355, 0.6], Q], [[0.018, 0.355, 0.6], [0, 0.38, 0.59], Q], [[0, 0.38, 0.59], [-0.018, 0.355, 0.6], Q]];
+  const t1 = [-0.03, 0.21, -0.24], t2 = [0.03, 0.21, -0.24], t3 = [0, 0.28, -0.22], TT = [0, 0.56, -0.56];
+  const tail: [number[], number[], number[]][] = [[t1, t2, TT], [t2, t3, TT], [t3, t1, TT]];
+  const g = facets([...body, ...neck, ...tail], [0, 0.24, 0]);
+  return paint(g, '#ffffff');
+}
+
+/** butterfly wings: two big cupped cards (3x3 grid each), pivot at the body - 36 tris */
+function butterflyWings() {
+  const one = (side: number) => {
+    const pos: number[] = [], uv: number[] = [], sd: number[] = [], idx: number[] = [];
+    const N = 3;
+    for (let j = 0; j <= N; j++)
+      for (let i = 0; i <= N; i++) {
+        const u = i / N, v = j / N;
+        pos.push(side * (0.03 + u * 0.62), 0.04 + v * 0.62, -0.05 - u * u * 0.12 - (v - 0.5) * (v - 0.5) * 0.06);
+        uv.push(u, v);
+        sd.push(side);
+      }
+    for (let j = 0; j < N; j++)
+      for (let i = 0; i < N; i++) {
+        const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
+        if (side > 0) idx.push(a, b, c, b, d, c);
+        else idx.push(a, c, b, b, c, d);
+      }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(sd, 1));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    return g;
+  };
+  return mergeGeometries([one(1), one(-1)]);
+}
+/** cloud: two tiny stubby wings (2x2 cards) at the back of the cushion - 16 tris */
+function cloudWings() {
+  const one = (side: number) => {
+    const g = new THREE.PlaneGeometry(0.32, 0.27, 2, 2);
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const u = p.getX(i) / 0.32 + 0.5;
+      p.setXYZ(i, side * (0.1 + u * 0.32), 0.33 + p.getY(i) + u * 0.06, -0.08 - u * u * 0.06);
+    }
+    if (side < 0) {
+      // mirrored positions mirror the painted wing too; just keep the winding outward
+      const ix = g.index!;
+      for (let i = 0; i < ix.count; i += 3) { const a = ix.getX(i + 1); ix.setX(i + 1, ix.getX(i + 2)); ix.setX(i + 2, a); }
+    }
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(new Array(p.count).fill(side), 1));
+    g.computeVertexNormals();
+    return g;
+  };
+  return mergeGeometries([one(1), one(-1)]);
+}
+/** crane: two long paper wings, each three facets with a raised fold - 6 tris */
+function craneWings() {
+  const one = (side: number) => {
+    // raised in a V (paper wings, not a flat star), a crease down the middle
+    const B1 = [side * 0.05, 0.28, 0.15], B2 = [side * 0.05, 0.28, -0.17], T = [side * 0.44, 0.56, -0.12];
+    const M = [side * 0.24, 0.45, -0.02];
+    const pos = [...B1, ...B2, ...M, ...B1, ...M, ...T, ...M, ...B2, ...T];
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('aSide', new THREE.Float32BufferAttribute(new Array(9).fill(side), 1));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array(18).fill(0.5), 2));
+    g.computeVertexNormals();
+    return g;
+  };
+  return mergeGeometries([one(1), one(-1)]);
+}
+
+/** wing paint masks (alpha = shape, R = base, G = spots / highlight, B = rim and veins); the shader colours them per friend */
+function butterflyWingTex() {
+  return canvasTex(256, 256, (g) => {
+    g.clearRect(0, 0, 256, 256);
+    const upper = () => { g.beginPath(); g.moveTo(10, 150); g.bezierCurveTo(40, 40, 170, -10, 236, 40); g.bezierCurveTo(262, 70, 230, 128, 150, 140); g.closePath(); };
+    const lower = () => { g.beginPath(); g.moveTo(10, 150); g.bezierCurveTo(70, 150, 190, 150, 200, 200); g.bezierCurveTo(206, 246, 120, 258, 70, 220); g.bezierCurveTo(40, 200, 20, 175, 10, 150); g.closePath(); };
+    for (const sh of [upper, lower]) {
+      sh();
+      g.fillStyle = 'rgb(255,0,0)';
+      g.fill();
+      g.lineWidth = 9;
+      g.strokeStyle = 'rgb(255,0,255)';
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'lighter';
+    g.fillStyle = 'rgb(0,255,0)';
+    for (const [x, y, r] of [[190, 52, 16], [150, 40, 10], [212, 86, 9], [150, 200, 14], [112, 222, 9]] as [number, number, number][]) {
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.lineWidth = 14;
+    g.strokeStyle = 'rgb(0,255,0)';
+    g.beginPath();
+    g.moveTo(70, 120);
+    g.quadraticCurveTo(140, 96, 196, 118);
+    g.stroke();
+    g.lineWidth = 3;
+    g.strokeStyle = 'rgb(0,0,150)';
+    for (const [x, y] of [[200, 40], [220, 100], [180, 200], [100, 220]] as [number, number][]) {
+      g.beginPath();
+      g.moveTo(14, 150);
+      g.quadraticCurveTo((14 + x) / 2, (150 + y) / 2 - 10, x, y);
+      g.stroke();
+    }
+    g.globalCompositeOperation = 'source-over';
+  });
+}
+function cloudWingTex() {
+  return canvasTex(128, 128, (g) => {
+    g.clearRect(0, 0, 128, 128);
+    // a little rounded wing (three feather scallops at the tip), a soft highlight at the root
+    g.beginPath();
+    g.moveTo(6, 70);
+    g.bezierCurveTo(10, 20, 80, 6, 112, 26);
+    g.arc(110, 46, 16, -Math.PI / 2, Math.PI / 2);
+    g.arc(100, 76, 14, -Math.PI / 2, Math.PI / 2);
+    g.arc(84, 100, 13, -Math.PI / 3, Math.PI * 0.75);
+    g.bezierCurveTo(50, 118, 12, 104, 6, 70);
+    g.closePath();
+    g.fillStyle = 'rgb(255,0,0)';
+    g.fill();
+    g.lineWidth = 6;
+    g.strokeStyle = 'rgb(255,0,200)';
+    g.stroke();
+    g.globalCompositeOperation = 'lighter';
+    const gr = g.createRadialGradient(30, 60, 4, 30, 60, 50);
+    gr.addColorStop(0, 'rgb(0,255,0)');
+    gr.addColorStop(1, 'rgb(0,0,0)');
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(30, 60, 50, 0, Math.PI * 2);
+    g.fill();
+    g.globalCompositeOperation = 'destination-in';
+    g.fill();
+    g.globalCompositeOperation = 'source-over';
+  });
+}
+
+/** the pillow head: front dome (face card) + back dome (hair colour), unit square, bottom at y 0 - 256 tris */
+function pillowGeo() {
+  const dome = (back: boolean) => {
+    const g = new THREE.PlaneGeometry(1, 1, 8, 8);
+    const pa = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i) * 2, y = pa.getY(i) * 2;
+      pa.setZ(i, 0.02 + 0.3 * (1 - Math.min(1, (x * x + y * y) * 0.8)));
+    }
+    g.computeVertexNormals();
+    if (back) g.rotateY(Math.PI);
+    g.setAttribute('aBack', new THREE.BufferAttribute(new Float32Array(pa.count).fill(back ? 1 : 0), 1));
+    return g;
+  };
+  const g = mergeGeometries([dome(false), dome(true)]);
+  g.translate(0, 0.5, 0);
+  return g;
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// the instanced crowd
+// ---------------------------------------------------------------------------------------------------------------------------------
+export type KitDraw = {
+  x: number; y: number; z: number;
+  /** yaw (rad, 0 = facing +z) */
+  face: number;
+  /** figure scale (world units per figure unit) */
+  s: number;
+  who: number;
+  kit: KitId;
+  /** the friend's accent (its tree's colour) */
+  accent: string;
+  /** flap rate (rad/s before the kit's own factor) and phase */
+  flap: number; ph: number;
+  head: 'full' | 'card';
+};
+export type KitOptions = {
+  keep: <T extends { dispose(): void }>(x: T) => T;
+  max: number;
+  /** a 4 x 4 atlas holding the members' front head cards */
+  cardTex: THREE.Texture;
+  /** atlas cell of a member's head card */
+  headCell: (who: number) => number;
+  gradientMap: THREE.Texture;
+  /** the host's look applied to every material (e.g. the globe bend); key = a program cache key */
+  decorate: <M extends THREE.Material>(m: M, key: string) => M;
+  headScale?: number;
+  headMode?: 'full' | 'face';
+};
+const KIT_FLAP = { butterfly: 1, cloud: 2.6, crane: 1.2 } as const;
+/** neck height of the head per kit */
+const NECK = { butterfly: 0.3, cloud: 0.3, crane: 0.3 } as const;
+
+export function createFriendKits(o: KitOptions) {
+  const { keep, max } = o;
+  const HS = o.headScale ?? 0.6;
+  const HEAD_H = 0.62 * HS;
+  const group = new THREE.Group();
+  const flapU = { value: 0 };
+  const toon = (p: THREE.MeshToonMaterialParameters, key: string) => keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, ...p }), key));
+  const wingMat = (kit: KitId, map: THREE.Texture | null) => {
+    const m = toon({ map: map ?? undefined, alphaTest: map ? 0.5 : 0, side: THREE.DoubleSide }, 'kw' + kit);
+    const prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, r) => {
+      sh.uniforms.uFlapT = flapU;
+      const swing =
+        kit === 'butterfly'
+          ? `float ang = (0.68 + 0.42 * sw) * aSide;
+    float c = cos(ang), s = sin(ang);
+    transformed = vec3(transformed.x * c + transformed.z * s, transformed.y, -transformed.x * s + transformed.z * c);`
+          : `vec3 piv = vec3(${kit === 'cloud' ? '0.1' : '0.05'} * aSide, ${kit === 'cloud' ? '0.3' : '0.28'}, 0.0);
+    float ang = (${kit === 'cloud' ? '0.2 + 0.55' : '0.05 + 0.45'} * sw) * aSide;
+    float c = cos(ang), s = sin(ang);
+    vec3 p = transformed - piv;
+    transformed = piv + vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);`;
+      sh.vertexShader = 'uniform float uFlapT;\nattribute float aSide;\nattribute vec2 aFlap;\nattribute vec3 aWing2;\nvarying vec3 vWing2;\n' + sh.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+  { vWing2 = aWing2;
+    float sw = sin(uFlapT * aFlap.x * ${KIT_FLAP[kit].toFixed(2)} + aFlap.y);
+    ${swing} }`,
+      );
+      sh.fragmentShader = 'varying vec3 vWing2;\n' + sh.fragmentShader;
+      if (map)
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <map_fragment>', 'vec4 wingS = texture2D(map, vMapUv);\n  diffuseColor.a *= wingS.a;')
+          .replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = mix(diffuseColor.rgb, vWing2, wingS.g) * (1.0 - 0.5 * wingS.b);');
+      else sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb = vWing2;');
+      prev?.call(m, sh, r);
+    };
+    const k0 = m.customProgramCacheKey.bind(m);
+    m.customProgramCacheKey = () => k0() + 'kitwing' + kit;
+    return m;
+  };
+  type Part = { body: THREE.InstancedMesh; wings: THREE.InstancedMesh; aWing2: THREE.InstancedBufferAttribute; aFlap: THREE.InstancedBufferAttribute; n: number };
+  const parts = {} as Record<KitId, Part>;
+  const bodyGeos = { butterfly: butterflyBody, cloud: cloudBody, crane: craneBody };
+  const wingGeos = { butterfly: butterflyWings, cloud: cloudWings, crane: craneWings };
+  const wingTexs = { butterfly: butterflyWingTex, cloud: cloudWingTex, crane: () => null };
+  for (const kit of KITS) {
+    const bg = keep(bodyGeos[kit]());
+    const body = new THREE.InstancedMesh(bg, toon({ vertexColors: true }, 'kb' + kit), max);
+    body.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    const wg = keep(wingGeos[kit]());
+    const aWing2 = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    const aFlap = new THREE.InstancedBufferAttribute(new Float32Array(max * 2), 2);
+    wg.setAttribute('aWing2', aWing2);
+    wg.setAttribute('aFlap', aFlap);
+    const tex = wingTexs[kit]();
+    const wings = new THREE.InstancedMesh(wg, wingMat(kit, tex ? keep(tex) : null), max);
+    wings.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
+    for (const m of [body, wings]) (m.frustumCulled = false), (m.count = 0), group.add(m);
+    parts[kit] = { body, wings, aWing2, aFlap, n: 0 };
+  }
+  // head cards (camera-facing) and pillow heads (?head=face), both from the same atlas cells
+  const cellUv = (g: THREE.BufferGeometry, a: THREE.InstancedBufferAttribute) => g.setAttribute('aCell', a);
+  const cardGeo = keep(new THREE.PlaneGeometry(1, 1));
+  const aCell = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
+  cellUv(cardGeo, aCell);
+  const cardMat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: o.cardTex, alphaTest: 0.5, side: THREE.DoubleSide }), 'khc'));
+  {
+    const prev = cardMat.onBeforeCompile;
+    cardMat.onBeforeCompile = (sh, r) => {
+      prev?.call(cardMat, sh, r);
+      sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), floor(aCell / 4.0))) * 0.25;\n#endif');
+    };
+    const k0 = cardMat.customProgramCacheKey.bind(cardMat);
+    cardMat.customProgramCacheKey = () => k0() + 'khc';
+  }
+  const cards = new THREE.InstancedMesh(cardGeo, cardMat, max);
+  const pGeo = keep(pillowGeo());
+  const pCell = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
+  cellUv(pGeo, pCell);
+  const pMat = toon({ map: o.cardTex, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xffffff }, 'kpillow');
+  {
+    const prev = pMat.onBeforeCompile;
+    pMat.onBeforeCompile = (sh, r) => {
+      prev?.call(pMat, sh, r);
+      sh.vertexShader = 'attribute float aCell;\nattribute float aBack;\nvarying float vBack;\nvarying vec2 vCell0;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvCell0 = vec2(mod(aCell, 4.0), floor(aCell / 4.0)) * 0.25;\nvMapUv = vCell0 + uv * 0.25;\n#endif\nvBack = aBack;');
+      sh.fragmentShader = 'varying float vBack;\nvarying vec2 vCell0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  if (vBack > 0.5) diffuseColor.rgb = texture2D(map, vCell0 + vec2(0.5, 0.86) * 0.25).rgb * 0.92;`);
+    };
+    const k0 = pMat.customProgramCacheKey.bind(pMat);
+    pMat.customProgramCacheKey = () => k0() + 'kpillow';
+  }
+  const pillows = new THREE.InstancedMesh(pGeo, pMat, max);
+  for (const m of [cards, pillows]) (m.frustumCulled = false), (m.count = 0), group.add(m);
+  // full heads: plain meshes per member, reused
+  const headParts: (HeadPart | null)[] = [];
+  const headMats: (THREE.Material | null)[] = [];
+  const headPool: THREE.Mesh[] = [];
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), sc = new THREE.Vector3(), p = new THREE.Vector3();
+  const c = new THREE.Color(), white = new THREE.Color('#ffffff'), cream = new THREE.Color('#fff7e4');
+  const tb = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3;
+  return {
+    group,
+    setHeads(list: (HeadPart | null)[]) {
+      list.forEach((hp, i) => {
+        headParts[i] = hp;
+        headMats[i] = hp ? toon({ map: hp.map ?? undefined, color: 0xffffff }, 'khead') : null;
+      });
+    },
+    /** draw these friends this frame (nearest first; the first FULL ones may wear a full head) */
+    update(list: KitDraw[], t: number, cam: THREE.Camera) {
+      flapU.value = t;
+      for (const k of KITS) parts[k].n = 0;
+      let nc = 0, nh = 0, np = 0, n = 0;
+      for (const f of list) {
+        if (n++ >= max) break;
+        const P = parts[f.kit];
+        const i = P.n++;
+        q.setFromEuler(e.set(0, f.face, 0));
+        m.compose(p.set(f.x, f.y, f.z), q, sc.set(f.s, f.s, f.s));
+        P.body.setMatrixAt(i, m);
+        P.wings.setMatrixAt(i, m);
+        const acc = c.set(f.accent);
+        // the kit's colours from the accent: pastel bodies, saturated butterfly wings, paper-pastel cranes
+        if (f.kit === 'butterfly') {
+          P.body.setColorAt(i, acc.clone().lerp(white, 0.72));
+          P.wings.setColorAt(i, acc);
+          P.aWing2.setXYZ(i, ...(acc.clone().lerp(cream, 0.82).toArray() as [number, number, number]));
+        } else if (f.kit === 'cloud') {
+          P.body.setColorAt(i, acc.clone().lerp(white, 0.55));
+          P.wings.setColorAt(i, acc.clone().lerp(white, 0.3));
+          P.aWing2.setXYZ(i, ...(acc.clone().lerp(white, 0.85).toArray() as [number, number, number]));
+        } else {
+          const paper = acc.clone().lerp(white, 0.38);
+          P.body.setColorAt(i, paper);
+          P.wings.setColorAt(i, paper);
+          P.aWing2.setXYZ(i, ...(paper.toArray() as [number, number, number]));
+        }
+        P.aFlap.setXY(i, f.flap, f.ph);
+        const neck = NECK[f.kit];
+        const hp = headParts.length ? headParts[f.who % headParts.length] : null;
+        if (o.headMode === 'face') {
+          const hs = HEAD_H * 1.05 * f.s;
+          pillows.setMatrixAt(np, m.compose(p.set(f.x, f.y + (neck - HEAD_H * 0.06) * f.s, f.z), q, sc.set(hs, hs, hs)));
+          pCell.setX(np++, o.headCell(f.who));
+        } else if (f.head === 'full' && hp) {
+          let h = headPool[nh];
+          const mat = headMats[f.who % headParts.length]!;
+          if (!h) (h = new THREE.Mesh(hp.geo, mat)), (h.frustumCulled = false), headPool.push(h), group.add(h);
+          h.geometry = hp.geo;
+          h.material = mat;
+          h.visible = true;
+          h.position.set(f.x, f.y + neck * f.s, f.z);
+          h.quaternion.copy(q);
+          h.scale.setScalar(HEAD_H * f.s);
+          nh++;
+        } else {
+          p.set(f.x, f.y + (neck + HEAD_H * 0.46) * f.s, f.z);
+          cards.setMatrixAt(nc, m.compose(p, cam.quaternion, sc.set(HEAD_H * 1.05 * f.s, HEAD_H * 1.05 * f.s, 1)));
+          aCell.setX(nc++, o.headCell(f.who));
+        }
+      }
+      for (let i = nh; i < headPool.length; i++) headPool[i].visible = false;
+      for (const k of KITS) {
+        const P = parts[k];
+        P.body.count = P.wings.count = P.n;
+        P.body.instanceMatrix.needsUpdate = P.wings.instanceMatrix.needsUpdate = true;
+        if (P.body.instanceColor) P.body.instanceColor.needsUpdate = true;
+        if (P.wings.instanceColor) P.wings.instanceColor.needsUpdate = true;
+        P.aWing2.needsUpdate = P.aFlap.needsUpdate = true;
+      }
+      cards.count = nc;
+      pillows.count = np;
+      cards.instanceMatrix.needsUpdate = pillows.instanceMatrix.needsUpdate = true;
+      aCell.needsUpdate = pCell.needsUpdate = true;
+    },
+    /** the head alone (for baking the head cards) */
+    headMesh(who: number) {
+      const hp = headParts[who % Math.max(1, headParts.length)];
+      return hp ? new THREE.Mesh(hp.geo, headMats[who % headParts.length]!) : null;
+    },
+    /** triangles per piece (bodies and wings per kit, the head options) */
+    tris() {
+      const out: Record<string, number> = {};
+      for (const k of KITS) (out[k + 'Body'] = tb(parts[k].body.geometry)), (out[k + 'Wings'] = tb(parts[k].wings.geometry));
+      out.fullHead = headParts[0] ? tb(headParts[0].geo) : 0;
+      out.pillow = tb(pGeo);
+      out.card = 2;
+      return out;
+    },
+  };
+}

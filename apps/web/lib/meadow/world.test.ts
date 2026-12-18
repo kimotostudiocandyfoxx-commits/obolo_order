@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dashTo, distToPath, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps } from './world';
+import { CLUSTER, CZ, SPEED, dashTo, distToPath, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps } from './world';
 
 const idle = { hold: false, dx: 0, dz: 0, amt: 0 };
 
@@ -43,16 +43,29 @@ describe('meadow world', () => {
     expect(st.collected).toContain(f.id);
     expect(st.preview).toBe(null);
   });
-  it('shows My Tree and exactly 8 pushed trees, evenly spaced, off the path, nothing else', () => {
+  it('shows My Tree and exactly 8 pushed trees, spread wide over the plaza in front of it, off the path, nothing else', () => {
     const st = startMeadow([{ categoryId: 'ramen', pushedAt: 0 }, { categoryId: 'kpop', pushedAt: 1 }]);
     const ring = st.trees.filter((t) => t.kind === 'ring');
     expect(ring).toHaveLength(8);
     expect(st.trees.filter((t) => t.kind !== 'ring' && t.kind !== 'home')).toHaveLength(0);
     expect(new Set(ring.map((t) => t.cat)).size).toBe(8);
-    for (const t of st.trees) expect(islandD(t.x, t.z)).toBeLessThan(edgeAt(t.x, t.z) - 3);
+    for (const t of st.trees) expect(islandD(t.x, t.z)).toBeLessThan(edgeAt(t.x, t.z) - 6);
     for (const t of ring) expect(distToPath(t.x, t.z)).toBeGreaterThanOrEqual(3.5);
-    for (const a of ring) for (const b of ring) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(7.5);
-    // the south (the start, the door) stays open
-    for (const t of ring) expect(t.z < 6 || Math.abs(t.x) > 6).toBe(true);
+    for (const a of ring) for (const b of ring) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(22);
+    // in front of My Tree (toward the start, +z), well clear of it
+    for (const t of ring) expect(t.z).toBeGreaterThan(12), expect(Math.hypot(t.x, t.z)).toBeGreaterThan(20);
+    // the plaza is ~5 s across at 2x speed
+    expect((edgeAt(60, CZ) + edgeAt(-60, CZ)) / (SPEED * 2)).toBeLessThan(5.6);
+  });
+  it('every oshi tree has its own tight cluster of butterflies, nearer to it than to any other tree', () => {
+    const st = startMeadow([]);
+    for (const t of st.trees.filter((x) => x.kind === 'ring')) {
+      const mine = st.friends.filter((f) => f.host === t.uid);
+      expect(mine.length).toBe(CLUSTER);
+      for (const f of mine) {
+        expect(Math.hypot(f.ax - t.x, f.az - t.z)).toBeLessThan(5);
+        for (const o of st.trees) if (o !== t) expect(Math.hypot(f.ax - o.x, f.az - o.z)).toBeGreaterThan(Math.hypot(f.ax - t.x, f.az - t.z) + 8);
+      }
+    }
   });
 });

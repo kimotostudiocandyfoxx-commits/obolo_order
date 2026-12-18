@@ -10,8 +10,9 @@ export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
 /** the default meadow is the bigger plate for the faster player (client R112: 2x speed, ~4 s across); ?look=base keeps the R111 plate */
 export const BASE_LOOK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'base';
-export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || (BASE_LOOK ? 14 : 28);
-export const RZ = BASE_LOOK ? 20 : 36;
+export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || (BASE_LOOK ? 14 : 38);
+/** client R114: a wide plaza in FRONT of My Tree (toward the start) holding the 8 oshi trees far apart (>= 22 units), ~5 s across at 2x */
+export const RZ = BASE_LOOK ? 20 : 46;
 export function edgeR(a: number): number {
   // a long rounded meadow (narrow across, so its cliff rims stay in view on both sides; long toward the camera for the front yard)
   const e = 1 / Math.sqrt((Math.cos(a) / RX) ** 2 + (Math.sin(a) / RZ) ** 2);
@@ -20,7 +21,7 @@ export function edgeR(a: number): number {
   return e + 1.6 * Math.sin(3 * a + 0.6) + 1.1 * Math.sin(5 * a + 1.9) + 0.7 * Math.sin(7 * a + 0.3) + 0.75 * Math.sqrt(sc) - 0.5;
 }
 /** the island's centre: My Tree stands north of it (its back near the north rim, the wide front yard south, toward the camera) */
-export const CZ = BASE_LOOK ? 6 : 16;
+export const CZ = BASE_LOOK ? 6 : 30;
 export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z - CZ, x));
 /** distance from the island's centre */
 export const islandD = (x: number, z: number) => Math.hypot(x, z - CZ);
@@ -64,18 +65,28 @@ export function eightPushed(pushed: PushedTree[]): PushedTree[] {
 }
 /** ring radius of the 8 pushed trees round My Tree (default meadow) and the open sector toward the start (south, the door and the path) */
 export const RING8_R = 14.6;
+/** the plaza of the 8 oshi trees (default look): one tree at its centre, seven round it on a ring open toward My Tree (north) */
+export const PLAZA = { z: 38, r: 28, gapDeg: 76, stretchX: 1.1 };
+/** each oshi tree's accent (its uchiwa rim and the tint of the butterflies / friends gathered round it): warm and cool pastels that stand
+ *  off the green meadow, all different, ordered so neighbours on the plaza contrast */
+/** My Tree's own cluster: mixed pastels by member */
+export const HOME_ACCENTS = ['#f49ac1', '#7fc8f8', '#ffc857', '#b39ddb', '#ff9f80', '#7ed6df'];
+export const TREE_ACCENTS = ['#ef6f8e', '#f2b63c', '#8f7fe8', '#ef8a4a', '#5fb0d8', '#e07ad0', '#f4d04a', '#6f8ff0'];
 export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
   const out: TreeSpot[] = [{ x: 0, z: 0, h: 9, kind: 'home', cat: -1, uid: 0 }];
   let uid = 1;
   if (!BASE_LOOK) {
-    // client R113: ONLY My Tree and exactly 8 pushed trees, evenly spaced on a soft ring that leaves the south (door, start) open;
-    // a slot that would sit on the path slides along the ring until it is clear
-    // the open sectors: the south (start, door) and the east (the path to the gate); 8 slots spread over the rest, staggered radii
+    // client R114: ONLY My Tree (at the back) and exactly 8 pushed trees spread wide over the plaza in front of it: one at the centre,
+    // seven on a ring round it that stays open toward My Tree, so every tree has room for its own cluster of butterflies
     eightPushed(pushed).forEach((p, i) => {
       const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
-      const a = (124 + (i * 194) / 7) * (Math.PI / 180);
-      const r = RING8_R + (i % 2 ? 2.3 : 0);
-      out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, h: 5.6, kind: 'ring', cat, uid: uid++ });
+      let x = 0, z = PLAZA.z;
+      if (i > 0) {
+        const a = ((-90 + PLAZA.gapDeg / 2 + ((i - 1) * (360 - PLAZA.gapDeg)) / 6) * Math.PI) / 180;
+        x = Math.cos(a) * PLAZA.r * PLAZA.stretchX;
+        z = PLAZA.z + Math.sin(a) * PLAZA.r;
+      }
+      out.push({ x, z, h: 5.6, kind: 'ring', cat, uid: uid++ });
     });
     return out;
   }
@@ -103,11 +114,11 @@ export function bushSpots(trees: TreeSpot[]) {
   const r = rng(91);
   const out: { x: number; z: number; s: number }[] = [];
   for (const t of trees) if (t.kind !== 'home' && t.kind !== 'plain') out.push({ x: t.x + 1.9, z: t.z + 1.2, s: 0.65 });
-  for (let i = 0; out.length < (BASE_LOOK ? 22 : 44) && i < 1200; i++) {
+  for (let i = 0; out.length < (BASE_LOOK ? 22 : 60) && i < 2000; i++) {
     const a = r() * Math.PI * 2;
     const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : BASE_LOOK ? 10 : 18));
     if (Math.abs(a - GATE_A) < 0.25) continue;
-    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : 3.5)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x, z - 17) < 4) continue;
+    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : BASE_LOOK ? 3.5 : 7)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x, z - 17) < 4) continue;
     out.push({ x, z, s: 0.9 + r() * 0.5 });
   }
   return out;
@@ -155,28 +166,40 @@ export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
   const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0 };
   const r = rng(7);
-  // My Tree's friends: 10 round it; 3 round each category / ring tree
-  for (let i = 0; i < 5; i++) addFriend(st, 0, r, selfMini);
-  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) addFriend(st, t.uid, r, selfMini);
+  // My Tree's own cluster (friends' and oshi posts) and, in the default look, a cluster of 3 butterflies round each oshi tree (its posts)
+  for (let i = 0; i < (BASE_LOOK ? 5 : 6); i++) addFriend(st, 0, r, selfMini);
+  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) for (let k = 0; k < (BASE_LOOK ? 1 : CLUSTER); k++) addFriend(st, t.uid, r, selfMini);
   return st;
 }
+/** butterflies per oshi tree (default look) */
+export const CLUSTER = 3;
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {
   const t = st.trees.find((x) => x.uid === host)!;
+  const tight = !BASE_LOOK;
   const a = host === 0 ? Math.PI * (0.1 + r() * 0.8) + (r() < 0.25 ? Math.PI : 0) : r() * Math.PI * 2;
-  const d = host === 0 ? 5 + r() * 9 : 3 + r() * 2;
+  // default look: tight clusters (My Tree within ~10, an oshi tree within ~4.5) so it is obvious whose butterfly is whose
+  const d = host === 0 ? (tight ? 5 + r() * 5 : 5 + r() * 9) : tight ? 2.9 + r() * 1.4 : 3 + r() * 2;
   let ax = t.x + Math.cos(a) * d, az = t.z + Math.sin(a) * d;
   const e = edgeAt(ax, az) - 3;
   const rr = islandD(ax, az);
   if (rr > e) (ax *= e / rr), (az = CZ + (az - CZ) * (e / rr));
   // keep friends apart (no clumps of overlapping riders)
-  for (let k = 0; k < 8 && st.friends.some((o) => Math.hypot(o.ax - ax, o.az - az) < 3.2); k++) {
-    const a2 = r() * Math.PI * 2;
-    ax += Math.cos(a2) * 2.5;
-    az += Math.sin(a2) * 2.5;
-  }
+  if (tight && host !== 0) {
+    // round its own tree: try other angles on the same small ring
+    for (let k = 0; k < 10 && st.friends.some((o) => Math.hypot(o.ax - ax, o.az - az) < 2.4); k++) {
+      const a2 = r() * Math.PI * 2;
+      ax = t.x + Math.cos(a2) * d;
+      az = t.z + Math.sin(a2) * d;
+    }
+  } else
+    for (let k = 0; k < 8 && st.friends.some((o) => Math.hypot(o.ax - ax, o.az - az) < 3.2); k++) {
+      const a2 = r() * Math.PI * 2;
+      ax += Math.cos(a2) * 2.5;
+      az += Math.sin(a2) * 2.5;
+    }
   let who = 1 + Math.floor(r() * 7);
   if (who >= selfMini) who++;
-  st.friends.push({ id: st.seq++, who, ax, az, rad: 0.8 + r() * 1.4, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 });
+  st.friends.push({ id: st.seq++, who, ax, az, rad: tight && host !== 0 ? 0.5 + r() * 0.6 : 0.8 + r() * 1.4, ph: r() * 6.28, w: (0.25 + r() * 0.25) * (r() < 0.5 ? -1 : 1), host, taken: false, x: ax, z: az, y: HOVER_Y + 0.6 + r() * 0.5, pop: 0 });
 }
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
