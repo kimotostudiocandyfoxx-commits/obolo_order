@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CARD_FRAMES, CARD_NOTES, CardStage, type CardFrame, type CardVariant } from '@/components/meadow/cutin/CardMode';
 import { COLOUR_ROWS, ColourStage, LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSITIONS, VariantStage } from '@/components/meadow/cutin/CutinGallery';
 import { VARIANTS } from '@/components/meadow/cutin/variants';
 import type { LayoutKind } from '@/lib/meadow/cutinLayout';
@@ -11,9 +12,11 @@ export default function Page() {
   useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
   if (!q) return <main style={{ minHeight: '100svh', background: '#222' }} />;
   const once = q.get('once') === '1';
-  const v = VARIANTS.find((x) => x.id === q.get('v'));
+  const v = q.get('mode') === 'card' ? undefined : VARIANTS.find((x) => x.id === q.get('v'));
   const l = q.get('l') as LayoutKind | null;
   const sheet = q.get('sheet');
+  const cv = q.get('v') as CardVariant | null;
+  if (q.get('mode') === 'card') return <Shell><CardStage v={cv && 'ABCD'.includes(cv) ? cv : 'B'} f={(CARD_FRAMES as string[]).includes(q.get('f') ?? '') ? (q.get('f') as CardFrame) : undefined} /></Shell>;
   const cc = COLOUR_ROWS.find((r) => r.id === q.get('cc'));
   if (cc) return <Shell><ColourStage colour={cc.id} pos={q.get('p') ?? 'centre'} /></Shell>;
   if (v) return <Shell><VariantStage v={v} friend={POSITIONS.centre} once={once} /></Shell>;
@@ -25,6 +28,24 @@ export default function Page() {
           <Cell key={x.id} img={`/lab/cutin-gallery/v-${x.id}.png`} head={`${x.id}  ${x.name}`} lines={[`${x.seconds}  /  ${x.sound}`, x.ja]} />
         ))}
       </Sheet>
+    );
+  if (sheet === 'cards')
+    return (
+      <main style={{ background: '#16181f', color: '#eee', padding: 16, font: '13px/1.5 sans-serif', width: 1250 }} data-testid="sheet">
+        <h1 style={{ fontSize: 18, margin: '0 0 12px' }}>タップしたときの見せ方 4案 (pop / settle / keep or dismiss / もどす)</h1>
+        {CARD_NOTES.map((n) => (
+          <div key={n.id} style={{ display: 'grid', gridTemplateColumns: '230px repeat(4, 240px)', gap: 8, marginBottom: 14, alignItems: 'start' }}>
+            <div><b style={{ fontSize: 15 }}>{n.name}</b><div style={{ opacity: 0.85, marginTop: 6 }}>+ {n.pros}</div><div style={{ opacity: 0.85, marginTop: 6 }}>- {n.cons}</div></div>
+            {(['pop', 'settle', 'keep', 'dismiss'] as const).map((fr) => (
+              <figure key={fr} style={{ margin: 0 }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/lab/cutin-gallery/card-${n.id}-${fr}.png`} alt={fr} style={{ width: 240, height: 520, objectFit: 'cover', borderRadius: 8, display: 'block' }} />
+                <figcaption style={{ fontSize: 11, opacity: 0.7 }}>{fr}</figcaption>
+              </figure>
+            ))}
+          </div>
+        ))}
+      </main>
     );
   if (sheet === 'colours')
     return (
