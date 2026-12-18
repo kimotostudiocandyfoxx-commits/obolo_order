@@ -1,13 +1,6 @@
-# UI art — 2026-12-18T12:02:38.411Z
+# UI art — 2026-12-18T12:32:10.375Z
 
-openai:gpt-image@2.5-sunburst / 9枚 / 約138円
+openai:gpt-image@2.5-sunburst / 2枚 / 約30円
 
-- ✅ mikiemv/ac/raw/c6-n-behind2
-- ✅ mikiemv/ac/raw/c6-n-draw-a3
-- ✅ mikiemv/ac/raw/c6-n-draw-b2
-- ✅ mikiemv/ac/raw/c6-n-mutter2
-- ✅ mikiemv/ac/raw/c6-n-notice2
-- ✅ mikiemv/ac/raw/c6-n-open2
-- ✅ mikiemv/ac/raw/c6-n-play3
-- ✅ mikiemv/ac/raw/c6-n-pov
-- ✅ mikiemv/ac/raw/c6-n-pov-b
+- ✅ mikiemv/ac/raw/c6-n-pov-b2
+- ✅ mikiemv/ac/raw/c6-n-pov2
