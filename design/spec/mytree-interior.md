@@ -58,13 +58,32 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
 - **Recall:** 「月へもどす」 from the planet room or the Moon sets `planetId = null`, with undo.
 - **Delete:** only from the Moon, with a confirm.
 
-## 3a. The Moon (private rooms)
-- **Phase 1:** a simple **2D vault screen** in a silver/night tint, as opposed to the planets' warm daylight.
-  - A grid of the user's works with filter tabs by kind/planet type (木星=絵, 水星=曲, 火星=動画, 金星=ラジオ, 天王星=グッズ, 冥王星=本, 海王星=ゲーム, 土星=声).
-  - Each item shows its state: private, or sent to its planet with that planet's colour.
-  - Each item has a chip: 「木星へ飛ばす」 or, if already sent, 「月へもどす」.
-  - A link door to the public room (e.g. "木星のマイツリーへ").
-- **Later:** 3D Moon rooms, one per planet type: a night-tinted, silver-dab version of each public room, linked by a door to its planet counterpart.
+## 3a. The Moon: own works + 8 folder trees (client decision 2026-12-18)
+- **A planet's My Tree never shows other people's works.** Every user's planet My Tree shows only their own published works.
+- **Visitors may keep** a published work into Bluena (tap the card).
+
+**Moon scene:**
+- **Centre: the player's own My Tree.** All of their own works live here, private and published alike, with send (飛ばす) and recall (月へもどす) chips.
+- **Ring of 8 folder trees** around it, holding **collected works of other people**, kept via Bluena.
+  - Each folder tree has a user-set name shown on its uchiwa: presets (推し絵, 癒し, 風景, 友だち, 宝物…) or custom text, plus a colour and an icon.
+  - Each folder tree has its own interior room: the same room engine in **collection mode**. The works there are other people's; the owner can reorder them, move them between folders, or remove them (back to the inbox).
+- **Sorting happens on the Moon, not during the trip** (as before). Keeping during play puts the work into the Bluena **inbox (未整理)**.
+  - On the Moon a 「どの木にしまう？」 sheet sorts it into a folder and rates it 1–3 stars.
+  - A suggested folder (by category or creator) is the one-tap default.
+- **Visual language:** the Moon ring is in a silver/night tint, so the planets' daylight **oshi ring** and the Moon's **folder ring** are never confused.
+
+**Data:**
+- `collected`: `{workId, collectedAt, folderId|null, stars}`. `folderId = null` means the inbox.
+- `folders[8]`: `{id, name, colour, icon, order}`.
+- **Capacity:** up to 88 displayed per folder; overflow stays in the inbox with a notice.
+- **Own works** use the model in §3 (`planetId|null`).
+
+**Phase 1 (paid test):** a **2D Moon screen** with these tabs:
+- 自分の作品: own works, each with a send or recall chip;
+- the 8 folder tabs, named and coloured;
+- 未整理: the inbox, with the 「どの木にしまう？」 sheet.
+
+**Later:** the 3D Moon scene (centre tree and 8 folder trees, each with its room).
 
 ## 4. Room tiers (growth)
 | Tier | Works | Room |
@@ -93,7 +112,7 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
 
 ## 6. Owner vs visitor
 - **Owner:** edit mode (pin, reorder, 月へもどす), the Moon-room link and a "moving in" notice.
-- **Visitor:** browse only, keep to Bluena (tap the card), no edit chips. Visitors only ever see published works.
+- **Visitor:** browse only, keep to Bluena (tap the card, it goes to the inbox), no edit chips. Visitors only ever see the owner's own published works.
 - **Friend visits** use the visitor mode of the friend's tree (`ringPublic` only matters outside).
 
 ## 7. Edge cases
@@ -117,8 +136,8 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
   - visitor card A with keep;
   - owner pin and 月へもどす;
   - the creation prompt 「どの星に飛ばす？」;
-  - the 2D Moon vault grid with send and recall chips;
+  - the 2D Moon screen (自分の作品 / 8 folders / 未整理) with send/recall chips and the 「どの木にしまう？」 sheet;
   - moving-in animation;
   - empty-nook hint.
-- **Phase 2:** tiers 4–8, reorder by drag, the auto-send toggle, friend visits with the visitor mode everywhere, and the first 3D Moon room (My Tree, night tint) linked to Jupiter.
+- **Phase 2:** tiers 4–8, reorder by drag, the auto-send toggle, friend visits with the visitor mode everywhere, and the 3D Moon scene (centre My Tree + 8 folder trees, night tint) with folder rooms in collection mode.
 - **Phase 3:** seasonal decorations, per-planet variants (Uranus shop interior, Saturn record room, Neptune shell) reusing the same room engine and data.
