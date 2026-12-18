@@ -31,7 +31,8 @@ const FOV = QP0('fov', 38);
 const HOME_YAW = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('homeyaw') : '') || -Math.PI / 2;
 const QS = (k: string, d: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null) ?? d;
 const QP = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
-const AHEAD = QP('ahead', 4.5);
+/** how far ahead of the player the camera looks: the figure sits ~73 % down the screen, in the thumb zone (client R113); ?look=base keeps R111 */
+const AHEAD = QP('ahead', typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'base' ? 4.5 : 8.6);
 /** ?q=hi|lo fixes the quality (no adaptive steps); ?nosimplify keeps the hero's full meshes */
 const FIXED_Q = typeof window !== 'undefined' && !!new URLSearchParams(window.location.search).get('q');
 /** ?off=sky,band,cloudsea,clouds,ground,path,cliff,gate,trunks,crowns,home,bushes,tufts,flowers,blobs,friends,hero (measuring) */

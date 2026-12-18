@@ -54,9 +54,31 @@ export function rng(seed: number) {
 export type TreeSpot = { x: number; z: number; h: number; kind: 'home' | 'ring' | 'cat' | 'plain'; cat: number; uid: number };
 export const RING_R = 9;
 /** the trees: My Tree, the pushed ring (up to 8, the open south side kept free for the door and path), category trees, plain trees */
+/** the 8 pushed trees shown when the member has pushed fewer (mock until the server supplies the list) */
+export const DEFAULT_PUSHED = ['ramen', 'kpop', 'game', 'cat', 'music', 'anime', 'travel', 'sports'];
+/** fill the pushed list up to 8 with the default categories (the meadow always shows exactly 8 pushed trees) */
+export function eightPushed(pushed: PushedTree[]): PushedTree[] {
+  const out = pushed.filter((p) => CATEGORIES.some((c) => c.id === p.categoryId)).slice(0, MAX_PUSHED);
+  for (const id of DEFAULT_PUSHED) if (out.length < MAX_PUSHED && !out.some((p) => p.categoryId === id)) out.push({ categoryId: id, pushedAt: 1e12 + out.length });
+  return out;
+}
+/** ring radius of the 8 pushed trees round My Tree (default meadow) and the open sector toward the start (south, the door and the path) */
+export const RING8_R = 14.6;
 export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
   const out: TreeSpot[] = [{ x: 0, z: 0, h: 9, kind: 'home', cat: -1, uid: 0 }];
   let uid = 1;
+  if (!BASE_LOOK) {
+    // client R113: ONLY My Tree and exactly 8 pushed trees, evenly spaced on a soft ring that leaves the south (door, start) open;
+    // a slot that would sit on the path slides along the ring until it is clear
+    // the open sectors: the south (start, door) and the east (the path to the gate); 8 slots spread over the rest, staggered radii
+    eightPushed(pushed).forEach((p, i) => {
+      const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
+      const a = (124 + (i * 194) / 7) * (Math.PI / 180);
+      const r = RING8_R + (i % 2 ? 2.3 : 0);
+      out.push({ x: Math.cos(a) * r, z: Math.sin(a) * r, h: 5.6, kind: 'ring', cat, uid: uid++ });
+    });
+    return out;
+  }
   pushed.slice(0, MAX_PUSHED).forEach((p, i) => {
     const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
     if (cat < 0) return;
@@ -69,7 +91,7 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
   const catAt: [number, number][] = [[-8.5, -6], [9, -5.5], [-8.2, 13.5], [8.6, 15]];
   catAt.forEach(([x, z], i) => out.push({ x, z, h: 5.6, kind: 'cat', cat: free[(i * 3 + 1) % free.length], uid: uid++ }));
   // plain trees near the rim (none in the gate's way or in front of the camera's start)
-  (BASE_LOOK ? [-2.45, -1.85, -1.3, 0.25, 2.6, 3.3] : [-2.75, -2.35, -1.95, -1.3, 0.25, 0.65, 1.05, 2.15, 2.6, 3.0, 3.4]).forEach((a, i) => {
+  [-2.45, -1.85, -1.3, 0.25, 2.6, 3.3].forEach((a, i) => {
     const [x, z] = polar(a, edgeR(a) - 3.2 - (i % 2) * 1.2);
     out.push({ x, z, h: 5 + (i % 3) * 0.5, kind: 'plain', cat: -1, uid: uid++ });
   });
@@ -81,7 +103,7 @@ export function bushSpots(trees: TreeSpot[]) {
   const r = rng(91);
   const out: { x: number; z: number; s: number }[] = [];
   for (const t of trees) if (t.kind !== 'home' && t.kind !== 'plain') out.push({ x: t.x + 1.9, z: t.z + 1.2, s: 0.65 });
-  for (let i = 0; out.length < (BASE_LOOK ? 22 : 36) && i < 900; i++) {
+  for (let i = 0; out.length < (BASE_LOOK ? 22 : 44) && i < 1200; i++) {
     const a = r() * Math.PI * 2;
     const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : BASE_LOOK ? 10 : 18));
     if (Math.abs(a - GATE_A) < 0.25) continue;
@@ -135,7 +157,7 @@ export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const r = rng(7);
   // My Tree's friends: 10 round it; 3 round each category / ring tree
   for (let i = 0; i < 5; i++) addFriend(st, 0, r, selfMini);
-  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && t.uid % 2 === 1)) addFriend(st, t.uid, r, selfMini);
+  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) addFriend(st, t.uid, r, selfMini);
   return st;
 }
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {

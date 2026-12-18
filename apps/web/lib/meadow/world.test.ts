@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dashTo, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps } from './world';
+import { dashTo, distToPath, edgeAt, islandD, keepFriend, gate, inside, startMeadow, stepMeadow, steps } from './world';
 
 const idle = { hold: false, dx: 0, dz: 0, amt: 0 };
 
@@ -43,10 +43,16 @@ describe('meadow world', () => {
     expect(st.collected).toContain(f.id);
     expect(st.preview).toBe(null);
   });
-  it('places the pushed ring and four category trees', () => {
+  it('shows My Tree and exactly 8 pushed trees, evenly spaced, off the path, nothing else', () => {
     const st = startMeadow([{ categoryId: 'ramen', pushedAt: 0 }, { categoryId: 'kpop', pushedAt: 1 }]);
-    expect(st.trees.filter((t) => t.kind === 'ring')).toHaveLength(2);
-    expect(st.trees.filter((t) => t.kind === 'cat')).toHaveLength(4);
-    for (const t of st.trees) expect(islandD(t.x, t.z)).toBeLessThan(edgeAt(t.x, t.z));
+    const ring = st.trees.filter((t) => t.kind === 'ring');
+    expect(ring).toHaveLength(8);
+    expect(st.trees.filter((t) => t.kind !== 'ring' && t.kind !== 'home')).toHaveLength(0);
+    expect(new Set(ring.map((t) => t.cat)).size).toBe(8);
+    for (const t of st.trees) expect(islandD(t.x, t.z)).toBeLessThan(edgeAt(t.x, t.z) - 3);
+    for (const t of ring) expect(distToPath(t.x, t.z)).toBeGreaterThanOrEqual(3.5);
+    for (const a of ring) for (const b of ring) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(7.5);
+    // the south (the start, the door) stays open
+    for (const t of ring) expect(t.z < 6 || Math.abs(t.x) > 6).toBe(true);
   });
 });

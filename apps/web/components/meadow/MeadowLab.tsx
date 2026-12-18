@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
-import { CZ, RX, RZ, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
+import { CZ, RX, RZ, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 
 /**
@@ -36,10 +36,11 @@ function Icon({ k }: { k: 'pouch' | 'home' | 'map' }) {
 const token: React.CSSProperties = { background: PAPER, color: INK, border: `2px solid ${INK}33`, borderRadius: 999, boxShadow: '0 2px 0 #d9c49a', fontWeight: 700, fontSize: 13, padding: '6px 12px', lineHeight: 1 };
 
 function labPushed(): PushedTree[] {
-  const q = new URLSearchParams(window.location.search).get('pushed');
+  const q0 = new URLSearchParams(window.location.search);
+  const q = q0.get('pushed');
   if (q) return q.split(',').filter((id) => CATEGORIES.some((c) => c.id === id)).slice(0, MAX_PUSHED).map((categoryId, i) => ({ categoryId, pushedAt: i }));
   const p = loadPushed();
-  return p.length ? p : ['ramen', 'kpop', 'game', 'illust', 'music'].map((categoryId, i) => ({ categoryId, pushedAt: i }));
+  return q0.get('look') === 'base' ? (p.length ? p : ['ramen', 'kpop', 'game', 'illust', 'music'].map((categoryId, i) => ({ categoryId, pushedAt: i }))) : eightPushed(p);
 }
 
 export function MeadowLab() {
@@ -202,24 +203,24 @@ export function MeadowLab() {
         </div>
         
       </div>
-      {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 92, top: 'calc(max(12px, env(safe-area-inset-top)) + 52px)', fontSize: 11, fontWeight: 600, borderRadius: 10, pointerEvents: 'none', lineHeight: 1.3 }}>{hud.stats}</div>}
+      {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 92, bottom: 'calc(max(10px, env(safe-area-inset-bottom)) + 6px)', fontSize: 11, fontWeight: 600, borderRadius: 10, pointerEvents: 'none', lineHeight: 1.3 }}>{hud.stats}</div>}
       {/* top-right: the round map in a parchment rim */}
       <div style={{ position: 'absolute', top: 'max(10px, env(safe-area-inset-top))', right: 10, width: 70, height: 70, borderRadius: 99, background: PAPER, boxShadow: '0 2px 0 #d9c49a', border: `2px solid ${INK}22`, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
         <canvas ref={map} width={124} height={124} style={{ width: 62, height: 62 }} />
       </div>
-      {/* bottom-right: small round tokens (home, map) */}
-      <div style={{ position: 'absolute', right: 12, bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 4px)', display: 'flex', flexDirection: 'column', gap: 10 }}>
+      {/* right edge under the map: small round tokens (home, map) — kept out of the thumb zone at the bottom (client R113) */}
+      <div style={{ position: 'absolute', right: 14, top: 'calc(max(10px, env(safe-area-inset-top)) + 84px)', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('おうちにもどるよ（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="home" /></button>
         <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="map" /></button>
       </div>
       </div>
       {hud.atGate && (
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('外の世界へ（準備中）')} style={{ ...token, position: 'absolute', bottom: 'calc(max(18px, env(safe-area-inset-bottom)) + 40px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('外の世界へ（準備中）')} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
           そとへ出る
         </button>
       )}
       {tree && cat && (
-        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 16, right: 16, bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 8px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 70, top: 'calc(max(12px, env(safe-area-inset-top)) + 58px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: '12px 14px', display: 'flex', alignItems: 'center', gap: 12 }}>
           <span style={{ width: 28, height: 28, borderRadius: 99, background: cat.crown[1], border: `2px solid ${INK}44` }} />
           <div style={{ flex: 1, fontWeight: 800, fontSize: 16 }}>{cat.name}の木</div>
           <button onClick={toggle} style={{ ...token, background: isPushed ? PAPER : '#f4a98a', fontSize: 14 }}>{isPushed ? '推すをやめる' : '推す'}</button>
@@ -227,7 +228,7 @@ export function MeadowLab() {
         </div>
       )}
       {hud.preview && !tree && (
-        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 66, bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 8px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 70, top: 'calc(max(12px, env(safe-area-inset-top)) + 58px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={WORK_SRC(hud.preview.work)} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12, border: `2px solid ${INK}22` }} />
           <div style={{ flex: 1, fontSize: 12, lineHeight: 1.4 }}>もう一度タップでブルーナにしまう</div>
