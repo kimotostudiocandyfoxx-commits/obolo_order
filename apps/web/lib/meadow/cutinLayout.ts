@@ -8,7 +8,7 @@
  * corner furthest from the friend (clamped to the screen).
  */
 export type Rect = { x: number; y: number; w: number; h: number };
-export type LayoutKind = 'follow' | 'badge' | 'away';
+export type LayoutKind = 'follow' | 'badge' | 'away' | 'right';
 export const LAYOUT_KINDS: readonly LayoutKind[] = ['follow', 'badge', 'away'];
 
 export type LayoutCtx = {
@@ -31,6 +31,8 @@ export type Layout = {
 };
 
 export const THUMB_D = 80;
+/** the chosen design (client 2026-12-18): style D band, the thumbnail twice as big, a little right of the screen centre */
+export const CUTIN_D = 160;
 export const EDGE = 8;
 /** width of the face bust-up at the band's left end (px) */
 export const FACE_W = 112;
@@ -53,6 +55,8 @@ function candidates(kind: LayoutKind, c: LayoutCtx, d: number): { cx: number; cy
   const left = lo;
   const right = band.x + band.w - d / 2 - 6;
   const x = (v: number) => clamp(v, lo, hi);
+  // the chosen layout: a little right of the centre; if the friend is there, slide right, then left (never onto the face zone)
+  if (kind === 'right') return [{ cx: x(s.w / 2 + d * 0.2), cy }, { cx: x(hi), cy }, { cx: x(lo), cy }];
   if (kind === 'follow') return [{ cx: x(fx), cy }, { cx: x(fx > s.w / 2 ? fx - d : fx + d), cy }, { cx: x(fx > s.w / 2 ? left : right), cy }];
   if (kind === 'badge') return [{ cx: x(left), cy }, { cx: x(right), cy }];
   return [{ cx: x(fx < s.w / 2 ? right : left), cy }, { cx: x(fx < s.w / 2 ? left : right), cy }];
@@ -75,8 +79,15 @@ export function layoutCutin(kind: LayoutKind, c: LayoutCtx): Layout {
 }
 
 /** where the band goes: near the top, below the HUD bar, and never over the friend (if the friend is that high, the band stays, the thumbnail dodges) */
-export function bandRect(screen: { w: number; h: number }, hudTop = 60): Rect {
-  return { x: EDGE, y: hudTop + 60, w: screen.w - EDGE * 2, h: 128 };
+export function bandRect(screen: { w: number; h: number }, hudTop = 60, d = THUMB_D): Rect {
+  // the thumbnail's top (band.y - 0.7 d) stays under the HUD bar
+  return { x: EDGE, y: hudTop + 4 + d * 0.7, w: screen.w - EDGE * 2, h: 128 };
+}
+
+/** a friend that starts high on the screen (its box meets the band): the band is shortened (never under 112 px) so less of the friend is covered */
+export function fitBand(band: Rect, friend: Rect): Rect {
+  if (!hit(band, friend)) return band;
+  return { ...band, h: Math.max(112, Math.min(band.h, friend.y - band.y)) };
 }
 
 // ---- the trigger guard -------------------------------------------------------------------------------------------
@@ -101,4 +112,11 @@ export function createCutinGuard(opts: { ms: number; cooldownMs?: number }) {
       until = 0;
     },
   };
+}
+
+/** the friend's box on the screen from the tap anchor (head top, back circle ~ mid body); the wings make it wide */
+export function friendBox(a: { screenX: number; screenY: number; headTopY: number }): Rect {
+  const h = Math.max(60, (a.screenY - a.headTopY) * 1.9);
+  const w = h * 0.9;
+  return { x: a.screenX - w / 2, y: a.headTopY, w, h };
 }

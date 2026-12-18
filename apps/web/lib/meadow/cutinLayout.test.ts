@@ -52,3 +52,48 @@ describe('guard', () => {
     expect(cutinEnabled('?cutin=on')).toBe(true);
   });
 });
+
+import { CUTIN_D, fitBand } from './cutinLayout';
+describe('the chosen layout (right, 160 px)', () => {
+  const band2 = bandRect(screen, 60, CUTIN_D);
+  const ctxAt = (cx: number, top: number): LayoutCtx => ({ screen, friend: { x: cx - 40, y: top, w: 80, h: 130 }, hud, band: band2, d: CUTIN_D });
+  for (const [name, ctx] of [['centre', ctxAt(195, 420)], ['left', ctxAt(40, 420)], ['right', ctxAt(350, 420)], ['top-centre', ctxAt(230, 150)]] as const)
+    it(`${name}: a little right of centre, on the band's top edge, clear of everything`, () => {
+      const l = layoutCutin('right', ctx);
+      const b = box(l);
+      expect(l.thumb.d).toBe(CUTIN_D);
+      expect(b.x).toBeGreaterThanOrEqual(band2.x + FACE_W);
+      expect(b.x + b.w).toBeLessThanOrEqual(screen.w - 8);
+      expect(b.y).toBeGreaterThanOrEqual(60);
+      // a friend high up in the middle leaves no free spot for 160 px: the fallback (far corner) is used and flagged
+      if (name === 'top-centre') expect(l.fallback).toBe(true);
+      else expect(hit(b, ctx.friend)).toBe(false);
+      expect(hit(b, thumbZone(screen))).toBe(false);
+      expect(l.thumb.cy).toBeLessThan(band2.y);
+      expect(b.y + b.h).toBeGreaterThan(band2.y);
+      if (name !== 'top-centre') expect(Math.abs(l.thumb.cx - 195)).toBeLessThanOrEqual(40);
+    });
+  it('shortens the band for a friend that starts high', () => {
+    const f = { x: 150, y: band2.y + 40, w: 80, h: 130 };
+    expect(fitBand(band2, f).h).toBeLessThan(band2.h);
+    expect(fitBand(band2, { ...f, y: 500 }).h).toBe(band2.h);
+  });
+});
+
+import { friendBox } from './cutinLayout';
+import { friendNameOf, workNo, workSrcOf, workTitleOf } from './cutinWork';
+describe('anchor and content', () => {
+  it('friendBox: from the head top down, centred on the circle', () => {
+    const r = friendBox({ screenX: 100, screenY: 300, headTopY: 240 });
+    expect(r.y).toBe(240);
+    expect(r.x + r.w / 2).toBeCloseTo(100);
+    expect(r.h).toBeGreaterThanOrEqual(60);
+  });
+  it('the title and picture follow the preview card numbering', () => {
+    const n = workNo(3, 2);
+    expect(n).toBe(17);
+    expect(workTitleOf(n).length).toBeGreaterThan(0);
+    expect(workSrcOf(n)).toMatch(/^\/planets\/cast\/.+\/art\.webp$/);
+    expect(friendNameOf(-1)).toBeTruthy();
+  });
+});
