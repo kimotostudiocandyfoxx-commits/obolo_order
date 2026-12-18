@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { hudBoxes, placeCard, titleBoxes, type Box } from './cardPlace';
+
+const S = { w: 390, h: 844 };
+const hero: Box = { x: 95, y: 500, w: 200, h: 200 };
+const hit = (a: Box, b: Box) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+const ringHit = (p: ReturnType<typeof placeCard>, o: Box) => {
+  const r = p.d / 2 + p.d * 0.09;
+  const nx = Math.max(o.x, Math.min(p.cx, o.x + o.w)), ny = Math.max(o.y, Math.min(p.cy, o.y + o.h));
+  return Math.hypot(p.cx - nx, p.cy - ny) < r;
+};
+const clear = (p: ReturnType<typeof placeCard>, obs: Box[]) => [...hudBoxes(S), ...obs].every((o) => !ringHit(p, o) && titleBoxes(p.cx, p.cy, p.d).every((b) => !hit(b, o)));
+
+describe('placeCard', () => {
+  it('free screen: the biggest card, upper-centre', () => {
+    const p = placeCard(S, [hero]);
+    expect(p.d).toBeGreaterThanOrEqual(Math.round(390 * 0.7));
+    expect(p.cx).toBe(195);
+    expect(p.collided).toBe(false);
+    expect(clear(p, [hero])).toBe(true);
+    expect(p.cy - p.d / 2).toBeGreaterThan(66);
+  });
+  it('never covers the hero, the HUD or a friend; moves or shrinks instead', () => {
+    const friends: Box[] = [{ x: 150, y: 150, w: 90, h: 100 }, { x: 30, y: 300, w: 80, h: 90 }];
+    const p = placeCard(S, [hero], friends);
+    expect(clear(p, [hero])).toBe(true);
+    // it dodges the friends or, if that would mean a small card, covers at most one of them at a big size
+    expect(!p.collided || p.d >= 240).toBe(true);
+    expect(p.d).toBeGreaterThanOrEqual(150);
+  });
+  it('stays inside the screen and keeps the thumb zone free (hero box stands for it)', () => {
+    const p = placeCard(S, [hero, { x: 0, y: 620, w: 390, h: 224 }]);
+    expect(p.cx - p.d / 2).toBeGreaterThanOrEqual(0);
+    expect(p.cx + p.d / 2).toBeLessThanOrEqual(390);
+    expect(p.cy + p.d / 2 + 40).toBeLessThanOrEqual(620);
+  });
+  it('a crowded screen flags a collision only when no spot at any size is free', () => {
+    const wall: Box = { x: 0, y: 66, w: 390, h: 480 };
+    expect(placeCard(S, [wall, hero]).collided).toBe(true);
+    // soft friends: the card still lands (largest sensible), flagged
+    const crowd: Box[] = [{ x: 0, y: 70, w: 390, h: 420 }];
+    const p = placeCard(S, [hero], crowd);
+    expect(p.collided).toBe(true);
+    expect(clear(p, [hero])).toBe(true);
+  });
+  it('small phones still place a card', () => {
+    const s = { w: 360, h: 640 };
+    const p = placeCard(s, [{ x: 80, y: 380, w: 200, h: 180 }]);
+    expect(p.d).toBeGreaterThan(100);
+    expect(p.cy + p.d / 2).toBeLessThan(640);
+  });
+});

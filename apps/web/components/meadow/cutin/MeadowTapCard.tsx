@@ -2,29 +2,33 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { SWIPE_PX, UNDO_MS, cardRect } from '@/lib/meadow/cutinLayout';
+import { placeCard, type Box } from '@/lib/meadow/cardPlace';
+import { SWIPE_PX, UNDO_MS } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
 import { keepFriend, type MeadowState } from '@/lib/meadow/world';
-import type { MeadowTapAnchor } from '../MeadowCanvas';
-import { CutinTitle } from './CutinBand';
-import { BrushDabs, THUMB_CSS, ThumbRing } from './ThumbRing';
+import type { MeadowTapAnchor, MeadowView } from '../MeadowCanvas';
+import { BAND_CSS, CutinTitle } from './CutinBand';
+import { GILD_CSS, GildedThumb } from './GildedThumb';
+import { BrushDabs, THUMB_CSS } from './ThumbRing';
 
 /**
  * Tap feedback of the meadow, pattern A (client 2026-12-18): tap a friend -> it flies over (the meadow draws the brush pop from its magic circle)
- * -> a BIG round brush-ring card of its work (~64 % of the width, centred ~52 % down, the hero stays visible and steerable), the title across its
- * bottom edge on a dark ink brush line, a small name chip, tiny silver paint dabs. No bust-up, no face.
- *   tap the card (or the friend again) = keep to Bluena: the card flies into the pouch with a brush trail, the count shows +1 at once, and a 2 s
- *     「もどす」 chip can take it back (the keep is committed to the meadow only when the 2 s are over, so 「もどす」 loses nothing)
- *   swipe the card (> 40 px, any direction) = dismiss without keeping; tap another friend = the card swaps; taps while a keep is pending commit it first
+ * -> a BIG round card of its work in a gilded hand-painted frame (GildedThumb), the title unrolling across its lower edge on a dark ink brush line,
+ * a small name chip. No bust-up, no face. Where it sits is computed (lib/meadow/cardPlace): as large as fits (up to ~80 % of the width), upper-centre
+ * first, clear of the hero, every nearby friend and the top HUD (positions from MeadowView.obstacles()).
+ *   tap the card (or the friend again) = keep to Bluena: the card flies into the pouch on a brush trail, the count shows +1 at once, a 2 s 「もどす」 chip
+ *     can take it back (the keep is committed to the meadow only when the 2 s are over, so 「もどす」 loses nothing)
+ *   swipe the card (> 40 px, any direction) = dismiss without keeping: it is thrown the way the finger went (with its speed, a little spin), shrinking and fading
+ * Each new card starts from a clean state at its own computed spot (nothing carries over from a swiped one). Tap another friend = the card swaps.
  * `?cutin=gold` plays the gold brush cut-in first (the card waits); `?cutin=off` shows the old small preview card instead (nothing of this).
- * The card follows the friend's meadow:friendTap events: when the player leaves before the card is acted on ('end'), it goes away.
  */
 type Phase = 'settle' | 'keep' | 'undo' | 'dismiss';
-type Card = { id: number; who: number; key: string; from: { x: number; y: number }; phase: Phase };
+type Card = { obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
 
+const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
-export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: MeadowState; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string } | null }) {
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string } | null }) {
   const [card, setCard] = useState<Card | null>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   const [pouch, setPouch] = useState({ x: 34, y: 34 });
@@ -34,6 +38,7 @@ export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: M
   const timers = useRef<number[]>([]);
   const pendingKeep = useRef<number | null>(null);
   const downAt = useRef<{ x: number; y: number } | null>(null);
+  const track = useRef<{ x: number; y: number; t: number }[]>([]);
   const cb = useRef(onPending);
   cb.current = onPending;
 
@@ -68,21 +73,34 @@ export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: M
     playSe('confirm');
     pendingKeep.current = c.id;
     cb.current?.(1);
+    setDrag(null);
     setCard({ ...c, phase: 'keep' });
     clearTimers();
     timers.current = [window.setTimeout(() => setCard((x) => (x ? { ...x, phase: 'undo' } : x)), 650), window.setTimeout(() => (commit(), setCard(null)), 650 + UNDO_MS)];
   }, [commit]);
 
-  const dismiss = useCallback(() => {
-    const c = cardRef.current;
-    if (!c || c.phase !== 'settle') return;
-    playSe('swipe');
-    // the friend stays; the preview is dropped so tapping it again opens the card again (not a keep)
-    if (st.preview === c.id) st.preview = null;
-    setCard({ ...c, phase: 'dismiss' });
-    clearTimers();
-    timers.current = [window.setTimeout(() => setCard(null), 450)];
-  }, [st]);
+  /** thrown away the way the finger went: direction and speed from the last few pointer samples */
+  const dismiss = useCallback(
+    (vx: number, vy: number, dx: number, dy: number) => {
+      const c = cardRef.current;
+      if (!c || c.phase !== 'settle') return;
+      playSe('swipe');
+      // the friend stays; the preview is dropped so tapping it again opens the card again (not a keep)
+      if (st.preview === c.id) st.preview = null;
+      const sp = Math.hypot(vx, vy);
+      let ux = dx, uy = dy;
+      if (sp > 0.15) (ux = vx), (uy = vy);
+      const l = Math.hypot(ux, uy) || 1;
+      const far = Math.max(window.innerWidth, window.innerHeight) * 1.15;
+      const speed = Math.max(0.9, Math.min(3, sp));
+      const ms = Math.round(Math.max(380, 700 / speed));
+      setDrag(null);
+      setCard({ ...c, phase: 'dismiss', throwTo: { x: (ux / l) * far + dx, y: (uy / l) * far + dy, rot: Math.max(-28, Math.min(28, (ux / l) * 14 + vx * 6)), ms } });
+      clearTimers();
+      timers.current = [window.setTimeout(() => setCard(null), ms + 80)];
+    },
+    [st],
+  );
 
   const undo = useCallback(() => {
     const c = cardRef.current;
@@ -91,7 +109,8 @@ export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: M
     clearTimers();
     pendingKeep.current = null;
     cb.current?.(0);
-    setCard({ ...c, key: `${c.key}u`, phase: 'settle' });
+    setDrag(null);
+    setCard({ ...c, key: `${c.key}u`, phase: 'settle', from: { x: c.cx, y: c.cy } });
   }, []);
 
   useEffect(() => {
@@ -105,14 +124,25 @@ export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: M
         return;
       }
       if (a.phase !== 'start') return;
-      if (cur && cur.id === a.friendId) return;
+      if (cur && cur.id === a.friendId && cur.phase !== 'dismiss') return;
       // another friend: a pending keep is committed first, then the card swaps
       if (pendingKeep.current != null) {
         clearTimers();
         commit();
       }
-      playSe('appear');
-      setCard({ id: a.friendId, who: a.who, key: `t${Date.now()}`, from: { x: a.screenX, y: a.screenY }, phase: 'settle' });
+      clearTimers();
+      const screen = { w: window.innerWidth, h: window.innerHeight };
+      const o = view?.current?.obstacles();
+      const hard: Box[] = o ? [o.hero] : [{ x: screen.w / 2 - 100, y: screen.h * 0.6, w: 200, h: 200 }];
+      const soft: Box[] = o ? o.friends.filter((f) => f.id !== a.friendId && f.h >= 70) : [];
+      const boxes = [...hard, ...soft];
+      const place = placeCard(screen, hard, soft);
+      // sounds tied to the beats: a whoosh as it leaves the friend, a chime as the frame lands
+      playSe('swipe');
+      timers.current.push(window.setTimeout(() => playSe('appear'), 330), window.setTimeout(() => playSe('confirm'), 560));
+      setDrag(null);
+      downAt.current = null;
+      setCard({ obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key: `t${Date.now()}`, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
     };
     const onKeepReq = (e: Event) => {
       const id = (e as CustomEvent<{ id: number }>).detail?.id;
@@ -126,41 +156,50 @@ export function MeadowTapCard({ st, hidden = false, onPending, workOf }: { st: M
       window.removeEventListener('meadow:friendTap', onTap);
       window.removeEventListener('meadow:keepRequest', onKeepReq);
     };
-  }, [commit, startKeep, st]);
+  }, [commit, startKeep, st, view]);
   useEffect(() => () => (clearTimers(), commit()), [commit]);
 
   if (!card) return null;
-  const { cx, cy, d } = cardRect(size);
+  const { cx, cy, d } = card;
   const n = workNo(card.id, card.who);
   const kept = card.phase === 'keep' || card.phase === 'undo';
   const gone = kept || card.phase === 'dismiss';
   let tf = 'none';
-  if (drag && card.phase === 'settle') tf = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx / 40}deg)`;
+  let tr = 'transform .55s cubic-bezier(.4,.1,.3,1), opacity .5s';
+  if (drag && card.phase === 'settle') (tf = `translate(${drag.dx}px, ${drag.dy}px) rotate(${drag.dx / 30}deg)`), (tr = 'none');
   if (kept) tf = `translate(${pouch.x - cx}px, ${pouch.y - cy}px) scale(.1)`;
-  if (card.phase === 'dismiss') tf = `translate(${drag?.dx ?? 0}px, ${(drag?.dy ?? 0) + size.h * 0.5}px) rotate(${(drag?.dx ?? 0) / 20 + 10}deg) scale(.85)`;
+  if (card.phase === 'dismiss' && card.throwTo) {
+    tf = `translate(${card.throwTo.x}px, ${card.throwTo.y}px) rotate(${card.throwTo.rot}deg) scale(.55)`;
+    tr = `transform ${card.throwTo.ms}ms cubic-bezier(.35,.05,.7,.75), opacity ${card.throwTo.ms}ms cubic-bezier(.5,0,.9,.6)`;
+  }
   const stop = (e: React.PointerEvent) => e.stopPropagation();
   const wk = workOf?.(card.id, card.who) ?? null;
   return (
-    <div aria-hidden={false} style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden', visibility: hidden ? 'hidden' : 'visible' }} data-testid="meadow-tapcard" data-phase={card.phase}>
-      <style>{THUMB_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}'}</style>
-      <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: gone ? 0.9 : 1, transition: drag && card.phase === 'settle' ? 'none' : 'transform .55s cubic-bezier(.4,.1,.3,1), opacity .5s' }}>
-        <ThumbRing key={card.key} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} from={card.from} />
-        <BrushDabs key={`d${card.key}`} cx={cx} cy={cy} r={d / 2 + 12} n={36} seed={card.id + 3} />
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} />
-        <div style={{ position: 'absolute', left: cx - 44, top: cy - d / 2 - 14, width: 88, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 14px ${FONT}`, border: '2px solid #d9a94b', pointerEvents: 'none' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
+    <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden', visibility: hidden ? 'hidden' : 'visible' }} data-testid="meadow-tapcard" data-phase={card.phase} data-card={`${Math.round(cx)},${Math.round(cy)},${d}`} data-obst={card.obst}>
+      <style>{THUMB_CSS + GILD_CSS + BAND_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes mc-ripple{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}'}</style>
+      {/* a soft impact ripple on the grass under the friend (a flat painted ellipse; transform / opacity only) */}
+      <span key={`r${card.key}`} aria-hidden style={{ position: 'absolute', left: card.foot.x, top: card.foot.y, width: 120, height: 44, borderRadius: '50%', border: '4px solid #fff6e6', opacity: 0, animation: 'mc-ripple .75s ease-out both' }} />
+      <div key={card.key} style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: card.phase === 'dismiss' ? 0 : gone ? 0.9 : 1, transition: tr }}>
+        <GildedThumb cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />
+        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll delay={0.5} />
+        <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
         {/* the touch area: the round card and its title */}
         <div
-          style={{ position: 'absolute', left: cx - d / 2 - 7, top: cy - d / 2 - 7, width: d + 14, height: d + 14 + 40, pointerEvents: card.phase === 'settle' ? 'auto' : 'none', touchAction: 'none', cursor: 'pointer' }}
-          onPointerDown={(e) => { stop(e); downAt.current = { x: e.clientX, y: e.clientY }; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }}
-          onPointerMove={(e) => { stop(e); const a = downAt.current; if (a) setDrag({ dx: e.clientX - a.x, dy: e.clientY - a.y }); }}
+          style={{ position: 'absolute', left: cx - d / 2 - 10, top: cy - d / 2 - 10, width: d + 20, height: d + 20 + 40, pointerEvents: card.phase === 'settle' ? 'auto' : 'none', touchAction: 'none', cursor: 'pointer' }}
+          onPointerDown={(e) => { stop(e); downAt.current = { x: e.clientX, y: e.clientY }; track.current = [{ x: e.clientX, y: e.clientY, t: performance.now() }]; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }}
+          onPointerMove={(e) => { stop(e); const a = downAt.current; if (!a) return; track.current.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (track.current.length > 6) track.current.shift(); setDrag({ dx: e.clientX - a.x, dy: e.clientY - a.y }); }}
           onPointerUp={(e) => {
             stop(e);
             const a = downAt.current;
             downAt.current = null;
             if (!a) return;
             const dx = e.clientX - a.x, dy = e.clientY - a.y;
-            if (Math.hypot(dx, dy) > SWIPE_PX) dismiss();
-            else (setDrag(null), startKeep());
+            if (Math.hypot(dx, dy) > SWIPE_PX) {
+              const tk = track.current;
+              const p0 = tk[0], p1 = tk[tk.length - 1];
+              const dt = Math.max(16, (p1?.t ?? 0) - (p0?.t ?? 0));
+              dismiss(((p1?.x ?? 0) - (p0?.x ?? 0)) / dt, ((p1?.y ?? 0) - (p0?.y ?? 0)) / dt, dx, dy);
+            } else (setDrag(null), startKeep());
           }}
           onPointerCancel={(e) => { stop(e); downAt.current = null; setDrag(null); }}
           data-testid="tapcard-hit"

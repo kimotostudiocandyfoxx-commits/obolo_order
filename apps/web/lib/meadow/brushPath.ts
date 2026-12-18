@@ -44,3 +44,20 @@ export function brushStroke(seed: number, w: number, h: number, opts: { wobble?:
   }
   return { body, bristles };
 }
+
+/** a CLOSED, slightly hand-wobbled circle as one SVG path (Catmull-Rom through `n` points; no start / end hook). Pure and seeded. */
+export function ringPath(cx: number, cy: number, r: number, seed: number, amp = 0.012, n = 40): string {
+  const R = rng(seed);
+  const p: [number, number][] = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const rr = r * (1 + (R() - 0.5) * 2 * amp);
+    p.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr]);
+  }
+  let d = `M${f(p[0][0])} ${f(p[0][1])}`;
+  for (let i = 0; i < n; i++) {
+    const p0 = p[(i - 1 + n) % n], p1 = p[i], p2 = p[(i + 1) % n], p3 = p[(i + 2) % n];
+    d += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`;
+  }
+  return d + 'Z';
+}
