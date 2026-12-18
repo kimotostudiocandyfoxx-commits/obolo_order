@@ -200,16 +200,17 @@ OPHW = ['op-hw-01-estate', 'op-hw-02-gate', 'op-hw-03-silhouette', 'op-hw-04-tra
         'op-hw-23-gym-hero', 'op-hw-24-line', 'op-hw-25-drill', 'op-hw-26-pose', 'op-hw-27-gate']
 if os.environ.get('OPHW', '0') == '1': OPSHOTS = [(st, hw[3:]) for (st, _), hw in zip(OPSHOTS, OPHW)]
 # M-R524 one-story MV (night garden -> Hokkaido -> neon -> ballroom -> Monday -> dawn run -> crowd), default on; OPSTORY=0 = old list
-OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3-arm'),(5.26,'hw2-05-hero-walk-n-arm'),(6.00,'hw2-02-gate-n-arm'),
+OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3-arm'),
   (7.25,'TITLE'),(8.70,'hw-08-neon-crane-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-08-neon-crane-arm'),
   (19.50,'hw-12-necklace-party'),(21.40,'hw2-party-b-k-arm'),(21.94,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.92,'hw-13-drive'),(25.22,'hw2-14-leap-k'),
-  (26.50,'hw-16-run-k'),(27.74,'hw2-26-run3'),(28.90,'hw-19-gym-top-arm'),(30.02,'hw2-28-run4-k'),
+  (26.50,'hw-16-run-k'),(27.74,'hw2-26-run3'),(30.02,'hw2-28-run4-k'),
   (33.36,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(37.20,'hw2-38-lead-arm'),(38.26,'hw-26-pose-arm'),(39.10,'hw-27-gate-arm')]
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
 _OPN = ['hw2-01-aerial','hw2-02-car-n','hw2-04-tracking-n3-arm','hw2-05-hero-walk-n-arm','hw2-02-gate-n-arm','hw-08-neon-crane-arm','hw2-07-hokkaido','hw-09-neon-low-arm','hw-13-drive','hw-12-necklace-party','hw2-party-b-k-arm','hw2-16-party-in-arm','hw2-19-monday-a-k2','hw2-14-leap-k','hw-16-run-k','hw2-26-run3','hw-19-gym-top-arm','hw2-28-run4-k','hw-24-line-arm','hw-22-park-arm','hw2-38-lead-arm','hw-26-pose-arm','hw-27-gate-arm']
-OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}   # OP動画ドラフト（O01-O23）
+OPVID = {n: '/home/user/obolo_order/design/mv-art/video/O%02d.mp4' % (i + 1) for i, n in enumerate(_OPN)}
+OPVID['hw-09-neon-low-arm'] = '/home/user/obolo_order/design/mv-art/video/O08b.mp4'   # 頭が切れない構図で作り直した版（M-R551）   # OP動画ドラフト（O01-O23）
 def opimg(nm):
     if nm == 'TITLE': return os.path.join(os.path.dirname(os.path.abspath(__file__)), 'title_card.py')  # title card is drawn (title_card.py), not a picture file
     try: return find('op-' + nm, 'op')
@@ -275,8 +276,11 @@ def motion_start(v):
     if v in _MS: return _MS[v]
     raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', v, '-t', '2.5', '-vf', 'scale=160:90,format=gray', '-f', 'rawvideo', '-'], capture_output=True).stdout
     f = np.frombuffer(raw, np.uint8).reshape(-1, 90, 160).astype(np.float32); d = np.abs(np.diff(f, axis=0)).mean(axis=(1, 2)); d = d[d > 0.05]
-    fps = len(d) / 2.5 if len(d) else 24; e, l = d[:int(.5 * fps)].mean(), d[int(1 * fps):int(2 * fps)].mean()
-    st = 1.0 if e < 0.6 * l else 0.5
+    fps = len(d) / 2.5 if len(d) else 24
+    # M-R551: skip the eased-in head for real: start where the (0.3 s smoothed) motion first reaches 75% of the clip's steady motion
+    k = max(1, int(.3 * fps)); sm = np.convolve(d, np.ones(k) / k, mode='valid') if len(d) > k else d; ref = np.median(d[int(1 * fps):int(2.5 * fps)]) if len(d) > int(1.2 * fps) else d.mean()
+    hit = np.nonzero(sm >= 0.75 * ref)[0]; st = (hit[0] / fps) if len(hit) else 0.5
+    st = min(1.4, max(0.8, st + 0.1))   # never start on the first 0.8 s: the eased-in start-from-rest looks unnatural (user note)
     _MS[v] = round(st, 2); return _MS[v]  # where the action starts inside a clip (production video, M-R517)
 def vid_of(img):
     if not isinstance(img, str): return None
