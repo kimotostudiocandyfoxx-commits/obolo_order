@@ -7,7 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { BASE_LOOK, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
-import { FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
+import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
 /**
@@ -190,7 +190,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // the island: grass top, path, lip and layered cliff
     const gTex = keep(FLAGS.paint ? brushGrassTex() : grassTex());
-    const ground = new THREE.Mesh(keep(groundGeo()), keep(toon({ vertexColors: true, map: gTex }, 'g')));
+    const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
+    const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
     ground.frustumCulled = false;
     add('ground', ground);
     const pTex = keep(pathTex());
@@ -774,6 +775,22 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let cpuMs = 0, subMs = 0, nKept = 0, flapK = 1;
     let lastCalls = 0, lastTris = 0;
     renderer.info.autoReset = false;
+    // ?tex=a..e: the painted tiles (colour-preserving detail; see extras.ts)
+    if (TEX_SET)
+      void (async () => {
+        const [gr, lf, bk, cf] = await Promise.all((['ground', 'leaf', 'bark', 'cliff'] as const).map((k) => loadPaintTex(TEX_SET!, k)));
+        if (gone) return;
+        if (gr) {
+          keep(gr.tex);
+          gr.tex.repeat.set(0.5, 0.5);
+          groundMat.map = gr.tex;
+          groundMat.color.setRGB(gr.inv.x, gr.inv.y, gr.inv.z);
+          groundMat.needsUpdate = true;
+        }
+        if (lf) (keep(lf.tex), paintDetail(crownMat, lf, 2.2, 'lf'), paintDetail(bushMesh.material as THREE.Material, lf, 1.6, 'lfb'));
+        if (bk) (keep(bk.tex), paintDetail(trunkMesh.material as THREE.Material, bk, 3, 'bk'));
+        if (cf) (keep(cf.tex), paintDetail(cliffMat, cf, 0.12, 'cf'));
+      })();
     const f3d = {
       // every frame: the pool's rigs sit on the N nearest friends (re-picked a few times a second), facing their way, animated
       t: 0,

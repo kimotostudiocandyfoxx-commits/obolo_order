@@ -263,3 +263,57 @@ export function createKuwaharaPass(renderer: THREE.WebGLRenderer) {
     },
   };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// ?tex=a|b|c|d|e: hand-painted texture sets (generated tiles, public/lab/trip-jupiter/meadow-tex/<set>-<ground|leaf|bark|cliff>.webp).
+// Each tile is used as colour-preserving DETAIL: multiplied in and divided by its own mean colour, so our palette (vertex / crown
+// colours) stays and only the painted strokes come through. Ground by its uv; crowns, bushes, trunks and the cliff (no uv) by a cheap
+// 3-axis (triplanar) object-space lookup. Loaded once, mipmapped, no per-frame cost, no screen overlay.
+// ---------------------------------------------------------------------------------------------------------------------------------
+export const TEX_SET = (() => { const t = Q().get('tex'); return t && /^[a-e]$/.test(t) ? t : null; })();
+export type PaintTex = { tex: THREE.Texture; inv: THREE.Vector3 };
+export function loadPaintTex(set: string, part: 'ground' | 'leaf' | 'bark' | 'cliff'): Promise<PaintTex | null> {
+  return new Promise((ok) => {
+    new THREE.TextureLoader().load(
+      `/lab/trip-jupiter/meadow-tex/${set}-${part}.webp`,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.anisotropy = 4;
+        // its mean colour (linear), measured once on a tiny canvas
+        const c = document.createElement('canvas');
+        c.width = c.height = 16;
+        const g = c.getContext('2d')!;
+        g.drawImage(tex.image as CanvasImageSource, 0, 0, 16, 16);
+        const d = g.getImageData(0, 0, 16, 16).data;
+        const m = [0, 0, 0];
+        for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) m[k] += new THREE.Color().setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace).toArray()[k];
+        const n = d.length / 4;
+        ok({ tex, inv: new THREE.Vector3(n / Math.max(1e-3, m[0]), n / Math.max(1e-3, m[1]), n / Math.max(1e-3, m[2])) });
+      },
+      undefined,
+      () => ok(null),
+    );
+  });
+}
+/** multiply a painted tile into a material as colour-preserving detail, triplanar in object space (scale = tiles per object unit) */
+export function paintDetail(m: THREE.Material, p: PaintTex, scale: number, key: string, strength = 1) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, rr) => {
+    prev?.call(m, sh, rr);
+    sh.uniforms.uPaint = { value: p.tex };
+    sh.uniforms.uPaintInv = { value: p.inv };
+    sh.vertexShader = 'varying vec3 vPtP;\nvarying vec3 vPtN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPtP = position;\nvPtN = normal;');
+    sh.fragmentShader = 'uniform sampler2D uPaint;\nuniform vec3 uPaintInv;\nvarying vec3 vPtP;\nvarying vec3 vPtN;\n' + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+  { vec3 w = abs(normalize(vPtN)); w = pow(w, vec3(4.0)); w /= (w.x + w.y + w.z);
+    vec3 q = vPtP * ${scale.toFixed(3)};
+    vec3 t = texture2D(uPaint, q.zy).rgb * w.x + texture2D(uPaint, q.xz).rgb * w.y + texture2D(uPaint, q.xy).rgb * w.z;
+    diffuseColor.rgb *= mix(vec3(1.0), t * uPaintInv, ${strength.toFixed(2)}); }`,
+    );
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'paint' + key;
+  m.needsUpdate = true;
+}
