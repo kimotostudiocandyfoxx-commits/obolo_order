@@ -506,7 +506,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const kits = KIT_MODE
       ? createFriendKits({
           keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
-          headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.6) || 0.6)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
+          headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
         })
       : null;
     if (fv2) add('friends3d', fv2.group);

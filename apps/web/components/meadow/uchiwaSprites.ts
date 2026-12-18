@@ -76,12 +76,23 @@ export async function createUchiwaSprites(
   const accents: string[] = [];
   const anchors: { ax: number; ay: number }[] = [];
   trees.forEach((t, i) => {
-    const v = i % 6, a = assets[ids[v]], im = imgs[v]!;
+    const v = i % 6, im = imgs[v]!;
+    let a = assets[ids[v]];
     const k = (CELL * 0.98) / Math.max(im.width, im.height);
     const dw = im.width * k, dh = im.height * k;
     const ox = (i % 4) * CELL, oy = Math.floor(i / 4) * CELL;
     const x0 = ox + (CELL - dw) / 2, y0 = oy + CELL - dh - 2;
-    g.drawImage(im, x0, y0, dw, dh);
+    // trees on the east side hold their fan the other way (toward the plaza, not off the screen edge): the art is mirrored, the word is not
+    const mir = t.x > 6;
+    if (mir) {
+      g.save();
+      g.translate(x0 + dw, y0);
+      g.scale(-1, 1);
+      g.drawImage(im, 0, 0, dw, dh);
+      g.restore();
+    } else g.drawImage(im, x0, y0, dw, dh);
+    const a0 = a;
+    a = mir ? { ...a0, fan: { ...a0.fan, cx: 1 - a0.fan.cx, rotDeg: -a0.fan.rotDeg }, anchor: { x: 1 - a0.anchor.x, y: a0.anchor.y } } : a0;
     let d = g.getImageData(ox, oy, CELL, CELL);
     let rim = rimColour(d.data, CELL, x0 - ox, y0 - oy, dw, dh, a);
     const to = RECOLOUR[i];
@@ -110,7 +121,7 @@ export async function createUchiwaSprites(
     g.rotate((f.rotDeg * Math.PI) / 180);
     let fs = Math.round(ry * 0.85);
     g.font = font(fs);
-    while ((g.measureText(t.word).width > rx * (v === 1 ? 1.05 : 1.3) || fs > ry * 0.85) && fs > 14) g.font = font((fs -= 2));
+    while ((g.measureText(t.word).width > rx * (v === 1 ? 1.05 : v === 2 || v === 4 ? 1.2 : 1.45) || fs > ry * 0.85) && fs > 14) g.font = font((fs -= 2));
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineJoin = 'round';
@@ -170,9 +181,10 @@ export async function createUchiwaSprites(
         const bx = t.x + fx * 0.5, by = t.h * ROOT, bz = t.z + fz * 0.5;
         const vx = camX - bx, vy = camY - by, vz = camZ - bz, vl = Math.hypot(vx, vy, vz) || 1;
         const k = PULL / vl;
-        p.set(bx + vx * k - rx * lx * (1 - k), by + vy * k - ly * (1 - k) + bob, bz + vz * k - rz * lx * (1 - k));
+        const sk = 1 - k;
+        p.set(bx + vx * k - rx * lx * sk, by + vy * k - ly * sk + bob, bz + vz * k - rz * lx * sk);
         q.setFromEuler(e.set(0, s.yaw, Math.sin(time * 1.1 + i) * 0.025, 'YXZ'));
-        cards.setMatrixAt(i, m.compose(p, q, sc.set(S * (1 - k), S * (1 - k), 1)));
+        cards.setMatrixAt(i, m.compose(p, q, sc.set(S * sk, S * sk, 1)));
       });
       cards.instanceMatrix.needsUpdate = true;
     },

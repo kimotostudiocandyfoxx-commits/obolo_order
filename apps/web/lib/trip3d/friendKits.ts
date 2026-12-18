@@ -344,7 +344,7 @@ const NECK = { butterfly: 0.3, cloud: 0.3, crane: 0.3 } as const;
 
 export function createFriendKits(o: KitOptions) {
   const { keep, max } = o;
-  const HS = o.headScale ?? 0.6;
+  const HS = o.headScale ?? 0.5;
   const HEAD_H = 0.62 * HS;
   const group = new THREE.Group();
   const flapU = { value: 0 };
