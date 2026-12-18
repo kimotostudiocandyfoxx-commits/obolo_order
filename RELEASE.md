@@ -123,3 +123,4 @@
 - R119 2026-12-18T07:37Z 5af246ca — Sky exploration phase 1: lift-off, islands, take home and swap
 - R120 2026-12-18T08:43Z 5c3b346c — Meadow: tap card reveals, uchiwa fixes, sky quality, My Tree interior
 - R121 2026-12-18T09:35Z eadcb432 — Sky soar lift-off, winged frame kit, Showtime, interior gestures, held uchiwa sprites
+- R122 2026-12-18T11:17Z c2641e0d — Oshi tree gallery, round sofa Showtime, sky clouds and uchiwa polish
