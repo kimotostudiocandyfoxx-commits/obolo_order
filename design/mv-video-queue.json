@@ -5080,11 +5080,136 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C40",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-phone.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy sits looking down at his phone with a sulky, hurt look, a slow sigh in his chest, his thumb scrolling slightly on the screen, his eyes flicking from side to side; sunlit hair moves in a gentle breeze. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Very slow push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C41",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-play.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] His thumb moves down and gently presses the white play triangle on the phone screen; the screen lights up a little and the thin progress bar starts to move. Light dust drifts in the sun. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Locked-off macro shot, tiny push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C42",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-listen.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy listens to the quiet intro of the music from the phone resting on his knee: his chest rises slowly, his eyes open and thoughtful, his head turns up very slightly as he starts to feel the rhythm; his fingers begin to tap very softly on his knee. Wind in his hair and tie. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: small, slow, continuous movements. Emotion shows only through eyes, breathing, shoulders and hands. Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Slow, gentle push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C43",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-nod.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] With his eyes closed and a faint smile, he nods his head slowly and rhythmically, once about every 0.6 seconds, in time with a mid-tempo groove, his shoulders loosening; hair and tie sway with each nod. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Very slow push-in. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C44",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-groove.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Still seated with his eyes closed and a happy grin, he sways his whole upper body rhythmically side to side, one hand tapping his knee and one foot tapping the floor in time with a groove, the swaying getting a little bigger. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Slow sideways drift. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C45",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-stand.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] He springs up from the parapet onto his feet and starts to move his arms and shoulders to the beat, a big grin, eyes closed, his blazer swinging; the sun flares behind him. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Low-angle camera slowly circling a little. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C46",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-dance-a.jpg",
+   "duration": 5,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy dances freely and joyfully in the middle of the rooftop, arms swinging, stepping and spinning to a steady beat, his blazer and tie flying; the camera stays wide. The rooftop door in the background stays closed. He is alone. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Slow push-in and a gentle orbit. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C47",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-dance-b.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] He dances harder and harder with both arms up, shoulders and head bouncing to the beat, hair flying, a huge joyful grin; light particles and sun flare swirl around him. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Low-angle camera slowly circling. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C48",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/p1-05-s-door-bg.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] The boy in the foreground dances hard to the beat with his back to the door; in the background the rooftop door opens slowly wider, light spilling from the dark gap, a silhouetted shoulder appearing at the door edge. He has not noticed it yet. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Slow push-in toward the dancer. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C34"
+  "C40",
+  "C41",
+  "C42",
+  "C43",
+  "C44",
+  "C45",
+  "C46",
+  "C47",
+  "C48"
  ]
 }
