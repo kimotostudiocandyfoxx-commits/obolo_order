@@ -1,0 +1,16 @@
+{
+ "capYen": 3,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c66-design",
+   "model": "google:gemini@3.8-flash",
+   "max": 6000,
+   "images": [
+    "design/style-ac/planetmini/b52/out/tree-parasol.webp",
+    "design/style-ac/planetmini/b66/src/meadow-view.jpg"
+   ],
+   "prompt": "Picture 1: our puffy round gouache/toon tree style. Picture 2: our meadow game view (3rd-person, phone vertical). Each of 8 'oshi' trees (a fan's favourite category, e.g. ramen, K-pop, games, cats, music, anime, travel, sports) should hold up an UCHIWA (Japanese cheering fan used in fan culture) with the category written on it, held by a cute soft wiggly arm-like branch growing out of the trunk. Keep the tree style; only ADD the arm + fan. Design 6 DISTINCT candidates varying: arm shape (single curly arm held high; wavy tendril with a mitten leaf-hand; two small arms; a branch that curls like a hand; arm holding the fan from below; your own idea), fan style (round uchiwa with handle, heart, star, ribbon edge, small sign, cheering decoration), text placement/size readable at about 1/8 screen height, a category colour accent per tree. Must stay low-poly as an add-on mesh (arm as a bent tube, fan as a flat disc card with a dynamic text texture). No glow, no emoji. For each give: name, idea, arm, fan, text, accent, and TWO image prompts (80-110 words): 'sheet' = ONE such tree (front and 3/4 side by side on plain cream paper, the fan shows the placeholder word in large bold rounded Japanese text, e.g. '\u30e9\u30fc\u30e1\u30f3'); 'meadow' = vertical phone game view, 3rd-person camera behind a small flying player, 8 such trees spread evenly around a round soft meadow, each holding its fan with a different category word and accent colour. Output strictly a JSON array of 6 objects {name, idea, arm, fan, text, accent, sheet, meadow} and nothing else."
+  }
+ ]
+}
