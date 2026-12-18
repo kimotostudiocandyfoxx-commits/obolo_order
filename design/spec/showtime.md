@@ -192,3 +192,39 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 4. Does 「この人の庭へ」 come back to the sofa after the visit? (Now it ends Showtime.)
 5. The speed setting (5 s now).
 6. The real ダチ / oshi data from the server (provider interface ready), and the per-planet providers (Mercury songs, Mars video …).
+
+## 16. Look pass (2026-12-18, batch 2)
+- **Sofa in the meadow's look** (`components/showtime/sofaVariants.ts`). Every design uses:
+  - the meadow's warm-brown ink outline, the same inverted hull the trees wear (`?ink=shodo` included);
+  - the toon ramp;
+  - painted vertex colours with a brushy cloth / wood grain in the shader.
+
+  Three designs, each under 2.7k triangles and 2 draws:
+
+  | `?sofa=` | Design | Look |
+  |---|---|---|
+  | `a` (default, recommended) | Cloud sofa | puffy lobes in a pastel patchwork |
+  | `b` | Garden bench | wood with big cushions |
+  | `c` | Stump armchair | bark back, leaf cushion, flower pillow |
+
+  `?sofa=bean` brings back the earlier lilac bean. The seated foreground follows the design and wears the same ink.
+- **Seat views** (`?showseat=`):
+
+  | Value | What is in the foreground |
+  |---|---|
+  | `fp` (default) | first person, the sofa's arms |
+  | `back` | your own head and shoulders from behind, big, out of focus, cropped by the bottom edge |
+  | `pair` | your head (left) and Bati (right) |
+
+  - `back` and `pair` swap the sofa arms for these silhouettes and sway a little.
+  - They are your own rig (the meadow's hero kit), baked once into 192 px cards and blurred: 1–2 draws, 4 triangles. They are WebGL, so they never block touch.
+- **Author** (`?showauthor=with`): the post's creator (their member on their Bati, baked once per member into a sharp 256 px portrait) rides beside the frame's lower left. It arrives, floats and leaves with the frame. `off` (default) keeps the name chip.
+- **Rich look** (`?showrich=0` = off, for comparison):
+  - a warm painted vignette and a fine paper grain over the out-of-focus garden (no glow);
+  - a few petals drifting down across the view now and then.
+- **Why it looked cheap** (findings):
+  1. **Empty foreground:** nothing between the viewer and the frame, so no depth and no sense of company. The seat views, the author and the petals answer this.
+  2. **Flat background:** the blurred garden was an even pastel wash with no value structure. The vignette and grain give it a painted edge.
+  3. **Foreign sofa:** it had no ink outline, so it did not belong to the meadow.
+  4. **A lone frame:** a post with no person attached reads like a slideshow.
+  5. **Typeface and plate:** a separate worker owns these.

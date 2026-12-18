@@ -6,7 +6,7 @@ import { bushSpots, distToPath, edgeAt, islandD, pathPoints, rng, type TreeSpot 
 import { makePetalTex } from '@/lib/trip3d/ambient';
 import type { ShowFx } from '@/lib/showtime/flags';
 import { frameRadiusFor } from '@/lib/showtime/layout';
-import { cockpitGeometry, sofaGeometry } from './sofaModel';
+import { currentCockpitGeometry, currentSofaGeometry, foregroundMaterials, worldSofa } from './sofaVariants';
 import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame';
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
 
@@ -26,11 +26,13 @@ import { SOFA_SPOT, seatFrame } from './meadowSofa';
 export type StageStats = { calls: number; tris: number; fps: number; dpr: number };
 export type ScreenRect = { x: number; y: number; w: number; h: number };
 /** a frame's screen pose for a DOM frame (the shared components/frame kit): ring centre (CSS px), ring OUTER diameter (px), roll (rad), alpha */
-export type FramePose = { slot: number; visible: boolean; x: number; y: number; d: number; rot: number; alpha: number; image: string; title: string };
+export type FramePose = { slot: number; visible: boolean; x: number; y: number; d: number; rot: number; alpha: number; image: string; title: string; meta: string };
 export type StageApi = {
+  /** a sharp little portrait of a member on their Bati (q3 front), as an image URL (cached) */
+  authorCard(member: string): Promise<string | null>;
   sit(ms?: number): Promise<void>;
   stand(ms?: number): Promise<void>;
-  show(image: string, fx: ShowFx, title?: string): Promise<void>;
+  show(image: string, fx: ShowFx, title?: string, meta?: string): Promise<void>;
   clear(): Promise<void>;
   /** each slot's screen pose (for the DOM frame); empty when the frames are drawn in 3D */
   framePoses(): FramePose[];
@@ -67,6 +69,7 @@ type Slot = {
   fx: ShowFx;
   image: string;
   title: string;
+  meta: string;
   alpha: number;
   rot: number;
   /** wing flap: amplitude (rad) and speed (Hz); idle float on/off */
@@ -92,6 +95,9 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
   let gone = false;
   const NO_BLUR = q.get('showblur') === '0';
+  const RICH = q.get('showrich') !== '0';
+  /** who sits in the foreground: fp = first person (the sofa's arms), back = your own head from behind, pair = your head (left) + Bati (right) */
+  const SEAT = ((v) => (v === 'back' || v === 'pair' ? v : 'fp'))(q.get('showseat'));
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL.skyMid);
@@ -226,7 +232,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   }
 
   // the sofa in the world (seen while sitting down / standing up)
-  const sofa = new THREE.Mesh(keep(sofaGeometry()), keep(toon({ vertexColors: true }, 'sofa')));
+  const sofa = worldSofa(keep, keep(currentSofaGeometry()));
   sofa.position.set(SOFA_SPOT.x, 0, SOFA_SPOT.z);
   sofa.rotation.y = SOFA_SPOT.yaw;
   scene.add(sofa);
@@ -266,7 +272,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     f.group.visible = false;
     // DOM frames: the group still flies (its pose is read by framePoses) but is never drawn
     if (!o.domFrames) front.add(f.group);
-    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
+    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
   };
   const slots = [mkSlot(), mkSlot()];
   let cur: Slot | null = null;
@@ -304,8 +310,15 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   fgSun.position.set(-0.6, 1, 0.3);
   fg.add(fgSun);
   const fgCam = new THREE.PerspectiveCamera(62, 1, 0.05, 20);
-  const fgMat = keep(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true }));
-  let cockpit = new THREE.Mesh(cockpitGeometry(1), fgMat);
+  const fgM = foregroundMaterials(keep);
+  const mkCockpit = (geo: THREE.BufferGeometry) => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(geo, fgM.body));
+    if (fgM.ink) g.add(new THREE.Mesh(geo, fgM.hull));
+    g.userData.geo = geo;
+    return g;
+  };
+  let cockpit = mkCockpit(currentCockpitGeometry(1));
   fg.add(cockpit);
 
   // ---- the blur chain (1/4 resolution, linear half-float targets) ----
@@ -318,9 +331,24 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
   const blurMat = keep(new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: FULL_VS, fragmentShader: BLUR_FS, depthTest: false, depthWrite: false }));
   const compMat = keep(new THREE.ShaderMaterial({
-    uniforms: { tex: { value: null }, uAlpha: { value: 1 } },
+    uniforms: { tex: { value: null }, uAlpha: { value: 1 }, uRich: { value: RICH ? 1 : 0 }, uAspect: { value: 1 } },
     vertexShader: FULL_VS,
-    fragmentShader: 'uniform sampler2D tex; uniform float uAlpha; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; c = mix(c, vec3(dot(c, vec3(0.3,0.55,0.15))), 0.08); gl_FragColor = vec4(c * 1.02 + 0.015, uAlpha);\n#include <colorspace_fragment>\n}',
+    // the out-of-focus garden; RICH (default; ?showrich=0 = off): a soft warm painted vignette and a fine paper grain over it (no glow)
+    fragmentShader: `uniform sampler2D tex; uniform float uAlpha; uniform float uRich; uniform float uAspect; varying vec2 vUv;
+float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+void main(){
+  vec3 c = texture2D(tex, vUv).rgb;
+  c = mix(c, vec3(dot(c, vec3(0.3,0.55,0.15))), 0.08) * 1.02 + 0.015;
+  if (uRich > 0.5) {
+    vec2 q = (vUv - 0.5) * vec2(uAspect, 1.0);
+    float v = smoothstep(0.35, 0.95, length(q) * 1.15);
+    c = mix(c, c * vec3(0.8, 0.72, 0.78) + vec3(0.04, 0.015, 0.03), v * 0.8);
+    float g = h21(floor(gl_FragCoord.xy / 1.5)) - 0.5;
+    c += g * 0.03;
+  }
+  gl_FragColor = vec4(c, uAlpha);
+  #include <colorspace_fragment>
+}`,
     transparent: true, depthTest: false, depthWrite: false,
   }));
   const quad = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(tri, blurMat);
@@ -331,6 +359,164 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     quad.material = mat;
     renderer.setRenderTarget(target);
     renderer.render(pass, ortho);
+  };
+
+  // ---- the foreground viewers (?showseat=back|pair) and the author portraits (?showauthor=with): baked once into cards ----
+  const viewers = new THREE.Group();
+  viewers.visible = false;
+  fg.add(viewers);
+  const bakeScene = new THREE.Scene();
+  bakeScene.add(new THREE.HemisphereLight(new THREE.Color('#e6e0ff'), new THREE.Color('#c8dca0'), 1.5));
+  const bakeSun = new THREE.DirectionalLight(new THREE.Color('#fff1dc'), 1.7);
+  bakeSun.position.set(-0.5, 1, 0.6);
+  bakeScene.add(bakeSun);
+  /** render `obj` framed by an orthographic box into a card; blur > 0 = out of focus (premultiplied alpha, so the soft edge stays clean) */
+  const renderCard = (obj: THREE.Object3D, from: THREE.Vector3, at: THREE.Vector3, half: number, size: number, blur: number) => {
+    const a = keep(new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType }));
+    const oc = new THREE.OrthographicCamera(-half, half, half, -half, 0.05, 50);
+    oc.position.copy(from);
+    oc.lookAt(at);
+    bakeScene.add(obj);
+    const b0 = BEND.uBend.value;
+    BEND.uBend.value = 0;
+    renderer.setRenderTarget(a);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(bakeScene, oc);
+    BEND.uBend.value = b0;
+    bakeScene.remove(obj);
+    if (blur > 0) {
+      const b = keep(new THREE.WebGLRenderTarget(size, size, { type: THREE.HalfFloatType, depthBuffer: false }));
+      for (let it = 0; it < blur; it++) {
+        blurMat.uniforms.tex.value = a.texture;
+        blurMat.uniforms.dir.value.set((1 + it) / size, 0);
+        fullPass(blurMat, b);
+        blurMat.uniforms.tex.value = b.texture;
+        blurMat.uniforms.dir.value.set(0, (1 + it) / size);
+        fullPass(blurMat, a);
+      }
+    }
+    renderer.setRenderTarget(null);
+    renderer.setClearColor(0x000000, 1);
+    return a;
+  };
+  const cardMat = (tex: THREE.Texture) =>
+    keep(new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, depthTest: false,
+      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+      uniforms: { map: { value: tex } },
+      vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      // the card's sides and top fade out (a cropped bake never shows a hard edge); the bottom is cut by the screen
+      fragmentShader: 'uniform sampler2D map; varying vec2 vUv; void main(){ vec4 c = texture2D(map, vUv); c *= smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x) * smoothstep(1.0, 0.8, vUv.y); gl_FragColor = c;\n#include <colorspace_fragment>\n}',
+    }));
+  const rigCache = new Map<string, Promise<THREE.Object3D | null>>();
+  const loadRig = (member: string) => {
+    let p = rigCache.get(member);
+    if (!p) {
+      p = import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
+        const a = createPlanetMini(document.createElement('canvas'), { member, planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
+        await a.ready;
+        if (gone) return (a.dispose(), null);
+        a.tick?.(0.3);
+        const root = a.root?.() ?? null;
+        root?.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material).side === THREE.BackSide) m.visible = false; });
+        // the rig's painted wings load their texture a moment later: wait for it (a wing plane without its picture bakes as a pale rectangle)
+        const unready = () => { let n = 0; root?.traverse((o) => { const m = o as THREE.Mesh; const mt = m.material as THREE.MeshLambertMaterial; if (m.isMesh && m.visible && mt?.transparent && mt.alphaTest > 0 && !mt.map) n++; }); return n; };
+        for (let k = 0; k < 30 && unready(); k++) await new Promise((r) => setTimeout(r, 100));
+        root?.traverse((o) => { const m = o as THREE.Mesh; const mt = m.material as THREE.MeshLambertMaterial; if (m.isMesh && mt?.transparent && mt.alphaTest > 0 && !mt.map) m.visible = false; });
+        disposables.push({ dispose: () => a.dispose() });
+        return root;
+      });
+      rigCache.set(member, p);
+    }
+    return p;
+  };
+  const underBone = (o: THREE.Object3D) => { for (let p = o.parent; p; p = p.parent) if ((p as THREE.Bone).isBone) return true; return false; };
+  let viewerLayout: (() => void) | null = null;
+  const selfMember = q.get('member') ?? 'p2';
+  if (SEAT !== 'fp')
+    void (async () => {
+      const rig = await loadRig(selfMember);
+      if (!rig || gone) return;
+      rig.updateMatrixWorld(true);
+      const bb = new THREE.Box3().setFromObject(rig);
+      const H = bb.max.y - bb.min.y, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+      const planes: { m: THREE.Mesh; place: () => void }[] = [];
+      if (SEAT === 'back') {
+        // your own head and shoulders from just behind, big, out of focus, cropped by the bottom edge
+        const top = bb.max.y;
+        const at = new THREE.Vector3(cx, top - H * 0.24, cz);
+        const t = renderCard(rig, at.clone().add(new THREE.Vector3(0, H * 0.1, -6)), at, H * 0.36, 192, 3);
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cardMat(t.texture));
+        planes.push({ m, place: () => { const { ex, by } = fgEdges(); const w = Math.max(ex * 1.25, -by * 1.1); m.scale.set(w, w, 1); m.position.set(0, by + w * 0.28, -2.2); } });
+      } else {
+        // left: your head (the rider hidden but the head) from behind; right: Bati (the rider hidden) from behind-right
+        const hidden: THREE.Object3D[] = [];
+        rig.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && !((m as THREE.SkinnedMesh).isSkinnedMesh || underBone(m))) (m.visible = false), hidden.push(m); });
+        const atH = new THREE.Vector3(cx, bb.max.y - H * 0.2, cz);
+        const tH = renderCard(rig, atH.clone().add(new THREE.Vector3(0.6, H * 0.08, -6)), atH, H * 0.32, 192, 3);
+        hidden.forEach((o) => (o.visible = true));
+        const shown: THREE.Object3D[] = [];
+        // Bati alone: the rider and the big painted wing planes off (blurred, the wings smear into a pale sheet)
+        rig.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && m.visible && ((m as THREE.SkinnedMesh).isSkinnedMesh || underBone(m) || (m.material as THREE.Material).transparent)) (m.visible = false), shown.push(m); });
+        const atB = new THREE.Vector3(cx, bb.min.y + H * 0.3, cz);
+        const tB = renderCard(rig, atB.clone().add(new THREE.Vector3(-3, H * 0.25, -5)), atB, H * 0.55, 192, 3);
+        shown.forEach((o) => (o.visible = true));
+        const mh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cardMat(tH.texture));
+        const mb = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), cardMat(tB.texture));
+        planes.push({ m: mh, place: () => { const { ex, by } = fgEdges(); const w = Math.max(ex * 1.05, -by * 0.95); mh.scale.set(w, w, 1); mh.position.set(-ex * 0.55, by + w * 0.26, -2.2); mh.userData.base = mh.position.clone(); } });
+        planes.push({ m: mb, place: () => { const { ex, by } = fgEdges(); const w = Math.max(ex * 1.2, -by * 1.05); mb.scale.set(w, w, 1); mb.position.set(ex * 0.6, by + w * 0.24, -2.25); mb.userData.base = mb.position.clone(); } });
+      }
+      for (const p of planes) viewers.add(p.m);
+      viewerLayout = () => planes.forEach((p) => p.place());
+      viewerLayout();
+    })();
+  const fgEdges = () => {
+    const tanV = Math.tan(THREE.MathUtils.degToRad(fgCam.fov / 2));
+    return { ex: tanV * fgCam.aspect * 2.2, by: -tanV * 2.2 };
+  };
+  const authorCache = new Map<string, Promise<string | null>>();
+  const authorCard = (member: string) => {
+    let p = authorCache.get(member);
+    if (!p) {
+      p = loadRig(member).then((rig0) => {
+        if (!rig0 || gone) return null;
+        const rig = rig0.clone(true);
+        rig.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(rig);
+        const H = bb.max.y - bb.min.y, at = new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y + H * 0.52, (bb.min.z + bb.max.z) / 2);
+        // front three-quarter, sharp
+        const size = 256;
+        const rt = new THREE.WebGLRenderTarget(size, size);
+        rt.texture.colorSpace = THREE.SRGBColorSpace;
+        const oc = new THREE.OrthographicCamera(-H * 0.56, H * 0.56, H * 0.56, -H * 0.56, 0.05, 50);
+        oc.position.copy(at).add(new THREE.Vector3(2.6, 1.6, 4.6));
+        oc.lookAt(at);
+        bakeScene.add(rig);
+        const b0 = BEND.uBend.value;
+        BEND.uBend.value = 0;
+        renderer.setRenderTarget(rt);
+        renderer.setClearColor(0x000000, 0);
+        renderer.clear();
+        renderer.render(bakeScene, oc);
+        BEND.uBend.value = b0;
+        bakeScene.remove(rig);
+        const px = new Uint8Array(size * size * 4);
+        renderer.readRenderTargetPixels(rt, 0, 0, size, size, px);
+        renderer.setRenderTarget(null);
+        renderer.setClearColor(0x000000, 1);
+        rt.dispose();
+        const cv = document.createElement('canvas');
+        cv.width = cv.height = size;
+        const g = cv.getContext('2d')!;
+        const img = g.createImageData(size, size);
+        for (let y = 0; y < size; y++) img.data.set(px.subarray((size - 1 - y) * size * 4, (size - y) * size * 4), y * size * 4);
+        g.putImageData(img, 0, 0);
+        return cv.toDataURL('image/png');
+      });
+      authorCache.set(member, p);
+    }
+    return p;
   };
 
   // ---- camera: seated pose, standing pose; the frame's rest pose ----
@@ -346,7 +532,9 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     cam.updateMatrixWorld();
     sofa.visible = camK < 0.94;
     cockpit.position.y = -1.4 * (1 - sstep(0.78, 1, camK));
-    cockpit.visible = camK > 0.75;
+    cockpit.visible = camK > 0.75 && SEAT === 'fp';
+    viewers.visible = camK > 0.75 && SEAT !== 'fp';
+    viewers.position.y = -1.6 * (1 - sstep(0.78, 1, camK));
   };
   const rest = { p: new THREE.Vector3(), q: new THREE.Quaternion(), R: new THREE.Vector3(), U: new THREE.Vector3(), A: new THREE.Vector3(), d: 8 };
   let W = 390, H = 844;
@@ -390,13 +578,15 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     fgCam.aspect = a;
     fgCam.updateProjectionMatrix();
     fg.remove(cockpit);
-    cockpit.geometry.dispose();
-    cockpit = new THREE.Mesh(cockpitGeometry(a, cam.fov), fgMat);
+    (cockpit.userData.geo as THREE.BufferGeometry).dispose();
+    cockpit = mkCockpit(currentCockpitGeometry(a, cam.fov));
     fg.add(cockpit);
     const bw = Math.max(8, Math.round((W * dpr) / 4)), bh = Math.max(8, Math.round((H * dpr) / 4));
     rtA.setSize(bw, bh);
     rtB.setSize(bw, bh);
     computeRest();
+    viewerLayout?.();
+    compMat.uniforms.uAspect.value = a;
     if (cur && !anims.size) poseSlot(cur, rest.p, 0, 1);
   };
 
@@ -534,6 +724,10 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
         if (!o.reduced && Math.random() < dt * 0.5) emit(tmp.copy(rest.p).addScaledVector(rest.R, (Math.random() - 0.5) * RING_OUT * 2.2).addScaledVector(rest.U, RING_OUT * (0.6 + Math.random() * 0.4)), 1, 'silver', 0.2);
       }
     }
+    // the foreground viewers sway a little (pair: as if breathing together)
+    viewers.children.forEach((m, k) => { const b = m.userData.base as THREE.Vector3 | undefined; if (b) m.position.set(b.x + Math.sin(t * 0.5 + k * 2) * 0.03, b.y + Math.sin(t * 0.8 + k) * 0.02, b.z); });
+    // RICH: a few petals drift down across the view now and then (the garden is alive; cheap: the same particle pool)
+    if (RICH && camK >= 1 && Math.random() < dt * 0.9) emit(tmp.copy(rest.p).addScaledVector(rest.R, (Math.random() - 0.5) * rest.d * 1.1).addScaledVector(rest.U, rest.d * (0.35 + Math.random() * 0.2)).addScaledVector(rest.A, -rest.d * 0.2 + Math.random() * rest.d * 0.6), 1, 'petal', 0.3);
     // garden butterflies
     flyers.forEach((f, k) => {
       const a = f.a + t * f.w;
@@ -590,7 +784,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     renderer.setRenderTarget(null);
     renderer.clearDepth();
     renderer.render(front, cam);
-    if (cockpit.visible) {
+    if (cockpit.visible || viewers.visible) {
       renderer.clearDepth();
       renderer.render(fg, fgCam);
     }
@@ -616,7 +810,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
       if (o.reduced) return Promise.resolve();
       return run(ms / 1000, (u) => ((camK = 1 - u), placeCam()));
     },
-    async show(image, fx, title) {
+    async show(image, fx, title, meta) {
       const tex = await loadTex(image);
       if (gone) return;
       finishAll();
@@ -626,6 +820,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
       next.f.setImage(tex);
       next.image = image;
       next.title = title ?? '';
+      next.meta = meta ?? '';
       next.f.setTitle(title ?? '');
       cur = next;
       // the old one flies off while the new one is already on its way (a short overlap)
@@ -642,10 +837,10 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     framePoses() {
       if (!o.domFrames) return [];
       return slots.map((s, i) => {
-        if (!s.g.visible) return { slot: i, visible: false, x: 0, y: 0, d: 0, rot: 0, alpha: 0, image: s.image, title: s.title };
+        if (!s.g.visible) return { slot: i, visible: false, x: 0, y: 0, d: 0, rot: 0, alpha: 0, image: s.image, title: s.title, meta: s.meta };
         const c = proj(s.g.position);
         const e = proj(tmp.copy(s.g.position).addScaledVector(rest.R, RING_OUT * s.g.scale.x));
-        return { slot: i, visible: true, x: c.x, y: c.y, d: 2 * Math.hypot(e.x - c.x, e.y - c.y), rot: s.rot, alpha: s.alpha, image: s.image, title: s.title };
+        return { slot: i, visible: true, x: c.x, y: c.y, d: 2 * Math.hypot(e.x - c.x, e.y - c.y), rot: s.rot, alpha: s.alpha, image: s.image, title: s.title, meta: s.meta };
       });
     },
     frameRect() {
@@ -658,13 +853,14 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
       void loadTex(image);
     },
     stats: () => ({ calls, tris, fps, dpr }),
+    authorCard: (member: string) => authorCard(member),
     dispose() {
       gone = true;
       finishAll();
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       for (const p of texCache.values()) void p.then((x) => x?.dispose());
-      cockpit.geometry.dispose();
+      (cockpit.userData.geo as THREE.BufferGeometry).dispose();
       for (const d of disposables) d.dispose();
       renderer.dispose();
       renderer.forceContextLoss();

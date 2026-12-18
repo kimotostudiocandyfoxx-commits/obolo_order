@@ -273,3 +273,10 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
   - small hooks in `MeadowCanvas` (sofa mesh + pick) and `MeadowLab` (sit / stand, wipe).
 - **Flags:** `?showtime=off`, `?start=showtime`, `?showfast=1`, `?showfx=left|right|below`, `?showbgm=1`, `?showempty=1`, `?showdachi=0`.
 - **Cost:** seated 21 calls, 16k triangles. The frames are the shared DOM kit, placed from the 3D flight every frame.
+
+- **Showtime look pass (2026-12-18):**
+  - The sofa wears the meadow's ink hull and brushy toon: `?sofa=a|b|c` (cloud / bench / stump; `a` recommended).
+  - Seat views: `?showseat=fp|back|pair`. The blurred viewers are baked cards of your own rig: no extra triangles, and they never block touch.
+  - `?showauthor=with`: the creator's mini rides with the frame.
+  - Rich look: a painted vignette, paper grain and drifting petals; `?showrich=0` turns it off.
+  - Review sheets: `design/style-ac/tripjup/showtime-{sofas-abc,seat-views,rich-author}.jpg`.

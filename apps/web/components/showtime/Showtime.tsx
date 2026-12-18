@@ -31,6 +31,9 @@ const INK = '#5a4668';
 const PAPER = '#fff8ec';
 const SCENE = 'showtime';
 const keptKey = (id: string) => `${SCENE}:${id}`;
+/** the lab's member look of an author (the meadow friends' six members), stable per author */
+const AUTHOR_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
+const authorMember = (id: string) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return AUTHOR_MEMBERS[Math.abs(h) % AUTHOR_MEMBERS.length]; };
 
 function Glyph({ k }: { k: 'close' | 'prev' | 'next' | 'pause' | 'play' | 'garden' | 'home' }) {
   const p = { fill: 'none', stroke: INK, strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
@@ -88,7 +91,10 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
   const domFrames = useMemo(() => new URLSearchParams(window.location.search).get('showframe') !== '3d', []);
   const shape = useFrameShape();
   const frameEls = useRef<(HTMLDivElement | null)[]>([null, null]);
-  const [frameSrc, setFrameSrc] = useState<{ image: string; title: string }[]>([{ image: '', title: '' }, { image: '', title: '' }]);
+  const [frameSrc, setFrameSrc] = useState<{ image: string; title: string; meta: string }[]>([{ image: '', title: '', meta: '' }, { image: '', title: '', meta: '' }]);
+  /** ?showauthor=with: the post's creator (their mini on their Bati) arrives and leaves with the frame; off (default) = the name chip only */
+  const withAuthor = useMemo(() => new URLSearchParams(window.location.search).get('showauthor') === 'with', []);
+  const [minis, setMinis] = useState<Record<string, string>>({});
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
@@ -121,7 +127,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
         el.style.opacity = String(p.alpha);
         el.style.transform = `translate(${p.x - box.w / 2}px, ${p.y - D0 * FRAME_GEO.ring.cy}px) rotate(${-p.rot}rad) scale(${k})`;
       }
-      setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title) ? ps.map((p) => ({ image: p.image, title: p.title })) : cur));
+      setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title || p.meta !== cur[i]?.meta) ? ps.map((p) => ({ image: p.image, title: p.title, meta: p.meta })) : cur));
     };
     loop();
     return () => cancelAnimationFrame(raf);
@@ -170,7 +176,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
       remain.current = flags.itemMs;
       seen.current = markSeen(seen.current, it.id);
       audio.event({ type: 'post', id: it.id });
-      void s.show(it.image, fxOf(n, flags.fx), it.title).then(() => !off && setSettled(true));
+      const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName });
+      if (withAuthor) void s.authorCard(authorMember(it.authorId)).then((u) => u && setMinis((c) => (c[authorMember(it.authorId)] ? c : { ...c, [authorMember(it.authorId)]: u })));
+      void s.show(it.image, fxOf(n, flags.fx), it.title, meta).then(() => !off && setSettled(true));
       // the next post's picture, ahead
       const nx = queue.current?.entries()[queue.current.index() + 1];
       if (nx?.kind === 'item') s.preload(nx.item.image);
@@ -290,6 +298,18 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
           {[0, 1].map((i) => (
             <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
               {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme="jupiter" speed={0.6} delay={i * 0.2} bob={false} />}
+              {withAuthor && frameSrc[i]?.meta && (() => {
+                const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };
+                const u = minis[a.m];
+                // the creator rides in beside the frame's lower left (inside the frame's box, so it arrives, floats and leaves with it)
+                return u ? (
+                  <div data-testid="show-author-mini" style={{ position: 'absolute', left: -6, top: 118, width: 96, textAlign: 'center' }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={u} alt="" draggable={false} style={{ width: 96, height: 96, display: 'block', animation: 'wf-bob 2.6s ease-in-out infinite alternate' }} />
+                    <div style={{ marginTop: -6, display: 'inline-block', padding: '2px 8px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `800 11px ${FONT}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{a.n}</div>
+                  </div>
+                ) : null;
+              })()}
             </div>
           ))}
         </div>
@@ -297,7 +317,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
       <style>{`@keyframes st-in{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes st-brush{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes st-chip{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
 
       {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
-      {item && settled && playing && !card && (
+      {item && settled && playing && !card && !withAuthor && (
         <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           {item.authorName}
           {entry?.kind === 'item' && entry.lead !== item.source && <span style={{ font: `700 11px ${FONT}`, color: '#8a74a0' }}>{SOURCE_TAG[item.source]}</span>}
