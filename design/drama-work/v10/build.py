@@ -22,7 +22,7 @@ PROG = 'New Generation K-POP'
 VGAIN = {'Rn': 1.15, 'K': 1.2, 'MS': 1.05, 'AI': 1.1}
 SEGAIN = {'drone': 0.55, 'hall': 0.45, 'notifs': 0.9, 'news': 0.75, 'shutter': 0.7, 'whisper': 0.7, 'zawa': 0.8, 'heart': 1.1, 'slam': 1.2, 'zun': 1.2,
           'applause': 0.7, 'murmur': 0.7, 'gasha': 0.8, 'chime': 0.7, 'pop': 0.8, 'whoosh': 0.8, 'glasses': 0.8}
-BGMGAIN = {'run': 0.4, 'intro': 0.55, 'demo': 0.42, 'roof': 0.34, 'cafe': 0.34, 'gate': 0.42, 'stage_rina': 0.6, 'stage_n19': 0.65}
+BGMGAIN = {'run': 0.4, 'intro': 0.55, 'demo': 0.42, 'roof': 0.34, 'songx': 0.7, 'cafe': 0.34, 'gate': 0.42, 'stage_rina': 0.6, 'stage_n19': 0.65}
 # ---------- live comments in 4 languages (JP / EN / KO / ES), rotated per comment
 TR = {'うまっ': ('so good', '대박', 'qué bien'), 'この子推せる': ('stan her', '최애 확정', 'la amo'), '声きれい': ('that voice', '목소리 미쳤다', 'qué voz'),
       'がんばれ！': ('go girl!', '화이팅!', '¡vamos!'), '応援してる': ('rooting for you', '응원해요', 'te apoyo'), '顔面国宝': ('visual king', '얼굴 천재', 'guapísimo'),
@@ -271,7 +271,7 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
-VSTART = {'s1-eyes-souta-oneF': 0.15, 's1-eyes-yui-one': 0.5, 's1-eyes-yui-c': 0.5, 's0-09-eyes': 2.2, 'p1-01-wake': 0.3, 'p1-01-wake-r': 0.3}
+VSTART = {'s1-eyes-souta-oneF': 0.15, 's1-eyes-yui-one': 0.5, 's1-eyes-yui-c': 0.5, 's0-09-eyes': 2.2, 'p1-01-wake': 0.3, 'p1-01-wake-r': 0.3, 'p1-05-s-play': 0.2}
 _MS = {}
 def motion_start(v):
     # AI clips ease in: the first 0.5-1 s look frozen next to hand-drawn animation. Cut the head: 0.5 s, or 1.0 s when the

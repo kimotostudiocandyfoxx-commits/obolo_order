@@ -5197,19 +5197,26 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "ls-p1-p1-05-s-phone",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-p1-05-s-phone.mp4",
+   "audio": "design/mv-art/lipsync/p1-p1-05-s-phone.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C40",
-  "C41",
-  "C42",
-  "C43",
-  "C44",
-  "C45",
-  "C46",
-  "C47",
-  "C48"
+  "ls-p1-p1-05-s-phone"
  ]
 }
