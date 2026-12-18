@@ -304,3 +304,31 @@ Frames: `design/style-ac/tripjup/sky-soar-uchiwa.jpg`.
 - **Island keeps**: the 5 s もどす chip after 持ち帰る / swap is gone; the planting sound and a short note remain.
 - Cost: sky 26-27 draws / ~70-76k tris; home 45-46 / ~72k; island 40-45 / 60-68k.
 
+## 15. 'Rich without heavier' pass (R121 iPad feedback, 2026-12-18)
+Sheets: `design/style-ac/tripjup/sky-cloud-styles.jpg` (the same sky view + a soar frame in each cloud style a-d),
+`design/style-ac/tripjup/sky-planet-fan-isle.jpg` (planet styles current / a / b / c, sky fan holds thin / long / old, island clouds on / off).
+- **One ground paint**: sky islands now use the meadow's ground: the ink-wash tile (set c, colour-preserving) on the grass top
+  (`skyLook.paintTop`, flat in object space, fading down the lip), the meadow's brushed clay bands on the sides (`brushCliff`), its
+  leafy crown dapple (15), no per-island tints (variety from the outline, trees and fans), and the meadow's soft brown outline
+  (inverted hulls) on island rims and big crowns.
+- **Cloud styles** `?skycloud=a|b|c|d` (default a until the client picks; `components/sky/skyPaint.ts`): a gouache puffs (lilac shade,
+  dry-brush strokes, soft painted rim), b ink wash (layered translucent washes, bleeding edges), c flat toon with a soft lilac line,
+  d storybook dabs. One painter for the cloud sea tile (now twice as fine), the low banks, the mid-air clouds (smaller, softer), the
+  horizon band, the soar clouds and the lift-off cover.
+- **No cut clouds**: every cloud card is feathered to transparent well inside its canvas (elliptical mask); the horizon band no longer
+  depth-tests against the sea (it was sliced by it); the fog is the horizon's own colour, so the cloud sea melts into the sky instead of
+  ending in a straight edge.
+- **Planet styles** `?skyplanet=a|b|c` (default = current until picked; home meadow and sky): a gouache banding with wavy strokes and a
+  soft lilac shadow side, b storybook flat bands with a shade crescent and an outline, c soft gradient sphere with dabs.
+- **Island clouds** `?islandcloud=1` (default) / `0`: 7 soft painted cloud cards hugging each island's rim, one draw (2 triangles a card).
+- **Sky fan hold** `?skyfan=thin` (default: fan 2/3 the size, forearm thinned 45 %, reach x2.1) | `long` (smaller fan, thinner, x2.8) |
+  `old`; additive `opts { slim, reach }` on the shared uchiwa sprites (the meadow keeps 0.22 / 1).
+- **Soar clouds**: 24 cards in two layers (near ring + bigger far ring) in the chosen cloud style, feathered; the lift-off cover is
+  painted in the same style, without the streaks.
+- **Cost** (software rendering, dpr 1, same sky view): before 26-27 draws / 70-76k tris; after 28-29 draws / 71-72k tris (+2 outline
+  draws, +1 island-cloud draw; the ring's small crowns 240 -> ~120 triangles pay for the outlines). Soar: same 1 draw, 48 tris.
+- Other cheap-look causes found: the cloud-sea tile was too coarse (blurry big ovals up close) -> twice as fine; the mid-air clouds
+  were too large and opaque -> smaller, 78 %; per-island candy tints on the grass -> removed. Not done here: the tree panel redesign
+  (the client's image 2: a panel that makes you want to push the tree, its posts as the winged round frames) and the tap-card position
+  consistency (the card worker's component).
+

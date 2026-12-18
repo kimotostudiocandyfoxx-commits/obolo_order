@@ -89,6 +89,9 @@ function armAt(px: Uint8ClampedArray, x: number, y: number) {
 export async function createUchiwaSprites(
   keep: <T extends { dispose(): void }>(x: T) => T,
   trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number; /** sky: the ground under the tree (default 0); a hidden slot draws nothing */ y?: number; hidden?: boolean }[],
+  /** sky exploration: a different hold for every fan of this set: slim = how much the stretched forearm thins (meadow 0.22), reach =
+   *  the sideways reach multiplier (meadow 1) */
+  opts: { slim?: number; reach?: number } = {},
 ) {
   let assets: Record<string, Asset>;
   try {
@@ -236,8 +239,9 @@ export async function createUchiwaSprites(
   {
     const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
+      sh.uniforms.uSlim = { value: opts.slim ?? 0.22 };
       sh.vertexShader =
-        'attribute float aCell;\nattribute vec4 aArm;\nattribute vec3 aLen;\nvarying float vArmT;\nvarying float vArmLum;\n' +
+        'uniform float uSlim;\nattribute float aCell;\nattribute vec4 aArm;\nattribute vec3 aLen;\nvarying float vArmT;\nvarying float vArmLum;\n' +
         sh.vertexShader
           .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), ' + (ROWS - 1).toFixed(1) + ' - floor(aCell / 4.0))) * vec2(0.25, ' + (1 / ROWS).toFixed(5) + ');\n#endif')
           .replace(
@@ -251,7 +255,7 @@ export async function createUchiwaSprites(
     vec2 perp = vec2(-aArm.w, aArm.z);
     float across = dot(transformed.xy - aArm.xy, perp);
     float tA = min(sAx / aLen.y, 1.4);
-    transformed.xy += aArm.zw * aLen.x * (sAx / aLen.y) - perp * across * 0.22 * tA;
+    transformed.xy += aArm.zw * aLen.x * (sAx / aLen.y) - perp * across * uSlim * tA;
   }`,
           );
       // crisp words: sample with a sharper mip (bias -0.75; trilinear + anisotropy stay on), then the trunk-colour grade on the arm's far end
@@ -324,7 +328,7 @@ export async function createUchiwaSprites(
           const k = (PULL * ks) / vl, sk = 1 - k, Sc = S * ks * sk;
           const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;
           // the stretch: a sideways reach (the fan beside the crown), capped so an upright arm (u2) does not tower; kL shortens it
-          const Lw0 = Math.max(0.5 * ks * sk, Math.min((REACH * ks * sk) / Math.max(0.2, Math.abs(ux)), (RISE_MAX * ks * sk) / Math.max(0.25, -uy)));
+          const Lw0 = Math.max(0.5 * ks * sk, Math.min((REACH * (opts.reach ?? 1) * ks * sk) / Math.max(0.2, Math.abs(ux)), (RISE_MAX * (opts.reach ?? 1) * ks * sk) / Math.max(0.25, -uy)));
           const Lw = Math.max(0.25 * ks * sk, Lw0 * kL);
           // the stretched cut end sits on the trunk point, so the unstretched one is Lw back up the axis; the card centre follows from it
           const Awx = Tx - rx * ux * Lw, Awy = Ty - uy * Lw, Awz = Tz - rz * ux * Lw;

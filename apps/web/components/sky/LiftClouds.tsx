@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { CLOUD_STYLE, paintLumps, type Lump } from './skyPaint';
 
 /**
  * The lift-off cutscene's painted clouds (sky exploration phase 1, ~2 s, skippable): you rise, so brush-painted clouds rush DOWN the
@@ -22,45 +23,28 @@ function paintLayer(w: number, h: number, seed: number, solid: boolean) {
   g.scale(dpr, dpr);
   let s = seed;
   const r = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
-  const lump = (x: number, y: number, rad: number, shade: string, lit: string) => {
-    g.fillStyle = shade;
-    g.beginPath();
-    g.arc(x, y + rad * 0.12, rad, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = lit;
-    g.beginPath();
-    g.arc(x - rad * 0.08, y - rad * 0.1, rad * 0.86, 0, Math.PI * 2);
-    g.fill();
-  };
-  // a solid core (the cover), its two edges broken into round puffs
+  // the cover is painted in the sky's cloud style (components/sky/skyPaint): a soft solid core, its two edges broken into lumps, loose
+  // puffs above and below; no streaks (they read as rain)
   const core0 = h * 0.3, core1 = h * 0.7;
   if (solid) {
-    g.fillStyle = '#f6f2f8';
+    const gr = g.createLinearGradient(0, core0, 0, core1);
+    gr.addColorStop(0, '#fbf8f6');
+    gr.addColorStop(0.5, '#f4f0f9');
+    gr.addColorStop(1, '#ebe6f6');
+    g.fillStyle = gr;
     g.fillRect(0, core0, w, core1 - core0);
   }
+  const L: Lump[] = [];
   for (const edge of [core0, core1]) {
     const dir = edge === core0 ? -1 : 1;
-    for (let x = -30; x < w + 30; x += 34 + r() * 30) {
-      const rad = 36 + r() * 46;
-      lump(x, edge + dir * (r() * rad * 0.7), rad, '#d8d3ef', '#fbf8f4');
+    for (let x = -30; x < w + 30; x += 30 + r() * 28) {
+      const rad = 34 + r() * 44;
+      L.push([x, edge + dir * (r() * rad * 0.6), rad]);
     }
   }
-  // loose puffs above and below
-  for (let i = 0; i < 22; i++) {
-    const y = r() < 0.5 ? r() * core0 * 0.9 : core1 + r() * (h - core1) * 0.9;
-    lump(r() * w, y, 18 + r() * 40, solid ? '#dcd7f0' : 'rgba(216,211,239,0.8)', solid ? '#fdfbf7' : 'rgba(253,251,247,0.85)');
-  }
-  // dry-brush streaks (the painted feel): thin pale strokes along the travel, a few lavender shadows
-  for (let i = 0; i < 26; i++) {
-    const x = r() * w, y = core0 - 60 + r() * (core1 - core0 + 120), len = 14 + r() * 40;
-    g.strokeStyle = r() < 0.6 ? 'rgba(255,255,255,0.4)' : 'rgba(196,189,236,0.28)';
-    g.lineWidth = 3 + r() * 6;
-    g.lineCap = 'round';
-    g.beginPath();
-    g.moveTo(x, y);
-    g.quadraticCurveTo(x + (r() - 0.5) * 12, y + len * 0.5, x + (r() - 0.5) * 8, y + len);
-    g.stroke();
-  }
+  for (let i = 0; i < 20; i++) L.push([r() * w, r() < 0.5 ? r() * core0 * 0.9 : core1 + r() * (h - core1) * 0.9, 18 + r() * 38]);
+  if (!solid) g.globalAlpha = 0.85;
+  paintLumps(g, L, CLOUD_STYLE, r);
   return c.toDataURL('image/webp', 0.9);
 }
 

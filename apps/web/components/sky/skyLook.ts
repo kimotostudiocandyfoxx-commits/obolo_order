@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { PAL, canvasTex, lump, plushNormals, shadeUnder } from '@/components/meadow/look';
+import type { PaintTex } from '@/components/meadow/extras';
 import { rng } from '@/lib/meadow/world';
 
 /**
@@ -279,8 +280,31 @@ export function bankTex() {
   });
 }
 
-/** the ring's small crowns seen from high up: 3 soft lumps (~240 triangles, a third of the meadow's far crown) */
+/** the ring's small crowns seen from high up: 3 soft lumps (~120 triangles: tiny on screen, the plush normals keep them round) */
 export function smallCrownGeo() {
-  const parts = [lump(0.3, 0, 0.72, 0, 5, 1), lump(0.21, 0.2, 0.6, 0.08, 6, 1), lump(0.2, -0.18, 0.62, -0.1, 7, 1)];
+  const parts = [lump(0.3, 0, 0.72, 0, 5, 1), lump(0.21, 0.2, 0.6, 0.08, 6, 0), lump(0.2, -0.18, 0.62, -0.1, 7, 0)];
   return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.68, 0, 0.65));
+}
+
+/**
+ * the meadow's ground paint on a floating island's grass top: the painted tile (colour-preserving: tile / its mean colour) sampled flat
+ * in object space (x, z) where the surface faces up, fading out down the lip; the clay sides keep their brushed bands
+ */
+export function paintTop(m: THREE.Material, p: PaintTex, scale: number) {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, rr) => {
+    prev?.call(m, sh, rr);
+    sh.uniforms.uTop = { value: p.tex };
+    sh.uniforms.uTopInv = { value: p.inv };
+    sh.vertexShader = 'varying vec3 vTopP;\nvarying float vTopN;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvTopP = position;\nvTopN = normal.y;');
+    sh.fragmentShader = 'uniform sampler2D uTop;\nuniform vec3 uTopInv;\nvarying vec3 vTopP;\nvarying float vTopN;\n' + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+  { float w = smoothstep(0.55, 0.85, vTopN);
+    vec3 t = texture2D(uTop, vTopP.xz * ${scale.toFixed(3)}).rgb * uTopInv;
+    diffuseColor.rgb *= mix(vec3(1.0), t, w); }`,
+    );
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'top';
 }
