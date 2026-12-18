@@ -1,0 +1,214 @@
+{
+ "capYen": 66,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "v1-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a TINY (about 40% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and soft pastel bands. Two pairs of big ROUND butterfly wings in pale lilac with darker lilac spots. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A small round bead dangles below. No torso, no arms, no legs. Four views side by side on plain cream paper: front, 3/4, back, and side (edge-on profile). Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one).",
+   "desc": "a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a TINY (about 40% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and soft pastel bands. Two pairs of big ROUND butterfly wings in pale lilac with darker lilac spots. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A small round bead dangles below. No torso, no arms, no legs."
+  },
+  {
+   "id": "v2-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a SMALL (about 55% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and tiny polka dots. One pair of LONG LEAF-shaped wings in mint green with a painted midrib, swept back. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A tiny acorn dangles below. No torso, no arms, no legs. Four views side by side on plain cream paper: front, 3/4, back, and side (edge-on profile). Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one).",
+   "desc": "a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a SMALL (about 55% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and tiny polka dots. One pair of LONG LEAF-shaped wings in mint green with a painted midrib, swept back. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A tiny acorn dangles below. No torso, no arms, no legs."
+  },
+  {
+   "id": "v3-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a TINY (about 40% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and a soft star pattern. One pair of big soft FEATHER wings made of layered cream feathers, like a little angel. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. No trinket. No torso, no arms, no legs. Four views side by side on plain cream paper: front, 3/4, back, and side (edge-on profile). Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one).",
+   "desc": "a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a TINY (about 40% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and a soft star pattern. One pair of big soft FEATHER wings made of layered cream feathers, like a little angel. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. No trinket. No torso, no arms, no legs."
+  },
+  {
+   "id": "v4-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a SMALL (about 55% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and two-tone halves. Three pairs of round PETAL wings like a flower around the back, pink blossom petals. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A tiny bell dangles below. No torso, no arms, no legs. Four views side by side on plain cream paper: front, 3/4, back, and side (edge-on profile). Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one).",
+   "desc": "a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a SMALL (about 55% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and two-tone halves. Three pairs of round PETAL wings like a flower around the back, pink blossom petals. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A tiny bell dangles below. No torso, no arms, no legs."
+  },
+  {
+   "id": "v5-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a TINY (about 40% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and thin stripes. Two long narrow DRAGONFLY wing pairs, translucent pale blue painted with brown veins. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A tiny drop-shaped bead dangles below. No torso, no arms, no legs. Four views side by side on plain cream paper: front, 3/4, back, and side (edge-on profile). Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one).",
+   "desc": "a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a TINY (about 40% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and thin stripes. Two long narrow DRAGONFLY wing pairs, translucent pale blue painted with brown veins. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A tiny drop-shaped bead dangles below. No torso, no arms, no legs."
+  },
+  {
+   "id": "v6-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b64/src/heads.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1024,
+   "cut": false,
+   "prompt": "Character design sheet of a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a SMALL (about 55% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and soft swirl. One pair of small pointed FAIRY wings plus one pair of large round lower wings, peach and cream, layered. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A little ribbon tassel dangles below. No torso, no arms, no legs. Four views side by side on plain cream paper: front, 3/4, back, and side (edge-on profile). Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one).",
+   "desc": "a tiny flying friend: the chibi HEAD only (with hair and small round ears) sits on top of a SMALL (about 55% of the head width) round sphere body, with a small soft fabric collar ring between head and sphere; the sphere is a pastel companion with a tiny calm face (two dark dot eyes, small smile, rosy cheeks) and soft swirl. One pair of small pointed FAIRY wings plus one pair of large round lower wings, peach and cream, layered. The wings are BIG (much wider than the head), painted soft paper, slightly curved and angled back so they still read from the side. A little ribbon tassel dangles below. No torso, no arms, no legs."
+  },
+  {
+   "id": "v1-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@v1-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny winged head-on-sphere friends (exactly the design of the reference; varied generic synthetic faces and hair, varied pastel sphere colours and patterns, varied trinket colours), a MIX of some facing the camera and some facing away, flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one)."
+  },
+  {
+   "id": "v2-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@v2-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny winged head-on-sphere friends (exactly the design of the reference; varied generic synthetic faces and hair, varied pastel sphere colours and patterns, varied trinket colours), a MIX of some facing the camera and some facing away, flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one)."
+  },
+  {
+   "id": "v3-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@v3-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny winged head-on-sphere friends (exactly the design of the reference; varied generic synthetic faces and hair, varied pastel sphere colours and patterns, varied trinket colours), a MIX of some facing the camera and some facing away, flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one)."
+  },
+  {
+   "id": "v4-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@v4-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny winged head-on-sphere friends (exactly the design of the reference; varied generic synthetic faces and hair, varied pastel sphere colours and patterns, varied trinket colours), a MIX of some facing the camera and some facing away, flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one)."
+  },
+  {
+   "id": "v5-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@v5-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny winged head-on-sphere friends (exactly the design of the reference; varied generic synthetic faces and hair, varied pastel sphere colours and patterns, varied trinket colours), a MIX of some facing the camera and some facing away, flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one)."
+  },
+  {
+   "id": "v6-crowd",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "@v6-sheet"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 768,
+   "cut": false,
+   "prompt": "Vertical phone game view from above and behind: 16 of these tiny winged head-on-sphere friends (exactly the design of the reference; varied generic synthetic faces and hair, varied pastel sphere colours and patterns, varied trinket colours), a MIX of some facing the camera and some facing away, flying low over a small round storybook-gouache garden meadow with a thick soft rounded rim, plump puffy trees and a central home tree with a round door. Each friend is small, about 1/8 of the screen height. Storybook opaque gouache look: matte paint on warm cream paper, flat colour blocks with soft 3-tone shading, soft warm brown outline, warm calm pastel tones, no glow, no bloom, no metal, no chrome, no shiny gems, no text, no emoji. The head is a painted caricature chibi head with a believable face, hair and small round bear ears like the reference (generic synthetic person, not a real one)."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c64-rank",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b64/src/heads.jpg",
+    "@v1-sheet",
+    "@v1-crowd",
+    "@v2-sheet",
+    "@v2-crowd",
+    "@v3-sheet",
+    "@v3-crowd",
+    "@v4-sheet",
+    "@v4-crowd",
+    "@v5-sheet",
+    "@v5-crowd",
+    "@v6-sheet",
+    "@v6-crowd"
+   ],
+   "prompt": "Picture 1: our member heads. Then six simple 'friend' designs v1-v6 (a member head on a small companion sphere with big wings), each as a sheet then a crowd view: v1 round butterfly, v2 long leaf, v3 feather, v4 petal flower, v5 dragonfly, v6 fairy+round. Score each 0-10: cute, readable at about 1/8 screen height (front and back), low-poly feasibility (sphere ~400 tris, wings as a few flat or slightly curved cards, head 2.5-4k), variety potential (colour/pattern/trinket), wings still readable edge-on. Rank them, pick the best 2 and one fix each. Compact markdown table."
+  }
+ ]
+}
