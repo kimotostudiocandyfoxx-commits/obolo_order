@@ -271,7 +271,7 @@ def still_clip(im, ov, n, out, shake=False, zoomin=None, fadein=False, fadeout=F
     if fadeout: vf += f",fade=t=out:st={max(0, n / FPS - 1.0)}:d=1.0"
     ff(ins + ['-filter_complex', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', out])
 VIDD = '/home/user/obolo_order/design/mv-art/video/'; VPOS = {}
-VSTART = {'s1-eyes-souta-oneF': 0.15, 's1-eyes-yui-one': 0.5, 's1-eyes-yui-c': 0.5, 's0-09-eyes': 2.2, 'p1-01-wake': 0.3, 'p1-01-wake-r': 0.3, 'p1-05-s-play': 0.2}
+VSTART = {'s1-eyes-souta-oneF': 0.15, 's1-eyes-yui-one': 0.5, 's1-eyes-yui-c': 0.5, 's0-09-eyes': 2.2, 'p1-01-wake': 0.3, 'p1-01-wake-r': 0.3, 'p1-05-s-play': 0.2, 'p1-05-e-notice2': 0.0}
 _MS = {}
 def motion_start(v):
     # AI clips ease in: the first 0.5-1 s look frozen next to hand-drawn animation. Cut the head: 0.5 s, or 1.0 s when the
@@ -297,12 +297,13 @@ def lipsynced(part, img, frames):
     except Exception: return None
     return v if abs(m['frames'] - frames) <= 1 else None
 def vlen(v): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
+REVERSE = {'p1-05-e-notice2'}
 SPEEDUP = {'p1-05-e-nod': 1.6, 'p1-05-e-groove': 1.5, 'p1-05-e-stand': 1.3, 'p1-05-e-dance-a': 1.4, 'p1-05-e-dance-b': 1.5, 'p1-05-e-dance-c': 1.5, 'p1-05-e-door-bg': 1.2}
 def video_clip(v, n, out, start=0.0, fadein=False):
     # a moving shot: play from `start`; if it runs short, slow it a little (up to 1.4x) and then hold the last frame
     bn = os.path.basename(v); sp = SPEEDUP.get(bn[3:-4], 1.0) if bn.startswith('cl-') else 1.0
     dur = n / FPS; avail = max(0.1, (vlen(v) - start - 0.05) / sp); k = min(1.4, max(1.0, dur / avail))
-    vf = f"trim=start={start:.3f},setpts=(PTS-STARTPTS)*{k / sp:.4f},fps={FPS},scale={WW}:{HH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration={dur + 1:.2f}"
+    vf = ('reverse,' if bn[3:-4] in REVERSE else '') + f"trim=start={start:.3f},setpts=(PTS-STARTPTS)*{k / sp:.4f},fps={FPS},scale={WW}:{HH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration={dur + 1:.2f}"
     if fadein: vf += ",fade=t=in:st=0:d=0.6"
     ff(['-i', v, '-vf', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', out])
     return start + min(avail, dur / k) * sp
