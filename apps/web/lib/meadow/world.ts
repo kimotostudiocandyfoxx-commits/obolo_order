@@ -11,8 +11,9 @@ export const HOVER_Y = 1.0;
 /** the default meadow is the bigger plate for the faster player (client R112: 2x speed, ~4 s across); ?look=base keeps the R111 plate */
 export const BASE_LOOK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'base';
 export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || (BASE_LOOK ? 14 : 38);
+/** client R116: a round plaza with My Tree at its exact centre and the 8 oshi trees in an even ring round it */
 /** client R114: a wide plaza in FRONT of My Tree (toward the start) holding the 8 oshi trees far apart (>= 22 units), ~5 s across at 2x */
-export const RZ = BASE_LOOK ? 20 : 46;
+export const RZ = BASE_LOOK ? 20 : 38;
 export function edgeR(a: number): number {
   // a long rounded meadow (narrow across, so its cliff rims stay in view on both sides; long toward the camera for the front yard)
   const e = 1 / Math.sqrt((Math.cos(a) / RX) ** 2 + (Math.sin(a) / RZ) ** 2);
@@ -21,7 +22,7 @@ export function edgeR(a: number): number {
   return e + 1.6 * Math.sin(3 * a + 0.6) + 1.1 * Math.sin(5 * a + 1.9) + 0.7 * Math.sin(7 * a + 0.3) + 0.75 * Math.sqrt(sc) - 0.5;
 }
 /** the island's centre: My Tree stands north of it (its back near the north rim, the wide front yard south, toward the camera) */
-export const CZ = BASE_LOOK ? 6 : 30;
+export const CZ = BASE_LOOK ? 6 : 0;
 export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z - CZ, x));
 /** distance from the island's centre */
 export const islandD = (x: number, z: number) => Math.hypot(x, z - CZ);
@@ -29,14 +30,16 @@ export const islandD = (x: number, z: number) => Math.hypot(x, z - CZ);
 export const polar = (a: number, d: number): [number, number] => [Math.cos(a) * d, CZ + Math.sin(a) * d];
 
 /** the one way out: a gate on the north-east edge, the path from My Tree's door to it (polyline), stepping clouds beyond */
-export const GATE_A = -0.95;
+export const GATE_A = BASE_LOOK ? -0.95 : Math.PI / 2;
 export function gate() {
   const [x, z] = polar(GATE_A, edgeR(GATE_A) - 1.2);
   return { x, z, a: GATE_A };
 }
 export function pathPoints(): [number, number][] {
   const g = gate();
-  // from the door (south face of My Tree) curving round its east side, through the meadow, to the gate
+  // default look: from the door (south face of My Tree) gently winding south through the gap between the two southern oshi trees to the
+  // gate on the south rim (the start side); base look: round My Tree's east side to the north-east gate
+  if (!BASE_LOOK) return [[0, 5], [1.6, 11], [-1.2, 18], [1.0, 25], [g.x - 0.4, g.z - 4], [g.x, g.z]];
   return [[0, 5], [4, 7.5], [8.5, 6], [10.5, 0.5], [g.x - 0.3, g.z + 3], [g.x, g.z]];
 }
 /** stepping clouds from the gate out over the cloud sea */
@@ -66,7 +69,9 @@ export function eightPushed(pushed: PushedTree[]): PushedTree[] {
 /** ring radius of the 8 pushed trees round My Tree (default meadow) and the open sector toward the start (south, the door and the path) */
 export const RING8_R = 14.6;
 /** the plaza of the 8 oshi trees (default look): one tree at its centre, seven round it on a ring open toward My Tree (north) */
-export const PLAZA = { z: 38, r: 28, gapDeg: 76, stretchX: 1.1 };
+export const RING = { r: 25, a0Deg: 22.5 };
+/** where the player starts (default look): between the ring and the south rim, on the path in the ring's southern gap, looking at My Tree (it fills the view with the far side of the ring and its fans behind it) */
+export const START = BASE_LOOK ? { x: 0, z: 17 } : { x: 0, z: 28 };
 /** each oshi tree's accent (its uchiwa rim and the tint of the butterflies / friends gathered round it): warm and cool pastels that stand
  *  off the green meadow, all different, ordered so neighbours on the plaza contrast */
 /** My Tree's own cluster: mixed pastels by member */
@@ -76,17 +81,12 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
   const out: TreeSpot[] = [{ x: 0, z: 0, h: 9, kind: 'home', cat: -1, uid: 0 }];
   let uid = 1;
   if (!BASE_LOOK) {
-    // client R114: ONLY My Tree (at the back) and exactly 8 pushed trees spread wide over the plaza in front of it: one at the centre,
-    // seven on a ring round it that stays open toward My Tree, so every tree has room for its own cluster of butterflies
+    // client R116: My Tree at the plaza's centre, exactly 8 pushed trees in an even ring round it (equal angles, one radius), offset half a
+    // step so the south (the start, the path to the gate) passes through a gap; well clear of the rim and of My Tree
     eightPushed(pushed).forEach((p, i) => {
       const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
-      let x = 0, z = PLAZA.z;
-      if (i > 0) {
-        const a = ((-90 + PLAZA.gapDeg / 2 + ((i - 1) * (360 - PLAZA.gapDeg)) / 6) * Math.PI) / 180;
-        x = Math.cos(a) * PLAZA.r * PLAZA.stretchX;
-        z = PLAZA.z + Math.sin(a) * PLAZA.r;
-      }
-      out.push({ x, z, h: 5.6, kind: 'ring', cat, uid: uid++ });
+      const a = ((RING.a0Deg + i * 45) * Math.PI) / 180;
+      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++ });
     });
     return out;
   }
@@ -118,7 +118,7 @@ export function bushSpots(trees: TreeSpot[]) {
     const a = r() * Math.PI * 2;
     const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : BASE_LOOK ? 10 : 18));
     if (Math.abs(a - GATE_A) < 0.25) continue;
-    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : BASE_LOOK ? 3.5 : 7)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x, z - 17) < 4) continue;
+    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : BASE_LOOK ? 3.5 : 7)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x - START.x, z - START.z) < 4) continue;
     out.push({ x, z, s: 0.9 + r() * 0.5 });
   }
   return out;
@@ -164,7 +164,7 @@ export type MeadowInput = { hold: boolean; /** wanted direction in world xz (uni
 export const SPEED = 7.5;
 export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
-  const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0 };
+  const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0 };
   const r = rng(7);
   // My Tree's own cluster (friends' and oshi posts) and, in the default look, a cluster of 3 butterflies round each oshi tree (its posts)
   for (let i = 0; i < (BASE_LOOK ? 5 : 6); i++) addFriend(st, 0, r, selfMini);

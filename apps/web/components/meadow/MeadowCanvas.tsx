@@ -10,7 +10,7 @@ import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, d
 import { createUchiwa } from './uchiwa';
 import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
-import { createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
+import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 
@@ -503,8 +503,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const N3 = Math.max(0, Math.min(KIT_MODE ? 48 : 20, Number(qs0.get('friends3d') ?? (KIT_MODE ? 48 : V2 ? 12 : 0)) || 0));
     const FULL_HEADS = Math.min(N3, QP('fullheads', 3));
     const fv2 = V2 && !KIT_MODE ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
+    // far head cards by yaw (client R116: cards stared at you, then the 3D head popped in sideways): each member's real head rendered at 8
+    // yaws from about the game camera's height, so a card shows the head turned the way the friend actually faces
+    const YAW_CELL = 160;
+    const yawRT = KIT_MODE ? keep(new THREE.WebGLRenderTarget(YAW_CELL * YAW_STEPS, YAW_CELL * 6, { samples: 4, colorSpace: THREE.SRGBColorSpace })) : null;
     const kits = KIT_MODE
       ? createFriendKits({
+          yawAtlas: yawRT ? { tex: yawRT.texture, cols: YAW_STEPS, rows: 6, cell: (who, k) => (who % 6) * YAW_STEPS + k } : undefined,
           keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
           headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
         })
@@ -554,6 +559,28 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (fv2) bakeCell(i, fv2.figure(i), 'q3');
         const h = fk.headMesh(i);
         if (h) bakeCell(8 + i, h, 'front');
+        if (h && yawRT) {
+          // the yaw cells: an orthographic view (the card's exact square: 1.05 head heights, centred 0.46 up from the neck), from ~28 deg above
+          const oc = new THREE.OrthographicCamera(-0.56, 0.56, 0.56, -0.56, 0.1, 20);
+          oc.position.set(0, 0.46 + Math.sin(0.49) * 6, Math.cos(0.49) * 6);
+          oc.lookAt(0, 0.46, 0);
+          bakeScene.add(h);
+          for (let k = 0; k < YAW_STEPS; k++) {
+            h.rotation.y = (k * Math.PI * 2) / YAW_STEPS;
+            h.updateMatrixWorld(true);
+            const x0 = k * YAW_CELL, y0 = i * YAW_CELL;
+            yawRT.viewport.set(x0, y0, YAW_CELL, YAW_CELL);
+            yawRT.scissor.set(x0, y0, YAW_CELL, YAW_CELL);
+            yawRT.scissorTest = true;
+            renderer.setRenderTarget(yawRT);
+            renderer.setClearColor(0x000000, 0);
+            renderer.clear();
+            renderer.render(bakeScene, oc);
+            yawRT.scissorTest = false;
+            renderer.setRenderTarget(null);
+          }
+          bakeScene.remove(h);
+        }
       }
       BEND.uBend.value = b0;
       friendMesh.visible = !OFF.has('friends');
@@ -828,18 +855,25 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (sF < 0.02) return;
           // turn toward the player when near or picked; otherwise along its little circle
           const a = st.t * f.w + f.ph;
-          const target = d < 9 || st.preview === f.id || st.dash?.id === f.id;
+          // far: each faces its own way (along its little circle; a crowd never all stares at you); it notices the player inside NOTICE
+          // (lets go past NOTICE_OUT) and turns to them in ~0.5 s, before the real 3D head comes in (swap at <= 8), so the card and the head
+          // share one yaw at the swap; a tapped friend turns at once
+          const picked = st.preview === f.id || st.dash?.id === f.id;
+          const noticed = noticeSet.has(f.id) ? d < NOTICE_OUT : d < NOTICE;
+          if (noticed) noticeSet.add(f.id);
+          else noticeSet.delete(f.id);
+          const target = picked || noticed;
           const want = target ? Math.atan2(st.x - f.x, st.z - f.z) : Math.atan2(-Math.sin(a) * f.w, Math.cos(a) * f.w);
           let cur = faceOf.get(f.id) ?? want;
           let dd = want - cur;
           while (dd > Math.PI) dd -= Math.PI * 2;
           while (dd < -Math.PI) dd += Math.PI * 2;
-          cur += dd * Math.min(1, dt * 5);
+          cur += dd * Math.min(1, dt * (picked ? 14 : 5));
           faceOf.set(f.id, cur);
           const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42;
           // flap: a calm flutter, quicker when it moves faster or is picked
           const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0);
-          if (kits) kitList.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', kit: kitOf(KIT_MODE!, f.id), accent: accentOf(f.host, f.who) });
+          if (kits) kitList.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', kit: kitOf(KIT_MODE!, f.id), accent: accentOf(f.host, f.who), id: f.id, d });
           else v2List.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card' });
         });
         if (kits) kits.update(kitList, st.t, cam);
@@ -847,7 +881,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       for (const f of st.friends) {
         if (fi >= MAXF) break;
-        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.5 * (f.taken ? 1 - f.pop : 1)); continue; }
+        // the 3D friends' contact shadow (in the shared blob draw): a soft spot the size of the little Bati
+        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * (f.taken ? 1 - f.pop : 1)); continue; }
         if (V2) {
           // a far v2 card: the baked figure (cell = member), same size as the 3D one
           const sF = FIG * 1.19 * (f.taken ? 1 - f.pop : 1);
@@ -906,6 +941,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     let cpuMs = 0, subMs = 0, nKept = 0, flapK = 1;
     const faceOf = new Map<number, number>();
+    const noticeSet = new Set<number>();
+    const NOTICE = 11, NOTICE_OUT = 13;
     let lastCalls = 0, lastTris = 0;
     renderer.info.autoReset = false;
     // ?tex=a..e: the painted tiles (colour-preserving detail; see extras.ts)

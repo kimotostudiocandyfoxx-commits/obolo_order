@@ -410,7 +410,16 @@ export type KitDraw = {
   /** flap rate (rad/s before the kit's own factor) and phase */
   flap: number; ph: number;
   head: 'full' | 'card';
+  /** stable id (the head swap fades per friend) and the distance to the player */
+  id?: number;
+  d?: number;
 };
+/** the members' heads pre-rendered at YAW_STEPS yaws (k * 360/YAW_STEPS deg, turned left), for far head cards that keep the friend's
+ *  real facing instead of staring at the camera; cell(who, k) indexes a cols x rows atlas (row 0 at the texture's bottom) */
+export const YAW_STEPS = 8;
+export type YawAtlas = { tex: THREE.Texture; cols: number; rows: number; cell: (who: number, k: number) => number };
+/** a member's robe (per-member data, red for everyone in the demo): base colour, trim colour, the pattern of the trim */
+export type RobeSpec = { base: string; trim: string; pattern: 'zigzag' | 'dots' | 'plain' };
 export type KitOptions = {
   keep: <T extends { dispose(): void }>(x: T) => T;
   max: number;
@@ -425,39 +434,53 @@ export type KitOptions = {
   headMode?: 'full' | 'face';
   /** the hero Bati's painted wing (one wing, root on the left), for the sit kit */
   heroWingUrl?: string;
+  /** far head cards by yaw (optional; without it the cards are the front view from cardTex) */
+  yawAtlas?: YawAtlas;
+  /** a member's robe (default ROBE_RED for everyone) */
+  robeOf?: (who: number) => RobeSpec;
+  /** how many of the nearest friends may wear the real 3D head, and the distances at which the swap starts / undoes (hysteresis) */
+  fullHeads?: number;
+  fullIn?: number;
+  fullOut?: number;
 };
+export const ROBE_RED: RobeSpec = { base: '#c23a2c', trim: '#f7ead6', pattern: 'zigzag' };
 /** the sit kit's per-friend clothing colours (by member) */
 /** the robe every member wears (body-robe.glb: red with a cream embroidered trim), as a small painted pattern for the tiny body: the
  *  front opening and the hem / collar bands with a little zigzag stitch, a darker sash */
 export const ROBE = { base: '#c23a2c', shade: '#9d2a20', trim: '#f7ead6', stitch: '#c23a2c', sash: '#4a3a3a' };
-function robeTex() {
-  return canvasTex(256, 128, (g) => {
-    g.fillStyle = ROBE.base;
-    g.fillRect(0, 0, 256, 128);
-    // soft fold shading toward the back and the hem
-    const gr = g.createLinearGradient(0, 0, 0, 128);
-    gr.addColorStop(0, 'rgba(0,0,0,0)');
-    gr.addColorStop(1, 'rgba(90,20,15,0.28)');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 256, 128);
-    const band = (y: number, h: number) => {
-      g.fillStyle = ROBE.trim;
-      g.fillRect(0, y, 256, h);
-      g.strokeStyle = ROBE.stitch;
-      g.lineWidth = 2;
-      g.beginPath();
-      for (let x = 0; x <= 256; x += 6) g.lineTo(x, y + (x % 12 ? h * 0.25 : h * 0.75));
-      g.stroke();
-    };
-    // collar at the top (where the head sits), the hem band low; the front opening at u 0.25 (the sphere's +z)
-    band(4, 14);
-    band(98, 12);
-    g.fillStyle = ROBE.sash;
-    g.fillRect(0, 70, 256, 7);
-    for (const x0 of [64 - 9, 64 + 5]) {
-      g.fillStyle = ROBE.trim;
-      g.fillRect(x0, 0, 5, 128);
-    }
+/** the robes as rows of one small atlas (one row per distinct spec): base, soft fold shading, trim bands at the collar / hem and the front
+ *  opening with the spec's pattern, a dark sash */
+function robeAtlas(specs: RobeSpec[]) {
+  const RH = 128;
+  return canvasTex(256, RH * specs.length, (g) => {
+    specs.forEach((sp, row) => {
+      const oy = row * RH;
+      g.fillStyle = sp.base;
+      g.fillRect(0, oy, 256, RH);
+      const gr = g.createLinearGradient(0, oy, 0, oy + RH);
+      gr.addColorStop(0, 'rgba(0,0,0,0)');
+      gr.addColorStop(1, 'rgba(60,20,15,0.28)');
+      g.fillStyle = gr;
+      g.fillRect(0, oy, 256, RH);
+      const band = (y: number, h: number) => {
+        g.fillStyle = sp.trim;
+        g.fillRect(0, oy + y, 256, h);
+        g.strokeStyle = sp.base;
+        g.fillStyle = sp.base;
+        g.lineWidth = 2;
+        if (sp.pattern === 'zigzag') {
+          g.beginPath();
+          for (let x = 0; x <= 256; x += 6) g.lineTo(x, oy + y + (x % 12 ? h * 0.25 : h * 0.75));
+          g.stroke();
+        } else if (sp.pattern === 'dots') for (let x = 4; x < 256; x += 9) (g.beginPath(), g.arc(x, oy + y + h / 2, 1.8, 0, Math.PI * 2), g.fill());
+      };
+      band(4, 14);
+      band(98, 12);
+      g.fillStyle = 'rgba(50,35,35,0.85)';
+      g.fillRect(0, oy + 70, 256, 7);
+      g.fillStyle = sp.trim;
+      for (const x0 of [64 - 9, 64 + 5]) g.fillRect(x0, oy, 5, RH);
+    });
   });
 }
 const KIT_FLAP = { sit: 1, stand: 1, lie: 1, butterfly: 1, cloud: 2.6, crane: 1.2 } as const;
@@ -516,7 +539,7 @@ export function createFriendKits(o: KitOptions) {
     m.customProgramCacheKey = () => k0() + 'kitwing' + kit;
     return m;
   };
-  type Part = { body: THREE.InstancedMesh; wings: THREE.InstancedMesh; aWing2: THREE.InstancedBufferAttribute; aFlap: THREE.InstancedBufferAttribute; aBodyCol: THREE.InstancedBufferAttribute; n: number };
+  type Part = { body: THREE.InstancedMesh; wings: THREE.InstancedMesh; aWing2: THREE.InstancedBufferAttribute; aFlap: THREE.InstancedBufferAttribute; aBodyCol: THREE.InstancedBufferAttribute; aRobe: THREE.InstancedBufferAttribute; n: number };
   const parts = {} as Record<KitId, Part>;
   const bodyGeos = { sit: () => riderBody('sit'), stand: () => riderBody('stand'), lie: () => riderBody('lie'), butterfly: butterflyBody, cloud: cloudBody, crane: craneBody };
   const wingGeos = { sit: sitWings, stand: sitWings, lie: sitWings, butterfly: butterflyWings, cloud: cloudWings, crane: craneWings };
@@ -530,15 +553,24 @@ export function createFriendKits(o: KitOptions) {
   const heroWingOnce = () => (heroWingTex ??= heroWing());
   const wingTexs = { sit: heroWingOnce, stand: heroWingOnce, lie: heroWingOnce, butterfly: butterflyWingTex, cloud: cloudWingTex, crane: () => null };
   // sit: the body colour per friend (aBodyCol) and the eye colour, on top of the Bati's instance tint
+  // robes: one atlas row per distinct spec; each friend picks its row (aRobe)
+  const robeSpecs: RobeSpec[] = [];
+  const robeRow = (who: number) => {
+    const sp = o.robeOf?.(who) ?? ROBE_RED;
+    let k = robeSpecs.findIndex((x) => x.base === sp.base && x.trim === sp.trim && x.pattern === sp.pattern);
+    if (k < 0) (k = robeSpecs.length), robeSpecs.push(sp);
+    return k;
+  };
+  for (let w = 0; w < 16; w++) robeRow(w);
   let robeT: THREE.Texture | null = null;
   const sitMat = () => {
-    robeT ??= keep(robeTex());
+    robeT ??= keep(robeAtlas(robeSpecs));
     robeT.colorSpace = THREE.SRGBColorSpace;
     const m = toon({ color: 0xffffff, map: robeT }, 'kbsit');
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       prev?.call(m, sh, r);
-      sh.vertexShader = 'attribute float aPart;\nattribute vec3 aBodyCol;\nvarying float vPart;\nvarying vec3 vBodyCol;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;\nvBodyCol = aBodyCol;');
+      sh.vertexShader = 'attribute float aPart;\nattribute vec3 aBodyCol;\nattribute float aRobe;\nvarying float vPart;\nvarying vec3 vBodyCol;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = aPart;\nvBodyCol = aBodyCol;').replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv.y = (vMapUv.y + ${robeSpecs.length - 1}.0 - aRobe) / ${robeSpecs.length}.0;\n#endif`);
       sh.fragmentShader = 'varying float vPart;\nvarying vec3 vBodyCol;\n' + sh.fragmentShader.replace('#include <map_fragment>', '').replace(
         '#include <color_fragment>',
         '#include <color_fragment>\n  if (vPart > 2.5) diffuseColor.rgb = vBodyCol;\n  else if (vPart > 1.5) diffuseColor.rgb = vec3(0.22, 0.16, 0.13);\n  else if (vPart > 0.5) diffuseColor.rgb = texture2D(map, vMapUv).rgb;',
@@ -551,7 +583,8 @@ export function createFriendKits(o: KitOptions) {
   for (const kit of KITS) {
     const bg = keep(bodyGeos[kit]());
     const aBodyCol = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
-    if (RIDER(kit)) bg.setAttribute('aBodyCol', aBodyCol);
+    const aRobe = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
+    if (RIDER(kit)) bg.setAttribute('aBodyCol', aBodyCol), bg.setAttribute('aRobe', aRobe);
     const body = new THREE.InstancedMesh(bg, RIDER(kit) ? sitMat() : toon({ vertexColors: true }, 'kb' + kit), max);
     body.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     const wg = keep(wingGeos[kit]());
@@ -563,22 +596,29 @@ export function createFriendKits(o: KitOptions) {
     const wings = new THREE.InstancedMesh(wg, wingMat(kit, tex ? keep(tex) : null), max);
     wings.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(max * 3), 3);
     for (const m of [body, wings]) (m.frustumCulled = false), (m.count = 0), group.add(m);
-    parts[kit] = { body, wings, aWing2, aFlap, aBodyCol, n: 0 };
+    parts[kit] = { body, wings, aWing2, aFlap, aBodyCol, aRobe, n: 0 };
   }
   // head cards (camera-facing) and pillow heads (?head=face), both from the same atlas cells
   const cellUv = (g: THREE.BufferGeometry, a: THREE.InstancedBufferAttribute) => g.setAttribute('aCell', a);
   const cardGeo = keep(new THREE.PlaneGeometry(1, 1));
   const aCell = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
   cellUv(cardGeo, aCell);
-  const cardMat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: o.cardTex, alphaTest: 0.5, side: THREE.DoubleSide }), 'khc'));
+  // head cards: from the yaw atlas when given (the card shows the head turned the way the friend faces), else the front cards; aFade
+  // dissolves a card (screen-space dither) while the real 3D head fades in at the same place, size and yaw
+  const YA = o.yawAtlas;
+  const aFade = new THREE.InstancedBufferAttribute(new Float32Array(max).fill(1), 1);
+  cardGeo.setAttribute('aFade', aFade);
+  const cardMat = keep(o.decorate(new THREE.MeshBasicMaterial({ map: YA?.tex ?? o.cardTex, alphaTest: 0.5, side: THREE.DoubleSide }), 'khc'));
   {
     const prev = cardMat.onBeforeCompile;
     cardMat.onBeforeCompile = (sh, r) => {
       prev?.call(cardMat, sh, r);
-      sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), floor(aCell / 4.0))) * 0.25;\n#endif');
+      const cols = (YA?.cols ?? 4).toFixed(1), rows = (YA?.rows ?? 4).toFixed(1);
+      sh.vertexShader = 'attribute float aCell;\nattribute float aFade;\nvarying float vFade;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\nvFade = aFade;\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, ${cols}), floor(aCell / ${cols}))) / vec2(${cols}, ${rows});\n#endif`);
+      sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (vFade < 0.999 && fract(sin(dot(floor(gl_FragCoord.xy), vec2(12.9898, 78.233))) * 43758.5453) > vFade) discard;');
     };
     const k0 = cardMat.customProgramCacheKey.bind(cardMat);
-    cardMat.customProgramCacheKey = () => k0() + 'khc';
+    cardMat.customProgramCacheKey = () => k0() + 'khc' + (YA ? 'yaw' : '');
   }
   const cards = new THREE.InstancedMesh(cardGeo, cardMat, max);
   const pGeo = keep(pillowGeo());
@@ -602,6 +642,11 @@ export function createFriendKits(o: KitOptions) {
   const headParts: (HeadPart | null)[] = [];
   const headMats: (THREE.Material | null)[] = [];
   const headPool: THREE.Mesh[] = [];
+  /** per friend: 0 = head card .. 1 = real 3D head (eased), and who may wear the real head now (rank + distance, with hysteresis) */
+  const headFade = new Map<number, number>();
+  const fullNow = new Set<number>();
+  const FULL = o.fullHeads ?? 3, F_IN = o.fullIn ?? 8, F_OUT = o.fullOut ?? 9.5;
+  let lastT = 0;
   const headSkin: (THREE.Color | null)[] = [];
   /** the member's skin: median texel of the front of the face (cheeks / nose height), from the head's own texture */
   const skinOf = (hp: HeadPart): THREE.Color | null => {
@@ -646,10 +691,21 @@ export function createFriendKits(o: KitOptions) {
     /** draw these friends this frame (nearest first; the first FULL ones may wear a full head) */
     update(list: KitDraw[], t: number, cam: THREE.Camera) {
       flapU.value = t;
+      const dt = Math.min(0.1, Math.max(0, t - lastT));
+      lastT = t;
+      const seen = new Set<number>();
       for (const k of KITS) parts[k].n = 0;
       let nc = 0, nh = 0, np = 0, n = 0;
       for (const f of list) {
+        const rank = n;
         if (n++ >= max) break;
+        // the real head: the nearest FULL within F_IN take it, it is given back past F_OUT or below rank FULL (no flicker at the edge)
+        const id = f.id ?? -1 - rank, dd = f.d ?? (f.head === 'full' ? 0 : 99);
+        seen.add(id);
+        if (fullNow.has(id) ? rank > FULL || dd > F_OUT : rank < FULL && dd < F_IN) fullNow.has(id) ? fullNow.delete(id) : fullNow.add(id);
+        let hf = headFade.get(id) ?? (fullNow.has(id) ? 1 : 0);
+        hf += Math.max(-dt * 3.2, Math.min(dt * 3.2, (fullNow.has(id) ? 1 : 0) - hf));
+        headFade.set(id, hf);
         const P = parts[f.kit];
         const i = P.n++;
         q.setFromEuler(e.set(0, f.face, 0));
@@ -662,6 +718,7 @@ export function createFriendKits(o: KitOptions) {
           // the Bati in a soft pastel of the friend's accent (opal-ish), the body in the member's clothes, the hero's wings untinted
           P.body.setColorAt(i, acc.clone().lerp(white, 0.5));
           const sk = headParts.length ? headSkin[f.who % headParts.length] : null;
+          P.aRobe.setX(i, robeRow(f.who));
           P.aBodyCol.setXYZ(i, ...((sk ?? c.set('#f2c9a5')).toArray() as [number, number, number]));
           P.wings.setColorAt(i, white);
           P.aWing2.setXYZ(i, 1, 1, 1);
@@ -689,23 +746,45 @@ export function createFriendKits(o: KitOptions) {
           const hs = HEAD_H * 1.05 * f.s;
           pillows.setMatrixAt(np, m.compose(p.set(hx0, f.y + (neck - HEAD_H * 0.06) * f.s, hz0), q, sc.set(hs, hs, hs)));
           pCell.setX(np++, o.headCell(f.who));
-        } else if (f.head === 'full' && hp) {
-          let h = headPool[nh];
-          const mat = headMats[f.who % headParts.length]!;
-          if (!h) (h = new THREE.Mesh(hp.geo, mat)), (h.frustumCulled = false), headPool.push(h), group.add(h);
-          h.geometry = hp.geo;
-          h.material = mat;
-          h.visible = true;
-          h.position.set(hx0, f.y + neck * f.s, hz0);
-          h.quaternion.copy(q);
-          h.scale.setScalar(HEAD_H * f.s);
-          nh++;
         } else {
-          p.set(hx0, f.y + (neck + HEAD_H * 0.46) * f.s, hz0);
-          cards.setMatrixAt(nc, m.compose(p, cam.quaternion, sc.set(HEAD_H * 1.05 * f.s, HEAD_H * 1.05 * f.s, 1)));
-          aCell.setX(nc++, o.headCell(f.who));
+          const ease = hf * hf * (3 - 2 * hf);
+          if (hp && ease > 0.001) {
+            // the real head, dissolving in (alpha-hash dither, no sorting) at exactly the card's place, size and yaw
+            let h = headPool[nh];
+            if (!h) {
+              h = new THREE.Mesh(hp.geo, toon({ map: hp.map ?? undefined, color: 0xffffff, alphaHash: true }, 'kheadf'));
+              h.frustumCulled = false;
+              headPool.push(h);
+              group.add(h);
+            }
+            const hm = h.material as THREE.MeshToonMaterial;
+            if (hm.map !== hp.map) (hm.map = hp.map), (hm.needsUpdate = true);
+            hm.opacity = ease;
+            hm.transparent = false;
+            h.geometry = hp.geo;
+            h.visible = true;
+            h.position.set(hx0, f.y + neck * f.s, hz0);
+            h.quaternion.copy(q);
+            h.scale.setScalar(HEAD_H * f.s);
+            nh++;
+          }
+          if (!hp || ease < 0.999) {
+            // the card: the head turned the way the friend faces relative to the camera (yaw atlas), dissolving out as the real head comes in
+            p.set(hx0, f.y + (neck + HEAD_H * 0.46) * f.s, hz0);
+            const cs = HEAD_H * (YA ? 1.12 : 1.05) * f.s;
+            cards.setMatrixAt(nc, m.compose(p, cam.quaternion, sc.set(cs, cs, 1)));
+            let cell = o.headCell(f.who);
+            if (YA) {
+              const rel = f.face - Math.atan2(cam.position.x - hx0, cam.position.z - hz0);
+              const k = (((Math.round(rel / ((Math.PI * 2) / YAW_STEPS)) % YAW_STEPS) + YAW_STEPS) % YAW_STEPS);
+              cell = YA.cell(f.who, k);
+            }
+            aFade.setX(nc, hp ? 1 - ease : 1);
+            aCell.setX(nc++, cell);
+          }
         }
       }
+      for (const id of [...headFade.keys()]) if (!seen.has(id)) (headFade.delete(id), fullNow.delete(id));
       for (let i = nh; i < headPool.length; i++) headPool[i].visible = false;
       for (const k of KITS) {
         const P = parts[k];
@@ -713,12 +792,12 @@ export function createFriendKits(o: KitOptions) {
         P.body.instanceMatrix.needsUpdate = P.wings.instanceMatrix.needsUpdate = true;
         if (P.body.instanceColor) P.body.instanceColor.needsUpdate = true;
         if (P.wings.instanceColor) P.wings.instanceColor.needsUpdate = true;
-        P.aWing2.needsUpdate = P.aFlap.needsUpdate = P.aBodyCol.needsUpdate = true;
+        P.aWing2.needsUpdate = P.aFlap.needsUpdate = P.aBodyCol.needsUpdate = P.aRobe.needsUpdate = true;
       }
       cards.count = nc;
       pillows.count = np;
       cards.instanceMatrix.needsUpdate = pillows.instanceMatrix.needsUpdate = true;
-      aCell.needsUpdate = pCell.needsUpdate = true;
+      aCell.needsUpdate = pCell.needsUpdate = aFade.needsUpdate = true;
     },
     /** the head alone (for baking the head cards) */
     headMesh(who: number) {
