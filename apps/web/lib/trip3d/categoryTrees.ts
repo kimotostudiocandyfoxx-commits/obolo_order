@@ -38,7 +38,7 @@ export const CATEGORY_BY_ID = new Map(CATEGORIES.map((c, i) => [c.id, i] as cons
 
 export const MAX_PUSHED = 8;
 /** a pushed tree (the per-member data shape the server will hold): the order of the list is the slot order */
-export type PushedTree = { categoryId: string; pushedAt: number };
+export type PushedTree = { categoryId: string; pushedAt: number; /** sky exploration: a sub-concept tree taken home from an island, and its uchiwa word */ subId?: string; word?: string };
 
 const KEY = 'trip-jupiter-pushed-v1';
 export function loadPushed(): PushedTree[] {

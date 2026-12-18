@@ -221,3 +221,17 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
 - Default scene: 40 calls / 70.6k tris (software rendering 49 ms, same as before within noise).
 - **R118 feedback, uchiwa arm as ONE painted piece**: the separate bark tube is gone. Each sprite card is a 12x12 grid; per instance a split point B (a third of the way from the arm's cut end toward the fan's lower edge; lower for the two-arm hug u2) and the arm axis U (B -> cut end). In the vertex shader every vertex past B slides along U by L x (distance past B) / |AB| and slims 22% across the axis (no club), so only the forearm stretches; the fan, the hand and the paint stay as drawn. The card is placed so the stretched cut end lands on the trunk's camera side at y 1.45 (above the root flare) and the stretch runs along the arm's own axis (rise 0.95); the last stretch of the arm takes 40% of the trunk's bark tone. 1 draw (the connector's 2 draws and ~2.3k tris are gone; the cards are 8 x 288 tris).
 - **Crisp words**: the cause was the weight and the sampling: iOS has no 900 round gothic (the fallback drew thin strokes), and trilinear mips at ~2x minification softened them. Now the words use the bundled round ExtraBold (uchiwa-word.ttf, M PLUS Rounded 1c subset, OFL) with a cream margin + a thin ink stroke under the fill, and the card samples the atlas with a mip bias of -0.75 (anisotropy 8). Frames: design/style-ac/tripjup/meadow-uchiwa-arm-stretch.jpg, meadow-uchiwa-words-crisp.jpg.
+
+## 29. Sky exploration phase 1 (`?world=meadow`, lab, 2026-12-18; spec: design/spec/sky-explore.md §11)
+- Client: 'build it once as Claude recommends, fix details later'. The meadow's gate (そとへ出る / the last stepping cloud) lifts you off
+  (2 s painted-cloud cutscene, tap to skip) into the SKY: the same hold-to-move flight at a fixed high altitude over a cloud sea, 4 floating
+  islands (ラーメン, Kポップ, ゲーム, ねこ; 8-14 s from home) with one big tree + uchiwa word each (min on-screen size, wooden tags, edge
+  pointers for islands off the screen, compass, parchment map with ここへ飛ぶ). 降りる -> descent + ink wipe -> the ISLAND scene = the home
+  meadow renderer on the island layout (big category tree in the middle, 8 fixed sub-concept trees with their posts as butterflies, a
+  sleeping tree when it has none) -> tree panel 推す / 持ち帰る / 閉じる, swap picker when the 8-slot ring is full, 5 s もどす; the home
+  ring updates at once. The gate / そら token = back to the sky; the home token = home.
+- Flags: `?sky=off` (plain meadow), `?start=sky`, `?start=ramen|kpop|game|cat`, `?debug=1`; `?skypitch=` `?skydist=` `?skybend=` `?minfan=`.
+- Pure logic in lib/sky (layout, post -> tree assignment, take / swap / undo, the flow state machine, flight; 25 tests). Only one scene
+  (home / sky / one island) and one WebGL context at a time. Cost (software rendering, dpr 1): sky 23 draws / ~75k tris, island 41-46 /
+  60-68k, home unchanged. Frames: design/style-ac/tripjup/sky-explore-phase1.jpg.
+

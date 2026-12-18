@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
-import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
+import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { MeadowCutin } from './cutin/MeadowCutin';
 
@@ -44,7 +44,10 @@ function labPushed(): PushedTree[] {
   return q0.get('look') === 'base' ? (p.length ? p : ['ramen', 'kpop', 'game', 'illust', 'music'].map((categoryId, i) => ({ categoryId, pushedAt: i }))) : eightPushed(p);
 }
 
-export function MeadowLab() {
+export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): the way out (the gate's そとへ出る, the last stepping cloud) */ onLeave?: () => void } = {}) {
+  const leave = useRef(onLeave);
+  leave.current = onLeave;
+  const left = useRef(false);
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // whose meadow: mine, or a visited friend's (?visit=friend1|friend2; their ring shows only if they made it public)
   const members = useMemo(() => mockMembers(), []);
@@ -75,6 +78,9 @@ export function MeadowLab() {
     const id = window.setInterval(() => {
       const s = view.current?.stats();
       const pv = st.preview != null ? st.friends.find((f) => f.id === st.preview) : null;
+      // sky exploration: standing on the last stepping cloud past the gate lifts you off (once)
+      const sl = steps()[steps().length - 1];
+      if (leave.current && !left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), leave.current();
       setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
       const c = map.current;
@@ -227,7 +233,7 @@ export function MeadowLab() {
       </div>
       </div>
       {hud.atGate && (
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('外の世界へ（準備中）')} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current()) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
           そとへ出る
         </button>
       )}

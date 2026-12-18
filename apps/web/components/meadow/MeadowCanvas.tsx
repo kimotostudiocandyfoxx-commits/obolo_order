@@ -72,7 +72,7 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number } }) {
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const host = useRef<HTMLDivElement>(null);
@@ -95,7 +95,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const kB = QP('bend', 0.011), hC = Math.sin(PITCH) * DIST, bC = Math.cos(PITCH) * DIST;
     let elH = Math.PI / 2;
     for (let u = 0; u < 200; u += 0.5) elH = Math.min(elH, Math.atan((hC + kB * u * u) / (bC + u)));
-    const USE_GLB0 = !new URLSearchParams(window.location.search).has('prochome');
+    const USE_GLB0 = !island && !new URLSearchParams(window.location.search).has('prochome');
     // the felt / nihonga trees break up when simplified to a phone budget: the category trees stay the round toon trees unless ?cattrees=glb
     const CAT_GLB0 = new URLSearchParams(window.location.search).get('cattrees') === 'glb';
     /** quality tier: 0 full, 1 lighter (no far crowns' detail, fewer small cards), 2 lightest (30 fps safe) — set by the frame-time watcher */
@@ -256,7 +256,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const H = t.h;
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0));
       const c = new THREE.Color();
-      if (t.kind === 'cat') c.set(['#f79fbd', '#f6b14a', '#f8a6c2', '#79d6b4'][trees.filter((x) => x.kind === 'cat').indexOf(t) % 4]);
+      if (t.crown) c.set(t.crown);
+      else if (t.kind === 'cat') c.set(['#f79fbd', '#f6b14a', '#f8a6c2', '#79d6b4'][trees.filter((x) => x.kind === 'cat').indexOf(t) % 4]);
       else if (t.cat >= 0) c.set(CROWNS[t.cat % CROWNS.length]);
       else c.set(t.kind === 'home' ? '#62b85a' : t.uid % 2 ? PAL.crown : '#6dbd5c');
       return { t, crown: new THREE.Matrix4().compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H * 1.15, H, H * 1.15)), c, fade: 0 };
@@ -276,15 +277,24 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const ring8 = trees.filter((t) => t.kind === 'ring');
     const UCHIWA = BASE_LOOK || !ring8.length ? 'off' : (new URLSearchParams(window.location.search).get('uchiwa') ?? 'sprite');
     const uchiwa = UCHIWA === 'proc'
-      ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
+      ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
       : null;
     if (uchiwa) add('uchiwa', uchiwa.group);
     let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
     if (UCHIWA !== 'off' && UCHIWA !== 'proc')
-      void createUchiwaSprites(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
+      void createUchiwaSprites(keep, ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
         if (!u || gone) return;
         uSprites = u;
         u.accents.forEach((a, i) => (TREE_ACCENTS[i] = a));
+        add('uchiwa', u.group);
+      });
+    // an island scene: the big centre tree holds a big fan with the island's word (its own small sprite set, +1 draw)
+    let uCentre: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
+    const centreT = island ? trees.find((t) => t.kind === 'home') : null;
+    if (centreT && UCHIWA !== 'off')
+      void createUchiwaSprites(keep, [{ x: centreT.x, z: centreT.z, h: centreT.h, word: centreT.word ?? '', scale: island!.centreFan }]).then((u) => {
+        if (!u || gone) return;
+        uCentre = u;
         add('uchiwa', u.group);
       });
     const NEAR_TREE = 13;
@@ -973,6 +983,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       f3d.update(dt);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
       uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y);
+      uCentre?.update(cam.position.x, cam.position.z, dt, cam.position.y);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);

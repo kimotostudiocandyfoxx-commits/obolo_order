@@ -140,3 +140,60 @@ Gemini review in `planetmini/b71/out/c71-review.md`. Sky view **s1a** is preferr
 5. **Swap picker:**
    - **やめる** is a secondary (flat) button;
    - an empty slot shows a dashed outline with a plus sign.
+
+## 11. Phase 1 as built (lab, 2026-12-18)
+Lab: `/lab/trip-jupiter?world=meadow` (the sky is on by default there; `?sky=off` = the plain meadow as before). Test entry points:
+`?start=sky`, `?start=ramen|kpop|game|cat` (straight onto an island), `?debug=1` (draws / triangles / fps). Frames:
+`design/style-ac/tripjup/sky-explore-phase1.jpg`.
+- **Code** (new files): `lib/sky/` (pure, tested in `sky.test.ts`): `islands.ts` (layout + data), `posts.ts` (post -> tree assignment,
+  mock posts), `ring.ts` (take home / swap / undo), `flow.ts` (home / lift / sky / descend / island state machine), `sky.ts` (flight,
+  autopilot, descent), `island.ts` (an island as a meadow state), `store.ts` (localStorage). `components/sky/`: `SkyLab.tsx` (the
+  orchestrator: one 3D scene at a time), `SkyCanvas.tsx`, `skyLook.ts`, `LiftClouds.tsx`, `IslandLab.tsx`, `IslandParts.tsx` (tree panel,
+  swap picker, undo chip, stand-in tap card), `SkyMap.tsx`, `ui.tsx`. Small additive edits to shared files: `MeadowLab` (`onLeave` prop),
+  `MeadowCanvas` (`island` prop, `TreeSpot.word/crown` used), `uchiwaSprites` (per-tree `scale`), `world.ts` (`TreeSpot` optional
+  `word/crown/sleep`, the ring passes a taken tree's word), `categoryTrees.ts` (`PushedTree` optional `subId/word`), the lab page.
+- **Leaving home**: the gate's そとへ出る, or flying onto the last stepping cloud. **Lift-off** (~2 s, tap to skip): three layers of
+  brush-painted clouds rush down the screen (you rise), cover it while the meadow closes and the sky opens, then part; the sky camera
+  keeps rising from the island top through mid-air cloud cards to cruise height.
+- **Sky**: cloud sea (painted tile on a bent plane + plush 3D cloud clumps near you), mid-air cloud cards (depth), horizon band,
+  Jupiter. Flight = the meadow's hold-to-move (camera never turns, north is up), fixed height 120 (islands' tops at 22), pitch 50 deg,
+  cruise 24 u/s with a gentle glide. The island the screen shows under you counts as "under you" (`SkyState.look`, the high slanted
+  camera's offset), so the 降りる chip, fly-to and the descent match what you see. Islands: instanced floating discs (lobed grass top,
+  lip, clay bands to a point, cloud puffs below, soft shadow on the sea), the big tree, 8 small crowns in the ring colours (home: your
+  ring), bushes; one card atlas for the 4 uchiwa words (the painted u1/u3/u4/u6 fans cropped, the bundled round ExtraBold, ink stroke,
+  mip bias) and the wooden name tags (〇〇の島 / マイホーム), camera-facing, never smaller than ~6 % of the distance (readable from
+  afar), drawn on top. Off-screen islands: a word chip with an arrow at the screen edge. HUD: compass + "北東にKポップの島", home token
+  (autopilot home and land), map token. Tap an island = autopilot there; over it = 〇〇の島に降りる (or tap it again).
+- **Layout**: home (0,0); ラーメン N (8.5 s), Kポップ E (8.5 s), ゲーム W-NW (14 s), ねこ SE (13.4 s), soft sky edge at 540.
+- **Descent**: 1.3 s autopilot down to the island (cards give way), then the ink wipe into the island scene.
+- **Island scene** = the home meadow renderer and rules (`MeadowCanvas`) on the island's layout: the big category tree where My Tree is
+  (procedural, the island colour, a 1.35x uchiwa with the island word), the 8 sub trees on the ring with their words, ~2-7 butterflies
+  each (a post each; tap = fly there + the tap card; tap the card = keep, swipe = dismiss), posts that match no sub at the centre tree.
+  One tree per island has no posts: pale lavender-grey crown, no butterflies, the panel says おやすみ中. The gate / last stepping
+  cloud / the そら token = lift back to the sky above that island; the home token = lift straight home.
+- **Sub trees** (fixed): ラーメン: とんこつ, 家系, つけ麺, 味噌, 二郎系, 激辛, 屋台, お取り寄せ; Kポップ: ダンス, ボーカル, ライブ, MV,
+  ファンアート, 推しグッズ, 韓国語, コスメ; ゲーム: RPG, 対戦, パズル, レトロ, 実況, ドット絵, ボドゲ, サントラ; ねこ: 子ねこ, 三毛,
+  黒ねこ, おひるね, 肉球, ねこ飯, 保護ねこ, ねこ絵 (each with a few keys / synonyms).
+- **Post -> tree** (`treeOf`, pure): 3 points per tag equal to a sub's id / word / key, 1 per key found in the title (NFKC, case-folded);
+  best wins (ties: ring order), none -> the centre tree; newest 6 per sub tree, 8 at the centre. Mock posts come from the cast's art,
+  synthetic names.
+- **Tree panel**: 推す (follow; `sky-followed-v1`), 持ち帰る (take home; also follows), 閉じる; a dup shows もう庭にあるよ. **Swap
+  picker** when the ring is full: the ring as a mini ring round My Tree (dashed + for empty slots), やめる as a flat secondary, then a
+  5 s もどす chip. The ring is the existing pushed list (`trip-jupiter-pushed-v1`; first use stores the 8 trees the meadow shows), so
+  home updates at once (the taken tree's word shows on its uchiwa at home). Visited islands: `sky-visited-v1`.
+- **Sky map**: parchment, north up, compass, dotted lines from home, the home gate, pins with the fan words (visited: full + check;
+  not yet: dimmer; one of its trees in your garden: ribbon), you; tap a pin: card with direction / seconds and ここへ飛ぶ (autopilot).
+- **Cost** (software rendering, 390x844, dpr 1, q=hi): home 43-44 draws / ~70k tris (unchanged); sky 23 draws / ~75k (hero ~20k,
+  crowns ~20k, bushes 10k); island 41-46 draws / 60-68k (no My Tree GLB; +1 draw for the big fan). One WebGL context at a time
+  (each scene closes with forceContextLoss).
+
+### Open questions / rough edges (phase 1)
+1. The tap card on islands is a stand-in with the cut-in worker's API (`IslandTapCard`, same props and events as `MeadowTapCard`);
+   swap it for the real one once it lands. Keeping a post on an island only counts in that visit (Bluena is not wired here yet).
+2. The rest of the home rim does not lift you off yet (only the gate and the stepping clouds). Easy to add if wanted.
+3. The ring's first-use seed stores the meadow's 8 placeholder trees, so the swap picker always opens until real pushed data exists.
+4. The island's start view looks up the path at the big tree (as at home); the ring trees come into view only as you fly in. A wider
+   first look (or a short orbit on arrival) may read better.
+5. Islands' crowns are the procedural lumps; the big tree has no landmark of its own yet (phase 3: one per island).
+6. The descent ends very close to the big crown before the wipe; a gentler camera there would help.
+7. Not measured on the iPad yet; sky triangles could drop ~15k by culling far islands' ring crowns.

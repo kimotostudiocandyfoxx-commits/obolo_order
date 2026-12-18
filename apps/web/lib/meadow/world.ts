@@ -55,7 +55,7 @@ export function rng(seed: number) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
-export type TreeSpot = { x: number; z: number; h: number; kind: 'home' | 'ring' | 'cat' | 'plain'; cat: number; uid: number };
+export type TreeSpot = { x: number; z: number; h: number; kind: 'home' | 'ring' | 'cat' | 'plain'; cat: number; uid: number; /** sky exploration (optional): the uchiwa word, crown colour, a tree with no posts yet (sleeping) */ word?: string; crown?: string; sleep?: boolean };
 export const RING_R = 9;
 /** the trees: My Tree, the pushed ring (up to 8, the open south side kept free for the door and path), category trees, plain trees */
 /** the 8 pushed trees shown when the member has pushed fewer (mock until the server supplies the list) */
@@ -86,7 +86,7 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
     eightPushed(pushed).forEach((p, i) => {
       const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
       const a = ((RING.a0Deg + i * 45) * Math.PI) / 180;
-      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++ });
+      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++, ...(p.word ? { word: p.word } : {}) });
     });
     return out;
   }

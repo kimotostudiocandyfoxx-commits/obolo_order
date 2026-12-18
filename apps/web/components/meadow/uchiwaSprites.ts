@@ -75,7 +75,7 @@ function armAt(px: Uint8ClampedArray, x: number, y: number) {
 
 export async function createUchiwaSprites(
   keep: <T extends { dispose(): void }>(x: T) => T,
-  trees: { x: number; z: number; h: number; word: string }[],
+  trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number }[],
 ) {
   let assets: Record<string, Asset>;
   try {
@@ -254,6 +254,7 @@ export async function createUchiwaSprites(
       time += dt;
       st.forEach((s, i) => {
         const t = s.t;
+        const ks = t.scale ?? 1;
         const want = Math.atan2(camX - t.x, camZ - t.z);
         let d = want - s.yaw;
         while (d > Math.PI) d -= Math.PI * 2;
@@ -272,12 +273,12 @@ export async function createUchiwaSprites(
         const ab = Math.hypot(ux, uy) || 1e-3;
         (ux /= ab), (uy /= ab);
         // the trunk point (camera side, just above the root flare), slid toward the camera like the card so it stays put on screen
-        const tx = t.x + fx * 0.45, ty = ROOT_Y, tz = t.z + fz * 0.45;
+        const tx = t.x + fx * 0.45 * ks, ty = ROOT_Y * ks, tz = t.z + fz * 0.45 * ks;
         const vx = camX - tx, vy = camY - ty, vz = camZ - tz, vl = Math.hypot(vx, vy, vz) || 1;
-        const k = PULL / vl, sk = 1 - k, Sc = S * sk;
+        const k = (PULL * ks) / vl, sk = 1 - k, Sc = S * ks * sk;
         const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;
         // stretch length (world) along the arm's own axis so the sprite rises RISE above the trunk point (uy < 0: the arm points down)
-        const Lw = Math.min(3.2, Math.max(0.5, (RISE * sk) / Math.max(0.25, -uy)));
+        const Lw = Math.min(3.2 * ks, Math.max(0.5, (RISE * ks * sk) / Math.max(0.25, -uy)));
         // the stretched cut end sits on the trunk point, so the unstretched one is Lw back up the axis; the card centre follows from it
         const Awx = Tx - rx * ux * Lw, Awy = Ty - uy * Lw, Awz = Tz - rz * ux * Lw;
         p.set(Awx - rx * Ax * Sc, Awy - Ay * Sc, Awz - rz * Ax * Sc);

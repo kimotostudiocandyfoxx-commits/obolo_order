@@ -7,10 +7,13 @@ import { useEffect, useState } from 'react';
  * ?world=meadow: the fresh Jupiter meadow (design/spec/meadow-look.md), its own small scene */
 const TripLab = dynamic(() => import('@/components/trip3d/TripLab').then((m) => m.TripLab), { ssr: false });
 const MeadowLab = dynamic(() => import('@/components/meadow/MeadowLab').then((m) => m.MeadowLab), { ssr: false });
+/** the sky exploration over the meadow (components/sky; ?sky=off keeps the plain meadow) */
+const SkyLab = dynamic(() => import('@/components/sky/SkyLab').then((m) => m.SkyLab), { ssr: false });
 
 export default function TripJupiterPage() {
   const [w, setW] = useState<string | null | undefined>(undefined);
   useEffect(() => setW(new URLSearchParams(window.location.search).get('world')), []);
   if (w === undefined) return null;
-  return w === 'meadow' ? <MeadowLab /> : <TripLab />;
+  if (w === 'meadow') return new URLSearchParams(window.location.search).get('sky') === 'off' ? <MeadowLab /> : <SkyLab />;
+  return <TripLab />;
 }

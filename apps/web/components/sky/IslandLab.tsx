@@ -1,0 +1,121 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
+import { dashTo, steps, type MeadowInput } from '@/lib/meadow/world';
+import { MeadowCanvas, type MeadowView } from '@/components/meadow/MeadowCanvas';
+import { CENTRE } from '@/lib/sky/posts';
+import type { IslandScene } from '@/lib/sky/island';
+import { inRing, ringKey, swapAt, takeHome, UNDO_MS, type RingTree } from '@/lib/sky/ring';
+import { loadFollowed, setFollowed } from '@/lib/sky/store';
+import { IslandTapCard, SwapPicker, TreePanel, UndoChip, type PanelTree } from './IslandParts';
+import { Icon, INK, PAPER, ACCENT, round, stop, token, useHoldSteer, TOP } from './ui';
+
+/**
+ * An island scene (sky exploration phase 1): the home meadow's renderer and rules on an island's layout (lib/sky/island.ts). The big
+ * category tree in the middle, 8 sub-concept trees round it with their butterflies (posts). Tap a butterfly: the tap card (pattern A);
+ * tap a tree: the tree panel (推す / 持ち帰る / 閉じる), the swap picker when the home ring is full, a 5 s もどす chip. The gate / the
+ * last stepping cloud: back to the sky; the home token: straight home.
+ */
+const catName = (id: string) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
+
+export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }: { sc: IslandScene; ring: RingTree[]; setRing: (r: RingTree[]) => void; onLeave: () => void; onHome: () => void; flash: (s: string) => void; member: string }) {
+  const st = sc.st;
+  const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
+  const view = useRef<MeadowView | null>(null);
+  const [panel, setPanel] = useState<number | null>(null);
+  const [swap, setSwap] = useState<RingTree | null>(null);
+  const [undo, setUndo] = useState<{ before: RingTree[]; at: number; text: string } | null>(null);
+  const [followed, setFollowedS] = useState(() => loadFollowed());
+  const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
+  const left = useRef(false);
+  const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
+  useEffect(() => {
+    st.speedMul = 2;
+    const id = window.setInterval(() => {
+      const s = view.current?.stats();
+      setHud({ n: st.collected.length, atGate: st.atGate, stats: s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
+      const sl = steps()[steps().length - 1];
+      if (!left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), onLeave();
+    }, 200);
+    return () => window.clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [st]);
+  useEffect(() => {
+    if (!undo) return;
+    const id = window.setTimeout(() => setUndo(null), UNDO_MS - (Date.now() - undo.at));
+    return () => window.clearTimeout(id);
+  }, [undo]);
+  const lastTap = useRef<{ id: number; t: number } | null>(null);
+  const touch = useHoldSteer(inp, () => view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y) => {
+    const p = view.current?.pick(x, y);
+    if (p?.kind === 'friend') {
+      const now = performance.now();
+      const dbl = lastTap.current?.id === p.id && now - lastTap.current.t < 450;
+      lastTap.current = { id: p.id, t: now };
+      if (st.preview === p.id || dbl) window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } }));
+      else dashTo(st, p.id);
+    } else if (p?.kind === 'tree') setPanel(p.uid);
+    else if (p?.kind === 'home') setPanel(0);
+    else view.current?.fx(x, y);
+  });
+  // the tree on the panel as a ring entry (a sub tree carries its sub id and word; the big tree is the category's own tree)
+  const sub = panel != null ? sc.subOf(panel) : null;
+  const tree: RingTree | null = panel == null ? null : sub ? { categoryId: sc.island.id, subId: sub.id, word: sub.word, pushedAt: Date.now() } : { categoryId: sc.island.id, pushedAt: Date.now() };
+  const spot = panel != null ? st.trees.find((t) => t.uid === panel) : null;
+  const posts = panel == null ? [] : sc.byTree.get(sub ? sub.id : CENTRE) ?? [];
+  const pt: PanelTree | null = tree && spot ? { word: sub ? sub.word : sc.island.word, island: sc.island.word, crown: spot.crown ?? sc.island.crown, posts, sleep: !!spot.sleep, centre: !sub, followed: followed.has(ringKey(tree)), inRing: inRing(ring, tree) } : null;
+  const commit = (next: RingTree[], text: string) => {
+    setUndo({ before: ring, at: Date.now(), text });
+    setRing(next);
+  };
+  const follow = () => {
+    if (!tree) return;
+    const on = !followed.has(ringKey(tree));
+    setFollowed(ringKey(tree), on);
+    setFollowedS(loadFollowed());
+    flash(on ? `${pt!.word}を推したよ` : `${pt!.word}を推すのをやめたよ`);
+  };
+  const take = () => {
+    if (!tree) return;
+    const r = takeHome(ring, tree);
+    if (r.kind === 'dup') return flash('もう庭にあるよ');
+    // taking a tree home also pushes it
+    setFollowed(ringKey(tree), true);
+    setFollowedS(loadFollowed());
+    if (r.kind === 'full') return (setSwap(tree), setPanel(null));
+    commit(r.ring, `${pt!.word}の木を庭に植えたよ`);
+    setPanel(null);
+  };
+  const pick = (i: number) => {
+    if (!swap) return;
+    const r = swapAt(ring, i, swap);
+    if (!r) return flash('もう庭にあるよ');
+    commit(r.ring, r.removed ? `${r.removed.word ?? catName(r.removed.categoryId)}と入れかえたよ` : `${swap.word ?? catName(swap.categoryId)}の木を庭に植えたよ`);
+    setSwap(null);
+  };
+  return (
+    <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
+      <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35 }} onView={(v) => (view.current = v)} />
+      <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
+        <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
+          <Icon k="pouch" />
+          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n}</span>
+        </div>
+        <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{sc.island.word}の島</div>
+      </div>
+      <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: 44, height: 44 }}><Icon k="home" /></button>
+        <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: 44, height: 44 }}><Icon k="sky" /></button>
+      </div>
+      {hud.atGate && !panel && (
+        <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + 64px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
+      )}
+      <IslandTapCard st={st} hidden={panel != null || !!swap} postOf={(id) => sc.posts.get(id) ?? null} onPending={() => void 0} />
+      {pt && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
+      {swap && <SwapPicker ring={ring} incoming={{ word: swap.word ?? sc.island.word, crown: '#8fd06e' }} name={catName} onPick={pick} onCancel={() => setSwap(null)} />}
+      {undo && Date.now() - undo.at < UNDO_MS && <UndoChip text={undo.text} at={undo.at} ms={UNDO_MS} onUndo={() => (setRing(undo.before), setUndo(null), flash('もとにもどしたよ'))} />}
+      {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none', color: INK }} data-stats>{hud.stats}</div>}
+    </div>
+  );
+}
