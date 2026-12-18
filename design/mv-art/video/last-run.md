@@ -1,5 +1,5 @@
-# MV video — 2026-12-18T05:23:21.236Z
+# MV video — 2026-12-18T05:34:40.007Z
 
-1 clips / about $0.73
+1 clips / about $0.52
 
-- ✅ ls-p1-s1-d12-mouth-ob-b ($0.73)
+- ✅ C30 ($0.52)
