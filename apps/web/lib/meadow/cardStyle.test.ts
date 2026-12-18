@@ -3,15 +3,15 @@ import { CARD_BEATS, CARD_STYLES, TITLE_DELAY, cardMixOf, pickCardStyle } from '
 
 describe('card styles', () => {
   it('?card parsing', () => {
-    expect(cardMixOf('')).toBe(1);
+    expect(cardMixOf('')).toBe('random');
     expect(cardMixOf('?card=4')).toBe(4);
-    expect(cardMixOf('?card=9')).toBe(1);
+    expect(cardMixOf('?card=9')).toBe('random');
     expect(cardMixOf('?card=random')).toBe('random');
     expect(cardMixOf('?card=old3')).toBe('old3');
-    expect(cardMixOf('?card=old9')).toBe(1);
+    expect(cardMixOf('?card=old9')).toBe('random');
   });
   it('a fixed style stays', () => expect(pickCardStyle(3, 3)).toBe(3));
-  it('random never repeats the last and uses every style over time', () => {
+  it('random never repeats the last and uses the polished three over time', () => {
     const seen = new Set<number>();
     let last: ReturnType<typeof pickCardStyle> | null = null;
     let seed = 1;
@@ -23,7 +23,7 @@ describe('card styles', () => {
       seen.add(s as number);
       last = s;
     }
-    expect(seen.size).toBe(CARD_STYLES.length);
+    expect([...seen].sort()).toEqual([1, 3, 6]);
   });
   it('every style (new and old) has its sound beats in order and a title delay', () => {
     for (const s of Object.keys(CARD_BEATS) as (keyof typeof CARD_BEATS)[]) {

@@ -186,7 +186,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       <span key={`r${card.key}`} aria-hidden style={{ position: 'absolute', left: card.foot.x, top: card.foot.y, width: 120, height: 44, borderRadius: '50%', border: '4px solid #fff6e6', opacity: 0, animation: 'mc-ripple .75s ease-out both' }} />
       <div key={card.key} style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: card.phase === 'dismiss' ? 0 : gone ? 0.9 : 1, transition: tr }}>
         {typeof card.fx === 'number' ? <MagicReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} /> : <CardReveal fx={Number(card.fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />}
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll delay={TITLE_DELAY[card.fx]} />
+        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll brush delay={TITLE_DELAY[card.fx]} />
         <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
         {/* the touch area: the round card and its title */}
         <div

@@ -1,7 +1,8 @@
 /**
  * The tap card's reveal styles. The client rejected the first six (comic / stamp / scroll ...) as off-mood, so the picker now holds six NEW
  * brush + magic-circle styles; the old six stay reachable as `?card=old1..old6` (not in `random`). `?card=1..6` fixes a style, `?card=random` picks
- * one per tap (never the same twice in a row); default 1. Pure; tested in cardStyle.test.ts.
+ * one per tap (never the same twice in a row). Default (no param) = random over the polished three (1 alchemy, 3 lotus, 6 ensō); the other numbers stay
+ * selectable. Pure; tested in cardStyle.test.ts.
  *   1 alchemy circle   2 constellation   3 lotus bloom   4 talisman orbit   5 sun-moon dial   6 ensō seal
  */
 export const CARD_STYLES = [1, 2, 3, 4, 5, 6] as const;
@@ -11,19 +12,21 @@ export type OldStyle = (typeof OLD_STYLES)[number];
 export type AnyStyle = CardStyle | OldStyle;
 export const CARD_STYLE_NAME: Record<CardStyle, string> = { 1: '錬成陣', 2: '星座の輪', 3: '蓮の花ひらき', 4: 'お札のまわり', 5: '日月のダイヤル', 6: '円相のはんこ' };
 export type CardMix = AnyStyle | 'random';
+/** the mix `random` draws from: the three polished styles */
+export const RANDOM_POOL: readonly CardStyle[] = [1, 3, 6];
 
 export function cardMixOf(search: string): CardMix {
   const v = new URLSearchParams(search).get('card');
-  if (v === 'random') return 'random';
+  if (v === 'random' || v == null) return 'random';
   if ((OLD_STYLES as readonly string[]).includes(v ?? '')) return v as OldStyle;
   const n = Number(v);
-  return (CARD_STYLES as readonly number[]).includes(n) ? (n as CardStyle) : 1;
+  return (CARD_STYLES as readonly number[]).includes(n) ? (n as CardStyle) : 'random';
 }
 
-/** the style of this tap: the fixed one, or random (new styles only) without repeating `last` */
+/** the style of this tap: the fixed one, or random (the polished three only) without repeating `last` */
 export function pickCardStyle(mix: CardMix, last: AnyStyle | null, rand: () => number = Math.random): AnyStyle {
   if (mix !== 'random') return mix;
-  const pool = CARD_STYLES.filter((s) => s !== last);
+  const pool = RANDOM_POOL.filter((s) => s !== last);
   return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
 }
 
