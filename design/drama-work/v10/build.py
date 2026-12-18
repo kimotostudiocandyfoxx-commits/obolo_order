@@ -297,13 +297,15 @@ def lipsynced(part, img, frames):
     except Exception: return None
     return v if abs(m['frames'] - frames) <= 1 else None
 def vlen(v): return float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', v], capture_output=True, text=True).stdout)
+SPEEDUP = {'p1-05-e-nod': 1.6, 'p1-05-e-groove': 1.5, 'p1-05-e-stand': 1.3, 'p1-05-e-dance-a': 1.4, 'p1-05-e-dance-b': 1.5, 'p1-05-e-dance-c': 1.5, 'p1-05-e-door-bg': 1.2}
 def video_clip(v, n, out, start=0.0, fadein=False):
     # a moving shot: play from `start`; if it runs short, slow it a little (up to 1.4x) and then hold the last frame
-    dur = n / FPS; avail = max(0.1, vlen(v) - start - 0.05); k = min(1.4, max(1.0, dur / avail))
-    vf = f"trim=start={start:.3f},setpts=(PTS-STARTPTS)*{k:.4f},fps={FPS},scale={WW}:{HH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration={dur + 1:.2f}"
+    bn = os.path.basename(v); sp = SPEEDUP.get(bn[3:-4], 1.0) if bn.startswith('cl-') else 1.0
+    dur = n / FPS; avail = max(0.1, (vlen(v) - start - 0.05) / sp); k = min(1.4, max(1.0, dur / avail))
+    vf = f"trim=start={start:.3f},setpts=(PTS-STARTPTS)*{k / sp:.4f},fps={FPS},scale={WW}:{HH}:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration={dur + 1:.2f}"
     if fadein: vf += ",fade=t=in:st=0:d=0.6"
     ff(['-i', v, '-vf', vf + ',format=yuv420p', '-frames:v', str(n), '-r', str(FPS), '-an', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', out])
-    return start + min(avail, dur / k)
+    return start + min(avail, dur / k) * sp
 def beat_clips(s, part, f0, f1, first):
     bt = s['bt']
     vid = vid_of(bt['img']) if not bt.get('seq') else None
@@ -416,10 +418,11 @@ def audio(part, segs, total):
         cue, act = c[0], c[1]; g = (c[2] if len(c) > 2 else 1.0) * BGMGAIN.get(cue, 0.4); st = state.setdefault(cue, {})
         if act == 'start': st.update(t=s['t'], off=0.0, g=g, fi=0.8)
         elif act == 'resume': st.update(t=s['t'], fi=1.2)
-        elif act in ('pause', 'stop', 'duck'):
+        elif act in ('pause', 'stop', 'duck', 'cut'):
             end = s['t'] + (min(s['dur'], 1.5) if act == 'stop' else 0.4)
+            if act == 'cut': end = s['t'] + 0.9
             if act == 'stop': end = s['t'] + s['dur']
-            place(cue, st['t'], end, st['off'], st['g'], st.get('fi', 0.5), 1.5 if act == 'stop' else 0.4)
+            place(cue, st['t'], end, st['off'], st['g'], st.get('fi', 0.5), 1.5 if act == 'stop' else (0.1 if act == 'cut' else 0.4))
             st['off'] += end - st['t']; st['t'] = end
             if act == 'duck': st.update(g=st['g'] * 0.3, fi=0.4)
     # MISAKO track markers
