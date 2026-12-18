@@ -1,6 +1,12 @@
 # Inside My Tree: the exhibition room (draft, 2026-12-18)
 
-The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner's **exhibition room**: their artworks older than 88 hours, shown as framed works with small wings that flap gently.
+The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner's **exhibition room**: the artworks they have **sent (飛ばす) to Jupiter** that are older than 88 hours, shown as framed works with small wings that flap gently.
+
+**Moon vs planets (client decision 2026-12-18):**
+- Everything the user makes lives **privately on the Moon**. The Moon has one private room per planet type, all linked: My Tree (art), My Island/My Shop (goods), My Library (books), My Record (voice), My Shell (games), My Theatre (video) and so on.
+- A **planet shows only what the user chose to send there**. Sending = publishing.
+- A work can be **recalled to the Moon (月へもどす)** at any time.
+- There is **no hide state**. Deleting is only possible on the Moon.
 - Builds on `world-growth.md` (vault vs display, 88 displayed items, 8 growth stages) and `trip-playbook.md` §11 (the "go inside" gallery pattern, ink wipe, `TripGallery.tsx`, `works.ts`).
 - The tap card is pattern A (R118 meadow tap card).
 - Concept screens: `design/style-ac/planetmini/rounds/r68-mytree-interior-*.jpg` (b72–b74).
@@ -16,7 +22,7 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
 3. **Browse.** Swipe up or down to move along the rings (page snap); swipe sideways to turn the room. Frames flap their wings slowly; nothing glows.
 4. **Tap a frame.** It flies forward and opens the **round card A**: the artwork in a brush ring, the author tag on top, the title banner at the bottom.
    - **Visitor:** tap the card to keep it in Bluena (+1 with a 2 s undo, the same as the meadow); swipe it away to close.
-   - **Owner:** the card shows small controls (pin, hide, move) instead of keep.
+   - **Owner:** the card shows small controls (pin, move, 月へもどす) instead of keep.
 5. **Exit.** Tap the door chip (bottom-left) or swipe down past the first ring; the ink wipe plays back to the meadow at the door.
 
 ## 2. Controls (thumb-friendly)
@@ -27,20 +33,38 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
 - No free flight inside, so it never feels lost.
 - **Bottom bar:**
   - visitor: door, page dots and a "newest" jump;
-  - owner: door, edit toggle and **金庫** (vault, jumps to the Moon vault list).
+  - owner: door, edit toggle and **月の部屋** (a link door to the private Moon room of this planet type).
 - **Edit mode (owner):**
   - drag a frame to reorder within the room;
   - pin and unpin with a small pin chip (pinned go to the top ring);
-  - hide with an eye chip (a hidden work moves to the vault list and is not deleted);
+  - **月へもどす** (recall to the Moon): the work stops being public and goes back to the Moon. There is undo, and nothing is deleted;
   - done to leave.
 
-## 3. Data model
-Uses the `world-growth.md` lists:
-- `display`: up to 88 items `{workId, pinned, order, hidden}`. By default the newest come first and pins sit on top. Only works older than 88 h are eligible; younger ones fly outside as winged minis and are not counted.
-- `vault`: unlimited, own works plus collected items. Hidden display items go back to the vault.
-- `stage`: derived from the displayed count with thresholds 1, 3, 6, 11, 22, 33, 55, 88 → room tier 1–8.
-- A visitor sees `display` minus hidden, in the owner's order.
-- **Moving in.** When a work turns 88 h old, its winged mini flies from the meadow into the door on the owner's next visit (one short animation per batch, at most 3 shown, the rest arrive silently). It takes the first free slot after the pins.
+## 3. Data model (single source of truth, no copies)
+- **Every work:** `{workId, ownerId, kind, createdAt, planetId|null, publishedAt|null, pinned, order}`.
+  - `planetId = null` means private on the Moon. `planetId = 'jupiter'` means published to Jupiter.
+  - A work is published to at most one planet: the planet of its kind (art → Jupiter, songs → Mercury, video → Mars, …).
+- **Planet display** = the owner's works with that `planetId`. There are no copies and no separate display list.
+  - Up to **88 published** items. Pinned items come first, then `order`; the default order is newest first.
+  - If publishing would exceed 88, the oldest unpinned published work returns to the Moon (`planetId = null`), with a toast and undo. Nothing is deleted.
+- **88-hour rule (published works):** for the first 88 h after `publishedAt` the work flies outside in the meadow as a winged mini. After that it lives inside the tree.
+- **Moving in.** When a work passes 88 h, it flies from the meadow into the door on the owner's next visit (at most 3 animations, the rest arrive silently). It takes the first free place after the pins.
+- `stage`: derived from the count of works inside (published and older than 88 h), with thresholds 1, 3, 6, 11, 22, 33, 55, 88 → room tier 1–8.
+- **Visitors** see published works only, in the owner's order.
+- **Creation flow:**
+  - new works start **private** (Moon);
+  - right after making one, a sheet asks 「どの星に飛ばす？」, showing the planet that matches the work's kind, with 「あとで」 to skip;
+  - a per-planet toggle 「新しい作品を自動で飛ばす」 (default off).
+- **Recall:** 「月へもどす」 from the planet room or the Moon sets `planetId = null`, with undo.
+- **Delete:** only from the Moon, with a confirm.
+
+## 3a. The Moon (private rooms)
+- **Phase 1:** a simple **2D vault screen** in a silver/night tint, as opposed to the planets' warm daylight.
+  - A grid of the user's works with filter tabs by kind/planet type (木星=絵, 水星=曲, 火星=動画, 金星=ラジオ, 天王星=グッズ, 冥王星=本, 海王星=ゲーム, 土星=声).
+  - Each item shows its state: private, or sent to its planet with that planet's colour.
+  - Each item has a chip: 「木星へ飛ばす」 or, if already sent, 「月へもどす」.
+  - A link door to the public room (e.g. "木星のマイツリーへ").
+- **Later:** 3D Moon rooms, one per planet type: a night-tinted, silver-dab version of each public room, linked by a door to its planet counterpart.
 
 ## 4. Room tiers (growth)
 | Tier | Works | Room |
@@ -68,21 +92,21 @@ Uses the `world-growth.md` lists:
 - **Target:** under 40 draw calls and under 20k triangles in the room at dpr 1, with the outside scene paused.
 
 ## 6. Owner vs visitor
-- **Owner:** edit mode, vault jump, a "moving in" notice, and the full order of their own works including hidden ones (dimmed in edit mode).
-- **Visitor:** browse only, keep to Bluena (tap the card), no edit chips; hidden works are not shown.
+- **Owner:** edit mode (pin, reorder, 月へもどす), the Moon-room link and a "moving in" notice.
+- **Visitor:** browse only, keep to Bluena (tap the card), no edit chips. Visitors only ever see published works.
 - **Friend visits** use the visitor mode of the friend's tree (`ringPublic` only matters outside).
 
 ## 7. Edge cases
 - **0 works older than 88 h:** an empty nook with one lantern and a painted easel. The hint reads "88時間たった作品がここに飾られるよ" and points to the window, where the newest work is flying outside.
-- **Exactly 88 displayed with a new one moving in:** the oldest unpinned item moves to the vault, with a small toast and undo for the owner.
-- **All items pinned:** new works wait in the vault until a slot frees up, and the owner sees a gentle notice.
+- **Sending the 89th work:** the oldest unpinned published work returns to the Moon, with a toast and undo.
+- **All 88 pinned:** sending is blocked with a gentle notice (unpin or recall one first).
 - **Very tall or wide artworks:** fit inside the frame with cream mats; the card shows the full image.
 
 ## 8. Risks
 - **Readability of small frames:** use page snap and 12 frames per page, so each frame is large enough. Tap to open.
 - **Motion sickness from a rotating room:** rotate only on the player's drag (no auto-spin), and keep the camera fixed in the centre.
 - **Load time:** the room is small; preload its mesh while the player is near the door.
-- **Edit errors:** add undo on hide and on reorder; nothing is ever deleted from here.
+- **Edit errors:** add undo on recall and on reorder; nothing is ever deleted from a planet.
 - **Too empty early on:** tiers 1–3 are cosy small rooms on purpose (see §4), plus the moving-in animation as a reward.
 
 ## 9. Phased plan
@@ -91,8 +115,10 @@ Uses the `world-growth.md` lists:
   - enter and exit with the ink wipe;
   - one ring of 12 with page snap;
   - visitor card A with keep;
-  - owner pin and hide;
+  - owner pin and 月へもどす;
+  - the creation prompt 「どの星に飛ばす？」;
+  - the 2D Moon vault grid with send and recall chips;
   - moving-in animation;
   - empty-nook hint.
-- **Phase 2:** tiers 4–8, reorder by drag, the vault jump, friend visits with the visitor mode everywhere.
+- **Phase 2:** tiers 4–8, reorder by drag, the auto-send toggle, friend visits with the visitor mode everywhere, and the first 3D Moon room (My Tree, night tint) linked to Jupiter.
 - **Phase 3:** seasonal decorations, per-planet variants (Uranus shop interior, Saturn record room, Neptune shell) reusing the same room engine and data.
