@@ -13,3 +13,9 @@ export function pushingOut(x: number, z: number, dx: number, dz: number, band = 
 }
 /** how long (s) the push must last */
 export const RIM_HOLD_S = 0.7;
+/** is the player in the rim band (to show the gentle 'keep pushing outward to fly up' cue) */
+export function atRim(x: number, z: number, band = 2.6): boolean {
+  return islandD(x, z) >= edgeAt(x, z) - 1.6 - band;
+}
+/** the outward angle at a point (0 = east, pi/2 = south), for where the sky starts after leaving the rim there */
+export const outwardAngle = (x: number, z: number) => Math.atan2(z - CZ, x);

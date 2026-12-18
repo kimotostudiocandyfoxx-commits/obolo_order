@@ -7,10 +7,11 @@ import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { createBrushFx } from '@/components/meadow/extras';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { rng } from '@/lib/meadow/world';
-import { HOME_ISLAND, ISLANDS } from '@/lib/sky/islands';
-import { stepSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
+import { HOME_ISLAND, ISLANDS, ISLAND_BY_ID } from '@/lib/sky/islands';
+import { fieldFor, stepSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
+import { paritySpeed, updateLive, type FieldIsland } from '@/lib/sky/field';
 import type { RingTree } from '@/lib/sky/ring';
-import { ATLAS_COLS, ATLAS_ROWS, bankTex, bigCloudTex, butterflyTex, floatIslandGeo, makeCardAtlas, seaTex } from './skyLook';
+import { ATLAS_COLS, ATLAS_ROWS, bankTex, bigCloudTex, butterflyTex, floatIslandGeo, makeCardAtlas, seaTex, smallCrownGeo } from './skyLook';
 
 /**
  * The sky (sky exploration phase 1; design/spec/sky-explore.md): the player flies high over a painted cloud sea and looks down at the
@@ -23,18 +24,19 @@ export type SkyView = {
   /** screen point -> the island (or 'home') there */
   pick: (x: number, y: number) => string | null;
   anchor: () => { x: number; y: number };
-  /** where an island's card is on the screen (CSS px), and whether it is in front of the camera */
-  project: (id: string) => { x: number; y: number; front: boolean };
-  stats: () => { calls: number; tris: number; fps: number; dpr: number };
+  /** a world point (flat sky coordinates) on the screen (CSS px), and whether it is in front of the camera */
+  project: (x: number, y: number, z: number) => { x: number; y: number; front: boolean };
+  stats: () => { calls: number; tris: number; fps: number; dpr: number; live: number };
 };
 
 /** heights: cloud sea 0, island tops, the flier */
 export const ISLAND_TOP = 22;
 export const FLY_Y = 120;
 const QV = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
-const PITCH = THREE.MathUtils.degToRad(QV('skypitch', 50));
-const DIST = QV('skydist', 62);
-const FOV = 40;
+const PITCH = THREE.MathUtils.degToRad(QV('skypitch', 56));
+const DIST = QV('skydist', 76);
+/** a wider lens than the meadow's: the portrait screen must hold several islands across (client R119: islands one after another) */
+const FOV = QV('skyfov', 48);
 const AHEAD = 16;
 /** the camera looks at a point this far below the flier (so the figure sits low on the screen, in the thumb zone) */
 const DROP = 16;
@@ -44,12 +46,19 @@ export function skyLook(y = ISLAND_TOP) {
   const t = (camY - y) / (camY - FLY_Y);
   return camZ * (t - 1);
 }
-const HERO_H = 4.6;
-const BIG_H = 21;
-const SMALL_H = 6.5;
+/** the sky's cruise speed: the islands scroll across the screen as fast as the meadow's ground does at its default 2x speed (7.5 x 2
+ *  units/s seen from 30 units away); here the island plane is ~170 units from the camera. Capped for comfort; reduced motion 70 %. */
+export function skyCruise() {
+  const camY = FLY_Y - DROP + Math.sin(PITCH) * DIST;
+  const slant = (camY - ISLAND_TOP) / Math.sin(PITCH);
+  const calm = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return paritySpeed(15, 30, slant, QV('skyspeedcap', 110)) * (calm ? 0.7 : 1) * QV('skyspeed', 1);
+}
+const HERO_H = 4.8;
+const BIG_H = 12;
+const SMALL_H = 4;
 const QP = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
 
-type Place = { id: string; x: number; z: number; r: number; crown: string; subs: string[]; fan: number; tag: number; tint: string; shape: [number, number] };
 /** each island its own look at a glance: a grass / clay tint and a stretch of its outline (one geometry, per-instance colour and scale) */
 const LOOKS: Record<string, { tint: string; shape: [number, number] }> = {
   ramen: { tint: '#fff0cc', shape: [1.12, 0.9] },
@@ -130,7 +139,18 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     }
     scene.add(band);
 
-    // the cloud sea: a painted tile on a big bent plane, plus plump 3D cloud clusters standing on it (only the near ones are drawn)
+    // ---- the endless field (lib/sky/field.ts), drawn round an ORIGIN that moves in 2000-unit steps with you (float precision far out):
+    // every world position below is written relative to it (R / RZ)
+    const field = fieldFor(st.seed);
+    const O = { x: Math.round(st.x / 2000) * 2000, z: Math.round(st.z / 2000) * 2000 };
+    const R = (x: number) => x - O.x, RZ = (z: number) => z - O.z;
+    const IDX = new Map(ISLANDS.map((i, k) => [i.id, k] as const));
+    const NI = ISLANDS.length;
+    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+
+    // the cloud sea: a painted tile on a big bent plane that follows you in whole tiles (so the paint stays put), plus plump 3D cloud
+    // clusters standing on it (a wrapped set round you, only the near ones drawn)
+    const SEA_TILE = 2400 / 9;
     const sTex = keep(seaTex());
     sTex.repeat.set(9, 9);
     const sea = new THREE.Mesh(keep(new THREE.PlaneGeometry(2400, 2400, 40, 40)), keep(bend(new THREE.MeshBasicMaterial({ map: sTex }), 'skysea')));
@@ -138,132 +158,113 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     sea.frustumCulled = false;
     scene.add(sea);
     const clumpN = 150;
-    const clumps: { x: number; z: number; m: THREE.Matrix4 }[] = [];
+    const clumps: { x: number; z: number; y: number; s: number; rot: number }[] = [];
     {
       const r = rng(61);
-      const q = new THREE.Quaternion();
-      for (let i = 0; clumps.length < clumpN && i < 2000; i++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 760;
-        const x = Math.cos(a) * d, z = Math.sin(a) * d, s = 18 + r() * 22;
-        clumps.push({ x, z, m: new THREE.Matrix4().compose(new THREE.Vector3(x, -2 + r() * 3, z), q.setFromEuler(new THREE.Euler(0, r() * 6, 0)), new THREE.Vector3(s, s * 0.55, s)) });
-      }
+      for (let i = 0; i < clumpN; i++) clumps.push({ x: (r() - 0.5) * 1520, z: (r() - 0.5) * 1520, y: -2 + r() * 3, s: 18 + r() * 22, rot: r() * 6 });
     }
     const clumpMat = keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#8a86ac'), emissiveIntensity: 0.5 }, 'skycl'));
     const clumpMesh = new THREE.InstancedMesh(keep(cloudGeo(5)), clumpMat, clumpN);
     clumpMesh.frustumCulled = false;
     scene.add(clumpMesh);
 
-    // the islands (4 + home): one instanced draw each for the floating discs, trunks, big crowns, the ring's small crowns, puffs below
-    const places: Place[] = [
-      ...ISLANDS.map((i, k) => ({ id: i.id, x: i.x, z: i.z, r: i.r, crown: i.crown, subs: i.subs.map((s) => s.crown), fan: k, tag: 4 + k, ...LOOKS[i.id] })),
-      { id: 'home', x: HOME_ISLAND.x, z: HOME_ISLAND.z, r: HOME_ISLAND.r, crown: '#74c75a', subs: ring.slice(0, 8).map((t) => CROWNS[(CATEGORY_BY_ID.get(t.categoryId) ?? 0) % CROWNS.length]), fan: -1, tag: 8, ...LOOKS.home },
-    ];
-    const islMesh = new THREE.InstancedMesh(keep(floatIslandGeo(3)), keep(toon({ vertexColors: true }, 'skyisl')), places.length);
-    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 'skytr')), places.length);
+    // the islands: at most MAX_REAL live 3D islands (+ home), one instanced draw each for the floating discs, trunks, big crowns, the
+    // ring's small crowns, puffs below, bushes; the rest of the field round you shows as flat cards (fan + name tag)
+    const MAX_REAL = 7, CAP = MAX_REAL + 1;
+    const islMesh = new THREE.InstancedMesh(keep(floatIslandGeo(3, 24)), keep(toon({ vertexColors: true }, 'skyisl')), CAP);
+    const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 'skytr')), CAP);
     const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'skycr'), 9, 'skycr'));
-    const bigCrown = new THREE.InstancedMesh(keep(crownGeo(3)), crownMat, places.length);
-    const smallCrown = new THREE.InstancedMesh(keep(crownGeoLo(5)), crownMat, places.length * 8);
-    const puffMesh = new THREE.InstancedMesh(keep(cloudGeo(7)), clumpMat, places.length * 7);
-    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'skybu'), 7, 'skybu')), places.length * 8);
-    type Inst = { mesh: THREE.InstancedMesh; i: number; base: THREE.Matrix4; place: number; colour: THREE.Color | null };
-    const insts: Inst[] = [];
-    const counters = new Map<THREE.InstancedMesh, number>();
-    const put = (mesh: THREE.InstancedMesh, place: number, pos: THREE.Vector3, yaw: number, scl: THREE.Vector3, colour?: string) => {
-      const i = counters.get(mesh) ?? 0;
-      counters.set(mesh, i + 1);
-      const base = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), scl);
-      mesh.setMatrixAt(i, base);
-      const c = colour ? new THREE.Color(colour) : null;
-      if (c) mesh.setColorAt(i, c);
-      insts.push({ mesh, i, base, place, colour: c });
-    };
-    const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-    places.forEach((p, k) => {
-      const r = rng(k * 17 + 3);
-      put(islMesh, k, V(p.x, ISLAND_TOP, p.z), r() * 6, V(p.r * p.shape[0], p.r * 0.72, p.r * p.shape[1]), p.tint);
-      put(trunkMesh, k, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.3, BIG_H, BIG_H * 1.3));
-      put(bigCrown, k, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.2, BIG_H, BIG_H * 1.2), p.crown);
-      for (let j = 0; j < 8; j++) {
-        const a = ((22.5 + j * 45) * Math.PI) / 180, d = p.r * 0.66;
-        const x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d;
-        const col = p.subs[j] ?? '#8fd06e';
-        // from this high the small trees' trunks hardly show: crowns only, set low (saves ~8k triangles)
-        put(smallCrown, k, V(x, ISLAND_TOP - SMALL_H * 0.3, z), r() * 6, V(SMALL_H * 1.25, SMALL_H, SMALL_H * 1.25), col);
-      }
-      // plump bushes round the rim (between the ring trees)
-      for (let j = 0; j < 8; j++) {
-        const a = (j / 8) * Math.PI * 2 + Math.PI / 8 + 0.1 + r() * 0.2, d = p.r * (0.82 + r() * 0.08), s = 2.2 + r() * 1.4;
-        put(bushMesh, k, V(p.x + Math.cos(a) * d, ISLAND_TOP, p.z + Math.sin(a) * d), r() * 6, V(s * 1.4, s * 1.2, s * 1.4));
-      }
-      for (let j = 0; j < 7; j++) {
-        const a = (j / 7) * Math.PI * 2 + r(), d = j === 0 ? 0 : p.r * (0.45 + r() * 0.35);
-        const s = j === 0 ? p.r * 0.55 : p.r * (0.3 + r() * 0.18);
-        put(puffMesh, k, V(p.x + Math.cos(a) * d, ISLAND_TOP - p.r * (j === 0 ? 0.62 : 0.38 + r() * 0.12), p.z + Math.sin(a) * d), r() * 6, V(s, s * 0.6, s));
-      }
-    });
-    for (const m of [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh]) {
-      m.count = counters.get(m) ?? 0;
+    const bigCrown = new THREE.InstancedMesh(keep(crownGeoLo(3)), crownMat, CAP);
+    const smallCrown = new THREE.InstancedMesh(keep(smallCrownGeo()), crownMat, CAP * 8);
+    const puffMesh = new THREE.InstancedMesh(keep(cloudGeo(7)), clumpMat, CAP * 9);
+    const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'skybu'), 7, 'skybu')), CAP * 8);
+    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh];
+    for (const m of meshes) {
+      m.count = 0;
       m.frustumCulled = false;
       scene.add(m);
     }
+    type Inst = { mesh: THREE.InstancedMesh; base: THREE.Matrix4; colour: THREE.Color | null };
+    type Spot = { id: string; identity: string | null; x: number; z: number; r: number; ph: number };
+    const homeSpot: Spot = { id: 'home', identity: null, x: HOME_ISLAND.x, z: HOME_ISLAND.z, r: HOME_ISLAND.r, ph: 0 };
+    const specs = new Map<string, Inst[]>();
+    /** one island's instances (world coordinates), deterministic from its seed and identity; cached while it is live */
+    const specOf = (p: Spot & { v?: FieldIsland['v'] }): Inst[] => {
+      let out = specs.get(p.id);
+      if (out) return out;
+      out = [];
+      const list = out;
+      const r = rng(Math.abs(Math.round(p.x * 7.13 + p.z * 3.71)) + 11);
+      const idt = p.identity ? ISLAND_BY_ID.get(p.identity) : null;
+      const look = LOOKS[p.identity ?? 'home'] ?? LOOKS.home;
+      const v = p.v ?? { hue: 0, sx: 1, sz: 1, rot: 0, puffs: 6 };
+      const put = (mesh: THREE.InstancedMesh, pos: THREE.Vector3, yaw: number, scl: THREE.Vector3, colour?: string | THREE.Color) =>
+        list.push({ mesh, base: new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), scl), colour: colour ? new THREE.Color(colour) : null });
+      const tint = new THREE.Color(look.tint).offsetHSL(v.hue, 0, 0);
+      put(islMesh, V(p.x, ISLAND_TOP, p.z), v.rot, V(p.r * look.shape[0] * v.sx, p.r * 0.72, p.r * look.shape[1] * v.sz), tint);
+      put(trunkMesh, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.3, BIG_H, BIG_H * 1.3));
+      put(bigCrown, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.2, BIG_H, BIG_H * 1.2), new THREE.Color(idt ? idt.crown : '#74c75a').offsetHSL(v.hue * 0.6, 0, 0));
+      const subs = idt ? idt.subs.map((x) => x.crown) : ring.slice(0, 8).map((t) => CROWNS[(CATEGORY_BY_ID.get(t.categoryId) ?? 0) % CROWNS.length]);
+      for (let j = 0; j < 8; j++) {
+        const a = ((22.5 + j * 45) * Math.PI) / 180 + v.rot * 0.1, d = p.r * 0.66;
+        // from this high the small trees' trunks hardly show: crowns only, set low
+        put(smallCrown, V(p.x + Math.cos(a) * d, ISLAND_TOP - SMALL_H * 0.3, p.z + Math.sin(a) * d), r() * 6, V(SMALL_H * 1.25, SMALL_H, SMALL_H * 1.25), subs[j] ?? '#8fd06e');
+      }
+      for (let j = 0; j < 4; j++) {
+        const a = (j / 4) * Math.PI * 2 + Math.PI / 8 + 0.1 + r() * 0.2, d = p.r * (0.82 + r() * 0.08), sc = 1.3 + r() * 0.8;
+        put(bushMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP, p.z + Math.sin(a) * d), r() * 6, V(sc * 1.4, sc * 1.2, sc * 1.4));
+      }
+      // its own cloud ring underneath (count and spread vary per island)
+      const np = Math.min(4, v.puffs - 1);
+      for (let j = 0; j < np; j++) {
+        const a = (j / np) * Math.PI * 2 + r(), d = j === 0 ? 0 : p.r * (0.45 + r() * 0.4);
+        const sc = j === 0 ? p.r * 0.55 : p.r * (0.26 + r() * 0.2);
+        put(puffMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP - p.r * (j === 0 ? 0.62 : 0.36 + r() * 0.14), p.z + Math.sin(a) * d), r() * 6, V(sc, sc * 0.6, sc));
+      }
+      specs.set(p.id, list);
+      return list;
+    };
 
-    // soft altitude shadows on the cloud sea (islands, the flier)
-    const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#8f88c8'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), places.length + 1);
+    // soft altitude shadows on the cloud sea (live islands, the flier)
+    const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#8f88c8'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), CAP + 1);
     blobs.frustumCulled = false;
     blobs.renderOrder = 1;
     const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
-    places.forEach((p, k) => blobs.setMatrixAt(k, new THREE.Matrix4().compose(V(p.x + 6, 0.6, p.z + 8), flat, V(p.r * 2.3, p.r * 2.1, 1))));
     scene.add(blobs);
 
-    // mid-air painted clouds (between the flier and the islands): they slide by below you and give the height its depth; kept off the
-    // islands so a fan is never hidden; extra ones round the start for the lift-off (you rise up through them)
+    // mid-air painted clouds (between the flier and the islands): they slide by below you and give the height its depth (a wrapped set
+    // round you); extra ones round the start for the lift-off (you rise up through them)
     const midTex = keep(bigCloudTex());
-    const mids: { x: number; y: number; z: number; s: number }[] = [];
-    const midQ = new THREE.Quaternion();
+    const mids: { x: number; y: number; z: number; s: number; fixed?: boolean }[] = [];
+    const midQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.6, 0, 0));
     {
       const r = rng(71);
-      for (let i = 0; mids.length < 60 && i < 3000; i++) {
-        const a = r() * Math.PI * 2, d = 60 + Math.sqrt(r()) * 620;
-        const x = Math.cos(a) * d, z = Math.sin(a) * d;
-        if (places.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + 48)) continue;
-        mids.push({ x, y: 40 + r() * 40, z, s: 40 + r() * 44 });
-      }
+      for (let i = 0; i < 56; i++) mids.push({ x: (r() - 0.5) * 1520, y: 40 + r() * 40, z: (r() - 0.5) * 1520, s: 40 + r() * 44 });
       if (intro) for (let i = 0; i < 9; i++) {
         const a = (i / 9) * Math.PI * 2 + r() * 0.4, d = 16 + r() * 22;
-        mids.push({ x: st.x + Math.cos(a) * d, y: ISLAND_TOP + 14 + r() * 60, z: st.z + Math.sin(a) * d - 10, s: 30 + r() * 24 });
+        mids.push({ x: st.x + Math.cos(a) * d, y: ISLAND_TOP + 14 + r() * 60, z: st.z + Math.sin(a) * d - 10, s: 30 + r() * 24, fixed: true });
       }
     }
     const midMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.5)), keep(bend(new THREE.MeshBasicMaterial({ map: midTex, transparent: true, alphaTest: 0.05, depthWrite: false, opacity: 0.92 }), 'skymid')), mids.length);
-    {
-      const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.6, 0, 0));
-      mids.forEach((c, i) => midMesh.setMatrixAt(i, new THREE.Matrix4().compose(V(c.x, c.y, c.z), q, V(c.s, c.s, 1))));
-      midQ.copy(q);
-      midMesh.frustumCulled = false;
-      midMesh.renderOrder = 2;
-      scene.add(midMesh);
-    }
+    midMesh.frustumCulled = false;
+    midMesh.renderOrder = 2;
+    scene.add(midMesh);
     // low cloud banks lying on the sea (painted, overlapping, drifting slowly the other way): the sea reads as layers of cloud, not a floor
     const banks: { x: number; z: number; s: number; y: number; rot: number }[] = [];
     {
       const r = rng(83);
-      for (let i = 0; i < 46; i++) {
-        const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 720;
-        banks.push({ x: Math.cos(a) * d, z: Math.sin(a) * d, s: 90 + r() * 110, y: 3 + r() * 6, rot: (r() - 0.5) * 0.6 });
-      }
+      for (let i = 0; i < 46; i++) banks.push({ x: (r() - 0.5) * 1520, z: (r() - 0.5) * 1520, s: 90 + r() * 110, y: 3 + r() * 6, rot: (r() - 0.5) * 0.6 });
     }
     const bankMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.62)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(bankTex()), transparent: true, depthWrite: false, opacity: 0.85 }), 'skybank')), banks.length);
     bankMesh.frustumCulled = false;
     bankMesh.renderOrder = 0;
     scene.add(bankMesh);
-    // a cute ambient life layer: a few painted butterflies drifting on lazy loops between the islands (one draw)
+    // a cute ambient life layer: a few painted butterflies drifting on lazy loops round you (one draw)
     const flyTex = keep(butterflyTex());
     const fliers: { cx: number; cz: number; y: number; R: number; w: number; ph: number; s: number }[] = [];
     {
       const r = rng(97);
-      for (let i = 0; i < 16; i++) {
-        const a = r() * Math.PI * 2, d = 40 + Math.sqrt(r()) * 420;
-        fliers.push({ cx: Math.cos(a) * d, cz: Math.sin(a) * d, y: 62 + r() * 36, R: 18 + r() * 40, w: (0.12 + r() * 0.12) * (r() < 0.5 ? -1 : 1), ph: r() * 6.28, s: 3.2 + r() * 1.6 });
-      }
+      for (let i = 0; i < 16; i++) fliers.push({ cx: (r() - 0.5) * 1100, cz: (r() - 0.5) * 1100, y: 62 + r() * 36, R: 18 + r() * 40, w: (0.12 + r() * 0.12) * (r() < 0.5 ? -1 : 1), ph: r() * 6.28, s: 3.2 + r() * 1.6 });
     }
     const flyMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: flyTex, transparent: true, alphaTest: 0.3, depthWrite: false, side: THREE.DoubleSide }), 'skyfly')), fliers.length);
     fliers.forEach((_, i) => flyMesh.setColorAt(i, new THREE.Color(['#ffd1e0', '#fff1b8', '#d9ccff', '#c8f0e0'][i % 4])));
@@ -272,15 +273,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     scene.add(flyMesh);
 
     // the cards: each island's uchiwa (with its word) beside the big crown, and a wooden name tag on its front rim; camera-facing, never
-    // smaller than a minimum share of the screen, so the words read from far away (one instanced draw from one atlas)
-    const cards: { place: number; cell: number; kind: 'fan' | 'tag' }[] = [];
-    places.forEach((p, k) => {
-      if (p.fan >= 0) cards.push({ place: k, cell: p.fan, kind: 'fan' });
-      cards.push({ place: k, cell: p.tag, kind: 'tag' });
-    });
+    // smaller than a minimum share of the screen, so the words read from far away (one instanced draw from one atlas: identity cells)
+    const CARD_CAP = 52;
     const cGeo = keep(new THREE.PlaneGeometry(1, 1));
-    const aCell = new THREE.InstancedBufferAttribute(new Float32Array(cards.length), 1);
-    cards.forEach((c, i) => aCell.setX(i, c.cell));
+    const aCell = new THREE.InstancedBufferAttribute(new Float32Array(CARD_CAP), 1);
     cGeo.setAttribute('aCell', aCell);
     const cMat = keep(new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.35, depthWrite: false, depthTest: false, fog: false }));
     cMat.onBeforeCompile = (sh) => {
@@ -288,10 +284,11 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.6 );\n  diffuseColor *= sampledDiffuseColor;');
     };
     cMat.customProgramCacheKey = () => 'skycards';
-    const cardMesh = new THREE.InstancedMesh(cGeo, cMat, cards.length);
+    const cardMesh = new THREE.InstancedMesh(cGeo, cMat, CARD_CAP);
     cardMesh.frustumCulled = false;
     cardMesh.renderOrder = 5;
     cardMesh.visible = false;
+    cardMesh.count = 0;
     scene.add(cardMesh);
     void makeCardAtlas(ISLANDS.map((i) => i.word), [...ISLANDS.map((i) => i.word + 'の島'), 'マイホーム']).then((t) => {
       if (gone) return t.dispose();
@@ -300,7 +297,20 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       cMat.needsUpdate = true;
       cardMesh.visible = true;
     });
-
+    // what is round you, refreshed a few times a second: the live 3D islands (with hysteresis) and the card-only ones
+    let live = new Set<string>();
+    let liveSpots: (Spot & { v?: FieldIsland['v'] })[] = [];
+    let cardSpots: Spot[] = [];
+    const R_IN = QP('skyreal', 300), R_OUT = R_IN + 50, R_CARD = 700, CARD_FAR = QP('skycardfar', 420);
+    const refresh = (fx: number, fz: number) => {
+      const near = field.near(fx, fz, R_CARD);
+      live = updateLive(live, near, R_IN, R_OUT, MAX_REAL);
+      liveSpots = near.filter((i) => live.has(i.id)).map((i) => ({ id: i.id, identity: i.identity, x: i.x, z: i.z, r: i.r, ph: (i.pri % 628) / 100, v: i.v }));
+      if (Math.hypot(fx, fz) < R_OUT) liveSpots.push(homeSpot);
+      for (const k of [...specs.keys()]) if (!live.has(k) && k !== 'home') specs.delete(k);
+      cardSpots = near.filter((i) => i.d < CARD_FAR).slice(0, 24).map((i) => ({ id: i.id, identity: i.identity, x: i.x, z: i.z, r: i.r, ph: (i.pri % 628) / 100 }));
+      if (Math.hypot(fx, fz) < R_CARD * 1.5) cardSpots.push(homeSpot);
+    };
     // the flier: the member lying on the winged Jupiter Bati (the planet-mini rig built into this scene, as in the meadow)
     const player = new THREE.Group();
     scene.add(player);
@@ -338,20 +348,15 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const v3 = new THREE.Vector3(), mm = new THREE.Matrix4(), tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3();
     let landedOnce = false;
     const bankE = new THREE.Euler();
-    let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, lastCalls = 0, lastTris = 0, introT = intro ? 0 : 1, flapK = 1, sparkT = 0, cullT = 0;
+    let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, lastCalls = 0, lastTris = 0, introT = intro ? 0 : 1, flapK = 1, sparkT = 0, cullT = 0, refT = 0;
     renderer.info.autoReset = false;
     const smooth = (k: number) => k * k * (3 - 2 * k);
-    const side = places.map(() => 0);
-    const near = places.map(() => true);
-    const slot = new Map<THREE.InstancedMesh, number>();
-    const FAR = QP('skyfar', 420);
-    const cardSize = (c: (typeof cards)[number], d: number) => (c.kind === 'fan' ? Math.max(12, d * QP('minfan', 0.062)) : Math.max(12, d * 0.05));
-    const cardPos = (c: (typeof cards)[number], bob: number) => {
-      const p = places[c.place];
-      // over this island, its fan steps aside (to the right of the flier) so it never covers the figure
-      if (c.kind === 'fan') return tmpP.set(p.x + p.r * 0.3 + side[c.place] * p.r * 0.12, ISLAND_TOP + BIG_H * 0.6 + bob, p.z + p.r * 0.12 - side[c.place] * p.r * 0.62);
-      return tmpP.set(p.x, ISLAND_TOP - 3 + bob, p.z + p.r * 1.02);
-    };
+    const side = new Map<string, number>();
+    const cardSize = (kind: 'fan' | 'tag', d: number) => (kind === 'fan' ? Math.max(7.5, d * QP('minfan', 0.05)) : Math.max(6.5, d * 0.036));
+    /** wrap a coordinate into the PERIOD-wide window round c (endless decoration sets) */
+    const PERIOD = 1520;
+    const wrap = (v: number, c: number) => c + ((((v - c + PERIOD / 2) % PERIOD) + PERIOD) % PERIOD) - PERIOD / 2;
+    refresh(st.x, st.z - 100);
     const loop = () => {
       raf = requestAnimationFrame(loop);
       const now = performance.now();
@@ -379,82 +384,111 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       const flyY = THREE.MathUtils.lerp(ISLAND_TOP + 3, FLY_Y, ki) - (FLY_Y - ISLAND_TOP - 36) * kd;
       const pitch = THREE.MathUtils.lerp(THREE.MathUtils.degToRad(24), PITCH, ki) - THREE.MathUtils.degToRad(6) * kd;
       const dist = THREE.MathUtils.lerp(30, DIST, ki) - 12 * kd;
-      focus.lerp(v3.set(st.x, 0, st.z - AHEAD * (0.4 + 0.6 * ki)), 1 - Math.exp(-5 * dt));
-      BEND.uFocus.value.set(focus.x, focus.z);
+      // the camera follow keeps the same lag in distance at the higher speed (like the meadow's follow at 2x)
+      focus.lerp(v3.set(st.x, 0, st.z - AHEAD * (0.4 + 0.6 * ki)), 1 - Math.exp(-8 * dt));
+      // origin rebasing: keep the drawn coordinates small however far you fly
+      if (Math.abs(focus.x - O.x) > 2000 || Math.abs(focus.z - O.z) > 2000) {
+        O.x = Math.round(focus.x / 2000) * 2000;
+        O.z = Math.round(focus.z / 2000) * 2000;
+      }
+      // what is live is picked round a point ahead (north) of the view's centre: what you see, not what is behind the camera
+      if ((refT -= dt) <= 0) (refT = 0.25), refresh(focus.x, focus.z - 100);
+      const fX = R(focus.x), fZ = RZ(focus.z);
+      BEND.uFocus.value.set(fX, fZ);
       const fy = flyY - DROP * ki * (1 - kd);
       if (!st.descend) st.look = skyLook() * ki;
-      cam.position.set(focus.x, fy + Math.sin(pitch) * dist, focus.z + Math.cos(pitch) * dist);
-      cam.lookAt(focus.x, fy, focus.z);
+      cam.position.set(fX, fy + Math.sin(pitch) * dist, fZ + Math.cos(pitch) * dist);
+      cam.lookAt(fX, fy, fZ);
       sky.position.copy(cam.position);
       band.position.copy(cam.position);
       jup.position.copy(cam.position).add(v3.set(-260, 260, -1000));
       jup.lookAt(cam.position);
+      const pX = R(st.x), pZ = RZ(st.z);
       const bob = Math.sin(st.t * 1.8) * 0.4;
-      player.position.set(st.x, flyY + bob + bendY(st.x, st.z), st.z);
+      player.position.set(pX, flyY + bob + bendY(pX, pZ), pZ);
       player.rotation.y = Math.PI - st.face;
       {
-        const sp = Math.hypot(st.vx, st.vz) / 24;
-        const want = introT < 1 ? 2.4 : 0.9 + Math.min(1, sp) * 1.7;
+        const sp = Math.hypot(st.vx, st.vz) / Math.max(1, st.speed);
+        const want = introT < 1 ? 2.4 : 0.9 + Math.min(1, sp) * 1.9;
         flapK += (want - flapK) * Math.min(1, dt * 3);
         mini?.tick?.(dt * flapK);
         // a few tiny silver paint dabs off the wings while gliding fast (no glow)
         if ((sp > 0.6 || introT < 1) && (sparkT -= dt) <= 0) {
           sparkT = 0.18;
           const right = v3.setFromMatrixColumn(cam.matrixWorld, 0);
-          fx.sparkle([st.x - st.vx * 0.06, flyY + HERO_H * 0.35 + bendY(st.x, st.z), st.z - st.vz * 0.06], 2.2, right.x, right.z, 3);
+          fx.sparkle([pX - st.vx * 0.03, flyY + HERO_H * 0.35 + bendY(pX, pZ), pZ - st.vz * 0.03], 2.2, right.x, right.z, 3);
         }
       }
       fx.update(dt, cam, null);
-      // islands bob a little (all their instances), the cards keep a minimum screen size and face the camera
-      // far islands (past FAR from the view, deep in the haze) drop their 3D pieces: only their fan and name tag stay, as flat cards
-      places.forEach((p, k) => (near[k] = Math.hypot(p.x - focus.x, p.z - focus.z) - p.r < FAR));
-      const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh];
-      for (const m of meshes) slot.set(m, 0);
-      for (const it of insts) {
-        if (!near[it.place]) continue;
-        const j = slot.get(it.mesh)!;
-        slot.set(it.mesh, j + 1);
-        it.base.decompose(tmpP, tmpQ, tmpS);
-        if (!CALM) tmpP.y += Math.sin(st.t * 0.5 + it.place * 1.7) * 0.6;
-        it.mesh.setMatrixAt(j, mm.compose(tmpP, tmpQ, tmpS));
-        if (it.colour) it.mesh.setColorAt(j, it.colour);
+      // the live islands (bobbing a little), their shadows, the cards (minimum screen size, facing the camera)
+      const slot = new Map<THREE.InstancedMesh, number>(meshes.map((m) => [m, 0]));
+      let nb = 0;
+      for (const sp of liveSpots) {
+        const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
+        for (const it of specOf(sp)) {
+          const j2 = slot.get(it.mesh)!;
+          if (j2 >= it.mesh.instanceMatrix.count) continue;
+          slot.set(it.mesh, j2 + 1);
+          it.base.decompose(tmpP, tmpQ, tmpS);
+          tmpP.set(R(tmpP.x), tmpP.y + by, RZ(tmpP.z));
+          it.mesh.setMatrixAt(j2, mm.compose(tmpP, tmpQ, tmpS));
+          if (it.colour) it.mesh.setColorAt(j2, it.colour);
+        }
+        if (nb < CAP) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3, sp.r * 2.1, 1)));
       }
       for (const m of meshes) {
         m.count = slot.get(m)!;
         m.instanceMatrix.needsUpdate = true;
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
-      places.forEach((p, k) => (side[k] += ((st.over === p.id && !st.descend ? 1 : 0) - side[k]) * Math.min(1, dt * 4)));
-      cards.forEach((c, i) => {
-        const p = cardPos(c, Math.sin(st.t * 0.5 + c.place * 1.7) * 0.6);
-        const d = p.distanceTo(cam.position);
-        // the descent: the cards give way (they would fill the screen as the camera comes down)
-        const s = cardSize(c, d) * (1 - kd);
-        // slid toward the camera so the crown never covers the fan; same place on the screen
-        const pull = c.kind === 'fan' ? 14 : 4;
-        p.lerp(cam.position, pull / d);
-        cardMesh.setMatrixAt(i, mm.compose(p, cam.quaternion, tmpS.set(s * (1 - pull / d), s * (1 - pull / d), 1)));
-      });
-      cardMesh.instanceMatrix.needsUpdate = true;
       // the flier's soft shadow on the cloud banks, where it shows under the figure on the screen
-      blobs.setMatrixAt(places.length, mm.compose(tmpP.set(st.x + 2, 9.5, st.z - skyLook(9.5) * ki + 3), flat, tmpS.set(18, 14, 1)));
-      // wind: the mid-air clouds drift east, the low banks slowly west (parallax as you fly); wrapped round the sky
-      const wrap = (v: number, c: number) => c + ((((v - c + 760) % 1520) + 1520) % 1520) - 760;
-      mids.forEach((c, i) => midMesh.setMatrixAt(i, mm.compose(tmpP.set(wrap(c.x + st.t * 2.2, focus.x), c.y, c.z), midQ, tmpS.set(c.s, c.s, 1))));
+      blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX + 2, 9.5, pZ - skyLook(9.5) * ki + 3), flat, tmpS.set(18, 14, 1)));
+      blobs.count = nb;
+      blobs.instanceMatrix.needsUpdate = true;
+      let nc = 0;
+      for (const sp of cardSpots) {
+        const sd = (side.get(sp.id) ?? 0) + (((st.over === sp.id && !st.descend) ? 1 : 0) - (side.get(sp.id) ?? 0)) * Math.min(1, dt * 4);
+        side.set(sp.id, sd);
+        const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
+        for (const kind of ['fan', 'tag'] as const) {
+          if (nc >= CARD_CAP || (kind === 'fan' && !sp.identity)) continue;
+          // over this island, its fan steps up and aside so it never covers the figure
+          if (kind === 'fan') tmpP.set(R(sp.x) + sp.r * 0.3 + sd * sp.r * 0.12, ISLAND_TOP + BIG_H * 0.6 + by, RZ(sp.z) + sp.r * 0.12 - sd * sp.r * 0.62);
+          else tmpP.set(R(sp.x), ISLAND_TOP - 3 + by, RZ(sp.z) + sp.r * 1.02);
+          // the cards are not bent by the material: follow the globe bend here (far islands sink toward the horizon)
+          tmpP.y += bendY(tmpP.x, tmpP.z);
+          const d = tmpP.distanceTo(cam.position);
+          // the descent: the cards give way (they would fill the screen as the camera comes down)
+          const sz = cardSize(kind, d) * (1 - kd);
+          const pull = kind === 'fan' ? 7 : 2;
+          tmpP.lerp(cam.position, pull / d);
+          cardMesh.setMatrixAt(nc, mm.compose(tmpP, cam.quaternion, tmpS.set(sz * (1 - pull / d), sz * (1 - pull / d), 1)));
+          const k = sp.identity ? IDX.get(sp.identity) ?? 0 : -1;
+          aCell.setX(nc++, kind === 'fan' ? k : k < 0 ? 2 * NI : NI + k);
+        }
+      }
+      cardMesh.count = nc;
+      cardMesh.instanceMatrix.needsUpdate = true;
+      aCell.needsUpdate = true;
+      // the sea follows in whole tiles; wind: the mid-air clouds drift east, the low banks slowly west (parallax as you fly), all wrapped
+      sea.position.set(R(Math.round(focus.x / SEA_TILE) * SEA_TILE), 0, RZ(Math.round(focus.z / SEA_TILE) * SEA_TILE));
+      mids.forEach((c, i) => midMesh.setMatrixAt(i, mm.compose(tmpP.set(R(c.fixed ? c.x : wrap(c.x + st.t * 2.2, focus.x)), c.y, RZ(c.fixed ? c.z : wrap(c.z, focus.z))), midQ, tmpS.set(c.s, c.s, 1))));
       midMesh.instanceMatrix.needsUpdate = true;
-      banks.forEach((c, i) => bankMesh.setMatrixAt(i, mm.compose(tmpP.set(wrap(c.x - st.t * 1.1, focus.x), c.y, c.z), tmpQ.setFromEuler(bankE.set(-Math.PI / 2, 0, c.rot)), tmpS.set(c.s, c.s, 1))));
+      banks.forEach((c, i) => bankMesh.setMatrixAt(i, mm.compose(tmpP.set(R(wrap(c.x - st.t * 1.1, focus.x)), c.y, RZ(wrap(c.z, focus.z))), tmpQ.setFromEuler(bankE.set(-Math.PI / 2, 0, c.rot)), tmpS.set(c.s, c.s, 1))));
       bankMesh.instanceMatrix.needsUpdate = true;
       fliers.forEach((f, i) => {
         const a = st.t * f.w + f.ph, flap = CALM ? 0.8 : 0.35 + 0.65 * Math.abs(Math.sin(st.t * 9 + f.ph));
-        tmpP.set(f.cx + Math.cos(a) * f.R, f.y + Math.sin(st.t * 0.8 + f.ph) * 2, f.cz + Math.sin(a) * f.R);
+        tmpP.set(R(wrap(f.cx, focus.x) + Math.cos(a) * f.R), f.y + Math.sin(st.t * 0.8 + f.ph) * 2, RZ(wrap(f.cz, focus.z) + Math.sin(a) * f.R));
         flyMesh.setMatrixAt(i, mm.compose(tmpP, cam.quaternion, tmpS.set(f.s * flap, f.s * 0.8, 1)));
       });
       flyMesh.instanceMatrix.needsUpdate = true;
-      blobs.instanceMatrix.needsUpdate = true;
       if ((cullT -= dt) <= 0) {
-        cullT = 0.3;
+        cullT = 0.2;
         let n = 0;
-        for (const c of clumps) if (Math.hypot(c.x - focus.x, c.z - focus.z) < 260) clumpMesh.setMatrixAt(n++, c.m);
+        for (const c of clumps) {
+          const x = wrap(c.x, focus.x), z = wrap(c.z, focus.z);
+          if (Math.hypot(x - focus.x, z - focus.z) < 300) clumpMesh.setMatrixAt(n++, mm.compose(tmpP.set(R(x), c.y, RZ(z)), tmpQ.setFromEuler(bankE.set(0, c.rot, 0)), tmpS.set(c.s, c.s * 0.55, c.s)));
+        }
         clumpMesh.count = n;
         clumpMesh.instanceMatrix.needsUpdate = true;
       }
@@ -465,8 +499,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     };
     loop();
 
+    /** a world point (flat coordinates) on the screen (CSS px), and whether it is in front of the camera */
     const proj = (x: number, y: number, z: number) => {
-      v3.set(x, y + bendY(x, z), z).project(cam);
+      const rx = R(x), rz = RZ(z);
+      v3.set(rx, y + bendY(rx, rz), rz).project(cam);
       const r = renderer.domElement.getBoundingClientRect();
       const front = v3.z < 1;
       return { x: r.left + ((v3.x + 1) / 2) * r.width, y: r.top + ((1 - v3.y) / 2) * r.height, front };
@@ -474,27 +510,23 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     onView({
       pick(x, y) {
         let best: string | null = null, bd = 1e9;
-        places.forEach((p) => {
+        for (const p of cardSpots) {
           const c = proj(p.x, ISLAND_TOP + BIG_H * 0.5, p.z);
           const e = proj(p.x + p.r, ISLAND_TOP, p.z);
           const rad = Math.max(56, Math.abs(e.x - proj(p.x, ISLAND_TOP, p.z).x) * 1.35);
           const d = Math.hypot(c.x - x, c.y - y);
           if (c.front && d < rad && d < bd) (bd = d), (best = p.id);
-        });
+        }
         return best;
       },
       anchor() {
-        const p = proj(st.x, player.position.y - bendY(st.x, st.z) + 1, st.z);
+        const p = proj(st.x, player.position.y - bendY(R(st.x), RZ(st.z)) + 1, st.z);
         return { x: p.x, y: p.y };
       },
-      project(id) {
-        const p = places.find((q) => q.id === id);
-        if (!p) return { x: 0, y: 0, front: false };
-        return proj(p.x, ISLAND_TOP + BIG_H * 0.6, p.z);
-      },
-      stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr: DPRS[dprI] }),
+      project: (x, y, z) => proj(x, y, z),
+      stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr: DPRS[dprI], live: live.size }),
     });
-    (window as unknown as { __sky?: unknown }).__sky = { st, renderer, scene, cam };
+    (window as unknown as { __sky?: unknown }).__sky = { st, renderer, scene, cam, field };
 
     return () => {
       gone = true;

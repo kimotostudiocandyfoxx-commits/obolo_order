@@ -41,7 +41,7 @@ export function CardFxStage({ s, t, controls = true }: { s: AnyStyle; t?: number
         <style>{THUMB_CSS + GILD_CSS + FX_CSS + MAGIC_CSS + BAND_CSS}</style>
         <div key={`${style}-${run}`} style={{ position: 'absolute', inset: 0 }} onClick={() => controls && play(style)} data-testid="cardfx-card">
           {typeof style === 'number' ? <MagicReveal fx={style} cx={CX} cy={CY} d={D} src={THUMB} accent="#7ed6df" from={{ x: FRIEND.x, y: FRIEND.feet - 70 }} seed={5} /> : <CardReveal fx={Number(style.slice(3)) as CardStyle} cx={CX} cy={CY} d={D} src={THUMB} accent="#7ed6df" from={{ x: FRIEND.x, y: FRIEND.feet - 70 }} seed={5} />}
-          <CutinTitle cx={CX} top={CY + D / 2 - 36} title="ラーメンの おいしい おみせ" shown={99} out={false} seed={4} unroll delay={TITLE_DELAY[style]} />
+          <CutinTitle cx={CX} top={CY + D / 2 - 36} title="ラーメンの おいしい おみせ" shown={99} out={false} seed={4} unroll brush delay={TITLE_DELAY[style]} />
           <div style={{ position: 'absolute', left: CX - 46, top: CY - D / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24' }}>ミオ</div>
         </div>
         {controls && (

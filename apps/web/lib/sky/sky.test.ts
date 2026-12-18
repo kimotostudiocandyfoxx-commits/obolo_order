@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { HOME_ISLAND, ISLANDS, SKY_EDGE, SKY_SPEED, bearingDeg, compassWord, flightSeconds, islandUnder } from './islands';
+import { HOME_ISLAND, ISLANDS, bearingDeg, compassWord } from './islands';
 import { CENTRE, assignPosts, matchScore, mockIslandPosts, treeOf, type Post } from './posts';
 import { inRing, pickerSlots, ringKey, swapAt, takeHome, undoable, UNDO_MS, type RingTree } from './ring';
 import { flowNext, skyEnabled, startFlow, type Flow } from './flow';
-import { DESCEND_S, flyTo, startDescend, startSky, stepSky } from './sky';
+import { DESCEND_S, fieldFor, flyTo, islandUnder, startDescend, startSky, stepSky } from './sky';
 import { buildIslandScene, islandTrees, sleepy } from './island';
 import { CATEGORY_BY_ID } from '../trip3d/categoryTrees';
 import { RING } from '../meadow/world';
@@ -19,31 +19,17 @@ describe('sky layout', () => {
     }
     expect(ISLANDS[0].subs.map((s) => s.word)).toEqual(['とんこつ', '家系', 'つけ麺', '味噌', '二郎系', '激辛', '屋台', 'お取り寄せ']);
   });
-  it('keeps every island 8-15 s of flight from home, inside the sky edge', () => {
-    for (const i of ISLANDS) {
-      const s = flightSeconds(i);
-      expect(s).toBeGreaterThanOrEqual(8);
-      expect(s).toBeLessThanOrEqual(15);
-      expect(Math.hypot(i.x, i.z) + i.r).toBeLessThan(SKY_EDGE - 20);
-    }
-  });
-  it('spaces the islands apart (no overlap of their tap zones) and puts two on an inner and two on an outer ring', () => {
-    for (const a of [...ISLANDS, HOME_ISLAND]) for (const b of [...ISLANDS, HOME_ISLAND]) if (a !== b) expect(Math.hypot(a.x - b.x, a.z - b.z)).toBeGreaterThan(a.r + b.r + 120);
-    const d = ISLANDS.map((i) => Math.hypot(i.x, i.z)).sort((a, b) => a - b);
-    expect(d[1] - d[0]).toBeLessThan(30);
-    expect(d[2] - d[1]).toBeGreaterThan(80);
-  });
   it('names compass bearings (north up, east right)', () => {
     expect(compassWord(bearingDeg(0, 0, 0, -10))).toBe('北');
     expect(compassWord(bearingDeg(0, 0, 10, 0))).toBe('東');
     expect(compassWord(bearingDeg(0, 0, 0, 10))).toBe('南');
     expect(compassWord(bearingDeg(0, 0, -10, -10))).toBe('北西');
   });
-  it('finds the island under a point', () => {
-    const r = ISLANDS[0];
-    expect(islandUnder(r.x, r.z)).toBe('ramen');
-    expect(islandUnder(0, 0)).toBe('home');
-    expect(islandUnder(120, 120)).toBe(null);
+  it('finds the island under a point (home and field instances)', () => {
+    const f = fieldFor(1);
+    const i = f.near(0, 0, 1500)[0];
+    expect(islandUnder(i.x, i.z, 1)).toBe(i.id);
+    expect(islandUnder(0, 0, 1)).toBe('home');
   });
 });
 
@@ -149,20 +135,23 @@ describe('flow: home / sky / island', () => {
 
 describe('sky flight', () => {
   const still = { hold: false, dx: 0, dz: 0, amt: 0 };
-  it('flies toward the finger at about the cruise speed and keeps facing it', () => {
-    const st = startSky('home');
+  it('flies toward the finger at the cruise speed, with the meadow feel (up to speed in about half a second), facing it', () => {
+    const st = startSky('home', 0, { speed: 84 });
     const z0 = st.z;
-    for (let i = 0; i < 120; i++) stepSky(st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60);
-    expect(z0 - st.z).toBeGreaterThan(SKY_SPEED * 1.2);
+    for (let i = 0; i < 30; i++) stepSky(st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60);
+    expect(-st.vz).toBeGreaterThan(84 * 0.9);
+    for (let i = 0; i < 90; i++) stepSky(st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 60);
+    expect(z0 - st.z).toBeGreaterThan(84 * 1.6);
     expect(Math.abs(st.face)).toBeLessThan(0.05);
   });
   it('flies to a tapped island by autopilot and lands there when asked', () => {
-    const st = startSky('home');
-    flyTo(st, 'ramen', true);
+    const st = startSky('home', 0, { speed: 84 });
+    const target = fieldFor(1).near(0, 0, 1200)[0];
+    flyTo(st, target.id, true);
     let landed = false;
     for (let i = 0; i < 60 * 30 && !landed; i++) landed = stepSky(st, still, 1 / 60) === 'landed';
     expect(landed).toBe(true);
-    expect(Math.hypot(st.x - ISLANDS[0].x, st.z - ISLANDS[0].z)).toBeLessThan(6);
+    expect(Math.hypot(st.x - target.x, st.z - target.z)).toBeLessThan(6);
   });
   it('a finger takes over from the autopilot; the descent takes DESCEND_S', () => {
     const st = startSky('home');
@@ -175,18 +164,27 @@ describe('sky flight', () => {
     expect((n + 1) / 60).toBeCloseTo(DESCEND_S, 1);
   });
   it('rising from an island puts you just past it (in view ahead, not offering to land again)', () => {
-    for (const at of ['home', 'ramen', 'cat']) {
+    const ids = ['home', ...fieldFor(1).near(0, 0, 1500).slice(0, 3).map((i) => i.id)];
+    for (const at of ids) {
       const st = startSky(at, 120);
       stepSky(st, still, 1 / 60);
       expect(st.over).toBe(null);
     }
   });
-  it('the sky edge eases the player back', () => {
-    const st = startSky('home');
-    st.x = SKY_EDGE + 30;
-    stepSky(st, { hold: true, dx: 1, dz: 0, amt: 1 }, 1 / 60);
-    expect(Math.hypot(st.x, st.z)).toBeLessThanOrEqual(SKY_EDGE + 1e-6);
-    expect(st.edge).toBe(true);
+  it('leaving home by the rim: you appear above that rim point, facing outward (any direction)', () => {
+    for (const a of [0, Math.PI / 2, Math.PI, -Math.PI / 3]) {
+      const st = startSky('home', 0, { dir: a });
+      expect(Math.atan2(st.z, st.x)).toBeCloseTo(a, 5);
+      expect(Math.hypot(st.x, st.z)).toBeGreaterThan(HOME_ISLAND.r);
+      const fx = Math.sin(st.face), fz = -Math.cos(st.face);
+      expect(fx * Math.cos(a) + fz * Math.sin(a)).toBeCloseTo(1, 5);
+    }
+  });
+  it('the sky has no edge: flying far keeps finding islands', () => {
+    const st = startSky('home', 0, { speed: 84 });
+    for (let i = 0; i < 60 * 120; i++) stepSky(st, { hold: true, dx: 1, dz: 0, amt: 1 }, 1 / 60);
+    expect(st.x).toBeGreaterThan(9000);
+    expect(fieldFor(1).near(st.x, st.z, 700).length).toBeGreaterThan(2);
   });
 });
 
@@ -251,7 +249,7 @@ describe('resume after a reload', () => {
     expect(startFlow('', { mode: 'island', at: 'cat', x: 3, z: 20, savedAt: now }, now)).toEqual({ mode: 'island', id: 'cat' });
     expect(startFlow('?start=home', sky, now)).toEqual({ mode: 'home' });
     expect(startFlow('?start=game', sky, now)).toEqual({ mode: 'island', id: 'game' });
-    for (const bad of [null, 'x', { ...sky, at: 'nowhere' }, { ...sky, x: NaN }, { ...sky, x: 9999 }, { ...sky, savedAt: now - PLACE_TTL_MS - 1 }, { mode: 'island', at: 'home', x: 0, z: 0, savedAt: now }, { ...sky, mode: 'moon' }])
+    for (const bad of [null, 'x', { ...sky, at: 'nowhere' }, { ...sky, x: NaN }, { ...sky, x: 1e8 }, { ...sky, savedAt: now - PLACE_TTL_MS - 1 }, { mode: 'island', at: 'home', x: 0, z: 0, savedAt: now }, { ...sky, mode: 'moon' }])
       expect(validPlace(bad, now)).toBe(null);
   });
 });

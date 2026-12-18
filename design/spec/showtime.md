@@ -152,8 +152,9 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Sit:** tap the sofa, or fly onto it (it re-arms once you are 4.5 away). A lilac brush wipe closes the meadow (one WebGL context). The Showtime stage opens standing behind the sofa, and the camera dips into the seat (1.5 s). The sofa's puffy arms and the throw then frame the lower corners (bottom ~18 %).
 - **Background:** the garden behind is out of focus. It renders at 1/4 resolution and gets a separable gaussian blur, 2 iterations, with no bloom. The blur fades in as the camera settles.
 - **Posts are round:** each one is a round picture in **the Jupiter winged round frame**: a wooden rim, a cream title plate, small white feather wings.
-  - The frame is ONE swap point (`components/showtime/wingedFrame.ts`, placeholder) for the shared frame kit.
-  - The ring fills ~76 % of the short screen side, and the wings bring the total to ~96 %. On landscape and big screens it scales with the short side (`lib/showtime/layout.ts`).
+  - It is the shared kit's `WingedContainer` (`components/frame`), a DOM layer placed every frame from the stage's 3D flight (`framePoses()`). It follows the user's round / square setting.
+  - `?showframe=3d` draws the old 3D placeholder (`components/showtime/wingedFrame.ts`) instead.
+  - The winged frame (1.6 ring diameters) fills the short screen side: the ring is 0.62 of the width on portrait, and 0.72 of the height on landscape (`lib/showtime/layout.ts`).
 - **Arrival:** the frame glides in from far away along a soft curve, from the left, the right or below in turn (`?showfx=` fixes one). Its wings flap hard, then ease to a calm flutter. It settles, then floats gently.
 - **Leaving:** it flies off up and away to the other side while the next one arrives.
 - **Reduced motion:** plain fades and no camera dip.
@@ -177,7 +178,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Empty:** a calm card with a 「ホームにもどる」 chip. No ダチ: the run falls through with the skip bumper.
 - **Audio:** an audio hook (`lib/showtime/audio.ts`: segment / post / keep / leave) is present and off. `?showbgm=1` plays a quiet synthesised placeholder pad that follows mute and the music level. Light existing SFX play on bumpers, swipes and the card.
 - **Performance** (swiftshader, 390x844, dpr 1), seated steady state:
-  - 30 draw calls, 18.3k triangles (bumper: 21 calls, 16k);
+  - 21 draw calls, 16k triangles; the frames are DOM (3D frames with `?showframe=3d`: 30 calls, 18k);
   - during the 1.5 s sit / stand both the sharp and the blurred garden draw: 36 calls, 34k for about 0.5 s;
   - the cliff is left out and crowns use the far LOD, since the garden is blurred anyway;
   - adaptive dpr: it drops to 1 if fps < 40 for 2 s.
@@ -185,7 +186,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Tests:** `lib/showtime/*.test.ts` (queue, provider, machine, flags, seen, layout) and `components/showtime/sofaModel.test.ts` (triangle budgets).
 
 ### Still open (phase 1)
-1. Swap in the shared winged-frame kit when it lands (one file).
+1. The kit's frames flap by CSS at a steady rate: the arrival cannot flap harder yet (a `speed` change re-renders).
 2. The final sofa model (#4, softer colour) as a GLB.
 3. Keep needs card A first (now) or a single tap on the post?
 4. Does 「この人の庭へ」 come back to the sofa after the visit? (Now it ends Showtime.)

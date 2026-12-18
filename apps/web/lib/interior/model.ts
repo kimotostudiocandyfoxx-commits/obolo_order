@@ -148,6 +148,44 @@ export function moveToFloor(state: RoomState, workId: string, target: string | '
   return { ok: true, floorId, state: { works: state.works.map((w) => (w.id === workId ? { ...w, pinned: false } : w)), floors } };
 }
 
+/** the name a new floor gets (the first preset not in use); the owner renames it by long-pressing its plate */
+export function nextFloorName(state: RoomState): string {
+  const used = new Set(state.floors.map((f) => f.name));
+  return FLOOR_PRESETS.find((p) => !used.has(p)) ?? 'あたらしい階';
+}
+
+/**
+ * the drag-and-drop move (owner edit mode): put a work at `index` on floor `target` ('new' = a new floor at the top of the building).
+ * The index is clamped to the work's group on that floor (pins stay before the rest). A work keeps its pin only while it stays on its
+ * floor. The floor it leaves disappears if it is now empty.
+ */
+export function placeWork(state: RoomState, workId: string, target: string | 'new', index: number, name?: string): MoveResult {
+  const at = floorOfWork(state, workId);
+  if (!at) return { ok: false, reason: 'not-found', state };
+  const from = state.floors[at.floor];
+  if (target !== 'new' && !state.floors.some((f) => f.id === target)) return { ok: false, reason: 'not-found', state };
+  if (target === 'new' && state.floors.length - (from.workIds.length === 1 ? 1 : 0) >= MAX_FLOORS) return { ok: false, reason: 'max-floors', state };
+  const same = target === from.id;
+  const works = same ? state.works : state.works.map((w) => (w.id === workId ? { ...w, pinned: false } : w));
+  const m = byId(works);
+  const pinned = !!m.get(workId)?.pinned;
+  let floorId = target;
+  let floors = state.floors.map((f) => ({ ...f, workIds: f.workIds.filter((x) => x !== workId) }));
+  if (target === 'new') floors.push({ id: (floorId = newFloorId()), name: cleanName(name ?? '') || nextFloorName(state), workIds: [workId] });
+  else
+    floors = floors.map((f) => {
+      if (f.id !== target) return f;
+      const pins = f.workIds.filter((x) => m.get(x)?.pinned).length;
+      const lo = pinned ? 0 : pins, hi = pinned ? pins : f.workIds.length;
+      const i = Math.max(lo, Math.min(hi, Math.round(index)));
+      const ids = f.workIds.slice();
+      ids.splice(i, 0, workId);
+      return { ...f, workIds: ids };
+    });
+  floors = floors.filter((f) => f.workIds.length);
+  return { ok: true, floorId, state: { works, floors } };
+}
+
 // ---- works on a floor ---------------------------------------------------------------------------------------------------------
 export function canMove(state: RoomState, id: string, dir: -1 | 1): boolean {
   const at = floorOfWork(state, id);

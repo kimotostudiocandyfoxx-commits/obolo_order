@@ -162,7 +162,7 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
 - Not yet rendered: owner mode, the moving-in strip and the send/recall frames (about ¥30 more).
 
 ## 11. As built: phase 1 in the meadow lab (2026-12-18)
-Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code: `apps/web/lib/interior/*` (pure model and ring math, 25 tests), `apps/web/components/interior/*` (scene, HUD, card, floor sheet). Small additive hooks in `MeadowLab.tsx` (mount the room, fly-in door, exit at the door) and `InkWipe.tsx` (an optional `colors` prop for the gold and cream wipe).
+Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code: `apps/web/lib/interior/*` (pure model and ring math, 28 tests), `apps/web/components/interior/*` (scene, gestures, card, hints). Small additive hooks in `MeadowLab.tsx` (mount the room, fly-in door, exit at the door) and `InkWipe.tsx` (an optional `colors` prop for the gold and cream wipe).
 
 **URL flags**
 - `?interior=old`: the old gallery (`TripGallery`) instead of the room.
@@ -174,6 +174,8 @@ Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code
 - `?debug=1`: draw calls, triangles and atlases.
 - `?hero=live|off`: the live hero rig, or no hero.
 - `?dpr=1`: fixed pixel ratio, for measuring.
+- `?shape=square`: square works.
+- `?hints=1`: show the first-visit hand hints again.
 
 **Floors are folders (client decision 2026-12-18; replaces "8 floors x 11")**
 - The owner makes up to **8 floors** and decides which works go on each floor and how many (1 to 88 on a floor).
@@ -193,29 +195,40 @@ Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code
 - More than 12: a **cover-flow window** on the same arc. Only the front ±3 works are shown, the edges fade, and it wraps around. A slim **scrubber** with "12 / 40" jumps anywhere.
 - Frames stay the same size whatever the count. The front frame is 15 % bigger; frames toward the back are smaller and fade into the room's haze. The floors above and below are dimmed (`uDim`).
 
-**Owner and visitor**
-- **Swipes:**
-  - a horizontal swipe turns the carousel and snaps to a work (a throw carries on through several works);
-  - a vertical swipe pages between floors;
-  - pulling down on floor 1 more than 120 px leaves through the door (a hint chip "したへひっぱると そとへ" appears).
-- **Taps:** tapping a side work turns it to the front; tapping the front work opens the round card A.
-- **Visitor card:** the card is the meadow card's look, reused (`ThumbRing`, `BrushDabs`, `CutinTitle`).
-  - Tap = keep to the Bluena inbox: the card flies into the pouch, +1, with a 2 s 「もどす」.
-  - Swipe = the card flies off in the direction of the swipe.
-- **Owner card:** shows ピン and 月へもどす.
-- **Owner edit mode (ならべかえ):** acts on the front work: まえへ, ピン, うしろへ, べつの階へ (floor picker with a new floor), 月へもどす (the frame flies off, with a 4 s undo).
-- **The 階 sheet:**
-  - for everyone: the list of floors (number, name, count, a mini fan of the first two works); tap a floor to jump there;
-  - owner in edit mode: also rename, ▲▼ reorder and delete, with undo.
-- **HUD:**
-  - pouch (top left);
-  - a brush plate with whose room, the floor number and the floor name (top centre);
-  - the Moon room token (top right, "じゅんびちゅう");
-  - a floor ladder (right edge);
-  - the bottom bar: とびら / 階 / ならべかえ (owner) or はじめから (visitor).
-- **Moving in:** on the owner's first entry after works passed 88 h, the room opens on their floor facing the newest arrival. Up to 3 winged frames fly in (from the window on floor 1, from the left on higher floors) with the toast 「3つの作品が ひっこしてきたよ」. Others arrive silently. The last visit is kept in `localStorage`.
-- **Empty room:** a painted easel in the nook and the hint 「88時間たった作品がここに飾られるよ」.
-- **Entry and exit:** a gold and cream brush wipe (`InkWipe` with colours). The meadow canvas is unmounted while inside, so only one WebGL context exists. On exit the player stands in front of the door, and the door is armed again only after the player flies away.
+**Gesture-first (client feedback 2026-12-18: as few buttons and words as possible)**
+There are no buttons or menus for floors, editing or leaving. Everything is done by touch:
+
+| Gesture | What it does |
+| --- | --- |
+| Swipe sideways | Turns the floor's carousel; a throw carries on through several works. |
+| Swipe up / down | Pages floors. The floor's name shows on a painted ink plate (number and name) for about 1.7 s, then fades. A row of tiny dots on the right shows the position. |
+| Tap a side work | Brings it to the front. |
+| Tap the front work | Opens the big card. |
+| Pull down on floor 1 | Out by the door; the door icon grows and turns gold past 120 px. |
+| Long-press the room (not a work) | Two icons: round or square works. This is the viewer's own setting, stored in `obolo.interior.settings`. |
+
+- **The card (pattern A, the meadow card's parts):**
+  - visitor: tap = keep to Bluena (flies into the pouch, 2 s もどす); any swipe throws it off in that direction;
+  - owner: swipe up = pin or unpin (a pin stamps onto the card); long-press = two icon buttons (pin, Moon = 月へもどす); other swipes close it.
+- **Owner edit (no edit button):**
+  - long-press a work: every frame wiggles and the work lifts onto the finger;
+  - drop it on another place of the ring = reorder (the nearest frame's place; pins stay first);
+  - hold it at the top or bottom edge = the next floor up or down; hold it at the left or right edge = the ring turns;
+  - on the top floor a dashed **+** plate appears at the top: drop there = a new floor at the top, named with the next free preset;
+  - drop it on the Moon icon (top right, shown only while dragging), or flick it up = back to the Moon, with an icon-only undo (a ring timer, 4 s);
+  - in edit mode the floor plate stays visible: long-press it = rename (8 characters, preset chips);
+  - tap the room or the check icon = done;
+  - a floor emptied by moves disappears, which is how a floor is deleted.
+- **First visit (once per viewer):** a painted hand shows the sideways swipe and the up/down swipe in turn until the first touch, and a soft chevron at the bottom of floor 1 shows the way out. There is no text.
+- **Words left on screen:**
+  - the work title under the front frame;
+  - the floor plate for a moment;
+  - the empty-room line;
+  - the moving-in toast.
+- **Round works are the default** (the works are square pictures cut by a mask):
+  - Round: a hand-painted wood-gold brush ring with streaks, a thin cream mat and a gold line.
+  - Square: a rounded-square mat showing the whole picture. The card follows the setting (a ring or a square mat).
+- **Visitor:** browse, and keep via the card. A friend's floors are browsed with the same swipes.
 
 **Look**
 - All room textures are painted at runtime on canvas, so there are no image downloads:
@@ -247,6 +260,6 @@ Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code
 **Open questions**
 - Where to keep the Moon-room link once the Moon screen exists (a top-right token for now).
 - Whether visitors should start at floor 1 or at the owner's chosen floor.
-- Drag-to-reorder: phase 1 uses chips; dragging a frame along the ring is phase 2.
+- Drag-to-reorder is built. Next: a drop indicator (a gap opening on the ring) while dragging, and haptics on lift and drop where the device allows.
 - How the 「どの星に飛ばす？」 creation prompt and the send-89th notice look (model and tests are done: `sendWork` bumps the oldest unpinned work with undo, and all 88 pinned blocks sending).
 - The floor sign texture uses the web font only if it is loaded; otherwise a system rounded font.

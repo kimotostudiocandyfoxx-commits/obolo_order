@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ARRIVALS_ID, HOUR, MAX_FLOORS, MAX_SHOWN, canAddFloor, canMove, cleanName, deleteFloor, isInside, moveFloor, moveToFloor, moveWork, movingIn, outsideWorks, publishedOf, recallWork, renameFloor, roomView,
+  ARRIVALS_ID, HOUR, MAX_FLOORS, MAX_SHOWN, canAddFloor, canMove, cleanName, deleteFloor, isInside, moveFloor, moveToFloor, moveWork, movingIn, nextFloorName, placeWork, outsideWorks, publishedOf, recallWork, renameFloor, roomView,
   sendWork, stageFor, syncRoom, togglePin, visitorView, type InteriorWork, type RoomState,
 } from './model';
 import { mockRoom } from './mock';
@@ -107,6 +107,34 @@ describe('floors are folders', () => {
     // moving the last work away removes the emptied floor
     const e = moveToFloor(room(1, 2), 'w0-0', 'F1');
     expect(e.ok && e.state.floors.map((f) => f.id)).toEqual(['F1']);
+  });
+});
+
+describe('drag and drop (placeWork)', () => {
+  it('reorders on the same floor, pins stay first', () => {
+    let s = togglePin(room(5), 'w0-4'); // w0-4 | w0-0 w0-1 w0-2 w0-3
+    const r = placeWork(s, 'w0-3', 'F0', 1);
+    expect(r.ok && ids(r.state)[0]).toEqual(['w0-4', 'w0-3', 'w0-0', 'w0-1', 'w0-2']);
+    s = r.ok ? r.state : s;
+    // an unpinned work cannot be dropped before the pins; a pinned one stays among the pins
+    const r2 = placeWork(s, 'w0-2', 'F0', 0);
+    expect(r2.ok && ids(r2.state)[0][1]).toBe('w0-2');
+    const r3 = placeWork(s, 'w0-4', 'F0', 4);
+    expect(r3.ok && ids(r3.state)[0][0]).toBe('w0-4');
+  });
+  it('moves to another floor at the drop place (unpinned); an emptied floor disappears', () => {
+    const s = togglePin(room(1, 3), 'w0-0');
+    const r = placeWork(s, 'w0-0', 'F1', 1);
+    expect(r.ok && ids(r.state)).toEqual([['w1-0', 'w0-0', 'w1-1', 'w1-2']]);
+    expect(r.ok && r.state.works.find((x) => x.id === 'w0-0')!.pinned).toBe(false);
+  });
+  it('a drop on the new-floor slot makes a floor at the top with the next preset name', () => {
+    const s = renameFloor(room(2, 2), 'F0', 'お気に入り');
+    const r = placeWork(s, 'w1-1', 'new', 0);
+    expect(r.ok && names(r.state)).toEqual(['お気に入り', '階1', 'さいしん']);
+    expect(nextFloorName({ works: [], floors: [] })).toBe('お気に入り');
+    expect(placeWork(room(2, 1, 1, 1, 1, 1, 1, 1), 'w0-0', 'new', 0)).toMatchObject({ ok: false, reason: 'max-floors' });
+    expect(placeWork(s, 'zz', 'F0', 0)).toMatchObject({ ok: false, reason: 'not-found' });
   });
 });
 

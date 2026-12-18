@@ -14,6 +14,8 @@ import { createShowAudio } from '@/lib/showtime/audio';
 import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from '@/lib/showtime/types';
 import { createStage, type StageApi } from './stageScene';
 import { ShowtimeCard } from './ShowtimeCard';
+import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
+import { useFrameShape } from '@/lib/frame/shape';
 
 /**
  * SHOWTIME, phase 1 (design/spec/showtime.md "as built"): seated on the sofa next to My Tree, the posts of the people round you play by
@@ -82,10 +84,15 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   const stRef = useRef(st);
   stRef.current = st;
+  // the posts' frames: the shared winged wooden frame (components/frame) placed every frame from the stage's 3D flight (?showframe=3d: the 3D placeholder)
+  const domFrames = useMemo(() => new URLSearchParams(window.location.search).get('showframe') !== '3d', []);
+  const shape = useFrameShape();
+  const frameEls = useRef<(HTMLDivElement | null)[]>([null, null]);
+  const [frameSrc, setFrameSrc] = useState<{ image: string; title: string }[]>([{ image: '', title: '' }, { image: '', title: '' }]);
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced });
+    const s = createStage(host.current!, { trees, reduced, domFrames });
     stage.current = s;
     (window as unknown as { __showtime?: unknown }).__showtime = { send, stage: s, queue: () => queue.current };
     return () => {
@@ -94,6 +101,31 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (!domFrames) return;
+    let raf = 0;
+    const D0 = 200;
+    const box = frameBox(D0);
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      const ps = stage.current?.framePoses() ?? [];
+      for (const p of ps) {
+        const el = frameEls.current[p.slot];
+        if (!el) continue;
+        if (!p.visible || p.alpha <= 0.01) {
+          el.style.visibility = 'hidden';
+          continue;
+        }
+        const k = p.d / D0;
+        el.style.visibility = 'visible';
+        el.style.opacity = String(p.alpha);
+        el.style.transform = `translate(${p.x - box.w / 2}px, ${p.y - D0 * FRAME_GEO.ring.cy}px) rotate(${-p.rot}rad) scale(${k})`;
+      }
+      setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title) ? ps.map((p) => ({ image: p.image, title: p.title })) : cur));
+    };
+    loop();
+    return () => cancelAnimationFrame(raf);
+  }, [domFrames]);
   useEffect(() => {
     const r = () => setSize({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', r);
@@ -252,11 +284,21 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
   return (
     <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#c4bdf0', touchAction: 'none', userSelect: 'none', fontFamily: FONT }} data-testid="showtime" data-phase={st.phase} data-entry={entry ? (entry.kind === 'item' ? `item:${entry.item.source}:${entry.item.id}` : `bumper:${entry.bumper}`) : 'none'} onPointerDown={onDown} onPointerUp={onUp}>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+      {domFrames && (
+        <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', visibility: card ? 'hidden' : 'visible' }}>
+          <style>{FRAME_CSS}</style>
+          {[0, 1].map((i) => (
+            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
+              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme="jupiter" speed={0.6} delay={i * 0.2} bob={false} />}
+            </div>
+          ))}
+        </div>
+      )}
       <style>{`@keyframes st-in{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes st-brush{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes st-chip{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
 
       {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
       {item && settled && playing && !card && (
-        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: fr.cy + fr.r + 14, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: fr.cy + fr.r * 1.36, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           {item.authorName}
           {entry?.kind === 'item' && entry.lead !== item.source && <span style={{ font: `700 11px ${FONT}`, color: '#8a74a0' }}>{SOURCE_TAG[item.source]}</span>}
         </div>
@@ -311,7 +353,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
           item={card}
           cx={fr.cx}
           cy={fr.cy}
-          d={Math.round(fr.r * 1.7)}
+          d={Math.round(fr.r * 2)}
           kept={keptSet.has(keptKey(card.id))}
           onKeep={(id) => (syncKept(SCENE, [id]), audio.event({ type: 'keep', id }))}
           onClose={() => (setCard(null), send({ type: 'CLOSE_CARD' }))}

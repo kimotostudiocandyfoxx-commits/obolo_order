@@ -25,11 +25,15 @@ import { SOFA_SPOT, seatFrame } from './meadowSofa';
  */
 export type StageStats = { calls: number; tris: number; fps: number; dpr: number };
 export type ScreenRect = { x: number; y: number; w: number; h: number };
+/** a frame's screen pose for a DOM frame (the shared components/frame kit): ring centre (CSS px), ring OUTER diameter (px), roll (rad), alpha */
+export type FramePose = { slot: number; visible: boolean; x: number; y: number; d: number; rot: number; alpha: number; image: string; title: string };
 export type StageApi = {
   sit(ms?: number): Promise<void>;
   stand(ms?: number): Promise<void>;
   show(image: string, fx: ShowFx, title?: string): Promise<void>;
   clear(): Promise<void>;
+  /** each slot's screen pose (for the DOM frame); empty when the frames are drawn in 3D */
+  framePoses(): FramePose[];
   /** the resting picture's screen circle as a rect (CSS px) or null */
   frameRect(): ScreenRect | null;
   preload(image: string): void;
@@ -61,6 +65,10 @@ type Slot = {
   wings: THREE.Object3D[];
   tex: THREE.Texture | null;
   fx: ShowFx;
+  image: string;
+  title: string;
+  alpha: number;
+  rot: number;
   /** wing flap: amplitude (rad) and speed (Hz); idle float on/off */
   flapA: number;
   flapHz: number;
@@ -69,7 +77,7 @@ type Slot = {
 };
 type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
 
-export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean }): StageApi {
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
@@ -256,12 +264,13 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   const mkSlot = (): Slot => {
     const f = createWingedFrame(keep, R);
     f.group.visible = false;
-    front.add(f.group);
-    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
+    // DOM frames: the group still flies (its pose is read by framePoses) but is never drawn
+    if (!o.domFrames) front.add(f.group);
+    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
   };
   const slots = [mkSlot(), mkSlot()];
   let cur: Slot | null = null;
-  const setAlpha = (s: Slot, a: number) => s.f.setAlpha(a);
+  const setAlpha = (s: Slot, a: number) => ((s.alpha = a), s.f.setAlpha(a));
 
   // petals and tiny silver paint dabs (front, one instanced draw, CPU particles)
   const NP = 56;
@@ -363,6 +372,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     placeCam();
   };
   const poseSlot = (s: Slot, p: THREE.Vector3, rotZ: number, sc: number) => {
+    s.rot = rotZ;
     s.g.position.copy(p);
     s.g.quaternion.copy(rest.q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rotZ));
     s.g.scale.setScalar(sc);
@@ -614,6 +624,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
       const next = slots[leaving === slots[0] ? 1 : 0];
       next.tex = tex;
       next.f.setImage(tex);
+      next.image = image;
+      next.title = title ?? '';
       next.f.setTitle(title ?? '');
       cur = next;
       // the old one flies off while the new one is already on its way (a short overlap)
@@ -626,6 +638,15 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
       const leaving = cur;
       cur = null;
       if (leaving) await animOut(leaving);
+    },
+    framePoses() {
+      if (!o.domFrames) return [];
+      return slots.map((s, i) => {
+        if (!s.g.visible) return { slot: i, visible: false, x: 0, y: 0, d: 0, rot: 0, alpha: 0, image: s.image, title: s.title };
+        const c = proj(s.g.position);
+        const e = proj(tmp.copy(s.g.position).addScaledVector(rest.R, RING_OUT * s.g.scale.x));
+        return { slot: i, visible: true, x: c.x, y: c.y, d: 2 * Math.hypot(e.x - c.x, e.y - c.y), rot: s.rot, alpha: s.alpha, image: s.image, title: s.title };
+      });
     },
     frameRect() {
       if (!cur || !cur.g.visible) return null;

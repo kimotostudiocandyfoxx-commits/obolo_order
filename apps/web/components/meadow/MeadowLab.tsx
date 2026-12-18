@@ -7,10 +7,11 @@ import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
-import { RIM_HOLD_S, pushingOut } from '@/lib/sky/rim';
+import { RIM_HOLD_S, atRim, outwardAngle, pushingOut } from '@/lib/sky/rim';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
+import { MeadowFrames } from './cutin/MeadowFrames';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
 import { showFlags } from '@/lib/showtime/flags';
@@ -58,11 +59,12 @@ function labPushed(): PushedTree[] {
   return q0.get('look') === 'base' ? (p.length ? p : ['ramen', 'kpop', 'game', 'illust', 'music'].map((categoryId, i) => ({ categoryId, pushedAt: i }))) : eightPushed(p);
 }
 
-export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): the way out (the gate's そとへ出る, the last stepping cloud) */ onLeave?: () => void } = {}) {
+export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): the way out (the gate's そとへ出る, the last stepping cloud) */ onLeave?: (dir?: number) => void } = {}) {
   const leave = useRef(onLeave);
   leave.current = onLeave;
   const left = useRef(false);
   const rimT = useRef(0);
+  const [rim, setRim] = useState(-1);
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // whose meadow: mine, or a visited friend's (?visit=friend1|friend2; their ring shows only if they made it public)
   const members = useMemo(() => mockMembers(), []);
@@ -108,7 +110,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       const pv = st.preview != null ? st.friends.find((f) => f.id === st.preview) : null;
       // sky exploration: standing on the last stepping cloud past the gate lifts you off (once)
       const sl = steps()[steps().length - 1];
-      if (leave.current && !left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), leave.current();
+      if (leave.current && !left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), leave.current(gate().a);
       if (showOn && !wantSeat.current && !wantInside.current) {
         const ds = Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z);
         if (ds > 4.5) sofaArmed.current = true;
@@ -121,7 +123,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       rimT.current = leave.current && inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz) ? rimT.current + 0.25 : 0;
-      if (leave.current && !left.current && rimT.current >= RIM_HOLD_S) (left.current = true), leave.current();
+      if (leave.current && !left.current && rimT.current >= RIM_HOLD_S) (left.current = true), leave.current(outwardAngle(st.x, st.z));
+      setRim(leave.current && atRim(st.x, st.z) && !st.atGate ? Math.min(1, rimT.current / RIM_HOLD_S) : -1);
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
       setHud({ n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
@@ -198,6 +201,22 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (!d || d.id !== e.pointerId) return;
     if (performance.now() - d.t > 140 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) steer(e.clientX, e.clientY);
   };
+  // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
+  const tapFriend = (id: number) => {
+    const now = performance.now();
+    const dbl = lastTap.current?.id === id && now - lastTap.current.t < 450;
+    lastTap.current = { id, t: now };
+    if (st.preview === id || dbl) (tapMode === 'off' ? keepFriend(st, id) : window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id } })));
+    else dashTo(st, id);
+  };
+  const tapRef = useRef(tapFriend);
+  tapRef.current = tapFriend;
+  useEffect(() => {
+    // a tap on a friend's floating frame is a tap on the friend
+    const h = (e: Event) => { const id = (e as CustomEvent<{ id: number }>).detail?.id; if (id != null) tapRef.current(id); };
+    window.addEventListener('meadow:frameTap', h);
+    return () => window.removeEventListener('meadow:frameTap', h);
+  }, []);
   const onUp = (e: React.PointerEvent) => {
     const d = down.current;
     down.current = null;
@@ -205,14 +224,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (!d) return;
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
-      if (p?.kind === 'friend') {
-        // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
-        const now = performance.now();
-        const dbl = lastTap.current?.id === p.id && now - lastTap.current.t < 450;
-        lastTap.current = { id: p.id, t: now };
-        if (st.preview === p.id || dbl) (tapMode === 'off' ? keepFriend(st, p.id) : window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } })));
-        else dashTo(st, p.id);
-      } else if (p?.kind === 'tree') setPanel(p.uid);
+      if (p?.kind === 'friend') tapFriend(p.id);
+      else if (p?.kind === 'tree') setPanel(p.uid);
       else if (p?.kind === 'home') goInside(true);
       else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
       else if (!p) view.current?.fx(e.clientX, e.clientY);
@@ -255,6 +268,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
       {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />}
+      {!inside && !seated && tapMode !== 'off' && !hudOff && <MeadowFrames view={view} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -275,8 +289,15 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="map" /></button>
       </div>
       </div>
+      {/* sky exploration: at the rim, a gentle cue that holding outward lifts you off (the fill grows while you push) */}
+      {rim >= 0 && (
+        <div data-rim-cue style={{ ...token, position: 'absolute', bottom: 'calc(max(14px, env(safe-area-inset-bottom)) + 70px)', left: '50%', transform: 'translateX(-50%)', fontSize: 13, padding: '9px 16px', whiteSpace: 'nowrap', overflow: 'hidden', pointerEvents: 'none' }}>
+          <span style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${rim * 100}%`, background: '#cfe3f8', transition: 'width .25s linear' }} />
+          <span style={{ position: 'relative' }}>そとへ向けて押しつづけると そらへ</span>
+        </div>
+      )}
       {hud.atGate && (
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current()) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current(gate().a)) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
           そとへ出る
         </button>
       )}

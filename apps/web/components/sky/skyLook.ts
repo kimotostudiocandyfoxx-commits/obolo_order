@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { PAL, canvasTex } from '@/components/meadow/look';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PAL, canvasTex, lump, plushNormals, shadeUnder } from '@/components/meadow/look';
 import { rng } from '@/lib/meadow/world';
 
 /**
@@ -9,8 +10,7 @@ import { rng } from '@/lib/meadow/world';
  */
 
 /** a floating island, unit radius, grass top at y = 0, the clay tapering down to about y = -0.75 (scale x/z by its radius) */
-export function floatIslandGeo(seed = 3) {
-  const SEG = 40;
+export function floatIslandGeo(seed = 3, SEG = 40) {
   const lobe = (a: number) => 1 + 0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2) + 0.025 * Math.abs(Math.sin(a * 11 + seed));
   // [radius factor, y, colour]: the top (rings in), then lip and bands down to the tip
   const TOP: [number, string][] = [[0, PAL.grassL], [0.35, PAL.grassL], [0.7, PAL.grass], [0.94, PAL.grass]];
@@ -277,4 +277,10 @@ export function bankTex() {
       g.fill();
     }
   });
+}
+
+/** the ring's small crowns seen from high up: 3 soft lumps (~240 triangles, a third of the meadow's far crown) */
+export function smallCrownGeo() {
+  const parts = [lump(0.3, 0, 0.72, 0, 5, 1), lump(0.21, 0.2, 0.6, 0.08, 6, 1), lump(0.2, -0.18, 0.62, -0.1, 7, 1)];
+  return shadeUnder(plushNormals(mergeGeometries(parts.map((p) => p.toNonIndexed())), 0, 0.68, 0, 0.65));
 }

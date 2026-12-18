@@ -3,6 +3,7 @@
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { glyphPath, polyPath, ringPath, rng } from '@/lib/meadow/brushPath';
 import type { CardStyle } from '@/lib/meadow/cardStyle';
+import { FOIL_CSS, FoilReveal } from './MagicFoil';
 
 /**
  * The tap card's six BRUSH + MAGIC reveals (client 2026-12-18: hand-painted 錬成陣 language). The friend's back circle is the SOURCE in all of
@@ -25,7 +26,7 @@ const G3 = '#F0D58C';
 const CREAM = '#FFF3C8';
 const PAD = 0.1;
 
-export const MAGIC_CSS = `
+export const MAGIC_CSS = FOIL_CSS + `
 @media (prefers-reduced-motion: reduce){.mgc,.mgc *{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important}}
 @keyframes mg-draw{from{stroke-dashoffset:var(--len)}to{stroke-dashoffset:0}}
 @keyframes mg-fade{from{opacity:0}to{opacity:1}}
@@ -57,7 +58,7 @@ function Wrap({ cx, cy, S, out, children }: { cx: number; cy: number; S: number;
 }
 
 /** the friend's back circle flares (a small painted ring + marks) and a dotted brush trail runs to the card; positions relative to the card's centre */
-function Source({ c, dx, dy, seed }: { c: number; dx: number; dy: number; seed: number }) {
+export function Source({ c, dx, dy, seed }: { c: number; dx: number; dy: number; seed: number }) {
   const sx = c + dx, sy = c + dy;
   const t = useMemo(() => ({ ring: ringPath(sx, sy, 24, seed + 3, 0.04, 20), g: [0, 1, 2, 3, 4].map((i) => glyphPath(seed + i, 9)) }), [sx, sy, seed]);
   return (
@@ -132,8 +133,9 @@ export function MagicReveal({ fx, cx, cy, d, src, accent = G2, from, out = false
     <svg width={S} height={S} viewBox={`0 0 ${S} ${S}`} style={{ position: 'absolute', inset: 0, overflow: 'visible' }} aria-hidden>{children}</svg>
   );
   const src0 = <Source c={c} dx={dx} dy={dy} seed={sv} />;
+  if (fx === 1 || fx === 3 || fx === 6) return <FoilReveal fx={fx} cx={cx} cy={cy} d={d} src={src} accent={accent} from={from} out={out} seed={seed} Source={Source} />;
 
-  if (fx === 1) {
+  if ((fx as number) === 1) {
     const hex = [polyPath(c, c, d * 0.56, 6, -Math.PI / 2, 2), polyPath(c, c, d * 0.56, 6, Math.PI / 2, 2)];
     return (
       <Wrap cx={cx} cy={cy} S={S} out={out}>
@@ -181,7 +183,7 @@ export function MagicReveal({ fx, cx, cy, d, src, accent = G2, from, out = false
     );
   }
 
-  if (fx === 3) {
+  if ((fx as number) === 3) {
     const petal = (len2: number, w: number) => `M0 0C${w} ${-len2 * 0.3} ${w * 0.8} ${-len2 * 0.8} 0 ${-len2}C${-w * 0.8} ${-len2 * 0.8} ${-w} ${-len2 * 0.3} 0 0Z`;
     const back = Array.from({ length: 14 }, (_, i) => (i / 14) * 360);
     const front = Array.from({ length: 14 }, (_, i) => (i / 14) * 360 + 360 / 28);

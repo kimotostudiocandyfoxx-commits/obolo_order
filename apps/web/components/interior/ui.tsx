@@ -20,7 +20,7 @@ export function Stroke({ seed, w, h, x = 0, y = 0, fill, opacity = 1, bristles =
   );
 }
 
-export type GlyphK = 'pouch' | 'door' | 'pin' | 'moon' | 'left' | 'right' | 'edit' | 'up' | 'down' | 'newest' | 'check';
+export type GlyphK = 'pouch' | 'door' | 'pin' | 'moon' | 'left' | 'right' | 'edit' | 'up' | 'down' | 'newest' | 'check' | 'undo' | 'circle' | 'square' | 'plus';
 export function Glyph({ k, size = 20 }: { k: GlyphK; size?: number }) {
   const p = { fill: 'none', stroke: INK, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
@@ -36,6 +36,10 @@ export function Glyph({ k, size = 20 }: { k: GlyphK; size?: number }) {
       {k === 'edit' && (<><path {...p} d="M5 19l1-4 9-9 3 3-9 9z" fill="#f2d37a" /><path {...p} d="M13 8l3 3" /></>)}
       {k === 'newest' && (<><path {...p} d="M12 4l2.2 4.6 5 .7-3.6 3.5.9 5L12 15.4 7.5 17.8l.9-5L4.8 9.3l5-.7z" fill="#f2d37a" /></>)}
       {k === 'check' && <path {...p} d="M5 12l4 4 10-10" />}
+      {k === 'undo' && (<><path {...p} d="M8 8H14a5 5 0 0 1 0 10H9" /><path {...p} d="M11 5L8 8l3 3" /></>)}
+      {k === 'circle' && <circle {...p} cx="12" cy="12" r="7.5" fill="#f6dca6" />}
+      {k === 'square' && <rect {...p} x="4.5" y="4.5" width="15" height="15" rx="3" fill="#f6dca6" />}
+      {k === 'plus' && <path {...p} d="M12 6v12M6 12h12" />}
     </svg>
   );
 }

@@ -10,21 +10,24 @@ import { CardReveal, FX_CSS } from '@/components/meadow/cutin/CardReveal';
 import { MAGIC_CSS, MagicReveal } from '@/components/meadow/cutin/MagicReveal';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import type { ShowItem } from '@/lib/showtime/types';
+import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
+import { useFrameShape } from '@/lib/frame/shape';
 
 /**
- * Card A in Showtime (the meadow's tap card flow, reused): tap the round picture -> the big round card reveals over it (the meadow's reveal
- * styles, ?card=1..6|random). Tap the card = keep it in Bluena (it flies to the top-left with brush dabs; a 2 s 「もどす」 undo; committed
+ * Card A in Showtime (the meadow's tap card flow, reused): tap the round picture -> by default the shared winged wooden frame pops up a
+ * little over it (the meadow's default 'frame' card; the old magic-circle reveals stay behind ?card=1..6|random). Tap the card = keep it in Bluena (it flies to the top-left with brush dabs; a 2 s 「もどす」 undo; committed
  * after); swipe the card = skip (it is thrown the way the finger went, and the show moves on). Already kept: a tap just closes it.
  */
 type Phase = 'settle' | 'keep' | 'undo' | 'dismiss';
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
-let lastFx: AnyStyle | null = null;
+let lastFx: AnyStyle | 'frame' | null = null;
 
 export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }: { item: ShowItem; cx: number; cy: number; d: number; kept: boolean; onKeep: (id: string) => void; onClose: () => void; onSkip: () => void }) {
   const [phase, setPhase] = useState<Phase>('settle');
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
   const [throwTo, setThrowTo] = useState<{ x: number; y: number; rot: number } | null>(null);
-  const [fx] = useState<AnyStyle>(() => (lastFx = pickCardStyle(cardMixOf(window.location.search), lastFx)));
+  const shape = useFrameShape();
+  const [fx] = useState<AnyStyle | 'frame'>(() => (lastFx = pickCardStyle(cardMixOf(window.location.search), lastFx)));
   const timers = useRef<number[]>([]);
   const down = useRef<{ x: number; y: number; t: number } | null>(null);
   const cb = useRef({ onKeep, onClose, onSkip });
@@ -63,11 +66,19 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
   if (phase === 'dismiss' && throwTo) (tf = `translate(${throwTo.x}px, ${throwTo.y}px) rotate(${throwTo.rot}deg) scale(.6)`), (tr = 'transform .45s cubic-bezier(.35,.05,.7,.75), opacity .45s');
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 8, overflow: 'hidden' }} data-testid="show-card" data-phase={phase} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => { e.stopPropagation(); if (phase === 'settle' && e.target === e.currentTarget) cb.current.onClose(); }}>
-      <style>{THUMB_CSS + GILD_CSS + FX_CSS + MAGIC_CSS + BAND_CSS + '@keyframes st-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes st-dim{from{opacity:0}to{opacity:1}}'}</style>
+      <style>{THUMB_CSS + GILD_CSS + FX_CSS + MAGIC_CSS + BAND_CSS + FRAME_CSS + '@keyframes st-pop{0%{transform:scale(.94)}60%{transform:scale(1.06)}100%{transform:none}}@keyframes st-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes st-dim{from{opacity:0}to{opacity:1}}'}</style>
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(40,30,60,.28)', animation: 'st-dim .3s both', pointerEvents: 'none', opacity: phase === 'settle' ? 1 : 0, transition: 'opacity .4s' }} />
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: tr, opacity: phase === 'dismiss' ? 0 : 1, pointerEvents: 'none' }}>
-        {typeof fx === 'number' ? <MagicReveal fx={fx} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={item.id.length + 3} /> : <CardReveal fx={Number(fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={3} />}
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={item.title} shown={99} out={false} seed={item.id.length + 1} unroll delay={TITLE_DELAY[fx]} />
+        {fx === 'frame' ? (
+          <div style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, animation: 'st-pop .5s cubic-bezier(.22,1.12,.3,1) both' }}>
+            <WingedContainer d={d} src={item.image} title={item.title} shape={shape} theme="jupiter" speed={0.55} bob={false} />
+          </div>
+        ) : typeof fx === 'number' ? (
+          <MagicReveal fx={fx} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={item.id.length + 3} />
+        ) : (
+          <CardReveal fx={Number(fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={3} />
+        )}
+        {fx !== 'frame' && <CutinTitle cx={cx} top={cy + d / 2 - 36} title={item.title} shown={99} out={false} seed={item.id.length + 1} unroll delay={TITLE_DELAY[fx]} />}
         <div style={{ position: 'absolute', left: cx - 60, top: cy - d / 2 - 24, width: 120, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', animation: 'cb-fade .3s .45s both' }}>{item.authorName}</div>
       </div>
       {phase === 'settle' && (

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushStroke, glyphPath, polyPath, ringPath } from './brushPath';
+import { brushStroke, ensoSegments, glyphPath, polyPath, ringPath } from './brushPath';
 
 describe('brushStroke', () => {
   it('is deterministic per seed and differs between seeds', () => {
@@ -48,4 +48,18 @@ describe('glyphPath / polyPath', () => {
     expect((polyPath(0, 0, 10, 6, 0, 2).match(/L/g) ?? []).length).toBe(2);
     expect((polyPath(0, 0, 10, 6).match(/L/g) ?? []).length).toBe(5);
   });
+});
+
+describe('ensoSegments', () => {
+  const w = (seg: string) => { const n = [...seg.matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]); return Math.hypot(n[0][0] - n[3][0], n[0][1] - n[3][1]); };
+  it('has a hairline entry, a body no wider than wMax, and a thin tail', () => {
+    const s = ensoSegments(0, 0, 100, 3, 10);
+    expect(s.length).toBe(64);
+    const ws = s.map(w);
+    expect(Math.max(...ws)).toBeLessThanOrEqual(10.5);
+    expect(ws[0]).toBeLessThan(3);
+    expect(ws[ws.length - 1]).toBeLessThan(3);
+    expect(Math.max(...ws)).toBeGreaterThan(7);
+  });
+  it('is deterministic per seed', () => expect(ensoSegments(0, 0, 50, 2, 6)).toEqual(ensoSegments(0, 0, 50, 2, 6)));
 });

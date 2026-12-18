@@ -8,3 +8,6 @@ export const workNo = (friendId: number, who: number) => friendId * 5 + who;
 export const workSrcOf = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
 export const workTitleOf = (n: number) => TITLES[n % TITLES.length];
 export const friendNameOf = (who: number) => NAMES[((who % NAMES.length) + NAMES.length) % NAMES.length];
+
+/** the picture an idle frame shows for a friend (the same mock work the tap card opens) */
+export const friendFrameWork = (friendId: number, who: number) => ({ src: workSrcOf(workNo(friendId, who)), title: workTitleOf(workNo(friendId, who)), name: friendNameOf(who) });
