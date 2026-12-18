@@ -92,7 +92,7 @@ export async function createUchiwaSprites(
   trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number; /** sky: the ground under the tree (default 0); a hidden slot draws nothing */ y?: number; hidden?: boolean }[],
   /** sky exploration: a different hold for every fan of this set: slim = how much the stretched forearm thins (meadow 0.22), reach =
    *  the sideways reach multiplier (meadow 1) */
-  opts: { slim?: number; reach?: number } = {},
+  opts: { slim?: number; reach?: number; /** sky: the fan floats beside the crown on a short slim handle (no root attachment), bobbing */ float?: boolean } = {},
 ) {
   let assets: Record<string, Asset>;
   try {
@@ -256,7 +256,8 @@ export async function createUchiwaSprites(
           );
       // crisp words: sample with a sharper mip (bias -0.75; trilinear + anisotropy stay on), then the trunk-colour grade on the arm's far end
       sh.uniforms.uTrunk = { value: TRUNK };
-      sh.fragmentShader = 'uniform vec3 uTrunk;\nvarying float vArmT;\nvarying float vArmLum;\n' + sh.fragmentShader.replace(
+      sh.uniforms.uCut = { value: opts.float ? 0.3 : 99 };
+      sh.fragmentShader = 'uniform float uCut;\nuniform vec3 uTrunk;\nvarying float vArmT;\nvarying float vArmLum;\n' + sh.fragmentShader.replace(
         '#include <map_fragment>',
         `vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.75 );
   diffuseColor *= sampledDiffuseColor;
@@ -264,7 +265,9 @@ export async function createUchiwaSprites(
   // the outline stay, only the hue / chroma become the trunk's), fading back to the art's colour toward the hand
   { float lumP = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
     vec3 graded = uTrunk * clamp(lumP / max(0.02, vArmLum), 0.25, 1.5);
-    diffuseColor.rgb = mix(diffuseColor.rgb, graded, 0.9 * smoothstep(0.0, 0.85, vArmT)); }`,
+    diffuseColor.rgb = mix(diffuseColor.rgb, graded, uCut > 50.0 ? 0.9 * smoothstep(0.0, 0.85, vArmT) : 0.0); }
+  // float (sky): only a short slim handle below the hand; the rest of the painted forearm is not drawn
+  diffuseColor.a *= 1.0 - smoothstep(uCut - 0.12, uCut, vArmT);`,
       );
       prev?.call(mat, sh, r);
     };
@@ -319,13 +322,17 @@ export async function createUchiwaSprites(
           (ux /= ab), (uy /= ab);
           // the trunk point (the trunk's flank on the fan's side, just above the root flare), slid toward the camera like the card
           const side = mir ? -1 : 1, fl = FLANK[ORDER[i % ORDER.length]];
-          const tx = t.x + (fx * 0.3 + rx * side * fl) * ks, ty = (t.y ?? 0) + ROOT_Y * ks, tz = t.z + (fz * 0.3 + rz * side * fl) * ks;
+          // float (sky): the handle's end hangs in the air just outside the crown's side, at mid-crown height, bobbing gently
+          const bobF = opts.float ? Math.sin(time * 1.3 + i * 1.7) * 0.03 * t.h : 0;
+          const tx = opts.float ? t.x + rx * side * t.h * 0.45 : t.x + (fx * 0.3 + rx * side * fl) * ks;
+          const ty = opts.float ? (t.y ?? 0) + t.h * 0.95 + bobF : (t.y ?? 0) + ROOT_Y * ks;
+          const tz = opts.float ? t.z + rz * side * t.h * 0.45 : t.z + (fz * 0.3 + rz * side * fl) * ks;
           const vx = camX - tx, vy = camY - ty, vz = camZ - tz, vl = Math.hypot(vx, vy, vz) || 1;
           const k = (PULL * ks) / vl, sk = 1 - k, Sc = S * ks * sk;
           const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;
           // the stretch: a sideways reach (the fan beside the crown), capped so an upright arm (u2) does not tower; kL shortens it
           const Lw0 = Math.max(0.5 * ks * sk, Math.min((REACH * (opts.reach ?? 1) * ks * sk) / Math.max(0.2, Math.abs(ux)), (RISE_MAX * (opts.reach ?? 1) * ks * sk) / Math.max(0.25, -uy)));
-          const Lw = Math.max(0.25 * ks * sk, Lw0 * kL);
+          const Lw = opts.float ? 0.12 * ks * sk : Math.max(0.25 * ks * sk, Lw0 * kL);
           // the stretched cut end sits on the trunk point, so the unstretched one is Lw back up the axis; the card centre follows from it
           const Awx = Tx - rx * ux * Lw, Awy = Ty - uy * Lw, Awz = Tz - rz * ux * Lw;
           const cx = Awx - rx * Ax * Sc, cy = Awy - Ay * Sc, cz = Awz - rz * Ax * Sc;
