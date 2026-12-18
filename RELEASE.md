@@ -117,3 +117,4 @@
 - R113 2026-12-18T01:30Z 0c4cdf0c — Meadow default look (dpr 1, fast, clean)
 - R114 2026-12-18T02:28Z 69eab6e3 — Meadow: v2 friends, thumb-zone camera, 8 oshi trees, painted texture options
 - R115 2026-12-18T03:21Z c80121f4 — Meadow: butterfly friends, uchiwa trees, head scale options
+- R116 2026-12-18T04:07Z 2b6e8ed1 — Meadow: sprite uchiwa cards, wide oshi plaza, friend kits
