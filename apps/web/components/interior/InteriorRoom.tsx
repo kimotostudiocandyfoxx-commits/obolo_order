@@ -17,16 +17,17 @@ import { FONT, Glyph, INK, PAPER, Stroke } from './ui';
 /**
  * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
  * buttons and words as possible):
- *   swipe sideways = turn the floor's carousel; swipe up / down = the next floor (its name plate shows for a moment, then fades)
+ *   swipe sideways = turn the floor's carousel; swipe DOWN = the floor above, UP = the floor below (the room follows the finger; the name
+ *     plate shows for a moment, then fades)
  *   tap a side work = bring it to the front; tap the front work = the big card (visitor: tap = keep, swipe = away; owner: swipe up = pin,
  *     long-press = pin / Moon icons)
- *   pull down on floor 1 = out by the door
+ *   push UP past floor 1 (the lowest floor) = out by the door (a door icon grows at the bottom)
  *   long-press the room (not a work) = round / square works (the viewer's setting)
  *   OWNER edit: long-press a work = every frame wiggles and the work lifts onto the finger. Drop it on another place of the ring to reorder;
  *     hold it at the top / bottom edge to change floor (at the top floor, the + plate makes a new floor); hold it at the left / right edge
  *     to turn the ring; drop it on the Moon (top right) or flick it up = back to the Moon (undo icon). Long-press the floor plate = rename.
  *     Tap the room (or the check) to stop. A floor emptied by moves disappears.
- * First visit: a painted hand shows the two swipes, and a soft chevron shows the way out (once per viewer).
+ * First visit: a painted hand shows the two swipes, and a soft up-chevron at the bottom of floor 1 shows the way out (once per viewer).
  * Lab: ?visit=friend1|friend2, ?works=0, ?movein=replay, ?interior=reset, ?hints=1 (show the hints again), ?shape=square, ?debug=1.
  */
 const PLANET = 'jupiter';
@@ -137,13 +138,15 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     }
   }, [view, ready]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const hintsSeen = useRef(false);
   // first visit: the hand shows the sideways swipe, then the up / down swipe (once per viewer)
   useEffect(() => {
     if (settings.hints || view.total === 0) return;
     // the two hints take turns until the first touch (at most ~20 s)
     let n = 0;
-    const t0 = window.setTimeout(() => setHint('side'), 1200);
+    const t0 = window.setTimeout(() => !hintsSeen.current && setHint('side'), 1200);
     const id = window.setInterval(() => {
+      if (hintsSeen.current) return void window.clearInterval(id);
       n++;
       setHint(n >= 6 ? '' : n % 2 && view.floors.length > 1 ? 'updown' : 'side');
       if (n >= 6) window.clearInterval(id);
@@ -151,6 +154,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     return () => (window.clearTimeout(t0), window.clearInterval(id));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const hintsDone = () => {
+    hintsSeen.current = true;
     if (settings.hints) return;
     setHint('');
     const s = { ...settings, hints: true };
@@ -314,10 +318,11 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       if (d) setDrag({ ...d, x: e.clientX, y: e.clientY });
     } else if (s.axis === 'h') a.turnBy(-mx / PX_PER_SLOT);
     else if (s.axis === 'v') {
-      if (s.f0 === 0 && dy > 0 && !edit) {
-        a.setPull(dy);
-        setPull(dy);
-      } else a.liftBy(-my / PX_PER_FLOOR);
+      // the room follows the finger: pulling DOWN brings the floor above into view (client 2026-12-18); pushing UP on floor 1 = out
+      if (s.f0 === 0 && dy < 0 && !edit) {
+        a.setPull(-dy);
+        setPull(-dy);
+      } else a.liftBy(my / PX_PER_FLOOR);
     }
   };
   const onUp = (e: React.PointerEvent) => {
@@ -343,13 +348,14 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       a.releaseTurn((-s.vx * 1000) / PX_PER_SLOT);
       playSe('swipe');
     } else if (s.axis === 'v') {
-      if (s.f0 === 0 && dy > 0 && !edit) {
+      if (s.f0 === 0 && dy < 0 && !edit) {
         a.setPull(0);
         setPull(0);
-        if (dy > EXIT_PULL_PX) leave();
+        if (-dy > EXIT_PULL_PX) leave();
         return;
       }
-      const f = snapFloor(s.f0, dy, s.vy, tier);
+      // snapFloor counts finger-up as "next floor up": mirrored, so finger-down = the floor above
+      const f = snapFloor(s.f0, -dy, -s.vy, tier);
       if (f !== s.f0) playSe('swipe');
       a.goFloor(f);
     }
@@ -519,7 +525,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       )}
 
       {pull > 16 && (
-        <div style={{ position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 58px)', left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3})`, pointerEvents: 'none' }} data-testid="interior-pull">
+        <div style={{ position: 'absolute', bottom: `calc(${bottom} + 40px)`, left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3})`, pointerEvents: 'none' }} data-testid="interior-pull">
           <Glyph k="door" size={28} />
         </div>
       )}
@@ -542,7 +548,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
 
       {/* first visit: the hand, and the chevron to the door on floor 1 */}
       {hint && <SwipeHint kind={hint === 'side' ? 'side' : 'updown'} x={window.innerWidth / 2} y={window.innerHeight * (hint === 'side' ? 0.62 : 0.4)} />}
-      {!settings.hints && floor === 0 && !card && view.total > 0 && <DownChevron bottom={`calc(${bottom} + 48px)`} />}
+      {!settings.hints && floor === 0 && !card && view.total > 0 && <DownChevron bottom={`calc(${bottom} + 48px)`} up />}
 
       {/* editing: the check (done), the Moon target and the new-floor target while a work is lifted */}
       {edit && !drag && !renaming && (

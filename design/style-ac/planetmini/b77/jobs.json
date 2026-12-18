@@ -1,0 +1,21 @@
+{
+ "capYen": 8,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "plates",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b77/src/frame.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "A game UI asset sheet: FIVE different BLANK title plates (name tags for the title under a framed picture), arranged in a 2-row grid with generous empty space between them, each one wide and short (about 4:1), all EMPTY with no text at all, matching the reference's honey-coloured wood frame kit (soft honey wood, cream, soft pastel accents, soft brown outline, gentle hand-painted gouache texture, not glossy): (a) a cream washi paper strip with softly torn left and right edges and a faint fibre texture; (b) a small honey-wood tag with rounded corners hanging from two short twine ropes tied in little knots at the top corners; (c) a soft cream ribbon banner with folded tails at both ends and a thin honey-wood coloured edge; (d) a single horizontal brush-stroke wash plate in pale cream-beige with dry-brush ragged ends, like one stroke of sumi-e paint; (e) a mini emaki scroll: a cream paper band with small honey-wood rollers at both ends. Plain flat pure white background, no shadows, no text, no letters, no emoji, no glow."
+  }
+ ]
+}

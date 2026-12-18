@@ -76,7 +76,7 @@ export const turnTarget = (rot: number, k: number, L: Layout) => Math.round(rot 
 /** the scrubber: a position 0..1 along the bar -> the work index */
 export const scrubIndex = (t: number, n: number) => Math.max(0, Math.min(n - 1, Math.round(Math.max(0, Math.min(1, t)) * (n - 1))));
 
-/** the floor after a vertical drag (finger up = dy < 0 = the next floor up), page snap */
+/** the floor after a vertical drag, page snap; dy < 0 = the next floor up (the room passes -dy: there a finger moving DOWN goes up) */
 export function snapFloor(cur: number, dyPx: number, velPx: number, floors: number): number {
   const flick = Math.abs(velPx) > 0.5;
   let f = cur;
@@ -84,4 +84,5 @@ export function snapFloor(cur: number, dyPx: number, velPx: number, floors: numb
   else if (dyPx > 70 || (flick && velPx > 0 && dyPx > 16)) f = cur - 1;
   return Math.max(0, Math.min(floors - 1, f));
 }
+/** pushing up past the lowest floor farther than this leaves the room by the door */
 export const EXIT_PULL_PX = 120;

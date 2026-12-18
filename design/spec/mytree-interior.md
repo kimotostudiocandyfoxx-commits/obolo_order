@@ -201,10 +201,10 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 | Gesture | What it does |
 | --- | --- |
 | Swipe sideways | Turns the floor's carousel; a throw carries on through several works. |
-| Swipe up / down | Pages floors. The floor's name shows on a painted ink plate (number and name) for about 1.7 s, then fades. A row of tiny dots on the right shows the position. |
+| Swipe down / up | Pages floors. The room follows the finger: swipe DOWN = the floor above, swipe UP = the floor below (client 2026-12-18). The floor's name shows on a painted ink plate (number and name) for about 1.7 s, then fades. A row of tiny dots on the right shows the position. |
 | Tap a side work | Brings it to the front. |
 | Tap the front work | Opens the big card. |
-| Pull down on floor 1 | Out by the door; the door icon grows and turns gold past 120 px. |
+| Push up past floor 1 (the lowest floor) | Out by the door; a door icon at the bottom grows and turns gold past 120 px. |
 | Long-press the room (not a work) | Two icons: round or square works. This is the shared winged-frame setting (`lib/frame/shape`, key `obolo.frameShape`), the same as in the meadow and Showtime. |
 
 - **The card (pattern A, the meadow card's parts):**
@@ -219,7 +219,7 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
   - in edit mode the floor plate stays visible: long-press it = rename (8 characters, preset chips);
   - tap the room or the check icon = done;
   - a floor emptied by moves disappears, which is how a floor is deleted.
-- **First visit (once per viewer):** a painted hand shows the sideways swipe and the up/down swipe in turn until the first touch, and a soft chevron at the bottom of floor 1 shows the way out. There is no text.
+- **First visit (once per viewer):** a painted hand shows the sideways swipe and the up/down swipe in turn until the first touch, and a soft up-chevron at the bottom of floor 1 shows the way out (push up). There is no text.
 - **Words left on screen:**
   - the work title under the front frame;
   - the floor plate for a moment;
