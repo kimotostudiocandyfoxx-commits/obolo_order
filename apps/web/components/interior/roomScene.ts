@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
-import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, propsTex, wallTex, wingTex } from './paint';
+import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, propsTex, wallTex } from './paint';
+import { frameFS, frameGeo, frameVS, frameWingTex } from './frameLook';
 
 /**
  * The My Tree room (design/spec/mytree-interior.md, v3 carousel): plain three.js, one WebGL context (the meadow is unmounted while the
@@ -22,6 +23,12 @@ export type RoomApi = {
   releaseTurn: (vel: number) => void;
   turnTo: (slot: number, instant?: boolean) => void;
   jumpFloor: (f: number) => void;
+  setShape: (s: 'round' | 'square') => void;
+  setWiggle: (on: boolean) => void;
+  hideWork: (id: string, hide: boolean) => void;
+  /** the current floor's visible work indices */
+  visible: () => number[];
+  turnBy1: (dir: number) => void;
   liftBy: (dFloors: number) => void;
   goFloor: (f: number) => void;
   setPull: (px: number) => void;
@@ -38,7 +45,7 @@ export type RoomApi = {
 
 const ROOM_R = 10.5;
 const FRAME_Y = 1.32;
-const CAM = { y: 2.05, z: 8.3, lookY: 1.55, fov: 44 };
+const CAM = { y: 2.1, z: 8.3, lookY: 1.9, fov: 44 };
 const WINDOW = { a: -0.42, y: 2.3, r: 1.25 };
 const DOOR = { a: 0.5, w: 2.4, h: 2.4 };
 const HERO = { x: -0.56, y: -0.16, z: 4.4, h: 0.9 };
@@ -46,143 +53,6 @@ const ATLAS = { cols: 4, rows: 4, cell: 256 };
 const CAP = 16;
 const HAZE = new THREE.Color(C.haze);
 const QS = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
-
-const frameVS = /* glsl */ `
-attribute float part;
-attribute float aSlot;
-attribute float aCell;
-attribute float aVis;
-attribute float aPhase;
-attribute vec4 aFly;
-uniform float uRot;
-uniform float uTime;
-uniform float uY;
-uniform float uR;
-uniform float uS;
-uniform float uStep;
-uniform float uWin;
-varying vec2 vUv;
-varying float vPart;
-varying float vFade;
-varying float vCell;
-varying float vFront;
-void main() {
-  float d = mod(aSlot - uRot + uS * 0.5, uS) - uS * 0.5;
-  float th = d * uStep;
-  float c = cos(th);
-  float front = smoothstep(0.8, 1.0, c);
-  // the window layout: works beyond +-uWin fade and shrink away (a closed ring has uWin = 99)
-  float show = smoothstep(uWin + 0.75, uWin - 0.25, abs(d));
-  float sc = (1.0 + 0.15 * front) * (0.8 + 0.2 * (c * 0.5 + 0.5)) * (0.55 + 0.45 * show);
-  float yaw = th * 0.55;
-  float bob = 0.05 * sin(uTime * 1.3 + aPhase);
-  vec3 base = vec3(sin(th) * uR, uY + bob, cos(th) * uR);
-  float fade = min(1.0, (1.0 - c) * 0.3 + (1.0 - show) * 0.6);
-  sc *= step(0.01, show + aFly.w);
-  float fw = aFly.w;
-  base = mix(base, aFly.xyz, fw);
-  yaw = mix(yaw, 0.0, fw);
-  sc = mix(sc, 0.62, fw) * aVis;
-  fade *= 1.0 - fw;
-  vec3 p = position;
-  if (part > 0.5) {
-    float side = part < 1.5 ? -1.0 : 1.0;
-    float hx = side * 0.5;
-    float u = p.x - hx;
-    float flap = 0.5 + 0.5 * sin(uTime * (2.2 + 7.0 * fw) + aPhase);
-    float a = 0.2 + 0.8 * flap;
-    p.x = hx + u * cos(a);
-    p.z = -abs(u) * sin(a) - 0.02;
-    p.y += abs(u) * 0.16 * (flap - 0.5);
-  }
-  p *= sc;
-  float cy = cos(yaw), sy = sin(yaw);
-  p = vec3(cy * p.x + sy * p.z, p.y, -sy * p.x + cy * p.z) + base;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-  vUv = uv;
-  vPart = part;
-  vFade = fade;
-  vCell = aCell;
-  vFront = front * (1.0 - fw);
-}`;
-const frameFS = /* glsl */ `
-uniform sampler2D uAtlas;
-uniform sampler2D uWing;
-uniform vec3 uHaze;
-uniform float uHasAtlas;
-uniform float uDim;
-varying vec2 vUv;
-varying float vPart;
-varying float vFade;
-varying float vCell;
-varying float vFront;
-vec3 s2l(vec3 c) { return pow(c, vec3(2.2)); }
-float sdRR(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-void main() {
-  vec3 col;
-  float a = 1.0;
-  if (vPart < 0.5) {
-    vec2 q = (vUv - 0.5) * vec2(1.0, 1.22);
-    float wob = (noise(q * 9.0 + vCell * 3.1) - 0.5) * 0.02;
-    float d = sdRR(q, vec2(0.488, 0.598), 0.17) + wob;
-    a = 1.0 - smoothstep(-0.006, 0.006, d);
-    if (a < 0.02) discard;
-    // the painted wood-gold rim: lit from the top-left, an ink edge, a brushy grain
-    float lit = clamp(0.5 + (-q.x + q.y) * 0.7, 0.0, 1.0);
-    vec3 rim = mix(s2l(vec3(0.66, 0.40, 0.20)), s2l(vec3(0.95, 0.72, 0.40)), lit);
-    rim *= 0.9 + 0.16 * noise(vec2(atan(q.y, q.x) * 7.0, length(q) * 26.0));
-    rim = mix(rim, s2l(vec3(1.0, 0.86, 0.6)), vFront * 0.25 * lit);
-    rim = mix(rim, s2l(vec3(0.40, 0.24, 0.12)), smoothstep(-0.024, -0.004, d));
-    col = rim;
-    // the cream mat
-    float dm = sdRR(q, vec2(0.415, 0.525), 0.13) + wob * 0.5;
-    vec3 mat = s2l(vec3(0.99, 0.945, 0.85)) * (0.95 + 0.07 * noise(q * 42.0));
-    mat *= 1.0 - 0.08 * smoothstep(0.0, 0.6, -q.y);
-    col = mix(col, mat, smoothstep(0.004, -0.004, dm));
-    // the aperture: a thin gold line, the work (an atlas cell, rounded corners), a soft inner shadow
-    vec2 hb = vec2(0.345, 0.452);
-    float di = sdRR(q, hb, 0.075);
-    col = mix(col, s2l(vec3(0.85, 0.64, 0.28)), smoothstep(0.016, 0.009, di) * step(dm, 0.0));
-    if (di < 0.004) {
-      vec2 iuv = clamp(q / (hb * 2.0) + 0.5, 0.002, 0.998);
-      vec2 cuv = (vec2(mod(vCell, 4.0), 3.0 - floor(vCell / 4.0)) + iuv) / vec2(4.0, 4.0);
-      vec3 img = mix(s2l(vec3(0.93, 0.87, 0.76)), texture2D(uAtlas, cuv).rgb, uHasAtlas);
-      img *= 0.8 + 0.2 * smoothstep(0.0, -0.06, di);
-      col = mix(col, img, smoothstep(0.004, -0.002, di));
-    }
-  } else {
-    vec4 t = texture2D(uWing, vUv);
-    a = smoothstep(0.3, 0.6, t.a);
-    if (a < 0.02) discard;
-    col = t.rgb;
-  }
-  col = mix(col, uHaze, min(1.0, vFade + uDim));
-  gl_FragColor = vec4(col, a);
-  #include <colorspace_fragment>
-}`;
-
-/** one frame = the mat quad + two wing quads (part 0 / 1 / 2); the wings hinge at the mat's sides, upper half */
-function frameGeo() {
-  const pos: number[] = [], uv: number[] = [], part: number[] = [], idx: number[] = [];
-  const quad = (x0: number, y0: number, x1: number, y1: number, u0: number, u1: number, p: number) => {
-    const b = pos.length / 3;
-    pos.push(x0, y0, 0, x1, y0, 0, x1, y1, 0, x0, y1, 0);
-    uv.push(u0, 0, u1, 0, u1, 1, u0, 1);
-    part.push(p, p, p, p);
-    idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-  };
-  quad(-0.5, -0.61, 0.5, 0.61, 0, 1, 0);
-  quad(-0.5, -0.02, -1.18, 0.66, 0, 1, 1);
-  quad(0.5, -0.02, 1.18, 0.66, 0, 1, 2);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  g.setAttribute('part', new THREE.Float32BufferAttribute(part, 1));
-  g.setIndex(idx);
-  return g;
-}
 
 /** fake painted shading baked into vertex colours (the room has no lights): lit from the front-left-top */
 function shade(g: THREE.BufferGeometry, col: string, lo = 0.62, hi = 1.08, light = new THREE.Vector3(-0.5, 0.75, 0.8).normalize(), topCol?: string) {
@@ -337,8 +207,11 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
 
   // ---- the frames (one instanced mesh of 16 per floor; only the visible works are written) ----------------------------------
   const baseFrame = keep(frameGeo());
-  const wingT = keep(wingTex());
+  const wingT = keep(frameWingTex());
   const uTime = { value: 0 };
+  const uShape = { value: 0 };
+  const uWiggle = { value: 0 };
+  let wiggleT = 0;
   type Inst = { id: string; slot: number; cur: number; vis: number; visT: number; fly: [number, number, number, number]; phase: number };
   type Floor = {
     mesh: THREE.InstancedMesh; mat: THREE.ShaderMaterial; attrs: Record<'aSlot' | 'aCell' | 'aVis' | 'aPhase', THREE.InstancedBufferAttribute> & { aFly: THREE.InstancedBufferAttribute };
@@ -358,7 +231,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     const mat = keep(new THREE.ShaderMaterial({
       vertexShader: frameVS,
       fragmentShader: frameFS,
-      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uWing: { value: wingT }, uHaze: { value: HAZE } },
+      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uWing: { value: wingT }, uHaze: { value: HAZE } },
       side: THREE.DoubleSide,
     }));
     mat.alphaToCoverage = true;
@@ -482,7 +355,6 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
 
   // ---- thumbnails: per floor one 1024 x 1024 atlas of 16 cells (256 px); cell = index % 16, painted as the window moves ----------
   let atlasCount = 0;
-  const AR = 0.345 / 0.452; // the aperture's aspect (w / h)
   function paintCell(fl: Floor, k: number) {
     const it = fl.items[k];
     if (!it || !fl.ctx) return;
@@ -497,12 +369,10 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       g.fillStyle = '#efe2c8';
       g.fillRect(x, y, ATLAS.cell, ATLAS.cell);
       if (im) {
-        const ia = im.width / im.height;
-        // cover-crop to the aperture's aspect (very tall / wide works keep a little cream mat instead)
-        let sw = im.width, sh = im.height;
-        if (ia > AR) sw = Math.min(im.width, im.height * AR * (ia > AR * 2.2 ? 1.6 : 1));
-        else sh = Math.min(im.height, im.width / AR / (ia < AR / 2.2 ? 0.62 : 1));
-        g.drawImage(im, (im.width - sw) / 2, (im.height - sh) / 2, sw, sh, x, y, ATLAS.cell, ATLAS.cell);
+        // works are square: the whole picture fills the cell (other shapes are fitted inside, on the cream)
+        const k = Math.min(ATLAS.cell / im.width, ATLAS.cell / im.height);
+        const dw = im.width * k, dh = im.height * k;
+        g.drawImage(im, x + (ATLAS.cell - dw) / 2, y + (ATLAS.cell - dh) / 2, dw, dh);
       }
       fl.cellOwner[cell] = it.id;
       fl.dirty = true;
@@ -730,6 +600,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     last = now;
     fps += (1 / Math.max(dt, 1e-3) - fps) * 0.05;
     uTime.value += dt;
+    uWiggle.value += (wiggleT - uWiggle.value) * Math.min(1, dt * 8);
     // camera: page snap between floors (eases), the exit pull dips it a little
     if (!dragging) camF += (camT - camF) * (1 - Math.exp(-dt * 7));
     const fy = camF * FLOOR_H;
@@ -843,8 +714,9 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     const pose = slotPose(fl.items[slot].cur, fl.rot, fl.L);
     if (pose.show < 0.5) return null;
     const c = new THREE.Vector3(pose.x, f * FLOOR_H + FRAME_Y, pose.z);
-    const a = project(c.clone().add(new THREE.Vector3(-0.5 * pose.scale, 0.61 * pose.scale, 0)));
-    const b = project(c.clone().add(new THREE.Vector3(0.5 * pose.scale, -0.61 * pose.scale, 0)));
+    const hs = 0.61 * pose.scale;
+    const a = project(c.clone().add(new THREE.Vector3(-hs, hs, 0)));
+    const b = project(c.clone().add(new THREE.Vector3(hs, -hs, 0)));
     return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
   }
 
@@ -925,6 +797,28 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     },
     recallFx(id) {
       return new Promise<void>((res) => flights.push({ id, t0: performance.now(), dur: 750, from: new THREE.Vector3(), kind: 'out', done: res }));
+    },
+    setShape(shape) {
+      uShape.value = shape === 'square' ? 1 : 0;
+    },
+    setWiggle(on) {
+      wiggleT = on ? 1 : 0;
+    },
+    hideWork(id, hide) {
+      const h = findInst(id);
+      if (h) h.it.visT = hide ? 0 : 1;
+    },
+    visible() {
+      const f = Math.round(camT);
+      const fl = floors[f];
+      return fl ? visibleIndices(fl.rot, fl.L).filter((k) => k < fl.items.length) : [];
+    },
+    turnBy1(dir) {
+      const f = Math.round(camT);
+      const fl = floors[f];
+      if (!fl || !fl.items.length) return;
+      fl.rotT = snapRot(fl.rotT + dir, 0, fl.L);
+      ensureAtlas(f);
     },
     stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr, atlases: atlasCount }),
     dispose() {

@@ -2,31 +2,41 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { NOTICE, canMove, deleteFloor, floorOfWork, moveFloor, moveToFloor, moveWork, movingIn, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
+import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
 import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/ring';
 import { OWNER_NAMES, type MockOwner } from '@/lib/interior/mock';
-import { keepToInbox, lastSeen, loadRoom, markSeen, resetRoom, saveRoom, unkeep } from '@/lib/interior/store';
+import { keepToInbox, lastSeen, loadRoom, loadSettings, markSeen, resetRoom, saveRoom, saveSettings, unkeep, type InteriorSettings } from '@/lib/interior/store';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type RoomApi, type Rect } from './roomScene';
 import { InteriorCard } from './InteriorCard';
-import { FloorSheet } from './FloorSheet';
-import { BrushChip, FONT, Glyph, INK, PAPER, Stroke } from './ui';
+import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
+import { FONT, Glyph, INK, PAPER, Stroke } from './ui';
 
 /**
- * Inside My Tree: the owner's exhibition room, phase 1 (design/spec/mytree-interior.md "as built").
- * Floors are the owner's FOLDERS (any count per floor, max 8 floors, max 88 works in all): floor 1 is the entry. A horizontal swipe turns
- * the floor's carousel (a ring up to 12 works, a cover-flow window with a scrubber beyond); a vertical swipe changes floor (page snap);
- * tap the front work = the big round card (visitor: keep to Bluena; owner: pin / 月へもどす); swipe down on floor 1 = out by the door.
- * Owner edit mode: move front / back, pin, move to another floor (or a new one), 月へもどす, and the floor sheet (rename, reorder, delete).
- * Moving in: works that passed 88 h since the last visit arrive on 'ついたばかり' and fly in through the window (max 3).
- * Lab: ?visit=friend1|friend2 (visitor), ?works=0 (empty nook), ?movein=replay, ?interior=reset (fresh mock), ?debug=1 (draw calls).
+ * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
+ * buttons and words as possible):
+ *   swipe sideways = turn the floor's carousel; swipe up / down = the next floor (its name plate shows for a moment, then fades)
+ *   tap a side work = bring it to the front; tap the front work = the big card (visitor: tap = keep, swipe = away; owner: swipe up = pin,
+ *     long-press = pin / Moon icons)
+ *   pull down on floor 1 = out by the door
+ *   long-press the room (not a work) = round / square works (the viewer's setting)
+ *   OWNER edit: long-press a work = every frame wiggles and the work lifts onto the finger. Drop it on another place of the ring to reorder;
+ *     hold it at the top / bottom edge to change floor (at the top floor, the + plate makes a new floor); hold it at the left / right edge
+ *     to turn the ring; drop it on the Moon (top right) or flick it up = back to the Moon (undo icon). Long-press the floor plate = rename.
+ *     Tap the room (or the check) to stop. A floor emptied by moves disappears.
+ * First visit: a painted hand shows the two swipes, and a soft chevron shows the way out (once per viewer).
+ * Lab: ?visit=friend1|friend2, ?works=0, ?movein=replay, ?interior=reset, ?hints=1 (show the hints again), ?shape=square, ?debug=1.
  */
 const PLANET = 'jupiter';
 const PX_PER_SLOT = 105;
 const PX_PER_FLOOR = 300;
 const UNDO_MS = 4000;
+const LONG_MS = 450;
+const EDGE_PX = 56;
+const EDGE_HOLD_MS = 550;
 
-type Undo = { prev: RoomState; label: string; key: number };
+type Undo = { prev: RoomState; key: number };
+type Drag = { id: string; floor: number; x: number; y: number; img: string; edge: '' | 'top' | 'bottom' | 'left' | 'right'; edgeT: number };
 
 export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: string | null; member?: string; onExit: () => void }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -37,6 +47,11 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     if (q.get('interior') === 'reset') resetRoom();
     return syncRoom(loadRoom(owner, now), PLANET, now);
   });
+  const [settings, setSettings] = useState<InteriorSettings>(() => {
+    const s = loadSettings();
+    const shape = q.get('shape');
+    return { ...s, shape: shape === 'square' || shape === 'round' ? shape : s.shape, hints: q.get('hints') === '1' ? false : s.hints };
+  });
   const view = useMemo(() => roomView(state, PLANET, now), [state, now]);
   const tier = Math.max(1, view.floors.length);
   const host = useRef<HTMLDivElement>(null);
@@ -46,13 +61,20 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const [frontRect, setFrontRect] = useState<Rect | null>(null);
   const [card, setCard] = useState<{ id: string; from: { x: number; y: number } } | null>(null);
   const [edit, setEdit] = useState(false);
-  const [sheet, setSheet] = useState<null | 'list' | 'pick'>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const dragRef = useRef<Drag | null>(null);
+  dragRef.current = drag;
   const [undo, setUndo] = useState<Undo | null>(null);
   const [toast, setToast] = useState('');
   const [pull, setPull] = useState(0);
   const [kept, setKept] = useState(0);
   const [stats, setStats] = useState('');
   const [scrub, setScrub] = useState<number | null>(null);
+  const [plate, setPlate] = useState(0);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [draft, setDraft] = useState('');
+  const [shapeMenu, setShapeMenu] = useState<{ x: number; y: number } | null>(null);
+  const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
   const debug = q.get('debug') === '1';
 
   const commit = useCallback((next: RoomState) => {
@@ -64,9 +86,15 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     setToast(s);
     window.setTimeout(() => setToast((t) => (t === s ? '' : t)), ms);
   };
+  const setShape = (shape: 'round' | 'square') => {
+    const s = { ...settings, shape };
+    setSettings(s);
+    saveSettings(s);
+    api.current?.setShape(shape);
+    playSe('confirm');
+  };
 
-  // the scene (one WebGL context; the meadow is closed while we are here)
-  // moving in: read once per visit (pure: the last visit is marked in the effect, so StrictMode's double effects cannot lose it)
+  // moving in: read once per visit (pure; the last visit is marked in the effect, so StrictMode's double effects cannot lose it)
   const [arrivals] = useState(() => {
     if (!isOwner) return null;
     if (q.get('movein') === 'replay') markSeen(now - 12 * 3600_000);
@@ -78,8 +106,9 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const played = useRef<RoomApi | null>(null);
   const [ready, setReady] = useState(0);
   useEffect(() => {
-    const a = createRoomScene(host.current!, { member, onFront: setFront, onFloor: setFloor });
+    const a = createRoomScene(host.current!, { member, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
     api.current = a;
+    a.setShape(settings.shape);
     setFloor(0);
     if (isOwner) markSeen(now);
     setReady((r) => r + 1);
@@ -95,8 +124,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     if (!a) return;
     const e = played.current !== a ? arrivals : null;
     played.current = a;
-    a.setWorks(view.floors.map((f) => ({ name: f.name, items: f.works.map((w) => ({ id: w.id, image: w.image })) })), { hide: e?.ids ?? [], stage: Math.max(1, stageFor(view.total)) });
-    // the first visit after works moved in: start on their floor, facing them, and play the flights
+    a.setWorks(view.floors.map((f) => ({ name: f.name, items: f.works.map((w) => ({ id: w.id, image: w.image })) })), { hide: [...(e?.ids ?? []), ...(dragRef.current ? [dragRef.current.id] : [])], stage: Math.max(1, stageFor(view.total)) });
     if (e) {
       a.jumpFloor(e.floor);
       a.turnTo(e.slot, true);
@@ -107,6 +135,27 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       }, 650);
     }
   }, [view, ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // first visit: the hand shows the sideways swipe, then the up / down swipe (once per viewer)
+  useEffect(() => {
+    if (settings.hints || view.total === 0) return;
+    // the two hints take turns until the first touch (at most ~20 s)
+    let n = 0;
+    const t0 = window.setTimeout(() => setHint('side'), 1200);
+    const id = window.setInterval(() => {
+      n++;
+      setHint(n >= 6 ? '' : n % 2 && view.floors.length > 1 ? 'updown' : 'side');
+      if (n >= 6) window.clearInterval(id);
+    }, 3200);
+    return () => (window.clearTimeout(t0), window.clearInterval(id));
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const hintsDone = () => {
+    if (settings.hints) return;
+    setHint('');
+    const s = { ...settings, hints: true };
+    setSettings(s);
+    saveSettings(s);
+  };
 
   // the front frame's screen rect (title plate, sparkles) and the debug numbers
   useEffect(() => {
@@ -123,23 +172,125 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     return () => window.clearInterval(id);
   }, [debug, tier, view.total]);
 
+  // the floor plate shows for a moment after a floor change (always while editing)
+  const [plateOn, setPlateOn] = useState(true);
+  useEffect(() => {
+    setPlateOn(true);
+    const t = window.setTimeout(() => setPlateOn(false), 1700);
+    return () => window.clearTimeout(t);
+  }, [plate]);
+
   const cur = view.floors[floor];
   const frontWork = front && view.floors[front.floor] ? view.floors[front.floor].works[front.slot] ?? null : null;
   const layout = layoutFor(cur?.works.length ?? 0);
 
-  // ---- gestures: horizontal = turn, vertical = floors (page snap), down on floor 1 = out; tap = open / turn to ----------------------
-  const g = useRef<{ x: number; y: number; t: number; id: number; axis: '' | 'h' | 'v'; lx: number; ly: number; lt: number; vx: number; vy: number; f0: number } | null>(null);
+  // ---- edit mode: drag a work --------------------------------------------------------------------------------------------------
+  const startDrag = (fl: number, slot: number, x: number, y: number) => {
+    const w = view.floors[fl]?.works[slot];
+    if (!w || !api.current) return;
+    playSe('appear');
+    setEdit(true);
+    api.current.setWiggle(true);
+    api.current.hideWork(w.id, true);
+    setDrag({ id: w.id, floor: fl, x, y, img: w.image, edge: '', edgeT: 0 });
+  };
+  const moonAt = () => ({ x: window.innerWidth - 40, y: 96 });
+  const newFloorAt = () => ({ x: window.innerWidth / 2, y: 104 });
+  const atTop = floor >= view.floors.length - 1;
+  // the edges: hold at the top / bottom = floors, left / right = turn
+  useEffect(() => {
+    if (!drag) return;
+    const id = window.setInterval(() => {
+      const d = dragRef.current;
+      const a = api.current;
+      if (!d || !a) return;
+      const W = window.innerWidth, H = window.innerHeight;
+      const edge = d.y < EDGE_PX + 70 && Math.abs(d.x - W / 2) > 70 && d.x < W - 80 ? 'top' : d.y > H - EDGE_PX ? 'bottom' : d.x < EDGE_PX * 0.7 ? 'left' : d.x > W - EDGE_PX * 0.7 && d.y > 150 ? 'right' : '';
+      const t = edge && edge === d.edge ? d.edgeT + 100 : 0;
+      if (edge && t >= EDGE_HOLD_MS) {
+        const f = a.floor();
+        if (edge === 'top' && f < view.floors.length - 1) a.goFloor(f + 1);
+        else if (edge === 'bottom' && f > 0) a.goFloor(f - 1);
+        else if (edge === 'left') a.turnBy1(-1);
+        else if (edge === 'right') a.turnBy1(1);
+        setDrag({ ...d, edge, edgeT: edge === 'top' || edge === 'bottom' ? -400 : 0 });
+      } else if (edge !== d.edge || t !== d.edgeT) setDrag({ ...d, edge, edgeT: t });
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [!!drag, view.floors.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const drop = (x: number, y: number, vy: number) => {
+    const d = dragRef.current;
+    const a = api.current;
+    setDrag(null);
+    if (!d || !a) return;
+    a.hideWork(d.id, false);
+    const near = (p: { x: number; y: number }, r: number) => Math.hypot(x - p.x, y - p.y) < r;
+    // back to the Moon: dropped on the Moon, or flicked up
+    if (near(moonAt(), 58) || (vy < -1.4 && !near(newFloorAt(), 70))) return void recall(d.id);
+    const f = a.floor();
+    if (atTop && near(newFloorAt(), 70)) {
+      const r = placeWork(state, d.id, 'new', 0);
+      if (!r.ok) return flash(NOTICE.maxFloors);
+      playSe('confirm');
+      commit(r.state);
+      follow(r.state, d.id);
+      return;
+    }
+    // a place on the ring: the nearest visible frame to the finger takes the work (the others make room)
+    let best: { k: number; dist: number } | null = null;
+    for (const k of a.visible()) {
+      const r = a.slotRect(f, k);
+      if (!r || y < r.y - 90 || y > r.y + r.h + 90) continue;
+      const dist = Math.abs(x - (r.x + r.w / 2));
+      if (!best || dist < best.dist) best = { k, dist };
+    }
+    const target = view.floors[f];
+    if (!best || !target) return void playSe('cancel');
+    const r = placeWork(state, d.id, target.id, best.k);
+    if (!r.ok) return;
+    playSe('confirm');
+    commit(r.state);
+    follow(r.state, d.id);
+  };
+  const stopEdit = () => {
+    setEdit(false);
+    api.current?.setWiggle(false);
+    setRenaming(null);
+  };
+
+  // ---- gestures ---------------------------------------------------------------------------------------------------------------
+  type G = { x: number; y: number; t: number; id: number; axis: '' | 'h' | 'v' | 'drag'; lx: number; ly: number; lt: number; vx: number; vy: number; f0: number; pick: { floor: number; slot: number } | null; timer: number | null };
+  const g = useRef<G | null>(null);
   const onDown = (e: React.PointerEvent) => {
-    if (card || sheet) return;
-    g.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, axis: '', lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, f0: api.current?.floor() ?? 0 };
+    if (card) return;
+    hintsDone();
+    setShapeMenu(null);
+    const a = api.current;
+    const pick = a?.pick(e.clientX, e.clientY) ?? null;
+    const s: G = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, axis: '', lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, f0: a?.floor() ?? 0, pick, timer: null };
+    g.current = s;
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
+    // a long-press: on a work (owner) = lift it; on the room = round / square
+    s.timer = window.setTimeout(() => {
+      const c = g.current;
+      if (!c || c !== s || c.axis) return;
+      c.timer = null;
+      if (pick && isOwner) {
+        c.axis = 'drag';
+        startDrag(pick.floor, pick.slot, c.lx, c.ly);
+      } else if (!pick) {
+        playSe('appear');
+        setShapeMenu({ x: c.lx, y: c.ly });
+        g.current = null;
+      }
+    }, LONG_MS);
   };
   const onMove = (e: React.PointerEvent) => {
     const s = g.current;
     const a = api.current;
     if (!s || !a || s.id !== e.pointerId) return;
     const dx = e.clientX - s.x, dy = e.clientY - s.y;
-    if (!s.axis && Math.hypot(dx, dy) > 10) s.axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
     const t = performance.now(), dt = Math.max(1, t - s.lt);
     const mx = e.clientX - s.lx, my = e.clientY - s.ly;
     s.vx = s.vx * 0.6 + (mx / dt) * 0.4;
@@ -147,9 +298,22 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     s.lx = e.clientX;
     s.ly = e.clientY;
     s.lt = t;
-    if (s.axis === 'h') a.turnBy(-mx / PX_PER_SLOT);
+    if (!s.axis && Math.hypot(dx, dy) > 10) {
+      if (s.timer) (clearTimeout(s.timer), (s.timer = null));
+      // editing: pressing a work and moving picks it up at once
+      if (edit && s.pick && isOwner) {
+        s.axis = 'drag';
+        startDrag(s.pick.floor, s.pick.slot, e.clientX, e.clientY);
+        return;
+      }
+      s.axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+    }
+    if (s.axis === 'drag') {
+      const d = dragRef.current;
+      if (d) setDrag({ ...d, x: e.clientX, y: e.clientY });
+    } else if (s.axis === 'h') a.turnBy(-mx / PX_PER_SLOT);
     else if (s.axis === 'v') {
-      if (s.f0 === 0 && dy > 0) {
+      if (s.f0 === 0 && dy > 0 && !edit) {
         a.setPull(dy);
         setPull(dy);
       } else a.liftBy(-my / PX_PER_FLOOR);
@@ -160,12 +324,17 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     g.current = null;
     const a = api.current;
     if (!s || !a) return;
+    if (s.timer) clearTimeout(s.timer);
     const dy = e.clientY - s.y;
-    if (!s.axis && performance.now() - s.t < 350) {
-      const p = a.pick(e.clientX, e.clientY);
-      if (!p) return;
+    if (s.axis === 'drag') return drop(e.clientX, e.clientY, s.vy);
+    if (!s.axis && performance.now() - s.t < LONG_MS) {
+      const p = s.pick;
+      if (!p) {
+        if (edit) stopEdit();
+        return;
+      }
       const fr = a.front();
-      if (fr && fr.floor === p.floor && fr.slot === p.slot) openCard(p.floor, p.slot);
+      if (fr && fr.floor === p.floor && fr.slot === p.slot && !edit) openCard(p.floor, p.slot);
       else (playSe('tap'), a.turnTo(p.slot));
       return;
     }
@@ -173,7 +342,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       a.releaseTurn((-s.vx * 1000) / PX_PER_SLOT);
       playSe('swipe');
     } else if (s.axis === 'v') {
-      if (s.f0 === 0 && dy > 0) {
+      if (s.f0 === 0 && dy > 0 && !edit) {
         a.setPull(0);
         setPull(0);
         if (dy > EXIT_PULL_PX) leave();
@@ -188,10 +357,6 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     playSe('transition');
     onExit();
   };
-  const goFloor = (f: number) => {
-    playSe('tap');
-    api.current?.goFloor(f);
-  };
 
   const openCard = (f: number, slot: number) => {
     const w = view.floors[f]?.works[slot];
@@ -203,41 +368,23 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const cardWork = card ? state.works.find((w) => w.id === card.id) ?? null : null;
 
   // ---- owner actions --------------------------------------------------------------------------------------------------------------
-  /** after a change, keep the work in front (its new floor and place) */
   const follow = (next: RoomState, id: string) => {
     const at = floorOfWork(syncRoom(next, PLANET, now), id);
-    const a = api.current;
-    if (!at || !a) return;
-    const other = at.floor !== a.floor();
-    if (other) a.goFloor(at.floor);
-    window.setTimeout(() => api.current?.turnTo(at.index), other ? 80 : 30);
+    if (!at) return;
+    // after the scene has the new data (a new floor must exist before the camera can go there)
+    window.setTimeout(() => {
+      const a = api.current;
+      if (!a) return;
+      const other = at.floor !== a.floor();
+      if (other) a.goFloor(at.floor);
+      window.setTimeout(() => api.current?.turnTo(at.index), other ? 80 : 0);
+    }, 60);
   };
   const pin = (id: string) => {
     const next = togglePin(state, id);
-    const p = next.works.find((x) => x.id === id)?.pinned;
-    playSe(p ? 'confirm' : 'cancel');
+    playSe(next.works.find((x) => x.id === id)?.pinned ? 'confirm' : 'cancel');
     commit(next);
     follow(next, id);
-    flash(p ? 'ピンでとめたよ（この階の先頭）' : 'ピンをはずしたよ');
-  };
-  const move = (id: string, dir: -1 | 1) => {
-    if (!canMove(state, id, dir)) return;
-    playSe('tap');
-    const next = moveWork(state, id, dir);
-    commit(next);
-    follow(next, id);
-  };
-  const toFloor = (target: string | 'new', name?: string) => {
-    if (!frontWork) return;
-    const r = moveToFloor(state, frontWork.id, target, name);
-    setSheet(null);
-    if (!r.ok) return flash(r.reason === 'max-floors' ? NOTICE.maxFloors : 'うごかせなかったよ');
-    playSe('confirm');
-    const prev = state;
-    commit(r.state);
-    follow(r.state, frontWork.id);
-    const f = syncRoom(r.state, PLANET, now).floors.find((x) => x.id === r.floorId);
-    setUndo({ prev, label: `「${f?.name ?? ''}」へうつしたよ`, key: Date.now() });
   };
   const recall = async (id: string) => {
     setCard(null);
@@ -245,14 +392,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     playSe('swipe');
     await api.current?.recallFx(id);
     commit(recallWork(prev, id));
-    setUndo({ prev, label: NOTICE.recalled, key: Date.now() });
-  };
-  const delFloor = (id: string) => {
-    const prev = state;
-    const name = state.floors.find((f) => f.id === id)?.name ?? '';
-    commit(deleteFloor(state, id));
-    setUndo({ prev, label: `「${name}」をなくしたよ`, key: Date.now() });
-    playSe('swipe');
+    setUndo({ prev, key: Date.now() });
   };
   useEffect(() => {
     if (!undo) return;
@@ -265,8 +405,23 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     commit(undo.prev);
     setUndo(null);
   };
+  // rename: long-press the floor plate (editing)
+  const plateDown = useRef<number | null>(null);
+  const onPlateDown = (e: React.PointerEvent) => {
+    if (!isOwner || !cur) return;
+    e.stopPropagation();
+    plateDown.current = window.setTimeout(() => (playSe('appear'), setRenaming(cur.id), setDraft(cur.name)), LONG_MS);
+  };
+  const onPlateUp = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    if (plateDown.current) clearTimeout(plateDown.current);
+  };
+  const applyName = () => {
+    if (renaming && cleanName(draft)) (commit(renameFloor(state, renaming, draft)), playSe('confirm'));
+    setRenaming(null);
+  };
 
-  // the window layout's scrubber (13+ works on a floor)
+  // the window layout's scrubber (13+ works on a floor): a slim bar, no numbers
   const scrubBar = useRef<HTMLDivElement>(null);
   const scrubAt = (x: number) => {
     const r = scrubBar.current?.getBoundingClientRect();
@@ -280,26 +435,31 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const fr = frontRect;
   const top = 'max(12px, env(safe-area-inset-top))';
   const bottom = 'max(12px, env(safe-area-inset-bottom))';
-  const whose = isOwner ? 'マイツリー' : `${OWNER_NAMES[owner]}のツリー`;
+  const showPlate = (plateOn || edit || !!renaming) && !card && !!cur;
+  const nearMoon = !!drag && Math.hypot(drag.x - moonAt().x, drag.y - moonAt().y) < 58;
+  const nearNew = !!drag && atTop && Math.hypot(drag.x - newFloorAt().x, drag.y - newFloorAt().y) < 70;
 
   return (
     <div
-      style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#5d3b1f', touchAction: 'none', userSelect: 'none', fontFamily: FONT }}
+      style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#5d3b1f', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none', fontFamily: FONT }}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={onUp}
       onPointerCancel={onUp}
+      onContextMenu={(e) => e.preventDefault()}
       data-testid="interior-room"
       data-floor={floor}
       data-floors={view.floors.length}
       data-works={view.total}
       data-front={frontWork?.id ?? ''}
+      data-edit={edit ? '1' : '0'}
+      data-shape={settings.shape}
     >
-      <style>{THUMB_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-bar{from{transform:scaleX(1)}to{transform:scaleX(0)}}'}</style>
+      <style>{THUMB_CSS + HAND_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes ir-bob{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-56%) rotate(4deg)}}'}</style>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
 
       {/* the front work: its title on an ink brush plate under the frame, tiny silver dabs round it (no glow) */}
-      {fr && frontWork && !card && (
+      {fr && frontWork && !card && !drag && (
         <div key={frontWork.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontWork.id.length * 13 + (front?.slot ?? 0)} />
           <div style={{ position: 'absolute', left: fr.x + fr.w / 2 - 90, top: fr.y + fr.h + 6, width: 180, height: 40, animation: 'ir-in .3s both' }} data-testid="interior-front-title">
@@ -314,129 +474,140 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
 
       {view.total === 0 && (
         <div style={{ position: 'absolute', left: 24, right: 24, top: '19%', textAlign: 'center', pointerEvents: 'none', animation: 'ir-in .5s .4s both' }} data-testid="interior-empty">
-          <div style={{ display: 'inline-block', padding: '12px 18px', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', font: `800 15px ${FONT}`, lineHeight: 1.5 }}>
-            {NOTICE.empty}
-            <div style={{ font: `600 12px ${FONT}`, opacity: 0.8 }}>いまは まどの外を とんでいるよ</div>
-          </div>
+          <div style={{ display: 'inline-block', padding: '12px 18px', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', font: `800 15px ${FONT}`, lineHeight: 1.5 }}>{NOTICE.empty}</div>
         </div>
       )}
 
-      {/* top-left: the pouch (Bluena); top-centre: whose room, the floor's number and name */}
+      {/* top-left: the pouch (Bluena) */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
         <div data-interior-pouch style={{ width: 44, height: 44, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
           <Glyph k="pouch" size={24} />
-          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>
+          {kept > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>}
         </div>
       </div>
-      <div style={{ position: 'absolute', top, left: '50%', transform: 'translateX(-50%)', width: 200, height: 48, pointerEvents: 'none' }}>
-        <Stroke seed={17} w={200} h={48} fill="#3a2410" opacity={0.82} />
-        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', color: '#fff4d8', textAlign: 'center', lineHeight: 1.15 }} data-testid="interior-title">
-          <div>
-            <div style={{ font: `700 11px ${FONT}`, opacity: 0.85 }}>{whose} ・ {floor + 1}かい</div>
-            <div style={{ font: `800 16px ${FONT}` }}>{cur?.name ?? 'ちいさなへや'}</div>
-          </div>
-        </div>
-      </div>
-      {isOwner && (
-        <button aria-label="月の部屋" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('月の部屋は じゅんびちゅう')} data-testid="interior-moon" style={{ position: 'absolute', top, right: 12, width: 44, height: 44, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0 }}>
-          <Glyph k="moon" size={24} />
-        </button>
-      )}
 
-      {/* right edge: the floor ladder (one rung per floor, floor 1 at the bottom; tap = go there) */}
+      {/* the floor's painted name plate: shows for a moment after a floor change (stays while editing; long-press = rename) */}
+      <div
+        onPointerDown={onPlateDown}
+        onPointerUp={onPlateUp}
+        onPointerCancel={onPlateUp}
+        style={{ position: 'absolute', top, left: '50%', marginLeft: -88, width: 176, height: 46, opacity: showPlate ? 1 : 0, transform: showPlate ? 'none' : 'translateY(-6px)', transition: 'opacity .5s, transform .5s', pointerEvents: showPlate && isOwner && edit ? 'auto' : 'none' }}
+        data-testid="interior-plate"
+        data-shown={showPlate ? '1' : '0'}
+      >
+        <Stroke seed={17 + floor} w={176} h={46} fill="#3a2410" opacity={0.85} />
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff4d8', font: `800 17px ${FONT}`, whiteSpace: 'nowrap' }}>
+          <span style={{ width: 24, height: 24, borderRadius: 99, background: '#c98a4e', display: 'grid', placeItems: 'center', font: `800 13px ${FONT}` }}>{floor + 1}</span>
+          {cur?.name}
+        </div>
+      </div>
+
+      {/* right edge: a quiet floor indicator (dots, not buttons) */}
       {view.floors.length > 1 && (
-        <div style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 6, padding: '8px 5px', borderRadius: 999, background: `${PAPER}d9`, border: `2px solid ${INK}22` }} onPointerDown={(e) => e.stopPropagation()} data-testid="interior-floors">
+        <div style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="interior-floors">
           {view.floors.map((f, i) => (
-            <button key={f.id} aria-label={`${i + 1}かい ${f.name}`} onClick={() => goFloor(i)} style={{ width: 28, height: 28, borderRadius: 99, border: '2px solid #d9a94b', background: i === floor ? '#f2c66a' : PAPER, color: INK, font: `800 12px ${FONT}`, padding: 0, display: 'grid', placeItems: 'center' }}>
-              {i + 1}
-            </button>
+            <span key={f.id} style={{ width: i === floor ? 10 : 6, height: i === floor ? 10 : 6, borderRadius: 99, background: i === floor ? '#f2c66a' : `${PAPER}cc`, border: `1.5px solid ${INK}55`, transition: 'all .25s' }} />
           ))}
         </div>
       )}
 
       {pull > 16 && (
-        <div style={{ position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 60px)', left: '50%', transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '8px 14px', borderRadius: 99, background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, color: INK, font: `800 13px ${FONT}`, pointerEvents: 'none', whiteSpace: 'nowrap' }} data-testid="interior-pull">
-          <Glyph k="door" size={18} />
-          {pull > EXIT_PULL_PX ? 'はなすと そとへ' : 'したへひっぱると そとへ'}
+        <div style={{ position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 58px)', left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3})`, pointerEvents: 'none' }} data-testid="interior-pull">
+          <Glyph k="door" size={28} />
         </div>
       )}
 
-      {/* the window layout's scrubber: a slim bar with the position (13+ works on this floor) */}
-      {cur && layout.mode === 'window' && !card && (
-        <div style={{ position: 'absolute', left: 64, right: 64, bottom: `calc(${bottom} + 60px)`, display: 'flex', alignItems: 'center', gap: 8 }} onPointerDown={(e) => e.stopPropagation()} data-testid="interior-scrubber">
+      {/* the window layout's scrubber: a slim bar (13+ works on this floor) */}
+      {cur && layout.mode === 'window' && !card && !drag && (
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 70, right: 70, bottom: `calc(${bottom} + 8px)` }} data-testid="interior-scrubber">
           <div
             ref={scrubBar}
             onPointerDown={(e) => { (e.target as HTMLElement).setPointerCapture?.(e.pointerId); scrubAt(e.clientX); }}
             onPointerMove={(e) => e.buttons && scrubAt(e.clientX)}
             onPointerUp={() => setScrub(null)}
-            style={{ position: 'relative', flex: 1, height: 30, touchAction: 'none' }}
+            style={{ position: 'relative', height: 30, touchAction: 'none' }}
           >
-            <div style={{ position: 'absolute', left: 0, right: 0, top: 13, height: 5, borderRadius: 99, background: `${PAPER}cc`, border: `1px solid ${INK}33`, pointerEvents: 'none' }} />
-            <div style={{ position: 'absolute', top: 6, left: `calc(${(frontIdx / Math.max(1, cur.works.length - 1)) * 100}% - 9px)`, width: 18, height: 18, borderRadius: 99, background: '#f2c66a', border: `2px solid ${INK}88`, transition: scrub == null ? 'left .25s' : 'none', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', left: 0, right: 0, top: 13, height: 4, borderRadius: 99, background: `${PAPER}aa`, pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', top: 7, left: `calc(${(frontIdx / Math.max(1, cur.works.length - 1)) * 100}% - 8px)`, width: 16, height: 16, borderRadius: 99, background: '#f2c66a', border: `2px solid ${INK}88`, transition: scrub == null ? 'left .25s' : 'none', pointerEvents: 'none' }} />
           </div>
-          <span style={{ minWidth: 52, padding: '3px 8px', borderRadius: 99, background: PAPER, color: INK, font: `800 12px ${FONT}`, textAlign: 'center', border: `2px solid ${INK}22` }}>{frontIdx + 1} / {cur.works.length}</span>
         </div>
       )}
 
-      {/* owner edit row (acts on the front work) */}
-      {isOwner && edit && frontWork && !card && (
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: `calc(${bottom} + ${layout.mode === 'window' ? 98 : 62}px)`, display: 'flex', justifyContent: 'center', gap: 6, flexWrap: 'wrap', padding: '0 8px', animation: 'ir-in .25s both' }} data-testid="interior-edit">
-          <BrushChip onClick={() => move(frontWork.id, -1)} disabled={!canMove(state, frontWork.id, -1)} testid="edit-left"><Glyph k="left" />まえへ</BrushChip>
-          <BrushChip onClick={() => pin(frontWork.id)} active={frontWork.pinned} testid="edit-pin"><Glyph k="pin" />{frontWork.pinned ? 'はずす' : 'ピン'}</BrushChip>
-          <BrushChip onClick={() => move(frontWork.id, 1)} disabled={!canMove(state, frontWork.id, 1)} testid="edit-right">うしろへ<Glyph k="right" /></BrushChip>
-          <BrushChip onClick={() => (playSe('tap'), setSheet('pick'))} testid="edit-floor"><Glyph k="up" />べつの階へ</BrushChip>
-          <BrushChip onClick={() => void recall(frontWork.id)} testid="edit-recall"><Glyph k="moon" />月へもどす</BrushChip>
+      {/* first visit: the hand, and the chevron to the door on floor 1 */}
+      {hint && <SwipeHint kind={hint === 'side' ? 'side' : 'updown'} x={window.innerWidth / 2} y={window.innerHeight * (hint === 'side' ? 0.62 : 0.4)} />}
+      {!settings.hints && floor === 0 && !card && view.total > 0 && <DownChevron bottom={`calc(${bottom} + 48px)`} />}
+
+      {/* editing: the check (done), the Moon target and the new-floor target while a work is lifted */}
+      {edit && !drag && !renaming && (
+        <button aria-label="おわる" onPointerDown={(e) => e.stopPropagation()} onClick={stopEdit} data-testid="interior-edit-done" style={{ position: 'absolute', top, right: 12, width: 44, height: 44, borderRadius: 99, background: '#f7d9a6', border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', padding: 0, animation: 'ir-in .25s both' }}>
+          <Glyph k="check" size={24} />
+        </button>
+      )}
+      {drag && (
+        <>
+          <div style={{ position: 'absolute', left: moonAt().x - 28, top: moonAt().y - 28, width: 56, height: 56, borderRadius: 99, background: nearMoon ? '#f4e3a6' : PAPER, border: `2px solid ${nearMoon ? '#d9a94b' : `${INK}33`}`, display: 'grid', placeItems: 'center', transform: nearMoon ? 'scale(1.18)' : 'none', transition: 'transform .15s', pointerEvents: 'none', animation: 'ir-in .2s both' }} data-testid="interior-moon-target">
+            <Glyph k="moon" size={30} />
+          </div>
+          {atTop && (
+            <div style={{ position: 'absolute', left: newFloorAt().x - 60, top: newFloorAt().y - 34, width: 120, height: 68, borderRadius: 18, border: `3px dashed ${nearNew ? '#d9a94b' : `${PAPER}cc`}`, background: nearNew ? '#f7d9a6aa' : '#fff6de33', display: 'grid', placeItems: 'center', pointerEvents: 'none', animation: 'ir-in .2s both' }} data-testid="interior-newfloor-target">
+              <Glyph k="plus" size={30} />
+            </div>
+          )}
+          {/* the lifted work rides on the finger */}
+          <div style={{ position: 'absolute', left: drag.x, top: drag.y - 30, width: 96, height: 96, borderRadius: settings.shape === 'round' ? 99 : 18, overflow: 'hidden', border: '5px solid #d9a050', boxShadow: '0 10px 18px rgba(50,28,10,.35)', background: '#fbefd6', transform: 'translate(-50%,-50%) rotate(-6deg)', animation: 'ir-bob 1.2s ease-in-out infinite', pointerEvents: 'none' }} data-testid="interior-drag">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={drag.img} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          </div>
+        </>
+      )}
+
+      {/* rename (long-press the plate while editing): a short field and preset chips */}
+      {renaming && (
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 12, top: 'calc(max(12px, env(safe-area-inset-top)) + 54px)', padding: 10, borderRadius: 20, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', animation: 'ir-in .25s both' }} data-testid="interior-rename">
+          <div style={{ display: 'flex', gap: 8 }}>
+            <input autoFocus value={draft} maxLength={NAME_MAX} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && applyName()} data-testid="floor-name-input" style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 14, border: `2px solid ${INK}33`, background: '#fffdf6', color: INK, font: `800 16px ${FONT}`, padding: '0 12px' }} />
+            <button aria-label="OK" onClick={applyName} data-testid="floor-name-ok" style={{ width: 44, height: 44, borderRadius: 99, background: '#f7d9a6', border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', padding: 0 }}><Glyph k="check" size={22} /></button>
+          </div>
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginTop: 8 }}>
+            {FLOOR_PRESETS.map((p) => (
+              <button key={p} onClick={() => setDraft(p)} style={{ height: 32, padding: '0 10px', borderRadius: 99, border: `2px solid ${draft === p ? '#d9a94b' : `${INK}22`}`, background: draft === p ? '#f7d9a6' : PAPER, color: INK, font: `700 13px ${FONT}` }}>{p}</button>
+            ))}
+          </div>
         </div>
       )}
 
-      {/* bottom bar: the door (left), the floors (folders), edit (owner) / from the start (visitor) */}
-      <div style={{ position: 'absolute', left: 10, right: 10, bottom, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <BrushChip onClick={leave} testid="interior-door" big><Glyph k="door" />とびら</BrushChip>
-        <BrushChip onClick={() => (playSe('tap'), setSheet('list'))} testid="interior-floor-list" big><Glyph k="newest" />階</BrushChip>
-        {isOwner ? (
-          <BrushChip onClick={() => (playSe('tap'), setEdit((v) => !v))} active={edit} testid="interior-edit-toggle" big>{edit ? <><Glyph k="check" />おわる</> : <><Glyph k="edit" />ならべかえ</>}</BrushChip>
-        ) : (
-          <BrushChip onClick={() => (playSe('tap'), api.current?.goFloor(0), window.setTimeout(() => api.current?.turnTo(0), 80))} testid="interior-newest" big>はじめから</BrushChip>
-        )}
-      </div>
+      {/* long-press the room: round / square works (icons only) */}
+      {shapeMenu && (
+        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: Math.min(window.innerWidth - 130, Math.max(10, shapeMenu.x - 60)), top: Math.max(70, shapeMenu.y - 76), display: 'flex', gap: 12, padding: 8, borderRadius: 99, background: `${PAPER}f0`, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', animation: 'ir-in .2s both' }} data-testid="interior-shape-menu">
+          {(['round', 'square'] as const).map((k) => (
+            <button key={k} aria-label={k === 'round' ? 'まる' : 'しかく'} onClick={() => (setShape(k), setShapeMenu(null))} data-testid={`shape-${k}`} style={{ width: 48, height: 48, borderRadius: 99, background: settings.shape === k ? '#f7d9a6' : PAPER, border: `2px solid ${settings.shape === k ? '#d9a94b' : `${INK}22`}`, display: 'grid', placeItems: 'center', padding: 0 }}>
+              <Glyph k={k === 'round' ? 'circle' : 'square'} size={26} />
+            </button>
+          ))}
+        </div>
+      )}
 
+      {/* recall undo: an icon with a running ring */}
       {undo && (
-        <div key={undo.key} style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', width: 'fit-content', bottom: `calc(${bottom} + 150px)`, display: 'flex', alignItems: 'center', gap: 10, padding: '6px 6px 6px 16px', borderRadius: 99, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', color: INK, font: `800 14px ${FONT}`, whiteSpace: 'nowrap', animation: 'ir-in .25s both', overflow: 'hidden', maxWidth: 'calc(100% - 20px)' }} onPointerDown={(e) => e.stopPropagation()} data-testid="interior-undo">
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{undo.label}</span>
-          <BrushChip onClick={doUndo} testid="interior-undo-btn">もどす</BrushChip>
-          <span style={{ position: 'absolute', left: 14, right: 14, bottom: 3, height: 3, borderRadius: 2, background: '#d9a94b', transformOrigin: 'left', animation: `ir-bar ${UNDO_MS}ms linear both` }} />
-        </div>
+        <button key={undo.key} aria-label="もどす" onPointerDown={(e) => e.stopPropagation()} onClick={doUndo} data-testid="interior-undo" style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', bottom: `calc(${bottom} + 46px)`, width: 52, height: 52, borderRadius: 99, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0, animation: 'ir-in .25s both' }}>
+          <Glyph k="undo" size={26} />
+          <svg width="52" height="52" viewBox="0 0 52 52" style={{ position: 'absolute', inset: -2, transform: 'rotate(-90deg)' }} aria-hidden>
+            <circle cx="26" cy="26" r="20" fill="none" stroke="#d9a94b" strokeWidth="3" strokeDasharray="126" style={{ animation: `ir-ring ${UNDO_MS}ms linear both` }} />
+          </svg>
+        </button>
       )}
 
       {toast && <div style={{ position: 'absolute', top: '14%', left: 0, right: 0, margin: '0 auto', width: 'fit-content', maxWidth: 'calc(100% - 24px)', padding: '9px 16px', borderRadius: 99, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 2px 0 #d9c49a', color: INK, font: `800 14px ${FONT}`, whiteSpace: 'nowrap', pointerEvents: 'none', animation: 'ir-in .25s both' }} data-testid="interior-toast">{toast}</div>}
-      {debug && <div style={{ position: 'absolute', left: 10, right: 60, top: 'calc(max(12px, env(safe-area-inset-top)) + 54px)', padding: '4px 8px', borderRadius: 8, background: `${PAPER}e6`, color: INK, font: `600 11px ${FONT}`, pointerEvents: 'none' }} data-testid="interior-stats">{stats}</div>}
+      {debug && <div style={{ position: 'absolute', left: 10, right: 60, bottom: `calc(${bottom} + 40px)`, padding: '4px 8px', borderRadius: 8, background: `${PAPER}e6`, color: INK, font: `600 11px ${FONT}`, pointerEvents: 'none' }} data-testid="interior-stats">{stats}</div>}
 
-      {sheet && (
-        <FloorSheet
-          mode={sheet}
-          floors={view.floors}
-          current={floor}
-          owner={isOwner && (edit || sheet === 'pick')}
-          onClose={() => setSheet(null)}
-          onJump={(f) => (setSheet(null), goFloor(f))}
-          onRename={(id, n) => (commit(renameFloor(state, id, n)), playSe('confirm'))}
-          onMove={(id, d) => {
-            const i = state.floors.findIndex((f) => f.id === id);
-            commit(moveFloor(state, id, d));
-            playSe('tap');
-            if (i === floor) api.current?.goFloor(i + d);
-          }}
-          onDelete={delFloor}
-          onPick={toFloor}
-        />
-      )}
       {card && cardWork && (
         <InteriorCard
           key={card.id}
           work={cardWork}
           from={card.from}
           owner={isOwner}
-          author={isOwner ? 'わたしの作品' : OWNER_NAMES[owner]}
+          shape={settings.shape}
+          author={isOwner ? 'わたし' : OWNER_NAMES[owner]}
           onClose={() => setCard(null)}
           onKeep={(id) => (keepToInbox(id, Date.now()), setKept((k) => k + 1))}
           onUnkeep={(id) => (unkeep(id), setKept((k) => Math.max(0, k - 1)))}

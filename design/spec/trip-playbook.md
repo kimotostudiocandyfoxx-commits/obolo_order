@@ -251,3 +251,8 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
 - **Bake a heavy rig into a flipbook card** when it is decoration: about 20k triangles and 7 draws become 2 triangles and 1 draw, ping-ponged so the loop has no seam.
 - **StrictMode trap:** derive one-shot entry effects (such as the moving-in flights) in a `useState` initialiser and apply them once per scene instance. Effects run twice in dev and would otherwise lose them.
 - **CSS trap:** an entry animation that ends in `transform: none` cancels `translateX(-50%)` centring. Centre with `left: 0; right: 0; margin: auto; width: fit-content` instead.
+- **Gesture-first rooms (R120 feedback):** no buttons for navigation or editing.
+  - Swipes move between floors and works; long-press a work = edit (wiggle, drag, screen edges scroll, drop on the + plate = new floor, drop on the Moon or flick up = recall).
+  - Long-press the room = viewer settings (round or square, icons only).
+  - Plates and hints fade: names show for a moment; a painted hand shows the swipes once.
+  - Keep the frame look in one swap file (`components/interior/frameLook.ts`) so a shared frame kit can replace it in one place.
