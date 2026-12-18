@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { placeCard, type Box } from '@/lib/meadow/cardPlace';
+import { placeCard, placeCardFixed, type Box } from '@/lib/meadow/cardPlace';
 import { SWIPE_PX } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
 import { keepFriend, type MeadowState } from '@/lib/meadow/world';
@@ -13,6 +13,7 @@ import { CardReveal, FX_CSS } from './CardReveal';
 import { CARD_BEATS, TITLE_DELAY, cardMixOf, pickCardStyle, type AnyStyle } from '@/lib/meadow/cardStyle';
 import { MAGIC_CSS, MagicReveal } from './MagicReveal';
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
+import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useFrameShape } from '@/lib/frame/shape';
 import { BrushDabs, THUMB_CSS } from './ThumbRing';
 
@@ -121,7 +122,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       const soft: Box[] = o ? o.friends.filter((f) => f.id !== a.friendId && f.h >= 70) : [];
       const boxes = [...hard, ...soft];
       const fx = pickCardStyle(cardMixOf(window.location.search), lastFx.current);
-      const place = placeCard(screen, hard, soft, { frame: fx === 'frame' });
+      const place = fx === 'frame' && !/[?&]cardplace=free/.test(window.location.search) ? placeCardFixed(screen) : placeCard(screen, hard, soft, { frame: fx === 'frame' });
       // the card zooms out of the friend's small floating frame (its place and size from the idle frames), else from the tap anchor
       const small = view?.current?.frames().find((f) => f.id === a.friendId);
       // sounds tied to the beats: a whoosh as it leaves the friend, a chime as the frame lands
@@ -187,7 +188,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
           <>
             {typeof card.fx === 'number' ? <MagicReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} /> : <CardReveal fx={Number(card.fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />}
             <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll brush delay={TITLE_DELAY[card.fx]} />
-            <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
+            <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight('jupiter')} 15px ${titleFamily('jupiter')}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
           </>
         )}
         {/* the touch area: the round card and its title */}

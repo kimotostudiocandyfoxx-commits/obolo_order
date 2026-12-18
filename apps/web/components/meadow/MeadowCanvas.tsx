@@ -8,6 +8,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { outwardAngle, pushingOut } from '@/lib/sky/rim';
+import { CLOUD_STYLE, cloudCard, planetTexOr } from '@/components/sky/skyPaint';
 import { createUchiwa } from './uchiwa';
 import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
@@ -144,7 +145,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     );
     sky.renderOrder = -10;
     add('sky', sky);
-    const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(jupiterTex()), transparent: true, fog: false, depthWrite: false })));
+    const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetTexOr(jupiterTex)), transparent: true, fog: false, depthWrite: false })));
     jup.scale.setScalar(26);
     jup.renderOrder = -7;
     add('sky', jup);
@@ -786,13 +787,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the flier lifts at once while puffy clouds push up from below round it and the camera rises; past a third it commits and carries on
     // up, then soar(dir) hands over to the lift-off clouds. Released early it settles back. One instanced draw of 16 cloud cards (32 tris).
     const SOAR_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const soarN = 16;
-    const soarMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.625)), keep(bend(new THREE.MeshBasicMaterial({ map: cTex, transparent: true, alphaTest: 0.3, depthWrite: false }), 'soar')), soarN);
+    // two layers (a near soft ring and a far bigger one), painted in the sky's cloud style (components/sky/skyPaint), feathered edges
+    const soarN = 24;
+    const soarMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.5)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(cloudCard(CLOUD_STYLE, 91)), transparent: true, depthWrite: false }), 'soar')), soarN);
     soarMesh.frustumCulled = false;
     soarMesh.renderOrder = 6;
     soarMesh.count = 0;
     scene.add(soarMesh);
-    const soarSeeds = Array.from({ length: soarN }, (_, i) => ({ a: (i / soarN) * Math.PI * 2 + Math.sin(i * 7.3) * 0.4, r: 3.5 + ((i * 37) % 9), sp: 0.8 + ((i * 13) % 7) / 10, s: 5 + ((i * 29) % 6) }));
+    const soarSeeds = Array.from({ length: soarN }, (_, i) => { const far = i % 3 === 2; return { a: (i / soarN) * Math.PI * 2 + Math.sin(i * 7.3) * 0.4, r: (far ? 9 : 3.5) + ((i * 37) % 9), sp: (far ? 0.6 : 0.85) + ((i * 13) % 7) / 10, s: (far ? 10 : 6) + ((i * 29) % 6) }; });
     let soarK = 0, soarCommit = false, soarFired = false, soarDir = 0, soarAfter = 0;
     const soarSm = (k: number) => k * k * (3 - 2 * k);
     const stepSoar = (dt: number) => {

@@ -2,14 +2,15 @@
 
 /**
  * First-run gesture hints (shown once per viewer): a small painted hand that swipes sideways (turn the ring), then up and down (floors),
- * and a soft chevron at the bottom of floor 1 (pull down = out by the door). No words.
+ * and a soft chevron at the bottom of floor 1 (`up`: push up past the lowest floor = out by the door). No words.
+ * The up / down hint starts with the downward stroke (swipe down = the floor above).
  */
 export const HAND_CSS = `
 @keyframes hh-side{0%,100%{transform:translate(-46px,0) rotate(-8deg)}50%{transform:translate(46px,0) rotate(8deg)}}
-@keyframes hh-up{0%,100%{transform:translate(0,40px)}50%{transform:translate(0,-40px)}}
+@keyframes hh-up{0%,100%{transform:translate(0,-40px)}50%{transform:translate(0,40px)}}
 @keyframes hh-trail{0%,100%{opacity:.15}50%{opacity:.55}}
 @keyframes hh-down{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(9px);opacity:.85}}
-@keyframes hh-in{from{opacity:0}to{opacity:1}}
+@keyframes hh-upc{0%,100%{transform:translateY(0);opacity:.35}50%{transform:translateY(9px);opacity:.85}}@keyframes hh-in{from{opacity:0}to{opacity:1}}
 `;
 export function HandIcon({ size = 54 }: { size?: number }) {
   return (
@@ -29,10 +30,10 @@ export function SwipeHint({ kind, x, y }: { kind: 'side' | 'updown'; x: number; 
     </div>
   );
 }
-export function DownChevron({ bottom }: { bottom: string }) {
+export function DownChevron({ bottom, up = false }: { bottom: string; up?: boolean }) {
   return (
     <div style={{ position: 'absolute', left: 0, right: 0, bottom, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }} data-testid="hint-exit">
-      <svg width="44" height="26" viewBox="0 0 44 26" style={{ animation: 'hh-down 1.8s ease-in-out infinite' }} aria-hidden>
+      <svg width="44" height="26" viewBox="0 0 44 26" style={{ animation: `${up ? 'hh-upc' : 'hh-down'} 1.8s ease-in-out infinite`, rotate: up ? '180deg' : undefined }} aria-hidden>
         <path d="M6 6l16 13L38 6" fill="none" stroke="#fff6de" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
         <path d="M6 6l16 13L38 6" fill="none" stroke="#6b4a2e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity=".6" />
       </svg>

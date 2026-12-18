@@ -1,5 +1,6 @@
 'use client';
 
+import { FRAME_FONT_CSS, titleFamily, titleWeight } from './fonts';
 import { useId, type CSSProperties } from 'react';
 import { FRAME_GEO, frameBox } from './frameGeometry';
 import { themeOf, type FrameTheme } from './themes';
@@ -14,7 +15,7 @@ import type { FrameShape } from '@/lib/frame/shape';
  *   small   no plate, no soft shadows (the many idle frames); wings flap by CSS and are still in reduced motion; the frame bobs a little
  * Use: <WingedContainer d={200} src="/…" title="星のうみ" theme="jupiter" />
  */
-export const FRAME_CSS = `
+export const FRAME_CSS = FRAME_FONT_CSS + `
 @keyframes wf-flapL{from{transform:rotate(calc(var(--ang) * -1 - 16deg))}to{transform:rotate(calc(var(--ang) * -1 + 7deg))}}
 @keyframes wf-flapR{from{transform:rotate(calc(var(--ang) + 16deg))}to{transform:rotate(calc(var(--ang) - 7deg))}}
 @keyframes wf-bob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
@@ -138,18 +139,28 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
         )}
       </div>
       {locked && <Lock d={d} />}
-      {!small && title && (
-        <div style={{ position: 'absolute', left: cx - (d * plate.w) / 2, top: d * plate.y, width: d * plate.w, height: d * plate.h, borderRadius: d * plate.h, background: `linear-gradient(180deg,${th.plate.bg[0]},${th.plate.bg[1]})`, border: `1.5px solid ${th.plate.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'grid', placeItems: 'center', padding: `0 ${d * plate.w * 0.06}px`, overflow: 'hidden' }}>
-          {(() => {
-            const n = [...title].length;
-            const one = n <= 8;
-            const fs = titleSize ?? (one ? Math.max(9, Math.min(d * 0.088, (d * plate.w * 0.84) / (Math.max(3, n) * 1.02))) : Math.max(8, d * 0.066));
-            return (
-              <span style={{ font: `800 ${fs}px 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif`, color: th.plate.ink, lineHeight: 1.12, textAlign: 'center', letterSpacing: '.03em', maxWidth: '100%', overflow: 'hidden', ...(one ? { whiteSpace: 'nowrap', textOverflow: 'ellipsis' } : { display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }) }} data-testid="winged-frame-title">{title}</span>
-            );
-          })()}
-        </div>
-      )}
+      {!small && title && (() => {
+        // the title plate (client 2026-12-18, picture chosen by the client): a cream pill with a thin soft-brown outline and a subtle inner edge, centred under the
+        // ring and overlapping its lower rim a little. It is as wide as its text needs (1 line up to 8 characters, else 2 balanced lines: the pill grows taller,
+        // still pill-like), so nothing is clipped or ellipsed.
+        const n = [...title].length;
+        const one = n <= 8;
+        const fs = titleSize ?? Math.max(9, d * 0.085);
+        return (
+          <div style={{ position: 'absolute', left: 0, top: d * plate.y, width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+            <div
+              data-testid="winged-frame-plate"
+              style={{
+                boxSizing: 'border-box', minWidth: d * 0.46, maxWidth: box.w, padding: `${fs * 0.26}px ${fs * 0.95}px ${fs * 0.3}px`, borderRadius: one ? 999 : fs * 1.25,
+                background: `linear-gradient(180deg,${th.plate.bg[0]},${th.plate.bg[1]})`, border: `${Math.max(1, fs * 0.075)}px solid ${th.plate.border}`,
+                boxShadow: `0 ${fs * 0.12}px ${fs * 0.2}px rgba(90,58,26,.26), inset 0 0 0 ${Math.max(1.5, fs * 0.1)}px rgba(255,255,255,.55), inset 0 -${fs * 0.14}px ${fs * 0.22}px rgba(190,150,98,.22)`,
+              }}
+            >
+              <span style={{ display: 'block', font: `${titleWeight(th)} ${fs}px ${titleFamily(th)}`, color: th.plate.ink, lineHeight: 1.22, textAlign: 'center', letterSpacing: '.04em', ...(one ? { whiteSpace: 'nowrap' } : { maxWidth: `${Math.ceil(n / 2) + 1.2}em`, margin: '0 auto', textWrap: 'balance' as CSSProperties['textWrap'], overflowWrap: 'anywhere' }) }} data-testid="winged-frame-title">{title}</span>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

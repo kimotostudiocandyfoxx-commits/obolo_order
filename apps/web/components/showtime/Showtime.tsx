@@ -1,5 +1,6 @@
 'use client';
 
+import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { loadKept, syncKept } from '@/lib/sky/kept';
@@ -306,7 +307,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
                   <div data-testid="show-author-mini" style={{ position: 'absolute', left: -6, top: 118, width: 96, textAlign: 'center' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={u} alt="" draggable={false} style={{ width: 96, height: 96, display: 'block', animation: 'wf-bob 2.6s ease-in-out infinite alternate' }} />
-                    <div style={{ marginTop: -6, display: 'inline-block', padding: '2px 8px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `800 11px ${FONT}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{a.n}</div>
+                    <div style={{ marginTop: -6, display: 'inline-block', padding: '2px 8px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `${titleWeight('jupiter')} 11px ${titleFamily('jupiter')}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{a.n}</div>
                   </div>
                 ) : null;
               })()}
@@ -318,7 +319,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
 
       {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
       {item && settled && playing && !card && !withAuthor && (
-        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `${titleWeight('jupiter')} 15px ${titleFamily('jupiter')}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           {item.authorName}
           {entry?.kind === 'item' && entry.lead !== item.source && <span style={{ font: `700 11px ${FONT}`, color: '#8a74a0' }}>{SOURCE_TAG[item.source]}</span>}
         </div>

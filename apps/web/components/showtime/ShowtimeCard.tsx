@@ -1,5 +1,6 @@
 'use client';
 
+import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { SWIPE_PX } from '@/lib/meadow/cutinLayout';
@@ -73,7 +74,7 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
           <CardReveal fx={Number(fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={3} />
         )}
         {fx !== 'frame' && <CutinTitle cx={cx} top={cy + d / 2 - 36} title={item.title} shown={99} out={false} seed={item.id.length + 1} unroll delay={TITLE_DELAY[fx]} />}
-        <div style={{ position: 'absolute', left: cx - 60, top: cy - d / 2 - 24, width: 120, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', animation: 'cb-fade .3s .45s both' }}>{item.authorName}</div>
+        <div style={{ position: 'absolute', left: cx - 60, top: cy - d / 2 - 24, width: 120, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight('jupiter')} 15px ${titleFamily('jupiter')}`, border: '2px solid #b77f24', animation: 'cb-fade .3s .45s both' }}>{item.authorName}</div>
       </div>
       {phase === 'settle' && (
         <div

@@ -60,3 +60,9 @@ Size, flap, LOD and the cap of 24 are unchanged.
 ### Art, round 2 (wf2, 2026-12)
 Ring `public/frame/jupiter/frame.webp` = wf2-frame-b (light honey matte wood, squared three-dimensional moulding, lit/shaded side wall lower right), theme hole radius 0.375 D.
 Wing `wing.webp` = wf2-wing-a (plump cream, 3 lobes), root (0.95, 0.81), aspect 382/584. Cost of the 4 candidates about 0.062 USD (wf2 out/costs.jsonl); unused: wf2-frame-a, wf2-wing-b.
+
+### Typefaces and the title plate (client decision 2026-12-18)
+- Jupiter: uchiwa words = **Yusei Magic**, frame titles and author names = **Kaisei Decol Bold** (both OFL; licences in `public/fonts/jupiter/`). Bundled as woff2 subsets (kana, Latin, digits, punctuation and the kanji used in the repo; ~210 KB and ~380 KB). Characters outside the subset fall back to the rounded stack (Zen Maru / M PLUS Rounded / system), so a rare kanji never shows as a box.
+- The font lives in the planet theme data: `FrameTheme.font = { title: { family, weight, url }, word: { family, url } }` (`components/frame/themes.ts`); other planets set their own, or leave it out for the default rounded stack. Helpers in `components/frame/fonts.ts`: `FRAME_FONT_CSS` (inside `FRAME_CSS`), `titleFamily/titleWeight(theme)` for DOM, `loadWordFont` (uchiwa canvases: meadow `uchiwaSprites.ts`, sky `skyLook.ts`) and `loadTitleFont` (WebGL plates: Showtime `wingedFrame.ts`).
+- The title plate: a cream pill with a thin soft-brown outline and a subtle white inner edge, centred under the ring and overlapping its lower rim. It is as wide as the text needs (CSS shape, no 9-slice image): 1 line up to 8 characters, otherwise 2 balanced lines and the pill grows taller (rounded-rect, still pill-like); never clipped or ellipsed. The Showtime WebGL plate draws the same shape on its canvas.
+- Fit: Yusei Magic is narrower than the old uchiwa face (K-Pop 273 vs 289 per 100 px, ラーメン 351 vs 400, ねこ飯 269 vs 300), so the one-line rule holds.
