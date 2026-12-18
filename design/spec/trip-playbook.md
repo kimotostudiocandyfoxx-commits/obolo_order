@@ -234,4 +234,8 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
 - Pure logic in lib/sky (layout, post -> tree assignment, take / swap / undo, the flow state machine, flight; 25 tests). Only one scene
   (home / sky / one island) and one WebGL context at a time. Cost (software rendering, dpr 1): sky 23 draws / ~75k tris, island 41-46 /
   60-68k, home unchanged. Frames: design/style-ac/tripjup/sky-explore-phase1.jpg.
-
+- **Quality pass (R119 follow-up)**: island posts on the tap card (`MeadowTapCard workOf`), lift-off anywhere on the home rim, empty
+  first-run ring (`?ringdemo=full` for the picker), island arrival establishing shot, higher descent, cream/gold `BrushWipe`, layered
+  cloud banks + drifting clouds + sky butterflies + flier shadow, per-island tint/shape, wind + brush-kit sounds, one-time hints,
+  tappable edge chips, back button, reduced motion. Sky 26 draws / ~75k tris. Issue list + user decisions: sky-explore.md §12; frames:
+  design/style-ac/tripjup/sky-explore-quality-before-after.jpg.
