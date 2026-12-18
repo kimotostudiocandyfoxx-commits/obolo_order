@@ -8,12 +8,13 @@ import { CENTRE } from '@/lib/sky/posts';
 import type { IslandScene } from '@/lib/sky/island';
 import { inRing, ringKey, swapAt, takeHome, UNDO_MS, type RingTree } from '@/lib/sky/ring';
 import { loadFollowed, setFollowed } from '@/lib/sky/store';
-import { IslandTapCard, SwapPicker, TreePanel, UndoChip, type PanelTree } from './IslandParts';
+import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
+import { SwapPicker, TreePanel, UndoChip, type PanelTree } from './IslandParts';
 import { Icon, INK, PAPER, ACCENT, round, stop, token, useHoldSteer, TOP } from './ui';
 
 /**
  * An island scene (sky exploration phase 1): the home meadow's renderer and rules on an island's layout (lib/sky/island.ts). The big
- * category tree in the middle, 8 sub-concept trees round it with their butterflies (posts). Tap a butterfly: the tap card (pattern A);
+ * category tree in the middle, 8 sub-concept trees round it with their butterflies (posts). Tap a butterfly: the meadow's tap card (pattern A, MeadowTapCard);
  * tap a tree: the tree panel (推す / 持ち帰る / 閉じる), the swap picker when the home ring is full, a 5 s もどす chip. The gate / the
  * last stepping cloud: back to the sky; the home token: straight home.
  */
@@ -28,6 +29,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const [undo, setUndo] = useState<{ before: RingTree[]; at: number; text: string } | null>(null);
   const [followed, setFollowedS] = useState(() => loadFollowed());
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
+  const [pending, setPending] = useState(0);
   const left = useRef(false);
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   useEffect(() => {
@@ -98,9 +100,9 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
       <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35 }} onView={(v) => (view.current = v)} />
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
-        <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
+        <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
-          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n}</span>
+          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
         <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{sc.island.word}の島</div>
       </div>
@@ -111,7 +113,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       {hud.atGate && !panel && (
         <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + 64px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
-      <IslandTapCard st={st} hidden={panel != null || !!swap} postOf={(id) => sc.posts.get(id) ?? null} onPending={() => void 0} />
+      <MeadowTapCard st={st} hidden={panel != null || !!swap} onPending={setPending} />
       {pt && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
       {swap && <SwapPicker ring={ring} incoming={{ word: swap.word ?? sc.island.word, crown: '#8fd06e' }} name={catName} onPick={pick} onCancel={() => setSwap(null)} />}
       {undo && Date.now() - undo.at < UNDO_MS && <UndoChip text={undo.text} at={undo.at} ms={UNDO_MS} onUndo={() => (setRing(undo.before), setUndo(null), flash('もとにもどしたよ'))} />}

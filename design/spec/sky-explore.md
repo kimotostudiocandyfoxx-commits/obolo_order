@@ -149,7 +149,7 @@ Lab: `/lab/trip-jupiter?world=meadow` (the sky is on by default there; `?sky=off
   mock posts), `ring.ts` (take home / swap / undo), `flow.ts` (home / lift / sky / descend / island state machine), `sky.ts` (flight,
   autopilot, descent), `island.ts` (an island as a meadow state), `store.ts` (localStorage). `components/sky/`: `SkyLab.tsx` (the
   orchestrator: one 3D scene at a time), `SkyCanvas.tsx`, `skyLook.ts`, `LiftClouds.tsx`, `IslandLab.tsx`, `IslandParts.tsx` (tree panel,
-  swap picker, undo chip, stand-in tap card), `SkyMap.tsx`, `ui.tsx`. Small additive edits to shared files: `MeadowLab` (`onLeave` prop),
+  swap picker, undo chip), `SkyMap.tsx`, `ui.tsx`. Small additive edits to shared files: `MeadowLab` (`onLeave` prop),
   `MeadowCanvas` (`island` prop, `TreeSpot.word/crown` used), `uchiwaSprites` (per-tree `scale`), `world.ts` (`TreeSpot` optional
   `word/crown/sleep`, the ring passes a taken tree's word), `categoryTrees.ts` (`PushedTree` optional `subId/word`), the lab page.
 - **Leaving home**: the gate's そとへ出る, or flying onto the last stepping cloud. **Lift-off** (~2 s, tap to skip): three layers of
@@ -168,7 +168,7 @@ Lab: `/lab/trip-jupiter?world=meadow` (the sky is on by default there; `?sky=off
 - **Descent**: 1.3 s autopilot down to the island (cards give way), then the ink wipe into the island scene.
 - **Island scene** = the home meadow renderer and rules (`MeadowCanvas`) on the island's layout: the big category tree where My Tree is
   (procedural, the island colour, a 1.35x uchiwa with the island word), the 8 sub trees on the ring with their words, ~2-7 butterflies
-  each (a post each; tap = fly there + the tap card; tap the card = keep, swipe = dismiss), posts that match no sub at the centre tree.
+  each (a post each; tap = fly there + the meadow's tap card, pattern A: tap the card = keep, swipe = dismiss), posts that match no sub at the centre tree.
   One tree per island has no posts: pale lavender-grey crown, no butterflies, the panel says おやすみ中. The gate / last stepping
   cloud / the そら token = lift back to the sky above that island; the home token = lift straight home.
 - **Sub trees** (fixed): ラーメン: とんこつ, 家系, つけ麺, 味噌, 二郎系, 激辛, 屋台, お取り寄せ; Kポップ: ダンス, ボーカル, ライブ, MV,
@@ -188,8 +188,9 @@ Lab: `/lab/trip-jupiter?world=meadow` (the sky is on by default there; `?sky=off
   (each scene closes with forceContextLoss).
 
 ### Open questions / rough edges (phase 1)
-1. The tap card on islands is a stand-in with the cut-in worker's API (`IslandTapCard`, same props and events as `MeadowTapCard`);
-   swap it for the real one once it lands. Keeping a post on an island only counts in that visit (Bluena is not wired here yet).
+1. The tap card on islands is the meadow's `MeadowTapCard` (pattern A). It shows the meadow's mock work for the butterfly, not the
+   island's tagged post (`IslandScene.posts`); a small additive `workOf(friendId)` prop on the card would show the real post. Keeping a
+   post on an island counts only in that visit (Bluena is not wired here yet).
 2. The rest of the home rim does not lift you off yet (only the gate and the stepping clouds). Easy to add if wanted.
 3. The ring's first-use seed stores the meadow's 8 placeholder trees, so the swap picker always opens until real pushed data exists.
 4. The island's start view looks up the path at the big tree (as at home); the ring trees come into view only as you fly in. A wider

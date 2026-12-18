@@ -1,13 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { keepFriend, type MeadowState } from '@/lib/meadow/world';
-import type { MeadowTapAnchor } from '@/components/meadow/MeadowCanvas';
+import { useEffect, useState } from 'react';
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { pickerSlots, type RingTree } from '@/lib/sky/ring';
 import type { Post } from '@/lib/sky/posts';
-import { ACCENT, FONT, INK, PAPER, PAPER2, capture, sheet, stop, token, BOTTOM, TOP } from './ui';
+import { ACCENT, FONT, INK, PAPER, PAPER2, sheet, stop, token, BOTTOM, TOP } from './ui';
 
 /** a little round tree badge (crown colour + trunk) */
 function TreeDot({ crown, size = 34, sleep = false }: { crown: string; size?: number; sleep?: boolean }) {
@@ -116,78 +114,6 @@ export function UndoChip({ text, at, ms, onUndo }: { text: string; at: number; m
       <span style={{ fontSize: 13, fontWeight: 700 }}>{text}</span>
       <button onClick={onUndo} style={{ ...token, background: ACCENT, color: '#fff', fontSize: 13 }}>もどす</button>
       <div style={{ position: 'absolute', left: 0, bottom: 0, height: 3, width: `${left * 100}%`, background: ACCENT }} />
-    </div>
-  );
-}
-
-/**
- * The tap card on an island (pattern A, client 2026-12-18: big round thumbnail only; tap the card = keep in Bluena, swipe = dismiss).
- * A minimal stand-in with the same props as the cut-in worker's MeadowTapCard ({st, hidden, onPending}) and the same events
- * ('meadow:friendTap' from the canvas, 'meadow:keepRequest' for a second tap on the friend), plus `postOf` so the island shows the
- * butterfly's real post. Swap for MeadowTapCard once it is on the branch.
- */
-export function IslandTapCard({ st, hidden = false, onPending, postOf }: { st: MeadowState; hidden?: boolean; onPending?: (n: number) => void; postOf: (friendId: number) => Post | null }) {
-  const [card, setCard] = useState<{ id: number; post: Post; t: number } | null>(null);
-  const [gone, setGone] = useState<'keep' | 'swipe' | null>(null);
-  const drag = useRef<{ x: number; y: number; dx: number } | null>(null);
-  const [dx, setDx] = useState(0);
-  const cb = useRef(onPending);
-  cb.current = onPending;
-  const keep = (id: number) => {
-    if (!keepFriend(st, id)) return;
-    setGone('keep');
-    cb.current?.(0);
-    window.setTimeout(() => (setCard(null), setGone(null)), 420);
-  };
-  const dismiss = () => {
-    st.preview = null;
-    st.dash = null;
-    setGone('swipe');
-    window.setTimeout(() => (setCard(null), setGone(null), setDx(0)), 320);
-  };
-  useEffect(() => {
-    const h = (e: Event) => {
-      const a = (e as CustomEvent<MeadowTapAnchor>).detail;
-      if (a?.phase === 'end') return setCard((c) => (c && c.id === a.friendId && !st.friends.find((f) => f.id === a.friendId)?.taken ? null : c));
-      if (!a || a.phase !== 'start') return;
-      const p = postOf(a.friendId);
-      if (p) (setGone(null), setDx(0), setCard({ id: a.friendId, post: p, t: Date.now() }));
-    };
-    const k = (e: Event) => {
-      const id = (e as CustomEvent<{ id: number }>).detail?.id;
-      if (id != null) keep(id);
-    };
-    window.addEventListener('meadow:friendTap', h);
-    window.addEventListener('meadow:keepRequest', k);
-    return () => (window.removeEventListener('meadow:friendTap', h), window.removeEventListener('meadow:keepRequest', k));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [st]);
-  if (!card || hidden) return null;
-  const D = Math.min(250, window.innerWidth * 0.64);
-  const tr = gone === 'keep' ? 'translate(-140px, -420px) scale(0.12)' : gone === 'swipe' ? `translateX(${dx >= 0 ? 480 : -480}px) rotate(${dx >= 0 ? 18 : -18}deg)` : `translateX(${dx}px) rotate(${dx * 0.04}deg)`;
-  return (
-    <div
-      data-tap-card
-      onPointerDown={(e) => (e.stopPropagation(), (drag.current = { x: e.clientX, y: e.clientY, dx: 0 }), capture(e))}
-      onPointerMove={(e) => { const d = drag.current; if (d) (d.dx = e.clientX - d.x), setDx(d.dx); }}
-      onPointerUp={(e) => {
-        const d = drag.current;
-        drag.current = null;
-        if (!d) return;
-        if (Math.abs(d.dx) > 60 || Math.abs(e.clientY - d.y) > 80) dismiss();
-        else if (Math.abs(d.dx) < 10) keep(card.id);
-        else setDx(0);
-      }}
-      style={{ position: 'absolute', left: '50%', top: '30%', width: D, marginLeft: -D / 2, zIndex: 15, textAlign: 'center', transform: tr, transition: drag.current ? 'none' : 'transform 0.35s cubic-bezier(.3,.7,.3,1), opacity 0.35s', opacity: gone ? 0 : 1, touchAction: 'none', fontFamily: FONT }}
-    >
-      <div style={{ width: D, height: D, borderRadius: '50%', overflow: 'hidden', border: `6px solid ${PAPER}`, boxShadow: `0 0 0 3px ${INK}33, 0 6px 0 #d9c49a`, background: PAPER2 }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={card.post.src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' }} />
-      </div>
-      <div style={{ ...sheet, display: 'inline-block', marginTop: -18, position: 'relative', padding: '6px 14px', maxWidth: D + 40 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{card.post.title}</div>
-        <div style={{ fontSize: 11, opacity: 0.75 }}>{card.post.name}・タップでしまう／スワイプでとじる</div>
-      </div>
     </div>
   );
 }
