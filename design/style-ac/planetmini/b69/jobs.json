@@ -1,0 +1,117 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "u1",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b67/out/u1-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Game asset cut-out, isolated: ONLY the arm-like branch(es) and the cheering fan (uchiwa) from this exact design in the reference (same arm shape, same pose, same fan shape, border and handle), WITHOUT the tree, without the trunk, without the leafy crown. The arm is warm bark-brown, soft and plump, ending where it would join the trunk with a clean soft cut at the BOTTOM-LEFT of the picture; the fan faces the viewer straight on. The fan face is completely BLANK plain cream (no text, no letters, no symbols) so a word can be added later. Gouache/soft-toon style matching the reference, soft brown outline, flat colours with soft 3-tone shading. Plain flat pure white background, nothing else, no shadow, no text, no glow."
+  },
+  {
+   "id": "u2",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b67/out/u2-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Game asset cut-out, isolated: ONLY the arm-like branch(es) and the cheering fan (uchiwa) from this exact design in the reference (same arm shape, same pose, same fan shape, border and handle), WITHOUT the tree, without the trunk, without the leafy crown. The arm is warm bark-brown, soft and plump, ending where it would join the trunk with a clean soft cut at the BOTTOM-LEFT of the picture; the fan faces the viewer straight on. The fan face is completely BLANK plain cream (no text, no letters, no symbols) so a word can be added later. Gouache/soft-toon style matching the reference, soft brown outline, flat colours with soft 3-tone shading. Plain flat pure white background, nothing else, no shadow, no text, no glow."
+  },
+  {
+   "id": "u3",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b67/out/u3-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Game asset cut-out, isolated: ONLY the arm-like branch(es) and the cheering fan (uchiwa) from this exact design in the reference (same arm shape, same pose, same fan shape, border and handle), WITHOUT the tree, without the trunk, without the leafy crown. The arm is warm bark-brown, soft and plump, ending where it would join the trunk with a clean soft cut at the BOTTOM-LEFT of the picture; the fan faces the viewer straight on. The fan face is completely BLANK plain cream (no text, no letters, no symbols) so a word can be added later. Gouache/soft-toon style matching the reference, soft brown outline, flat colours with soft 3-tone shading. Plain flat pure white background, nothing else, no shadow, no text, no glow. The arm/stem is BROWN bark (not green); keep the small clover-like hand."
+  },
+  {
+   "id": "u4",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Game asset cut-out, isolated: ONLY the arm-like branch(es) and the cheering fan (uchiwa) from this exact design in the reference (same arm shape, same pose, same fan shape, border and handle), WITHOUT the tree, without the trunk, without the leafy crown. The arm is warm bark-brown, soft and plump, ending where it would join the trunk with a clean soft cut at the BOTTOM-LEFT of the picture; the fan faces the viewer straight on. The fan face is completely BLANK plain cream (no text, no letters, no symbols) so a word can be added later. Gouache/soft-toon style matching the reference, soft brown outline, flat colours with soft 3-tone shading. Plain flat pure white background, nothing else, no shadow, no text, no glow."
+  },
+  {
+   "id": "u5",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b67/out/u5-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Game asset cut-out, isolated: ONLY the arm-like branch(es) and the cheering fan (uchiwa) from this exact design in the reference (same arm shape, same pose, same fan shape, border and handle), WITHOUT the tree, without the trunk, without the leafy crown. The arm is warm bark-brown, soft and plump, ending where it would join the trunk with a clean soft cut at the BOTTOM-LEFT of the picture; the fan faces the viewer straight on. The fan face is completely BLANK plain cream (no text, no letters, no symbols) so a word can be added later. Gouache/soft-toon style matching the reference, soft brown outline, flat colours with soft 3-tone shading. Plain flat pure white background, nothing else, no shadow, no text, no glow."
+  },
+  {
+   "id": "u6",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b67/out/u6-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "Game asset cut-out, isolated: ONLY the arm-like branch(es) and the cheering fan (uchiwa) from this exact design in the reference (same arm shape, same pose, same fan shape, border and handle), WITHOUT the tree, without the trunk, without the leafy crown. The arm is warm bark-brown, soft and plump, ending where it would join the trunk with a clean soft cut at the BOTTOM-LEFT of the picture; the fan faces the viewer straight on. The fan face is completely BLANK plain cream (no text, no letters, no symbols) so a word can be added later. Gouache/soft-toon style matching the reference, soft brown outline, flat colours with soft 3-tone shading. Plain flat pure white background, nothing else, no shadow, no text, no glow."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c69-fidelity",
+   "model": "google:gemini@3.8-flash",
+   "images": [
+    "design/style-ac/planetmini/b67/out/u1-sheet.webp",
+    "@u1",
+    "design/style-ac/planetmini/b67/out/u2-sheet.webp",
+    "@u2",
+    "design/style-ac/planetmini/b67/out/u3-sheet.webp",
+    "@u3",
+    "design/style-ac/planetmini/b67/out/u4-sheet.webp",
+    "@u4",
+    "design/style-ac/planetmini/b67/out/u5-sheet.webp",
+    "@u5",
+    "design/style-ac/planetmini/b67/out/u6-sheet.webp",
+    "@u6"
+   ],
+   "prompt": "Six pairs: each pair is an original tree design sheet (a tree holding a cheering fan) followed by a cut-out asset of ONLY its arm + fan (fan face intentionally blank cream; u3's arm is intentionally changed to brown). For each u1-u6 score 0-10 how faithfully the cut-out matches the original arm shape, pose, fan shape/border/handle and painting quality, and flag anything off (wrong shape, text left on the fan, tree parts included, broken edges). Compact markdown table + flags."
+  }
+ ]
+}
