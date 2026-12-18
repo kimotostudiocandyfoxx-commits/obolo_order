@@ -198,3 +198,54 @@ Lab: `/lab/trip-jupiter?world=meadow` (the sky is on by default there; `?sky=off
 5. Islands' crowns are the procedural lumps; the big tree has no landmark of its own yet (phase 3: one per island).
 6. The descent ends very close to the big crown before the wipe; a gentler camera there would help.
 7. Not measured on the iPad yet; sky triangles could drop ~15k by culling far islands' ring crowns.
+
+## 12. Quality pass (R119 follow-up, 2026-12-18): issue list
+Critical review of the whole journey (game feel, readability, navigation, comfort, sound, transitions, cost, edge cases). Frames:
+`design/style-ac/tripjup/sky-explore-quality-before-after.jpg` (top row before, bottom row after).
+
+### Fixed (loops 1-3)
+1. **Tap card showed mock art on islands** -> `MeadowTapCard` takes an optional `workOf(friendId, who)` (additive); islands pass the
+   butterfly's real tagged post (art, title, poster). Respawned butterflies fall back to the meadow's mock work.
+2. **Only the gate lifted off** -> anywhere on the home rim: hold the finger outward at the edge for 0.7 s (`lib/sky/rim.ts`, tested);
+   the gate and its last stepping cloud still work.
+3. **Swap picker always opened (placeholder ring)** -> the sky ring starts EMPTY on first run (持ち帰る plants into a free slot);
+   `?ringdemo=full` seeds the meadow's 8 placeholder trees to try the picker.
+4. **Island arrival hid the ring** -> an establishing shot: the camera starts high over the island's middle (big tree + all 8 trees),
+   then swoops down behind the player in ~3.4 s (fog follows the distance).
+5. **Descent ended inside the crown** -> it stops ~36 units above the island top; the cards give way during the descent.
+6. **Dark-blue return wipe** -> `BrushWipe`: cream / soft-gold dry-brush strokes sweep in and out (the meadow's parchment palette).
+7. **Flat cloud sea** -> low cloud banks lying on the sea (soft painted clusters, drifting west), mid-air clouds drifting east
+   (parallax), the flier's soft shadow on the cloud banks where it shows under the figure, 16 painted butterflies drifting between the
+   islands (one draw).
+8. **Islands looked alike** -> per-island grass/clay tint and outline stretch (ramen warm, K-pop pink, game mint, cat cream).
+9. **Sound** -> wind at altitude (quiet procedural breeze with gusts, under the app's mute / effects level, paused when the tab is
+   hidden); brush-kit sounds: lift-off `transition`, landing `appear`, 推す `confirm`, planting `reward`.
+10. **First-time hints** (once each, tap to close): sky 'うちわの文字を読んで、行きたい島をえらぼう'; island
+    '木をタップすると、推したり庭に持ち帰ったりできるよ'.
+11. **Navigation** -> edge chips are tappable (fly there), show a check for visited islands, stay between the HUD and the land chip,
+    and hide while you are over an island (focus on landing). Over an island its fan steps up and aside so it never covers the figure.
+12. **Back button** -> one history entry while away; back from the sky or an island lifts you straight home.
+13. **Reduced motion** (`prefers-reduced-motion`) -> a short gentle lift (0.9 s), quick intro, no island bob, calm butterflies.
+14. **Cold start** -> the sky canvas fades in when the flier is ready (no empty-sky flash on `?start=sky`).
+15. Lift-off clouds: fewer, softer brush streaks (read as rain before).
+
+### Recommended next (not done)
+- The island's big fan reuses the meadow sprite atlas (a second 2048 x 2048 canvas, ~16 MB with mips) for ONE fan: give
+  `createUchiwaSprites` a cell-count option, or put the centre fan into the ring's atlas (9 trees).
+- Sky triangles (~75k) are mostly the hero (~20k) and far islands' small crowns / bushes: cull far islands (> 330 units) by instance
+  order, or a card impostor for far islands (spec §4) when there are more than 4.
+- An adaptive pixel ratio in the sky like the meadow's (now fixed at 1).
+- Keeping a post on an island counts only in that visit (Bluena not wired for islands).
+- Resume where you were after a reload (sessionStorage of the flow and position); now a reload goes home.
+- A short orbit or 'where am I' chip on islands (island name + 'そらへ' hint near the gate).
+- Fans with long words (お取り寄せ, ファンアート) get small on ring trees; cap sub words at 4 characters or allow two lines.
+
+### Needs the user's decision
+- **Ring placeholders at home**: the meadow still shows 8 sample trees round My Tree when the stored ring is empty. Keep them as
+  demo content, or show empty planting spots (dashed rings) until the player plants trees from islands?
+- **Sky height / camera**: 120 high, pitch 50 deg (spec suggested 35-45). Steeper reads islands better from above; flatter shows more
+  horizon. Try `?skypitch=42` vs `50`.
+- **Wind ambience** on by default, or only after a sound toggle?
+- **Island arrival**: the establishing shot from above (now) vs landing straight behind the player (faster).
+- **Butterflies in the sky**: generic painted butterflies now; should they be real posts (tappable, 'news from far islands')?
+
