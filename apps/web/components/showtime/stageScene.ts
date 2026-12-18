@@ -715,7 +715,8 @@ void main(){
       if (!s.g.visible) continue;
       s.phase += dt * s.flapHz * Math.PI * 2;
       const f = Math.sin(s.phase) * s.flapA;
-      s.wings.forEach((w) => (w.rotation.y = -f - 0.15));
+      // clamped: a wing turned past ~60 deg shows as a thin white blade, so it never goes closer to edge-on than that
+      s.wings.forEach((w) => (w.rotation.y = Math.max(-1.05, Math.min(1.05, -f - 0.15))));
       if (s.idle > 0 && s === cur) {
         // a gentle float: a slow bob and sway; the wings a soft flutter
         s.flapA += (0.28 - s.flapA) * Math.min(1, dt * 2);
