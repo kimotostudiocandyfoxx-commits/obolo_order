@@ -219,3 +219,25 @@ describe('island scene', () => {
     expect(t[2].sleep).toBe(true);
   });
 });
+
+describe('quality pass: rim lift-off, first-run ring, back button', () => {
+  it('lifts off anywhere on the home rim only when steering outward', async () => {
+    const { pushingOut } = await import('./rim');
+    const { edgeAt, CZ } = await import('../meadow/world');
+    const a = 0.4, e = edgeAt(Math.cos(a) * 10, CZ + Math.sin(a) * 10) - 2;
+    const x = Math.cos(a) * e, z = CZ + Math.sin(a) * e;
+    expect(pushingOut(x, z, Math.cos(a), Math.sin(a))).toBe(true);
+    expect(pushingOut(x, z, -Math.cos(a), -Math.sin(a))).toBe(false);
+    expect(pushingOut(x * 0.3, CZ + (z - CZ) * 0.3, Math.cos(a), Math.sin(a))).toBe(false);
+  });
+  it('starts the sky ring empty (plant into free slots); ?ringdemo=full seeds the 8 placeholder trees', async () => {
+    const { loadRing } = await import('./store');
+    expect(loadRing('')).toEqual([]);
+    expect(loadRing('?ringdemo=full')).toHaveLength(8);
+  });
+  it('the back button lifts straight home from the sky or an island', () => {
+    expect(flowNext({ mode: 'sky', at: 'cat' }, { t: 'back' })).toEqual({ mode: 'lift', from: 'cat', to: 'home' });
+    expect(flowNext({ mode: 'island', id: 'cat' }, { t: 'back' })).toEqual({ mode: 'lift', from: 'cat', to: 'home' });
+    expect(flowNext({ mode: 'home' }, { t: 'back' })).toEqual({ mode: 'home' });
+  });
+});

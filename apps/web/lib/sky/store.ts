@@ -24,10 +24,19 @@ const write = (k: string, v: string[]) => {
   }
 };
 
-/** the ring as the home meadow shows it: the stored list, or (first time) the 8 default trees the meadow shows, stored as they are */
-export function loadRing(): RingTree[] {
+/**
+ * the ring the sky flow works with: the stored pushed list. First run: empty (the meadow still shows its placeholder trees round My Tree
+ * until real ones are planted), so 持ち帰る plants into a free slot; `?ringdemo=full` stores the meadow's 8 placeholder trees to try the
+ * swap picker.
+ */
+export function loadRing(search = typeof window !== 'undefined' ? window.location.search : ''): RingTree[] {
   const p = loadPushed() as RingTree[];
-  return p.length ? p : (eightPushed([]) as RingTree[]);
+  if (!p.length && new URLSearchParams(search).get('ringdemo') === 'full') {
+    const demo = eightPushed([]) as RingTree[];
+    savePushed(demo);
+    return demo;
+  }
+  return p;
 }
 export const saveRing = (r: RingTree[]) => savePushed(r);
 
@@ -40,4 +49,13 @@ export const loadFollowed = () => new Set(read(FOLLOWED));
 export function setFollowed(key: string, on: boolean) {
   const v = read(FOLLOWED).filter((k) => k !== key);
   write(FOLLOWED, on ? [...v, key] : v);
+}
+
+const HINTS = 'sky-hints-v1';
+/** one-time gentle hints: has this one been shown? (marks it shown) */
+export function firstTime(key: string): boolean {
+  const v = read(HINTS);
+  if (v.includes(key)) return false;
+  write(HINTS, [...v, key]);
+  return true;
 }

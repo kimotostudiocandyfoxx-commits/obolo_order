@@ -30,7 +30,7 @@ type Card = { fx: CardStyle; obst?: string; id: number; who: number; key: string
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
-export function MeadowTapCard({ st, view, hidden = false, onPending }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void }) {
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string } | null }) {
   const [card, setCard] = useState<Card | null>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   const [pouch, setPouch] = useState({ x: 34, y: 34 });
@@ -177,15 +177,16 @@ export function MeadowTapCard({ st, view, hidden = false, onPending }: { st: Mea
     tr = `transform ${card.throwTo.ms}ms cubic-bezier(.35,.05,.7,.75), opacity ${card.throwTo.ms}ms cubic-bezier(.5,0,.9,.6)`;
   }
   const stop = (e: React.PointerEvent) => e.stopPropagation();
+  const wk = workOf?.(card.id, card.who) ?? null;
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden', visibility: hidden ? 'hidden' : 'visible' }} data-testid="meadow-tapcard" data-phase={card.phase} data-card={`${Math.round(cx)},${Math.round(cy)},${d}`} data-fx={card.fx} data-obst={card.obst}>
       <style>{THUMB_CSS + GILD_CSS + FX_CSS + BAND_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes mc-ripple{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}'}</style>
       {/* a soft impact ripple on the grass under the friend (a flat painted ellipse; transform / opacity only) */}
       <span key={`r${card.key}`} aria-hidden style={{ position: 'absolute', left: card.foot.x, top: card.foot.y, width: 120, height: 44, borderRadius: '50%', border: '4px solid #fff6e6', opacity: 0, animation: 'mc-ripple .75s ease-out both' }} />
       <div key={card.key} style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: card.phase === 'dismiss' ? 0 : gone ? 0.9 : 1, transition: tr }}>
-        <CardReveal fx={card.fx} cx={cx} cy={cy} d={d} src={workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll delay={TITLE_DELAY[card.fx]} />
-        <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{friendNameOf(card.who)}</div>
+        <CardReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />
+        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll delay={TITLE_DELAY[card.fx]} />
+        <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
         {/* the touch area: the round card and its title */}
         <div
           style={{ position: 'absolute', left: cx - d / 2 - 10, top: cy - d / 2 - 10, width: d + 20, height: d + 20 + 40, pointerEvents: card.phase === 'settle' ? 'auto' : 'none', touchAction: 'none', cursor: 'pointer' }}
