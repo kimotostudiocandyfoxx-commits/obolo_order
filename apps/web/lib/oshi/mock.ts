@@ -1,6 +1,6 @@
 import { castArt } from '@/lib/interior/mock';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { TITLES } from '@/lib/trip3d/works';
+import { titleForImage } from '@/lib/trip3d/artTitles';
 import { HOUR, type OshiPost } from './gallery';
 
 /**
@@ -23,7 +23,7 @@ export function mockTreePosts(treeId: string, now: number, n = 130): OshiPost[] 
     const ageH = fresh ? 2 + i * 11 : 90 + R() * 1400;
     // a long tail: a few loved posts, most kept a little
     const keeps = Math.round(Math.pow(R(), 3.2) * 900 + R() * 12) + (fresh ? 0 : 1);
-    return { id: `${treeId}-p${i}`, title: TITLES[(base + i * 5) % TITLES.length], image: castArt(base + i * 7), authorName: NAMES[(base + i * 3) % NAMES.length], createdAt: now - ageH * HOUR, keeps };
+    return { id: `${treeId}-p${i}`, title: titleForImage(castArt(base + i * 7)), image: castArt(base + i * 7), authorName: NAMES[(base + i * 3) % NAMES.length], createdAt: now - ageH * HOUR, keeps };
   });
 }
 

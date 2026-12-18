@@ -84,9 +84,12 @@ export function placeCard(screen: { w: number; h: number }, hard: Box[], soft: B
  * for the thumb). Friends behind it are simply covered (the card is the moment's focus); the hero stays clear because the card ends above the hero's head.
  * Landscape: the ring is limited by the height. Pure; tested.
  */
+/** the UI scale for big screens (iPad): 1 on a phone (short side 390), growing with the short side, capped at 1.8 */
+export const uiScaleOf = (screen: { w: number; h: number }) => Math.max(1, Math.min(1.8, Math.min(screen.w, screen.h) / 390));
+
 export function placeCardFixed(screen: { w: number; h: number }): Placed {
-  const d = Math.round(Math.min(screen.w * 0.56, 250, screen.h * 0.36));
-  const top = 66 + 8;
+  const d = Math.round(Math.min(screen.w * 0.56, 250 * uiScaleOf(screen), screen.h * 0.36));
+  const top = 66 * uiScaleOf(screen) + 8;
   // the ring's centre: 36 % of the height, but never so high that the ring's top (and the name chip) touches the HUD band
   const cy = Math.round(Math.max(top + d * 0.55, screen.h * 0.36));
   return { cx: Math.round(screen.w / 2), cy, d, collided: false };

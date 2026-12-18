@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
 import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, propsTex, wallTex } from './paint';
+import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
 import { KIT_HOLE, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
 
 /**
@@ -24,6 +25,8 @@ export type RoomApi = {
   turnTo: (slot: number, instant?: boolean) => void;
   jumpFloor: (f: number) => void;
   setShape: (s: 'round' | 'square') => void;
+  /** the 3D floor plates off (while a card is open) */
+  setSignsHidden: (h: boolean) => void;
   setWiggle: (on: boolean) => void;
   hideWork: (id: string, hide: boolean) => void;
   /** the current floor's visible work indices */
@@ -48,7 +51,8 @@ const FRAME_Y = 1.32;
 const CAM = { y: 2.1, z: 8.3, lookY: 1.9, fov: 44 };
 const WINDOW = { a: -0.42, y: 2.3, r: 1.25 };
 const DOOR = { a: 0.5, w: 2.4, h: 2.4 };
-const HERO = { x: -0.56, y: -0.16, z: 4.4, h: 0.9 };
+/** the player on Bati, small and low-left indoors (audit: it covered a quarter of an iPad screen) */
+const HERO = { x: -0.5, y: -0.06, z: 4.9, h: 0.52 };
 const ATLAS = { cols: 4, rows: 4, cell: 256 };
 const CAP = 16;
 const HAZE = new THREE.Color(C.haze);
@@ -88,7 +92,7 @@ export function loadImg(src: string) {
   return p;
 }
 
-export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour */ tint?: string; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean }): RoomApi {
+export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour (tintK = how much, default 0.32) */ tint?: string; tintK?: number; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean }): RoomApi {
   /** the haze the far frames fade into (tinted in an oshi tree's room) */
   const HAZE_T = HAZE.clone();
   const qdpr = Number(QS('dpr'));
@@ -129,10 +133,11 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   const column = new THREE.Mesh(new THREE.BufferGeometry(), keep(new THREE.MeshBasicMaterial({ map: barkT, vertexColors: true })));
   // an oshi tree's room: the honey wood takes the tree's colour (a soft wash, the painting stays warm), the haze follows
   if (init.tint) {
-    const t = new THREE.Color('#ffffff').lerp(new THREE.Color(init.tint), 0.32);
+    const t = new THREE.Color('#ffffff').lerp(new THREE.Color(init.tint), init.tintK ?? 0.32);
     for (const m of [wallMat, floorMesh.material as THREE.MeshBasicMaterial, ceil.material as THREE.MeshBasicMaterial]) m.color.copy(t);
-    (scene.fog as THREE.Fog).color.lerp(new THREE.Color(init.tint), 0.25);
-    HAZE_T.lerp(new THREE.Color(init.tint), 0.25);
+    (scene.fog as THREE.Fog).color.lerp(new THREE.Color(init.tint), (init.tintK ?? 0.32) * 0.8);
+    HAZE_T.lerp(new THREE.Color(init.tint), (init.tintK ?? 0.32) * 0.8);
+    scene.background = new THREE.Color('#5d3b1f').lerp(new THREE.Color(init.tint), 0.3);
   }
   scene.add(column);
   // per floor: a round mossy dais under the ring, a thin gold-wood rail, the paper lantern on the column (+ its wooden caps)
@@ -290,7 +295,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     g.lineTo(264, 0);
     g.stroke();
     g.fillStyle = '#fff4d8';
-    g.font = "800 44px 'Zen Maru Gothic','Hiragino Maru Gothic ProN',sans-serif";
+    g.font = `${titleWeight('jupiter')} 44px ${titleFamily('jupiter')}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.strokeStyle = '#4a2a12';
@@ -304,12 +309,22 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     m.needsUpdate = true;
   }
 
+  // the plates use the frame title face (Kaisei Decol): repaint them once it has loaded
+  void loadTitleFont('jupiter').then(() => {
+    if (gone) return;
+    floors.forEach((fl, f) => {
+      if (!fl.name) return;
+      fl.signName = '';
+      paintSign(fl, f);
+    });
+  });
   let tier = 1;
   let stage = 1;
   let empty = false;
   let camF = 0, camT = 0, pull = 0;
   let dragging = false;
   let hidden = new Set<string>();
+  let signsHidden = false;
   /** works waiting for their moving-in flight (kept hidden through data refreshes) */
   const waiting = new Set<string>();
 
@@ -638,7 +653,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       // the floors above and below stay readable as "more up there" but step back into the haze
       fl.mat.uniforms.uDim.value = Math.min(0.55, Math.abs(f - camF) * 0.55);
       // the name plate shows on the neighbours (the current floor's name is on the HUD plate)
-      fl.sign.visible = !!fl.name && f < tier && Math.abs(f - camF) > 0.45;
+      fl.sign.visible = !signsHidden && !!fl.name && f < tier && Math.abs(f - camF) > 0.45;
       const A = fl.attrs;
       if (fl.L.mode === 'window' && Math.round(fl.rot) !== fl.painted && fl.atlas) ensureAtlas(f);
       if (fl.dirty && fl.atlas) (fl.atlas.needsUpdate = true), (fl.dirty = false);
@@ -815,6 +830,9 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     },
     recallFx(id) {
       return new Promise<void>((res) => flights.push({ id, t0: performance.now(), dur: 750, from: new THREE.Vector3(), kind: 'out', done: res }));
+    },
+    setSignsHidden(h) {
+      signsHidden = h;
     },
     setShape(shape) {
       uShape.value = shape === 'square' ? 1 : 0;

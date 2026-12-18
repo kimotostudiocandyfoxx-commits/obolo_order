@@ -1,5 +1,6 @@
 'use client';
 
+import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
@@ -12,7 +13,7 @@ import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type RoomApi, type Rect } from './roomScene';
 import { InteriorCard } from './InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
-import { FONT, Glyph, INK, PAPER, Stroke } from './ui';
+import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
 
 /**
  * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
@@ -77,7 +78,6 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const [plate, setPlate] = useState(0);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
-  const [shapeMenu, setShapeMenu] = useState<{ x: number; y: number } | null>(null);
   const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
   const debug = q.get('debug') === '1';
 
@@ -270,7 +270,6 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const onDown = (e: React.PointerEvent) => {
     if (card) return;
     hintsDone();
-    setShapeMenu(null);
     const a = api.current;
     const pick = a?.pick(e.clientX, e.clientY) ?? null;
     const s: G = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, axis: '', lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, f0: a?.floor() ?? 0, pick, timer: null };
@@ -284,10 +283,6 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       if (pick && isOwner) {
         c.axis = 'drag';
         startDrag(pick.floor, pick.slot, c.lx, c.ly);
-      } else if (!pick) {
-        playSe('appear');
-        setShapeMenu({ x: c.lx, y: c.ly });
-        g.current = null;
       }
     }, LONG_MS);
   };
@@ -371,6 +366,9 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     if (!w) return;
     playSe('appear');
     setCard({ id: w.id, from: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 } });
+    // the card IS the work: its frame on the ring steps away (no double picture) and the 3D plates hide behind the card
+    api.current?.hideWork(w.id, true);
+    api.current?.setSignsHidden(true);
   };
   const cardWork = card ? state.works.find((w) => w.id === card.id) ?? null : null;
 
@@ -440,6 +438,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const frontIdx = scrub ?? (front && front.floor === floor ? front.slot : 0);
 
   const fr = frontRect;
+  const hk = hudScale();
   const top = 'max(12px, env(safe-area-inset-top))';
   const bottom = 'max(12px, env(safe-area-inset-bottom))';
   const showPlate = (plateOn || edit || !!renaming) && !card && !!cur;
@@ -476,7 +475,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
             const room = D * P.w * 1.1 - (frontWork.pinned ? D * 0.1 : 0);
             const fs = Math.max(10, Math.min(D * 0.09, room / (Math.max(3, n) * 1.05)));
             return (
-              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: fr.y + D * P.y - 2, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '0 8px', color: th.ink, font: `800 ${fs}px ${FONT}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
+              <div style={{ position: 'absolute', left: fr.x + D / 2, top: fr.y + D * P.y - 2, translate: '-50% 0', minWidth: D * P.w * 1.25, minHeight: D * P.h + 4, boxSizing: 'border-box', borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '2px 14px', color: th.ink, font: `${titleWeight('jupiter')} ${fs}px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
                 {frontWork.pinned && <Glyph k="pin" size={Math.round(fs * 1.05)} />}
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{frontWork.title}</span>
               </div>
@@ -493,7 +492,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
 
       {/* top-left: the pouch (Bluena) */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
-        <div data-interior-pouch style={{ width: 44, height: 44, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
+        <div data-interior-pouch style={{ transform: `scale(${hk})`, transformOrigin: '0 0', width: 44, height: 44, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
           <Glyph k="pouch" size={24} />
           {kept > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>}
         </div>
@@ -509,7 +508,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
         data-shown={showPlate ? '1' : '0'}
       >
         <Stroke seed={17 + floor} w={176} h={46} fill="#3a2410" opacity={0.85} />
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff4d8', font: `800 17px ${FONT}`, whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff4d8', font: `${titleWeight('jupiter')} 17px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap' }}>
           <span style={{ width: 24, height: 24, borderRadius: 99, background: '#c98a4e', display: 'grid', placeItems: 'center', font: `800 13px ${FONT}` }}>{floor + 1}</span>
           {cur?.name}
         </div>
@@ -517,7 +516,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
 
       {/* right edge: a quiet floor indicator (dots, not buttons) */}
       {view.floors.length > 1 && (
-        <div style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="interior-floors">
+        <div style={{ position: 'absolute', right: 9, top: '50%', transform: `translateY(-50%) scale(${hk})`, transformOrigin: '100% 50%', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="interior-floors">
           {view.floors.map((f, i) => (
             <span key={f.id} style={{ width: i === floor ? 10 : 6, height: i === floor ? 10 : 6, borderRadius: 99, background: i === floor ? '#f2c66a' : `${PAPER}cc`, border: `1.5px solid ${INK}55`, transition: 'all .25s' }} />
           ))}
@@ -525,7 +524,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       )}
 
       {pull > 16 && (
-        <div style={{ position: 'absolute', bottom: `calc(${bottom} + 40px)`, left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3})`, pointerEvents: 'none' }} data-testid="interior-pull">
+        <div style={{ position: 'absolute', bottom: `calc(${bottom} + 40px)`, left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${(0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3) * hk})`, pointerEvents: 'none' }} data-testid="interior-pull">
           <Glyph k="door" size={28} />
         </div>
       )}
@@ -552,7 +551,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
 
       {/* editing: the check (done), the Moon target and the new-floor target while a work is lifted */}
       {edit && !drag && !renaming && (
-        <button aria-label="おわる" onPointerDown={(e) => e.stopPropagation()} onClick={stopEdit} data-testid="interior-edit-done" style={{ position: 'absolute', top, right: 12, width: 44, height: 44, borderRadius: 99, background: '#f7d9a6', border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', padding: 0, animation: 'ir-in .25s both' }}>
+        <button aria-label="おわる" onPointerDown={(e) => e.stopPropagation()} onClick={stopEdit} data-testid="interior-edit-done" style={{ position: 'absolute', top, right: 12, transform: `scale(${hk})`, transformOrigin: '100% 0', width: 44, height: 44, borderRadius: 99, background: '#f7d9a6', border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', padding: 0, animation: 'ir-in .25s both' }}>
           <Glyph k="check" size={24} />
         </button>
       )}
@@ -588,20 +587,12 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
         </div>
       )}
 
-      {/* long-press the room: round / square works (icons only) */}
-      {shapeMenu && (
-        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: Math.min(window.innerWidth - 130, Math.max(10, shapeMenu.x - 60)), top: Math.max(70, shapeMenu.y - 76), display: 'flex', gap: 12, padding: 8, borderRadius: 99, background: `${PAPER}f0`, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', animation: 'ir-in .2s both' }} data-testid="interior-shape-menu">
-          {(['round', 'square'] as const).map((k) => (
-            <button key={k} aria-label={k === 'round' ? 'まる' : 'しかく'} onClick={() => (setShape(k), setShapeMenu(null))} data-testid={`shape-${k}`} style={{ width: 48, height: 48, borderRadius: 99, background: shape === k ? '#f7d9a6' : PAPER, border: `2px solid ${shape === k ? '#d9a94b' : `${INK}22`}`, display: 'grid', placeItems: 'center', padding: 0 }}>
-              <Glyph k={k === 'round' ? 'circle' : 'square'} size={26} />
-            </button>
-          ))}
-        </div>
-      )}
+      {/* round / square: a quiet corner control (two deliberate taps, icons only) */}
+      {!card && !drag && <ShapeCorner shape={shape} onPick={setShape} bottom={`calc(${bottom} + 2px)`} k={hk} />}
 
       {/* recall undo: an icon with a running ring */}
       {undo && (
-        <button key={undo.key} aria-label="もどす" onPointerDown={(e) => e.stopPropagation()} onClick={doUndo} data-testid="interior-undo" style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', bottom: `calc(${bottom} + 46px)`, width: 52, height: 52, borderRadius: 99, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0, animation: 'ir-in .25s both' }}>
+        <button key={undo.key} aria-label="もどす" onPointerDown={(e) => e.stopPropagation()} onClick={doUndo} data-testid="interior-undo" style={{ position: 'absolute', left: 0, right: 0, margin: '0 auto', bottom: `calc(${bottom} + 46px)`, width: 52, height: 52, borderRadius: 99, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0, animation: 'ir-in .25s both', scale: String(hk) }}>
           <Glyph k="undo" size={26} />
           <svg width="52" height="52" viewBox="0 0 52 52" style={{ position: 'absolute', inset: -2, transform: 'rotate(-90deg)' }} aria-hidden>
             <circle cx="26" cy="26" r="20" fill="none" stroke="#d9a94b" strokeWidth="3" strokeDasharray="126" style={{ animation: `ir-ring ${UNDO_MS}ms linear both` }} />
@@ -620,7 +611,11 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
           owner={isOwner}
           shape={shape}
           author={isOwner ? 'わたし' : OWNER_NAMES[owner]}
-          onClose={() => setCard(null)}
+          onClose={() => {
+            api.current?.hideWork(card.id, false);
+            api.current?.setSignsHidden(false);
+            setCard(null);
+          }}
           onKeep={(id) => (keepToInbox(id, Date.now()), setKept((k) => k + 1))}
           onPin={pin}
           onRecall={(id) => void recall(id)}

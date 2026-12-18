@@ -1,5 +1,6 @@
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { TITLES } from '@/lib/trip3d/works';
+import { titleForImage } from '@/lib/trip3d/artTitles';
 import { HOUR_MS } from './queue';
 import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from './types';
 
@@ -12,7 +13,8 @@ import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from './types'
  */
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 export const artOf = (n: number) => `/planets/cast/${CASTS[((n % CASTS.length) + CASTS.length) % CASTS.length]}/art.webp`;
-export const titleOf = (n: number) => TITLES[((n % TITLES.length) + TITLES.length) % TITLES.length];
+/** the title of the picture artOf(n) (lib/trip3d/artTitles: titles match the pictures) */
+export const titleOf = (n: number) => titleForImage(artOf(n), TITLES[((n % TITLES.length) + TITLES.length) % TITLES.length]);
 /** the lab's default ダチ (the names the meadow's friends wear); ミオ and ソラ have a garden to visit (?visit=friend1 | friend2) */
 export const LAB_DACHI = [
   { id: 'd-mio', name: 'ミオ', seed: 1, garden: 'friend1' },

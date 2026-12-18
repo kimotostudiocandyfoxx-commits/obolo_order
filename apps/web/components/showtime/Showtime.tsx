@@ -15,6 +15,7 @@ import { createShowAudio } from '@/lib/showtime/audio';
 import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from '@/lib/showtime/types';
 import { createStage, type StageApi } from './stageScene';
 import { ShowtimeCard } from './ShowtimeCard';
+import { DownChevron, HAND_CSS, HandIcon, SwipeHint } from '@/components/interior/Hand';
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { useFrameShape } from '@/lib/frame/shape';
 
@@ -22,7 +23,7 @@ import { useFrameShape } from '@/lib/frame/shape';
  * SHOWTIME, phase 1 (design/spec/showtime.md "as built"): seated on the sofa next to My Tree, the posts of the people round you play by
  * themselves as round winged pictures. Minimal UI (client rule): gestures first, icons only where unavoidable.
  *   tap anywhere      the controls fade in (close, prev / pause / next, この人の庭へ as a little house) and fade out again after 3 s
- *   tap the picture   card A (tap = keep to Bluena with a 2 s undo; swipe = skip)
+ *   tap the picture   card A (tap = keep to Bluena at once, +1, no undo; swipe = skip)
  *   swipe left/right  next / previous
  *   swipe down        stand up (leave the sofa)
  * Ambient: no timeouts, no break reminder, no "are you there"; it pauses only while the tab is hidden (it may run for hours on a big screen).
@@ -32,6 +33,7 @@ const INK = '#5a4668';
 const PAPER = '#fff8ec';
 const SCENE = 'showtime';
 const keptKey = (id: string) => `${SCENE}:${id}`;
+const HINT_KEY = 'showtime-hint-v1';
 /** the lab's member look of an author (the meadow friends' six members), stable per author */
 const AUTHOR_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
 const authorMember = (id: string) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return AUTHOR_MEMBERS[Math.abs(h) % AUTHOR_MEMBERS.length]; };
@@ -88,6 +90,12 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   const stRef = useRef(st);
   stRef.current = st;
+  // the first-run hint (once per viewer, no words): a painted hand swipes sideways (next / prev), then down (stand up)
+  const [hint, setHint] = useState<null | 'side' | 'down'>(null);
+  const hintDone = useCallback(() => {
+    setHint(null);
+    try { localStorage.setItem(HINT_KEY, '1'); } catch { /* private window: it shows again next time */ }
+  }, []);
   // the posts' frames: the shared winged wooden frame (components/frame) placed every frame from the stage's 3D flight (?showframe=3d: the 3D placeholder)
   const domFrames = useMemo(() => new URLSearchParams(window.location.search).get('showframe') !== '3d', []);
   const shape = useFrameShape();
@@ -199,6 +207,18 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
     };
   }, [entry, tick, flags, audio]);
 
+  useEffect(() => {
+    if (!settled || entry?.kind !== 'item' || hint) return;
+    let seenHint = false;
+    try { seenHint = localStorage.getItem(HINT_KEY) === '1' || new URLSearchParams(window.location.search).get('showhint') === '0'; } catch { /* no storage */ }
+    if (seenHint && new URLSearchParams(window.location.search).get('showhint') !== '1') return;
+    setHint('side');
+    const t1 = window.setTimeout(() => setHint((h) => (h ? 'down' : h)), 3400);
+    const t2 = window.setTimeout(hintDone, 6800);
+    return () => (window.clearTimeout(t1), window.clearTimeout(t2));
+    // once: the first settled post
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [settled]);
   const go = useCallback((dir: 1 | -1) => {
     const q = queue.current;
     if (!q || !q.size()) return;
@@ -272,6 +292,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
     const d = down.current;
     down.current = null;
     if (!d || st.phase === 'entering' || st.phase === 'exiting' || card) return;
+    if (hint) hintDone();
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (Math.abs(dy) > 90 && dy > Math.abs(dx) * 1.2) return void leave();
     if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(dx < 0 ? 1 : -1), showUi());
@@ -304,9 +325,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
                 const u = minis[a.m];
                 // the creator rides in beside the frame's lower left (inside the frame's box, so it arrives, floats and leaves with it)
                 return u ? (
-                  <div data-testid="show-author-mini" style={{ position: 'absolute', left: -6, top: 118, width: 96, textAlign: 'center' }}>
+                  <div data-testid="show-author-mini" style={{ position: 'absolute', left: -22, top: 104, width: 124, textAlign: 'center' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={u} alt="" draggable={false} style={{ width: 96, height: 96, display: 'block', animation: 'wf-bob 2.6s ease-in-out infinite alternate' }} />
+                    <img src={u} alt="" draggable={false} style={{ width: 124, height: 124, display: 'block', animation: 'wf-bob 2.6s ease-in-out infinite alternate' }} />
                     <div style={{ marginTop: -6, display: 'inline-block', padding: '2px 8px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `${titleWeight('jupiter')} 11px ${titleFamily('jupiter')}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{a.n}</div>
                   </div>
                 ) : null;
@@ -352,7 +373,24 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
       )}
 
       {/* the controls: icons only, they fade in on a tap and out after 3 s */}
+      {hint && playing && !card && (
+        <div aria-hidden data-testid="show-hint" data-kind={hint} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+          <style>{HAND_CSS + '@keyframes st-hdown{0%{transform:translateY(-40px);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateY(54px);opacity:0}}'}</style>
+          {hint === 'side' ? (
+            <SwipeHint kind="side" x={size.w / 2} y={Math.min(size.h - 120, fr.cy + fr.r * 1.75)} />
+          ) : (
+            <>
+              <div style={{ position: 'absolute', left: size.w / 2 - 27, top: Math.min(size.h - 170, fr.cy + fr.r * 1.55), animation: 'st-hdown 1.5s ease-in-out infinite' }}><HandIcon /></div>
+              <DownChevron bottom="max(18px, env(safe-area-inset-bottom))" />
+            </>
+          )}
+        </div>
+      )}
       <div data-testid="show-controls" data-on={ui ? 1 : 0} style={{ position: 'absolute', inset: 0, opacity: ui && playing && !card ? 1 : 0, transition: 'opacity .35s', pointerEvents: 'none' }}>
+        {/* swipe down = stand up: a soft chevron at the top while the controls show */}
+        <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(16px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+          <svg width="40" height="22" viewBox="0 0 44 26" aria-hidden><path d="M6 6l16 13L38 6" fill="none" stroke="#fff6de" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 6l16 13L38 6" fill="none" stroke="#6b4a2e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity=".6" /></svg>
+        </div>
         <button aria-label="とじる" data-testid="show-close" onPointerDown={stop} onPointerUp={stop} onClick={() => void leave()} style={{ ...roundBtn, position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', right: 14, width: 46, height: 46, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="close" /></button>
         <div style={{ position: 'absolute', left: 0, right: 0, bottom: `max(${Math.round(size.h * 0.2)}px, env(safe-area-inset-bottom))`, display: 'flex', justifyContent: 'center', gap: 18 }}>
           {[

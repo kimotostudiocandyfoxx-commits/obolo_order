@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
 import { keepToInbox, loadSettings, saveSettings } from '@/lib/interior/store';
-import { byKeeps, freshOf, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
+import { bestAndRotating, freshOf, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
 import { mockTreePosts } from '@/lib/oshi/mock';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, themeOf } from '@/components/frame';
@@ -13,7 +13,7 @@ import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type Rect, type RoomApi } from '@/components/interior/roomScene';
 import { InteriorCard } from '@/components/interior/InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from '@/components/interior/Hand';
-import { FONT, Glyph, INK, PAPER } from '@/components/interior/ui';
+import { FONT, Glyph, INK, PAPER, ShapeCorner, hudScale } from '@/components/interior/ui';
 
 /**
  * Inside an OSHI TREE (design/spec/oshi-tree-gallery.md): the tree's curated gallery, built on the My Tree room engine
@@ -47,17 +47,28 @@ export type OshiTreeProps = {
   onPush: () => void;
   onExit: () => void;
   member?: string;
-  /** the tree's posts (default: the lab mock) and the selector of the 88 (default: the placeholder, most kept) */
+  /** the tree's posts (default: the lab mock) and the selector of the 88 (default: 44 best by keeps + 44 rotating) */
   posts?: OshiPost[];
   select?: Selector;
 };
 
-export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = byKeeps }: OshiTreeProps) {
+export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = bestAndRotating }: OshiTreeProps) {
   const now = useMemo(() => Date.now(), []);
   const posts = useMemo(() => given ?? mockTreePosts(treeId, now), [given, treeId, now]);
   const tiers = useMemo(() => galleryOf(posts, now, select), [posts, now, select]);
   const fresh = useMemo(() => freshOf(posts, now, 4), [posts, now]);
   const byId = useMemo(() => new Map(posts.map((p) => [p.id, p] as const)), [posts]);
+  // the fresh flutterers: each its own size, height, loop and pace (seeded), wandering over the upper room, never in a column
+  const flyPaths = useMemo(() => {
+    let sd = [...treeId].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11) || 1;
+    const R = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296);
+    const w = window.innerWidth, h = window.innerHeight, k = hudScale();
+    return fresh.map(() => {
+      const n = 5 + Math.floor(R() * 3);
+      const pts = Array.from({ length: n }, (_, j) => [Math.round((j / n) * 100), Math.round(-40 + R() * (w + 20)), Math.round((R() - 0.5) * h * 0.16)] as [number, number, number]);
+      return { keys: [...pts, [100, pts[0][1], pts[0][2]] as [number, number, number]], top: Math.round(h * (0.12 + R() * 0.24)), dur: Math.round(22 + R() * 18), delay: -Math.round(R() * 20), d: Math.round((32 + R() * 22) * k), speed: 0.28 + R() * 0.16 };
+    });
+  }, [fresh, treeId]);
   const shape = useFrameShape();
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<RoomApi | null>(null);
@@ -68,7 +79,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const [kept, setKept] = useState(0);
   const [pull, setPull] = useState(0);
   const [wordOn, setWordOn] = useState(true);
-  const [shapeMenu, setShapeMenu] = useState<{ x: number; y: number } | null>(null);
   const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
   const [heartPop, setHeartPop] = useState(0);
   const [stats, setStats] = useState('');
@@ -79,7 +89,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
 
   // the scene: the tree's colour on the walls; floors named by ranks; it opens on the top floor (the best)
   useEffect(() => {
-    const a = createRoomScene(host.current!, { member, tint: crown, numberSigns: false, onFront: setFront, onFloor: setFloor });
+    const a = createRoomScene(host.current!, { member, tint: crown, tintK: 0.5, numberSigns: false, onFront: setFront, onFloor: setFloor });
     api.current = a;
     a.setShape(shape);
     // no floor names (no rank numbers): the plates stay hidden
@@ -110,7 +120,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
 
   // the tree's word: big on entering, then it rests on the entrance floor
   useEffect(() => {
-    const t = window.setTimeout(() => setWordOn(false), 2600);
+    const t = window.setTimeout(() => setWordOn(false), 4200);
     return () => window.clearTimeout(t);
   }, []);
   // first visit: the hand hints (shared with My Tree: seen once per viewer)
@@ -160,19 +170,12 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       api.current?.goFloor(startFloor(tiers));
     }
     hintsDone();
-    setShapeMenu(null);
     const a = api.current;
     const pick = a?.pick(e.clientX, e.clientY) ?? null;
     const s: G = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, axis: '', lx: e.clientX, ly: e.clientY, lt: performance.now(), vx: 0, vy: 0, f0: a?.floor() ?? 0, pick, timer: null };
     g.current = s;
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
-    s.timer = window.setTimeout(() => {
-      const c = g.current;
-      if (!c || c !== s || c.axis || c.pick) return;
-      playSe('appear');
-      setShapeMenu({ x: c.lx, y: c.ly });
-      g.current = null;
-    }, LONG_MS);
+
   };
   const onMove = (e: React.PointerEvent) => {
     const s = g.current;
@@ -238,6 +241,8 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const openCard = (id: string | undefined, r: Rect | null) => {
     if (!id) return;
     playSe('appear');
+    api.current?.hideWork(id, true);
+    api.current?.setSignsHidden(true);
     setCard({ id, from: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 } });
   };
   const cardPost = card ? byId.get(card.id) ?? null : null;
@@ -252,7 +257,8 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const bottom = 'max(12px, env(safe-area-inset-bottom))';
   const W = typeof window !== 'undefined' ? window.innerWidth : 390;
   const H = typeof window !== 'undefined' ? window.innerHeight : 844;
-  const showWord = wordOn || floor === 0;
+  const hk = hudScale();
+  const showWord = true;
   const lay = layoutFor(cur?.posts.length ?? 0);
 
   return (
@@ -270,7 +276,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       data-front={frontPost?.id ?? ''}
       data-layout={lay.mode}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + WORD_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}${fresh.map((_, i) => `@keyframes or-fly${i}{0%{transform:translate(${-70 - i * 20}px,${i * 10}px)}25%{transform:translate(${W * 0.25 + i * 15}px,${-18 + i * 6}px)}50%{transform:translate(${W * 0.8 - i * 25}px,${12 - i * 8}px)}75%{transform:translate(${W * 0.5}px,${-10 + i * 6}px)}100%{transform:translate(${-70 - i * 20}px,${i * 10}px)}}`).join('')}@media (prefers-reduced-motion: reduce){.or-fly{animation:none!important}}`}</style>
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + WORD_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}${flyPaths.map((f, i) => `@keyframes or-fly${i}{${f.keys.map(([t, x, y]) => `${t}%{transform:translate(${x}px,${y}px) rotate(${(x % 7) - 3}deg)}`).join('')}}`).join('')}@media (prefers-reduced-motion: reduce){.or-fly{animation:none!important}}`}</style>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
 
       {/* the front work: rank + title on the kit's cream plate, tiny silver dabs (no glow) */}
@@ -291,7 +297,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       )}
 
       {/* the tree's word: a painted uchiwa at the entrance (big on entering; it rests on the entrance floor) */}
-      <div style={{ position: 'absolute', top: `calc(${top} + 52px)`, left: 0, right: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: showWord && !card ? 1 : 0, transform: wordOn ? 'none' : 'scale(.72) translateY(-34px)', transition: 'opacity .6s, transform .8s cubic-bezier(.3,1.3,.5,1)' }} data-testid="oshi-word" data-shown={showWord ? '1' : '0'}>
+      <div style={{ position: 'absolute', top: `calc(${top} + 52px)`, left: 0, right: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: showWord && !card ? 1 : 0, transform: wordOn ? `scale(${hk})` : `scale(${0.52 * hk}) translateY(-92px)`, transformOrigin: '50% 0', transition: 'opacity .6s, transform .8s cubic-bezier(.3,1.3,.5,1)' }} data-testid="oshi-word" data-shown={showWord ? '1' : '0'}>
         <div style={{ position: 'relative', width: 132, height: 160, animation: 'or-word .6s .2s both, or-sway 4s 1s ease-in-out infinite', transformOrigin: '50% 100%' }}>
           <div style={{ position: 'absolute', left: 62, top: 112, width: 8, height: 46, borderRadius: 4, background: 'linear-gradient(90deg,#b57b42,#e0a865)' }} />
           <div style={{ position: 'absolute', left: 6, top: 0, width: 120, height: 120, borderRadius: '50%', background: `radial-gradient(circle at 40% 35%, #fffaf0, ${crown}55 80%)`, border: `5px solid ${crown}`, boxShadow: '0 4px 8px rgba(60,35,10,.28), inset 0 0 0 3px #fff6e0', display: 'grid', placeItems: 'center', padding: 10, boxSizing: 'border-box' }}>
@@ -307,35 +313,35 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
             key={p.id}
             className="or-fly"
             onPointerDown={(e) => (e.stopPropagation(), openCard(p.id, null))}
-            style={{ position: 'absolute', left: 0, top: H * (0.2 + i * 0.03), animation: `or-fly${i} ${26 + i * 5}s ${-i * 4}s linear infinite`, cursor: 'pointer', zIndex: 2 }}
+            style={{ position: 'absolute', left: 0, top: flyPaths[i].top, animation: `or-fly${i} ${flyPaths[i].dur}s ${flyPaths[i].delay}s ease-in-out infinite`, cursor: 'pointer', zIndex: 2 }}
             data-testid="oshi-flyer"
           >
-            <WingedContainer d={40} src={p.image} theme="jupiter" shape={shape} small speed={0.32 + i * 0.03} delay={i * 0.2} />
+            <WingedContainer d={flyPaths[i].d} src={p.image} theme="jupiter" shape={shape} small speed={flyPaths[i].speed} delay={i * 0.37} />
           </div>
         ))}
 
       {/* top-left: the pouch (Bluena); top-right: the one 推す heart */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
-        <div data-interior-pouch style={{ width: 44, height: 44, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
+        <div data-interior-pouch style={{ transform: `scale(${hk})`, transformOrigin: '0 0', width: 44, height: 44, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', position: 'relative' }}>
           <Glyph k="pouch" size={24} />
           {kept > 0 && <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kept}</span>}
         </div>
       </div>
-      <button aria-label={pushed ? '推すのをやめる' : '推す'} onPointerDown={(e) => e.stopPropagation()} onClick={push} data-testid="oshi-heart" data-on={pushed ? '1' : '0'} style={{ position: 'absolute', top, right: 12, width: 48, height: 48, borderRadius: 99, background: PAPER, border: `2px solid ${pushed ? '#e08a74' : `${INK}22`}`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0 }}>
+      <button aria-label={pushed ? '推すのをやめる' : '推す'} onPointerDown={(e) => e.stopPropagation()} onClick={push} data-testid="oshi-heart" data-on={pushed ? '1' : '0'} style={{ position: 'absolute', top, right: 12, transform: `scale(${hk})`, transformOrigin: '100% 0', width: 48, height: 48, borderRadius: 99, background: PAPER, border: `2px solid ${pushed ? '#e08a74' : `${INK}22`}`, boxShadow: '0 2px 0 #d9c49a', display: 'grid', placeItems: 'center', padding: 0 }}>
         <svg key={heartPop} width="28" height="28" viewBox="0 0 24 24" style={{ animation: heartPop ? 'or-pop .4s both' : 'none' }} aria-hidden>
           <path d="M12 20.6C5.2 15.6 3 12.2 3 9.2 3 6.6 5 4.8 7.4 4.8c1.9 0 3.5 1 4.6 2.7 1.1-1.7 2.7-2.7 4.6-2.7C19 4.8 21 6.6 21 9.2c0 3-2.2 6.4-9 11.4z" fill={pushed ? '#f08a73' : '#fff6de'} stroke={pushed ? '#c4573f' : INK} strokeWidth="1.6" strokeLinejoin="round" />
         </svg>
       </button>
 
       {tiers.length > 1 && (
-        <div style={{ position: 'absolute', right: 9, top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="oshi-floors">
+        <div style={{ position: 'absolute', right: 9, top: '50%', transform: `translateY(-50%) scale(${hk})`, transformOrigin: '100% 50%', display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', gap: 7, pointerEvents: 'none' }} data-testid="oshi-floors">
           {tiers.map((t, i) => (
             <span key={t.floor} style={{ width: i === floor ? 10 : 6, height: i === floor ? 10 : 6, borderRadius: 99, background: i === floor ? '#f2c66a' : `${PAPER}cc`, border: `1.5px solid ${INK}55`, transition: 'all .25s' }} />
           ))}
         </div>
       )}
       {pull > 16 && (
-        <div style={{ position: 'absolute', bottom: `calc(${bottom} + 40px)`, left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3})`, pointerEvents: 'none' }} data-testid="oshi-pull">
+        <div style={{ position: 'absolute', bottom: `calc(${bottom} + 40px)`, left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${(0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3) * hk})`, pointerEvents: 'none' }} data-testid="oshi-pull">
           <Glyph k="door" size={28} />
         </div>
       )}
@@ -347,15 +353,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       {hint && <SwipeHint kind={hint === 'side' ? 'side' : 'updown'} x={W / 2} y={H * (hint === 'side' ? 0.62 : 0.4)} />}
       {!seenHints.current && floor === 0 && !card && tiers.length > 0 && <DownChevron bottom={`calc(${bottom} + 48px)`} up />}
 
-      {shapeMenu && (
-        <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: Math.min(W - 130, Math.max(10, shapeMenu.x - 60)), top: Math.max(70, shapeMenu.y - 76), display: 'flex', gap: 12, padding: 8, borderRadius: 99, background: `${PAPER}f0`, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', animation: 'or-in .2s both' }} data-testid="oshi-shape-menu">
-          {(['round', 'square'] as const).map((k) => (
-            <button key={k} aria-label={k === 'round' ? 'まる' : 'しかく'} onClick={() => (setFrameShape(k), playSe('confirm'), setShapeMenu(null))} style={{ width: 48, height: 48, borderRadius: 99, background: shape === k ? '#f7d9a6' : PAPER, border: `2px solid ${shape === k ? '#d9a94b' : `${INK}22`}`, display: 'grid', placeItems: 'center', padding: 0 }}>
-              <Glyph k={k === 'round' ? 'circle' : 'square'} size={26} />
-            </button>
-          ))}
-        </div>
-      )}
+      {!card && <ShapeCorner shape={shape} onPick={(k) => (setFrameShape(k), playSe('confirm'))} bottom={`calc(${bottom} + 2px)`} k={hk} testid="oshi-shape" />}
       {debug && <div style={{ position: 'absolute', left: 10, right: 60, bottom: `calc(${bottom} + 4px)`, padding: '4px 8px', borderRadius: 8, background: `${PAPER}e6`, color: INK, font: `600 11px ${FONT}`, pointerEvents: 'none' }} data-testid="oshi-stats">{stats}</div>}
 
       {card && cardPost && (
@@ -366,7 +364,11 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
           owner={false}
           shape={shape}
           author={cardPost.authorName}
-          onClose={() => setCard(null)}
+          onClose={() => {
+            api.current?.hideWork(card.id, false);
+            api.current?.setSignsHidden(false);
+            setCard(null);
+          }}
           onKeep={(id) => (keepToInbox(id, Date.now()), setKept((k) => k + 1))}
           onPin={() => undefined}
           onRecall={() => undefined}

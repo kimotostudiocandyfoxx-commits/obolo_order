@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GALLERY_MAX, HOUR, byKeeps, freshOf, galleryOf, isLongExit, startFloor, tiersOf, type OshiPost, type Selector } from './gallery';
+import { GALLERY_MAX, HOUR, bestAndRotating, byKeeps, freshOf, galleryOf, isLongExit, startFloor, tiersOf, type OshiPost, type Selector } from './gallery';
 import { mockTreePosts, treeInfo } from './mock';
 
 const NOW = 1_800_000_000_000;
@@ -14,11 +14,35 @@ describe('the 88 (most kept to Bluena)', () => {
   it('the selector is pluggable', () => {
     const newest: Selector = (posts, n) => posts.slice().sort((a, b) => b.createdAt - a.createdAt).slice(0, n);
     const t = galleryOf([p('old', 99, 900), p('new', 1, 100)], NOW, newest);
+    expect(galleryOf([p('old', 99, 900), p('new', 1, 100)], NOW)[0].posts.map((x) => x.id)).toEqual(['old', 'new']);
     expect(t[0].posts.map((x) => x.id)).toEqual(['new', 'old']);
   });
 });
 
-describe('floors by popularity', () => {
+describe('the 88 = 44 best + 44 rotating', () => {
+  it('only posts past 88 h; 44 by keeps on top, then the 44 latest to age in', () => {
+    // 100 aged posts: keeps fall with the index, age grows with the index (p0 newest, most kept)
+    const list = Array.from({ length: 100 }, (_, i) => p(`a${i}`, 1000 - i * (i < 50 ? 1 : 0) - (i >= 50 ? 900 : 0), 89 + i * 3));
+    list.push(p('fresh', 99999, 10));
+    const sel = bestAndRotating(list, 88, NOW);
+    expect(sel).toHaveLength(88);
+    expect(sel.some((x) => x.id === 'fresh')).toBe(false);
+    expect(sel.slice(0, 44).map((x) => x.id)).toEqual(Array.from({ length: 44 }, (_, i) => `a${i}`));
+    // rotating: the latest to pass 88 h among the rest, newest first
+    expect(sel.slice(44, 47).map((x) => x.id)).toEqual(['a44', 'a45', 'a46']);
+    // a newcomer pushes the oldest rotating one out (FIFO)
+    const next = bestAndRotating([...list, p('new', 0, 88.5)], 88, NOW);
+    expect(next[44].id).toBe('new');
+    expect(next.map((x) => x.id)).not.toContain(sel[87].id);
+  });
+  it('a short half lets the other fill the room', () => {
+    const few = Array.from({ length: 50 }, (_, i) => p(`b${i}`, 50 - i, 100 + i));
+    expect(bestAndRotating(few, 88, NOW)).toHaveLength(50);
+    expect(new Set(bestAndRotating(few, 88, NOW).map((x) => x.id)).size).toBe(50);
+  });
+});
+
+describe('floors', () => {
   it('ranks 1-11 on the top floor; the entrance floor holds the lowest ranks', () => {
     const best = Array.from({ length: 88 }, (_, i) => p(`r${i + 1}`, 1000 - i));
     const t = tiersOf(best);

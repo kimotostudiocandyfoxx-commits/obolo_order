@@ -258,3 +258,17 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - It is clear of the round door, the path and the start route.
   - The sit-down and stand-up camera moves follow the new orientation.
 - **Sheet:** `design/style-ac/tripjup/showtime-cloud-sofa-placement.jpg` (meadow phone + 820x1180, sit-down, seated phone + 820x1180).
+
+## 19. Audit fixes (2026-12-18)
+- **Creator rider:** the bake frames the whole rig with a margin. Its right wing used to be cut by a straight edge because the box was sized from the height only. It now shows at 124 px.
+- **Keep is final:** a +1 and no undo, everywhere in Showtime.
+- **Seated cloud sofa:** two smooth round armrest lobes at the lower corners. The flat front cushion band with its kinked outline is gone, and the foreground ink is thinner.
+- **First-run hint:** shown once per viewer (`showtime-hint-v1`); `?showhint=1` forces it and `?showhint=0` hides it.
+  - It has no words: a painted hand swipes sideways (next / prev), then down with a soft chevron at the bottom (stand up).
+  - Any gesture ends it.
+  - While the controls show, a small down chevron sits at the top so standing up stays discoverable.
+- **Touch check:** run with real CDP touch events (Chrome mobile emulation, 390x844), all working:
+  - swipe left = next, swipe right = previous;
+  - tap empty space = the controls, which hide again after 3 s;
+  - tap the frame = card A; swipe the card = skip;
+  - swipe down = stand up, back to the meadow.

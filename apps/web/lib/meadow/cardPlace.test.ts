@@ -62,7 +62,7 @@ describe('placeCard (winged frame)', () => {
   });
 });
 
-import { placeCardFixed } from './cardPlace';
+import { placeCardFixed, uiScaleOf } from './cardPlace';
 describe('placeCardFixed', () => {
   it('depends only on the screen (same answer every time) and stays clear of the HUD', () => {
     for (const sc of [{ w: 390, h: 844 }, { w: 820, h: 1180 }, { w: 844, h: 390 }]) {
@@ -72,5 +72,17 @@ describe('placeCardFixed', () => {
       expect(a.cy - a.d / 2).toBeGreaterThanOrEqual(66);
       expect(a.cy + a.d * 0.62).toBeLessThan(sc.h * 0.75);
     }
+  });
+});
+
+describe('uiScaleOf', () => {
+  it('is 1 on a phone and grows on an iPad, capped', () => {
+    expect(uiScaleOf({ w: 390, h: 844 })).toBe(1);
+    expect(uiScaleOf({ w: 844, h: 390 })).toBe(1);
+    expect(uiScaleOf({ w: 820, h: 1180 })).toBeCloseTo(1.8, 5);
+    expect(uiScaleOf({ w: 600, h: 900 })).toBeCloseTo(600 / 390, 5);
+  });
+  it('the fixed card grows on an iPad', () => {
+    expect(placeCardFixed({ w: 820, h: 1180 }).d).toBeGreaterThan(placeCardFixed({ w: 390, h: 844 }).d + 100);
   });
 });

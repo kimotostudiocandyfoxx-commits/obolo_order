@@ -48,6 +48,7 @@ varying float vPart;
 varying float vFade;
 varying float vCell;
 varying float vFront;
+varying float vFace;
 void main() {
   float d = mod(aSlot - uRot + uS * 0.5, uS) - uS * 0.5;
   float th = d * uStep;
@@ -89,6 +90,9 @@ void main() {
   vFade = fade;
   vCell = aCell;
   vFront = front * (1.0 - fw);
+  // how squarely the frame faces the camera (wings seen edge-on would read as long white blades: they fade out)
+  vec3 nrm = vec3(sin(yaw), 0.0, cos(yaw));
+  vFace = abs(dot(nrm, normalize(cameraPosition - base)));
 }`;
 export const frameFS = /* glsl */ `
 uniform sampler2D uAtlas;
@@ -106,6 +110,7 @@ varying float vPart;
 varying float vFade;
 varying float vCell;
 varying float vFront;
+varying float vFace;
 vec3 s2l(vec3 c) { return pow(c, vec3(2.2)); }
 float sdRR(vec2 p, vec2 b, float r) { vec2 q = abs(p) - b + r; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r; }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
@@ -181,7 +186,7 @@ void main() {
     }
   } else {
     vec4 t = texture2D(uWingArt, vUv);
-    a = smoothstep(0.25, 0.6, t.a) * uArt;
+    a = smoothstep(0.25, 0.6, t.a) * uArt * smoothstep(0.35, 0.7, vFace);
     if (a < 0.02) discard;
     col = t.rgb;
   }

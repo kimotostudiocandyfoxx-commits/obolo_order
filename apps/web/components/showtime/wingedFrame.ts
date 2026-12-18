@@ -22,7 +22,6 @@ export type WingedFrame = {
 /** the frame's outer radius as a multiple of the picture radius (layout: the ring's outer edge is what fills the screen) */
 export const FRAME_OUTER = 1.16;
 
-const FONT = "'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN',sans-serif";
 
 function woodTex() {
   return canvasTex(512, 64, (g) => {
