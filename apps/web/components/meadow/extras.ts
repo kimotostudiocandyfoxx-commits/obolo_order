@@ -278,7 +278,7 @@ export function loadPaintTex(set: string, part: 'ground' | 'leaf' | 'bark' | 'cl
       `/lab/trip-jupiter/meadow-tex/${set}-${part}.webp`,
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+        tex.wrapS = tex.wrapT = THREE.RepeatWrapping; // made seamless offline (half-offset cross-blend, scripts in the playbook §25)
         tex.anisotropy = 4;
         // its mean colour (linear), measured once on a tiny canvas
         const c = document.createElement('canvas');
