@@ -1,0 +1,23 @@
+# runs
+
+- 2026-12-18T01:56 a-ground [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 43 s
+- 2026-12-18T01:57 a-leaf [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 42 s
+- 2026-12-18T01:58 a-bark [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 44 s
+- 2026-12-18T01:58 a-cliff [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 37 s
+- 2026-12-18T01:59 b-ground [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 39 s
+- 2026-12-18T02:00 b-leaf [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 39 s
+- 2026-12-18T02:00 b-bark [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 40 s
+- 2026-12-18T02:01 b-cliff [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 34 s
+- 2026-12-18T02:01 c-ground [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 43 s
+- 2026-12-18T02:02 c-leaf [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.30; picture $0.0535), 40 s
+- 2026-12-18T02:03 c-bark [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 42 s
+- 2026-12-18T02:03 c-cliff [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 36 s
+- 2026-12-18T02:04 d-ground [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 38 s
+- 2026-12-18T02:05 d-leaf [openai:gpt-image@2.5-sunburst]: ok, $0.0535 (¥8.29; picture $0.0535), 40 s
+- 2026-12-18T02:05 d-bark [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 43 s
+- 2026-12-18T02:06 d-cliff [openai:gpt-image@2.5-sunburst]: ok, $0.0534 (¥8.28; picture $0.0534), 37 s
+- 2026-12-18T02:06 e-ground: skipped (cap ¥130)
+- 2026-12-18T02:06 e-leaf: skipped (cap ¥130)
+- 2026-12-18T02:06 e-bark: skipped (cap ¥130)
+- 2026-12-18T02:06 e-cliff: skipped (cap ¥130)
+- 2026-12-18T02:06 run total: $0.8556 (about ¥132.6)
