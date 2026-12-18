@@ -88,7 +88,9 @@ export function loadImg(src: string) {
   return p;
 }
 
-export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void }): RoomApi {
+export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour */ tint?: string; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean }): RoomApi {
+  /** the haze the far frames fade into (tinted in an oshi tree's room) */
+  const HAZE_T = HAZE.clone();
   const qdpr = Number(QS('dpr'));
   const dpr = qdpr > 0 ? qdpr : Math.min(window.devicePixelRatio || 1, 1.75);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -125,6 +127,13 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   scene.add(ceil);
   const barkT = keep(barkTex());
   const column = new THREE.Mesh(new THREE.BufferGeometry(), keep(new THREE.MeshBasicMaterial({ map: barkT, vertexColors: true })));
+  // an oshi tree's room: the honey wood takes the tree's colour (a soft wash, the painting stays warm), the haze follows
+  if (init.tint) {
+    const t = new THREE.Color('#ffffff').lerp(new THREE.Color(init.tint), 0.32);
+    for (const m of [wallMat, floorMesh.material as THREE.MeshBasicMaterial, ceil.material as THREE.MeshBasicMaterial]) m.color.copy(t);
+    (scene.fog as THREE.Fog).color.lerp(new THREE.Color(init.tint), 0.25);
+    HAZE_T.lerp(new THREE.Color(init.tint), 0.25);
+  }
   scene.add(column);
   // per floor: a round mossy dais under the ring, a thin gold-wood rail, the paper lantern on the column (+ its wooden caps)
   const daisGeo = keep(shade(new THREE.LatheGeometry([new THREE.Vector2(0, -0.2), new THREE.Vector2(1.25, -0.2), new THREE.Vector2(1.42, -0.06), new THREE.Vector2(1.45, 0.06), new THREE.Vector2(1.32, 0.16), new THREE.Vector2(0, 0.16)], 40), '#a8693a', 0.6, 1.1, undefined, '#86c25a'));
@@ -240,7 +249,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     const mat = keep(new THREE.ShaderMaterial({
       vertexShader: frameVS,
       fragmentShader: frameFS,
-      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uWing: { value: wingT }, uHaze: { value: HAZE } },
+      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uWing: { value: wingT }, uHaze: { value: HAZE_T } },
       side: THREE.DoubleSide,
     }));
     mat.alphaToCoverage = true;
@@ -286,7 +295,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     g.textBaseline = 'middle';
     g.strokeStyle = '#4a2a12';
     g.lineWidth = 7;
-    const label = `${f + 1}  ${fl.name}`;
+    const label = init.numberSigns === false ? fl.name : `${f + 1}  ${fl.name}`;
     g.strokeText(label, 192, 70, 330);
     g.fillText(label, 192, 70, 330);
     const m = fl.sign.material as THREE.MeshBasicMaterial;
