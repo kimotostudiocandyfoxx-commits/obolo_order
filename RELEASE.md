@@ -120,3 +120,4 @@
 - R116 2026-12-18T04:07Z 2b6e8ed1 — Meadow: sprite uchiwa cards, wide oshi plaza, friend kits
 - R117 2026-12-18T05:19Z c3ba756c — Meadow: centred My Tree ring, uchiwa arms, head LOD, magic circle
 - R118 2026-12-18T06:54Z fa6234cd — Meadow: tap card, stretched uchiwa arms, crisp words, cut-in options
+- R119 2026-12-18T07:37Z 5af246ca — Sky exploration phase 1: lift-off, islands, take home and swap
