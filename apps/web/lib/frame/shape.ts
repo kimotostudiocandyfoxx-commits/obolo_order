@@ -12,7 +12,11 @@ const EVENT = 'obolo:frame-shape';
 
 export const frameShapeOf = (stored: string | null | undefined): FrameShape => (stored === 'square' ? 'square' : 'round');
 
+/** the setting as it stands: ?shape= (lab / test override) first, then the page-only fallback (blocked storage), then the stored choice */
 export function getFrameShape(): FrameShape {
+  const q = fromQuery();
+  if (q) return q;
+  if (memo) return memo;
   try {
     return frameShapeOf(typeof localStorage === 'undefined' ? null : localStorage.getItem(FRAME_SHAPE_KEY));
   } catch {
@@ -32,11 +36,16 @@ export function setFrameShape(s: FrameShape): void {
 let memo: FrameShape | null = null;
 
 const subscribe = (cb: () => void) => {
+  // a change made in another tab (the 'storage' event) wins over this page's fallback
+  const onStorage = () => {
+    memo = null;
+    cb();
+  };
   window.addEventListener(EVENT, cb);
-  window.addEventListener('storage', cb);
+  window.addEventListener('storage', onStorage);
   return () => {
     window.removeEventListener(EVENT, cb);
-    window.removeEventListener('storage', cb);
+    window.removeEventListener('storage', onStorage);
   };
 };
 /** ?shape=square|round overrides for a lab / test page */
@@ -47,5 +56,5 @@ const fromQuery = (): FrameShape | null => {
 };
 
 export function useFrameShape(): FrameShape {
-  return useSyncExternalStore(subscribe, () => fromQuery() ?? memo ?? getFrameShape(), () => 'round');
+  return useSyncExternalStore(subscribe, getFrameShape, () => 'round');
 }

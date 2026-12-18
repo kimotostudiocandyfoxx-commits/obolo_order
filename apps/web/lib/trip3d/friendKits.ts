@@ -559,7 +559,7 @@ export function createFriendKits(o: KitOptions) {
   const flapU = { value: 0 };
   const toon = (p: THREE.MeshToonMaterialParameters, key: string) => keep(o.decorate(new THREE.MeshToonMaterial({ gradientMap: o.gradientMap, ...p }), key));
   const wingMat = (kit: KitId, map: THREE.Texture | null) => {
-    const m = toon({ map: map ?? undefined, alphaTest: map ? (RIDER(kit) ? 0.35 : 0.5) : 0, side: THREE.DoubleSide, ...(RIDER(kit) && map ? { emissiveMap: map, emissive: new THREE.Color(0.3, 0.3, 0.3) } : {}) }, 'kw' + kit);
+    const m = toon({ ...(map ? { map } : {}), alphaTest: map ? (RIDER(kit) ? 0.35 : 0.5) : 0, side: THREE.DoubleSide, ...(RIDER(kit) && map ? { emissiveMap: map, emissive: new THREE.Color(0.3, 0.3, 0.3) } : {}) }, 'kw' + kit);
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       sh.uniforms.uFlapT = flapU;

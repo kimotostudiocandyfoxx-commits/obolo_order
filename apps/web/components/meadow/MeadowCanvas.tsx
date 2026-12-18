@@ -16,7 +16,8 @@ import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
+import { setHandle } from '@/lib/debugHandle';
+import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -763,6 +764,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const DPRS = DPR_Q ? [DPR_Q] : LOOK_BRUSH ? [1, 0.85] : [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
     let dprI = tier >= 2 ? DPRS.length - 2 : tier === 1 ? Math.min(1, DPRS.length - 1) : 0;
     const v3 = new THREE.Vector3();
+    // per-frame scratch (audit 2026-12-18: these were allocated every frame)
+    const sM = new THREE.Matrix4(), sP = new THREE.Vector3(), sS = new THREE.Vector3(), sRight = new THREE.Vector3(), sProj = new THREE.Vector3();
+    let nearCache: MeadowState['friends'] = [], nearAge = 0;
     const camLook = new THREE.Vector3();
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
@@ -823,7 +827,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       // clouds push up from below round the flier and part
       if (SOAR_CALM || e <= 0.001) soarMesh.count = 0;
       else {
-        const m = new THREE.Matrix4(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+        const m = sM, p = sP, sc = sS;
         const cx = player.position.x, cz = player.position.z;
         // round the sides and the far side of the flier (never between it and the camera), rising from under the rim and parting outward
         let n = 0;
@@ -935,13 +939,18 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       // friends: one instanced draw (max MAXF, nearest first when there are more)
       let bi = nStatic + 1, fi = 0;
-      const mm = new THREE.Matrix4(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+      const mm = sM, sc = sS, pos = sP;
       // v2: the N nearest friends are 3D (shared bodies + leaf-arms; full heads for the nearest few), the rest are baked v2 cards
       const v2List: FriendDraw[] = [];
       const kitList: KitDraw[] = [];
       const near3 = new Set<number>();
       if ((fv2 || kits) && v2Ready) {
-        const byD = st.friends.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
+        // the N nearest are re-picked every 4th frame (a filter + sort over all friends per frame was wasteful); distances stay fresh
+        if (nearAge-- <= 0 || !nearCache.length) {
+          nearAge = 3;
+          nearCache = st.friends.filter((f) => !(f.taken && f.pop >= 1)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)).slice(0, N3 + 3);
+        }
+        const byD = nearCache.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
         byD.forEach(({ f, d }, i) => {
           near3.add(f.id);
           const sF = FIG * (f.taken ? 1 - f.pop : 1);
@@ -986,11 +995,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
               // the ring: centred above the head (screen-up), radius about one head and a half; never over the friend or the hero below it
               const R = 0.62 * ca.s * 0.62 * 1.5;
               const ringC: [number, number, number] = [ca.x - Math.sin(ca.face) * -0.165 * ca.s, ca.headTop + R + 0.35, ca.z - Math.cos(ca.face) * -0.165 * ca.s];
-              const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0);
+              const right = sRight.setFromMatrixColumn(cam.matrixWorld, 0);
               if (tapT === 0) fx?.ringPop([ca.x, ca.y, ca.z], ringC, R, right.x, right.z, ca.accent);
               tapT += dt;
               const scr = (x: number, y: number, z: number) => {
-                const v = new THREE.Vector3(x, y + bendY(x, z), z).project(cam);
+                const v = sProj.set(x, y + bendY(x, z), z).project(cam);
                 return { x: (v.x * 0.5 + 0.5) * W(), y: (-v.y * 0.5 + 0.5) * H() };
               };
               const c0 = scr(...ringC), c1 = scr(ringC[0] + right.x * R, ringC[1], ringC[2] + right.z * R), circ = scr(ca.x, ca.y, ca.z), head = scr(ca.x, ca.headTop, ca.z);
@@ -1195,7 +1204,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (hit) fx.ripple(hit.x, hit.z, HOVER_Y + 0.25);
       },
     });
-    (window as unknown as { __meadow?: unknown }).__meadow = {
+    const dropHandle = setHandle('__meadow', {
       st, renderer, scene, cam, parts,
       get ready() {
         return heroIn;
@@ -1213,15 +1222,17 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         }
         return { ms: (performance.now() - t0) / n, cpuMs, subMs, calls: renderer.info.render.calls, tris: renderer.info.render.triangles };
       },
-    };
+    }, { renderer: { info: { render: { get frame() { return renderer.info.render.frame; } } } }, get ready() { return heroIn; } });
 
     return () => {
+      dropHandle();
       gone = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       mini?.dispose();
       for (const p of f3dPool) p.api.dispose();
       for (const d of disposables) d.dispose();
+      disposeToonRamp();
       renderer.dispose();
       // give the WebGL context back now (the gallery opens its own while the meadow is closed: one context at a time)
       renderer.forceContextLoss();

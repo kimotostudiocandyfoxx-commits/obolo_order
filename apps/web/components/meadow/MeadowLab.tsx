@@ -128,7 +128,10 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
-      setHud({ n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
+      // (nothing to update while the gallery / Showtime covers the meadow; and only re-render when a shown value changed: this ran 4x/s with a fresh object each time)
+      if (wantInside.current || wantSeat.current) return;
+      const next = { n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: debug && s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' };
+      setHud((p) => (p.n === next.n && p.atGate === next.atGate && p.stats === next.stats && p.preview?.id === next.preview?.id && p.preview?.work === next.preview?.work ? p : next));
       // the little round map
       const c = map.current;
       if (!c || hudOff) return;

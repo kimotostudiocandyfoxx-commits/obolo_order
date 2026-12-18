@@ -23,7 +23,7 @@ export function loadWordFont(theme: string | FrameTheme = 'jupiter', fallback = 
     p = new FontFace(w.family, `url(${w.url})`, { weight: '1 1000' })
       .load()
       .then((f) => (document.fonts.add(f), `"${w.family}", ${fallback}`))
-      .catch(() => fallback);
+      .catch(() => (wordLoads.delete(w.family), fallback)); // a failed load is not remembered: the next call tries again
     wordLoads.set(w.family, p);
   }
   return p;
@@ -39,7 +39,7 @@ export function loadTitleFont(theme: string | FrameTheme = 'jupiter'): Promise<v
     p = new FontFace(f.family, `url(${f.url})`, { weight: String(f.weight) })
       .load()
       .then((ff) => void document.fonts.add(ff))
-      .catch(() => undefined);
+      .catch(() => void titleLoads.delete(f.family));
     titleLoads.set(f.family, p);
   }
   return p;

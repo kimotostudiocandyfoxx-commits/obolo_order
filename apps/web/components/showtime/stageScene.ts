@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { BEND, PAL, blobTex, bushGeo, cloudTex, crownGeo, crownGeoLo, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from '@/components/meadow/look';
+import { setHandle } from '@/lib/debugHandle';
+import { BEND, PAL, disposeToonRamp, blobTex, bushGeo, cloudTex, crownGeo, crownGeoLo, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from '@/components/meadow/look';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { bushSpots, distToPath, edgeAt, islandD, pathPoints, rng, type TreeSpot } from '@/lib/meadow/world';
@@ -425,6 +426,8 @@ void main(){
         const unready = () => { let n = 0; root?.traverse((o) => { const m = o as THREE.Mesh; const mt = m.material as THREE.MeshLambertMaterial; if (m.isMesh && m.visible && mt?.transparent && mt.alphaTest > 0 && !mt.map) n++; }); return n; };
         for (let k = 0; k < 30 && unready(); k++) await new Promise((r) => setTimeout(r, 100));
         root?.traverse((o) => { const m = o as THREE.Mesh; const mt = m.material as THREE.MeshLambertMaterial; if (m.isMesh && mt?.transparent && mt.alphaTest > 0 && !mt.map) m.visible = false; });
+        // left the stage while the rig was loading / waiting for its wings: give it back now (the stage's own dispose has already run)
+        if (gone) return (a.dispose(), null);
         disposables.push({ dispose: () => a.dispose() });
         return root;
       });
@@ -867,12 +870,14 @@ void main(){
       for (const p of texCache.values()) void p.then((x) => x?.dispose());
       (cockpit.userData.geo as THREE.BufferGeometry).dispose();
       for (const d of disposables) d.dispose();
+      dropHandle();
+      disposeToonRamp();
       renderer.dispose();
       renderer.forceContextLoss();
       renderer.domElement.remove();
     },
   };
-  (window as unknown as { __showStage?: unknown }).__showStage = { api, scene, cam, renderer, stats: () => api.stats() };
+  const dropHandle = setHandle('__showStage', { api, scene, cam, renderer, stats: () => api.stats() });
   // start standing behind the sofa (the sit-down plays when asked)
   camK = 0;
   resize();

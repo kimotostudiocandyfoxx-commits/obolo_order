@@ -72,3 +72,6 @@ Wing `wing.webp` = wf2-wing-a (plump cream, 3 lobes), root (0.95, 0.81), aspect 
 - Keep is final everywhere (the dead sky `UndoChip` was removed; the gallery mocks in `CardMode` keep their old undo only as a comparison).
 - Showtime wing flaps are clamped to ~60 deg (past that a wing shows as a thin white blade). The DOM and 3D idle wings only swing in the picture plane, so they never go edge-on.
 - iPad scale: `uiScaleOf` / `useUiScale` (`lib/meadow/`): 1 on a phone, up to 1.8; HUD (pouch, map, home, minimap), the tap card (fixed place, size cap 250 x scale) and its name chip follow it.
+
+### Heap / perf fixes (audit 2026-12-18)
+Toon ramp disposed per scene (`disposeToonRamp`), debug handles gated (`lib/debugHandle.ts`: window.__meadow/__sky/__showStage/__showtime full only in dev or `?debug=1`; production gets a tiny ready-state handle that the scene wipe uses), HUD/room re-renders only on change, LiftClouds/BrushWipe layers painted in idle time, the Google Fonts stylesheet no longer render-blocking, tighter font subsets (title 103 KB, uchiwa 38 KB; unlisted kanji fall back to the rounded stack), image/font caches do not keep failures, Showtime rig leak, `getFrameShape()` honours ?shape= and the in-page fallback, per-frame allocations hoisted in MeadowCanvas.

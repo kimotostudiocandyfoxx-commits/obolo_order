@@ -65,6 +65,11 @@ export function toonRamp() {
   grad.needsUpdate = true;
   return grad;
 }
+/** the ramp is shared by every toon material of a scene; each scene's teardown disposes it (three keeps a per-renderer entry keyed by the texture, which would otherwise pin the lost WebGL context of every old scene) and the next scene builds a new one */
+export function disposeToonRamp() {
+  grad?.dispose();
+  grad = null;
+}
 export const toon = (o: THREE.MeshToonMaterialParameters = {}, key = '') => bend(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), ...o }), key);
 
 const col = (h: string) => new THREE.Color(h);

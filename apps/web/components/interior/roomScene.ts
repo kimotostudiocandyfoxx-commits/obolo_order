@@ -77,6 +77,7 @@ function shade(g: THREE.BufferGeometry, col: string, lo = 0.62, hi = 1.08, light
 
 /** image cache (shared by the atlases and the card) */
 const imgCache = new Map<string, Promise<HTMLImageElement | null>>();
+const IMG_CACHE_MAX = 80;
 export function loadImg(src: string) {
   let p = imgCache.get(src);
   if (!p) {
@@ -84,10 +85,13 @@ export function loadImg(src: string) {
       const im = new Image();
       im.decoding = 'async';
       im.onload = () => res(im);
-      im.onerror = () => res(null);
+      // a failure is not cached (a transient network error must not leave the frame blank for the whole session)
+      im.onerror = () => (imgCache.delete(src), res(null));
       im.src = src;
     });
     imgCache.set(src, p);
+    // bounded: the oldest entries (insertion order) go first
+    while (imgCache.size > IMG_CACHE_MAX) imgCache.delete(imgCache.keys().next().value as string);
   }
   return p;
 }

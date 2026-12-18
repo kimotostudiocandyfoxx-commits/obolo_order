@@ -168,7 +168,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       const a = api.current;
       if (!a) return;
       const f = a.front();
-      setFrontRect(f ? a.slotRect(f.floor, f.slot) : null);
+      setFrontRect((prev) => { const r = f ? a.slotRect(f.floor, f.slot) : null; return r && prev && r.x === prev.x && r.y === prev.y && r.w === prev.w && r.h === prev.h ? prev : r; });
       if (debug) {
         const s = a.stats();
         setStats(`fps ${Math.round(s.fps)} / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / atlases ${s.atlases} / floors ${tier} / works ${view.total}`);

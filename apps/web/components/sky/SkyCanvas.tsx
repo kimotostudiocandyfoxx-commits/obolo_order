@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
-import { BEND, PAL, bend, bendY, blobTex, bushGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, jupiterTex, leafy, toon, trunkGeo } from '@/components/meadow/look';
+import { setHandle } from '@/lib/debugHandle';
+import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, jupiterTex, leafy, toon, trunkGeo } from '@/components/meadow/look';
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { rng } from '@/lib/meadow/world';
@@ -558,21 +559,23 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       project: (x, y, z) => proj(x, y, z),
       stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr: DPRS[dprI], live: live.size }),
     });
-    (window as unknown as { __sky?: unknown }).__sky = {
+    const dropHandle = setHandle('__sky', {
       st, renderer, scene, cam, field,
       /** the rider is in and the canvas faded in (the scene wipe waits for it) */
       get ready() {
         return shown;
       },
-    };
+    }, { renderer: { info: { render: { get frame() { return renderer.info.render.frame; } } } }, get ready() { return shown; } });
 
     return () => {
+      dropHandle();
       gone = true;
       cancelAnimationFrame(raf);
       window.clearTimeout(showT);
       window.removeEventListener('resize', resize);
       mini?.dispose();
       for (const d of disposables) d.dispose();
+      disposeToonRamp();
       renderer.dispose();
       renderer.domElement.remove();
       // dropping the context blocks for a while (~0.6 s measured): after the next scene's first build task, not inside it (audit #4)
