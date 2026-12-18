@@ -1,0 +1,79 @@
+import { HOUR, type RoomState } from './model';
+import { mockRoom, type MockOwner } from './mock';
+
+/**
+ * Lab persistence of the interior (localStorage mock; production: the server). Every read and write is guarded: private windows and
+ * blocked storage fall back to the mock in memory.
+ *   obolo.interior.v2.me     the owner's room: { works, floors }
+ *   obolo.interior.seen.me   the owner's last visit (ms), for the moving-in flights
+ *   obolo.bluena.inbox       visitors' keeps: [{ workId, collectedAt, folderId: null, stars: 0 }]
+ */
+const K = 'obolo.interior.v2.me';
+const SEEN = 'obolo.interior.seen.me';
+const INBOX = 'obolo.bluena.inbox';
+
+function get(k: string): string | null {
+  try {
+    return window.localStorage.getItem(k);
+  } catch {
+    return null;
+  }
+}
+function set(k: string, v: string | null) {
+  try {
+    if (v == null) window.localStorage.removeItem(k);
+    else window.localStorage.setItem(k, v);
+  } catch {
+    /* storage unavailable: memory only */
+  }
+}
+const valid = (x: unknown): x is RoomState => {
+  const s = x as RoomState;
+  return !!s && Array.isArray(s.works) && Array.isArray(s.floors) && s.works.every((w) => w && typeof w.id === 'string' && typeof w.image === 'string') && s.floors.every((f) => f && typeof f.id === 'string' && Array.isArray(f.workIds));
+};
+
+/** the owner's room ('me' only is stored; friends and the empty lab room are always the mock) */
+export function loadRoom(owner: MockOwner, now: number): RoomState {
+  if (owner !== 'me') return mockRoom(owner, now);
+  try {
+    const s = get(K);
+    const v = s ? JSON.parse(s) : null;
+    if (valid(v)) return v;
+  } catch {
+    /* fall through */
+  }
+  const m = mockRoom(owner, now);
+  saveRoom(owner, m);
+  return m;
+}
+export const saveRoom = (owner: MockOwner, s: RoomState) => owner === 'me' && set(K, JSON.stringify(s));
+export const resetRoom = () => (set(K, null), set(SEEN, null));
+
+/** the last visit (default: 12 h ago, so the mock's three fresh arrivals fly in on the first visit) */
+export function lastSeen(now: number): number {
+  const v = Number(get(SEEN));
+  return Number.isFinite(v) && v > 0 ? v : now - 12 * HOUR;
+}
+export const markSeen = (now: number) => set(SEEN, String(now));
+
+export type InboxItem = { workId: string; collectedAt: number; folderId: null; stars: 0 };
+export function keepToInbox(workId: string, now: number): number {
+  let list: InboxItem[] = [];
+  try {
+    const v = JSON.parse(get(INBOX) ?? '[]');
+    if (Array.isArray(v)) list = v;
+  } catch {
+    /* empty */
+  }
+  if (!list.some((x) => x.workId === workId)) list.push({ workId, collectedAt: now, folderId: null, stars: 0 });
+  set(INBOX, JSON.stringify(list));
+  return list.length;
+}
+export function unkeep(workId: string) {
+  try {
+    const v = JSON.parse(get(INBOX) ?? '[]');
+    if (Array.isArray(v)) set(INBOX, JSON.stringify(v.filter((x: InboxItem) => x.workId !== workId)));
+  } catch {
+    /* empty */
+  }
+}

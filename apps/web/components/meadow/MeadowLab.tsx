@@ -19,6 +19,9 @@ import { cutinMode } from '@/lib/meadow/cutinLayout';
  */
 const TripGallery = dynamic(() => import('@/components/trip3d/TripGallery').then((m) => m.TripGallery), { ssr: false });
 const GALLERY_BG = '/lab/trip-jupiter/gallery/interior.webp';
+/** inside My Tree: the exhibition room (components/interior; ?interior=old = the old gallery; ?start=interior starts inside) */
+const InteriorRoom = dynamic(() => import('@/components/interior/InteriorRoom').then((m) => m.InteriorRoom), { ssr: false });
+const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -57,9 +60,12 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const visiting = !!visitKey && visitKey !== 'me' && !!members[visitKey];
   const member: Member = members[visiting ? visitKey! : 'me'];
   const [pushed, setPushed] = useState<PushedTree[]>(() => (visiting ? (member.ringPublic ? member.pushed.map((categoryId, i) => ({ categoryId, pushedAt: i })) : []) : labPushed()));
-  const [inside, setInside] = useState(false);
+  const [inside, setInside] = useState(() => q.get('start') === 'interior');
+  const interiorOld = q.get('interior') === 'old';
+  // flying into My Tree's round door (south face) also goes inside; re-armed once the player has flown away from it
+  const doorArmed = useRef(true);
   const [wipeRun, setWipeRun] = useState(0);
-  const wantInside = useRef(false);
+  const wantInside = useRef(q.get('start') === 'interior');
   const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
   const lastTap = useRef<{ id: number; t: number } | null>(null);
   // the friend-tap cut-in (?cutin=off disables it): the preview card waits until it has left
@@ -85,6 +91,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       // sky exploration: standing on the last stepping cloud past the gate lifts you off (once)
       const sl = steps()[steps().length - 1];
       if (leave.current && !left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), leave.current();
+      if (!interiorOld) {
+        const dh = Math.hypot(st.x, st.z);
+        if (dh > 6) doorArmed.current = true;
+        else if (doorArmed.current && !wantInside.current && dh < 3.8 && st.z > 2.4 && Math.abs(st.x) < 1.6 && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
+      }
       setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
       const c = map.current;
@@ -259,8 +270,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       )}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} hidden={cutOn} onPending={setPending} />}
-      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}><TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /></div> : null}
-      <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{interiorOld ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /> : <InteriorRoom visitKey={visiting ? visitKey : null} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
+      <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} colors={interiorOld ? undefined : WIPE_GOLD} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}
     </div>
   );

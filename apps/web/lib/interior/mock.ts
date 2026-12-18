@@ -1,0 +1,60 @@
+import { TITLES } from '@/lib/trip3d/works';
+import { HOUR, type InteriorWork, type RoomState } from './model';
+
+/**
+ * Lab mock data for the interior (production: the server). Pictures: each cast member's art, record jacket and book cover (36).
+ * 'me': 4 private works (Moon), 5 young ones (outside, < 88 h), 69 inside on 4 folder floors of 2 / 7 / 20 / 40 (お気に入り has 2 pins)
+ * plus 3 that crossed 88 h in the last 12 h: they arrive on the auto floor 'ついたばかり' (the 5th) and fly in on the first visit.
+ * friend1: 2 floors (5 + 9); friend2: one floor of 4; 'empty': nothing inside yet (?works=0).
+ */
+const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
+const KINDS = ['art', 'jacket-2', 'book-1'];
+export const castArt = (n: number) => {
+  const k = ((n % 36) + 36) % 36;
+  return `/planets/cast/${CASTS[k % CASTS.length]}/${KINDS[Math.floor(k / CASTS.length)]}.webp`;
+};
+
+function work(seed: number, i: number, hoursAgo: number | null, now: number, pinned = false): InteriorWork {
+  const pub = hoursAgo == null ? null : now - hoursAgo * HOUR;
+  return {
+    id: `${seed === 0 ? 'm' : `f${seed}`}-${i}`,
+    title: TITLES[(seed * 7 + i * 3) % TITLES.length],
+    image: castArt(seed * 5 + i * 13),
+    createdAt: (pub ?? now) - (6 + (i % 5) * 9) * HOUR,
+    planetId: pub == null ? null : 'jupiter',
+    publishedAt: pub,
+    pinned,
+  };
+}
+/** n inside works from index i0, older and older */
+const insideRun = (seed: number, i0: number, n: number, now: number, h0: number, pins = 0) => Array.from({ length: n }, (_, k) => work(seed, i0 + k, h0 + k * 37, now, k < pins));
+
+export type MockOwner = 'me' | 'friend1' | 'friend2' | 'empty';
+export function mockRoom(owner: MockOwner, now: number): RoomState {
+  if (owner === 'empty') return { works: [work(0, 0, null, now), work(0, 1, 6, now), work(0, 2, 50, now)], floors: [] };
+  if (owner === 'friend1') {
+    const a = insideRun(2, 0, 5, now, 400, 1), b = insideRun(2, 5, 9, now, 100);
+    return { works: [work(2, 90, 5, now), work(2, 91, 30, now), ...a, ...b], floors: [{ id: 'fa', name: 'お気に入り', workIds: a.map((w) => w.id) }, { id: 'fb', name: 'さいしん', workIds: b.map((w) => w.id) }] };
+  }
+  if (owner === 'friend2') {
+    const a = insideRun(4, 0, 4, now, 120);
+    return { works: [work(4, 90, 20, now), ...a], floors: [{ id: 'fa', name: 'ぜんぶ', workIds: a.map((w) => w.id) }] };
+  }
+  const priv = [0, 1, 2, 3].map((i) => work(0, i, null, now));
+  const young = [3, 14, 40, 66, 85].map((h, k) => work(0, 4 + k, h, now));
+  const arrivals = [90, 94, 99].map((h, k) => work(0, 9 + k, h, now));
+  const fav = insideRun(0, 12, 2, now, 1600, 2);
+  const doodles = insideRun(0, 14, 7, now, 110);
+  const chara = insideRun(0, 21, 20, now, 300);
+  const scenery = insideRun(0, 41, 40, now, 900);
+  return {
+    works: [...priv, ...young, ...arrivals, ...fav, ...doodles, ...chara, ...scenery],
+    floors: [
+      { id: 'fav', name: 'お気に入り', workIds: fav.map((w) => w.id) },
+      { id: 'doodle', name: 'らくがき', workIds: doodles.map((w) => w.id) },
+      { id: 'chara', name: 'キャラ', workIds: chara.map((w) => w.id) },
+      { id: 'scenery', name: 'ふうけい', workIds: scenery.map((w) => w.id) },
+    ],
+  };
+}
+export const OWNER_NAMES: Record<MockOwner, string> = { me: 'わたし', friend1: 'ミオ', friend2: 'ソラ', empty: 'わたし' };

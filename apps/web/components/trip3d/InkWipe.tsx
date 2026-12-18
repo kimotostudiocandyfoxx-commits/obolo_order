@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
  * The ink-wipe transition (door in, door out): brush bands sweep across the screen in ink, hold, then sweep away. `run` is a counter:
  * every change plays one full wipe; `onCovered` is called when the screen is fully inked (swap the scene there).
  */
-export function InkWipe({ run, onCovered, ink = '#1d2358' }: { run: number; onCovered: () => void; ink?: string }) {
+export function InkWipe({ run, onCovered, ink = '#1d2358', colors }: { run: number; onCovered: () => void; ink?: string; /** three band colours (default: the blue inks) */ colors?: string[] }) {
   const [phase, setPhase] = useState<'idle' | 'in' | 'out'>('idle');
   const first = useRef(true);
   const cb = useRef(onCovered);
@@ -37,7 +37,7 @@ export function InkWipe({ run, onCovered, ink = '#1d2358' }: { run: number; onCo
               width: '116%',
               top: `${(i / BANDS) * 100 - 2}%`,
               height: `${100 / BANDS + 5}%`,
-              background: i % 3 === 0 ? '#2d3a8c' : i % 3 === 1 ? ink : '#4a63b8',
+              background: colors ? colors[i % 3] : i % 3 === 0 ? '#2d3a8c' : i % 3 === 1 ? ink : '#4a63b8',
               WebkitMaskImage: 'url(/brushui/band-0.webp)',
               maskImage: 'url(/brushui/band-0.webp)',
               WebkitMaskSize: '100% 100%',
