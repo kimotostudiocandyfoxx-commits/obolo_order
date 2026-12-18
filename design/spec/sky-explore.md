@@ -287,3 +287,20 @@ one frame every 1.5 s).
   chip 'そとへ向けて押しつづけると そらへ' fills while you push. The sky starts above that rim point, facing outward (the gate = south).
 - **Cost** (software rendering, dpr 1): sky 26-27 draws / 66-75k tris while flying (hero ~20k); island scenes and home unchanged.
 
+## 14. iPad feedback (2026-12-18): no signboards, held uchiwa, one-line words, soaring lift-off
+Frames: `design/style-ac/tripjup/sky-soar-uchiwa.jpg`.
+- **No signboards in the sky**: the round fan cards and the wooden 〇〇の島 tags are gone; the uchiwa says what an island is.
+- **Held uchiwa**: each live island's big tree holds its fan like the meadow's oshi trees (`createUchiwaSprites`: the painted cut-out
+  sprites, the stretched painted arm from the trunk with the bark colour, the bundled round font), one sprite set = ONE draw: 2 slots
+  per island kind, a slot follows the island it is lent to (`y` = the island top, `hidden` slots draw nothing; both additive options
+  of the shared sprite code). `?skyfan=` scales them (default 6 = readable from the sky camera). Hidden during the descent.
+- **One-line words** (`lib/sky/fanText.ts fanFit`, tested; shared by meadow + sky + islands): one line whenever it reads (the font
+  shrinks a little first: K-Pop, ラーメン, Kポップ stay on one line); a long word that would get too small wraps where the script changes.
+- **Soaring lift-off** (`MeadowCanvas` `soar` prop, home and islands): no invisible wall: holding outward at the rim (any direction) or
+  reaching the gate's last stepping cloud lifts the flier at once; puffy clouds push up from under the rim round its sides and far side
+  (never between it and the camera) and part; the camera rises after it; past a third it commits and carries on, then the lift-off
+  clouds take over (released early it settles back). Cost: +1 draw, 32 triangles (16 cloud cards, the meadow's own cloud texture).
+  Reduced motion: a 0.25 s soar, no cloud cards. The rim cue chip is gone (the soar is the feedback).
+- **Island keeps**: the 5 s もどす chip after 持ち帰る / swap is gone; the planting sound and a short note remain.
+- Cost: sky 26-27 draws / ~70-76k tris; home 45-46 / ~72k; island 40-45 / 60-68k.
+

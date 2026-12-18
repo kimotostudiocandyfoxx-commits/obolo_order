@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { bend, bendY } from './look';
-import { fanLines } from '@/lib/sky/fanText';
+import { fanFit } from '@/lib/sky/fanText';
 
 /**
  * The oshi trees' cheering fans as painted CUT-OUT SPRITES (client R115: the procedural arms / fans looked cheap next to the design sheets
@@ -88,7 +88,7 @@ function armAt(px: Uint8ClampedArray, x: number, y: number) {
 
 export async function createUchiwaSprites(
   keep: <T extends { dispose(): void }>(x: T) => T,
-  trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number }[],
+  trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number; /** sky: the ground under the tree (default 0); a hidden slot draws nothing */ y?: number; hidden?: boolean }[],
 ) {
   let assets: Record<string, Asset>;
   try {
@@ -182,12 +182,12 @@ export async function createUchiwaSprites(
     g.save();
     g.translate(cx, cy);
     g.rotate((f.rotDeg * Math.PI) / 180);
-    // 5+ characters (お取り寄せ, ファンアート): two lines, split where the script changes (lib/sky/fanText), each line as wide as it may be
-    const lines = fanLines(t.word), maxH = lines.length > 1 ? ry * 0.6 : ry * 0.85;
-    let fs = Math.round(maxH);
+    // one line whenever it reads (the font shrinks a little first: 'K-Pop' stays one line); a long word that would get too small goes on
+    // two lines, split where the script changes (lib/sky/fanText fanFit)
+    const fit = fanFit(t.word, (str, px) => ((g.font = font(px)), g.measureText(str).width), rx * (v === 1 ? 1.05 : v === 2 || v === 4 ? 1.2 : 1.45), ry);
+    const lines = fit.lines;
+    const fs = fit.fs;
     g.font = font(fs);
-    const wide = () => Math.max(...lines.map((l) => g.measureText(l).width));
-    while ((wide() > rx * (v === 1 ? 1.05 : v === 2 || v === 4 ? 1.2 : 1.45) || fs > maxH) && fs > 14) g.font = font((fs -= 2));
     const lh = fs * 1.02, ly = (k: number) => (k - (lines.length - 1) / 2) * lh + fs * 0.04;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
@@ -295,6 +295,7 @@ export async function createUchiwaSprites(
       time += dt;
       st.forEach((s, i) => {
         const t = s.t;
+        if (t.hidden) return void cards.setMatrixAt(i, m.makeScale(0, 0, 0));
         const ks = t.scale ?? 1;
         const want = Math.atan2(camX - t.x, camZ - t.z);
         let d = want - s.yaw;
@@ -318,7 +319,7 @@ export async function createUchiwaSprites(
           (ux /= ab), (uy /= ab);
           // the trunk point (the trunk's flank on the fan's side, just above the root flare), slid toward the camera like the card
           const side = mir ? -1 : 1, fl = FLANK[ORDER[i % ORDER.length]];
-          const tx = t.x + (fx * 0.3 + rx * side * fl) * ks, ty = ROOT_Y * ks, tz = t.z + (fz * 0.3 + rz * side * fl) * ks;
+          const tx = t.x + (fx * 0.3 + rx * side * fl) * ks, ty = (t.y ?? 0) + ROOT_Y * ks, tz = t.z + (fz * 0.3 + rz * side * fl) * ks;
           const vx = camX - tx, vy = camY - ty, vz = camZ - tz, vl = Math.hypot(vx, vy, vz) || 1;
           const k = (PULL * ks) / vl, sk = 1 - k, Sc = S * ks * sk;
           const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;

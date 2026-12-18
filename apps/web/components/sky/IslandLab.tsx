@@ -6,12 +6,12 @@ import { dashTo, gate, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from '@/components/meadow/MeadowCanvas';
 import { CENTRE } from '@/lib/sky/posts';
 import type { IslandScene } from '@/lib/sky/island';
-import { inRing, ringKey, swapAt, takeHome, UNDO_MS, type RingTree } from '@/lib/sky/ring';
+import { inRing, ringKey, swapAt, takeHome, type RingTree } from '@/lib/sky/ring';
 import { firstTime, loadFollowed, setFollowed } from '@/lib/sky/store';
 import { playSe } from '@/lib/brushui/sound';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
-import { SwapPicker, TreePanel, UndoChip, type PanelTree } from './IslandParts';
+import { SwapPicker, TreePanel, type PanelTree } from './IslandParts';
 import { Icon, INK, PAPER, ACCENT, round, stop, token, useHoldSteer, TOP } from './ui';
 
 /**
@@ -28,7 +28,6 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const view = useRef<MeadowView | null>(null);
   const [panel, setPanel] = useState<number | null>(null);
   const [swap, setSwap] = useState<RingTree | null>(null);
-  const [undo, setUndo] = useState<{ before: RingTree[]; at: number; text: string } | null>(null);
   const [followed, setFollowedS] = useState(() => loadFollowed());
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
   const [pending, setPending] = useState(0);
@@ -47,17 +46,10 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       const s = view.current?.stats();
       // keeps go into the trip-wide Bluena list (by post: the same post kept again on another visit counts once)
       setHud({ n: syncKept('island', st.collected.map((id) => sc.posts.get(id)?.id ?? `${sc.island.id}-f${id}-${visit}`)), atGate: st.atGate, stats: s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
-      const sl = steps()[steps().length - 1];
-      if (!left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), onLeave();
     }, 200);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [st]);
-  useEffect(() => {
-    if (!undo) return;
-    const id = window.setTimeout(() => setUndo(null), UNDO_MS - (Date.now() - undo.at));
-    return () => window.clearTimeout(id);
-  }, [undo]);
   // a wooden sign over the island's gate: the island's name and the way back up (そらへ), following the gate on the screen
   const gateSign = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -95,8 +87,9 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const posts = panel == null ? [] : sc.byTree.get(sub ? sub.id : CENTRE) ?? [];
   const pt: PanelTree | null = tree && spot ? { word: sub ? sub.word : sc.island.word, island: sc.island.word, crown: spot.crown ?? sc.island.crown, posts, sleep: !!spot.sleep, centre: !sub, followed: followed.has(ringKey(tree)), inRing: inRing(ring, tree) } : null;
   const commit = (next: RingTree[], text: string) => {
+    // client: no undo chip; the planting sound and a short note are the feedback
     playSe('reward');
-    setUndo({ before: ring, at: Date.now(), text });
+    flash(text);
     setRing(next);
   };
   const follow = () => {
@@ -127,7 +120,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: true }} onView={(v) => (view.current = v)} />
+      <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: true }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
@@ -150,7 +143,6 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={(id) => { const p = sc.posts.get(id); return p ? { src: p.src, title: p.title, name: p.name } : null; }} />
       {pt && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
       {swap && <SwapPicker ring={ring} incoming={{ word: swap.word ?? sc.island.word, crown: '#8fd06e' }} name={catName} onPick={pick} onCancel={() => setSwap(null)} />}
-      {undo && Date.now() - undo.at < UNDO_MS && <UndoChip text={undo.text} at={undo.at} ms={UNDO_MS} onUndo={() => (setRing(undo.before), setUndo(null), flash('もとにもどしたよ'))} />}
       {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none', color: INK }} data-stats>{hud.stats}</div>}
     </div>
   );

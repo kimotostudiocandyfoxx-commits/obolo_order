@@ -11,7 +11,8 @@ import { HOME_ISLAND, ISLANDS, ISLAND_BY_ID } from '@/lib/sky/islands';
 import { fieldFor, stepSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
 import { paritySpeed, updateLive, type FieldIsland } from '@/lib/sky/field';
 import type { RingTree } from '@/lib/sky/ring';
-import { ATLAS_COLS, ATLAS_ROWS, bankTex, bigCloudTex, butterflyTex, floatIslandGeo, makeCardAtlas, seaTex, smallCrownGeo } from './skyLook';
+import { bankTex, bigCloudTex, butterflyTex, floatIslandGeo, seaTex, smallCrownGeo } from './skyLook';
+import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
 
 /**
  * The sky (sky exploration phase 1; design/spec/sky-explore.md): the player flies high over a painted cloud sea and looks down at the
@@ -55,7 +56,7 @@ export function skyCruise() {
   return paritySpeed(15, 30, slant, QV('skyspeedcap', 110)) * (calm ? 0.7 : 1) * QV('skyspeed', 1);
 }
 const HERO_H = 4.8;
-const BIG_H = 12;
+const BIG_H = 15;
 const SMALL_H = 4;
 const QP = (k: string, d: number) => Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : '') || d;
 
@@ -272,35 +273,21 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     flyMesh.renderOrder = 4;
     scene.add(flyMesh);
 
-    // the cards: each island's uchiwa (with its word) beside the big crown, and a wooden name tag on its front rim; camera-facing, never
-    // smaller than a minimum share of the screen, so the words read from far away (one instanced draw from one atlas: identity cells)
-    const CARD_CAP = 52;
-    const cGeo = keep(new THREE.PlaneGeometry(1, 1));
-    const aCell = new THREE.InstancedBufferAttribute(new Float32Array(CARD_CAP), 1);
-    cGeo.setAttribute('aCell', aCell);
-    const cMat = keep(new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.35, depthWrite: false, depthTest: false, fog: false }));
-    cMat.onBeforeCompile = (sh) => {
-      sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', `#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, ${ATLAS_COLS}.0), ${ATLAS_ROWS - 1}.0 - floor(aCell / ${ATLAS_COLS}.0))) * vec2(${(1 / ATLAS_COLS).toFixed(4)}, ${(1 / ATLAS_ROWS).toFixed(4)});\n#endif`);
-      sh.fragmentShader = sh.fragmentShader.replace('#include <map_fragment>', 'vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.6 );\n  diffuseColor *= sampledDiffuseColor;');
-    };
-    cMat.customProgramCacheKey = () => 'skycards';
-    const cardMesh = new THREE.InstancedMesh(cGeo, cMat, CARD_CAP);
-    cardMesh.frustumCulled = false;
-    cardMesh.renderOrder = 5;
-    cardMesh.visible = false;
-    cardMesh.count = 0;
-    scene.add(cardMesh);
-    void makeCardAtlas(ISLANDS.map((i) => i.word), [...ISLANDS.map((i) => i.word + 'の島'), 'マイホーム']).then((t) => {
-      if (gone) return t.dispose();
-      keep(t);
-      cMat.map = t;
-      cMat.needsUpdate = true;
-      cardMesh.visible = true;
+    // the uchiwa: each live island's big tree holds its fan like the meadow's oshi trees (the painted cut-out sprites with the stretched
+    // painted arm from the trunk, the bundled round font; components/meadow/uchiwaSprites). One sprite set, ONE draw: two slots per island
+    // kind (the same kind never stands within MIN_SAME of itself, so two are enough in view); a slot follows the island it is lent to.
+    // No signboards or name tags in the sky (client): the fan tells what an island is.
+    const FAN_SCALE = QP('skyfan', 6);
+    const slots = [0, 1].flatMap(() => ISLANDS.map((i) => ({ identity: i.id, island: null as string | null, t: { x: 0, z: 0, h: BIG_H, word: i.word, scale: FAN_SCALE, y: ISLAND_TOP, hidden: true } })));
+    let fans: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
+    void createUchiwaSprites(keep, slots.map((sl) => sl.t)).then((u) => {
+      if (!u || gone) return;
+      fans = u;
+      scene.add(u.group);
     });
     // what is round you, refreshed a few times a second: the live 3D islands (with hysteresis) and the card-only ones
     let live = new Set<string>();
     let liveSpots: (Spot & { v?: FieldIsland['v'] })[] = [];
-    let cardSpots: Spot[] = [];
     const R_IN = QP('skyreal', 300), R_OUT = R_IN + 50, R_CARD = 700, CARD_FAR = QP('skycardfar', 420);
     const refresh = (fx: number, fz: number) => {
       const near = field.near(fx, fz, R_CARD);
@@ -308,8 +295,6 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       liveSpots = near.filter((i) => live.has(i.id)).map((i) => ({ id: i.id, identity: i.identity, x: i.x, z: i.z, r: i.r, ph: (i.pri % 628) / 100, v: i.v }));
       if (Math.hypot(fx, fz) < R_OUT) liveSpots.push(homeSpot);
       for (const k of [...specs.keys()]) if (!live.has(k) && k !== 'home') specs.delete(k);
-      cardSpots = near.filter((i) => i.d < CARD_FAR).slice(0, 24).map((i) => ({ id: i.id, identity: i.identity, x: i.x, z: i.z, r: i.r, ph: (i.pri % 628) / 100 }));
-      if (Math.hypot(fx, fz) < R_CARD * 1.5) cardSpots.push(homeSpot);
     };
     // the flier: the member lying on the winged Jupiter Bati (the planet-mini rig built into this scene, as in the meadow)
     const player = new THREE.Group();
@@ -351,8 +336,6 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, lastCalls = 0, lastTris = 0, introT = intro ? 0 : 1, flapK = 1, sparkT = 0, cullT = 0, refT = 0;
     renderer.info.autoReset = false;
     const smooth = (k: number) => k * k * (3 - 2 * k);
-    const side = new Map<string, number>();
-    const cardSize = (kind: 'fan' | 'tag', d: number) => (kind === 'fan' ? Math.max(7.5, d * QP('minfan', 0.05)) : Math.max(6.5, d * 0.036));
     /** wrap a coordinate into the PERIOD-wide window round c (endless decoration sets) */
     const PERIOD = 1520;
     const wrap = (v: number, c: number) => c + ((((v - c + PERIOD / 2) % PERIOD) + PERIOD) % PERIOD) - PERIOD / 2;
@@ -445,31 +428,26 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX + 2, 9.5, pZ - skyLook(9.5) * ki + 3), flat, tmpS.set(18, 14, 1)));
       blobs.count = nb;
       blobs.instanceMatrix.needsUpdate = true;
-      let nc = 0;
-      for (const sp of cardSpots) {
-        const sd = (side.get(sp.id) ?? 0) + (((st.over === sp.id && !st.descend) ? 1 : 0) - (side.get(sp.id) ?? 0)) * Math.min(1, dt * 4);
-        side.set(sp.id, sd);
-        const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
-        for (const kind of ['fan', 'tag'] as const) {
-          if (nc >= CARD_CAP || (kind === 'fan' && !sp.identity)) continue;
-          // over this island, its fan steps up and aside so it never covers the figure
-          if (kind === 'fan') tmpP.set(R(sp.x) + sp.r * 0.3 + sd * sp.r * 0.12, ISLAND_TOP + BIG_H * 0.6 + by, RZ(sp.z) + sp.r * 0.12 - sd * sp.r * 0.62);
-          else tmpP.set(R(sp.x), ISLAND_TOP - 3 + by, RZ(sp.z) + sp.r * 1.02);
-          // the cards are not bent by the material: follow the globe bend here (far islands sink toward the horizon)
-          tmpP.y += bendY(tmpP.x, tmpP.z);
-          const d = tmpP.distanceTo(cam.position);
-          // the descent: the cards give way (they would fill the screen as the camera comes down)
-          const sz = cardSize(kind, d) * (1 - kd);
-          const pull = kind === 'fan' ? 7 : 2;
-          tmpP.lerp(cam.position, pull / d);
-          cardMesh.setMatrixAt(nc, mm.compose(tmpP, cam.quaternion, tmpS.set(sz * (1 - pull / d), sz * (1 - pull / d), 1)));
-          const k = sp.identity ? IDX.get(sp.identity) ?? 0 : -1;
-          aCell.setX(nc++, kind === 'fan' ? k : k < 0 ? 2 * NI : NI + k);
+      // the fans: lend a slot of the right kind to each live island (kept while it stays live), the rest hidden
+      {
+        const liveIds = new Set(liveSpots.map((sp) => sp.id));
+        for (const sl of slots) if (sl.island && !liveIds.has(sl.island)) (sl.island = null), (sl.t.hidden = true);
+        for (const sp of liveSpots) {
+          if (!sp.identity) continue;
+          let sl = slots.find((q) => q.island === sp.id);
+          if (!sl) {
+            sl = slots.find((q) => !q.island && q.identity === sp.identity);
+            if (!sl) continue;
+            sl.island = sp.id;
+          }
+          // the descent: the fans give way as the camera comes down (they would fill the screen)
+          sl.t.hidden = kd > 0.6;
+          sl.t.x = R(sp.x);
+          sl.t.z = RZ(sp.z);
+          sl.t.y = ISLAND_TOP + (CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6);
         }
+        fans?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       }
-      cardMesh.count = nc;
-      cardMesh.instanceMatrix.needsUpdate = true;
-      aCell.needsUpdate = true;
       // the sea follows in whole tiles; wind: the mid-air clouds drift east, the low banks slowly west (parallax as you fly), all wrapped
       sea.position.set(R(Math.round(focus.x / SEA_TILE) * SEA_TILE), 0, RZ(Math.round(focus.z / SEA_TILE) * SEA_TILE));
       mids.forEach((c, i) => midMesh.setMatrixAt(i, mm.compose(tmpP.set(R(c.fixed ? c.x : wrap(c.x + st.t * 2.2, focus.x)), c.y, RZ(c.fixed ? c.z : wrap(c.z, focus.z))), midQ, tmpS.set(c.s, c.s, 1))));
@@ -510,7 +488,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     onView({
       pick(x, y) {
         let best: string | null = null, bd = 1e9;
-        for (const p of cardSpots) {
+        for (const p of liveSpots) {
           const c = proj(p.x, ISLAND_TOP + BIG_H * 0.5, p.z);
           const e = proj(p.x + p.r, ISLAND_TOP, p.z);
           const rad = Math.max(56, Math.abs(e.x - proj(p.x, ISLAND_TOP, p.z).x) * 1.35);

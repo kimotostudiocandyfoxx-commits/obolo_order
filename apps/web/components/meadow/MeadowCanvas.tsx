@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { outwardAngle, pushingOut } from '@/lib/sky/rim';
 import { createUchiwa } from './uchiwa';
 import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
@@ -79,7 +80,9 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean } }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar }: { st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+  const soarCb = useRef(soar);
+  soarCb.current = soar;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const host = useRef<HTMLDivElement>(null);
@@ -778,6 +781,56 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     const fadeTo = (cur: number, want: number, dt: number) => cur + (want - cur) * Math.min(1, dt * 8);
     const cloudN = cloudMats.length;
+    // ---- sky exploration: the soar off the rim (no invisible wall): hold outward at the rim (or reach the gate's last stepping cloud) and
+    // the flier lifts at once while puffy clouds push up from below round it and the camera rises; past a third it commits and carries on
+    // up, then soar(dir) hands over to the lift-off clouds. Released early it settles back. One instanced draw of 16 cloud cards (32 tris).
+    const SOAR_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const soarN = 16;
+    const soarMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.625)), keep(bend(new THREE.MeshBasicMaterial({ map: cTex, transparent: true, alphaTest: 0.3, depthWrite: false }), 'soar')), soarN);
+    soarMesh.frustumCulled = false;
+    soarMesh.renderOrder = 6;
+    soarMesh.count = 0;
+    scene.add(soarMesh);
+    const soarSeeds = Array.from({ length: soarN }, (_, i) => ({ a: (i / soarN) * Math.PI * 2 + Math.sin(i * 7.3) * 0.4, r: 3.5 + ((i * 37) % 9), sp: 0.8 + ((i * 13) % 7) / 10, s: 5 + ((i * 29) % 6) }));
+    let soarK = 0, soarCommit = false, soarFired = false, soarDir = 0, soarAfter = 0;
+    const soarSm = (k: number) => k * k * (3 - 2 * k);
+    const stepSoar = (dt: number) => {
+      // after the hand-over the flier keeps rising (the lift-off clouds cover the switch to the sky)
+      if (soarFired) soarAfter += dt;
+      const g0 = steps(), sl = g0[g0.length - 1];
+      const onLast = Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6;
+      const pushing = inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz);
+      if (soarK === 0 && (pushing || onLast)) soarDir = onLast ? gate().a : outwardAngle(st.x, st.z);
+      const want = soarFired || soarCommit || pushing || onLast;
+      soarK = want ? Math.min(1, soarK + dt / (SOAR_CALM ? 0.25 : 0.95)) : Math.max(0, soarK - dt * 2.5);
+      if (soarK > 0.33) soarCommit = true;
+      const e = soarSm(soarK), ux = Math.cos(soarDir), uz = Math.sin(soarDir);
+      // the flier lifts and drifts out over the edge; the camera rises after it and tips up a little
+      player.position.x += ux * e * 5;
+      player.position.z += uz * e * 5;
+      player.position.y += e * e * 14 + soarAfter * 16;
+      cam.position.y += e * 16 + soarAfter * 12;
+      cam.position.z += e * 4;
+      cam.lookAt(camLook.x + ux * e * 4, e * 9, camLook.z + uz * e * 4);
+      // clouds push up from below round the flier and part
+      if (SOAR_CALM || e <= 0.001) soarMesh.count = 0;
+      else {
+        const m = new THREE.Matrix4(), p = new THREE.Vector3(), sc = new THREE.Vector3();
+        const cx = player.position.x, cz = player.position.z;
+        // round the sides and the far side of the flier (never between it and the camera), rising from under the rim and parting outward
+        let n = 0;
+        soarSeeds.forEach((c) => {
+          if (Math.sin(c.a) > 0.35) return;
+          const rr = (5 + c.r) * (0.8 + e * 1.1);
+          p.set(cx + Math.cos(c.a) * rr, -9 + e * 17 * c.sp + soarAfter * 10, cz + Math.sin(c.a) * rr * 0.85);
+          const k = c.s * Math.min(1, e * 2.4) * (0.75 + e * 0.45);
+          soarMesh.setMatrixAt(n++, m.compose(p, cam.quaternion, sc.set(k, k, 1)));
+        });
+        soarMesh.count = n;
+        soarMesh.instanceMatrix.needsUpdate = true;
+      }
+      if (soarK >= 1 && !soarFired) (soarFired = true), soarCb.current?.(soarDir);
+    };
     const loop = () => {
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
@@ -826,6 +879,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       band.position.copy(cam.position);
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
+      if (soarCb.current) stepSoar(dt);
       player.rotation.y = Math.PI - st.face;
       // the hero's flap: a slow glide when idle, ramping smoothly with the Bati's speed up to a fast flutter (a time scale on its clip)
       {

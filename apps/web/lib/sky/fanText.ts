@@ -19,3 +19,23 @@ export function fanLines(word: string, maxOne = 4): string[] {
   if (bd > 1.01) best = Math.ceil(mid);
   return [ch.slice(0, best).join(''), ch.slice(best).join('')];
 }
+
+/**
+ * the fan word's layout: ONE line whenever it reads well (the font shrinks a little first; 'K-Pop', 'ラーメン' stay on one line), two
+ * lines only for a long word that would get too small on one. measure(text, fontPx) = its width in px; maxW = the face's usable
+ * width, ry = the face's half height (px).
+ */
+export function fanFit(word: string, measure: (text: string, fs: number) => number, maxW: number, ry: number): { lines: string[]; fs: number } {
+  const MIN = 14;
+  const fitOne = (lines: string[], cap: number) => {
+    const w = Math.max(...lines.map((l) => measure(l, cap)));
+    return Math.max(MIN, Math.floor(cap * Math.min(1, maxW / Math.max(1, w))));
+  };
+  const one = fitOne([word], ry * 0.85);
+  const ch = [...word];
+  if (ch.length <= 4 || one >= ry * 0.5) return { lines: [word], fs: one };
+  const two = fanLines(word, ch.length - 1);
+  if (two.length < 2) return { lines: [word], fs: one };
+  const fs2 = fitOne(two, ry * 0.6);
+  return fs2 > one ? { lines: two, fs: fs2 } : { lines: [word], fs: one };
+}
