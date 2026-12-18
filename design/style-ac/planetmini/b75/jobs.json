@@ -1,0 +1,34 @@
+{
+ "capYen": 8,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "sofas",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b72/src/meadow-final.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "outW": 1536,
+   "cut": false,
+   "prompt": "A design sheet of SIX different candidate SOFAS for a cosy mobile game, numbered 1-6 with small plain numerals, on plain cream paper, each a chunky, plump, puni-puni luxurious little sofa in a soft toon/gouache style with soft brown outline: 1 deep rose velvet chesterfield-style with round tufted buttons and gold trim; 2 butter-yellow quilted cloud-shaped loveseat with tassels; 3 mint-green round shell-backed sofa with a gold rim; 4 lilac plush bean sofa with a fringed throw and big round cushions; 5 cream and terracotta wingback sofa with carved wooden feet and a tiny side table with a little lamp; 6 peach velvet sofa with a scalloped back, gold piping and a round side table with a teacup. All rounded, soft, simple big shapes suitable for a low-poly 3D model. No glow, no text other than the numbers, no emoji."
+  }
+ ],
+ "critics": [
+  {
+   "id": "c75-design",
+   "model": "google:gemini@3.8-flash",
+   "max": 6000,
+   "images": [
+    "@sofas",
+    "design/style-ac/planetmini/b72/src/meadow-final.jpg",
+    "design/style-ac/planetmini/b72/src/card-a.jpg"
+   ],
+   "prompt": "Picture 1: six candidate sofas (numbered). Picture 2: our home meadow (soft toon/gouache, a big My Tree with a round door). Picture 3: our tap card pattern A (a big round brush-ring card). Feature SHOWTIME: a luxurious cosy sofa next to the player's My Tree; tapping it starts a first-person view from the sofa (garden ahead like a stage, sofa arms/cushions at the screen edges, no avatar) and posts (artworks) auto-play every 4-6 s: first friends' posts, then oshi posts, then the oshi trees' posts, then endless. Minimal controls: tap shows pause/prev/next/close; keep with card A (tap = keep to Bluena, swipe = skip); '\u3053\u306e\u4eba\u306e\u5ead\u3078' chip; author name chip. Return ONLY a JSON object: 'sofa_rank' (array of the 6 numbers best first), 'sofa_scores' (object number -> {cute, premium, buildable_3k_tris} 0-10), 'sofa_fixes' (2 short fixes for the best), and image prompts (110-150 words each, vertical phone screen, same art style as picture 2, no glow/bloom, tiny silver paint-dab sparkles allowed, no emoji, legible large Japanese UI words, generic synthetic people only) for: 'placed' (the best sofa, by number described in words, placed on the grass right beside the My Tree in the meadow view with the player nearby), 'transition' (a 4-panel vertical strip: tap the sofa, the camera dips into the seat, first-person view of the garden appears; last panel: standing up and back to the meadow), 'showA' (first-person from the sofa: a big floating painted frame centred with the garden behind, author chip, small progress dots), 'showB' (first-person: a flutter of butterflies carrying a big painted frame into the centre), 'showC' (first-person: a soft curtain/stage proscenium in front of the garden with the frame hanging like a painting, plus the tap-controls overlay: pause, prev, next, close, the round keep card, and a '\u3053\u306e\u4eba\u306e\u5ead\u3078' chip), 'bumper' (a segment bumper card in first-person: a brush banner '\u3053\u3053\u304b\u3089\u63a8\u3057\u306e\u6295\u7a3f' over the garden)."
+  }
+ ]
+}
