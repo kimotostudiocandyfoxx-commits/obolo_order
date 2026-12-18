@@ -88,3 +88,34 @@ export function polyPath(cx: number, cy: number, r: number, n: number, rot = 0, 
   do { order.push(i); i = (i + skip) % n; } while (i !== 0 && order.length < n);
   return 'M' + order.map((k) => `${f(pts[k][0])} ${f(pts[k][1])}`).join('L') + 'Z';
 }
+
+/**
+ * An ensō (one brush turn) as short filled segments with a real thick-thin body: hairline entry, a controlled body of at most `wMax` px, a long tapering
+ * dry tail. Each segment is a quad between the outer and inner edge points, so a caller can reveal them in order (a drawn-on stroke with no straight sweep
+ * front). Radius wobbles a little. Starts at `a0` (radians) and runs `sweep` radians clockwise. Pure and seeded.
+ */
+export function ensoSegments(cx: number, cy: number, r: number, seed: number, wMax: number, opts: { a0?: number; sweep?: number; n?: number } = {}): string[] {
+  const R = rng(seed * 13 + 5);
+  const n = opts.n ?? 64;
+  const a0 = opts.a0 ?? -2.2;
+  const sweep = opts.sweep ?? Math.PI * 2 * 0.93;
+  const wob = Array.from({ length: n + 1 }, () => (R() - 0.5) * r * 0.012);
+  const width = (t: number) => {
+    // hairline entry, body peaking at ~30 %, long tapering tail
+    const body = Math.sin(Math.PI * Math.min(1, t / 0.9) ** 0.8);
+    return Math.max(0.35, wMax * (0.12 + 0.88 * body) * (t > 0.9 ? 1 - (t - 0.9) * 6 : 1));
+  };
+  const pts = (i: number) => {
+    const t = i / n;
+    const a = a0 + sweep * t;
+    const rr = r + wob[i];
+    const w = width(t) / 2;
+    return { o: [cx + Math.cos(a) * (rr + w), cy + Math.sin(a) * (rr + w)], p: [cx + Math.cos(a) * (rr - w), cy + Math.sin(a) * (rr - w)] };
+  };
+  const out: string[] = [];
+  for (let i = 0; i < n; i++) {
+    const A = pts(i), B = pts(i + 1);
+    out.push(`M${f(A.o[0])} ${f(A.o[1])}L${f(B.o[0])} ${f(B.o[1])}L${f(B.p[0])} ${f(B.p[1])}L${f(A.p[0])} ${f(A.p[1])}Z`);
+  }
+  return out;
+}

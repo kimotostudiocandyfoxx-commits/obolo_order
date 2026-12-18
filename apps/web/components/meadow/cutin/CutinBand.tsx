@@ -25,8 +25,10 @@ const INK = '#3a2410';
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
 export const BAND_CSS = `
+@property --tp{syntax:'<percentage>';inherits:false;initial-value:-30%}
 @keyframes cb-in{from{clip-path:inset(-80px 100% -80px 0)}to{clip-path:inset(-80px 0 -80px 0)}}
 @keyframes cb-out{from{clip-path:inset(-80px 0 -80px 0)}to{clip-path:inset(-80px 0 -80px 100%)}}
+@keyframes cb-wipe{from{--tp:-30%}to{--tp:110%}}
 @keyframes cb-unroll{from{clip-path:inset(-10px 100% -10px 0);opacity:.2}to{clip-path:inset(-10px 0 -10px 0);opacity:1}}
 @keyframes cb-fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 `;
@@ -77,7 +79,7 @@ export function CutinTitle({ cx, top, title, shown, out, seed = 1, unroll = fals
   const W = 214;
   const H = 68;
   return (
-    <div style={{ position: 'absolute', left: cx - W / 2, top, width: W, height: H, pointerEvents: 'none', opacity: out ? 0 : 1, transition: 'opacity .25s ease-in', animation: unroll ? `cb-unroll .42s ${delay}s cubic-bezier(.3,.8,.3,1) both` : 'cb-fade .3s .25s both' }} data-testid="meadow-cutin-titlebox">
+    <div style={{ position: 'absolute', left: cx - W / 2, top, width: W, height: H, pointerEvents: 'none', opacity: out ? 0 : 1, transition: 'opacity .25s ease-in', animation: unroll ? `cb-wipe .6s ${delay}s ease-out both` : 'cb-fade .3s .25s both', ...(unroll ? { WebkitMaskImage: 'linear-gradient(100deg,#000 var(--tp),transparent calc(var(--tp) + 28%))', maskImage: 'linear-gradient(100deg,#000 var(--tp),transparent calc(var(--tp) + 28%))' } : {}) }} data-testid="meadow-cutin-titlebox">
       {brush ? <Paint s={seed % 2 ? 'slab-4' : 'slab-3'} x={W / 2} y={H / 2} w={W + 40} h={H + 10} fill="linear-gradient(180deg,#2d1d10,#150f09)" grain={false} style={{ opacity: 0.96 }} /> : <Stroke seed={seed * 7 + 3} w={W + 20} h={H} x={-10} fill={INK} opacity={0.93} bristles={7} tip={0.08} wobble={0.08} />}
       <div style={{ position: 'absolute', inset: '8px 6px', display: 'grid', placeItems: 'center', textAlign: 'center' }}>
         <div style={{ color: '#fff8e6', fontSize: 21, fontWeight: 800, lineHeight: 1.22, WebkitTextStroke: '2.5px #241408', paintOrder: 'stroke fill', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden', fontFamily: FONT }} data-testid="meadow-cutin-title">

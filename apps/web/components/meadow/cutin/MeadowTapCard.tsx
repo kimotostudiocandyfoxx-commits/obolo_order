@@ -12,6 +12,8 @@ import { GILD_CSS } from './GildedThumb';
 import { CardReveal, FX_CSS } from './CardReveal';
 import { CARD_BEATS, TITLE_DELAY, cardMixOf, pickCardStyle, type AnyStyle } from '@/lib/meadow/cardStyle';
 import { MAGIC_CSS, MagicReveal } from './MagicReveal';
+import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
+import { useFrameShape } from '@/lib/frame/shape';
 import { BrushDabs, THUMB_CSS } from './ThumbRing';
 
 /**
@@ -26,12 +28,13 @@ import { BrushDabs, THUMB_CSS } from './ThumbRing';
  * `?cutin=gold` plays the gold brush cut-in first (the card waits); `?cutin=off` shows the old small preview card instead (nothing of this).
  */
 type Phase = 'settle' | 'keep' | 'undo' | 'dismiss';
-type Card = { fx: AnyStyle; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
+type Card = { zoom?: { dx: number; dy: number; k: number }; fx: AnyStyle | 'frame'; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
 
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
 export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string } | null }) {
+  const shape = useFrameShape();
   const [card, setCard] = useState<Card | null>(null);
   const [size, setSize] = useState({ w: 390, h: 844 });
   const [pouch, setPouch] = useState({ x: 34, y: 34 });
@@ -42,7 +45,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
   const pendingKeep = useRef<number | null>(null);
   const downAt = useRef<{ x: number; y: number } | null>(null);
   const track = useRef<{ x: number; y: number; t: number }[]>([]);
-  const lastFx = useRef<AnyStyle | null>(null);
+  const lastFx = useRef<AnyStyle | 'frame' | null>(null);
   const cb = useRef(onPending);
   cb.current = onPending;
 
@@ -140,14 +143,16 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       const hard: Box[] = o ? [o.hero] : [{ x: screen.w / 2 - 100, y: screen.h * 0.6, w: 200, h: 200 }];
       const soft: Box[] = o ? o.friends.filter((f) => f.id !== a.friendId && f.h >= 70) : [];
       const boxes = [...hard, ...soft];
-      const place = placeCard(screen, hard, soft);
-      // sounds tied to the beats: a whoosh as it leaves the friend, a chime as the frame lands
       const fx = pickCardStyle(cardMixOf(window.location.search), lastFx.current);
+      const place = placeCard(screen, hard, soft, { frame: fx === 'frame' });
+      // the card zooms out of the friend's small floating frame (its place and size from the idle frames), else from the tap anchor
+      const small = view?.current?.frames().find((f) => f.id === a.friendId);
+      // sounds tied to the beats: a whoosh as it leaves the friend, a chime as the frame lands
       lastFx.current = fx;
       for (const [ms, id] of CARD_BEATS[fx]) timers.current.push(window.setTimeout(() => playSe(id), ms));
       setDrag(null);
       downAt.current = null;
-      setCard({ fx, obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key: `t${Date.now()}`, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
+      setCard({ zoom: small ? { dx: small.x - place.cx, dy: small.y - place.cy, k: Math.max(0.12, small.d / place.d) } : { dx: fin(a.screenX, screen.w / 2) - place.cx, dy: fin(a.screenY, screen.h / 2) - place.cy, k: 0.2 }, fx, obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key: `t${Date.now()}`, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
     };
     const onKeepReq = (e: Event) => {
       const id = (e as CustomEvent<{ id: number }>).detail?.id;
@@ -163,6 +168,15 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
     };
   }, [commit, startKeep, st, view]);
   useEffect(() => () => (clearTimers(), commit()), [commit]);
+  // the friend's small floating frame is away while its big card is up, and comes back when the card goes
+  const openId = useRef<number | null>(null);
+  useEffect(() => {
+    const id = card?.id ?? null;
+    if (openId.current != null && openId.current !== id) window.dispatchEvent(new CustomEvent('meadow:cardclose', { detail: { id: openId.current } }));
+    if (id != null && openId.current !== id) window.dispatchEvent(new CustomEvent('meadow:cardopen', { detail: { id } }));
+    openId.current = id;
+  }, [card?.id]);
+  useEffect(() => () => { if (openId.current != null) window.dispatchEvent(new CustomEvent('meadow:cardclose', { detail: { id: openId.current } })); }, []);
 
   if (!card) return null;
   const { cx, cy, d } = card;
@@ -181,16 +195,27 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
   const wk = workOf?.(card.id, card.who) ?? null;
   return (
     <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden', visibility: hidden ? 'hidden' : 'visible' }} data-testid="meadow-tapcard" data-phase={card.phase} data-card={`${Math.round(cx)},${Math.round(cy)},${d}`} data-fx={card.fx} data-obst={card.obst}>
-      <style>{THUMB_CSS + GILD_CSS + FX_CSS + MAGIC_CSS + BAND_CSS + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes mc-ripple{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}'}</style>
+      <style>{THUMB_CSS + GILD_CSS + FX_CSS + MAGIC_CSS + BAND_CSS + FRAME_CSS + '@keyframes wf-zoom{0%{transform:translate(var(--zx),var(--zy)) scale(var(--zk));opacity:.85}55%{opacity:1}72%{transform:scale(1.06)}100%{transform:none;opacity:1}}' + '@keyframes mc-undo{from{transform:scaleX(1)}to{transform:scaleX(0)}}@keyframes mc-ripple{from{transform:translate(-50%,-50%) scale(.2);opacity:.9}to{transform:translate(-50%,-50%) scale(1.6);opacity:0}}'}</style>
       {/* a soft impact ripple on the grass under the friend (a flat painted ellipse; transform / opacity only) */}
       <span key={`r${card.key}`} aria-hidden style={{ position: 'absolute', left: card.foot.x, top: card.foot.y, width: 120, height: 44, borderRadius: '50%', border: '4px solid #fff6e6', opacity: 0, animation: 'mc-ripple .75s ease-out both' }} />
       <div key={card.key} style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, opacity: card.phase === 'dismiss' ? 0 : gone ? 0.9 : 1, transition: tr }}>
-        {typeof card.fx === 'number' ? <MagicReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} /> : <CardReveal fx={Number(card.fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />}
-        <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll brush delay={TITLE_DELAY[card.fx]} />
-        <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
+        {card.fx === 'frame' ? (
+          <>
+            <div key={`z${card.key}`} style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, ['--zx' as string]: `${card.zoom?.dx ?? 0}px`, ['--zy' as string]: `${card.zoom?.dy ?? 0}px`, ['--zk' as string]: card.zoom?.k ?? 0.2, animation: 'wf-zoom .62s cubic-bezier(.22,1.12,.3,1) both', pointerEvents: 'none' } as React.CSSProperties}>
+              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme="jupiter" speed={0.55} bob={false} />
+            </div>
+            <BrushDabs key={`d${card.key}`} cx={cx} cy={cy} r={d / 2 + 10} n={10} seed={card.id + 3} />
+          </>
+        ) : (
+          <>
+            {typeof card.fx === 'number' ? <MagicReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} /> : <CardReveal fx={Number(card.fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />}
+            <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll brush delay={TITLE_DELAY[card.fx]} />
+            <div style={{ position: 'absolute', left: cx - 46, top: cy - d / 2 - 22, width: 92, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `800 15px ${FONT}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
+          </>
+        )}
         {/* the touch area: the round card and its title */}
         <div
-          style={{ position: 'absolute', left: cx - d / 2 - 10, top: cy - d / 2 - 10, width: d + 20, height: d + 20 + 40, pointerEvents: card.phase === 'settle' ? 'auto' : 'none', touchAction: 'none', cursor: 'pointer' }}
+          style={{ position: 'absolute', left: cx - (card.fx === 'frame' ? d * 0.9 : d / 2 + 10), top: cy - d / 2 - 10, width: card.fx === 'frame' ? d * 1.8 : d + 20, height: d + 20 + (card.fx === 'frame' ? d * 0.12 : 40), pointerEvents: card.phase === 'settle' ? 'auto' : 'none', touchAction: 'none', cursor: 'pointer' }}
           onPointerDown={(e) => { stop(e); downAt.current = { x: e.clientX, y: e.clientY }; track.current = [{ x: e.clientX, y: e.clientY, t: performance.now() }]; (e.target as HTMLElement).setPointerCapture?.(e.pointerId); }}
           onPointerMove={(e) => { stop(e); const a = downAt.current; if (!a) return; track.current.push({ x: e.clientX, y: e.clientY, t: performance.now() }); if (track.current.length > 6) track.current.shift(); setDrag({ dx: e.clientX - a.x, dy: e.clientY - a.y }); }}
           onPointerUp={(e) => {

@@ -1,0 +1,41 @@
+{
+ "capYen": 50,
+ "jobs": [
+  {
+   "id": "wf-frame",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 768,
+   "cut": false,
+   "maxRefs": 0,
+   "prompt": "A single ROUND wooden picture frame seen straight from the front, perfectly circular, a thin graceful ring (ring thickness about 8 percent of the outer diameter) of warm honey-brown polished carved wood with subtle fine wood grain, a soft bevel, a gentle bright highlight on the upper left edge and a soft shade on the lower right, tiny worn warm edges, a slightly darker thin inner lip. The inside of the ring is EMPTY: fill the whole inside of the circle with flat pure white so a picture can be placed there. No name plate, no wings, no ribbon, no shadow outside the ring. Soft painterly cute-game UI asset in the style of a warm storybook treehouse interior (gouache / toon look, gentle soft lighting, clean readable shapes, premium not cheap). Plain flat pure white background, the object centred and fully inside the picture with margin, no text, no letters, no logo, no watermark."
+  },
+  {
+   "id": "wf-wing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 640,
+   "cut": true,
+   "maxRefs": 0,
+   "prompt": "ONE small cute left wing, side view, soft white feathery wing made of 4 or 5 plump rounded feathers fanned out from a root at the lower right, the feathers pointing up and to the left, a pale lilac-pink inner tone near the root fading to pure soft white at the tips, delicate hairline feather edges in pale lilac, gentle soft shading, fluffy and elegant, like the small wings on a magical winged picture frame. Only the single wing, nothing else. Soft painterly cute-game UI asset in the style of a warm storybook treehouse interior (gouache / toon look, gentle soft lighting, clean readable shapes, premium not cheap). Plain flat pure white background, the object centred and fully inside the picture with margin, no text, no letters, no logo, no watermark."
+  },
+  {
+   "id": "wf-wood",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 512,
+   "cut": false,
+   "maxRefs": 0,
+   "prompt": "A seamless-looking flat close-up texture of warm honey-brown polished wood grain, hand-painted gouache look, soft subtle growth rings, gentle highlights, no objects, fills the whole picture edge to edge, no text. Soft painterly storybook style."
+  }
+ ]
+}

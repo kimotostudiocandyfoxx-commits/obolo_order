@@ -11,6 +11,7 @@ import { RIM_HOLD_S, pushingOut } from '@/lib/sky/rim';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowCutin } from './cutin/MeadowCutin';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
+import { MeadowFrames } from './cutin/MeadowFrames';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
 
 /**
@@ -179,6 +180,22 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (!d || d.id !== e.pointerId) return;
     if (performance.now() - d.t > 140 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) steer(e.clientX, e.clientY);
   };
+  // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
+  const tapFriend = (id: number) => {
+    const now = performance.now();
+    const dbl = lastTap.current?.id === id && now - lastTap.current.t < 450;
+    lastTap.current = { id, t: now };
+    if (st.preview === id || dbl) (tapMode === 'off' ? keepFriend(st, id) : window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id } })));
+    else dashTo(st, id);
+  };
+  const tapRef = useRef(tapFriend);
+  tapRef.current = tapFriend;
+  useEffect(() => {
+    // a tap on a friend's floating frame is a tap on the friend
+    const h = (e: Event) => { const id = (e as CustomEvent<{ id: number }>).detail?.id; if (id != null) tapRef.current(id); };
+    window.addEventListener('meadow:frameTap', h);
+    return () => window.removeEventListener('meadow:frameTap', h);
+  }, []);
   const onUp = (e: React.PointerEvent) => {
     const d = down.current;
     down.current = null;
@@ -186,14 +203,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (!d) return;
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
-      if (p?.kind === 'friend') {
-        // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
-        const now = performance.now();
-        const dbl = lastTap.current?.id === p.id && now - lastTap.current.t < 450;
-        lastTap.current = { id: p.id, t: now };
-        if (st.preview === p.id || dbl) (tapMode === 'off' ? keepFriend(st, p.id) : window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } })));
-        else dashTo(st, p.id);
-      } else if (p?.kind === 'tree') setPanel(p.uid);
+      if (p?.kind === 'friend') tapFriend(p.id);
+      else if (p?.kind === 'tree') setPanel(p.uid);
       else if (p?.kind === 'home') goInside(true);
       else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
@@ -235,6 +246,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
       {!inside && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />}
+      {!inside && tapMode !== 'off' && !hudOff && <MeadowFrames view={view} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>

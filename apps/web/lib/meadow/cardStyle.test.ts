@@ -3,14 +3,16 @@ import { CARD_BEATS, CARD_STYLES, TITLE_DELAY, cardMixOf, pickCardStyle } from '
 
 describe('card styles', () => {
   it('?card parsing', () => {
-    expect(cardMixOf('')).toBe('random');
+    expect(cardMixOf('')).toBe('frame');
+    expect(cardMixOf('?card=frame')).toBe('frame');
     expect(cardMixOf('?card=4')).toBe(4);
-    expect(cardMixOf('?card=9')).toBe('random');
+    expect(cardMixOf('?card=9')).toBe('frame');
     expect(cardMixOf('?card=random')).toBe('random');
     expect(cardMixOf('?card=old3')).toBe('old3');
-    expect(cardMixOf('?card=old9')).toBe('random');
+    expect(cardMixOf('?card=old9')).toBe('frame');
   });
   it('a fixed style stays', () => expect(pickCardStyle(3, 3)).toBe(3));
+  it('the default is the winged frame', () => expect(pickCardStyle('frame', null)).toBe('frame'));
   it('random never repeats the last and uses the polished three over time', () => {
     const seen = new Set<number>();
     let last: ReturnType<typeof pickCardStyle> | null = null;

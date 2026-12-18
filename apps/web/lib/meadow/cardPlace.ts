@@ -22,14 +22,22 @@ function ringOver(cx: number, cy: number, r: number, o: Box): number {
   return dist < r ? (r - dist + 1) * 40 : 0;
 }
 /** how many of these boxes the card touches (ring circle or title strip / chip) */
-function countHit(cx: number, cy: number, d: number, boxes: Box[]): number {
-  const r = d / 2 + d * PAD;
-  return boxes.filter((o) => ringOver(cx, cy, r, o) > 0 || titleBoxes(cx, cy, d).some((b) => overlap(b, o) > 0)).length;
+function countHit(cx: number, cy: number, d: number, boxes: Box[], frame = false): number {
+  const r = frame ? d / 2 + d * 0.03 : d / 2 + d * PAD;
+  return boxes.filter((o) => ringOver(cx, cy, r, o) > 0 || (frame ? frameParts(cx, cy, d) : titleBoxes(cx, cy, d)).some((b) => overlap(b, o) > 0)).length;
 }
 /** everything the card occupies, summed overlap against the keep-out boxes */
-function overOf(cx: number, cy: number, d: number, keep: Box[]): number {
-  const r = d / 2 + d * PAD;
-  return keep.reduce((t, o) => t + ringOver(cx, cy, r, o) + titleBoxes(cx, cy, d).reduce((u, b) => u + overlap(b, o), 0), 0);
+function overOf(cx: number, cy: number, d: number, keep: Box[], frame = false): number {
+  const r = frame ? d / 2 + d * 0.03 : d / 2 + d * PAD;
+  return keep.reduce((t, o) => t + ringOver(cx, cy, r, o) + (frame ? frameParts(cx, cy, d) : titleBoxes(cx, cy, d)).reduce((u, b) => u + overlap(b, o), 0), 0);
+}
+/** the winged frame's extras round the ring: the name plate under it and the two wings at its sides (ring diameter d) */
+export function frameParts(cx: number, cy: number, d: number): Box[] {
+  return [
+    { x: cx - 0.35 * d, y: cy + 0.4 * d, w: 0.7 * d, h: 0.2 * d },
+    { x: cx - 0.9 * d, y: cy - 0.4 * d, w: 0.44 * d, h: 0.5 * d },
+    { x: cx + 0.46 * d, y: cy - 0.4 * d, w: 0.44 * d, h: 0.5 * d },
+  ];
 }
 
 export function hudBoxes(screen: { w: number; h: number }): Box[] {
@@ -43,23 +51,24 @@ export function hudBoxes(screen: { w: number; h: number }): Box[] {
  * `hard` boxes (the hero) must stay clear; `soft` boxes (the friends) are avoided with a price: covering a friend costs as much as shrinking the card by
  * ~75 px, so the card shrinks or moves rather than cover one, but when the screen is crowded it still takes the largest spot that fits best.
  */
-export function placeCard(screen: { w: number; h: number }, hard: Box[], soft: Box[] = [], opts: { sizes?: number[] } = {}): Placed {
-  const sizes = (opts.sizes ?? [0.8, 0.72, 0.64, 0.56, 0.48, 0.4]).map((k) => Math.round(Math.min(screen.w * k, 340)));
+export function placeCard(screen: { w: number; h: number }, hard: Box[], soft: Box[] = [], opts: { sizes?: number[]; frame?: boolean } = {}): Placed {
+  const sizes = (opts.sizes ?? (opts.frame ? [0.56, 0.52, 0.48, 0.44, 0.4, 0.35] : [0.8, 0.72, 0.64, 0.56, 0.48, 0.4])).map((k) => Math.round(Math.min(screen.w * k, opts.frame ? 250 : 340)));
   const keepHard = [...hudBoxes(screen), ...hard];
   const top = 66;
   type Cand = { cx: number; cy: number; d: number; hard: number; soft: number; cost: number };
   let best = null as Cand | null;
   for (const d of sizes) {
-    const r = d / 2 + d * PAD;
+    const r = opts.frame ? d / 2 + d * 0.03 : d / 2 + d * PAD;
+    const half = opts.frame ? d * 0.9 : r;
     const minCy = top + r + 6;
     const xs = [0, -0.12, 0.12, -0.24, 0.24, -0.36, 0.36].map((k) => Math.round(screen.w / 2 + k * screen.w));
     for (const cx of xs) {
-      if (cx - r < 4 || cx + r > screen.w - 4) continue;
+      if (cx - half < 4 || cx + half > screen.w - 4) continue;
       for (let cy = minCy; cy < screen.h * 0.8; cy += 10) {
-        const h = overOf(cx, cy, d, keepHard);
-        const sft = countHit(cx, cy, d, soft);
+        const h = overOf(cx, cy, d, keepHard, opts.frame);
+        const sft = countHit(cx, cy, d, soft, opts.frame);
         // upper-centre first: a small cost for going sideways or down; bigger is better
-        const cost = h * 1e4 + sft * 450 + Math.abs(cx - screen.w / 2) * 0.6 + (cy - minCy) * 0.5 - d * 6;
+        const cost = h * 1e4 + sft * (opts.frame ? 200 : 450) + Math.abs(cx - screen.w / 2) * 0.6 + (cy - minCy) * 0.5 - d * (opts.frame ? 9 : 6);
         if (!best || cost < best.cost) best = { cx, cy, d, hard: h, soft: sft, cost };
       }
     }

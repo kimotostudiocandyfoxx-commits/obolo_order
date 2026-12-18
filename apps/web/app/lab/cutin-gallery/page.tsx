@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { FRAME_CSS, THEMES, WingedContainer } from '@/components/frame';
 import { CardFxStage, FX_NOTES, FX_TIMES } from '@/components/meadow/cutin/CardFxGallery';
 import { CARD_STYLES, CARD_STYLE_NAME, OLD_STYLES, type AnyStyle } from '@/lib/meadow/cardStyle';
 import { CARD_FRAMES, CARD_NOTES, CardStage, type CardFrame, type CardVariant } from '@/components/meadow/cutin/CardMode';
@@ -22,6 +23,27 @@ export default function Page() {
     const sn: AnyStyle = (OLD_STYLES as readonly string[]).includes(sq) ? (sq as AnyStyle) : (CARD_STYLES as readonly number[]).includes(Number(sq)) ? (Number(sq) as AnyStyle) : 1;
     const tt = q.get('t');
     return <Shell><CardFxStage s={sn} t={tt != null ? Number(tt) : undefined} controls={tt == null} /></Shell>;
+  }
+  if (q.get('mode') === 'frame') {
+    const shp = q.get('shape') === 'square' ? 'square' : 'round';
+    return (
+      <main style={{ width: 390, minHeight: 844, background: 'linear-gradient(#e9d3a8,#c98f58)', padding: 12 }} data-testid="frame-demo">
+        <style>{FRAME_CSS}</style>
+        <WingedContainer d={200} src="/planets/cast/ebi/art.webp" title="ラーメンの おいしい おみせ" shape={shp} />
+        <div style={{ display: 'flex', gap: 4, marginTop: 8, alignItems: 'flex-end' }}>
+          <WingedContainer d={44} src="/planets/cast/croco/art.webp" small shape={shp} />
+          <WingedContainer d={64} src="/planets/cast/kaiser/art.webp" small delay={0.3} shape={shp} locked />
+          <WingedContainer d={90} src="/planets/cast/freezy/art.webp" title="星のうみ" delay={0.6} shape={shp} locked />
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 4, marginTop: 8 }}>
+          {Object.values(THEMES).map((t, i) => (
+            <div key={t.id} style={{ transform: 'scale(.58)', transformOrigin: '0 0', height: 100 }}>
+              <WingedContainer d={96} src={`/planets/cast/${['hatg', 'monban', 'sapon', 'shari', 'bossg', 'kimorin', 'longg'][i]}/art.webp`} title={t.label.split(' ')[0].slice(0, 6)} theme={t} shape={shp} delay={i * 0.1} />
+            </div>
+          ))}
+        </div>
+      </main>
+    );
   }
   const cv = q.get('v') as CardVariant | null;
   if (q.get('mode') === 'card') return <Shell><CardStage v={cv && 'ABCD'.includes(cv) ? cv : 'B'} f={(CARD_FRAMES as string[]).includes(q.get('f') ?? '') ? (q.get('f') as CardFrame) : undefined} /></Shell>;

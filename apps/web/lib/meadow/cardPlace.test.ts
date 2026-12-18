@@ -50,3 +50,14 @@ describe('placeCard', () => {
     expect(p.cy + p.d / 2).toBeLessThan(640);
   });
 });
+
+describe('placeCard (winged frame)', () => {
+  it('a frame card keeps its wings inside the screen and clear of the hero, plate included', () => {
+    const p = placeCard(S, [hero], [], { frame: true });
+    expect(p.d).toBeGreaterThanOrEqual(180);
+    expect(p.cx - p.d * 0.9).toBeGreaterThanOrEqual(4);
+    expect(p.cx + p.d * 0.9).toBeLessThanOrEqual(386);
+    expect(p.cy + p.d * 0.6).toBeLessThanOrEqual(hero.y);
+    expect(p.collided).toBe(false);
+  });
+});
