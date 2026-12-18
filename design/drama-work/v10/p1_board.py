@@ -3,14 +3,14 @@ B = []
 def b(img, *lines, d=0.0, note='', **kw): B.append(dict(img=img, lines=list(lines), d=d, note=note, **kw))
 # 0 intro (M-R525): the gatekeeper's narration over balance images -> the NAGARE (a dark glowing river) sweeps one listener away -> the whole city
 #   flows toward the gate -> (no narration) -> Souta asleep with his phone.
-b('black', d=0.5, bgm=('intro', 'start'))
+b('black', ('K','ナガレ、この世は全て、ナガレである。'), bgm=('intro', 'start'), pre=0.8, note='最初の最初に置く（M-R545）。黒い画面に声だけ')
 b('intro2-01-yinyang', ('K','陰と、陽。'), pre=0.6)
 b('intro2-02-sunmoon', ('K','月と、太陽。'))
 b('intro2-03-shadow', ('K','光と……影。'))
 b('intro2-05-sing', ('K','作る者がいて、'))
 b('intro2-05b-listen2', ('K','受け取る者がいる。'))
 # M-R537: 4カット削除（歩き06-walk / 07-seep2 / 08-type2 / 09-surge2）。ナレーションは残して次の絵に載せる
-b('intro2-10-uturn2', ('K','ナガレ、この世は全て、ナガレである。'), sfx='whoosh', nagare=9.0)
+b('intro2-10-uturn2', d=2.4, sfx='whoosh', nagare=9.0)
 b('intro2-10b-crowd', ('K','流されて生きるか。'), sfx='whoosh')
 b('intro2-11-converge', d=1.8)
 b('intro2-gate-sinister-empty', ('K','ナガレを、作るか。'), sfx='shine', note='門が開くような演出はここ（M-R535）')
