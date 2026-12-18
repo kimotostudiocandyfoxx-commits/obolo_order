@@ -13,6 +13,10 @@ import { MeadowCutin } from './cutin/MeadowCutin';
 import { MeadowTapCard } from './cutin/MeadowTapCard';
 import { MeadowFrames } from './cutin/MeadowFrames';
 import { cutinMode } from '@/lib/meadow/cutinLayout';
+import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
+import { showFlags } from '@/lib/showtime/flags';
+import { flyerName } from '@/lib/showtime/jupiterProvider';
+import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -25,6 +29,9 @@ const GALLERY_BG = '/lab/trip-jupiter/gallery/interior.webp';
 /** inside My Tree: the exhibition room (components/interior; ?interior=old = the old gallery; ?start=interior starts inside) */
 const InteriorRoom = dynamic(() => import('@/components/interior/InteriorRoom').then((m) => m.InteriorRoom), { ssr: false });
 const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
+/** Showtime (components/showtime): the sofa next to My Tree; ?showtime=off hides it, ?start=showtime starts seated */
+const Showtime = dynamic(() => import('@/components/showtime/Showtime').then((m) => m.Showtime), { ssr: false });
+const WIPE_LILAC = ['#cdbde0', '#fbf3e6', '#b9a7d0'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -69,6 +76,13 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const interiorOld = q.get('interior') === 'old';
   // flying into My Tree's round door (south face) also goes inside; re-armed once the player has flown away from it
   const doorArmed = useRef(true);
+  // Showtime: tap the sofa or fly onto it (re-armed once the player has flown away from it); the meadow closes while seated
+  const showOn = useMemo(() => !visiting && showFlags(window.location.search).enabled, [visiting]);
+  const [seated, setSeated] = useState(() => showOn && q.get('start') === 'showtime');
+  const wantSeat = useRef(seated);
+  const sofaArmed = useRef(true);
+  const [seatWipe, setSeatWipe] = useState(0);
+  const sit = (v: boolean) => { wantSeat.current = v; setSeatWipe((r) => r + 1); };
   const [wipeRun, setWipeRun] = useState(0);
   const wantInside = useRef(q.get('start') === 'interior');
   const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
@@ -97,6 +111,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       // sky exploration: standing on the last stepping cloud past the gate lifts you off (once)
       const sl = steps()[steps().length - 1];
       if (leave.current && !left.current && Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6) (left.current = true), leave.current(gate().a);
+      if (showOn && !wantSeat.current && !wantInside.current) {
+        const ds = Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z);
+        if (ds > 4.5) sofaArmed.current = true;
+        else if (sofaArmed.current && ds < SOFA_SIT_R) (sofaArmed.current = false), sit(true);
+      }
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
         if (dh > 6) doorArmed.current = true;
@@ -208,6 +227,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       if (p?.kind === 'friend') tapFriend(p.id);
       else if (p?.kind === 'tree') setPanel(p.uid);
       else if (p?.kind === 'home') goInside(true);
+      else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
       else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
   };
@@ -247,8 +267,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />}
-      {!inside && tapMode !== 'off' && !hudOff && <MeadowFrames view={view} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />}
+      {!inside && !seated && tapMode !== 'off' && !hudOff && <MeadowFrames view={view} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -301,6 +321,19 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} />}
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{interiorOld ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /> : <InteriorRoom visitKey={visiting ? visitKey : null} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} colors={interiorOld ? undefined : WIPE_GOLD} />
+      {seated && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <Showtime
+            trees={st.trees}
+            pushed={pushed.map((p) => p.categoryId)}
+            dachi={st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) }))}
+            treeFlyers={st.friends.filter((f) => f.host !== 0).map((f, i) => ({ id: `f${f.id}`, name: flyerName(i), seed: workNo(f.id, f.who), category: CATEGORIES[st.trees.find((t) => t.uid === f.host)?.cat ?? 0]?.id ?? '' }))}
+            onExit={() => { sofaArmed.current = false; Object.assign(st, { x: SOFA_SPOT.x + Math.sin(SOFA_SPOT.yaw) * 3.4, z: SOFA_SPOT.z + Math.cos(SOFA_SPOT.yaw) * 3.4, vx: 0, vz: 0, face: 0 }); sit(false); }}
+            onVisit={(key) => { const u = new URL(window.location.href); u.searchParams.set('visit', key); u.searchParams.delete('start'); window.location.href = u.toString(); }}
+          />
+        </div>
+      )}
+      <InkWipe run={seatWipe} onCovered={() => setSeated(wantSeat.current)} colors={WIPE_LILAC} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}
     </div>
   );

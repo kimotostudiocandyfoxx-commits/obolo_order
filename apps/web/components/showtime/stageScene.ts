@@ -1,0 +1,682 @@
+import * as THREE from 'three';
+import { BEND, PAL, blobTex, bushGeo, cloudTex, crownGeo, crownGeoLo, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from '@/components/meadow/look';
+import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
+import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
+import { bushSpots, distToPath, edgeAt, islandD, pathPoints, rng, type TreeSpot } from '@/lib/meadow/world';
+import { makePetalTex } from '@/lib/trip3d/ambient';
+import type { ShowFx } from '@/lib/showtime/flags';
+import { frameRadiusFor } from '@/lib/showtime/layout';
+import { cockpitGeometry, sofaGeometry } from './sofaModel';
+import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame';
+import { SOFA_SPOT, seatFrame } from './meadowSofa';
+
+/**
+ * The Showtime stage (design/spec/showtime.md "as built"): the home garden seen from the bean sofa, first person; the posts arrive as
+ * ROUND pictures in the Jupiter winged round wooden frame (wingedFrame.ts, the one swap point), gliding in from the distance and settling
+ * in front of the viewer, as large as the screen allows. Its own WebGL context while the meadow is closed (one context at a time).
+ * Passes per frame:
+ *   1 the garden (+ the sofa, drifting butterflies) at 1/4 resolution into a target, blurred (separable gaussian, 2 iterations): the
+ *     background is out of focus for immersion (no bloom, no glow); while sitting down / standing up the sharp garden is drawn and the
+ *     blur fades in as the camera settles
+ *   2 the front layer, sharp: the winged frames and a few petals / tiny silver paint dabs
+ *   3 the seated foreground: the sofa's puffy arms and the plaid throw at the lower corners (camera space)
+ * Arrival paths (rotating): left, right, below (each a soft curve from far away, wings flapping then easing to a calm flutter, a small
+ * settle, then an idle float); leaving: it flies off up and away to the other side, fading. Reduced motion: plain fades, no camera dip.
+ */
+export type StageStats = { calls: number; tris: number; fps: number; dpr: number };
+export type ScreenRect = { x: number; y: number; w: number; h: number };
+/** a frame's screen pose for a DOM frame (the shared components/frame kit): ring centre (CSS px), ring OUTER diameter (px), roll (rad), alpha */
+export type FramePose = { slot: number; visible: boolean; x: number; y: number; d: number; rot: number; alpha: number; image: string; title: string };
+export type StageApi = {
+  sit(ms?: number): Promise<void>;
+  stand(ms?: number): Promise<void>;
+  show(image: string, fx: ShowFx, title?: string): Promise<void>;
+  clear(): Promise<void>;
+  /** each slot's screen pose (for the DOM frame); empty when the frames are drawn in 3D */
+  framePoses(): FramePose[];
+  /** the resting picture's screen circle as a rect (CSS px) or null */
+  frameRect(): ScreenRect | null;
+  preload(image: string): void;
+  stats(): StageStats;
+  dispose(): void;
+};
+
+const QS = () => new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
+const CROWNS = ['#f79fbd', '#f6b14a', '#79d6b4', '#b9a4f4', '#f7b57c', '#8cc4f4', '#f2d45a', '#f5907c', '#e0a2f2', '#6fcf9a', '#f39ab4', '#9fd456'];
+/** the picture's radius in world units (the frame is placed at the distance that gives the wanted screen size) */
+const R = 1.3;
+const RING_OUT = R * FRAME_OUTER;
+const easeOut = (u: number) => 1 - Math.pow(1 - u, 3);
+const easeIn = (u: number) => u * u * u;
+const sstep = (a: number, b: number, x: number) => THREE.MathUtils.smoothstep(x, a, b);
+
+const FULL_VS = 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const BLUR_FS = `uniform sampler2D tex; uniform vec2 dir; varying vec2 vUv;
+void main(){
+  vec4 c = texture2D(tex, vUv) * 0.227;
+  c += texture2D(tex, vUv + dir * 1.385) * 0.316; c += texture2D(tex, vUv - dir * 1.385) * 0.316;
+  c += texture2D(tex, vUv + dir * 3.231) * 0.070; c += texture2D(tex, vUv - dir * 3.231) * 0.070;
+  gl_FragColor = c;
+}`;
+
+type Slot = {
+  f: WingedFrame;
+  g: THREE.Group;
+  wings: THREE.Object3D[];
+  tex: THREE.Texture | null;
+  fx: ShowFx;
+  image: string;
+  title: string;
+  alpha: number;
+  rot: number;
+  /** wing flap: amplitude (rad) and speed (Hz); idle float on/off */
+  flapA: number;
+  flapHz: number;
+  idle: number;
+  phase: number;
+};
+type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
+
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean }): StageApi {
+  const q = QS();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  const DPR_Q = Number(q.get('dpr')) || 0;
+  let dpr = DPR_Q || Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(dpr);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.autoClear = false;
+  renderer.info.autoReset = false;
+  host.appendChild(renderer.domElement);
+  renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none';
+  const disposables: { dispose(): void }[] = [];
+  const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
+  let gone = false;
+  const NO_BLUR = q.get('showblur') === '0';
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(PAL.skyMid);
+  scene.fog = new THREE.Fog(new THREE.Color('#ead9e6'), 40, 120);
+  scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color('#b8d070'), 1.2));
+  const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.1);
+  sun.position.set(-0.75, 1, 0.55);
+  scene.add(sun);
+  const cam = new THREE.PerspectiveCamera(62, 1, 0.1, 900);
+  const { eye, fwd } = seatFrame();
+  BEND.uBend.value = 0.011;
+  BEND.uFocus.value.set(eye.x, eye.z);
+  const bendAt = (x: number, z: number) => -BEND.uBend.value * ((x - eye.x) ** 2 + (z - eye.z) ** 2);
+
+  // sky dome (gradient) and Jupiter low in the stage's sky
+  const sky = new THREE.Mesh(
+    keep(new THREE.SphereGeometry(400, 20, 10)),
+    keep(new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: { a: { value: new THREE.Color(PAL.skyTop) }, b: { value: new THREE.Color(PAL.skyMid) }, c: { value: new THREE.Color(PAL.skyLow) } },
+      vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: 'uniform vec3 a; uniform vec3 b; uniform vec3 c; varying vec3 vp; void main(){ float h = vp.y + 0.06; vec3 col = mix(c, b, smoothstep(0.0, 0.14, h)); col = mix(col, a, smoothstep(0.18, 0.42, h)); gl_FragColor = vec4(col, 1.0);\n#include <colorspace_fragment>\n}',
+    })),
+  );
+  sky.renderOrder = -10;
+  scene.add(sky);
+  const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(jupiterTex()), transparent: true, fog: false, depthWrite: false })));
+  jup.scale.setScalar(44);
+  jup.renderOrder = -7;
+  scene.add(jup);
+  const jupDir = new THREE.Vector3().copy(fwd).applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.32).setY(0.36).normalize().multiplyScalar(300);
+  {
+    const r = rng(5);
+    const n = 16;
+    const im = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.625)), keep(new THREE.MeshBasicMaterial({ map: keep(cloudTex()), transparent: true, depthWrite: false, fog: false })), n);
+    const m = new THREE.Object3D();
+    for (let i = 0; i < n; i++) {
+      const a = Math.atan2(fwd.x, fwd.z) + (i / (n - 1) - 0.5) * 2.2 + (r() - 0.5) * 0.1;
+      m.position.set(eye.x + Math.sin(a) * 240, -14 + r() * 10, eye.z + Math.cos(a) * 240);
+      m.scale.setScalar(40 + r() * 30);
+      m.lookAt(eye.x, 0, eye.z);
+      m.updateMatrix();
+      im.setMatrixAt(i, m.matrix);
+    }
+    im.renderOrder = -8;
+    im.frustumCulled = false;
+    scene.add(im);
+  }
+
+  // the island top, path, cliff
+  const ground = new THREE.Mesh(keep(groundGeo()), keep(toon({ vertexColors: true, map: keep(grassTex()) }, 'g')));
+  const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: keep(pathTex()), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
+  // (the layered cliff, ~12k triangles, is left out: from the seat only its far lip would show, and the garden is out of focus)
+  for (const m of [ground, path]) (m.frustumCulled = false), scene.add(m);
+
+  // trees (all but My Tree, behind the sofa): instanced trunks + crowns
+  const trees = o.trees.filter((t) => t.kind !== 'home');
+  // the garden is out of focus: the lighter crown LOD everywhere except a tree right next to the sofa
+  const near = trees.filter((t) => Math.hypot(t.x - eye.x, t.z - eye.z) < 8), far = trees.filter((t) => !near.includes(t));
+  const trunkIm = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 't')), Math.max(1, trees.length));
+  const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'cr'), 9, 'cr'));
+  const crownNear = new THREE.InstancedMesh(keep(crownGeo(3)), crownMat, Math.max(1, near.length));
+  const crownFar = new THREE.InstancedMesh(keep(crownGeoLo(3)), crownMat, Math.max(1, far.length));
+  {
+    const m = new THREE.Matrix4(), qq = new THREE.Quaternion(), c = new THREE.Color();
+    trees.forEach((t, i) => trunkIm.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), qq.setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.25, t.h, t.h * 1.25))));
+    const put = (im: THREE.InstancedMesh, list: TreeSpot[]) =>
+      list.forEach((t, i) => {
+        im.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), qq.setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.15, t.h, t.h * 1.15)));
+        im.setColorAt(i, c.set(t.crown ?? (t.cat >= 0 ? CROWNS[t.cat % CROWNS.length] : PAL.crown)));
+      });
+    put(crownNear, near);
+    put(crownFar, far);
+    trunkIm.count = trees.length;
+    crownNear.count = near.length;
+    crownFar.count = far.length;
+    for (const im of [trunkIm, crownNear, crownFar]) (im.frustumCulled = false), scene.add(im);
+  }
+  const ring = trees.filter((t) => t.kind === 'ring');
+  let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
+  if (ring.length && q.get('showfans') !== '0')
+    void createUchiwaSprites(keep, ring.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
+      if (!u || gone) return;
+      uSprites = u;
+      scene.add(u.group);
+    });
+  // bushes, flowers, tufts, blob shadows
+  // only the bushes in front of the sofa (the rest are never seen from the seat; ~240 triangles each)
+  const bushes = bushSpots(o.trees).filter((b) => { const dx = b.x - eye.x, dz = b.z - eye.z, d = Math.hypot(dx, dz); return d < 34 && (dx * fwd.x + dz * fwd.z) / d > 0.35; });
+  const bushIm = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu')), Math.max(1, bushes.length));
+  {
+    const m = new THREE.Matrix4(), qq = new THREE.Quaternion();
+    bushes.forEach((b, i) => bushIm.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0, b.z), qq.setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s))));
+    bushIm.count = bushes.length;
+    bushIm.frustumCulled = false;
+    scene.add(bushIm);
+  }
+  const scatter = (n: number, seed: number) => {
+    const r = rng(seed);
+    const out: { x: number; z: number; s: number }[] = [];
+    const a0 = Math.atan2(fwd.x, fwd.z);
+    for (let i = 0; out.length < n && i < n * 30; i++) {
+      const a = a0 + (r() - 0.5) * 1.6, d = 5 + Math.pow(r(), 1.4) * 28;
+      const x = eye.x + Math.sin(a) * d, z = eye.z + Math.cos(a) * d;
+      if (islandD(x, z) > edgeAt(x, z) - 1.5 || distToPath(x, z) < 2 || o.trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 5 : 1.4))) continue;
+      out.push({ x, z, s: 0.7 + r() * 0.6 });
+    }
+    return out;
+  };
+  const flowers = scatter(150, 77), tufts = scatter(70, 41);
+  const flowerIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide })), Math.max(1, flowers.length));
+  const tuftIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') })), Math.max(1, tufts.length));
+  {
+    const m = new THREE.Matrix4(), c = new THREE.Color();
+    const yaw = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.atan2(fwd.x, fwd.z) + Math.PI);
+    const qf = yaw.clone().multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.35, 0, 0)));
+    const tints = ['#ffffff', '#ffffff', '#ffe27a', '#ffb3c8'];
+    flowers.forEach((f, i) => (flowerIm.setMatrixAt(i, m.compose(new THREE.Vector3(f.x, 0.3 * f.s + bendAt(f.x, f.z), f.z), qf, new THREE.Vector3(f.s, f.s, f.s))), flowerIm.setColorAt(i, c.set(tints[i % 4]))));
+    tufts.forEach((t, i) => tuftIm.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, bendAt(t.x, t.z), t.z), yaw, new THREE.Vector3(t.s * 1.1, t.s * 0.9, 1))));
+    flowerIm.count = flowers.length;
+    tuftIm.count = tufts.length;
+    for (const im of [flowerIm, tuftIm]) (im.frustumCulled = false), scene.add(im);
+  }
+  const blobs = [...trees.map((t) => ({ x: t.x + 0.3, z: t.z + 0.3, r: t.h * 0.55 })), ...bushes.map((b) => ({ x: b.x, z: b.z, r: 1.4 * b.s })), { x: SOFA_SPOT.x, z: SOFA_SPOT.z, r: 3.4 }];
+  const blobIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false })), blobs.length);
+  {
+    const m = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
+    blobs.forEach((b, i) => blobIm.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0.06 + bendAt(b.x, b.z), b.z), flat, new THREE.Vector3(b.r * 2, b.r * 2, 1))));
+    blobIm.renderOrder = 1;
+    blobIm.frustumCulled = false;
+    scene.add(blobIm);
+  }
+
+  // the sofa in the world (seen while sitting down / standing up)
+  const sofa = new THREE.Mesh(keep(sofaGeometry()), keep(toon({ vertexColors: true }, 'sofa')));
+  sofa.position.set(SOFA_SPOT.x, 0, SOFA_SPOT.z);
+  sofa.rotation.y = SOFA_SPOT.yaw;
+  scene.add(sofa);
+
+  // a few butterflies drifting over the garden (one instanced draw; flapped in the vertex shader; they blur with the garden)
+  const NB = 5;
+  const bGeo = keep(new THREE.PlaneGeometry(1, 0.7, 2, 1));
+  bGeo.setAttribute('aPh', new THREE.InstancedBufferAttribute(new Float32Array(NB).map((_, i) => i * 1.7), 1));
+  const wingsTex = keep(new THREE.TextureLoader().load('/lab/planet-mini/wings.webp', (t) => (t.colorSpace = THREE.SRGBColorSpace)));
+  wingsTex.colorSpace = THREE.SRGBColorSpace;
+  const bMat = keep(new THREE.MeshBasicMaterial({ map: wingsTex, alphaTest: 0.4, side: THREE.DoubleSide }));
+  const uTime = { value: 0 };
+  bMat.onBeforeCompile = (sh) => {
+    sh.uniforms.uTime = uTime;
+    sh.vertexShader = 'uniform float uTime;\nattribute float aPh;\n' + sh.vertexShader.replace(
+      '#include <begin_vertex>',
+      'vec3 transformed = vec3(position); float fa = 0.25 + 0.95 * abs(sin(uTime * 8.0 + aPh)); transformed.z = abs(position.x) * sin(fa); transformed.x = position.x * cos(fa);',
+    );
+  };
+  bMat.customProgramCacheKey = () => 'stwing';
+  const bIm = new THREE.InstancedMesh(bGeo, bMat, NB);
+  bIm.frustumCulled = false;
+  scene.add(bIm);
+  const tints = ['#f7c6d0', '#cfe4f6', '#fdeab0', '#e2d4f6', '#d4efde'];
+  for (let i = 0; i < NB; i++) bIm.setColorAt(i, new THREE.Color(tints[i % tints.length]));
+  const flyers = Array.from({ length: NB }, (_, i) => ({ a: i * 1.3, r: 4 + i * 2.2, h: 1.4 + (i % 3) * 0.9, w: 0.22 + i * 0.06, d: 9 + i * 3 }));
+
+  // ---- the front layer: winged round frames + petals (sharp) ----
+  const front = new THREE.Scene();
+  front.add(new THREE.HemisphereLight(new THREE.Color('#f4ecff'), new THREE.Color('#d8e0b0'), 1.3));
+  const fSun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 1.6);
+  fSun.position.set(-0.6, 1, 0.8);
+  front.add(fSun);
+  // the winged round frame: ONE swap point (wingedFrame.ts; the shared frame kit replaces it)
+  const mkSlot = (): Slot => {
+    const f = createWingedFrame(keep, R);
+    f.group.visible = false;
+    // DOM frames: the group still flies (its pose is read by framePoses) but is never drawn
+    if (!o.domFrames) front.add(f.group);
+    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
+  };
+  const slots = [mkSlot(), mkSlot()];
+  let cur: Slot | null = null;
+  const setAlpha = (s: Slot, a: number) => ((s.alpha = a), s.f.setAlpha(a));
+
+  // petals and tiny silver paint dabs (front, one instanced draw, CPU particles)
+  const NP = 56;
+  const pIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.11, 0.11)), keep(new THREE.MeshBasicMaterial({ map: keep(makePetalTex()), transparent: true, alphaTest: 0.35, depthWrite: false, side: THREE.DoubleSide })), NP);
+  pIm.frustumCulled = false;
+  pIm.renderOrder = 3;
+  front.add(pIm);
+  const parts = Array.from({ length: NP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 9, max: 1, spin: 0, rot: 0, s: 1 }));
+  const PET = ['#f9d4de', '#ffffff', '#f3c4d6', '#e8dcf6'], SILVER = ['#ffffff', '#e6ecf5', '#d5dde9'];
+  let pi = 0;
+  const emit = (at: THREE.Vector3, n: number, kind: 'petal' | 'silver', spread = 0.8) => {
+    if (o.reduced) return;
+    for (let k = 0; k < n; k++) {
+      const P = parts[pi];
+      pIm.setColorAt(pi, new THREE.Color((kind === 'petal' ? PET : SILVER)[k % (kind === 'petal' ? 4 : 3)]));
+      pi = (pi + 1) % NP;
+      P.p.copy(at).add(new THREE.Vector3((Math.random() - 0.5) * spread, (Math.random() - 0.5) * spread, (Math.random() - 0.5) * 0.3));
+      P.v.set((Math.random() - 0.5) * 0.5, 0.05 + Math.random() * 0.3, (Math.random() - 0.5) * 0.3);
+      P.life = 0;
+      P.max = kind === 'petal' ? 1.4 + Math.random() * 1 : 0.5 + Math.random() * 0.5;
+      P.spin = (Math.random() - 0.5) * 5;
+      P.s = kind === 'petal' ? 0.9 + Math.random() * 0.7 : 0.35 + Math.random() * 0.3;
+    }
+    if (pIm.instanceColor) pIm.instanceColor.needsUpdate = true;
+  };
+
+  // ---- the seated foreground ----
+  const fg = new THREE.Scene();
+  fg.add(new THREE.HemisphereLight(new THREE.Color('#f2e6ff'), new THREE.Color('#c8d890'), 1.25));
+  const fgSun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 1.8);
+  fgSun.position.set(-0.6, 1, 0.3);
+  fg.add(fgSun);
+  const fgCam = new THREE.PerspectiveCamera(62, 1, 0.05, 20);
+  const fgMat = keep(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true }));
+  let cockpit = new THREE.Mesh(cockpitGeometry(1), fgMat);
+  fg.add(cockpit);
+
+  // ---- the blur chain (1/4 resolution, linear half-float targets) ----
+  const rtOpts = { type: THREE.HalfFloatType, depthBuffer: true, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter } as const;
+  const rtA = keep(new THREE.WebGLRenderTarget(4, 4, rtOpts));
+  const rtB = keep(new THREE.WebGLRenderTarget(4, 4, { ...rtOpts, depthBuffer: false }));
+  const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const tri = keep(new THREE.BufferGeometry());
+  tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+  tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+  const blurMat = keep(new THREE.ShaderMaterial({ uniforms: { tex: { value: null }, dir: { value: new THREE.Vector2() } }, vertexShader: FULL_VS, fragmentShader: BLUR_FS, depthTest: false, depthWrite: false }));
+  const compMat = keep(new THREE.ShaderMaterial({
+    uniforms: { tex: { value: null }, uAlpha: { value: 1 } },
+    vertexShader: FULL_VS,
+    fragmentShader: 'uniform sampler2D tex; uniform float uAlpha; varying vec2 vUv; void main(){ vec3 c = texture2D(tex, vUv).rgb; c = mix(c, vec3(dot(c, vec3(0.3,0.55,0.15))), 0.08); gl_FragColor = vec4(c * 1.02 + 0.015, uAlpha);\n#include <colorspace_fragment>\n}',
+    transparent: true, depthTest: false, depthWrite: false,
+  }));
+  const quad = new THREE.Mesh<THREE.BufferGeometry, THREE.Material>(tri, blurMat);
+  quad.frustumCulled = false;
+  const pass = new THREE.Scene();
+  pass.add(quad);
+  const fullPass = (mat: THREE.Material, target: THREE.WebGLRenderTarget | null) => {
+    quad.material = mat;
+    renderer.setRenderTarget(target);
+    renderer.render(pass, ortho);
+  };
+
+  // ---- camera: seated pose, standing pose; the frame's rest pose ----
+  const look = new THREE.Vector3().copy(eye).addScaledVector(fwd, 10).setY(eye.y - 0.5);
+  let camK = 1;
+  const standPos = new THREE.Vector3(SOFA_SPOT.x, 0, SOFA_SPOT.z).addScaledVector(fwd, -9).setY(6.6);
+  const standLook = new THREE.Vector3(SOFA_SPOT.x, 0, SOFA_SPOT.z).addScaledVector(fwd, 5).setY(1.0);
+  const placeCam = () => {
+    const k = camK < 0.5 ? 4 * camK ** 3 : 1 - Math.pow(-2 * camK + 2, 3) / 2;
+    cam.position.lerpVectors(standPos, eye, k);
+    cam.position.y -= Math.sin(k * Math.PI) * 0.35 * k;
+    cam.lookAt(new THREE.Vector3().lerpVectors(standLook, look, k));
+    cam.updateMatrixWorld();
+    sofa.visible = camK < 0.94;
+    cockpit.position.y = -1.4 * (1 - sstep(0.78, 1, camK));
+    cockpit.visible = camK > 0.75;
+  };
+  const rest = { p: new THREE.Vector3(), q: new THREE.Quaternion(), R: new THREE.Vector3(), U: new THREE.Vector3(), A: new THREE.Vector3(), d: 8 };
+  let W = 390, H = 844;
+  const computeRest = () => {
+    const save = camK;
+    camK = 1;
+    placeCam();
+    const fr = frameRadiusFor(W, H);
+    // the distance where the ring's outer radius covers fr.r screen px (vertical fov)
+    const tanV = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const d = (RING_OUT * H) / (2 * fr.r * tanV);
+    const ndcY = 1 - (2 * fr.cy) / H;
+    const ray = new THREE.Vector3(0, ndcY, 0.5).unproject(cam).sub(cam.position).normalize();
+    const fwdC = new THREE.Vector3();
+    cam.getWorldDirection(fwdC);
+    rest.d = d;
+    rest.p.copy(cam.position).addScaledVector(ray, d / Math.max(0.2, ray.dot(fwdC)));
+    rest.q.copy(cam.quaternion);
+    rest.R.set(1, 0, 0).applyQuaternion(cam.quaternion);
+    rest.U.set(0, 1, 0).applyQuaternion(cam.quaternion);
+    rest.A.copy(fwdC);
+    camK = save;
+    placeCam();
+  };
+  const poseSlot = (s: Slot, p: THREE.Vector3, rotZ: number, sc: number) => {
+    s.rot = rotZ;
+    s.g.position.copy(p);
+    s.g.quaternion.copy(rest.q).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), rotZ));
+    s.g.scale.setScalar(sc);
+  };
+  const resize = () => {
+    W = host.clientWidth || window.innerWidth;
+    H = host.clientHeight || window.innerHeight;
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(W, H, false);
+    const a = W / H;
+    cam.fov = a > 1 ? 50 : 62;
+    cam.aspect = a;
+    cam.updateProjectionMatrix();
+    fgCam.fov = cam.fov;
+    fgCam.aspect = a;
+    fgCam.updateProjectionMatrix();
+    fg.remove(cockpit);
+    cockpit.geometry.dispose();
+    cockpit = new THREE.Mesh(cockpitGeometry(a, cam.fov), fgMat);
+    fg.add(cockpit);
+    const bw = Math.max(8, Math.round((W * dpr) / 4)), bh = Math.max(8, Math.round((H * dpr) / 4));
+    rtA.setSize(bw, bh);
+    rtB.setSize(bw, bh);
+    computeRest();
+    if (cur && !anims.size) poseSlot(cur, rest.p, 0, 1);
+  };
+
+  // ---- animations (advance with the frame clock; finishAll() jumps to the end) ----
+  const anims = new Set<Anim>();
+  const run = (dur: number, step: (u: number) => void) =>
+    new Promise<void>((done) => {
+      const a: Anim = { u: 0, dur: Math.max(0.01, dur), step, done };
+      step(0);
+      anims.add(a);
+    });
+  const finishAll = () => {
+    for (const a of [...anims]) (a.step(1), anims.delete(a), a.done());
+  };
+  const tmp = new THREE.Vector3();
+  const bez = (out: THREE.Vector3, a: THREE.Vector3, b: THREE.Vector3, c: THREE.Vector3, e: number) => out.copy(a).multiplyScalar((1 - e) * (1 - e)).addScaledVector(b, 2 * e * (1 - e)).addScaledVector(c, e * e);
+  const startOf = (fx: ShowFx) => {
+    const { R: r, U, A } = rest, d = rest.d;
+    if (fx === 'left') return [rest.p.clone().addScaledVector(r, -d * 0.9).addScaledVector(U, d * 0.25).addScaledVector(A, d * 1.4), rest.p.clone().addScaledVector(r, -d * 0.35).addScaledVector(U, d * 0.22).addScaledVector(A, d * 0.35)];
+    if (fx === 'right') return [rest.p.clone().addScaledVector(r, d * 0.9).addScaledVector(U, d * 0.3).addScaledVector(A, d * 1.4), rest.p.clone().addScaledVector(r, d * 0.35).addScaledVector(U, d * 0.24).addScaledVector(A, d * 0.35)];
+    return [rest.p.clone().addScaledVector(U, -d * 0.6).addScaledVector(r, d * 0.12).addScaledVector(A, d * 1.2), rest.p.clone().addScaledVector(U, -d * 0.18).addScaledVector(r, -d * 0.12).addScaledVector(A, d * 0.3)];
+  };
+
+  function animIn(s: Slot, fx: ShowFx): Promise<void> {
+    s.g.visible = true;
+    s.fx = fx;
+    s.idle = 0;
+    if (o.reduced)
+      return run(0.4, (u) => {
+        poseSlot(s, rest.p, 0, 1);
+        s.flapA = 0.15;
+        s.flapHz = 0.8;
+        setAlpha(s, u);
+        if (u >= 1) s.idle = 1;
+      });
+    const [p0, p1] = startOf(fx);
+    const side = fx === 'left' ? -1 : fx === 'right' ? 1 : 0;
+    return run(1.9, (u) => {
+      const e = easeOut(Math.min(1, u / 0.86));
+      bez(tmp, p0, p1, rest.p, e);
+      // the small settle: a soft overshoot in scale, then calm
+      const settle = 1 + 0.035 * Math.sin(sstep(0.78, 1, u) * Math.PI);
+      poseSlot(s, tmp, side * 0.16 * (1 - e) + 0.05 * Math.sin(u * Math.PI * 2) * (1 - e), settle);
+      // wings: strong flaps while gliding in, easing to a calm flutter
+      s.flapA = 0.85 - 0.55 * e;
+      s.flapHz = 5.5 - 3.6 * e;
+      setAlpha(s, Math.min(1, u * 3.5));
+      if (u < 0.8 && Math.random() < 0.35) emit(tmp.clone().addScaledVector(rest.R, (Math.random() < 0.5 ? -1 : 1) * RING_OUT * 1.1).addScaledVector(rest.U, RING_OUT * 0.3), 1, Math.random() < 0.5 ? 'petal' : 'silver', 0.3);
+      if (u >= 1) s.idle = 1;
+    });
+  }
+  function animOut(s: Slot): Promise<void> {
+    const p0 = s.g.position.clone();
+    const end = () => {
+      s.g.visible = false;
+      setAlpha(s, 1);
+      s.idle = 0;
+    };
+    s.idle = 0;
+    if (o.reduced) return run(0.35, (u) => (setAlpha(s, 1 - u), u >= 1 && end()));
+    // off up and away to the side it did not come from (below: to the right)
+    const side = s.fx === 'left' ? 1 : s.fx === 'right' ? -1 : 1;
+    const d = rest.d;
+    const p2 = p0.clone().addScaledVector(rest.R, side * d * 0.7).addScaledVector(rest.U, d * 0.45).addScaledVector(rest.A, d * 1.1);
+    const p1 = p0.clone().addScaledVector(rest.U, d * 0.12).addScaledVector(rest.A, d * 0.1);
+    return run(1.0, (u) => {
+      const e = easeIn(u);
+      bez(tmp, p0, p1, p2, e);
+      poseSlot(s, tmp, side * -0.12 * e, 1);
+      s.flapA = 0.4 + 0.5 * sstep(0, 0.3, u);
+      s.flapHz = 2 + 4 * sstep(0, 0.3, u);
+      setAlpha(s, 1 - sstep(0.45, 1, u));
+      if (u >= 1) end();
+    });
+  }
+
+  // textures (a small cache; the next post preloads)
+  const loader = new THREE.TextureLoader();
+  const texCache = new Map<string, Promise<THREE.Texture | null>>();
+  const loadTex = (url: string) => {
+    let p = texCache.get(url);
+    if (!p) {
+      p = new Promise((ok) =>
+        loader.load(url, (t) => ((t.colorSpace = THREE.SRGBColorSpace), (t.anisotropy = 4), ok(t)), undefined, () => ok(null)),
+      );
+      texCache.set(url, p);
+      if (texCache.size > 8) {
+        const [k, v] = texCache.entries().next().value as [string, Promise<THREE.Texture | null>];
+        texCache.delete(k);
+        void v.then((t) => t && !slots.some((s) => s.tex === t) && t.dispose());
+      }
+    }
+    return p;
+  };
+
+  // ---- the frame loop ----
+  let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, slowT = 0, t = 0;
+  let calls = 0, tris = 0;
+  const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3();
+  const loop = () => {
+    raf = requestAnimationFrame(loop);
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    t += dt;
+    frames++;
+    fpsT += dt;
+    if (fpsT > 0.5) {
+      fps = frames / fpsT;
+      frames = 0;
+      fpsT = 0;
+      if (!DPR_Q && dpr > 1) {
+        slowT = fps < 40 ? slowT + 0.5 : 0;
+        if (slowT >= 2) (dpr = 1), resize();
+      }
+    }
+    for (const a of [...anims]) {
+      a.u = Math.min(1, a.u + dt / a.dur);
+      a.step(a.u);
+      if (a.u >= 1) (anims.delete(a), a.done());
+    }
+    uTime.value = t;
+    // the frames: wing flaps and the idle float
+    for (const s of slots) {
+      if (!s.g.visible) continue;
+      s.phase += dt * s.flapHz * Math.PI * 2;
+      const f = Math.sin(s.phase) * s.flapA;
+      s.wings.forEach((w) => (w.rotation.y = -f - 0.15));
+      if (s.idle > 0 && s === cur) {
+        // a gentle float: a slow bob and sway; the wings a soft flutter
+        s.flapA += (0.28 - s.flapA) * Math.min(1, dt * 2);
+        s.flapHz += (1.6 - s.flapHz) * Math.min(1, dt * 2);
+        const bob = Math.sin(t * 1.1) * 0.035 * R;
+        if (!o.reduced) poseSlot(s, tmp.copy(rest.p).addScaledVector(rest.U, bob).addScaledVector(rest.R, Math.sin(t * 0.6) * 0.02 * R), Math.sin(t * 0.7) * 0.012, 1);
+        if (!o.reduced && Math.random() < dt * 0.5) emit(tmp.copy(rest.p).addScaledVector(rest.R, (Math.random() - 0.5) * RING_OUT * 2.2).addScaledVector(rest.U, RING_OUT * (0.6 + Math.random() * 0.4)), 1, 'silver', 0.2);
+      }
+    }
+    // garden butterflies
+    flyers.forEach((f, k) => {
+      const a = f.a + t * f.w;
+      const cx = eye.x + fwd.x * f.d, cz = eye.z + fwd.z * f.d;
+      const x = cx + Math.cos(a) * f.r, z = cz + Math.sin(a) * f.r * 0.5;
+      qq.setFromEuler(new THREE.Euler(-0.9, -a, 0));
+      bIm.setMatrixAt(k, m4.compose(tmp.set(x, f.h + Math.sin(t * 1.3 + k) * 0.4 + bendAt(x, z), z), qq, sc.setScalar(0.8)));
+    });
+    bIm.instanceMatrix.needsUpdate = true;
+    // particles
+    for (let i = 0; i < NP; i++) {
+      const P = parts[i];
+      if (P.life >= P.max) {
+        pIm.setMatrixAt(i, m4.compose(tmp.set(0, -99, 0), qq, sc.setScalar(0)));
+        continue;
+      }
+      P.life += dt;
+      P.v.y -= dt * 0.12;
+      P.p.addScaledVector(P.v, dt);
+      P.rot += P.spin * dt;
+      const k = Math.min(1, P.life / 0.15) * (1 - sstep(P.max * 0.6, P.max, P.life));
+      qq.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), P.rot));
+      pIm.setMatrixAt(i, m4.compose(P.p, qq, sc.setScalar(P.s * k)));
+    }
+    pIm.instanceMatrix.needsUpdate = true;
+    sky.position.copy(cam.position);
+    jup.position.copy(cam.position).add(jupDir);
+    jup.lookAt(cam.position);
+    uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
+
+    renderer.info.reset();
+    renderer.setRenderTarget(null);
+    renderer.clear();
+    const blurK = NO_BLUR ? 0 : sstep(0.55, 1, camK);
+    if (blurK < 1) renderer.render(scene, cam);
+    if (blurK > 0) {
+      // the garden at 1/4 resolution, blurred twice each way, laid over the screen
+      renderer.setRenderTarget(rtA);
+      renderer.clear();
+      renderer.render(scene, cam);
+      const px = 1 / rtA.width, py = 1 / rtA.height;
+      for (let it = 0; it < 2; it++) {
+        blurMat.uniforms.tex.value = rtA.texture;
+        blurMat.uniforms.dir.value.set(px * (1 + it), 0);
+        fullPass(blurMat, rtB);
+        blurMat.uniforms.tex.value = rtB.texture;
+        blurMat.uniforms.dir.value.set(0, py * (1 + it));
+        fullPass(blurMat, rtA);
+      }
+      compMat.uniforms.tex.value = rtA.texture;
+      compMat.uniforms.uAlpha.value = blurK;
+      fullPass(compMat, null);
+    }
+    renderer.setRenderTarget(null);
+    renderer.clearDepth();
+    renderer.render(front, cam);
+    if (cockpit.visible) {
+      renderer.clearDepth();
+      renderer.render(fg, fgCam);
+    }
+    calls = renderer.info.render.calls;
+    tris = renderer.info.render.triangles;
+  };
+  window.addEventListener('resize', resize);
+
+  const proj = (p: THREE.Vector3) => {
+    const v = p.clone().project(cam);
+    const r = renderer.domElement.getBoundingClientRect();
+    return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+  };
+  const api: StageApi = {
+    sit(ms = 1500) {
+      if (o.reduced) return (camK = 1), placeCam(), Promise.resolve();
+      return run(ms / 1000, (u) => ((camK = u), placeCam()));
+    },
+    stand(ms = 1100) {
+      finishAll();
+      if (cur) void animOut(cur);
+      cur = null;
+      if (o.reduced) return Promise.resolve();
+      return run(ms / 1000, (u) => ((camK = 1 - u), placeCam()));
+    },
+    async show(image, fx, title) {
+      const tex = await loadTex(image);
+      if (gone) return;
+      finishAll();
+      const leaving = cur;
+      const next = slots[leaving === slots[0] ? 1 : 0];
+      next.tex = tex;
+      next.f.setImage(tex);
+      next.image = image;
+      next.title = title ?? '';
+      next.f.setTitle(title ?? '');
+      cur = next;
+      // the old one flies off while the new one is already on its way (a short overlap)
+      if (leaving) void animOut(leaving);
+      if (gone || cur !== next) return;
+      await animIn(next, fx);
+    },
+    async clear() {
+      finishAll();
+      const leaving = cur;
+      cur = null;
+      if (leaving) await animOut(leaving);
+    },
+    framePoses() {
+      if (!o.domFrames) return [];
+      return slots.map((s, i) => {
+        if (!s.g.visible) return { slot: i, visible: false, x: 0, y: 0, d: 0, rot: 0, alpha: 0, image: s.image, title: s.title };
+        const c = proj(s.g.position);
+        const e = proj(tmp.copy(s.g.position).addScaledVector(rest.R, RING_OUT * s.g.scale.x));
+        return { slot: i, visible: true, x: c.x, y: c.y, d: 2 * Math.hypot(e.x - c.x, e.y - c.y), rot: s.rot, alpha: s.alpha, image: s.image, title: s.title };
+      });
+    },
+    frameRect() {
+      if (!cur || !cur.g.visible) return null;
+      const a = proj(tmp.copy(rest.p).addScaledVector(rest.R, -RING_OUT).addScaledVector(rest.U, RING_OUT));
+      const b = proj(tmp.copy(rest.p).addScaledVector(rest.R, RING_OUT).addScaledVector(rest.U, -RING_OUT));
+      return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+    },
+    preload(image) {
+      void loadTex(image);
+    },
+    stats: () => ({ calls, tris, fps, dpr }),
+    dispose() {
+      gone = true;
+      finishAll();
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+      for (const p of texCache.values()) void p.then((x) => x?.dispose());
+      cockpit.geometry.dispose();
+      for (const d of disposables) d.dispose();
+      renderer.dispose();
+      renderer.forceContextLoss();
+      renderer.domElement.remove();
+    },
+  };
+  (window as unknown as { __showStage?: unknown }).__showStage = { api, scene, cam, renderer, stats: () => api.stats() };
+  // start standing behind the sofa (the sit-down plays when asked)
+  camK = 0;
+  resize();
+  camK = 0;
+  placeCam();
+  loop();
+  return api;
+}

@@ -261,3 +261,15 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
   - Long-press the room = viewer settings (round or square, icons only).
   - Plates and hints fade: names show for a moment; a painted hand shows the swipes once.
   - Keep the frame look in one swap file (`components/interior/frameLook.ts`) so a shared frame kit can replace it in one place.
+
+## 31. Showtime phase 1: the sofa next to My Tree (2026-12-18; spec: showtime.md §15)
+- **Sofa:** the bean sofa (#4, soft lilac) beside My Tree. Tap it or fly onto it: a lilac wipe, the camera dips into the seat, and the posts of ダチ → 推し → 推しの木 (≤ 88 h, never your own) fly in as round winged wooden frames, one every 5 s, endlessly.
+- **Background:** the garden is blurred (1/4-resolution gaussian) for immersion.
+- **Gestures:** tap = icon controls for 3 s; swipe left / right = next / prev; swipe down = stand up; tap the picture = card A (tap = keep, swipe = skip).
+- **Ambient:** no break reminder, no timeouts; it pauses only while the tab is hidden.
+- **Code:**
+  - `components/showtime/*`: the stage, sofa, frame swap point and card;
+  - `lib/showtime/*`: queue, provider, machine, flags, layout, audio;
+  - small hooks in `MeadowCanvas` (sofa mesh + pick) and `MeadowLab` (sit / stand, wipe).
+- **Flags:** `?showtime=off`, `?start=showtime`, `?showfast=1`, `?showfx=left|right|below`, `?showbgm=1`, `?showempty=1`, `?showdachi=0`.
+- **Cost:** seated 21 calls, 16k triangles. The frames are the shared DOM kit, placed from the 3D flight every frame.

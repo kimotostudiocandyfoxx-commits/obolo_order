@@ -102,7 +102,7 @@ Rules:
 - **Reported or blocked authors:** excluded from the queue.
 - **Reduced motion:** see §3.
 
-## 10. Break reminder (option)
+## 10. Break reminder (dropped 2026-12-18: Showtime may run for hours on a big screen like room decor; see §15)
 After about 30 min of continuous Showtime, a gentle card says 「ちょっと休憩しない？」 with 続ける / 立ち上がる. It is on by default and can be turned off in settings, and it never interrupts mid-keep.
 
 ## 11. Risks
@@ -145,3 +145,50 @@ After about 30 min of continuous Showtime, a gentle card says 「ちょっと休
 4. **Sofa choice:** offer all designs from the start, or unlock them over time?
 5. Do we want the **break reminder** (on by default)?
 6. Should **friends see** that you are on your sofa watching their posts (e.g. a small sofa icon)?
+
+## 15. As built, phase 1 (lab, 2026-12-18)
+Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace parts of §1, §4, §5 and §10.
+- **Sofa: r69 #4** (the bean sofa with a plaid throw) in a softer dusty lilac. It is a procedural placeholder: one merged painted mesh of 2.6k triangles (`components/showtime/sofaModel.ts`). It stands beside My Tree's south-east flank (`SOFA_SPOT` in `meadowSofa.ts`) and faces the plaza. `?sofaglb=/path.glb` swaps in a model later. There is no side table, since #4 has none.
+- **Sit:** tap the sofa, or fly onto it (it re-arms once you are 4.5 away). A lilac brush wipe closes the meadow (one WebGL context). The Showtime stage opens standing behind the sofa, and the camera dips into the seat (1.5 s). The sofa's puffy arms and the throw then frame the lower corners (bottom ~18 %).
+- **Background:** the garden behind is out of focus. It renders at 1/4 resolution and gets a separable gaussian blur, 2 iterations, with no bloom. The blur fades in as the camera settles.
+- **Posts are round:** each one is a round picture in **the Jupiter winged round frame**: a wooden rim, a cream title plate, small white feather wings.
+  - It is the shared kit's `WingedContainer` (`components/frame`), a DOM layer placed every frame from the stage's 3D flight (`framePoses()`). It follows the user's round / square setting.
+  - `?showframe=3d` draws the old 3D placeholder (`components/showtime/wingedFrame.ts`) instead.
+  - The winged frame (1.6 ring diameters) fills the short screen side: the ring is 0.62 of the width on portrait, and 0.72 of the height on landscape (`lib/showtime/layout.ts`).
+- **Arrival:** the frame glides in from far away along a soft curve, from the left, the right or below in turn (`?showfx=` fixes one). Its wings flap hard, then ease to a calm flutter. It settles, then floats gently.
+- **Leaving:** it flies off up and away to the other side while the next one arrives.
+- **Reduced motion:** plain fades and no camera dip.
+- **Queue** (`lib/showtime/queue.ts`):
+  - order: ダチ → 推し (pushed categories) → 推しの木 (the butterflies at the 8 oshi trees), mixed 3 : 1 : 1 while the leading source lasts;
+  - only posts ≤ 88 h old, never the viewer's own, deduped (the earlier source wins);
+  - unseen first (newest first), then seen (least recently seen first);
+  - endless reshuffled rounds, never repeating the last post first;
+  - a brush bumper at each change of the leading source (no ダチ: 「ここから推しの投稿」 + 「ダチの新しい投稿は まだないみたい」), and 「もういちど ひとめぐり」 at each new round;
+  - seen memory: localStorage, 88 h + 1 day, 2k cap.
+- **Provider:** `ContentProvider { planet, load(ctx) → {dachi, oshi, oshiTree} }` with items `{id, authorId, authorName, title, image, createdAt, kind, source}` (`lib/showtime/types.ts`). In the Jupiter mock (`jupiterProvider.ts`), ダチ are the meadow's friends round My Tree and the tree posts are the oshi trees' butterflies. They use the same pictures the meadow's tap card shows.
+- **Pacing:** 5 s per post after it lands (`?showms=`, `?showfast=1` = 1.2 s), and 2.2 s per bumper.
+- **Minimal UI**, gestures first:
+  - tap: icon controls fade in (close; prev / pause / next; a little house = この人の庭へ) and out after 3 s;
+  - swipe left / right: next / prev;
+  - swipe down: stand up;
+  - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, 2 s もどす), swipe it to skip. A post already kept just closes.
+  - The only words are the author name chip, the title plate, the bumpers and the empty state.
+- **この人の庭へ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
+- **Ambient:** no break reminder (removed by client decision), no timeouts, no "are you there". It pauses only while the tab is hidden, and the viewer's own pause survives a hidden / visible cycle (`lib/showtime/machine.ts`).
+- **Empty:** a calm card with a 「ホームにもどる」 chip. No ダチ: the run falls through with the skip bumper.
+- **Audio:** an audio hook (`lib/showtime/audio.ts`: segment / post / keep / leave) is present and off. `?showbgm=1` plays a quiet synthesised placeholder pad that follows mute and the music level. Light existing SFX play on bumpers, swipes and the card.
+- **Performance** (swiftshader, 390x844, dpr 1), seated steady state:
+  - 21 draw calls, 16k triangles; the frames are DOM (3D frames with `?showframe=3d`: 30 calls, 18k);
+  - during the 1.5 s sit / stand both the sharp and the blurred garden draw: 36 calls, 34k for about 0.5 s;
+  - the cliff is left out and crowns use the far LOD, since the garden is blurred anyway;
+  - adaptive dpr: it drops to 1 if fps < 40 for 2 s.
+- **Flags:** `?showtime=off`, `?start=showtime`, `?showfast=1`, `?showms=`, `?showfx=left|right|below`, `?showbgm=1`, `?showdachi=0`, `?showempty=1`, `?showseen=reset`, `?showblur=0`, `?showfans=0`, `?sofaglb=`, `?debug=1` (stats).
+- **Tests:** `lib/showtime/*.test.ts` (queue, provider, machine, flags, seen, layout) and `components/showtime/sofaModel.test.ts` (triangle budgets).
+
+### Still open (phase 1)
+1. The kit's frames flap by CSS at a steady rate: the arrival cannot flap harder yet (a `speed` change re-renders).
+2. The final sofa model (#4, softer colour) as a GLB.
+3. Keep needs card A first (now) or a single tap on the post?
+4. Does 「この人の庭へ」 come back to the sofa after the visit? (Now it ends Showtime.)
+5. The speed setting (5 s now).
+6. The real ダチ / oshi data from the server (provider interface ready), and the per-planet providers (Mercury songs, Mars video …).
