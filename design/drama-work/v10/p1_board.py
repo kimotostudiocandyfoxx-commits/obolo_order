@@ -48,8 +48,10 @@ b('p1-03-teacher-bu2', ('T','……とはいえ、机はパンパンだ。ミキ
 b('p1-03-gap-g3', ('Mi','……あそこが、いい'), note='ソウタとユイの机の間')
 b('p1-03-deskdrop-f', d=1.3, sfx='slam', shake=True, note='ドーン')
 # （p1-03-three は削除：M-R536）
-b('p1-03-my-bust2', d=1.3)
-b('p1-03-sm-bust2', ('SN','この個性的な転校生のせいで、その日の授業は、何も頭に入らなかった'))
+b('s1-eyes-souta-c', d=1.3, note='ソウタの目のドアップ（M-R554）', sfx='drone')
+b('s1-eyes-yui-c', d=1.3, note='ユイの目のドアップ（M-R554）')
+b('p1-03-my-bust3', d=1.3)
+b('p1-03-sm-bust3', ('SN','この個性的な転校生のせいで、その日の授業は、何も頭に入らなかった'))
 b('p1-03-teacher-scold', ('T','おい、ソウタ。話、聞いてんのか'))
 b('p1-03-souta-startled', ('S','あ、すいません'))
 b('black', d=2.6, sfx='chime')
