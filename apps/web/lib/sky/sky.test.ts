@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_ISLAND, ISLANDS, bearingDeg, compassWord } from './islands';
 import { CENTRE, assignPosts, matchScore, mockIslandPosts, treeOf, type Post } from './posts';
-import { inRing, pickerSlots, ringKey, swapAt, takeHome, undoable, UNDO_MS, type RingTree } from './ring';
+import { inRing, pickerSlots, ringKey, swapAt, takeHome, type RingTree } from './ring';
 import { flowNext, skyEnabled, startFlow, type Flow } from './flow';
 import { DESCEND_S, fieldFor, flyTo, islandUnder, startDescend, startSky, stepSky } from './sky';
 import { buildIslandScene, islandTrees, sleepy } from './island';
@@ -67,7 +67,7 @@ describe('post -> tree assignment', () => {
 });
 
 const T = (categoryId: string, subId?: string): RingTree => ({ categoryId, subId, pushedAt: 1, word: subId });
-describe('home ring: take home, swap, undo', () => {
+describe('home ring: take home, swap (final, no undo)', () => {
   const full = ['ramen', 'kpop', 'game', 'cat', 'music', 'anime', 'travel', 'sports'].map((c) => T(c));
   it('adds to a ring with room', () => {
     const r = takeHome([T('ramen')], T('ramen', 'iekei'));
@@ -89,12 +89,9 @@ describe('home ring: take home, swap, undo', () => {
     expect(swapAt(full, 0, T('kpop'))).toBe(null);
     expect(swapAt(full, 8, T('x'))).toBe(null);
   });
-  it('shows 8 picker slots with empties, and the undo lasts 5 s', () => {
+  it('shows 8 picker slots with empties', () => {
     expect(pickerSlots([T('a'), T('b')]).map((x) => x?.categoryId ?? null)).toEqual(['a', 'b', null, null, null, null, null, null]);
     expect(inRing(full, { categoryId: 'game' })).toBe(true);
-    expect(undoable({ before: [], at: 0 }, UNDO_MS - 1)).toBe(true);
-    expect(undoable({ before: [], at: 0 }, UNDO_MS)).toBe(false);
-    expect(undoable(null, 0)).toBe(false);
   });
 });
 

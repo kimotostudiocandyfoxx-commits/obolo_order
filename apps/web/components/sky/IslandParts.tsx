@@ -1,12 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { pickerSlots, type RingTree } from '@/lib/sky/ring';
 import type { Post } from '@/lib/sky/posts';
 import { TreePanel2, treePanelOf } from './TreePanel2';
-import { ACCENT, FONT, INK, PAPER, PAPER2, sheet, stop, token, BOTTOM, TOP } from './ui';
+import { FONT, INK, PAPER, PAPER2, PaintedEmpty, sheet, stop, token, BOTTOM } from './ui';
 
 /** a little round tree badge (crown colour + trunk) */
 function TreeDot({ crown, size = 34, sleep = false }: { crown: string; size?: number; sleep?: boolean }) {
@@ -37,7 +36,7 @@ export function TreePanel({ t, onFollow, onTake, onClose }: { t: PanelTree; onFo
       </div>
       <div style={{ marginTop: 10, background: '#fffaf0', borderRadius: 14, border: `2px solid ${INK}1a`, padding: '8px 10px' }}>
         {t.sleep ? (
-          <div style={{ fontSize: 13, lineHeight: 1.5 }}>まだ投稿がないよ。この木はおやすみ中。<br /><span style={{ opacity: 0.7, fontSize: 12 }}>推しておくと、投稿が来たときに庭へ蝶がやってくるよ</span></div>
+          <PaintedEmpty text="この木はおやすみ中" />
         ) : (
           <>
             <div style={{ fontSize: 12, opacity: 0.8 }}>集まっている蝶 <b style={{ fontSize: 16 }}>{t.posts.length}</b> 匹</div>
@@ -95,28 +94,10 @@ export function SwapPicker({ ring, incoming, name, onPick, onCancel }: { ring: R
             );
           })}
         </div>
-        <div style={{ textAlign: 'center', fontSize: 12, opacity: 0.75, marginTop: 4 }}>入れかえた木は島にもどるよ。投稿もブルーナも消えないよ</div>
         <div style={{ textAlign: 'center', marginTop: 10 }}>
           <button onClick={onCancel} style={{ background: 'transparent', border: 'none', color: INK, fontSize: 15, fontWeight: 700, padding: '8px 22px', textDecoration: 'underline', textUnderlineOffset: 4, fontFamily: FONT }}>やめる</button>
         </div>
       </div>
-    </div>
-  );
-}
-
-/** the 5 s 'もどす' (undo) chip with a shrinking bar */
-export function UndoChip({ text, at, ms, onUndo }: { text: string; at: number; ms: number; onUndo: () => void }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => tick((n) => n + 1), 100);
-    return () => window.clearInterval(id);
-  }, []);
-  const left = Math.max(0, 1 - (Date.now() - at) / ms);
-  return (
-    <div onPointerDown={stop} data-undo style={{ ...sheet, position: 'absolute', top: `calc(${TOP} + 60px)`, left: '50%', transform: 'translateX(-50%)', zIndex: 22, padding: '8px 8px 8px 14px', display: 'flex', alignItems: 'center', gap: 10, whiteSpace: 'nowrap', overflow: 'hidden' }}>
-      <span style={{ fontSize: 13, fontWeight: 700 }}>{text}</span>
-      <button onClick={onUndo} style={{ ...token, background: ACCENT, color: '#fff', fontSize: 13 }}>もどす</button>
-      <div style={{ position: 'absolute', left: 0, bottom: 0, height: 3, width: `${left * 100}%`, background: ACCENT }} />
     </div>
   );
 }

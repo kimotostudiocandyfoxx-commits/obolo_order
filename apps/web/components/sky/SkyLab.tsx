@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MeadowLab } from '@/components/meadow/MeadowLab';
 import { playSe } from '@/lib/brushui/sound';
 import { BrushWipe } from './BrushWipe';
+import { SkyWipe, rendererOf, sceneReady } from './SkyWipe';
 import { startWind } from './skySound';
 import { ISLAND_BY_ID, bearingDeg, compassWord } from '@/lib/sky/islands';
 import { identityOf } from '@/lib/sky/field';
@@ -16,7 +17,7 @@ import { SkyCanvas, skyCruise, skyLook, type SkyView } from './SkyCanvas';
 import { IslandLab } from './IslandLab';
 import { LiftClouds } from './LiftClouds';
 import { SkyMap } from './SkyMap';
-import { Compass, FONT, Icon, INK, PAPER, round, stop, token, useHoldSteer, BOTTOM, TOP } from './ui';
+import { Compass, FONT, Icon, INK, PAPER, Phrased, round, stop, token, useHoldSteer, useHudScale, BOTTOM, TOP } from './ui';
 
 /**
  * /lab/trip-jupiter?world=meadow with the sky exploration (phase 1; design/spec/sky-explore.md; `?sky=off` turns it off and leaves the
@@ -90,6 +91,12 @@ export function SkyLab() {
     return () => window.clearInterval(id);
   }, [scene]);
   const [liftRun, setLiftRun] = useState(0);
+  // the gold brush wipe for every scene change (?lift=clouds keeps the painted lift-off clouds, ?wipe=cream the first cream wipe);
+  // it holds until the next scene has drawn (waitFor: that scene's kind and the renderer that was there before)
+  const liftClouds = q.get('lift') === 'clouds', creamWipe = q.get('wipe') === 'cream';
+  const waitFor = useRef<{ kind: 'sky' | 'meadow'; since: unknown } | null>(null);
+  const nextReady = useCallback(() => !waitFor.current || sceneReady(waitFor.current.kind, waitFor.current.since), []);
+  const hs = useHudScale();
   const [wipeRun, setWipeRun] = useState(0);
   const [toast, setToast] = useState('');
   const flash = useCallback((s: string) => {
@@ -120,6 +127,8 @@ export function SkyLab() {
   const onLiftCovered = () => {
     const f = flowRef.current;
     if (f.mode !== 'lift') return;
+    const kind = f.to === 'home' ? 'meadow' : 'sky';
+    waitFor.current = { kind, since: rendererOf(kind) };
     if (f.to === 'home') setScene({ kind: 'home', n: Date.now() });
     else setScene({ kind: 'sky', st: sky0(f.from), intro: true });
   };
@@ -128,6 +137,7 @@ export function SkyLab() {
   const onWipeCovered = () => {
     const f = flowRef.current;
     if (f.mode !== 'descend') return;
+    waitFor.current = { kind: 'meadow', since: rendererOf('meadow') };
     setScene(f.to === 'home' ? { kind: 'home', n: Date.now() } : enterIsland(f.to));
     go({ t: 'descendDone' });
   };
@@ -146,7 +156,7 @@ export function SkyLab() {
     const w = startWind();
     const vis = () => w.level(document.hidden ? 0 : 1);
     document.addEventListener('visibilitychange', vis);
-    const t0 = window.setTimeout(() => firstTime('sky') && setHint('うちわの文字を読んで、行きたい島をえらぼう'), 2600);
+    const t0 = window.setTimeout(() => firstTime('sky') && setHint('島をタップで、そこへ飛ぶよ'), 2600);
     const t1 = window.setTimeout(() => setHint(''), 9000);
     return () => (w.stop(), document.removeEventListener('visibilitychange', vis), window.clearTimeout(t0), window.clearTimeout(t1));
   }, [skySt]);
@@ -165,26 +175,51 @@ export function SkyLab() {
         discoveredIds.current = new Set(all.map((d) => d.id));
         setDiscovered(all);
       }
-      const targets = [...near.map((i) => ({ id: i.id, x: i.x, z: i.z })), { id: 'home', x: 0, z: 0 }];
+      const targets = [{ id: 'home', x: 0, z: 0 }, ...near.map((i) => ({ id: i.id, x: i.x, z: i.z }))];
+      // chips stay between the HUD (top) and the land chip (bottom), scaled with the HUD
+      const top = 72 + 56 * hs, bot = H - 140 * hs, cx = W / 2, cy = (top + bot) / 2;
       const pins = targets.map((tg) => {
         const p = v.project(tg.x, 40, tg.z);
         const on = p.front && p.x > 20 && p.x < W - 20 && p.y > 90 && p.y < H - 40;
         let x = p.x, y = p.y;
         if (!p.front) (x = W - x), (y = H - y + H);
-        // chips stay between the HUD (top) and the land chip (bottom): a box from y 118 to H - 140
-        const top = 118, bot = H - 140, cx = W / 2, cy = (top + bot) / 2, dx = x - cx, dy = y - cy;
-        const k = Math.min((W / 2 - m) / Math.max(1e-3, Math.abs(dx)), ((bot - top) / 2) / Math.max(1e-3, Math.abs(dy)));
+        const dx = x - cx, dy = y - cy;
+        const k = Math.min((W / 2 - m * hs) / Math.max(1e-3, Math.abs(dx)), ((bot - top) / 2) / Math.max(1e-3, Math.abs(dy)));
         return { id: tg.id, on, x: on ? p.x : cx + dx * Math.min(1, k), y: on ? p.y : cy + dy * Math.min(1, k), a: Math.atan2(dy, dx) };
       });
-      // at most 3 island chips (the nearest off-screen ones) + home
+      // client: chips overlapped (「ホーム」 over 「ねこ」) and were too many: home + the 2 nearest islands off the screen, placed in
+      // that order; a chip that would touch one already placed slides along its edge, or is left out
+      const placed: { x0: number; y0: number; x1: number; y1: number }[] = [];
+      const shown: typeof pins = [];
       let nIsl = 0;
-      const shown = pins.filter((p) => !p.on && (p.id === 'home' || nIsl++ < 3));
-      const nearest = near[0] ? { word: identityOf(near[0].id)?.word ?? '', dir: compassWord(bearingDeg(skySt.x, skySt.z, near[0].x, near[0].z)) } : null;
+      for (const p of pins) {
+        if (p.on || (p.id !== 'home' && nIsl >= 2)) continue;
+        const label = p.id === 'home' ? 'ホーム' : identityOf(p.id)?.word ?? '';
+        const w = ((label.length + (visited.has(p.id) ? 1 : 0)) * 11 + 30) * hs, h = 30 * hs;
+        const sideways = Math.abs(p.x - cx) >= W / 2 - m * hs - 1;
+        let ok: (typeof pins)[number] | null = null;
+        for (const o of [0, 1, -1, 2, -2]) {
+          const q = sideways ? { ...p, y: Math.min(bot, Math.max(top, p.y + o * (h + 6))) } : { ...p, x: Math.min(W - w / 2 - 6, Math.max(w / 2 + 6, p.x + o * (w * 0.6 + 6))) };
+          const b = { x0: q.x - w / 2 - 4, y0: q.y - h / 2 - 4, x1: q.x + w / 2 + 4, y1: q.y + h / 2 + 4 };
+          if (!placed.some((c) => b.x0 < c.x1 && b.x1 > c.x0 && b.y0 < c.y1 && b.y1 > c.y0)) {
+            placed.push(b);
+            ok = q;
+            break;
+          }
+        }
+        if (!ok) continue;
+        shown.push(ok);
+        if (p.id !== 'home') nIsl++;
+      }
+      // the direction banner only while no island is on the screen (client: 「北東にKポップの島」 with one right below)
+      const islandOn = pins.some((p) => p.on && p.id !== 'home');
+      const nearest = near[0] && !islandOn ? { word: identityOf(near[0].id)?.word ?? '', dir: compassWord(bearingDeg(skySt.x, skySt.z, near[0].x, near[0].z)) } : null;
       const s = v.stats();
       setSkyHud({ over: skySt.over, auto: skySt.auto?.to ?? null, edge: skySt.edge, pins: shown, nearest, homeDir: compassWord(bearingDeg(skySt.x, skySt.z, 0, 0)), stats: `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}`, descending: !!skySt.descend });
     }, 100);
     return () => window.clearInterval(id);
-  }, [skySt]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skySt, hs]);
   const land = (to: string) => {
     if (!skySt || !startDescend(skySt, to)) return;
     go({ t: 'land', to });
@@ -207,35 +242,35 @@ export function SkyLab() {
         <div style={{ position: 'absolute', inset: 0 }} {...skyTouch}>
           <SkyCanvas st={scene.st} inp={skyInp} member={member} intro={scene.intro} ring={ring} onView={(v) => (skyView.current = v)} onLanded={onLanded} />
           {/* top-left: the compass and where the nearest island is */}
-          <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', alignItems: 'center', gap: 8, pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
             <Compass />
-            {skyHud.over ? <div style={{ ...token, fontSize: 12 }}>{word(skyHud.over)}の上</div> : skyHud.nearest && <div style={{ ...token, fontSize: 12 }}>{skyHud.nearest.dir}に{skyHud.nearest.word}の島</div>}
+            {!skyHud.over && skyHud.nearest && <div style={{ ...token, fontSize: 12 }} data-banner>{skyHud.nearest.dir}に{skyHud.nearest.word}</div>}
           </div>
-          <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10, transform: `scale(${hs})`, transformOrigin: '100% 0' }}>
             <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={() => skySt && (skySt.over === 'home' ? land('home') : (flyTo(skySt, 'home', true), flash('マイホームへ帰るよ')))} style={{ ...round, width: 46, height: 46 }}><Icon k="home" /></button>
             <button aria-label="ちず" data-token="map" onPointerDown={stop} onClick={() => setMap(true)} style={{ ...round, width: 46, height: 46 }}><Icon k="map" /></button>
           </div>
           {/* edge pointers to the islands off the screen */}
           {skyHud.pins.filter((p) => !p.on && !skyHud.over).map((p) => (
-            <div key={p.id} onPointerDown={(e) => { e.stopPropagation(); if (skySt && flyTo(skySt, p.id)) flash(`${word(p.id)}へ飛ぶよ`); }} style={{ position: 'absolute', left: p.x, top: p.y, transform: 'translate(-50%,-50%)', display: 'flex', alignItems: 'center', gap: 2, padding: 8, cursor: 'pointer' }} data-pin={p.id}>
-              <div style={{ ...token, fontSize: 11, padding: '4px 8px', opacity: visited.has(p.id) || p.id === 'home' ? 0.95 : 0.8, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3 }}>{p.id === 'home' ? `ホームへ（${skyHud.homeDir}）` : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="10" height="9" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#4f9a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
+            <div key={p.id} onPointerDown={(e) => { e.stopPropagation(); if (skySt && flyTo(skySt, p.id)) flash(`${word(p.id)}へ飛ぶよ`); }} style={{ position: 'absolute', left: p.x, top: p.y, transform: `translate(-50%,-50%) scale(${hs})`, display: 'flex', alignItems: 'center', gap: 2, padding: 8, cursor: 'pointer' }} data-pin={p.id}>
+              <div style={{ ...token, fontSize: 11, padding: '4px 8px', opacity: visited.has(p.id) || p.id === 'home' ? 0.95 : 0.8, whiteSpace: 'nowrap', display: 'flex', alignItems: 'center', gap: 3 }}>{p.id === 'home' ? (<><Icon k="home" size={13} />ホーム</>) : identityOf(p.id)?.word}{visited.has(p.id) && <svg width="10" height="9" viewBox="0 0 12 10" aria-label="行った"><path d="M1 5l3.5 3.5L11 1.5" fill="none" stroke="#4f9a4a" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>}</div>
               <svg width="16" height="16" viewBox="0 0 16 16" style={{ transform: `rotate(${p.a}rad)`, position: 'absolute', left: '50%', top: '50%', marginLeft: Math.cos(p.a) * 34 - 8, marginTop: Math.sin(p.a) * 20 - 8 }} aria-hidden><path d="M3 3l10 5-10 5 3-5z" fill={INK} /></svg>
             </div>
           ))}
           {/* 降りる: over an island (or home) */}
           {skyHud.over && !skyHud.descending && (
-            <button data-land onPointerDown={stop} onClick={() => land(skyHud.over!)} style={{ ...token, position: 'absolute', left: '50%', bottom: `calc(${BOTTOM} + 18px)`, transform: 'translateX(-50%)', fontSize: 17, padding: '14px 24px', background: '#7fb85a', color: '#fff', display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
+            <button data-land onPointerDown={stop} onClick={() => land(skyHud.over!)} style={{ ...token, position: 'absolute', left: '50%', bottom: `calc(${BOTTOM} + 18px)`, transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 100%', fontSize: 17, padding: '14px 24px', background: '#7fb85a', color: '#fff', display: 'flex', alignItems: 'center', gap: 8, whiteSpace: 'nowrap' }}>
               <span style={{ filter: 'brightness(10)' }}><Icon k="down" size={20} /></span>{word(skyHud.over)}に降りる
             </button>
           )}
-          {hint && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + 62px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13, padding: '9px 14px', width: 'min(290px, calc(100% - 120px))', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.45, borderRadius: 16, background: '#fffaf0' }}>{hint}</div>}
+          {hint && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${66 * hs}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13 * hs, padding: '9px 14px', maxWidth: 'calc(100% - 130px)', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.5, borderRadius: 16, background: '#fffaf0' }}><Phrased text={hint} /></div>}
           {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none' }} data-stats>{skyHud.stats}</div>}
           {map && skySt && <SkyMap me={{ x: skySt.x, z: skySt.z }} speed={speed} discovered={discovered} visited={visited} pushedIslands={pushedIslands} onClose={() => setMap(false)} onFly={(id) => (setMap(false), flyTo(skySt, id), flash(`${word(id)}へ飛ぶよ`))} />}
         </div>
       )}
-      <LiftClouds run={liftRun} onCovered={onLiftCovered} onDone={() => go({ t: 'liftDone' })} label={flow.mode === 'lift' && flow.to === 'home' ? 'おうちへ' : 'そらへ'} />
-      <BrushWipe run={wipeRun} onCovered={onWipeCovered} />
-      {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap', zIndex: 60, background: PAPER }}>{toast}</div>}
+      {liftClouds ? <LiftClouds run={liftRun} onCovered={onLiftCovered} onDone={() => go({ t: 'liftDone' })} label={flow.mode === 'lift' && flow.to === 'home' ? 'おうちへ' : 'そらへ'} /> : <SkyWipe run={liftRun} onCovered={onLiftCovered} ready={nextReady} onDone={() => go({ t: 'liftDone' })} />}
+      {creamWipe ? <BrushWipe run={wipeRun} onCovered={onWipeCovered} /> : <SkyWipe run={wipeRun} onCovered={onWipeCovered} ready={nextReady} />}
+      {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: `translateX(-50%) scale(${hs})`, fontSize: 13, whiteSpace: 'nowrap', zIndex: 60, background: PAPER }}>{toast}</div>}
     </div>
   );
 }

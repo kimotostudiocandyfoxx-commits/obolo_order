@@ -92,7 +92,7 @@ export async function createUchiwaSprites(
   trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number; /** sky: the ground under the tree (default 0); a hidden slot draws nothing */ y?: number; hidden?: boolean }[],
   /** sky exploration: a different hold for every fan of this set: slim = how much the stretched forearm thins (meadow 0.22), reach =
    *  the sideways reach multiplier (meadow 1) */
-  opts: { slim?: number; reach?: number; /** sky: the fan floats beside the crown on a short slim handle (no root attachment), bobbing */ float?: boolean } = {},
+  opts: { slim?: number; reach?: number; /** sky: the fan floats beside the crown on a short slim handle (no root attachment), bobbing */ float?: boolean; /** where the floating handle's end hangs, in tree heights: out to the side (default 0.45) and up (0.95) */ floatAt?: [number, number] } = {},
 ) {
   let assets: Record<string, Asset>;
   try {
@@ -324,9 +324,10 @@ export async function createUchiwaSprites(
           const side = mir ? -1 : 1, fl = FLANK[ORDER[i % ORDER.length]];
           // float (sky): the handle's end hangs in the air just outside the crown's side, at mid-crown height, bobbing gently
           const bobF = opts.float ? Math.sin(time * 1.3 + i * 1.7) * 0.03 * t.h : 0;
-          const tx = opts.float ? t.x + rx * side * t.h * 0.45 : t.x + (fx * 0.3 + rx * side * fl) * ks;
-          const ty = opts.float ? (t.y ?? 0) + t.h * 0.95 + bobF : (t.y ?? 0) + ROOT_Y * ks;
-          const tz = opts.float ? t.z + rz * side * t.h * 0.45 : t.z + (fz * 0.3 + rz * side * fl) * ks;
+          const [fo, fu] = opts.floatAt ?? [0.45, 0.95];
+          const tx = opts.float ? t.x + rx * side * t.h * fo : t.x + (fx * 0.3 + rx * side * fl) * ks;
+          const ty = opts.float ? (t.y ?? 0) + t.h * fu + bobF : (t.y ?? 0) + ROOT_Y * ks;
+          const tz = opts.float ? t.z + rz * side * t.h * fo : t.z + (fz * 0.3 + rz * side * fl) * ks;
           const vx = camX - tx, vy = camY - ty, vz = camZ - tz, vl = Math.hypot(vx, vy, vz) || 1;
           const k = (PULL * ks) / vl, sk = 1 - k, Sc = S * ks * sk;
           const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;

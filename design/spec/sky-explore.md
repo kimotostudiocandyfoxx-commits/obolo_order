@@ -348,3 +348,32 @@ cut edges / lines; the sky fan need not touch the root.
   bobbing gently (~3 % of the tree height); the side still follows the shared safe-area rule. Same single draw.
 - Cost: sky 29-30 draws / ~71k tris (up to ~80k for a moment with home + 7 islands live).
 
+
+## 17. Audit fixes (sky / island, 2026-12-18)
+Frame sheet: `design/style-ac/tripjup/sky-audit-fixes.jpg`.
+1. **Hints = the real gestures, few words** (shown once): sky 「島をタップで、そこへ飛ぶよ」; island 「ちょうをタップで作品 / 木をタップで中へ」
+   (with `?treepanel=` 「木をタップで推す」). The old island hint promised 持ち帰る, which the tree gallery no longer offers.
+2. **No broken words**: every sky / island hint wraps only between BudouX phrases (`Phrased` in `components/sky/ui.tsx`: keep-all + `<wbr>`).
+3. **Edge chips**: home + the 2 nearest off-screen islands, placed in that order; a chip that would touch one already placed slides along
+   its screen edge, or is left out (40 sampled positions: 0 overlaps, at most 3 chips). Home chip = house icon + 「ホーム」 (the arrow
+   shows the way; no 「（南）」).
+4. **Banner**: 「北東にKポップ」 only while no island is on the screen (with the dense field that is rare); the 「〇〇の島の上」 banner is
+   gone (the 降りる chip says it).
+5. **Keeping is final**: the island's 5 s もどす chip and the ring undo helpers are removed (`lib/sky/ring.ts`); feedback = sound + note.
+6. **Islands have an underside**: the meadow edge in miniature (grass lip rolling over, three clay walls that bulge and step in, a steep
+   rocky cone), deeper (`?skyisledepth=`, default 1 x radius; `?skyisle=old` the first one). The rim cloud cards moved below the lip (they
+   veiled the island top). **Home from the sky** matches the meadow: the sand path to the gate, the gate posts, flowers, more rim bushes
+   (every island also gets a few flowers): one extra instanced draw (dots).
+7. **Oshi trees** (island + meadow): the canopies get the leaf-cluster paint tile (set d, colour-preserving, same material, no extra
+   draw; `?crownpaint=0|a..e`). On islands the fan floats beside the crown on a short handle at mid-crown height, like the sky (the
+   curled painted arm read as a croissant); `?islandfan=arm` keeps the arm. The home meadow's fans are unchanged.
+8. **One scene wipe**: the gold brush bands of the oshi tree's door (`components/sky/SkyWipe.tsx`) for the descent, the lift-off and the
+   way home. It holds until the next scene has drawn with the rider in (`window.__sky.ready` / `window.__meadow.ready`, at most 2.6 s): no
+   more bare blue sky or pop-in after the cover. The sky's fans wait for the rise (a huge fan passed the low camera). `?lift=clouds` /
+   `?wipe=cream` keep the old lift clouds / cream wipe.
+9. **iPad**: the HUD clusters, chips, hints, land chip and notes scale with the screen (`hudScaleOf`: 1 on a phone, up to 1.45).
+10. **Empty states**: one painted motif (a sleepy cloud) + one line (`PaintedEmpty`): the sky map with nothing found yet, a sleeping tree.
+11. **Rider from above** (proposal, `?skyrider=tilt` only): leaning the rider toward the camera shows the member at the meadow's 3/4
+    angle, but Bati's wings turn edge-on (thin lines), so the upright rider stays the default.
+- Cost (software GL, 390 x 844): sky 30-31 draws / ~77-88k tris (+1 draw, ~+8k tris: deeper islands with their hulls, home dots and
+  bushes); island 38-44 / 60-63k (unchanged).

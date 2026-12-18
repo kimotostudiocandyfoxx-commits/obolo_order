@@ -12,23 +12,37 @@ import { rng } from '@/lib/meadow/world';
  */
 
 /** a floating island, unit radius, grass top at y = 0, the clay tapering down to about y = -0.75 (scale x/z by its radius) */
-export function floatIslandGeo(seed = 3, SEG = 40) {
+export function floatIslandGeo(seed = 3, SEG = 40, old = false) {
   const lobe = (a: number) => 1 + 0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2) + 0.025 * Math.abs(Math.sin(a * 11 + seed));
   // [radius factor, y, colour]: the top (rings in), then lip and bands down to the tip
   const TOP: [number, string][] = [[0, PAL.grassL], [0.35, PAL.grassL], [0.7, PAL.grass], [0.94, PAL.grass]];
-  const SIDE: [number, number, string][] = [
-    [1.0, -0.004, PAL.grass], [1.018, -0.02, PAL.grassD], [1.012, -0.04, '#4e9a36'], [0.985, -0.05, PAL.cliffLip],
-    [0.99, -0.1, PAL.cliffLip], [0.95, -0.15, PAL.cliffLip], [0.9, -0.16, PAL.cliff1], [0.88, -0.25, PAL.cliff1], [0.8, -0.3, PAL.cliff1],
-    [0.74, -0.31, PAL.cliff2], [0.66, -0.42, PAL.cliff2], [0.52, -0.5, PAL.cliff2], [0.44, -0.51, PAL.cliff3], [0.26, -0.62, PAL.cliff3], [0.04, -0.76, PAL.cliff3],
-  ];
+  // client: from the sky the islands read as flat cut-outs. The meadow's own edge (look.ts cliffGeo) in miniature: the grass lip rolling
+  // over, three clay bands that bulge and step in, then a deep rocky cone under it (its near side shows from above). ?skyisle=old: the first.
+  const SIDE: [number, number, string][] = old
+    ? [
+        [1.0, -0.004, PAL.grass], [1.018, -0.02, PAL.grassD], [1.012, -0.04, '#4e9a36'], [0.985, -0.05, PAL.cliffLip],
+        [0.99, -0.1, PAL.cliffLip], [0.95, -0.15, PAL.cliffLip], [0.9, -0.16, PAL.cliff1], [0.88, -0.25, PAL.cliff1], [0.8, -0.3, PAL.cliff1],
+        [0.74, -0.31, PAL.cliff2], [0.66, -0.42, PAL.cliff2], [0.52, -0.5, PAL.cliff2], [0.44, -0.51, PAL.cliff3], [0.26, -0.62, PAL.cliff3], [0.04, -0.76, PAL.cliff3],
+      ]
+    : [
+        [1.0, -0.005, PAL.grass], [1.03, -0.022, PAL.grassD], [1.028, -0.045, '#4e9a36'], [1.0, -0.058, '#4e9a36'],
+        // three near-vertical clay walls (they face the high camera on the near side), each bulging and stepping in
+        [0.995, -0.06, PAL.cliffLip], [1.022, -0.1, PAL.cliffLip], [1.02, -0.2, PAL.cliffLip], [0.995, -0.23, PAL.cliffLip],
+        [0.978, -0.233, PAL.cliff1], [0.998, -0.27, PAL.cliff1], [0.99, -0.38, PAL.cliff1], [0.96, -0.41, PAL.cliff1],
+        [0.94, -0.413, PAL.cliff2], [0.955, -0.45, PAL.cliff2], [0.93, -0.56, PAL.cliff2], [0.88, -0.6, PAL.cliff2],
+        // the rocky cone, steep (it shows below the near wall)
+        [0.86, -0.603, PAL.cliff3], [0.82, -0.72, PAL.cliff3], [0.72, -0.88, PAL.cliff3], [0.58, -1.04, '#9a5730'], [0.42, -1.18, '#8f502c'], [0.24, -1.3, '#86492a'], [0.06, -1.4, '#7d4427'],
+      ];
   const P: [number, number, string][] = [...TOP.map(([f, c]) => [f, 0, c] as [number, number, string]), ...SIDE];
   const pos: number[] = [], colr: number[] = [], idx: number[] = [];
   const c = new THREE.Color();
   for (let j = 0; j <= SEG; j++) {
     const a = (j / SEG) * Math.PI * 2, l = lobe(a), wob = Math.sin(a * 7 + seed) * 0.02;
     for (const [f, y, hex] of P) {
-      const r = f * l + (y < -0.06 ? wob : 0);
-      pos.push(Math.cos(a) * r, y, Math.sin(a) * r);
+      // the bands wobble a little; the cone below is rockier (lumps round it and up and down)
+      const rock = !old && y < -0.6 ? 0.06 * Math.sin(a * 5 + seed + y * 9) + 0.04 * Math.sin(a * 13 - seed) : 0;
+      const r = Math.max(0, f * l + (y < -0.06 ? wob : 0) + rock * f);
+      pos.push(Math.cos(a) * r, y + (!old && y < -0.65 ? 0.05 * Math.sin(a * 4 + seed) : 0), Math.sin(a) * r);
       c.set(hex);
       colr.push(c.r, c.g, c.b);
     }

@@ -1,6 +1,6 @@
 /**
  * The home ring (the 8 oshi trees round My Tree) as the sky exploration changes it: 持ち帰る (take a tree home), the swap picker when the
- * ring is full, undo. Pure, tested (ring.test.ts). The ring is the existing pushed list (lib/trip3d/categoryTrees: PushedTree, slot order,
+ * ring is full. Final: no undo (client: the keep rule is final everywhere). Pure, tested (ring.test.ts). The ring is the existing pushed list (lib/trip3d/categoryTrees: PushedTree, slot order,
  * localStorage); a tree taken from an island carries its sub-concept (subId) and its uchiwa word.
  */
 import { MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees';
@@ -41,10 +41,3 @@ export function pickerSlots(ring: RingTree[]): (RingTree | null)[] {
 
 /** is this tree in the ring? */
 export const inRing = (ring: RingTree[], t: Pick<RingTree, 'categoryId' | 'subId'>) => ring.some((x) => ringKey(x) === ringKey(t));
-
-/** the undo of a swap or a take, valid for UNDO_MS */
-export const UNDO_MS = 5000;
-export type Undo = { before: RingTree[]; at: number };
-export function undoable(u: Undo | null, now: number): boolean {
-  return !!u && now - u.at < UNDO_MS;
-}

@@ -89,7 +89,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     el.appendChild(renderer.domElement);
     // fades in once the flier is there (no empty sky flash on a cold start; the lift-off clouds cover it otherwise)
     renderer.domElement.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;touch-action:none;opacity:0;transition:opacity .5s';
-    const show = () => (renderer.domElement.style.opacity = '1');
+    let shown = false;
+    const show = () => ((shown = true), (renderer.domElement.style.opacity = '1'));
     const showT = window.setTimeout(show, 4000);
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(PAL.skyMid);
@@ -178,14 +179,18 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     if (FLAGS.paint) brushCliff(islMat);
     // the meadow's ground paint (the ink-wash set c, colour-preserving) on the grass top
     void loadPaintTex('c', 'ground').then((pt) => { if (pt && !gone) (keep(pt.tex), paintTop(islMat, pt, 1.6), (islMat.needsUpdate = true)); });
-    const islMesh = new THREE.InstancedMesh(keep(floatIslandGeo(3, 24)), islMat, CAP);
+    const ISLE_OLD = new URLSearchParams(window.location.search).get('skyisle') === 'old';
+    const ISLE_DEPTH = ISLE_OLD ? 0.72 : QP('skyisledepth', 1);
+    const islMesh = new THREE.InstancedMesh(keep(floatIslandGeo(3, 24, ISLE_OLD)), islMat, CAP);
     const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 'skytr')), CAP);
     const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'skycr'), FLAGS.paint ? 15 : 9, FLAGS.paint ? 'skycrp' : 'skycr'));
     const bigCrown = new THREE.InstancedMesh(keep(crownGeoLo(3)), crownMat, CAP);
     const smallCrown = new THREE.InstancedMesh(keep(smallCrownGeo()), crownMat, CAP * 8);
     const puffMesh = new THREE.InstancedMesh(keep(cloudGeo(7)), clumpMat, CAP * 9);
     const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'skybu'), 7, 'skybu')), CAP * 8);
-    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh];
+    // flowers and path stones (small painted dots, one draw): every island gets a few, home gets the meadow's busy look
+    const dotMesh = new THREE.InstancedMesh(keep(new THREE.IcosahedronGeometry(1, 0)), keep(toon({ color: 0xffffff }, 'skydot')), CAP * 6 + 48);
+    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh, dotMesh];
     for (const m of meshes) {
       m.count = 0;
       m.frustumCulled = false;
@@ -221,7 +226,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         list.push({ mesh, base: new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yaw, 0)), scl), colour: colour ? new THREE.Color(colour) : null });
       // the meadow's own ground and cliff colours on every island (client: one paint for all grounds); variety from the outline and the trees
       const tint = new THREE.Color('#ffffff');
-      put(islMesh, V(p.x, ISLAND_TOP, p.z), v.rot, V(p.r * look.shape[0] * v.sx, p.r * 0.72, p.r * look.shape[1] * v.sz), tint);
+      put(islMesh, V(p.x, ISLAND_TOP, p.z), v.rot, V(p.r * look.shape[0] * v.sx, p.r * ISLE_DEPTH, p.r * look.shape[1] * v.sz), tint);
       put(trunkMesh, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.3, BIG_H, BIG_H * 1.3));
       put(bigCrown, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.2, BIG_H, BIG_H * 1.2), new THREE.Color(idt ? idt.crown : '#74c75a').offsetHSL(v.hue * 0.6, 0, 0));
       const subs = idt ? idt.subs.map((x) => x.crown) : ring.slice(0, 8).map((t) => CROWNS[(CATEGORY_BY_ID.get(t.categoryId) ?? 0) % CROWNS.length]);
@@ -234,12 +239,33 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         const a = (j / 4) * Math.PI * 2 + Math.PI / 8 + 0.1 + r() * 0.2, d = p.r * (0.82 + r() * 0.08), sc = 1.3 + r() * 0.8;
         put(bushMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP, p.z + Math.sin(a) * d), r() * 6, V(sc * 1.4, sc * 1.2, sc * 1.4));
       }
+      // flowers in the grass (pink / white / butter, like the meadow's)
+      const FL = ['#f6b6cf', '#ffffff', '#ffe08a', '#f9c7a8'];
+      const nf = p.id === 'home' ? 26 : 6;
+      for (let j = 0; j < nf; j++) {
+        const a = r() * Math.PI * 2, d = p.r * (0.28 + r() * 0.6), sc = 0.42 + r() * 0.22;
+        put(dotMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP + 0.25, p.z + Math.sin(a) * d), r() * 6, V(sc, sc * 0.7, sc), FL[j % 4]);
+      }
+      if (p.id === 'home') {
+        // home seen from the sky matches the meadow (client): the path from My Tree to the south gate (sand stones), more bushes round
+        // the rim, the gate arch's two posts
+        for (let j = 0; j < 9; j++) {
+          const t = j / 8, w = Math.sin(t * 3.2) * 1.6;
+          put(dotMesh, V(p.x + w, ISLAND_TOP + 0.05, p.z + 4 + t * p.r * 0.8), r() * 6, V(1.9, 0.18, 1.5), '#e7c28a');
+        }
+        for (let j = 0; j < 6; j++) {
+          const a = (j / 6) * Math.PI * 2 + 0.3 + r() * 0.2, d = p.r * (0.86 + r() * 0.06), sc = 1.1 + r() * 0.7;
+          if (Math.abs(Math.sin(a) - 1) < 0.12) continue;
+          put(bushMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP, p.z + Math.sin(a) * d), r() * 6, V(sc * 1.4, sc * 1.2, sc * 1.4));
+        }
+        for (const sx of [-1, 1]) put(dotMesh, V(p.x + sx * 2.4, ISLAND_TOP + 1.6, p.z + p.r * 0.9), 0, V(0.5, 1.8, 0.5), '#a8673c');
+      }
       // its own cloud ring underneath (count and spread vary per island)
       const np = Math.min(4, v.puffs - 1);
       for (let j = 0; j < np; j++) {
         const a = (j / np) * Math.PI * 2 + r(), d = j === 0 ? 0 : p.r * (0.45 + r() * 0.4);
         const sc = j === 0 ? p.r * 0.55 : p.r * (0.26 + r() * 0.2);
-        put(puffMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP - p.r * (j === 0 ? 0.62 : 0.36 + r() * 0.14), p.z + Math.sin(a) * d), r() * 6, V(sc, sc * 0.6, sc));
+        put(puffMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP - p.r * (j === 0 ? 1.3 : 0.72 + r() * 0.16), p.z + Math.sin(a) * d), r() * 6, V(sc, sc * 0.6, sc));
       }
       specs.set(p.id, list);
       return list;
@@ -356,6 +382,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const focus = new THREE.Vector3(st.x, 0, st.z - AHEAD);
     const v3 = new THREE.Vector3(), mm = new THREE.Matrix4(), tmpP = new THREE.Vector3(), tmpQ = new THREE.Quaternion(), tmpS = new THREE.Vector3();
     let landedOnce = false;
+    const AX_X = new THREE.Vector3(1, 0, 0), AX_Y = new THREE.Vector3(0, 1, 0);
+    // proposal, flag only (?skyrider=tilt): the member reads better from above, but Bati's wings turn edge-on (thin lines), so upright stays
+    const RIDER_TILT = new URLSearchParams(window.location.search).get('skyrider') === 'tilt' ? PITCH - THREE.MathUtils.degToRad(QP('skyridertilt', 33)) : 0;
     const bankE = new THREE.Euler();
     let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, lastCalls = 0, lastTris = 0, introT = intro ? 0 : 1, flapK = 1, sparkT = 0, cullT = 0, refT = 0;
     renderer.info.autoReset = false;
@@ -413,7 +442,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       const pX = R(st.x), pZ = RZ(st.z);
       const bob = Math.sin(st.t * 1.8) * 0.4;
       player.position.set(pX, flyY + bob + bendY(pX, pZ), pZ);
-      player.rotation.y = Math.PI - st.face;
+      // the rider leans toward the camera (about the world's east-west axis) so the member reads at the meadow's own 3/4 angle (33 deg)
+      // instead of a top-down blob; eases in with the lift-off rise (?skyrider=tilt; default upright)
+      player.quaternion.setFromAxisAngle(AX_X, RIDER_TILT * ki).multiply(tmpQ.setFromAxisAngle(AX_Y, Math.PI - st.face));
       {
         const sp = Math.hypot(st.vx, st.vz) / Math.max(1, st.speed);
         const want = introT < 1 ? 2.4 : 0.9 + Math.min(1, sp) * 1.9;
@@ -449,9 +480,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         for (const sp of liveSpots) {
           const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
           for (let k = 0; k < 7 && ni < iclN; k++) {
-            const a = (k / 7) * Math.PI * 2 + sp.ph, rr = sp.r * (1.1 + 0.1 * Math.sin(k * 2.3));
-            const sz = sp.r * (1.3 + 0.35 * Math.sin(k * 1.7 + sp.ph));
-            iclMesh.setMatrixAt(ni++, mm.compose(tmpP.set(R(sp.x) + Math.cos(a) * rr, ISLAND_TOP - sp.r * 0.3 + by - (k % 2) * sp.r * 0.18, RZ(sp.z) + Math.sin(a) * rr * 0.9), cam.quaternion, tmpS.set(sz, sz, 1)));
+            // under the lip, round the rocky cone (client: the cards over the rim veiled the island's top): the island floats on them
+            const a = (k / 7) * Math.PI * 2 + sp.ph, rr = sp.r * (0.95 + 0.12 * Math.sin(k * 2.3));
+            const sz = sp.r * (1.25 + 0.3 * Math.sin(k * 1.7 + sp.ph));
+            iclMesh.setMatrixAt(ni++, mm.compose(tmpP.set(R(sp.x) + Math.cos(a) * rr, ISLAND_TOP - sp.r * 0.85 + by - (k % 2) * sp.r * 0.2, RZ(sp.z) + Math.sin(a) * rr * 0.9), cam.quaternion, tmpS.set(sz, sz, 1)));
           }
         }
       iclMesh.count = ni;
@@ -479,7 +511,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
             sl.island = sp.id;
           }
           // the descent: the fans give way as the camera comes down (they would fill the screen)
-          sl.t.hidden = kd > 0.6;
+          sl.t.hidden = kd > 0.6 || ki < 0.7;
           sl.t.x = R(sp.x);
           sl.t.z = RZ(sp.z);
           sl.t.y = ISLAND_TOP + (CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6);
@@ -542,7 +574,13 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       project: (x, y, z) => proj(x, y, z),
       stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr: DPRS[dprI], live: live.size }),
     });
-    (window as unknown as { __sky?: unknown }).__sky = { st, renderer, scene, cam, field };
+    (window as unknown as { __sky?: unknown }).__sky = {
+      st, renderer, scene, cam, field,
+      /** the rider is in and the canvas faded in (the scene wipe waits for it) */
+      get ready() {
+        return shown;
+      },
+    };
 
     return () => {
       gone = true;

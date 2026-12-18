@@ -298,7 +298,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       void createUchiwaSprites(keep, [
         ...ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' })),
         ...(island ? trees.filter((t) => t.kind === 'home').map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? '', scale: island.centreFan })) : []),
-      ]).then((u) => {
+        // sky islands (client audit: the curled arm read as a croissant): the fan floats beside the crown on a short handle, as in the
+        // sky; ?islandfan=arm keeps the painted arm from the trunk. The home meadow is unchanged.
+      ], island && QS('islandfan', 'float') !== 'arm' ? { float: true, floatAt: [QP('fanout', 0.5), QP('fanup', 0.42)] } : {}).then((u) => {
         if (!u || gone) return;
         uSprites = u;
         u.accents.slice(0, ring8.length).forEach((a, i) => (TREE_ACCENTS[i] = a));
@@ -654,6 +656,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const player = new THREE.Group();
     add('hero', player);
     let mini: { tick?: (dt: number) => void; dispose: () => void } | null = null;
+    /** the hero is in the scene (the sky's scene wipe waits for it: window.__meadow.ready) */
+    let heroIn = false;
     const f3dPool: { g: THREE.Group; api: { tick?: (dt: number) => void; dispose: () => void }; id: number }[] = [];
     const live3d = new Set<number>();
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
@@ -673,6 +677,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         player.add(root);
       }
       mini = a;
+      heroIn = true;
       if (V2) await bakeV2((await import('@/components/lab/planetmini/scene')).MEMBERS);
       else await bakeFriends(createPlanetMini);
       if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
@@ -1093,6 +1098,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (bk) (keep(bk.tex), paintDetail(trunkMesh.material as THREE.Material, bk, 3, 'bk'));
         if (cf) (keep(cf.tex), paintDetail(cliffMat, cf, 0.12, 'cf'));
       })();
+    // the oshi trees' canopies painted like My Tree's (client audit: they looked flat next to it): the leaf-cluster tile on the crowns
+    // (colour-preserving, the same material, no extra draw); ?crownpaint=0 (off) | a..e (the tile set). With ?tex= the set above paints them.
+    const CROWN_SET = QS('crownpaint', 'd');
+    if (!TEX_SET && /^[a-e]$/.test(CROWN_SET))
+      void loadPaintTex(CROWN_SET, 'leaf').then((lf) => {
+        if (lf && !gone) (keep(lf.tex), paintDetail(crownMat, lf, 2.2, 'lfc' + CROWN_SET));
+      });
     const idleFrames = island || new URLSearchParams(window.location.search).get('frameoff') === 'none' || (new URLSearchParams(window.location.search).get('off') ?? '').split(',').includes('hud') ? null : createIdleFrames({ keep, add, fig: FIG, bendY });
     if (idleFrames) disposables.push({ dispose: idleFrames.dispose });
     const f3d = {
@@ -1185,6 +1197,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     });
     (window as unknown as { __meadow?: unknown }).__meadow = {
       st, renderer, scene, cam, parts,
+      get ready() {
+        return heroIn;
+      },
       /** measuring: render the current frame n times (waiting for the GPU each time); ms per frame, plus the loop's own CPU ms */
       bench(n = 30) {
         const gl = renderer.getContext();

@@ -1,6 +1,69 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+// the plain parser and the Japanese model only (budoux's main entry touches `window` at import; lib/story/phrases.ts)
+import { Parser } from 'budoux/module/parser.js';
+import { model as jaModel } from 'budoux/module/data/models/ja.js';
+
+const budoux = new Parser(jaModel);
+/**
+ * Japanese text that wraps only between phrases (文節, BudouX): 「行きたい島を / えらぼう」, never 「え / らぼう」. Every hint and
+ * line of the sky / island HUD goes through this.
+ */
+export function Phrased({ text }: { text: string }) {
+  const parts = useMemo(() => text.split('\n').map((l) => budoux.parse(l)), [text]);
+  return (
+    <span style={{ wordBreak: 'keep-all', overflowWrap: 'anywhere' }}>
+      {parts.map((ps, i) => (
+        <Fragment key={i}>
+          {i > 0 && <br />}
+          {ps.map((p, j) => (
+            <Fragment key={j}>
+              {p}
+              <wbr />
+            </Fragment>
+          ))}
+        </Fragment>
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The HUD scale (client: the buttons and chips looked tiny on iPad): 1 on a phone (390 x 844), growing with the screen up to 1.45.
+ * Clusters scale with a transform from their corner, so their places stay put.
+ */
+export function hudScaleOf(w: number, h: number) {
+  return Math.max(1, Math.min(1.45, Math.min(w / 390, h / 844)));
+}
+export function useHudScale() {
+  const [s, setS] = useState(() => (typeof window === 'undefined' ? 1 : hudScaleOf(window.innerWidth, window.innerHeight)));
+  useEffect(() => {
+    const on = () => setS(hudScaleOf(window.innerWidth, window.innerHeight));
+    window.addEventListener('resize', on);
+    return () => window.removeEventListener('resize', on);
+  }, []);
+  return s;
+}
+
+/** an empty state: one painted motif (a sleepy cloud puff, brush-weight) and one short line */
+export function PaintedEmpty({ text, size = 64 }: { text: string; size?: number }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10, justifyContent: 'center', padding: '4px 2px' }} data-empty>
+      <svg width={size} height={size * 0.62} viewBox="0 0 100 62" aria-hidden>
+        <path d="M18 50c-9 0-14-6-13-12 1-7 8-10 14-8 1-10 10-17 20-15 6-9 21-10 28 0 9-2 18 5 17 14 8 1 12 7 10 13-2 5-6 8-12 8z" fill="#eeeaf8" stroke="#8f86b8" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M14 50c10 3 52 4 74 0" fill="none" stroke="#c9c2e6" strokeWidth="3" strokeLinecap="round" opacity="0.8" />
+        <path d="M38 34q4 3 8 0M56 34q4 3 8 0" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" />
+        <path d="M76 12h7l-7 7h7M86 4h5l-5 5h5" fill="none" stroke="#a99fcc" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <ellipse cx="34" cy="41" rx="4" ry="2" fill="#f6c9d6" opacity="0.8" />
+        <ellipse cx="68" cy="41" rx="4" ry="2" fill="#f6c9d6" opacity="0.8" />
+      </svg>
+      <div style={{ fontSize: 13, fontWeight: 700, color: INK, opacity: 0.85 }}>
+        <Phrased text={text} />
+      </div>
+    </div>
+  );
+}
 
 /** the sky exploration's UI kit: the meadow's parchment tokens (cream paper, umber ink, no glow, no emoji) and the hold-to-move touch */
 export const INK = '#6b4a2e';

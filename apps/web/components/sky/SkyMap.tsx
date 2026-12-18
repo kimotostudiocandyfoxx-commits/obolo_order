@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { bearingDeg, compassWord } from '@/lib/sky/islands';
 import { identityOf } from '@/lib/sky/field';
 import type { Discovered } from '@/lib/sky/store';
-import { Compass, FONT, INK, PAPER, PAPER2, sheet, stop, token } from './ui';
+import { Compass, FONT, INK, PAPER, PAPER2, PaintedEmpty, sheet, stop, token } from './ui';
 
 /**
  * The sky map: a painted parchment cloud map, north up like the sky view, centred on you. The endless field is too big to draw, so the
@@ -92,7 +92,7 @@ export function SkyMap({ me, discovered, visited, pushedIslands, speed = 84, onF
             <button onClick={() => onFly(isl.id)} style={{ ...token, background: '#8cc06a', color: '#fff', fontSize: 14, padding: '10px 14px' }}>ここへ飛ぶ</button>
           </div>
         ) : (
-          <div style={{ marginTop: 10, textAlign: 'center', fontSize: 12, opacity: 0.75 }}>{pins.length ? '島をタップすると、その島へ飛べるよ' : '近くを飛ぶと、見つけた島がここにのるよ'}</div>
+          pins.length ? <div style={{ marginTop: 10, textAlign: 'center', fontSize: 12, opacity: 0.75 }}>島をタップで、そこへ飛ぶよ</div> : <div style={{ marginTop: 8 }}><PaintedEmpty text="まだ島を見つけていないよ" size={56} /></div>
         )}
         <div style={{ textAlign: 'center', marginTop: 10, display: 'flex', gap: 10, justifyContent: 'center' }}>
           <button onClick={() => onFly('home')} style={{ ...token, fontSize: 14, padding: '9px 16px' }}>ホームへ飛ぶ</button>
