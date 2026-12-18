@@ -1,0 +1,63 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSITIONS, VariantStage } from '@/components/meadow/cutin/CutinGallery';
+import { VARIANTS } from '@/components/meadow/cutin/variants';
+import type { LayoutKind } from '@/lib/meadow/cutinLayout';
+
+/** /lab/cutin-gallery: lab only, not linked from the app. See components/meadow/cutin/CutinGallery.tsx for the params. */
+export default function Page() {
+  const [q, setQ] = useState<URLSearchParams | null>(null);
+  useEffect(() => setQ(new URLSearchParams(window.location.search)), []);
+  if (!q) return <main style={{ minHeight: '100svh', background: '#222' }} />;
+  const once = q.get('once') === '1';
+  const v = VARIANTS.find((x) => x.id === q.get('v'));
+  const l = q.get('l') as LayoutKind | null;
+  const sheet = q.get('sheet');
+  if (v) return <Shell><VariantStage v={v} friend={POSITIONS.centre} once={once} /></Shell>;
+  if (l && LAYOUT_KINDS.includes(l)) return <Shell><LayoutStage kind={l} pos={q.get('p') ?? 'centre'} dabs={q.get('dabs') !== '0'} once={once} /></Shell>;
+  if (sheet === 'variants')
+    return (
+      <Sheet title="既存カットイン 16パターン (390x844 メドウ画面のモック / 友達の顔 4.3頭身)">
+        {VARIANTS.map((x) => (
+          <Cell key={x.id} img={`/lab/cutin-gallery/v-${x.id}.png`} head={`${x.id}  ${x.name}`} lines={[`${x.seconds}  /  ${x.sound}`, x.ja]} />
+        ))}
+      </Sheet>
+    );
+  if (sheet === 'layouts')
+    return (
+      <Sheet title="丸サムネ レイアウト L1-L3 (友達の位置: 中央 / 左はし / 上) と 筆きらきら あり・なし" cols={6}>
+        {LAYOUT_KINDS.flatMap((k) =>
+          Object.keys(POSITIONS).map((p) => <Cell key={k + p} img={`/lab/cutin-gallery/l-${k}-${p}.png`} head={`${LAYOUT_LABEL[k].id} ${LAYOUT_LABEL[k].name} / ${p}`} lines={p === 'centre' ? [LAYOUT_LABEL[k].ja] : []} />),
+        )}
+        <Cell img="/lab/cutin-gallery/l-follow-centre-nodabs.png" head="L1 / centre / きらきらなし" lines={['比較用: 小さな白・銀の筆のかけらを外した版']} />
+      </Sheet>
+    );
+  return (
+    <main style={{ minHeight: '100svh', background: '#16181f', color: '#eee', padding: 16, font: '14px/1.6 sans-serif' }}>
+      <h1 style={{ fontSize: 18 }}>cut-in gallery (lab)</h1>
+      <p style={{ maxWidth: 640 }}>おすすめ1: A-D アニメ帯 (小さく半透明に近い細い帯・約1.7秒・顔のバストアップ+タイトル・上に置ける・親指ゾーンを塞がない、色はムード/まほう=D がブルーナ世界に合う)。おすすめ2: N 筆のスラッシュ(筆UIそのもの・光らない・ただし中央を横切るので上に寄せて細くする改造が必要)。</p>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/lab/cutin-gallery/sheet-variants.png" alt="variants" style={{ maxWidth: '100%' }} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/lab/cutin-gallery/sheet-layouts.png" alt="layouts" style={{ maxWidth: '100%' }} />
+      <p><a style={{ color: '#9cf' }} href="?sheet=variants">?sheet=variants</a> / <a style={{ color: '#9cf' }} href="?sheet=layouts">?sheet=layouts</a></p>
+      <ul>{VARIANTS.map((x) => <li key={x.id}><a style={{ color: '#9cf' }} href={`?v=${x.id}`}>{x.id} {x.name}</a> - {x.ja} ({x.src})</li>)}</ul>
+      <ul>{LAYOUT_KINDS.map((k) => <li key={k}><a style={{ color: '#9cf' }} href={`?l=${k}`}>{LAYOUT_LABEL[k].id} {LAYOUT_LABEL[k].name}</a></li>)}</ul>
+    </main>
+  );
+}
+const Shell = ({ children }: { children: React.ReactNode }) => <main style={{ background: '#000', width: 390, height: 844 }}>{children}</main>;
+const Sheet = ({ title, children, cols = 4 }: { title: string; children: React.ReactNode; cols?: number }) => (
+  <main style={{ background: '#16181f', color: '#eee', padding: 16, font: '13px/1.5 sans-serif', width: cols * 300 + 16 }} data-testid="sheet">
+    <h1 style={{ fontSize: 18, margin: '0 0 12px' }}>{title}</h1>
+    <div style={{ display: 'grid', gridTemplateColumns: `repeat(${cols}, 288px)`, gap: 12 }}>{children}</div>
+  </main>
+);
+const Cell = ({ img, head, lines }: { img: string; head: string; lines: string[] }) => (
+  <figure style={{ margin: 0 }}>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={img} alt={head} style={{ width: 288, height: 624, objectFit: 'cover', objectPosition: 'top', borderRadius: 8, display: 'block' }} />
+    <figcaption><b>{head}</b>{lines.map((l, i) => <div key={i} style={{ opacity: 0.8, fontSize: 11 }}>{l}</div>)}</figcaption>
+  </figure>
+);
