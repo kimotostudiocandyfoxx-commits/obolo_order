@@ -73,60 +73,6 @@ function armAt(px: Uint8ClampedArray, x: number, y: number) {
   return { thick: Math.max(8, Math.min(h || 99, v || 99)), col: '#' + m.map((c) => c.toString(16).padStart(2, '0')).join('') };
 }
 
-/** the connector: an instanced tapered bark tube bent along a quadratic curve given per instance (trunk point -> control -> the sprite's
- *  arm end), built in the vertex shader so it follows the camera-facing card every frame; a back-face hull gives it the soft outline */
-function connectorMat(keep: <T extends { dispose(): void }>(x: T) => T, outline: boolean) {
-  const m = outline
-    ? bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#6b4a30'), side: THREE.BackSide }), 'ucon-o')
-    : bend(new THREE.MeshBasicMaterial({ color: 0xffffff }), 'ucon'); // unlit like the painted sprite arm it continues, shaded by hand below
-  const prev = m.onBeforeCompile;
-  m.onBeforeCompile = (sh, r) => {
-    sh.vertexShader =
-      `attribute vec3 aP0;
-varying float vShadeT;
-attribute vec3 aP1;
-attribute vec3 aP2;
-attribute vec2 aR;
-vec3 tubeRad(float tt, float an) {
-  vec3 tg = normalize(2.0 * (1.0 - tt) * (aP1 - aP0) + 2.0 * tt * (aP2 - aP1));
-  vec3 rf = abs(tg.y) > 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 1.0, 0.0);
-  vec3 n1 = normalize(cross(tg, rf)), b1 = cross(tg, n1);
-  return cos(an) * n1 + sin(an) * b1;
-}
-` +
-      sh.vertexShader
-        .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = tubeRad(position.x, position.y);\n#ifdef USE_TANGENT\nvec3 objectTangent = vec3(1.0, 0.0, 0.0);\n#endif')
-        .replace(
-          '#include <begin_vertex>',
-          `float tt = position.x, uu = 1.0 - tt;
-  vec3 radv = tubeRad(tt, position.y);
-  float rr = mix(aR.x, aR.y, smoothstep(0.0, 1.0, tt)) * (1.0 + 0.3 * (1.0 - smoothstep(0.0, 0.2, tt)))${outline ? ' + 0.03' : ''};
-  vec3 transformed = uu * uu * aP0 + 2.0 * uu * tt * aP1 + tt * tt * aP2 + radv * rr;
-  vShadeT = 0.8 + 0.2 * radv.y;`,
-        );
-    if (!outline) sh.fragmentShader = 'varying float vShadeT;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n  diffuseColor.rgb *= vShadeT;');
-    prev?.call(m, sh, r);
-  };
-  const k0 = m.customProgramCacheKey.bind(m);
-  m.customProgramCacheKey = () => k0() + (outline ? 'uconO' : 'uconT');
-  return keep(m);
-}
-function connectorGeo(seg = 12, rad = 6) {
-  const pos: number[] = [], idx: number[] = [];
-  for (let j = 0; j <= seg; j++) for (let k = 0; k <= rad; k++) pos.push(j / seg, (k / rad) * Math.PI * 2, 0);
-  for (let j = 0; j < seg; j++)
-    for (let k = 0; k < rad; k++) {
-      const a = j * (rad + 1) + k, b = a + 1, c = a + rad + 1, d = c + 1;
-      idx.push(a, c, b, b, c, d);
-    }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(pos.length).fill(0), 3));
-  g.setIndex(idx);
-  g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e4);
-  return g;
-}
-
 export async function createUchiwaSprites(
   keep: <T extends { dispose(): void }>(x: T) => T,
   trees: { x: number; z: number; h: number; word: string }[],
@@ -145,14 +91,23 @@ export async function createUchiwaSprites(
     im.src = BASE + assets[id].file;
   })));
   if (imgs.some((x) => !x)) return null;
+  // the words in the bundled round ExtraBold (uchiwa-word.ttf, a subset of M PLUS Rounded 1c, OFL): a real heavy weight on every device
+  // (iOS has no 900 round gothic, so the fallback drew thin, soft-looking words)
+  try {
+    const ff = new FontFace('UchiwaWord', 'url(/lab/planet-mini/uchiwa-word.ttf)');
+    await ff.load();
+    document.fonts.add(ff);
+  } catch {
+    /* the system fonts below */
+  }
   await document.fonts?.ready;
   const c = document.createElement('canvas');
   c.width = CELL * 4;
   c.height = CELL * 4;
   const g = c.getContext('2d', { willReadFrequently: true })!;
-  const font = (n: number) => `900 ${n}px "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
+  const font = (n: number) => `800 ${n}px "UchiwaWord", "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif`;
   const accents: string[] = [];
-  const anchors: { ax: number; ay: number; thick: number; col: string; mir: boolean }[] = [];
+  const anchors: { ax: number; ay: number; bx: number; by: number; thick: number; col: string; mir: boolean }[] = [];
   trees.forEach((t, i) => {
     const v = i % 6, im = imgs[v]!;
     let a = assets[ids[v]];
@@ -209,8 +164,12 @@ export async function createUchiwaSprites(
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineJoin = 'round';
-    g.lineWidth = Math.max(3, fs * 0.12);
+    // a cream margin, then a thin stroke in the ink colour under the fill (holds the strokes together when the fan is small on screen)
+    g.lineWidth = Math.max(3, fs * 0.14);
     g.strokeStyle = 'rgba(255,250,238,0.95)';
+    g.strokeText(t.word, 0, fs * 0.04);
+    g.lineWidth = Math.max(1.5, fs * 0.045);
+    g.strokeStyle = '#4a3020';
     g.strokeText(t.word, 0, fs * 0.04);
     g.fillStyle = '#4a3020';
     g.fillText(t.word, 0, fs * 0.04);
@@ -218,26 +177,64 @@ export async function createUchiwaSprites(
     // the arm at its cut end: thickness (cell fraction) and its bark colour, for the connector that grows from the trunk
     const axp = x0c - cox + a.anchor.x * dw, ayp = y0c - coy + a.anchor.y * dh;
     const arm = armAt((mir ? dM : d).data, axp + (mir ? -1 : 1) * CELL * 0.03, ayp - CELL * 0.045);
-    pair.push({ ax: axp / CELL, ay: ayp / CELL, thick: arm.thick / CELL, col: arm.col, mir });
+    // the arm's own axis for the stretch: from a split point B (a third of the way from the cut end toward the fan's lower edge) to the cut
+    // end A; everything past B (the forearm) is stretched along this axis so the painted arm itself reaches the trunk (client R118)
+    const fbx = x0c - cox + f.cx * dw, fby = y0c - coy + (f.cy + f.ry) * dh;
+    const sp = v === 1 ? 0.22 : 0.34; // the two-arm hug (u2): split lower, so the hands stay as drawn
+    const bxp = axp + (fbx - axp) * sp, byp = ayp + (fby - ayp) * sp;
+    pair.push({ ax: axp / CELL, ay: ayp / CELL, bx: bxp / CELL, by: byp / CELL, thick: arm.thick / CELL, col: arm.col, mir });
     }
     anchors.push(pair[0], pair[1]);
   });
   const tex = keep(new THREE.CanvasTexture(c));
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   const n = trees.length;
-  const geo = keep(new THREE.PlaneGeometry(1, 1));
+  // the cards: a 12 x 12 grid so the arm can bend smoothly; per instance the split point B and the arm axis U (card-local, y up) and the
+  // stretch (L = how far the cut end moves along U, AB = |AB|): every vertex past B moves along U by L * (its distance past B) / AB,
+  // i.e. only the forearm stretches (the fan, the hand and the cut end's paint keep their shape; the arm keeps its width as the card is
+  // placed so the stretch runs along the arm). The far end takes a little of the trunk's bark colour where it meets the trunk.
+  const geo = keep(new THREE.PlaneGeometry(1, 1, 12, 12));
   const aCell = new THREE.InstancedBufferAttribute(new Float32Array(n), 1);
+  const aArm = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4);
+  const aLen = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2);
   geo.setAttribute('aCell', aCell);
+  geo.setAttribute('aArm', aArm);
+  geo.setAttribute('aLen', aLen);
   const mat = keep(bend(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.45, side: THREE.DoubleSide }), 'ufs'));
   {
     const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = (sh, r) => {
+      sh.vertexShader =
+        'attribute float aCell;\nattribute vec4 aArm;\nattribute vec2 aLen;\nvarying float vArmT;\n' +
+        sh.vertexShader
+          .replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), 3.0 - floor(aCell / 4.0))) * vec2(0.25, 0.25);\n#endif')
+          .replace(
+            '#include <begin_vertex>',
+            `vec3 transformed = vec3(position);
+  float sAx = dot(transformed.xy - aArm.xy, aArm.zw);
+  vArmT = sAx / aLen.y;
+  if (sAx > 0.0) {
+    // past the split: slide along the arm (the stretch) and slim a little across it, so the long arm does not swell into a club
+    vec2 perp = vec2(-aArm.w, aArm.z);
+    float across = dot(transformed.xy - aArm.xy, perp);
+    float tA = min(sAx / aLen.y, 1.4);
+    transformed.xy += aArm.zw * aLen.x * (sAx / aLen.y) - perp * across * 0.22 * tA;
+  }`,
+          );
+      // crisp words: sample with a sharper mip (bias -0.75; trilinear + anisotropy stay on), then the trunk-colour grade on the arm's far end
+      sh.fragmentShader = 'varying float vArmT;\n' + sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        `vec4 sampledDiffuseColor = texture2D( map, vMapUv, -0.75 );
+  diffuseColor *= sampledDiffuseColor;
+  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.38, 0.17) * (0.55 + 0.45 * dot(diffuseColor.rgb, vec3(0.33))), 0.4 * smoothstep(0.72, 1.02, vArmT));`,
+      );
       prev?.call(mat, sh, r);
-      sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = (uv + vec2(mod(aCell, 4.0), 3.0 - floor(aCell / 4.0))) * vec2(0.25, 0.25);\n#endif');
     };
     const k0 = mat.customProgramCacheKey.bind(mat);
-    mat.customProgramCacheKey = () => k0() + 'ufs';
+    mat.customProgramCacheKey = () => k0() + 'ufs3';
   }
   const cards = new THREE.InstancedMesh(geo, mat, n);
   cards.frustumCulled = false;
@@ -245,23 +242,10 @@ export async function createUchiwaSprites(
   group.add(cards);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
   /** card size (world units; the fan reads at ~1/8 of the screen); the card is slid PULL units along the line to the camera (same place on
-   *  screen, in front of the leaves). Client R116: the fan hangs in clear air BESIDE the crown, and a longer arm grows to it from the trunk
-   *  just above the root flare (ROOT_Y), as a tapered bark connector that starts at the sprite arm's own thickness. */
-  const S = 4.0, PULL = 3.6, ROOT_Y = 1.1, OUT = 0.7, ANCHOR_Y = 2.45;
+   *  screen, in front of the leaves). The painted arm's cut end lands on the trunk just above the root flare (ROOT_Y); RISE = how much
+   *  higher than that the arm's stretch lifts the rest of the sprite (along the arm's own axis) */
+  const S = 4.0, PULL = 3.6, ROOT_Y = 1.45, RISE = 0.95;
   const st = trees.map((t) => ({ yaw: 0, t, mir: t.x > 0 }));
-  // connectors: one tube + one outline hull, instanced (2 draws)
-  const cg = keep(connectorGeo());
-  const aP0 = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), aP1 = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
-  const aP2 = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3), aR = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2);
-  for (const [k, v] of [['aP0', aP0], ['aP1', aP1], ['aP2', aP2], ['aR', aR]] as const) cg.setAttribute(k, v);
-  const tubes = new THREE.InstancedMesh(cg, connectorMat(keep, false), n);
-  const hulls = new THREE.InstancedMesh(cg, connectorMat(keep, true), n);
-  tubes.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(n * 3), 3);
-  const cc = new THREE.Color();
-  for (let i = 0; i < n; i++) (tubes.setMatrixAt(i, new THREE.Matrix4()), hulls.setMatrixAt(i, new THREE.Matrix4()), tubes.setColorAt(i, cc.set(anchors[2 * i].col)));
-  for (const im of [tubes, hulls]) (im.frustumCulled = false), group.add(im);
-  group.remove(cards);
-  group.add(cards);
   let time = 0;
   return {
     group,
@@ -280,41 +264,33 @@ export async function createUchiwaSprites(
         const rel = (t.x - camX) * rx + (t.z - camZ) * rz;
         if (rel > 2) s.mir = true;
         else if (rel < -2) s.mir = false;
-        const mir = s.mir;
-        const { ax, ay, thick } = anchors[2 * i + (mir ? 1 : 0)];
-        aCell.setX(i, mir ? 8 + i : i);
-        const side = mir ? -1 : 1;
-        const lx = (ax - 0.5) * S, ly = (0.5 - ay) * S;
-        const bob = Math.sin(time * 1.7 + i * 1.3) * 0.06;
-        // the arm's end (the sprite's anchor) beside the crown, a little in front of the trunk, then slid toward the camera
-        const bx = t.x + fx * 0.6 + rx * side * OUT, by = ANCHOR_Y + bob, bz = t.z + fz * 0.6 + rz * side * OUT;
-        const vx = camX - bx, vy = camY - by, vz = camZ - bz, vl = Math.hypot(vx, vy, vz) || 1;
-        const k = PULL / vl;
-        const sk = 1 - k;
-        const ex = bx + vx * k, ey = by + vy * k, ez = bz + vz * k; // where the sprite's anchor shows
-        p.set(ex - rx * lx * sk, ey - ly * sk, ez - rz * lx * sk);
+        const an = anchors[2 * i + (s.mir ? 1 : 0)];
+        aCell.setX(i, s.mir ? 8 + i : i);
+        // card-local (x right, y up, centred): the cut end A, the split B, the arm axis U (B -> A)
+        const Ax = an.ax - 0.5, Ay = 0.5 - an.ay, Bx = an.bx - 0.5, By = 0.5 - an.by;
+        let ux = Ax - Bx, uy = Ay - By;
+        const ab = Math.hypot(ux, uy) || 1e-3;
+        (ux /= ab), (uy /= ab);
+        // the trunk point (camera side, just above the root flare), slid toward the camera like the card so it stays put on screen
+        const tx = t.x + fx * 0.45, ty = ROOT_Y, tz = t.z + fz * 0.45;
+        const vx = camX - tx, vy = camY - ty, vz = camZ - tz, vl = Math.hypot(vx, vy, vz) || 1;
+        const k = PULL / vl, sk = 1 - k, Sc = S * sk;
+        const Tx = tx + vx * k, Ty = ty + vy * k, Tz = tz + vz * k;
+        // stretch length (world) along the arm's own axis so the sprite rises RISE above the trunk point (uy < 0: the arm points down)
+        const Lw = Math.min(3.2, Math.max(0.5, (RISE * sk) / Math.max(0.25, -uy)));
+        // the stretched cut end sits on the trunk point, so the unstretched one is Lw back up the axis; the card centre follows from it
+        const Awx = Tx - rx * ux * Lw, Awy = Ty - uy * Lw, Awz = Tz - rz * ux * Lw;
+        p.set(Awx - rx * Ax * Sc, Awy - Ay * Sc, Awz - rz * Ax * Sc);
         q.setFromEuler(e.set(0, s.yaw, 0, 'YXZ'));
-        cards.setMatrixAt(i, m.compose(p, q, sc.set(S * sk, S * sk, 1)));
-        // the connector: from the trunk's camera side just above the root, out and then up into the arm's cut end (a little past it, hidden
-        // behind the sprite), radius = the sprite arm's own half thickness, a touch fuller at the trunk
-        const r1 = Math.min(0.2, thick * S * sk * 0.5);
-        const p0 = [t.x + fx * 0.42 + rx * side * 0.25, ROOT_Y, t.z + fz * 0.42 + rz * side * 0.25];
-        // a little into the arm (up and outward in the card plane) and just behind the card, so the sprite covers the joint
-        const bk = 0.15 / vl;
-        const p2 = [ex + rx * side * r1 * 0.6 - vx * bk, ey + r1 * 0.9 - vy * bk, ez + rz * side * r1 * 0.6 - vz * bk];
-        // out and gently up from the trunk, then up into the arm (a soft S, never a flat log)
-        const p1 = [p0[0] * 0.45 + p2[0] * 0.55, p0[1] * 0.75 + p2[1] * 0.25, p0[2] * 0.45 + p2[2] * 0.55];
-        aP0.setXYZ(i, p0[0], p0[1], p0[2]);
-        aP1.setXYZ(i, p1[0], p1[1], p1[2]);
-        aP2.setXYZ(i, p2[0], p2[1], p2[2]);
-        aR.setXY(i, r1 * 1.15, r1 * 0.92);
+        cards.setMatrixAt(i, m.compose(p, q, sc.set(Sc, Sc, 1)));
+        aArm.setXYZW(i, Bx, By, ux, uy);
+        aLen.setXY(i, Lw / Sc, ab);
       });
       cards.instanceMatrix.needsUpdate = true;
-      aCell.needsUpdate = true;
-      aP0.needsUpdate = aP1.needsUpdate = aP2.needsUpdate = aR.needsUpdate = true;
+      aCell.needsUpdate = aArm.needsUpdate = aLen.needsUpdate = true;
     },
     stats() {
-      return { draws: 3, tris: n * 2 + 2 * n * ((cg.index?.count ?? 0) / 3) };
+      return { draws: 1, tris: n * ((geo.index?.count ?? 6) / 3) };
     },
   };
 }
