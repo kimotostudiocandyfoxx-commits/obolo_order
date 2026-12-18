@@ -53,25 +53,24 @@ describe('the Showtime state machine', () => {
 describe('flags', () => {
   it('defaults', () => {
     const f = showFlags('');
-    expect(f).toMatchObject({ enabled: true, start: false, itemMs: 5000, fx: null, bgm: false, breakMin: null, sofaGlb: null });
+    expect(f).toMatchObject({ enabled: true, start: false, itemMs: 5000, fx: null, bgm: false, sofaGlb: null });
   });
   it('switches', () => {
     expect(showFlags('?showtime=off').enabled).toBe(false);
     expect(showFlags('?start=showtime&showfast=1')).toMatchObject({ start: true, itemMs: 1200, bumperMs: 800 });
     expect(showFlags('?showms=4000').itemMs).toBe(4000);
     expect(showFlags('?showms=99').itemMs).toBe(5000);
-    expect(showFlags('?showfx=brush').fx).toBe('brush');
+    expect(showFlags('?showfx=below').fx).toBe('below');
     expect(showFlags('?showfx=nope').fx).toBeNull();
-    expect(showFlags('?showbreak=1').breakMin).toBe(60);
-    expect(showFlags('?showbreak=1&showbreakmin=0.1').breakMin).toBe(0.1);
+    expect('breakMin' in showFlags('?showbreak=1')).toBe(false);
     expect(showFlags('?showbgm=1').bgm).toBe(true);
     expect(showFlags('?sofaglb=/lab/sofa.glb').sofaGlb).toBe('/lab/sofa.glb');
     expect(showFlags('?sofaglb=https://x.y/a.glb').sofaGlb).toBeNull();
     expect(showFlags('?sofaglb=/a/../b.glb').sofaGlb).toBeNull();
   });
-  it('the entrances rotate through the three styles', () => {
-    expect([0, 1, 2, 3].map((n) => fxOf(n, null))).toEqual(['petals', 'butterfly', 'brush', 'petals']);
-    expect(fxOf(5, 'brush')).toBe('brush');
+  it('the arrival paths rotate through the three', () => {
+    expect([0, 1, 2, 3].map((n) => fxOf(n, null))).toEqual(['left', 'right', 'below', 'left']);
+    expect(fxOf(5, 'below')).toBe('below');
   });
 });
 

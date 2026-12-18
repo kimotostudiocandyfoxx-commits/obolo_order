@@ -25,6 +25,8 @@ export const LAB_DACHI = [
 export const GARDEN_OF: Record<string, string> = { ミオ: 'friend1', ソラ: 'friend2' };
 const OSHI_NAMES = ['ナギ', 'コハル', 'ツムギ', 'レン', 'アオイ', 'ヒナタ', 'カイ', 'ルカ', 'シオン', 'ミツキ'];
 const TREE_NAMES = ['ほたる', 'こむぎ', 'ゆず', 'もも', 'すず', 'まめ', 'くるみ', 'あんず', 'さくら', 'のの', 'ひより', 'つばき'];
+/** a name for the n-th oshi-tree butterfly (lab) */
+export const flyerName = (i: number) => TREE_NAMES[((i % TREE_NAMES.length) + TREE_NAMES.length) % TREE_NAMES.length];
 /** hours ago of each dachi's posts: the last two are past 88 h (they live inside the trees now) */
 const DACHI_H = [0.5, 7, 26, 61, 92, 140];
 
@@ -41,7 +43,8 @@ export function jupiterMockPools(ctx: ProviderCtx): ShowPools {
   dachiList.forEach((d, i) => {
     const hs = DACHI_H.slice(i % 2, i % 2 + 4 + (i % 3 === 0 ? 1 : 0));
     hs.forEach((h, k) => {
-      const n = d.seed * 7 + k * 3;
+      // the first post is the work the meadow shows for this friend (same picture as its tap card)
+      const n = k === 0 ? d.seed : d.seed * 7 + k * 3;
       dachi.push(item({ id: `jd-${d.id}-${k}`, authorId: d.id, authorName: d.name, title: titleOf(n), image: artOf(n), createdAt: now - (h + i * 1.3) * HOUR_MS, source: 'dachi', gardenKey: GARDEN_OF[d.name] }));
     });
   });

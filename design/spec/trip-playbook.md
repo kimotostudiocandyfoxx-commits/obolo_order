@@ -251,3 +251,15 @@ GPT Image tiles (design/style-ac/planetmini/meadow/tex1, 20 x ¥8.3 ≈ ¥166): 
 - **Bake a heavy rig into a flipbook card** when it is decoration: about 20k triangles and 7 draws become 2 triangles and 1 draw, ping-ponged so the loop has no seam.
 - **StrictMode trap:** derive one-shot entry effects (such as the moving-in flights) in a `useState` initialiser and apply them once per scene instance. Effects run twice in dev and would otherwise lose them.
 - **CSS trap:** an entry animation that ends in `transform: none` cancels `translateX(-50%)` centring. Centre with `left: 0; right: 0; margin: auto; width: fit-content` instead.
+
+## 31. Showtime phase 1: the sofa next to My Tree (2026-12-18; spec: showtime.md §15)
+- **Sofa:** the bean sofa (#4, soft lilac) beside My Tree. Tap it or fly onto it: a lilac wipe, the camera dips into the seat, and the posts of ダチ → 推し → 推しの木 (≤ 88 h, never your own) fly in as round winged wooden frames, one every 5 s, endlessly.
+- **Background:** the garden is blurred (1/4-resolution gaussian) for immersion.
+- **Gestures:** tap = icon controls for 3 s; swipe left / right = next / prev; swipe down = stand up; tap the picture = card A (tap = keep, swipe = skip).
+- **Ambient:** no break reminder, no timeouts; it pauses only while the tab is hidden.
+- **Code:**
+  - `components/showtime/*`: the stage, sofa, frame swap point and card;
+  - `lib/showtime/*`: queue, provider, machine, flags, layout, audio;
+  - small hooks in `MeadowCanvas` (sofa mesh + pick) and `MeadowLab` (sit / stand, wipe).
+- **Flags:** `?showtime=off`, `?start=showtime`, `?showfast=1`, `?showfx=left|right|below`, `?showbgm=1`, `?showempty=1`, `?showdachi=0`.
+- **Cost:** seated 30 calls, 18k triangles.

@@ -1,0 +1,325 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
+import { playSe } from '@/lib/brushui/sound';
+import { loadKept, syncKept } from '@/lib/sky/kept';
+import type { TreeSpot } from '@/lib/meadow/world';
+import { INITIAL, showStep, ticking } from '@/lib/showtime/machine';
+import { createShowQueue, SOURCE_TAG, type QueueEntry, type SeenMap, type ShowQueue } from '@/lib/showtime/queue';
+import { loadSeen, markSeen, resetSeen } from '@/lib/showtime/seen';
+import { fxOf, showFlags } from '@/lib/showtime/flags';
+import { frameRadiusFor } from '@/lib/showtime/layout';
+import { SELF_ID, jupiterMockProvider } from '@/lib/showtime/jupiterProvider';
+import { createShowAudio } from '@/lib/showtime/audio';
+import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from '@/lib/showtime/types';
+import { createStage, type StageApi } from './stageScene';
+import { ShowtimeCard } from './ShowtimeCard';
+
+/**
+ * SHOWTIME, phase 1 (design/spec/showtime.md "as built"): seated on the sofa next to My Tree, the posts of the people round you play by
+ * themselves as round winged pictures. Minimal UI (client rule): gestures first, icons only where unavoidable.
+ *   tap anywhere      the controls fade in (close, prev / pause / next, この人の庭へ as a little house) and fade out again after 3 s
+ *   tap the picture   card A (tap = keep to Bluena with a 2 s undo; swipe = skip)
+ *   swipe left/right  next / previous
+ *   swipe down        stand up (leave the sofa)
+ * Ambient: no timeouts, no break reminder, no "are you there"; it pauses only while the tab is hidden (it may run for hours on a big screen).
+ */
+const FONT = "'Zen Maru Gothic','M PLUS Rounded 1c','Hiragino Maru Gothic ProN',system-ui,sans-serif";
+const INK = '#5a4668';
+const PAPER = '#fff8ec';
+const SCENE = 'showtime';
+const keptKey = (id: string) => `${SCENE}:${id}`;
+
+function Glyph({ k }: { k: 'close' | 'prev' | 'next' | 'pause' | 'play' | 'garden' | 'home' }) {
+  const p = { fill: 'none', stroke: INK, strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+      {k === 'close' && <path {...p} d="M7 7l10 10M17 7L7 17" />}
+      {k === 'prev' && <path {...p} d="M15 5l-7 7 7 7" />}
+      {k === 'next' && <path {...p} d="M9 5l7 7-7 7" />}
+      {k === 'pause' && <path {...p} d="M9 6v12M15 6v12" />}
+      {k === 'play' && <path {...p} d="M8 5.5l11 6.5-11 6.5z" fill="#efe2f6" />}
+      {k === 'garden' && (<><path {...p} d="M4 12l8-6 8 6" /><path {...p} d="M6 11v8h12v-8" fill="#e8f2d4" /><path {...p} d="M12 19v-4" /><circle cx="12" cy="13" r="1.6" fill={INK} /></>)}
+      {k === 'home' && (<><path {...p} d="M4 11l8-6 8 6" /><path {...p} d="M6 10v9h12v-9" fill="#f2e2b8" /><path {...p} d="M10 19v-5h4v5" /></>)}
+    </svg>
+  );
+}
+const roundBtn: React.CSSProperties = { width: 52, height: 52, borderRadius: 99, background: `${PAPER}ee`, border: `2px solid ${INK}22`, boxShadow: '0 3px 0 #d8c8e0', display: 'grid', placeItems: 'center', padding: 0, pointerEvents: 'auto' };
+
+export type ShowtimeProps = {
+  trees: TreeSpot[];
+  pushed: string[];
+  dachi?: ProviderCtx['dachi'];
+  treeFlyers?: ProviderCtx['treeFlyers'];
+  provider?: ContentProvider;
+  /** leave the sofa (after the stand-up) */
+  onExit: () => void;
+  /** visit the author's garden (lab: ?visit=friend1|friend2); null = the visit is not reachable here */
+  onVisit?: (gardenKey: string) => void;
+};
+
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterMockProvider, onExit, onVisit }: ShowtimeProps) {
+  const flags = useMemo(() => showFlags(window.location.search), []);
+  const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
+  const [st, send] = useReducer(showStep, INITIAL);
+  const host = useRef<HTMLDivElement>(null);
+  const stage = useRef<StageApi | null>(null);
+  const queue = useRef<ShowQueue | null>(null);
+  const seen = useRef<SeenMap>({});
+  const [entry, setEntry] = useState<QueueEntry | null>(null);
+  const [tick, setTick] = useState(0);
+  const [empty, setEmpty] = useState(false);
+  const [ui, setUi] = useState(false);
+  const [settled, setSettled] = useState(false);
+  const [card, setCard] = useState<ShowItem | null>(null);
+  const [toast, setToast] = useState('');
+  const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const [stats, setStats] = useState('');
+  const remain = useRef(0);
+  const shown = useRef(0);
+  const uiTimer = useRef(0);
+  const audio = useMemo(() => createShowAudio(flags.bgm), [flags.bgm]);
+  const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
+  const stRef = useRef(st);
+  stRef.current = st;
+
+  // the stage (one WebGL context; the meadow is closed while we sit here)
+  useEffect(() => {
+    const s = createStage(host.current!, { trees, reduced });
+    stage.current = s;
+    (window as unknown as { __showtime?: unknown }).__showtime = { send, stage: s, queue: () => queue.current };
+    return () => {
+      s.dispose();
+      stage.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    const r = () => setSize({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener('resize', r);
+    return () => window.removeEventListener('resize', r);
+  }, []);
+
+  // the content, the queue, then sit down
+  useEffect(() => {
+    let off = false;
+    if (flags.resetSeen) resetSeen();
+    seen.current = loadSeen();
+    void (async () => {
+      const now = Date.now();
+      let pools: ShowPools = await provider.load({ planet: provider.planet, selfId: SELF_ID, now, pushed, dachi, treeFlyers });
+      if (flags.noDachi) pools = { ...pools, dachi: [] };
+      if (flags.empty) pools = { dachi: [], oshi: [], oshiTree: [] };
+      if (off) return;
+      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current });
+      queue.current = q;
+      send({ type: 'START' });
+      await stage.current?.sit(1500);
+      if (off) return;
+      send({ type: 'ENTERED' });
+      if (!q.size()) setEmpty(true);
+      else setEntry(q.current());
+    })();
+    return () => {
+      off = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // show the current entry
+  useEffect(() => {
+    const s = stage.current;
+    if (!entry || !s) return;
+    setSettled(false);
+    let off = false;
+    if (entry.kind === 'item') {
+      const it = entry.item;
+      const n = shown.current++;
+      remain.current = flags.itemMs;
+      seen.current = markSeen(seen.current, it.id);
+      audio.event({ type: 'post', id: it.id });
+      void s.show(it.image, fxOf(n, flags.fx), it.title).then(() => !off && setSettled(true));
+      // the next post's picture, ahead
+      const nx = queue.current?.entries()[queue.current.index() + 1];
+      if (nx?.kind === 'item') s.preload(nx.item.image);
+      else {
+        const nn = queue.current?.entries()[queue.current.index() + 2];
+        if (nn?.kind === 'item') s.preload(nn.item.image);
+      }
+    } else {
+      remain.current = flags.bumperMs;
+      playSe('transition');
+      audio.event({ type: 'segment', source: entry.source ?? '' });
+      void s.clear();
+      setSettled(true);
+    }
+    return () => {
+      off = true;
+    };
+  }, [entry, tick, flags, audio]);
+
+  const go = useCallback((dir: 1 | -1) => {
+    const q = queue.current;
+    if (!q || !q.size()) return;
+    const e = dir > 0 ? q.next() : q.prev();
+    setEntry(e);
+    setTick((t) => t + 1);
+  }, []);
+
+  // the clock: counts only while playing (and only once the picture has arrived)
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      if (!ticking(stRef.current) || !settled || card) return;
+      remain.current -= 100;
+      if (remain.current <= 0) go(1);
+    }, 100);
+    return () => window.clearInterval(id);
+  }, [settled, card, go]);
+
+  // pause only while the tab is hidden (ambient: no other timeouts)
+  useEffect(() => {
+    const v = () => send({ type: document.hidden ? 'PAUSE' : 'RESUME', reason: 'hidden' });
+    document.addEventListener('visibilitychange', v);
+    return () => document.removeEventListener('visibilitychange', v);
+  }, []);
+  useEffect(() => {
+    audio.setActive(st.phase === 'playing');
+  }, [st.phase, audio]);
+  useEffect(() => () => audio.dispose(), [audio]);
+  useEffect(() => {
+    if (!debug) return;
+    const id = window.setInterval(() => {
+      const s = stage.current?.stats();
+      if (s) setStats(`fps ${Math.round(s.fps)} / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr}`);
+    }, 500);
+    return () => window.clearInterval(id);
+  }, [debug]);
+
+  const showUi = useCallback(() => {
+    setUi(true);
+    window.clearTimeout(uiTimer.current);
+    uiTimer.current = window.setTimeout(() => setUi(false), 3000);
+  }, []);
+  const flash = (s: string) => {
+    setToast(s);
+    window.setTimeout(() => setToast((t) => (t === s ? '' : t)), 2200);
+  };
+  const leave = useCallback(async () => {
+    if (stRef.current.phase === 'exiting' || stRef.current.phase === 'idle') return;
+    send({ type: 'EXIT' });
+    setCard(null);
+    audio.event({ type: 'leave' });
+    await stage.current?.stand(1100);
+    send({ type: 'EXITED' });
+    onExit();
+  }, [audio, onExit]);
+
+  const item = entry?.kind === 'item' ? entry.item : null;
+  const fr = frameRadiusFor(size.w, size.h);
+  const visit = () => {
+    if (!item) return;
+    if (item.gardenKey && onVisit) return onVisit(item.gardenKey);
+    flash('この人の庭は、まだ準備中');
+  };
+
+  // gestures on the whole screen
+  const down = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onDown = (e: React.PointerEvent) => {
+    down.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+  };
+  const onUp = (e: React.PointerEvent) => {
+    const d = down.current;
+    down.current = null;
+    if (!d || st.phase === 'entering' || st.phase === 'exiting' || card) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (Math.abs(dy) > 90 && dy > Math.abs(dx) * 1.2) return void leave();
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(dx < 0 ? 1 : -1), showUi());
+    if (Math.hypot(dx, dy) > 14) return;
+    // a tap on the round picture: card A
+    if (item && settled && Math.hypot(e.clientX - fr.cx, e.clientY - fr.cy) < fr.r * 0.95) {
+      send({ type: 'OPEN_CARD' });
+      setCard(item);
+      return;
+    }
+    if (ui) (setUi(false), window.clearTimeout(uiTimer.current));
+    else showUi();
+  };
+  const stop = (e: React.PointerEvent) => e.stopPropagation();
+  const paused = st.hold.includes('user');
+  const keptSet = useMemo(() => new Set(loadKept()), [card]); // eslint-disable-line react-hooks/exhaustive-deps
+  const playing = st.phase !== 'entering' && st.phase !== 'exiting' && st.phase !== 'idle';
+
+  return (
+    <div style={{ position: 'absolute', inset: 0, overflow: 'hidden', background: '#c4bdf0', touchAction: 'none', userSelect: 'none', fontFamily: FONT }} data-testid="showtime" data-phase={st.phase} data-entry={entry ? (entry.kind === 'item' ? `item:${entry.item.source}:${entry.item.id}` : `bumper:${entry.bumper}`) : 'none'} onPointerDown={onDown} onPointerUp={onUp}>
+      <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+      <style>{`@keyframes st-in{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes st-brush{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes st-chip{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
+
+      {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
+      {item && settled && playing && !card && (
+        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: fr.cy + fr.r + 14, transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `800 15px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+          {item.authorName}
+          {entry?.kind === 'item' && entry.lead !== item.source && <span style={{ font: `700 11px ${FONT}`, color: '#8a74a0' }}>{SOURCE_TAG[item.source]}</span>}
+        </div>
+      )}
+
+      {/* the bumper between segments: a painted paper banner */}
+      {entry?.kind === 'bumper' && playing && (
+        <div key={`${entry.bumper}${entry.round}${tick}`} data-testid="show-bumper" style={{ position: 'absolute', left: '50%', top: fr.cy, transform: 'translate(-50%,-50%)', width: Math.min(size.w * 0.86, 520), textAlign: 'center', animation: 'st-in .5s both', pointerEvents: 'none' }}>
+          <div style={{ position: 'relative', padding: '22px 18px', animation: 'st-brush .7s .05s both' }}>
+            <svg viewBox="0 0 400 110" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden>
+              <path d="M8 30 C60 8 140 18 200 12 C270 6 340 16 394 24 C400 50 398 76 390 92 C320 104 250 96 196 102 C130 108 60 100 10 92 C2 70 4 48 8 30Z" fill="#fbf1de" stroke="#cdb48a" strokeWidth="2" />
+              <path d="M30 86 C120 92 260 84 372 88" stroke="#e2c99a" strokeWidth="5" strokeLinecap="round" fill="none" opacity=".55" />
+            </svg>
+            <div style={{ position: 'relative', color: '#4a3a2a', font: `900 26px ${FONT}`, letterSpacing: 1 }}>{entry.text}</div>
+            {entry.sub && <div style={{ position: 'relative', marginTop: 6, color: '#7a6450', font: `700 13px ${FONT}` }}>{entry.sub}</div>}
+          </div>
+        </div>
+      )}
+
+      {/* the empty state: calm words and the way home */}
+      {empty && playing && (
+        <div data-testid="show-empty" onPointerDown={stop} onPointerUp={stop} style={{ position: 'absolute', left: '50%', top: '42%', transform: 'translate(-50%,-50%)', width: Math.min(size.w * 0.84, 460), textAlign: 'center', padding: '26px 20px', borderRadius: 28, background: `${PAPER}f0`, boxShadow: '0 3px 0 #d8c8e0', color: INK, animation: 'st-in .5s both' }}>
+          <div style={{ font: `900 20px ${FONT}` }}>いまは あたらしい投稿が ないみたい</div>
+          <div style={{ marginTop: 8, font: `700 13px ${FONT}`, color: '#8a74a0' }}>しばらく お庭をながめていよう</div>
+          <button onClick={() => void leave()} style={{ marginTop: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 18px 8px 12px', borderRadius: 99, background: '#fff', border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d8c8e0', color: INK, font: `800 15px ${FONT}` }}>
+            <Glyph k="home" />
+            ホームにもどる
+          </button>
+        </div>
+      )}
+
+      {/* the controls: icons only, they fade in on a tap and out after 3 s */}
+      <div data-testid="show-controls" data-on={ui ? 1 : 0} style={{ position: 'absolute', inset: 0, opacity: ui && playing && !card ? 1 : 0, transition: 'opacity .35s', pointerEvents: 'none' }}>
+        <button aria-label="とじる" data-testid="show-close" onPointerDown={stop} onPointerUp={stop} onClick={() => void leave()} style={{ ...roundBtn, position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', right: 14, width: 46, height: 46, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="close" /></button>
+        <div style={{ position: 'absolute', left: 0, right: 0, bottom: `max(${Math.round(size.h * 0.2)}px, env(safe-area-inset-bottom))`, display: 'flex', justifyContent: 'center', gap: 18 }}>
+          {[
+            ['prev', () => go(-1)],
+            [paused ? 'play' : 'pause', () => send({ type: 'TOGGLE' })],
+            ['next', () => go(1)],
+          ].map(([k, f]) => (
+            <button key={k as string} aria-label={k as string} data-testid={`show-${k}`} onPointerDown={stop} onPointerUp={stop} onClick={() => ((f as () => void)(), showUi())} style={{ ...roundBtn, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k={k as 'prev'} /></button>
+          ))}
+          {item && <button aria-label="この人の庭へ" data-testid="show-garden" onPointerDown={stop} onPointerUp={stop} onClick={visit} style={{ ...roundBtn, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="garden" /></button>}
+        </div>
+      </div>
+      {paused && playing && !ui && !card && (
+        <div aria-hidden style={{ position: 'absolute', top: 'max(16px, env(safe-area-inset-top))', left: 16, opacity: 0.7 }}><Glyph k="pause" /></div>
+      )}
+
+      {card && (
+        <ShowtimeCard
+          item={card}
+          cx={fr.cx}
+          cy={fr.cy}
+          d={Math.round(fr.r * 1.7)}
+          kept={keptSet.has(keptKey(card.id))}
+          onKeep={(id) => (syncKept(SCENE, [id]), audio.event({ type: 'keep', id }))}
+          onClose={() => (setCard(null), send({ type: 'CLOSE_CARD' }))}
+          onSkip={() => (setCard(null), send({ type: 'CLOSE_CARD' }), go(1))}
+        />
+      )}
+      {toast && <div style={{ position: 'absolute', top: '16%', left: '50%', transform: 'translateX(-50%)', padding: '8px 16px', borderRadius: 99, background: `${PAPER}f2`, color: INK, font: `800 14px ${FONT}`, boxShadow: '0 2px 0 #d8c8e0', whiteSpace: 'nowrap', pointerEvents: 'none' }}>{toast}</div>}
+      {debug && stats && <div data-testid="show-stats" style={{ position: 'absolute', left: 10, bottom: 10, padding: '4px 8px', borderRadius: 8, background: '#fff8', font: '600 11px system-ui', color: '#333', pointerEvents: 'none' }}>{stats}</div>}
+    </div>
+  );
+}

@@ -24,7 +24,7 @@ export function showtimeOn(): boolean {
 
 export function createMeadowSofa(keep: <T extends { dispose(): void }>(x: T) => T) {
   const group = new THREE.Group();
-  const mesh = new THREE.Mesh(keep(sofaGeometry(true)), keep(toon({ vertexColors: true }, 'sofa')));
+  const mesh = new THREE.Mesh(keep(sofaGeometry()), keep(toon({ vertexColors: true }, 'sofa')));
   group.add(mesh);
   const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
   blob.rotation.x = -Math.PI / 2;

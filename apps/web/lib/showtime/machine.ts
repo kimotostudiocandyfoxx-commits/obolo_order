@@ -2,11 +2,11 @@
  * The Showtime state machine (pure; machine.test.ts).
  *   idle -> entering (sit down: the camera dips into the seat) -> playing <-> paused, playing/paused <-> card (the big round card)
  *   any -> exiting (stand up) -> idle
- * `hold` records WHY it is paused (the viewer, the tab being hidden, the break reminder): it plays again only when every reason is gone,
+ * `hold` records WHY it is paused (the viewer, the tab being hidden): it plays again only when every reason is gone,
  * so a hidden tab coming back does not resume a show the viewer had paused.
  */
 export type ShowPhase = 'idle' | 'entering' | 'playing' | 'paused' | 'card' | 'exiting';
-export type HoldReason = 'user' | 'hidden' | 'break';
+export type HoldReason = 'user' | 'hidden';
 export type ShowState = { phase: ShowPhase; hold: HoldReason[]; /** the phase to go back to when the card closes */ back: 'playing' | 'paused' };
 export type ShowEvent =
   | { type: 'START' }
