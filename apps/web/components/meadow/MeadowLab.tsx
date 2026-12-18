@@ -8,6 +8,8 @@ import { InkWipe } from '@/components/trip3d/InkWipe';
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { MeadowCutin } from './cutin/MeadowCutin';
+import { MeadowTapCard } from './cutin/MeadowTapCard';
+import { cutinMode } from '@/lib/meadow/cutinLayout';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -59,6 +61,8 @@ export function MeadowLab() {
   const lastTap = useRef<{ id: number; t: number } | null>(null);
   // the friend-tap cut-in (?cutin=off disables it): the preview card waits until it has left
   const [cutOn, setCutOn] = useState(false);
+  const tapMode = useMemo(() => cutinMode(window.location.search), []);
+  const [pending, setPending] = useState(0);
   const [run, setRun] = useState(0);
   const st = useMemo(() => { const s0 = startMeadow(pushed); s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || (q.get('look') === 'base' ? 1 : 2))); return s0; }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
@@ -162,7 +166,7 @@ export function MeadowLab() {
         const now = performance.now();
         const dbl = lastTap.current?.id === p.id && now - lastTap.current.t < 450;
         lastTap.current = { id: p.id, t: now };
-        if (st.preview === p.id || dbl) keepFriend(st, p.id);
+        if (st.preview === p.id || dbl) (tapMode === 'off' ? keepFriend(st, p.id) : window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } })));
         else dashTo(st, p.id);
       } else if (p?.kind === 'tree') setPanel(p.uid);
       else if (p?.kind === 'home') goInside(true);
@@ -209,9 +213,9 @@ export function MeadowLab() {
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
-        <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
+        <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
-          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n}</span>
+          <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
         
       </div>
@@ -239,7 +243,7 @@ export function MeadowLab() {
           <button onClick={() => setPanel(null)} style={{ ...token, fontSize: 14 }}>とじる</button>
         </div>
       )}
-      {hud.preview && !tree && !cutOn && (
+      {hud.preview && !tree && tapMode === 'off' && (
         <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 70, top: 'calc(max(12px, env(safe-area-inset-top)) + 58px)', background: PAPER, color: INK, borderRadius: 18, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={WORK_SRC(hud.preview.work)} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12, border: `2px solid ${INK}22` }} />
@@ -248,6 +252,7 @@ export function MeadowLab() {
         </div>
       )}
       <MeadowCutin onActive={setCutOn} />
+      {tapMode !== 'off' && <MeadowTapCard st={st} hidden={cutOn} onPending={setPending} />}
       {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}><TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /></div> : null}
       <InkWipe run={wipeRun} onCovered={() => setInside(wantInside.current)} />
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}

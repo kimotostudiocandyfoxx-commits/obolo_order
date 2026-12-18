@@ -132,3 +132,25 @@ describe('centre layout (gold sweep, thumbnail in the middle)', () => {
     expect(b.x + b.w).toBeLessThanOrEqual(screen.w);
   });
 });
+
+import { SWIPE_PX, cardRect, cutinMode } from './cutinLayout';
+describe('tap card (pattern A)', () => {
+  it('mode: card by default, gold with ?cutin=gold, off with ?cutin=off', () => {
+    expect(cutinMode('?world=meadow')).toBe('card');
+    expect(cutinMode('?cutin=gold')).toBe('gold');
+    expect(cutinMode('?cutin=off')).toBe('off');
+    expect(cutinMode('?cutin=0')).toBe('off');
+  });
+  it('the card is ~64% wide, around 52% down, and leaves the hero (73% down) free, on common phones', () => {
+    for (const [w, h] of [[390, 844], [360, 740], [430, 932], [375, 667]]) {
+      const c = cardRect({ w, h });
+      expect(c.d).toBeGreaterThanOrEqual(Math.round(w * 0.6));
+      expect(c.d).toBeLessThanOrEqual(Math.round(w * 0.66));
+      expect(c.cx).toBe(w / 2);
+      expect(c.cy - c.d / 2).toBeGreaterThan(70);
+      expect(c.cy + c.d / 2 + 96).toBeLessThanOrEqual(h * 0.73 + 1);
+    }
+    { const r = cardRect({ w: 390, h: 844 }).cy / 844; expect(r).toBeGreaterThan(0.44); expect(r).toBeLessThanOrEqual(0.52); }
+  });
+  it('swipe threshold', () => expect(SWIPE_PX).toBe(40));
+});

@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
-import { CUTIN_D, wideBandRect, friendBox, cutinEnabled, createCutinGuard, layoutCutin, type Layout, type Rect } from '@/lib/meadow/cutinLayout';
+import { CUTIN_D, wideBandRect, friendBox, cutinMode, createCutinGuard, layoutCutin, type Layout, type Rect } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
 import type { MeadowTapAnchor } from '../MeadowCanvas';
 import { cutColourOf, tonesOf, type Tones } from '@/lib/meadow/cutinPalette';
@@ -14,7 +14,7 @@ import { BrushDabs, THUMB_CSS, ThumbRing } from './ThumbRing';
  * on `meadow:friendTap` 'start' a slim band near the top of the screen shows the friend (4.3-head 2D pose, mouth moving with the typed
  * title) saying the work's title, with a round brush-ringed thumbnail of the work on its top edge, a little right of the centre, and
  * tiny white / silver paint dabs around it. ~2 s, then it leaves by itself. Pointer events: none (the meadow stays playable). Taps while
- * one is playing are ignored. `?cutin=off` removes all of it.
+ * one is playing are ignored. `?cutin=gold` turns it on (the default feedback is the big card, MeadowTapCard); off by default.
  * The band is a NEW standalone component (CutinBand: plain DOM + CSS, the look of style D); the old chat AnimeCutIn was too tangled to reuse.
  */
 const TOTAL = 2100;
@@ -28,7 +28,7 @@ const shownLive = (ms: number) => ms > 250 && ms < 250 + TYPE_MS;
 const clipTitle = (t: string) => ([...t].length > 26 ? [...t].slice(0, 25).join('') + '…' : t);
 
 export function MeadowCutin({ onActive }: { onActive?: (on: boolean) => void }) {
-  const on = useMemo(() => typeof window !== 'undefined' && cutinEnabled(window.location.search), []);
+  const on = useMemo(() => typeof window !== 'undefined' && cutinMode(window.location.search) === 'gold', []);
   const guard = useRef(createCutinGuard({ ms: TOTAL }));
   const [shot, setShot] = useState<Shot | null>(null);
   const [out, setOut] = useState(false);
