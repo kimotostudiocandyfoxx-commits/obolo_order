@@ -5000,6 +5000,21 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "ls-p1-s1-d12-mouth-ob-b",
+   "kind": "lipsync",
+   "model": "sync:3@0",
+   "video": "design/mv-art/lipsync/p1-s1-d12-mouth-ob-b.mp4",
+   "audio": "design/mv-art/lipsync/p1-s1-d12-mouth-ob-b.mp3",
+   "settings": {
+    "mode": "lips",
+    "syncMode": "cut_off",
+    "occlusionDetection": true,
+    "activeSpeakerDetection": {
+     "autoDetect": true
+    }
+   }
   }
  ],
  "redo": [],
