@@ -218,7 +218,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 
   - `back` and `pair` swap the sofa arms for these silhouettes and sway a little.
   - They are your own rig (the meadow's hero kit), baked once into 192 px cards and blurred: 1–2 draws, 4 triangles. They are WebGL, so they never block touch.
-- **Author** (`?showauthor=with`): the post's creator (their member on their Bati, baked once per member into a sharp 256 px portrait) rides beside the frame's lower left. It arrives, floats and leaves with the frame. `off` (default) keeps the name chip.
+- **Author** (default since the client's pick; `?showauthor=off` = the name chip only): the post's creator (their member on their Bati, baked once per member into a sharp 256 px portrait) rides beside the frame's lower left. It arrives, floats and leaves with the frame.
 - **Rich look** (`?showrich=0` = off, for comparison):
   - a warm painted vignette and a fine paper grain over the out-of-focus garden (no glow);
   - a few petals drifting down across the view now and then.
@@ -228,3 +228,25 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   3. **Foreign sofa:** it had no ink outline, so it did not belong to the meadow.
   4. **A lone frame:** a post with no person attached reads like a slideshow.
   5. **Typeface and plate:** a separate worker owns these.
+
+## 17. Client picks (2026-12-18, batch 3)
+- **Seat view:** first person only. The `back` / `pair` foreground heads remain only as a dev comparison (`?dev=1&showseat=back|pair`).
+- **Sofa: the round floor pouf** from the client's reference, now the default (`?sofa=pouf`).
+  - Shape: a big low plump disc, a bulging side wall, a gently domed top, a thin piping line round the top edge.
+  - No tufting dents. A soft fur-like grain and a velvety rim shade it, with the meadow's warm-brown ink outline and toon ramp.
+  - One small round cushion of the same colour sits on top.
+  - Cost: about 1.5k triangles, 2 draws.
+  - Seated, the pouf's top and rounded front rim cross the bottom of the view.
+- **Pouf colourways** (`?sofacol=`):
+
+  | Value | Colour |
+  |---|---|
+  | `a` (default) | cream-beige |
+  | `b` | soft pink |
+  | `c` | butter yellow |
+  | `d` | mint |
+  | `e` | lilac-grey |
+
+  The earlier candidates stay for comparison only: `?sofa=a|b|c|bean`.
+- **Author:** the creator riding with the frame is now the default; `?showauthor=off` shows the name chip only.
+- **Sheet:** `design/style-ac/tripjup/showtime-pouf-colours.jpg` (meadow phone, seated phone, meadow 820x1180).

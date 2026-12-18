@@ -14,14 +14,42 @@ import { cockpitGeometry, paint, sofaGeometry } from './sofaModel';
  *   c  stump armchair  a wide tree stump hollowed into a cosy chair, bark back and arms, a big leaf cushion and a flower pillow
  * All share the seat contract: the seat top at ~y 1.0, the front +z, the seated eye at SOFA.eye.
  */
-export type SofaVariant = 'a' | 'b' | 'c' | 'bean';
-export const SOFA_VARIANTS: readonly SofaVariant[] = ['a', 'b', 'c'];
-export const SOFA_NAME: Record<SofaVariant, string> = { a: 'くもソファ', b: 'にわのベンチ', c: 'きりかぶチェア', bean: 'まめソファ' };
-/** the default design (recommendation; ?sofa= overrides) */
-export const DEFAULT_SOFA: SofaVariant = 'a';
+/**
+ * Client pick (2026-12-18, after the a/b/c round): ONE design, the big low round floor pouf of the reference, made smooth, plump and fluffy
+ * (no tufting dents), a thin piping round the top edge, one small round cushion of the same colour on top. `pouf` is the default; the earlier
+ * candidates stay reachable for comparison only (?sofa=a|b|c|bean). Colourways ?sofacol=a..e (gentle pastels), default a (cream-beige).
+ */
+export type SofaVariant = 'pouf' | 'a' | 'b' | 'c' | 'bean';
+export const SOFA_VARIANTS: readonly SofaVariant[] = ['pouf', 'a', 'b', 'c'];
+export const SOFA_NAME: Record<SofaVariant, string> = { pouf: 'まるクッション', a: 'くもソファ', b: 'にわのベンチ', c: 'きりかぶチェア', bean: 'まめソファ' };
+export const DEFAULT_SOFA: SofaVariant = 'pouf';
 export function sofaVariantOf(search: string): SofaVariant {
   const v = new URLSearchParams(search).get('sofa');
-  return v === 'a' || v === 'b' || v === 'c' || v === 'bean' ? v : DEFAULT_SOFA;
+  return v === 'pouf' || v === 'a' || v === 'b' || v === 'c' || v === 'bean' ? v : DEFAULT_SOFA;
+}
+/** the pouf's colourways: body, piping, small cushion (gentle pastels) */
+export type PoufCol = 'a' | 'b' | 'c' | 'd' | 'e';
+export const POUF_COLS: Record<PoufCol, { name: string; body: string; piping: string; cushion: string }> = {
+  a: { name: 'クリームベージュ', body: '#efe1c8', piping: '#fbf4e6', cushion: '#f2e5ce' },
+  b: { name: 'さくらピンク', body: '#f3d2d4', piping: '#fdf0ee', cushion: '#f5d9da' },
+  c: { name: 'バターイエロー', body: '#f3e2a8', piping: '#fdf6dc', cushion: '#f5e7b5' },
+  d: { name: 'ミント', body: '#cfe5d4', piping: '#f0f8f0', cushion: '#d6eadb' },
+  e: { name: 'ライラックグレー', body: '#dcd5e4', piping: '#f5f1f8', cushion: '#e1dbe8' },
+};
+export const poufColOf = (search: string): PoufCol => { const v = new URLSearchParams(search).get('sofacol'); return v === 'b' || v === 'c' || v === 'd' || v === 'e' ? v : 'a'; };
+
+/** the pouf's profile (radius, height): a fat soft disc, flat-ish underside, a bulging side wall, a rounded top edge, a gently domed top */
+const POUF_PROFILE: [number, number][] = [[0, 0.04], [1.55, 0.04], [1.95, 0.1], [2.22, 0.3], [2.34, 0.58], [2.32, 0.84], [2.2, 1.04], [1.98, 1.17], [1.6, 1.25], [0.9, 1.3], [0, 1.32]];
+function poufGeometry(col: PoufCol, top = true) {
+  const c = POUF_COLS[col];
+  const parts: THREE.BufferGeometry[] = [];
+  const P = (g: THREE.BufferGeometry, hex: string, o?: PaintOpts) => parts.push(paint(g, hex, o));
+  P(new THREE.LatheGeometry(POUF_PROFILE.map(([x, y]) => new THREE.Vector2(x, y)), 36), c.body, { under: 0.8, mottle: 0.025, topLift: 0.03 });
+  // the thin piping round the top edge
+  P(new THREE.TorusGeometry(2.24, 0.04, 5, 48).rotateX(Math.PI / 2).translate(0, 1.0, 0), c.piping, { under: 0.86, mottle: 0 });
+  // one small round cushion of the same colour, a little behind the middle
+  if (top) P(puff(0.78, 0.36, 0.78, 16, 10).rotateX(-0.1).translate(0.55, 1.58, -0.7), c.cushion, { under: 0.78, mottle: 0.02, topLift: 0.04 });
+  return mergeGeometries(parts)!;
 }
 
 type PaintOpts = Parameters<typeof paint>[2];
@@ -170,17 +198,17 @@ export const SOFA_INK = 0.045;
 /** a sofa mesh + its ink hull, in the world (bent like the meadow) */
 export function worldSofa(keep: <T extends { dispose(): void }>(x: T) => T, geo: THREE.BufferGeometry, key = 'sofa'): THREE.Group {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(geo, keep(brushy(toon({ vertexColors: true }, key), key))));
+  g.add(new THREE.Mesh(geo, keep(surface(toon({ vertexColors: true }, key), key))));
   if (FLAGS.outline) g.add(new THREE.Mesh(geo, keep(hullMaterial(SOFA_INK, key))));
   return g;
 }
 
 /** the seated foreground's material pair (camera space, no bend): toon + the same warm-brown ink hull */
 export function foregroundMaterials(keep: <T extends { dispose(): void }>(x: T) => T) {
-  const body = keep(brushy(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true }), 'fg'));
+  const body = keep(surface(new THREE.MeshToonMaterial({ gradientMap: toonRamp(), vertexColors: true }), 'fg'));
   const hull = keep(new THREE.MeshBasicMaterial({ color: new THREE.Color('#5a3e2b'), side: THREE.BackSide }));
   hull.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${(SOFA_INK * 0.7).toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${(SOFA_INK * (sofaVariantOf(qs()) === 'pouf' ? 0.4 : 0.7)).toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
   };
   hull.customProgramCacheKey = () => 'fghull';
   return { body, hull, ink: FLAGS.outline };
@@ -189,8 +217,40 @@ export function foregroundMaterials(keep: <T extends { dispose(): void }>(x: T) 
 const qs = () => (typeof window !== 'undefined' ? window.location.search : '');
 /** the chosen design's sofa (?sofa=a|b|c|bean) */
 export function currentSofaGeometry(v: SofaVariant = sofaVariantOf(qs())): THREE.BufferGeometry {
+  if (v === 'pouf') return poufGeometry(poufColOf(qs()));
   return v === 'bean' ? sofaGeometry() : sofaVariantGeometry(v);
 }
 export function currentCockpitGeometry(aspect: number, fovDeg = 62, v: SofaVariant = sofaVariantOf(qs())): THREE.BufferGeometry {
+  if (v === 'pouf') return poufCockpit(poufColOf(qs()));
   return v === 'bean' ? cockpitGeometry(aspect, fovDeg) : cockpitVariantGeometry(v, aspect, fovDeg);
 }
+/** seated on the pouf: its soft top and rounded front rim with the piping arc across the bottom of the view (camera space; wide enough for any aspect) */
+export function poufCockpit(col: PoufCol): THREE.BufferGeometry {
+  const g = poufGeometry(col, false);
+  // the camera sits ~0.9 above the top, a little behind the middle: the front rim lands ~85 % down the screen
+  g.translate(0, -1.32 - 0.62, 0.4);
+  g.computeBoundingSphere();
+  return g;
+}
+/** a soft fur-like grain and a light fuzzy rim (the edge facing away from the eye is lifted a touch: velvety, not glowing) */
+function fluffy<M extends THREE.Material>(m: M, key: string): M {
+  const prev = m.onBeforeCompile;
+  m.onBeforeCompile = (sh, r) => {
+    sh.vertexShader = 'varying vec3 vFuP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFuP = position;');
+    sh.fragmentShader = 'varying vec3 vFuP;\n' + sh.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+  { vec3 q = floor(vFuP * 48.0);
+    float n = fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+    float w = sin(vFuP.x * 9.0 + sin(vFuP.z * 7.0) * 1.4) * sin(vFuP.z * 8.0 + vFuP.y * 5.0);
+    diffuseColor.rgb *= (0.965 + 0.05 * n) * mix(0.97, 1.03, smoothstep(-0.4, 0.6, w));
+    float rim = 1.0 - abs(normalize(vNormal).z);
+    diffuseColor.rgb = mix(diffuseColor.rgb, min(vec3(1.0), diffuseColor.rgb * 1.07 + 0.025), pow(rim, 2.5) * 0.7); }`,
+    );
+    prev?.call(m, sh, r);
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'fluffy' + key;
+  return m;
+}
+const surface = <M extends THREE.Material>(m: M, key: string) => (sofaVariantOf(qs()) === 'pouf' ? fluffy(m, key) : brushy(m, key));

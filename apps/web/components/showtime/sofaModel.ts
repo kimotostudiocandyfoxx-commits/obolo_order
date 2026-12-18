@@ -11,7 +11,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
  */
 export const SOFA = {
   /** the seated eye (local): a little behind the seat centre, cushion height + a seated head */
-  eye: new THREE.Vector3(0, 2.0, -0.05),
+  eye: new THREE.Vector3(0, 2.0, -0.05), // the pouf's top is at 1.32: the seated eye ~0.7 above it
   width: 4.5,
   depth: 2.3,
   height: 2.45,

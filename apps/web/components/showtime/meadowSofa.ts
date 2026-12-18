@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { blobTex, bend } from '@/components/meadow/look';
 import { SOFA, loadSofaGlb } from './sofaModel';
-import { currentSofaGeometry, worldSofa } from './sofaVariants';
+import { currentSofaGeometry, sofaVariantOf, worldSofa } from './sofaVariants';
 import { showFlags } from '@/lib/showtime/flags';
 
 /**
@@ -30,7 +30,9 @@ export function createMeadowSofa(keep: <T extends { dispose(): void }>(x: T) => 
   group.add(mesh);
   const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
   blob.rotation.x = -Math.PI / 2;
-  blob.scale.set(SOFA.width * 1.75, SOFA.depth * 1.9, 1);
+  // the round pouf: a round shadow; the earlier candidates: an oval one
+  if (sofaVariantOf(window.location.search) === 'pouf') blob.scale.set(6.6, 6.6, 1);
+  else blob.scale.set(SOFA.width * 1.75, SOFA.depth * 1.9, 1);
   blob.position.set(0.25, 0.05, 0);
   blob.renderOrder = 1;
   group.add(blob);

@@ -97,7 +97,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   const NO_BLUR = q.get('showblur') === '0';
   const RICH = q.get('showrich') !== '0';
   /** who sits in the foreground: fp = first person (the sofa's arms), back = your own head from behind, pair = your head (left) + Bati (right) */
-  const SEAT = ((v) => (v === 'back' || v === 'pair' ? v : 'fp'))(q.get('showseat'));
+  // client 2026-12-18: first person only; back / pair stay as a dev comparison behind ?dev=1
+  const SEAT = ((v) => (q.get('dev') === '1' && (v === 'back' || v === 'pair') ? v : 'fp'))(q.get('showseat'));
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL.skyMid);

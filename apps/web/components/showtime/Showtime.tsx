@@ -93,8 +93,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
   const shape = useFrameShape();
   const frameEls = useRef<(HTMLDivElement | null)[]>([null, null]);
   const [frameSrc, setFrameSrc] = useState<{ image: string; title: string; meta: string }[]>([{ image: '', title: '', meta: '' }, { image: '', title: '', meta: '' }]);
-  /** ?showauthor=with: the post's creator (their mini on their Bati) arrives and leaves with the frame; off (default) = the name chip only */
-  const withAuthor = useMemo(() => new URLSearchParams(window.location.search).get('showauthor') === 'with', []);
+  /** the post's creator (their mini on their Bati) arrives and leaves with the frame (client 2026-12-18: the default); ?showauthor=off = the name chip only */
+  const withAuthor = useMemo(() => new URLSearchParams(window.location.search).get('showauthor') !== 'off', []);
   const [minis, setMinis] = useState<Record<string, string>>({});
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
