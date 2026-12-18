@@ -12,6 +12,12 @@ import type { MeadowView } from '../MeadowCanvas';
  * far, too small, or off screen are not drawn). Tapping a frame = tapping its friend ('meadow:frameTap'). While a friend's big card is open
  * ('meadow:cardopen' / 'meadow:cardclose') its small frame is away, and comes back with a little pop. Use <MeadowFrames view={ref} /> in any scene that has a MeadowView.
  */
+/** ?frameoff=gap | trail | high — where the idle frame floats (default trail: behind-and-above the head with a gap, following the friend on a soft spring) */
+export type FrameOff = 'gap' | 'trail' | 'high';
+export const frameOffOf = (search: string): FrameOff => {
+  const v = new URLSearchParams(search).get('frameoff');
+  return v === 'gap' || v === 'high' ? v : 'trail';
+};
 const D0 = 40;
 const MAX = 24;
 const BOX = frameBox(D0);
@@ -22,6 +28,7 @@ export function MeadowFrames({ view, hidden = false }: { view: React.MutableRefO
   const els = useRef(new Map<number, HTMLDivElement>());
   const away = useRef(new Set<number>());
   const downOn = useRef<number | null>(null);
+  const spring = useRef(new Map<number, { x: number; y: number; vx: number; vy: number; tx: number; ty: number; rate: number; an?: Animation[] }>());
   const shown = useRef(new Set<number>());
   const hid = useRef(hidden);
   hid.current = hidden;
@@ -31,10 +38,15 @@ export function MeadowFrames({ view, hidden = false }: { view: React.MutableRefO
     const close = (e: Event) => { const id = (e as CustomEvent<{ id: number }>).detail?.id; if (id != null) away.current.delete(id); };
     window.addEventListener('meadow:cardopen', open);
     window.addEventListener('meadow:cardclose', close);
+    const mode = frameOffOf(window.location.search);
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     let raf = 0;
     let key = '';
-    const tick = () => {
+    let last = performance.now();
+    const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, Math.max(0.001, (now - last) / 1000));
+      last = now;
       const v = view.current;
       const list = v && !hid.current ? v.frames() : [];
       const k = list.map((f) => f.id).join(',');
@@ -49,15 +61,35 @@ export function MeadowFrames({ view, hidden = false }: { view: React.MutableRefO
         if (!el) continue;
         const gone = away.current.has(f.id);
         const k0 = f.d / D0;
-        el.style.transform = `translate(${f.x - BOX.w * k0 / 2}px, ${f.y - FRAME_GEO.ring.cy * f.d}px) scale(${k0})`;
-        // the friend's head hides part of the frame (a feathered disc cut out of it, in the frame's own unscaled coordinates)
-        const lx = (f.hx - f.x) / k0 + BOX.w / 2, ly = (f.hy - f.y) / k0 + FRAME_GEO.ring.cy * D0, lr = f.hr / k0;
-        const m = `radial-gradient(circle at ${lx.toFixed(1)}px ${ly.toFixed(1)}px, transparent ${(lr - 0.5).toFixed(1)}px, #000 ${(lr + 1.2).toFixed(1)}px)`;
-        if (el.dataset.m !== m) {
-          el.dataset.m = m;
-          el.style.webkitMaskImage = m;
-          el.style.maskImage = m;
+        // target: 'gap' / 'trail' = behind-and-above the head with the head touching the ring's lower edge; 'high' = the old high spot
+        const tx = f.x;
+        const ty = mode === 'high' ? f.cy - f.h * 0.55 - f.d * 0.78 : f.y;
+        let sp = spring.current.get(f.id);
+        if (!sp || Math.hypot(sp.x - tx, sp.y - ty) > 220) {
+          sp = { x: tx, y: ty, vx: 0, vy: 0, tx, ty, rate: 1 };
+          spring.current.set(f.id, sp);
         }
+        // the friend's own speed (px/s), from how its target moved
+        const fv = Math.hypot(tx - sp.tx, ty - sp.ty) / dt;
+        sp.tx = tx;
+        sp.ty = ty;
+        if (mode === 'trail' && !reduced) {
+          // a soft spring (a small companion lagging behind its friend): stiffness 70, damping 11, a little slack when the friend is still
+          const ax = (tx - sp.x) * 70 - sp.vx * 11, ay = (ty - sp.y) * 70 - sp.vy * 11;
+          sp.vx += ax * dt;
+          sp.vy += ay * dt;
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+          // wings beat faster for a moment while the friend moves
+          const want = 1 + Math.min(1.6, fv / 90);
+          sp.rate += (want - sp.rate) * Math.min(1, dt * 6);
+          if (!sp.an) sp.an = el.getAnimations({ subtree: true });
+          if (Math.abs(sp.rate - 1) > 0.02 || sp.an.some((a) => a.playbackRate !== 1)) for (const a of sp.an) a.playbackRate = a.effect && ((a as CSSAnimation).animationName ?? '').startsWith('wf-flap') ? sp.rate : 1;
+        } else {
+          sp.x = tx;
+          sp.y = ty;
+        }
+        el.style.transform = `translate(${sp.x - BOX.w * k0 / 2}px, ${sp.y - FRAME_GEO.ring.cy * f.d}px) scale(${k0})`;
         el.style.opacity = gone ? '0' : '1';
         el.style.pointerEvents = gone ? 'none' : 'auto';
         if (!gone && !shown.current.has(f.id)) {
