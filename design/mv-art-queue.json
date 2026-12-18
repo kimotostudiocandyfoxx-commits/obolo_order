@@ -81666,15 +81666,43 @@
     "design/mv-art/out/mikiemv/ac/hw-s1-d20-faces-k.jpg"
    ],
    "prompt": "EXTREME CLOSE-UP of ONLY THE EYES: a tight horizontal crop from the eyebrows to the top of the cheekbones of a 16-year-old girl with brown hair and a high ponytail, brown eyes; both eyes in sharp focus, wide in a restrained, realistic shock (the eyes opened wider than normal, pupils slightly contracted, a faint tension in the brows), NO mouth and NO nose bridge below the eyes in the frame. Serious, tense, cold mood: a single cool shaft of light across the eyes, the rest falling into shadow, the classroom a dark blur behind, a few dust motes. Realistic, restrained expression, never a cartoon over-reaction. Use the model sheet for his/her features, hair and age. Anonymous generic person only. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic people only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-eyes-souta-one",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-souta.jpg",
+    "design/mv-art/out/mikiemv/ac/s1-eyes-souta-c.jpg"
+   ],
+   "prompt": "MOST EXTREME CLOSE-UP shot with a WIDE-ANGLE lens held very close, so the perspective is strongly exaggerated: ONE EYE only is fully visible and fills the centre-right of the frame, hugely detailed and powerful (the iris, the glint of light, the wet lower lid, the eyelashes), with the brow bone and a sliver of the temple beside it; the other eye is cut off by the edge of the frame or only a hint of it appears at the far edge. The eye is opened wide in shock, the pupil contracted to a small dot, the upper lid pulled high, the brow tight, shown in a serious and tense, realistic way, never a cartoon over-reaction. Wide-angle distortion: the nose bridge and hair at the frame edge bend slightly and loom large in the foreground; the classroom behind is a dark, soft, far-away blur. Cold single shaft of light across the eye, deep shadow elsewhere, dust motes. The whole frame is filled with the face (forehead, eye, cheek skin): NOTHING dark or foreign across the bottom of the picture, no desk, no table, no hands, no mouth. an ordinary 16-year-old boy with messy black hair and natural-sized dark eyes Use the model sheet for the features, hair and age. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic person only, no real persons. "
+  },
+  {
+   "id": "mikiemv/ac/raw/s1-eyes-yui-one",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "w": 1536,
+   "h": 1024,
+   "size": [
+    1536,
+    1024
+   ],
+   "always": false,
+   "refs": [
+    "design/mv-art/out/mikiemv/look/cs-yui.jpg",
+    "design/mv-art/out/mikiemv/ac/s1-eyes-yui-c.jpg"
+   ],
+   "prompt": "MOST EXTREME CLOSE-UP shot with a WIDE-ANGLE lens held very close, so the perspective is strongly exaggerated: ONE EYE only is fully visible and fills the centre-right of the frame, hugely detailed and powerful (the iris, the glint of light, the wet lower lid, the eyelashes), with the brow bone and a sliver of the temple beside it; the other eye is cut off by the edge of the frame or only a hint of it appears at the far edge. The eye is opened wide in shock, the pupil contracted to a small dot, the upper lid pulled high, the brow tight, shown in a serious and tense, realistic way, never a cartoon over-reaction. Wide-angle distortion: the nose bridge and hair at the frame edge bend slightly and loom large in the foreground; the classroom behind is a dark, soft, far-away blur. Cold single shaft of light across the eye, deep shadow elsewhere, dust motes. The whole frame is filled with the face (forehead, eye, cheek skin): NOTHING dark or foreign across the bottom of the picture, no desk, no table, no hands, no mouth. a 16-year-old girl with brown hair and a high ponytail, brown eyes Use the model sheet for the features, hair and age. Painterly animated feature film look (like a moving oil/gouache painting: clearly visible brush strokes and canvas texture, simplified bold shapes, minimal line art, rich warm-cool painterly colour) COMBINED WITH blockbuster cinematography: wide-angle lens with strong perspective, dramatic camera angle, volumetric light, deep shadows with bounce light, atmospheric depth, foreground elements framing the shot, the composition of a movie poster. Tasteful, dignified framing; the camera never looks up a skirt. Match the rendering of the style reference frames exactly. Use the model sheets for faces, hair, costumes and gear, and the location sheets for the sets. Make it jaw-dropping through LIGHT and ATMOSPHERE only, without moving anything: strong dramatic backlight and sharp rim light, visible light shafts, high contrast between deep shadows and glowing highlights, floating dust and light particles, depth haze, gleaming metal reflections. Lighting: early morning, cool blue shadows warming into pale white-gold sunlight, Wide horizontal cinematic frame. Anatomically correct. No text, no letters, no numbers, no logos, no watermark, no border. Anonymous generic person only, no real persons. "
   }
  ],
  "redo": [],
  "only": [
-  "mikiemv/ac/raw/s1-tp-walk2-a",
-  "mikiemv/ac/raw/s1-eyes-souta-a",
-  "mikiemv/ac/raw/s1-eyes-yui-a",
-  "mikiemv/ac/raw/s1-tp-walk2-b",
-  "mikiemv/ac/raw/s1-eyes-souta-b",
-  "mikiemv/ac/raw/s1-eyes-yui-b"
+  "mikiemv/ac/raw/s1-eyes-souta-one",
+  "mikiemv/ac/raw/s1-eyes-yui-one"
  ]
 }
