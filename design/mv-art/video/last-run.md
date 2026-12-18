@@ -1,6 +1,13 @@
-# MV video — 2026-12-18T03:55:16.765Z
+# MV video — 2026-12-18T04:39:58.192Z
 
-2 clips / about $0.00
+5 clips / about $1.76
 
-- ❌ C25b: Error: 400 [{"code":"insufficientCredits","message":"Insufficient credits, this request requires a minimum balance of 7.4293 credits. Please add your credit card and top-up your balance at https://my.runware.ai/wallet","taskType":"videoInference","taskCredits":7.4293,"minimumRequiredCredits":7.4293,"taskUUID":"f9e896fb-b0bb-43d5-8e11-0f61843c7a34"}]
-- ❌ O08b: Error: 400 [{"code":"insufficientCredits","message":"Insufficient credits, this request requires a minimum balance of 7.4293 credits. Please add your credit card and top-up your balance at https://my.runware.ai/wallet","taskType":"videoInference","taskCredits":7.4293,"minimumRequiredCredits":7.4293,"taskUUID":"c383b15c-65dd-4727-8382-4e0f25e32877"}]
+- ✅ C25b ($0.52)
+- ✅ O08b ($0.42)
+- ✅ O19b ($0.42)
+- ✅ O20b ($0.42)
+- ❌ O22b: Error: Command failed: ffmpeg -y -loglevel error -i design/mv-art/out/mikiemv/ac/op-hw-26-pose-start.jpg -vf scale=1920:1080:flags=lanczos -q:v 2 /tmp/frame-b1462391-2339-4243-8439-0d3889bdb2a8.jpg
+[in#0 @ 0x555c27152c80] Error opening input: No such file or directory
+Error opening input file design/mv-art/out/mikiemv/ac/op-hw-26-pose-start.jpg.
+Error opening input files: No such file or directory
+
