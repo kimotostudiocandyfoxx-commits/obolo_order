@@ -117,6 +117,7 @@ export function cardRect(screen: { w: number; h: number }): { cx: number; cy: nu
 }
 /** a drag of more than this many px (any direction) is a swipe = dismiss; less is a tap = keep */
 export const SWIPE_PX = 40;
+/** the meadow tap card no longer has an undo (client 2026-12-18); kept exported because other cards import it */
 export const UNDO_MS = 2000;
 
 /** one cut-in at a time: taps during an active one are ignored (never queued), plus a short cooldown after it ends */
