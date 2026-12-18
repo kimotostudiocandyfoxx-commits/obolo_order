@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { brushStroke, ringPath } from './brushPath';
+import { brushStroke, glyphPath, polyPath, ringPath } from './brushPath';
 
 describe('brushStroke', () => {
   it('is deterministic per seed and differs between seeds', () => {
@@ -33,4 +33,19 @@ describe('ringPath', () => {
     expect(Math.max(...nums)).toBeLessThan(54);
   });
   it('is deterministic per seed', () => expect(ringPath(0, 0, 10, 5)).toBe(ringPath(0, 0, 10, 5)));
+});
+
+describe('glyphPath / polyPath', () => {
+  it('glyphs are deterministic, differ by seed and stay in their box', () => {
+    expect(glyphPath(3)).toBe(glyphPath(3));
+    expect(glyphPath(3)).not.toBe(glyphPath(4));
+    for (const [x, y] of [...glyphPath(9, 10).matchAll(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]) ) {
+      expect(Math.abs(x)).toBeLessThanOrEqual(6);
+      expect(Math.abs(y)).toBeLessThanOrEqual(8);
+    }
+  });
+  it('a hexagram triangle has 3 corners, a hexagon 6', () => {
+    expect((polyPath(0, 0, 10, 6, 0, 2).match(/L/g) ?? []).length).toBe(2);
+    expect((polyPath(0, 0, 10, 6).match(/L/g) ?? []).length).toBe(5);
+  });
 });
