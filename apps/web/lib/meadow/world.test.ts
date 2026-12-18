@@ -10,6 +10,18 @@ describe('meadow world', () => {
     expect(islandD(st.x, st.z)).toBeLessThan(edgeAt(st.x, st.z));
     expect(inside(st.x, st.z)).toBe(true);
   });
+  it('at double speed the player still stops at the rim and never passes through a trunk', () => {
+    const st = startMeadow([]);
+    st.speedMul = 2;
+    for (let i = 0; i < 400; i++) stepMeadow(st, { hold: true, dx: 0, dz: 1, amt: 1 }, 1 / 20);
+    expect(inside(st.x, st.z)).toBe(true);
+    // fly straight at My Tree's trunk from the south at 20 fps
+    st.x = 0;
+    st.z = 12;
+    for (let i = 0; i < 60; i++) stepMeadow(st, { hold: true, dx: 0, dz: -1, amt: 1 }, 1 / 20);
+    expect(Math.hypot(st.x, st.z)).toBeGreaterThanOrEqual(3.39);
+    expect(st.z).toBeGreaterThan(0);
+  });
   it('the gate and its stepping clouds are walkable and flag atGate', () => {
     const g = gate();
     expect(inside(g.x, g.z)).toBe(true);

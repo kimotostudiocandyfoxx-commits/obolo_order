@@ -120,6 +120,8 @@ export type MeadowState = {
   atGate: boolean;
   /** the friend you flew to (its work is shown; a second tap keeps it in Bluena) */
   preview: number | null;
+  /** lab ?speed=: the player's speed multiplier (1 = 7.5 units/s); turning, dashes and the camera follow scale with it */
+  speedMul: number;
   seq: number;
 };
 export type MeadowInput = { hold: boolean; /** wanted direction in world xz (unit or 0) */ dx: number; dz: number; /** 0..1 how far the finger is */ amt: number };
@@ -127,7 +129,7 @@ export type MeadowInput = { hold: boolean; /** wanted direction in world xz (uni
 export const SPEED = 7.5;
 export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
-  const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, seq: 0 };
+  const st: MeadowState = { t: 0, x: 0, z: 17, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0 };
   const r = rng(7);
   // My Tree's friends: 10 round it; 3 round each category / ring tree
   for (let i = 0; i < 5; i++) addFriend(st, 0, r, selfMini);
@@ -197,31 +199,34 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
       }
     }
   } else {
-    const want = inp.hold ? SPEED * clamp(inp.amt, 0.35, 1) : 0;
+    const k = st.speedMul;
+    const want = inp.hold ? SPEED * k * clamp(inp.amt, 0.35, 1) : 0;
     const tx = inp.hold ? inp.dx * want : 0, tz = inp.hold ? inp.dz * want : 0;
-    st.vx += (tx - st.vx) * ease(inp.hold ? 7 : 5, dt);
-    st.vz += (tz - st.vz) * ease(inp.hold ? 7 : 5, dt);
-    if (inp.hold && (inp.dx || inp.dz)) st.face = turnToward(st.face, Math.atan2(inp.dx, -inp.dz), dt, 9);
+    // a faster player also gets up to speed and stops a little quicker (keeps the same feel of control)
+    st.vx += (tx - st.vx) * ease((inp.hold ? 7 : 5) * Math.sqrt(k), dt);
+    st.vz += (tz - st.vz) * ease((inp.hold ? 7 : 5) * Math.sqrt(k), dt);
+    if (inp.hold && (inp.dx || inp.dz)) st.face = turnToward(st.face, Math.atan2(inp.dx, -inp.dz), dt, 9 * Math.sqrt(k));
     if (st.preview != null) {
       const pf = st.friends.find((x) => x.id === st.preview);
       if (!pf || pf.taken || Math.hypot(pf.x - st.x, pf.z - st.z) > 7) st.preview = null;
     }
-    let nx = st.x + st.vx * dt, nz = st.z + st.vz * dt;
-    if (!inside(nx, nz)) {
-      // slide along the edge: try each axis alone, else stop
-      if (inside(nx, st.z)) nz = st.z;
-      else if (inside(st.x, nz)) nx = st.x;
-      else (nx = st.x), (nz = st.z), (st.vx *= 0.5), (st.vz *= 0.5);
+    // sub-steps of at most 0.35 units: a fast player can never skip through a trunk or past the rim
+    const len = Math.hypot(st.vx, st.vz) * dt;
+    const nSub = Math.max(1, Math.ceil(len / 0.35));
+    for (let i = 0; i < nSub; i++) {
+      let nx = st.x + (st.vx * dt) / nSub, nz = st.z + (st.vz * dt) / nSub;
+      if (!inside(nx, nz)) {
+        // slide along the edge: try each axis alone, else stop
+        if (inside(nx, st.z)) nz = st.z;
+        else if (inside(st.x, nz)) nx = st.x;
+        else (nx = st.x), (nz = st.z), (st.vx *= 0.5), (st.vz *= 0.5);
+      }
+      st.x = nx;
+      st.z = nz;
+      pushOffTrunks(st);
     }
-    st.x = nx;
-    st.z = nz;
   }
-  // trunks push you round them
-  for (const t of st.trees) {
-    const rr = t.kind === 'home' ? 3.4 : 1.4;
-    const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
-    if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
-  }
+  pushOffTrunks(st);
   const g = gate();
   st.atGate = Math.hypot(st.x - g.x, st.z - g.z) < 3 || steps().some((s) => Math.hypot(st.x - s.x, st.z - s.z) < s.r + 0.6);
   // collected friends are replaced after a while somewhere round their host
@@ -233,6 +238,14 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
     }
   }
   return st;
+}
+/** trunks push you round them */
+function pushOffTrunks(st: MeadowState) {
+  for (const t of st.trees) {
+    const rr = t.kind === 'home' ? 3.4 : 1.4;
+    const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
+    if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
+  }
 }
 function turnToward(a: number, b: number, dt: number, rate: number) {
   let d = b - a;
@@ -256,6 +269,6 @@ export function dashTo(st: MeadowState, id: number): boolean {
   const f = st.friends.find((x) => x.id === id);
   if (!f || f.taken) return false;
   const dist = Math.hypot(f.x - st.x, f.z - st.z);
-  st.dash = { id, t: 0, dur: clamp(0.35 + dist * 0.045, 0.45, 1.4), x0: st.x, z0: st.z };
+  st.dash = { id, t: 0, dur: clamp(0.35 + dist * 0.045, 0.45, 1.4) / Math.sqrt(st.speedMul), x0: st.x, z0: st.z };
   return true;
 }

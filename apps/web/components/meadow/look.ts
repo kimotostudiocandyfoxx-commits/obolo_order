@@ -69,7 +69,7 @@ export const toon = (o: THREE.MeshToonMaterialParameters = {}, key = '') => bend
 
 const col = (h: string) => new THREE.Color(h);
 
-function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true, repeat = false) {
+export function canvasTex(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void, srgb = true, repeat = false) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;

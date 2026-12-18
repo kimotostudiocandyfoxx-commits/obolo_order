@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
+import { paperGrainUrl } from './extras';
 import { CZ, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 
@@ -56,23 +57,26 @@ export function MeadowLab() {
   const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
   const lastTap = useRef<{ id: number; t: number } | null>(null);
   const [run, setRun] = useState(0);
-  const st = useMemo(() => startMeadow(pushed), [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useMemo(() => { const s0 = startMeadow(pushed); s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || 1)); return s0; }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   const view = useRef<MeadowView | null>(null);
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '', preview: null as null | { id: number; work: number } });
   const [panel, setPanel] = useState<number | null>(null);
   const [toast, setToast] = useState('');
-  const debug = q.get('debug') === '1';
+  const debug = q.get('debug') === '1' || (q.get('look') === 'brush' && q.get('debug') !== '0');
+  const hudOff = (q.get('off') ?? '').split(',').includes('hud');
+  const flagNote = ['look', 'brush', 'paint', 'outline', 'post', 'friends3d', 'speed', 'off'].filter((k) => q.get(k)).map((k) => ` ${k}=${q.get(k)}`).join('');
+  const grain = useMemo(() => (q.get('brush') === '1' || q.get('look') === 'brush' ? paperGrainUrl() : null), [q]);
   const map = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const id = window.setInterval(() => {
       const s = view.current?.stats();
       const pv = st.preview != null ? st.friends.find((f) => f.id === st.preview) : null;
-      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier}` : '' });
+      setHud({ n: st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' });
       // the little round map
       const c = map.current;
-      if (!c) return;
+      if (!c || hudOff) return;
       const g = c.getContext('2d')!;
       const W = c.width, k = W / 2 / 40;
       const oy = -CZ * k;
@@ -151,6 +155,7 @@ export function MeadowLab() {
         else dashTo(st, p.id);
       } else if (p?.kind === 'tree') setPanel(p.uid);
       else if (p?.kind === 'home') goInside(true);
+      else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
   };
   useEffect(() => {
@@ -190,6 +195,8 @@ export function MeadowLab() {
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
       {!inside && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} />}
+      {grain && !inside && <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', backgroundImage: `url(${grain})`, backgroundSize: '128px 128px', mixBlendMode: 'multiply', opacity: 0.5 }} />}
+      <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
         <div style={{ ...round, width: 44, height: 44, position: 'relative' }}>
@@ -207,6 +214,7 @@ export function MeadowLab() {
       <div style={{ position: 'absolute', right: 12, bottom: 'calc(max(16px, env(safe-area-inset-bottom)) + 4px)', display: 'flex', flexDirection: 'column', gap: 10 }}>
         <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('おうちにもどるよ（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="home" /></button>
         <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42, height: 42 }}><Icon k="map" /></button>
+      </div>
       </div>
       {hud.atGate && (
         <button onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('外の世界へ（準備中）')} style={{ ...token, position: 'absolute', bottom: 'calc(max(18px, env(safe-area-inset-bottom)) + 40px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
