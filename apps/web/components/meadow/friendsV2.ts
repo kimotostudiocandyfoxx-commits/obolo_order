@@ -19,7 +19,31 @@ const DOT_COLS = ['#f4937e', '#e8b742', '#a989e0', '#f09a66', '#d9c49a', '#6fa8d
 /** friends' look: 'butterfly' (default, client 2026-12-18: an extra-small body with big butterfly wings) or 'leaf' (?friend=leaf, the v2 leaf arms) */
 export const FRIEND_LOOK: 'butterfly' | 'leaf' = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('friend') === 'leaf' ? 'leaf' : 'butterfly';
 const BF = FRIEND_LOOK === 'butterfly';
-export const HEAD = { y: BF ? 0.3 : 0.36, h: 0.62 };
+const QS = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams();
+/** head size relative to the body / wings (client hypothesis 2026-12-18: a hero-sized head on a tiny body reads creepy): ?headscale=, default 0.6 for the butterfly */
+const HEAD_SCALE = Math.min(1.2, Math.max(0.3, Number(QS.get('headscale') ?? (BF ? 0.6 : 1)) || (BF ? 0.6 : 1)));
+export const HEAD = { y: BF ? 0.3 : 0.36, h: 0.62 * HEAD_SCALE };
+/** ?head=face: every near friend wears a "pillow" head (the member's baked front face card bulged into a dome, a hair-coloured dome behind; 256 tris, one instanced draw) instead of the full 3D head */
+export const HEAD_MODE: 'full' | 'face' = QS.get('head') === 'face' ? 'face' : 'full';
+/** the pillow head: front dome (face card) + back dome (hair colour), unit square, bottom at y 0 */
+function pillowGeo() {
+  const dome = (back: boolean) => {
+    const g = new THREE.PlaneGeometry(1, 1, 8, 8);
+    const pa = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const x = pa.getX(i) * 2, y = pa.getY(i) * 2;
+      const r2 = Math.min(1, x * x * 0.8 + y * y * 0.8);
+      pa.setZ(i, 0.02 + 0.3 * (1 - r2));
+    }
+    g.computeVertexNormals();
+    if (back) g.rotateY(Math.PI);
+    g.setAttribute('aBack', new THREE.BufferAttribute(new Float32Array(pa.count).fill(back ? 1 : 0), 1));
+    return g;
+  };
+  const g = mergeGeometries([dome(false), dome(true)]);
+  g.translate(0, 0.5, 0);
+  return g;
+}
 /** the second wing colour (spots / bands) per friend */
 const WING2 = ['#fff3c4', '#f47f6b', '#fff6e0', '#8f74d8', '#f08a6a', '#fffbe8'];
 
@@ -330,7 +354,24 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
     cardMat.customProgramCacheKey = () => k0() + 'hc';
   }
   const cards = new THREE.InstancedMesh(cardGeo, cardMat, max);
-  for (const m of [body, extras, arms, cards]) (m.frustumCulled = false), (m.count = 0), group.add(m);
+  // pillow heads (?head=face): the same atlas cells, lit (toon), turned with the friend; the back dome takes the hair colour from the top of the card
+  const pGeo = keep(pillowGeo());
+  const pCell = new THREE.InstancedBufferAttribute(new Float32Array(max), 1);
+  pGeo.setAttribute('aCell', pCell);
+  const pMat = keep(toon({ map: cardTex, alphaTest: 0.5, side: THREE.DoubleSide, color: 0xffffff }, 'fpillow'));
+  {
+    const prev = pMat.onBeforeCompile;
+    pMat.onBeforeCompile = (sh, r) => {
+      prev?.call(pMat, sh, r);
+      sh.vertexShader = 'attribute float aCell;\nattribute float aBack;\nvarying float vBack;\nvarying vec2 vCell0;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvCell0 = vec2(mod(aCell, 4.0), floor(aCell / 4.0)) * 0.25;\nvMapUv = vCell0 + uv * 0.25;\n#endif\nvBack = aBack;');
+      sh.fragmentShader = 'varying float vBack;\nvarying vec2 vCell0;\n' + sh.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+  if (vBack > 0.5) diffuseColor.rgb = texture2D(map, vCell0 + vec2(0.5, 0.86) * 0.25).rgb * 0.92;`);
+    };
+    const k0 = pMat.customProgramCacheKey.bind(pMat);
+    pMat.customProgramCacheKey = () => k0() + 'pillow';
+  }
+  const pillows = new THREE.InstancedMesh(pGeo, pMat, max);
+  for (const m of [body, extras, arms, cards, pillows]) (m.frustumCulled = false), (m.count = 0), group.add(m);
   // full heads: a few plain meshes per member geometry, reused
   const headParts: (HeadPart | null)[] = [];
   const headMats: (THREE.Material | null)[] = [];
@@ -348,7 +389,7 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
     /** draw these friends this frame (nearest first); time drives the leaf flap */
     update(list: FriendDraw[], t: number, cam: THREE.Camera) {
       flapU.value = t;
-      let n = 0, nc = 0, nh = 0;
+      let n = 0, nc = 0, nh = 0, np = 0;
       for (const f of list) {
         if (n >= max) break;
         q.setFromEuler(e.set(0, f.face, 0));
@@ -362,7 +403,11 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
         arms.setColorAt(n, c.set(LEAF_COLS[k]));
         aWing2.setXYZ(n, ...(c.set(WING2[k]).toArray() as [number, number, number]));
         aFlap.setXY(n, f.flap, f.ph);
-        if (f.head === 'full' && headParts[f.who % headParts.length]) {
+        if (HEAD_MODE === 'face') {
+          const hs = HEAD.h * 1.05 * f.s;
+          pillows.setMatrixAt(np, m.compose(p.set(f.x, f.y + (HEAD.y - HEAD.h * 0.06) * f.s, f.z), q, sc.set(hs, hs, hs)));
+          pCell.setX(np++, 8 + (f.who % 6));
+        } else if (f.head === 'full' && headParts[f.who % headParts.length]) {
           let h = headPool[nh];
           const part = headParts[f.who % headParts.length]!;
           if (!h) (h = new THREE.Mesh(part.geo, headMats[f.who % headParts.length]!)), (h.frustumCulled = false), headPool.push(h), group.add(h);
@@ -384,7 +429,9 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
       for (let i = nh; i < headPool.length; i++) headPool[i].visible = false;
       body.count = extras.count = arms.count = n;
       cards.count = nc;
-      for (const im of [body, extras, arms, cards]) im.instanceMatrix.needsUpdate = true;
+      pillows.count = np;
+      pCell.needsUpdate = true;
+      for (const im of [body, extras, arms, cards, pillows]) im.instanceMatrix.needsUpdate = true;
       if (body.instanceColor) body.instanceColor.needsUpdate = true;
       if (arms.instanceColor) arms.instanceColor.needsUpdate = true;
       aDot.needsUpdate = aFlap.needsUpdate = aCell.needsUpdate = aWing2.needsUpdate = true;
@@ -419,7 +466,7 @@ export function createFriendsV2(keep: <T extends { dispose(): void }>(x: T) => T
     },
     tris() {
       const tb = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position.count) / 3;
-      return { body: tb(bGeo), extras: tb(extras.geometry), arms: tb(aGeo), head: headParts[0] ? tb(headParts[0].geo) : 0 };
+      return { body: tb(bGeo), extras: tb(extras.geometry), arms: tb(aGeo), head: headParts[0] ? tb(headParts[0].geo) : 0, pillow: tb(pGeo), headScale: HEAD_SCALE, headMode: HEAD_MODE };
     },
   };
 }
