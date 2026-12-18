@@ -3102,3 +3102,4 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - 静止画: c6-n-mutter2 / open2 / play3 / draw-a3 / draw-b2 / behind2 / notice2 / pov / pov-b。動画 C70–C80。
 - ミキエ声の余韻: TAILS['Mi'] を0.9→1.4、減衰の起点を最後150msのRMSに変更し、パツ切れを解消。
 - 描画カットは速度アップ（draw 1.4倍、pov 1.5倍、behind 1.3倍）。
+- M-R567追記: ユイ目線の背景は他シーン素材（c6-r01-ots-yui / c6-r04-low-drink）を参照し、ソファーではなく木の椅子・カウンター・窓に差し替え（c6-n-pov2 / pov-b2、動画C77/C78再生成）。
