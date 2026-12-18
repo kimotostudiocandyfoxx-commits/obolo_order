@@ -203,8 +203,8 @@ if os.environ.get('OPHW', '0') == '1': OPSHOTS = [(st, hw[3:]) for (st, _), hw i
 OPSTORY = [(0.0,'hw2-01-aerial'),(2.40,'hw2-02-car-n'),(4.43,'hw2-04-tracking-n3-arm'),
   (7.25,'TITLE'),(8.70,'hw2-02-gate-n-arm'),(11.40,'hw2-07-hokkaido'),(13.90,'hw-09-neon-low-arm'),(16.70,'hw-08-neon-crane-arm'),
   (19.50,'hw2-16-party-in-arm'),(22.56,'hw2-19-monday-a-k2'),(23.92,'hw-13-drive'),(25.22,'hw2-14-leap-k'),
-  (26.50,'hw-16-run-k'),(27.74,'hw2-26-run3'),(30.02,'hw2-28-run4-k'),
-  (33.36,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(37.20,'hw2-38-lead-arm'),(38.26,'hw-26-pose-arm'),(39.10,'hw-27-gate-arm')]
+  (26.50,'hw-16-run-k'),(27.90,'hw2-26-run3'),(29.70,'hw2-28-run4-k'),
+  (31.90,'hw-24-line-arm'),(34.44,'hw-22-park-arm'),(36.60,'hw2-38-lead-arm'),(38.10,'hw-26-pose-arm'),(39.10,'hw-27-gate-arm')]
 # M-R526: cuts placed on the sung words (title on the first "MIKIE DRILL", Hokkaido on the birthplace line, party on "party e GO",
 # Monday on "getsuyoubi", kids' dance on "naku ko mo yokoyure", school gate on "maniatta")
 if os.environ.get('OPSTORY', '1') == '1': OPSHOTS = OPSTORY
@@ -318,7 +318,7 @@ def beat_clips(s, part, f0, f1, first):
         try: f = find(nm, part); return [f, os.path.getmtime(f), 'ph2']
         except Exception: return None
     srcs = [src(n) for n in [bt['img']] + list(bt.get('seq') or [])] + ([vid, os.path.getmtime(vid), round(vstart, 3)] if vid else [])
-    spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, [(st, nm, os.path.getmtime(opimg(nm))) for st, nm in OPSHOTS] if bt['img'] == 'op' else 0, 3, srcs, os.environ.get('OPVIDEO', '0')], ensure_ascii=False)
+    spec = json.dumps([bt['img'], bt.get('seq'), bt.get('shake'), bt.get('zoomin'), f1 - f0, first, part, [(st, nm, os.path.getmtime(opimg(nm))) for st, nm in OPSHOTS] if bt['img'] == 'op' else 0, 4, srcs, os.environ.get('OPVIDEO', '0')], ensure_ascii=False)
     h = hashlib.md5(spec.encode()).hexdigest()[:12]; out = f'{CACHE}/{h}.mp4'
     VPOS['_last'] = bt['img']
     if vid:
@@ -331,7 +331,12 @@ def beat_clips(s, part, f0, f1, first):
         for i, (st, nm) in enumerate(OPSHOTS):
             en = OPSHOTS[i + 1][0] if i + 1 < len(OPSHOTS) else OPLEN; n = round(en * FPS) - round(st * FPS); p = f'{CACHE}/{h}_{i}.mp4'
             ov = OPVID.get(nm) if os.environ.get('OPVIDEO', '0') == '1' else None
-            if ov and os.path.exists(ov): video_clip(ov, n, p, 0.0); parts.append(p); continue
+            if ov and os.path.exists(ov):
+                # M-R557: do not start a shot on the eased-in first second (dancing/running looks frozen there): use the clip's lively part;
+                # the pose clip (first frame = standing, last = final pose) must play from its first frame
+                dur = n / FPS; L = vlen(ov); mx = 0.0 if ov.endswith('O22b.mp4') else (1.0 if ov.endswith(('O19b.mp4', 'O20b.mp4')) else motion_start(ov))
+                st0 = mx if (L - mx) * 1.4 >= dur else max(0.0, L - dur / 1.4)
+                video_clip(ov, n, p, st0); parts.append(p); continue
             im = __import__('title_card').card(WW, HH) if nm == 'TITLE' else wide(Image.open(opimg(nm)))
             still_clip(im, None, n, p, zoom=0.05); parts.append(p)
         concat(parts, out); return out
