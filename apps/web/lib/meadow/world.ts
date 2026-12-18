@@ -8,8 +8,10 @@ import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees
 
 export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
-export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || 14;
-export const RZ = 20;
+/** the default meadow is the bigger plate for the faster player (client R112: 2x speed, ~4 s across); ?look=base keeps the R111 plate */
+export const BASE_LOOK = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('look') === 'base';
+export const RX = Number(typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('rx') : '') || (BASE_LOOK ? 14 : 28);
+export const RZ = BASE_LOOK ? 20 : 36;
 export function edgeR(a: number): number {
   // a long rounded meadow (narrow across, so its cliff rims stay in view on both sides; long toward the camera for the front yard)
   const e = 1 / Math.sqrt((Math.cos(a) / RX) ** 2 + (Math.sin(a) / RZ) ** 2);
@@ -18,7 +20,7 @@ export function edgeR(a: number): number {
   return e + 1.6 * Math.sin(3 * a + 0.6) + 1.1 * Math.sin(5 * a + 1.9) + 0.7 * Math.sin(7 * a + 0.3) + 0.75 * Math.sqrt(sc) - 0.5;
 }
 /** the island's centre: My Tree stands north of it (its back near the north rim, the wide front yard south, toward the camera) */
-export const CZ = 6;
+export const CZ = BASE_LOOK ? 6 : 16;
 export const edgeAt = (x: number, z: number) => edgeR(Math.atan2(z - CZ, x));
 /** distance from the island's centre */
 export const islandD = (x: number, z: number) => Math.hypot(x, z - CZ);
@@ -67,7 +69,7 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
   const catAt: [number, number][] = [[-8.5, -6], [9, -5.5], [-8.2, 13.5], [8.6, 15]];
   catAt.forEach(([x, z], i) => out.push({ x, z, h: 5.6, kind: 'cat', cat: free[(i * 3 + 1) % free.length], uid: uid++ }));
   // plain trees near the rim (none in the gate's way or in front of the camera's start)
-  [-2.45, -1.85, -1.3, 0.25, 2.6, 3.3].forEach((a, i) => {
+  (BASE_LOOK ? [-2.45, -1.85, -1.3, 0.25, 2.6, 3.3] : [-2.75, -2.35, -1.95, -1.3, 0.25, 0.65, 1.05, 2.15, 2.6, 3.0, 3.4]).forEach((a, i) => {
     const [x, z] = polar(a, edgeR(a) - 3.2 - (i % 2) * 1.2);
     out.push({ x, z, h: 5 + (i % 3) * 0.5, kind: 'plain', cat: -1, uid: uid++ });
   });
@@ -79,11 +81,11 @@ export function bushSpots(trees: TreeSpot[]) {
   const r = rng(91);
   const out: { x: number; z: number; s: number }[] = [];
   for (const t of trees) if (t.kind !== 'home' && t.kind !== 'plain') out.push({ x: t.x + 1.9, z: t.z + 1.2, s: 0.65 });
-  for (let i = 0; out.length < 22 && i < 600; i++) {
+  for (let i = 0; out.length < (BASE_LOOK ? 22 : 36) && i < 900; i++) {
     const a = r() * Math.PI * 2;
-    const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : 10));
+    const [x, z] = polar(a, edgeR(a) - 2.5 - r() * (out.length < 9 ? 3 : BASE_LOOK ? 10 : 18));
     if (Math.abs(a - GATE_A) < 0.25) continue;
-    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : 3.5)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x, z - 15) < 4) continue;
+    if (distToPath(x, z) < 3.5 || trees.some((t) => Math.hypot(t.x - x, t.z - z) < (t.kind === 'home' ? 6.5 : 3.5)) || out.some((b) => Math.hypot(b.x - x, b.z - z) < 5) || Math.hypot(x, z - 17) < 4) continue;
     out.push({ x, z, s: 0.9 + r() * 0.5 });
   }
   return out;

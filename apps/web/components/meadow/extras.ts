@@ -11,8 +11,8 @@ import { makeKuwahara } from '@/lib/trip3d/paint';
  *  ?post=kuwahara  the old heavy painterly screen filter (to measure its cost)
  */
 const Q = () => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : new URLSearchParams());
-/** ?look=brush: the brush prototype (outline + brush effects + paper grain + brushy textures, no post pass); the plain meadow stays the baseline */
-export const LOOK_BRUSH = Q().get('look') === 'brush';
+/** the default meadow look (client R112): ink outline + brush effects + brushy textures, no grain, no post pass; ?look=base = the R111 baseline */
+export const LOOK_BRUSH = Q().get('look') !== 'base';
 export const FLAGS = {
   brush: Q().get('brush') === '1' || LOOK_BRUSH,
   paint: Q().get('paint') === 'tex' || LOOK_BRUSH,
@@ -147,7 +147,7 @@ export function brushGrassTex() {
     for (let i = 0; i < 140; i++) {
       const x = r() * 256, y = r() * 256, l = 10 + r() * 22, a = -0.4 + (r() - 0.5) * 0.6, w = 2 + r() * 3;
       const k = r();
-      const col = k < 0.45 ? 'rgba(244,255,170,0.75)' : k < 0.8 ? 'rgba(180,222,160,0.7)' : 'rgba(160,210,190,0.6)';
+      const col = k < 0.45 ? 'rgba(244,255,170,0.5)' : k < 0.8 ? 'rgba(196,230,176,0.42)' : 'rgba(180,222,200,0.36)';
       for (const ox of [-256, 0, 256])
         for (const oy of [-256, 0, 256]) {
           g.save();
@@ -191,7 +191,7 @@ export function hullMaterial(width: number, key: string) {
   const m = bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#5a3e2b'), side: THREE.BackSide }), 'hull' + key);
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, rr) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${width.toFixed(4)} * max(0.35, 0.8 + 0.4 * sin(position.x * 23.0 + position.y * 9.0) * sin(position.z * 19.0 - position.y * 13.0) + 0.25 * sin(position.y * 41.0 + position.x * 7.0));`);
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>\ntransformed += normalize(normal) * ${width.toFixed(4)} * (0.85 + 0.15 * sin(position.x * 11.0 + position.y * 5.0) * sin(position.z * 9.0 - position.y * 7.0));`);
     prev?.call(m, sh, rr);
   };
   return m;

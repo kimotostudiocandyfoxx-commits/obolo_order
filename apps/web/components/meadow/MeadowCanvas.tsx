@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
-import { CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
+import { BASE_LOOK, CZ, HOVER_Y, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { BEND, PAL, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, trunkGeo, tuftTex } from './look';
 
@@ -174,7 +174,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // round 3D cloud clusters hugging the cliff foot all round (the sea of clouds the meadow floats in)
     {
       const r = rng(31);
-      const n = 14;
+      const n = BASE_LOOK ? 14 : 20;
       cloudMesh = new THREE.InstancedMesh(keep(cloudGeo(5)), keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#7e7a9e'), emissiveIntensity: 0.55 }, 'cl')), n);
       const q = new THREE.Quaternion();
       for (let i = 0; i < n; i++) {
@@ -404,7 +404,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       return out;
     };
-    const tufts = scatter(60, 41, 26, 4);
+    const tufts = scatter(BASE_LOOK ? 60 : 100, 41, BASE_LOOK ? 26 : 44, 4);
     const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu')), tufts.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.45, 0, 0));
@@ -412,7 +412,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       tuftMesh.frustumCulled = false;
       add('tufts', tuftMesh);
     }
-    const flowers = scatter(170, 77, 20, 3.6);
+    const flowers = scatter(BASE_LOOK ? 170 : 260, 77, BASE_LOOK ? 20 : 34, 3.6);
     const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl')), flowers.length);
     {
       const m = new THREE.Matrix4(), c = new THREE.Color();
@@ -606,7 +606,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // adaptive resolution: the pixel ratio steps down while the frame rate is low and back up when there is room
     // ?dpr=2|1.5|1.25|1 fixes the render pixel ratio (the HUD is DOM, it stays sharp) and turns the adaptive steps off
     const DPR_Q = Number(new URLSearchParams(window.location.search).get('dpr')) || 0;
-    const DPRS = DPR_Q ? [DPR_Q] : [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
+    // default 1.0 (client R112 on the iPad), stepping only down from there if the frame rate drops; ?look=base keeps the R111 ladder from 2
+    const DPRS = DPR_Q ? [DPR_Q] : LOOK_BRUSH ? [1, 0.85] : [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
     let dprI = tier >= 2 ? DPRS.length - 2 : tier === 1 ? Math.min(1, DPRS.length - 1) : 0;
     const v3 = new THREE.Vector3();
     const camLook = new THREE.Vector3();

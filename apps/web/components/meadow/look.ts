@@ -365,20 +365,13 @@ export function fadeable<M extends THREE.Material>(m: M, instanced: boolean, key
   const prev = m.onBeforeCompile;
   const u = { value: 0 };
   (m.userData as { fade?: { value: number } }).fade = u;
+  m.transparent = true;
   m.onBeforeCompile = (sh, r) => {
     prev?.call(m, sh, r);
     sh.uniforms.uFade = u;
     sh.vertexShader = (instanced ? 'attribute float aFade;\n' : 'uniform float uFade;\n') + 'varying float vFade;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvFade = ' + (instanced ? 'aFade' : 'uFade') + ';');
-    sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace(
-      'void main() {',
-      `void main() {
-  if (vFade > 0.01) {
-    ivec2 q = ivec2(mod(gl_FragCoord.xy, 4.0));
-    int i = q.x + q.y * 4;
-    float b = float(i == 0 ? 0 : i == 1 ? 8 : i == 2 ? 2 : i == 3 ? 10 : i == 4 ? 12 : i == 5 ? 4 : i == 6 ? 14 : i == 7 ? 6 : i == 8 ? 3 : i == 9 ? 11 : i == 10 ? 1 : i == 11 ? 9 : i == 12 ? 15 : i == 13 ? 7 : i == 14 ? 13 : 5) / 16.0;
-    if (b < vFade * 0.85) discard;
-  }`,
-    );
+    // a smooth alpha fade (the R111 4x4 dither read as screen noise at dpr 1); the material is drawn in the transparent pass
+    sh.fragmentShader = 'varying float vFade;\n' + sh.fragmentShader.replace('#include <dithering_fragment>', '#include <dithering_fragment>\n  gl_FragColor.a *= 1.0 - vFade * 0.82;');
   };
   const k0 = m.customProgramCacheKey.bind(m);
   m.customProgramCacheKey = () => k0() + 'fade' + (instanced ? 'i' : 'u') + key;
