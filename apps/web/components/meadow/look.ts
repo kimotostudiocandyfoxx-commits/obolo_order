@@ -169,30 +169,31 @@ export function cloudTex() {
   });
 }
 
-/** a small banded Jupiter (soft, painted, no glow) */
+/** a small banded Jupiter (soft, painted, no glow): the sky disc; paintJupiter is the same painting on any 2D canvas (256 px units) */
 export function jupiterTex() {
-  return canvasTex(256, 256, (g) => {
-    g.save();
-    g.beginPath();
-    g.arc(128, 128, 120, 0, Math.PI * 2);
-    g.clip();
-    const bands = ['#f6e6d2', '#efcfae', '#f7e8d6', '#e9c09e', '#f4e1ca', '#e2b494', '#f3e2cd', '#ecc7a6', '#f7eadb'];
-    bands.forEach((b, i) => {
-      g.fillStyle = b;
-      g.fillRect(0, 8 + i * 27, 256, 30);
-    });
-    g.fillStyle = '#d58b6a';
-    g.beginPath();
-    g.ellipse(160, 170, 22, 12, 0, 0, Math.PI * 2);
-    g.fill();
-    // soft shade on the lower right
-    const gr = g.createRadialGradient(100, 90, 30, 128, 128, 140);
-    gr.addColorStop(0, 'rgba(255,255,255,0.15)');
-    gr.addColorStop(1, 'rgba(120,110,170,0.35)');
-    g.fillStyle = gr;
-    g.fillRect(0, 0, 256, 256);
-    g.restore();
+  return canvasTex(256, 256, paintJupiter);
+}
+export function paintJupiter(g: CanvasRenderingContext2D) {
+  g.save();
+  g.beginPath();
+  g.arc(128, 128, 120, 0, Math.PI * 2);
+  g.clip();
+  const bands = ['#f6e6d2', '#efcfae', '#f7e8d6', '#e9c09e', '#f4e1ca', '#e2b494', '#f3e2cd', '#ecc7a6', '#f7eadb'];
+  bands.forEach((b, i) => {
+    g.fillStyle = b;
+    g.fillRect(0, 8 + i * 27, 256, 30);
   });
+  g.fillStyle = '#d58b6a';
+  g.beginPath();
+  g.ellipse(160, 170, 22, 12, 0, 0, Math.PI * 2);
+  g.fill();
+  // soft shade on the lower right
+  const gr = g.createRadialGradient(100, 90, 30, 128, 128, 140);
+  gr.addColorStop(0, 'rgba(255,255,255,0.15)');
+  gr.addColorStop(1, 'rgba(120,110,170,0.35)');
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+  g.restore();
 }
 
 /** a little flower (white petals, warm centre): tinted per instance */

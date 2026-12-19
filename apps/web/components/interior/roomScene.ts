@@ -2,7 +2,7 @@ import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
-import { FLOOR_H, RING_R, flyerXZ, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
+import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
 import { C, PROP, canvas, tex, propUv } from './paint';
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
 import { kitHole, kitFit, kitHoleBg, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
@@ -38,10 +38,6 @@ export type RoomApi = {
   /** the current floor's visible work indices */
   visible: () => number[];
   turnBy1: (dir: number) => void;
-  /** small winged frames that wander round the room in 3D (fresh posts): depth-tested, so near ones hide far ones */
-  setFlyers: (items: FrameItem[]) => void;
-  /** the flyer under a screen point (index into the setFlyers list) or null */
-  pickFlyer: (x: number, y: number) => number | null;
   /** edit drag: open a gap on the current floor's ring at `gap` (null = none); `without` = the lifted work (hidden, the rest close up) */
   previewGap: (gap: number | null, without: string | null) => void;
   /** where a ring place is on screen (the drop target), for a place index on the current floor */
@@ -69,15 +65,12 @@ const CAM = { y: 2.1, z: 8.3, lookY: 1.9, fov: 44 };
 const WINDOW = { a: -0.42, y: 2.3, r: 1.25 };
 const DOOR = { a: 0.5, w: 2.4, h: 2.4 };
 /** the oshi room's skylight in the dome above the top floor: height over the wall top, z, a slight backward tilt (its disc stays in front of the dome) */
-/** lab ?flyarc=full: the old full orbit (for before / after captures) */
-const FLY_FULL = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('flyarc') === 'full';
 const SKY = { y: 1.5, z: -4.6, tilt: 0.12 };
 /** the player on Bati, small and low-left indoors (audit: it covered a quarter of an iPad screen) */
 const HERO = { x: -0.5, y: -0.06, z: 4.9, h: 0.52 };
 const ATLAS = { cols: 4, rows: 4, cell: 256 };
 const CAP = 16;
 const HAZE = new THREE.Color(C.haze);
-const REDUCE = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const QS = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
 /** fake painted shading baked into vertex colours (the room has no lights): lit from the front-left-top */
@@ -602,76 +595,12 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     }
   }
 
-  // ---- the skylight (oshi rooms) and the flyers (fresh posts wandering in 3D) -----------------------------------------------------
+  // ---- the skylight (the top floor's way out) ------------------------------------------------------------------------------------
   const skyl = init.skylight ? createSkylight(keep, PAINT.skylight) : null;
   if (skyl) (skyl.mesh.rotation.x = SKY.tilt), scene.add(skyl.mesh);
   /** the exit cinematic through the skylight (oshi rooms) */
   let cineHero = false;
   let cine: { t0: number; dur: number; from: THREE.Vector3; look0: THREE.Vector3; done: () => void; fired?: boolean } | null = null;
-  type Flyer = { id: string; r: number; a: number; w: number; y: number; bob: number; s: number };
-  let flyers: Flyer[] = [];
-  let flyMesh: THREE.InstancedMesh | null = null;
-  let flyAtlas: THREE.CanvasTexture | null = null;
-  const flyPos: THREE.Vector3[] = [];
-  function setFlyers(items: FrameItem[]) {
-    flyMesh?.removeFromParent();
-    flyAtlas?.dispose();
-    flyers = [];
-    flyMesh = null;
-    if (!items.length) return;
-    const list = items.slice(0, 6);
-    const [c, g] = canvas(ATLAS.cols * ATLAS.cell, ATLAS.rows * ATLAS.cell);
-    g.fillStyle = '#efe2c8';
-    g.fillRect(0, 0, c.width, c.height);
-    flyAtlas = new THREE.CanvasTexture(c);
-    flyAtlas.colorSpace = THREE.SRGBColorSpace;
-    list.forEach((it, i) =>
-      void loadImg(it.image).then((im) => {
-        if (!im || gone || !flyAtlas) return;
-        const x = (i % ATLAS.cols) * ATLAS.cell, y = Math.floor(i / ATLAS.cols) * ATLAS.cell;
-        const k = Math.min(ATLAS.cell / im.width, ATLAS.cell / im.height);
-        g.drawImage(im, x + (ATLAS.cell - im.width * k) / 2, y + (ATLAS.cell - im.height * k) / 2, im.width * k, im.height * k);
-        flyAtlas.needsUpdate = true;
-      }),
-    );
-    const geo = new THREE.BufferGeometry();
-    for (const k of ['position', 'uv', 'part']) geo.setAttribute(k, baseFrame.attributes[k]);
-    geo.setIndex(baseFrame.index);
-    const mk = (n: number) => new THREE.InstancedBufferAttribute(new Float32Array(list.length * n), n).setUsage(THREE.DynamicDrawUsage);
-    const at = { aSlot: mk(1), aCell: mk(1), aVis: mk(1), aPhase: mk(1), aFly: mk(4) };
-    for (const [k, a] of Object.entries(at)) geo.setAttribute(k, a);
-    // seeded wandering: each its own orbit radius (some behind the ring, some in front), height, pace, size
-    let sd = items.length * 977 + 13;
-    const R = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296);
-    flyers = list.map((it, i) => {
-      at.aCell.setX(i, i);
-      at.aPhase.setX(i, R() * 6.28);
-      return { id: it.id, r: 2.7 + R() * 3.2, a: R() * 6.28, w: (0.12 + R() * 0.16) * (R() > 0.5 ? 1 : -1), y: 0.9 + R() * 2.1, bob: R() * 6.28, s: 0.42 + R() * 0.22 };
-    });
-    const mat = keep(new THREE.ShaderMaterial({ vertexShader: frameVS, fragmentShader: frameFS, uniforms: { ...floors[0].mat.uniforms, uAtlas: { value: flyAtlas }, uHasAtlas: { value: 1 }, uDim: { value: 0 }, uRot: { value: 0 } }, side: THREE.DoubleSide }));
-    mat.alphaToCoverage = true;
-    flyMesh = new THREE.InstancedMesh(geo, mat, list.length);
-    flyMesh.frustumCulled = false;
-    disposables.push(geo);
-    scene.add(flyMesh);
-  }
-  function stepFlyers(dt: number, fy: number, reduce: boolean) {
-    if (!flyMesh) return;
-    const at = flyMesh.geometry.attributes as unknown as Record<string, THREE.InstancedBufferAttribute>;
-    flyers.forEach((f, i) => {
-      if (!reduce) f.a += f.w * dt;
-      // (owner 12/19: the flyers are smaller than the ring's frames, so a flyer passing IN FRONT of the ring read as "far but drawn on top".
-      // They now wander only on the far side of the room, behind the ring, sweeping to and fro: what looks small is also farther, and the
-      // nearer, larger frames hide them, the depth test doing the rest.)
-      const r = f.r + Math.sin(uTime.value * 0.4 + f.bob) * 0.6;
-      const [x, z] = FLY_FULL ? [Math.sin(f.a) * r, Math.cos(f.a) * r * 0.85] : flyerXZ(f.a, r);
-      const p = (flyPos[i] ??= new THREE.Vector3()).set(x, fy + f.y + Math.sin(uTime.value * 1.1 + f.bob) * 0.25, z);
-      at.aFly.setXYZW(i, p.x, p.y, p.z, 1);
-      at.aVis.setX(i, f.s);
-    });
-    at.aFly.needsUpdate = true;
-    at.aVis.needsUpdate = true;
-  }
 
   // ---- the hero: the member on the winged Jupiter Bati, low-left, facing the ring --------------------------------------------
   scene.add(new THREE.AmbientLight(0xfff0dc, 1.55));
@@ -912,7 +841,6 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         fl.done();
       }
     }
-    stepFlyers(dt, fy, REDUCE);
     // dabs drifting up round the lantern
     for (let i = 0; i < DABS; i++) {
       const d = dabSeed[i];
@@ -1064,19 +992,6 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const fl = floors[f];
       return fl ? visibleIndices(fl.rot, fl.L).filter((k) => k < fl.items.length) : [];
     },
-    setFlyers,
-    pickFlyer(x, y) {
-      let best: { i: number; z: number } | null = null;
-      flyers.forEach((f, i) => {
-        const p = flyPos[i];
-        if (!p) return;
-        const c = project(p);
-        const e = project(p.clone().add(new THREE.Vector3(0.61 * 0.62 * f.s * 1.22, 0, 0)));
-        const rad = Math.max(22, Math.abs(e.x - c.x) * 1.3);
-        if (Math.hypot(x - c.x, y - c.y) < rad && (!best || p.z > best.z)) best = { i, z: p.z };
-      });
-      return best ? (best as { i: number }).i : null;
-    },
     previewGap(gap, without) {
       const fl = floors[Math.round(camT)];
       if (!fl) return;
@@ -1114,7 +1029,6 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       ro.disconnect();
       mini?.dispose();
       heroRT?.dispose();
-      flyAtlas?.dispose();
       for (const fl of floors) (fl.atlas?.dispose(), (fl.sign.material as THREE.MeshBasicMaterial).map?.dispose(), (fl.sign.material as THREE.Material).dispose());
       wall.geometry.dispose();
       column.geometry.dispose();

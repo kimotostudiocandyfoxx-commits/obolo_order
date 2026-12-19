@@ -42,10 +42,16 @@ const SCENES = {
   room: { url: J + '&start=interior', settle: 8000 },
   oshi: { url: J + '&start=oshitree&tree=ramen', settle: 8000 },
   showtime: { url: J + '&start=showtime', settle: 6000, act: async (p) => { for (let i = 0; i < 30; i++) { await p.waitForTimeout(1000); if (await p.locator('[data-testid=show-author]').count()) break; } } },
+  // the planet carousel (design/spec/planet-warp.md): opened as a tap on the sky planet does
+  // Jupiter's start spot: the grown My Tree hides the sky planet, so the planet token shows under the map (planet-warp.md §3b)
+  warptoken: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 11000 },
+  warp: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 9000, act: async (p) => { await p.evaluate(() => window.dispatchEvent(new CustomEvent('planet:skyTap'))); await p.waitForTimeout(900); } },
   // someone else's plaza as a guest (design/spec/visit-plaza.md): ミオ's マイジュピター / マイマーキュリー, arriving at the My-○○'s door
   visit: { url: J + '&plaza=mio', settle: 9000 },
   mercuryvisit: { url: '/lab/planet/mercury?debug=1&hint=off&plaza=mio', settle: 12000 },
   mercury: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 12000 },
+  // Mercury's Showtime on the sofa (the reef behind, the jelly rider beside the record): the rider face check runs here too
+  mercuryshow: { url: '/lab/planet/mercury?debug=1&hint=off&showhint=0&start=showtime', settle: 6000, act: async (p) => { for (let i = 0; i < 30; i++) { await p.waitForTimeout(1000); if (await p.evaluate(() => (window.__showStage?.riderLayout?.() ?? []).length > 0)) break; } await p.waitForTimeout(2500); } },
   // the Mercury plaza without its reef islands (My Island + 8 oshi islands hidden): the 'before' of the perf numbers
   mercurybare: { url: '/lab/planet/mercury?debug=1&hint=off&off=home', settle: 8000 },
   mercuryhome: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 0; m.st.z = 12; }); await p.waitForTimeout(4000); } },
@@ -124,6 +130,9 @@ for (const sid of SCENE_IDS) {
       await page.waitForTimeout(sc.settle);
       if (sc.act) await sc.act(page);
       const problems = await page.evaluate(CHECKS, TAP_MIN(id));
+      // Showtime: the creator rider's face must not be covered by the title plate, the record / ring or the for-sale 8 disc (owner 12/19)
+      const riders = await page.evaluate(() => window.__showStage?.riderLayout?.() ?? []).catch(() => []);
+      for (const r of riders) if (r.covered > 0) problems.push({ k: 'rider-face-covered', n: `slot ${r.slot}`, d: `${Math.round(r.covered)}px2 at ${Math.round(r.face.x)},${Math.round(r.face.y)} ${Math.round(r.face.w)}x${Math.round(r.face.h)}` });
       // the 3D scene's cost (meadow scenes: draw calls and triangles of the last frame, RULEBOOK R-PERF-04)
       const perf = await page.evaluate(() => { const r = window.__meadow?.renderer; if (!r) return null; const i = r.info.render; return { calls: i.calls, tris: i.triangles, dpr: r.getPixelRatio() }; }).catch(() => null);
       const file = `${sid}-${id}.png`;

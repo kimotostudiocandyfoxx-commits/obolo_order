@@ -6,6 +6,7 @@
  */
 import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees';
 import { currentPlanet } from '../planet/current';
+import { PLAZA_CROWD } from '../planet/planets';
 
 export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
@@ -60,6 +61,8 @@ export type TreeSpot = { x: number; z: number; h: number; kind: 'home' | 'ring' 
 export const RING_R = 9;
 /** the trees: My Tree, the pushed ring (up to 8, the open south side kept free for the door and path), category trees, plain trees */
 /** the 8 pushed trees shown when the member has pushed fewer (mock until the server supplies the list) */
+/** ?fx=old | rich (default rich): the plaza's vanish / appear effects (components/meadow/extras.ts) */
+export const FX_RICH = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('fx') !== 'old';
 export const DEFAULT_PUSHED = ['ramen', 'kpop', 'game', 'cat', 'music', 'anime', 'travel', 'sports'];
 /** fill the pushed list up to 8 with the default categories (the meadow always shows exactly 8 pushed trees) */
 export function eightPushed(pushed: PushedTree[]): PushedTree[] {
@@ -141,7 +144,7 @@ export function distToPath(x: number, z: number): number {
 // --------------------------------------------------------------------------------------------------------------------------
 // game state
 // --------------------------------------------------------------------------------------------------------------------------
-export type Friend = { /** the visited plaza's owner standing by their My-○○ (online; visit-plaza.md): no orbit, never replaced by a stranger */ owner?: boolean; id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number };
+export type Friend = { /** the visited plaza's owner standing by their My-○○ (online; visit-plaza.md): no orbit, never replaced by a stranger */ owner?: boolean; id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number; /** 0..1 appear progress of a REPLACEMENT friend (undefined = already there); drives the appear scale + strokes */ born?: number };
 export type MeadowState = {
   t: number;
   x: number;
@@ -188,13 +191,22 @@ export function startMeadow(pushed: PushedTree[], selfMini = 2): MeadowState {
   const trees = treeSpots(pushed);
   const st: MeadowState = { t: 0, x: START.x, z: START.z, face: 0, vx: 0, vz: 0, trees, friends: [], dash: null, collected: [], atGate: false, preview: null, speedMul: 1, seq: 0 };
   const r = rng(7);
-  // My Tree's own cluster (friends' and oshi posts) and, in the default look, a cluster of 3 butterflies round each oshi tree (its posts)
-  for (let i = 0; i < (BASE_LOOK ? 5 : 6); i++) addFriend(st, 0, r, selfMini);
-  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) for (let k = 0; k < (BASE_LOOK ? 1 : CLUSTER); k++) addFriend(st, t.uid, r, selfMini);
+  // My Tree's own cluster (friends' and oshi posts) and, in the default look, a cluster round each oshi tree (its posts): the planet's
+  // crowd (PlanetConfig.crowd / PLAZA_CROWD, owner 12/19: fewer at once, a rotating stream; ?crowd=home,perOshi)
+  const crowd = crowdOf();
+  for (let i = 0; i < (BASE_LOOK ? 5 : crowd.home); i++) addFriend(st, 0, r, selfMini);
+  for (const t of trees) if (t.kind === 'cat' || (t.kind === 'ring' && (!BASE_LOOK || t.uid % 2 === 1))) for (let k = 0; k < (BASE_LOOK ? 1 : crowd.perOshi); k++) addFriend(st, t.uid, r, selfMini);
   return st;
 }
-/** butterflies per oshi tree (default look) */
+/** butterflies per oshi tree in the old default look (before the crowd config) */
 export const CLUSTER = 3;
+/** the plaza crowd now: the planet's (or PLAZA_CROWD), lab ?crowd=home,perOshi */
+export function crowdOf(): { home: number; perOshi: number } {
+  const q = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('crowd') : null;
+  const m = q && /^(\d{1,2}),(\d{1,2})$/.exec(q);
+  if (m) return { home: Math.min(12, +m[1]), perOshi: Math.min(6, +m[2]) };
+  return currentPlanet().crowd ?? PLAZA_CROWD;
+}
 function addFriend(st: MeadowState, host: number, r: () => number, selfMini: number) {
   const t = st.trees.find((x) => x.uid === host)!;
   const tight = !BASE_LOOK;
@@ -242,7 +254,8 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
     const a = st.t * f.w + f.ph;
     f.x = f.ax + Math.cos(a) * f.rad;
     f.z = f.az + Math.sin(a) * f.rad;
-    if (f.taken) f.pop = Math.min(1, f.pop + dt / 0.5);
+    if (f.taken) f.pop = Math.min(1, f.pop + dt / (FX_RICH ? 0.75 : 0.5));
+    else if (f.born !== undefined && f.born < 1) f.born = Math.min(1, f.born + dt / 0.6);
   }
   if (inp.hold && st.dash && st.dash.t > 0.1) st.dash = null;
   if (st.dash) {
@@ -309,6 +322,7 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
       }
       st.friends.splice(i, 1);
       addFriend(st, f.host, rng(st.seq * 31 + 5), 2);
+      if (FX_RICH) st.friends[st.friends.length - 1].born = 0; // the replacement builds up with strokes (MeadowCanvas), not by popping in
     }
   }
   return st;

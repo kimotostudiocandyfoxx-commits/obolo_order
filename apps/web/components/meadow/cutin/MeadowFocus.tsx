@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useKeyNav } from '@/lib/input/parity';
 import type { MeadowView } from '../MeadowCanvas';
+import { warpHostOn } from '@/lib/planet/warp';
 
 /**
  * Keyboard / TV-remote focus for the meadow (input parity): Tab or ] / [ (or the arrows, when nothing else steers) moves a round FOCUS RING between the friends'
@@ -10,10 +11,20 @@ import type { MeadowView } from '../MeadowCanvas';
  * Switched off while a tap card is open (the card has its own keys).
  * The oshi trees' DOORS are in the ring too (owner 12/19: entry only by the door): Enter on a focused door sends 'meadow:doorTap', and Enter with
  * nothing focused while the hero stands near a door (DOOR_NEAR world units) goes in through that door.
+ * The planet in the sky (or its HUD token while it is hidden) is in the ring too: Enter on it opens the planet carousel.
  */
 const DOOR_NEAR = 6;
 type Target = { key: string; x: number; y: number; d: number; door?: { uid: number; kind: 'home' | 'tree' } };
+/** the planet carousel's way in (planet-warp.md): the HUD planet token when the sky planet is hidden, else the sky planet itself */
+const skyTarget = (v: MeadowView | null): Target[] => {
+  if (!warpHostOn()) return [];
+  const tok = document.querySelector('[data-sky-planet-token]')?.getBoundingClientRect();
+  if (tok) return [{ key: 'sky', x: tok.x + tok.width / 2, y: tok.y + tok.height / 2, d: tok.width }];
+  const s = v?.skyDisc?.();
+  return s ? [{ key: 'sky', x: s.x, y: s.y, d: Math.max(56, s.d) }] : [];
+};
 const targets = (v: MeadowView | null): Target[] => [
+  ...skyTarget(v),
   ...(v?.frames() ?? []).map((f) => ({ key: 'f' + f.id, x: f.x, y: f.y, d: f.d })),
   ...(v?.doors?.() ?? []).filter((o) => o.x > 0 && o.x < innerWidth && o.y > 0 && o.y < innerHeight).map((o) => ({ key: 'd' + o.uid, x: o.x, y: o.y, d: Math.max(48, Math.max(o.w, o.h) * 1.05), door: { uid: o.uid, kind: o.kind } })),
 ];
@@ -41,6 +52,7 @@ export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView 
     onEnter: () => {
       const k = idRef.current;
       const door = (uid: number, kind: string) => window.dispatchEvent(new CustomEvent('meadow:doorTap', { detail: { uid, kind } }));
+      if (on && k === 'sky') return void window.dispatchEvent(new CustomEvent('planet:skyTap'));
       if (on && k?.startsWith('f')) return void window.dispatchEvent(new CustomEvent('meadow:frameTap', { detail: { id: Number(k.slice(1)) } }));
       if (on && k?.startsWith('d')) { const d = targets(view.current).find((t) => t.key === k)?.door; if (d) return door(d.uid, d.kind); }
       // nothing focused: the nearest door within reach of the hero

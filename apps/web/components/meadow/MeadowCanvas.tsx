@@ -19,7 +19,12 @@ import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
-import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
+import { PLAZA_FRIEND_R } from '@/lib/planet/planets';
+import { FX_RICH } from '@/lib/meadow/world';
+import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
+import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
+import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
+import { warpBusy } from '@/lib/planet/warp';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
@@ -46,7 +51,11 @@ export type MeadowTapAnchor =
   | { phase: 'start' | 'move'; friendId: number; who: number; accent: string; t: number; screenX: number; screenY: number; circleVisible: boolean; ringX: number; ringY: number; ringR: number; headTopY: number };
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
-  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | null;
+  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | { kind: 'skyPlanet' } | null;
+  /** the planet floating in the sky (design/spec/planet-warp.md): its screen spot (CSS px) */
+  skyDisc?: () => DiscSpot | null;
+  /** is the sky planet really showing (not hidden behind a crown, a cloud ...)? one 1 px render per probe point: call it seldom (~1/s) */
+  skyDiscShows?: () => boolean;
   /** the oshi trees' doors on the screen (CSS px; centre, card size, depth, the player's world distance): the focus ring and Enter-near-door use them */
   doors?: () => { uid: number; kind: 'home' | 'tree'; x: number; y: number; w: number; h: number; z: number; dist: number }[];
   anchor: () => { x: number; y: number };
@@ -172,7 +181,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     add('sky', sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
     jup.scale.setScalar(26);
-    jup.renderOrder = -7;
+    // drawn right after the sky dome and before the far cloud band: everything nearer (the band, the world) hides it (R-LOOK-11)
+    jup.renderOrder = -9;
+    // where it shows on the screen (lib/planet/skyDisc.ts, owner 12/19: right of centre, a moderate height, within thumb reach); the
+    // spot is recomputed when the size or the horizon on the screen changes, then turned into a direction from the camera every frame
+    let disc: DiscSpot | null = null, discKey = '';
+    const discDir = new THREE.Vector3();
     add('sky', jup);
 
     // the cloud band on the horizon (sky layer: follows the camera, drawn behind the world, never bent)
@@ -337,16 +351,29 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         add('uchiwa', u.group);
       });
     const NEAR_TREE = 13;
+    /** the trees' ink only within OUT_LOD of the player (?outlod=0 = every tree as before) */
+    const OUT_LOD = new URLSearchParams(window.location.search).has('outlod') ? Number(new URLSearchParams(window.location.search).get('outlod')) || 0 : 20;
+    const farTrees: { e: (typeof treeM)[number]; d: number }[] = [];
+    let farInk = 0, bushInk = 0;
     const sortTrees = (fx: number, fz: number) => {
       let n = 0, f = 0;
       const tf = trunkMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
       const nf = crownNear.geometry.attributes.aFade as THREE.InstancedBufferAttribute, ff = crownFar.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+      // the far crowns go in nearest-first, so their ink hull can stop at OUT_LOD (owner 12/19: no outline on far trees, ~ -7k triangles)
+      farTrees.length = 0;
       treeM.forEach((e, i) => {
         tf.setX(i, e.fade);
-        if (Math.hypot(e.t.x - fx, e.t.z - fz) < NEAR_TREE && tier < 2) {
+        const d = Math.hypot(e.t.x - fx, e.t.z - fz);
+        if (d < NEAR_TREE && tier < 2) {
           crownNear.setMatrixAt(n, e.crown), crownNear.setColorAt(n, e.c), nf.setX(n++, e.fade);
-        } else crownFar.setMatrixAt(f, e.crown), crownFar.setColorAt(f, e.c), ff.setX(f++, e.fade);
+        } else farTrees.push({ e, d });
       });
+      farTrees.sort((a, b) => a.d - b.d);
+      farInk = 0;
+      for (const { e, d } of farTrees) {
+        crownFar.setMatrixAt(f, e.crown), crownFar.setColorAt(f, e.c), ff.setX(f++, e.fade);
+        if (OUT_LOD <= 0 || d < OUT_LOD) farInk = f;
+      }
       crownNear.count = n;
       crownFar.count = f;
       for (const im of [crownNear, crownFar]) {
@@ -724,7 +751,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const qs0 = new URLSearchParams(window.location.search);
     const KIT_MODE = V2 ? kitModeFrom(qs0.get('friend')) : null;
     const N3 = Math.max(0, Math.min(KIT_MODE ? 48 : 20, Number(qs0.get('friends3d') ?? (KIT_MODE ? 48 : V2 ? 12 : 0)) || 0));
-    const FULL_HEADS = Math.min(N3, QP('fullheads', 3));
+    // the real 3D heads on the nearest friends only (owner 12/19, weight): 2 (was 3); the rest wear the baked head card (2 triangles)
+    const FULL_HEADS = Math.min(N3, QP('fullheads', 2));
+    // the friends' draw radius round the player (PlanetConfig.friendRadius / PLAZA_FRIEND_R; ?frad=0 draws everyone, the old plaza)
+    const FR_IN = qs0.has('frad') ? Number(qs0.get('frad')) || 0 : currentPlanet().friendRadius ?? PLAZA_FRIEND_R, FR_OUT = FR_IN + 3;
+    const inR = new Map<number, number>();
+    /** a friend drawn now (inside the draw radius, risen in at least half way) */
+    const friendShown = (id: number) => (inR.get(id) ?? 0) > 0.5;
     const fv2 = V2 && !KIT_MODE ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
     // far head cards by yaw (client R116: cards stared at you, then the 3D head popped in sideways): each member's real head rendered at 8
     // yaws from about the game camera's height, so a card shows the head turned the way the friend actually faces
@@ -736,6 +769,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
           headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
           // the planet's simplified Bati (PlanetConfig.rider.friendKit; ?fkit=winged|jelly to compare in the lab)
+          fullHeads: FULL_HEADS,
           form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
         })
       : null;
@@ -813,7 +847,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     }
     async function bakeFriends(createPlanetMini: typeof import('@/components/lab/planetmini/scene').createPlanetMini) {
       for (let i = 0; i < FRIEND_MEMBERS.length && !gone; i++) {
-        const a = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
+        const a = createPlanetMini(document.createElement('canvas'), { lite: true, member: FRIEND_MEMBERS[i], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
         await a.ready;
         if (gone) return a.dispose();
         a.tick?.(0);
@@ -855,7 +889,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const live3d = new Set<number>();
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
-      const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
+      const a = createPlanetMini(document.createElement('canvas'), { lite: true, member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
       await a.ready;
       if (gone) return a.dispose();
       const root = a.root?.();
@@ -876,7 +910,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
       // ?friends3d=N: the N nearest friends as real 3D riders (a pool of N rigs, simplified harder; the rest stay baked cards)
       for (let i = 0; i < (V2 ? 0 : N3) && !gone; i++) {
-        const b = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
+        const b = createPlanetMini(document.createElement('canvas'), { lite: true, member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
         await b.ready;
         if (gone) return b.dispose();
         const r3 = b.root?.();
@@ -961,6 +995,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // per-frame scratch (audit 2026-12-18: these were allocated every frame)
     const sM = new THREE.Matrix4(), sP = new THREE.Vector3(), sS = new THREE.Vector3(), sRight = new THREE.Vector3(), sProj = new THREE.Vector3();
     let nearCache: MeadowState['friends'] = [], nearAge = 0;
+    // a friend's size over its life (the rich plaza effects, ?fx=old keeps the plain shrink): a collected one stays full while the strokes peel it away, then goes; a replacement
+    // builds up with a little overshoot and settles
+    const lifeScale = (f: MeadowState['friends'][number]) => {
+      if (!FX_RICH) return f.taken ? 1 - f.pop : 1;
+      return f.taken ? vanishScale(f.pop) : appearScale(f.born ?? 1);
+    };
+    const appeared = new Set<number>();
+    const SLOWMO = Math.max(1, Number(new URLSearchParams(window.location.search).get('slowmo')) || 1); // lab only: slow motion for the frame strips
+    const REDUCED_FX = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // reduced motion: only the simple scale fade, no strokes
+    let plazaFx: ReturnType<typeof createPlazaFx> | null = null; // (built once the brush fx exists)
     const camLook = new THREE.Vector3();
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
@@ -1008,7 +1052,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const onLast = Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6;
       const pushing = inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz);
       if (soarK === 0 && (pushing || onLast)) soarDir = onLast ? gate().a : outwardAngle(st.x, st.z);
-      const want = soarFired || soarCommit || pushing || onLast;
+      // (the planet carousel open or a warp running: the plaza holds still, nothing lifts off under it)
+      const want = soarFired || soarCommit || (!warpBusy() && (pushing || onLast));
       soarK = want ? Math.min(1, soarK + dt / (SOAR_CALM ? 0.25 : 0.95)) : Math.max(0, soarK - dt * 2.5);
       if (soarK > 0.33) soarCommit = true;
       const e = soarSm(soarK), ux = Math.cos(soarDir), uz = Math.sin(soarDir);
@@ -1042,7 +1087,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
       const now = performance.now();
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, (now - last) / 1000) / SLOWMO;
       last = now;
       frames++;
       fpsT += dt;
@@ -1084,7 +1129,26 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
       sky.position.copy(cam.position);
-      jup.position.copy(cam.position).add(JUP_DIR);
+      {
+        const W = el.clientWidth, H = el.clientHeight;
+        // the top of the far cloud band on the screen (the band sits 2.2-3.6 deg above the horizon, its cards ~3.5 deg tall)
+        const hy = v3.copy(cam.position).add(dirAt(0, elH - THREE.MathUtils.degToRad(6.5), 420)).project(cam).y;
+        const horizonY = ((1 - hy) / 2) * H;
+        const key = `${W}x${H}:${Math.round(horizonY / 4)}`;
+        if (key !== discKey) {
+          discKey = key;
+          const spec = currentPlanet().world.skyDisc;
+          disc = QS('jupold', '0') === '1' ? null : skyDiscSpot({ w: W, h: H, uiScale: tokensFor(W, H).uiScale }, spec, horizonY);
+          if (!island) setLiveSkyDisc(disc);
+        }
+        if (disc) {
+          discDir.set((disc.x / W) * 2 - 1, 1 - (disc.y / H) * 2, 1).unproject(cam).sub(cam.position).normalize();
+          jup.position.copy(cam.position).addScaledVector(discDir, 420);
+          // the painted ball is 240 / 256 of the plane: world size for d css px at 420 along the ray
+          const pxPerUnit = H / (2 * 420 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
+          jup.scale.setScalar(disc.d / (240 / 256) / pxPerUnit);
+        } else jup.position.copy(cam.position).add(JUP_DIR);
+      }
       jup.lookAt(cam.position);
       band.position.copy(cam.position);
       const bob = Math.sin(st.t * 2.2) * 0.12;
@@ -1121,7 +1185,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // bushes and cloud clusters: only those near the view are drawn
         let nb = 0;
         const bf = bushMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
-        for (let i = 0; i < bushes.length; i++) if (Math.hypot(bushes[i].x - focus.x, bushes[i].z - focus.z) < 22) (bushMesh.setMatrixAt(nb, bushMats[i]), bf.setX(nb++, bushFade[i]));
+        // nearest band first: the bushes' ink stops at about half OUT_LOD (the far ones keep their painted look, without the hull)
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 0; i < bushes.length; i++) {
+            const d = Math.hypot(bushes[i].x - focus.x, bushes[i].z - focus.z);
+            if (d < 22 && (pass === 0) === (OUT_LOD <= 0 || d < OUT_LOD * 0.5)) (bushMesh.setMatrixAt(nb, bushMats[i]), bf.setX(nb++, bushFade[i]));
+          }
+          if (pass === 0) bushInk = nb;
+        }
         bushMesh.count = nb;
         bushMesh.instanceMatrix.needsUpdate = true;
         bf.needsUpdate = true;
@@ -1154,9 +1225,25 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           nearCache = st.friends.filter((f) => !(f.taken && f.pop >= 1)).sort((a, b) => Math.hypot(a.x - st.x, a.z - st.z) - Math.hypot(b.x - st.x, b.z - st.z)).slice(0, N3 + 3);
         }
         const byD = nearCache.filter((f) => !(f.taken && f.pop >= 1)).map((f) => ({ f, d: Math.hypot(f.x - st.x, f.z - st.z) })).sort((a, b) => a.d - b.d).slice(0, N3);
+        // the draw radius (PlanetConfig.friendRadius, owner 12/19): a friend comes in inside FR_IN and leaves past FR_OUT; it rises in from
+        // below (and sinks away) over ~0.45 s with a puff of brush dabs, beyond the radius it is not drawn at all
+        for (const { f, d } of byD) {
+          const was = inR.get(f.id) ?? 0;
+          const want = FR_IN <= 0 || d < FR_IN ? 1 : d > FR_OUT ? 0 : was > 0.001 ? 1 : 0;
+          const k = GROW_CALM ? want : Math.max(0, Math.min(1, was + (want > was ? dt : -dt) * 2.2));
+          if (was <= 0.001 && k > 0.001) {
+            if (!(FX_RICH && !REDUCED_FX && fx && (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playAppear({ x: f.x, y: f.y - 0.3, z: f.z }))) fx?.ripple(f.x, f.z, f.y - 0.4);
+          } else if (was >= 0.999 && k < 0.999 && want === 0) {
+            if (!(FX_RICH && !REDUCED_FX && fx && (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playVanish({ x: f.x, y: f.y - 0.3, z: f.z }))) fx?.ripple(f.x, f.z, f.y - 0.4);
+          }
+          inR.set(f.id, k);
+        }
         byD.forEach(({ f, d }, i) => {
+          const kIn = inR.get(f.id) ?? 1;
+          if (kIn <= 0.001) return;
           near3.add(f.id);
-          const sF = FIG * (f.taken ? 1 - f.pop : 1);
+          // in range: the shared appear curve (plazaFx) while it rises in or sinks away, times its own keep / arrival life
+          const sF = FIG * lifeScale(f) * (kIn >= 1 ? 1 : FX_RICH ? appearScale(kIn) : 0.35 + 0.65 * kIn);
           if (sF < 0.02) return;
           // turn toward the player when near or picked; otherwise along its little circle
           const a = st.t * f.w + f.ph;
@@ -1177,7 +1264,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           cur += dd * Math.min(1, dt * (picked ? 14 : 5));
           faceOf.set(f.id, cur);
           const wv = f.owner && !GROW_CALM ? Math.max(0, Math.sin(Math.min(1, (st.t % 5.5) / 1.4) * Math.PI * 3)) * (st.t % 5.5 < 1.4 ? 0.32 : 0) : 0;
-          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + wv;
+          const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + wv - (1 - kIn) * (1 - kIn) * 1.6;
           // flap: a calm flutter, quicker when it moves faster or is picked
           const flap = 5 + Math.abs(f.w) * f.rad * 4 + (target ? 2 : 0);
           if (kits) kitList.push({ x: f.x, y, z: f.z, face: cur, s: sF, who: f.who, flap, ph: f.ph, head: i < FULL_HEADS ? 'full' : 'card', kit: kitOf(KIT_MODE!, f.id), accent: accentOf(f.host, f.who), id: f.id, d });
@@ -1224,10 +1311,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       for (const f of st.friends) {
         if (fi >= MAXF) break;
         // the 3D friends' contact shadow (in the shared blob draw): a soft spot the size of the little Bati
-        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * (f.taken ? 1 - f.pop : 1)); continue; }
+        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * lifeScale(f)); continue; }
         if (V2) {
           // a far v2 card: the baked figure (cell = member), same size as the 3D one
-          const sF = FIG * 1.19 * (f.taken ? 1 - f.pop : 1);
+          const sF = FIG * 1.19 * lifeScale(f);
           if (sF < 0.02) continue;
           const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + FIG * 0.5;
           friendMesh.setMatrixAt(fi, mm.compose(pos.set(f.x, y, f.z), cam.quaternion, sc.set(sF, sF, 1)));
@@ -1235,7 +1322,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, friendMesh.visible ? 0.5 : 0);
           continue;
         }
-        const s = 3.6 * (f.taken ? 1 - f.pop : 1);
+        const s = 3.6 * lifeScale(f);
         if (s < 0.02) continue;
         if (live3d.has(f.id) && !f.taken) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.6); continue; }
         const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15;
@@ -1251,7 +1338,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       for (; bi < blobMesh.count; bi++) setBlob(bi, 0, -999, 0);
       blobMesh.instanceMatrix.needsUpdate = true;
       for (const [src, h] of hulls) {
-        h.count = src.visible ? src.count : 0;
+        h.count = src.visible ? (src === crownFar ? Math.min(src.count, farInk) : src === bushMesh ? Math.min(src.count, bushInk) : src.count) : 0;
         const hf = (h.material as THREE.Material).userData.fade as { value: number } | undefined;
         const sf = (src.material as THREE.Material).userData.fade as { value: number } | undefined;
         if (hf && sf) hf.value = sf.value;
@@ -1266,11 +1353,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       if (fx && st.collected.length > nKept) {
         const f = st.friends.find((x) => x.id === st.collected[st.collected.length - 1]);
-        if (f) fx.splash(f.x, f.y + 0.9, f.z);
+        if (f) {
+          if (FX_RICH && !REDUCED_FX) (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playVanish({ x: f.x, y: f.y - 0.3, z: f.z }); else fx.splash(f.x, f.y + 0.9, f.z);
+        }
       }
       nKept = st.collected.length;
+      // a replacement friend appears: strokes sweep in and build it up (once per friend)
+      if (fx && FX_RICH && !REDUCED_FX) for (const f of st.friends) if (f.born !== undefined && f.born < 1 && !f.taken && !appeared.has(f.id)) { appeared.add(f.id); if (appeared.size > 60) appeared.clear(); (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playAppear({ x: f.x, y: f.y - 0.3, z: f.z }); }
       f3d.update(dt);
-      idleFrames?.update(dt, st.t, cam, st, W(), H());
+      idleFrames?.update(dt, st.t, cam, st, W(), H(), FR_IN > 0 ? friendShown : undefined);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
       uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       seats?.update(st.x, st.z, dt);
@@ -1390,6 +1481,39 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       return hit;
     };
+    /** My Tree's whole-tree tap (and every tree's, without doors) */
+    const treeAt = (x: number, y: number): { kind: 'home' } | { kind: 'tree'; uid: number } | null => {
+      for (const t of st.trees) {
+        // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
+        if (doors || reef ? t.kind !== 'home' || island : t.kind === 'plain') continue;
+        const H = t.kind === 'home' && homeHW ? Math.min(homeHW, 13) : t.h;
+        const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
+        const half = Math.abs(bot.y - top.y) * 0.45;
+        if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: t.uid };
+      }
+      return null;
+    };
+    // is the sky planet what shows at this pixel? one 1 x 1 px render of the real scene (bend, fog, depth, everything) with the disc
+    // painted magenta: nearer things cover it exactly as on the screen. Runs only for a tap that lands on the disc's spot (~1 frame of cost)
+    const pickRT = keep(new THREE.WebGLRenderTarget(1, 1));
+    const px1 = new Uint8Array(4);
+    const discShows = (x: number, y: number): boolean => {
+      if (!disc) return false;
+      // a tap in the generous margin tests the nearest point on the painted ball
+      const dx = x - disc.x, dy = y - disc.y, l = Math.hypot(dx, dy), rMax = disc.d * 0.42;
+      const sx = l > rMax ? disc.x + (dx / l) * rMax : x, sy = l > rMax ? disc.y + (dy / l) * rMax : y;
+      const r = renderer.domElement.getBoundingClientRect();
+      const mat = jup.material as THREE.MeshBasicMaterial, c0 = mat.color.clone();
+      mat.color.setRGB(1, 0, 1);
+      cam.setViewOffset(r.width, r.height, sx - r.left, sy - r.top, 1, 1);
+      renderer.setRenderTarget(pickRT);
+      renderer.render(scene, cam);
+      renderer.readRenderTargetPixels(pickRT, 0, 0, 1, 1, px1);
+      renderer.setRenderTarget(null);
+      cam.clearViewOffset();
+      mat.color.copy(c0);
+      return px1[1] < 60 && px1[0] > px1[1] + 50 && px1[2] > px1[1] + 40;
+    };
     const viewApi: MeadowView = {
       headCard(who) {
         const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
@@ -1466,7 +1590,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) return { kind: 'friend', id: fr.id };
         let best: { kind: 'friend'; id: number } | null = null, bd = 46;
         for (const f of st.friends) {
-          if (f.taken) continue;
+          if (f.taken || (FR_IN > 0 && !friendShown(f.id))) continue;
           const p = proj(f.x, V2 ? f.y : f.y + 1, f.z);
           const d = Math.hypot(p.x - x, p.y - y);
           if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id });
@@ -1474,16 +1598,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (best) return best;
         const dh = doorAt(x, y);
         if (dh) return dh.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: dh.uid };
-        for (const t of st.trees) {
-          // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
-          if (doors || reef ? t.kind !== 'home' || island : t.kind === 'plain') continue;
-          const H = t.kind === 'home' && homeHW ? Math.min(homeHW, 13) : t.h;
-          const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
-          const half = Math.abs(bot.y - top.y) * 0.45;
-          if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: t.uid };
-        }
-        return null;
+        // the planet in the sky (seat > butterfly / friend > door > sky planet), only where it really shows: one pixel of the real scene
+        // decides, so a crown or a cloud in front of it is never the planet, and the rough box of My Tree's whole-tree tap below never
+        // takes a tap on sky that shows the planet
+        if (!island && disc && Math.hypot(x - disc.x, y - disc.y) < discTapR(disc.d) && discShows(x, y)) return { kind: 'skyPlanet' };
+        return treeAt(x, y);
       },
+      skyDisc: () => (island ? null : disc),
+      // the centre and a point near the top of the ball: either showing = the planet can be tapped
+      skyDiscShows: () => !island && !!disc && (discShows(disc.x, disc.y) || discShows(disc.x, disc.y - disc.d * 0.3)),
       doors() {
         if (reef)
           return reef.doors.map((d) => {
@@ -1567,6 +1690,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     return () => {
       dropHandle();
       gone = true;
+      if (!island) setLiveSkyDisc(null);
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       mini?.dispose();
