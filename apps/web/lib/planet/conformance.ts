@@ -6,6 +6,7 @@ import { itemsFromPosts } from '@/lib/showtime/source';
 import { currentPlanet, setCurrentPlanet } from './current';
 import { SALE_PRICE } from '@/lib/work/sale';
 import { mockPlazaProvider } from './plazas';
+import { MEMBER_COLOR_IDS } from './memberColor';
 import { mockRoom, plazaOwnerKey } from '@/lib/interior/mock';
 import { ringsView } from '@/lib/interior/rings';
 import { myTreeStage, stageOf } from '@/lib/meadow/treeGrowth';
@@ -105,6 +106,11 @@ export const CHECKS: Check[] = [
     } finally {
       setCurrentPlanet(was);
     }
+  } },
+  { id: 'cfg.planetColor', area: 'config', title: 'its own planet colour, one of the 8 member colours, no two planets the same', rule: 'owner 12/19 (member colour = planet colour mapping)', run: (p) => {
+    if (!MEMBER_COLOR_IDS.includes(p.planetColor)) return `planetColor ${p.planetColor} is not a member colour`;
+    const same = PLANET_IDS.filter((id) => id !== p.id && PLANETS[id].planetColor === p.planetColor);
+    return same.length ? `shares ${p.planetColor} with ${same.join(', ')}` : true;
   } },
   { id: 'growth.match', area: 'config', title: "a plaza's My-○○ size = the works inside it (own and visited: plaza data = room = stage)", rule: 'owner 12/19 (a visited tree did not match its works)', run: (p) => {
     const was = currentPlanet().id;

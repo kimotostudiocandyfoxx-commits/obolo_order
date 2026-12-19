@@ -4,10 +4,10 @@
  * Island conch (its pink drawn toward the colour). Visitors see the host's colour. No picker UI, no unlock logic, no other uses yet.
  * Pure data, no DOM.
  */
-export const MEMBER_COLOR_IDS = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sora', 'fuji', 'suna'] as const;
+export const MEMBER_COLOR_IDS = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sora', 'fuji', 'ruri'] as const;
 export type MemberColorId = (typeof MEMBER_COLOR_IDS)[number];
 export type MemberColor = { id: MemberColorId; nameJa: string; hex: string };
-/** the palette (soft, gentle: さくら is a pinkish red, never a strong red) */
+/** the palette (soft, gentle: さくら is a pinkish red, never a strong red; るり replaced すな, owner 12/19) */
 export const MEMBER_COLORS: Record<MemberColorId, MemberColor> = {
   sakura: { id: 'sakura', nameJa: 'さくら', hex: '#E58A97' },
   coral: { id: 'coral', nameJa: 'コーラル', hex: '#F2A58E' },
@@ -16,7 +16,7 @@ export const MEMBER_COLORS: Record<MemberColorId, MemberColor> = {
   mint: { id: 'mint', nameJa: 'ミント', hex: '#8FD3C0' },
   sora: { id: 'sora', nameJa: 'そら', hex: '#8FB8E8' },
   fuji: { id: 'fuji', nameJa: 'ふじ', hex: '#B7A0E0' },
-  suna: { id: 'suna', nameJa: 'すな', hex: '#D9C2A3' },
+  ruri: { id: 'ruri', nameJa: 'るり', hex: '#7A8BD4' },
 };
 export const isMemberColorId = (s: unknown): s is MemberColorId => typeof s === 'string' && (MEMBER_COLOR_IDS as readonly string[]).includes(s);
 const hash = (str: string) => {
@@ -50,12 +50,12 @@ export function hslToHex([h, s, l]: HSL): string {
   return `#${to(r)}${to(g)}${to(b)}`;
 }
 /** My Tree's foliage colour (the leaf tint, MeadowCanvas aCrown): the member colour's hue at the painted green's perceived brightness, the
- *  colour's own soft saturation (a soft colour like すな stays soft, capped so nothing gets loud). わかば gives the tree's own green. */
+ *  colour's own soft saturation (a soft colour stays soft, capped so nothing gets loud). わかば gives the tree's own green. */
 export const TREE_GREEN = '#74c75a';
 const TREE_TUNE: Partial<Record<MemberColorId, { hue?: number; sat: number; lift: number }>> = {
   tamago: { hue: 48, sat: 0.72, lift: 0.15 },
   mint: { hue: 160, sat: 0.46, lift: 0.06 },
-  suna: { hue: 30, sat: 0.46, lift: 0.13 },
+  ruri: { hue: 228, sat: 0.56, lift: -0.03 },
 };
 const luma = (hex: string) => {
   const n = parseInt(hex.replace('#', ''), 16);
@@ -65,7 +65,7 @@ export function treeTintOf(id: MemberColorId): string {
   if (id === 'wakaba') return TREE_GREEN;
   const [h0, s] = hexToHsl(MEMBER_COLORS[id].hex);
   // the colour's own softness, a little lifted so warm hues do not go muddy under the painted shade, never loud; three tuned by eye
-  // (owner 12/19): たまご egg-yellow not mustard, ミント fresh not dusty, すな warm sand not grey-brown
+  // (owner 12/19): たまご egg-yellow not mustard, ミント fresh not dusty; るり (owner 12/19, replaced すな) a soft indigo apart from そら and ふじ
   const tune = TREE_TUNE[id];
   const h = tune?.hue ?? h0, sat = tune?.sat ?? Math.min(0.62, s + 0.06);
   // the same PERCEIVED brightness as the green (a blue at the green's HSL lightness reads much darker), a touch lighter where tuned
@@ -82,9 +82,8 @@ export function treeTintOf(id: MemberColorId): string {
   return `#${ch((n >> 16) & 255, 0.05)}${ch((n >> 8) & 255, 0.045)}${ch(n & 255, -0.03)}`;
 }
 /** the colour My Island's pink conch paint is drawn toward (reefWorld memberTint): the member colour with a little more body where it is
- *  greyish (ミント, すな), so it always reads apart from the plain conch, never loud */
+ *  greyish (ミント), so it always reads apart from the plain conch, never loud */
 export function conchTintOf(id: MemberColorId): string {
   const [h, s, l] = hexToHsl(MEMBER_COLORS[id].hex);
-  if (id === 'suna') return hslToHex([30, 0.55, 0.7]);
   return hslToHex([h, Math.max(s, 0.52), l]);
 }

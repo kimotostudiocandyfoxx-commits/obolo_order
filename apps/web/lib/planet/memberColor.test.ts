@@ -3,7 +3,7 @@ import { MEMBER_COLORS, MEMBER_COLOR_IDS, hexToHsl, hslToHex, memberColorFromSea
 
 describe('member colour (owner 12/19)', () => {
   it('has the 8 soft colours', () => {
-    expect(MEMBER_COLOR_IDS.map((id) => MEMBER_COLORS[id].nameJa)).toEqual(['さくら', 'コーラル', 'たまご', 'わかば', 'ミント', 'そら', 'ふじ', 'すな']);
+    expect(MEMBER_COLOR_IDS.map((id) => MEMBER_COLORS[id].nameJa)).toEqual(['さくら', 'コーラル', 'たまご', 'わかば', 'ミント', 'そら', 'ふじ', 'るり']);
   });
   it('assigns a stable default from the user id', () => {
     expect(memberColorOf('mio')).toBe(memberColorOf('mio'));

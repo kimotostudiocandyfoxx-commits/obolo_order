@@ -25,3 +25,18 @@ describe('for-sale works', () => {
     expect(await onPurchase({ id: 'w1', price: 8 })).toBe(true);
   });
 });
+
+import { cardFrameForm, roomFrameForm } from './sale';
+describe('the room ring and the card draw a work in the same form', () => {
+  it('visitor: ring form === card form for every price and ?sale variant; the default for-sale form is the figure-8', () => {
+    for (const search of ['', '?sale=a', '?sale=b', '?sale=c', '?sale=x'])
+      for (const price of [null, undefined, 0, 8])
+        expect(roomFrameForm(price, search)).toBe(cardFrameForm(price, search, false));
+    expect(roomFrameForm(8, '')).toBe('b');
+    expect(roomFrameForm(null, '')).toBe('plain');
+  });
+  it('owner: the ring still marks the work for sale (figure-8); the owner card shows the whole work', () => {
+    expect(roomFrameForm(8, '')).toBe('b');
+    expect(cardFrameForm(8, '', true)).toBe('plain');
+  });
+});
