@@ -2,6 +2,7 @@
 
 import { useKeySteer } from '@/lib/input/parity';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { tokensFor } from '@/lib/screen/screenClass';
 // the plain parser and the Japanese model only (budoux's main entry touches `window` at import; lib/story/phrases.ts)
 import { Parser } from 'budoux/module/parser.js';
 import { model as jaModel } from 'budoux/module/data/models/ja.js';
@@ -35,6 +36,9 @@ export function Phrased({ text }: { text: string }) {
  * Clusters scale with a transform from their corner, so their places stay put.
  */
 export function hudScaleOf(w: number, h: number) {
+  // a TV (seen from the sofa) takes the shared TV scale (lib/screen/screenClass tokensFor: tap targets >= 64 px, conformance matrix)
+  const tk = tokensFor(w, h);
+  if (tk.cls === 'tv') return tk.uiScale;
   return Math.max(1, Math.min(1.45, Math.min(w / 390, h / 844)));
 }
 export function useHudScale() {
