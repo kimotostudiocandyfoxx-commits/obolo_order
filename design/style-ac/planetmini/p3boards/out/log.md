@@ -10,3 +10,7 @@
 - 2026-12-19T11:15 pluto-b: skipped (cap ¥60)
 - 2026-12-19T11:15 pluto-c: skipped (cap ¥60)
 - 2026-12-19T11:15 run total: $0.4087 (about ¥63.4)
+- 2026-12-19T11:18 pluto-a [openai:gpt-image@2.5-sunburst]: ok, $0.0682 (¥10.56; picture $0.0682), 35 s
+- 2026-12-19T11:18 pluto-b [openai:gpt-image@2.5-sunburst]: ok, $0.0680 (¥10.54; picture $0.0680), 37 s
+- 2026-12-19T11:19 pluto-c [openai:gpt-image@2.5-sunburst]: ok, $0.0681 (¥10.55; picture $0.0681), 36 s
+- 2026-12-19T11:19 run total: $0.2043 (about ¥31.7)
