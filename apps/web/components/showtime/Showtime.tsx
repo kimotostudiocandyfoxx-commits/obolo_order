@@ -227,26 +227,20 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     if (flags.resetSeen) resetSeen();
     seen.current = loadSeen();
     void (async () => {
+      let q: ShowQueue;
       if (sortRef.current) {
-        // sorting: exactly the run's works, no provider, no freshness filter
-        const sq = createSortQueue(sortRef.current.items);
-        queue.current = sq;
-        send({ type: 'START' });
-        await stage.current?.sit(1500);
+        // sorting: exactly the run's works, no provider, no freshness filter (the entry below is the same cinematic dive / sit as any sitting)
+        q = createSortQueue(sortRef.current.items);
+      } else {
+        const now = Date.now();
+        let pools: ShowPools = await provider.load({ planet: provider.planet, selfId: SELF_ID, now, pushed, dachi, treeFlyers });
+        if (flags.noDachi) pools = { ...pools, dachi: [] };
+        if (flags.empty) pools = { dachi: [], oshi: [], oshiTree: [] };
         if (off) return;
-        send({ type: 'ENTERED' });
-        if (!sq.size()) setEmpty(true);
-        else setEntry(sq.current());
-        return;
+        pools = poolsFor(source, pools);
+        q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: false });
+        // (owner 2026-12-19: no words on sitting down: no 「ダチの投稿」 bumper cards between the segments; the order is unchanged)
       }
-      const now = Date.now();
-      let pools: ShowPools = await provider.load({ planet: provider.planet, selfId: SELF_ID, now, pushed, dachi, treeFlyers });
-      if (flags.noDachi) pools = { ...pools, dachi: [] };
-      if (flags.empty) pools = { dachi: [], oshi: [], oshiTree: [] };
-      if (off) return;
-      pools = poolsFor(source, pools);
-      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: false });
-      // (owner 2026-12-19: no words on sitting down: no 「ダチの投稿」 bumper cards between the segments; the order is unchanged)
       queue.current = q;
       send({ type: 'START' });
       if (dive) {
