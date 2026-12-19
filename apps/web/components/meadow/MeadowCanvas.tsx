@@ -535,7 +535,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     if (seats) add('seats', seats.group);
 
     // the oshi trees' doors (oshiDoor.ts, owner 12/19): one instanced card draw; entry is only by tapping a door (pick below)
-    // (Mercury's reef islands carry their own modelled doors: no card there; their islands keep the whole-island tap until reefWorld exposes door spots)
+    // (Mercury's reef islands carry their own modelled doors: no card there; reefWorld exposes their spots, the same door-only entry)
     const doors = REEF || QS('doors', '1') === '0' ? null : createOshiDoors(keep, doorTrees(trees, !!island), currentPlanet().world.door ?? 'wood');
     if (doors) add('doors', doors.mesh);
 
@@ -1277,14 +1277,17 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return { x: r.left + ((v3.x + 1) / 2) * r.width, y: r.top + ((1 - v3.y) / 2) * r.height, z: v3.z };
     };
     /** the nearest door under the finger (screen space, generous); the frontmost (nearest the camera) wins when two overlap */
+    /** every enterable door (world centre + size): the painted oshi doors, or Mercury's modelled shell doors (reefWorld) */
+    const doorList = (): { uid: number; kind: 'home' | 'tree'; x: number; y: number; z: number; w: number; h: number }[] =>
+      doors ? doors.trees.map((t) => ({ uid: t.uid, kind: t.kind === 'home' ? ('home' as const) : ('tree' as const), ...doorSpot(t) })) : (reef?.doors ?? []).map((d) => ({ ...d, kind: 'tree' as const }));
+    const hasDoors = () => !!doors || !!reef?.doors.length;
     const doorAt = (x: number, y: number) => {
-      if (!doors) return null;
       let hit: { uid: number; kind: 'home' | 'tree'; z: number } | null = null;
-      for (const t of doors.trees) {
-        const d = doorSpot(t), c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
+      for (const d of doorList()) {
+        const c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
         if (c.z >= 1) continue;
         const h = Math.abs(bot.y - top.y);
-        if (doorHit(c, h * (d.w / d.h), h, x, y) && (!hit || c.z < hit.z)) hit = { uid: t.uid, kind: t.kind === 'home' ? 'home' : 'tree', z: c.z };
+        if (doorHit(c, h * (d.w / d.h), h, x, y) && (!hit || c.z < hit.z)) hit = { uid: d.uid, kind: d.kind, z: c.z };
       }
       return hit;
     };
@@ -1308,7 +1311,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (dh) return dh.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: dh.uid };
         for (const t of st.trees) {
           // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
-          if (doors ? t.kind !== 'home' || island : t.kind === 'plain') continue;
+          if (hasDoors() ? t.kind !== 'home' || island : t.kind === 'plain') continue;
           const H = t.kind === 'home' && homeHW ? Math.min(homeHW, 13) : t.h;
           const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
           const half = Math.abs(bot.y - top.y) * 0.45;
@@ -1317,11 +1320,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         return null;
       },
       doors() {
-        if (!doors) return [];
-        return doors.trees.map((t) => {
-          const d = doorSpot(t), c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
+        return doorList().map((d) => {
+          const c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
           const h = Math.abs(bot.y - top.y);
-          return { uid: t.uid, kind: t.kind === 'home' ? ('home' as const) : ('tree' as const), x: c.x, y: c.y, w: h * (d.w / d.h), h, z: c.z, dist: Math.hypot(d.x - st.x, d.z - st.z) };
+          return { uid: d.uid, kind: d.kind, x: c.x, y: c.y, w: h * (d.w / d.h), h, z: c.z, dist: Math.hypot(d.x - st.x, d.z - st.z) };
         }).filter((d) => d.z < 1);
       },
       anchor() {

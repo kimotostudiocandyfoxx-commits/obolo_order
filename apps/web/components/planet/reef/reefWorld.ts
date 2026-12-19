@@ -95,7 +95,10 @@ const lathe = (pts: [number, number][], seg = 10) => new THREE.LatheGeometry(pts
 const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), THREE.MathUtils.clamp(t, 0, 1));
 
 /** the round-topped wooden door with a step and a porthole above it, facing +z, its bottom at y0 on the surface z = zf */
+/** the last door built (shell-local): createReefIslands reads it after each shellGeo() to place that island's door tap target */
+let lastDoor: { zf: number; y0: number; w: number; h: number } | null = null;
 function doorKit(zf: number, y0: number, w = 0.34, h = 0.5, port = true): G[] {
+  lastDoor = { zf, y0, w, h };
   const sh = new THREE.Shape();
   sh.moveTo(-w / 2, 0);
   sh.lineTo(w / 2, 0);
@@ -247,7 +250,7 @@ function sailAtlas(words: string[]) {
   });
 }
 
-export type ReefIslands = { group: THREE.Group; /** the player's spot: near islands get the GLB islet, far ones the mound */ update(fx: number, fz: number): void; dispose(): void };
+export type ReefIslands = { group: THREE.Group; /** each oshi island's door (world centre and size, flat coordinates): the only way in (MeadowCanvas pick, owner 12/19) */ doors: { uid: number; x: number; y: number; z: number; w: number; h: number }[]; /** the player's spot: near islands get the GLB islet, far ones the mound */ update(fx: number, fz: number): void; dispose(): void };
 type Keep = <T extends { dispose(): void }>(x: T) => T;
 type LoadGlb = (url: string) => Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>;
 
@@ -265,11 +268,16 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
   // the landmarks + masts, one merged draw; each faces the plaza's start (+z) a little turned toward the centre line
   const yawOf = (t: TreeSpot) => Math.atan2(t.x * 0.4, 20);
   const parts: G[] = [];
+  const doors: ReefIslands['doors'] = [];
   ring.forEach((t, i) => {
     const kind = REEF_SHELLS[i % REEF_SHELLS.length];
     const y = ISLET * TOP;
+    lastDoor = null;
     const g = shellGeo(kind);
-    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(t.x, y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL)));
+    const M = new THREE.Matrix4().compose(new THREE.Vector3(t.x, y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL));
+    g.applyMatrix4(M);
+    const d = lastDoor as { zf: number; y0: number; w: number; h: number } | null;
+    if (d) { const c = new THREE.Vector3(0, d.y0 + d.h / 2, d.zf + 0.03).applyMatrix4(M); doors.push({ uid: t.uid, x: c.x, y: c.y, z: c.z, w: d.w * SHELL, h: d.h * SHELL }); }
     parts.push(g);
     const m = mastGeo(2.1);
     m.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(t.x, y, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, yawOf(t), 0)), new THREE.Vector3(SHELL, SHELL, SHELL)).multiply(new THREE.Matrix4().makeTranslation(-0.95, 0, -0.15)));
@@ -351,5 +359,5 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       group.add(me);
     });
   }
-  return { group, update, dispose() {} };
+  return { group, doors, update, dispose() {} };
 }
