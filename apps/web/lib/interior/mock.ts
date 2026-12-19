@@ -1,6 +1,7 @@
 import { titleForImage } from '@/lib/trip3d/artTitles';
 import { HOUR, type InteriorWork, type RoomState } from './model';
 import { currentPlanet } from '@/lib/planet/current';
+import { castCover, coversAreJackets } from '@/lib/planet/covers';
 
 /**
  * Lab mock data for the interior (production: the server). Pictures: each cast member's art, record jacket and book cover (36).
@@ -12,6 +13,8 @@ const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'o
 const KINDS = ['art', 'jacket-2', 'book-1'];
 export const castArt = (n: number) => {
   const k = ((n % 36) + 36) % 36;
+  // a song planet (Mercury): every picture is a record jacket (lib/planet/covers.ts)
+  if (coversAreJackets()) return castCover(CASTS[k % CASTS.length], Math.floor(k / CASTS.length));
   return `/planets/cast/${CASTS[k % CASTS.length]}/${KINDS[Math.floor(k / CASTS.length)]}.webp`;
 };
 

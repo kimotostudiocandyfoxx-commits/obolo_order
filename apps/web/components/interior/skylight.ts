@@ -126,7 +126,8 @@ function skyTex() {
   return tex(c, { mips: true });
 }
 
-export function createSkylight(keep: <T extends { dispose(): void }>(x: T) => T) {
+/** `paint` (a planet's room theme, roomTheme.ts) may repaint the texture, given the Jupiter painter (Mercury: a brass porthole onto the sea) */
+export function createSkylight(keep: <T extends { dispose(): void }>(x: T) => T, paint?: (base: () => THREE.Texture) => THREE.Texture) {
   const pos: number[] = [], uv: number[] = [], sash: number[] = [], idx: number[] = [];
   const quad = (x0: number, x1: number, y0: number, y1: number, z: number, u0: number, u1: number, s: number) => {
     const b = pos.length / 3;
@@ -147,7 +148,7 @@ export function createSkylight(keep: <T extends { dispose(): void }>(x: T) => T)
   g.setAttribute('aSash', new THREE.Float32BufferAttribute(sash, 1));
   g.setIndex(idx);
   keep(g);
-  const t = keep(skyTex());
+  const t = keep(paint ? paint(skyTex) : skyTex());
   const uOpen = { value: 0 }, uHinge = { value: r };
   const mat = keep(new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide }));
   mat.onBeforeCompile = (sh) => {

@@ -5,6 +5,7 @@
  * The world is flat for all gameplay maths; only the renderer bends it into a small globe.
  */
 import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees';
+import { currentPlanet } from '../planet/current';
 
 export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
@@ -291,7 +292,9 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
 /** trunks push you round them */
 function pushOffTrunks(st: MeadowState) {
   for (const t of st.trees) {
-    const rr = t.kind === 'home' ? 3.4 * Math.max(0.4, st.homeK ?? 1) : 1.4;
+    // Mercury's reef (components/planet/reef): My Island and the oshi islands are wider than trunks; My Tree grows (homeK)
+    const reef = currentPlanet().world.style === 'reef';
+    const rr = t.kind === 'home' ? (reef ? 5 : 3.4 * Math.max(0.4, st.homeK ?? 1)) : reef && t.kind === 'ring' ? 3 : 1.4;
     const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
     if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
   }
