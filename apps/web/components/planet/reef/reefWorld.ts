@@ -24,6 +24,12 @@ export const isReef = () => currentPlanet().world.style === 'reef';
 /** the 8 placeholder oshi words (owner OK 12/19; R-BASE-06: names decided later) */
 /** Mercury's 8 oshi words (the planet config's list: the sails, rooms and seat Showtime read the same one) */
 export const REEF_WORDS: readonly string[] = PLANETS.mercury.oshiWords ?? [];
+/** the word an oshi island shows on its sail (the ring order, as createReefIslands paints them): Showtime's seat word, the island's name */
+export const reefWordOf = (trees: readonly TreeSpot[], uid: number): string | null => {
+  const ring = trees.filter((t) => t.kind === 'ring');
+  const i = ring.findIndex((t) => t.uid === uid);
+  return i < 0 ? null : ring[i].word ?? REEF_WORDS[i % REEF_WORDS.length];
+};
 export type ShellKind = 'conch' | 'scallop' | 'cone' | 'nautilus' | 'turban' | 'cave' | 'clam' | 'glass';
 export const REEF_SHELLS: ShellKind[] = ['conch', 'scallop', 'cone', 'nautilus', 'turban', 'cave', 'clam', 'glass'];
 

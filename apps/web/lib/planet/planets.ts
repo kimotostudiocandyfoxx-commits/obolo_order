@@ -67,7 +67,13 @@ export type PlanetConfig = {
   rider: { form: RiderForm; friendKit: FriendKitId; /** keep the hero's Bati mesh as built in the plaza (no runtime simplify: it cracks the painted uv seams) */ heroKeep?: boolean };
   world: WorldLook;
   /** Showtime seats (optional; components/showtime/seat.ts seatThemeOf): the seat design and a tint; none = the template's cloud seat, tinted like the world on a placeholder planet */
-  seat?: { design: 'cloud'; tint: string | null };
+  seat?: { design: 'cloud' | 'shell'; tint: string | null };
+  /**
+   * Showtime's look on this planet (optional; lib/showtime/theme.ts showtimeThemeOf): the blurred background behind the posts, the sofa /
+   * seat design, and a tint. Left out: the reef planets get the reef + shell seats, every other planet the meadow + cloud seats. The rider
+   * always comes from `rider` (form for the rich rig, friendKit for the light kit) and the frames / type from `theme`.
+   */
+  showtime?: { background?: 'meadow' | 'reef'; seat?: 'cloud' | 'shell'; tint?: string | null };
   /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
   caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
   /** the planet's own 8 oshi words (one list for the sails / fans, the oshi rooms, seat Showtime): missing = the shared categories
@@ -108,6 +114,8 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     oshiWords: ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'],
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
     world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false }, caps: CAPS, growth: GROWTH,
+    // Showtime: the blurred sea and reef behind the posts, a shell sofa / shell seats (components/showtime/shellSeat.ts)
+    showtime: { background: 'reef', seat: 'shell' },
   },
   venus: {
     id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', kindJa: 'ラジオ', magic: 'ラジオ魔法',

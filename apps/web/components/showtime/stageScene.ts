@@ -8,10 +8,14 @@ import { bushSpots, distToPath, edgeAt, islandD, pathPoints, rng, type TreeSpot 
 import { makePetalTex } from '@/lib/trip3d/ambient';
 import type { ShowFx } from '@/lib/showtime/flags';
 import { frameRadiusFor } from '@/lib/showtime/layout';
-import { currentCockpitGeometry, currentSofaGeometry, foregroundMaterials, worldSofa } from './sofaVariants';
+import { currentCockpitGeometry, foregroundMaterials, worldSofa } from './sofaVariants';
 import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame';
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
-import { seatGeometry } from './seat';
+import { seatGeometryFor, sofaGeometryFor } from './seat';
+import { createReefBackdrop, createReefDressing } from './reefBackdrop';
+import { reefGround } from '@/components/planet/reef/reefWorld';
+import { showtimeThemeOf } from '@/lib/showtime/theme';
+import { currentPlanet } from '@/lib/planet/current';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { FLAGS } from '@/components/meadow/extras';
 /** the lab's member looks of the creators (the meadow friends' six), in the order of Showtime's authorMember */
@@ -125,10 +129,13 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   // client 2026-12-18: first person only; back / pair stay as a dev comparison behind ?dev=1
   const SEAT = ((v) => (q.get('dev') === '1' && (v === 'back' || v === 'pair') ? v : 'fp'))(q.get('showseat'));
 
+  // the planet's Showtime look (PlanetConfig.showtime, lib/showtime/theme.ts): Jupiter's garden or Mercury's reef behind the posts
+  const TH = showtimeThemeOf(currentPlanet());
+  const REEF = TH.background === 'reef';
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(PAL.skyMid);
-  scene.fog = new THREE.Fog(new THREE.Color('#ead9e6'), 40, 120);
-  scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color('#b8d070'), 1.2));
+  scene.fog = new THREE.Fog(new THREE.Color(REEF ? '#e2e6f0' : '#ead9e6'), 40, 120);
+  scene.add(new THREE.HemisphereLight(new THREE.Color('#e6dcff'), new THREE.Color(REEF ? '#a9e0d6' : '#b8d070'), 1.2));
   const sun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 2.1);
   sun.position.set(-0.75, 1, 0.55);
   scene.add(sun);
@@ -175,14 +182,25 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   }
 
   // the island top, path, cliff
-  const ground = new THREE.Mesh(keep(groundGeo()), keep(toon({ vertexColors: true, map: keep(grassTex()) }, 'g')));
+  // (the reef: the same ground recoloured as mint shallows, no grass tile)
+  const ground = new THREE.Mesh(keep(groundGeo()), keep(REEF ? toon({ vertexColors: true }, 'gr') : toon({ vertexColors: true, map: keep(grassTex()) }, 'g')));
+  if (REEF) reefGround(ground.geometry);
   const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: keep(pathTex()), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
   // (the layered cliff, ~12k triangles, is left out: from the seat only its far lip would show, and the garden is out of focus)
   for (const m of [ground, path]) (m.frustumCulled = false), scene.add(m);
 
   // trees (all but My Tree, behind the sofa): instanced trunks + crowns
   // the sofa: My Tree stands behind it (left out); a tree seat: its own tree is behind, the plaza's middle tree in front
-  const trees = o.trees.filter((t) => (o.seat ? t.uid !== o.seat.treeUid : t.kind !== 'home'));
+  const behind = o.trees.filter((t) => (o.seat ? t.uid !== o.seat.treeUid : t.kind !== 'home'));
+  // the reef draws its shell islands on the same spots instead of trees (and no uchiwa, bushes, flowers or tufts)
+  const trees = REEF ? [] : behind;
+  const reef = REEF ? createReefBackdrop(keep, behind, () => gone) : null;
+  if (reef) {
+    reef.update(eye.x, eye.z);
+    scene.add(reef.group);
+    if (reef.foam) scene.add(reef.foam);
+    scene.add(createReefDressing(keep, o.trees, eye, fwd));
+  }
   // the garden is out of focus: the lighter crown LOD everywhere except a tree right next to the sofa
   const near = trees.filter((t) => Math.hypot(t.x - eye.x, t.z - eye.z) < 8), far = trees.filter((t) => !near.includes(t));
   const trunkIm = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 't')), Math.max(1, trees.length));
@@ -206,7 +224,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   }
   const ring = trees.filter((t) => t.kind === 'ring');
   let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
-  if (ring.length && q.get('showfans') !== '0')
+  if (!REEF && ring.length && q.get('showfans') !== '0')
     void createUchiwaSprites(keep, ring.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' }))).then((u) => {
       if (!u || gone) return;
       uSprites = u;
@@ -214,7 +232,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     });
   // bushes, flowers, tufts, blob shadows
   // only the bushes in front of the sofa (the rest are never seen from the seat; ~240 triangles each)
-  const bushes = bushSpots(o.trees).filter((b) => { const dx = b.x - eye.x, dz = b.z - eye.z, d = Math.hypot(dx, dz); return d < 34 && (dx * fwd.x + dz * fwd.z) / d > 0.35; });
+  const bushes = REEF ? [] : bushSpots(o.trees).filter((b) => { const dx = b.x - eye.x, dz = b.z - eye.z, d = Math.hypot(dx, dz); return d < 34 && (dx * fwd.x + dz * fwd.z) / d > 0.35; });
   const bushIm = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu')), Math.max(1, bushes.length));
   {
     const m = new THREE.Matrix4(), qq = new THREE.Quaternion();
@@ -235,7 +253,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     }
     return out;
   };
-  const flowers = scatter(150, 77), tufts = scatter(70, 41);
+  const flowers = REEF ? [] : scatter(150, 77), tufts = REEF ? [] : scatter(70, 41);
   const flowerIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide })), Math.max(1, flowers.length));
   const tuftIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') })), Math.max(1, tufts.length));
   {
@@ -250,7 +268,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     for (const im of [flowerIm, tuftIm]) (im.frustumCulled = false), scene.add(im);
   }
   const blobs = [...trees.map((t) => ({ x: t.x + 0.3, z: t.z + 0.3, r: t.h * 0.55 })), ...bushes.map((b) => ({ x: b.x, z: b.z, r: 1.4 * b.s })), { x: SPOT.x, z: SPOT.z, r: o.seat ? 1.9 : 3.4 }];
-  const blobIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false })), blobs.length);
+  const blobIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false })), blobs.length);
   {
     const m = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     blobs.forEach((b, i) => blobIm.setMatrixAt(i, m.compose(new THREE.Vector3(b.x, 0.06 + bendAt(b.x, b.z), b.z), flat, new THREE.Vector3(b.r * 2, b.r * 2, 1))));
@@ -260,7 +278,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   }
 
   // the sofa in the world (seen while sitting down / standing up)
-  const sofa = worldSofa(keep, keep(o.seat ? seatGeometry() : currentSofaGeometry()));
+  const sofa = worldSofa(keep, keep(o.seat ? seatGeometryFor(currentPlanet()) : sofaGeometryFor(currentPlanet())));
   sofa.position.set(SPOT.x, 0, SPOT.z);
   sofa.rotation.y = SPOT.yaw;
   scene.add(sofa);
@@ -283,7 +301,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   bMat.customProgramCacheKey = () => 'stwing';
   const bIm = new THREE.InstancedMesh(bGeo, bMat, NB);
   bIm.frustumCulled = false;
-  scene.add(bIm);
+  // (Jupiter's garden butterflies; the reef has none)
+  if (!REEF) scene.add(bIm);
   const tints = ['#f7c6d0', '#cfe4f6', '#fdeab0', '#e2d4f6', '#d4efde'];
   for (let i = 0; i < NB; i++) bIm.setColorAt(i, new THREE.Color(tints[i % tints.length]));
   const flyers = Array.from({ length: NB }, (_, i) => ({ a: i * 1.3, r: 4 + i * 2.2, h: 1.4 + (i % 3) * 0.9, w: 0.22 + i * 0.06, d: 9 + i * 3 }));
@@ -312,7 +331,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     for (const h of heads) if (h) keep(h.geo);
     const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1));
     blank.needsUpdate = true;
-    const k = createFriendKits({ keep, max: 2, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 2, fullIn: 999, fullOut: 999 });
+    // the planet's light kit (PlanetConfig.rider.friendKit: Jupiter's winged Bati, Mercury's jelly)
+    const k = createFriendKits({ form: TH.rider.friendKit, keep, max: 2, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 2, fullIn: 999, fullOut: 999 });
     k.setHeads(heads);
     front.add(k.group);
     riders = k;
@@ -381,7 +401,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   pIm.renderOrder = 3;
   front.add(pIm);
   const parts = Array.from({ length: NP }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), life: 9, max: 1, spin: 0, rot: 0, s: 1 }));
-  const PET = ['#f9d4de', '#ffffff', '#f3c4d6', '#e8dcf6'], SILVER = ['#ffffff', '#e6ecf5', '#d5dde9'];
+  // the reef: sea-glass pastels instead of Jupiter's blossom pinks
+  const PET = REEF ? ['#d6f1ea', '#ffffff', '#cfe6f6', '#f3d9e6'] : ['#f9d4de', '#ffffff', '#f3c4d6', '#e8dcf6'], SILVER = ['#ffffff', '#e6ecf5', '#d5dde9'];
   let pi = 0;
   const emit = (at: THREE.Vector3, n: number, kind: 'petal' | 'silver', spread = 0.8) => {
     if (o.reduced) return;
@@ -634,7 +655,7 @@ void main(){
     sofa.visible = camK < 0.94;
     cockpit.position.y = -1.4 * (1 - sstep(0.78, 1, camK));
     // the seated foreground lumps are gone by default (owner 2026-12-19: blurred blobs at the corners); ?showarms=1 brings them back
-    cockpit.visible = camK > 0.75 && SEAT === 'fp' && ARMS;
+    cockpit.visible = camK > 0.75 && SEAT === 'fp' && ARMS && TH.seat === 'cloud';
     viewers.visible = camK > 0.75 && SEAT !== 'fp';
     viewers.position.y = -1.6 * (1 - sstep(0.78, 1, camK));
   };
@@ -964,6 +985,7 @@ void main(){
     jup.position.copy(cam.position).add(jupDir);
     jup.lookAt(cam.position);
     uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
+    reef?.tick(dt);
 
     renderer.info.reset();
     renderer.setRenderTarget(null);
@@ -1082,6 +1104,7 @@ void main(){
       window.removeEventListener('resize', resize);
       for (const p of texCache.values()) void p.then((x) => x?.dispose());
       (cockpit.userData.geo as THREE.BufferGeometry).dispose();
+      reef?.dispose();
       for (const d of disposables) d.dispose();
       dropHandle();
       disposeToonRamp();

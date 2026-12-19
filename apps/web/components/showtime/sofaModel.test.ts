@@ -91,3 +91,26 @@ describe('solid furniture and deliberate taps', () => {
     expect(samePiece(null, { kind: 'sofa' })).toBe(false);
   });
 });
+
+// Mercury (PlanetConfig.showtime.seat 'shell'): the shell sofa / seat keep the cloud pieces' footprint and stay in budget
+import type { BufferGeometry } from 'three';
+import { shellSeatGeometry, shellSofaGeometry } from './shellSeat';
+import { PLANETS as PL } from '@/lib/planet/planets';
+import { seatGeometryFor, sofaGeometryFor } from './seat';
+describe('the shell sofa and seat (Mercury)', () => {
+  const box = (g: BufferGeometry) => (g.computeBoundingBox(), g.boundingBox!);
+  it('fit the cloud footprint and the triangle budget', () => {
+    const s = shellSofaGeometry(), t = shellSeatGeometry();
+    expect(triCount(s)).toBeLessThanOrEqual(3000);
+    expect(triCount(t)).toBeLessThanOrEqual(1500);
+    expect(box(s).max.x).toBeLessThanOrEqual(2.4);
+    expect(box(s).max.y).toBeLessThanOrEqual(2.6);
+    expect(Math.abs(box(s).min.z)).toBeLessThanOrEqual(1.2);
+    expect(box(t).max.x).toBeLessThanOrEqual(1.45);
+  });
+  it('are picked by the planet config', () => {
+    expect(triCount(sofaGeometryFor(PL.mercury))).toBe(triCount(shellSofaGeometry()));
+    expect(triCount(seatGeometryFor(PL.mercury))).toBe(triCount(shellSeatGeometry()));
+    expect(triCount(seatGeometryFor(PL.jupiter))).toBe(triCount(seatGeometry()));
+  });
+});

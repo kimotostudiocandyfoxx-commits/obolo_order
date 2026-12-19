@@ -6,7 +6,9 @@ import { START, type Solid, type TreeSpot } from '@/lib/meadow/world';
 import type { PlanetConfig } from '@/lib/planet/planets';
 import { currentPlanet } from '@/lib/planet/current';
 import { paint } from './sofaModel';
-import { SOFA_INK, SOFA_PALETTE as C, brushy } from './sofaVariants';
+import { SOFA_INK, SOFA_PALETTE as C, brushy, currentSofaGeometry } from './sofaVariants';
+import { shellSeatGeometry, shellSofaGeometry } from './shellSeat';
+import { showtimeThemeOf } from '@/lib/showtime/theme';
 
 /**
  * The one-person Showtime seats at the oshi trees (client 2026-12-19): the cloud sofa in miniature (same patchwork, toon, ink) at the root of
@@ -75,10 +77,15 @@ export function seatUnder(spots: readonly SeatSpot[], px: number, pz: number): S
   return v && Math.hypot(v.x - px, v.z - pz) < SEAT_SIT_R ? v : null;
 }
 
-/** the planet's seat theme (the template cloud seat unless the planet config says otherwise) */
-export function seatThemeOf(p: PlanetConfig): { design: 'cloud'; tint: string | null } {
-  return p.seat ?? { design: 'cloud', tint: p.world.placeholder ? p.world.groundTint : null };
+/** the planet's seat theme (lib/showtime/theme.ts: the cloud seat unless the planet config / its world says otherwise; Mercury: shell) */
+export function seatThemeOf(p: PlanetConfig): { design: 'cloud' | 'shell'; tint: string | null } {
+  const t = showtimeThemeOf(p);
+  return { design: t.seat, tint: t.tint };
 }
+/** the oshi seat's geometry for a planet */
+export const seatGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSeatGeometry() : seatGeometry());
+/** the sofa's geometry (next to the My-○○) for a planet; the cloud sofa follows the lab's ?sofa= variants */
+export const sofaGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSofaGeometry() : currentSofaGeometry());
 
 /** the mini cloud seat: two base lobes, one seat cushion, three back lobes, two arm lobes, a small pillow (local: front +z, seat top ~1.0) */
 export function seatGeometry(): THREE.BufferGeometry {
@@ -98,7 +105,7 @@ export function seatGeometry(): THREE.BufferGeometry {
 export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T, trees: readonly TreeSpot[], o: { reduced: boolean; planet: PlanetConfig }) {
   const spots = seatTrees(trees).map(seatSpotOf);
   const n = Math.max(1, spots.length);
-  const geo = keep(seatGeometry());
+  const geo = keep(seatGeometryFor(o.planet));
   const theme = seatThemeOf(o.planet);
   const body = new THREE.InstancedMesh(geo, keep(brushy(toon({ vertexColors: true, color: new THREE.Color(theme.tint ?? '#ffffff') }, 'seat'), 'seat')), n);
   const group = new THREE.Group();
