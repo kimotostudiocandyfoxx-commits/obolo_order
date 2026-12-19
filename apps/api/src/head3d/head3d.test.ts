@@ -154,6 +154,14 @@ describe('Head3dPipeline (painted head → chibi views → Tripo → tiers)', ()
     expect([o[4], o[5], o[6]]).toEqual([30, 20, 15]);
   });
 
+  it('a head whose seat on the body fails its QA is flagged with the reason, never made ready', async () => {
+    const t = deps();
+    t.deriver.derive.mockResolvedValueOnce({ r: Buffer.from('r'), m: Buffer.from('m'), s: Buffer.from('s'), stats: { seatQa: { ok: false, fails: ['faceAhead 0.900 not in 0.4..0.6'] } } });
+    const r = await t.pipe.run(await painted());
+    expect(r.ok).toBe(false);
+    expect(r.why).toBe('seat: faceAhead 0.900 not in 0.4..0.6');
+  });
+
   it('the front failure words', () => {
     expect(frontFails('', { ...ok, hat: true, glassesKept: false }, null)).toEqual(['remove the hat or cap completely, show natural hair', 'keep the glasses']);
     expect(frontFails('', { ...ok, coverKept: false }, 'turban')).toEqual(['keep the turban exactly']);

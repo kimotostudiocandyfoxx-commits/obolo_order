@@ -105,3 +105,4 @@ export * from './halfMake';
 export * from './halfSound';
 export * from './halfGameCraft';
 export * from './bankVoice';
+export * from './head3dSeat';
