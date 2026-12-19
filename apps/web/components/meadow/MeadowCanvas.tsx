@@ -357,9 +357,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       void createUchiwaSprites(keep, [
         ...ring8.map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '' })),
         ...(island ? trees.filter((t) => t.kind === 'home').map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? '', scale: island.centreFan })) : []),
-        // sky islands (client audit: the curled arm read as a croissant): the fan floats beside the crown on a short handle, as in the
-        // sky; ?islandfan=arm keeps the painted arm from the trunk. The home meadow is unchanged.
-      ], island && QS('islandfan', 'float') !== 'arm' ? { float: true, floatAt: [QP('fanout', 0.5), QP('fanup', 0.42)] } : QS('doors', '1') === '0' ? {} : { rootFlank: QP('armflank', 0.88) }).then((u) => {
+        // sky islands (owner 12/19, R131: the floating fans read as detached from their trees): the same attached arm as the home plaza
+        // (it grows out of the trunk's flank, clear of the door, the fan beside the crown); ?islandfan=float = the old floating fan
+      ], island && QS('islandfan', 'arm') === 'float' ? { float: true, floatAt: [QP('fanout', 0.5), QP('fanup', 0.42)] } : QS('doors', '1') === '0' ? {} : { rootFlank: QP('armflank', 0.88) }).then((u) => {
         if (!u || gone) return;
         uSprites = u;
         u.accents.slice(0, ring8.length).forEach((a, i) => (TREE_ACCENTS[i] = a));

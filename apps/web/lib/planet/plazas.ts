@@ -174,3 +174,6 @@ export function skyHomeName(planet: string, search = typeof window !== 'undefine
   const g = host ? provider.get(host, planet) : null;
   return g ? othersPlazaName(g.displayName, planet) : plazaNameOf(planet);
 }
+
+/** a sky island's name (owner 12/19): 「<カテゴリ>の<惑星名>」 (ラーメンのジュピター, ボカロのマーキュリー), never 「〇〇の島」 */
+export const islandLabel = (word: string, planet: string): string => `${word}の${planetKanaOf(planet)}`;

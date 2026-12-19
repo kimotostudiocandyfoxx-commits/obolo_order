@@ -13,3 +13,12 @@ describe("the sky's home island is named after the own plaza (owner 12/19: 「�
     expect(skyHomeName('jupiter', `?plaza=${host.userId}`)).toBe(othersPlazaName(host.displayName, 'jupiter'));
   });
 });
+
+import { islandLabel } from './plazas';
+describe('a sky island is named 「<カテゴリ>の<惑星名>」 (owner 12/19)', () => {
+  it('ラーメンのジュピター / ボカロのマーキュリー, never 〇〇の島', () => {
+    expect(islandLabel('ラーメン', 'jupiter')).toBe('ラーメンのジュピター');
+    expect(islandLabel('ボカロ', 'mercury')).toBe('ボカロのマーキュリー');
+    expect(islandLabel('ラーメン', 'jupiter')).not.toContain('の島');
+  });
+});

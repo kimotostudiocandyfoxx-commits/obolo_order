@@ -1,5 +1,6 @@
 'use client';
 
+import { islandLabel } from '@/lib/planet/plazas';
 import { skyHomeName } from '@/lib/planet/plazas';
 import { currentPlanet } from '@/lib/planet/current';
 import { useMemo, useState } from 'react';
@@ -88,7 +89,7 @@ export function SkyMap({ me, discovered, visited, pushedIslands, speed = 84, onF
         {isl ? (
           <div style={{ marginTop: 10, background: '#fffaf0', borderRadius: 16, border: `2px solid ${INK}22`, padding: 10, display: 'flex', alignItems: 'center', gap: 10 }}>
             <div style={{ flex: 1 }}>
-              <div style={{ fontWeight: 800, fontSize: 15 }}>{word}の島</div>
+              <div style={{ fontWeight: 800, fontSize: 15 }}>{islandLabel(word, currentPlanet().id)}</div>
               <div style={{ fontSize: 12, opacity: 0.8 }}>{compassWord(bearingDeg(me.x, me.z, isl.x, isl.z))}へ{Math.max(1, Math.round(isl.d / speed))}秒</div>
             </div>
             <button onClick={() => onFly(isl.id)} style={{ ...token, background: '#8cc06a', color: '#fff', fontSize: 14, padding: '10px 14px' }}>ここへ飛ぶ</button>

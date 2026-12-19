@@ -161,7 +161,7 @@ Lab: `/lab/trip-jupiter?world=meadow` (the sky is on by default there; `?sky=off
   camera's offset), so the 降りる chip, fly-to and the descent match what you see. Islands: instanced floating discs (lobed grass top,
   lip, clay bands to a point, cloud puffs below, soft shadow on the sea), the big tree, 8 small crowns in the ring colours (home: your
   ring), bushes; one card atlas for the 4 uchiwa words (the painted u1/u3/u4/u6 fans cropped, the bundled round ExtraBold, ink stroke,
-  mip bias) and the wooden name tags (〇〇の島 / the own plaza: マイジュピター, マイマーキュリー ...), camera-facing, never smaller than ~6 % of the distance (readable from
+  mip bias) and the wooden name tags (〇〇のジュピター / 〇〇のマーキュリー: islandLabel, lib/planet/plazas.ts; the own plaza: マイジュピター, マイマーキュリー ...), camera-facing, never smaller than ~6 % of the distance (readable from
   afar), drawn on top. Off-screen islands: a word chip with an arrow at the screen edge. HUD: compass + "北東にKポップの島", home token
   (autopilot home and land), map token. Tap an island = autopilot there; over it = 〇〇の島に降りる (or tap it again).
 - **Layout**: home (0,0); ラーメン N (8.5 s), Kポップ E (8.5 s), ゲーム W-NW (14 s), ねこ SE (13.4 s), soft sky edge at 540.

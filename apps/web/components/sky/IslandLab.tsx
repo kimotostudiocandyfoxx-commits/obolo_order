@@ -1,5 +1,6 @@
 'use client';
 
+import { islandLabel } from '@/lib/planet/plazas';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { islandWorkOf as islandWorkOfPosts } from '@/lib/sky/islandWorks';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -220,7 +221,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
           <BluenaMark size={47} />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
-        <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{sc.island.word}の島</div>
+        <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div>
       </div>
       <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10, transform: `scale(${hs})`, transformOrigin: '100% 0' }}>
         <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: 44, height: 44 }}><Icon k="home" /></button>

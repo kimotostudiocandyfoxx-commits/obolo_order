@@ -1,5 +1,6 @@
 'use client';
 
+import { islandLabel } from '@/lib/planet/plazas';
 import { skyHomeName } from '@/lib/planet/plazas';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MeadowLab } from '@/components/meadow/MeadowLab';
@@ -275,7 +276,7 @@ export function SkyLab() {
     }
   });
   const homeName = skyHomeName(currentPlanet().id);
-  const word = (id: string) => (id === 'home' ? homeName : `${identityOf(id)?.word ?? ''}の島`);
+  const word = (id: string) => (id === 'home' ? homeName : islandLabel(identityOf(id)?.word ?? '', currentPlanet().id));
   const pushedIslands = useMemo(() => new Set(ring.filter((t) => t.subId && ISLAND_BY_ID.has(t.categoryId)).map((t) => t.categoryId)), [ring]);
 
   return (
