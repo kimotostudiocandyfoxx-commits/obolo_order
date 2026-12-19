@@ -1,0 +1,106 @@
+{
+ "capYen": 140,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "myisland",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b81/src/my-island.jpg",
+    "design/style-ac/planetmini/b81/src/oshi-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "One single game 3D-asset reference, three-quarter front view from slightly above, centred, whole object visible with margin: My Island, a small round reef islet of pale sand with pink and peach coral, a few grey rocks and a starfish, and standing on it a TALL pink spiral conch-shell house (the spire is tall, about twice the islet's width in height) with a round-topped wooden door at the front, a short stone step, and one round porthole window above the door. No pier, no mast, no flag, no water around it, no people. Plain flat pure white background. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes. No glow, no bloom, no text, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "islet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b81/src/oshi-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": true,
+   "prompt": "One single game 3D-asset reference, three-quarter front view from slightly above, centred, with margin: an EMPTY small round reef islet base, a low mound of pale sand with a flat open centre, a ring of small pink, peach and lilac coral clumps, three grey rocks and two starfish around the rim, and small green sea-grass tufts. Nothing in the middle: no house, no shell, no mast, no flag, no water. Plain flat pure white background. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes. No glow, no bloom, no text, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "sea",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b81/src/oshi-sheet.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": false,
+   "outW": 1024,
+   "prompt": "A seamless tileable top-down texture of calm shallow pastel reef water for a game ground: mint green to soft turquoise water, faint soft pebbles and pale sand patches visible under the surface, gentle flat cream ripple strokes, painted with broad flat gouache brush strokes on paper grain, even lighting, no horizon, no objects, no fish, no coral heads, no border, edges wrap seamlessly. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes. No glow, no bloom, no text, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "vinyl-frame",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b81/src/jup-frame.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 640,
+   "prompt": "A game UI picture frame in exactly the same painted style, size and front-on view as the reference wooden ring frame, but made as a VINYL RECORD: a round dark plum-charcoal record disc with fine concentric grooves painted softly, a thin cream outer rim, a narrow soft-pink label ring around a large EMPTY round hole in the middle (the hole is the same size as the reference's hole, about 37 percent of the diameter, fully transparent), a few tiny white paint-dab highlights. Front view, perfectly round, no wings, no text. Plain flat pure white background, and the centre hole is also plain white. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes. No glow, no bloom, no text, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "vinyl-wing",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b81/src/jup-wing.webp"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "outW": 640,
+   "prompt": "Exactly the same small soft white feathered wing as the reference (one right wing, same pose, same proportions, same painted style), with a very faint pastel mint-and-pink tint on the feather tips to suit a pastel reef world. One wing only. Plain flat pure white background. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, candy pastels, matte, chunky simple shapes. No glow, no bloom, no text, no emoji, no logos, no watermark."
+  }
+ ],
+ "models3d": [
+  {
+   "id": "myisland-3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b81/out/myisland.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 9000
+   }
+  },
+  {
+   "id": "islet-3d",
+   "model": "tripo:v3.1@0",
+   "images": [
+    "design/style-ac/planetmini/b81/out/islet.full.png"
+   ],
+   "settings": {
+    "pbr": false,
+    "textureAlignment": "original_image",
+    "faceLimit": 5000
+   }
+  }
+ ]
+}
