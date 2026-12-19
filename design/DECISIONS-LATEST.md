@@ -3,7 +3,7 @@
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
 lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
-`design/RULEBOOK.md` (v1.5, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
+`design/RULEBOOK.md` (v1.6, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -87,7 +87,11 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   flies as a butterfly or mini in a plaza has one.
 - **Visiting:** a user can fly to another user's マイ＜planet＞: the same scene with **their** My-○○ at the centre (seen from the visitor it
   is the **ユアツリー**, internal name: visited tree; one's own is マイツリー), **their** 8 oshi trees (their pushed categories) round it and
-  their works inside. The visitor is a read-only guest: may collect published works by tap as usual, never edits.
+  their works inside. The visitor is a guest: can NOT edit the host's things (tree, works, order,
+  pins, folders), but CAN do everything a visitor does elsewhere: keep published works to Bluena (the original always stays with the
+  creator; the collector gets a copy / reference, nothing is taken away) and buy for-sale works (8 yen) (corrected 2026-12-19).
+- **Open (owner):** the user-facing verb for keeping to Bluena (candidates: あつめる / コピー / ブルーナにいれる / いただく). Until decided,
+  docs say 「キープ（ブルーナにコピー）」 and the UI stays icon-only (2026-12-19).
 - **Concept** (2026-12-19): everyone can be an artist; works sell from 8 yen; each user's マイ＜planet＞ is both their exhibition space and
   their shop; their taste shows in the oshi trees round their My-○○, so a visitor can roughly tell who they are.
 - **How to fly there** (2026-12-19): tap a friend / user -> the work card pops up as a round frame; the mini user appears at the card's
