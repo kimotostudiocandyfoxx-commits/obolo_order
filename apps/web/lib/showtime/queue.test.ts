@@ -149,7 +149,7 @@ describe('the Jupiter mock provider', () => {
   it('ミオ and ソラ carry their garden key', () => {
     const p = jupiterMockPools(ctx);
     expect(p.dachi.find((x) => x.authorName === 'ミオ')?.gardenKey).toBe('friend1');
-    expect(p.dachi.find((x) => x.authorName === 'ハル')?.gardenKey).toBeUndefined();
+    expect(p.dachi.find((x) => x.authorName === 'ハル')?.gardenKey).toBe('haru');
   });
   it('a ctx.dachi list replaces the default friends', () => {
     const p = jupiterMockPools({ ...ctx, dachi: [{ id: 'x', name: 'エマ', seed: 9 }] });
