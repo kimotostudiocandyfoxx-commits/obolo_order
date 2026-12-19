@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RICH, brushFlow, inkLine, inkRow, knot, moss, shafts, vignetteY } from './paintBrush';
 
 /**
  * Hand-painted canvas textures of the My Tree room (gouache / toon, warm wood, no glow). Everything is painted once at load with seeded
@@ -205,6 +206,18 @@ export function wallTex() {
   g.fillRect(0, H - 34, W, 34);
   g.fillStyle = '#a46636';
   g.fillRect(0, H - 30, W, 8);
+  if (RICH) {
+    // the richer pass: brushy flow over the boards (mostly vertical, swirling a little), knots, moss at the baseboard, ink on the shelf
+    // and baseboard edges, flat light shafts, a soft vignette at the band's top and bottom
+    brushFlow(g, W, H, { n: 900, seed: 101, len: [26, 70], wid: [4, 10], angle: (x, y) => Math.PI / 2 + 0.35 * Math.sin(x * 0.013 + y * 0.008), light: 'rgba(255,228,176,1)', dark: 'rgba(112,62,26,1)', a: 0.13 });
+    for (let i = 0; i < 7; i++) knot(g, ((i + R()) / 7) * W, 180 + R() * 240, 7 + R() * 5, 300 + i);
+    for (let x = 10; x < W; x += 90 + R() * 70) moss(g, x, H - 36, 16 + R() * 8, 500 + x);
+    inkRow(g, W, sy, 3.5, 7);
+    inkRow(g, W, sy + 16, 3, 8);
+    inkRow(g, W, H - 30, 3, 9);
+    shafts(g, W, H, 77, 2);
+    vignetteY(g, W, H, 0.3, 0.26);
+  }
   // lantern light: a warm wash in the middle of the band (painted, no bloom)
   const lw = g.createLinearGradient(0, 0, 0, H);
   lw.addColorStop(0, 'rgba(255,214,150,0)');
@@ -235,6 +248,12 @@ export function floorTex() {
     for (let k = 0; k < 4; k++) stroke(g, R() * S, y + 10 + R() * 26, 120 + R() * 200, 3, 0, 'rgba(120,66,30,.16)');
   }
   const m = S / 2;
+  if (RICH) {
+    // board grain as brush strokes along the boards, then a slow swirl toward the middle (the Van Gogh flow), knots
+    brushFlow(g, S, S, { n: 1400, seed: 211, len: [30, 90], wid: [4, 9], angle: () => 0, light: 'rgba(255,224,168,1)', dark: 'rgba(104,56,22,1)', a: 0.12 });
+    brushFlow(g, S, S, { n: 700, seed: 213, len: [24, 60], wid: [5, 11], angle: (x, y) => Math.atan2(y - m, x - m) + Math.PI / 2 + 0.3, light: 'rgba(255,232,186,1)', dark: 'rgba(96,50,20,1)', a: 0.08 });
+    for (let i = 0; i < 16; i++) knot(g, R() * S, R() * S, 6 + R() * 6, 700 + i);
+  }
   // light pool
   const lp = g.createRadialGradient(m, m, 40, m, m, m);
   lp.addColorStop(0, 'rgba(255,222,160,.35)');
@@ -265,6 +284,16 @@ export function floorTex() {
   g.beginPath();
   g.arc(m, m, rr * 0.7, 0, Math.PI * 2);
   g.fill();
+  if (RICH) {
+    // the rug: woven brush texture and a warm ink edge
+    g.save();
+    g.beginPath();
+    g.arc(m, m, rr, 0, Math.PI * 2);
+    g.clip();
+    brushFlow(g, rr * 2, rr * 2, { n: 500, seed: 223, len: [14, 30], wid: [3, 6], angle: (x, y) => Math.atan2(y - m, x - m) + Math.PI / 2, light: 'rgba(255,246,220,1)', dark: 'rgba(170,130,80,1)', a: 0.2, x0: m - rr, y0: m - rr });
+    g.restore();
+    inkLine(g, Array.from({ length: 64 }, (_, i) => { const a = (i / 64) * Math.PI * 2; return [m + Math.cos(a) * rr, m + Math.sin(a) * rr] as [number, number]; }), 5, 31, undefined, true);
+  }
   return tex(c);
 }
 
@@ -279,12 +308,15 @@ export function ceilTex() {
   g.fillStyle = grd;
   g.fillRect(0, 0, W, H);
   for (let i = 0; i < 40; i++) stroke(g, R() * W, R() * H, 30 + R() * 60, 3 + R() * 4, Math.PI / 2 + (R() - 0.5) * 0.2, R() > 0.5 ? 'rgba(255,220,160,.12)' : 'rgba(90,50,20,.14)');
+  if (RICH) brushFlow(g, W, H, { n: 520, seed: 171, len: [24, 64], wid: [4, 9], angle: (x, y) => Math.PI / 2 + 0.5 * Math.sin(y * 0.02 + x * 0.01), light: 'rgba(255,220,160,1)', dark: 'rgba(84,44,18,1)', a: 0.14 });
   for (const x of [0, W / 2]) {
     g.fillStyle = 'rgba(80,44,18,.45)';
     g.fillRect(x - 14, 0, 28, H);
     g.fillStyle = 'rgba(240,190,130,.22)';
     g.fillRect(x - 14, 0, 5, H);
+    if (RICH) for (const e of [-14, 14]) inkLine(g, Array.from({ length: 12 }, (_, i) => [x + e + Math.sin(i) * 1.2, (i / 11) * H] as [number, number]), 3, 5 + x + e);
   }
+  if (RICH) (shafts(g, W, H, 179, 1, 'rgba(255,236,196,0.08)'), vignetteY(g, W, H, 0.32, 0));
   return tex(c, { repeat: true });
 }
 
@@ -311,6 +343,12 @@ export function barkTex() {
   lg.addColorStop(1, 'rgba(60,30,10,.2)');
   g.fillStyle = lg;
   g.fillRect(0, 0, W, H);
+  if (RICH) {
+    // painted grain strokes along the trunk, knots with ink rings, moss on the lower side
+    brushFlow(g, W, H, { n: 700, seed: 51, len: [30, 80], wid: [3, 8], angle: (x, y) => Math.PI / 2 + 0.18 * Math.sin(y * 0.03 + x * 0.05), light: 'rgba(250,206,150,1)', dark: 'rgba(96,52,20,1)', a: 0.2 });
+    for (let i = 0; i < 5; i++) knot(g, R() * W, R() * H, 9 + R() * 7, 60 + i);
+    for (let i = 0; i < 4; i++) moss(g, R() * W, R() * H, 22, 80 + i);
+  }
   const pts: [number, number][] = [];
   for (let k = 0; k <= 12; k++) pts.push([((k / 12) * W * 1.0 + 40) % W, (k / 12) * H]);
   ivy(g, pts.slice(0, 7), R, 20);
@@ -361,6 +399,12 @@ export function lanternTex() {
     g.stroke();
     for (let k = 0; k < 9; k++) leaf(g, x0 + R() * 190, y0 + R() * 140, 22 + R() * 10, R() * 6.28, k % 2 ? C.leaf1 : '#87c060');
     for (let k = 0; k < 4; k++) blossom(g, x0 + 20 + R() * 170, y0 + R() * 130, 26 + R() * 14, k % 2 ? C.pink : '#f7b6c8', '#f2c95a', R() * 6);
+  }
+  if (RICH) {
+    // washi fibres (short pale strokes) and warm ink on the ribs' ends and both rims
+    brushFlow(g, W, H, { n: 500, seed: 91, len: [10, 26], wid: [2, 4], angle: (x, y) => Math.sin(x * 0.01 + y * 0.03) * 1.2, light: 'rgba(255,255,245,1)', dark: 'rgba(210,170,110,1)', a: 0.18 });
+    inkRow(g, W, 6, 5, 91, 0.6);
+    inkRow(g, W, H - 6, 5, 92, 0.6);
   }
   return tex(c, { repeat: true });
 }
@@ -478,6 +522,28 @@ export function propsTex() {
     g.moveTo(56, 256);
     g.lineTo(456, 256);
     g.stroke();
+    if (RICH) {
+      // the frame: grain strokes round the ring, ink on its outer and inner edges and on the cross bars, four little pegs
+      g.save();
+      g.beginPath();
+      g.arc(256, 256, 246, 0, Math.PI * 2);
+      g.arc(256, 256, 198, 0, Math.PI * 2, true);
+      g.clip();
+      brushFlow(g, 512, 512, { n: 300, seed: 37, len: [16, 40], wid: [3, 6], angle: (x, y) => Math.atan2(y - 256, x - 256) + Math.PI / 2, light: 'rgba(240,196,130,1)', dark: 'rgba(110,60,25,1)', a: 0.3 });
+      g.restore();
+      const ring = (r: number, w: number, sd: number) => inkLine(g, Array.from({ length: 48 }, (_, i) => { const a = (i / 48) * Math.PI * 2; return [256 + Math.cos(a) * r, 256 + Math.sin(a) * r] as [number, number]; }), w, sd, undefined, true);
+      ring(245, 6, 41);
+      ring(199, 5, 42);
+      inkLine(g, [[256, 60], [256, 452]], 3, 43);
+      inkLine(g, [[60, 256], [452, 256]], 3, 44);
+      for (const a of [0.25, 0.75, 1.25, 1.75]) {
+        const x = 256 + Math.cos(a * Math.PI) * 222, y = 256 + Math.sin(a * Math.PI) * 222;
+        g.fillStyle = '#7a4a26';
+        g.beginPath();
+        g.arc(x, y, 7, 0, Math.PI * 2);
+        g.fill();
+      }
+    }
     ivy(g, [[40, 300], [70, 220], [120, 130], [190, 60], [260, 36]], R, 24);
   });
   // the round door: planks, iron bands, a small round window, a ring handle, a leafy arch
