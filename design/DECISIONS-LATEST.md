@@ -182,7 +182,7 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 ## 5c. Member colour (2026-12-19; code: apps/web/lib/planet/memberColor.ts)
 
 - Every user has **one member colour from 8 soft colours** (fixed palette only): さくら `#E58A97` (a soft pinkish red, never a strong
-  red), コーラル `#F2A58E`, たまご `#F2CF7A`, わかば `#A9D18E`, ミント `#8FD3C0`, そら `#8FB8E8`, ふじ `#B7A0E0`, るり `#7A8BD4` (a soft indigo; **replaced すな**, 12/19)
+  red), コーラル `#F2A58E`, たまご `#F2CF7A`, わかば `#A9D18E`, ミント `#8FD3C0`, そら `#8FB8E8`, ふじ `#B7A0E0`, るり `#7A8BD4` (a soft indigo; **replaced すな**, 12/19); code ids: sakura, coral, tamago, wakaba, mint, sky (そら), fuji, ruri
   (values may be tuned by eye to sit in the painted world, always soft) (2026-12-19).
 - Default: auto-assigned deterministically from the user id until the user picks one (2026-12-19).
 - It tints **one lead part only**, so it never gets garish: Jupiter's My Tree foliage (hue shift; the painting's brightness and

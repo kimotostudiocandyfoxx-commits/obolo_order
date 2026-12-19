@@ -58,7 +58,7 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
   });
   it('maps the 8 member colours to the 8 planets, one each (owner 12/19)', () => {
     expect(Object.fromEntries(PLANET_IDS.map((id) => [id, PLANETS[id].planetColor]))).toEqual({
-      jupiter: 'wakaba', saturn: 'tamago', mercury: 'mint', venus: 'coral', pluto: 'fuji', mars: 'sakura', uranus: 'sora', neptune: 'ruri',
+      jupiter: 'wakaba', saturn: 'tamago', mercury: 'mint', venus: 'coral', pluto: 'fuji', mars: 'sakura', uranus: 'sky', neptune: 'ruri',
     });
     expect(new Set(PLANET_IDS.map((id) => PLANETS[id].planetColor)).size).toBe(8);
   });
