@@ -1,0 +1,4 @@
+{"file":"head-raw.glb","ref":[170,87,42],"tris":19996,"holes":0,"parts":1,"neck":0.4,"aspect":0.97,"skin":0.17,"garment":0,"pass":false,"fail":["tris"]}
+{"file":"r.glb","ref":[174,89,43],"tris":14000,"holes":0,"parts":1,"neck":0.39,"aspect":0.97,"skin":0.2,"garment":0,"pass":false,"fail":["tris"]}
+{"file":"m.glb","ref":[175,89,41],"tris":3500,"holes":0,"parts":1,"neck":0.29,"aspect":0.98,"skin":0.18,"garment":0,"pass":true,"fail":[]}
+{"file":"s.glb","ref":[189,106,72],"tris":964,"holes":0,"parts":1,"neck":10,"aspect":1,"skin":0.02,"garment":0,"pass":false,"fail":["neck","skin"]}
