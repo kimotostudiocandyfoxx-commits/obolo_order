@@ -125,3 +125,4 @@
 - R121 2026-12-18T09:35Z eadcb432 — Sky soar lift-off, winged frame kit, Showtime, interior gestures, held uchiwa sprites
 - R122 2026-12-18T11:17Z c2641e0d — Oshi tree gallery, round sofa Showtime, sky clouds and uchiwa polish
 - R123 2026-12-18T13:08Z 15ca8168 — Sky and meadow audit fixes, lazy sky layers, faster scene entry, sofa and gallery updates
+- R124 2026-12-19T02:31Z fcf591f1 — Oshi entry dash and drag, PlanetKit foundation, for-sale variant b
