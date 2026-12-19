@@ -96,6 +96,8 @@ function Ring({ theme, shape, small, id }: { theme: FrameTheme; shape: FrameShap
       {kind === 'record' && draw(100, { fill: 'none', stroke: '#fff3c8', strokeWidth: 1.4, opacity: 0.7 })}
       {kind === 'book' && draw(100, { fill: 'none', stroke: '#f0dfc0', strokeWidth: 2.4, opacity: 0.8, strokeDasharray: '3 2' })}
       {kind === 'shell' && !sq && spokes(30, 93, 12, 1.4, '#b98aa8')}
+      {kind === 'dial' && !sq && spokes(36, 93, 5, 1.3, '#fff1e4')}
+      {kind === 'dial' && !sq && [14, 22, 30].map((r) => <path key={r} d={`M ${100 - r * 0.7} ${7 + 30 - r * 0.5} A ${r} ${r} 0 0 1 ${100 + r * 0.7} ${7 + 30 - r * 0.5}`} fill="none" stroke="#fff1e4" strokeWidth="2.2" strokeLinecap="round" opacity=".85" />)}
       {draw(86, { fill: 'none', stroke: edge, strokeWidth: 2.4, opacity: 0.55 })}
       {draw(100, { fill: 'none', stroke: edge, strokeWidth: 1.2, opacity: 0.55 })}
     </svg>

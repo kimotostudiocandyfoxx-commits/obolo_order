@@ -23,12 +23,12 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 - Inside a My-○○: up to **88 works**. Outside it: the newest-88-hour posts of ダチ (friends) and oshi fly round (2026-12-19).
 - Each oshi-○○ holds up to **88** (curated, as the oshi tree gallery) with its related newest-88-hour posts flying outside (2026-12-19).
 - **Uranus is 3D data** (supersedes "goods / shop" in older docs and in `packages/shared` `KIND_HOME_PLANET`, which still says goods) (2026-12-19).
+  Only the front-end planet config follows it now; the shared / server / billing side is listed in `design/spec/uranus-3d-impact.md` for the owner.
 - Planet-only special rules (Uranus walking street, a 30 cap, Saturn rolling ...) come after the foundation; until then every planet uses
   the Jupiter template exactly (2026-12-19).
 - The My-○○ names in the table are working names; all names are decided together later (2026-12-19).
 - Image budget for the planet worlds: ¥400 per planet, ¥3,000 in all; stop and ask before going over (2026-12-19).
-- **To confirm with the owner:** in the hand-written table two row labels look swapped (Pluto's row says 「マイウラヌスの真ん中に」, Uranus's
-  row says 「マイプルートの中に」). Treated as typos: Pluto = books / マイ図書館, Uranus = 3D data / マイアトリエ.
+- Confirmed (2026-12-19): **Pluto = 本 / マイ図書館, Uranus = 3Dデータ / マイアトリエ** (two row labels in the hand-written table were swapped typos).
 
 ## 2. The Moon (2026-12-18 / 2026-12-19)
 

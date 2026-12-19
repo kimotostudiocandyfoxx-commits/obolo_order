@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FRAME_GEO } from '@/components/frame/frameGeometry';
-import { themeOf } from '@/components/frame/themes';
+import { THEMES, themeOf, type FrameTheme } from '@/components/frame/themes';
 import { wingTex } from './paint';
 import { planetTheme } from '@/lib/planet/current';
 
@@ -14,9 +14,11 @@ import { planetTheme } from '@/lib/planet/current';
  */
 /** the current planet's frame kit (read when used: the page sets the planet before the scene mounts) */
 const kit = () => themeOf(planetTheme());
+/** the wing art: the planet's own, or (a drawn placeholder theme) the template's white feathers */
+const wingKit = () => (kit().art.wing ? kit() : THEMES.jupiter);
 const KW = (() => {
   const g = FRAME_GEO.wing;
-  const KIT = kit();
+  const KIT = wingKit();
   const ah = g.h * 0.84, aw = ah * (KIT.art.wingAspect ?? 0.8);
   const [ru, rv] = KIT.art.wingRoot ?? [0.9, 0.8];
   return { aw, ah, ru, rv, rx: g.rootX, ry: -g.rootY, ang: KIT.art.wingAng ?? g.angle };
@@ -26,8 +28,63 @@ export function loadFrameArt(onLoad: (ring: THREE.Texture, wing: THREE.Texture) 
   const L = new THREE.TextureLoader();
   const t = (url: string) => new Promise<THREE.Texture>((res, rej) => L.load(url, (x) => ((x.colorSpace = THREE.SRGBColorSpace), (x.anisotropy = 4), res(x)), undefined, rej));
   const KIT = kit();
-  if (!KIT.art.frame || !KIT.art.wing) return;
-  void Promise.all([t(KIT.art.frame), t(KIT.art.wing)]).then(([r, w]) => onLoad(r, w)).catch(() => undefined);
+  // a planet without frame art yet (PlanetKit placeholder): its ring drawn from the theme (palette + decoration, like the DOM kit), the
+  // template's wing art; Jupiter: its generated art as before
+  const ring = KIT.art.frame ? t(KIT.art.frame) : Promise.resolve(drawnRingTex(KIT));
+  const wing = wingKit().art.wing;
+  if (!wing) return;
+  void Promise.all([ring, t(wing)]).then(([r, w]) => onLoad(r, w)).catch(() => undefined);
+}
+/** a theme's ring painted on a canvas (the round kit's 'ring art' for themes that have none): the hole is clear */
+export function drawnRingTex(th: FrameTheme): THREE.Texture {
+  const S = 512, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d')!;
+  const C = S / 2, rIn = th.hole * S - 2, rOut = S * 0.488;
+  const gr = g.createLinearGradient(0, 0, S, S);
+  th.ring.palette.forEach((col, i) => gr.addColorStop([0, 0.35, 0.7, 1][i], col));
+  g.beginPath();
+  g.arc(C, C, rOut, 0, Math.PI * 2);
+  g.arc(C, C, rIn, 0, Math.PI * 2, true);
+  g.fillStyle = gr;
+  g.fill('evenodd');
+  const mid = (rIn + rOut) / 2, band = rOut - rIn;
+  const spokes = (n: number, len: number, w: number, col: string) => {
+    g.strokeStyle = col;
+    g.lineWidth = w;
+    g.lineCap = 'round';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(C + Math.cos(a) * (mid - len / 2), C + Math.sin(a) * (mid - len / 2));
+      g.lineTo(C + Math.cos(a) * (mid + len / 2), C + Math.sin(a) * (mid + len / 2));
+      g.stroke();
+    }
+  };
+  const k = th.ring.kind;
+  if (k === 'vinyl') for (const f of [0.3, 0.55, 0.8]) (g.strokeStyle = 'rgba(120,125,150,.6)'), (g.lineWidth = 1.5), g.beginPath(), g.arc(C, C, rIn + band * f, 0, Math.PI * 2), g.stroke();
+  if (k === 'film') spokes(20, band * 0.35, band * 0.16, '#e8d9c4');
+  if (k === 'sign') spokes(16, 2, band * 0.18, '#f7fcff');
+  if (k === 'record') (g.strokeStyle = '#fff3c8'), (g.lineWidth = 3), g.beginPath(), g.arc(C, C, rOut - 4, 0, Math.PI * 2), g.stroke();
+  if (k === 'book') (g.strokeStyle = '#f0dfc0'), (g.lineWidth = 5), g.setLineDash([7, 5]), g.beginPath(), g.arc(C, C, rOut - 5, 0, Math.PI * 2), g.stroke(), g.setLineDash([]);
+  if (k === 'shell') spokes(30, band * 0.6, 3, th.ring.palette[2]);
+  if (k === 'dial') spokes(36, band * 0.3, 2.6, '#fff1e4');
+  // the dark edges, as the DOM kit
+  g.strokeStyle = th.ring.edge;
+  g.globalAlpha = 0.6;
+  g.lineWidth = 4;
+  g.beginPath();
+  g.arc(C, C, rIn + 1, 0, Math.PI * 2);
+  g.stroke();
+  g.lineWidth = 3;
+  g.beginPath();
+  g.arc(C, C, rOut - 1.5, 0, Math.PI * 2);
+  g.stroke();
+  g.globalAlpha = 1;
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
 }
 export const kitHole = () => kit().hole;
 export const frameWingTex = wingTex;
