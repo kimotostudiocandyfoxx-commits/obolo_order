@@ -1,5 +1,6 @@
 'use client';
 
+import { islandLabel } from '@/lib/planet/plazas';
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { pickerSlots, type RingTree } from '@/lib/sky/ring';
@@ -31,7 +32,7 @@ export function TreePanel({ t, onFollow, onTake, onClose }: { t: PanelTree; onFo
         <TreeDot crown={t.crown} size={44} sleep={t.sleep} />
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 800, fontSize: 18 }}>{t.word}の木</div>
-          <div style={{ fontSize: 12, opacity: 0.75 }}>{t.centre ? `${t.island}の島のまんなかの木` : `${t.island}の島`}</div>
+          <div style={{ fontSize: 12, opacity: 0.75 }}>{t.centre ? `${islandLabel(t.island, currentPlanet().id)}のまんなかの木` : islandLabel(t.island, currentPlanet().id)}</div>
         </div>
         <button onClick={onClose} aria-label="閉じる" style={{ ...token, width: 34, height: 34, padding: 0, fontSize: 16 }}>×</button>
       </div>

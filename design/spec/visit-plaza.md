@@ -20,6 +20,17 @@ Decisions: `DECISIONS-LATEST.md` §3b.
 4. Under the wipe the plaza is swapped and the visitor **stands in front of the visited My-○○'s door** (0, 10.5), facing it. The wipe
    holds until the new plaza has drawn its first frames (`sceneReady('meadow')`, max 2.6 s), then peels off; a quiet name banner
    「ミオのジュピター」 shows for about 3 s (someone else's plaza = ＜名前＞の＜惑星名＞, never マイ, owner 12/19; マイ＜惑星名＞ only for your own) once the plaza is on screen.
+4b. **The escort (default, owner 12/19; `?visitfx=wipe` = the old full-screen wipe):** instead of inking the whole screen, the friend
+   takes you along. Tap the mini: the friend's bust hops out of the card to the hero's right shoulder (0.38 s, an arc); the hero (a picture
+   baked once from the 3D hero: from behind as the game shows it, turning to the front on the climb) and the friend take off together while
+   the plaza leans in a little (the camera following, CSS only) and paint streaks stream out of a vanishing point above them (a tunnel:
+   the middle stays open round the pair until the peak), in the planet's colours (Jupiter gold / cream / sky, Mercury sea / sand / shell
+   pink). At the streaks' short peak (~1.0 s) the next plaza is swapped in underneath; the pair keeps flying while it builds (at most
+   2.6 s more); then the streaks clear and the pair lands on the hero's spot in front of the host's door (the hero turns back, the 3D hero
+   takes over, the friend gives a little hop and fades). About 2.1 s when the plaza is ready at once. A tap during it speeds it up (x3).
+   Reduced motion: a short cross fade, no travel. The same from a sky island (the swap is SkyLab's way home, hidden under the peak).
+   Cost: one 2D canvas (190-340 streaks) + two DOM pictures, nothing new in WebGL; the hero pictures are baked once per page
+   (`MeadowView.heroCard('front' | 'back')`, `heroBox`, `setHero`). Code: `components/transition/escortFx.ts`.
 5. **Plaza to plaza, endlessly** (owner 12/19): wherever you meet a user (your plaza, someone's plaza, a sky island, Showtime's author
    button) their card mini flies you to their plaza, and from there on to anyone you meet there. Every user has a plaza on every planet.
    In someone's plaza no figure wears the host's face: the butterflies / friends there are other users.

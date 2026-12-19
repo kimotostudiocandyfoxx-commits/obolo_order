@@ -56,7 +56,7 @@ type Mini = { key: string; who: number; user: CardMini; x: number; y: number; s:
 
 const priceOfCard = (wk: { price?: number | null } | null, c: { id: number; who: number }) => cardPriceOf(wk, c.id, c.who);
 
-export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { id?: string; src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase, from?: { src: string; box: { x: number; y: number; w: number; h: number } } | null) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { id?: string; src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
   const shape = useFrameShape();
   const uiK = useUiScale();
   const [card, setCard] = useState<Card | null>(null);
@@ -274,12 +274,19 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
     const c = cardRef.current;
     // the work on the card: kept as the visit starts unless it was swiped away (a for-sale work is never kept by this tap)
     const phase: CardPhase = !c || c.key !== m.key ? 'gone' : c.phase === 'settle' && saleOf(c) ? 'gone' : c.phase;
-    const fx = onVisitRef.current(m.user.userId, phase);
+    // the bust itself (picture + where it is): the escort lifts it out of the card (components/transition/escortFx.ts)
+    const r = miniBtn.current?.getBoundingClientRect();
+    const fx = onVisitRef.current(m.user.userId, phase, m.head && r ? { src: m.head, box: { x: r.x, y: r.y, w: r.width, h: r.height } } : null);
     if (fx.keep) startKeep();
     if (fx.note) {
       playSe('swipe');
       setMini({ ...m, note: fx.note });
-    } else if (fx.wipe) playSe('confirm');
+    } else if (fx.wipe) {
+      playSe('confirm');
+      setMini(null);
+      // a card that is not flying to the pouch (a for-sale work, an already swiped one) steps aside for the take-off
+      if (!fx.keep && cardRef.current?.phase === 'settle') (clearTimers(), setCard(null));
+    }
   };
   // the friend's small floating frame is away while its big card is up, and comes back when the card goes
   const openId = useRef<number | null>(null);
