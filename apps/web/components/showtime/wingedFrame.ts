@@ -202,7 +202,7 @@ void main(){
     lines.forEach((l, n) => c.fillText(l, 256, 64 + (n - (lines.length - 1) / 2) * px * 1.12 + 2));
     plateTex.needsUpdate = true;
   };
-  void loadTitleFont(planetTheme()).then(() => title && draw());
+  const loadedFor = new Set<string>();
   return {
     group: g,
     wings,
@@ -213,6 +213,8 @@ void main(){
       if (t === title) return;
       title = t;
       draw();
+      // the exact characters of the title must be in the title face (all slices) before they are drawn: repaint when they arrive
+      if (!loadedFor.has(t)) (loadedFor.add(t), void loadTitleFont(planetTheme(), t).then(() => title === t && draw()));
     },
     setAlpha(a) {
       for (const m of [woodMat, lipMat, matMat, wingMat, plateMat]) m.opacity = a;
