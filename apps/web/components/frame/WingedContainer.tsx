@@ -1,5 +1,7 @@
 'use client';
 
+import { SALE_CSS, SaleLayer } from './SaleLayer';
+import type { SaleVariant } from '@/lib/work/sale';
 import { FRAME_FONT_CSS, titleFamily, titleWeight } from './fonts';
 import { useId, type CSSProperties } from 'react';
 import { FRAME_GEO, frameBox } from './frameGeometry';
@@ -15,7 +17,7 @@ import type { FrameShape } from '@/lib/frame/shape';
  *   small   no plate, no soft shadows (the many idle frames); wings flap by CSS and are still in reduced motion; the frame bobs a little
  * Use: <WingedContainer d={200} src="/…" title="星のうみ" theme="jupiter" />
  */
-export const FRAME_CSS = FRAME_FONT_CSS + `
+export const FRAME_CSS = FRAME_FONT_CSS + SALE_CSS + `
 @keyframes wf-flapL{from{transform:rotate(calc(var(--ang) * -1 - 16deg))}to{transform:rotate(calc(var(--ang) * -1 + 7deg))}}
 @keyframes wf-flapR{from{transform:rotate(calc(var(--ang) + 16deg))}to{transform:rotate(calc(var(--ang) - 7deg))}}
 @keyframes wf-bob{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
@@ -112,7 +114,7 @@ function Lock({ d }: { d: number }) {
   );
 }
 
-export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize }: { d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
+export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, sale = false, unwrap = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize }: { d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; /** FOR SALE (flat 8 yen): the wrapped teaser form 'a' | 'b' (figure-8) | 'c', see SaleLayer; false / undefined = a normal work */ sale?: SaleVariant | false; /** the wrap opens (the mock purchase): the normal frame shows */ unwrap?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
   const id = useId().replace(/:/g, '');
   const th = themeOf(theme);
   const box = frameBox(d);
@@ -121,15 +123,22 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
   const hole = d * th.hole;
   const sq = shape === 'square';
   const side = sq ? d * 0.858 : hole * 2;
+  const wrapped = !!sale && !unwrap; // still wrapped
+  const eight = sale === 'b'; // the figure-8 replaces the ring + picture
+  const showNormal = !eight || unwrap;
+  const reveal = !!sale && unwrap ? { animation: 'sf-in .5s .12s ease-out both' } : undefined;
   return (
     <div className={`wf ${className ?? ''}`} style={{ position: 'relative', width: box.w, height: box.h, animation: bob ? `wf-bob ${3 + (delay % 1)}s ${delay}s ease-in-out infinite alternate` : undefined, ...style }} data-testid="winged-frame" data-theme={th.id} data-shape={shape}>
       <Wing side="l" d={d} speed={speed} delay={delay} soft={small} theme={th} />
       <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} />
+      {showNormal && (
+        <div style={{ position: 'absolute', inset: 0, ...(eight ? reveal : undefined) }}>
       <div style={{ position: 'absolute', left: cx - side / 2, top: cy - side / 2, width: side, height: side, borderRadius: sq ? side * 0.2 : '50%', overflow: 'hidden', background: '#3a2a1a' }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', maxWidth: 'none' }} />
         <span style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', boxShadow: 'inset 0 0 12px 2px rgba(50,25,5,.42)' }} />
       </div>
+          {sale && !eight && <SaleLayer d={d} th={th} src={src} variant={sale} unwrap={unwrap} />}
       <div style={{ position: 'absolute', left: cx - d / 2, top: cy - d / 2, width: d, height: d }}>
         {th.art.frame && !sq ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -138,8 +147,11 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
           <Ring theme={th} shape={shape} small={small} id={id} />
         )}
       </div>
+        </div>
+      )}
+      {sale && eight && <SaleLayer d={d} th={th} src={src} variant="b" unwrap={unwrap} />}
       {locked && <Lock d={d} />}
-      {!small && title && (() => {
+      {!small && title && !wrapped && (() => {
         // the title plate (client 2026-12-18, picture chosen by the client): a cream pill with a thin soft-brown outline and a subtle inner edge, centred under the
         // ring and overlapping its lower rim a little. It is as wide as its text needs (1 line up to 8 characters, else 2 balanced lines: the pill grows taller,
         // still pill-like), so nothing is clipped or ellipsed.
@@ -147,7 +159,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
         const one = n <= 8;
         const fs = titleSize ?? Math.max(9, d * 0.085);
         return (
-          <div style={{ position: 'absolute', left: 0, top: d * plate.y, width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', left: 0, top: d * plate.y, width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none', ...(sale ? { animation: 'sf-in .45s .3s ease-out both' } : null) }}>
             <div
               data-testid="winged-frame-plate"
               style={{

@@ -9,6 +9,29 @@ import { COLOUR_ROWS, ColourStage, LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSI
 import { VARIANTS } from '@/components/meadow/cutin/variants';
 import type { LayoutKind } from '@/lib/meadow/cutinLayout';
 
+/** ?mode=sale: normal vs for-sale (a | b | c), tap a frame = the mock unwrap; ?v=a|b|c shows one big and ?auto=1 unwraps it after 600 ms (for the sequence shots) */
+function SaleDemo({ q }: { q: URLSearchParams }) {
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const one = q.get('v') as 'a' | 'b' | 'c' | null;
+  useEffect(() => {
+    if (q.get('auto') !== '1') return;
+    const t = window.setTimeout(() => setOpen({ [one ?? 'b']: true }), 600);
+    return () => window.clearTimeout(t);
+  }, [q, one]);
+  const src = '/planets/cast/ebi/art.webp';
+  const cell = (id: 'n' | 'a' | 'b' | 'c', d: number) => (
+    <div key={id} onClick={() => setOpen((o) => ({ ...o, [id]: !o[id] }))} style={{ cursor: 'pointer' }}>
+      <WingedContainer d={d} src={src} title="ラーメンの星" sale={id === 'n' ? false : id} unwrap={!!open[id]} speed={0.8} bob={false} />
+    </div>
+  );
+  return (
+    <main style={{ width: q.get('w') ? Number(q.get('w')) : 390, minHeight: 600, background: 'linear-gradient(#e9d3a8,#c98f58)', padding: 12 }} data-testid="sale-demo">
+      <style>{FRAME_CSS}</style>
+      {one ? cell(one, Number(q.get('d')) || 220) : <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>{cell('n', 110)}{cell('a', 110)}{cell('b', 110)}{cell('c', 110)}</div>}
+    </main>
+  );
+}
+
 /** /lab/cutin-gallery: lab only, not linked from the app. See components/meadow/cutin/CutinGallery.tsx for the params. */
 export default function Page() {
   const [q, setQ] = useState<URLSearchParams | null>(null);
@@ -24,6 +47,7 @@ export default function Page() {
     const tt = q.get('t');
     return <Shell><CardFxStage s={sn} t={tt != null ? Number(tt) : undefined} controls={tt == null} /></Shell>;
   }
+  if (q.get('mode') === 'sale') return <SaleDemo q={q} />;
   if (q.get('mode') === 'frame') {
     const shp = q.get('shape') === 'square' ? 'square' : 'round';
     return (

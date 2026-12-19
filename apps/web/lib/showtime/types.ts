@@ -24,6 +24,8 @@ export type ShowItem = {
   source: ShowSource;
   /** optional: the visit key of the author's garden (lab: friend1 | friend2) */
   gardenKey?: string;
+  /** FOR SALE: 8 (flat 8 yen per work); Showtime shows a for-sale work in its wrapped teaser form (the card's first tap unwraps it: the mock purchase) */
+  price?: number | null;
 };
 
 export type ShowPools = Record<ShowSource, ShowItem[]>;

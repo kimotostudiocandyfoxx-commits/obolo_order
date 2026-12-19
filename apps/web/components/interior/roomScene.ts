@@ -15,7 +15,7 @@ import { KIT_HOLE, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from
  * (one set of meshes, parts switched on, no reload); each floor has a small painted name plate.
  * No real light on the room (painted light in the textures, no bloom); two lights only for the 3D hero (member on winged Bati).
  */
-export type FrameItem = { id: string; image: string };
+export type FrameItem = { id: string; image: string; /** FOR SALE (8 yen): the cell carries a small coin with 8 */ price?: number | null; /** a visitor looking at someone's for-sale work: the cell is the wrapped teaser, not the whole picture */ wrap?: boolean };
 export type Rect = { x: number; y: number; w: number; h: number };
 export type RoomStats = { calls: number; tris: number; fps: number; dpr: number; atlases: number };
 export type RoomApi = {
@@ -416,11 +416,57 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const g = fl.ctx;
       g.fillStyle = '#efe2c8';
       g.fillRect(x, y, ATLAS.cell, ATLAS.cell);
-      if (im) {
+      if (im && wrapped.has(it.id)) {
+        // a visitor sees a for-sale work wrapped: cream paper, one small round teaser window and a coin with 8 (the whole picture is not in the atlas at all)
+        const C = ATLAS.cell, pg = g.createRadialGradient(x + C * 0.36, y + C * 0.3, 8, x + C / 2, y + C / 2, C * 0.7);
+        pg.addColorStop(0, '#fffaf0'); pg.addColorStop(0.65, '#f7ecd2'); pg.addColorStop(1, '#ecdcb8');
+        g.fillStyle = pg;
+        g.fillRect(x, y, C, C);
+        const rT = C * 0.21, cT = [x + C / 2, y + C * 0.36];
+        g.save();
+        g.beginPath();
+        g.arc(cT[0], cT[1], rT, 0, Math.PI * 2);
+        g.clip();
+        const sc = Math.max((rT * 2) / im.width, (rT * 2) / im.height) * 2.1;
+        g.drawImage(im, cT[0] - im.width * sc * 0.45, cT[1] - im.height * sc * 0.4, im.width * sc, im.height * sc);
+        g.restore();
+        g.strokeStyle = '#c98b42';
+        g.lineWidth = C * 0.03;
+        g.beginPath();
+        g.arc(cT[0], cT[1], rT, 0, Math.PI * 2);
+        g.stroke();
+        const rC = C * 0.15, cC = [x + C / 2, y + C * 0.74];
+        g.fillStyle = '#fff6de';
+        g.beginPath();
+        g.arc(cC[0], cC[1], rC, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+        g.fillStyle = '#4a3220';
+        g.font = `900 ${rC * 1.35}px 'Kaisei Decol','Zen Maru Gothic',sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('8', cC[0], cC[1] - rC * 0.05);
+      } else if (im) {
         // works are square: the whole picture fills the cell (other shapes are fitted inside, on the cream)
         const k = Math.min(ATLAS.cell / im.width, ATLAS.cell / im.height);
         const dw = im.width * k, dh = im.height * k;
         g.drawImage(im, x + (ATLAS.cell - dw) / 2, y + (ATLAS.cell - dh) / 2, dw, dh);
+      }
+      // the owner's work on sale carries a small coin with 8 (shape + numeral), lower right
+      if (forSale.has(it.id) && !wrapped.has(it.id)) {
+        const r = ATLAS.cell * 0.15, cx = x + ATLAS.cell - r * 1.35, cy = y + ATLAS.cell - r * 1.35;
+        g.fillStyle = '#fff6de';
+        g.beginPath();
+        g.arc(cx, cy, r, 0, Math.PI * 2);
+        g.fill();
+        g.strokeStyle = '#c98b42';
+        g.lineWidth = r * 0.22;
+        g.stroke();
+        g.fillStyle = '#4a3220';
+        g.font = `900 ${r * 1.35}px 'Kaisei Decol','Zen Maru Gothic',sans-serif`;
+        g.textAlign = 'center';
+        g.textBaseline = 'middle';
+        g.fillText('8', cx, cy - r * 0.05);
       }
       fl.cellOwner[cell] = it.id;
       fl.dirty = true;
@@ -461,6 +507,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     fl.mat.uniforms.uHasAtlas.value = 0;
   }
   const srcs = new Map<string, string>();
+  const forSale = new Set<string>();
+  const wrapped = new Set<string>();
   const srcOf = (id: string) => srcs.get(id) ?? '';
 
   function setWorks(list: { name: string; items: FrameItem[] }[], opts: { hide?: string[]; stage?: number } = {}) {
@@ -476,6 +524,10 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const oldFront = fl.items[frontIndex(fl.rotT, fl.L)]?.id;
       fl.items = items.map((it, slot) => {
         srcs.set(it.id, it.image);
+        if (it.price != null && it.price > 0) forSale.add(it.id);
+        else forSale.delete(it.id);
+        if (it.wrap && it.price != null && it.price > 0) wrapped.add(it.id);
+        else wrapped.delete(it.id);
         const p = prev.get(it.id);
         const sameFloor = !!p && p.f === f;
         return { id: it.id, slot, cur: sameFloor ? p!.inst.cur : slot, vis: sameFloor ? p!.inst.vis : 0, visT: hidden.has(it.id) || waiting.has(it.id) ? 0 : 1, fly: sameFloor ? p!.inst.fly : [0, 0, 0, 0], phase: slot * 1.7 + f * 0.9 };

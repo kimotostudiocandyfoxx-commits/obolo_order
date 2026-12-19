@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { useUiScale } from '@/lib/meadow/useUiScale';
+import { isForSale, mockPriceOf, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { placeCard, placeCardFixed, uiScaleOf, type Box } from '@/lib/meadow/cardPlace';
 import { SWIPE_PX } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
@@ -30,12 +31,12 @@ import { BrushDabs, THUMB_CSS } from './ThumbRing';
  * `?cutin=gold` plays the gold brush cut-in first (the card waits); `?cutin=off` shows the old small preview card instead (nothing of this).
  */
 type Phase = 'settle' | 'keep' | 'dismiss';
-type Card = { zoom?: { dx: number; dy: number; k: number }; fx: AnyStyle | 'frame'; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
+type Card = { /** a for-sale work whose wrap has been opened (the mock purchase) */ unwrapped?: boolean; zoom?: { dx: number; dy: number; k: number }; fx: AnyStyle | 'frame'; obst?: string; id: number; who: number; key: string; from: { x: number; y: number }; foot: { x: number; y: number }; accent: string; cx: number; cy: number; d: number; phase: Phase; throwTo?: { x: number; y: number; rot: number; ms: number } };
 
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
-export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string } | null }) {
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
   const shape = useFrameShape();
   const uiK = useUiScale();
   const [card, setCard] = useState<Card | null>(null);
@@ -68,9 +69,19 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
     return () => window.removeEventListener('resize', measure);
   }, []);
 
+  const workOfRef = useRef(workOf);
+  workOfRef.current = workOf;
   const startKeep = useCallback(() => {
     const c = cardRef.current;
     if (!c || c.phase !== 'settle') return;
+    // a FOR-SALE work: the first tap unwraps it (the mock purchase, hook onPurchase); it is a normal card after that (tap = keep)
+    const price = workOfRef.current?.(c.id, c.who)?.price ?? mockPriceOf(workNo(c.id, c.who));
+    if (c.fx === 'frame' && isForSale(price) && !c.unwrapped) {
+      playSe('reward');
+      void onPurchase({ id: workNo(c.id, c.who), price });
+      setCard({ ...c, unwrapped: true });
+      return;
+    }
     playSe('confirm');
     // keeping is final: the keep reaches the meadow at once; the pouch count shows +1 until the meadow's own count catches up
     cb.current?.(1);
@@ -182,7 +193,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
         {card.fx === 'frame' ? (
           <>
             <div key={`z${card.key}`} style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, ['--zx' as string]: `${card.zoom?.dx ?? 0}px`, ['--zy' as string]: `${card.zoom?.dy ?? 0}px`, ['--zk' as string]: card.zoom?.k ?? 0.2, animation: 'wf-zoom .62s cubic-bezier(.22,1.12,.3,1) both', pointerEvents: 'none' } as React.CSSProperties}>
-              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme="jupiter" speed={0.55} bob={false} />
+              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme="jupiter" speed={0.55} bob={false} sale={isForSale(wk?.price ?? mockPriceOf(n)) ? saleVariantOf(typeof window === 'undefined' ? '' : window.location.search) : false} unwrap={!!card.unwrapped} />
             </div>
             <BrushDabs key={`d${card.key}`} cx={cx} cy={cy} r={d / 2 + 10} n={10} seed={card.id + 3} />
           </>

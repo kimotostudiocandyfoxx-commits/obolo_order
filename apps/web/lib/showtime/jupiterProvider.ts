@@ -1,3 +1,4 @@
+import { mockPriceOf } from '@/lib/work/sale';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { TITLES } from '@/lib/trip3d/works';
 import { titleForImage } from '@/lib/trip3d/artTitles';
@@ -47,7 +48,7 @@ export function jupiterMockPools(ctx: ProviderCtx): ShowPools {
     hs.forEach((h, k) => {
       // the first post is the work the meadow shows for this friend (same picture as its tap card)
       const n = k === 0 ? d.seed : d.seed * 7 + k * 3;
-      dachi.push(item({ id: `jd-${d.id}-${k}`, authorId: d.id, authorName: d.name, title: titleOf(n), image: artOf(n), createdAt: now - (h + i * 1.3) * HOUR_MS, source: 'dachi', gardenKey: GARDEN_OF[d.name] }));
+      dachi.push(item({ id: `jd-${d.id}-${k}`, authorId: d.id, authorName: d.name, title: titleOf(n), image: artOf(n), createdAt: now - (h + i * 1.3) * HOUR_MS, source: 'dachi', price: mockPriceOf(n), gardenKey: GARDEN_OF[d.name] }));
     });
   });
   // the viewer's own new posts also fly round My Tree: never shown
@@ -59,7 +60,7 @@ export function jupiterMockPools(ctx: ProviderCtx): ShowPools {
     for (let k = 0; k < 2; k++) {
       const n = ci * 5 + k * 11 + 2;
       const who = OSHI_NAMES[(ci * 3 + k) % OSHI_NAMES.length];
-      oshi.push(item({ id: `jo-${c.id}-${k}`, authorId: `o-${who}`, authorName: who, title: `${titleOf(n)}`, image: artOf(n), createdAt: now - (1 + ci * 4.5 + k * 13) * HOUR_MS, source: 'oshi' }));
+      oshi.push(item({ id: `jo-${c.id}-${k}`, authorId: `o-${who}`, authorName: who, title: `${titleOf(n)}`, image: artOf(n), createdAt: now - (1 + ci * 4.5 + k * 13) * HOUR_MS, source: 'oshi', price: mockPriceOf(n) }));
     }
   });
   if (cats.length) oshi.push(item({ id: 'jo-old', authorId: 'o-old', authorName: OSHI_NAMES[9], title: titleOf(9), image: artOf(9), createdAt: now - 120 * HOUR_MS, source: 'oshi' }));

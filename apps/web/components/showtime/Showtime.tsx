@@ -1,5 +1,6 @@
 'use client';
 
+import { isForSale, saleVariantOf } from '@/lib/work/sale';
 import { setHandle } from '@/lib/debugHandle';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -67,6 +68,8 @@ export type ShowtimeProps = {
   onVisit?: (gardenKey: string) => void;
 };
 
+/** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
+const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterMockProvider, onExit, onVisit }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
@@ -187,7 +190,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
       remain.current = flags.itemMs;
       seen.current = markSeen(seen.current, it.id);
       audio.event({ type: 'post', id: it.id });
-      const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName });
+      const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName, s: it.price ?? null });
       if (withAuthor) void s.authorCard(authorMember(it.authorId)).then((u) => u && setMinis((c) => (c[authorMember(it.authorId)] ? c : { ...c, [authorMember(it.authorId)]: u })));
       void s.show(it.image, fxOf(n, flags.fx), it.title, meta).then(() => !off && setSettled(true));
       // the next post's picture, ahead
@@ -321,7 +324,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
           <style>{FRAME_CSS}</style>
           {[0, 1].map((i) => (
             <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
-              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme="jupiter" speed={0.6} delay={i * 0.2} bob={false} />}
+              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme="jupiter" speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} />}
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };
                 const u = minis[a.m];

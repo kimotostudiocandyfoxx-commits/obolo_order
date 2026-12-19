@@ -1,5 +1,6 @@
 'use client';
 
+import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
@@ -39,8 +40,17 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
     return () => t.forEach(clearTimeout);
   }, [fx]);
   const later = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms));
+  const [unwrapped, setUnwrapped] = useState(false);
+  const saleForm = isForSale(item.price) && !unwrapped;
   const keep = () => {
     if (phase !== 'settle') return;
+    // a FOR-SALE work: the first tap unwraps it (mock purchase, hook onPurchase); then it is a normal card
+    if (saleForm) {
+      playSe('reward');
+      void onPurchase({ id: item.id, price: item.price });
+      setUnwrapped(true);
+      return;
+    }
     if (kept) return cb.current.onClose();
     playSe('confirm');
     setPhase('keep');
@@ -66,7 +76,7 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: tr, opacity: phase === 'dismiss' ? 0 : 1, pointerEvents: 'none' }}>
         {fx === 'frame' ? (
           <div style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, animation: 'st-pop .5s cubic-bezier(.22,1.12,.3,1) both' }}>
-            <WingedContainer d={d} src={item.image} title={item.title} shape={shape} theme="jupiter" speed={0.55} bob={false} />
+            <WingedContainer d={d} src={item.image} title={item.title} shape={shape} theme="jupiter" speed={0.55} bob={false} sale={isForSale(item.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} />
           </div>
         ) : typeof fx === 'number' ? (
           <MagicReveal fx={fx} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={item.id.length + 3} />

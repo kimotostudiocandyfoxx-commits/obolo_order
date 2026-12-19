@@ -3,6 +3,9 @@ import { bend } from './look';
 import { frameOffOf } from './cutin/MeadowFrames';
 import { THEMES } from '@/components/frame/themes';
 import { getFrameShape } from '@/lib/frame/shape';
+import { loadTitleFont, titleFamily } from '@/components/frame/fonts';
+import { saleSeed } from '@/components/frame/SaleLayer';
+import { mockPriceOf, saleVariantOf, type SaleVariant } from '@/lib/work/sale';
 import { workNo, workSrcOf } from '@/lib/meadow/cutinWork';
 import type { MeadowState } from '@/lib/meadow/world';
 
@@ -16,7 +19,7 @@ import type { MeadowState } from '@/lib/meadow/world';
  */
 const CELL = 256;
 const COLS = 4;
-const ROWS = 3;
+const ROWS = 6; // rows 0-2: the 12 normal works, rows 3-5: the same 12 as FOR-SALE wrapped teasers (lib/work/sale.ts)
 const NW = 12;
 const MAX = 24;
 /** the frame's diameter in world units (a friend is FIG = 2.5 tall) and the head's place relative to the friend's hover y */
@@ -50,8 +53,97 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
   };
   for (let i = 0; i < NW; i++) load(workSrcOf(i), (im) => ((imgs[i] = im), (dirty = true)));
   if (theme.art.frame) load(theme.art.frame, (im) => ((ringImg = im), (dirty = true)));
+  void loadTitleFont('jupiter').then(() => (dirty = true));
   const onShape = () => ((shape = getFrameShape()), (dirty = true));
   window.addEventListener('obolo:frame-shape', onShape);
+
+
+  // the FOR-SALE cells (same looks as components/frame/SaleLayer, painted once into the atlas: no extra draw call)
+  const saleV: SaleVariant = saleVariantOf(typeof window === 'undefined' ? '' : window.location.search);
+  const PAPER = ['#fffaf0', '#f7ecd2', '#ecdcb8'];
+  const drawSale = (i: number) => {
+    const k = NW + i;
+    const x0 = (k % COLS) * CELL, y0 = Math.floor(k / COLS) * CELL;
+    const im = imgs[i];
+    const seed = saleSeed(workSrcOf(i));
+    const ox = (28 + (seed % 44)) / 100, oy = (22 + ((seed >> 4) % 46)) / 100;
+    g.save();
+    g.translate(x0, y0);
+    const ring = (cx: number, cy: number, dd: number) => {
+      if (ringImg) g.drawImage(ringImg, cx - dd / 2, cy - dd / 2, dd, dd);
+      else {
+        g.strokeStyle = '#d49a4a';
+        g.lineWidth = dd * 0.11;
+        g.beginPath();
+        g.arc(cx, cy, dd * 0.45, 0, Math.PI * 2);
+        g.stroke();
+      }
+    };
+    const teaser = (cx: number, cy: number, r: number) => {
+      g.save();
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.clip();
+      g.fillStyle = '#3a2a1a';
+      g.fillRect(cx - r, cy - r, r * 2, r * 2);
+      if (im) {
+        const sc = Math.max((r * 2) / im.naturalWidth, (r * 2) / im.naturalHeight) * 2.1;
+        const w = im.naturalWidth * sc, h = im.naturalHeight * sc;
+        g.drawImage(im, cx - w * ox, cy - h * oy, w, h);
+      }
+      g.restore();
+    };
+    const coin = (cx: number, cy: number, r: number, wax: boolean) => {
+      const gr = g.createRadialGradient(cx - r * 0.3, cy - r * 0.35, r * 0.1, cx, cy, r);
+      if (wax) (gr.addColorStop(0, '#d8715a'), gr.addColorStop(0.6, '#b5523a'), gr.addColorStop(1, '#8f3a28'));
+      else (gr.addColorStop(0, PAPER[0]), gr.addColorStop(0.62, PAPER[1]), gr.addColorStop(1, PAPER[2]));
+      g.fillStyle = gr;
+      g.beginPath();
+      g.arc(cx, cy, r, 0, Math.PI * 2);
+      g.fill();
+      g.strokeStyle = wax ? '#7a2e20' : '#c8a06a';
+      g.lineWidth = Math.max(2, r * 0.09);
+      g.stroke();
+      g.fillStyle = wax ? '#ffe9d6' : '#4a3220';
+      g.font = `900 ${r * 1.3}px ${titleFamily('jupiter')}`;
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillText('8', cx, cy - r * 0.04);
+    };
+    const c = CELL / 2, hole = CELL * theme.hole;
+    if (saleV === 'b') {
+      // the figure 8: two stacked rings
+      const du = CELL * 0.64, dl = CELL * 0.46, uy = CELL * 0.35, ly = CELL * 0.82;
+      teaser(c, uy, du * theme.hole);
+      ring(c, uy, du);
+      coin(c, ly, dl * theme.hole, false);
+      ring(c, ly, dl);
+    } else {
+      // a / c: the round frame, the picture wrapped
+      g.save();
+      g.beginPath();
+      g.arc(c, c, hole, 0, Math.PI * 2);
+      g.clip();
+      const pg = g.createRadialGradient(c * 0.7, c * 0.6, 10, c, c, hole);
+      pg.addColorStop(0, PAPER[0]); pg.addColorStop(0.62, PAPER[1]); pg.addColorStop(1, PAPER[2]);
+      g.fillStyle = pg;
+      g.fillRect(0, 0, CELL, CELL);
+      if (saleV === 'c') {
+        g.fillStyle = '#e1c797';
+        g.fillRect(0, c + CELL * 0.01, CELL, CELL * 0.17);
+      }
+      g.restore();
+      if (saleV === 'a') {
+        teaser(c, c - CELL * 0.16, CELL * 0.155);
+        coin(c, c + CELL * 0.2, CELL * 0.135, false);
+      } else {
+        teaser(c, c - CELL * 0.2, CELL * 0.14);
+        coin(c, c + CELL * 0.095, CELL * 0.13, true);
+      }
+      ring(c, c, CELL);
+    }
+    g.restore();
+  };
 
   const drawAtlas = () => {
     dirty = false;
@@ -92,6 +184,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       }
       g.restore();
     }
+    for (let i = 0; i < NW; i++) drawSale(i);
     atlasTex.needsUpdate = true;
   };
 
@@ -173,7 +266,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
 
   const v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const m = new THREE.Matrix4(), qz = new THREE.Quaternion(), qq = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
-  const cellOf = (id: number, who: number) => workNo(id, who) % NW;
+  const cellOf = (id: number, who: number) => (workNo(id, who) % NW) + (mockPriceOf(workNo(id, who)) != null ? NW : 0);
   let list: IdleFrame[] = [];
 
   const targetOf = (f: MeadowState['friends'][number], yb: number, cam: THREE.Camera, out: THREE.Vector3) => {

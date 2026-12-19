@@ -14,6 +14,9 @@ export const castArt = (n: number) => {
   return `/planets/cast/${CASTS[k % CASTS.length]}/${KINDS[Math.floor(k / CASTS.length)]}.webp`;
 };
 
+/** mark works as for sale (flat 8 yen) at these positions of a list */
+const forSale = <T extends InteriorWork>(list: T[], at: number[]): T[] => list.map((w, i) => (at.includes(i) ? { ...w, price: 8 } : w));
+
 function work(seed: number, i: number, hoursAgo: number | null, now: number, pinned = false): InteriorWork {
   const pub = hoursAgo == null ? null : now - hoursAgo * HOUR;
   return {
@@ -33,7 +36,7 @@ export type MockOwner = 'me' | 'friend1' | 'friend2' | 'empty';
 export function mockRoom(owner: MockOwner, now: number): RoomState {
   if (owner === 'empty') return { works: [work(0, 0, null, now), work(0, 1, 6, now), work(0, 2, 50, now)], floors: [] };
   if (owner === 'friend1') {
-    const a = insideRun(2, 0, 5, now, 400, 1), b = insideRun(2, 5, 9, now, 100);
+    const a = forSale(insideRun(2, 0, 5, now, 400, 1), [2]), b = forSale(insideRun(2, 5, 9, now, 100), [1, 6]);
     return { works: [work(2, 90, 5, now), work(2, 91, 30, now), ...a, ...b], floors: [{ id: 'fa', name: 'お気に入り', workIds: a.map((w) => w.id) }, { id: 'fb', name: 'さいしん', workIds: b.map((w) => w.id) }] };
   }
   if (owner === 'friend2') {
@@ -44,8 +47,8 @@ export function mockRoom(owner: MockOwner, now: number): RoomState {
   const young = [3, 14, 40, 66, 85].map((h, k) => work(0, 4 + k, h, now));
   const arrivals = [90, 94, 99].map((h, k) => work(0, 9 + k, h, now));
   const fav = insideRun(0, 12, 2, now, 1600, 2);
-  const doodles = insideRun(0, 14, 7, now, 110);
-  const chara = insideRun(0, 21, 20, now, 300);
+  const doodles = forSale(insideRun(0, 14, 7, now, 110), [2]); // my own works on sale (3 in all): they carry the small 8 marker
+  const chara = forSale(insideRun(0, 21, 20, now, 300), [5, 11]);
   const scenery = insideRun(0, 41, 40, now, 900);
   return {
     works: [...priv, ...young, ...arrivals, ...fav, ...doodles, ...chara, ...scenery],

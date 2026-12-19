@@ -1,5 +1,6 @@
 'use client';
 
+import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { SWIPE_PX, cardRect } from '@/lib/meadow/cutinLayout';
@@ -18,7 +19,7 @@ import { FONT, INK, PAPER, Glyph } from './ui';
  * shape: 'round' (default, the brush ring) or 'square' (the whole picture on a rounded-square mat), the viewer's setting.
  * Text is kept to the work's own title and author.
  */
-export type CardWork = { id: string; title: string; image: string; pinned: boolean };
+export type CardWork = { id: string; title: string; image: string; pinned: boolean; /** 8 = for sale (a visitor sees the wrapped teaser; the first tap unwraps it: the mock purchase) */ price?: number | null };
 type Phase = 'settle' | 'keep' | 'dismiss';
 
 export function InteriorCard({ work, from, owner, author, shape = 'round', onClose, onKeep, onPin, onRecall }: {
@@ -54,8 +55,17 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
   // the kit's wings reach out beside the ring: keep the whole frame inside the width
   const d = Math.min(d0, (size.w - 16) / 1.6);
   const box = frameBox(d);
+  const [unwrapped, setUnwrapped] = useState(false);
+  const saleForm = !owner && isForSale(work.price) && !unwrapped;
   const keep = () => {
     if (phase !== 'settle') return;
+    // a FOR-SALE work: the first tap unwraps it (mock purchase, hook onPurchase); the next tap keeps it
+    if (saleForm) {
+      playSe('reward');
+      void onPurchase({ id: work.id, price: work.price });
+      setUnwrapped(true);
+      return;
+    }
     playSe('confirm');
     onKeep(work.id);
     setPhase('keep');
@@ -84,7 +94,7 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 48%, rgba(60,34,14,.34), rgba(60,34,14,.62))', opacity: kept || phase === 'dismiss' ? 0 : 1, transition: 'opacity .35s', animation: 'ic-dim .3s both', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: drag && phase === 'settle' ? 'none' : phase === 'dismiss' ? 'transform .42s cubic-bezier(.5,0,.9,.6)' : 'transform .55s cubic-bezier(.4,.1,.3,1)', pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', left: cx - box.w / 2, top: cy - d * FRAME_GEO.ring.cy, animation: 'ic-zoom .55s .03s cubic-bezier(.2,1.2,.4,1) both', ['--fx' as string]: `${from.x - cx}px`, ['--fy' as string]: `${from.y - cy}px` } as React.CSSProperties} data-testid="cutin-thumb">
-          <WingedContainer d={d} src={work.image} title={work.title} theme="jupiter" shape={shape} speed={0.95} bob={false} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
+          <WingedContainer d={d} src={work.image} title={work.title} theme="jupiter" shape={shape} speed={0.95} bob={false} sale={!owner && isForSale(work.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
         </div>
         {work.pinned && (
           <div key={stamp} style={{ position: 'absolute', left: cx + d * 0.3, top: cy - d * 0.46, width: 40, height: 40, borderRadius: 99, background: PAPER, border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', animation: stamp ? 'ic-stamp .45s cubic-bezier(.2,1.6,.4,1) both' : 'none' }} data-testid="interior-card-pin">

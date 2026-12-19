@@ -36,6 +36,8 @@ export type InteriorWork = {
   planetId: string | null;
   publishedAt: number | null;
   pinned: boolean;
+  /** FOR SALE: 8 (flat 8 yen per work, lib/work/sale.ts); null / undefined = a normal work */
+  price?: number | null;
 };
 export type RoomFloor = { id: string; name: string; workIds: string[] };
 export type RoomState = { works: InteriorWork[]; floors: RoomFloor[] };

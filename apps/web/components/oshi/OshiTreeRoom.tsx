@@ -82,7 +82,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     api.current = a;
     a.setShape(shape);
     // no floor names (no rank numbers): the plates stay hidden
-    a.setWorks(tiers.map((t) => ({ name: '', items: t.posts.map((p) => ({ id: p.id, image: p.image })) })), { stage: 6 });
+    a.setWorks(tiers.map((t) => ({ name: '', items: t.posts.map((p) => ({ id: p.id, image: p.image, price: p.price, wrap: true })) })), { stage: 6 });
     // it opens at the entrance (the bottom floor); the user climbs by swiping (no automatic rise, client R123)
     a.jumpFloor(0);
     a.setFlyers(fresh.map((p) => ({ id: p.id, image: p.image })));
@@ -265,7 +265,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       {fr && frontPost && !card && (
         <div key={frontPost.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontPost.id.length * 7 + (front?.slot ?? 0)} />
-          {(() => {
+          {!(frontPost.price != null && frontPost.price > 0) && (() => {
             const D = fr.w, P = FRAME_GEO.plate, th = THEMES.jupiter.plate;
             const n = [...frontPost.title].length;
             const fs = Math.max(11, Math.min(D * 0.09, (D * P.w * 0.95) / (Math.max(3, n) * 1.05)));
@@ -340,7 +340,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       {card && cardPost && (
         <InteriorCard
           key={card.id}
-          work={{ id: cardPost.id, title: cardPost.title, image: cardPost.image, pinned: false }}
+          work={{ id: cardPost.id, title: cardPost.title, image: cardPost.image, pinned: false, price: cardPost.price }}
           from={card.from}
           owner={false}
           shape={shape}

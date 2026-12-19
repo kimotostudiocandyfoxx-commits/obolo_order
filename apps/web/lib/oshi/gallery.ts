@@ -15,7 +15,7 @@ export const PER_TIER = 11;
 export const FRESH_H = 88;
 export const HOUR = 3600_000;
 
-export type OshiPost = { id: string; title: string; image: string; authorName: string; createdAt: number; /** how many viewers kept it to Bluena (all time) */ keeps: number };
+export type OshiPost = { id: string; title: string; image: string; authorName: string; createdAt: number; /** how many viewers kept it to Bluena (all time) */ keeps: number; /** FOR SALE: 8 (flat 8 yen); null / undefined = normal */ price?: number | null };
 /** picks and orders the gallery (index 0 = rank 1) */
 export type Selector = (posts: readonly OshiPost[], n: number, now: number) => OshiPost[];
 

@@ -127,7 +127,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     if (!a) return;
     const e = played.current !== a ? arrivals : null;
     played.current = a;
-    a.setWorks(view.floors.map((f) => ({ name: f.name, items: f.works.map((w) => ({ id: w.id, image: w.image })) })), { hide: [...(e?.ids ?? []), ...(dragRef.current ? [dragRef.current.id] : [])], stage: Math.max(1, stageFor(view.total)) });
+    a.setWorks(view.floors.map((f) => ({ name: f.name, items: f.works.map((w) => ({ id: w.id, image: w.image, price: w.price, wrap: !isOwner })) })), { hide: [...(e?.ids ?? []), ...(dragRef.current ? [dragRef.current.id] : [])], stage: Math.max(1, stageFor(view.total)) });
     if (e) {
       a.jumpFloor(e.floor);
       a.turnTo(e.slot, true);
@@ -530,7 +530,8 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       {fr && frontWork && !card && !drag && (
         <div key={frontWork.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontWork.id.length * 13 + (front?.slot ?? 0)} />
-          {(() => {
+          {!(frontWork.price != null && frontWork.price > 0 && !isOwner) && (() => {
+            // (a visitor sees a for-sale work wrapped: no title until it is unwrapped)
             // the kit's cream name plate, hanging over the front frame's lower edge (FRAME_GEO.plate, in ring diameters)
             const D = fr.w, P = FRAME_GEO.plate, th = THEMES.jupiter.plate;
             const n = [...frontWork.title].length;

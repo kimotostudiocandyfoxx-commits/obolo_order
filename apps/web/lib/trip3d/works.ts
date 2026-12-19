@@ -6,7 +6,7 @@
 export const OLD_AFTER_HOURS = 88;
 export const HOUR = 3600_000;
 
-export type Work = { id: string; title: string; createdAt: number; src: string };
+export type Work = { id: string; title: string; createdAt: number; src: string; /** FOR SALE: 8 (flat 8 yen per work, lib/work/sale.ts); null / undefined = a normal work */ price?: number | null };
 export type Member = {
   id: string;
   name: string;
