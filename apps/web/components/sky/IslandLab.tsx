@@ -230,7 +230,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
         <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: 44, height: 44 }}><Icon k="sky" /></button>
       </div>
       <div ref={gateSign} data-gate-sign style={{ position: 'absolute', left: 0, top: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity .3s', textAlign: 'center' }}>
-        <div style={{ background: 'linear-gradient(#e3b072, #c98b55)', color: '#4a2e18', border: '2px solid #6b4a2e', borderRadius: 12, padding: '4px 10px', fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 2px 0 #8a5a33' }}>{sc.island.word}の島</div>
+        <div style={{ background: 'linear-gradient(#e3b072, #c98b55)', color: '#4a2e18', border: '2px solid #6b4a2e', borderRadius: 12, padding: '4px 10px', fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 2px 0 #8a5a33' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div>
         <div style={{ marginTop: 3, display: 'inline-flex', alignItems: 'center', gap: 4, background: PAPER, color: INK, border: `2px solid ${INK}33`, borderRadius: 999, padding: '2px 9px', fontSize: 11, fontWeight: 700 }}><Icon k="sky" size={14} />この先 そらへ</div>
       </div>
       {hint && panel == null && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${62 * hs}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13 * hs, padding: '9px 14px', maxWidth: 'calc(100% - 120px)', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.5, borderRadius: 16, background: '#fffaf0' }}><Phrased text={hint} /></div>}
