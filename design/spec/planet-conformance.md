@@ -27,6 +27,8 @@ runs the same way on every planet, so nothing is forgotten. Rules: RULEBOOK (R-*
 | Words short enough for one line on a sail / uchiwa | `cfg.wordlen` | A soft | K-Pop one line (iPad feedback 12/18) |
 | Timed kinds: tap sample 3 s, for-sale teaser 5 s, full only where enjoyed | `cfg.sample` | A | DECISIONS §3a 12/19 |
 | Enjoyed now / later (`consumedAt`) in the config, matching the kind (art / voice = tap, the rest = later) | `cfg.consumed` | A | DECISIONS §3 12/19 (encoded, audit r2) |
+| Its own planet colour (`planetColor`), one of the 8 member colours, no two planets alike | `cfg.planetColor` | A | DECISIONS §5c 12/19 |
+| A plaza's My-○○ size = the works inside it (plaza data = room = stage) | `growth.match` | A | owner 12/19 |
 | Its own ground tiles / style / wake (not Jupiter's) | `cfg.look` | A | R-PLANET-01/03 |
 | Its own sky disc, or another planet as painted (the warp target); never Jupiter tinted | `cfg.disc` | A soft | Mercury audit #8, planet-warp.md 12/19 |
 | Showtime background and seat match the world | `cfg.showtime` | A | R-PLAY-11, Mercury audit #3 |

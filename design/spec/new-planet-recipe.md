@@ -7,6 +7,8 @@ the owner frames approved (O items). No new game rules (R-BASE-04); planet-only 
 
 ## Steps and files
 
+- The planet's colour: `planetColor` in lib/planet/planets.ts, one of the 8 member colours (DECISIONS §5c; わかば 木星, ミント 水星, コーラル 金星, さくら 火星, たまご 土星, そら 天王星, ふじ 冥王星, るり 海王星).
+
 1. **Config** — `apps/web/lib/planet/planets.ts` `PLANETS.<id>`: names from the owner table (DECISIONS §1), `kind`, `theme`, `ui`,
    `rider { form, friendKit, heroKeep? }`, `oshiWords` (8, one list), `sample` for timed kinds (3 s / 5 s), `world { groundTexDir, style,
    wake, door, explore, sky? }`, `showtime { background, seat }`, `seat`. Keep `caps` / `growth` as the template. Set

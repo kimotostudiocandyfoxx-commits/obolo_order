@@ -179,12 +179,15 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 ## 5c. Member colour (2026-12-19; code: apps/web/lib/planet/memberColor.ts)
 
 - Every user has **one member colour from 8 soft colours** (fixed palette only): さくら `#E58A97` (a soft pinkish red, never a strong
-  red), コーラル `#F2A58E`, たまご `#F2CF7A`, わかば `#A9D18E`, ミント `#8FD3C0`, そら `#8FB8E8`, ふじ `#B7A0E0`, すな `#D9C2A3`
+  red), コーラル `#F2A58E`, たまご `#F2CF7A`, わかば `#A9D18E`, ミント `#8FD3C0`, そら `#8FB8E8`, ふじ `#B7A0E0`, るり `#7A8BD4` (a soft indigo; **replaced すな**, 12/19)
   (values may be tuned by eye to sit in the painted world, always soft) (2026-12-19).
 - Default: auto-assigned deterministically from the user id until the user picks one (2026-12-19).
 - It tints **one lead part only**, so it never gets garish: Jupiter's My Tree foliage (hue shift; the painting's brightness and
   saturation kept; trunk, door and props unchanged) and Mercury's My Island conch (its pink drawn toward the colour). Visitors see
   the host's colour on the host's My-○○; the visited-tree growth rule is unchanged (2026-12-19).
+- **Member colour ↔ planet colour** (2026-12-19): the 8 colours are also the 8 planets' colours (`PlanetConfig.planetColor`, used by
+  planet UI such as the warp icons): わかば = 木星, ミント = 水星, コーラル = 金星, さくら = 火星, たまご = 土星, そら = 天王星, ふじ = 冥王星,
+  るり = 海王星. A member's colour stays their own: it is **not tied** to which planet they like.
 - **Not now** (owner's later design): a picker UI, unlocks / rewards, any other use (name plates, frames, mini-bust rings ...) (2026-12-19).
 
 ## 5d. User-made oshi trees — later, not built (2026-12-19; design/spec/user-data-model.md §7a)
