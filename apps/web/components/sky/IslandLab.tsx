@@ -15,7 +15,8 @@ import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { MeadowFocus } from '@/components/meadow/cutin/MeadowFocus';
-import { seatSpotOf, seatTrees, seatUnder, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
+import { showtimeOn } from '@/components/showtime/meadowSofa';
+import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, itemsFromPosts, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
 import { showFlags } from '@/lib/showtime/flags';
@@ -51,10 +52,11 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const [swap, setSwap] = useState<RingTree | null>(null);
   // the tree seats: sit = Showtime with ONLY that sub tree's posts (<= 88 h); none: a calm note instead
   const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
+  // the seats are solid wherever they are drawn (walk round them; only a tap sits)
+  useEffect(() => { st.solids = showtimeOn() ? seatSpots.map(seatSolid) : []; }, [st, seatSpots]);
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
   const [seated, setSeated] = useState(false);
   const wantSeat = useRef(false);
-  const seatArmed = useRef(true);
   const [seatWipe, setSeatWipe] = useState(0);
   const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
   const sitTree = (uid: number) => {
@@ -97,11 +99,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       // keeps go into the trip-wide Bluena list (by post: the same post kept again on another visit counts once); the stored list is
       // read only when this scene's keeps changed
       if (st.collected.length !== seen) (seen = st.collected.length), (n = syncKept('post', st.collected.map((id) => sc.posts.get(id)?.id ?? `${sc.island.id}-f${id}-${visit}`)));
-      if (!wantSeat.current) {
-        const su = seatUnder(seatSpots, st.x, st.z);
-        if (!su && !visibleSeats(seatSpots, st.x, st.z).some((v) => Math.hypot(v.x - st.x, v.z - st.z) < 3.9)) seatArmed.current = true;
-        else if (su && seatArmed.current) (seatArmed.current = false), sitTree(su.uid);
-      }
+      // (owner 12/19: walking into a seat never sits; seats are solid and only a tap or Enter sits)
       setHudIf({ n, atGate: st.atGate, stats: debug && s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
     }, 200);
     return () => window.clearInterval(id);
@@ -143,7 +141,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     window.addEventListener('meadow:doorTap', h);
     return () => window.removeEventListener('meadow:doorTap', h);
   }, []);
-  const touch = useHoldSteer(inp, () => view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y) => {
+  const touch = useHoldSteer(inp, () => view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y, press) => {
     const p = view.current?.pick(x, y);
     if (p?.kind === 'friend') {
       const now = performance.now();
@@ -152,8 +150,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       if (st.preview === p.id || dbl) window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } }));
       else dashTo(st, p.id);
     } else if (p?.kind === 'seat') {
-      seatArmed.current = false;
-      sitTree(p.uid);
+      // a real tap on the seat only: the press began on the same seat and never steered
+      if (!press.steered && samePiece(view.current?.pick(press.x, press.y), p)) sitTree(p.uid);
     } else if (p?.kind === 'tree' || p?.kind === 'home') enterDoor(p.kind === 'tree' ? p.uid : 0);
     else view.current?.fx(x, y);
   });
@@ -241,7 +239,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       {seated && seatAt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 31 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime trees={st.trees} pushed={[]} source={seatAt.source} seat={{ x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid }}
-            onExit={() => { const sp = seatAt.spot; seatArmed.current = false; Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * 2.6, z: sp.z + Math.cos(sp.yaw) * 2.6, vx: 0, vz: 0, face: 0 }); wantSeat.current = false; setSeatWipe((w) => w + 1); }} />
+            onExit={() => { const sp = seatAt.spot; Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * 2.6, z: sp.z + Math.cos(sp.yaw) * 2.6, vx: 0, vz: 0, face: 0 }); wantSeat.current = false; setSeatWipe((w) => w + 1); }} />
         </div>
       )}
       <InkWipe run={seatWipe} onCovered={() => { setSeated(wantSeat.current); if (!wantSeat.current) (setSeatAt(null), (returned.current = true)); }} colors={WIPE_LILAC} />

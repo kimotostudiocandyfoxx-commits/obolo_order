@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon } from '@/components/meadow/look';
 import { FLAGS, hullMaterial } from '@/components/meadow/extras';
-import type { TreeSpot } from '@/lib/meadow/world';
+import type { Solid, TreeSpot } from '@/lib/meadow/world';
 import type { PlanetConfig } from '@/lib/planet/planets';
 import { paint } from './sofaModel';
 import { SOFA_INK, SOFA_PALETTE as C, brushy } from './sofaVariants';
@@ -50,7 +50,13 @@ export function visibleSeats(spots: readonly SeatSpot[], px: number, pz: number)
     .slice(0, SEAT_MAX)
     .map((e) => e.s);
 }
-/** the seat the player has flown onto (null: none) */
+/** a seat as a solid the player walks round (seat footprint x +-1.36, z +-0.97, plus the figure's ~0.3) */
+export const seatSolid = (s: SeatSpot): Solid => ({ x: s.x, z: s.z, yaw: s.yaw, half: 0.4, r: 1.27 });
+/** a deliberate tap on furniture: the finger went down AND came up on the same piece (a press that began on the ground never sits) */
+export function samePiece(a: { kind: string; uid?: number } | null | undefined, b: { kind: string; uid?: number } | null | undefined): boolean {
+  return !!a && !!b && a.kind === b.kind && a.uid === b.uid;
+}
+/** the seat the player stands on (null: none; no longer sits by itself, owner 12/19: only a tap sits) */
 export function seatUnder(spots: readonly SeatSpot[], px: number, pz: number): SeatSpot | null {
   const v = visibleSeats(spots, px, pz)[0];
   return v && Math.hypot(v.x - px, v.z - pz) < SEAT_SIT_R ? v : null;

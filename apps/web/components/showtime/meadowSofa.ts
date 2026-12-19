@@ -18,8 +18,8 @@ export const SOFA_SPOT = {
   // the sofa's front (+z local) points straight away from the trunk
   yaw: Math.atan2(Math.cos(SOFA_AT.a), Math.sin(SOFA_AT.a)),
 };
-/** flying onto the sofa (within this of its centre) sits down */
-export const SOFA_SIT_R = 1.7;
+/** the sofa as a solid the player walks round (owner 12/19: walking into it never sits; only a tap does). Footprint x +-2.35, z +-1.1 */
+export const SOFA_SOLID = { x: SOFA_SPOT.x, z: SOFA_SPOT.z, yaw: SOFA_SPOT.yaw, half: 1.25, r: 1.4 };
 /** the seated eye and the forward direction in world space */
 export function seatFrame(spot: { x: number; z: number; yaw: number } = SOFA_SPOT) {
   const fwd = new THREE.Vector3(Math.sin(spot.yaw), 0, Math.cos(spot.yaw));

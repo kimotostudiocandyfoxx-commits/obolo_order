@@ -18,8 +18,8 @@ import { cutinMode } from '@/lib/meadow/cutinLayout';
 import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
 import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
-import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
-import { SEAT_SIT_R, seatSpotOf, seatTrees, seatUnder, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
+import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
+import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
 import { planetProvider } from '@/lib/planet/providers';
@@ -98,12 +98,10 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const showOn = useMemo(() => !visiting && showFlags(window.location.search).enabled, [visiting]);
   const [seated, setSeated] = useState(() => showOn && q.get('start') === 'showtime');
   const wantSeat = useRef(seated);
-  const sofaArmed = useRef(true);
   const [seatWipe, setSeatWipe] = useState(0);
   const sit = (v: boolean) => { wantSeat.current = v; setSeatWipe((r) => r + 1); };
   // the oshi tree seats (components/showtime/seat.ts): sitting plays ONLY that tree's posts; a tree with no posts <= 88 h shows a calm note instead
   const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
-  const seatArmed = useRef(true);
   const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
   const seatEmptyT = useRef(0);
   const [wipeRun, setWipeRun] = useState(0);
@@ -153,15 +151,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       const s = view.current?.stats();
       const pv = st.preview != null ? st.friends.find((f) => f.id === st.preview) : null;
       // sky exploration: standing on the last stepping cloud past the gate lifts you off (once)
-      if (showOn && !wantSeat.current && !wantInside.current) {
-        const ds = Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z);
-        if (ds > 4.5) sofaArmed.current = true;
-        else if (sofaArmed.current && ds < SOFA_SIT_R) (sofaArmed.current = false), sit(true);
-        // flying onto a shown tree seat sits there (re-armed once away from every seat)
-        const su = seatUnder(seatSpots, st.x, st.z);
-        if (!su && !visibleSeats(seatSpots, st.x, st.z).some((v) => Math.hypot(v.x - st.x, v.z - st.z) < SEAT_SIT_R * 3)) seatArmed.current = true;
-        else if (su && seatArmed.current) (seatArmed.current = false), void sitTree(su.uid);
-      }
+      // (owner 12/19: walking / flying into the sofa or a tree seat never sits any more; they are solid, and only a tap on them or Enter sits)
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
         if (dh > 6 * homeK()) doorArmed.current = true;
@@ -231,7 +221,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, [st]);
 
   // touch: hold = move toward the finger (screen direction = world direction: the camera never turns); a short tap = pick
-  const down = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
+  const down = useRef<{ x: number; y: number; t: number; id: number; steered?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
   const steer = (x: number, y: number) => {
     const a = view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.62 };
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
@@ -241,13 +231,17 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const onDown = (e: React.PointerEvent) => {
     // one finger steers: a second finger while one is down is ignored (it used to take over and end the first one's hold)
     if (down.current && down.current.id !== e.pointerId) return;
-    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+    // what the finger went down on (the sofa / a seat sit only when the press both starts and ends on it)
+    const at = view.current?.pick(e.clientX, e.clientY);
+    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
     const d = down.current;
     if (!d || d.id !== e.pointerId) return;
-    if (performance.now() - d.t > 140 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) steer(e.clientX, e.clientY);
+    // a finger that travelled is steering: its release is never a tap on the furniture, even back where it began
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) d.steered = true;
+    if (performance.now() - d.t > 140 || d.steered) steer(e.clientX, e.clientY);
   };
   // collecting rule: tap = fly there and see the work; tap the same one again (or double-tap) = keep it in Bluena
   const tapFriend = (id: number) => {
@@ -295,8 +289,10 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       if (p?.kind === 'friend') tapFriend(p.id);
       else if (p?.kind === 'tree') enterDoor(p.uid);
       else if (p?.kind === 'home') goInside(true);
-      else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
-      else if (p?.kind === 'seat') (seatArmed.current = false), void sitTree(p.uid);
+      else if (p?.kind === 'sofa' || p?.kind === 'seat') {
+        // a real tap on the furniture only: began on the same piece, never the end of a steering hold
+        if (!d.steered && samePiece(d.at, p)) p.kind === 'sofa' ? sit(true) : void sitTree(p.uid);
+      }
       else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
   };
@@ -309,6 +305,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     return () => window.clearInterval(id);
   }, []);
   const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
+  // the sofa and the tree seats are solid wherever they are drawn (MeadowCanvas: the sofa at home, the seats with Showtime on)
+  useEffect(() => { st.solids = showtimeOn() ? [SOFA_SOLID, ...seatSpots.map(seatSolid)] : []; }, [st, seatSpots]);
   const showCtx = () => ({
     planet: planetProvider().planet, selfId: SELF_ID, now: Date.now(), pushed: pushed.map((p) => p.categoryId),
     dachi: st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) })),
@@ -452,8 +450,6 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
             onExit={() => {
               // stand up where you sat: in front of the sofa, or in front of the tree seat
               const sp = seatAt?.spot ?? SOFA_SPOT;
-              sofaArmed.current = false;
-              seatArmed.current = false;
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
               sit(false);
             }}

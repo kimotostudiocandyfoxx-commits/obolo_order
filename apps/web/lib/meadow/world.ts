@@ -161,7 +161,24 @@ export type MeadowState = {
   seq: number;
   /** My Tree's size relative to the full-grown meadow tree (stage 7 = 1; components/meadow/myTreeGrowth.ts): its trunk push and door */
   homeK?: number;
+  /** solid furniture the player walks round (the Showtime sofa and tree seats): capsules along the piece's local x (rotation.y = yaw) */
+  solids?: Solid[];
 };
+/** a solid piece on the ground: a capsule of radius r round the segment centre +- half along its local x (world dir (cos yaw, -sin yaw)) */
+export type Solid = { x: number; z: number; yaw: number; half: number; r: number };
+/** push a point out of a capsule (pure): returns the pushed point, or null when it is outside */
+export function pushOutOf(c: Solid, px: number, pz: number): { x: number; z: number } | null {
+  const ax = Math.cos(c.yaw), az = -Math.sin(c.yaw);
+  const t = Math.max(-c.half, Math.min(c.half, (px - c.x) * ax + (pz - c.z) * az));
+  const qx = c.x + ax * t, qz = c.z + az * t;
+  let dx = px - qx, dz = pz - qz;
+  const d = Math.hypot(dx, dz);
+  if (d >= c.r) return null;
+  // dead centre: out the front (local +z = (sin yaw, cos yaw))
+  if (d < 1e-4) (dx = Math.sin(c.yaw)), (dz = Math.cos(c.yaw));
+  const l = Math.hypot(dx, dz);
+  return { x: qx + (dx / l) * c.r, z: qz + (dz / l) * c.r };
+}
 export type MeadowInput = { hold: boolean; /** wanted direction in world xz (unit or 0) */ dx: number; dz: number; /** 0..1 how far the finger is */ amt: number };
 
 export const SPEED = 7.5;
@@ -297,6 +314,11 @@ function pushOffTrunks(st: MeadowState) {
     const rr = t.kind === 'home' ? (reef ? 5 : 3.4 * Math.max(0.4, st.homeK ?? 1)) : reef && t.kind === 'ring' ? 3 : 1.4;
     const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
     if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
+  }
+  // the sofa and the tree seats are solid: walking into one slides round it (sitting is only ever a tap on it)
+  for (const c of st.solids ?? []) {
+    const p = pushOutOf(c, st.x, st.z);
+    if (p) (st.x = p.x), (st.z = p.z);
   }
 }
 function turnToward(a: number, b: number, dt: number, rate: number) {

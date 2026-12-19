@@ -66,3 +66,28 @@ describe('the oshi tree seats', () => {
     expect(seatThemeOf(PLANETS.mars).tint).toBe(PLANETS.mars.world.groundTint);
   });
 });
+
+// owner 12/19: walking into the sofa / a seat never sits; they are solid, and only a deliberate tap on them sits
+import { pushOutOf } from '@/lib/meadow/world';
+import { SOFA_SOLID } from './meadowSofa';
+import { samePiece, seatSolid } from './seat';
+describe('solid furniture and deliberate taps', () => {
+  it('pushes a point inside the sofa out to its rim, leaves outside points alone', () => {
+    const p = pushOutOf(SOFA_SOLID, SOFA_SOLID.x, SOFA_SOLID.z);
+    expect(p).not.toBeNull();
+    expect(Math.hypot(p!.x - SOFA_SOLID.x, p!.z - SOFA_SOLID.z)).toBeCloseTo(SOFA_SOLID.r, 5);
+    expect(pushOutOf(SOFA_SOLID, SOFA_SOLID.x + 4, SOFA_SOLID.z + 4)).toBeNull();
+    // along the long side: the capsule covers the sofa's width
+    const ax = Math.cos(SOFA_SOLID.yaw), az = -Math.sin(SOFA_SOLID.yaw);
+    expect(pushOutOf(SOFA_SOLID, SOFA_SOLID.x + ax * 2.2, SOFA_SOLID.z + az * 2.2)).not.toBeNull();
+    const s = seatSolid({ uid: 1, x: 3, z: 4, yaw: 0.5 });
+    const q = pushOutOf(s, 3.2, 4.1)!;
+    expect(pushOutOf(s, q.x, q.z)).toBeNull();
+  });
+  it('a tap sits only when the press began on the same piece', () => {
+    expect(samePiece({ kind: 'sofa' }, { kind: 'sofa' })).toBe(true);
+    expect(samePiece({ kind: 'seat', uid: 2 }, { kind: 'seat', uid: 2 })).toBe(true);
+    expect(samePiece({ kind: 'seat', uid: 2 }, { kind: 'seat', uid: 3 })).toBe(false);
+    expect(samePiece(null, { kind: 'sofa' })).toBe(false);
+  });
+});
