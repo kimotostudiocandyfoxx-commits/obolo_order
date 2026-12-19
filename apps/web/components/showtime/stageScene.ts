@@ -13,6 +13,7 @@ import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame'
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
 import { seatGeometryFor, sofaGeometryFor } from './seat';
 import { createReefBackdrop, createReefDressing } from './reefBackdrop';
+import { CLAM_SEAT_BOX, CLAM_SOFA_BOX, clamGlbOn, clamGroup, fitClam, loadClam } from './clamModel';
 import { reefGround } from '@/components/planet/reef/reefWorld';
 import { showtimeThemeOf } from '@/lib/showtime/theme';
 import { currentPlanet } from '@/lib/planet/current';
@@ -282,6 +283,13 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   sofa.position.set(SPOT.x, 0, SPOT.z);
   sofa.rotation.y = SPOT.yaw;
   scene.add(sofa);
+  // Mercury: the modelled open clam (the sofa, or its smaller copy at a seat)
+  if (TH.seat === 'shell' && clamGlbOn())
+    void loadClam().then((c) => {
+      if (!c || gone) return;
+      for (const ch of sofa.children) ch.visible = false;
+      sofa.add(clamGroup(keep, keep(fitClam(c.geo, o.seat ? CLAM_SEAT_BOX : CLAM_SOFA_BOX)), c.map, 'clamst'));
+    });
 
   // a few butterflies drifting over the garden (one instanced draw; flapped in the vertex shader; they blur with the garden)
   const NB = 5;

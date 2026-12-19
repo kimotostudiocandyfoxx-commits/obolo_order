@@ -3,6 +3,7 @@ import { blobTex, bend } from '@/components/meadow/look';
 import { SOFA, loadSofaGlb } from './sofaModel';
 import { sofaVariantOf, worldSofa } from './sofaVariants';
 import { seatThemeOf, sofaGeometryFor } from './seat';
+import { CLAM_SOFA_BOX, clamGlbOn, clamGroup, fitClam, loadClam } from './clamModel';
 import { currentPlanet } from '@/lib/planet/current';
 import { showFlags } from '@/lib/showtime/flags';
 
@@ -39,6 +40,13 @@ export function createMeadowSofa(keep: <T extends { dispose(): void }>(x: T) => 
   const shell = seatThemeOf(currentPlanet()).design === 'shell';
   const mesh = worldSofa(keep, keep(sofaGeometryFor(currentPlanet())));
   group.add(mesh);
+  // Mercury: the modelled open clam replaces the procedural one once its file is in (?clamglb=0 keeps the procedural one)
+  if (shell && clamGlbOn())
+    void loadClam().then((c) => {
+      if (!c) return;
+      mesh.visible = false;
+      group.add(clamGroup(keep, keep(fitClam(c.geo, CLAM_SOFA_BOX)), c.map, 'clamsofa'));
+    });
   const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(shell ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
   blob.rotation.x = -Math.PI / 2;
   // the round pouf: a round shadow; the earlier candidates: an oval one
