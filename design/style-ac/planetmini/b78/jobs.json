@@ -1,18 +1,99 @@
 {
- "capYen": 3,
- "jobs": [],
- "critics": [
+ "capYen": 90,
+ "jobs": [
   {
-   "id": "c78-design",
-   "model": "google:gemini@3.8-flash",
-   "max": 7000,
-   "images": [
-    "design/style-ac/planetmini/b78/src/jupiter-meadow.jpg",
+   "id": "va-view",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
     "design/style-ac/planetmini/b78/src/mercury-rider.jpg",
-    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
-    "design/style-ac/planetmini/b78/src/jupiter-wing.webp"
+    "design/style-ac/planetmini/b78/src/jupiter-meadow.jpg"
    ],
-   "prompt": "You are the art director of a cosy mobile 3D app for 15-20 year olds. Picture 1: our finished JUPITER home: a round meadow garden, the player's big My Tree (round door) in the centre, 8 'oshi' trees around it holding cheering fans (uchiwa) with category words, friends shown as small chibi heads on little winged companions, the player riding a pink winged creature low on screen. Style: storybook gouache, soft pastel, soft brown outlines, Animal-Crossing-simple, no glow. Picture 2: the MERCURY player form (member riding a pastel jellyfish companion). Pictures 3-4: Jupiter's winged picture frame kit (honey-wood ring + small soft white wings). MERCURY (content = songs with lyrics) copies Jupiter's layout and mechanics: the player's MY ISLAND in the centre (instead of My Tree), 8 'oshi islands' in a ring around it (instead of oshi trees), ground = a calm SEA surface (instead of grass), friends = small chibi heads on mini jellyfish companions, the winged frame becomes a WINGED VINYL RECORD (record disc, the round label = the picture hole for the song art, small soft white wings), and the uchiwa idea is adapted (propose: e.g. a record sleeve sign, a shell banner, a sail). Write 3 DISTINCT variants of the Mercury island/sea look that stay in the same family as Jupiter (W1 gouache, soft pastel, simple): e.g. A sunny turquoise lagoon with sandbar islands; B twilight lilac sea with record-terrace islands; C pastel coral-reef shallows with shell islands. For EACH variant return: name, idea, palette (5 hex), my_island (what stands in the centre, the tree-equivalent with its door), oshi_island (small island + its category sign), sea (how the sea surface is painted: a cheap tiling gouache texture), sky, sign (uchiwa equivalent), and two image prompts (110-150 words, no glow/bloom, tiny silver paint-dab sparkles allowed, no emoji, legible Japanese words, generic synthetic people): 'view' = vertical phone game view like picture 1 (the player on the jellyfish low on screen, My Island ahead, a few oshi islands with signs, friends on mini jellyfish, small round HUD buttons); 'board' = a landscape world-look board on cream paper with labelled tiles: palette chips, a sea surface swatch, My Island, one oshi island with its sign, the winged vinyl record frame with its title plate, one friend on a mini jellyfish, sky/horizon strip. Also 'rank' (A/B/C best first) and 'why' (2 sentences). Output only a JSON object {variants:[...], rank, why}."
+   "size": [
+    1024,
+    1536
+   ],
+   "cut": false,
+   "prompt": "Vertical mobile game screenshot, storybook gouache style with soft brown outlines and matte pastel tones. Low on screen, a cute chibi girl rides a floating pastel-pink jellyfish companion with gentle tentacles, facing away across a calm turquoise sea with flat painted cream ripples. In the center distance sits My Island, a gentle white-sand dune holding a rounded driftwood beach-hut pavilion with an arched timber door. Around it float several small sandbar oshi islands, each bearing an upright wooden record-sleeve sign showing legible Japanese category text like 邦ロック. Floating across the shallows are various small chibi friend avatars riding mini floating jellyfish. Clean sky with puffy clouds above, and a small wooden compass HUD button in the top-right corner. Cozy, warm sunny atmosphere, no glow, no bloom, tiny silver paint-dab sparkles on the water. Match the reference pictures' hand-painted gouache look: soft brown brush outlines, three-tone flat shading, paper grain, Animal-Crossing-simple shapes, matte. The player character and jellyfish should look like the rider reference. Any Japanese text must be short and legible. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "va-board",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-wing.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft brown linework. Neatly arranged labeled tiles present game assets. A five-chip color palette shows turquoise, sand cream, coral pink, sky blue, and driftwood brown. Beside it, a square texture swatch displays flat-painted turquoise sea ripples with chalky cream foam. The central asset illustrates My Island as a rounded sandy knoll featuring a beach-hut cottage with an arched wooden door. An adjacent tile depicts an oshi sandbar with a wooden post holding a vinyl jacket sign marked with legible Japanese text ポップス. Above sits the winged vinyl record frame: a dark grooved disc with soft white feathered wings and a blank round center label. Includes a chibi friend atop a mini jellyfish and a pastel horizon strip. No glow, no bloom. The winged vinyl record must use the same small soft white feathered wings as the wing reference, with the record label as a round empty picture hole. Match the reference pictures' hand-painted gouache look: soft brown brush outlines, three-tone flat shading, paper grain, Animal-Crossing-simple shapes, matte. The player character and jellyfish should look like the rider reference. Any Japanese text must be short and legible. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "vb-view",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg",
+    "design/style-ac/planetmini/b78/src/jupiter-meadow.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "cut": false,
+   "prompt": "Vertical mobile game screenshot, storybook gouache style with soft brown outlines and muted twilight hues. From behind, low on the screen, a chibi player rides an iridescent pastel jellyfish companion over a calm lilac sea with gentle horizontal brushmarks. Ahead across the reflective water rises My Island, a terraced dark basalt rock island shaped like stacked phonograph records, topped with a cozy stone lighthouse cottage having a round wooden door. Ringing the center are small tiered record-disc oshi islands, each holding an upright pearlescent seashell sign displaying legible Japanese song genres like 懐メロ and アニメ. Scattered across the water, friendly chibi player avatars float on mini jellyfish mounts. The background reveals a soft peach and lavender sunset sky with tiny silver paint-dab stars. Top-right corner displays a round wooden map icon. No bloom, no glow. Match the reference pictures' hand-painted gouache look: soft brown brush outlines, three-tone flat shading, paper grain, Animal-Crossing-simple shapes, matte. The player character and jellyfish should look like the rider reference. Any Japanese text must be short and legible. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "vb-board",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-wing.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "prompt": "Horizontal design presentation board on cream watercolor paper, storybook gouache style with soft outlines. Labeled asset tiles showcase a twilight maritime world. First, five round color chips display deep lilac, dusky indigo, shell pink, seafoam, and lavender. An adjacent square swatch shows a tiling sea texture with chalky horizontal strokes on deep mauve water. The main feature tile illustrates My Island, showing tiered circular stone rings with a domed lighthouse cottage and wooden door. A neighboring tile displays a small basalt oshi island with an upright fan-shell sign inscribed with Japanese text 昭和歌謡. Next sits the winged vinyl record picture frame with feathered white wings attached to a grooved record disc and label aperture. Completing the layout are a mini jellyfish mount with a chibi passenger and a twilight sky strip. No glow, matte finish. The winged vinyl record must use the same small soft white feathered wings as the wing reference, with the record label as a round empty picture hole. Match the reference pictures' hand-painted gouache look: soft brown brush outlines, three-tone flat shading, paper grain, Animal-Crossing-simple shapes, matte. The player character and jellyfish should look like the rider reference. Any Japanese text must be short and legible. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "vc-view",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg",
+    "design/style-ac/planetmini/b78/src/jupiter-meadow.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "cut": false,
+   "prompt": "Vertical mobile game screenshot, storybook gouache aesthetic with soft brown contour lines and warm candy pastels. Low in the foreground, a chibi player rides a bubbly pastel-pink jellyfish companion floating over shallow mint-green sea water painted with visible pebble textures beneath. Centered in the distance, My Island forms a charming pastel-coral outcrop supporting an enormous blush-pink conch cottage with a warm wooden arched door. Circling the central formation are small sandy reef islets, each carrying a vertical driftwood mast with a painted canvas sail banner displaying legible Japanese category text like 弾き語り. Mini chibi avatars drift gently across the shallows on compact jellyfish companions. Soft cream and apricot midday sky rests above a distant low horizon, with a small round wooden HUD button in the upper right. Flat lighting, no bloom, no glow. Match the reference pictures' hand-painted gouache look: soft brown brush outlines, three-tone flat shading, paper grain, Animal-Crossing-simple shapes, matte. The player character and jellyfish should look like the rider reference. Any Japanese text must be short and legible. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "vc-board",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-wing.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "prompt": "Horizontal concept art reference sheet on warm cream paper, clean storybook gouache rendering with soft outlines. Divided into labeled design panels. A five-part palette strip presents mint green, peach, buttercup yellow, blush rose, and sea salt. A square sea swatch exhibits pale turquoise shallows with soft gouache brushstrokes indicating submerged coral pebbles. The central illustration features My Island: a spiral blush conch cottage with round timber entry door nestled on a pastel reef. An adjoining panel displays a mini reef island featuring a canvas boat-sail sign with Japanese text アコースティック. Also showcased is the winged vinyl record item frame with curved white angel wings flanking a grooved disc. A final row displays a chibi head riding a tiny floating jellyfish and a soft apricot-to-sky gradient strip. Matte finish, no bloom, no glow. The winged vinyl record must use the same small soft white feathered wings as the wing reference, with the record label as a round empty picture hole. Match the reference pictures' hand-painted gouache look: soft brown brush outlines, three-tone flat shading, paper grain, Animal-Crossing-simple shapes, matte. The player character and jellyfish should look like the rider reference. Any Japanese text must be short and legible. No glow, no bloom, no neon, no emoji, no logos, no watermark."
   }
- ]
+ ],
+ "critics": []
 }
