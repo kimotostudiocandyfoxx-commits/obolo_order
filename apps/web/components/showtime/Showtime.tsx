@@ -80,12 +80,14 @@ export type ShowtimeProps = {
   source?: ShowSourceSpec;
   /** a seat at an oshi tree: where it stands (the stage sits you there) */
   seat?: { x: number; z: number; yaw: number; treeUid: number };
+  /** My Tree's growth stage in this plaza (the player's own, or the visited host's): the stage draws that tree */
+  homeStage?: number;
 };
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -143,7 +145,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d, homeStage });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
@@ -188,7 +190,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
             const r = q.getBoundingClientRect();
             if (r.width > 0 && r.height > 0) rects.push({ x: r.left, y: r.top, w: r.width, h: r.height });
           }
-        stage.current?.setKeepOut(p.slot, rects);
+        stage.current?.setKeepOut(p.slot, rects, el?.dataset.img ?? '');
       }
       setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title || p.meta !== cur[i]?.meta) ? ps.map((p) => ({ image: p.image, title: p.title, meta: p.meta })) : cur));
     };
@@ -444,7 +446,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', visibility: card ? 'hidden' : 'visible' }}>
           <style>{FRAME_CSS}</style>
           {[0, 1].map((i) => (
-            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
+            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} data-img={frameSrc[i]?.image ?? ''} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
               {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme={planetTheme()} speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} unwrap={unwrappedOf(frameSrc[i].meta, unwrapped)} />}
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };

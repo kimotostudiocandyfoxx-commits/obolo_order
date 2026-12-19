@@ -1,0 +1,158 @@
+{
+ "capYen": 60,
+ "jobs": [
+  {
+   "id": "saturn-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: butter gold, sand cream, apricot, soft lilac, warm brown). PLAZA (the biggest tile, a three-quarter view from above): Ring Dunes: a soft golden sand-dune plaza under a pale lavender sky with the huge pastel rings of Saturn arcing across the sky, smooth wind-ripple patterns in the sand, small round pastel pebbles. At the exact centre stands MY HOME: a cute house shaped like a big old gramophone: a round cottage body with a round wooden door and a huge flower-like brass-and-cream horn opening upward from its roof. Around it on a ring stand three smaller OSHI HOMES: small cottages each shaped like a different vintage microphone (round grille heads as roofs, little round doors); each carries a small sign showing one of these words: 朗読, ASMR, 声劇. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a plump round pastel butter-yellow ball companion with a calm dot-eye face and soft blush, a tilted soft lilac ring around its middle like the planet Saturn, the rider sits in a little dip on its top, small curved sound-ripple marks trail behind it. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a soft gold MICROPHONE GRILLE (a fine round mesh pattern) with a thin tilted orbit band crossing it, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "saturn-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: peach, rose sandstone, mint, cream, cocoa brown). PLAZA (the biggest tile, a three-quarter view from above): Echo Canyon: a rounded pastel sandstone canyon floor with soft terraces and round echo caves in the walls, tiny curved echo-ripple lines painted in the air, Saturn's rings low on the horizon. At the exact centre stands MY HOME: a tall cute house shaped like a big standing retro microphone: a round grille dome roof with a little round window, a slim body with a round door, cream stone steps. Around it on a ring stand three smaller OSHI HOMES: small cottages shaped like cassette tapes standing on end (two round reel windows, a door between them); each carries a small sign showing one of these words: アフレコ, モノマネ, ナレーション. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a plump round pastel butter-yellow ball companion with a calm dot-eye face and soft blush, a tilted soft lilac ring around its middle like the planet Saturn, the rider sits in a little dip on its top, small curved sound-ripple marks trail behind it. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a CASSETTE REEL: a round reel with six soft spokes and a loop of tape wrapping the edge, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "saturn-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: lilac dusk, honey gold, pale pink, mint, plum brown). PLAZA (the biggest tile, a three-quarter view from above): Speech-Bubble Meadow at dusk: a gentle lilac-and-gold twilight meadow on a softly curved planet, big round cream speech-balloon shapes floating like clouds, Saturn's rings in the sky. At the exact centre stands MY HOME: a cute round house shaped like a puffy speech balloon (a comic speech bubble) sitting on a ringed hill, a round wooden door in its tail side, small round windows. Around it on a ring stand three smaller OSHI HOMES: small tin-can telephone cottages linked to the home by long soft strings; each carries a small sign showing one of these words: ASMR, 声劇, ボイスメモ. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a plump round pastel butter-yellow ball companion with a calm dot-eye face and soft blush, a tilted soft lilac ring around its middle like the planet Saturn, the rider sits in a little dip on its top, small curved sound-ripple marks trail behind it. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a soft SOUND-WAVE rim: the round edge rises and falls in gentle rounded waves like a voice waveform, honey gold, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "venus-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: apricot, rose, cream, soft coral, warm brown). PLAZA (the biggest tile, a three-quarter view from above): Cloud Terrace Radio Town: a plaza of soft apricot-and-cream cloud tops at sunset, rounded cloud terraces, tiny paper pennant strings between thin antenna poles. At the exact centre stands MY HOME: a round concert hall like a big vintage tube radio: a domed hall with a big round tuning-dial window on the front, a cloth speaker grille band, a round wooden door, a short antenna on top. Around it on a ring stand three smaller OSHI HOMES: small transistor-radio cottages on little cloud islets, each with a telescopic antenna holding a small canvas pennant; each carries a small sign showing one of these words: 深夜ラジオ, 恋バナ, お悩み相談. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a soft fluffy cream-apricot cloud companion (four round puffs) with a calm dot-eye face and blush, the rider sits sunk into the cloud up to the waist, a few small cloud wisps trail behind. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a RADIO TUNING DIAL: cream face with fine tick marks round the edge and a small red pointer, small radio-wave arcs on top, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "venus-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: rose gold, dusty pink, peach, sage, cocoa brown). PLAZA (the biggest tile, a three-quarter view from above): Sunset Antenna Hills: soft rounded rose-gold hills with a winding sandy path, slim striped antenna towers with paper-lantern strings (unlit, matte), a big warm sun low in a pink sky. At the exact centre stands MY HOME: a round radio studio hall with a big curved speaker-grille dome, a round porthole window shaped like a dial, a round wooden door with two cream steps. Around it on a ring stand three smaller OSHI HOMES: small round pavilion huts shaped like old table radios with knobs as windows; each carries a small sign showing one of these words: 雑談, 推し語り, 怖い話. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a soft fluffy cream-apricot cloud companion (four round puffs) with a calm dot-eye face and blush, the rider sits sunk into the cloud up to the waist, a few small cloud wisps trail behind. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a woven SPEAKER CLOTH ring (soft rose fabric texture) with a small round knob on one side, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "venus-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: rose, cream, mint, lavender, warm brown). PLAZA (the biggest tile, a three-quarter view from above): Rose Garden Bandstand: a warm rose-garden plaza with rounded hedges, pastel rose bushes and a small round pond with lily pads, soft cloud banks in a peach sky. At the exact centre stands MY HOME: a round garden bandstand hall with a scalloped dome roof, a radio-dial clock face on its front, a round door, rose vines on its posts. Around it on a ring stand three smaller OSHI HOMES: small gazebo cottages shaped like little cube radios with arched doors; each carries a small sign showing one of these words: おやすみ, 勉強ラジオ, 恋バナ. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a soft fluffy cream-apricot cloud companion (four round puffs) with a calm dot-eye face and blush, the rider sits sunk into the cloud up to the waist, a few small cloud wisps trail behind. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a round RADIO FACE with a dotted speaker pattern on the lower half and a curved dial strip on the upper half, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "pluto-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: lilac, snow white-cream, periwinkle, pale gold, plum brown). PLAZA (the biggest tile, a three-quarter view from above): Snowy Lilac Bookland: a soft lilac snowfield plaza on a small round planet, rounded snow drifts, little cream reading lamps (unlit), a deep periwinkle sky with tiny white paint-dot stars. At the exact centre stands MY HOME: a cute tower library built from a stack of giant books of different pastel colours, round windows on the spines, a round wooden door at the bottom, a small reading balcony. Around it on a ring stand three smaller OSHI HOMES: small cottages shaped like single upright books with a half-open cover as a roof; each carries a small sign showing one of these words: ファンタジー, ミステリー, 絵本. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a soft lilac crescent-moon companion with ONE calm dot-eye face on its inner curve and a tiny cream star on its upper tip, the rider sits in the hollow of the crescent like in a cradle, it rocks gently. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is made of PAGE EDGES: a thick round stack of cream page edges with a lilac ribbon bookmark hanging down, the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "pluto-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: cream paper, ink blue, lilac, rose, sepia brown). PLAZA (the biggest tile, a three-quarter view from above): Paper Forest: a plaza of pop-up paper-craft scenery, round trees made of folded pages, a cream paper ground with soft ink hatching, a lilac sky. At the exact centre stands MY HOME: a castle-like library shaped like a giant OPEN BOOK standing on its spine, pages rising like walls, a round door in the middle, paper flags. Around it on a ring stand three smaller OSHI HOMES: small pop-up-book cottages (folded paper houses rising out of open books); each carries a small sign showing one of these words: 恋愛, 詩, エッセイ. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a soft lilac crescent-moon companion with ONE calm dot-eye face on its inner curve and a tiny cream star on its upper tip, the rider sits in the hollow of the crescent like in a cradle, it rocks gently. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the ring is a soft WREATH OF TINY BOOKS (small pastel books arranged round in a circle), the art sits inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  },
+  {
+   "id": "pluto-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "keepFull": true,
+   "prompt": "Horizontal concept art board on textured cream paper, storybook gouache style with soft warm-brown brush outlines, three-tone flat toon shading, matte candy-pastel paint, chunky rounded cute shapes, premium and calm (consistent with the references: the winged round frame and the chibi rider). Neatly arranged labeled tiles with small hand-lettered English labels. Tiles: COLOR PALETTE (five chips: lavender, ice blue, cream, pale gold, plum brown). PLAZA (the biggest tile, a three-quarter view from above): Starry Reading Lake: a calm frozen lavender lake plaza with soft snowy shores, gentle rounded ice floes, a dreamy dusk sky with tiny white paint-dot stars (no glow). At the exact centre stands MY HOME: a library shaped like a big crescent moon standing upright on a little snowy islet, shelves of books visible in its round windows, a round door at its base. Around it on a ring stand three smaller OSHI HOMES: small bookshelf huts on ice floes, each with a long ribbon bookmark flying like a flag; each carries a small sign showing one of these words: マンガ, ホラー, 絵本. Two or three tiny chibi friends ride their companions across the plaza. VEHICLE tile: a soft lilac crescent-moon companion with ONE calm dot-eye face on its inner curve and a tiny cream star on its upper tip, the rider sits in the hollow of the crescent like in a cradle, it rocks gently. FRAME tile: a round winged frame for a work, white feathered wings on both sides like the reference, a cream round name plate under it; the round art sits on an OPEN BOOK CRADLE: a small open book under the round art with its pages curling up around the lower half, the art inside.  The chibi rider is a cute fictional young person in a red robe with a cream trim, big head, tiny body, sitting on the companion. Any Japanese words must be short and legible. No glow, no bloom, no light rays, no neon, no emoji, no logos, no watermark, no real people, no UI buttons."
+  }
+ ]
+}
