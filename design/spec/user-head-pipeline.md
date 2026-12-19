@@ -334,3 +334,23 @@ iPad / phone check of R in Showtime and at a ユアツリー.
 | (d) real-device R check | lab page `/lab/head3d-bench` (6 cases × 8 s: M / R on Jupiter, R on Mercury, R hijab, S, R switched ×5; fps, slow frames, load ms, tris, draws, memory; a copy button); owner steps in the JA doc §10 | not run here (owner's iPad) |
 
 Paid for the fixes: **¥76.3** (e07 edit attempt ¥9.4 + e07 chain ¥66.9; one mistaken dispatch was cancelled before its paid step). Test total now **¥1,145.1**. e07's own head steps add up to ¥97.9 over three runs (inside the ¥120 cap).
+
+### 12.2 Deep skin tones (owner request 2026-12-19; ¥324.2 of ¥350)
+
+Six more **fictional** people with deep brown to near-black skin (synthetic photos only): d01 coils + full beard + glasses + navy
+shirt, d02 black hijab + dark abaya, d03 long box braids + black t-shirt, d04 indigo head-wrap turban + beard + dark robe, d05 big
+afro + black top, d06 shaved head + goatee. d01/d03/d04/d05 ran the full chain (¥297.7); d02 pictures only (¥26.5); d06 not run
+(budget). Frames: `design/style-ac/planetmini/e2e/frames/deep-skin-contact.jpg`, `deep-skin-tone-fix.jpg`. Skin measured with
+`scripts/head3d/skin.py` (YuNet cheek patches, CIE L* / C* / hue).
+
+| Check | Result |
+|---|---|
+| Made | 4 / 4 full heads first try (one left-view re-roll on d04); d02's views clean |
+| Skin lightness | not washed out: photo → painted L* within ±3; painted → chibi L* −0.4 … +5.4; chibi → R render within ±3 |
+| Skin colour | the **painted head** (production Persona v7, "warm golden light") adds chroma (C* +17-21) and warms hue (+5-10°) for every skin tone, deep ones included; the **chibi step** added more on the deepest (d01 / d04: L* +3.5 / +5.4, hue +7-8°) — reads lighter and more orange than the photo. **Fixed (free, local):** `matchSkin` moves the chibi views' skin to the painted head's (ΔE ≤ 12 full, faded to 30; hair, eyes, lips, beard, headwear untouched): d01 L* 48.6 → 45.5, hue 52.9 → 48.1; d04 L* 52.5 → 47.1 (= painted). Plus a skin-tone line in the chibi prompt. The painted head's own warm shift is the look pipeline's style, not changed here (owner call if wanted). |
+| Face readable | eyes, nose, mouth, glasses, beards clear on all; no feature lost in shadow on R / M / S or cards |
+| S shrink-wrap | keeps the tone (same paint re-sampled; renders match R) |
+| Fit (Jupiter / Mercury) | 4 / 4 on the collar; size within 1.2 % after the loop; neck rule: all 'skin' (no fallback needed) |
+| Gates | garment / QA: 0 false flags (skin refs 118-174 R); `declothe` removed d03's black t-shirt and touched no dark hair, beard or skin; it now **never runs with a hijab / turban** (a black covering may reach the bottom) — d02's black hijab was untouched anyway (0 px) |
+| Background cut | dark coils / afro / braid edges kept (no clipped dark rims seen at 4 × zoom on the fronts) |
+| Cost | ¥62.0 per head (¥67.5 with the re-roll) — same as lighter skins |

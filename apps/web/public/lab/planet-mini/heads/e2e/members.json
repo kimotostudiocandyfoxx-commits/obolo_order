@@ -255,6 +255,74 @@
    "label": "e07 long box braids (S)",
    "head": "/lab/planet-mini/heads/e2e/e07/s.glb",
    "fitFrom": "e07"
+  },
+  {
+   "id": "d01",
+   "label": "d01 deep skin, coils, full beard, glasses, dark shirt (R)",
+   "head": "/lab/planet-mini/heads/e2e/d01/r.glb"
+  },
+  {
+   "id": "d01-m",
+   "label": "d01 deep skin, coils, full beard, glasses, dark shirt (M)",
+   "head": "/lab/planet-mini/heads/e2e/d01/m.glb",
+   "fitFrom": "d01"
+  },
+  {
+   "id": "d01-s",
+   "label": "d01 deep skin, coils, full beard, glasses, dark shirt (S)",
+   "head": "/lab/planet-mini/heads/e2e/d01/s.glb",
+   "fitFrom": "d01"
+  },
+  {
+   "id": "d03",
+   "label": "d03 deep skin, long braids, black top (R)",
+   "head": "/lab/planet-mini/heads/e2e/d03/r.glb"
+  },
+  {
+   "id": "d03-m",
+   "label": "d03 deep skin, long braids, black top (M)",
+   "head": "/lab/planet-mini/heads/e2e/d03/m.glb",
+   "fitFrom": "d03"
+  },
+  {
+   "id": "d03-s",
+   "label": "d03 deep skin, long braids, black top (S)",
+   "head": "/lab/planet-mini/heads/e2e/d03/s.glb",
+   "fitFrom": "d03"
+  },
+  {
+   "id": "d04",
+   "label": "d04 near-black skin, head wrap turban, beard (R)",
+   "head": "/lab/planet-mini/heads/e2e/d04/r.glb"
+  },
+  {
+   "id": "d04-m",
+   "label": "d04 near-black skin, head wrap turban, beard (M)",
+   "head": "/lab/planet-mini/heads/e2e/d04/m.glb",
+   "fitFrom": "d04"
+  },
+  {
+   "id": "d04-s",
+   "label": "d04 near-black skin, head wrap turban, beard (S)",
+   "head": "/lab/planet-mini/heads/e2e/d04/s.glb",
+   "fitFrom": "d04"
+  },
+  {
+   "id": "d05",
+   "label": "d05 very deep skin, big afro (R)",
+   "head": "/lab/planet-mini/heads/e2e/d05/r.glb"
+  },
+  {
+   "id": "d05-m",
+   "label": "d05 very deep skin, big afro (M)",
+   "head": "/lab/planet-mini/heads/e2e/d05/m.glb",
+   "fitFrom": "d05"
+  },
+  {
+   "id": "d05-s",
+   "label": "d05 very deep skin, big afro (S)",
+   "head": "/lab/planet-mini/heads/e2e/d05/s.glb",
+   "fitFrom": "d05"
   }
  ],
  "meta": {
@@ -617,6 +685,102 @@
    "neckY": 0.338,
    "neckRule": "skin",
    "fit": 1.0758
+  },
+  "d01": {
+   "eyeFrac": 0.2261,
+   "eyeY": 0.4683,
+   "score": 0.85,
+   "neckY": 0.037,
+   "neckRule": "skin",
+   "fit": 1.0637
+  },
+  "d01-m": {
+   "eyeFrac": 0.2261,
+   "eyeY": 0.4683,
+   "score": 0.85,
+   "neckY": 0.037,
+   "neckRule": "skin",
+   "fit": 1.0637
+  },
+  "d01-s": {
+   "eyeFrac": 0.2261,
+   "eyeY": 0.4683,
+   "score": 0.85,
+   "neckY": 0.037,
+   "neckRule": "skin",
+   "fit": 1.0637
+  },
+  "d03": {
+   "eyeFrac": 0.1719,
+   "eyeY": 0.6443,
+   "score": 0.93,
+   "neckY": 0.388,
+   "neckRule": "skin",
+   "fit": 1.0304
+  },
+  "d03-m": {
+   "eyeFrac": 0.1719,
+   "eyeY": 0.6443,
+   "score": 0.93,
+   "neckY": 0.388,
+   "neckRule": "skin",
+   "fit": 1.0304
+  },
+  "d03-s": {
+   "eyeFrac": 0.1719,
+   "eyeY": 0.6443,
+   "score": 0.93,
+   "neckY": 0.388,
+   "neckRule": "skin",
+   "fit": 1.0304
+  },
+  "d04": {
+   "eyeFrac": 0.2018,
+   "eyeY": 0.413,
+   "score": 0.9,
+   "neckY": 0.013,
+   "neckRule": "skin",
+   "fit": 1.1222
+  },
+  "d04-m": {
+   "eyeFrac": 0.2018,
+   "eyeY": 0.413,
+   "score": 0.9,
+   "neckY": 0.013,
+   "neckRule": "skin",
+   "fit": 1.1222
+  },
+  "d04-s": {
+   "eyeFrac": 0.2018,
+   "eyeY": 0.413,
+   "score": 0.9,
+   "neckY": 0.013,
+   "neckRule": "skin",
+   "fit": 1.1222
+  },
+  "d05": {
+   "eyeFrac": 0.1988,
+   "eyeY": 0.3771,
+   "score": 0.91,
+   "neckY": 0.013,
+   "neckRule": "skin",
+   "fit": 1.1197
+  },
+  "d05-m": {
+   "eyeFrac": 0.1988,
+   "eyeY": 0.3771,
+   "score": 0.91,
+   "neckY": 0.013,
+   "neckRule": "skin",
+   "fit": 1.1197
+  },
+  "d05-s": {
+   "eyeFrac": 0.1988,
+   "eyeY": 0.3771,
+   "score": 0.91,
+   "neckY": 0.013,
+   "neckRule": "skin",
+   "fit": 1.1197
   }
  }
 }

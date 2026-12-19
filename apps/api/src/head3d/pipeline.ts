@@ -1,5 +1,5 @@
 import type { BackgroundRemover, GeneratedImage, ImageProvider, LlmProvider } from '@obolo/ai';
-import { alphaGate, cleanViews, declothe, jsonOf, sideBySide } from './gates';
+import { alphaGate, cleanViews, declothe, jsonOf, matchSkin, sideBySide, type Lab } from './gates';
 import type { TierDeriver, Tiers } from './deriver';
 import { HEAD3D_FRONT_QUESTION, HEAD3D_VIEWS_QUESTION, head3dFrontPrompt, head3dSidePrompt } from './prompts';
 import { TRIPO_FACE_LIMIT, type TripoMaker } from './tripo';
@@ -34,6 +34,8 @@ export type Head3dDeps = {
   chibiStyle: GeneratedImage;
   /** the eye measure of the clean front view (fractions of its height), for the neck line; none = the skin-slice finder */
   eyes?: (frontView: Buffer) => Promise<{ eyeY: number; eyeFrac: number } | null>;
+  /** the skin colour of a painted face (CIE Lab); with it the chibi views keep the painted head's skin tone (matchSkin) */
+  skin?: (img: Buffer) => Promise<Lab | null>;
 };
 
 
@@ -60,15 +62,23 @@ export class Head3dPipeline {
       for (let t = 0; t < HEAD3D_VIEW_TRIES && !front; t++) {
         pay('front');
         run.tries.front++;
-        const pic = await this.cut(await this.d.painter.generate(head3dFrontPrompt(extra), 11 + t, [painted, this.d.chibiStyle]));
+        let pic = await this.cut(await this.d.painter.generate(head3dFrontPrompt(extra), 11 + t, [painted, this.d.chibiStyle]));
         const q = await this.ask(await sideBySide([painted.data, pic]), HEAD3D_FRONT_QUESTION, run, pay);
         if (q && (q.cover === 'hijab' || q.cover === 'turban')) run.cover = q.cover;
+        // fix (b): a flat black top under long braids / locs painted out locally — never with a hijab / turban (a black
+        // covering legitimately reaches the bottom of the picture; deep-skin check 2026-12-19, d02 black hijab)
+        if (!run.cover) pic = (await declothe(pic)).png;
         const a = await alphaGate(pic, !!run.cover);
         const fails = frontFails(a.ok ? '' : a.why, q, run.cover);
         if (!fails.length) front = pic;
         else extra = fails.join('; ');
       }
       if (!front) return { ...run, why: `front: ${extra}` };
+      // skin tone: the chibi's skin moved to the painted head's (deep skins drifted lighter / more orange), all views alike
+      const skinTo = this.d.skin ? await this.d.skin(painted.data).catch(() => null) : null;
+      const skinFrom = skinTo && this.d.skin ? await this.d.skin(front).catch(() => null) : null;
+      const keepTone = async (b: Buffer) => (skinTo && skinFrom ? (await matchSkin(b, skinFrom, skinTo)).png : b);
+      front = await keepTone(front);
       // 3. left + back from the front; one critic on the three; a failing view is painted once more
       const fixes: Record<'left' | 'back', string> = { left: '', back: '' };
       const got: Partial<Record<'left' | 'back', Buffer>> = {};
@@ -77,7 +87,8 @@ export class Head3dPipeline {
         for (const s of need) {
           pay('side');
           run.tries[s]++;
-          const pic = await this.cut(await this.d.painter.generate(head3dSidePrompt(s, fixes[s]), 21 + round * 2 + (s === 'back' ? 1 : 0), [png(front), painted]));
+          let pic = await this.cut(await this.d.painter.generate(head3dSidePrompt(s, fixes[s]), 21 + round * 2 + (s === 'back' ? 1 : 0), [png(front), painted]));
+          if (!run.cover) pic = (await declothe(pic)).png;
           const a = await alphaGate(pic, !!run.cover);
           if (a.ok || round === HEAD3D_VIEW_TRIES - 1) got[s] = pic;
           else fixes[s] = a.why;
@@ -94,7 +105,7 @@ export class Head3dPipeline {
       if (!got.left || !got.back) return { ...run, why: 'side views' };
       run.views = { front, left: got.left, back: got.back };
       // 4-5. clean views -> Tripo (the R master), at most HEAD3D_TRIPO_CALLS
-      const views = await cleanViews(front, got.left, got.back);
+      const views = await cleanViews(front, await keepTone(got.left), await keepTone(got.back));
       let master: Buffer | null = null;
       let lastErr = '';
       for (let t = 0; t < HEAD3D_TRIPO_CALLS && !master; t++) {
@@ -123,8 +134,7 @@ export class Head3dPipeline {
   }
 
   private async cut(img: GeneratedImage): Promise<Buffer> {
-    // fix (b): a flat black top under long braids / locs painted out locally (free; an edit request did not remove it)
-    return (await declothe((await this.d.cutter.remove(img)).data)).png;
+    return (await this.d.cutter.remove(img)).data;
   }
 
   /** the vision critic (one picture); no critic or an unreadable answer = no verdict (the local gates still hold) */

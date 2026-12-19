@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { CommandTierDeriver } from './deriver';
-import { alphaGate, declothe } from './gates';
+import { alphaGate, declothe, fromLab, matchSkin, toLab } from './gates';
 import { HEAD3D_CAP_YEN, HEAD3D_PRICE, Head3dPipeline, frontFails } from './pipeline';
 import { RunwareTripo } from './tripo';
 
@@ -133,6 +133,25 @@ describe('Head3dPipeline (painted head → chibi views → Tripo → tiers)', ()
     await pipe.run(await painted());
     expect(eyes).toHaveBeenCalledTimes(1);
     expect(t.deriver.derive).toHaveBeenCalledWith(expect.any(Buffer), { eyeY: 0.6, eyeFrac: 0.18 });
+  });
+
+  it('the chibi views keep the painted head\'s skin tone (deep skin drifted lighter / more orange)', async () => {
+    const t = deps();
+    const seen: Buffer[] = [];
+    const skin = vi.fn(async (b: Buffer) => (seen.push(b), seen.length === 1 ? ([47, 26, 30] as [number, number, number]) : ([52.5, 23, 36] as [number, number, number])));
+    const pipe = new Head3dPipeline({ ...(t.pipe as unknown as { d: object }).d, skin } as never);
+    const r = await pipe.run(await painted());
+    expect(r.ok).toBe(true);
+    expect(skin).toHaveBeenCalledTimes(2); // the painted head, then the chibi front
+    // a deep-brown pixel near the chibi's skin moves toward the painted tone; a dark-hair pixel does not
+    const px = await sharp({ create: { width: 2, height: 1, channels: 4, background: '#000' } }).raw().toBuffer();
+    const [r1, g1, b1] = fromLab(52.5, 23, 36);
+    px.set([r1, g1, b1, 255, 30, 20, 15, 255]);
+    const out = await matchSkin(await sharp(px, { raw: { width: 2, height: 1, channels: 4 } }).png().toBuffer(), [52.5, 23, 36], [47, 26, 30]);
+    const o = await sharp(out.png).raw().toBuffer();
+    const lab = toLab(o[0], o[1], o[2]);
+    expect(Math.abs(lab[0] - 47)).toBeLessThan(1.5);
+    expect([o[4], o[5], o[6]]).toEqual([30, 20, 15]);
   });
 
   it('the front failure words', () => {

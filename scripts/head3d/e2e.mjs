@@ -60,7 +60,7 @@ const flat = async (buf, w = 1024, h = 1024) => {
   return sharp({ create: { width: w, height: h, channels: 3, background: '#ffffff' } }).composite([{ input: fit, gravity: 'centre' }]).jpeg({ quality: 93 }).toBuffer();
 };
 /** one picture (prod request shape: GPT refs under inputs + a quality tier), optional background cut; returns {buf, usd} */
-async function picture({ model, prompt, refs = [], quality = 'medium', cut = false, size = [1024, 1024] }) {
+async function picture({ model, prompt, refs = [], quality = 'medium', cut = false, size = [1024, 1024], noDeclothe = false }) {
   const taskUUID = randomUUID();
   const openai = /^openai:/i.test(model);
   const body = { taskType: 'imageInference', taskUUID, model, positivePrompt: prompt.slice(0, 3000), width: size[0], height: size[1], numberResults: 1, outputType: 'URL', outputFormat: 'PNG', includeCost: true };
@@ -77,8 +77,9 @@ async function picture({ model, prompt, refs = [], quality = 'medium', cut = fal
     const cd = (cj.data ?? []).find((r) => r.imageURL) ?? (await waitFor(t));
     usd += cd.cost ?? 0;
     buf = await fetchBuf(cd.imageURL);
-    // fix (b): a flat black top under long braids / locs, painted out locally (free; declothe.mjs)
-    buf = (await declothe(buf)).buf;
+    // fix (b): a flat black top under long braids / locs, painted out locally (free; declothe.mjs); never with a
+    // hijab / turban (a black covering reaches the bottom legitimately)
+    if (!noDeclothe) buf = (await declothe(buf)).buf;
   }
   return { buf, usd };
 }
@@ -150,7 +151,7 @@ const wordsPrompt = (p) => `Paint a portrait of a fictional young person: ${p.wo
 const ORTHO = 'Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays).';
 const HAT_RULE = 'If the person wears a hat, cap, beanie or any other non-religious headwear, draw them WITHOUT it, with natural hair of the same colour and style; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap).';
 const chibiPrompt = (p, extra = '') =>
-  `Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (their painted portrait): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose. ONE FIXED GENTLE EXPRESSION: soft relaxed open eyes and a small CLOSED gentle smile (no open mouth, no teeth, no wink). NO animal ears and NO hood. ${HAT_RULE} Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Long hair, braids or locs simply END below the chin, hanging on the white background with NOTHING behind or between them: no top, no shirt, no neckline, no dark fabric. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. ${ORTHO}${extra ? ' IMPORTANT, fix this from the last try: ' + extra : ''}`;
+  `Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (their painted portrait): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose. SKIN TONE exactly as in the first reference: deep and dark skin stays exactly as deep and dark (never lighter, never more orange, red or grey), fair skin stays fair. ONE FIXED GENTLE EXPRESSION: soft relaxed open eyes and a small CLOSED gentle smile (no open mouth, no teeth, no wink). NO animal ears and NO hood. ${HAT_RULE} Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Long hair, braids or locs simply END below the chin, hanging on the white background with NOTHING behind or between them: no top, no shirt, no neckline, no dark fabric. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. ${ORTHO}${extra ? ' IMPORTANT, fix this from the last try: ' + extra : ''}`;
 const sidePrompt = (side, extra = '') =>
   `The FIRST reference picture is the finished FRONT view of this exact chibi head; the SECOND is the same person's painted portrait (use it for the hair at the side and back, but keep the chibi proportions, NO animal ears, NO hat or cap; a hijab or turban stays exactly as in the front). Draw the SAME chibi head (identical face, skin, hair style, hair length and colour, painted style, no ears) ${
     side === 'left' ? 'rotated exactly 90 degrees: the LEFT side in full SIDE PROFILE, the nose pointing to the LEFT edge of the picture' : 'seen exactly from directly BEHIND (back of the head and the hair, the back of the short neck; NO face visible)'
@@ -215,7 +216,7 @@ async function person(p) {
   // 3. chibi front + gates
   if (!existsSync(f('front.webp'))) {
     const r = await step('chibi-front', true, async (extra, t) => {
-      const { buf, usd } = await picture({ model: cfg.chibiModel, prompt: chibiPrompt(p, extra), refs: [await flat(painted), await flat(chibiStyle)], cut: true });
+      const { buf, usd } = await picture({ model: cfg.chibiModel, prompt: chibiPrompt(p, extra), refs: [await flat(painted), await flat(chibiStyle)], cut: true, noDeclothe: !!p.cover });
       writeFileSync(f(`front.try${t}.webp`), await sharp(buf).webp({ quality: 90, alphaQuality: 95 }).toBuffer());
       const a = await alphaGate(buf, p.cover);
       let c = { ans: {}, usd: 0 };
@@ -244,7 +245,7 @@ async function person(p) {
   let fix = {};
   const side = (name, round) =>
     step(`chibi-${name}`, true, async (extra, t) => {
-      const { buf, usd } = await picture({ model: cfg.chibiModel, prompt: sidePrompt(name, extra), refs: [await flat(front), await flat(painted)], cut: true });
+      const { buf, usd } = await picture({ model: cfg.chibiModel, prompt: sidePrompt(name, extra), refs: [await flat(front), await flat(painted)], cut: true, noDeclothe: !!p.cover });
       writeFileSync(f(`${name}.try${t}.webp`), await sharp(buf).webp({ quality: 90, alphaQuality: 95 }).toBuffer());
       const a = await alphaGate(buf, p.cover);
       return { usd, ok: a.ok, why: a.why, gate: { alpha: a }, buf };
