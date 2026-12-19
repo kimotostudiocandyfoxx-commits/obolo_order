@@ -58,10 +58,10 @@ export const CHECKS: Check[] = [
     const long = (p.oshiWords ?? []).filter((w) => [...w].length > 6);
     return long.length ? `long: ${long.join(', ')}` : true;
   } },
-  { id: 'cfg.sample', area: 'config', title: 'timed works: tap sample 3 s, for-sale teaser 5 s, full only where enjoyed', rule: 'DECISIONS §3a (12/19), R-PLAY-03 / R-PLAY-12', builtOnly: true, run: (p) => {
+  { id: 'cfg.sample', area: 'config', title: 'timed works: tap sample 3 s, for-sale teaser 5 s, Showtime chorus ~15 s, full only in rooms / Moon', rule: 'DECISIONS §3a (12/19), R-PLAY-03 / R-PLAY-12', builtOnly: true, run: (p) => {
     if (!TIMED.has(p.kind)) return true;
     const s = p.sample;
-    return s && s.tapSec === 3 && s.saleSec === 5 && s.fullIn.length > 0 ? true : 'no sample config (3 s / 5 s) for a timed kind';
+    return s && s.tapSec === 3 && s.saleSec === 5 && s.showSec === 15 && s.fullIn.length > 0 && !(s.fullIn as readonly string[]).includes('showtime') ? true : 'no sample config (3 s / 5 s / Showtime 15 s, full only in rooms / Moon) for a timed kind';
   } },
   { id: 'cfg.look', area: 'config', title: 'world look: its own ground, wake, style (not borrowed)', rule: 'R-PLANET-01, R-PLANET-03', builtOnly: true, run: (p) => (p.id === 'jupiter' || (p.world.groundTexDir && !p.world.groundTexDir.includes('trip-jupiter')) ? true : 'still Jupiter\'s ground tiles') },
   { id: 'cfg.disc', area: 'config', title: 'its sky disc is its own, or another planet as painted (the warp target), never Jupiter tinted', rule: 'Mercury audit #8 (12/19)', builtOnly: true, soft: true, run: (p) => (p.id === 'jupiter' || (p.world.skyDisc.planet !== p.id && !p.world.discTint) ? true : 'the sky disc is Jupiter\'s painter with a tint') },

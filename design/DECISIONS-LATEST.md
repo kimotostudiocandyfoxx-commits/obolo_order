@@ -86,6 +86,14 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   island categories ボカロ / 邦ロック / アニソン / 弾き語り with 8 sub words each (names decided later); the islands **sit in the sea**
   (not in the air); each island's sign is a **sail with its word** (not an uchiwa).
 
+- **Showtime on a song planet** (2026-12-19, owner OK to audit r2 A; supersedes "Showtime" in the full-song places below): each post
+  plays its **chorus, about 15 s** (a for-sale work its 5 s teaser), the post stays at least that long before the auto-advance, a collect
+  or a skip moves on at once; **whole songs only in the rooms (My Island, oshi rooms) and on the Moon**. Same mute / mix, `?song=off`;
+  the plaza ambience steps down under a song. Code: `SONG_SAMPLE.showSec`, `lib/planet/songPlayer.ts`.
+- **Audit r2 answers** (2026-12-19, owner: all as recommended): rooms show **one lyric line** under the front record while its song plays;
+  the owner's unnamed ring plate is **pale with a small pen mark** (no words); plaza 〔おうち〕 = back to my own plaza (glide to the start),
+  〔ちず〕 = the round map opened big (no 「（試作）」 anywhere); Jupiter's plaza gets a **very quiet meadow breeze** (procedural); Mercury's
+  sky planet moves up-left of the conch (clear of the bunting and mast); the sea-trip islets get a **foam rim and a shallow-water ring**.
 - **Song samples**: the tap card plays an automatic **3 s** sample; a work **for sale** plays a **5 s** teaser; the **whole song** plays only
   where works are enjoyed (the My Island room, the oshi rooms, the Moon, Showtime). Code: `SONG_SAMPLE` / `PLANETS.mercury.sample` in
   `apps/web/lib/planet/planets.ts` (read by the song player, still to be built) (2026-12-19).

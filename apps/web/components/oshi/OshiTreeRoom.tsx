@@ -18,6 +18,7 @@ import { FONT, Glyph, INK, PAPER, ShapeCorner, hudScale } from '@/components/int
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
 import { isForSale } from '@/lib/work/sale';
 import { playSong, stopSong } from '@/lib/planet/songPlayer';
+import { SongLyric } from '@/components/frame/SongLyric';
 
 /**
  * Inside an OSHI TREE (design/spec/oshi-tree-gallery.md): the tree's curated gallery, built on the My Tree room engine
@@ -332,6 +333,8 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
               </div>
             );
           })()}
+          {/* song planets: the line being sung, one line under the plate (owner 12/19) */}
+          <SongLyric cx={fr.x + fr.w / 2} top={fr.y + fr.w * FRAME_GEO.plate.y + fr.w * FRAME_GEO.plate.h + 12} maxW={Math.min(window.innerWidth - 32, fr.w * 1.6)} />
         </div>
       )}
 
