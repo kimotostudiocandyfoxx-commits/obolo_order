@@ -35,7 +35,7 @@ import { loadRoom } from '@/lib/interior/store';
 import { roomView } from '@/lib/interior/model';
 import { VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
-import { VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
+import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
@@ -163,6 +163,9 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const hudOff = (q.get('off') ?? '').split(',').includes('hud');
   const flagNote = ['look', 'brush', 'paint', 'outline', 'post', 'friends3d', 'speed', 'off'].filter((k) => q.get(k)).map((k) => ` ${k}=${q.get(k)}`).join('');
   const map = useRef<HTMLCanvasElement>(null);
+  /** 〔ちず〕: the same round map, big, over the plaza (tap anywhere to close) */
+  const bigMap = useRef<HTMLCanvasElement>(null);
+  const [mapOpen, setMapOpen] = useState(false);
   // My Tree grows with the works displayed inside it (lib/meadow/treeGrowth.ts; a visited tree shows a neutral stage unless ?treesize=visit);
   // lab: ?mytreestage=0..8 | cycle (steps through the stage-ups every 3.5 s), ?works=N
   const stageFor = (at: string | null) => {
@@ -206,10 +209,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       const next = { n: leave.current ? syncKept(`home-${keptScene}`, st.collected) : st.collected.length, atGate: st.atGate, preview: pv ? { id: pv.id, work: pv.id * 5 + pv.who } : null, stats: debug && s ? `fps ${Math.round(s.fps)} (min ${Math.round(s.fpsMin)}) / ${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / dpr ${s.dpr} / tier ${s.tier} / 3D friends ${s.f3d} / cpu ${s.cpuMs.toFixed(1)}ms${flagNote}` : '' };
       setHud((p) => (p.n === next.n && p.atGate === next.atGate && p.stats === next.stats && p.preview?.id === next.preview?.id && p.preview?.work === next.preview?.work ? p : next));
       // the little round map
-      const c = map.current;
-      if (!c || hudOff) return;
+      // the round map: the small one in the HUD, and the big one when it is open (〔ちず〕); sizes scale with the canvas (u)
+      const paintMap = (c: HTMLCanvasElement | null) => {
+      if (!c) return;
       const g = c.getContext('2d')!;
-      const W = c.width, k = W / 2 / (Math.max(RX, RZ) + 4);
+      const W = c.width, k = W / 2 / (Math.max(RX, RZ) + 4), u = W / 124;
       const oy = -CZ * k;
       g.clearRect(0, 0, W, W);
       g.save();
@@ -226,7 +230,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : '#8fd06e';
       g.fill();
       g.strokeStyle = '#efd596';
-      g.lineWidth = 3;
+      g.lineWidth = 3 * u;
       g.beginPath();
       for (const [x, z] of pathPoints()) g.lineTo(W / 2 + x * k, W / 2 + oy + z * k);
       g.stroke();
@@ -236,28 +240,31 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         if (f.taken) continue;
         const i = ringIx.get(f.host);
         g.fillStyle = i == null ? '#ffffff' : TREE_ACCENTS[i % TREE_ACCENTS.length];
-        g.fillRect(W / 2 + f.x * k - 1, W / 2 + oy + f.z * k - 1, 2, 2);
+        g.fillRect(W / 2 + f.x * k - u, W / 2 + oy + f.z * k - u, 2 * u, 2 * u);
       }
       for (const t of st.trees) {
         const ri = ringIx.get(t.uid);
         g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
-        g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, t.kind === 'home' ? 4.5 : 2.4, 0, Math.PI * 2);
+        g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, (t.kind === 'home' ? 4.5 : 2.4) * u, 0, Math.PI * 2);
         g.fill();
       }
       const gt = gate();
       g.fillStyle = '#b77a45';
-      g.fillRect(W / 2 + gt.x * k - 3, W / 2 + oy + gt.z * k - 3, 6, 6);
+      g.fillRect(W / 2 + gt.x * k - 3 * u, W / 2 + oy + gt.z * k - 3 * u, 6 * u, 6 * u);
       g.fillStyle = '#e8584a';
       g.beginPath();
-      g.arc(W / 2 + st.x * k, W / 2 + oy + st.z * k, 3.6, 0, Math.PI * 2);
+      g.arc(W / 2 + st.x * k, W / 2 + oy + st.z * k, 3.6 * u, 0, Math.PI * 2);
       g.fill();
       g.restore();
       g.strokeStyle = `${INK}88`;
-      g.lineWidth = 2;
+      g.lineWidth = 2 * u;
       g.beginPath();
-      g.arc(W / 2, W / 2, W / 2 - 2, 0, Math.PI * 2);
+      g.arc(W / 2, W / 2, W / 2 - 2 * u, 0, Math.PI * 2);
       g.stroke();
+      };
+      if (!hudOff) paintMap(map.current);
+      paintMap(bigMap.current);
     }, 250);
     return () => window.clearInterval(id);
   }, [st]);
@@ -405,6 +412,19 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     }, 1000);
     return () => window.clearInterval(id);
   }, [inside, seated]);
+  /** 〔おうち〕 on my own plaza (owner 12/19): glide back to the start in front of my My-○○ (about 1 s, eased; reduced motion = at once) */
+  const glideHome = () => {
+    const x0 = st.x, z0 = st.z, d = Math.hypot(START.x - x0, START.z - z0);
+    if (d < 0.5) return;
+    const calm = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const ms = calm ? 0 : Math.min(1400, 500 + d * 25), t0 = performance.now();
+    const step = () => {
+      const u = ms ? Math.min(1, (performance.now() - t0) / ms) : 1, e = u * u * (3 - 2 * u);
+      Object.assign(st, { x: x0 + (START.x - x0) * e, z: z0 + (START.z - z0) * e, vx: 0, vz: 0 });
+      if (u < 1) requestAnimationFrame(step);
+    };
+    step();
+  };
   const flash = (s: string) => {
     setToast(s);
     window.setTimeout(() => setToast(''), 2000);
@@ -560,17 +580,25 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       <div style={{ position: 'absolute', top: 'max(10px, env(safe-area-inset-top))', right: 10, width: 70 * uiK, height: 70 * uiK, borderRadius: 99, background: PAPER, boxShadow: '0 2px 0 #d9c49a', border: `2px solid ${INK}22`, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
         <canvas ref={map} width={Math.round(124 * uiK)} height={Math.round(124 * uiK)} style={{ width: 62 * uiK, height: 62 * uiK }} />
       </div>
+      {/* 〔ちず〕 open: the round map, big, centred over the plaza; any tap closes it (owner 12/19) */}
+      {mapOpen && (
+        <div data-testid="big-map" onPointerDown={(e) => (e.stopPropagation(), setMapOpen(false))} style={{ position: 'absolute', inset: 0, zIndex: 30, display: 'grid', placeItems: 'center', background: '#3a241022' }}>
+          <div style={{ width: 'min(84vw, 70vh, 560px)', aspectRatio: '1', borderRadius: '50%', background: PAPER, boxShadow: '0 4px 0 #d9c49a', border: `3px solid ${INK}22`, display: 'grid', placeItems: 'center' }}>
+            <canvas ref={bigMap} width={720} height={720} style={{ width: '94%', height: '94%' }} />
+          </div>
+        </div>
+      )}
       {/* right edge under the map: small round tokens (home, map) — kept out of the thumb zone at the bottom (client R113) */}
       {/* (hidden while seated: Showtime covers the plaza and has its own controls there) */}
       <div style={{ position: 'absolute', right: 14, top: `calc(max(10px, env(safe-area-inset-top)) + ${84 * uiK}px)`, display: 'flex', flexDirection: 'column', gap: 10 * uiK, visibility: seated ? 'hidden' : undefined }}>
-        <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => (visiting ? goHome() : flash('おうちにもどるよ（試作）'))} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="home" size={24 * uiK} /></button>
-        <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="map" size={24 * uiK} /></button>
+        <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => (visiting ? goHome() : glideHome())} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="home" size={24 * uiK} /></button>
+        <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => setMapOpen(true)} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="map" size={24 * uiK} /></button>
         {/* the sky planet hidden (a grown My Tree covers the sky): a small planet token opens the same carousel (design/spec/planet-warp.md §3b) */}
         {skyHidden && !inside && !seated && <SkyPlanetToken size={Math.max(56, 46 * uiK)} />}
       </div>
       </div>
       {hud.atGate && exploreOn() && (
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current(gate().a)) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px', minHeight: 44 }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current && ((left.current = true), leave.current(gate().a)))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px', minHeight: 44 }}>
           そとへ出る
         </button>
       )}
