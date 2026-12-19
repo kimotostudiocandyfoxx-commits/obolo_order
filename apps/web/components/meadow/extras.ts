@@ -101,21 +101,26 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
      * `pal` = the planet's strokes (Jupiter warm / pastel, Mercury mint / pearl / coral); `b` = the camera's right (rx, rz) for the stroke angles and the pouch drift.
      */
     vanish(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }) {
-      queue.push(() => {
-        const n = Math.min(26, Math.max(10, 70 - dabs.length * 0.4) | 0);
+      // owner 12/19 (R130): a crisp "suppa" cut: the figure is gone within ~0.15 s (MeadowCanvas scales it out in one snap); the burst is what stays: strokes that sweep out
+      // of the figure's body at once and fly up toward the pouch, plus tiny flat white dabs. It starts the moment it is asked (it jumps the stagger queue).
+      const run = () => {
+        const n = Math.min(24, Math.max(10, 80 - dabs.length * 0.4) | 0);
         for (let k = 0; k < n; k++) {
-          const u = k / n, yy = y + h * (1 - u) * 0.95 + 0.1;
-          const ox = (r() - 0.5) * 0.9, along = (r() - 0.5) * 0.7;
-          const sx = x + ox * b.rx, sz = z + ox * b.rz + along * 0.0;
-          const dx = -b.rx * (1.2 + r() * 1.4), dz = -b.rz * (1.2 + r() * 1.4), dy = 1.8 + r() * 1.6;
+          const u = k / n, yy = y + 0.15 + h * (0.15 + 0.8 * r());
+          const ox = (r() - 0.5) * 0.7, sx = x + ox * b.rx, sz = z + ox * b.rz;
+          const out = (r() - 0.35) * 1.6; // sideways burst (some stay near the pouch line)
+          const dx = -b.rx * (1.0 + r() * 1.8) + b.rx * out * 0.5, dz = -b.rz * (1.0 + r() * 1.8) + b.rz * out * 0.5, dy = 1.4 + r() * 2.0;
           const ang = Math.atan2(dy, (dx * b.rx + dz * b.rz) || -1);
-          spawn({ x: sx, y: yy, z: sz, from: [sx, yy, sz], to: [sx + dx, yy + dy, sz + dz], delay: u * 0.32, fly: 0.7 + r() * 0.35, arc: 0.25 + r() * 0.35, s: 0.55 + r() * 0.4, a: 1.5 + r() * 0.8, rot: ang, life: 1.25 + u * 0.2, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
+          spawn({ x: sx, y: yy, z: sz, from: [sx, yy, sz], to: [sx + dx, yy + dy, sz + dz], delay: u * 0.06, fly: 0.38 + r() * 0.3, arc: 0.15 + r() * 0.3, s: 0.6 + r() * 0.4, a: 1.6 + r() * 0.8, rot: ang, life: 0.72 + r() * 0.15, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
         }
         const sp = ['#ffffff', '#fffaf0', '#f4f1ea'];
-        for (let k = 0; k < 8; k++) spawn({ x, y: y + r() * h, z, from: [x, y + r() * h, z], to: [x - b.rx * (0.6 + r()), y + h + 0.8 + r(), z - b.rz * (0.6 + r())], delay: 0.1 + r() * 0.4, fly: 0.8, arc: 0.2, s: 0.09 + r() * 0.08, a: 1, life: 1.2, flat: false, g: 0, tw: 12 + r() * 8, col: new THREE.Color(sp[k % 3]) });
-        // the small pop at the end: a ring of tiny white dabs where the figure was
-        for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; spawn({ x, y: y + h * 0.5, z, from: [x, y + h * 0.5, z], to: [x + Math.cos(a) * 0.9, y + h * 0.5 + 0.3, z + Math.sin(a) * 0.9], delay: 0.55, fly: 0.35, arc: 0.1, hb: true, s: 0.12, a: 1, life: 0.95, flat: false, g: 0, col: new THREE.Color('#ffffff') }); }
-      });
+        for (let k = 0; k < 12; k++) {
+          const a = r() * Math.PI * 2, rr = 0.9 + r() * 1.3, yy = y + h * (0.2 + 0.7 * r());
+          spawn({ x, y: yy, z, from: [x, yy, z], to: [x + Math.cos(a) * rr * b.rx - b.rx * 0.5, yy + 0.7 + r() * 1.3, z + Math.cos(a) * rr * b.rz - b.rz * 0.5], delay: r() * 0.08, fly: 0.45, arc: 0.2, s: 0.1 + r() * 0.09, a: 1, life: 0.8, flat: false, g: 0, tw: 12 + r() * 8, col: new THREE.Color(sp[k % 3]) });
+        }
+      };
+      if (qT <= 0) (qT = 0.09), run();
+      else queue.unshift(run);
     },
     appear(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }) {
       // owner 12/19: it RISES from below: the strokes start low round the spot's foot and sweep up, bottom first, into the figure's height

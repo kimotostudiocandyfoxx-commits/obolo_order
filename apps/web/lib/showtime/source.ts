@@ -32,6 +32,6 @@ export function hasFresh(spec: ShowSourceSpec, pools: ShowPools, now: number, se
 }
 
 /** an island sub tree's posts as Showtime items */
-export function itemsFromPosts(posts: { id: string; title: string; src: string; createdAt: number; who: number; name: string }[], category?: string): ShowItem[] {
-  return posts.map((p) => ({ id: `isl-${p.id}`, authorId: `m${p.who}`, authorName: p.name, title: p.title, image: p.src, createdAt: p.createdAt, kind: 'art', source: 'oshiTree', category }));
+export function itemsFromPosts(posts: { id: string; title: string; src: string; createdAt: number; who: number; name: string; price?: number | null }[], category?: string): ShowItem[] {
+  return posts.map((p) => ({ id: `isl-${p.id}`, authorId: `m${p.who}`, authorName: p.name, title: p.title, image: p.src, createdAt: p.createdAt, kind: 'art', source: 'oshiTree', category, price: p.price ?? null }));
 }

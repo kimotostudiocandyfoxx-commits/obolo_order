@@ -1,3 +1,4 @@
+import { setCurrentPlanet } from '@/lib/planet/current';
 import { describe, expect, it } from 'vitest';
 import { cockpitGeometry, sofaGeometry, triCount } from './sofaModel';
 
@@ -43,10 +44,25 @@ describe('the oshi tree seats', () => {
   const spots = trees.map(seatSpotOf);
   it('a seat stands by its tree on the plaza side, its back to the tree (facing the middle)', () => {
     for (const [i, s] of spots.entries()) {
-      expect(Math.hypot(s.x - trees[i].x, s.z - trees[i].z)).toBeCloseTo(2.5, 5);
-      expect(Math.hypot(s.x, s.z)).toBeLessThan(Math.hypot(trees[i].x, trees[i].z));
-      // forward (sin yaw, cos yaw) points to the middle
-      expect(Math.sin(s.yaw) * -s.x + Math.cos(s.yaw) * -s.z).toBeGreaterThan(0.99 * Math.hypot(s.x, s.z));
+      const t = trees[i];
+      expect(Math.hypot(s.x - t.x, s.z - t.z)).toBeCloseTo(2.5, 5);
+      expect(Math.hypot(s.x, s.z)).toBeLessThan(Math.hypot(t.x, t.z));
+      // back to its tree: forward (sin yaw, cos yaw) points away from the trunk
+      expect(Math.sin(s.yaw) * (s.x - t.x) + Math.cos(s.yaw) * (s.z - t.z)).toBeGreaterThan(0.75 * 2.5);
+      // forward leans to the middle; a north-half seat faces it squarely
+      expect(Math.sin(s.yaw) * -s.x + Math.cos(s.yaw) * -s.z).toBeGreaterThan(0);
+      if (t.z < 0) expect(Math.sin(s.yaw) * -s.x + Math.cos(s.yaw) * -s.z).toBeGreaterThan(0.99 * Math.hypot(s.x, s.z));
+    }
+  });
+  it('a south-half tree (camera side) seats beside its trunk, never behind it (owner 12/19: unseen on approach)', () => {
+    for (const [i, s] of spots.entries()) if (trees[i].z > 0) expect(s.z).toBeGreaterThanOrEqual(trees[i].z - 1e-9);
+  });
+  it('a Mercury islet seat stands on its camera-side flank, never hidden behind the shell', () => {
+    setCurrentPlanet('mercury');
+    try {
+      for (const t of trees) { const s = seatSpotOf(t); expect((s.z - t.z) / Math.hypot(s.x - t.x, s.z - t.z)).toBeGreaterThan(-0.3); }
+    } finally {
+      setCurrentPlanet('jupiter');
     }
   });
   it('only near seats show, at most two, nearest first', () => {

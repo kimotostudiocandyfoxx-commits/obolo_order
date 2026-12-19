@@ -66,3 +66,24 @@ pass except the pre-existing `lib/planetTemplate/sfxSamples.test.ts`, which fail
 ## 5. Frames
 
 The before / after frames are in this session's scratchpad (`audit2/before-after.jpg`, which shows the path crease on both planets, the brass porthole and the dais seam) and in `scripts/screens/out/planet-*.png` after `planet-check --planet <id> --base ...`.
+
+## 6. Owner answers A-G (2026-12-19: all as recommended) and what was built
+
+| # | Built | Where |
+|---|---|---|
+| A | Showtime on a song planet plays each post's **chorus, 15 s** (a for-sale post its 5 s teaser); the post stays at least that long before the auto-advance; a collect / skip moves on at once; whole songs only in the rooms and on the Moon (`SONG_SAMPLE.showSec`, `fullIn` without Showtime; DECISIONS §3a) | `components/showtime/Showtime.tsx`, `lib/planet/planets.ts`, conformance `cfg.sample` |
+| B | One lyric line under the front record while its whole song plays (title face, cream fill, warm-brown outline, one line shrinking to fit, under the plate; two-line titles push it down) | `components/frame/SongLyric.tsx`, `lib/planet/songPlayer.ts songLine()`, both rooms |
+| C | The owner's unnamed ring plate: pale (32 %) with a small pen mark, no words | `components/interior/InteriorRoom.tsx` |
+| D | 〔おうち〕 on my own plaza glides back to the start in front of my My-○○ (about 1 s, reduced motion at once; visiting = home as before); 〔ちず〕 opens the round map big (same painter, any tap closes); no 「（試作）」 left in the plaza or the trip lab | `components/meadow/MeadowLab.tsx`, `components/trip3d/TripLab.tsx` |
+| E | Jupiter's (the meadow template's) plaza: a very quiet procedural breeze; both plaza ambiences step down to 30 % under a playing song (`onSongPlaying`) and go silent while hidden | `components/sky/skySound.ts startBreeze`, `components/sky/SkyLab.tsx` |
+| F | Mercury's sky planet up-left of the conch (`u 0.2, v 0.2, size 0.15`, 58 px on a phone, above the 56 px tap minimum). It cannot sit lower: the far cloud band keeps the sky band short. The template spot had it behind the bunting and mast. The HUD and pouch logic still holds, and the planet stays visible, so no token is needed. Lab `?discu=&discv=` | `lib/planet/planets.ts`, `components/meadow/MeadowCanvas.tsx` |
+| G | Sea-trip islets: the islet's own outline laid flat on the water twice, a white foam rim (1.06x) hugging the sand and a light shallow-water veil (1.22x) over the painted water. Both are unlit flat paint, curved with the globe, and do not bob. The edge now reads as wet sand running into surf (+2 draws; explore 23 draws / 52k triangles, budget 30 / 80k) | `components/sky/SkyCanvas.tsx` |
+
+Verified in the browser (phone 390x844, iPad 820x1180):
+- Lyrics show in the room (shari song-2: 「シャリシャリ ビート 白く光る」) and in the oshi room (kaiser song-3).
+- The pale pen plate shows for the owner.
+- The home glide ends at the start (0, 28).
+- The big map opens on both planets.
+- Showtime plays a song per post.
+- The sky disc is clear of the conch.
+- The foam rim shows on the sea trip.

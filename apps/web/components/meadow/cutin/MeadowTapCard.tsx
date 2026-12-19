@@ -7,7 +7,7 @@ import { useUiScale } from '@/lib/meadow/useUiScale';
 import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { placeCard, placeCardFixed, uiScaleOf, type Box } from '@/lib/meadow/cardPlace';
 import { SWIPE_PX } from '@/lib/meadow/cutinLayout';
-import { friendIsSale, friendNameOf, friendPriceOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
+import { cardPriceOf, friendNameOf, workNo, workSrcOf, workTitleOf } from '@/lib/meadow/cutinWork';
 import { keepFriend, type MeadowState } from '@/lib/meadow/world';
 import type { MeadowTapAnchor, MeadowView } from '../MeadowCanvas';
 import { BAND_CSS, CutinTitle } from './CutinBand';
@@ -54,7 +54,9 @@ export type CardMini = { userId: string; name: string };
 export const MINI_LINGER_MS = 2200;
 type Mini = { key: string; who: number; user: CardMini; x: number; y: number; s: number; head: string | null; note?: string; left?: boolean };
 
-export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
+const priceOfCard = (wk: { price?: number | null } | null, c: { id: number; who: number }) => cardPriceOf(wk, c.id, c.who);
+
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { id?: string; src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
   const shape = useFrameShape();
   const uiK = useUiScale();
   const [card, setCard] = useState<Card | null>(null);
@@ -101,10 +103,11 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
     const c = cardRef.current;
     if (!c || c.phase !== 'settle') return;
     // a FOR-SALE work: the first tap unwraps it (the mock purchase, hook onPurchase); it is a normal card after that (tap = keep)
-    const price = workOfRef.current?.(c.id, c.who)?.price ?? friendPriceOf(c.id, c.who);
+    const wk0 = workOfRef.current?.(c.id, c.who) ?? null;
+    const price = priceOfCard(wk0, c);
     if (c.fx === 'frame' && isForSale(price) && !c.unwrapped) {
       playSe('reward');
-      void onPurchase({ id: workNo(c.id, c.who), price });
+      void onPurchase({ id: wk0?.id ?? workNo(c.id, c.who), price });
       setCard({ ...c, unwrapped: true });
       return;
     }
@@ -152,7 +155,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
   // the auto-keep beat: a for-sale work is never auto-kept (the card stays until the explicit unwrap or a swipe); a finger on the card holds the beat
   const autoOn = useMemo(() => keepModeOf(window.location.search) === 'auto', []);
   const calm = useMemo(() => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, []);
-  const saleOf = (c: Card) => c.fx === 'frame' && isForSale(workOfRef.current?.(c.id, c.who)?.price ?? friendPriceOf(c.id, c.who)) && !c.unwrapped;
+  const saleOf = (c: Card) => c.fx === 'frame' && isForSale(priceOfCard(workOfRef.current?.(c.id, c.who) ?? null, c)) && !c.unwrapped;
   useEffect(() => {
     if (!autoOn || !card || card.phase !== 'settle') return;
     let t = 0;
@@ -345,7 +348,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
         {card.fx === 'frame' ? (
           <>
             <div key={`z${card.key}`} style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, ['--zx' as string]: `${card.zoom?.dx ?? 0}px`, ['--zy' as string]: `${card.zoom?.dy ?? 0}px`, ['--zk' as string]: card.zoom?.k ?? 0.2, animation: 'wf-zoom .62s cubic-bezier(.22,1.12,.3,1) both', pointerEvents: 'none' } as React.CSSProperties}>
-              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme={planetTheme()} speed={0.55} bob={false} sale={friendIsSale(card.id, card.who, wk?.price) ? saleVariantOf(typeof window === 'undefined' ? '' : window.location.search) : false} unwrap={!!card.unwrapped} />
+              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme={planetTheme()} speed={0.55} bob={false} sale={isForSale(priceOfCard(wk, card)) ? saleVariantOf(typeof window === 'undefined' ? '' : window.location.search) : false} unwrap={!!card.unwrapped} />
             </div>
             <BrushDabs key={`d${card.key}`} cx={cx} cy={cy} r={d / 2 + 10} n={10} seed={card.id + 3} />
           </>

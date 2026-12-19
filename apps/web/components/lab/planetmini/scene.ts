@@ -10,7 +10,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { seatHead, seatQa, type Seat } from '@obolo/shared';
+import { measureHead, seatOnBody, seatQa, ROBE_BODY, type HeadMeasure, type Seat } from '@obolo/shared';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
 import { createContentDiscs, type DiscAct } from './contentDisc';
 import { FAVS, PALETTE_UNIFORM, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, tintMaterial, uchiwaTexture, type Expr } from './partner';
@@ -23,7 +23,7 @@ export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; 
 /** fitFrom: a smaller tier of another member's head (same coordinates, derived from it): placed with THAT head's fit
  *  (neck, size, hair squeeze measured once on the rich head), so R / M / S of one person line up exactly */
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number; fitFrom?: string };
-type HeadFit = { minY: number; cx: number; cz: number; H: number; wmax: number; ref: [number, number, number]; neckY: number; k: number; cu: number; cd: number; seat: { x: number; y: number; z: number } };
+type HeadFit = { minY: number; cx: number; cz: number; H: number; wmax: number; ref: [number, number, number]; neckY: number; k: number; cu: number; cd: number; seat: { x: number; y: number; z: number }; cutY: number; neckTrim: { y0: number; cut: number; cx: number; cz: number; r: number } | null };
 
 const BASE = '/lab/planet-mini';
 export const MEMBERS: MemberDef[] = [
@@ -57,9 +57,13 @@ const BONES: BoneDef[] = [
   { name: 'hem', parent: 'hips', j: [0, 0.2, 0] },
 ];
 const NECK_Y = 0.6;
+/** the robe body's collar ring (measured at build: top, centre, inner radius) and chest front, in figure units */
+const COLLAR = { top: NECK_Y, cx: 0, cz: 0, rIn: 0.05, chest: 0.1 };
+/** the robe's front collar rim above this height is cut (the open collar of the head seat) */
+const ROBE_COLLAR_CUT = 0.578;
 /** interocular / eye-to-feet of the approved 2D robe chibi (measured with YuNet, size_check.py); the gate allows +-5% */
 export const R_TARGET = 0.183;
-type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string; neckY?: number; seat?: { x: number; y: number; z: number } }>;
+type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string; neckY?: number; measure?: HeadMeasure }>;
 const headMeta: Promise<HeadMeta> = typeof window === 'undefined' ? Promise.resolve({}) : fetch('/lab/planet-mini/heads/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 /** extra heads registered at run time (the per-user head pipeline's e2e test, design/spec/user-head-pipeline.md): their
  *  defs join MEMBERS and their eye measures join the meta (no edit of the sample list) */
@@ -79,6 +83,8 @@ const segDist = (p: THREE.Vector3, a: number[], b: number[]) => {
   return p.distanceTo(A.add(ab.multiplyScalar(t)));
 };
 
+/** head units above the jaw over which the nape tapers into the body-sized neck */
+const NAPE_TAPER = 0.1;
 const NECK_KEEP = 0.02; // head units below the neck's narrowest slice kept
 /** per-vertex weights (capsule distance + regional gates), 4 influences */
 function skinWeights(geo: THREE.BufferGeometry) {
@@ -459,6 +465,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const sample = map ? texSampler(map) : null;
     // cut the blank placeholder head (and its neck): everything above the collar that is skin coloured, plus all above NECK_Y+0.02
     filterTris(geo, (c, col) => !(c.y > NECK_Y + 0.025 || (c.y > NECK_Y - 0.045 && Math.abs(c.x) < 0.075 && isSkin(col) && c.z > -0.07)), sample);
+    // THE OPEN COLLAR (owner 2026-12-19 round 2, head seat): the robe's tall front collar rim (above the collar's front edge,
+    // in front of the neck opening) hid the lower face of any head seated back over the body; it is cut so the face can sit
+    // over the body axis with only a short, body-sized neck between the chin and the collar. The hood behind stays.
+    filterTris(geo, (c) => !(c.y > ROBE_COLLAR_CUT && c.z > -0.005 && Math.abs(c.x) < 0.14), sample);
     // HANDS (client 2026-12-16: fingers crushed / stretched): the baked Tripo hands (skin-coloured, outside the torso,
     // below the cuffs) are removed and replaced by clean code hands on rigid wrist sockets (no skin weights, no stretch)
     const handSum = { L: new THREE.Vector3(), R: new THREE.Vector3() }, handN = { L: 0, R: 0 };
@@ -469,6 +479,18 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     }, sample);
     const handAt = { L: handN.L ? handSum.L.multiplyScalar(1 / handN.L) : new THREE.Vector3(0.22, 0.33, 0), R: handN.R ? handSum.R.multiplyScalar(1 / handN.R) : new THREE.Vector3(-0.22, 0.33, 0) };
     info.handTrisRemoved = handN.L + handN.R;
+    // the body's collar and chest (head seat, user-head-pipeline.md §3a): the collar ring's top, centre and inner radius, the chest front
+    {
+      const P = geo.attributes.position as THREE.BufferAttribute; let top = 0;
+      for (let i = 0; i < P.count; i++) if (Math.hypot(P.getX(i), P.getZ(i)) < 0.14 && P.getY(i) < NECK_Y + 0.03) top = Math.max(top, P.getY(i));
+      let cx = 0, cz = 0, n = 0;
+      for (let i = 0; i < P.count; i++) if (P.getY(i) > top - 0.02 && Math.hypot(P.getX(i), P.getZ(i)) < 0.14) { cx += P.getX(i); cz += P.getZ(i); n++; }
+      cx /= Math.max(1, n); cz /= Math.max(1, n);
+      let rIn = 9; for (let i = 0; i < P.count; i++) if (P.getY(i) > top - 0.02) rIn = Math.min(rIn, Math.hypot(P.getX(i) - cx, P.getZ(i) - cz));
+      let chest = -9; for (let i = 0; i < P.count; i++) if (P.getY(i) > 0.45 && P.getY(i) < 0.56 && Math.abs(P.getX(i)) < 0.06) chest = Math.max(chest, P.getZ(i));
+      COLLAR.top = top; COLLAR.cx = cx; COLLAR.cz = cz; COLLAR.rIn = rIn; COLLAR.chest = chest;
+      info.collar = JSON.stringify({ top: +top.toFixed(4), cx: +cx.toFixed(4), cz: +cz.toFixed(4), rIn: +rIn.toFixed(4), chest: +chest.toFixed(4) });
+    }
     geo.computeVertexNormals();
     skinWeights(geo);
     const bones: Record<string, THREE.Bone> = {};
@@ -558,14 +580,17 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     info[`head_${m.id}_neckFound`] = +((neckS + 0.5) / N).toFixed(3);
     // THE SEAT (owner 2026-12-19, packages/shared head3dSeat.ts): anchored on the head's own neck, skull and jaw, never on
     // the hair box; the R head's seat for its smaller tiers
-    let seat: { x: number; y: number; z: number } = S.seatBack === -1 ? { x: 0, y: neckY, z: 0 } : bf?.seat ?? meta0?.seat ?? { x: 0, y: neckY, z: 0 };
-    if (!bf && !meta0?.seat && S.seatBack !== -1) {
+    // THE SEAT (owner 2026-12-19 round 2, packages/shared head3dSeat.ts): the head's own jaw / face / neck are measured once
+    // (the job stores the measure with the head: meta.measure); the placement on the body follows from them and the scale k
+    let hm: HeadMeasure | null = meta0?.measure ?? null;
+    if (!bf && !hm && S.seatBack !== -1) {
       const skinF = new Uint8Array(pos.count);
       if (sample) { const uvA = geo.attributes.uv; for (let i = 0; i < pos.count; i++) skinF[i] = isSkinM(sample(uvA.getX(i), uvA.getY(i))) ? 1 : 0; }
-      const st: Seat = seatHead({ pos: pos.array as Float32Array, skin: skinF, neckY }, { back: S.seatBack, neckShown: S.neckShown });
-      seat = { x: st.x, y: st.y, z: st.z };
-      info[`head_${m.id}_seat`] = JSON.stringify({ fwd: +st.forward.toFixed(3), neck: +st.neckRatio.toFixed(3), shown: +st.neckShown.toFixed(3), tilt: +st.tilt.toFixed(3), ahead: +st.faceAhead.toFixed(3), off: +st.neckOff.toFixed(3), jaw: st.jawFound, qa: seatQa(st).fails.join('; ') || 'ok', lower: +(st.y - neckY).toFixed(3) });
+      const em = (await headMeta)[m.id] ?? extraMeta[m.id];
+      hm = measureHead({ pos: pos.array as Float32Array, skin: skinF, neckY, ...(em && !em.flag ? { eyeY: em.eyeY, eyeFrac: em.eyeFrac } : {}) });
     }
+    const oldSeat = S.seatBack === -1;
+    const cutY = bf?.cutY ?? neckY - NECK_KEEP;
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
     const cut = (m.cut ?? 0) + neckY + 0.03;
     // garment remnants under the chin: cut ONLY for a head that is flagged (m.cut); cutting by colour took away
@@ -573,7 +598,8 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     if (m.cut !== undefined) filterTris(geo, (c, col) => !(c.y < cut && c.z > -0.02 && Math.abs(c.x) < 0.13 && !isSkinM(col)), sample);
     // a short neck (client 2026-12-17: 'the neck/collar is a crushed blob'): the head's own long neck stump hung over the
     // robe's collar as flat skin wedges; keep only a short neck below the narrowest slice, the collar does the rest
-    filterTris(geo, (c, col) => !(c.y < neckY - NECK_KEEP && isSkinM(col)), sample);
+    // the head's own neck never shows (round 2): skin below the jaw is cut; the collar and the body's short neck make the join
+    filterTris(geo, (c, col) => !(c.y < cutY && isSkinM(col)), sample);
     // CLOSE THE HEAD (client 2026-12-16: from below the chin was see-through): every open boundary loop left by the
     // garment cut (or by Tripo) is capped with a fan of triangles painted with the member's own skin texel
     if (sample) {
@@ -606,13 +632,40 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const lift = m.lift ?? 0.005, S0 = NECK_Y + lift;
     let k = (0.41 / wmax) * (m.scale ?? 1);
     if (meta && !meta.flag) {
-      const kk = (R_TARGET * S0) / (meta.eyeFrac - R_TARGET * (meta.eyeY - seat.y));
+      // eye height above the feet = (new seat) the chin's height (collar top − overlap) + (eyeY − jawY)·k; (old) S0 + (eyeY − neckY)·k
+      const kk = hm && !oldSeat ? (R_TARGET * (ROBE_BODY.collarTop + ROBE_BODY.chinLift)) / (meta.eyeFrac - R_TARGET * (meta.eyeY - hm.jawY)) : (R_TARGET * S0) / (meta.eyeFrac - R_TARGET * (meta.eyeY - neckY));
       // out of range (a hijab drape or long locs below the chin: the eye-to-bottom rule does not hold): the skull width,
       // still corrected by the closed-loop render fit (scripts/head3d/fit.mjs; e2e test 2026-12-19: e04 hijab, e09 locs)
       if (kk > 0.2 && kk < 1.2) k = kk * (meta.fit ?? 1) * (m.scale ?? 1); else ((k *= meta.fit ?? 1), (info[`head_${m.id}_flag`] = 'size fallback'));
     } else info[`head_${m.id}_flag`] = meta?.flag ?? 'no eye measure';
     if (bf) k = bf.k;
     info[`head_${m.id}_k`] = +k.toFixed(3);
+    let seat: { x: number; y: number; z: number } = bf?.seat ?? { x: 0, y: neckY, z: 0 };
+    let neckTrim: { y0: number; cut: number; cx: number; cz: number; r: number } | null = bf?.neckTrim ?? null;
+    if (!bf && hm && !oldSeat) {
+      const st: Seat = seatOnBody(hm, k, ROBE_BODY);
+      seat = { x: st.x, y: st.y, z: st.z };
+      neckTrim = { y0: hm.jawY, cut: st.cutY, cx: st.neckAxis.x, cz: st.neckAxis.z, r: st.neckRMax };
+      const q = seatQa(st);
+      info[`head_${m.id}_seat`] = JSON.stringify({ clamp: hm.jawClamped, push: +st.world.rimPush.toFixed(4), face: +st.world.faceOverChest.toFixed(4), chin: +st.world.chinGap.toFixed(4), jaw: hm.jawFound, qa: q.fails.join('; ') || 'ok' });
+    }
+    // the neck trimmed to the BODY's neck: skin under the jaw squeezed to the body's neck radius, cut just inside the collar
+    if (neckTrim && sample) {
+      const nt = neckTrim, uvA = geo.attributes.uv, pa = geo.attributes.position as THREE.BufferAttribute;
+      filterTris(geo, (c, col) => !(c.y < nt.cut && isSkinM(col)), sample);
+      for (let i = 0; i < pa.count; i++) {
+        const y = pa.getY(i);
+        if (y >= nt.y0 + NAPE_TAPER || !isSkinM(sample(uvA.getX(i), uvA.getY(i)))) continue;
+        const dx = pa.getX(i) - nt.cx, dz = pa.getZ(i) - nt.cz, r = Math.hypot(dx, dz);
+        // full below the jaw line, blended over the first 0.03 (no step at the chin); above the jaw only BEHIND the neck centre
+        // (the nape tapers into the neck: from the side the head no longer sits on a neck as thick as itself)
+        const w = y < nt.y0 ? Math.min(1, (nt.y0 - y) / 0.03 + 0.5) : dz < 0 ? 0.6 * (1 - (y - nt.y0) / NAPE_TAPER) : 0;
+        if (!w) continue;
+        if (r > nt.r) { const f = 1 - w * (1 - nt.r / r); pa.setX(i, nt.cx + dx * f); pa.setZ(i, nt.cz + dz * f); }
+      }
+      pa.needsUpdate = true;
+      if (sample) { const uvB = geo.attributes.uv as THREE.BufferAttribute; let su = 0.5, sv = 0.5, best = 1e9; for (let i = 0; i < pa.count; i++) { const col = sample(uvB.getX(i), uvB.getY(i)); if (!isSkinM(col)) continue; const dd = Math.abs(pa.getY(i) - nt.y0); if (dd < best) { best = dd; su = uvB.getX(i); sv = uvB.getY(i); } } capHoles(geo, su, sv, -0.002, nt.r * 2); }
+    }
     geo.translate(-seat.x, -seat.y, -seat.z);
     geo.scale(k, k, k);
     geo.translate(0, lift, 0.0);
@@ -669,7 +722,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
       grp.add(shut);
     }
-    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 }, fit: { minY: minY0, cx: cx0, cz: cz0, H, wmax, ref, neckY, k, cu: squeeze[0], cd: squeeze[1], seat } as HeadFit };
+    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 }, fit: { minY: minY0, cx: cx0, cz: cz0, H, wmax, ref, neckY, k, cu: squeeze[0], cd: squeeze[1], seat, cutY, neckTrim } as HeadFit };
     heads.set(hk, res);
     info[`head_${m.id}_tris`] = geo.index!.count / 3;
     return res;

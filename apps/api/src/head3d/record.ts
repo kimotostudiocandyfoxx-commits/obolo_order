@@ -26,7 +26,7 @@ export type Head3dRecord = {
    * where the head sits (computed by the job on R, used for every tier: e2e 2026-12-19 fix (a)): the neck line as a fraction
    * of the head's height (scripts/head3d/neck.mjs), the eye measure of the clean front view, the size factor of the fit loop
    */
-  fit?: { neckY: number; eyeY?: number; eyeFrac?: number; k?: number; seat?: { x: number; y: number; z: number } };
+  fit?: { neckY: number; eyeY?: number; eyeFrac?: number; k?: number; measure?: import('@obolo/shared').HeadMeasure };
   /** the head before this one, kept for plaza snapshots still holding its URLs; removed at the next head or after 7 days */
   prev?: { v: string; until: string };
 };

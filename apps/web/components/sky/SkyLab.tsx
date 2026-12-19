@@ -5,7 +5,8 @@ import { MeadowLab } from '@/components/meadow/MeadowLab';
 import { playSe } from '@/lib/brushui/sound';
 import { BrushWipe } from './BrushWipe';
 import { SkyWipe, rendererOf, sceneReady } from './SkyWipe';
-import { startSurf, startWind } from './skySound';
+import { startBreeze, startSurf, startWind } from './skySound';
+import { onSongPlaying } from '@/lib/planet/songPlayer';
 import { currentPlanet } from '@/lib/planet/current';
 import { ISLAND_BY_ID, bearingDeg, compassWord } from '@/lib/sky/islands';
 import { identityOf } from '@/lib/sky/field';
@@ -169,14 +170,17 @@ export function SkyLab() {
   const discoveredIds = useRef(new Set(loadDiscovered().map((d) => d.id)));
   // the wind at altitude while the sky is open; one-time hint the first time
   const [hint, setHint] = useState('');
-  // the plaza's own ambience (audit r2, 12/19): Mercury's sea plaza has a soft surf; Jupiter's meadow stays quiet (only its sky has wind)
+  // the plaza's own ambience (owner 12/19): Mercury's sea plaza a soft surf, Jupiter's meadow a very quiet breeze; both step down under
+  // a playing song (lib/planet/songPlayer) and go silent while the page is hidden
   const onHome = scene.kind === 'home';
   useEffect(() => {
-    if (!onHome || currentPlanet().world.style !== 'reef') return;
-    const w = startSurf();
-    const vis = () => w.level(document.hidden ? 0 : 1);
-    document.addEventListener('visibilitychange', vis);
-    return () => (w.stop(), document.removeEventListener('visibilitychange', vis));
+    if (!onHome) return;
+    const w = currentPlanet().world.style === 'reef' ? startSurf() : startBreeze();
+    let song = false;
+    const apply = () => w.level(document.hidden ? 0 : song ? 0.3 : 1);
+    const unsub = onSongPlaying((on) => ((song = on), apply()));
+    document.addEventListener('visibilitychange', apply);
+    return () => (w.stop(), unsub(), document.removeEventListener('visibilitychange', apply));
   }, [onHome]);
   useEffect(() => {
     if (!skySt) return;
