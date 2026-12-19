@@ -41,6 +41,12 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 
 ## 3. Collecting and enjoying (2026-12-18)
 
+- Rulebook rulings (2026-12-19):
+  - Outside (butterflies / fliers, the sky islands included) shows **only posts at most 88 h old**; older ones live inside the galleries.
+  - Publishing the 89th work sends the oldest unpinned one back to the Moon **with an undo**: undo exists for the owner's own actions
+    (飛ばす, 月へもどす, moving works); **keeping another person's work stays final**.
+  - The Showtime seat: the **cloud sofa is final**.
+
 - **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips).
 - **88 hours**: a new post flies outside for 88 h; after that it goes inside (My-○○ / oshi gallery).
 - **No ranks**: no rank numbers or rankings are ever shown.
