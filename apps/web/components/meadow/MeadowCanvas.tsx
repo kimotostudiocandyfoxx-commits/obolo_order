@@ -113,13 +113,14 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, homeColor = null }: { /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, homeStageFrom, homeColor = null }: { /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const homeStageRef = useRef(homeStage);
   homeStageRef.current = homeStage;
+  const homeFromRef = useRef(homeStageFrom);
   const homeColorRef = useRef(homeColor);
   homeColorRef.current = homeColor;
   const host = useRef<HTMLDivElement>(null);
@@ -462,7 +463,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     if (reef?.foam) add('home', reef.foam);
     // ---- My Tree's growth (myTreeGrowth.ts): the stage shown, the stage-up (squash, swap, spring + a puff of painted dabs)
     const clampStage = (n: number) => Math.max(0, Math.min(MAX_STAGE, Math.round(n) || 0));
-    let homeShown = clampStage(homeStageRef.current);
+    let homeShown = clampStage(homeFromRef.current ?? homeStageRef.current);
     let homeKit: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null; deco: THREE.InstancedMesh; props: THREE.InstancedMesh; propsHull: THREE.InstancedMesh | null; parts: HomeParts; crown: Float32Array; x: number; z: number; h: number; unitH: number; fades: { value: number }[]; sprout: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null } | null } | null = null;
     /** stages 0 and 1 show the modelled sprout home (tree-sprout-g3d: mound, door, stem, leaves) once it has loaded */
     const useSprout = (s: number) => s <= 1 && !!homeKit?.sprout;

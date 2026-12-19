@@ -5,6 +5,10 @@ import { sameWorkMismatches } from '@/lib/sky/islandWorks';
 import { itemsFromPosts } from '@/lib/showtime/source';
 import { currentPlanet, setCurrentPlanet } from './current';
 import { SALE_PRICE } from '@/lib/work/sale';
+import { mockPlazaProvider } from './plazas';
+import { mockRoom, plazaOwnerKey } from '@/lib/interior/mock';
+import { ringsView } from '@/lib/interior/rings';
+import { myTreeStage, stageOf } from '@/lib/meadow/treeGrowth';
 import { FRIEND_KITS, GROWTH_THRESHOLDS, PLANETS, PLANET_IDS, type PlanetConfig, type PlanetId } from './planets';
 
 /**
@@ -98,6 +102,24 @@ export const CHECKS: Check[] = [
       });
       if (!r.figures) return 'no figures sampled';
       return r.bad.length ? `${r.bad.length} mismatches: ${r.bad.slice(0, 3).join('; ')}` : true;
+    } finally {
+      setCurrentPlanet(was);
+    }
+  } },
+  { id: 'growth.match', area: 'config', title: "a plaza's My-○○ size = the works inside it (own and visited: plaza data = room = stage)", rule: 'owner 12/19 (a visited tree did not match its works)', run: (p) => {
+    const was = currentPlanet().id;
+    setCurrentPlanet(p.id);
+    try {
+      const now = Date.UTC(2026, 11, 19, 12);
+      const users = [...mockPlazaProvider.list(p.id), ...['u:ナギ', 'who:2', 'x1', 'x2', 'x3'].map((id) => mockPlazaProvider.get(id, p.id)!)];
+      const bad: string[] = [];
+      for (const u of users) {
+        const inside = ringsView(mockRoom(plazaOwnerKey(u.userId, u.worksCount), now), p.id, now).total;
+        const shown = myTreeStage({ search: '', planet: p.id, visiting: true, worksInside: () => inside });
+        if (inside !== Math.min(88, u.worksCount)) bad.push(`${u.userId}: plaza ${u.worksCount} vs room ${inside}`);
+        if (shown !== stageOf(u.worksCount, p.id)) bad.push(`${u.userId}: stage ${shown} vs ${stageOf(u.worksCount, p.id)}`);
+      }
+      return bad.length ? bad.slice(0, 3).join('; ') : true;
     } finally {
       setCurrentPlanet(was);
     }
