@@ -5799,12 +5799,52 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C96",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-r06-yui-cup3.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Yui sits holding the drink with both hands, eyes lowered, a slow quiet breath; golden dust drifts through the light. Her mouth stays closed. [Camera] very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; both women's mouths stay closed; both stay exactly in their positions; no text; no cuts; faces never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C97",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-play4.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Yui looks at the phone screen, thumb tapping it once, then slowly lifts the earbud toward her right ear; golden dust drifts. No other earbud appears. [Camera] very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; both women's mouths stay closed; both stay exactly in their positions; no text; no cuts; faces never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C98",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-pov4.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] High-angle first-person view: the right hand draws small pen strokes on the sketch while the left hand holds the page; golden dust drifts; Mikie across the table stays still. [Camera] very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; both women's mouths stay closed; both stay exactly in their positions; no text; no cuts; faces never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C94",
-  "C95"
+  "C96",
+  "C97",
+  "C98"
  ]
 }
