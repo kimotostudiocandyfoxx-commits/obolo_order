@@ -21,9 +21,9 @@ export const SOFA_SPOT = {
 /** flying onto the sofa (within this of its centre) sits down */
 export const SOFA_SIT_R = 1.7;
 /** the seated eye and the forward direction in world space */
-export function seatFrame() {
-  const fwd = new THREE.Vector3(Math.sin(SOFA_SPOT.yaw), 0, Math.cos(SOFA_SPOT.yaw));
-  const eye = SOFA.eye.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), SOFA_SPOT.yaw).add(new THREE.Vector3(SOFA_SPOT.x, 0, SOFA_SPOT.z));
+export function seatFrame(spot: { x: number; z: number; yaw: number } = SOFA_SPOT) {
+  const fwd = new THREE.Vector3(Math.sin(spot.yaw), 0, Math.cos(spot.yaw));
+  const eye = SOFA.eye.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spot.yaw).add(new THREE.Vector3(spot.x, 0, spot.z));
   return { eye, fwd };
 }
 
