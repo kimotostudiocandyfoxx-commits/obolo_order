@@ -102,7 +102,7 @@ export const GROWTH_THRESHOLDS = [1, 3, 6, 11, 20, 33, 55, 88] as const;
 export const PLAZA_CROWD = { home: 6, perOshi: 3 } as const;
 /** friends are drawn only within this radius round the player (owner 12/19: far ones are simply not drawn; they rise in with a brush
  * motion as you come near and sink away as you leave); hysteresis 3 units. Lab ?frad= (0 = everyone, the old plaza) */
-export const PLAZA_FRIEND_R = 22;
+export const PLAZA_FRIEND_R = 18;
 export type SongSample = { tapSec: number; saleSec: number; fullIn: readonly ('room' | 'oshiRoom' | 'moon' | 'showtime')[] };
 /** the owner's lengths (2026-12-19): tap card 3 s, for-sale teaser 5 s; the whole song only in the rooms, on the Moon and in Showtime */
 export const SONG_SAMPLE: SongSample = { tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] };
