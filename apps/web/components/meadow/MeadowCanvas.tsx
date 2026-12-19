@@ -28,11 +28,12 @@ import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
 import { warpBusy } from '@/lib/planet/warp';
 import { setHandle } from '@/lib/debugHandle';
+import { cardFxOf } from '@/components/frame/FrameDeco';
 import { BEND, GROW, PAL, disposeToonRamp, bend, bendY, growIn, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
-import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
+import { HOME_LEAF_GLSL, leafMaskOf, GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
@@ -61,6 +62,11 @@ export type MeadowView = {
   skyDiscShows?: () => boolean;
   /** the oshi trees' doors on the screen (CSS px; centre, card size, depth, the player's world distance): the focus ring and Enter-near-door use them */
   doors?: () => { uid: number; kind: 'home' | 'tree'; x: number; y: number; w: number; h: number; z: number; dist: number }[];
+  /** the door dive (DoorDive): push the camera in to a door ('in'), or start at it and pull back ('out'); returns the door on the screen now */
+  dive?: (target: number | 'home', dir: 'in' | 'out', ms: number) => { x: number; y: number } | null;
+  endDive?: () => void;
+  /** the dive's door on the screen now (CSS px), while a dive runs */
+  diveAt?: () => { x: number; y: number } | null;
   anchor: () => { x: number; y: number };
   /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
   /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
@@ -437,9 +443,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           ok({ geo, map });
         }, undefined, () => ok(null)),
       );
-    const leafMat = (map: THREE.Texture | null, key: string) => {
+    const leafMat = (map: THREE.Texture | null, key: string, masked = false) => {
       const m = toon({ map }, key);
       const inner = m.onBeforeCompile;
+      if (masked) {
+        // My Tree / the sprout: the member colour only on the masked foliage (myTreeGrowth HOME_LEAF_GLSL, leafMaskOf)
+        m.onBeforeCompile = (sh, r) => {
+          sh.uniforms.uBaseCrown = { value: new THREE.Color('#74c75a') };
+          sh.vertexShader = 'attribute vec3 aCrown;\nattribute float aLeaf;\nvarying vec3 vCrown;\nvarying float vLeaf;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrown = aCrown;\nvLeaf = aLeaf;');
+          sh.fragmentShader = 'uniform vec3 uBaseCrown;\nvarying vec3 vCrown;\nvarying float vLeaf;\n' + sh.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>' + HOME_LEAF_GLSL);
+          inner?.call(m, sh, r);
+        };
+        const k0 = m.customProgramCacheKey.bind(m);
+        m.customProgramCacheKey = () => k0() + 'leafmask';
+        return m;
+      }
       m.onBeforeCompile = (sh, r) => {
         sh.vertexShader = 'attribute vec3 aCrown;\nvarying vec3 vCrown;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvCrown = aCrown;');
         sh.fragmentShader = 'varying vec3 vCrown;\n' + sh.fragmentShader.replace(
@@ -595,7 +613,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           // My Tree grows (myTreeGrowth.ts): the base tree stretched + the stage's crown copies / roots in one geometry (swapped on a stage change)
           const homeParts = T.kind === 'home' && GROWTH_ON ? prepareHome(geo) : null;
           if (homeParts) (homeParts.pieces.forEach(keep), (geo = homeGeoFor(homeParts, homeShown)));
-          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
+          const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind, !!homeParts), false, 'leaf' + T.kind + (homeParts ? 'm' : '')));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
           const crown = new Float32Array(T.list.length * 3);
@@ -645,7 +663,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
               const sgeo = keep(sg.geo);
               sgeo.computeBoundingBox();
               sgeo.setAttribute('aCrown', new THREE.InstancedBufferAttribute(crown, 3));
-              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout'), false, 'leafsprout'));
+              leafMaskOf(sgeo, 'sprout');
+              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout', true), false, 'leafsprout'));
               const sim = new THREE.InstancedMesh(sgeo, smat, 1);
               sim.instanceMatrix = im.instanceMatrix;
               sim.frustumCulled = false;
@@ -1133,6 +1152,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       if (soarK >= 1 && !soarFired) (soarFired = true), soarCb.current?.(soarDir);
     };
+    /** the door dive's camera (view.dive) */
+    let diveCam: { p: THREE.Vector3; t0: number; ms: number; dir: 'in' | 'out'; /** out: the plaza clock (st.t) at its first frame */ s0?: number } | null = null;
+    let diveK = 0;
+    const dvA = new THREE.Vector3(), dvB = new THREE.Vector3(), dvC = new THREE.Vector3();
     let dive: { pose: { pos: [number, number, number]; look: [number, number, number]; fov: number }; t0: number; ms: number; dir: 'to' | 'from'; fov0: number } | null = null;
     const diveQ = new THREE.Quaternion(), diveP = new THREE.Vector3();
     const loop = () => {
@@ -1181,6 +1204,24 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if ((island?.arrive || arrive) && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
+      diveK = 0;
+      if (diveCam) {
+        // the door dive (components/transition/DoorDive): the camera pushes in tight to the door (ease-in), or starts there and pulls back
+        // out (ease-out) after leaving a room by its door
+        // (out: on the plaza's own clock, from its first frames: a slow first build never eats the pull back)
+        if (diveCam.dir === 'out' && diveCam.s0 == null) diveCam.s0 = st.t;
+        const t = diveCam.dir === 'out' ? Math.max(0, Math.min(1, ((st.t - (diveCam.s0 ?? st.t)) * 1000 - 150) / diveCam.ms)) : Math.max(0, Math.min(1, (now - diveCam.t0) / diveCam.ms));
+        // in: a smooth push that is already moving in the first frames, faster toward the door; out: starts at the door, eases back
+        const k = diveCam.dir === 'in' ? t * t * (3 - 2 * t) * (0.6 + 0.4 * t) : (1 - t) ** 3;
+        const d = diveCam.p, by = bendY(d.x, d.z);
+        dvA.copy(cam.position);
+        dvB.set(d.x, d.y + by + 0.35, d.z + 1.5);
+        diveK = diveCam.dir === 'in' ? k : 0;
+        cam.position.lerpVectors(dvA, dvB, k);
+        dvC.copy(camLook).lerp(dvB.set(d.x, d.y + by, d.z - 2), k);
+        cam.lookAt(dvC);
+        if (diveCam.dir === 'out' && t >= 1) diveCam = null;
+      }
       // the cinematic Showtime entry / exit: blend from the framing to the hand-off camera (and the bend focus to the seat)
       if (dive) {
         const u = Math.min(1, (performance.now() - dive.t0) / dive.ms);
@@ -1222,6 +1263,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       band.position.copy(cam.position);
       const bob = Math.sin(st.t * 2.2) * 0.12;
       player.position.set(st.x, HOVER_Y + bob + bendY(st.x, st.z), st.z);
+      // the door dive: the player goes in first (glides to the doorway ahead of the camera, then is through it), so the camera never pushes
+      // through the player's back
+      if (diveCam && diveCam.dir === 'in') {
+        const d = diveCam.p;
+        player.position.lerp(dvC.set(d.x, d.y + bendY(d.x, d.z) - 0.2, d.z + 0.2), Math.min(1, diveK * 1.8));
+        player.visible = diveK < 0.5;
+      } else if (!player.visible) player.visible = true;
       if (soarCb.current) stepSoar(dt);
       player.rotation.y = Math.PI - st.face;
       // the hero's flap: a slow glide when idle, ramping smoothly with the Bati's speed up to a fast flutter (a time scale on its clip)
@@ -1678,14 +1726,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       camFov: () => (dive ? dive.fov0 : cam.fov),
       headCard(who) {
         const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
-        const key = `${currentPlanet().id}:${k}`;
+        const NEWC = cardFxOf() !== 'old'; // R131: the friend on the tap card at 2x (512 px target, 320 px sprite), framed knee-up, opaque
+        const key = `${currentPlanet().id}:${k}${NEWC ? ':hd' : ''}`;
         const hit = HEAD_CARDS.get(key);
         if (hit) return hit;
         if (!v2Ready || !kits || gone) return null;
         // a small BUST of the friend as the plaza shows them (owner 12/19: not a badge): the planet's own S kit (winged Bati / jelly) with
         // their real head, front 3/4, rendered ONCE into a 256 px target, read back as a ~160 px transparent webp; the next frame's
         // kits.update() restores the crowd. No new asset, no per-frame cost, no new draw in the plaza.
-        const S = 256;
+        const S = NEWC ? 512 : 256;
         const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4, colorSpace: THREE.SRGBColorSpace });
         const parent = kits.group.parent;
         const b0 = BEND.uBend.value;
@@ -1712,7 +1761,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (bb.isEmpty()) return null;
           const top = bb.max.y, hgt = Math.max(0.01, bb.max.y - bb.min.y);
           // the bust: the upper ~62 % (head, shoulders, the top of the ride), framed square, a little from above
-          const half = hgt * 0.42, cy = top - half * 0.9;
+          const half = hgt * (NEWC ? 0.52 : 0.42), cy = top - half * (NEWC ? 0.96 : 0.9);
           Object.assign(oc, { left: -half, right: half, top: half, bottom: -half });
           oc.position.set(Math.sin(0.12) * 8, cy + 1.2, Math.cos(0.12) * 8);
           oc.lookAt((bb.min.x + bb.max.x) / 2, cy, (bb.min.z + bb.max.z) / 2);
@@ -1730,8 +1779,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
           g.putImageData(im, 0, 0);
           const o = document.createElement('canvas');
-          o.width = o.height = 160;
-          o.getContext('2d')!.drawImage(c, 0, 0, 160, 160);
+          const OUT = NEWC ? 320 : 160;
+          o.width = o.height = OUT;
+          const og = o.getContext('2d')!;
+          og.imageSmoothingQuality = 'high';
+          og.drawImage(c, 0, 0, OUT, OUT);
           const url = o.toDataURL('image/webp', 0.88);
           HEAD_CARDS.set(key, url);
           return url;
@@ -1780,6 +1832,33 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       skyDisc: () => (island ? null : disc),
       // the centre and a point near the top of the ball: either showing = the planet can be tapped
       skyDiscShows: () => !island && !!disc && (discShows(disc.x, disc.y) || discShows(disc.x, disc.y - disc.d * 0.3)),
+      dive(target, dir, ms) {
+        // the door's world point: an oshi tree's painted door, a Mercury shell's modelled door, or My-○○'s door (front of the home tree)
+        let p: THREE.Vector3 | null = null;
+        if (target === 'home') {
+          const h = st.trees.find((t) => t.kind === 'home');
+          if (h) p = new THREE.Vector3(h.x, 1.3 * homeK, h.z + 2.0 * homeK);
+        } else if (reef) {
+          const d = reef.doors.find((q) => q.uid === target);
+          if (d) p = new THREE.Vector3(d.x, d.y, d.z);
+        } else if (doors) {
+          const t = doors.trees.find((q) => q.uid === target);
+          if (t) { const d = doorSpot(t); p = new THREE.Vector3(d.x, d.y, d.z); }
+        }
+        // (out: the clock starts with the first frame this plaza draws, after its mount, so the pull back is seen from the door)
+        diveCam = p ? { p, t0: dir === 'out' ? -1 : performance.now(), ms: Math.max(1, ms), dir } : null;
+        if (!p) return null;
+        const c = proj(p.x, p.y, p.z);
+        return { x: c.x, y: c.y };
+      },
+      endDive() {
+        diveCam = null;
+      },
+      diveAt() {
+        if (!diveCam) return null;
+        const c = proj(diveCam.p.x, diveCam.p.y, diveCam.p.z);
+        return c.z < 1 ? { x: c.x, y: c.y } : null;
+      },
       doors() {
         if (reef)
           return reef.doors.map((d) => {

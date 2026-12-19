@@ -4,6 +4,7 @@ import { TextFxSheet } from '@/components/frame/TextFxSheet';
 import { EightCheck } from '@/components/frame/EightCheck';
 import { UiSheet } from '@/components/frame/UiSheet';
 import { KanjiCheck } from '@/components/frame/KanjiCheck';
+import { CardFxSheet } from '@/components/frame/CardFxSheet';
 import { useEffect, useRef, useState } from 'react';
 import { SceneWipe, WIPE_PALETTES } from '@/components/transition/SceneWipe';
 import { FRAME_CSS, THEMES, WingedContainer } from '@/components/frame';
@@ -73,6 +74,7 @@ export default function Page() {
   if (q.get('mode') === 'eight') return <EightCheck />;
   if (q.get('mode') === 'ui') return <UiSheet />;
   if (q.get('mode') === 'kanji') return <KanjiCheck />;
+  if (q.get('mode') === 'cardfx2') return <CardFxSheet />;
   if (q.get('mode') === 'wipe') return <WipeDemo q={q} />;
   if (q.get('mode') === 'frame') {
     const shp = q.get('shape') === 'square' ? 'square' : 'round';

@@ -21,6 +21,8 @@ import { runEscort, setEscortTarget, visitFxOf } from '@/components/transition/e
 import { VISIT_NEXT_KEY, canVisit, lockedNote, mockPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
+import { DIVE_PALETTES, DoorDive, diveReady, diveSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
+const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { MeadowFocus } from '@/components/meadow/cutin/MeadowFocus';
 import { showtimeOn } from '@/components/showtime/meadowSofa';
@@ -56,7 +58,26 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const wantIn = useRef(false);
   const [wipe, setWipe] = useState(0);
   const returned = useRef(false);
-  const goIn = (v: boolean) => ((wantIn.current = v), setWipe((w) => w + 1));
+  // through a door: the door dive (components/transition/DoorDive, ?enterfx=wipe = the old wipe); the skylight exit keeps the wipe
+  const [diveRun, setDiveRun] = useState(0);
+  const diveDir = useRef<DiveDir>('in');
+  const diveFocus = useRef<{ x: number; y: number } | null>(null);
+  const diveReadyRef = useRef<(() => boolean) | undefined>(undefined);
+  const pullOut = useRef<number | null>(null);
+  const diveUid = useRef<number | null>(null);
+  const goIn = (v: boolean, door?: number | 'window') => {
+    wantIn.current = v;
+    if (ENTERFX !== 'dive' || door == null || door === 'window') return void setWipe((w) => w + 1);
+    diveDir.current = v ? 'in' : 'out';
+    if (v) {
+      diveUid.current = door;
+      const at = view.current?.dive?.(door, 'in', (diveTiming.pushMs + diveTiming.coverMs * 0.7) * diveSlow()) ?? null;
+      const W = window.innerWidth, H = window.innerHeight;
+      diveFocus.current = at ? { x: at.x * 0.4 + W * 0.5 * 0.6, y: at.y * 0.4 + H * 0.53 * 0.6 } : null;
+    } else pullOut.current = door;
+    diveReadyRef.current = diveReady(v ? 'in' : 'out', rendererOf('meadow'), (since) => sceneReady('meadow', since));
+    setDiveRun((r) => r + 1);
+  };
   const [swap, setSwap] = useState<RingTree | null>(null);
   // the people's idle frames carry the island's own works (the same posts their cards open)
   const islandWorkOf = useMemo(() => islandWorkOfPosts(sc.posts), [sc]);
@@ -138,7 +159,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     setPanel(uid);
     // dash to stand right in front of the door, then go in (client R123)
     const t = st.trees.find((x) => x.uid === uid) ?? st.trees.find((x) => x.kind === 'home');
-    if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+    if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true, t.uid), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
     else if (!treePanelFlag) goIn(true);
   };
   const doorRef = useRef(enterDoor);
@@ -217,7 +238,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } }} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 56, height: 56, position: 'relative' }}>
@@ -268,10 +289,11 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       {pt && treePanelFlag && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
       {inside && pt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 30 }} onPointerDown={(e) => e.stopPropagation()}>
-          <OshiTreeRoom treeId={sub ? sub.id : sc.island.id} word={pt.word} crown={pt.crown} pushed={pt.followed} onPush={follow} member={member} onExit={() => goIn(false)} />
+          <OshiTreeRoom treeId={sub ? sub.id : sc.island.id} word={pt.word} crown={pt.crown} pushed={pt.followed} onPush={follow} member={member} onExit={(via) => goIn(false, via === 'window' ? 'window' : diveUid.current ?? undefined)} />
         </div>
       )}
       <InkWipe run={wipe} onCovered={() => { setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} colors={WIPE_GOLD} />
+      <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => { view.current?.endDive?.(); setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} />
       {seated && seatAt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 31 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime trees={st.trees} pushed={[]} source={seatAt.source} seat={{ x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid }}
