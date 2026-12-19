@@ -1,12 +1,19 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { SceneWipe, wipeModeOf } from '@/components/transition/SceneWipe';
 
 /**
  * The ink-wipe transition (door in, door out): brush bands sweep across the screen in ink, hold, then sweep away. `run` is a counter:
  * every change plays one full wipe; `onCovered` is called when the screen is fully inked (swap the scene there).
  */
-export function InkWipe({ run, onCovered, ink = '#1d2358', colors }: { run: number; onCovered: () => void; ink?: string; /** three band colours (default: the blue inks) */ colors?: string[] }) {
+export function InkWipe(props: { run: number; onCovered: () => void; ink?: string; /** three band colours (default: the blue inks) */ colors?: string[]; /** next scene ready? (polled after the cover, at most 2.6 s) */ ready?: () => boolean }) {
+  // the default is the shared brush-stroke wipe (components/transition/SceneWipe); ?wipe=bands keeps the old flat bands below
+  if (wipeModeOf(typeof window === 'undefined' ? '' : window.location.search) !== 'bands') return <SceneWipe run={props.run} onCovered={props.onCovered} ready={props.ready} palette={props.colors ?? [props.ink ?? '#1d2358', '#3b4a9a', '#8fa2e0', '#f3ead0', '#c9b8e8']} />;
+  return <BandsInk {...props} />;
+}
+
+function BandsInk({ run, onCovered, ink = '#1d2358', colors }: { run: number; onCovered: () => void; ink?: string; colors?: string[] }) {
   const [phase, setPhase] = useState<'idle' | 'in' | 'out'>('idle');
   const first = useRef(true);
   const cb = useRef(onCovered);

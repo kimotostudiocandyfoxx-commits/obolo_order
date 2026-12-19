@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { SceneWipe, WIPE_PALETTES, wipeModeOf } from '@/components/transition/SceneWipe';
 
 /**
  * The one scene wipe of the sky exploration (client: the descent and the lift-off were cut abruptly, and the in-between clouds looked
@@ -29,7 +30,12 @@ export function sceneReady(kind: 'sky' | 'meadow', since: unknown): boolean {
 }
 export const rendererOf = (kind: 'sky' | 'meadow'): unknown => handleOf(kind)?.renderer;
 
-export function SkyWipe({ run, onCovered, ready, onDone }: { run: number; onCovered: () => void; ready?: () => boolean; onDone?: () => void }) {
+export function SkyWipe(props: { run: number; onCovered: () => void; ready?: () => boolean; onDone?: () => void }) {
+  // the default is the shared brush-stroke wipe (components/transition/SceneWipe); ?wipe=bands keeps the old flat bands below
+  return wipeModeOf(typeof window === 'undefined' ? '' : window.location.search) === 'bands' ? <BandsWipe {...props} /> : <SceneWipe {...props} palette={[...WIPE_PALETTES.gold, '#c9b8e8']} />;
+}
+
+function BandsWipe({ run, onCovered, ready, onDone }: { run: number; onCovered: () => void; ready?: () => boolean; onDone?: () => void }) {
   const [phase, setPhase] = useState<'idle' | 'in' | 'out'>('idle');
   const first = useRef(true);
   const cb = useRef({ onCovered, ready, onDone });
