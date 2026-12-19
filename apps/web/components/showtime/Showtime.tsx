@@ -187,7 +187,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
             const r = q.getBoundingClientRect();
             if (r.width > 0 && r.height > 0) rects.push({ x: r.left, y: r.top, w: r.width, h: r.height });
           }
-        stage.current?.setKeepOut(p.slot, rects);
+        stage.current?.setKeepOut(p.slot, rects, el?.dataset.img ?? '');
       }
       setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title || p.meta !== cur[i]?.meta) ? ps.map((p) => ({ image: p.image, title: p.title, meta: p.meta })) : cur));
     };
@@ -433,7 +433,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', visibility: card ? 'hidden' : 'visible' }}>
           <style>{FRAME_CSS}</style>
           {[0, 1].map((i) => (
-            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
+            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} data-img={frameSrc[i]?.image ?? ''} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
               {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme={planetTheme()} speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} unwrap={unwrappedOf(frameSrc[i].meta, unwrapped)} />}
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };

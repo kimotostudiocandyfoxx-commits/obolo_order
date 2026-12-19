@@ -19,7 +19,7 @@ import { showtimeThemeOf } from '@/lib/showtime/theme';
 import { currentPlanet } from '@/lib/planet/current';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { FLAGS } from '@/components/meadow/extras';
-import { faceBox, placeRider, type Rect } from '@/lib/showtime/riderLayout';
+import { covered, faceBox, placeRider, type Rect } from '@/lib/showtime/riderLayout';
 /** the figure's height (base to the top of the head) against the ring's outer radius on screen (measured: kit S 1.7, rig R 1.65) */
 const RIDER_H = 1.75;
 /** the lab's member looks of the creators (the meadow friends' six), in the order of Showtime's authorMember */
@@ -58,7 +58,9 @@ export type StageApi = {
   /** each slot's screen pose (for the DOM frame); empty when the frames are drawn in 3D */
   framePoses(): FramePose[];
   /** the DOM layer's keep-outs for a slot's rider (CSS px: the title plate, the for-sale 8 disc), from Showtime each frame */
-  setKeepOut(slot: number, rects: Rect[]): void;
+  setKeepOut(slot: number, rects: Rect[], image?: string): void;
+  /** every drawn rider's screen base, frame by frame (the last ~800): a rider is only ever drawn at its resolved spot */
+  riderTrace(): { t: number; slot: number; n: number; img: string; x: number; y: number; life: number; leaving: boolean }[];
   /** the rider layout this frame (the screens matrix checks that no face is covered) */
   riderLayout(): { slot: number; face: Rect; covered: number }[];
   /** the resting picture's screen circle as a rect (CSS px) or null */
@@ -108,6 +110,17 @@ type Slot = {
   rbase: THREE.Vector3 | null;
   /** the rider's screen offset from its preferred spot (px, eased), so its face stays clear of the plate / ring / 8 disc */
   roff: { x: number; y: number; s: number } | null;
+  /**
+   * the rider's resolved spot (owner 12/19: no flashing in odd places): resolved ONCE against the frame's REST pose when the frame has
+   * landed (and the DOM keep-outs belong to this post), then the figure pops in right there and stays; a leaving post's rider pops out at
+   * that same spot (it never travels with the frame or from anywhere else). rIn / rOut: when it popped in / started popping out (ms).
+   */
+  rAt: THREE.Vector3 | null;
+  rIn: number | null;
+  rOut: number | null;
+  idleAt: number | null;
+  /** which showing this is (a post can come round again later): the trace keys a rider by it */
+  showN: number;
   /** rider timing (owner policy: never wait): when the post was given to the slot, when its first figure showed, when the rich one took over */
   shownAt: number;
   firstAt: number | null;
@@ -406,7 +419,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     f.group.visible = false;
     // DOM frames: the group still flies (its pose is read by framePoses) but is never drawn
     if (!o.domFrames) front.add(f.group);
-    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', rbase: null, roff: null, shownAt: 0, firstAt: null, rigAt: null, rigOwner: null, warm: false, leaving: false, alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
+    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', rbase: null, roff: null, rAt: null, rIn: null, rOut: null, idleAt: null, showN: 0, shownAt: 0, firstAt: null, rigAt: null, rigOwner: null, warm: false, leaving: false, alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
   };
   const slots = [mkSlot(), mkSlot()];
   let cur: Slot | null = null;
@@ -908,33 +921,47 @@ void main(){
         try { member = (JSON.parse(sl.meta) as { m?: string }).m ?? ''; } catch { /* no meta */ }
         const who = RIDER_MEMBERS.indexOf(member);
         if (who < 0) continue;
-        const k = sl.g.scale.x;
-        // below the frame's lower left (clear of the DOM frame's wings and plate, which draw over the canvas); the base of the figure
-        tmp.copy(sl.g.position).addScaledVector(rest.R, -RING_OUT * 0.62 * k).addScaledVector(rest.U, -RING_OUT * 2.45 * k).addScaledVector(rest.A, -0.02 * rest.d);
-        {
-          // screen-space layout (owner 12/19: the face is never hidden): keep the face box clear of the ring, the title plate and the
-          // for-sale 8 disc, and the face and the name chip on screen (lib/showtime/riderLayout.ts); the move is eased per slot
-          const sp = (v: THREE.Vector3) => { const q = v.clone().project(cam); return { x: ((q.x + 1) / 2) * W, y: ((1 - q.y) / 2) * H }; };
-          const c = sp(sl.g.position), e = sp(tmp2.copy(sl.g.position).addScaledVector(rest.R, RING_OUT * k));
-          const rpx = Math.max(1, Math.hypot(e.x - c.x, e.y - c.y));
-          const b = sp(tmp);
-          const si = slots.indexOf(sl);
-          const fh = RIDER_H * rpx;
-          const pl = placeRider(b, fh, { rects: keepOut[si] ?? [], circles: [{ x: c.x, y: c.y, r: rpx * 1.02 }] }, { w: W, h: H });
-          const want = { x: pl.at.x - b.x, y: pl.at.y - b.y, s: pl.scale };
-          if (!sl.roff || sl.firstAt == null) sl.roff = { ...want };
-          else {
-            const ke = 1 - Math.exp(-dt * 10);
-            sl.roff.x += (want.x - sl.roff.x) * ke;
-            sl.roff.y += (want.y - sl.roff.y) * ke;
-            sl.roff.s += (want.s - sl.roff.s) * ke;
-          }
-          const wpp = (RING_OUT * k) / rpx;
-          tmp.addScaledVector(rest.R, sl.roff.x * wpp).addScaledVector(rest.U, -sl.roff.y * wpp);
-          const f = faceBox({ x: b.x + sl.roff.x, y: b.y + sl.roff.y }, fh * sl.roff.s);
-          layout.push({ slot: si, face: f, covered: sl.alpha > 0.9 ? pl.covered : 0 });
+        const k = 1;
+        const si = slots.indexOf(sl);
+        const now = performance.now();
+        if (sl.idle >= 1 && sl.idleAt == null) sl.idleAt = now;
+        // resolve the spot once the frame has landed and the DOM keep-outs are this post's (or after 1.5 s at the latest), once seated
+        const keepOk = keepImg[si] === sl.image;
+        if (!sl.rAt && !sl.leaving && sl.idleAt != null && (keepOk || now - sl.idleAt > 1500) && camK >= 1) {
+          const pl = resolveRider(si);
+          sl.rAt = pl.at;
+          sl.roff = { x: 0, y: 0, s: pl.scale };
+          sl.rIn = now;
+        } else if (sl.rAt && !sl.leaving && keepOk && sl.rIn != null && now - sl.rIn > 300) {
+          // the plate / disc changed under a shown figure (an unwrap): re-resolve, and only move (with a fresh pop) if the face got covered
+          const pl = resolveRider(si, sl.rAt);
+          if (pl.moved) (sl.rAt = pl.at), (sl.roff = { x: 0, y: 0, s: pl.scale }), (sl.rIn = now);
         }
-        sl.rbase = (sl.rbase ?? new THREE.Vector3()).copy(tmp);
+        if (!sl.rAt || sl.rIn == null) continue;
+        // pop in (a quick soft overshoot), pop out at the same spot when the post leaves (a small puff of dabs, no travel)
+        let life = 1;
+        const ui = Math.min(1, (now - sl.rIn) / 180);
+        life *= ui >= 1 ? 1 : 1 + 2.2 * Math.pow(ui - 1, 3) + 1.2 * Math.pow(ui - 1, 2);
+        if (sl.leaving) {
+          if (sl.rOut == null) {
+            sl.rOut = now;
+            emit(sl.rAt.clone().addScaledVector(rest.U, RING_OUT * 0.6), 7, 'silver', RING_OUT * 0.7);
+            emit(sl.rAt.clone().addScaledVector(rest.U, RING_OUT * 0.5), 5, 'petal', RING_OUT * 0.8);
+          }
+          const uo = Math.min(1, (now - sl.rOut) / 140);
+          if (uo >= 1) continue;
+          life *= 1 - uo * uo;
+        }
+        tmp.copy(sl.rAt);
+        const rs = sl.roff?.s ?? 1;
+        {
+          const b = spOf(sl.rAt), rpx = restRpx();
+          const f = faceBox(b, RIDER_H * rpx * rs);
+          layout.push({ slot: si, face: f, covered: !sl.leaving && keepOk ? covered(f, keepOutOf(si)) : 0 });
+          trace.push({ t: Math.round(now), slot: si, n: sl.showN, img: sl.image.slice(-24), x: Math.round(b.x), y: Math.round(b.y), life: +life.toFixed(2), leaving: sl.leaving });
+          if (trace.length > 800) trace.splice(0, trace.length - 800);
+        }
+        if (life > 0.3) sl.rbase = (sl.rbase ?? new THREE.Vector3()).copy(tmp);
         tmp.y += Math.sin(t * 2.1 + sl.phase * 0.1) * 0.03 * RING_OUT;
         // ONE fixed yaw for every tier (owner 12/19: the figure always faces the viewer in a calm front 3/4, turned ~25 deg toward its
         // frame; never the walk / player heading, no flips): toward the camera (-A) plus a little to screen right. Both the kit and the
@@ -943,7 +970,7 @@ void main(){
         dir.y = 0;
         const face = Math.atan2(dir.x, dir.z);
         // (the layout's scale: smaller where a big frame leaves no free spot at full size)
-        const life = (0.2 + 0.8 * Math.min(1, sl.alpha * 1.2)) * (sl.roff?.s ?? 1);
+        life *= rs;
         const sKit = () => {
           if (!riders) return;
           list.push({ x: tmp.x, y: tmp.y, z: tmp.z, face, s: RIDER_S * k * life, who, kit: 'sit', accent: '#f6c9d6', flap: 5 + sl.flapHz, ph: sl.phase, head: 'full', id: slots.indexOf(sl), d: 0 });
@@ -971,7 +998,7 @@ void main(){
         const sc = ((RING_OUT * 1.2) / r.h) * k * life * (0.82 + 0.18 * (1 - Math.pow(1 - pop, 3)) + 0.05 * Math.sin(pop * Math.PI));
         r.root.scale.setScalar(sc);
         // the rich rig is taller (Bati + rider): a little lower, so the rider's head stays clear of the frame's title plate
-        r.root.position.set(tmp.x, tmp.y - (r.root.userData.y0 as number) * sc, tmp.z).addScaledVector(rest.U, -RING_OUT * 0.32 * k * (sl.roff?.s ?? 1));
+        r.root.position.set(tmp.x, tmp.y - (r.root.userData.y0 as number) * sc, tmp.z).addScaledVector(rest.U, -RING_OUT * 0.32 * k * rs);
         // the member lies on the Bati looking ahead: tip the figure back toward the viewer a little so the face reads, not the crown
         r.root.rotation.set(RIG_TIP, face, 0, 'YXZ');
         r.root.visible = true;
@@ -1067,6 +1094,31 @@ void main(){
   window.addEventListener('resize', resize);
 
   const keepOut: Rect[][] = [[], []];
+  /** the post (image) the DOM keep-outs were measured for, per slot: a rider waits for its own post's plate / disc */
+  const keepImg: string[] = ['', ''];
+  /** every drawn rider's screen base per frame (lab / screens: a rider must only ever be drawn at its resolved spot) */
+  const trace: { t: number; slot: number; n: number; img: string; x: number; y: number; life: number; leaving: boolean }[] = [];
+  const spOf = (v: THREE.Vector3) => { const q = v.clone().project(cam); return { x: ((q.x + 1) / 2) * W, y: ((1 - q.y) / 2) * H }; };
+  const restRpx = () => { const c = spOf(rest.p), e = spOf(tmp2.copy(rest.p).addScaledVector(rest.R, RING_OUT)); return Math.max(1, Math.hypot(e.x - c.x, e.y - c.y)); };
+  const keepOutOf = (si: number) => ({ rects: keepOut[si] ?? [], circles: (() => { const c = spOf(rest.p); return [{ x: c.x, y: c.y, r: restRpx() * 1.02 }]; })() });
+  /**
+   * the rider's spot for a slot, against the frame's REST pose (where it lands) and the DOM keep-outs (lib/showtime/riderLayout.ts): the
+   * preferred spot below the frame's lower left, else the nearest clear one, else smaller. With `cur`: keep it unless its face is covered.
+   */
+  const resolveRider = (si: number, curAt?: THREE.Vector3): { at: THREE.Vector3; scale: number; moved: boolean } => {
+    const base = rest.p.clone().addScaledVector(rest.R, -RING_OUT * 0.62).addScaledVector(rest.U, -RING_OUT * 2.45).addScaledVector(rest.A, -0.02 * rest.d);
+    const rpx = restRpx(), fh = RIDER_H * rpx, ko = keepOutOf(si);
+    if (curAt) {
+      const sc = slots[si].roff?.s ?? 1;
+      // a sliver (the plate settling a few px once its font is in) is not worth a move: only a real cover (> 4 % of the face) moves it
+      const fb = faceBox(spOf(curAt), fh * sc);
+      if (covered(fb, ko) <= 0.04 * fb.w * fb.h) return { at: curAt, scale: sc, moved: false };
+    }
+    const b = spOf(base);
+    const pl = placeRider(b, fh, ko, { w: W, h: H });
+    const wpp = RING_OUT / rpx;
+    return { at: base.addScaledVector(rest.R, (pl.at.x - b.x) * wpp).addScaledVector(rest.U, -(pl.at.y - b.y) * wpp), scale: pl.scale, moved: true };
+  };
   const layout: { slot: number; face: Rect; covered: number }[] = [];
   const proj = (p: THREE.Vector3) => {
     const v = p.clone().project(cam);
@@ -1102,6 +1154,10 @@ void main(){
       next.meta = meta ?? '';
       next.shownAt = performance.now();
       next.firstAt = next.rigAt = null;
+      next.rAt = null;
+      next.rIn = next.rOut = next.idleAt = null;
+      next.showN = token;
+      next.roff = null;
       next.rigOwner = null;
       next.leaving = false;
       try { const mm = (JSON.parse(meta ?? '{}') as { m?: string }).m ?? ''; next.warm = rigNow.has(mm); if (o.rider3d && riderTier !== 's' && mm) void rigOf(mm).then((x) => x && rigNow.set(mm, x)); } catch { /* no meta */ }
@@ -1116,9 +1172,11 @@ void main(){
       cur = null;
       if (leaving) await animOut(leaving);
     },
-    setKeepOut(slot: number, rects: Rect[]) {
+    setKeepOut(slot: number, rects: Rect[], image?: string) {
       keepOut[slot] = rects;
+      keepImg[slot] = image ?? '';
     },
+    riderTrace: () => trace.slice(),
     riderLayout: () => layout.map((l) => ({ ...l, face: { ...l.face } })),
     framePoses() {
       if (!o.domFrames) return [];
@@ -1163,7 +1221,7 @@ void main(){
       renderer.domElement.remove();
     },
   };
-  const dropHandle = setHandle('__showStage', { api, scene, cam, renderer, stats: () => api.stats(), riderLayout: () => api.riderLayout() });
+  const dropHandle = setHandle('__showStage', { api, scene, cam, renderer, stats: () => api.stats(), riderLayout: () => api.riderLayout(), riderTrace: () => api.riderTrace() });
   // start standing behind the sofa (the sit-down plays when asked)
   camK = 0;
   resize();
