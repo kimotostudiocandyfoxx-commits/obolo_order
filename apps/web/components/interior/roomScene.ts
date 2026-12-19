@@ -115,7 +115,7 @@ export function loadImg(src: string) {
   return p;
 }
 
-export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour (tintK = how much, default 0.32) */ tint?: string; tintK?: number; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean; /** a round skylight in the dome above the top floor (the oshi room's top exit) */ skylight?: boolean }): RoomApi {
+export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour (tintK = how much, default 0.32) */ tint?: string; tintK?: number; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean; /** a round skylight in the dome above the top floor (the oshi room's top exit) */ skylight?: boolean; /** the rings mode: every ring shows its nameplate, blank ones too (no number) */ blankPlates?: boolean }): RoomApi {
   // the planet's painters (Jupiter: wood; Mercury: the spiral shell)
   const PAINT = roomPainters();
   /** the haze the far frames fade into (tinted in an oshi tree's room) */
@@ -272,7 +272,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     mesh: THREE.InstancedMesh; mat: THREE.ShaderMaterial; attrs: Record<'aSlot' | 'aCell' | 'aVis' | 'aPhase', THREE.InstancedBufferAttribute> & { aFly: THREE.InstancedBufferAttribute };
     items: Inst[]; L: Layout; name: string; rot: number; rotT: number;
     atlas: THREE.CanvasTexture | null; ctx: CanvasRenderingContext2D | null; cellOwner: string[]; painting: Set<string>; dirty: boolean;
-    sign: THREE.Mesh; signName: string; painted: number;
+    sign: THREE.Mesh; signName: string | null; painted: number;
   };
   const floors: Floor[] = [];
   const signGeo = keep(new THREE.PlaneGeometry(1.25, 0.42));
@@ -302,14 +302,14 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     sign.rotation.x = -0.12;
     sign.visible = false;
     scene.add(sign);
-    floors.push({ mesh, mat, attrs, items: [], L: layoutFor(0), name: '', rot: 0, rotT: 0, atlas: null, ctx: null, cellOwner: [], painting: new Set(), dirty: false, sign, signName: '', painted: -1 });
+    floors.push({ mesh, mat, attrs, items: [], L: layoutFor(0), name: '', rot: 0, rotT: 0, atlas: null, ctx: null, cellOwner: [], painting: new Set(), dirty: false, sign, signName: null, painted: -1 });
   }
   const signLoaded = new Set<string>();
   function paintSign(fl: Floor, f: number) {
     // the exact characters of this name must be in (slices of) the title face before the canvas draws them; repaint once they are
     if (fl.name && !signLoaded.has(fl.name)) {
       signLoaded.add(fl.name);
-      void loadTitleFont(planetTheme(), fl.name + '8').then(() => { if (!gone) (fl.signName = ''), paintSign(fl, f); });
+      void loadTitleFont(planetTheme(), fl.name + '8').then(() => { if (!gone) (fl.signName = null), paintSign(fl, f); });
     }
     if (fl.signName === fl.name) return;
     fl.signName = fl.name;
@@ -338,7 +338,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     g.textBaseline = 'middle';
     g.strokeStyle = '#4a2a12';
     g.lineWidth = 7;
-    const label = init.numberSigns === false ? fl.name : `${f + 1}  ${fl.name}`;
+    const label = init.numberSigns === false || init.blankPlates ? fl.name : `${f + 1}  ${fl.name}`;
     g.strokeText(label, 192, 70, 330);
     g.fillText(label, 192, 70, 330);
     const m = fl.sign.material as THREE.MeshBasicMaterial;
@@ -352,7 +352,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     if (gone) return;
     floors.forEach((fl, f) => {
       if (!fl.name) return;
-      fl.signName = '';
+      fl.signName = null;
       paintSign(fl, f);
     });
   });
@@ -575,8 +575,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       fl.mat.uniforms.uStep.value = L.step;
       fl.mat.uniforms.uWin.value = L.win;
       if (fl.items.length && Math.round(fl.rotT) % L.S >= fl.items.length && L.mode === 'ring') fl.rot = fl.rotT = snapRot(fl.rotT, 0, L);
-      if (f < used && fl.name) paintSign(fl, f);
-      fl.sign.visible = f < used && !!fl.name;
+      if (f < used && (fl.name || init.blankPlates)) paintSign(fl, f);
+      fl.sign.visible = f < used && (!!fl.name || !!init.blankPlates);
     }
     if (used !== tier || (opts.stage ?? stage) !== stage) {
       tier = used;
@@ -848,7 +848,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       // the floors above and below stay readable as "more up there" but step back into the haze
       fl.mat.uniforms.uDim.value = Math.min(0.55, Math.abs(f - camF) * 0.55);
       // the name plate shows on the neighbours (the current floor's name is on the HUD plate)
-      fl.sign.visible = !signsHidden && !!fl.name && f < tier && Math.abs(f - camF) > 0.45;
+      fl.sign.visible = !signsHidden && (!!fl.name || !!init.blankPlates) && f < tier && Math.abs(f - camF) > 0.45;
       const A = fl.attrs;
       if (fl.L.mode === 'window' && Math.round(fl.rot) !== fl.painted && fl.atlas) ensureAtlas(f);
       if (fl.dirty && fl.atlas) (fl.atlas.needsUpdate = true), (fl.dirty = false);
