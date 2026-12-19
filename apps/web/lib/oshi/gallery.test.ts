@@ -100,3 +100,18 @@ describe('the dash to the tree', () => {
     expect(easeInOut(1)).toBe(1);
   });
 });
+
+import { DOOR_FRONT, dashPoint } from './approach';
+describe('the dash to the door', () => {
+  it('always ends in front of the door (south), curving round the tree when coming from behind', () => {
+    const behind = approachPath({ x: 2, z: -12 }, { x: 0, z: 0 }, 3.6, DOOR_FRONT);
+    expect(behind.to.x).toBeCloseTo(0, 5);
+    expect(behind.to.z).toBeCloseTo(3.6, 5);
+    expect(behind.via).not.toBeNull();
+    // never through the trunk: every point of the curve stays > 1.5 from the tree's axis
+    for (let e = 0; e <= 1; e += 0.05) { const q = dashPoint({ x: 2, z: -12 }, behind, e); expect(Math.hypot(q.x, q.z)).toBeGreaterThan(1.5); }
+    const infront = approachPath({ x: 1, z: 20 }, { x: 0, z: 0 }, 3.6, DOOR_FRONT);
+    expect(infront.via).toBeNull();
+    expect(infront.to.z).toBeCloseTo(3.6, 5);
+  });
+});

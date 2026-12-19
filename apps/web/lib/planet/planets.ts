@@ -27,6 +27,8 @@ export type WorldLook = {
   galleryBg: string;
   /** true while the planet still borrows Jupiter's world art */
   placeholder: boolean;
+  /** the oshi-○○ entrance painted at each oshi tree's base (components/meadow/oshiDoor.ts DOOR_PAINTERS); missing = 'wood' */
+  door?: 'wood' | 'shell';
 };
 
 export type PlanetConfig = {

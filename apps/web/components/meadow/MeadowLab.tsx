@@ -20,7 +20,7 @@ import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
 import { treeInfo } from '@/lib/oshi/mock';
-import { dashToTree } from '@/lib/oshi/approach';
+import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
 
 /**
@@ -223,6 +223,22 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   };
   const tapRef = useRef(tapFriend);
   tapRef.current = tapFriend;
+  /** an oshi tree's DOOR was tapped (the only way in, owner 12/19): the panel (?treepanel) or dash to stand at the door, then the wipe */
+  const enterDoor = (uid: number) => {
+    const t = st.trees.find((x) => x.uid === uid);
+    const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
+    if (treePanelFlag || !t || !c) return setPanel(uid);
+    setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
+    dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+  };
+  const doorRef = useRef(enterDoor);
+  doorRef.current = enterDoor;
+  useEffect(() => {
+    // the keyboard / remote focus ring's Enter on a door (MeadowFocus) is a door tap
+    const h = (e: Event) => { const d = (e as CustomEvent<{ uid: number; kind: string }>).detail; if (d?.kind === 'tree') doorRef.current(d.uid); };
+    window.addEventListener('meadow:doorTap', h);
+    return () => window.removeEventListener('meadow:doorTap', h);
+  }, []);
   useEffect(() => {
     // a tap on a friend's floating frame is a tap on the friend
     const h = (e: Event) => { const id = (e as CustomEvent<{ id: number }>).detail?.id; if (id != null) tapRef.current(id); };
@@ -239,16 +255,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
-      else if (p?.kind === 'tree') {
-        const t = st.trees.find((x) => x.uid === p.uid);
-        const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
-        if (treePanelFlag || !t || !c) setPanel(p.uid);
-        else {
-          // dash to stand right in front of the tree (fast, eased; the camera follows), then the wipe takes you in
-          setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
-          dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-        }
-      }
+      else if (p?.kind === 'tree') enterDoor(p.uid);
       else if (p?.kind === 'home') goInside(true);
       else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
       else if (!p) view.current?.fx(e.clientX, e.clientY);

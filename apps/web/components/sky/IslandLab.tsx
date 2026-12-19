@@ -13,7 +13,8 @@ import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
-import { dashToTree } from '@/lib/oshi/approach';
+import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
+import { MeadowFocus } from '@/components/meadow/cutin/MeadowFocus';
 /** inside an oshi tree: its curated gallery (components/oshi); ?treepanel=old|a|b keeps the panels for comparison */
 const OshiTreeRoom = dynamic(() => import('@/components/oshi/OshiTreeRoom').then((m) => m.OshiTreeRoom), { ssr: false });
 const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
@@ -89,6 +90,22 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     return () => cancelAnimationFrame(raf);
   }, []);
   const lastTap = useRef<{ id: number; t: number } | null>(null);
+  /** a tree's DOOR was tapped (the only way in, owner 12/19; the centre tree's door too): the panel, then dash to the door and go in */
+  const enterDoor = (uid: number) => {
+    setPanel(uid);
+    // dash to stand right in front of the door, then go in (client R123)
+    const t = st.trees.find((x) => x.uid === uid) ?? st.trees.find((x) => x.kind === 'home');
+    if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+    else if (!treePanelFlag) goIn(true);
+  };
+  const doorRef = useRef(enterDoor);
+  doorRef.current = enterDoor;
+  useEffect(() => {
+    // the keyboard / remote focus ring's Enter on a door (MeadowFocus) is a door tap
+    const h = (e: Event) => { const d = (e as CustomEvent<{ uid: number }>).detail; if (d) doorRef.current(d.uid); };
+    window.addEventListener('meadow:doorTap', h);
+    return () => window.removeEventListener('meadow:doorTap', h);
+  }, []);
   const touch = useHoldSteer(inp, () => view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.7 }, (x, y) => {
     const p = view.current?.pick(x, y);
     if (p?.kind === 'friend') {
@@ -97,14 +114,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       lastTap.current = { id: p.id, t: now };
       if (st.preview === p.id || dbl) window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } }));
       else dashTo(st, p.id);
-    } else if (p?.kind === 'tree' || p?.kind === 'home') {
-      const uid = p.kind === 'tree' ? p.uid : 0;
-      setPanel(uid);
-      // dash to stand right in front of the tree, then go in (client R123)
-      const t = st.trees.find((x) => x.uid === uid) ?? st.trees.find((x) => x.kind === 'home');
-      if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-      else if (!treePanelFlag) goIn(true);
-    }
+    } else if (p?.kind === 'tree' || p?.kind === 'home') enterDoor(p.kind === 'tree' ? p.uid : 0);
     else view.current?.fx(x, y);
   });
   // the tree on the panel as a ring entry (a sub tree carries its sub id and word; the big tree is the category's own tree)
@@ -148,6 +158,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
       {!inside && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
