@@ -141,6 +141,32 @@ Rules:
 
 ---
 
+## 3a. Seat: how the head sits on the body (owner 2026-12-19, built)
+
+Owner, on the deep-skin sheet: for everyone the head/neck join looked unnatural (face slightly forward, odd neck size, head not
+seated). Diagnosis (frames `e2e/frames/seat/r0-diagnosis-before.jpg`, side views): (1) the head was centred on its **box** in x / z,
+so hair volume behind (afro, braids, bob, hijab drape) pushed the face forward; (2) the neck line sat on the socket and Tripo's flat-cut
+neck stood on the collar as a long column (the old "jaw" search found the neck itself, so nothing was lowered).
+
+**Rule** (`packages/shared/src/head3dSeat.ts` `seatHead`, one function for the lab scene and the job):
+- Anchors on the head's own geometry, never the hair box: the **neck centre** (median of the skin vertices of the neck band near the
+  middle), the **skull** (cranium band), the **jaw** (where the front profile steps forward from the neck to the face; a beard counts)
+  and the **face** (skin from the jaw up 0.3).
+- **Seat axis:** the face's front sits `FACE_AHEAD` = 0.5 skull widths in front of the body axis and the face is centred sideways;
+  the axis may move at most `NECK_REACH` = 0.3 skull widths from the neck centre (the stump stays inside the collar).
+- **Height:** the head is lowered until only `NECK_SHOWN` = 0.06 skull widths of neck remain under the jaw — the collar covers the
+  stump (owner: hiding the neck is fine). The face-based size gate and the fit loop use the seat height.
+- **QA** (`seatQa`, `SEAT_LIMITS`): faceAhead 0.4-0.6, neckShown 0-0.1, tilt (face off-centre) ±0.06, neckOff 0-0.3. The automatic
+  correction is the clamp above; a head still outside the limits is **flagged** by the job (`Head3dPipeline`: `why: seat: …`), never shown.
+- **Stored:** the job computes it on R (`scripts/head3d/seat.mjs`, called by `derive.mjs --eyes`), saves `look.head3d.fit.seat`, and
+  every tier R / M / S uses it (the lab reads `meta.seat`; smaller tiers inherit R's seat). Same body socket for every planet form.
+- **Checks:** unit tests `packages/shared/src/head3dSeat.test.ts` (plain head, big hair behind, side ponytail, face far ahead → flagged),
+  `apps/api/src/head3d/head3d.test.ts` (a failing seat flags the head); regression script `scripts/head3d/seat-check.mjs` over every e2e
+  head (exit 1 on any failure) — 19 / 19 within limits.
+- **Rounds** (`e2e/frames/seat/`): r0 diagnosis; r1 seat variants (box / neck / between / skull centre); r2 all 19 heads front / ¾ / side
+  + M side + Jupiter + Mercury (neck still long → jaw search fixed); r3 final (all 19, before/after, all 8 planet bodies for 6 heads).
+  Remaining minor: w01 (thin painted neck) shows a little neck from the side; e09's gold loc tips read as a collar.
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to

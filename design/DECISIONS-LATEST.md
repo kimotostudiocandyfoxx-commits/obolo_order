@@ -80,6 +80,10 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 
 ## 3a. Mercury (2026-12-19)
 
+- **Sea trip** (Mercury's 新しい島を探す旅, design/spec/sea-explore.md) (2026-12-19): the same flow as Jupiter's sky trip; 4 placeholder
+  island categories ボカロ / 邦ロック / アニソン / 弾き語り with 8 sub words each (names decided later); the islands **sit in the sea**
+  (not in the air); each island's sign is a **sail with its word** (not an uchiwa).
+
 - **Song samples**: the tap card plays an automatic **3 s** sample; a work **for sale** plays a **5 s** teaser; the **whole song** plays only
   where works are enjoyed (the My Island room, the oshi rooms, the Moon, Showtime). Code: `SONG_SAMPLE` / `PLANETS.mercury.sample` in
   `apps/web/lib/planet/planets.ts` (read by the song player, still to be built) (2026-12-19).

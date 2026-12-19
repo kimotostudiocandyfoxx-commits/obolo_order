@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { HOME_ISLAND, ISLANDS, bearingDeg, compassWord } from './islands';
-import { CENTRE, assignPosts, matchScore, mockIslandPosts, treeOf, type Post } from './posts';
+import { CENTRE, FRESH_H, assignPosts, freshOnly, matchScore, mockIslandPosts, treeOf, type Post } from './posts';
 import { inRing, pickerSlots, ringKey, swapAt, takeHome, type RingTree } from './ring';
 import { flowNext, skyEnabled, startFlow, type Flow } from './flow';
 import { DESCEND_S, fieldFor, flyTo, islandUnder, startDescend, startSky, stepSky } from './sky';
@@ -248,5 +248,14 @@ describe('resume after a reload', () => {
     expect(startFlow('?start=game', sky, now)).toEqual({ mode: 'island', id: 'game' });
     for (const bad of [null, 'x', { ...sky, at: 'nowhere' }, { ...sky, x: NaN }, { ...sky, x: 1e8 }, { ...sky, savedAt: now - PLACE_TTL_MS - 1 }, { mode: 'island', at: 'home', x: 0, z: 0, savedAt: now }, { ...sky, mode: 'moon' }])
       expect(validPlace(bad, now)).toBe(null);
+  });
+});
+
+describe('only fresh posts fly outside (owner rulebook: <= 88 h)', () => {
+  it('the island mock is all fresh, and the feed filter drops older posts', () => {
+    const now = 1e12;
+    for (const i of ISLANDS) for (const p of mockIslandPosts(i, now)) expect(now - p.createdAt).toBeLessThanOrEqual(FRESH_H * 3600e3);
+    const ps = [{ createdAt: now - 87 * 3600e3 }, { createdAt: now - 89 * 3600e3 }];
+    expect(freshOnly(ps, now)).toHaveLength(1);
   });
 });

@@ -5,7 +5,7 @@ import http from 'node:http'; import { readFileSync, existsSync } from 'node:fs'
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const ESB = process.env.ESBUILD || '/tmp/claude-0/wt-r19/node_modules/.pnpm/esbuild@0.25.12/node_modules/esbuild/bin/esbuild';
 const TMP = process.env.CAP_TMP || '/tmp/head3d-cap'; (await import('node:fs')).mkdirSync(TMP, { recursive: true }); const BUNDLE = `${TMP}/bundle.js`;
-execFileSync(ESB, [join(ROOT, 'scripts/head3d/harness/entry.ts'), '--bundle', '--format=esm', `--outfile=${BUNDLE}`, '--log-level=warning', '--target=es2022', `--alias:three=${process.env.THREE_DIR || join(ROOT, 'apps/web/node_modules/three')}`], { stdio: 'inherit', cwd: process.env.THREE_DIR ? ROOT : join(ROOT, 'apps/web') });
+execFileSync(ESB, [join(ROOT, 'scripts/head3d/harness/entry.ts'), '--bundle', '--format=esm', `--outfile=${BUNDLE}`, '--log-level=warning', '--target=es2022', `--alias:@obolo/shared=${join(ROOT, 'packages/shared/src/head3dSeat.ts')}`, `--alias:three=${process.env.THREE_DIR || join(ROOT, 'apps/web/node_modules/three')}`], { stdio: 'inherit', cwd: process.env.THREE_DIR ? ROOT : join(ROOT, 'apps/web') });
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' };
 const [cfgf, out] = process.argv.slice(2); const cfg = JSON.parse(readFileSync(cfgf, 'utf8'));
 const srv = http.createServer((req, res) => {

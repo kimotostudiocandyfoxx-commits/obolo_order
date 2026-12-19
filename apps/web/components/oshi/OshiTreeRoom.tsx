@@ -6,7 +6,7 @@ import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
 import { keepToInbox, loadSettings, saveSettings } from '@/lib/interior/store';
 import { bestAndRotating, freshOf, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
-import { mockTreePosts } from '@/lib/oshi/mock';
+import { planetFeeds, toOshiPost } from '@/lib/planet/feeds';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, themeOf } from '@/components/frame';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
@@ -59,7 +59,8 @@ const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(win
 
 export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = bestAndRotating }: OshiTreeProps) {
   const now = useMemo(() => Date.now(), []);
-  const posts = useMemo(() => given ?? mockTreePosts(treeId, now), [given, treeId, now]);
+  // the current planet's feed (PlanetKit: today Jupiter's mock for every planet)
+  const posts = useMemo(() => given ?? planetFeeds().treePosts(treeId, now).map(toOshiPost), [given, treeId, now]);
   const tiers = useMemo(() => galleryOf(posts, now, select), [posts, now, select]);
   const fresh = useMemo(() => freshOf(posts, now, 4), [posts, now]);
   const byId = useMemo(() => new Map(posts.map((p) => [p.id, p] as const)), [posts]);
