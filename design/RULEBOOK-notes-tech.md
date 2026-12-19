@@ -1,0 +1,118 @@
+# RULEBOOK v1.1 — technical notes (for workers)
+
+Companion to `RULEBOOK.md` (owner-facing, Japanese). Built 2026-12-19 from branch `claude/solar-system-home-planets-ew766y` @ e287044a (R124).
+Precedence: `design/DECISIONS-LATEST.md` > the coordinator's owner-decision list (2026-12-19) > specs (newest section wins inside a spec) > code > older docs.
+v1.1 (2026-12-19): the owner answered all 14 owner questions (C1–C16) with the recommended answers; see "Resolutions" below.
+62 rules: BASE 6, PLAY 9, DATA 14, LOOK 12, PLANET 5, SCREEN 5, PERF 4, OPEN 7.
+
+**Read `design/RULEBOOK.md` first before any task**, then this file for sources.
+
+## How workers use it
+1. Before building anything, find the rule IDs it touches. Cite them in the commit body / handoff (e.g. "R-DATA-12, R-PERF-03").
+2. A change that contradicts a 決定 rule needs the owner. Do not "fix" a rule in code; report "needs R-xxx changed".
+3. 仮 rules: follow them, but expect change; don't build hard dependencies on them.
+4. 未定 / R-OPEN-*: build nothing that presumes an answer (no points, missions, ranks, rewards, story order, server contracts).
+5. JA §10 lists decided-but-not-yet-implemented items (code/docs lagging behind v1.1). Fix them when you touch the area; cite the rule.
+6. New planet: walk the §9(b) checklist; code entry points: `apps/web/lib/planet/planets.ts` (`PLANETS`, `CAPS`), `components/frame/themes.ts` (`THEMES`), Showtime `ContentProvider` (`lib/showtime/types.ts`), `createPlanetMini` FORMS.
+7. When the owner changes a rule: edit status/date in place, keep the old text as "→ changed m/d", bump version; add the same line to DECISIONS-LATEST.md.
+
+## Sources per rule
+| Rule | Source |
+|---|---|
+| BASE-01/02 | DECISIONS §1 (template; planet-only rules after foundation) |
+| BASE-03 | DECISIONS header (newest wins, OUTDATED headers) |
+| BASE-04 | coordinator owner list ("root-level game design is the owner's later decision") |
+| BASE-05 | HANDOFF §0, RELEASE.md, coordinator list |
+| BASE-06 | DECISIONS §1 (working names) |
+| PLAY-01..04 | DECISIONS §3; winged-frame "Two modes" |
+| PLAY-05 | showtime §17 (first person only, creator rider default), §18 (cloud sofa at root, east flank) — see C1 |
+| PLAY-06 | showtime §13/§15 queue (≤88 h, never own) |
+| PLAY-07 | showtime §10 (dropped), §15 Ambient |
+| PLAY-08 | mytree-interior §11 gesture-first; winged-frame audit (MeadowHint); showtime §19 hint |
+| PLAY-09 + gesture table | mytree-interior §11 table; oshi-tree-gallery Gestures (skylight, long pull); showtime §15/§19; R123 drag feel (1:1, 0.88 size) |
+| DATA-01 | DECISIONS §3; oshi-tree-gallery "Keeping is final"; sky §17.5 |
+| DATA-02 | DECISIONS §3; oshi-tree-gallery Privacy |
+| DATA-03 | DECISIONS §3; oshi-tree-gallery "No ranks" |
+| DATA-04 | mytree-interior §3 (planetId/publishedAt, one planet, auto-send off), DECISIONS §2 |
+| DATA-05 | DECISIONS §3; mytree-interior §3; `CAPS.freshHours` |
+| DATA-06 | mytree-interior §3/§7 (`sendWork`), `CAPS.display` |
+| DATA-07 | mytree-interior §3a/§6 |
+| DATA-08 | mytree-interior §11 "Floors are folders" |
+| DATA-09 | DECISIONS §2; mytree-interior §3 (delete only on Moon) |
+| DATA-10 | DECISIONS §2 (8 folder trees per planet × 88; supersedes mytree §3a) |
+| DATA-11 | DECISIONS §1; `CAPS.oshi` |
+| DATA-12 | DECISIONS §3; oshi-tree-gallery "Which 88" (`bestAndRotating`, `lib/oshi/gallery.ts`) |
+| DATA-13 | DECISIONS §1 ("outside: newest-88-hour posts"), oshi-tree-gallery roles |
+| DATA-14 | DECISIONS §4; winged-frame FOR-SALE (`lib/work/sale.ts` SALE_PRICE=8, variant b default; only art built; no payment) |
+| LOOK-01 | world-style-w1 §1–§11 |
+| LOOK-02 | W1 §10/§11; DECISIONS §5 (silver dab sparkles) — see C6 |
+| LOOK-03/05 | DECISIONS §5; HANDOFF §0; W1 §11 |
+| LOOK-04 | W1 §4/§5/§7 |
+| LOOK-06/07 | winged-frame (States, `locked`, `lib/frame/shape.ts` key `obolo.frameShape`) |
+| LOOK-08 | DECISIONS §1/§5; `THEMES` |
+| LOOK-09 | winged-frame "Typefaces and the title plate"; `FrameTheme.font` per planet |
+| LOOK-10 | coordinator list (owner request, pending release); existing code `lib/brush/paintover.ts`, `lib/brushui/goldStorm.ts` (chapter wipe), sky §17.8 `SkyWipe` gold bands (scene wipe) |
+| LOOK-11 | coordinator list; oshi-tree-gallery flyers depth-tested |
+| LOOK-12 | DECISIONS §5; sky §17.7 |
+| PLANET table | DECISIONS §1 + `PLANETS`; frame column from `THEMES` labels; Mercury world from coordinator list (not yet in any spec) |
+| PLANET-02 | DECISIONS §1; `CAPS` |
+| PLANET-03 | DECISIONS §1 (¥400/planet, ¥3,000 total) |
+| SCREEN-01 | owner messages (square, PC, TV) via coordinator |
+| SCREEN-02 | showtime §15 (`lib/showtime/layout.ts`) |
+| SCREEN-03 | winged-frame audit (`uiScaleOf` ≤1.8), oshi/mytree audit (`hudScale` ≤1.5), sky §17.9 (`hudScaleOf` ≤1.45) |
+| SCREEN-04/05 | proposal (仮) from the owner's latest messages; no keyboard/wheel/remote handlers exist in showtime/interior/oshi/meadow/sky (grep for ArrowLeft/wheel found none) |
+| PERF-01 | coordinator list; `MeadowCanvas.tsx` L767 (`LOOK_BRUSH` default → DPRS [1, 0.85]) |
+| PERF-02/03 | sky §17.8, oshi Loading, showtime §8, mytree §11 |
+| PERF-04 table | meadow-look §8 (≤80 draws, ≤15k world tris), sky §4 (<30 draws, <40k), mytree §5 (<40, <20k; measured 13–15, <10k), oshi Budgets (11–15, ≤15.1k, ≤3 atlases), showtime §8 (+2 draws; measured 21/16k) |
+| OPEN-* | coordinator list; DECISIONS §1 (names, Uranus), showtime §15 still-open |
+
+## Conflicts found
+| # | Conflict | Sources |
+|---|---|---|
+| C1 | Showtime default seat: §17 batch 3 "pouf default", §18 batch 4 "cloud sofa (`?sofa=a`) default again". Brief says "pouf/cloud sofa". Code default per §18 = cloud. | showtime §17 vs §18 |
+| C2 | 89th-publish bump "with toast and undo" and recall "with undo" (mytree §3/§7/§11 4 s ring timer) vs "owner's 月へもどす undo only" — is the auto-bump an allowed owner undo? | mytree-interior §3, §7; DECISIONS §3 |
+| C3 | Sky islands: "posts older than 88 h are still allowed here" vs outside = newest 88 h only. | sky-explore §2 vs DECISIONS §1/§3 |
+| C4 | "No ranks anywhere" vs ランキング listed as an undecided game-root item. | DECISIONS §3 vs brief ch.8 |
+| C5 | Moon sort sheet rates 1–3 stars (mytree §3a, world-growth §1) vs no-ranks. Private rating, but unconfirmed. | mytree-interior §3a |
+| C6 | Sparkle colour: DECISIONS §5 / sky §1 / mytree "silver paint-dab"; brief "flat white dab". | DECISIONS §5 vs brief |
+| C7 | Look: W1 (cream paper, moss, muted, "not a mobile-game cartoon") vs meadow-look (bright cosy life-sim palette #9BDB72 grass). Both dated 12-17; Jupiter meadow follows meadow-look. | world-style-w1 vs meadow-look |
+| C8 | Mercury frame theme = vinyl record (`THEMES.mercury`, also world-growth §2), but Mercury world = pastel reef / conch; Saturn is also a record ring. | themes.ts vs brief |
+| C9 | Venus has no `THEMES` entry (radio dial not built); `planets.ts` sets theme 'venus' → falls back to Jupiter wood. | themes.ts, planets.ts |
+| C10 | Uranus frame = 'sign' (看板, shop era) and world-growth says Uranus ribbon; Uranus is now 3D data. | themes.ts, world-growth §2 |
+| C11 | Scene wipe: current scene wipe = gold brush bands (`SkyWipe`, sky §17.8), My Tree uses `InkWipe`, Showtime a lilac brush wipe; Van Gogh small-stroke wipe is the owner's request, not released. | sky §17.8, mytree §1, showtime §15 |
+| C12 | dpr: meadow default 1 (brush look), but sky adaptive up to device ratio 2 (sky §(adaptive)), Showtime "adaptive dpr: drops to 1 if fps < 40". | MeadowCanvas.tsx L767, sky-explore L237, showtime §15 |
+| C13 | Sky budget <40k tris (§4) vs measured 77–88k (§17). | sky-explore |
+| C14 | HUD scale caps differ: 1.8 (meadow `uiScaleOf`), 1.5 (interior/oshi `hudScale`), 1.45 (sky `hudScaleOf`). | winged-frame, oshi, sky §17.9 |
+| C15 | Uranus = goods / My Shop still in `packages/shared/src/finds.ts` `KIND_HOME_PLANET` (goods→uranus), W1 §12 (UR-1 goods), mytree-interior intro ("My Island/My Shop (goods)" — マイアイランド is now Mercury), world-growth §3/§5. DECISIONS marks these superseded; code not updated. | as listed |
+| C16 | W1 §12 planet picks (Mercury ME-1 Groovy Terraces with records/gramophone) are "pending client OK" and contradict the Mercury reef decision. | world-style-w1 §12 |
+| C17 | Stale text inside specs (already superseded, not owner questions): mytree §1 exit "swipe down past first ring" + 2 s undo (now push up past floor 1, no undo); sky §1 "tap twice to keep" and §3 5 s swap undo (removed §17.5); showtime §1/§4 controls (replaced §15). | — |
+| C18 | meadow-look §8 "no full-screen post pass" vs Showtime's 1/4-res gaussian background blur (scene-local, arguably not a post pass). | meadow-look §8, showtime §15 |
+| C19 | Fonts: W1 §9 asks a rounded serif heading face; Jupiter uses Kaisei Decol / Yusei Magic per planet theme — compatible, noted only. | — |
+
+C1–C16 are resolved (v1.1). C17–C19 remain tech-only.
+
+## Resolutions (owner, 2026-12-19, "all recommended")
+| # | Answer | Rule |
+|---|---|---|
+| C1 | Patchwork cloud sofa (`?sofa=a`, current default) is final | PLAY-05 |
+| C2 | The 89th-publish auto return to the Moon shows an undo (keep stays final) | DATA-01 |
+| C3 | Sky islands show only posts <= 88 h outside (code still allows older: to fix) | DATA-13 |
+| C4 | Ranking stays 未定; no ranks shown until the owner decides | DATA-03, OPEN-01 |
+| C5 | Moon 1–3 stars = personal marker, not a rank | DATA-10 |
+| C6 | Sparkle dabs are white (DECISIONS §5 "silver" updated) | LOOK-02 |
+| C7 | Bright meadow look is the current truth; W1 is the base idea | LOOK-01 |
+| C8 | Mercury keeps the vinyl frame; Saturn's frame becomes a voice shape (mic / cassette, proposal later); frames must not repeat across planets | PLANET-05, OPEN-07 |
+| C9 | Venus = radio-dial frame (placeholder `components/frame/planets/venus.ts`, ring kind `dial`, exists at 75c042be) | table |
+| C10 | Uranus frame changes to fit 3D data (proposal later) | OPEN-04 |
+| C11 | Van Gogh scene wipe ships in the next release | LOOK-10 |
+| C12 | dpr 1 standard everywhere, lower only when slow (sky / Showtime adaptive-up-to-2 to fix) | PERF-01 |
+| C13 | Sky triangle cap 80k until real-device measurements | PERF-04 |
+| C14 | One iPad UI scale cap = 1.5x (`uiScaleOf` 1.8 and sky `hudScaleOf` 1.45 to align) | SCREEN-03 |
+| C15/16 | Uranus goods leftovers stay listed (R-OPEN-04, `design/spec/uranus-3d-impact.md`); W1 §12 Mercury pick superseded by PLANET-04 | OPEN-04, PLANET-04 |
+
+New rules from the owner (2026-12-19): PLANET-04 Mercury world (pastel reef, conch-shell My Island, 8 shell-family oshi islands with canvas sail banners, jelly Bati); LOOK-11 depth rule now 決定 with no exception (the sky horizon band drawn without depth test must be re-checked).
+
+## Gaps (not conflicts)
+- Mercury world and the depth rule are now in DECISIONS-LATEST §1 / §5 (v1.1).
+- Sky horizon band is drawn without depth test (background, last pass): check it against LOOK-11 (owner said no exceptions).
+- Square / PC / TV: only Showtime layout handles landscape explicitly; no input mapping for mouse/keyboard/remote exists.

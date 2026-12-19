@@ -2,7 +2,8 @@
 
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
-lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
+lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
+`design/RULEBOOK.md` (v1.1, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -23,12 +24,16 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 - Inside a My-○○: up to **88 works**. Outside it: the newest-88-hour posts of ダチ (friends) and oshi fly round (2026-12-19).
 - Each oshi-○○ holds up to **88** (curated, as the oshi tree gallery) with its related newest-88-hour posts flying outside (2026-12-19).
 - **Uranus is 3D data** (supersedes "goods / shop" in older docs and in `packages/shared` `KIND_HOME_PLANET`, which still says goods) (2026-12-19).
+  Only the front-end planet config follows it now; the shared / server / billing side is listed in `design/spec/uranus-3d-impact.md` for the owner.
 - Planet-only special rules (Uranus walking street, a 30 cap, Saturn rolling ...) come after the foundation; until then every planet uses
   the Jupiter template exactly (2026-12-19).
 - The My-○○ names in the table are working names; all names are decided together later (2026-12-19).
 - Image budget for the planet worlds: ¥400 per planet, ¥3,000 in all; stop and ask before going over (2026-12-19).
-- **To confirm with the owner:** in the hand-written table two row labels look swapped (Pluto's row says 「マイウラヌスの真ん中に」, Uranus's
-  row says 「マイプルートの中に」). Treated as typos: Pluto = books / マイ図書館, Uranus = 3D data / マイアトリエ.
+- **Mercury world** (2026-12-19): a pastel reef; the conch-shell My Island at the centre, 8 shell-family oshi islands round it with canvas
+  sail banners; the jelly Bati.
+- **Frame shapes never repeat across planets** (2026-12-19): Mercury keeps the vinyl record frame; Saturn's frame becomes a voice shape
+  (microphone, cassette ...; proposal later); Venus = the radio-dial frame; Uranus's frame changes to fit 3D data (proposal later).
+- Confirmed (2026-12-19): **Pluto = 本 / マイ図書館, Uranus = 3Dデータ / マイアトリエ** (two row labels in the hand-written table were swapped typos).
 
 ## 2. The Moon (2026-12-18 / 2026-12-19)
 
@@ -41,11 +46,15 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 
 ## 3. Collecting and enjoying (2026-12-18)
 
-- **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips).
-- **88 hours**: a new post flies outside for 88 h; after that it goes inside (My-○○ / oshi gallery).
-- **No ranks**: no rank numbers or rankings are ever shown.
+- **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips). The owner's own
+  月へもどす keeps its undo, and so does the automatic return to the Moon of the oldest unpinned work on the 89th publish (2026-12-19).
+- **88 hours**: a new post flies outside for 88 h; after that it goes inside (My-○○ / oshi gallery). Sky islands too: only posts <= 88 h
+  fly outside (supersedes sky-explore §2 "older than 88 h allowed on islands") (2026-12-19).
+- **No ranks**: no rank numbers or rankings are ever shown. Whether a ranking ever enters the game is the owner's later decision
+  (2026-12-19). The Moon's 1-3 star marks when sorting are a personal marker, not a rank (2026-12-19).
 - Oshi-○○ 88 = **44 most kept (Bluena count) + 44 rotating** newer works pushed in after their 88 h (first in, first out).
 - Creators **never see who kept** their work.
+- Showtime seat: the patchwork **cloud sofa** at the My-○○ root is final (2026-12-19).
 - Two modes: **collect** (on the planet, decide in 1-3 s: tap = keep into Bluena, swipe = pass) and **enjoy** (inside the My-○○ / Moon).
 
 ## 4. Selling (2026-12-19)
@@ -56,7 +65,17 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 
 ## 5. Look and feel (standing rules)
 
-- No emoji in the UI, no 'AI' wording in the UI, no glow / bloom (tiny silver paint-dab sparkles are allowed), synthetic people only.
+- No emoji in the UI, no 'AI' wording in the UI, no glow / bloom (tiny flat **white** paint-dab sparkles are allowed; 2026-12-19, was silver), synthetic people only.
 - Minimal text and buttons: tap and swipe first.
+- Look (2026-12-19): the bright, cute Jupiter meadow look (`meadow-look.md`) is the current truth; W1 (`world-style-w1.md`) is the base idea.
+- **Depth** (2026-12-19): anything nearer always hides anything farther, everywhere, no exceptions.
+- Scene change wipe (2026-12-19): the Van Gogh style wipe of many small strokes; ships in the next release.
+
+## 6. Screens and cost (2026-12-19)
+
+- Render pixel ratio 1 is the standard everywhere; lower only when slow (supersedes the sky / Showtime adaptive steps up to 2).
+- One iPad UI scale cap: **1.5x** for every scene (supersedes 1.8 / 1.45).
+- Sky triangle cap: **80k** until real-device measurements (supersedes sky-explore §4's 40k).
+- Goal (owner): every screen enjoyable on phone, iPad, square, PC and TV; the check rule (R-SCREEN-04) is still 仮, see RULEBOOK §6.
 - Jupiter decisions on looks (2026-12-18 / 19): sky cloud style a; the sky planet paint unchanged; the oshi tree crowns stay plain (the
   leaf-paint tile was rejected; the paint stays on the ground); the winged round wooden frame is the template for every planet.
