@@ -131,3 +131,4 @@
 - R127 2026-12-19T05:43Z 6faa7e0c — Interior richness and window exit, jelly friends, Showtime 3D rider, My Tree growth v3 on, sofa tap fix
 - R128 2026-12-19T07:11Z de6fc1e2 — Mercury vinyl 50% rim, clam sofa, visit another plaza, card mini bust, My Tree rings, sprout model, head3d flagged off
 - R129 2026-12-19T08:00Z 4d383e0d — head 3D seat/skin fixes (flagged off), Mercury sea trip (lab gate), room depth order, sky-planet/weight prep
+- R130 2026-12-19T09:53Z e2e8e6c2 — planet warp (lab), plaza-to-plaza visiting, plaza weight cut + brush FX, shells in sand, rooms without flyers, Showtime rider/TV fixes, planet conformance checks, rulebook v1.8
