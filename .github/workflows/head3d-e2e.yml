@@ -1,0 +1,132 @@
+name: Head 3D end-to-end test
+
+# design/spec/user-head-pipeline.md (owner OK 2026-12-19): the per-user 3D head pipeline on FICTIONAL people only.
+# DISPATCH ONLY (no push trigger): a push of people.json can never start a paid run. scripts/head3d/e2e.mjs <dir>.
+on:
+  workflow_dispatch:
+    inputs:
+      dir:
+        description: 'test folder (has people.json)'
+        required: true
+        default: 'design/style-ac/planetmini/e2e'
+      only:
+        description: 'only these people (comma separated ids; empty = all)'
+        required: false
+        default: ''
+      stages:
+        description: 'photo = only the fixture photos; all = the whole chain; derive = no paid step, only tiers from raw models'
+        required: false
+        default: 'all'
+      max_yen:
+        description: 'stop once this run has spent this many yen'
+        required: true
+        default: '150'
+      par:
+        description: 'people at once'
+        required: false
+        default: '4'
+      prev_runs:
+        description: 'earlier run ids whose raw models (artifact) are derived too (comma separated)'
+        required: false
+        default: ''
+
+concurrency:
+  group: head3d-e2e-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  WIF_PROVIDER: ${{ vars.GCP_WIF_PROVIDER || format('projects/{0}/locations/global/workloadIdentityPools/github/providers/github', vars.GCP_PROJECT_NUMBER) }}
+  DEPLOY_SA: ${{ vars.GCP_DEPLOY_SA || format('obolo-deployer@{0}.iam.gserviceaccount.com', vars.GCP_PROJECT_ID) }}
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          sparse-checkout: |
+            design/style-ac/planetmini/e2e
+            design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp
+            scripts/head3d
+            scripts/planet-mini/qa_head.mjs
+          sparse-checkout-cone-mode: false
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ env.WIF_PROVIDER }}
+          service_account: ${{ env.DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 2>&1 | tail -1
+      - name: Run
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+          ONLY_IDS: ${{ github.event.inputs.only }}
+          STAGES_IN: ${{ github.event.inputs.stages }}
+          MAXY: ${{ github.event.inputs.max_yen }}
+          PAR_IN: ${{ github.event.inputs.par }}
+          GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
+        run: |
+          if [ -n "$GH_RUNWARE_KEY" ]; then
+            export RUNWARE_API_KEY="$GH_RUNWARE_KEY"; echo "Runware key source: GitHub secret RUNWARE_API_KEY"
+          else
+            K="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"; echo "::add-mask::$K"
+            export RUNWARE_API_KEY="$K"; echo "Runware key source: gcloud obolo-seedream-api-key"
+          fi
+          unset GH_RUNWARE_KEY
+          export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" STAGES="$STAGES_IN" MAX_YEN="$MAXY" PAR="$PAR_IN"
+          node scripts/head3d/e2e.mjs "$DIR"
+      - name: Raw models of earlier runs (artifacts)
+        if: always() && github.event.inputs.prev_runs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIR: ${{ github.event.inputs.dir }}
+          PREV: ${{ github.event.inputs.prev_runs }}
+        run: |
+          for r in ${PREV//,/ }; do
+            URL=$(gh api repos/${{ github.repository }}/actions/runs/$r/artifacts --jq '.artifacts[] | select(.name=="head3d-e2e-raw") | .archive_download_url' | head -1)
+            [ -z "$URL" ] && continue
+            curl -sL -H "Authorization: Bearer $GH_TOKEN" "$URL" -o prev-$r.zip && unzip -qo prev-$r.zip -d "$DIR/out" || true
+          done
+          ls "$DIR"/out/*/head-raw.glb || true
+      - name: Derive tiers R / M / S and mesh QA (CPU only, no paid step)
+        if: always()
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+        run: |
+          export M3D_TOOLS=$PWD/tools
+          for f in "$DIR"/out/*/head-raw.glb; do
+            [ -e "$f" ] || continue
+            d=$(dirname "$f"); mkdir -p "$d/tiers"
+            [ -e "$d/tiers/derive.json" ] && continue
+            node scripts/head3d/derive.mjs "$f" "$d/tiers" 2>/dev/null | tail -1 > "$d/tiers/derive.json" || true
+            node scripts/planet-mini/qa_head.mjs "$f" "$d/tiers/r.glb" "$d/tiers/m.glb" "$d/tiers/s.glb" > "$d/tiers/qa.jsonl" 2>&1 || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: head3d-e2e-raw
+          path: ${{ github.event.inputs.dir }}/out/*/head-raw.glb
+          retention-days: 7
+      - name: Save to the branch (pictures, views, logs; the raw models stay in the artifact)
+        if: always()
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+        run: |
+          git config user.name "head3d-e2e"
+          git config user.email "head3d-e2e@users.noreply.github.com"
+          git add -f "$DIR/out/log.md" "$DIR/out/steps.jsonl" 2>/dev/null || true
+          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
+            [ -e "$p" ] && git add -f "$p"
+          done
+          git diff --cached --quiet && exit 0
+          git commit -m "Head 3D e2e: pictures and logs [skip ci]"
+          for i in 1 2 3 4 5; do git pull --rebase origin "${GITHUB_REF_NAME}" && git push origin "HEAD:${GITHUB_REF_NAME}" && break; sleep $((i * 5)); done

@@ -27,6 +27,7 @@ import { DownChevron, HAND_CSS, HandIcon, SwipeHint } from '@/components/interio
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { useFrameShape } from '@/lib/frame/shape';
 import { planetProvider } from '@/lib/planet/providers';
+import { useScreenClass } from '@/lib/screen/useScreenClass';
 
 /**
  * SHOWTIME, phase 1 (design/spec/showtime.md "as built"): seated on the sofa next to My Tree, the posts of the people round you play by
@@ -47,10 +48,10 @@ const HINT_KEY = 'showtime-hint-v1';
 const AUTHOR_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
 const authorMember = (id: string) => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) | 0; return AUTHOR_MEMBERS[Math.abs(h) % AUTHOR_MEMBERS.length]; };
 
-function Glyph({ k }: { k: 'close' | 'prev' | 'next' | 'pause' | 'play' | 'garden' | 'home' }) {
+function Glyph({ k, px = 26 }: { k: 'close' | 'prev' | 'next' | 'pause' | 'play' | 'garden' | 'home'; px?: number }) {
   const p = { fill: 'none', stroke: INK, strokeWidth: 2.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden>
+    <svg width={px} height={px} viewBox="0 0 24 24" aria-hidden>
       {k === 'close' && <path {...p} d="M7 7l10 10M17 7L7 17" />}
       {k === 'prev' && <path {...p} d="M15 5l-7 7 7 7" />}
       {k === 'next' && <path {...p} d="M9 5l7 7-7 7" />}
@@ -349,6 +350,18 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   const item = entry?.kind === 'item' ? entry.item : null;
   const fr = frameRadiusFor(size.w, size.h);
+  // the controls keep the screen class's tap minimum (TV 72 css px, seen from the sofa across the room); phones and iPads keep their sizes
+  const tk = useScreenClass();
+  const B = (n: number) => Math.max(n, tk.tapMin);
+  const G = (n: number) => Math.round((26 * B(n)) / n);
+  // the control row sits under the title plate; where the frame fills the height (TV, wide), it stands as a column at the right edge
+  const plateBottom = fr.cy + fr.r * 1.62;
+  const rowTop = Math.max(size.h * 0.8 - B(52), plateBottom);
+  // (portrait phones and iPads keep their row exactly as before)
+  const portrait = tk.cls === 'phone' || tk.cls === 'phone-s' || tk.cls === 'tablet';
+  const ctlRow: React.CSSProperties = portrait || rowTop + B(52) + 12 <= size.h
+    ? { position: 'absolute', left: 0, right: 0, bottom: `max(${Math.round(size.h * 0.2)}px, env(safe-area-inset-bottom))`, ...(!portrait && size.h * 0.8 - B(52) < plateBottom ? { bottom: undefined, top: plateBottom } : {}), display: 'flex', justifyContent: 'center', gap: 18 }
+    : { position: 'absolute', right: Math.max(24, tk.gutter), top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', gap: 18 };
   const visit = () => {
     if (!item) return;
     if (item.gardenKey && onVisit) return onVisit(item.gardenKey);
@@ -460,7 +473,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         <div data-testid="show-empty" onPointerDown={stop} onPointerUp={stop} style={{ position: 'absolute', left: '50%', top: '42%', transform: 'translate(-50%,-50%)', width: Math.min(size.w * 0.84, 460), textAlign: 'center', padding: '26px 20px', borderRadius: 28, background: `${PAPER}f0`, boxShadow: '0 3px 0 #d8c8e0', color: INK, animation: 'st-in .5s both' }}>
           <div style={{ font: `900 20px ${FONT}` }}>いまは あたらしい投稿が ないみたい</div>
           <div style={{ marginTop: 8, font: `700 13px ${FONT}`, color: '#8a74a0' }}>しばらく お庭をながめていよう</div>
-          <button onClick={() => void leave()} style={{ marginTop: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 18px 8px 12px', borderRadius: 99, background: '#fff', border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d8c8e0', color: INK, font: `800 15px ${FONT}` }}>
+          <button onClick={() => void leave()} style={{ marginTop: 16, display: 'inline-flex', alignItems: 'center', gap: 6, padding: '8px 18px 8px 12px', borderRadius: 99, background: '#fff', border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d8c8e0', color: INK, font: `800 15px ${FONT}`, minHeight: B(44) }}>
             <Glyph k="home" />
             ホームにもどる
           </button>
@@ -495,7 +508,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       )}
       {/* a wrapped for-sale post: tapping the picture does nothing; only this chip unwraps it (the mock purchase) */}
       {fast && wrappedNow && playing && !card && (
-        <button aria-label="ひらく" data-testid="show-unwrap" onPointerDown={stop} onPointerUp={stop} onClick={unwrap} style={{ ...roundBtn, position: 'absolute', left: fr.cx + fr.r * 0.78, top: fr.cy + fr.r * 0.62, width: 50, height: 50 }}>
+        <button aria-label="ひらく" data-testid="show-unwrap" onPointerDown={stop} onPointerUp={stop} onClick={unwrap} style={{ ...roundBtn, position: 'absolute', left: fr.cx + fr.r * 0.78, top: fr.cy + fr.r * 0.62, width: B(50), height: B(50) }}>
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><rect x="4" y="9" width="16" height="11" rx="2" fill="#f6d9a8" stroke={INK} strokeWidth="2" /><path d="M12 9v11M4 13h16" stroke={INK} strokeWidth="2" /><path d="M12 9c-1-3-5-4-5-1s5 1 5 1zm0 0c1-3 5-4 5-1s-5 1-5 1z" fill="#f4a98a" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" /></svg>
         </button>
       )}
@@ -509,16 +522,16 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(16px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
           <svg width="40" height="22" viewBox="0 0 44 26" aria-hidden><path d="M6 6l16 13L38 6" fill="none" stroke="#fff6de" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" /><path d="M6 6l16 13L38 6" fill="none" stroke="#6b4a2e" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" opacity=".6" /></svg>
         </div>
-        <button aria-label="とじる" data-testid="show-close" onPointerDown={stop} onPointerUp={stop} onClick={() => void leave()} style={{ ...roundBtn, position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', right: 14, width: 46, height: 46, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="close" /></button>
-        <div style={{ position: 'absolute', left: 0, right: 0, bottom: `max(${Math.round(size.h * 0.2)}px, env(safe-area-inset-bottom))`, display: 'flex', justifyContent: 'center', gap: 18 }}>
+        <button aria-label="とじる" data-testid="show-close" onPointerDown={stop} onPointerUp={stop} onClick={() => void leave()} style={{ ...roundBtn, position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', right: 14, width: B(46), height: B(46), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="close" px={G(46)} /></button>
+        <div style={ctlRow}>
           {[
             ['prev', () => go(-1)],
             [paused ? 'play' : 'pause', () => send({ type: 'TOGGLE' })],
             ['next', () => go(1)],
           ].map(([k, f]) => (
-            <button key={k as string} aria-label={k as string} data-testid={`show-${k}`} onPointerDown={stop} onPointerUp={stop} onClick={() => ((f as () => void)(), showUi())} style={{ ...roundBtn, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k={k as 'prev'} /></button>
+            <button key={k as string} aria-label={k as string} data-testid={`show-${k}`} onPointerDown={stop} onPointerUp={stop} onClick={() => ((f as () => void)(), showUi())} style={{ ...roundBtn, width: B(52), height: B(52), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k={k as 'prev'} px={G(52)} /></button>
           ))}
-          {item && <button aria-label="この人の庭へ" data-testid="show-garden" onPointerDown={stop} onPointerUp={stop} onClick={visit} style={{ ...roundBtn, pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="garden" /></button>}
+          {item && <button aria-label="この人の庭へ" data-testid="show-garden" onPointerDown={stop} onPointerUp={stop} onClick={visit} style={{ ...roundBtn, width: B(52), height: B(52), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="garden" px={G(52)} /></button>}
         </div>
       </div>
       {paused && playing && !ui && !card && (

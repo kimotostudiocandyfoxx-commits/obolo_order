@@ -2,11 +2,9 @@ name: Member 3D head lab
 
 # The 3D modelling pipeline trial (client 2026-12-16, ≤ ¥1,000 in all): scripts/model3d/run.mjs makes turnaround
 # pictures and 3D models on Runware from design/style-ac/model3d/jobs.json. Results are committed back to the branch.
+# DISPATCH ONLY (design/spec/user-head-pipeline.md, finding #6, 2026-12-19): a push of jobs.json must never start a paid run.
 on:
   workflow_dispatch:
-  push:
-    branches: ['claude/**']
-    paths: ['design/style-ac/member3d/head/jobs.json', '.github/workflows/member3d-head-lab.yml']
 
 concurrency:
   group: member3dhead-lab-${{ github.ref }}

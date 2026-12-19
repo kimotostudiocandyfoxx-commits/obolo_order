@@ -425,8 +425,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let grow: { from: number; to: number; t: number; swapped: boolean } | null = null;
     let homeK: number = STAGE_SCALE[homeShown];
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    /** the growth is OFF by default (R126: the plaza shows the old My Tree exactly); ?growth=1 turns it on for the lab */
-    const GROWTH_ON = new URLSearchParams(window.location.search).get('growth') === '1';
+    /** My Tree grows with the works inside (owner 2026-12-19: growth v3 ON by default); ?growth=0 shows the old fixed tree for comparison */
+    const GROWTH_ON = new URLSearchParams(window.location.search).get('growth') !== '0';
     const stageFx = GROWTH_ON && USE_GLB0 && !REEF ? createStageFx(bend) : null;
     if (stageFx) (keep(stageFx), add('home', stageFx.mesh));
     const setHomeScale = (k: number) => {
