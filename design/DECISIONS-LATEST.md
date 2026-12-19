@@ -120,6 +120,11 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   permission; 18+ = free choice, default public. The same applies to selling and buying (8 yen). What exists today on the server is
   listed in `design/RULEBOOK-notes-tech.md` (v1.5).
 
+## 3c. Launch content: NPC characters (2026-12-19, parked)
+
+- At launch all fictional demo users / posts are removed; ~15 fixed NPC characters (the owner will provide details later) with their posts only.
+- NPC posts follow the normal 88 h rule and get a new post every 88 h later (AI-generated, later). Details to be provided by the owner; nothing built yet.
+
 ## 4. Selling (2026-12-19)
 
 - Any planet can sell works. Price: **a flat 8 yen per work**.

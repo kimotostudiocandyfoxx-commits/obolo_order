@@ -53,7 +53,7 @@ export type CardMini = { userId: string; name: string };
 export const MINI_LINGER_MS = 2200;
 type Mini = { key: string; who: number; user: CardMini; x: number; y: number; s: number; head: string | null; note?: string; left?: boolean };
 
-export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
   const shape = useFrameShape();
   const uiK = useUiScale();
   const [card, setCard] = useState<Card | null>(null);
@@ -203,7 +203,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
       for (const [ms, id] of CARD_BEATS[fx]) timers.current.push(window.setTimeout(() => playSe(id), ms));
       setDrag(null);
       downAt.current = null;
-      const mu = miniOfRef.current?.(a.who) ?? null;
+      const mu = miniOfRef.current?.(a.who, a.friendId) ?? null;
       const key = `t${Date.now()}`;
       // the mini sits off the ring's lower-left edge (outside the picture, under the left wing), its name below it
       const ms = Math.round(Math.max(64, Math.min(92, place.d * 0.36)) * Math.min(1.5, Math.max(1, uiScaleOf(screen))));

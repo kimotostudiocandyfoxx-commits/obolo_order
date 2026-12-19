@@ -1,4 +1,4 @@
-import type { PushedTree } from '@/lib/trip3d/categoryTrees';
+import { CATEGORIES, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { planetOf, type PlanetId } from './planets';
 
 /**
@@ -44,7 +44,7 @@ export const othersPlazaName = (displayName: string, planet: string): string => 
 
 type Base = Omit<UserPlaza, 'planetId' | 'oshiTrees'> & { oshi: Partial<Record<PlanetId, OshiSpot[]>> };
 const s = (pairs: [string, string][]): OshiSpot[] => pairs.map(([categoryId, word]) => ({ categoryId, word }));
-/** the 5 mock users (names follow the friend figures' names in lib/meadow/cutinWork NAMES: who % 6 -> ミオ ソラ ハル ミナ ユキ リク) */
+/** the 6 named mock users (names follow the friend figures' names in lib/meadow/cutinWork NAMES: who % 6 -> ミオ ソラ ハル ミナ ユキ リク) */
 const USERS: Base[] = [
   {
     userId: 'mio', displayName: 'ミオ', who: 6, roomKey: 'friend1', worksCount: 42, online: true, visibility: 'public', ageClass: '18+', dachi: true,
@@ -80,6 +80,12 @@ const USERS: Base[] = [
       jupiter: s([['cat', 'ねこ'], ['game', 'パズル'], ['anime', '魔法少女'], ['illust', 'らくがき'], ['sports', 'バスケ'], ['music', 'ピアノ'], ['cooking', 'おにぎり'], ['travel', '雪']]),
     },
   },
+  {
+    userId: 'riku', displayName: 'リク', who: 5, roomKey: 'friend1', worksCount: 14, online: false, visibility: 'public', ageClass: '18+', dachi: false,
+    oshi: {
+      jupiter: s([['sports', 'スケボー'], ['photo', '夕やけ'], ['game', 'レトロ'], ['music', 'ロック'], ['ramen', '豚骨'], ['travel', '山'], ['anime', 'メカ'], ['illust', 'ペン画']]),
+    },
+  },
 ];
 
 /** the oshi words for a planet that has no own mock yet: the category names (the plaza still shows THEIR pushed categories) */
@@ -87,22 +93,38 @@ function oshiFor(u: Base, planet: PlanetId): OshiSpot[] {
   return (u.oshi[planet] ?? u.oshi.jupiter ?? []).slice(0, 8);
 }
 export type PlazaProvider = {
-  /** every mock user's plaza on this planet */
+  /** the named mock users' plazas on this planet */
   list: (planet: string) => UserPlaza[];
+  /**
+   * EVERY user id has a plaza on every planet (owner 12/19: no dead ends, plaza to plaza endlessly): the named users, else a deterministic
+   * plaza generated from the id (name, oshi words, works count, online). Null only for an empty id. (Server later: the same shape.)
+   */
   get: (userId: string | null | undefined, planet: string) => UserPlaza | null;
-  /** the user behind a friend figure / butterfly in a plaza (its `who`); null = none (the lab's 6th figure, リク, has no plaza) */
+  /** the user behind a friend figure / butterfly (its `who`: the figure's head and name) */
   ofWho: (who: number, planet: string) => UserPlaza | null;
 };
+/** a user known only by a display name (an island post's author, a Showtime oshi flyer): their id */
+export const userIdOfName = (name: string): string => USERS.find((u) => u.displayName === name)?.userId ?? `u:${name}`;
+const GEN_NAMES = ['ナギ', 'コハル', 'ツムギ', 'レン', 'アオイ', 'ヒナタ', 'カイ', 'ルカ', 'シオン', 'ミツキ', 'ほたる', 'こむぎ', 'ゆず', 'もも'];
+const hash = (str: string) => { let h = 2166136261; for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619); return h >>> 0; };
+/** a deterministic plaza for any other id (the demo stands in for the server: the same id always gives the same plaza) */
+function generated(userId: string): Base {
+  const h = hash(userId);
+  const name = userId.startsWith('u:') && userId.length > 2 ? userId.slice(2) : GEN_NAMES[h % GEN_NAMES.length];
+  const cats = CATEGORIES.map((c, i) => ({ c, k: hash(`${userId}:${i}`) })).sort((a, b) => a.k - b.k).slice(0, 8).map((x) => x.c);
+  return {
+    userId, displayName: name, who: (h >>> 3) % 6, roomKey: h % 2 ? 'friend1' : 'friend2', worksCount: (h >>> 5) % 89, online: (h >>> 9) % 3 === 0,
+    visibility: 'public', ageClass: '18+', dachi: false, oshi: { jupiter: cats.map((c) => ({ categoryId: c.id, word: c.name })) },
+  };
+}
+const baseOf = (userId: string): Base => USERS.find((x) => x.userId === userId) ?? generated(userId);
 export const mockPlazaProvider: PlazaProvider = {
   list: (planet) => USERS.map((u) => toPlaza(u, planetOf(planet).id)),
-  get: (userId, planet) => {
-    const u = USERS.find((x) => x.userId === userId);
-    return u ? toPlaza(u, planetOf(planet).id) : null;
-  },
+  get: (userId, planet) => (userId && userId !== 'me' ? toPlaza(baseOf(userId), planetOf(planet).id) : null),
   ofWho: (who, planet) => {
     const k = ((who % 6) + 6) % 6;
     const u = USERS.find((x) => x.who % 6 === k);
-    return u ? toPlaza(u, planetOf(planet).id) : null;
+    return toPlaza(u ?? generated(`who:${k}`), planetOf(planet).id);
   },
 };
 function toPlaza(u: Base, planetId: PlanetId): UserPlaza {
@@ -110,8 +132,11 @@ function toPlaza(u: Base, planetId: PlanetId): UserPlaza {
   return { ...rest, planetId, oshiTrees: oshiFor(u, planetId) };
 }
 
-/** the older lab keys (?visit=friend1|friend2, Showtime's author chip gardenKey) -> plaza user ids */
+/** the older lab keys (?visit=friend1|friend2, Showtime's author chip gardenKey) -> plaza user ids (any other key is a user id itself) */
 export const LEGACY_VISIT: Record<string, string> = { friend1: 'mio', friend2: 'sola' };
+export const plazaIdOfKey = (key: string): string => LEGACY_VISIT[key] ?? key;
+/** sessionStorage: a plaza asked for from a sky island (SkyLab flies you home first, then MeadowLab opens it) */
+export const VISIT_NEXT_KEY = 'obolo.visitNext';
 /** the plaza a lab URL asks for: ?plaza=<userId> (or the old ?visit=friend1|friend2); null = your own plaza */
 export function plazaFromSearch(search: string, provider: PlazaProvider = mockPlazaProvider, planet = 'jupiter'): string | null {
   const q = new URLSearchParams(search);
