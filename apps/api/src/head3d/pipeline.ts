@@ -126,6 +126,11 @@ export class Head3dPipeline {
       const eyes = this.d.eyes ? await this.d.eyes(views[0]).catch(() => null) : null;
       for (let t = 0; t < 2 && !tiers; t++) tiers = await this.d.deriver.derive(master, eyes).catch(() => null);
       if (!tiers) return { ...run, why: 'tiers' };
+      // the seat on the body (packages/shared head3dSeat, computed on R by the deriver): a head whose seat still fails its
+      // QA after the automatic correction (the clamp to the neck) is flagged, never shown (owner 2026-12-19: profile making
+      // is core; a wrong neck must not reach a member)
+      const sq = tiers.stats?.seatQa as { ok?: boolean; fails?: string[] } | undefined;
+      if (sq && sq.ok === false) return { ...run, tiers, why: `seat: ${(sq.fails ?? []).join('; ')}` };
       return { ...run, ok: true, tiers };
     } catch (e) {
       if (e instanceof CapError) return { ...run, why: `cap ¥${HEAD3D_CAP_YEN} before ${e.step}` };

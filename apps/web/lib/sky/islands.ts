@@ -95,7 +95,48 @@ export const ISLANDS: Island[] = [
     ],
   },
 ];
-export const ISLAND_BY_ID = new Map(ISLANDS.map((i) => [i.id, i] as const));
+/**
+ * Mercury's sea trip (design/spec/sea-explore.md): song categories as drifting oshi islands (placeholder words, R-BASE-06). Same shape as
+ * Jupiter's; the sea style draws a shell and a sail instead of a tree and an uchiwa. `crown` tints the shell, `accent` the map pin.
+ */
+export const MERCURY_ISLANDS: Island[] = [
+  {
+    id: 'vocaloid', word: 'ボカロ', crown: '#9fd8f0', accent: '#3fa8c8', x: 0, z: -260, r: 30, line: 'ボカロ好きが集まる島',
+    subs: [
+      S('miku', 'ミク', '#a8e6f0', 'ミク', '初音ミク'), S('utaite', '歌ってみた', '#c8e8ff', '歌ってみた', 'カバー'), S('pv', 'PV', '#b9d4ff', 'PV', '動画'),
+      S('tuning', '調声', '#9fe0e0', '調声', 'チューニング'), S('rock-v', 'ボカロック', '#a0c8f8', 'ロック'), S('ballad-v', 'バラード', '#d4e4ff', 'バラード'),
+      S('edm-v', 'EDM', '#8fd8e8', 'EDM', 'クラブ'), S('illust-v', 'イラスト', '#e0d8ff', 'イラスト', '絵'),
+    ],
+  },
+  {
+    id: 'jrock', word: '邦ロック', crown: '#f6b4a8', accent: '#e07a6a', x: 260, z: 0, r: 30, line: '邦ロック好きが集まる島',
+    subs: [
+      S('band', 'バンド', '#f8c0b0', 'バンド'), S('guitar', 'ギター', '#f4a898', 'ギター', 'リフ'), S('drum', 'ドラム', '#f0b8a0', 'ドラム'),
+      S('fes', 'フェス', '#f8d0a8', 'フェス', 'ライブ'), S('indie', 'インディーズ', '#f4c4c0', 'インディーズ'), S('punk', 'パンク', '#ec9c94', 'パンク'),
+      S('emo', 'エモ', '#f8b8c8', 'エモ'), S('cover-r', 'コピバン', '#f4d0b8', 'コピー', 'カバー'),
+    ],
+  },
+  {
+    id: 'anison', word: 'アニソン', crown: '#f8d48a', accent: '#e0a83a', x: -260, z: 0, r: 30, line: 'アニソン好きが集まる島',
+    subs: [
+      S('op', 'OP', '#fbe0a0', 'オープニング', 'OP'), S('ed', 'ED', '#f8d4b0', 'エンディング', 'ED'), S('char', 'キャラソン', '#f8e4a8', 'キャラソン'),
+      S('seiyu', '声優', '#f4d8c0', '声優'), S('idol-a', 'アイドル', '#fcd0c8', 'アイドル'), S('game-s', 'ゲーム曲', '#e8e0a0', 'ゲーム'),
+      S('piano-a', 'ピアノ', '#f8ecc8', 'ピアノ', '弾いてみた'), S('cover-a', 'カバー', '#f0d8a0', 'カバー', '歌ってみた'),
+    ],
+  },
+  {
+    id: 'hikigatari', word: '弾き語り', crown: '#c8e8b0', accent: '#7ab86a', x: 0, z: 260, r: 30, line: '弾き語り好きが集まる島',
+    subs: [
+      S('acoustic', 'アコギ', '#d4ecb8', 'アコギ', 'アコースティック'), S('piano-h', 'ピアノ', '#e0f0c8', 'ピアノ'), S('original', 'オリジナル', '#c0e4a8', 'オリジナル', '自作'),
+      S('street', '路上', '#d8e8b0', '路上', 'ストリート'), S('lofi', 'ローファイ', '#c8dcc0', 'lofi', 'ローファイ'), S('folk', 'フォーク', '#e4ecc0', 'フォーク'),
+      S('ukulele', 'ウクレレ', '#d0f0c0', 'ウクレレ'), S('lullaby', '子守唄', '#e8f4d8', '子守唄', 'やさしい'),
+    ],
+  },
+];
+/** every identity, Jupiter's and Mercury's (an instance id names its identity; the field's pool decides which ones appear) */
+export const ISLAND_BY_ID = new Map([...ISLANDS, ...MERCURY_ISLANDS].map((i) => [i.id, i] as const));
+/** the identities of a pool (unknown ids skipped) */
+export const islandsOf = (ids: readonly string[]): Island[] => ids.map((id) => ISLAND_BY_ID.get(id)).filter((i): i is Island => !!i);
 
 /** seconds of flight from home to an island at cruising speed (to its rim) */
 export const flightSeconds = (i: { x: number; z: number; r: number }, speed = SKY_SPEED) => Math.max(0, Math.hypot(i.x, i.z) - i.r - HOME_ISLAND.r) / speed;

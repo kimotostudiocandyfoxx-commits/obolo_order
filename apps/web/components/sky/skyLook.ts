@@ -13,8 +13,8 @@ import { planetTheme } from '@/lib/planet/current';
  */
 
 /** a floating island, unit radius, grass top at y = 0, the clay tapering down to about y = -0.75 (scale x/z by its radius) */
-export function floatIslandGeo(seed = 3, SEG = 40, old = false) {
-  const lobe = (a: number) => 1 + 0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2) + 0.025 * Math.abs(Math.sin(a * 11 + seed));
+export function floatIslandGeo(seed = 3, SEG = 40, old = false, /** a colour swap (Mercury's sand islets: lib sea style) */ recolour?: (hex: string) => string, /** sea style: no rows below this y (under the water), closed there */ cut?: number, /** how wavy the outline is (1 = the sky island; sea islets ~3: organic, not discs) */ wavy = 1) {
+  const lobe = (a: number) => 1 + wavy * (0.05 * Math.sin(3 * a + seed) + 0.035 * Math.sin(5 * a + seed * 2) + 0.025 * Math.abs(Math.sin(a * 11 + seed)));
   // [radius factor, y, colour]: the top (rings in), then lip and bands down to the tip
   const TOP: [number, string][] = [[0, PAL.grassL], [0.35, PAL.grassL], [0.7, PAL.grass], [0.94, PAL.grass]];
   // client: from the sky the islands read as flat cut-outs. The meadow's own edge (look.ts cliffGeo) in miniature: the grass lip rolling
@@ -34,7 +34,8 @@ export function floatIslandGeo(seed = 3, SEG = 40, old = false) {
         // the rocky cone, steep (it shows below the near wall)
         [0.86, -0.603, PAL.cliff3], [0.82, -0.72, PAL.cliff3], [0.72, -0.88, PAL.cliff3], [0.58, -1.04, '#9a5730'], [0.42, -1.18, '#8f502c'], [0.24, -1.3, '#86492a'], [0.06, -1.4, '#7d4427'],
       ];
-  const P: [number, number, string][] = [...TOP.map(([f, c]) => [f, 0, c] as [number, number, string]), ...SIDE];
+  const SIDE2 = cut == null ? SIDE : [...SIDE.filter(([, y]) => y >= cut), [0.05, cut, SIDE[SIDE.length - 1][2]] as [number, number, string]];
+  const P: [number, number, string][] = [...TOP.map(([f, c]) => [f, 0, c] as [number, number, string]), ...SIDE2];
   const pos: number[] = [], colr: number[] = [], idx: number[] = [];
   const c = new THREE.Color();
   for (let j = 0; j <= SEG; j++) {
@@ -44,7 +45,7 @@ export function floatIslandGeo(seed = 3, SEG = 40, old = false) {
       const rock = !old && y < -0.6 ? 0.06 * Math.sin(a * 5 + seed + y * 9) + 0.04 * Math.sin(a * 13 - seed) : 0;
       const r = Math.max(0, f * l + (y < -0.06 ? wob : 0) + rock * f);
       pos.push(Math.cos(a) * r, y + (!old && y < -0.65 ? 0.05 * Math.sin(a * 4 + seed) : 0), Math.sin(a) * r);
-      c.set(hex);
+      c.set(recolour ? recolour(hex) : hex);
       colr.push(c.r, c.g, c.b);
     }
   }

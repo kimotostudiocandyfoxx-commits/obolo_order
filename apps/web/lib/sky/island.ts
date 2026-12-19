@@ -6,7 +6,8 @@
 import { CATEGORY_BY_ID } from '../trip3d/categoryTrees';
 import { HOVER_Y, RING, edgeAt, islandD, CZ, rng, startMeadow, type Friend, type MeadowState, type TreeSpot } from '../meadow/world';
 import type { Island, SubTree } from './islands';
-import { CENTRE, assignPosts, mockIslandPosts, type Post } from './posts';
+import { CENTRE, assignPosts, freshOnly, type Post } from './posts';
+import { planetFeeds, toSkyPost } from '../planet/feeds';
 
 /** the island scene's trees: the big centre tree (uid 0) then the 8 subs in ring order (uid 1..8) */
 export function islandTrees(island: Island, counts: Map<string, number>): TreeSpot[] {
@@ -39,7 +40,8 @@ export type IslandScene = {
 };
 
 export function buildIslandScene(island: Island, opts: { posts?: Post[]; selfMini?: number; now?: number } = {}): IslandScene {
-  const posts = opts.posts ?? mockIslandPosts(island, opts.now);
+  // only posts within 88 h fly outside (the feed may hold older ones: they are left to the galleries)
+  const posts = freshOnly(opts.posts ?? planetFeeds().islandPosts(island, opts.now).map(toSkyPost), opts.now ?? Date.now());
   const byTree = assignPosts(posts, island);
   const counts = new Map([...byTree].map(([k, v]) => [k, v.length] as const));
   const st = startMeadow([], opts.selfMini ?? 2);
