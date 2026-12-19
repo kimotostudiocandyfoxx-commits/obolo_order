@@ -221,7 +221,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, [st]);
 
   // touch: hold = move toward the finger (screen direction = world direction: the camera never turns); a short tap = pick
-  const down = useRef<{ x: number; y: number; t: number; id: number; steered?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
+  const down = useRef<{ x: number; y: number; t: number; /** the input's own time (event.timeStamp): a busy frame must not turn a tap into a hold */ ts: number; id: number; steered?: boolean; at?: { kind: string; uid?: number } | null } | null>(null);
   const steer = (x: number, y: number) => {
     const a = view.current?.anchor() ?? { x: window.innerWidth / 2, y: window.innerHeight * 0.62 };
     const dx = x - a.x, dy = y - a.y, l = Math.hypot(dx, dy);
@@ -233,7 +233,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (down.current && down.current.id !== e.pointerId) return;
     // what the finger went down on (the sofa / a seat sit only when the press both starts and ends on it)
     const at = view.current?.pick(e.clientX, e.clientY);
-    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
+    down.current = { x: e.clientX, y: e.clientY, t: performance.now(), ts: e.timeStamp, id: e.pointerId, at: at && (at.kind === 'sofa' || at.kind === 'seat') ? at : null };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
   const onMove = (e: React.PointerEvent) => {
@@ -284,7 +284,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
     // a cancelled touch (the browser took it over) releases the hold but is never a tap
     if (!d || e.type === 'pointercancel') return;
-    if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
+    if (e.timeStamp - d.ts < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
       else if (p?.kind === 'tree') enterDoor(p.uid);
@@ -293,6 +293,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         // a real tap on the furniture only: began on the same piece, never the end of a steering hold
         if (!d.steered && samePiece(d.at, p)) p.kind === 'sofa' ? sit(true) : void sitTree(p.uid);
       }
+      // the planet in the sky: the planet carousel (components/planet/warp, design/spec/planet-warp.md); a steering hold never opens it
+      else if (p?.kind === 'skyPlanet') { if (!d.steered) window.dispatchEvent(new CustomEvent('planet:skyTap')); }
       else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
   };

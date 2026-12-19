@@ -2,15 +2,22 @@ import * as THREE from 'three';
 import { jupiterTex } from '@/components/meadow/look';
 import { planetTexOr } from '@/components/sky/skyPaint';
 import { currentPlanet } from '@/lib/planet/current';
+import { canvasTex } from '@/components/meadow/look';
+import { paintDisc } from '@/components/planet/warp/discPaint';
 
 /**
  * PlanetKit, the three.js side of a planet's world look (lib/planet/planets.ts WorldLook). Jupiter: exactly the painted look as before
  * (no tint, its own disc). Placeholder planets: Jupiter's art with the planet's tints until their own art lands (all-planets plan P4/P5).
  */
 
-/** the planet disc painted in the sky of the meadow, the sky and Showtime (every planet uses the Jupiter painter until it has its own) */
+/**
+ * the planet disc painted in the sky of the meadow, the sky and Showtime: the planet named by the current planet's world.skyDisc (Jupiter's
+ * own painter for Jupiter, the flat painted disc of components/planet/warp/discPaint for any other)
+ */
 export function planetDiscTex(opts: { styleable?: boolean } = {}): THREE.Texture {
-  return opts.styleable ? planetTexOr(jupiterTex) : jupiterTex();
+  const id = currentPlanet().world.skyDisc.planet;
+  const own = id === 'jupiter' ? jupiterTex : () => canvasTex(256, 256, (g) => paintDisc(g, id));
+  return opts.styleable ? planetTexOr(own) : own();
 }
 /** the disc material's colour: white (as painted) or the planet's tint */
 export const discColour = (): THREE.Color => new THREE.Color(currentPlanet().world.discTint ?? '#ffffff');

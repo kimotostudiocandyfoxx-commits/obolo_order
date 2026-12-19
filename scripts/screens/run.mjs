@@ -42,6 +42,8 @@ const SCENES = {
   room: { url: J + '&start=interior', settle: 8000 },
   oshi: { url: J + '&start=oshitree&tree=ramen', settle: 8000 },
   showtime: { url: J + '&start=showtime', settle: 6000, act: async (p) => { for (let i = 0; i < 30; i++) { await p.waitForTimeout(1000); if (await p.locator('[data-testid=show-author]').count()) break; } } },
+  // the planet carousel (design/spec/planet-warp.md): opened as a tap on the sky planet does
+  warp: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 9000, act: async (p) => { await p.evaluate(() => window.dispatchEvent(new CustomEvent('planet:skyTap'))); await p.waitForTimeout(900); } },
   mercury: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 12000 },
   // the Mercury plaza without its reef islands (My Island + 8 oshi islands hidden): the 'before' of the perf numbers
   mercurybare: { url: '/lab/planet/mercury?debug=1&hint=off&off=home', settle: 8000 },

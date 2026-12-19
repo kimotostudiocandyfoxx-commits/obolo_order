@@ -19,7 +19,8 @@ import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
-import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
+import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
+import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
@@ -45,7 +46,9 @@ export type MeadowTapAnchor =
   | { phase: 'start' | 'move'; friendId: number; who: number; accent: string; t: number; screenX: number; screenY: number; circleVisible: boolean; ringX: number; ringY: number; ringR: number; headTopY: number };
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
-  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | null;
+  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | { kind: 'skyPlanet' } | null;
+  /** the planet floating in the sky (design/spec/planet-warp.md): its screen spot (CSS px) */
+  skyDisc?: () => DiscSpot | null;
   /** the oshi trees' doors on the screen (CSS px; centre, card size, depth, the player's world distance): the focus ring and Enter-near-door use them */
   doors?: () => { uid: number; kind: 'home' | 'tree'; x: number; y: number; w: number; h: number; z: number; dist: number }[];
   anchor: () => { x: number; y: number };
@@ -166,7 +169,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     add('sky', sky);
     const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
     jup.scale.setScalar(26);
-    jup.renderOrder = -7;
+    // drawn right after the sky dome and before the far cloud band: everything nearer (the band, the world) hides it (R-LOOK-11)
+    jup.renderOrder = -9;
+    // where it shows on the screen (lib/planet/skyDisc.ts, owner 12/19: right of centre, a moderate height, within thumb reach); the
+    // spot is recomputed when the size or the horizon on the screen changes, then turned into a direction from the camera every frame
+    let disc: DiscSpot | null = null, discKey = '';
+    const discDir = new THREE.Vector3();
     add('sky', jup);
 
     // the cloud band on the horizon (sky layer: follows the camera, drawn behind the world, never bent)
@@ -1019,7 +1027,26 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
       sky.position.copy(cam.position);
-      jup.position.copy(cam.position).add(JUP_DIR);
+      {
+        const W = el.clientWidth, H = el.clientHeight;
+        // the top of the far cloud band on the screen (the band sits 2.2-3.6 deg above the horizon, its cards ~3.5 deg tall)
+        const hy = v3.copy(cam.position).add(dirAt(0, elH - THREE.MathUtils.degToRad(6.5), 420)).project(cam).y;
+        const horizonY = ((1 - hy) / 2) * H;
+        const key = `${W}x${H}:${Math.round(horizonY / 4)}`;
+        if (key !== discKey) {
+          discKey = key;
+          const spec = currentPlanet().world.skyDisc;
+          disc = QS('jupold', '0') === '1' ? null : skyDiscSpot({ w: W, h: H, uiScale: tokensFor(W, H).uiScale }, spec, horizonY);
+          if (!island) setLiveSkyDisc(disc);
+        }
+        if (disc) {
+          discDir.set((disc.x / W) * 2 - 1, 1 - (disc.y / H) * 2, 1).unproject(cam).sub(cam.position).normalize();
+          jup.position.copy(cam.position).addScaledVector(discDir, 420);
+          // the painted ball is 240 / 256 of the plane: world size for d css px at 420 along the ray
+          const pxPerUnit = H / (2 * 420 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)));
+          jup.scale.setScalar(disc.d / (240 / 256) / pxPerUnit);
+        } else jup.position.copy(cam.position).add(JUP_DIR);
+      }
       jup.lookAt(cam.position);
       band.position.copy(cam.position);
       const bob = Math.sin(st.t * 2.2) * 0.12;
@@ -1323,6 +1350,39 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       return hit;
     };
+    /** My Tree's whole-tree tap (and every tree's, without doors) */
+    const treeAt = (x: number, y: number): { kind: 'home' } | { kind: 'tree'; uid: number } | null => {
+      for (const t of st.trees) {
+        // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
+        if (doors || reef ? t.kind !== 'home' || island : t.kind === 'plain') continue;
+        const H = t.kind === 'home' && homeHW ? Math.min(homeHW, 13) : t.h;
+        const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
+        const half = Math.abs(bot.y - top.y) * 0.45;
+        if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: t.uid };
+      }
+      return null;
+    };
+    // is the sky planet what shows at this pixel? one 1 x 1 px render of the real scene (bend, fog, depth, everything) with the disc
+    // painted magenta: nearer things cover it exactly as on the screen. Runs only for a tap that lands on the disc's spot (~1 frame of cost)
+    const pickRT = keep(new THREE.WebGLRenderTarget(1, 1));
+    const px1 = new Uint8Array(4);
+    const discShows = (x: number, y: number): boolean => {
+      if (!disc) return false;
+      // a tap in the generous margin tests the nearest point on the painted ball
+      const dx = x - disc.x, dy = y - disc.y, l = Math.hypot(dx, dy), rMax = disc.d * 0.42;
+      const sx = l > rMax ? disc.x + (dx / l) * rMax : x, sy = l > rMax ? disc.y + (dy / l) * rMax : y;
+      const r = renderer.domElement.getBoundingClientRect();
+      const mat = jup.material as THREE.MeshBasicMaterial, c0 = mat.color.clone();
+      mat.color.setRGB(1, 0, 1);
+      cam.setViewOffset(r.width, r.height, sx - r.left, sy - r.top, 1, 1);
+      renderer.setRenderTarget(pickRT);
+      renderer.render(scene, cam);
+      renderer.readRenderTargetPixels(pickRT, 0, 0, 1, 1, px1);
+      renderer.setRenderTarget(null);
+      cam.clearViewOffset();
+      mat.color.copy(c0);
+      return px1[1] < 60 && px1[0] > px1[1] + 50 && px1[2] > px1[1] + 40;
+    };
     const viewApi: MeadowView = {
       pick(x, y) {
         // hit-test priority (owner 12/19): seat (a Showtime seat at an oshi tree, or My Tree's sofa) > butterfly / friend (its frame, then the
@@ -1341,16 +1401,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (best) return best;
         const dh = doorAt(x, y);
         if (dh) return dh.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: dh.uid };
-        for (const t of st.trees) {
-          // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
-          if (doors || reef ? t.kind !== 'home' || island : t.kind === 'plain') continue;
-          const H = t.kind === 'home' && homeHW ? Math.min(homeHW, 13) : t.h;
-          const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
-          const half = Math.abs(bot.y - top.y) * 0.45;
-          if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: t.uid };
-        }
-        return null;
+        // the planet in the sky (seat > butterfly / friend > door > sky planet), only where it really shows: one pixel of the real scene
+        // decides, so a crown or a cloud in front of it is never the planet, and the rough box of My Tree's whole-tree tap below never
+        // takes a tap on sky that shows the planet
+        if (!island && disc && Math.hypot(x - disc.x, y - disc.y) < discTapR(disc.d) && discShows(x, y)) return { kind: 'skyPlanet' };
+        return treeAt(x, y);
       },
+      skyDisc: () => (island ? null : disc),
       doors() {
         if (reef)
           return reef.doors.map((d) => {
@@ -1434,6 +1491,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     return () => {
       dropHandle();
       gone = true;
+      if (!island) setLiveSkyDisc(null);
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
       mini?.dispose();

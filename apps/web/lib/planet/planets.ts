@@ -41,7 +41,21 @@ export type WorldLook = {
   /** the movement effect behind whoever moves: 'brush' (Jupiter's painted dab trail) or 'sea' (Mercury's foam wake on the water,
    * components/planet/reef/seaWake.ts). Missing = 'brush' */
   wake?: 'brush' | 'sea';
+  /**
+   * the planet floating in this plaza's sky (the tap target that opens the planet carousel, design/spec/planet-warp.md). `planet` = whose painted
+   * disc hangs there (Mercury shows Jupiter: the other available planet reads as the way out; Jupiter keeps its own disc, owner 12/18-19
+   * "the sky planet paint unchanged"). u / v = the wanted centre as fractions of the viewport (owner 12/19: a bit right, a moderate height,
+   * within thumb reach), size = the diameter as a fraction of the reference phone's short side (390 px), times the screen's uiScale.
+   * lib/planet/skyDisc.ts skyDiscSpot keeps it clear of the HUD and above the horizon on every screen class.
+   */
+  skyDisc: SkyDiscSpec;
 };
+export type SkyDiscSpec = { planet: PlanetId; u: number; v: number; size: number };
+/**
+ * the flat painted look of a planet as a small 2D disc (the warp carousel's icons, components/planet/warp/discPaint.ts) and the Van Gogh wipe
+ * colours used when warping TO it. bands = top to bottom stripe colours, spot = an optional storm spot, wipe = 5-6 paint colours
+ */
+export type PlanetPaint = { bands: readonly string[]; spot?: string; ring?: string; wipe: readonly string[] };
 
 export type PlanetConfig = {
   id: PlanetId;
@@ -73,6 +87,13 @@ export type PlanetConfig = {
    * (Jupiter: components/meadow/myTreeGrowth.ts; Mercury's shell house + islet, Pluto's shelves ... later).
    */
   growth: GrowthConfig;
+  /**
+   * open for warping (the planet carousel, design/spec/planet-warp.md): true = selectable; false = shown dimmed, not selectable. Only planets with
+   * a finished plaza are open now (Jupiter, Mercury). WHEN a planet opens for a user (unlock) is the owner's game design (R-BASE-04): this is a
+   * plain build switch, not an unlock rule.
+   */
+  available: boolean;
+  paint: PlanetPaint;
 };
 export type GrowthConfig = { stages: 8; /** works displayed inside -> the stage reached (ascending, the last = the display cap) */ thresholds: readonly number[] };
 /** the owner's thresholds (2026-12-19): 1, 3, 6, 11, 20, 33, 55, 88 works */
@@ -83,49 +104,63 @@ const JUPITER_TEX = '/lab/trip-jupiter/meadow-tex/';
 const JUPITER_GALLERY = '/lab/trip-jupiter/gallery/interior.webp';
 const CAPS = { display: 88, oshi: 8, perOshi: 88, freshHours: 88 } as const;
 /** a planet still on Jupiter's world art: its own tints */
-const borrowed = (ground: string, disc: string): WorldLook => ({ groundTexDir: JUPITER_TEX, groundTint: ground, discTint: disc, galleryBg: JUPITER_GALLERY, placeholder: true });
+/** the sky planet's default spot (owner 12/19: right of centre, a moderate height, reachable by the thumb) */
+const SKY_DISC = { u: 0.7, v: 0.16, size: 0.17 } as const;
+const borrowed = (ground: string, disc: string): WorldLook => ({ groundTexDir: JUPITER_TEX, groundTint: ground, discTint: disc, galleryBg: JUPITER_GALLERY, placeholder: true, skyDisc: { planet: 'jupiter', ...SKY_DISC } });
+/** Jupiter's painted bands (components/meadow/look.ts paintJupiter draws the same) */
+const JUPITER_BANDS = ['#f6e6d2', '#efcfae', '#f7e8d6', '#e9c09e', '#f4e1ca', '#e2b494', '#f3e2cd', '#ecc7a6', '#f7eadb'];
 
 export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
     id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', kindJa: '絵', magic: 'アート魔法',
     home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
-    world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false }, caps: CAPS, growth: GROWTH,
+    world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
+    available: true, paint: { bands: JUPITER_BANDS, spot: '#d58b6a', wipe: ['#e9b98a', '#fff1d0', '#d58b6a', '#c98a4e', '#f2d89a', '#c9b8e8'] },
   },
   saturn: {
     id: 'saturn', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', kindJa: '声', magic: 'ボイス魔法',
     home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn', friendKit: 'winged' },
     world: borrowed('#f1dcae', '#f0d9a0'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#f6e7c4', '#ead39c', '#f3dfb3', '#e2c587', '#f5e6c2', '#dcbd80'], ring: '#d9c08e', wipe: ['#ead39c', '#fff4dc', '#d8b26e', '#c99a58', '#f6e3b0'] },
   },
   mercury: {
     id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
     home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury', friendKit: 'jelly', heroKeep: true },
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
-    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea' }, caps: CAPS, growth: GROWTH,
+    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea',
+      // Mercury's sky shows Jupiter, as painted (no tint): the other open planet, the way there (design/spec/planet-warp.md §3)
+      skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
+    available: true, paint: { bands: ['#e8f6ff', '#c9e9f7', '#f6e3ef', '#bfe3f0', '#e9f4fb', '#cfe0f6', '#f3e6f3'], spot: '#f2b6c8', wipe: ['#9fdcd6', '#fff6ee', '#f6c1d4', '#7ec9d8', '#cfe9f7', '#f2d9a6'] },
   },
   venus: {
     id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', kindJa: 'ラジオ', magic: 'ラジオ魔法',
     home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'winged' },
     world: borrowed('#f6d2c8', '#ffd9b0'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#fde6cf', '#f7d2b0', '#fbe0c4', '#f2c59f', '#fae0c6'], wipe: ['#f7d2b0', '#fff2e4', '#eab48a', '#f3c9a4', '#fbe3c8'] },
   },
   pluto: {
     id: 'pluto', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', kindJa: '本', magic: 'ブック魔法',
     home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'winged' },
     world: borrowed('#d9d2ec', '#e0d6f2'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#ece5f5', '#d9cfee', '#e7dff4', '#cbbfe6', '#eee8f7'], spot: '#f4eadf', wipe: ['#d9cfee', '#f8f3ff', '#b9a6e0', '#cbbfe6', '#efe6fb'] },
   },
   mars: {
     id: 'mars', nameJa: '火星', nameEn: 'Mars', kind: 'video', kindJa: '映像', magic: 'ムービー魔法',
     home: { name: 'マイシアター', oshiName: '推しシアター' }, theme: 'mars', ui: 'mars', rider: { form: 'mars', friendKit: 'winged' },
     world: borrowed('#f0c2a2', '#ffb89a'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#f8c9a8', '#eea883', '#f6bd98', '#e69a76', '#f4c3a2'], spot: '#c97a5a', wipe: ['#eea883', '#fff0e2', '#d98462', '#f4bf9c', '#f9dcc4'] },
   },
   uranus: {
     id: 'uranus', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', kindJa: '3Dデータ', magic: 'クラフト魔法',
     home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus', friendKit: 'winged' },
     world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#d6f4ee', '#bfeae2', '#d0f2ec', '#b2e2da', '#dcf6f1'], wipe: ['#bfeae2', '#f2fffb', '#93d6cb', '#c8efe8', '#e2f8f3'] },
   },
   neptune: {
     id: 'neptune', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', kindJa: 'ゲーム', magic: 'ゲーム魔法',
     home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune', friendKit: 'winged' },
     world: borrowed('#b8cdf0', '#a9c4ff'), caps: CAPS, growth: GROWTH,
+    available: false, paint: { bands: ['#cfdcf6', '#b3c7f0', '#c6d6f5', '#a4bbea', '#d3e0f8'], spot: '#8fa6dc', wipe: ['#b3c7f0', '#f1f5ff', '#8fa6dc', '#c6d6f5', '#dfe8fb'] },
   },
 };
 
