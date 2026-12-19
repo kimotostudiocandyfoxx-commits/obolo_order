@@ -15,6 +15,8 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 // skin is judged against the member's OWN face colour (sampled at the front of the face), never a fixed light tone:
 // a fixed rule (r > 150 ...) failed dark skin (s06) - a fairness bug found in round h6
 let REF = [200, 150, 120];
+let HAIR = null;
+const isHair = ([r, g, b]) => !!HAIR && Math.hypot(r - HAIR[0], g - HAIR[1], b - HAIR[2]) < 60;
 const isSkin = ([r, g, b]) => Math.hypot(r - REF[0], g - REF[1], b - REF[2]) < 48 && r >= g && g >= b - 10;
 for (const f of process.argv.slice(2)) {
   const doc = await io.read(f);
@@ -36,6 +38,14 @@ for (const f of process.argv.slice(2)) {
     let mnx = 9, mxx = -9, mny = 9, mxy = -9; for (const p of P) { mnx = Math.min(mnx, p[0]); mxx = Math.max(mxx, p[0]); mny = Math.min(mny, p[1]); mxy = Math.max(mxy, p[1]); }
     const cand = []; P.forEach((p, i) => { const h = (p[1] - mny) / (mxy - mny); if (h > 0.3 && h < 0.55 && p[0] > mxx - 0.12 * (mxx - mnx)) cand.push(C[i]); });
     if (cand.length) { const med = (k) => cand.map((c) => c[k]).sort((a, b) => a - b)[Math.floor(cand.length / 2)]; REF = [med(0), med(1), med(2)]; }
+  }
+  // the member's hair colour (top of the head, median): hair hanging below the chin is not a garment (e2e 2026-12-19: lavender
+  // hair was flagged); paper-white texels on the neck stump are the views' white background baked by Tripo (dark-skin e02 was
+  // flagged by them), never a garment either
+  {
+    let mny = 9, mxy = -9; for (const p of P) { mny = Math.min(mny, p[1]); mxy = Math.max(mxy, p[1]); }
+    const top = []; P.forEach((p, i) => { if ((p[1] - mny) / (mxy - mny) > 0.92) top.push(C[i]); });
+    if (top.length) { const med = (k) => top.map((c) => c[k]).sort((a, b) => a - b)[Math.floor(top.length / 2)]; HAIR = [med(0), med(1), med(2)]; }
   }
   // weld by position (UV seams split vertices)
   const key = (p) => p.map((v) => Math.round(v * 2e4)).join(',');
@@ -63,8 +73,9 @@ for (const f of process.argv.slice(2)) {
   let skinFront = 0, front = 0, garment = 0, under = 0;
   const neckY = mn[1] + ((neckS + 0.5) / N) * Hh;
   P.forEach((p, i) => { const h = (p[1] - mn[1]) / Hh; if (h > 0.35 && h < 0.65 && p[0] > (mn[0] + mx[0]) / 2) { front++; if (isSkin(C[i])) skinFront++; }
-    if (p[1] < neckY && p[0] > (mn[0] + mx[0]) / 2 && Math.abs(p[2] - (mn[2] + mx[2]) / 2) < 0.3 * Wd) { under++; const [r, g, b] = C[i]; if (!isSkin(C[i]) && !(r < 90 && g < 90 && b < 90) && Math.abs(r - g) < 25 && Math.abs(g - b) < 25 && r > 150) garment++; } });
-  const m = { tris: T.length, holes: +(open / edges.size).toFixed(4), parts: +largest.toFixed(3), neck: +(neck / skull).toFixed(2), aspect: +(Hh / Wd).toFixed(2), skin: +(skinFront / Math.max(1, front)).toFixed(2), garment: +(garment / Math.max(1, under)).toFixed(2) };
-  const g = { tris: m.tris <= 12500, holes: m.holes <= 0.015, parts: m.parts >= 0.97, neck: m.neck <= 0.62, aspect: m.aspect >= 0.8 && m.aspect <= 1.7, skin: m.skin >= 0.04, garment: m.garment <= 0.25 };
+    if (p[1] < neckY && p[0] > (mn[0] + mx[0]) / 2 && Math.abs(p[2] - (mn[2] + mx[2]) / 2) < 0.3 * Wd) { under++; const [r, g, b] = C[i]; if (!isSkin(C[i]) && !isHair(C[i]) && !(r > 248 && g > 248 && b > 248) && !(r < 90 && g < 90 && b < 90) && Math.abs(r - g) < 25 && Math.abs(g - b) < 25 && r > 150) garment++; } });
+  const m = { neckY: +((neckS + 0.5) / N).toFixed(3), tris: T.length, holes: +(open / edges.size).toFixed(4), parts: +largest.toFixed(3), neck: +(neck / skull).toFixed(2), aspect: +(Hh / Wd).toFixed(2), skin: +(skinFront / Math.max(1, front)).toFixed(2), garment: +(garment / Math.max(1, under)).toFixed(2) };
+  const g = { tris: m.tris <= Number(process.env.QA_MAX_TRIS || 20500), // the R master is 20k since 2026-12-19 (user-head-pipeline.md)
+    holes: m.holes <= 0.015, parts: m.parts >= 0.97, neck: m.neck <= 0.62, aspect: m.aspect >= 0.8 && m.aspect <= 1.7, skin: m.skin >= 0.04, garment: m.garment <= 0.25 };
   console.log(JSON.stringify({ file: f.split('/').pop(), ref: REF, ...m, pass: Object.values(g).every(Boolean), fail: Object.keys(g).filter((k) => !g[k]) }));
 }
