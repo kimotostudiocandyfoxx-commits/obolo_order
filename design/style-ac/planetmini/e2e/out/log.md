@@ -43,3 +43,6 @@
 - 2026-12-19T06:52 d04: done, head steps ¥67.5
 - 2026-12-19T06:56 d05: done, head steps ¥62.0
 - 2026-12-19T06:56 run total: $1.9207 (about ¥297.7)
+- 2026-12-19T06:59 run: 1 people, stages views, cap ¥30, 1 at once
+- 2026-12-19T07:01 d02: stopped before Tripo (stages=views)
+- 2026-12-19T07:01 run total: $0.1713 (about ¥26.5)
