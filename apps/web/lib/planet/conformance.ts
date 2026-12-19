@@ -1,5 +1,9 @@
 import { THEMES } from '@/components/frame/themes';
-import { ISLAND_BY_ID } from '@/lib/sky/islands';
+import { ISLAND_BY_ID, islandsOf } from '@/lib/sky/islands';
+import { buildIslandScene } from '@/lib/sky/island';
+import { sameWorkMismatches } from '@/lib/sky/islandWorks';
+import { itemsFromPosts } from '@/lib/showtime/source';
+import { currentPlanet, setCurrentPlanet } from './current';
 import { SALE_PRICE } from '@/lib/work/sale';
 import { FRIEND_KITS, GROWTH_THRESHOLDS, PLANETS, PLANET_IDS, type PlanetConfig, type PlanetId } from './planets';
 
@@ -80,6 +84,23 @@ export const CHECKS: Check[] = [
     const others = PLANET_IDS.filter((o) => o !== p.id).flatMap((o) => PLANETS[o].world.sky?.islands ?? (o === 'jupiter' ? ['ramen', 'kpop', 'game', 'cat'] : []));
     const shared = sky.islands.filter((i) => others.includes(i));
     return shared.length ? `shares ${shared.join(', ')}` : true;
+  } },
+  { id: 'sky.samework', area: 'frame', title: 'sky islands: idle frame = tap card = Showtime (same art, same round / 8 shape, same price)', rule: 'owner 12/19 (Mercury sea trip: head art and card differed)', run: (p) => {
+    const sky = p.world.sky ?? (p.id === 'jupiter' ? { islands: ['ramen', 'kpop', 'game', 'cat'] } : null);
+    if (!sky) return true;
+    const was = currentPlanet().id;
+    setCurrentPlanet(p.id);
+    try {
+      const now = Date.UTC(2026, 11, 19, 12);
+      const r = sameWorkMismatches(islandsOf(sky.islands), (id) => {
+        const sc = buildIslandScene(ISLAND_BY_ID.get(id)!, { now });
+        return { posts: sc.posts, friends: sc.st.friends, showItems: (ids) => itemsFromPosts(ids.map((i) => sc.posts.get(i)!).filter(Boolean)) };
+      });
+      if (!r.figures) return 'no figures sampled';
+      return r.bad.length ? `${r.bad.length} mismatches: ${r.bad.slice(0, 3).join('; ')}` : true;
+    } finally {
+      setCurrentPlanet(was);
+    }
   } },
   { id: 'cfg.consumed', area: 'config', title: 'when its works are enjoyed (tap / later) is in the config', rule: 'DECISIONS §3 "Enjoy now or later" (12/19), R-PLAY-12', run: (p) => {
     if (!p.consumedAt) return 'consumedAt is not encoded';

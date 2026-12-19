@@ -2,17 +2,16 @@
 // it). Same frame and skin rule as the lab scene (apps/web/components/lab/planetmini/scene.ts headOf): the Tripo head turned
 // to face +z (yaw −90°), centred on its box in x / z, lowest point at y 0, height 1; skin = within ΔRGB 48 of the median of
 // the front-most face vertices. The geometry rule itself is packages/shared/src/head3dSeat.ts (seatHead, seatQa).
-//   node scripts/head3d/seat.mjs r.glb neckY   -> {"seat":{x,y,z},"qa":{ok,fails},"m":{faceAhead,neckShown,tilt,neckOff,...}}
+//   node scripts/head3d/seat.mjs r.glb neckY [eyeY eyeFrac]   -> the HeadMeasure JSON (jaw, face, neck, skull)
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 const req = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js'));
 
-export async function seatOf(file, neckY) {
+export async function headFrameOf(file) {
   const { NodeIO } = req('@gltf-transform/core');
   const { ALL_EXTENSIONS } = req('@gltf-transform/extensions');
   const { MeshoptDecoder } = req('meshoptimizer');
   const sharp = req('sharp');
-  const { seatHead, seatQa } = await import(new URL('../../packages/shared/dist/head3dSeat.js', import.meta.url).href);
   await MeshoptDecoder.ready;
   const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
   const doc = await io.read(file);
@@ -56,13 +55,28 @@ export async function seatOf(file, neckY) {
   if (cand.length) { const med = (k) => cand.map((c) => c[k]).sort((a, b) => a - b)[Math.floor(cand.length / 2)]; ref = [med(0), med(1), med(2)]; }
   const skin = new Uint8Array(n);
   for (let i = 0; i < n; i++) { const [r, g, b] = C[i]; skin[i] = Math.hypot(r - ref[0], g - ref[1], b - ref[2]) < 48 && r >= g && g >= b - 10 ? 1 : 0; }
-  const s = seatHead({ pos: F, skin, neckY });
-  const qa = seatQa(s);
-  const r3 = (v) => +v.toFixed(4);
-  return { seat: { x: r3(s.x), y: r3(s.y), z: r3(s.z) }, qa, m: { faceAhead: r3(s.faceAhead), neckShown: r3(s.neckShown), tilt: r3(s.tilt), neckOff: r3(s.neckOff), forward: r3(s.forward), neckRatio: r3(s.neckRatio), jawY: r3(s.jawY), jawFound: s.jawFound } };
+  return { pos: F, skin };
+}
+
+/** the head's measure (head frame; stored with the head as look.head3d.fit.measure) */
+export async function measureOf(file, neckY, eyes) {
+  const { measureHead } = await import(new URL('../../packages/shared/dist/head3dSeat.js', import.meta.url).href);
+  const f = await headFrameOf(file);
+  return measureHead({ ...f, neckY, ...(eyes ? { eyeY: eyes.eyeY, eyeFrac: eyes.eyeFrac } : {}) });
+}
+
+/** the seat on the robe body and its QA for a stored measure (k from the face-based size rule, as the scene's size gate) */
+export async function seatCheck(measure, eyes) {
+  const { seatOnBody, seatQa, ROBE_BODY } = await import(new URL('../../packages/shared/dist/head3dSeat.js', import.meta.url).href);
+  const R_TARGET = 0.183;
+  const k = (R_TARGET * (ROBE_BODY.collarTop + ROBE_BODY.chinLift)) / (eyes.eyeFrac - R_TARGET * (eyes.eyeY - measure.jawY));
+  const s = seatOnBody(measure, k, ROBE_BODY);
+  const q = seatQa(s);
+  const r4 = (v) => +v.toFixed(4);
+  return { ...q, k: r4(k), faceOverChest: r4(s.world.faceOverChest), chinGap: r4(s.world.chinGap), neckOff: r4(s.world.neckOff), rimPush: r4(s.world.rimPush), jawClamped: measure.jawClamped };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [file, neckY] = process.argv.slice(2);
-  console.log(JSON.stringify(await seatOf(file, Number(neckY))));
+  const [file, neckY, eyeY, eyeFrac] = process.argv.slice(2);
+  console.log(JSON.stringify(await measureOf(file, Number(neckY), eyeY ? { eyeY: Number(eyeY), eyeFrac: Number(eyeFrac) } : null)));
 }

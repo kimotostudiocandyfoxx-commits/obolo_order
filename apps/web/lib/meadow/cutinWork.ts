@@ -22,3 +22,5 @@ export const friendPriceOf = (friendId: number, who: number): number | null => m
 export const friendIsSale = (friendId: number, who: number, workPrice?: number | null): boolean => isForSale(workPrice === undefined ? friendPriceOf(friendId, who) : workPrice);
 /** the idle atlas cell of a friend's frame: picture 0..11, +12 when the work is for sale (the idle frame reads the same state as the card) */
 export const idleCellOf = (friendId: number, who: number, pictures = 12): number => (((workNo(friendId, who) % pictures) + pictures) % pictures) + (friendIsSale(friendId, who) ? pictures : 0);
+/** THE price a tap card shows: the feed's work when there is one (its null = a normal work, never the mock re-roll), else the plaza's mock */
+export const cardPriceOf = (wk: { price?: number | null } | null, friendId: number, who: number): number | null => (wk ? wk.price ?? null : friendPriceOf(friendId, who));

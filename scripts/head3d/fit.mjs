@@ -27,7 +27,7 @@ for (let pass = 0; pass < passes; pass++) {
     const io = r.io * h.upp, eyeY = h.y1 - r.eyeY * h.upp;
     const R = io / eyeY;
     row[id] = +(100 * (R / RT - 1)).toFixed(1);
-    if (pass < passes - 1 && m.meta[id]) m.meta[id].fit = +((m.meta[id].fit ?? 1) * (RT / R)).toFixed(4);
+    if (pass < passes - 1 && m.meta[id]) m.meta[id].fit = +((m.meta[id].fit ?? 1) * Math.sqrt(RT / R)).toFixed(4); // damped (a head can oscillate when its seat moves with k)
   }
   writeFileSync(MJ, JSON.stringify(m, null, 1));
   last = row;
