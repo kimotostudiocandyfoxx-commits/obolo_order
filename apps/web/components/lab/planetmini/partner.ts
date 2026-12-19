@@ -15,7 +15,8 @@ export const EXPRS: Expr[] = ['normal', 'happy', 'wow', 'sleepy', 'effort', 'che
  * user-ref-liked-mercury-venus.png): two small dark dot eyes set wide with one small catch-light, a tiny smile,
  * soft rosy cheeks; every expression keeps those proportions.
  */
-export function faceCanvas(e: Expr, light = false): HTMLCanvasElement {
+/** mouth 'open': the calm face with a small open smile (Venus's own look) */
+export function faceCanvas(e: Expr, light = false, mouth: 'smile' | 'open' = 'smile', smileK = 1): HTMLCanvasElement {
   // drawn at 2x (512 x 320) for crisp eyes at 3/4 angles (client 2026-12-17: "blurry eyes"); same 256 x 160 design space
   const c = document.createElement('canvas'); c.width = 512; c.height = 320;
   const x = c.getContext('2d')!; x.scale(2, 2);
@@ -31,7 +32,7 @@ export function faceCanvas(e: Expr, light = false): HTMLCanvasElement {
   const smile = (w = 11) => { x.lineWidth = 4; x.beginPath(); x.arc(128, 90, w, 0.2 * Math.PI, 0.8 * Math.PI); x.stroke(); };
   const open = (w: number, h: number) => { x.fillStyle = '#b4424d'; x.beginPath(); x.moveTo(128 - w, 96); x.quadraticCurveTo(128, 96 + h * 2, 128 + w, 96); x.closePath(); x.fill(); x.strokeStyle = ink; x.lineWidth = 3.5; x.stroke(); };
   switch (e) {
-    case 'normal': dotEye(EL); dotEye(ER); smile(); break;
+    case 'normal': dotEye(EL); dotEye(ER); if (mouth === 'open') open(8, 6); else smile(11 * smileK); break;
     case 'happy': arcEye(EL, true); arcEye(ER, true); open(9, 7); break;
     case 'cheer': arcEye(EL, true); arcEye(ER, true); open(13, 11); break;
     case 'wow': dotEye(EL, 1.15); dotEye(ER, 1.15); x.lineWidth = 3.5; x.beginPath(); x.ellipse(128, 100, 6, 7.5, 0, 0, Math.PI * 2); x.stroke(); break;
@@ -44,9 +45,9 @@ export function faceCanvas(e: Expr, light = false): HTMLCanvasElement {
 /** one CanvasTexture per expression, shared by every Bati and every form */
 const faceTex = new Map<string, THREE.CanvasTexture>();
 /** light = cream lines for the dark palettes (night): the dot eyes stay readable */
-export function faceTexture(e: Expr, light = false) {
-  let t = faceTex.get(e + light);
-  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; faceTex.set(e + light, t); }
+export function faceTexture(e: Expr, light = false, mouth: 'smile' | 'open' = 'smile', smileK = 1) {
+  let t = faceTex.get(e + light + mouth + smileK);
+  if (!t) { t = new THREE.CanvasTexture(faceCanvas(e, light, mouth, smileK)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; faceTex.set(e + light + mouth + smileK, t); }
   return t;
 }
 
