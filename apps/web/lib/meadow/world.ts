@@ -168,6 +168,9 @@ export type MeadowState = {
   homeK?: number;
   /** solid furniture the player walks round (the Showtime sofa and tree seats): capsules along the piece's local x (rotation.y = yaw) */
   solids?: Solid[];
+  /** a scene with its own feed (a sky island, lib/sky/island.ts): a collected friend is replaced by this tree's next post (or none
+   * when the tree has no more), never by a mock stranger; missing = the plaza's mock replacement */
+  spawn?: (host: number) => Friend | null;
 };
 /** a solid piece on the ground: a capsule of radius r round the segment centre +- half along its local x (world dir (cos yaw, -sin yaw)) */
 export type Solid = { x: number; z: number; yaw: number; half: number; r: number };
@@ -321,8 +324,8 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
         continue;
       }
       st.friends.splice(i, 1);
-      addFriend(st, f.host, rng(st.seq * 31 + 5), 2);
-      if (FX_RICH) st.friends[st.friends.length - 1].born = 0; // the replacement builds up with strokes (MeadowCanvas), not by popping in
+      const nf = st.spawn ? st.spawn(f.host) : (addFriend(st, f.host, rng(st.seq * 31 + 5), 2), st.friends[st.friends.length - 1]);
+      if (FX_RICH && nf) nf.born = 0; // the replacement builds up with strokes (MeadowCanvas), not by popping in
     }
   }
   return st;

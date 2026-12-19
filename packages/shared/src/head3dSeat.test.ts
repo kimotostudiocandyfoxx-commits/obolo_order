@@ -56,14 +56,33 @@ describe('head3dSeat: the head seated on the robe body', () => {
     expect(m.jawY).toBeGreaterThanOrEqual(eyeY - CHIN_IO[1] * eyeFrac - 1e-9);
   });
 
+  it('round 3: a neck line inside a long chin (the scan began on the face) is rescanned from below; the chin is the real one', () => {
+    const eyeFrac = 0.18, eyeY = 0.22 + 1.5 * eyeFrac;
+    const m = measureHead({ ...head({ jaw: 0.22 }), neckY: 0.3, eyeY, eyeFrac });
+    expect(m.jawY).toBeGreaterThan(0.2);
+    expect(m.jawY).toBeLessThan(0.25);
+    expect(m.jawClamped).toBe(false);
+  });
+
   it('QA fails a head whose chin would sit inside the collar, whose face would sit far ahead, or with no jaw', () => {
     const s = seatOnBody(measureHead(head()), K);
     expect(seatQa({ ...s, world: { ...s.world, chinGap: -0.01 } }).fails.join()).toMatch(/chinGap/);
     expect(seatQa({ ...s, world: { ...s.world, faceOverChest: 0.2 } }).fails.join()).toMatch(/faceOverChest/);
     expect(seatQa({ ...s, m: { ...s.m, jawFound: false } }).fails.join()).toMatch(/jaw not found/);
+    // round 3: a face set back behind the native plane, no visible neck, a jaw inside the collar
+    expect(seatQa({ ...s, world: { ...s.world, faceOverChest: 0.0 } }).fails.join()).toMatch(/faceOverChest/);
+    expect(seatQa({ ...s, world: { ...s.world, neckFrac: 0.02 } }).fails.join()).toMatch(/neckFrac/);
+    expect(seatQa({ ...s, world: { ...s.world, rimClear: -0.01 } }).fails.join()).toMatch(/rimClear/);
+  });
+
+  it('round 3: a short visible neck and the lower face clear of the collar on a plain head', () => {
+    const s = seatOnBody(measureHead(head()), K);
+    expect(s.world.neckFrac).toBeGreaterThan(SEAT_LIMITS.neckFrac[0]);
+    expect(s.world.neckFrac).toBeLessThan(SEAT_LIMITS.neckFrac[1]);
+    expect(s.world.rimClear).toBeGreaterThanOrEqual(SEAT_LIMITS.rimClear[0]);
   });
 
   it('the limits are the documented ones', () => {
-    expect(SEAT_LIMITS).toEqual({ faceOverChest: [0, 0.09], chinGap: [0.005, 0.04], jaw: [1, 1] });
+    expect(SEAT_LIMITS).toEqual({ faceOverChest: [0.03, 0.1], chinGap: [0.02, 0.075], neckFrac: [0.08, 0.22], rimClear: [0.005, 9], jaw: [1, 1] });
   });
 });

@@ -162,6 +162,17 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - **The per-work 「ダチだけ」 visibility is dropped**; the plaza lock decides; Moon-private works are unchanged (2026-12-19).
 - Old characters (puni, kororin, butterfly ...) and 「ダチに届ける」: **open** until the owner explains the story (2026-12-19).
 
+## 5c. Member colour (2026-12-19; code: apps/web/lib/planet/memberColor.ts)
+
+- Every user has **one member colour from 8 soft colours** (fixed palette only): さくら `#E58A97` (a soft pinkish red, never a strong
+  red), コーラル `#F2A58E`, たまご `#F2CF7A`, わかば `#A9D18E`, ミント `#8FD3C0`, そら `#8FB8E8`, ふじ `#B7A0E0`, すな `#D9C2A3`
+  (values may be tuned by eye to sit in the painted world, always soft) (2026-12-19).
+- Default: auto-assigned deterministically from the user id until the user picks one (2026-12-19).
+- It tints **one lead part only**, so it never gets garish: Jupiter's My Tree foliage (hue shift; the painting's brightness and
+  saturation kept; trunk, door and props unchanged) and Mercury's My Island conch (its pink drawn toward the colour). Visitors see
+  the host's colour on the host's My-○○; the visited-tree growth rule is unchanged (2026-12-19).
+- **Not now** (owner's later design): a picker UI, unlocks / rewards, any other use (name plates, frames, mini-bust rings ...) (2026-12-19).
+
 ## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
 
 - Approved: ≈ ¥65 per user per look (measured ¥63), hard cap **¥120 per user per look**; rich (R) only when one figure is on screen;

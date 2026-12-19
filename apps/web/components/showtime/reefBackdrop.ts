@@ -36,7 +36,13 @@ function floatGeo(src: THREE.BufferGeometry) {
 export function createReefBackdrop(keep: Keep, trees: TreeSpot[], isGone: () => boolean) {
   const gl = new GLTFLoader();
   gl.setMeshoptDecoder(MeshoptDecoder);
-  const loadGlb = (url: string) =>
+  const loads: Promise<unknown>[] = [];
+  const loadGlb = (url: string) => {
+    const pr = loadGlb0(url);
+    loads.push(pr);
+    return pr;
+  };
+  const loadGlb0 = (url: string) =>
     new Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>((ok) =>
       gl.load(url, (gq) => {
         if (isGone()) return ok(null);
@@ -64,7 +70,8 @@ export function createReefBackdrop(keep: Keep, trees: TreeSpot[], isGone: () => 
     wordFont: loadWordFont(currentPlanet().theme),
     bend,
   });
-  return reef;
+  // every model it asked for (My Island, the islets) has come in or failed: the stage's first frame waits for it
+  return Object.assign(reef, { ready: Promise.resolve().then(() => Promise.allSettled(loads)) });
 }
 
 /**

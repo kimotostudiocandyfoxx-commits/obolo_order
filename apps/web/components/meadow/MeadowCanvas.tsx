@@ -34,6 +34,7 @@ import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDo
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
+import { MEMBER_COLORS, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
 import { exploreOn } from '@/lib/planet/current';
@@ -112,13 +113,15 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7 }: { /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, homeColor = null }: { /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
   const homeStageRef = useRef(homeStage);
   homeStageRef.current = homeStage;
+  const homeColorRef = useRef(homeColor);
+  homeColorRef.current = homeColor;
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = host.current!;
@@ -452,6 +455,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
           wordFont: loadWordFont('mercury'),
           bend,
+          homeTint: homeColorRef.current ? MEMBER_COLORS[homeColorRef.current].hex : null,
         })
       : null;
     if (reef) add('home', reef.group);
@@ -464,6 +468,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const useSprout = (s: number) => s <= 1 && !!homeKit?.sprout;
     /** My Tree's world height now (the tap area, the camera framing); the old tree is 9 */
     let homeHW = 0;
+    /** the member colour the tree / conch wears now */
+    let tintShown = homeColorRef.current;
     let grow: { from: number; to: number; t: number; swapped: boolean } | null = null;
     let homeK: number = STAGE_SCALE[homeShown];
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -517,6 +523,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const stepGrow = (dt0: number) => {
       const dt = dt0 / GROW_SLOW;
       const want = clampStage(growOverride ?? homeStageRef.current);
+      // the host's member colour changed while open (a plaza swap keeps the canvas): recolour the leaf tint / the conch
+      if (homeColorRef.current !== tintShown) {
+        tintShown = homeColorRef.current;
+        if (homeKit && !new URLSearchParams(window.location.search).get('homecol')) {
+          const c = new THREE.Color(tintShown ? treeTintOf(tintShown) : '#74c75a');
+          homeKit.crown.set([c.r, c.g, c.b], 0);
+          for (const g of [homeKit.im.geometry, homeKit.sprout?.im.geometry]) if (g?.attributes.aCrown) (g.attributes.aCrown as THREE.BufferAttribute).needsUpdate = true;
+        }
+        reef?.setHomeTint(tintShown ? MEMBER_COLORS[tintShown].hex : null);
+      }
       // Mercury's My Island grows by adding parts (reefWorld growthParts): the swap is instant, the stage-up puff plays the moment
       if (reef) {
         const now = reef.homeStage(), to = GROWTH_ON ? want : MAX_STAGE;
@@ -574,7 +590,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
             const H = t.h * (T.kind === 'home' ? 1 : 1.25);
             q.setFromEuler(new THREE.Euler(0, T.kind === 'home' ? HOME_YAW : (t.uid * 2.3) % 6.28, 0));
             im.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(H, H, H)));
-            c.set(t.kind === 'home' ? QS('homecol', '#74c75a') : CROWNS[t.cat % CROWNS.length]);
+            // My Tree's foliage wears the host's member colour (hue only: the painting's brightness and saturation stay); ?homecol= wins
+            c.set(t.kind === 'home' ? QS('homecol', homeColorRef.current ? treeTintOf(homeColorRef.current) : '#74c75a') : CROWNS[t.cat % CROWNS.length]);
             crown.set([c.r, c.g, c.b], i * 3);
           });
           geo.setAttribute('aCrown', new THREE.InstancedBufferAttribute(crown, 3));
@@ -1432,7 +1449,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       });
     // an island's people carry the island's own works (its feed): one atlas cell per distinct picture (12 at most; a friend whose picture
     // did not fit carries none rather than a wrong one, and its butterfly tap still opens its card)
-    const islandWorks = island ? idleWorksOf(st.friends.map((f) => f.id), (id) => island.workOf?.(id) ?? null) : undefined;
+    const islandWorks = island ? idleWorksOf(island.srcs ?? [], (id) => island.workOf?.(id) ?? null) : undefined;
     const idleFrames = (island && !islandWorks?.srcs.length) || new URLSearchParams(window.location.search).get('frameoff') === 'none' || (new URLSearchParams(window.location.search).get('off') ?? '').split(',').includes('hud') ? null : createIdleFrames({ keep, add, fig: FIG, bendY, works: islandWorks });
     if (idleFrames) disposables.push({ dispose: idleFrames.dispose });
     const f3d = {

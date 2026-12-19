@@ -5,7 +5,6 @@ import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import type { ShowOut } from './stageScene';
 import { poolsFor, type ShowSourceSpec } from '@/lib/showtime/source';
-import { loadWordFont } from '@/components/frame/fonts';
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
 import { playSong, stopSong } from '@/lib/planet/songPlayer';
 import { setHandle } from '@/lib/debugHandle';
@@ -80,12 +79,14 @@ export type ShowtimeProps = {
   source?: ShowSourceSpec;
   /** a seat at an oshi tree: where it stands (the stage sits you there) */
   seat?: { x: number; z: number; yaw: number; treeUid: number };
+  /** My Tree's growth stage in this plaza (the player's own, or the visited host's): the stage draws that tree */
+  homeStage?: number;
 };
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -99,10 +100,6 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const [ui, setUi] = useState(false);
   const [settled, setSettled] = useState(false);
   const [card, setCard] = useState<ShowItem | null>(null);
-  /** a tree seat: the tree's uchiwa word at the top, in the uchiwa word face (no buttons) */
-  const [wordFont, setWordFont] = useState<string | null>(null);
-  const treeWord = source.kind === 'tree' ? source.word : '';
-  useEffect(() => { if (source.kind === 'tree') void loadWordFont(planetTheme(), treeWord).then(setWordFont); }, [source.kind, treeWord]);
   /** fast sorting (client 2026-12-19, default): tap the picture = keep + the next at once, swipe = skip + the next at once; ?showspeed=slow = card A first */
   const fast = useMemo(() => new URLSearchParams(window.location.search).get('showspeed') !== 'slow', []);
   const pendingOut = useRef<{ how: ShowOut; keepTo?: { x: number; y: number } } | null>(null);
@@ -143,7 +140,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d, homeStage });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
@@ -188,7 +185,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
             const r = q.getBoundingClientRect();
             if (r.width > 0 && r.height > 0) rects.push({ x: r.left, y: r.top, w: r.width, h: r.height });
           }
-        stage.current?.setKeepOut(p.slot, rects);
+        stage.current?.setKeepOut(p.slot, rects, el?.dataset.img ?? '');
       }
       setFrameSrc((cur) => (ps.length && ps.some((p, i) => p.image !== cur[i]?.image || p.title !== cur[i]?.title || p.meta !== cur[i]?.meta) ? ps.map((p) => ({ image: p.image, title: p.title, meta: p.meta })) : cur));
     };
@@ -213,7 +210,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       if (flags.empty) pools = { dachi: [], oshi: [], oshiTree: [] };
       if (off) return;
       pools = poolsFor(source, pools);
-      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: source.kind === 'mix' });
+      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: false });
+      // (owner 2026-12-19: no words on sitting down: no 「ダチの投稿」 bumper cards between the segments; the order is unchanged)
       queue.current = q;
       send({ type: 'START' });
       await stage.current?.sit(1500);
@@ -444,7 +442,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none', visibility: card ? 'hidden' : 'visible' }}>
           <style>{FRAME_CSS}</style>
           {[0, 1].map((i) => (
-            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
+            <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} data-img={frameSrc[i]?.image ?? ''} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
               {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme={planetTheme()} speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} unwrap={unwrappedOf(frameSrc[i].meta, unwrapped)} />}
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };
@@ -539,11 +537,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><rect x="4" y="9" width="16" height="11" rx="2" fill="#f6d9a8" stroke={INK} strokeWidth="2" /><path d="M12 9v11M4 13h16" stroke={INK} strokeWidth="2" /><path d="M12 9c-1-3-5-4-5-1s5 1 5 1zm0 0c1-3 5-4 5-1s-5 1-5 1z" fill="#f4a98a" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" /></svg>
         </button>
       )}
-      {source.kind === 'tree' && playing && !card && (
-        <div data-testid="show-tree-word" aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 'max(14px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: ui ? 0 : 1, transition: 'opacity .3s' }}>
-          <div style={{ padding: '5px 18px 7px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `400 22px ${wordFont ?? FONT}`, boxShadow: '0 2px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{source.word}</div>
-        </div>
-      )}
+      {/* (owner 2026-12-19: no source label at the top either: the tree seat plays that tree's posts without naming it) */}
       <div data-testid="show-controls" data-on={ui ? 1 : 0} style={{ position: 'absolute', inset: 0, opacity: ui && playing && !card ? 1 : 0, transition: 'opacity .35s', pointerEvents: 'none' }}>
         {/* swipe down = stand up: a soft chevron at the top while the controls show */}
         <div style={{ position: 'absolute', left: 0, right: 0, top: 'max(16px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none' }}>
