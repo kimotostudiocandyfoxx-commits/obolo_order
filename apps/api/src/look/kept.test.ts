@@ -173,4 +173,14 @@ describe('LookService: a look worn again paints nothing of its own sets', () => 
     expect(t.removed).toContain(aBack);
     expect(t.story()[KEPT_KEY]).toBeUndefined();
   });
+
+  it('〔写真を消す〕 also removes the files recorded inside other look records (Persona v7 heads, the 3D head tiers)', async () => {
+    const p7 = JSON.stringify({ photo: 'abcd', set: 'a', heads: { f: 'https://x/p7-head-f.webp' }, made: { c09: { url: 'https://x/p7-persona.webp' } } });
+    const head3d = JSON.stringify({ v: 1, status: 'ready', r: 'https://x/head3d/r.glb', m: 'https://x/head3d/m.glb', cards: 'https://x/head3d/cards.webp' });
+    const t = make({ user: { onboardingJson: { 'look.p7': p7, 'look.head3d': head3d, 'look.rider': 'https://x/rider.png' } } });
+    await t.s.removeLook('u');
+    for (const u of ['https://x/p7-head-f.webp', 'https://x/p7-persona.webp', 'https://x/head3d/r.glb', 'https://x/head3d/m.glb', 'https://x/head3d/cards.webp', 'https://x/rider.png']) expect(t.removed).toContain(u);
+    expect(t.story()['look.p7']).toBeUndefined();
+    expect(t.story()['look.head3d']).toBeUndefined();
+  });
 });
