@@ -142,7 +142,7 @@ export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: Icon
       break;
     case 'mercury':
       // the sea tint across the lower half, then a few soft craters
-      band(g, cy + 46, 58, tone(MEMBER_COLORS.sora.hex, 0.4), 0.5, 7);
+      band(g, cy + 46, 58, tone(MEMBER_COLORS.sky.hex, 0.4), 0.5, 7);
       g.globalAlpha = 0.7;
       for (const [x, y, rr] of [[96, 98, 16], [160, 84, 10], [148, 150, 18], [86, 160, 9], [182, 124, 7]]) {
         g.fillStyle = tone(c, -0.22);

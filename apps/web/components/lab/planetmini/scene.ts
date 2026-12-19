@@ -1452,7 +1452,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     jupiter: { file: 'bati-jupiter-v5.glb', width: 1.6, sink: 0.31, face: 0.55, faceW: 0.5, mode: 'seat', asIs: true, wings: 'jupiter-wing2.webp', flankWings: true }, // v5: its own feelers made longer and upright (stretchtufts.py); the code feelers are off
     // Pluto = the client's pick (user-pick-pluto.png, b36): a soft crescent-moon Bati with a tiny star on its tip, the member in the hollow
     // Pluto = the pick rebuilt faithfully (b44: the pick itself, member removed, as a single-image build; fidelity gate)
-    pluto: { file: 'bati-pluto-single.glb', width: 1.1, sink: 0.84, face: 0.7, faceW: 0.82, mode: 'seat', asIs: true, yaw: -90, widen: 1.3, hornUp: 1.25, faceDecal: true, smoothGeo: 4, smoothFront: 0.3 }, // ONE face: the painted face is cleared from the texture (faceclear.py) and its sculpted dents smoothed (the ink hull showed them as a ghost face); the crisp code face in the pick's place
+    pluto: { file: 'bati-pluto-single.glb', width: 1.1, sink: 0.84, face: 0.74, faceW: 0.64, mode: 'seat', asIs: true, yaw: -90, widen: 1.3, hornUp: 1.25, faceDecal: true, smoothGeo: 10, smoothFront: 0.3 }, // ONE face: the painted face is cleared from the texture (faceclear.py) and its sculpted dents smoothed (the ink hull showed them as a ghost face); the crisp code face in the pick's place
     // the jelly and the cloud the client LIKED (user-ref-liked-mercury-venus.png, 2026-12-17): those exact models and paint,
     // their own painted faces (asIs: no code face, no palette, no reshaping)
     mercury: { softPasses: 0, file: 'mercury-slime.glb', width: 0.95, sink: 0.34, face: 0.45, faceW: 0.5, mode: 'seat', asIs: true },
@@ -1592,7 +1592,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const fm = new THREE.MeshBasicMaterial({ map: faceTexture(S.expr ?? 'normal', darkPal), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4 });
     // a decal that HUGS the body: each vertex of a small grid is put on the surface by a ray (no part sinks inside)
     const fwAbs = f.faceW; // the face decal width (figure units)
-    const fg = new THREE.PlaneGeometry(fwAbs, fwAbs * 0.625, 10, 6); fg.translate(0, bb.max.y - f.face * H, 0);
+    const fg = new THREE.PlaneGeometry(fwAbs, fwAbs * 0.625, 20, 12); fg.translate(0, bb.max.y - f.face * H, 0); // a fine grid: the decal follows a rounded belly without the surface poking through between its points
     const fp = fg.attributes.position as THREE.BufferAttribute, rc = new THREE.Raycaster();
     if (f.faceTilt) {
       // a lying form (the flat starfish): the face goes on the top-front surface, projected from above-front
@@ -1605,7 +1605,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
         if (h2) { const pn = h2.point.clone().addScaledVector(dir, -0.006); fp.setXYZ(i, pn.x, pn.y, pn.z); }
       }
     } else
-    for (let i = 0; i < fp.count; i++) { rc.set(new THREE.Vector3(fp.getX(i), fp.getY(i), 5), new THREE.Vector3(0, 0, -1)); const h2 = rc.intersectObject(body)[0]; fp.setZ(i, (h2 ? h2.point.z : fz) + 0.005); }
+    for (let i = 0; i < fp.count; i++) { rc.set(new THREE.Vector3(fp.getX(i), fp.getY(i), 5), new THREE.Vector3(0, 0, -1)); const h2 = rc.intersectObject(body)[0]; fp.setZ(i, (h2 ? h2.point.z : fz) + 0.008); }
     const face = new THREE.Mesh(fg, fm); if (!f.asIs || f.faceDecal) sq.add(face); // Mars: Tripo dropped the painted face, the code face (same calm style) goes on
     if (f.beak) {
       // Pluto ink bird: a small soft beak where the mouth is (critic c29: the bird did not read as a bird)

@@ -990,7 +990,10 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
           pillows.setMatrixAt(np, m.compose(p.set(hx0, f.y + (neck - HEAD_H * 0.06) * f.s, hz0), q, sc.set(hs, hs, hs)));
           pCell.setX(np++, o.headCell(f.who));
         } else {
-          const ease = hf * hf * (3 - 2 * hf);
+          // at most FULL real heads at once (the nearer wins a hand-over); a further one shows its card (no pile-up of 4k heads in a
+          // quick turn: owner 12/19, the plaza under 65k at every spot)
+          const ease0 = hf * hf * (3 - 2 * hf);
+          const ease = hp && ease0 > 0.001 && nh >= FULL ? 0 : ease0;
           if (hp && ease > 0.001) {
             // the real head, dissolving in (alpha-hash dither, no sorting) at exactly the card's place, size and yaw
             let h = headPool[nh];

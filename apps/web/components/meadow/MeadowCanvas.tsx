@@ -781,7 +781,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const KIT_MODE = V2 ? kitModeFrom(qs0.get('friend')) : null;
     const N3 = Math.max(0, Math.min(KIT_MODE ? 48 : 20, Number(qs0.get('friends3d') ?? (KIT_MODE ? 48 : V2 ? 12 : 0)) || 0));
     // the real 3D heads on the nearest friends only (owner 12/19, weight): 2 (was 3); the rest wear the baked head card (2 triangles)
-    const FULL_HEADS = Math.min(N3, QP('fullheads', 2));
+    // the nearest friend wears the real 3D head, the rest their painted head card (owner 12/19: the plaza under 65k at every spot; ?fullheads=2)
+    const FULL_HEADS = Math.min(N3, QP('fullheads', 1));
     // the friends' draw radius round the player (PlanetConfig.friendRadius / PLAZA_FRIEND_R; ?frad=0 draws everyone, the old plaza)
     const FR_IN = qs0.has('frad') ? Number(qs0.get('frad')) || 0 : currentPlanet().friendRadius ?? PLAZA_FRIEND_R, FR_OUT = FR_IN + 3;
     const inR = new Map<number, number>();
@@ -1533,6 +1534,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // painted magenta: nearer things cover it exactly as on the screen. Runs only for a tap that lands on the disc's spot (~1 frame of cost)
     const pickRT = keep(new THREE.WebGLRenderTarget(1, 1));
     const px1 = new Uint8Array(4);
+    /** the low parts (never in front of the sky disc), left out of its visibility probe */
+    const PICK_SKIP = ['band', 'cloudsea', 'ground', 'path', 'cliff', 'tufts', 'flowers', 'blobs', 'friends', 'friends3d', 'idleframes', 'wake', 'seats', 'doors', 'bushes', 'sofa', 'outline', 'hero'];
     const discShows = (x: number, y: number): boolean => {
       if (!disc) return false;
       // a tap in the generous margin tests the nearest point on the painted ball
@@ -1542,10 +1545,18 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const mat = jup.material as THREE.MeshBasicMaterial, c0 = mat.color.clone();
       mat.color.setRGB(1, 0, 1);
       cam.setViewOffset(r.width, r.height, sx - r.left, sy - r.top, 1, 1);
+      // only what can stand in front of the sky disc is drawn for the probe (it runs about once a second: the whole plaza twice a second
+      // was ~a full extra frame of vertex work); the frame's own draw / triangle counts are left as they were
+      const hid: THREE.Object3D[] = [];
+      for (const k of PICK_SKIP) for (const o of parts[k] ?? []) if (o.visible) (hid.push(o), (o.visible = false));
+      const c1 = renderer.info.render.calls, t1 = renderer.info.render.triangles;
       renderer.setRenderTarget(pickRT);
       renderer.render(scene, cam);
       renderer.readRenderTargetPixels(pickRT, 0, 0, 1, 1, px1);
       renderer.setRenderTarget(null);
+      renderer.info.render.calls = c1;
+      renderer.info.render.triangles = t1;
+      for (const o of hid) o.visible = true;
       cam.clearViewOffset();
       mat.color.copy(c0);
       return px1[1] < 60 && px1[0] > px1[1] + 50 && px1[2] > px1[1] + 40;

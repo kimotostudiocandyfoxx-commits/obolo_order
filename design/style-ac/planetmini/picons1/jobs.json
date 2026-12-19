@@ -1,0 +1,70 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "sticker",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/picons1/ref-current.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": false,
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "The reference shows our current planet icons and their member colours (keep the colours and each planet's feature, change the drawing style). An icon sheet: a neat 3 by 3 grid of nine separate round planet icons, all the same size, each centred in its own cell with wide empty margins, nothing touching, on a plain flat pure white background, no labels, no text. Row 1 left to right: MOON silver-grey #DADFE8, a smooth sphere with two or three very faint flat lighter patches; MERCURY light aqua-mint sea #8FD3C0 mixed with soft sandy-beach beige #F1DDB4 swirls (like shallow sea over sand); VENUS coral #F2A58E with soft swirling cloud bands. Row 2: MARS sakura pink-red #E58A97 with soft darker swirly dust bands (no white cap); JUPITER fresh leaf green #A9D18E with soft horizontal stripes in lighter and darker greens (no spot); SATURN egg-yellow #F2CF7A with a wide flat tilted ring. Row 3: URANUS sky blue #8FB8E8 with a thin ring tilted almost vertical; NEPTUNE lapis blue #7A8BD4 with soft lighter wind streaks (no spot); PLUTO wisteria lilac #B7A0E0 with a pale heart-shaped patch. The colours must stay exactly these soft member colours. Each planet also carries ONE small soft tone-on-tone emblem of its content, gently pressed into its surface in a slightly lighter tint (cute, subtle, not a sticker on top): Jupiter a tiny paintbrush, Saturn a tiny microphone, Mercury a tiny music note, Venus three tiny radio-wave arcs, Mars a tiny film-strip frame, Uranus a tiny cube, Neptune a tiny game-controller, Pluto its heart patch, the Moon none. Every planet is a SMOOTH round sphere with soft shading: no lumpy craters, no rock-like or stone-like bumps, no polar caps, no hole-like spots; only clean bands, swirls, rings and Pluto's heart. Non-character: no faces, no eyes, no mouths. No glow, no bloom, no halo, no light rays, no emoji, no text. STYLE: cute rounded STICKER planets: flat bright pastel fill in two or three flat tones, a THICK cream die-cut sticker border around each planet (and its ring), a thin soft brown ink line inside the cream border, one flat white highlight dab, very simple and bold so they read at 64 pixels."
+  },
+  {
+   "id": "watercolor",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/picons1/ref-current.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": false,
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "The reference shows our current planet icons and their member colours (keep the colours and each planet's feature, change the drawing style). An icon sheet: a neat 3 by 3 grid of nine separate round planet icons, all the same size, each centred in its own cell with wide empty margins, nothing touching, on a plain flat pure white background, no labels, no text. Row 1 left to right: MOON silver-grey #DADFE8, a smooth sphere with two or three very faint flat lighter patches; MERCURY light aqua-mint sea #8FD3C0 mixed with soft sandy-beach beige #F1DDB4 swirls (like shallow sea over sand); VENUS coral #F2A58E with soft swirling cloud bands. Row 2: MARS sakura pink-red #E58A97 with soft darker swirly dust bands (no white cap); JUPITER fresh leaf green #A9D18E with soft horizontal stripes in lighter and darker greens (no spot); SATURN egg-yellow #F2CF7A with a wide flat tilted ring. Row 3: URANUS sky blue #8FB8E8 with a thin ring tilted almost vertical; NEPTUNE lapis blue #7A8BD4 with soft lighter wind streaks (no spot); PLUTO wisteria lilac #B7A0E0 with a pale heart-shaped patch. The colours must stay exactly these soft member colours. Each planet also carries ONE small soft tone-on-tone emblem of its content, gently pressed into its surface in a slightly lighter tint (cute, subtle, not a sticker on top): Jupiter a tiny paintbrush, Saturn a tiny microphone, Mercury a tiny music note, Venus three tiny radio-wave arcs, Mars a tiny film-strip frame, Uranus a tiny cube, Neptune a tiny game-controller, Pluto its heart patch, the Moon none. Every planet is a SMOOTH round sphere with soft shading: no lumpy craters, no rock-like or stone-like bumps, no polar caps, no hole-like spots; only clean bands, swirls, rings and Pluto's heart. Non-character: no faces, no eyes, no mouths. No glow, no bloom, no halo, no light rays, no emoji, no text. STYLE: hand-painted WATERCOLOUR / gouache planets with visible soft brush texture and paper grain, gentle colour blooms inside the shapes, a soft warm-brown ink outline, and each planet has a tiny thin painted orbit line or small ring accent sweeping round it (besides Saturn's and Uranus's own rings)."
+  },
+  {
+   "id": "clay",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/picons1/ref-current.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": false,
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "The reference shows our current planet icons and their member colours (keep the colours and each planet's feature, change the drawing style). An icon sheet: a neat 3 by 3 grid of nine separate round planet icons, all the same size, each centred in its own cell with wide empty margins, nothing touching, on a plain flat pure white background, no labels, no text. Row 1 left to right: MOON silver-grey #DADFE8, a smooth sphere with two or three very faint flat lighter patches; MERCURY light aqua-mint sea #8FD3C0 mixed with soft sandy-beach beige #F1DDB4 swirls (like shallow sea over sand); VENUS coral #F2A58E with soft swirling cloud bands. Row 2: MARS sakura pink-red #E58A97 with soft darker swirly dust bands (no white cap); JUPITER fresh leaf green #A9D18E with soft horizontal stripes in lighter and darker greens (no spot); SATURN egg-yellow #F2CF7A with a wide flat tilted ring. Row 3: URANUS sky blue #8FB8E8 with a thin ring tilted almost vertical; NEPTUNE lapis blue #7A8BD4 with soft lighter wind streaks (no spot); PLUTO wisteria lilac #B7A0E0 with a pale heart-shaped patch. The colours must stay exactly these soft member colours. Each planet also carries ONE small soft tone-on-tone emblem of its content, gently pressed into its surface in a slightly lighter tint (cute, subtle, not a sticker on top): Jupiter a tiny paintbrush, Saturn a tiny microphone, Mercury a tiny music note, Venus three tiny radio-wave arcs, Mars a tiny film-strip frame, Uranus a tiny cube, Neptune a tiny game-controller, Pluto its heart patch, the Moon none. Every planet is a SMOOTH round sphere with soft shading: no lumpy craters, no rock-like or stone-like bumps, no polar caps, no hole-like spots; only clean bands, swirls, rings and Pluto's heart. Non-character: no faces, no eyes, no mouths. No glow, no bloom, no halo, no light rays, no emoji, no text. STYLE: soft matte CLAY / FELT toy planets: plump rounded 3D shapes like handmade clay or felt balls, soft diffuse light from the top left, gentle soft shading, tiny stitch or fingerprint texture, a soft cast-free look (no shadow on the ground), matte not shiny, cute and tactile."
+  },
+  {
+   "id": "papercut",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/picons1/ref-current.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "cut": false,
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "The reference shows our current planet icons and their member colours (keep the colours and each planet's feature, change the drawing style). An icon sheet: a neat 3 by 3 grid of nine separate round planet icons, all the same size, each centred in its own cell with wide empty margins, nothing touching, on a plain flat pure white background, no labels, no text. Row 1 left to right: MOON silver-grey #DADFE8, a smooth sphere with two or three very faint flat lighter patches; MERCURY light aqua-mint sea #8FD3C0 mixed with soft sandy-beach beige #F1DDB4 swirls (like shallow sea over sand); VENUS coral #F2A58E with soft swirling cloud bands. Row 2: MARS sakura pink-red #E58A97 with soft darker swirly dust bands (no white cap); JUPITER fresh leaf green #A9D18E with soft horizontal stripes in lighter and darker greens (no spot); SATURN egg-yellow #F2CF7A with a wide flat tilted ring. Row 3: URANUS sky blue #8FB8E8 with a thin ring tilted almost vertical; NEPTUNE lapis blue #7A8BD4 with soft lighter wind streaks (no spot); PLUTO wisteria lilac #B7A0E0 with a pale heart-shaped patch. The colours must stay exactly these soft member colours. Each planet also carries ONE small soft tone-on-tone emblem of its content, gently pressed into its surface in a slightly lighter tint (cute, subtle, not a sticker on top): Jupiter a tiny paintbrush, Saturn a tiny microphone, Mercury a tiny music note, Venus three tiny radio-wave arcs, Mars a tiny film-strip frame, Uranus a tiny cube, Neptune a tiny game-controller, Pluto its heart patch, the Moon none. Every planet is a SMOOTH round sphere with soft shading: no lumpy craters, no rock-like or stone-like bumps, no polar caps, no hole-like spots; only clean bands, swirls, rings and Pluto's heart. Non-character: no faces, no eyes, no mouths. No glow, no bloom, no halo, no light rays, no emoji, no text. STYLE: layered PAPER-CUT planets: each planet built from two or three stacked layers of pastel paper with slightly offset edges and soft paper shadows between the layers, bands and features cut as wavy paper strips in lighter and darker tints of the planet's colour, a thin soft brown outline on the outer edge, crafty and neat."
+  }
+ ]
+}

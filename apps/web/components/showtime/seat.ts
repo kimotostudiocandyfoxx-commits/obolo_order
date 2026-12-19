@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon } from '@/components/meadow/look';
-import { FLAGS, hullMaterial } from '@/components/meadow/extras';
+import { FLAGS, hullMaterial, INK_SHODO } from '@/components/meadow/extras';
+import { INK_MERGE, inkTwin, withInk } from '@/components/meadow/inkMerge';
 import { START, type Solid, type TreeSpot } from '@/lib/meadow/world';
 import type { PlanetConfig } from '@/lib/planet/planets';
 import { currentPlanet } from '@/lib/planet/current';
@@ -133,10 +134,11 @@ export const seatGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === '
 export const sofaGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSofaGeometry() : currentSofaGeometry());
 
 /** the mini cloud seat: two base lobes, one seat cushion, three back lobes, two arm lobes, a small pillow (local: front +z, seat top ~1.0) */
-export function seatGeometry(): THREE.BufferGeometry {
+/** lite: the plaza's tree seats (a few dozen px): the same puffs at about 55 % of the triangles (owner 12/19: the plaza under 65k) */
+export function seatGeometry(lite = false): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
   const P = (g: THREE.BufferGeometry, hex: string, o?: Parameters<typeof paint>[2]) => parts.push(paint(g, hex, o));
-  const puff = (rx: number, ry: number, rz: number, w = 12, h = 8) => new THREE.SphereGeometry(1, w, h).scale(rx, ry, rz);
+  const puff = (rx: number, ry: number, rz: number, w = 12, h = 8) => new THREE.SphereGeometry(1, lite ? Math.max(6, Math.round(w * 0.75)) : w, lite ? Math.max(5, Math.round(h * 0.75)) : h).scale(rx, ry, rz);
   [[-0.42, C.cream], [0.42, C.peach]].forEach(([x, c], i) => P(puff(0.7, 0.44, 0.9, 12, 8).translate(x as number, 0.46, 0.04), c as string, { under: 0.72, seed: i }));
   P(puff(0.86, 0.27, 0.76, 12, 7).translate(0, 0.96, 0.18), C.rose, { under: 0.8, topLift: 0.05, seed: 3 });
   [[-0.62, 1.36, C.mint], [0, 1.52, C.cream], [0.62, 1.36, C.lilac]].forEach(([x, y, c], i) => P(puff(0.5, 0.56, 0.42, 12, 8).translate(x as number, y as number, -0.58 + Math.abs(x as number) * 0.1), c as string, { under: 0.8, seed: i + 5 }));
@@ -150,26 +152,42 @@ export function seatGeometry(): THREE.BufferGeometry {
 export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T, trees: readonly TreeSpot[], o: { reduced: boolean; planet: PlanetConfig }) {
   const spots = seatTrees(trees).map(seatSpotOf);
   const n = Math.max(1, spots.length);
-  const geo = keep(seatGeometryFor(o.planet));
   const theme = seatThemeOf(o.planet);
-  const body = new THREE.InstancedMesh(geo, keep(brushy(toon({ vertexColors: true, color: new THREE.Color(theme.tint ?? '#ffffff') }, 'seat'), 'seat')), n);
+  const geo = keep(theme.design === 'shell' ? shellSeatGeometry() : seatGeometry(true));
+  const body: THREE.InstancedMesh<THREE.BufferGeometry, THREE.Material> = new THREE.InstancedMesh(geo, keep(brushy(toon({ vertexColors: true, color: new THREE.Color(theme.tint ?? '#ffffff') }, 'seat'), 'seat')) as THREE.Material, n);
   const group = new THREE.Group();
   group.add(body);
   let hull: THREE.InstancedMesh | null = null;
-  if (FLAGS.outline) {
-    hull = new THREE.InstancedMesh(geo, keep(hullMaterial(SOFA_INK * 0.9, 'seat')), n);
-    hull.instanceMatrix = body.instanceMatrix;
-    group.add(hull);
-  }
-  for (const im of [body, hull]) if (im) (im.frustumCulled = false), (im.count = 0);
+  const FOLD = FLAGS.outline && INK_MERGE && !INK_SHODO;
+  /** the seat's look: its ink in its own draw (components/meadow/inkMerge.ts) where it can, else the separate hull */
+  const setLook = (g: THREE.BufferGeometry, mat: THREE.Material) => {
+    if (FOLD && withInk(mat, { push: SOFA_INK * 0.9, wobble: true, color: '#5a3e2b' })) {
+      body.geometry = keep(inkTwin(g));
+      body.material = mat;
+      if (hull) hull.visible = false;
+      return;
+    }
+    body.geometry = g;
+    body.material = mat;
+    if (!FLAGS.outline) return;
+    if (!hull) {
+      hull = new THREE.InstancedMesh(g, keep(hullMaterial(SOFA_INK * 0.9, 'seat')), n);
+      hull.instanceMatrix = body.instanceMatrix;
+      hull.frustumCulled = false;
+      hull.count = body.count;
+      group.add(hull);
+    }
+    hull.geometry = g;
+    hull.visible = true;
+  };
+  setLook(geo, body.material as THREE.Material);
+  body.frustumCulled = false;
+  body.count = 0;
   // Mercury: the modelled open clam (smaller copy of the sofa) replaces the procedural seat once its file is in
   if (theme.design === 'shell' && clamGlbOn())
     void loadClam().then((c) => {
       if (!c) return;
-      const g = keep(fitClam(c.geo, CLAM_SEAT_BOX));
-      body.geometry = g;
-      body.material = keep(clamMaterial(c.map, 'clamseat'));
-      if (hull) hull.geometry = g;
+      setLook(keep(fitClam(c.geo, CLAM_SEAT_BOX)), keep(clamMaterial(c.map, 'clamseat')));
     });
   const k = new Map<number, number>();
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
@@ -190,7 +208,7 @@ export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T
         body.setMatrixAt(c++, m.compose(p.set(s.x, 0, s.z), q.setFromAxisAngle(Y, s.yaw), sc.setScalar(f)));
       }
       body.count = c;
-      if (hull) hull.count = c;
+      if (hull) (hull as THREE.InstancedMesh).count = c;
       body.instanceMatrix.needsUpdate = true;
     },
     /** a tap on a shown seat: its tree uid */

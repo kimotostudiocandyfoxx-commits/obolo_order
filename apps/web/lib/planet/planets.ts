@@ -165,7 +165,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     id: 'jupiter', planetColor: 'wakaba', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', consumedAt: 'tap', kindJa: '絵', magic: 'アート魔法',
     home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
     // the meadow's trees and their ink cost more than the reef: the friends' draw radius a little shorter (the plaza under 65k)
-    friendRadius: 16,
+    friendRadius: 14,
     world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, skyDisc: { planet: 'jupiter', ...SKY_DISC } }, caps: CAPS, growth: GROWTH,
     available: true, paint: { bands: JUPITER_BANDS, spot: '#d58b6a', wipe: ['#e9b98a', '#fff1d0', '#d58b6a', '#c98a4e', '#f2d89a', '#c9b8e8'] },
   },
@@ -209,7 +209,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     available: false, paint: { bands: ['#f8c9a8', '#eea883', '#f6bd98', '#e69a76', '#f4c3a2'], spot: '#c97a5a', wipe: ['#eea883', '#fff0e2', '#d98462', '#f4bf9c', '#f9dcc4'] },
   },
   uranus: {
-    id: 'uranus', planetColor: 'sora', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', consumedAt: 'later', kindJa: '3Dデータ', magic: 'クラフト魔法',
+    id: 'uranus', planetColor: 'sky', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', consumedAt: 'later', kindJa: '3Dデータ', magic: 'クラフト魔法',
     home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus', friendKit: 'winged' },
     world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#d6f4ee', '#bfeae2', '#d0f2ec', '#b2e2da', '#dcf6f1'], wipe: ['#bfeae2', '#f2fffb', '#93d6cb', '#c8efe8', '#e2f8f3'] },
