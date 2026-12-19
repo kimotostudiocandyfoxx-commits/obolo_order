@@ -25,7 +25,8 @@ import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cl
 import { riderForm } from '@/lib/planet/current';
 import { createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
-import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor } from './myTreeGrowth';
+import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, type HomeParts } from './myTreeGrowth';
+import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
 
@@ -412,7 +413,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // ---- My Tree's growth (myTreeGrowth.ts): the stage shown, the stage-up (squash, swap, spring + a puff of painted dabs)
     const clampStage = (n: number) => Math.max(0, Math.min(MAX_STAGE, Math.round(n) || 0));
     let homeShown = clampStage(homeStageRef.current);
-    let homeKit: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null; deco: THREE.InstancedMesh; decoHull: THREE.InstancedMesh | null; base: THREE.BufferGeometry; crown: Float32Array; x: number; z: number; h: number; fades: { value: number }[] } | null = null;
+    let homeKit: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null; deco: THREE.InstancedMesh; parts: HomeParts; crown: Float32Array; x: number; z: number; h: number; unitH: number; fades: { value: number }[] } | null = null;
+    /** My Tree's world height now (the tap area, the camera framing); the old tree is 9 */
+    let homeHW = 0;
     let grow: { from: number; to: number; t: number; swapped: boolean } | null = null;
     let homeK: number = STAGE_SCALE[homeShown];
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -422,24 +425,24 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     if (stageFx) (keep(stageFx), add('home', stageFx.mesh));
     const setHomeScale = (k: number) => {
       homeK = k;
-      st.homeK = k / STAGE_SCALE[7];
+      st.homeK = k;
       if (!homeKit) return;
-      const H = homeKit.h * k / STAGE_SCALE[7];
+      const H = homeKit.h * k;
+      homeHW = H * homeKit.unitH;
       homeKit.im.setMatrixAt(0, new THREE.Matrix4().compose(new THREE.Vector3(homeKit.x, 0, homeKit.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, HOME_YAW, 0)), new THREE.Vector3(H, H, H)));
       homeKit.im.instanceMatrix.needsUpdate = true;
     };
     const setHomeStage = (s: number) => {
       if (!homeKit) return;
       const k = homeKit;
-      const g = homeGeoFor(k.base, s);
+      const g = homeGeoFor(k.parts, s);
       g.setAttribute('aCrown', new THREE.InstancedBufferAttribute(k.crown, 3));
       const old = k.im.geometry, oldDeco = k.deco.geometry;
       k.im.geometry = g;
       if (k.hull) k.hull.geometry = g;
-      const d = decoGeoFor(g, s);
-      k.deco.geometry = d;
-      if (k.decoHull) k.decoHull.geometry = d;
-      if (old !== k.base) old.dispose();
+      k.unitH = g.boundingBox!.max.y;
+      k.deco.geometry = decoGeoFor(g, s);
+      if (old !== k.parts.base) old.dispose();
       oldDeco.dispose();
       homeShown = s;
     };
@@ -460,8 +463,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (!grow.swapped && grow.t >= SWAP_AT) {
           grow.swapped = true;
           setHomeStage(grow.to);
-          const H = homeKit.h * STAGE_SCALE[grow.to] / STAGE_SCALE[7];
-          stageFx?.start(homeKit.x, H * 0.62, homeKit.z, H);
+          const H = homeKit.h * STAGE_SCALE[grow.to];
+          stageFx?.start(homeKit.x, H * homeKit.unitH * 0.6, homeKit.z, H);
         }
         setHomeScale(growScale(grow.t, STAGE_SCALE[grow.from], STAGE_SCALE[grow.to]));
         if (grow.t >= GROW_DUR) (setHomeScale(STAGE_SCALE[grow.to]), (grow = null));
@@ -484,9 +487,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
             geo = new SimplifyModifier().modify(merged, remove);
           }
           keep(geo);
-          const base = geo;
-          // My Tree grows (myTreeGrowth.ts): the base tree + the stage's parts merged in one geometry (swapped on a stage change)
-          if (T.kind === 'home' && GROWTH_ON) geo = homeGeoFor(base, homeShown);
+          // My Tree grows (myTreeGrowth.ts): the base tree stretched + the stage's crown copies / roots in one geometry (swapped on a stage change)
+          const homeParts = T.kind === 'home' && GROWTH_ON ? prepareHome(geo) : null;
+          if (homeParts) (keep(homeParts.capA), (geo = homeGeoFor(homeParts, homeShown)));
           const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
@@ -504,19 +507,18 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           add('home', im);
           let hull: THREE.InstancedMesh | null = null;
           if (FLAGS.outline) { const h = hullOf(im, 0.01, 'home' + T.kind, keep); hulls.push([im, h]); add('outline', h); hull = h; }
-          if (T.kind === 'home' && GROWTH_ON) {
+          if (homeParts) {
             // the coloured growth deco (flowers, window, lanterns ...): one vertex-coloured toon mesh sharing the tree's instance matrix
             const dm = keep(fadeable(toon({ vertexColors: true, side: THREE.DoubleSide }, 'mtdeco'), false, 'mtdeco'));
             const deco = new THREE.InstancedMesh(decoGeoFor(geo, homeShown), dm, 1);
             deco.instanceMatrix = im.instanceMatrix;
             deco.frustumCulled = false;
             add('home', deco);
-            let decoHull: THREE.InstancedMesh | null = null;
-            if (FLAGS.outline) { decoHull = hullOf(deco, 0.006, 'mtdeco', keep); add('outline', decoHull); }
+            // (no ink hull on these small details: the tree's own hull carries the outline)
             const t0 = T.list[0];
             homeKit = {
-              im, hull, deco, decoHull, base, crown, x: t0.x, z: t0.z, h: t0.h,
-              fades: [dm.userData.fade!, ...(decoHull ? [(decoHull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : []), ...(hull ? [(hull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : [])].filter(Boolean),
+              im, hull, deco, parts: homeParts!, crown, x: t0.x, z: t0.z, h: t0.h, unitH: geo.boundingBox?.max.y ?? 1,
+              fades: [dm.userData.fade!, ...(hull ? [(hull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : [])].filter(Boolean),
             };
             setHomeScale(STAGE_SCALE[homeShown]);
           }
@@ -1003,9 +1005,12 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
       BEND.uFocus.value.set(fX, fZ);
       const pA = PITCH + (THREE.MathUtils.degToRad(60) - PITCH) * arr, dA = DIST * (1 + 2.4 * arr);
-      cam.position.set(fX, Math.sin(pA) * dA, fZ + Math.cos(pA) * dA);
+      // a tall My Tree nearby (growth stages): pull back and look a touch higher so the door and the lower crown stay framed
+      const tf = homeHW > 9 ? tallTreeFraming(homeHW, Math.hypot(st.x - (homeKit?.x ?? 0), st.z - (homeKit?.z ?? 0)), cam.aspect) : null;
+      const dT = dA * (tf?.distK ?? 1), lT = tf?.lift ?? 0;
+      cam.position.set(fX, Math.sin(pA) * dT, fZ + Math.cos(pA) * dT);
       if (island?.arrive && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
-      camLook.set(fX, 0, fZ);
+      camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
       sky.position.copy(cam.position);
       jup.position.copy(cam.position).add(JUP_DIR);
@@ -1333,7 +1338,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         for (const t of st.trees) {
           // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
           if (doors || reef ? t.kind !== 'home' || island : t.kind === 'plain') continue;
-          const H = t.kind === 'home' ? t.h * (st.homeK ?? 1) : t.h;
+          const H = t.kind === 'home' && homeHW ? Math.min(homeHW, 13) : t.h;
           const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
           const half = Math.abs(bot.y - top.y) * 0.45;
           if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: t.uid };
@@ -1399,8 +1404,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (!homeKit) return null;
         const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3;
         const tree = tri(homeKit.im.geometry), deco = tri(homeKit.deco.geometry);
-        const hulls = (homeKit.hull ? tree : 0) + (homeKit.decoHull ? deco : 0);
-        return { stage: homeShown, scale: homeK, tree, deco, hulls, total: tree + deco + hulls, draws: 2 + (homeKit.hull ? 1 : 0) + (homeKit.decoHull ? 1 : 0) + (stageFx?.mesh.visible ? 1 : 0) };
+        const hulls = homeKit.hull ? tree : 0;
+        return { stage: homeShown, scale: homeK, heightW: +homeHW.toFixed(2), tree, deco, hulls, total: tree + deco + hulls, draws: 2 + (homeKit.hull ? 1 : 0) + (stageFx?.mesh.visible ? 1 : 0) };
       },
       get ready() {
         return heroIn;

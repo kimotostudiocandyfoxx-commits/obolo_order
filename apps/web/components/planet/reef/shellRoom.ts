@@ -426,3 +426,59 @@ export function shellPropsTex(base: () => THREE.Texture) {
   t.needsUpdate = true;
   return t;
 }
+
+/** the top-floor skylight (the way out): Jupiter's round window and sashes, the view repainted as the sea under a pastel sky, the wood
+ *  washed to brass (a porthole); the sash glass keeps its painted glints */
+export function shellSkylightTex(base: () => THREE.Texture) {
+  const t = base();
+  const cv = t.image as HTMLCanvasElement;
+  const g = cv.getContext('2d')!;
+  const R = rng(67);
+  // brass: tint every painted pixel (the ring and the sash frames), keep transparency
+  g.save();
+  g.globalCompositeOperation = 'source-atop';
+  g.fillStyle = 'rgba(222,168,92,0.42)';
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.restore();
+  // the view inside the ring (cell A, radius 206): sky, clouds, the sea, a far islet with its little conch
+  g.save();
+  g.beginPath();
+  g.arc(256, 256, 206, 0, Math.PI * 2);
+  g.clip();
+  const sk = g.createLinearGradient(0, 50, 0, 330);
+  sk.addColorStop(0, '#9fd3f2');
+  sk.addColorStop(1, '#fde6d6');
+  g.fillStyle = sk;
+  g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 4; i++) {
+    const x = 90 + R() * 330, y = 110 + R() * 90;
+    for (let k = 0; k < 4; k++) (g.fillStyle = '#ffffff'), g.beginPath(), g.arc(x + k * 22 - 30, y + Math.sin(k) * 8, 20 + R() * 10, 0, Math.PI * 2), g.fill();
+  }
+  const sea = g.createLinearGradient(0, 320, 0, 470);
+  sea.addColorStop(0, N.seaD);
+  sea.addColorStop(1, N.sea);
+  g.fillStyle = sea;
+  g.fillRect(0, 320, 512, 200);
+  for (let i = 0; i < 22; i++) stroke(g, 70 + R() * 380, 340 + R() * 120, 40 + R() * 50, 4, 0, 'rgba(240,255,250,.55)');
+  g.fillStyle = N.sand;
+  g.beginPath();
+  g.ellipse(330, 324, 60, 12, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = N.pink;
+  g.beginPath();
+  g.moveTo(316, 320);
+  g.lineTo(330, 278);
+  g.lineTo(344, 320);
+  g.fill();
+  g.restore();
+  // rivets on the ring
+  g.fillStyle = '#8f6430';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    g.beginPath();
+    g.arc(256 + Math.cos(a) * 228, 256 + Math.sin(a) * 228, 7, 0, Math.PI * 2);
+    g.fill();
+  }
+  t.needsUpdate = true;
+  return t;
+}
