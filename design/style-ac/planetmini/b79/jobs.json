@@ -1,0 +1,39 @@
+{
+ "capYen": 40,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "oshi-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 2,
+   "refs": [
+    "design/style-ac/planetmini/b79/src/my-island.jpg",
+    "design/style-ac/planetmini/b79/src/reef-sign.jpg"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "prompt": "Game asset concept sheet on warm cream paper, 4 columns x 2 rows, generous space between items, no labels or captions other than the sail words: EIGHT small 'oshi islands', each a little round sandy reef islet with coral, rocks and a starfish in turquoise shallows, each topped by one different shell or coral feature as a tiny cottage or landmark (no doors needed, a round porthole is fine), and each holding ONE driftwood mast with a stretched cream canvas sail banner showing a short legible Japanese word in a soft brush hand: (1) a small spiral conch shell (a little sister of the My Island house), its sail reads 「弾き語り」; (2) an upright fan-shaped scallop shell, its sail reads 「アニソン」; (3) a tall slender cone shell, its sail reads 「邦ロック」; (4) a curled nautilus shell, its sail reads 「ボカロ」; (5) a round knobbly turban shell, its sail reads 「ジャズ」; (6) an arch of pink and peach coral, its sail reads 「K-POP」; (7) a half-open pearl clam with a pearl, its sail reads 「歌い手」; (8) a small dome of frosted pastel sea glass, its sail reads 「クラシック」. All eight clearly one family with the central My Island, but each smaller and simpler, with a distinct silhouette. Same family and style as the reference: the pink spiral conch-shell house with a round wooden door and porthole window on a pastel coral reef islet. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, paper grain, candy pastels (mint green, peach, buttercup yellow, blush rose, sea salt), Animal-Crossing-simple chunky shapes that are cheap to model in 3D. Matte. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  },
+  {
+   "id": "ring-view",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 3,
+   "refs": [
+    "design/style-ac/planetmini/b79/src/c-view.jpg",
+    "design/style-ac/planetmini/b79/src/my-island.jpg",
+    "design/style-ac/planetmini/b79/src/reef-sign.jpg"
+   ],
+   "size": [
+    1024,
+    1536
+   ],
+   "cut": false,
+   "outW": 1024,
+   "prompt": "Vertical mobile game screenshot, slightly high three-quarter view looking forward over calm mint-green pastel-reef shallows with visible soft pebbles and coral under the water. In the centre distance, the large My Island: the tall pink spiral conch-shell house with round wooden door, porthole, stone steps, coral, a small wooden pier with a lantern. Around it, spaced evenly in a wide ring with open water between them, EIGHT smaller oshi islands, each a different shell or coral landmark (small conch, scallop, cone shell, nautilus, turban shell, coral arch, pearl clam, sea-glass dome), each with a driftwood mast and a cream canvas sail showing a short legible Japanese word (弾き語り, アニソン, 邦ロック, ボカロ, ジャズ, K-POP, 歌い手, クラシック). Low in the foreground, seen from behind, a chibi girl with bear-ear hair buns riding a pastel pink jellyfish companion. A few tiny friend avatars with small heads riding mini jellyfish nearby. Creamy peach midday sky with a few soft clouds and a low horizon. Small round wooden map button top-right. Same family and style as the reference: the pink spiral conch-shell house with a round wooden door and porthole window on a pastel coral reef islet. Hand-painted storybook gouache, soft brown brush outlines, three-tone flat toon shading, paper grain, candy pastels (mint green, peach, buttercup yellow, blush rose, sea salt), Animal-Crossing-simple chunky shapes that are cheap to model in 3D. Matte. No glow, no bloom, no neon, no emoji, no logos, no watermark."
+  }
+ ]
+}
