@@ -654,6 +654,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           yawAtlas: yawRT ? { tex: yawRT.texture, cols: YAW_STEPS, rows: 6, cell: (who, k) => (who % 6) * YAW_STEPS + k } : undefined,
           keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
           headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
+          // the planet's simplified Bati (PlanetConfig.rider.friendKit; ?fkit=winged|jelly to compare in the lab)
+          form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
         })
       : null;
     if (fv2) add('friends3d', fv2.group);
@@ -822,7 +824,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // never the face (a textured mesh hanging under the head bone)
         if (!m.isMesh || !m.visible || (m.material as THREE.Material).side === THREE.BackSide || (under(m) && !!m.geometry.attributes.uv)) return;
         const n = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
-        if (n > 3000) list.push(m);
+        // the planet may keep its hero Bati as built (PlanetConfig.rider.heroKeep: Mercury's painted jelly cracks at its uv seams when
+        // simplified); the hero's skinned body is still simplified
+        if (n > 3000 && !(currentPlanet().rider.heroKeep && !(m as THREE.SkinnedMesh).isSkinnedMesh)) list.push(m);
       });
       for (const m of list) {
         if (gone) return;

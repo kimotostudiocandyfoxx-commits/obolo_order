@@ -15,6 +15,12 @@ export type WorkKind = 'art' | 'voice' | 'song' | 'radio' | 'book' | 'video' | '
 
 /** the Bati / member form of components/lab/planetmini/scene.ts (createPlanetMini `planet`; the Moon is 'none') */
 export type RiderForm = 'jupiter' | 'saturn' | 'mercury' | 'venus' | 'pluto' | 'mars' | 'uranus' | 'neptune' | 'none';
+/**
+ * the SIMPLIFIED Bati the plaza's friends ride (lib/trip3d/friendKits.ts FRIEND_FORMS; pipeline: design/spec/planet-characters.md):
+ * 'winged' = Jupiter's round winged Bati, 'jelly' = Mercury's jellyfish. A planet without its own simplified kit yet borrows 'winged'.
+ */
+export const FRIEND_KITS = ['winged', 'jelly'] as const;
+export type FriendKitId = (typeof FRIEND_KITS)[number];
 
 export type WorldLook = {
   /** the painted ground tiles (meadow-tex set dir, with a trailing slash); placeholder planets borrow Jupiter's */
@@ -51,7 +57,8 @@ export type PlanetConfig = {
   theme: string;
   /** the brush UI palette (lib/brush/palette BrushPlanet) */
   ui: PlanetId;
-  rider: { form: RiderForm };
+  /** form = the hero's full Bati / member (createPlanetMini); friendKit = the simplified low-poly kit the friends ride in the plaza */
+  rider: { form: RiderForm; friendKit: FriendKitId; /** keep the hero's Bati mesh as built in the plaza (no runtime simplify: it cracks the painted uv seams) */ heroKeep?: boolean };
   world: WorldLook;
   /** Showtime seats (optional; components/showtime/seat.ts seatThemeOf): the seat design and a tint; none = the template's cloud seat, tinted like the world on a placeholder planet */
   seat?: { design: 'cloud'; tint: string | null };
@@ -78,43 +85,43 @@ const borrowed = (ground: string, disc: string): WorldLook => ({ groundTexDir: J
 export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
     id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', kindJa: '絵', magic: 'アート魔法',
-    home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter' },
+    home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
     world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false }, caps: CAPS, growth: GROWTH,
   },
   saturn: {
     id: 'saturn', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', kindJa: '声', magic: 'ボイス魔法',
-    home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn' },
+    home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn', friendKit: 'winged' },
     world: borrowed('#f1dcae', '#f0d9a0'), caps: CAPS, growth: GROWTH,
   },
   mercury: {
     id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
-    home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury' },
+    home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury', friendKit: 'jelly', heroKeep: true },
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
     world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef' }, caps: CAPS, growth: GROWTH,
   },
   venus: {
     id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', kindJa: 'ラジオ', magic: 'ラジオ魔法',
-    home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus' },
+    home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'winged' },
     world: borrowed('#f6d2c8', '#ffd9b0'), caps: CAPS, growth: GROWTH,
   },
   pluto: {
     id: 'pluto', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', kindJa: '本', magic: 'ブック魔法',
-    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto' },
+    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'winged' },
     world: borrowed('#d9d2ec', '#e0d6f2'), caps: CAPS, growth: GROWTH,
   },
   mars: {
     id: 'mars', nameJa: '火星', nameEn: 'Mars', kind: 'video', kindJa: '映像', magic: 'ムービー魔法',
-    home: { name: 'マイシアター', oshiName: '推しシアター' }, theme: 'mars', ui: 'mars', rider: { form: 'mars' },
+    home: { name: 'マイシアター', oshiName: '推しシアター' }, theme: 'mars', ui: 'mars', rider: { form: 'mars', friendKit: 'winged' },
     world: borrowed('#f0c2a2', '#ffb89a'), caps: CAPS, growth: GROWTH,
   },
   uranus: {
     id: 'uranus', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', kindJa: '3Dデータ', magic: 'クラフト魔法',
-    home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus' },
+    home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus', friendKit: 'winged' },
     world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS, growth: GROWTH,
   },
   neptune: {
     id: 'neptune', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', kindJa: 'ゲーム', magic: 'ゲーム魔法',
-    home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune' },
+    home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune', friendKit: 'winged' },
     world: borrowed('#b8cdf0', '#a9c4ff'), caps: CAPS, growth: GROWTH,
   },
 };
