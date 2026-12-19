@@ -126,7 +126,7 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, homeStageFrom, homeColor = null }: { /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7, arrive = false, homeStageFrom, homeColor = null }: { /** came down from the sky onto the own plaza (seamless landing): the island arrival camera (high over the middle, swooping down) */ arrive?: boolean;  /** the stage the tree showed before (back from the room with more works: the stage-up plays from it) */ homeStageFrom?: number; /** the host's member colour (lib/planet/memberColor.ts): My Tree's foliage / My Island's conch; null = as painted */ homeColor?: MemberColorId | null; /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
   const pausedRef = useRef(paused);
@@ -1169,7 +1169,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (focus.lengthSq() === 0 && st.t < 0.1) focus.set(st.x, 0, st.z - AHEAD);
       // an island arrival (sky exploration): the camera starts high over the island's middle looking down (the big tree and the whole ring
       // in view, the way you came down from the sky), then swoops down behind the player over ~3.4 s
-      const arr = island?.arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
+      const arr = island?.arrive || arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
       const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
       BEND.uFocus.value.set(fX, fZ);
       GROW.uGrowC.value.set(focus.x, focus.z);
@@ -1178,7 +1178,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const tf = homeHW > 9 ? tallTreeFraming(homeHW, Math.hypot(st.x - (homeKit?.x ?? 0), st.z - (homeKit?.z ?? 0)), cam.aspect) : null;
       const dT = dA * (tf?.distK ?? 1), lT = tf?.lift ?? 0;
       cam.position.set(fX, Math.sin(pA) * dT, fZ + Math.cos(pA) * dT);
-      if (island?.arrive && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
+      if ((island?.arrive || arrive) && scene.fog instanceof THREE.Fog) (scene.fog.near = 70 * (1 + 2.4 * arr)), (scene.fog.far = 190 * (1 + 2.4 * arr));
       camLook.set(fX, lT, fZ);
       cam.lookAt(camLook);
       // the cinematic Showtime entry / exit: blend from the framing to the hand-off camera (and the bend focus to the seat)

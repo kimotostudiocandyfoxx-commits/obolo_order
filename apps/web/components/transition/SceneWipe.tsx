@@ -135,13 +135,15 @@ export function SceneWipe({ run, onCovered, ready, onDone, palette }: { run: num
   const [phase, setPhase] = useState<'idle' | 'on'>('idle');
   const cv = useRef<HTMLCanvasElement>(null);
   const under = useRef<HTMLDivElement>(null);
-  const first = useRef(true);
+  // the run it last played (not a first-time flag: React's dev double effect re-ran the mount and played a wipe on every mount)
+  const last = useRef(run);
   const cb = useRef({ onCovered, ready, onDone });
   cb.current = { onCovered, ready, onDone };
   const pal = (palette ?? DEFAULT_COLORS) as string[];
 
   useEffect(() => {
-    if (first.current) return void (first.current = false);
+    if (run === last.current) return;
+    last.current = run;
     setPhase('on');
   }, [run]);
 

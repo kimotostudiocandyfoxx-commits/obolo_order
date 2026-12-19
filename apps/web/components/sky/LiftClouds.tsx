@@ -13,6 +13,8 @@ const CALM = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-re
 const TOTAL = CALM ? 900 : 2000;
 const COVER_AT = 0.36;
 const OUT_FROM = 0.44;
+/** the longest the cover waits for the next scene */
+const HOLD_MAX = 6000;
 
 function paintLayer(w: number, h: number, seed: number, solid: boolean) {
   const c = document.createElement('canvas');
@@ -48,11 +50,15 @@ function paintLayer(w: number, h: number, seed: number, solid: boolean) {
   return c.toDataURL('image/webp', 0.9);
 }
 
-export function LiftClouds({ run, onCovered, onDone, label = 'そらへ' }: { run: number; onCovered: () => void; onDone: () => void; label?: string }) {
+/**
+ * `dir` 'down' (rising: the clouds pass down the screen) or 'up' (coming down: they pass up it); `ready` holds the cover until the next
+ * scene has drawn (at most HOLD_MAX ms), so it never opens onto an empty frame.
+ */
+export function LiftClouds({ run, onCovered, onDone, label = 'そらへ', dir = 'down', ready }: { run: number; onCovered: () => void; onDone: () => void; label?: string; dir?: 'down' | 'up'; ready?: () => boolean }) {
   const [t, setT] = useState(-1);
   const [imgs, setImgs] = useState<string[] | null>(null);
-  const cb = useRef({ onCovered, onDone });
-  cb.current = { onCovered, onDone };
+  const cb = useRef({ onCovered, onDone, ready });
+  cb.current = { onCovered, onDone, ready };
   const state = useRef({ covered: false, done: false, t0: 0, skip: false });
   // the three full-screen layers are painted and encoded off the first frames (idle time, or at the latest when the lift starts), not at mount (audit 2026-12-18)
   const make = useRef(() => undefined as void);
@@ -66,10 +72,14 @@ export function LiftClouds({ run, onCovered, onDone, label = 'そらへ' }: { ru
     if (run <= 0) return;
     make.current();
     state.current = { covered: false, done: false, t0: performance.now(), skip: false };
-    let raf = 0;
+    let raf = 0, held = 0, last = performance.now();
     const tick = () => {
       const s = state.current;
-      let k = Math.min(1, (performance.now() - s.t0) / TOTAL);
+      const now = performance.now();
+      // hold at the cover until the next scene is ready (its time does not run while held)
+      if (s.covered && !s.skip && (now - s.t0 - held) / TOTAL >= OUT_FROM && cb.current.ready && !cb.current.ready() && held < HOLD_MAX) held += now - last;
+      last = now;
+      let k = Math.min(1, (now - s.t0 - held) / TOTAL);
       if (s.skip) k = 1;
       if (k >= COVER_AT && !s.covered) (s.covered = true), cb.current.onCovered();
       setT(k);
@@ -91,7 +101,9 @@ export function LiftClouds({ run, onCovered, onDone, label = 'そらへ' }: { ru
     const inK = Math.min(1, t / COVER_AT), outK = Math.min(1, (Math.max(0, (t - OUT_FROM) / (1 - OUT_FROM))) * (0.85 + 0.35 * speed));
     const ein = 1 - Math.pow(1 - inK, 3), eout = outK * outK;
     const start = -lh - (1 - speed) * H * 0.4, cover = (H - lh) / 2, end = H + 20;
-    return t < OUT_FROM ? start + (cover - start) * ein : cover + (end - cover) * eout;
+    const y = t < OUT_FROM ? start + (cover - start) * ein : cover + (end - cover) * eout;
+    // coming down: the same pass mirrored (in from below, out above)
+    return dir === 'up' ? H - lh - y : y;
   };
   const layers = [
     { img: imgs[2], lh: H * 1.2, speed: 0.75, op: 0.75, z: 1 },
@@ -108,7 +120,7 @@ export function LiftClouds({ run, onCovered, onDone, label = 'そらへ' }: { ru
         <img key={i} src={l.img} alt="" style={{ position: 'absolute', left: 0, width: '100%', height: l.lh, top: 0, transform: `translateY(${yOf(l.speed, l.lh)}px)`, opacity: l.op, zIndex: l.z, pointerEvents: 'none' }} />
       ))}
       <div style={{ position: 'absolute', top: 'max(14px, env(safe-area-inset-top))', right: 14, zIndex: 5, background: '#fff6de', color: '#6b4a2e', border: '2px solid #6b4a2e33', borderRadius: 999, padding: '6px 12px', fontSize: 12, fontWeight: 700 }}>タップでスキップ</div>
-      {t > 0.2 && t < 0.6 && <div style={{ position: 'absolute', left: 0, right: 0, top: '46%', textAlign: 'center', zIndex: 6, color: '#6b4a2e', fontWeight: 800, fontSize: 20, letterSpacing: 4, opacity: Math.min(1, (0.6 - t) * 6, (t - 0.2) * 6) }}>{label}</div>}
+      {label && t > 0.2 && t < 0.6 && <div style={{ position: 'absolute', left: 0, right: 0, top: '46%', textAlign: 'center', zIndex: 6, color: '#6b4a2e', fontWeight: 800, fontSize: 20, letterSpacing: 4, opacity: Math.min(1, (0.6 - t) * 6, (t - 0.2) * 6) }}>{label}</div>}
     </div>
   );
 }
