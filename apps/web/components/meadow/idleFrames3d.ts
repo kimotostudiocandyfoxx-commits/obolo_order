@@ -114,7 +114,8 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const c = CELL / 2, hole = CELL * theme.hole;
     if (saleV === 'b') {
       // the figure 8: two stacked rings
-      const du = CELL * 0.68, dl = CELL * 0.48, uy = CELL * 0.38, ly = CELL * 0.88;
+      // both rings must lie INSIDE the cell (owner 12/19: the lower ring was cut off at the bottom): upper bottom .64, lower bottom .98 of the cell height
+      const du = CELL * 0.62, dl = CELL * 0.42, uy = CELL * 0.33, ly = CELL * 0.77;
       teaser(c, uy, du * theme.hole);
       ring(c, uy, du);
       coin(c, ly, dl * theme.hole, false);
@@ -340,7 +341,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       const speed = 0.62 + 0.9 * (1 - Math.min(1, px / 44)) + (n % 5) * 0.04;
       const swing = reduced ? 0 : Math.sin(((t * st0.rate) / speed) * Math.PI * 2 * 0.6 + f.ph) * 0.28;
       for (const side of [-1, 1]) {
-        v.copy(p).addScaledVector(right, side * sc * (isSale ? 0.3 : 0.38)).addScaledVector(up, sc * (isSale ? 0.18 : 0.1)).addScaledVector(fwd, 0.03);
+        v.copy(p).addScaledVector(right, side * sc * (isSale ? 0.26 : 0.38)).addScaledVector(up, sc * (isSale ? 0.23 : 0.1)).addScaledVector(fwd, 0.03);
         qz.setFromAxisAngle(zAxis, side * (0.1 + swing + 0.16));
         qq.copy(q).multiply(qz);
         s.set(side < 0 ? ww : -ww, hh, 1);

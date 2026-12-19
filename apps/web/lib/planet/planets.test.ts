@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FRIEND_KITS, PLANETS, PLANET_IDS, growthStage, planetOf } from './planets';
+import { FRIEND_KITS, PLANETS, PLANET_IDS, SONG_SAMPLE, growthStage, planetOf } from './planets';
 import { currentPlanet, setCurrentPlanet } from './current';
 
 describe('PlanetKit config (the owner table 2026-12-19)', () => {
@@ -49,5 +49,11 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
     expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 200].map((n) => growthStage('jupiter', n))).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
     expect(growthStage('mercury', 20)).toBe(5);
     expect(growthStage('nope', 3)).toBe(2);
+  });
+  it('Mercury samples songs as the owner decided (tap card 3 s, for-sale teaser 5 s, the whole song only in rooms / Moon / Showtime)', () => {
+    expect(PLANETS.mercury.sample).toEqual({ tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] });
+    expect(SONG_SAMPLE.tapSec).toBe(3);
+    expect(PLANETS.jupiter.sample).toBeUndefined();
+    expect(PLANETS.mercury.oshiWords).toHaveLength(8);
   });
 });

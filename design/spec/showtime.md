@@ -174,6 +174,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, kept at once with a +1, no undo), swipe it to skip. A post already kept just closes.
   - The only words are the author name chip, the title plate, the bumpers and the empty state.
 - **この人の庭へ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
+  (2026-12-19: it now uses the plaza visit flight, `visit-plaza.md`: the Van Gogh wipe to ミオ's / ソラ's マイ＜惑星名＞ as a guest, without a page reload.)
 - **Ambient:** no break reminder (removed by client decision), no timeouts, no "are you there". It pauses only while the tab is hidden, and the viewer's own pause survives a hidden / visible cycle (`lib/showtime/machine.ts`).
 - **Empty:** a calm card with a 「ホームにもどる」 chip. No ダチ: the run falls through with the skip bumper.
 - **Audio:** an audio hook (`lib/showtime/audio.ts`: segment / post / keep / leave) is present and off. `?showbgm=1` plays a quiet synthesised placeholder pad that follows mute and the music level. Light existing SFX play on bumpers, swipes and the card.
@@ -346,3 +347,20 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Recommendation:** S on phone (cheap, instant, and its big painted head reads well small). R on tablet / desktop, shown S-first with the puff, with the automatic step-down. M only as the middle step until a decimated GLB exists.
 - **Pipeline for a rich model per user:** the head is per user (the head GLB from the member's photo); the body and Bati are per planet (`createPlanetMini` forms). Make the rich head once, then decimate it offline into M / S heads, so the kit's head and the rig's head come from the same source. Expressions stay fixed in 3D, and expressive moments use 2D (owner).
 - **Frames:** `design/style-ac/tripjup/showtime-rider-3d.jpg` (phone: S then R; 820x1180: S then R).
+
+## 23. Showtime per planet (Mercury first) — as built 2026-12-19
+
+The Showtime look comes from the planet config (`PlanetConfig.showtime`, read by `lib/showtime/theme.ts showtimeThemeOf`), so a new planet plugs in without touching the stage:
+
+| Hook | Jupiter (default) | Mercury | Where |
+|---|---|---|---|
+| `background` | `meadow`: grass, trees, uchiwa, bushes, flowers, butterflies | `reef`: mint shallows (the ground recoloured by `reefGround`), the plaza's own shell islands with sails and foam (`createReefIslands`; My Island / the seat's own island left out behind you), a few soft sandbars with coral and sea-glass tufts; no butterflies; sea-glass petals | `components/showtime/stageScene.ts`, `reefBackdrop.ts` |
+| `seat` | `cloud`: the cloud sofa and the cloud seats | `shell` (owner 12/19 second pass): an OPEN CLAM — a round bowl valve you sit in, the upper valve standing open behind as the backrest, soft rolled scalloped lips, pink-lilac rays outside, pearly nacre inside, a plump pearl cushion and one small round pearl cushion; same footprint as the cloud pieces (solids, eye and camera unchanged); sofa about 2.1k triangles, seat about 1.5k; frames `design/style-ac/tripjup/showtime-mercury-clam.jpg` | `components/showtime/shellSeat.ts`; `seat.ts seatGeometryFor / sofaGeometryFor` (plaza, islands and the stage) |
+| `tint` | none | none | placeholder planets borrow the ground tint |
+| rider | winged Bati | jelly: tier S = the jelly friend kit (`rider.friendKit`), tiers M / R = the jelly rig (`rider.form`) | `stageScene.ts` |
+
+Unchanged per planet: the blur, the vignette and paper grain, the frames (the planet's frame theme: Mercury's vinyl), and the type (`titleFamily` / `loadWordFont` of the planet theme). The tree seat's word on a reef planet is the island's sail word (`reefWordOf`), never a Jupiter category name.
+
+Screens: the Showtime controls follow `tapMin` (TV: 72 px). On landscape screens where the frame fills the height (desktop, TV), the controls stand as a column at the right edge. Portrait phones and iPads keep their row as before. The seated foreground lumps stay off by default (`?showarms=1` brings back the cloud sofa's arms, only on a cloud-seat planet).
+
+Frames: `design/style-ac/tripjup/showtime-mercury.jpg`.

@@ -2,6 +2,8 @@ import { castArt } from '@/lib/interior/mock';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { titleForImage } from '@/lib/trip3d/artTitles';
 import { HOUR, type OshiPost } from './gallery';
+import { currentPlanet } from '@/lib/planet/current';
+import { DEFAULT_PUSHED } from '@/lib/meadow/world';
 
 /**
  * Lab mock posts of an oshi tree (production: the server's posts in that category / sub tree). Deterministic per tree id: 130 posts over
@@ -30,5 +32,8 @@ export function mockTreePosts(treeId: string, now: number, n = 130): OshiPost[] 
 /** the tree's word and colour (the meadow's oshi trees are categories; island sub trees pass their own word / crown) */
 export function treeInfo(treeId: string): { word: string; crown: string } {
   const c = CATEGORIES.find((x) => x.id === treeId);
+  // the planet's own oshi word for that ring place (Mercury: the sail word), as the plaza's ring spots carry it (lib/meadow/world treeSpots)
+  const own = currentPlanet().oshiWords?.[DEFAULT_PUSHED.indexOf(treeId)];
+  if (own) return { word: own, crown: c?.crown[1] ?? '#8fbf6a' };
   return c ? { word: c.name, crown: c.crown[1] } : { word: treeId, crown: '#8fbf6a' };
 }

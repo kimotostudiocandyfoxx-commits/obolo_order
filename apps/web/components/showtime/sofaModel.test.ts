@@ -91,3 +91,41 @@ describe('solid furniture and deliberate taps', () => {
     expect(samePiece(null, { kind: 'sofa' })).toBe(false);
   });
 });
+
+// Mercury (PlanetConfig.showtime.seat 'shell'): the shell sofa / seat keep the cloud pieces' footprint and stay in budget
+import type { BufferGeometry } from 'three';
+import { shellSeatGeometry, shellSofaGeometry } from './shellSeat';
+import { PLANETS as PL } from '@/lib/planet/planets';
+import { seatGeometryFor, sofaGeometryFor } from './seat';
+describe('the shell sofa and seat (Mercury)', () => {
+  const box = (g: BufferGeometry) => (g.computeBoundingBox(), g.boundingBox!);
+  it('fit the cloud footprint and the triangle budget', () => {
+    const s = shellSofaGeometry(), t = shellSeatGeometry();
+    expect(triCount(s)).toBeLessThanOrEqual(3000);
+    expect(triCount(t)).toBeLessThanOrEqual(1500);
+    expect(box(s).max.x).toBeLessThanOrEqual(2.4);
+    expect(box(s).max.y).toBeLessThanOrEqual(2.6);
+    expect(Math.abs(box(s).min.z)).toBeLessThanOrEqual(1.2);
+    expect(box(t).max.x).toBeLessThanOrEqual(1.45);
+  });
+  it('are picked by the planet config', () => {
+    expect(triCount(sofaGeometryFor(PL.mercury))).toBe(triCount(shellSofaGeometry()));
+    expect(triCount(seatGeometryFor(PL.mercury))).toBe(triCount(shellSeatGeometry()));
+    expect(triCount(seatGeometryFor(PL.jupiter))).toBe(triCount(seatGeometry()));
+  });
+});
+describe('the open clam faces out', () => {
+  it('the bowl underside faces down, the open valve faces the sitter', () => {
+    for (const g of [shellSofaGeometry(), shellSeatGeometry()]) {
+      const p = g.attributes.position, n = g.attributes.normal;
+      let lo = 0;
+      for (let i = 0; i < p.count; i++) if (p.getY(i) < p.getY(lo)) lo = i;
+      expect(n.getY(lo)).toBeLessThan(0);
+      // the backrest's middle: of the points near x 0 at mid height, the front-most is the nacre side
+      let fr = -1;
+      for (let i = 0; i < p.count; i++) if (Math.abs(p.getX(i)) < 0.15 && p.getY(i) > 1.4 && p.getY(i) < 1.7 && p.getZ(i) < -0.4 && (fr < 0 || p.getZ(i) > p.getZ(fr))) fr = i;
+      expect(fr).toBeGreaterThanOrEqual(0);
+      expect(n.getZ(fr)).toBeGreaterThan(0);
+    }
+  });
+});

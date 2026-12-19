@@ -1,5 +1,5 @@
 import { forwardRef, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { mediaKey, MediaKind, rewriteUrl, urlPrefixes, writeBackend, type MediaBackend, type MediaBackends } from '@obolo/media';
+import { head3dKey, HEAD3D_TIER_MIME, mediaKey, MediaKind, rewriteUrl, urlPrefixes, writeBackend, type Head3dTier, type MediaBackend, type MediaBackends } from '@obolo/media';
 import { MEDIA_POLICY, VOICE_MAX_BYTES, VOICE_MIME_TYPES } from '@obolo/shared';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -126,7 +126,16 @@ export class MediaService {
     return this.store(userId, 'file', mime, data, requestOrigin, { meta, id });
   }
 
-  private async store(userId: string, kind: MediaKind, mime: string, data: Buffer, requestOrigin: string, opts: { meta?: Record<string, unknown>; id?: string } = {}) {
+  /**
+   * One tier of a member's 3D head (design/spec/user-head-pipeline.md §4): kind 'head3d', key head3d/<shard>/<user>/<v>/<tier>
+   * (one folder per head version: immutable, a new head = new paths). Counted in the member's storage like every other
+   * file for now (the spec's proposal to leave system-made heads out of the quota is an open owner item).
+   */
+  storeHead3d(userId: string, version: string, tier: Head3dTier, data: Buffer, requestOrigin: string) {
+    return this.store(userId, 'head3d', HEAD3D_TIER_MIME[tier], data, requestOrigin, { key: head3dKey(userId, version, tier), meta: { head3d: version, tier } });
+  }
+
+  private async store(userId: string, kind: MediaKind, mime: string, data: Buffer, requestOrigin: string, opts: { meta?: Record<string, unknown>; id?: string; key?: string } = {}) {
     if (this.storage) {
       // R18: every file the member owns counts (uploads, works, versions, stems …); over the room nothing new is stored
       await this.storage.assertRoom(userId, data.length);
@@ -135,7 +144,7 @@ export class MediaService {
       if ((u?.used ?? 0) + data.length > STORAGE_QUOTA_BYTES) throw apiError(HttpStatus.PAYLOAD_TOO_LARGE, 'STORAGE_QUOTA', 'Storage quota exceeded');
     }
     const id = opts.id ?? crypto.randomUUID();
-    const key = mediaKey(kind, userId, mime, id);
+    const key = opts.key ?? mediaKey(kind, userId, mime, id);
     const backend = writeBackend(this.backends);
     let url: string;
     let storage: 'r2' | 'bunny' | 'db';

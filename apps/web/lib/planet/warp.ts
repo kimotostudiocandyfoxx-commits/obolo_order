@@ -96,10 +96,10 @@ export function warpNext(w: WarpState, ev: WarpEvent): WarpState {
 }
 export const warping = (w: WarpState): boolean => w.s === 'cover' || w.s === 'swap' || w.s === 'reveal';
 
-/** the URL of a planet's plaza after a warp: /lab/planet/<id>, keeping the lab flags but never a start spot or a visit (you arrive home) */
+/** the URL of a planet's plaza after a warp: /lab/planet/<id>, keeping the lab flags but never a start spot or a visit (?visit / ?plaza: you arrive home) */
 export function warpUrl(to: PlanetId, search: string): string {
   const q = new URLSearchParams(search);
-  for (const k of ['start', 'visit', 'tree', 'world']) q.delete(k);
+  for (const k of ['start', 'visit', 'plaza', 'tree', 'world']) q.delete(k);
   const s = q.toString();
   return `/lab/planet/${to}${s ? `?${s}` : ''}`;
 }

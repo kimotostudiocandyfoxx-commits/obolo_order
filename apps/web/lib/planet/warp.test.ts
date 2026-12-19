@@ -87,7 +87,7 @@ describe('the warp state machine', () => {
     expect(warpNext(s, { e: 'done', t: 3500 }).s).toBe('idle');
   });
   it('arrives at the planet plaza URL, dropping start spots and visits but keeping lab flags', () => {
-    expect(warpUrl('mercury', '?start=sky&visit=friend1&tree=ramen&debug=1&hint=off')).toBe('/lab/planet/mercury?debug=1&hint=off');
+    expect(warpUrl('mercury', '?start=sky&visit=friend1&plaza=mio&tree=ramen&debug=1&hint=off')).toBe('/lab/planet/mercury?debug=1&hint=off');
     expect(warpUrl('jupiter', '?world=meadow')).toBe('/lab/planet/jupiter');
   });
 });

@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { blobTex, bend } from '@/components/meadow/look';
 import { SOFA, loadSofaGlb } from './sofaModel';
-import { currentSofaGeometry, sofaVariantOf, worldSofa } from './sofaVariants';
+import { sofaVariantOf, worldSofa } from './sofaVariants';
+import { seatThemeOf, sofaGeometryFor } from './seat';
+import { currentPlanet } from '@/lib/planet/current';
 import { showFlags } from '@/lib/showtime/flags';
 
 /**
@@ -34,12 +36,13 @@ export function showtimeOn(): boolean {
 export function createMeadowSofa(keep: <T extends { dispose(): void }>(x: T) => T) {
   const group = new THREE.Group();
   // the sofa (?sofa=a|b|c) with the meadow's ink outline
-  const mesh = worldSofa(keep, keep(currentSofaGeometry()));
+  const shell = seatThemeOf(currentPlanet()).design === 'shell';
+  const mesh = worldSofa(keep, keep(sofaGeometryFor(currentPlanet())));
   group.add(mesh);
-  const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
+  const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(shell ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
   blob.rotation.x = -Math.PI / 2;
   // the round pouf: a round shadow; the earlier candidates: an oval one
-  if (sofaVariantOf(window.location.search) === 'pouf') blob.scale.set(6.6, 6.6, 1);
+  if (!shell && sofaVariantOf(window.location.search) === 'pouf') blob.scale.set(6.6, 6.6, 1);
   else blob.scale.set(SOFA.width * 1.75, SOFA.depth * 1.9, 1);
   blob.position.set(0.25, 0.05, 0);
   blob.renderOrder = 1;

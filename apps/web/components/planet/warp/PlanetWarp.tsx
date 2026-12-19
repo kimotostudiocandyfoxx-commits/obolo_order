@@ -52,6 +52,16 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
     window.addEventListener('planet:skyTap', h);
     return () => window.removeEventListener('planet:skyTap', h);
   }, [dispatch]);
+  // the browser's Back after a warp can land on an entry of the planet before (the sky / a visit pushes one): this page then shows a
+  // different planet than its URL, so it reloads that URL (rare; one clean load rather than a mixed scene)
+  useEffect(() => {
+    const pop = () => {
+      const m = window.location.pathname.match(/\/lab\/planet\/([a-z]+)/);
+      if (m && m[1] !== hereRef.current) window.location.reload();
+    };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []);
   // idle prefetch of the other open planets, once the plaza has settled (a few seconds after each arrival)
   useEffect(() => {
     const win = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number };

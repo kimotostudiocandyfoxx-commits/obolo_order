@@ -2,10 +2,13 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon } from '@/components/meadow/look';
 import { FLAGS, hullMaterial } from '@/components/meadow/extras';
-import type { Solid, TreeSpot } from '@/lib/meadow/world';
+import { START, type Solid, type TreeSpot } from '@/lib/meadow/world';
 import type { PlanetConfig } from '@/lib/planet/planets';
+import { currentPlanet } from '@/lib/planet/current';
 import { paint } from './sofaModel';
-import { SOFA_INK, SOFA_PALETTE as C, brushy } from './sofaVariants';
+import { SOFA_INK, SOFA_PALETTE as C, brushy, currentSofaGeometry } from './sofaVariants';
+import { shellSeatGeometry, shellSofaGeometry } from './shellSeat';
+import { showtimeThemeOf } from '@/lib/showtime/theme';
 
 /**
  * The one-person Showtime seats at the oshi trees (client 2026-12-19): the cloud sofa in miniature (same patchwork, toon, ink) at the root of
@@ -25,11 +28,23 @@ export const SEAT_OFF = 2.5;
 
 /** the seat's sideways share (of SEAT_OFF) when it steps aside from the door: clear of the door card's half width */
 export const DOOR_CLEAR = 0.8;
+/** a reef islet's seat: on its sand, at the door's flank */
+export const REEF_SEAT_OFF = 2.9;
 
 export type SeatSpot = { uid: number; x: number; z: number; yaw: number };
 
 /** a ring tree's seat: on the side toward the plaza's middle (the home tree / an island's big tree at the origin), back to its own tree */
 export function seatSpotOf(t: Pick<TreeSpot, 'x' | 'z' | 'uid'>): SeatSpot {
+  if (currentPlanet().world.style === 'reef') {
+    // Mercury's oshi islands (components/planet/reef): the shell's door faces the plaza's start; the seat stands on the islet's sand at
+    // the door's flank (about 80 degrees round from it, on the side toward the plaza's middle), never in front of the door
+    const dl = Math.hypot(START.x - t.x, START.z - t.z) || 1, ddx = (START.x - t.x) / dl, ddz = (START.z - t.z) / dl;
+    const pick = (sg: number) => { const a = sg * 1.4, c = Math.cos(a), s2 = Math.sin(a); return [ddx * c - ddz * s2, ddx * s2 + ddz * c] as const; };
+    const [ax, az] = pick(1), [bx, bz] = pick(-1);
+    const [sx, sz] = ax * -t.x + az * -t.z >= bx * -t.x + bz * -t.z ? [ax, az] : [bx, bz];
+    const x = t.x + sx * REEF_SEAT_OFF, z = t.z + sz * REEF_SEAT_OFF, ml = Math.hypot(x, z) || 1;
+    return { uid: t.uid, x, z, yaw: Math.atan2(-x / ml, -z / ml) };
+  }
   const l = Math.hypot(t.x, t.z) || 1;
   const ux = -t.x / l, uz = -t.z / l;
   // the trunk's south face holds the oshi door (components/meadow/oshiDoor.ts, facing the fixed camera): a seat that would stand in front of
@@ -62,10 +77,15 @@ export function seatUnder(spots: readonly SeatSpot[], px: number, pz: number): S
   return v && Math.hypot(v.x - px, v.z - pz) < SEAT_SIT_R ? v : null;
 }
 
-/** the planet's seat theme (the template cloud seat unless the planet config says otherwise) */
-export function seatThemeOf(p: PlanetConfig): { design: 'cloud'; tint: string | null } {
-  return p.seat ?? { design: 'cloud', tint: p.world.placeholder ? p.world.groundTint : null };
+/** the planet's seat theme (lib/showtime/theme.ts: the cloud seat unless the planet config / its world says otherwise; Mercury: shell) */
+export function seatThemeOf(p: PlanetConfig): { design: 'cloud' | 'shell'; tint: string | null } {
+  const t = showtimeThemeOf(p);
+  return { design: t.seat, tint: t.tint };
 }
+/** the oshi seat's geometry for a planet */
+export const seatGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSeatGeometry() : seatGeometry());
+/** the sofa's geometry (next to the My-○○) for a planet; the cloud sofa follows the lab's ?sofa= variants */
+export const sofaGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSofaGeometry() : currentSofaGeometry());
 
 /** the mini cloud seat: two base lobes, one seat cushion, three back lobes, two arm lobes, a small pillow (local: front +z, seat top ~1.0) */
 export function seatGeometry(): THREE.BufferGeometry {
@@ -85,7 +105,7 @@ export function seatGeometry(): THREE.BufferGeometry {
 export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T, trees: readonly TreeSpot[], o: { reduced: boolean; planet: PlanetConfig }) {
   const spots = seatTrees(trees).map(seatSpotOf);
   const n = Math.max(1, spots.length);
-  const geo = keep(seatGeometry());
+  const geo = keep(seatGeometryFor(o.planet));
   const theme = seatThemeOf(o.planet);
   const body = new THREE.InstancedMesh(geo, keep(brushy(toon({ vertexColors: true, color: new THREE.Color(theme.tint ?? '#ffffff') }, 'seat'), 'seat')), n);
   const group = new THREE.Group();
@@ -125,7 +145,8 @@ export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T
         if ((k.get(s.uid) ?? 0) < 0.6) continue;
         const c = proj(s.x, 0.9, s.z), top = proj(s.x, 1.9, s.z), bot = proj(s.x, 0, s.z);
         const h = Math.abs(bot.y - top.y);
-        if (Math.abs(x - c.x) < Math.max(28, h * 0.95) && y > top.y - 10 && y < bot.y + 12) return s.uid;
+        // the seat's own body only (it took taps meant for friends flying by it): about its painted width, its own height
+        if (Math.abs(x - c.x) < Math.max(22, h * 0.62) && y > top.y && y < bot.y + 6) return s.uid;
       }
       return null;
     },
