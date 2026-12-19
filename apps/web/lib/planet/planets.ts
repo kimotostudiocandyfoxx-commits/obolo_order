@@ -101,6 +101,9 @@ export type PlanetConfig = {
    * sample, a work for sale a `saleSec` teaser; the full playback is only in the places of `fullIn`. Read by the song player (later).
    * Missing = the planet's works are pictures (Jupiter) */
   sample?: SongSample;
+  /** when the planet's works are enjoyed (owner 2026-12-19, DECISIONS §3 "Enjoy now or later", R-PLAY-12): 'tap' = in full on the tap card
+   * (art, voice; collecting means "I like it", no Moon triage); 'later' = the tap is a taste, the work is enjoyed and triaged on the Moon */
+  consumedAt: ConsumedAt;
   /** how many friends fly in the plaza at once (a rotating stream: a collected one leaves, a new one comes): round My-○○ and round each
    * oshi-○○. Missing = PLAZA_CROWD. Lab ?crowd=home,perOshi (the old crowd was 6,3) */
   crowd?: { home: number; perOshi: number };
@@ -130,6 +133,8 @@ export const PLAZA_CROWD = { home: 6, perOshi: 3 } as const;
 export const PLAZA_FRIEND_R = 18;
 export type SongSample = { tapSec: number; saleSec: number; fullIn: readonly ('room' | 'oshiRoom' | 'moon' | 'showtime')[] };
 /** the owner's lengths (2026-12-19): tap card 3 s, for-sale teaser 5 s; the whole song only in the rooms, on the Moon and in Showtime */
+/** R-PLAY-12: enjoyed on the tap card, or tasted there and enjoyed later (Moon / rooms) */
+export type ConsumedAt = 'tap' | 'later';
 export const SONG_SAMPLE: SongSample = { tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] };
 const GROWTH: GrowthConfig = { stages: 8, thresholds: GROWTH_THRESHOLDS };
 
@@ -145,7 +150,7 @@ const JUPITER_BANDS = ['#f6e6d2', '#efcfae', '#f7e8d6', '#e9c09e', '#f4e1ca', '#
 
 export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
-    id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', kindJa: '絵', magic: 'アート魔法',
+    id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', consumedAt: 'tap', kindJa: '絵', magic: 'アート魔法',
     home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
     // the meadow's trees and their ink cost more than the reef: the friends' draw radius a little shorter (the plaza under 65k)
     friendRadius: 16,
@@ -153,13 +158,13 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     available: true, paint: { bands: JUPITER_BANDS, spot: '#d58b6a', wipe: ['#e9b98a', '#fff1d0', '#d58b6a', '#c98a4e', '#f2d89a', '#c9b8e8'] },
   },
   saturn: {
-    id: 'saturn', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', kindJa: '声', magic: 'ボイス魔法',
+    id: 'saturn', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', consumedAt: 'tap', kindJa: '声', magic: 'ボイス魔法',
     home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn', friendKit: 'winged' },
     world: borrowed('#f1dcae', '#f0d9a0'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#f6e7c4', '#ead39c', '#f3dfb3', '#e2c587', '#f5e6c2', '#dcbd80'], ring: '#d9c08e', wipe: ['#ead39c', '#fff4dc', '#d8b26e', '#c99a58', '#f6e3b0'] },
   },
   mercury: {
-    id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
+    id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', consumedAt: 'later', kindJa: '曲', magic: 'ソング魔法',
     home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury', friendKit: 'jelly', heroKeep: true },
     sample: SONG_SAMPLE,
     oshiWords: ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'],
@@ -172,31 +177,31 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     available: true, paint: { bands: ['#e8f6ff', '#c9e9f7', '#f6e3ef', '#bfe3f0', '#e9f4fb', '#cfe0f6', '#f3e6f3'], spot: '#f2b6c8', wipe: ['#9fdcd6', '#fff6ee', '#f6c1d4', '#7ec9d8', '#cfe9f7', '#f2d9a6'] },
   },
   venus: {
-    id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', kindJa: 'ラジオ', magic: 'ラジオ魔法',
+    id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', consumedAt: 'later', kindJa: 'ラジオ', magic: 'ラジオ魔法',
     home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus', friendKit: 'winged' },
     world: borrowed('#f6d2c8', '#ffd9b0'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#fde6cf', '#f7d2b0', '#fbe0c4', '#f2c59f', '#fae0c6'], wipe: ['#f7d2b0', '#fff2e4', '#eab48a', '#f3c9a4', '#fbe3c8'] },
   },
   pluto: {
-    id: 'pluto', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', kindJa: '本', magic: 'ブック魔法',
+    id: 'pluto', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', consumedAt: 'later', kindJa: '本', magic: 'ブック魔法',
     home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto', friendKit: 'winged' },
     world: borrowed('#d9d2ec', '#e0d6f2'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#ece5f5', '#d9cfee', '#e7dff4', '#cbbfe6', '#eee8f7'], spot: '#f4eadf', wipe: ['#d9cfee', '#f8f3ff', '#b9a6e0', '#cbbfe6', '#efe6fb'] },
   },
   mars: {
-    id: 'mars', nameJa: '火星', nameEn: 'Mars', kind: 'video', kindJa: '映像', magic: 'ムービー魔法',
+    id: 'mars', nameJa: '火星', nameEn: 'Mars', kind: 'video', consumedAt: 'later', kindJa: '映像', magic: 'ムービー魔法',
     home: { name: 'マイシアター', oshiName: '推しシアター' }, theme: 'mars', ui: 'mars', rider: { form: 'mars', friendKit: 'winged' },
     world: borrowed('#f0c2a2', '#ffb89a'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#f8c9a8', '#eea883', '#f6bd98', '#e69a76', '#f4c3a2'], spot: '#c97a5a', wipe: ['#eea883', '#fff0e2', '#d98462', '#f4bf9c', '#f9dcc4'] },
   },
   uranus: {
-    id: 'uranus', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', kindJa: '3Dデータ', magic: 'クラフト魔法',
+    id: 'uranus', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', consumedAt: 'later', kindJa: '3Dデータ', magic: 'クラフト魔法',
     home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus', friendKit: 'winged' },
     world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#d6f4ee', '#bfeae2', '#d0f2ec', '#b2e2da', '#dcf6f1'], wipe: ['#bfeae2', '#f2fffb', '#93d6cb', '#c8efe8', '#e2f8f3'] },
   },
   neptune: {
-    id: 'neptune', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', kindJa: 'ゲーム', magic: 'ゲーム魔法',
+    id: 'neptune', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', consumedAt: 'later', kindJa: 'ゲーム', magic: 'ゲーム魔法',
     home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune', friendKit: 'winged' },
     world: borrowed('#b8cdf0', '#a9c4ff'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#cfdcf6', '#b3c7f0', '#c6d6f5', '#a4bbea', '#d3e0f8'], spot: '#8fa6dc', wipe: ['#b3c7f0', '#f1f5ff', '#8fa6dc', '#c6d6f5', '#dfe8fb'] },

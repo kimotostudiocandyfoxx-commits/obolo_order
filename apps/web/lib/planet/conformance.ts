@@ -64,7 +64,7 @@ export const CHECKS: Check[] = [
     return s && s.tapSec === 3 && s.saleSec === 5 && s.fullIn.length > 0 ? true : 'no sample config (3 s / 5 s) for a timed kind';
   } },
   { id: 'cfg.look', area: 'config', title: 'world look: its own ground, wake, style (not borrowed)', rule: 'R-PLANET-01, R-PLANET-03', builtOnly: true, run: (p) => (p.id === 'jupiter' || (p.world.groundTexDir && !p.world.groundTexDir.includes('trip-jupiter')) ? true : 'still Jupiter\'s ground tiles') },
-  { id: 'cfg.disc', area: 'config', title: 'its own sky disc (not Jupiter\'s tinted)', rule: 'Mercury audit #8 (12/19)', builtOnly: true, soft: true, run: (p) => (p.id === 'jupiter' ? true : 'the sky disc is Jupiter\'s painter with a tint') },
+  { id: 'cfg.disc', area: 'config', title: 'its sky disc is its own, or another planet as painted (the warp target), never Jupiter tinted', rule: 'Mercury audit #8 (12/19)', builtOnly: true, soft: true, run: (p) => (p.id === 'jupiter' || (p.world.skyDisc.planet !== p.id && !p.world.discTint) ? true : 'the sky disc is Jupiter\'s painter with a tint') },
   { id: 'cfg.showtime', area: 'config', title: 'Showtime background and seat match the world', rule: 'R-PLAY-11, Mercury audit #3 (12/19)', builtOnly: true, run: (p) => (p.id === 'jupiter' || p.world.style === 'meadow' || p.world.style === undefined || p.showtime?.background === p.world.style ? true : `world '${p.world.style}' but Showtime background '${p.showtime?.background ?? 'meadow'}'`) },
   { id: 'cfg.explore', area: 'config', title: 'exploration: hidden gate, or its own explore scene with its own islands', rule: 'Mercury audit #6, sea-explore.md (12/19)', run: (p) => {
     if (p.world.explore === false) return true;
@@ -81,7 +81,11 @@ export const CHECKS: Check[] = [
     const shared = sky.islands.filter((i) => others.includes(i));
     return shared.length ? `shares ${shared.join(', ')}` : true;
   } },
-  { id: 'cfg.consumed', area: 'config', title: 'when its works are enjoyed (tap / later) is in the config', rule: 'DECISIONS §3 "Enjoy now or later" (12/19), R-PLAY-12', soft: true, run: (p) => ('consumedAt' in p ? true : 'consumedAt is not encoded yet (template gap)') },
+  { id: 'cfg.consumed', area: 'config', title: 'when its works are enjoyed (tap / later) is in the config', rule: 'DECISIONS §3 "Enjoy now or later" (12/19), R-PLAY-12', run: (p) => {
+    if (!p.consumedAt) return 'consumedAt is not encoded';
+    const want = p.kind === 'art' || p.kind === 'voice' ? 'tap' : 'later';
+    return p.consumedAt === want ? true : `consumedAt is ${p.consumedAt}, the owner's table says ${want}`;
+  } },
   // ---- frame (winged frame kit)
   { id: 'frame.unique', area: 'frame', title: 'frame shape not shared with another planet', rule: 'R-PLANET-05 (12/19), R-OPEN-07', soft: true, run: (p) => {
     const k = THEMES[p.theme]?.ring.kind;
