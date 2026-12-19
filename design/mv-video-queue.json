@@ -5531,7 +5531,7 @@
    "id": "C75",
    "model": "bytedance:seedance@2.5",
    "always": false,
-   "image": "design/mv-art/out/mikiemv/ac/c6-n-behind2.jpg",
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-behind3.jpg",
    "duration": 4,
    "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Yui keeps drawing happily, head bobbing in fast rhythm, unaware; the woman leans a little further in to peer at the notebook from behind, calm and graceful. [Camera] Gentle, restrained; very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; nobody's mouth moves; no text; no cuts; only people already in the first frame; faces stay visible and never distorted.",
    "frameSize": [
@@ -5544,7 +5544,7 @@
    "id": "C76",
    "model": "bytedance:seedance@2.5",
    "always": false,
-   "image": "design/mv-art/out/mikiemv/ac/c6-n-notice2.jpg",
+   "image": "design/mv-art/out/mikiemv/ac/c6-n-notice3.jpg",
    "duration": 4,
    "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Yui stops drawing and slowly pulls the white earbud out of her ear, eyes moving sideways with a sense of presence; the woman behind stays leaning in, peering at the notebook. [Camera] Gentle, restrained; very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; nobody's mouth moves; no text; no cuts; only people already in the first frame; faces stay visible and never distorted.",
    "frameSize": [
@@ -5747,11 +5747,41 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C92",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-v-yui-xcu.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Yui, gazing up, blinks once softly and her eyes widen very slightly with quiet awareness; hair strands move a little; golden bokeh glimmers. [Camera] slow push-in. [Restrictions] Realistic restrained acting; mouth closed and still; nobody else appears; no text; no cuts; the face never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
+  },
+  {
+   "id": "C93",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-v-mikie-xcu.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Mikie stays completely expressionless and serious, silently staring down; a faint glint shifts on her sunglasses; hair moves slightly. [Camera] very slow push-in. [Restrictions] Realistic restrained acting; mouth closed and still; nobody else appears; no text; no cuts; the face never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
+  "C75",
+  "C76",
+  "C92",
+  "C93",
   "C81",
   "C82",
   "C83",
@@ -5762,8 +5792,6 @@
   "C88",
   "C89",
   "C90",
-  "C91",
-  "C77",
-  "C78"
+  "C91"
  ]
 }
