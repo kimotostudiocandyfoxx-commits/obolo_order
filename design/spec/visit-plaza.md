@@ -20,8 +20,15 @@ Decisions: `DECISIONS-LATEST.md` §3b.
 4. Under the wipe the plaza is swapped and the visitor **stands in front of the visited My-○○'s door** (0, 10.5), facing it. The wipe
    holds until the new plaza has drawn its first frames (`sceneReady('meadow')`, max 2.6 s), then peels off; a quiet name banner
    「ミオのジュピター」 shows for about 3 s (someone else's plaza = ＜名前＞の＜惑星名＞, never マイ, owner 12/19; マイ＜惑星名＞ only for your own) once the plaza is on screen.
-5. **Coming home:** the HUD **home icon** (おうち), or the browser's **back** (the phone's edge swipe; one history entry while away,
-   like the sky's), plays the same wipe back to your own plaza, again at your My-○○'s door; the banner says 「マイジュピター」.
+5. **Plaza to plaza, endlessly** (owner 12/19): wherever you meet a user (your plaza, someone's plaza, a sky island, Showtime's author
+   button) their card mini flies you to their plaza, and from there on to anyone you meet there. Every user has a plaza on every planet.
+   In someone's plaza no figure wears the host's face: the butterflies / friends there are other users.
+6. **Back and home:** the browser's **back** (the phone's edge swipe) goes **one step back along the chain** (one history entry per hop,
+   `?plaza=` in the URL; forward works too). The HUD **home icon** goes straight to your own plaza (one new entry), at your My-○○'s door;
+   the banner says 「マイジュピター」.
+7. **Warp:** while you stand in someone's plaza, warping to another planet lands in THAT user's plaza there (「ミオのマーキュリー」; the lock
+   applies); at home, your own plaza there. `lib/planet/visit.ts` `visitContext()` / `warpDestination(planet)` (MeadowLab keeps the
+   context; the warp code reads it).
 
 A plaza locked to **ダチのみ** by a user who is not your ダチ: the mini still shows, a tap shows a calm note under it
 (「ユキのジュピターは ダチだけ」, fades with the mini); no flight, the card's auto-keep goes on as usual. No other new UI: no new
@@ -49,8 +56,16 @@ type UserPlaza = { userId; displayName; planetId; worksCount; oshiTrees: { categ
   visibility: 'public' | 'friends'; ageClass: 'u15' | '15-17' | '18+'; who /* the friend figure */; roomKey /* mock room */; dachi };
 ```
 - `mockPlazaProvider`: `list(planet)`, `get(userId, planet)`, `ofWho(who, planet)` (the user behind a friend figure: `who % 6`, the same
-  index as the figure's head and name). 5 mock users: ミオ (public, ダチ, online), ソラ (ダチのみ, ダチ, offline), ハル (public, online,
-  88 works), ミナ (public, offline, 3 works), ユキ (ダチのみ, not a ダチ, under 15). The 6th figure (リク) has no plaza: no mini.
+  index as the figure's head and name). 6 named mock users: ミオ (public, ダチ, online), ソラ (id `sola`; ダチのみ, ダチ, offline), ハル
+  (public, online, 88 works), ミナ (public, offline, 3 works), ユキ (ダチのみ, not a ダチ, under 15), リク (public, offline).
+- **Every id has a plaza** (no dead ends): any other id gets a deterministic generated plaza (public; name from the id `u:<name>` for an
+  author known by name, else a pool; 8 oshi trees with their category words; works count; online). `userIdOfName(name)` = a named user's id
+  or `u:<name>` (sky island post authors, Showtime oshi flyers). A sky island's mini stores the target (`VISIT_NEXT_KEY`, sessionStorage),
+  SkyLab flies you home, MeadowLab opens that plaza as a new history step.
+- **Demo vs server:** the provider is the interface (`PlazaProvider.get / ofWho / list`); the server replaces it later with the same
+  shape: real ids, real oshi trees and words, the real ダチ relation and lock, online presence, the works room by id (today: two mock rooms
+  `friend1` / `friend2` shared by everyone), friend figures by real user (today: 6 faces, `who % 6`), and names for strangers (today:
+  generated). Nothing else changes in the flow.
 - Per planet oshi lists (Jupiter art words, Mercury song words); a planet without its own list borrows the Jupiter list.
 - `canVisit(p)`: public = anyone; friends = ダチ only. **Age is stored, never enforced** (R-OPEN-13: no age check, no parental consent).
 - `PLAZA_NAMES` / `plazaNameOf(planet)`: マイジュピター ... マイネプチューン, your OWN plaza only (R-PLANET-06). `othersPlazaName(name, planet)` = 「ミオのジュピター」 / 「ミオのマーキュリー」 for anyone else's (`planetKanaOf`). 「ユアツリー」 is an internal feature name, never shown.
@@ -93,7 +108,11 @@ button (Enter). Reduced motion: no bob, no pop, no owner hops, the wipe is a sho
 
 ## 7. Tests and frames
 
-- Unit: `lib/planet/visit.test.ts` (provider, names, `?plaza=`, `canVisit`, the state machine).
+- Unit: `lib/planet/visit.test.ts` (provider incl. generated plazas, names, `?plaza=`, `canVisit`, the state machine, the chain
+  A -> B -> C -> back -> back -> home, `warpDestination`).
+- Chain (real touch, 2026-12-19): 10 chained hops on Jupiter, each through a card mini in the current plaza (haru, mina, ... riku), back x2
+  = the two previous plazas, home = own; JS heap after GC 76.4 MB at start, 80-99 MB during (no growth trend), 81.7 MB at home; 2 canvases
+  throughout (the plaza + the wipe). Mercury: 3 hops, back x2, home. Sky island: a butterfly's mini -> home -> `u:<name>`'s plaza.
 - Real touch (CDP `Input.dispatchTouchEvent`), Jupiter and Mercury: tap friend -> card with the mini + name -> tap the mini -> kept +
   wipe -> their plaza (their words, guest, at the door, owner online, neutral stage) -> guest collect (auto-keep) -> home icon -> own
   plaza; Tab + Enter on the mini; browser back -> home; ダチのみ note. Screens matrix scenes `visit`, `mercuryvisit`.
