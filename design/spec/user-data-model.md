@@ -142,7 +142,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 { userId, planet, displayName,
   look: { icon, figure, head3d?: { v, r?, m, s, cards, fit } },   // URLs only after the viewer-relation check
   stage: number,                     // tree / island growth; visitors get NEUTRAL_STAGE unless the owner decides otherwise
-  memberColor: 'sakura' | 'coral' | 'tamago' | 'wakaba' | 'mint' | 'sora' | 'fuji' | 'ruri',   // tints the host's My-○○ lead part
+  memberColor: 'sakura' | 'coral' | 'tamago' | 'wakaba' | 'mint' | 'sky' | 'fuji' | 'ruri',   // tints the host's My-○○ lead part
   oshi: [{ categoryId, word }],      // up to 8
   lock: 'public' | 'friends', relation: 'self' | 'dachi' | 'guest',
   online: boolean,                   // shown only to whom may see the plaza

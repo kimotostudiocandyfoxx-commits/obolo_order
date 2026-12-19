@@ -209,7 +209,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     available: false, paint: { bands: ['#f8c9a8', '#eea883', '#f6bd98', '#e69a76', '#f4c3a2'], spot: '#c97a5a', wipe: ['#eea883', '#fff0e2', '#d98462', '#f4bf9c', '#f9dcc4'] },
   },
   uranus: {
-    id: 'uranus', planetColor: 'sora', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', consumedAt: 'later', kindJa: '3Dデータ', magic: 'クラフト魔法',
+    id: 'uranus', planetColor: 'sky', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', consumedAt: 'later', kindJa: '3Dデータ', magic: 'クラフト魔法',
     home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus', friendKit: 'winged' },
     world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS, growth: GROWTH,
     available: false, paint: { bands: ['#d6f4ee', '#bfeae2', '#d0f2ec', '#b2e2da', '#dcf6f1'], wipe: ['#bfeae2', '#f2fffb', '#93d6cb', '#c8efe8', '#e2f8f3'] },

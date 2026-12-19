@@ -60,7 +60,7 @@ const USERS: Base[] = [
     },
   },
   {
-    userId: 'sola', memberColor: 'sora', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
+    userId: 'sola', memberColor: 'sky', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
     oshi: {
       jupiter: s([['game', 'ドット絵'], ['anime', 'ロボ'], ['sports', 'サッカー'], ['photo', '星空'], ['kpop', 'ダンス'], ['ramen', 'ラーメン'], ['travel', '電車'], ['music', 'EDM']]),
       mercury: s([['game', 'ゲーム曲'], ['anime', 'アニソン'], ['sports', '応援歌'], ['music', 'EDM'], ['kpop', 'K-POP'], ['photo', 'ローファイ'], ['ramen', '鼻うた'], ['travel', 'シティポップ']]),

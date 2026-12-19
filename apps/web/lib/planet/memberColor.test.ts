@@ -11,7 +11,7 @@ describe('member colour (owner 12/19)', () => {
     expect(seen.size).toBe(8);
   });
   it('reads the lab override', () => {
-    expect(memberColorFromSearch('?mcolor=sora')).toBe('sora');
+    expect(memberColorFromSearch('?mcolor=sky')).toBe('sky');
     expect(memberColorFromSearch('?mcolor=red')).toBeNull();
   });
   it('tints the tree at the painted green brightness, わかば = the green itself', () => {

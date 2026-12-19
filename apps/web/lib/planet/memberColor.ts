@@ -4,7 +4,7 @@
  * Island conch (its pink drawn toward the colour). Visitors see the host's colour. No picker UI, no unlock logic, no other uses yet.
  * Pure data, no DOM.
  */
-export const MEMBER_COLOR_IDS = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sora', 'fuji', 'ruri'] as const;
+export const MEMBER_COLOR_IDS = ['sakura', 'coral', 'tamago', 'wakaba', 'mint', 'sky', 'fuji', 'ruri'] as const;
 export type MemberColorId = (typeof MEMBER_COLOR_IDS)[number];
 export type MemberColor = { id: MemberColorId; nameJa: string; hex: string };
 /** the palette (soft, gentle: さくら is a pinkish red, never a strong red; るり replaced すな, owner 12/19) */
@@ -14,7 +14,7 @@ export const MEMBER_COLORS: Record<MemberColorId, MemberColor> = {
   tamago: { id: 'tamago', nameJa: 'たまご', hex: '#F2CF7A' },
   wakaba: { id: 'wakaba', nameJa: 'わかば', hex: '#A9D18E' },
   mint: { id: 'mint', nameJa: 'ミント', hex: '#8FD3C0' },
-  sora: { id: 'sora', nameJa: 'そら', hex: '#8FB8E8' },
+  sky: { id: 'sky', nameJa: 'そら', hex: '#8FB8E8' },
   fuji: { id: 'fuji', nameJa: 'ふじ', hex: '#B7A0E0' },
   ruri: { id: 'ruri', nameJa: 'るり', hex: '#7A8BD4' },
 };
