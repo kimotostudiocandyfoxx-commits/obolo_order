@@ -1,7 +1,9 @@
 'use client';
 
 import { useKeyNav } from '@/lib/input/parity';
-import { isForSale, saleVariantOf } from '@/lib/work/sale';
+import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
+import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
+import type { ShowOut } from './stageScene';
 import { setHandle } from '@/lib/debugHandle';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -73,6 +75,7 @@ export type ShowtimeProps = {
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
+const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
 export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
@@ -87,6 +90,15 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const [ui, setUi] = useState(false);
   const [settled, setSettled] = useState(false);
   const [card, setCard] = useState<ShowItem | null>(null);
+  /** fast sorting (client 2026-12-19, default): tap the picture = keep + the next at once, swipe = skip + the next at once; ?showspeed=slow = card A first */
+  const fast = useMemo(() => new URLSearchParams(window.location.search).get('showspeed') !== 'slow', []);
+  const pendingOut = useRef<{ how: ShowOut; keepTo?: { x: number; y: number } } | null>(null);
+  const entryAt = useRef(0);
+  const keptNow = useRef(new Set<string>());
+  const [kick, setKick] = useState<{ n: number; total: number } | null>(null);
+  const kickTimer = useRef(0);
+  /** for-sale posts the viewer unwrapped (mock purchase) this session */
+  const [unwrapped, setUnwrapped] = useState<Set<string>>(() => new Set());
   const [toast, setToast] = useState('');
   const [size, setSize] = useState({ w: window.innerWidth, h: window.innerHeight });
   const [stats, setStats] = useState('');
@@ -114,7 +126,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
@@ -186,6 +198,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     const s = stage.current;
     if (!entry || !s) return;
     setSettled(false);
+    entryAt.current = performance.now();
+    const out = pendingOut.current;
+    pendingOut.current = null;
     let off = false;
     if (entry.kind === 'item') {
       const it = entry.item;
@@ -193,9 +208,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       remain.current = flags.itemMs;
       seen.current = markSeen(seen.current, it.id);
       audio.event({ type: 'post', id: it.id });
-      const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName, s: it.price ?? null });
+      const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName, s: it.price ?? null, id: it.id });
       if (withAuthor) void s.authorCard(authorMember(it.authorId)).then((u) => u && setMinis((c) => (c[authorMember(it.authorId)] ? c : { ...c, [authorMember(it.authorId)]: u })));
-      void s.show(it.image, fxOf(n, flags.fx), it.title, meta).then(() => !off && setSettled(true));
+      void s.show(it.image, fxOf(n, flags.fx), it.title, meta, out?.how, out?.keepTo).then(() => !off && setSettled(true));
       // the next post's picture, ahead
       const nx = queue.current?.entries()[queue.current.index() + 1];
       if (nx?.kind === 'item') s.preload(nx.item.image);
@@ -227,9 +242,10 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     // once: the first settled post
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settled]);
-  const go = useCallback((dir: 1 | -1) => {
+  const go = useCallback((dir: 1 | -1, how?: ShowOut, keepTo?: { x: number; y: number }) => {
     const q = queue.current;
     if (!q || !q.size()) return;
+    pendingOut.current = how ? { how, keepTo } : null;
     const e = dir > 0 ? q.next() : q.prev();
     setEntry(e);
     setTick((t) => t + 1);
@@ -237,8 +253,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // keyboard / remote / wheel (input parity): right / left = next / previous, Enter or Space = open the card, Esc = leave; the card handles its own keys
   useKeyNav({
-    onDir: (d) => { if (d === 'right' || d === 'down') (playSe('swipe'), go(1), showUi()); else if (d === 'left' || d === 'up') (playSe('swipe'), go(-1), showUi()); },
-    onEnter: () => { if (item && settled && stRef.current.phase !== 'entering' && stRef.current.phase !== 'exiting') (send({ type: 'OPEN_CARD' }), setCard(item)); },
+    onDir: (d) => { if (d === 'right' || d === 'down') (playSe('swipe'), go(1, fast ? 'skip-left' : undefined), showUi()); else if (d === 'left' || d === 'up') (playSe('swipe'), go(-1), showUi()); },
+    onEnter: () => { if (!item || stRef.current.phase === 'entering' || stRef.current.phase === 'exiting') return; if (fast) keepNow(); else if (settled) (send({ type: 'OPEN_CARD' }), setCard(item)); },
     onEsc: () => void leave(),
   }, !card);
 
@@ -280,6 +296,26 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     setToast(s);
     window.setTimeout(() => setToast((t) => (t === s ? '' : t)), 2200);
   };
+  /**
+   * fast sorting: keep the shown post (FINAL, no undo) and bring the next at once. Guards: a tap in the first 120 ms of a post is ignored (it was
+   * meant for the one before); the same post is never kept twice; a wrapped for-sale post is never kept or bought by a tap (only its unwrap chip).
+   */
+  function keepNow() {
+    if (!item || performance.now() - entryAt.current < 120) return;
+    if (isForSale(item.price) && !unwrapped.has(item.id)) return void playSe('cancel');
+    const already = keptNow.current.has(item.id) || loadKept().includes(keptKey(item.id));
+    let total = 0;
+    if (!already) {
+      keptNow.current.add(item.id);
+      total = syncKept(SCENE, [item.id]);
+      audio.event({ type: 'keep', id: item.id });
+      playSe('confirm');
+    } else total = loadKept().length;
+    setKick((k) => ({ n: (k?.n ?? 0) + 1, total }));
+    window.clearTimeout(kickTimer.current);
+    kickTimer.current = window.setTimeout(() => setKick(null), 1300);
+    go(1, 'keep', { x: 36, y: 42 });
+  }
   const leave = useCallback(async () => {
     if (stRef.current.phase === 'exiting' || stRef.current.phase === 'idle') return;
     send({ type: 'EXIT' });
@@ -310,9 +346,15 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     if (hint) hintDone();
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (Math.abs(dy) > 90 && dy > Math.abs(dx) * 1.2) return void leave();
-    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(dx < 0 ? 1 : -1), showUi());
+    if (fast) {
+      // fast sorting: any swipe (but down) = not wanted: thrown that way, the next comes at once
+      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(1, dx < 0 ? 'skip-left' : 'skip-right'));
+      if (dy < -70 && -dy > Math.abs(dx) * 1.2) return (playSe('swipe'), go(1, 'skip-up'));
+    } else if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.2) return (playSe('swipe'), go(dx < 0 ? 1 : -1), showUi());
     if (Math.hypot(dx, dy) > 14) return;
-    // a tap on the round picture: card A
+    // fast: a tap on the round picture keeps it (the next comes at once)
+    if (fast && item && Math.hypot(e.clientX - fr.cx, e.clientY - fr.cy) < fr.r * 0.95) return keepNow();
+    // slow: a tap on the round picture opens card A
     if (item && settled && Math.hypot(e.clientX - fr.cx, e.clientY - fr.cy) < fr.r * 0.95) {
       send({ type: 'OPEN_CARD' });
       setCard(item);
@@ -322,6 +364,14 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     else showUi();
   };
   const stop = (e: React.PointerEvent) => e.stopPropagation();
+  const wrappedNow = !!item && isForSale(item.price) && !unwrapped.has(item.id);
+  const unwrap = () => {
+    if (!item || !wrappedNow) return;
+    playSe('reward');
+    void onPurchase({ id: item.id, price: item.price });
+    setUnwrapped((u) => new Set(u).add(item.id));
+    remain.current = flags.itemMs;
+  };
   const paused = st.hold.includes('user');
   const keptSet = useMemo(() => new Set(loadKept()), [card]); // eslint-disable-line react-hooks/exhaustive-deps
   const playing = st.phase !== 'entering' && st.phase !== 'exiting' && st.phase !== 'idle';
@@ -334,7 +384,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
           <style>{FRAME_CSS}</style>
           {[0, 1].map((i) => (
             <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
-              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme={planetTheme()} speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} />}
+              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme={planetTheme()} speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} unwrap={unwrappedOf(frameSrc[i].meta, unwrapped)} />}
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };
                 const u = minis[a.m];
@@ -400,6 +450,24 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
             </>
           )}
         </div>
+      )}
+      {/* fast sorting: the pouch shows for a moment when a post is kept (+1 and a few brush dabs) */}
+      {kick && (
+        <div key={kick.n} data-testid="show-pouch" style={{ position: 'absolute', left: 12, top: 'max(14px, env(safe-area-inset-top))', width: 48, height: 48, pointerEvents: 'none' }}>
+          <style>{THUMB_CSS + '@keyframes st-pp{0%{transform:scale(.7)}40%{transform:scale(1.12)}100%{transform:scale(1)}}@keyframes st-plus1{0%{opacity:0;transform:translateY(6px)}25%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-12px)}}'}</style>
+          <div style={{ width: 48, height: 48, borderRadius: 99, background: PAPER, border: `2px solid ${INK}22`, boxShadow: '0 2px 0 #d8c8e0', display: 'grid', placeItems: 'center', animation: 'st-pp .3s ease-out both' }}>
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><path d="M7 9c-2 2-3 5-2 8 1 2 3 3 7 3s6-1 7-3c1-3 0-6-2-8z" fill="#f6c9d6" stroke={INK} strokeWidth="2.2" strokeLinejoin="round" /><path d="M8 9h8M9 9l-1-3h8l-1 3" fill="none" stroke={INK} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </div>
+          <span style={{ position: 'absolute', right: -8, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: '#f4a98a', color: '#fff', font: '800 12px system-ui', display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{kick.total}</span>
+          <span style={{ position: 'absolute', left: 52, top: 10, padding: '2px 8px', borderRadius: 99, background: '#f4a98a', color: '#fff', font: '900 14px system-ui', border: `2px solid ${PAPER}`, animation: 'st-plus1 .9s ease-out both' }}>+1</span>
+          <BrushDabs cx={24} cy={24} r={24} n={12} seed={kick.n + 5} />
+        </div>
+      )}
+      {/* a wrapped for-sale post: tapping the picture does nothing; only this chip unwraps it (the mock purchase) */}
+      {fast && wrappedNow && playing && !card && (
+        <button aria-label="ひらく" data-testid="show-unwrap" onPointerDown={stop} onPointerUp={stop} onClick={unwrap} style={{ ...roundBtn, position: 'absolute', left: fr.cx + fr.r * 0.78, top: fr.cy + fr.r * 0.62, width: 50, height: 50 }}>
+          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><rect x="4" y="9" width="16" height="11" rx="2" fill="#f6d9a8" stroke={INK} strokeWidth="2" /><path d="M12 9v11M4 13h16" stroke={INK} strokeWidth="2" /><path d="M12 9c-1-3-5-4-5-1s5 1 5 1zm0 0c1-3 5-4 5-1s-5 1-5 1z" fill="#f4a98a" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" /></svg>
+        </button>
       )}
       <div data-testid="show-controls" data-on={ui ? 1 : 0} style={{ position: 'absolute', inset: 0, opacity: ui && playing && !card ? 1 : 0, transition: 'opacity .35s', pointerEvents: 'none' }}>
         {/* swipe down = stand up: a soft chevron at the top while the controls show */}

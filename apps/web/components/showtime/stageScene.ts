@@ -27,6 +27,7 @@ import { discColour, planetDiscTex } from '@/components/planet/worldLook';
  * Arrival paths (rotating): left, right, below (each a soft curve from far away, wings flapping then easing to a calm flutter, a small
  * settle, then an idle float); leaving: it flies off up and away to the other side, fading. Reduced motion: plain fades, no camera dip.
  */
+export type ShowOut = 'normal' | 'keep' | 'skip-left' | 'skip-right' | 'skip-up';
 export type StageStats = { calls: number; tris: number; fps: number; dpr: number };
 export type ScreenRect = { x: number; y: number; w: number; h: number };
 /** a frame's screen pose for a DOM frame (the shared components/frame kit): ring centre (CSS px), ring OUTER diameter (px), roll (rad), alpha */
@@ -36,7 +37,8 @@ export type StageApi = {
   authorCard(member: string): Promise<string | null>;
   sit(ms?: number): Promise<void>;
   stand(ms?: number): Promise<void>;
-  show(image: string, fx: ShowFx, title?: string, meta?: string): Promise<void>;
+  /** `how` = how the current post leaves: 'keep' (flies into the pouch at `keepTo`, CSS px), 'skip-left|right|up' (thrown that way), else the gentle fly-off */
+  show(image: string, fx: ShowFx, title?: string, meta?: string, how?: ShowOut, keepTo?: { x: number; y: number }): Promise<void>;
   clear(): Promise<void>;
   /** each slot's screen pose (for the DOM frame); empty when the frames are drawn in 3D */
   framePoses(): FramePose[];
@@ -84,7 +86,7 @@ type Slot = {
 };
 type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
 
-export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean }): StageApi {
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
@@ -602,6 +604,7 @@ void main(){
 
   // ---- animations (advance with the frame clock; finishAll() jumps to the end) ----
   const anims = new Set<Anim>();
+  let showSeq = 0;
   const run = (dur: number, step: (u: number) => void) =>
     new Promise<void>((done) => {
       const a: Anim = { u: 0, dur: Math.max(0.01, dur), step, done };
@@ -632,9 +635,12 @@ void main(){
         setAlpha(s, u);
         if (u >= 1) s.idle = 1;
       });
-    const [p0, p1] = startOf(fx);
+    const [q0, q1] = startOf(fx);
+    // fast sorting: a shorter path (from nearer) in well under a second
+    const k = o.fast ? 0.55 : 1;
+    const p0 = rest.p.clone().lerp(q0, k), p1 = rest.p.clone().lerp(q1, k);
     const side = fx === 'left' ? -1 : fx === 'right' ? 1 : 0;
-    return run(1.9, (u) => {
+    return run(o.fast ? 0.7 : 1.9, (u) => {
       const e = easeOut(Math.min(1, u / 0.86));
       bez(tmp, p0, p1, rest.p, e);
       // the small settle: a soft overshoot in scale, then calm
@@ -648,7 +654,7 @@ void main(){
       if (u >= 1) s.idle = 1;
     });
   }
-  function animOut(s: Slot): Promise<void> {
+  function animOut(s: Slot, how: ShowOut = 'normal', keepTo?: { x: number; y: number }): Promise<void> {
     const p0 = s.g.position.clone();
     const end = () => {
       s.g.visible = false;
@@ -656,13 +662,38 @@ void main(){
       s.idle = 0;
     };
     s.idle = 0;
-    if (o.reduced) return run(0.35, (u) => (setAlpha(s, 1 - u), u >= 1 && end()));
+    if (o.reduced) return run(o.fast ? 0.2 : 0.35, (u) => (setAlpha(s, 1 - u), u >= 1 && end()));
+    if (how === 'keep') {
+      // into the pouch: toward the pouch's screen point (a little in front of the frame), shrinking, wings beating fast
+      const r = renderer.domElement.getBoundingClientRect();
+      const kx = keepTo ? ((keepTo.x - r.left) / r.width) * 2 - 1 : -0.85, ky = keepTo ? 1 - ((keepTo.y - r.top) / r.height) * 2 : 0.88;
+      const dir = new THREE.Vector3(kx, ky, 0.5).unproject(cam).sub(cam.position).normalize();
+      const p2 = cam.position.clone().addScaledVector(dir, rest.d * 0.7);
+      return run(0.3, (u) => {
+        const e = u * u;
+        poseSlot(s, tmp.copy(p0).lerp(p2, e), 0.3 * e, 1 - 0.85 * e);
+        s.flapHz = 7;
+        s.flapA = 0.9;
+        setAlpha(s, 1 - sstep(0.7, 1, u));
+        if (u >= 1) end();
+      });
+    }
+    if (how.startsWith('skip')) {
+      // thrown the way the finger went, quick
+      const v = how === 'skip-left' ? rest.R.clone().multiplyScalar(-1) : how === 'skip-right' ? rest.R.clone() : rest.U.clone();
+      return run(0.28, (u) => {
+        const e = u * u;
+        poseSlot(s, tmp.copy(p0).addScaledVector(v, rest.d * 0.9 * e).addScaledVector(rest.A, rest.d * 0.2 * e), (how === 'skip-left' ? 0.3 : how === 'skip-right' ? -0.3 : 0) * e, 1 - 0.2 * e);
+        setAlpha(s, 1 - sstep(0.5, 1, u));
+        if (u >= 1) end();
+      });
+    }
     // off up and away to the side it did not come from (below: to the right)
     const side = s.fx === 'left' ? 1 : s.fx === 'right' ? -1 : 1;
     const d = rest.d;
     const p2 = p0.clone().addScaledVector(rest.R, side * d * 0.7).addScaledVector(rest.U, d * 0.45).addScaledVector(rest.A, d * 1.1);
     const p1 = p0.clone().addScaledVector(rest.U, d * 0.12).addScaledVector(rest.A, d * 0.1);
-    return run(1.0, (u) => {
+    return run(o.fast ? 0.5 : 1.0, (u) => {
       const e = easeIn(u);
       bez(tmp, p0, p1, p2, e);
       poseSlot(s, tmp, side * -0.12 * e, 1);
@@ -821,12 +852,16 @@ void main(){
       if (o.reduced) return Promise.resolve();
       return run(ms / 1000, (u) => ((camK = 1 - u), placeCam()));
     },
-    async show(image, fx, title, meta) {
-      const tex = await loadTex(image);
-      if (gone) return;
+    async show(image, fx, title, meta, how, keepTo) {
+      // the current post leaves AT ONCE (fast sorting: no wait for the next picture), the next arrives when its picture is ready
+      const token = ++showSeq;
       finishAll();
       const leaving = cur;
-      const next = slots[leaving === slots[0] ? 1 : 0];
+      if (leaving) (cur = null), void animOut(leaving, how ?? 'normal', keepTo);
+      const tex = await loadTex(image);
+      if (gone || token !== showSeq) return;
+      // the slot that is not flying out (both free: the first)
+      const next = leaving === slots[0] || (!leaving && slots[0].g.visible) ? slots[1] : slots[0];
       next.tex = tex;
       next.f.setImage(tex);
       next.image = image;
@@ -834,8 +869,6 @@ void main(){
       next.meta = meta ?? '';
       next.f.setTitle(title ?? '');
       cur = next;
-      // the old one flies off while the new one is already on its way (a short overlap)
-      if (leaving) void animOut(leaving);
       if (gone || cur !== next) return;
       await animIn(next, fx);
     },

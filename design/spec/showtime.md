@@ -272,3 +272,15 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - tap empty space = the controls, which hide again after 3 s;
   - tap the frame = card A; swipe the card = skip;
   - swipe down = stand up, back to the meadow.
+
+## 20. Fast sorting (owner decision 2026-12-19; `?showspeed=slow` = the earlier card-A flow)
+- **Tap the shown picture = keep.** The keep is final (no undo). The frame flies into the pouch at the top left in 0.3 s, wings beating fast, while the pouch pops with a +1, the Bluena count and a few brush dabs. The NEXT post starts arriving at once, overlapping the exit. There is no card A in this mode.
+- **Swipe left / right / up = not wanted.** The post is thrown that way in 0.28 s and the next one arrives at once. Swipe down still stands you up. Previous is only on the controls (‹) and the keyboard.
+- **Timing:** arrivals take 0.7 s along a shorter curve (fast mode), and the gentle fly-off 0.5 s. The current post leaves immediately on an action, even before the next picture has loaded.
+- **Lean-back auto-advance stays:** 5 s after a post lands (`?showms=` to tune). Any action restarts the clock for the new post.
+- **Guards:**
+  - a tap in the first 120 ms of a new post is ignored;
+  - the same post is never kept twice in a session or in Bluena; a repeat tap just moves on;
+  - a WRAPPED for-sale post is never kept or bought by a tap on the picture (a soft "no" sound). Only its round gift chip unwraps it (the mock purchase, `onPurchase`). After that, a tap keeps it like any post, and a swipe skips it.
+- **Touch-tested** with real CDP touch events at 390x844. Verified: a tap keeps and the next post is in place within about 0.2 s; skips by left and up swipes; a tap on a wrapped post changes nothing; the gift chip unwraps; a tap after unwrapping keeps. The 120 ms double-tap guard is in the code, but the test's two taps landed further apart than that, so both counted as separate keeps; it is not verified.
+- **Frames:** `design/style-ac/tripjup/showtime-fast-sorting.jpg`. Keep at 60 / 180 / 320 / 520 / 900 ms, skip at 80 / 220 / 420 ms, then the wrapped for-sale post and the same post unwrapped.
