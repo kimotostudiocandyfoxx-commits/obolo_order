@@ -305,6 +305,7 @@ async function person(p) {
     writeFileSync(`${vd}/back.jpg`, await one(srcs.back));
     writeFileSync(`${vd}/right.jpg`, await one(srcs.left, true));
   }
+  if (STAGES === 'views') return log(`${p.id}: stopped before Tripo (stages=views)`); // pictures only (a cheap check)
   // 6. Tripo 4-view, the R master (faceLimit 20k, same price as 12k); at most 2 calls
   if (!existsSync(f('head-raw.glb')) && !existsSync(f('tripo.done'))) {
     const r = await step('tripo', true, async () => {

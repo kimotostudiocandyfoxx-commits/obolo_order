@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it, vi } from 'vitest';
 import { CommandTierDeriver } from './deriver';
-import { alphaGate } from './gates';
+import { alphaGate, declothe } from './gates';
 import { HEAD3D_CAP_YEN, HEAD3D_PRICE, Head3dPipeline, frontFails } from './pipeline';
 import { RunwareTripo } from './tripo';
 
@@ -113,6 +113,28 @@ describe('Head3dPipeline (painted head → chibi views → Tripo → tiers)', ()
     expect(HEAD3D_PRICE.tripo).toBeGreaterThan(40);
   });
 
+  it('a flat black top under long braids is painted out locally (declothe), beards and dark hair kept', async () => {
+    const S2 = 200;
+    const pic = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${S2}" height="${S2}"><ellipse cx="100" cy="70" rx="50" ry="60" fill="#8a5a3a"/><rect x="20" y="40" width="18" height="160" fill="#3a2414"/><rect x="162" y="40" width="18" height="160" fill="#3a2414"/><rect x="45" y="140" width="110" height="60" fill="#000"/></svg>`)).png().toBuffer();
+    const r = await declothe(pic);
+    expect(r.removed).toBeGreaterThan(0.1);
+    const { data, info } = await sharp(r.png).raw().toBuffer({ resolveWithObject: true });
+    const a = (x: number, y: number) => data[(y * info.width + x) * 4 + 3];
+    expect(a(100, 190)).toBe(0); // the top: gone
+    expect(a(28, 190)).toBe(255); // a braid: kept
+    expect(a(100, 70)).toBe(255); // the face: kept
+    expect((await declothe(await head())).removed).toBe(0);
+  });
+
+  it('the eye measure of the clean front view goes to the deriver (the neck line)', async () => {
+    const t = deps();
+    const eyes = vi.fn(async () => ({ eyeY: 0.6, eyeFrac: 0.18 }));
+    const pipe = new Head3dPipeline({ ...(t.pipe as unknown as { d: object }).d, eyes } as never);
+    await pipe.run(await painted());
+    expect(eyes).toHaveBeenCalledTimes(1);
+    expect(t.deriver.derive).toHaveBeenCalledWith(expect.any(Buffer), { eyeY: 0.6, eyeFrac: 0.18 });
+  });
+
   it('the front failure words', () => {
     expect(frontFails('', { ...ok, hat: true, glassesKept: false }, null)).toEqual(['remove the hat or cap completely, show natural hair', 'keep the glasses']);
     expect(frontFails('', { ...ok, coverKept: false }, 'turban')).toEqual(['keep the turban exactly']);
@@ -159,11 +181,12 @@ describe('CommandTierDeriver', () => {
     const run = vi.fn(async (_node: string, args: string[], env: NodeJS.ProcessEnv) => {
       dir = args[2];
       expect(env.M3D_TOOLS).toBe('/tools');
+      expect(args.slice(3)).toEqual(['--eyes', '0.6,0.18']);
       for (const t of ['r', 'm', 's']) await writeFile(join(dir, `${t}.glb`), t.toUpperCase());
       return 'prune: …\n{"m":{"tris":3498}}\n';
     });
     const d = new CommandTierDeriver('/app/derive.mjs', '/tools', run);
-    const t = await d.derive(Buffer.from('master'));
+    const t = await d.derive(Buffer.from('master'), { eyeY: 0.6, eyeFrac: 0.18 });
     expect([t.r.toString(), t.m.toString(), t.s.toString()]).toEqual(['R', 'M', 'S']);
     expect(t.stats).toEqual({ m: { tris: 3498 } });
     expect(run.mock.calls[0][1][0]).toBe('/app/derive.mjs');

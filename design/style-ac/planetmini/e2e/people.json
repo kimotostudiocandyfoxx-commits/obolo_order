@@ -9,21 +9,144 @@
  "tripoModel": "tripo:v3.1@0",
  "faceLimit": 20000,
  "people": [
-  { "id": "e01", "look": "glasses, bob", "photo": "a fictional 16-year-old East Asian girl with a straight black chin-length bob and full bangs, round thin gold-rimmed glasses, light skin, a calm small smile", "caption": "straight black chin-length bob with full bangs, round thin gold-rimmed glasses" },
-  { "id": "e02", "look": "high-top fade, dark skin", "photo": "a fictional 17-year-old Black boy with very dark brown skin, a short high-top fade haircut with tight black curls, a friendly grin", "caption": "short black high-top fade with tight curls" },
-  { "id": "e03", "look": "turban, beard", "photo": "a fictional 19-year-old Sikh young man with medium brown skin wearing a neatly wrapped navy-blue turban and a short full black beard, a warm look", "caption": "navy-blue turban, short full black beard", "cover": "turban" },
-  { "id": "e04", "look": "hijab", "photo": "a fictional 15-year-old girl with light brown skin wearing a sage-green hijab neatly wrapped around the head and neck, no hair showing, a soft smile", "caption": "sage-green hijab covering all hair and the neck", "cover": "hijab" },
-  { "id": "e05", "look": "cap to remove, ginger curls, freckles", "photo": "a fictional 18-year-old white boy with pale freckled skin and short curly ginger-red hair, wearing a red baseball cap pulled on his head with curls showing at the sides, a cheeky smile", "caption": "short curly ginger-red hair, freckles, a red baseball cap", "hat": true },
-  { "id": "e06", "look": "beanie to remove, long waves", "photo": "a fictional 17-year-old Latina girl with warm tan skin and long wavy dark-brown hair past the shoulders, wearing a grey knit beanie hat, a gentle smile", "caption": "long wavy dark-brown hair past the shoulders, a grey knit beanie", "hat": true },
-  { "id": "e07", "look": "box braids, dark skin", "photo": "a fictional 16-year-old Black girl with deep brown skin and long black box braids falling over her shoulders, a bright smile", "caption": "long black box braids over the shoulders" },
-  { "id": "e08", "look": "full beard, glasses", "photo": "a fictional 20-year-old Middle-Eastern young man with olive skin, short dark wavy hair, a thick full dark beard and black rectangular glasses, a relaxed expression", "caption": "short dark wavy hair, thick full dark beard, black rectangular glasses" },
-  { "id": "e09", "look": "shoulder locs", "photo": "a fictional 18-year-old Black young man with medium-dark brown skin and shoulder-length black dreadlocks with a few golden tips, a slight smile", "caption": "shoulder-length black dreadlocks with golden tips" },
-  { "id": "e10", "look": "platinum ponytail, pale", "photo": "a fictional 18-year-old white girl with very pale skin and platinum-blonde straight hair tied in a high ponytail, light blue eyes, a polite smile", "caption": "platinum-blonde straight hair in a high ponytail, light blue eyes" },
-  { "id": "e11", "look": "afro puff, freckles", "photo": "a fictional 19-year-old mixed-race girl with medium brown skin and freckles, big curly dark-brown hair in one large afro puff on top of her head, a happy smile", "caption": "big curly dark-brown afro puff on top, freckles" },
-  { "id": "e12", "look": "bucket hat to remove, glasses", "photo": "a fictional 17-year-old Korean boy with light skin, black two-block haircut with a mid-length fringe, thin silver round glasses, wearing a beige bucket hat, a neutral calm face", "caption": "black two-block haircut with a mid-length fringe, thin silver round glasses, a beige bucket hat", "hat": true },
-  { "id": "e13", "look": "long black low ponytail", "photo": "a fictional 16-year-old Indigenous Andean boy with brown skin and long straight black hair tied in a low ponytail, a quiet smile", "caption": "long straight black hair in a low ponytail" },
-  { "id": "e14", "look": "pink pixie", "photo": "a fictional 20-year-old young woman with olive skin and a short pixie cut dyed pastel pink, dark eyebrows, a playful smile", "caption": "short pixie cut dyed pastel pink, dark eyebrows" },
-  { "id": "w01", "look": "no photo (words look)", "words": "a cheerful teenage girl with lavender hair in two round buns, light skin, big brown eyes", "caption": "lavender hair in two round buns" },
-  { "id": "w02", "look": "no photo (words look)", "words": "a shy teenage boy with messy moss-green hair and big round black glasses, medium brown skin", "caption": "messy moss-green hair, big round black glasses" }
+  {
+   "id": "e01",
+   "look": "glasses, bob",
+   "photo": "a fictional 16-year-old East Asian girl with a straight black chin-length bob and full bangs, round thin gold-rimmed glasses, light skin, a calm small smile",
+   "caption": "straight black chin-length bob with full bangs, round thin gold-rimmed glasses"
+  },
+  {
+   "id": "e02",
+   "look": "high-top fade, dark skin",
+   "photo": "a fictional 17-year-old Black boy with very dark brown skin, a short high-top fade haircut with tight black curls, a friendly grin",
+   "caption": "short black high-top fade with tight curls"
+  },
+  {
+   "id": "e03",
+   "look": "turban, beard",
+   "photo": "a fictional 19-year-old Sikh young man with medium brown skin wearing a neatly wrapped navy-blue turban and a short full black beard, a warm look",
+   "caption": "navy-blue turban, short full black beard",
+   "cover": "turban"
+  },
+  {
+   "id": "e04",
+   "look": "hijab",
+   "photo": "a fictional 15-year-old girl with light brown skin wearing a sage-green hijab neatly wrapped around the head and neck, no hair showing, a soft smile",
+   "caption": "sage-green hijab covering all hair and the neck",
+   "cover": "hijab"
+  },
+  {
+   "id": "e05",
+   "look": "cap to remove, ginger curls, freckles",
+   "photo": "a fictional 18-year-old white boy with pale freckled skin and short curly ginger-red hair, wearing a red baseball cap pulled on his head with curls showing at the sides, a cheeky smile",
+   "caption": "short curly ginger-red hair, freckles, a red baseball cap",
+   "hat": true
+  },
+  {
+   "id": "e06",
+   "look": "beanie to remove, long waves",
+   "photo": "a fictional 17-year-old Latina girl with warm tan skin and long wavy dark-brown hair past the shoulders, wearing a grey knit beanie hat, a gentle smile",
+   "caption": "long wavy dark-brown hair past the shoulders, a grey knit beanie",
+   "hat": true
+  },
+  {
+   "id": "e07",
+   "look": "box braids, dark skin",
+   "photo": "a fictional 16-year-old Black girl with deep brown skin and long black box braids falling over her shoulders, a bright smile",
+   "caption": "long black box braids over the shoulders"
+  },
+  {
+   "id": "e08",
+   "look": "full beard, glasses",
+   "photo": "a fictional 20-year-old Middle-Eastern young man with olive skin, short dark wavy hair, a thick full dark beard and black rectangular glasses, a relaxed expression",
+   "caption": "short dark wavy hair, thick full dark beard, black rectangular glasses"
+  },
+  {
+   "id": "e09",
+   "look": "shoulder locs",
+   "photo": "a fictional 18-year-old Black young man with medium-dark brown skin and shoulder-length black dreadlocks with a few golden tips, a slight smile",
+   "caption": "shoulder-length black dreadlocks with golden tips"
+  },
+  {
+   "id": "e10",
+   "look": "platinum ponytail, pale",
+   "photo": "a fictional 18-year-old white girl with very pale skin and platinum-blonde straight hair tied in a high ponytail, light blue eyes, a polite smile",
+   "caption": "platinum-blonde straight hair in a high ponytail, light blue eyes"
+  },
+  {
+   "id": "e11",
+   "look": "afro puff, freckles",
+   "photo": "a fictional 19-year-old mixed-race girl with medium brown skin and freckles, big curly dark-brown hair in one large afro puff on top of her head, a happy smile",
+   "caption": "big curly dark-brown afro puff on top, freckles"
+  },
+  {
+   "id": "e12",
+   "look": "bucket hat to remove, glasses",
+   "photo": "a fictional 17-year-old Korean boy with light skin, black two-block haircut with a mid-length fringe, thin silver round glasses, wearing a beige bucket hat, a neutral calm face",
+   "caption": "black two-block haircut with a mid-length fringe, thin silver round glasses, a beige bucket hat",
+   "hat": true
+  },
+  {
+   "id": "e13",
+   "look": "long black low ponytail",
+   "photo": "a fictional 16-year-old Indigenous Andean boy with brown skin and long straight black hair tied in a low ponytail, a quiet smile",
+   "caption": "long straight black hair in a low ponytail"
+  },
+  {
+   "id": "e14",
+   "look": "pink pixie",
+   "photo": "a fictional 20-year-old young woman with olive skin and a short pixie cut dyed pastel pink, dark eyebrows, a playful smile",
+   "caption": "short pixie cut dyed pastel pink, dark eyebrows"
+  },
+  {
+   "id": "w01",
+   "look": "no photo (words look)",
+   "words": "a cheerful teenage girl with lavender hair in two round buns, light skin, big brown eyes",
+   "caption": "lavender hair in two round buns"
+  },
+  {
+   "id": "w02",
+   "look": "no photo (words look)",
+   "words": "a shy teenage boy with messy moss-green hair and big round black glasses, medium brown skin",
+   "caption": "messy moss-green hair, big round black glasses"
+  },
+  {
+   "id": "d01",
+   "look": "deep skin, coils, full beard, glasses, dark shirt",
+   "photo": "a fictional 19-year-old West African young man with very deep dark-brown, almost black skin, short black coily hair, a full short black beard, thin black rectangular glasses and a dark navy shirt, a calm friendly look",
+   "caption": "short black coily hair, full short black beard, thin black rectangular glasses"
+  },
+  {
+   "id": "d02",
+   "look": "deep skin, black hijab, dark clothes",
+   "photo": "a fictional 16-year-old East African Somali girl with deep brown skin wearing a black hijab neatly wrapped around the head and neck, no hair showing, a dark abaya, a gentle smile",
+   "caption": "black hijab covering all hair and the neck",
+   "cover": "hijab"
+  },
+  {
+   "id": "d03",
+   "look": "deep skin, long braids, black top",
+   "photo": "a fictional 17-year-old Nigerian girl with very deep dark-brown skin and long black box braids over her shoulders, wearing a black t-shirt, a bright smile",
+   "caption": "long black box braids over the shoulders"
+  },
+  {
+   "id": "d04",
+   "look": "near-black skin, head wrap turban, beard",
+   "photo": "a fictional 20-year-old West African Tuareg-style young man with very deep near-black skin wearing a dark indigo wrapped turban head wrap, a short black beard, a dark robe, a calm look",
+   "caption": "dark indigo wrapped turban head wrap, short black beard",
+   "cover": "turban"
+  },
+  {
+   "id": "d05",
+   "look": "very deep skin, big afro",
+   "photo": "a fictional 18-year-old Kenyan girl with very deep dark-brown skin and a big round natural black afro, small gold stud earrings, a black top, a happy smile",
+   "caption": "big round natural black afro"
+  },
+  {
+   "id": "d06",
+   "look": "near-black skin, shaved head, goatee",
+   "photo": "a fictional 18-year-old Sudanese young man with very deep near-black skin, a cleanly shaved head and a small black goatee, a black shirt, a relaxed smile",
+   "caption": "cleanly shaved head, small black goatee"
+  }
  ]
 }

@@ -123,6 +123,11 @@ Rules:
   at most 2 R kept decoded).
 
 ### Derivation details
+- **Neck line (fix (a), built 2026-12-19):** the job measures the eyes on the clean front view (`head3d/eyes.ts`, the API's local face
+  finder) and computes the neck on R (`scripts/head3d/neck.mjs`): the narrowest skin slice below the cheeks, unless it lies more than
+  2.2 interoculars below the eyes (a hijab drape, locs or a high ponytail reaching below the chin), then 1.75 interoculars below the
+  eyes. Stored as `look.head3d.fit.neckY` and used for every tier (the lab reads `meta.neckY`). e2e: the 3 floating heads (e04, e09,
+  e10) and e06 (long hair) now sit on the collar; the other 10 unchanged.
 - R from the Tripo master: weld, cap, cut, then simplify to 14k max with `meshopt` error-weighted (face, ears, hairline protected by a
   vertex weight from the eye measure), texture re-encoded WebP 2048 q85.
 - M from R: simplify to 3.5k, texture 1024, attributes quantised (meshopt), **floats kept before any transform** (lab lesson r7-r10:
@@ -145,8 +150,14 @@ Rules:
   (`Cache-Control: public, max-age=31536000, immutable`), so a new look = new paths, never a stale CDN copy.
 - Per user ≈ 0.55-0.8 MB (R 350-550 KB, M 110-160 KB, cards 25-60 KB). 300 users ≈ 165-240 MB: storage cost is negligible.
 - Old versions: deleted 7 days after a newer one is ready (other clients may still hold the old URL in a plaza snapshot).
-- Quota: decide whether system-made head files count against the member's storage quota (`StorageService.assertRoom`); proposal: they
-  do **not** (they are not the member's uploads) — needs a code change.
+- **Quota and separation (owner decision 2026-12-19, built):** head files do **not** count against the member's storage quota (store()
+  skips the room check and `storage_usage_bytes` for kind `head3d`; `PgStorageStore.used` leaves `head3d` rows out). They are kept
+  **strictly apart per member and version**: own kind, own key prefix `head3d/<shard>/<userId>/<version>/<tier>`, own accounting line
+  `MediaService.head3dUsage(user) → {bytes, files}`, own removal `MediaService.removeHead3d(user[, version])` (by folder, never by
+  guess). Reason (owner): paying members may later change looks / forms freely; per-user, per-version data keeps that from tangling.
+- **Versions (built, cheap form of the 7-day grace):** a new head keeps the one before as `prev {v, until: +7 days}`; anything older is
+  removed at once (≤ 2 versions per member). An expired `prev` is removed the next time the member's head job runs. Not built: a timed
+  sweep for members whose head never changes again (their `prev` stays until then; ≤ ~0.6 MB each) — add to a daily job later.
 
 ## 5. Loading and latency (never block, never wait visibly)
 
@@ -226,7 +237,8 @@ Per user (one head for one look). Measured = Runware price in committed logs (`d
     and fixed in `removeLook`:** it removed the look pictures, kept sets and talk pictures, but only *deleted the JSON keys* of the other
     `look.*` records — the files they point to stayed in storage: the **Persona v7 painted heads and personas (`look.p7`, painted from the
     photo)**, the AC persona, ship / mini / rider / pose pictures. Now every http(s) URL inside any removed `look.*` / `talk.me` / `dN.look`
-    record is removed too (`urlsIn`, own files only); the coming `look.head3d` record is covered the same way. Test: `kept.test.ts`.
+    record is removed too (`urlsIn`, own files only); `removeLook` also calls `removeHead3d(user)` (every head version by folder).
+    Test: `kept.test.ts`.
   - Open: no CDN purge exists for any deleted file (paths are unguessable and immutable; a cached copy can live at the edge until it
     expires). Old head versions are removed at once when a new head is ready (the 7-day grace is a TODO).
 - **TODO: who may see a head (viewer-relation filter, not built; R-DATA-17 / R-OPEN-13 — no age or consent check is built here):**
@@ -254,6 +266,8 @@ Per user (one head for one look). Measured = Runware price in committed logs (`d
 | `HANDOFF.md` §6 | "3D頭 約58円/人" | ≈ ¥52-65 typical (this §7) |
 | RULEBOOK R-DATA-17 vs `mediaAllowed` | 15 / 18 age bands | photo rules in code use 13 / 16; owner + legal (R-OPEN-13) |
 | `removeLook` (§8 Deletion) | "removes everything made from the photo" | it left the files of `look.p7` etc. in storage; fixed 2026-12-19 |
+| §4 Quota (proposal) | "decide whether head files count" | decided 2026-12-19: not in the quota, own accounting line, per-user / per-version folders (DECISIONS-LATEST §5a) |
+| §12 "fix before real members" (a)-(d) | open | (a) neck: built; (b) long-braid tops: built (local `declothe`); (c) garment rule: built; (d) iPad check: page ready, owner runs it |
 
 ## 10. Owner items (all five **approved 2026-12-19**)
 
@@ -309,3 +323,14 @@ Tripo 14/14, hats 3/3 via the automatic re-roll) and tier quality (R/M/S line up
 members: (1) neck placement computed in the job on R and stored (3/14); (2) long-hair rule for clothes under braids/locs (crop below the
 chin, or accept a narrow top that the neck cut removes) — 1/15 flagged; (3) the garment gate's colour rule (2 false flags); (4) real
 iPad / phone check of R in Showtime and at a ユアツリー.
+
+### 12.1 The four fixes (owner OK 2026-12-19)
+
+| Fix | What was built | Measured |
+|---|---|---|
+| (a) neck placement | eye measure on the clean front view + neck rule on R, stored in the record (`fit.neckY`); every tier uses it | 4 heads re-placed (hijab, locs, high ponytail, long waves), size gate within 1 % after the loop; 10 unchanged |
+| (b) tops under long braids | `declothe` after every cut-out: pure-black pixels (max channel < 12) below 62 % of the height connected to the bottom → transparent; free, local (runner `scripts/head3d/declothe.mjs`, API `gates.ts`) | e07: a GPT *edit* request ("remove the clothing") failed (¥9.4, 2 tries); `declothe` removes the top on 2 of 2 of its fronts; on the 14 other fronts it changes only e09's small black patch (beards, dark hair, turban untouched). e07 then made from its already-paid try-1 front: views (one re-roll: the back showed the top) + Tripo, ¥66.9; **15 / 15 heads** (frames/fixes-a-b.jpg) |
+| (c) garment check | `qa_head.mjs`: colours close to the member's own hair colour (top of the head) and paper-white texels on the neck stump (the views' white background baked by Tripo) are never a garment; the triangle gate now allows the 20k master | false flags 2 → 0 (e02 very dark skin, w01 lavender hair); the black-top case is (b)'s job (the colour rule never looked at near-black) |
+| (d) real-device R check | lab page `/lab/head3d-bench` (6 cases × 8 s: M / R on Jupiter, R on Mercury, R hijab, S, R switched ×5; fps, slow frames, load ms, tris, draws, memory; a copy button); owner steps in the JA doc §10 | not run here (owner's iPad) |
+
+Paid for the fixes: **¥76.3** (e07 edit attempt ¥9.4 + e07 chain ¥66.9; one mistaken dispatch was cancelled before its paid step). Test total now **¥1,145.1**. e07's own head steps add up to ¥97.9 over three runs (inside the ¥120 cap).

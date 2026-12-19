@@ -10,7 +10,8 @@ import { rng } from '@/lib/meadow/world';
  *   - the crown gets fuller and wider in tiers: pieces of the crown's own surface (its side clumps, mid-tone paint: never the sunlit
  *     yellow top) are copied and pushed outward as new clumps; their rims stay on the crown (no seams, no floating puffs);
  *   - branches reach outward under the new clumps, the buttress roots widen;
- *   - the small coloured things (flowers, window, mushrooms, lanterns, blossoms, swing, fruit, bunting): ONE vertex-coloured toon mesh
+ *   - the lanterns and the swing: a small painted props mesh (brushy vertex colour, panels / grain / rope twist) with its own ink hull;
+ *   - the small coloured things (flowers, window, mushrooms, bunting): ONE vertex-coloured toon mesh
  *     with no ink hull (small details).
  * All tree parts are merged into one geometry: 1 draw + its ink hull. Only one My Tree is drawn per plaza (cost = the largest stage).
  * Unit space = the GLB normalised to height 1, base at y 0, centred; local +X is the door side (HOME_YAW turns it to face the camera).
@@ -27,6 +28,7 @@ const CROWN_C = new THREE.Vector3(0, 0.62, 0);
 // the GLB atlas: a bark patch (flipY = false: v is the image row) for the roots / branches; a leaf patch for the sprout
 const LEAF_UV = { u: 0.19, v: 0.16, a: 0.04 };
 const BARK_UV = { u: 0.715, v: 0.56, a: 0.025 };
+
 
 function uvPaint(g: THREE.BufferGeometry, kind: 'leaf' | 'bark') {
   const p = g.attributes.position as THREE.BufferAttribute;
@@ -191,15 +193,6 @@ function flower(p: THREE.Vector3, petal: string, s = 1): Piece[] {
   petals.rotateX(-Math.PI / 2).rotateZ(0.25).translate(p.x, p.y + 0.016 * s, p.z);
   return [col(petals, petal), col(ico(0.014 * s).scale(1, 0.6, 1).translate(p.x, p.y + 0.02 * s, p.z), '#ffd65a')];
 }
-function lantern(top: THREE.Vector3, drop: number, body: string): Piece[] {
-  const y = top.y - drop;
-  return [
-    col(new THREE.CylinderGeometry(0.003, 0.003, drop, 3, 1, true).translate(top.x, top.y - drop / 2, top.z), '#7a5236'),
-    col(new THREE.ConeGeometry(0.03, 0.022, 6).translate(top.x, y - 0.002, top.z), '#8a5a3a'),
-    col(new THREE.CylinderGeometry(0.026, 0.022, 0.05, 6).translate(top.x, y - 0.036, top.z), body),
-    col(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 6).translate(top.x, y - 0.065, top.z), '#8a5a3a'),
-  ];
-}
 function mushroom(p: THREE.Vector3, s: number, cap: string): Piece[] {
   return [
     col(new THREE.CylinderGeometry(0.014 * s, 0.018 * s, 0.04 * s, 6).translate(p.x, p.y + 0.02 * s, p.z), '#f6ead0'),
@@ -234,14 +227,13 @@ function surfaceOf(tree: THREE.BufferGeometry) {
 }
 
 /** the coloured deco for a stage, built on that stage's tree geometry; non-indexed position / normal / color */
-export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
+export function decoGeoFor(tree: THREE.BufferGeometry, stage: number, opts: { sproutModel?: boolean } = {}) {
   const ps: Piece[] = [];
   const S = (k: number) => stage >= k;
   const r = rng(90 + stage);
-  // the main crown's band (it rises with the trunk stretch)
-  const cb = Y1, ct = 1;
-  if (stage <= 0) {
-    // the sprout's tiny round door and a pebble step
+  const cb = Y1;
+  if (stage <= 0 && !opts.sproutModel) {
+    // the procedural sprout's tiny round door and a pebble step
     const d = new THREE.CircleGeometry(0.075, 12).scale(1, 1.3, 1);
     ps.push(col(facing(d, new THREE.Vector3(0.4, 0.09, 0), new THREE.Vector3(1, 0, 0)), '#a8673c'));
     ps.push(col(facing(new THREE.TorusGeometry(0.08, 0.012, 4, 14).scale(1, 1.3, 1), new THREE.Vector3(0.395, 0.09, 0), new THREE.Vector3(1, 0, 0)), '#e6ddc8'));
@@ -250,7 +242,9 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
   }
   const surf = surfaceOf(tree);
   // 1: three flowers by the steps
-  if (S(1)) [[0.62, 0.44, '#ffffff'], [-0.66, 0.43, '#ffb3c8'], [0.95, 0.4, '#ffe27a']].forEach(([a, rr, c]) => ps.push(...flower(at(a as number, rr as number, 0), c as string, 1.5)));
+  // (the sprout model's mound is wider: its flowers stand a little further out)
+  const fr = opts.sproutModel && stage <= 1 ? 1.3 : 1;
+  if (S(1)) [[0.62, 0.44, '#ffffff'], [-0.66, 0.43, '#ffb3c8'], [0.95, 0.4, '#ffe27a']].forEach(([a, rr, c]) => ps.push(...flower(at(a as number, (rr as number) * fr, 0), c as string, 1.5)));
   // 2: a round window beside the door
   if (S(2)) {
     const h = surf.side(-0.62, 0.24, 0.24);
@@ -264,33 +258,7 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
   }
   // 3: mushrooms at the roots
   if (S(3)) ps.push(...mushroom(at(1.05, 0.36, 0), 1.3, '#f5907c'), ...mushroom(at(-1.15, 0.37, 0), 1.0, '#f2b63c'), ...mushroom(at(-1.0, 0.44, 0), 0.75, '#f5907c'));
-  // 4: two lanterns hang under the crown
-  const lanternsAt = [[0.75, 0.46], [-0.75, 0.46], ...(S(7) ? [[1.45, 0.5], [-1.45, 0.5]] : [])];
-  if (S(4)) for (const [a, rr] of lanternsAt) { const t = surf.under(a, rr); if (t) ps.push(...lantern(t, 0.05, a > 0 ? '#ffd27a' : '#ffb07c')); }
-  // 5: blossoms on the crown's front
-  const dots = (n: number, colours: string[], rad: number, seed: number) => {
-    const rr = rng(seed);
-    for (let i = 0, k = 0; i < n * 4 && k < n; i++) {
-      const a = (rr() - 0.5) * 2.4, y = cb + 0.1 + rr() * (ct - cb - 0.18);
-      const h = surf.side(a, y, y);
-      if (!h || h.p.y < cb + 0.06) continue;
-      ps.push(col(new THREE.SphereGeometry(rad, 5, 3).scale(1, 0.8, 1).translate(h.p.x, h.p.y, h.p.z), colours[k % colours.length]));
-      k++;
-    }
-  };
-  if (S(5)) dots(stage >= 8 ? 10 : 8, ['#f7a9c0', '#ffd3df', '#f39ab4'], 0.028, 7);
-  // 6: a swing under the right branch
-  if (S(6)) {
-    // a swing hangs from the crown's underside on the right
-    const t = surf.under(1.05, 0.5);
-    if (t) {
-      const low = 0.14;
-      for (const dz of [-0.045, 0.045]) ps.push(col(new THREE.CylinderGeometry(0.003, 0.003, t.y - low, 3, 1, true).translate(t.x, (t.y + low) / 2, t.z + dz), '#7a5236'));
-      ps.push(col(new THREE.BoxGeometry(0.05, 0.012, 0.12).translate(t.x, low, t.z), '#d39a5e'));
-    }
-  }
-  // 7: fruit
-  if (S(7)) dots(5, ['#f6b14a', '#ffe08a'], 0.026, 19);
+  // 4+: the lanterns and (6+) the swing are the painted props mesh (propsGeoFor); no code-made berries or blossoms (owner)
   // 8: bunting between the two branch tips, and a ring of flowers
   if (S(8)) {
     // bunting strung under the crown, from one side to the other across the front
@@ -336,6 +304,80 @@ function bake(ps: Piece[]) {
   const g = gs.length ? mergeGeometries(gs) : new THREE.BufferGeometry();
   for (const x of gs) x.dispose();
   for (const p of ps) p.g.dispose();
+  return g;
+}
+
+// ---- the hanging props (lanterns, swing): painted vertex colour + their own ink hull ----------------------------------------------------
+/** brushy paint on a piece: a base colour, a darker stroke colour by a pattern (fn of the local position), soft shade underneath */
+type Paint = { base: string; stroke: string; pat: (x: number, y: number, z: number) => number };
+function painted(g: THREE.BufferGeometry, paint: Paint): THREE.BufferGeometry {
+  const n = g.index ? g.toNonIndexed() : g;
+  for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k);
+  n.computeVertexNormals();
+  const p = n.attributes.position as THREE.BufferAttribute, nn = n.attributes.normal as THREE.BufferAttribute;
+  const a = new THREE.Color(paint.base), b = new THREE.Color(paint.stroke), c = new THREE.Color();
+  const col = new Float32Array(p.count * 3);
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    c.copy(a).lerp(b, THREE.MathUtils.clamp(paint.pat(x, y, z), 0, 1));
+    // a dry-brush wobble and a soft darker underside (no flat fill)
+    const k = (1 + 0.07 * Math.sin(x * 211 + y * 157) * Math.sin(z * 173 - y * 97)) * (0.86 + 0.14 * THREE.MathUtils.smoothstep(nn.getY(i), -0.8, 0.6));
+    col.set([c.r * k, c.g * k, c.b * k], i * 3);
+  }
+  n.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return n;
+}
+/** a paper lantern: a hook cord, a wooden cap, a round warm paper body with ribs (darker rib lines between the panels), a bottom ring */
+function lanternProp(top: THREE.Vector3, drop: number, s: number, paper: string) {
+  const y = top.y - drop;
+  // bottom to top (the lathe's faces point outward)
+  const prof = [[0.004, -0.066], [0.016, -0.064], [0.03, -0.047], [0.03, -0.02], [0.018, -0.004], [0.005, 0.0]].map(([r, h]) => new THREE.Vector2(r * s, h * s));
+  const body = new THREE.LatheGeometry(prof, 7);
+  const bp = body.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < bp.count; i++) {
+    const a = Math.atan2(bp.getZ(i), bp.getX(i)), k = 1 + 0.06 * Math.cos(a * 7);
+    bp.setXYZ(i, bp.getX(i) * k, bp.getY(i), bp.getZ(i) * k);
+  }
+  body.translate(top.x, y - 0.008 * s, top.z);
+  const cx = top.x, cz = top.z;
+  const rib = (x: number, _y: number, z: number) => Math.pow(Math.abs(Math.cos(Math.atan2(z - cz, x - cx) * 3.5)), 14);
+  const wood: Paint = { base: '#9a643c', stroke: '#6e4428', pat: (x, yy) => 0.5 + 0.5 * Math.sin(yy * 400 + x * 50) };
+  return [
+    painted(new THREE.CylinderGeometry(0.0035, 0.0035, drop, 3, 1, true).translate(top.x, top.y - drop / 2 + 0.004, top.z), { base: '#7a5236', stroke: '#5c3c26', pat: (_x, yy) => 0.5 + 0.5 * Math.sin(yy * 900) }),
+    painted(new THREE.ConeGeometry(0.027 * s, 0.017 * s, 7, 1, true).translate(top.x, y, top.z), wood),
+    painted(body, { base: paper, stroke: '#e3a05a', pat: rib }),
+    painted(new THREE.CylinderGeometry(0.012 * s, 0.014 * s, 0.008 * s, 7, 1, true).translate(top.x, y - 0.076 * s, top.z), wood),
+  ];
+}
+/** a swing: two twisted ropes and a rounded plank seat with wood grain */
+function swingProp(top: THREE.Vector3, low: number) {
+  const out: THREE.BufferGeometry[] = [];
+  for (const dz of [-0.05, 0.05]) {
+    const len = top.y - low;
+    const rope = new THREE.CylinderGeometry(0.005, 0.005, len, 4, 5, true).translate(top.x, (top.y + low) / 2, top.z + dz);
+    out.push(painted(rope, { base: '#c39a62', stroke: '#8c6438', pat: (x, yy, z) => 0.5 + 0.5 * Math.sin(yy * 260 + Math.atan2(z - top.z - dz, x - top.x) * 2) }));
+  }
+  const seat = new THREE.CapsuleGeometry(0.014, 0.13, 2, 6).rotateX(Math.PI / 2).scale(1.6, 0.7, 1).translate(top.x, low - 0.004, top.z);
+  out.push(painted(seat, { base: '#cf9a5e', stroke: '#9a6a3e', pat: (x, yy, z) => 0.5 + 0.5 * Math.sin(x * 160 + Math.sin(z * 40) * 2 + yy * 30) }));
+  return out;
+}
+/** the lanterns (4+, two more at 7) and the swing (6+) hanging under the crown: one vertex-coloured geometry (null below stage 4) */
+export function propsGeoFor(parts: HomeParts, stage: number): THREE.BufferGeometry | null {
+  if (stage < 4) return null;
+  const surf = surfaceOf(parts.base);
+  const out: THREE.BufferGeometry[] = [];
+  const lanterns: [number, number][] = [[0.75, 0.46], [-0.75, 0.46], ...(stage >= 7 ? ([[1.45, 0.5], [-1.45, 0.5]] as [number, number][]) : [])];
+  lanterns.forEach(([a, r], i) => {
+    const t = surf.under(a, r);
+    if (t) out.push(...lanternProp(t, 0.045, 1.15, i % 2 ? '#ffe0a8' : '#ffecc0'));
+  });
+  if (stage >= 6) {
+    const t = surf.under(1.05, 0.5);
+    if (t) out.push(...swingProp(t, 0.14));
+  }
+  if (!out.length) return null;
+  const g = mergeGeometries(out);
+  for (const x of out) x.dispose();
   return g;
 }
 

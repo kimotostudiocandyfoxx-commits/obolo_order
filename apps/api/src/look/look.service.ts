@@ -759,6 +759,8 @@ export class LookService {
     for (const e of Object.values((u.planetFigures ?? {}) as FigureStore)) for (const [k, v] of Object.entries(e)) if (!k.includes('#') && v) urls.add(v);
     const [nu] = await this.db.write.update(users).set({ avatarUrl: null, onboardingJson: j, chibiPicUrl: null, planetFigures: null, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     for (const url of urls) await this.media.removeByUrl(userId, url).catch(() => undefined);
+    // the 3D heads: every version (the current one and the 7-day previous one) by their own folder (user-head-pipeline.md §8)
+    await this.media.removeHead3d?.(userId).catch(() => 0);
     return toMe(nu);
   }
 

@@ -96,3 +96,35 @@ export function jsonOf(text: string): Record<string, unknown> | null {
     return null;
   }
 }
+
+/**
+ * Fix (b) 2026-12-19 (scripts/head3d/declothe.mjs): GPT paints a flat pure-black top under long braids / locs (e07: 6 of 6
+ * draws, an edit request too). On the cut-out picture, the pure-black pixels (max channel < 12) below 62 % of the figure's
+ * height that connect to its bottom become transparent. Braids, beards and dark hair keep their painted highlights, so they
+ * stay (checked on 15 heads: only e07 and e09's tops changed). Free and local.
+ */
+export async function declothe(png: Buffer, chinFrac = 0.62): Promise<{ png: Buffer; removed: number }> {
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const W = info.width;
+  const H = info.height;
+  const px = Buffer.from(data);
+  let y0 = H;
+  let y1 = 0;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (px[(y * W + x) * 4 + 3] > 128) (y0 = Math.min(y0, y)), (y1 = Math.max(y1, y));
+  const yc = Math.round(y0 + (y1 - y0) * chinFrac);
+  const dark = (i: number) => px[i * 4 + 3] > 128 && Math.max(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]) < 12;
+  const seen = new Uint8Array(W * H);
+  const st: number[] = [];
+  for (let x = 0; x < W; x++) for (let y = y1; y > y1 - 4 && y >= 0; y--) if (dark(y * W + x)) (seen[y * W + x] = 1), st.push(y * W + x);
+  let n = 0;
+  while (st.length) {
+    const i = st.pop()!;
+    n++;
+    px[i * 4 + 3] = 0;
+    const x = i % W;
+    const y = (i / W) | 0;
+    for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, y > yc ? i - W : -1, y < H - 1 ? i + W : -1]) if (j >= 0 && !seen[j] && dark(j)) (seen[j] = 1), st.push(j);
+  }
+  if (!n) return { png, removed: 0 };
+  return { png: await sharp(px, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer(), removed: n / (W * H) };
+}

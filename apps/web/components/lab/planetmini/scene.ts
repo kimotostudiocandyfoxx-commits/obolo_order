@@ -58,7 +58,7 @@ const BONES: BoneDef[] = [
 const NECK_Y = 0.6;
 /** interocular / eye-to-feet of the approved 2D robe chibi (measured with YuNet, size_check.py); the gate allows +-5% */
 export const R_TARGET = 0.183;
-type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string }>;
+type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string; neckY?: number }>;
 const headMeta: Promise<HeadMeta> = typeof window === 'undefined' ? Promise.resolve({}) : fetch('/lab/planet-mini/heads/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 /** extra heads registered at run time (the per-user head pipeline's e2e test, design/spec/user-head-pipeline.md): their
  *  defs join MEMBERS and their eye measures join the meta (no edit of the sample list) */
@@ -541,7 +541,12 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     for (let s = 0; s < Math.floor(N * 0.7); s++) { const w = sk[s][1] - sk[s][0]; if (w > cheek) { cheek = w; cheekS = s; } }
     let neckS = 1, wmin = 9;
     for (let s = 0; s < cheekS; s++) { const w = sk[s][1] - sk[s][0]; if (w > 0 && w < wmin) { wmin = w; neckS = s; } }
-    const neckY = bf?.neckY ?? (neckS + 0.5) / N;
+    // the neck line: the R head's (a smaller tier), else the one measured by the job and stored with the head (meta.neckY,
+    // scripts/head3d/neck.mjs: from the eye line, e2e 2026-12-19 — the skin-slice finder floated hijab / locs / ponytail
+    // heads), else the narrowest skin slice below the cheeks (the lab's sample heads)
+    const meta0 = (await headMeta)[m.id] ?? extraMeta[m.id];
+    const neckY = bf?.neckY ?? meta0?.neckY ?? (neckS + 0.5) / N;
+    info[`head_${m.id}_neckFound`] = +((neckS + 0.5) / N).toFixed(3);
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
     const cut = (m.cut ?? 0) + neckY + 0.03;
     // garment remnants under the chin: cut ONLY for a head that is flagged (m.cut); cutting by colour took away
