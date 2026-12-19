@@ -5851,11 +5851,24 @@
     1080
    ],
    "draft": true
+  },
+  {
+   "id": "C100",
+   "model": "bytedance:seedance@2.5",
+   "always": false,
+   "image": "design/mv-art/out/mikiemv/ac/c6-sit-side3.jpg",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] Two women sit across the table in quiet conversation; golden dust and light shafts drift through the window; Yui writes slowly with her pen. Both mouths stay closed and they stay exactly in their positions. [Camera] very slow push-in. [Restrictions] Realistic restrained acting, no exaggerated reactions; both women's mouths stay closed; both stay exactly in their positions; no text; no cuts; faces never distorted.",
+   "frameSize": [
+    1920,
+    1080
+   ],
+   "draft": true
   }
  ],
  "redo": [],
  "parallel": 1,
  "only": [
-  "C99"
+  "C100"
  ]
 }
