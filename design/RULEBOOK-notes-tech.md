@@ -1,9 +1,13 @@
-# RULEBOOK v1.2 — technical notes (for workers)
+# RULEBOOK v1.3 — technical notes (for workers)
 
 Companion to `RULEBOOK.md` (owner-facing, Japanese). Built 2026-12-19 from branch `claude/solar-system-home-planets-ew766y` @ e287044a (R124).
 Precedence: `design/DECISIONS-LATEST.md` > the coordinator's owner-decision list (2026-12-19) > specs (newest section wins inside a spec) > code > older docs.
 v1.1 (2026-12-19): the owner answered all 14 owner questions (C1–C16) with the recommended answers; see "Resolutions" below.
-66 rules (v1.2): BASE 6, PLAY 11, DATA 14, LOOK 12, PLANET 5, SCREEN 5, PERF 4, OPEN 9.
+65 active rules (v1.3): BASE 6, PLAY 12, DATA 14, LOOK 12, PLANET 5, SCREEN 5, PERF 4, OPEN 7 (OPEN-08/09 kept as resolved stubs, not counted).
+
+v1.3 (owner, 2026-12-19): new PLAY-12 = per-planet `consumedAt: 'tap' | 'later'` (tap: jupiter art, saturn voice; later: mercury, mars, pluto, venus, neptune, uranus). Tap kinds: card stays ~1.5-2 s for art or until the user acts; voice plays to the end then auto-keeps; swipe stops and skips; the Moon is storage/browsing with auto-suggested folders (no triage). Later kinds: ~1 s taste, the Moon is where content is enjoyed and triaged (folder or release). OPEN-08 resolved into DATA-12 (tap planets: best 44 counts all keeps; later planets: keeps still held after the Moon review). OPEN-09 resolved into PLAY-04 (outside places collect-only; inside rooms = enjoy). PLAY-11: the Showtime sofa stays on every planet as lean-back discovery; on the Moon the same player is fed by the Bluena inbox. PLANET-04: every Mercury oshi island has an entrance/room; banner words are placeholders. Suggested code home: add `consumedAt` to `PlanetConfig` in `apps/web/lib/planet/planets.ts` (not done; docs only).
+
+v1.2 history:
 
 v1.2 (owner, 2026-12-19, fast sorting; coordinator relay): PLAY-02 rewritten (collect tap = card ~1 s then AUTO-keep unless swiped; a 2nd tap keeps at once), PLAY-04 rewritten (planets are collect-only; curating on the Moon), new PLAY-10 (Showtime tap = keep + next immediately, swipe = skip + next immediately, idle auto-advance stays), new PLAY-11 (Showtime sources: planet live feed + Moon Bluena inbox; Moon tap = keep in a folder, swipe = release), DATA-01 (Moon release is a new action, not an undo of keep), DATA-10 (release on the Moon), DATA-14 (for-sale never auto-kept, never bought by a tap; unwrap is an explicit action), OPEN-08 (best-44 counts all keeps vs keeps surviving Moon review), OPEN-09 (do the planet My-○○ / oshi rooms stay as enjoy places? PLAY-04 vs mytree-interior / oshi-tree-gallery / showtime "enjoy" wording — flagged, not guessed).
 Lagging code for v1.2: meadow / sky / island tap card (`MeadowTapCard`, sky cards) still need tap-on-card to keep; Showtime keeps through card A and waits 5 s per post; no Moon release action or Moon inbox provider exists yet.

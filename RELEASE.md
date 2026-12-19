@@ -126,3 +126,4 @@
 - R122 2026-12-18T11:17Z c2641e0d — Oshi tree gallery, round sofa Showtime, sky clouds and uchiwa polish
 - R123 2026-12-18T13:08Z 15ca8168 — Sky and meadow audit fixes, lazy sky layers, faster scene entry, sofa and gallery updates
 - R124 2026-12-19T02:31Z fcf591f1 — Oshi entry dash and drag, PlanetKit foundation, for-sale variant b
+- R125 2026-12-19T03:10Z d2619358 — Van Gogh scene wipe, auto-keep, Showtime fast sorting, PlanetKit frames, sky feeds
