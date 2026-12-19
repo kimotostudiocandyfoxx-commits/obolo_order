@@ -364,3 +364,6 @@ Unchanged per planet: the blur, the vignette and paper grain, the frames (the pl
 Screens: the Showtime controls follow `tapMin` (TV: 72 px). On landscape screens where the frame fills the height (desktop, TV), the controls stand as a column at the right edge. Portrait phones and iPads keep their row as before. The seated foreground lumps stay off by default (`?showarms=1` brings back the cloud sofa's arms, only on a cloud-seat planet).
 
 Frames: `design/style-ac/tripjup/showtime-mercury.jpg`.
+
+Mercury sofa, third pass (owner 12/19: "raise the quality"): a modelled open clam. A painted reference (`design/style-ac/planetmini/b84/out/clamsofa.webp`, gpt-image in the conch My Island's look, ¥2.5) went through one Tripo run (¥47) and was decimated to 2.6k triangles with a 1024 webp colour map (`apps/web/public/lab/planet/mercury/clam-sofa.glb`, 60 KB; `components/showtime/clamModel.ts`). It is drawn toon-shaded with the brush detail and the sofa's ink hull. It is fitted to the sofa's box (2.7 tall, at most 4.6 wide and 2.2 deep) and, smaller, to the seat's box (2.1 tall). The procedural clam shows until the file is in; `?clamglb=0` keeps the procedural one. Frames: `design/style-ac/tripjup/showtime-mercury-clam-glb.jpg`.
+

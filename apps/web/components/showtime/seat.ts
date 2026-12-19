@@ -9,6 +9,7 @@ import { paint } from './sofaModel';
 import { SOFA_INK, SOFA_PALETTE as C, brushy, currentSofaGeometry } from './sofaVariants';
 import { shellSeatGeometry, shellSofaGeometry } from './shellSeat';
 import { showtimeThemeOf } from '@/lib/showtime/theme';
+import { CLAM_SEAT_BOX, clamGlbOn, clamMaterial, fitClam, loadClam } from './clamModel';
 
 /**
  * The one-person Showtime seats at the oshi trees (client 2026-12-19): the cloud sofa in miniature (same patchwork, toon, ink) at the root of
@@ -117,6 +118,15 @@ export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T
     group.add(hull);
   }
   for (const im of [body, hull]) if (im) (im.frustumCulled = false), (im.count = 0);
+  // Mercury: the modelled open clam (smaller copy of the sofa) replaces the procedural seat once its file is in
+  if (theme.design === 'shell' && clamGlbOn())
+    void loadClam().then((c) => {
+      if (!c) return;
+      const g = keep(fitClam(c.geo, CLAM_SEAT_BOX));
+      body.geometry = g;
+      body.material = keep(clamMaterial(c.map, 'clamseat'));
+      if (hull) hull.geometry = g;
+    });
   const k = new Map<number, number>();
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
   /** the soft pop: a small overshoot on the way in */

@@ -129,3 +129,18 @@ describe('the open clam faces out', () => {
     }
   });
 });
+import { CLAM_SEAT_BOX, CLAM_SOFA_BOX, fitClam } from './clamModel';
+import { BoxGeometry } from 'three';
+describe('the modelled clam fits the furniture boxes', () => {
+  it('sofa and seat stay inside their footprints', () => {
+    const unit = new BoxGeometry(1.09, 1, 1.02).translate(0, 0.5, 0); // the Tripo clam's normalised proportions
+    for (const [box, w, d] of [[CLAM_SOFA_BOX, 4.7, 2.2], [CLAM_SEAT_BOX, 2.75, 1.95]] as const) {
+      const g = fitClam(unit, box);
+      g.computeBoundingBox();
+      const b = g.boundingBox!;
+      expect(b.max.y).toBeCloseTo(box.h, 3);
+      expect(b.max.x - b.min.x).toBeLessThanOrEqual(w);
+      expect(b.max.z - b.min.z).toBeLessThanOrEqual(d + 1e-6);
+    }
+  });
+});
