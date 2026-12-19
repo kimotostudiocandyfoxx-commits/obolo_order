@@ -12,7 +12,7 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 | 木星 Jupiter | 絵 art | アート魔法 | マイツリー | 推しツリー |
 | 土星 Saturn | 声 voice | ボイス魔法 | マイレコード | 推しレコード |
 | 水星 Mercury | 曲 song (with lyrics data) | ソング魔法 | マイアイランド | 推しアイランド |
-| 金星 Venus | ラジオ radio | ラジオ魔法 | マイホール | 推しホール |
+| 金星 Venus | ラジオ radio | ラジオ魔法 | マイドーム (was マイホール, 12/19) | 推しドーム (was 推しホール) |
 | 冥王星 Pluto | 本 book | ブック魔法 | マイ図書館 | 推し図書館 |
 | 火星 Mars | 映像 video | ムービー魔法 | マイシアター | 推しシアター |
 | 天王星 Uranus | 3Dデータ 3D data | クラフト魔法 | マイアトリエ | 推しアトリエ |
@@ -34,6 +34,16 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - **Frame shapes never repeat across planets** (2026-12-19): Mercury keeps the vinyl record frame; Saturn's frame becomes a voice shape
   (microphone, cassette ...; proposal later); Venus = the radio-dial frame; Uranus's frame changes to fit 3D data (proposal later).
 - Confirmed (2026-12-19): **Pluto = 本 / マイ図書館, Uranus = 3Dデータ / マイアトリエ** (two row labels in the hand-written table were swapped typos).
+
+## 1b. Next planets' art direction (owner 2026-12-19; specs design/spec/planet-saturn.md, planet-venus.md, planet-pluto.md)
+
+- **Saturn**: world A "Ring Dunes" (golden dunes, Saturn's rings in the sky). マイレコード = a giant record on the dunes with the
+  gramophone house at its centre; variant **D** (turntable with a tonearm boardwalk to the door). Works and friends gather on the
+  grooves; the record grows more grooves with the growth stages. The frame is NOT a record (Mercury's): the mic-grille ring.
+- **Venus**: world A "Cloud Terrace Radio Town"; the home is variant **a**, a tube radio with a dome top. Names: **マイドーム /
+  推しドーム** (replace マイホール / 推しホール; working names, R-BASE-06).
+- **Pluto**: world A "Snowy Lilac Bookland", variant **a**: snowfall over the book-tower library; lilac / pink sky (never navy);
+  nothing moon-like (the Moon is its own place).
 
 ## 2. The Moon (2026-12-18 / 2026-12-19)
 
@@ -111,7 +121,7 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 
 - **Naming:** a user's own plaza (their My-○○ at the exact centre, their up to 8 oshi-○○ round it) is **マイ＜planet name＞** on every planet:
   マイジュピター, マイサターン, マイマーキュリー, マイビーナス, マイプルート, マイマーズ, マイウラヌス, マイネプチューン. The centre stays the My-○○
-  (マイツリー, マイレコード, マイアイランド, マイホール, マイ図書館, マイシアター, マイアトリエ, マイシェル).
+  (マイツリー, マイレコード, マイアイランド, マイドーム, マイ図書館, マイシアター, マイアトリエ, マイシェル).
 - **Every user** has their own My-○○ with their own works and their own plaza, all built from the same template. Every friend / user who
   flies as a butterfly or mini in a plaza has one.
 - **Visiting:** a user can fly to another user's マイ＜planet＞: the same scene with **their** My-○○ at the centre (seen from the visitor it
