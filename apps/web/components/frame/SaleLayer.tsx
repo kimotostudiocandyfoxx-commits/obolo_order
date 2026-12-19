@@ -2,7 +2,9 @@
 
 import type { CSSProperties } from 'react';
 import { FRAME_GEO, frameBox } from './frameGeometry';
-import { titleFamily } from './fonts';
+import { useEffect, useRef, useState } from 'react';
+import { loadTitleFont, titleFamily } from './fonts';
+import { fillInkCentred } from '@/lib/frame/eightMark';
 import type { FrameTheme } from './themes';
 import type { SaleVariant } from '@/lib/work/sale';
 
@@ -53,13 +55,37 @@ function Teaser({ src, size, seed, style }: { src: string; size: number; seed: n
   );
 }
 
+/** the numeral 8, painted on a canvas and centred by its INK bounding box (lib/frame/eightMark.ts), so it sits in the middle of the coin at any size / DPR / face */
+function EightGlyph({ size, th, wax }: { size: number; th: FrameTheme; wax: boolean }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    let on = true;
+    void loadTitleFont(th, '8').then(() => on && setTick((t) => t + 1));
+    return () => { on = false; };
+  }, [th]);
+  const dpr = typeof window === 'undefined' ? 1 : Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  useEffect(() => {
+    const c = ref.current;
+    const g = c?.getContext('2d');
+    if (!c || !g) return;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, c.width, c.height);
+    g.scale(dpr, dpr);
+    g.font = `900 ${size * 0.66}px ${titleFamily(th)}`;
+    g.fillStyle = wax ? '#ffe9d6' : '#4a3220';
+    fillInkCentred(g, '8', size / 2, size / 2);
+  }, [size, th, wax, dpr, tick]);
+  return <canvas ref={ref} width={Math.ceil(size * dpr)} height={Math.ceil(size * dpr)} data-testid="sale-eight-glyph" style={{ position: 'absolute', left: '50%', top: '50%', width: size, height: size, transform: 'translate(-50%,-50%)', pointerEvents: 'none' }} />;
+}
+
 function Coin({ size, th, style, wax = false }: { size: number; th: FrameTheme; style: CSSProperties; wax?: boolean }) {
   return (
     <div
       style={{ position: 'absolute', width: size, height: size, borderRadius: '50%', display: 'grid', placeItems: 'center', boxSizing: 'border-box', ...(wax ? { background: 'radial-gradient(circle at 35% 30%, #d8715a, #b5523a 55%, #8f3a28)', border: `${Math.max(1.5, size * 0.05)}px solid #7a2e20`, boxShadow: 'inset 0 -2px 3px rgba(60,15,5,.4), 0 2px 3px rgba(60,35,10,.4)' } : { background: PAPER, border: `${Math.max(1.5, size * 0.045)}px solid #c8a06a`, boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.6), inset 0 -2px 3px rgba(190,150,98,.3)' }), ...style }}
       data-testid="sale-eight"
     >
-      <span style={{ fontWeight: 900, fontSize: size * 0.66, fontFamily: titleFamily(th), color: wax ? '#ffe9d6' : '#4a3220', lineHeight: 1, textShadow: wax ? '0 -1px 0 rgba(60,15,5,.5)' : undefined, transform: 'translateY(-2%)' }}>8</span>
+      <EightGlyph size={size} th={th} wax={wax} />
     </div>
   );
 }
