@@ -24,7 +24,7 @@ Close the carousel: tap the empty sky around the row, flick down, Esc / Backspac
 | order | the Moon (silver, a special item at the start) · Mercury · Venus · Mars · Jupiter · Saturn · Uranus · Neptune · Pluto |
 | open planets | `available: true` in `lib/planet/planets.ts`: **Jupiter, Mercury** now. The others are dimmed (washed into the paper colour) and do nothing but a small shake. Flip the flag to open one; WHEN a planet opens for a user is the owner's game design (not built) |
 | the Moon | no hub yet: a calm painted note 「月は もうすぐ ひらくよ」; the carousel stays open |
-| icons | **member colours** (owner 12/19: 8 member colours = 8 planets, `planetColor` in planets.ts): stylised, soft, painterly planets with a soft brown ink outline (components/planet/warp/discPaint.ts): Jupiter わかば bands + spot, Saturn たまご ring, Mercury ミント small cratered ball with a sea tint, Venus コーラル cloudy swirls, Mars さくら with a polar cap, Uranus そら tilted ring, Neptune るり swirls + storm spot, Pluto ふじ heart patch, the Moon silver. The same painter draws the HUD token and the planet in the sky (Mercury's sky shows Jupiter in わかば; `?skypaint=old` = the earlier banded Jupiter disc). Drawn once into small data URLs / one 256 px texture; review page `/lab/planet-icons`; sheet `icons-member-colours.webp`, carousel `sheet-carousel-member-colours.webp` |
+| icons | **member colours** (owner 12/19: 8 member colours = 8 planets, `planetColor` in planets.ts): stylised, soft, painterly planets with a soft brown ink outline (components/planet/warp/discPaint.ts): Jupiter わかば bands + spot, Saturn たまご ring, Mercury ミント small cratered ball with a sea tint, Venus コーラル cloudy swirls, Mars さくら with a polar cap, Uranus そら tilted ring, Neptune るり swirls + storm spot, Pluto ふじ heart patch, the Moon silver. The same painter draws the HUD token and the planet in the sky (Mercury's sky shows Jupiter in わかば; `?skypaint=old` = the earlier banded Jupiter disc). **Clean style (default, owner 12/19):** smooth spheres with soft shading; no rock-like lumps or crater bumps (Mercury / the Moon: a few very faint flat tone patches), no polar cap on Mars (soft rose patches), Jupiter's storm a gentle light oval in a nearby tone (no dark spot); `?planeticon=old` = the first painterly version. Drawn once into small data URLs / one 256 px texture; review page `/lab/planet-icons` (old vs clean, large and at 64 px on the cream HUD button, open and dimmed); sheets `icons-old-vs-clean.webp`, `sheet-carousel-clean.webp` |
 | sizes | centre = max(1.5 x tapMin, 78, min(96 x uiScale, 0.22 x short side)); side icons shrink by distance but never below **56 px (72 on TV)**. Phone 86 / 65 / 56 px, iPad 144 / 109 / 75 / 72 px; the cream ring round the centred one is flat (no glow) |
 | layout | **a gentle rainbow arc** (owner 12/19): `arcLayout` / `arcPoint` in lib/planet/warp.ts. The centred icon is the biggest and sits on the crest (46 % down in portrait, 50 % in landscape: mid screen, thumb reachable, clear of the HUD and the sky planet); neighbours get smaller and step down along a circle of radius max(2.6 x pitch, 0.6 x short side) (phone: 14 / 55 px lower for the 1st / 2nd neighbour); icons past the arc's shoulders (> 1.15 rad) are hidden, so none curls back under. The real sky stays visible behind (a light veil only). Sliding glides along the arc, 340 ms with a slight overshoot (cubic-bezier(.3,1.35,.5,1)); reduced motion: no glide |
 | text | only the tiny name under the centred planet (木星, 水星 ... 月) in Kaisei Decol (JupiterTitle), on a cream pill. No buttons |
@@ -82,6 +82,16 @@ planet reloads that page, `planetOfPath` knows both URL shapes). Checked with re
 the sky planet is hidden at the start spot, so the planet token opens the carousel; then 水星 -> /lab/planet/mercury, the sky disc tap there
 -> 木星 -> /lab/planet/jupiter (`sheet-trip-jupiter.webp`). The old trip (`/lab/trip-jupiter` without `?world=meadow`, TripLab) has no plaza
 and no warp.
+
+### 3e. 水星アイコンとコンテンツの印 (owner 12/19)
+
+- **水星**: 広場の床の色から（reefWorld.ts の浅い海 #b9ecd9 / #8fdcc8 / #5fc6c3、砂 #f5e6c4 / #ecd3a0、泡の白い縁）。`?mercuryicon=a|b|c`、
+  標準は **A**（水色の玉に砂の小島3つ）。B = 下に砂浜の帯（小さくてもいちばん「浜」に見える）、C = 砂のうずまき。シート `mercury-icon-abc.webp`。
+- **コンテンツの印**（`?planetmotif=on|off`、標準 on）: 星の色と同じ系統の明るい／濃い色で、玉の正面にやさしく押したような形。
+  木星 絵 = パレット、土星 声 = マイク、水星 曲 = 音符、金星 ラジオ = アンテナと電波、冥王星 本 = 開いた本（ハートのかわり）、火星 映像 = 再生の三角、
+  天王星 3D = 立方体、海王星 ゲーム = コントローラー、月 = 小さな三日月。シート `icons-motif-off-on.webp`（なし / あり、64 px のボタン、アークの列、スマホ・iPad）。
+- 見え方のメモ（64 px）: よく読める = 水星の音符、火星の三角、木星のパレット、冥王星の本、海王星のコントローラー、土星のマイク。
+  調整が必要 = 天王星の立方体（うすい色と斜めの輪が重なって小さい）、金星のアンテナ（線が細い）、月の三日月（うすい）。
 
 ## 4. The warp (components/planet/warp/PlanetWarp.tsx, state machine lib/planet/warp.ts)
 
