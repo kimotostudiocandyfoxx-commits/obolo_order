@@ -118,6 +118,9 @@ function Lock({ d }: { d: number }) {
   );
 }
 
+/** the title plate's top under the figure-8 (the lower ring's centre 0.88 D, radius 0.24 D: on its lower edge), in diameters from the top */
+export const SALE_PLATE_Y_DOM = 1.04;
+
 export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, sale = false, unwrap = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize }: { d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; /** FOR SALE (flat 8 yen): the wrapped teaser form 'a' | 'b' (figure-8) | 'c', see SaleLayer; false / undefined = a normal work */ sale?: SaleVariant | false; /** the wrap opens (the mock purchase): the normal frame shows */ unwrap?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
   const id = useId().replace(/:/g, '');
   const th = themeOf(theme);
@@ -159,7 +162,9 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
       )}
       {sale && eight && <SaleLayer d={d} th={th} src={src} variant="b" unwrap={unwrap} />}
       {locked && <Lock d={d} />}
-      {!small && title && !wrapped && (() => {
+      {/* for-sale works show their title too (owner 12/19: people decide to buy by the title); under the figure-8 the plate sits on the lower
+          ring's lower edge (SALE_PLATE_Y_DOM); the price stays only the 8 mark */}
+      {!small && title && (!wrapped || eight) && (() => {
         // the title plate (client 2026-12-18, picture chosen by the client): a cream pill with a thin soft-brown outline and a subtle inner edge, centred under the
         // ring and overlapping its lower rim a little. It is as wide as its text needs (1 line up to 8 characters, else 2 balanced lines: the pill grows taller,
         // still pill-like), so nothing is clipped or ellipsed.
@@ -167,7 +172,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
         const one = n <= 8;
         const fs = titleSize ?? Math.max(9, d * 0.085);
         return (
-          <div style={{ position: 'absolute', left: 0, top: d * plate.y, width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none', ...(sale ? { animation: 'sf-in .45s .3s ease-out both' } : null) }}>
+          <div style={{ position: 'absolute', left: 0, top: d * (eight && !unwrap ? SALE_PLATE_Y_DOM : plate.y), width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none', ...(sale ? { animation: 'sf-in .45s .3s ease-out both' } : null) }}>
             <div
               data-testid="winged-frame-plate"
               style={{

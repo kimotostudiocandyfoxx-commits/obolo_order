@@ -11,8 +11,7 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **Entering (R123):** tap the tree.
   - The player first **dashes** to stand right in front of it: fast and eased, 0.5–0.8 s, with the camera following (`lib/oshi/approach.ts`). Then the gold brush wipe takes you inside. This applies to meadow ring trees and to island trees.
   - The room opens at the **entrance (bottom) floor**. There is **no automatic rise**: the user climbs by swiping down (the floor above).
-  - The tree's **uchiwa word** hangs at the entrance in Jupiter's word face (Yusei Magic, from `components/frame` themes).
-  - The word is big for about 4 s on entering. It then hangs small at the top of the screen on every floor, as the marker of whose tree this is.
+  - **No word token** (owner 2026-12-19): the uchiwa word that hung at the top of the room looked cheap and was removed, with its word-font loading. The room shows no category word; the tree's colour marks whose tree it is. (Until 12/19 the word hung big for 4 s, then small on every floor.)
   - Each tree's room has its own colour: the walls, floor, dome, haze and background take a stronger wash of the tree's crown colour, so it never reads as My Tree.
 - **Floors:** popularity tiers of 11, read-only.
 
@@ -54,14 +53,13 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - **Meadow** (`MeadowLab`): tapping an oshi tree goes inside it. `?treepanel=old|a|b` keeps the old panel for comparison. Leaving puts the player just in front of that tree.
   - **Sky islands** (`IslandLab`): tapping a tree, or the island's centre tree, goes inside. The island canvas closes while inside (one WebGL context) and comes back without its arrival animation. `?treepanel=old|a|b` keeps the TreePanel / TreePanel2 variants.
 - **Loading:** only on entering. The 8 ring trees × 88 posts are never preloaded. A tree's posts and atlases load when you go in, and only the current floor ±1 has a thumbnail atlas (16 cells, 1024²).
-- **Budgets** (390 x 844, dpr 1, swiftshader): 11–15 draw calls and 14.5–15.1k triangles with 8 floors, at most 3 atlases. Reduced motion stops the wing flap (frame kit CSS) and the word sway.
+- **Budgets** (390 x 844, dpr 1, swiftshader): 11–15 draw calls and 14.5–15.1k triangles with 8 floors, at most 3 atlases. Reduced motion stops the wing flap (frame kit CSS).
 - **Lab:**
   - `/lab/trip-jupiter?world=meadow&start=oshitree&tree=ramen` (any category id; add `&sky=off` for the plain meadow, `&debug=1` for numbers, `&shape=square`);
   - an island: `?world=meadow&start=ramen`, then tap the centre tree.
 
 ## Open questions
 - Island sub-trees use the lab mock by sub id; the server provides real per-tree posts.
-- Should the uchiwa word stay visible on every floor (small) rather than only on the entrance floor?
 
 ## Audit fixes (2026-12-18, shared with My Tree)
 - **Player:** drawn small and low-left indoors (about 0.5 of the old size); it no longer covers a quarter of an iPad screen.
@@ -114,3 +112,20 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **OUTDATED (owner 2026-12-19, later the same day):** the flyers were removed from the rooms altogether, along with `setFlyers`, `pickFlyer`, `flyerXZ` and `?flyarc`. The room shows only the ring of the 88 curated works.
 - What was fixed before that: small flyers passing in front of the larger ring frames read as "far but drawn on top". It was a size and position mismatch, not a depth bug, and they were moved behind the ring.
 - **Frame:** `design/style-ac/tripjup/room-flyers-behind.jpg` (history).
+
+## For-sale works in the room ring (2026-12-19)
+- **Figure-8 everywhere:** a for-sale work in a room ring is drawn as the real **figure-8** of the frame kit (variant b), not a round frame with a small circle and an 8 inside it.
+  - The upper ring holds the teaser: the same 2.1x crop as the DOM kit (`salePeek` / `saleSeed`).
+  - The lower ring holds the cream coin with the numeral 8.
+  - The wings sit on the upper ring's sides, as the kit's `wingFit` does.
+- **Where:** oshi rooms and My-○○ rooms, for the owner and for visitors, on every planet theme (the theme's ring art draws both rings: wood on Jupiter, vinyl on Mercury).
+- **How:** one instanced draw per floor, as before. A per-work attribute `aSale` reshapes the frame in the shader (`frameLook.ts` `SALE8`). The figure is 1.08 D tall, so the ring spacing still holds.
+- **One source:** `lib/work/sale.ts`.
+  - `roomFrameForm(price, search)` decides the ring's form.
+  - `cardFrameForm(price, search, owner)` decides the card's form.
+  - Tested: for a visitor the ring and the card always match. The owner's card shows their whole work.
+  - `?sale=a|c` keeps the wrapped round forms.
+- **Titles on for-sale works** (owner 12/19: people decide by the title):
+  - The cream title plate shows for for-sale works too, in the room front state and in the card.
+  - Under the figure-8 it sits on the lower ring's lower edge (`SALE_PLATE_Y`, `SALE_PLATE_Y_DOM`).
+  - The price is shown only by the 8 mark; there is no new text.

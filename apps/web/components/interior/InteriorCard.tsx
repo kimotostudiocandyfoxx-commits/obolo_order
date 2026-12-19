@@ -1,7 +1,7 @@
 'use client';
 
 import { useKeyNav } from '@/lib/input/parity';
-import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
+import { cardFrameForm, isForSale, onPurchase } from '@/lib/work/sale';
 import { useEffect, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { SWIPE_PX, cardRect } from '@/lib/meadow/cutinLayout';
@@ -102,7 +102,7 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 48%, rgba(60,34,14,.34), rgba(60,34,14,.62))', opacity: kept || phase === 'dismiss' ? 0 : 1, transition: 'opacity .35s', animation: 'ic-dim .3s both', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: drag && phase === 'settle' ? 'none' : phase === 'dismiss' ? 'transform .42s cubic-bezier(.5,0,.9,.6)' : 'transform .55s cubic-bezier(.4,.1,.3,1)', pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', left: cx - box.w / 2, top: cy - d * FRAME_GEO.ring.cy, animation: 'ic-zoom .55s .03s cubic-bezier(.2,1.2,.4,1) both', ['--fx' as string]: `${from.x - cx}px`, ['--fy' as string]: `${from.y - cy}px` } as React.CSSProperties} data-testid="cutin-thumb">
-          <WingedContainer d={d} src={work.image} title={work.title} theme={planetTheme()} shape={shape} speed={0.95} bob={false} sale={!owner && isForSale(work.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
+          <WingedContainer d={d} src={work.image} title={work.title} theme={planetTheme()} shape={shape} speed={0.95} bob={false} sale={((f) => (f === 'plain' ? false : f))(cardFrameForm(work.price, window.location.search, owner))} unwrap={unwrapped} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
         </div>
         {work.pinned && (
           <div key={stamp} style={{ position: 'absolute', left: cx + d * 0.3, top: cy - d * 0.46, width: 40, height: 40, borderRadius: 99, background: PAPER, border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', animation: stamp ? 'ic-stamp .45s cubic-bezier(.2,1.6,.4,1) both' : 'none' }} data-testid="interior-card-pin">

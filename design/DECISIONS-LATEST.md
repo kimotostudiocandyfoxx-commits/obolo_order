@@ -79,6 +79,9 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   - Mercury: every oshi island has an entrance and a room; its banner words are placeholders.
 - **No flyers in rooms** (2026-12-19): the oshi rooms (Jupiter oshi tree, Mercury shell) and the My-○○ rooms show only the ring of the curated
   works; fresh posts are seen in the plaza, the sky and Showtime (supersedes the small winged flyers inside the oshi rooms).
+- **No word token in rooms** (2026-12-19): the uchiwa word at the top of the oshi rooms is removed; the rooms state no category word.
+- **For-sale works** (2026-12-19): drawn as the figure-8 in every room ring (owner and visitors, every planet), and they show their title plate like any
+  work (people decide by the title); the price is only the 8 mark.
 
 ## 3a. Mercury (2026-12-19)
 

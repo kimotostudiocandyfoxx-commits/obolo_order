@@ -11,6 +11,8 @@ import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, themeOf } from '@/components/frame';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
+import { roomFrameForm } from '@/lib/work/sale';
+import { SALE_PLATE_Y } from '@/components/interior/frameLook';
 import { createRoomScene, type Rect, type RoomApi } from '@/components/interior/roomScene';
 import { InteriorCard } from '@/components/interior/InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from '@/components/interior/Hand';
@@ -31,18 +33,13 @@ import { SongLyric } from '@/components/frame/SongLyric';
  *     upward pull (half the screen) = out at once (so leaving never takes many swipes)
  *   tap a side work = to the front; tap the front work = card A (tap = keep to Bluena, no undo; swipe = away)
  *   no flyers inside (owner 12/19): the room shows only the ring of the 88 curated works; fresh posts are seen in the plaza / sky / Showtime
- *   one 推す heart (top right); the tree's uchiwa word hangs at the entrance (shown on entering and on the entrance floor)
+ *   one 推す heart (top right); no word token (owner 12/19: the uchiwa at the top looked cheap; the room needs no category word)
  *   long-press the room = round / square (the shared setting)
  * Lab: /lab/trip-jupiter?world=meadow&start=oshitree&tree=ramen[&debug=1]
  */
 const PX_PER_SLOT = 105;
 const PX_PER_FLOOR = 300;
 const LONG_MS = 450;
-const wordCss = () => {
-  const w = themeOf(planetTheme()).font?.word;
-  return w ? `@font-face{font-family:'${w.family}';src:url(${w.url}) format('woff2');font-display:swap}` : '';
-};
-const wordFamily = () => `'${themeOf(planetTheme()).font?.word.family ?? 'JupiterWord'}','Zen Maru Gothic',sans-serif`;
 
 export type OshiTreeProps = {
   treeId: string;
@@ -60,7 +57,7 @@ export type OshiTreeProps = {
 /** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both for frame captures) */
 const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
 
-export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = bestAndRotating }: OshiTreeProps) {
+export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = bestAndRotating }: OshiTreeProps) {
   const now = useMemo(() => Date.now(), []);
   // the current planet's feed (PlanetKit: today Jupiter's mock for every planet)
   const posts = useMemo(() => given ?? planetFeeds().treePosts(treeId, now).map(toOshiPost), [given, treeId, now]);
@@ -77,7 +74,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const [card, setCard] = useState<{ id: string; from: { x: number; y: number } } | null>(null);
   const [kept, setKept] = useState(0);
   const [pull, setPull] = useState(0);
-  const [wordOn, setWordOn] = useState(true);
   const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
   const [heartPop, setHeartPop] = useState(0);
   const [stats, setStats] = useState('');
@@ -118,11 +114,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => api.current?.setShape(shape), [shape]);
 
-  // the tree's word: big on entering, then it rests on the entrance floor
-  useEffect(() => {
-    const t = window.setTimeout(() => setWordOn(false), 4200);
-    return () => window.clearTimeout(t);
-  }, []);
   // first visit: the hand hints (shared with My Tree: seen once per viewer)
   useEffect(() => {
     if (seenHints.current || !tiers.length) return;
@@ -287,7 +278,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const W = typeof window !== 'undefined' ? window.innerWidth : 390;
   const H = typeof window !== 'undefined' ? window.innerHeight : 844;
   const hk = hudScale();
-  const showWord = true;
   const lay = layoutFor(cur?.posts.length ?? 0);
 
   return (
@@ -306,7 +296,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       data-layout={lay.mode}
       data-cine={cine ? '1' : undefined}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + wordCss() + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}@keyframes or-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}`}</style>
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}`}</style>
       <div ref={host} data-keep style={{ position: 'absolute', inset: 0 }} />
       {cine && (
         <div
@@ -323,30 +313,23 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       {fr && frontPost && !card && (
         <div key={frontPost.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontPost.id.length * 7 + (front?.slot ?? 0)} />
-          {!(frontPost.price != null && frontPost.price > 0) && (() => {
+          {(() => {
+            // for-sale works show their title too (owner 12/19: people decide by the title); under the figure-8 the plate sits on the lower
+            // ring's lower edge (FRAME_PLATE_SALE), the price stays only the 8 mark
             const D = fr.w, P = FRAME_GEO.plate, th = themeOf(planetTheme()).plate;
+            const plateTop = roomFrameForm(frontPost.price, window.location.search) === 'b' ? fr.y + fr.h / 2 + D * SALE_PLATE_Y : fr.y + D * P.y - 2;
             const n = [...frontPost.title].length;
             const fs = Math.max(11, Math.min(D * 0.09, (D * P.w * 0.95) / (Math.max(3, n) * 1.05)));
             return (
-              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: fr.y + D * P.y - 2, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: th.ink, font: `${titleWeight(planetTheme())} ${fs}px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'or-in .3s both' }} data-testid="oshi-front-title">
+              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: plateTop, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: th.ink, font: `${titleWeight(planetTheme())} ${fs}px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'or-in .3s both' }} data-testid="oshi-front-title" data-sale={roomFrameForm(frontPost.price, window.location.search) === 'b' ? '1' : '0'}>
                 {frontPost.title}
               </div>
             );
           })()}
           {/* song planets: the line being sung, one line under the plate (owner 12/19) */}
-          <SongLyric cx={fr.x + fr.w / 2} top={fr.y + fr.w * FRAME_GEO.plate.y + fr.w * FRAME_GEO.plate.h + 12} maxW={Math.min(window.innerWidth - 32, fr.w * 1.6)} />
+          <SongLyric cx={fr.x + fr.w / 2} top={(roomFrameForm(frontPost.price, window.location.search) === 'b' ? fr.y + fr.h / 2 + fr.w * SALE_PLATE_Y + 2 : fr.y + fr.w * FRAME_GEO.plate.y) + fr.w * FRAME_GEO.plate.h + 12} maxW={Math.min(window.innerWidth - 32, fr.w * 1.6)} />
         </div>
       )}
-
-      {/* the tree's word: a painted uchiwa at the entrance (big on entering; it rests on the entrance floor) */}
-      <div style={{ position: 'absolute', top: `calc(${top} + 52px)`, left: 0, right: 0, display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: showWord && !card ? 1 : 0, transform: wordOn ? `scale(${hk})` : `scale(${0.52 * hk}) translateY(-92px)`, transformOrigin: '50% 0', transition: 'opacity .6s, transform .8s cubic-bezier(.3,1.3,.5,1)' }} data-testid="oshi-word" data-shown={showWord ? '1' : '0'}>
-        <div style={{ position: 'relative', width: 132, height: 160, animation: 'or-word .6s .2s both, or-sway 4s 1s ease-in-out infinite', transformOrigin: '50% 100%' }}>
-          <div style={{ position: 'absolute', left: 62, top: 112, width: 8, height: 46, borderRadius: 4, background: 'linear-gradient(90deg,#b57b42,#e0a865)' }} />
-          <div style={{ position: 'absolute', left: 6, top: 0, width: 120, height: 120, borderRadius: '50%', background: `radial-gradient(circle at 40% 35%, #fffaf0, ${crown}55 80%)`, border: `5px solid ${crown}`, boxShadow: '0 4px 8px rgba(60,35,10,.28), inset 0 0 0 3px #fff6e0', display: 'grid', placeItems: 'center', padding: 10, boxSizing: 'border-box' }}>
-            <span style={{ font: `400 ${Math.round(Math.min(36, 92 / Math.max(2, [...word].length) * 1.05))}px ${wordFamily()}`, color: '#3a2410', lineHeight: 1.08, textAlign: 'center', whiteSpace: 'nowrap' }}>{word}</span>
-          </div>
-        </div>
-      </div>
 
       {/* top-left: the pouch (Bluena); top-right: the one 推す heart */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
