@@ -20,6 +20,11 @@ priciest (many paper props).
 
 ## 2. マイ図書館 and the 8 oshi homes
 
+- **Owner 12/19**: A and C liked for mood, but nothing moon-like (the Moon is a real place): no big pale sphere, no crescent building,
+  no craters. Mood = **snowfall**, snow-covered lilac land, **lilac / pink sky (never navy)**, books. Round 2 boards
+  `design/style-ac/planetmini/p3r2/out/plu-{a,b}.webp` (a snowfall over the book-tower library: **recommended**; b came out close to
+  a, without the lake). The Moon rule also applies to the vehicle: the crescent Bati is a sled-like rider only (finished form).
+
 - **Home**: a **tower library made of a stack of giant books** (pastel spines, round windows on the spines, a round door at the bottom,
   a small reading balcony, the exit window at the top). Tripo GLB from the board (<= 6k tris).
 - **Oshi homes**: 8 procedural **single-book cottages** standing upright, the half-open cover as a roof, each a different colour and

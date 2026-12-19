@@ -24,7 +24,7 @@ Wake: small curved sound-ripple dabs on the sand behind movers (code, the reef's
   surface is where the other users' contents gather: friends ride along the grooves, their works (winged frames) sit on the tracks.
   The record is a **world object**, not a frame: Mercury keeps the record-shaped frame; Saturn's frame is the mic grille (§4).
   Variants (`design/style-ac/planetmini/p3r2/out/sat-{a..d}.webp`): a flat disc with groove paths, b disc sunk like a stage with sand
-  steps, c concentric terraces, d turntable with a tonearm boardwalk to the door. Recommendation: see the owner summary.
+  steps, c concentric terraces, d turntable with a tonearm boardwalk to the door. Recommendation: **d** (reads best as a record player; the tonearm boardwalk is the path to the door), a as the cheapest second.
 - **Build**: the record = one lathe disc (grooves painted in a tile, label ring in vertex colour, <= 600 tris); the house a Tripo GLB
   (<= 6k). The grooves are the friends' paths (the friends' wander circles snap to groove radii); the works flying outside ride the
   tracks slowly round the house (same 88 h rule, R-DATA-13).
