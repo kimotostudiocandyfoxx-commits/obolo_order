@@ -3,7 +3,7 @@
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
 lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
-`design/RULEBOOK.md` (v1.6, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
+`design/RULEBOOK.md` (v1.7, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -90,8 +90,9 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   their works inside. The visitor is a guest: can NOT edit the host's things (tree, works, order,
   pins, folders), but CAN do everything a visitor does elsewhere: keep published works to Bluena (the original always stays with the
   creator; the collector gets a copy / reference, nothing is taken away) and buy for-sale works (8 yen) (corrected 2026-12-19).
-- **Open (owner):** the user-facing verb for keeping to Bluena (candidates: あつめる / コピー / ブルーナにいれる / いただく). Until decided,
-  docs say 「キープ（ブルーナにコピー）」 and the UI stays icon-only (2026-12-19).
+- **Wording** (2026-12-19): the user-facing verb for keeping to Bluena is **「あつめる」** (collect). Where an explanation is needed:
+  「あつめた作品は、ブルーナにコピーされます。もとの作品は、作った人のままです」. Buying a for-sale work = 「買う」. Screens stay icon-only
+  (the pouch with a count). Internal data names (keep, kept ...) stay as they are.
 - **Concept** (2026-12-19): everyone can be an artist; works sell from 8 yen; each user's マイ＜planet＞ is both their exhibition space and
   their shop; their taste shows in the oshi trees round their My-○○, so a visitor can roughly tell who they are.
 - **How to fly there** (2026-12-19): tap a friend / user -> the work card pops up as a round frame; the mini user appears at the card's

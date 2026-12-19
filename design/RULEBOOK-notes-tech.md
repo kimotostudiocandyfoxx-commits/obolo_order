@@ -1,9 +1,13 @@
-# RULEBOOK v1.6 — technical notes (for workers)
+# RULEBOOK v1.7 — technical notes (for workers)
 
 Companion to `RULEBOOK.md` (owner-facing, Japanese). Built 2026-12-19 from branch `claude/solar-system-home-planets-ew766y` @ e287044a (R124).
 Precedence: `design/DECISIONS-LATEST.md` > the coordinator's owner-decision list (2026-12-19) > specs (newest section wins inside a spec) > code > older docs.
 v1.1 (2026-12-19): the owner answered all 14 owner questions (C1–C16) with the recommended answers; see "Resolutions" below.
-73 active rules (v1.6): BASE 7, PLAY 13, DATA 17, LOOK 12, PLANET 6, SCREEN 5, PERF 4, OPEN 9 (OPEN-08/09/10/11/12 kept as resolved stubs, not counted).
+72 active rules (v1.7): BASE 7, PLAY 13, DATA 17, LOOK 12, PLANET 6, SCREEN 5, PERF 4, OPEN 8 (OPEN-08/09/10/11/12/14 kept as resolved stubs, not counted).
+
+v1.7 (owner, 2026-12-19): OPEN-14 resolved: the user-facing verb for keeping to Bluena is **「あつめる」** (collect); explanation text where needed: 「あつめた作品は、ブルーナにコピーされます。もとの作品は、作った人のままです」; buying a for-sale work = 「買う」. Screens stay icon-only (the pouch with a count). The JA rulebook now says あつめる everywhere instead of キープ. Internal names (keep, kept, `bluenaSaves`, `sky-kept-v1`, `onKeep` ...) stay as they are; English docs may keep saying "keep".
+
+73 active rules (v1.6): BASE 7, PLAY 13, DATA 17, LOOK 12, PLANET 6, SCREEN 5, PERF 4, OPEN 9.
 
 v1.6 (owner clarification, 2026-12-19): PLAY-13 "read-only" corrected: a guest cannot edit the host's things (tree, works, order, pins, folders) but can do everything a visitor does elsewhere: keep published works to Bluena (the original always stays with the creator; the collector holds a copy / reference) and buy for-sale works (8 yen). New OPEN-14: the user-facing verb for keep (candidates あつめる / コピー / ブルーナにいれる / いただく); until decided, the rulebook says 「キープ（ブルーナにコピー）」 and the UI stays icon-only (do not add a word label).
 
