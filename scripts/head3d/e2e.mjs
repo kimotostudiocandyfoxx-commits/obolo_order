@@ -323,6 +323,7 @@ async function person(p) {
 
 const readSteps = () => (existsSync(`${OUT}/steps.jsonl`) ? readFileSync(`${OUT}/steps.jsonl`, 'utf8').trim().split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 
+if (STAGES === 'derive') process.exit(0); // tiers only (the workflow's derive step), nothing paid
 const queue = cfg.people.filter((p) => !ONLY.length || ONLY.includes(p.id));
 log(`run: ${queue.length} people, stages ${STAGES}, cap ¥${RUN_CAP}, ${PAR} at once`);
 await Promise.all(

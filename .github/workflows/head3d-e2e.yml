@@ -14,7 +14,7 @@ on:
         required: false
         default: ''
       stages:
-        description: 'photo = only the fixture photos; all = the whole chain'
+        description: 'photo = only the fixture photos; all = the whole chain; derive = no paid step, only tiers from raw models'
         required: false
         default: 'all'
       max_yen:
@@ -25,6 +25,10 @@ on:
         description: 'people at once'
         required: false
         default: '4'
+      prev_runs:
+        description: 'earlier run ids whose raw models (artifact) are derived too (comma separated)'
+        required: false
+        default: ''
 
 concurrency:
   group: head3d-e2e-${{ github.ref }}
@@ -49,6 +53,7 @@ jobs:
             design/style-ac/planetmini/e2e
             design/style-ac/planetmini/d2/out/i2-jupiter-gpt.webp
             scripts/head3d
+            scripts/planet-mini/qa_head.mjs
           sparse-checkout-cone-mode: false
       - uses: google-github-actions/auth@v2
         with:
@@ -60,7 +65,7 @@ jobs:
           node-version: 22
       - name: Tools
         run: |
-          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp 2>&1 | tail -1
+          mkdir -p tools && cd tools && npm init -y >/dev/null && npm i --no-audit --no-fund sharp @gltf-transform/core@4.5.1 @gltf-transform/extensions@4.5.1 @gltf-transform/functions@4.5.1 meshoptimizer@1.3.0 2>&1 | tail -1
       - name: Run
         env:
           DIR: ${{ github.event.inputs.dir }}
@@ -79,6 +84,32 @@ jobs:
           unset GH_RUNWARE_KEY
           export M3D_TOOLS=$PWD/tools ONLY="$ONLY_IDS" STAGES="$STAGES_IN" MAX_YEN="$MAXY" PAR="$PAR_IN"
           node scripts/head3d/e2e.mjs "$DIR"
+      - name: Raw models of earlier runs (artifacts)
+        if: always() && github.event.inputs.prev_runs != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIR: ${{ github.event.inputs.dir }}
+          PREV: ${{ github.event.inputs.prev_runs }}
+        run: |
+          for r in ${PREV//,/ }; do
+            URL=$(gh api repos/${{ github.repository }}/actions/runs/$r/artifacts --jq '.artifacts[] | select(.name=="head3d-e2e-raw") | .archive_download_url' | head -1)
+            [ -z "$URL" ] && continue
+            curl -sL -H "Authorization: Bearer $GH_TOKEN" "$URL" -o prev-$r.zip && unzip -qo prev-$r.zip -d "$DIR/out" || true
+          done
+          ls "$DIR"/out/*/head-raw.glb || true
+      - name: Derive tiers R / M / S and mesh QA (CPU only, no paid step)
+        if: always()
+        env:
+          DIR: ${{ github.event.inputs.dir }}
+        run: |
+          export M3D_TOOLS=$PWD/tools
+          for f in "$DIR"/out/*/head-raw.glb; do
+            [ -e "$f" ] || continue
+            d=$(dirname "$f"); mkdir -p "$d/tiers"
+            [ -e "$d/tiers/derive.json" ] && continue
+            node scripts/head3d/derive.mjs "$f" "$d/tiers" 2>/dev/null | tail -1 > "$d/tiers/derive.json" || true
+            node scripts/planet-mini/qa_head.mjs "$f" "$d/tiers/r.glb" "$d/tiers/m.glb" "$d/tiers/s.glb" > "$d/tiers/qa.jsonl" 2>&1 || true
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -93,7 +124,7 @@ jobs:
           git config user.name "head3d-e2e"
           git config user.email "head3d-e2e@users.noreply.github.com"
           git add -f "$DIR/out/log.md" "$DIR/out/steps.jsonl" 2>/dev/null || true
-          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/views "$DIR"/out/*/tripo.done; do
+          for p in "$DIR"/out/*/*.webp "$DIR"/out/*/views "$DIR"/out/*/tripo.done "$DIR"/out/*/tiers; do
             [ -e "$p" ] && git add -f "$p"
           done
           git diff --cached --quiet && exit 0
