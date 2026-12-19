@@ -76,6 +76,18 @@ describe('head3dSeat: the head seated on the robe body', () => {
     expect(seatQa({ ...s, world: { ...s.world, rimClear: -0.01 } }).fails.join()).toMatch(/rimClear/);
   });
 
+  it('round 6: the cranium leads the depth: its centre at ROBE_BODY.cranium whatever the nose', () => {
+    const eyeFrac = 0.2, jaw = 0.22, eyeY = jaw + 1.3 * eyeFrac;
+    const m = measureHead({ ...head({ jaw }), eyeY, eyeFrac });
+    expect(m.eye?.cranium).toBeDefined();
+    const k = (0.183 * ROBE_BODY.eyeH!) / eyeFrac;
+    const s = seatOnBody(m, k);
+    expect(s.world.cranium).toBeCloseTo(ROBE_BODY.cranium!, 6);
+    // a longer nose does not move the head back
+    const nosy = seatOnBody({ ...m, face: { ...m.face, front: m.face.front + 0.1 } }, k);
+    expect(nosy.z).toBeCloseTo(s.z, 9);
+  });
+
   it('round 4: every head has its eyes at the gold eye line and its nose at the gold plane, whatever its chin', () => {
     const eyeFrac = 0.2;
     for (const jaw of [0.2, 0.26]) {
@@ -85,7 +97,6 @@ describe('head3dSeat: the head seated on the robe body', () => {
       const k = (0.183 * ROBE_BODY.eyeH!) / eyeFrac;
       const s = seatOnBody(m, k);
       expect(s.world.eyeH).toBeCloseTo(ROBE_BODY.eyeH!, 4);
-      expect(s.world.faceFront).toBeCloseTo(ROBE_BODY.faceFront, 4);
       expect(s.world.chinGap).toBeGreaterThanOrEqual((ROBE_BODY.chinMin ?? 0) - 1e-9);
       expect(seatQa(s).ok).toBe(true);
     }
@@ -107,6 +118,6 @@ describe('head3dSeat: the head seated on the robe body', () => {
   });
 
   it('the limits are the documented ones', () => {
-    expect(SEAT_LIMITS).toEqual({ faceOverChest: [0.03, 0.1], chinGap: [-0.001, 0.1], chinRaise: [0, 0.02], rimClear: [0.005, 9], jaw: [1, 1] });
+    expect(SEAT_LIMITS).toEqual({ faceOverChest: [0.03, 0.16], chinGap: [-0.001, 0.1], chinRaise: [0, 0.02], rimClear: [0.005, 9], jaw: [1, 1] });
   });
 });

@@ -514,7 +514,9 @@
     "eye": {
      "y": 0.425,
      "frac": 0.1753,
-     "plane": 0.3883
+     "plane": 0.3883,
+     "cranium": 0.1254,
+     "earsFound": false
     }
    }
   },
@@ -706,7 +708,9 @@
     "eye": {
      "y": 0.425,
      "frac": 0.1753,
-     "plane": 0.3883
+     "plane": 0.3883,
+     "cranium": 0.1254,
+     "earsFound": false
     }
    }
   },
@@ -898,7 +902,9 @@
     "eye": {
      "y": 0.425,
      "frac": 0.1753,
-     "plane": 0.3883
+     "plane": 0.3883,
+     "cranium": 0.1254,
+     "earsFound": false
     }
    }
   },
@@ -1140,7 +1146,9 @@
     "eye": {
      "y": 0.4314,
      "frac": 0.2185,
-     "plane": 0.3528
+     "plane": 0.3528,
+     "cranium": 0.0202,
+     "earsFound": true
     }
    }
   },
@@ -1382,7 +1390,9 @@
     "eye": {
      "y": 0.4314,
      "frac": 0.2185,
-     "plane": 0.3528
+     "plane": 0.3528,
+     "cranium": 0.0202,
+     "earsFound": true
     }
    }
   },
@@ -1624,7 +1634,9 @@
     "eye": {
      "y": 0.4314,
      "frac": 0.2185,
-     "plane": 0.3528
+     "plane": 0.3528,
+     "cranium": 0.0202,
+     "earsFound": true
     }
    }
   },
@@ -1816,7 +1828,9 @@
     "eye": {
      "y": 0.4387,
      "frac": 0.2174,
-     "plane": 0.3184
+     "plane": 0.3184,
+     "cranium": 0.0441,
+     "earsFound": true
     }
    }
   },
@@ -2008,7 +2022,9 @@
     "eye": {
      "y": 0.4387,
      "frac": 0.2174,
-     "plane": 0.3184
+     "plane": 0.3184,
+     "cranium": 0.0441,
+     "earsFound": true
     }
    }
   },
@@ -2200,7 +2216,9 @@
     "eye": {
      "y": 0.4387,
      "frac": 0.2174,
-     "plane": 0.3184
+     "plane": 0.3184,
+     "cranium": 0.0441,
+     "earsFound": true
     }
    }
   },
@@ -2502,7 +2520,9 @@
     "eye": {
      "y": 0.6276,
      "frac": 0.1762,
-     "plane": 0.3014
+     "plane": 0.3014,
+     "cranium": 0.0371,
+     "earsFound": false
     }
    }
   },
@@ -2804,7 +2824,9 @@
     "eye": {
      "y": 0.6276,
      "frac": 0.1762,
-     "plane": 0.3014
+     "plane": 0.3014,
+     "cranium": 0.0371,
+     "earsFound": false
     }
    }
   },
@@ -3106,7 +3128,9 @@
     "eye": {
      "y": 0.6276,
      "frac": 0.1762,
-     "plane": 0.3014
+     "plane": 0.3014,
+     "cranium": 0.0371,
+     "earsFound": false
     }
    }
   },
@@ -3303,7 +3327,9 @@
     "eye": {
      "y": 0.4776,
      "frac": 0.2418,
-     "plane": 0.3619
+     "plane": 0.3619,
+     "cranium": -0.0207,
+     "earsFound": true
     }
    }
   },
@@ -3500,7 +3526,9 @@
     "eye": {
      "y": 0.4776,
      "frac": 0.2418,
-     "plane": 0.3619
+     "plane": 0.3619,
+     "cranium": -0.0207,
+     "earsFound": true
     }
    }
   },
@@ -3697,7 +3725,9 @@
     "eye": {
      "y": 0.4776,
      "frac": 0.2418,
-     "plane": 0.3619
+     "plane": 0.3619,
+     "cranium": -0.0207,
+     "earsFound": true
     }
    }
   },
@@ -3859,7 +3889,9 @@
     "eye": {
      "y": 0.6635,
      "frac": 0.1627,
-     "plane": 0.2639
+     "plane": 0.2639,
+     "cranium": 0.0198,
+     "earsFound": false
     }
    }
   },
@@ -4021,7 +4053,9 @@
     "eye": {
      "y": 0.6635,
      "frac": 0.1627,
-     "plane": 0.2639
+     "plane": 0.2639,
+     "cranium": 0.0198,
+     "earsFound": false
     }
    }
   },
@@ -4183,7 +4217,9 @@
     "eye": {
      "y": 0.6635,
      "frac": 0.1627,
-     "plane": 0.2639
+     "plane": 0.2639,
+     "cranium": 0.0198,
+     "earsFound": false
     }
    }
   },
@@ -4290,7 +4326,9 @@
     "eye": {
      "y": 0.4625,
      "frac": 0.2237,
-     "plane": 0.3411
+     "plane": 0.3411,
+     "cranium": -0.0159,
+     "earsFound": true
     }
    }
   },
@@ -4397,7 +4435,9 @@
     "eye": {
      "y": 0.4625,
      "frac": 0.2237,
-     "plane": 0.3411
+     "plane": 0.3411,
+     "cranium": -0.0159,
+     "earsFound": true
     }
    }
   },
@@ -4504,7 +4544,9 @@
     "eye": {
      "y": 0.4625,
      "frac": 0.2237,
-     "plane": 0.3411
+     "plane": 0.3411,
+     "cranium": -0.0159,
+     "earsFound": true
     }
    }
   },
@@ -4836,7 +4878,9 @@
     "eye": {
      "y": 0.5655,
      "frac": 0.1856,
-     "plane": 0.383
+     "plane": 0.383,
+     "cranium": 0.1046,
+     "earsFound": false
     }
    }
   },
@@ -5168,7 +5212,9 @@
     "eye": {
      "y": 0.5655,
      "frac": 0.1856,
-     "plane": 0.383
+     "plane": 0.383,
+     "cranium": 0.1046,
+     "earsFound": false
     }
    }
   },
@@ -5500,7 +5546,9 @@
     "eye": {
      "y": 0.5655,
      "frac": 0.1856,
-     "plane": 0.383
+     "plane": 0.383,
+     "cranium": 0.1046,
+     "earsFound": false
     }
    }
   },
@@ -5877,7 +5925,9 @@
     "eye": {
      "y": 0.4799,
      "frac": 0.1805,
-     "plane": 0.295
+     "plane": 0.295,
+     "cranium": 0.0243,
+     "earsFound": false
     }
    }
   },
@@ -6254,7 +6304,9 @@
     "eye": {
      "y": 0.4799,
      "frac": 0.1805,
-     "plane": 0.295
+     "plane": 0.295,
+     "cranium": 0.0243,
+     "earsFound": false
     }
    }
   },
@@ -6631,7 +6683,9 @@
     "eye": {
      "y": 0.4799,
      "frac": 0.1805,
-     "plane": 0.295
+     "plane": 0.295,
+     "cranium": 0.0243,
+     "earsFound": false
     }
    }
   },
@@ -6818,7 +6872,9 @@
     "eye": {
      "y": 0.3423,
      "frac": 0.1842,
-     "plane": 0.3364
+     "plane": 0.3364,
+     "cranium": 0.0677,
+     "earsFound": true
     }
    }
   },
@@ -7005,7 +7061,9 @@
     "eye": {
      "y": 0.3423,
      "frac": 0.1842,
-     "plane": 0.3364
+     "plane": 0.3364,
+     "cranium": 0.0677,
+     "earsFound": true
     }
    }
   },
@@ -7192,7 +7250,9 @@
     "eye": {
      "y": 0.3423,
      "frac": 0.1842,
-     "plane": 0.3364
+     "plane": 0.3364,
+     "cranium": 0.0677,
+     "earsFound": true
     }
    }
   },
@@ -7344,7 +7404,9 @@
     "eye": {
      "y": 0.4345,
      "frac": 0.1954,
-     "plane": 0.3724
+     "plane": 0.3724,
+     "cranium": 0.0793,
+     "earsFound": false
     }
    }
   },
@@ -7496,7 +7558,9 @@
     "eye": {
      "y": 0.4345,
      "frac": 0.1954,
-     "plane": 0.3724
+     "plane": 0.3724,
+     "cranium": 0.0793,
+     "earsFound": false
     }
    }
   },
@@ -7648,7 +7712,9 @@
     "eye": {
      "y": 0.4345,
      "frac": 0.1954,
-     "plane": 0.3724
+     "plane": 0.3724,
+     "cranium": 0.0793,
+     "earsFound": false
     }
    }
   },
@@ -7935,7 +8001,9 @@
     "eye": {
      "y": 0.4671,
      "frac": 0.2344,
-     "plane": 0.389
+     "plane": 0.389,
+     "cranium": 0.0374,
+     "earsFound": false
     }
    }
   },
@@ -8222,7 +8290,9 @@
     "eye": {
      "y": 0.4671,
      "frac": 0.2344,
-     "plane": 0.389
+     "plane": 0.389,
+     "cranium": 0.0374,
+     "earsFound": false
     }
    }
   },
@@ -8509,7 +8579,9 @@
     "eye": {
      "y": 0.4671,
      "frac": 0.2344,
-     "plane": 0.389
+     "plane": 0.389,
+     "cranium": 0.0374,
+     "earsFound": false
     }
    }
   },
@@ -8751,7 +8823,9 @@
     "eye": {
      "y": 0.4258,
      "frac": 0.208,
-     "plane": 0.2938
+     "plane": 0.2938,
+     "cranium": 0.0282,
+     "earsFound": true
     }
    }
   },
@@ -8993,7 +9067,9 @@
     "eye": {
      "y": 0.4258,
      "frac": 0.208,
-     "plane": 0.2938
+     "plane": 0.2938,
+     "cranium": 0.0282,
+     "earsFound": true
     }
    }
   },
@@ -9235,7 +9311,9 @@
     "eye": {
      "y": 0.4258,
      "frac": 0.208,
-     "plane": 0.2938
+     "plane": 0.2938,
+     "cranium": 0.0282,
+     "earsFound": true
     }
    }
   },
@@ -9482,7 +9560,9 @@
     "eye": {
      "y": 0.3911,
      "frac": 0.2185,
-     "plane": -0.297
+     "plane": 0.2637,
+     "cranium": -0.0641,
+     "earsFound": false
     }
    }
   },
@@ -9729,7 +9809,9 @@
     "eye": {
      "y": 0.3911,
      "frac": 0.2185,
-     "plane": -0.297
+     "plane": 0.2637,
+     "cranium": -0.0641,
+     "earsFound": false
     }
    }
   },
@@ -9976,7 +10058,9 @@
     "eye": {
      "y": 0.3911,
      "frac": 0.2185,
-     "plane": -0.297
+     "plane": 0.2637,
+     "cranium": -0.0641,
+     "earsFound": false
     }
    }
   },
@@ -10193,7 +10277,9 @@
     "eye": {
      "y": 0.6484,
      "frac": 0.1676,
-     "plane": 0.3016
+     "plane": 0.3016,
+     "cranium": 0.0502,
+     "earsFound": false
     }
    }
   },
@@ -10410,7 +10496,9 @@
     "eye": {
      "y": 0.6484,
      "frac": 0.1676,
-     "plane": 0.3016
+     "plane": 0.3016,
+     "cranium": 0.0502,
+     "earsFound": false
     }
    }
   },
@@ -10627,7 +10715,9 @@
     "eye": {
      "y": 0.6484,
      "frac": 0.1676,
-     "plane": 0.3016
+     "plane": 0.3016,
+     "cranium": 0.0502,
+     "earsFound": false
     }
    }
   },
@@ -10794,7 +10884,9 @@
     "eye": {
      "y": 0.4683,
      "frac": 0.2261,
-     "plane": 0.3638
+     "plane": 0.3638,
+     "cranium": 0.0247,
+     "earsFound": false
     }
    }
   },
@@ -10961,7 +11053,9 @@
     "eye": {
      "y": 0.4683,
      "frac": 0.2261,
-     "plane": 0.3638
+     "plane": 0.3638,
+     "cranium": 0.0247,
+     "earsFound": false
     }
    }
   },
@@ -11128,7 +11222,9 @@
     "eye": {
      "y": 0.4683,
      "frac": 0.2261,
-     "plane": 0.3638
+     "plane": 0.3638,
+     "cranium": 0.0247,
+     "earsFound": false
     }
    }
   },
@@ -11270,7 +11366,9 @@
     "eye": {
      "y": 0.6443,
      "frac": 0.1719,
-     "plane": 0.3047
+     "plane": 0.3047,
+     "cranium": 0.0469,
+     "earsFound": false
     }
    }
   },
@@ -11412,7 +11510,9 @@
     "eye": {
      "y": 0.6443,
      "frac": 0.1719,
-     "plane": 0.3047
+     "plane": 0.3047,
+     "cranium": 0.0469,
+     "earsFound": false
     }
    }
   },
@@ -11554,7 +11654,9 @@
     "eye": {
      "y": 0.6443,
      "frac": 0.1719,
-     "plane": 0.3047
+     "plane": 0.3047,
+     "cranium": 0.0469,
+     "earsFound": false
     }
    }
   },
@@ -11796,7 +11898,9 @@
     "eye": {
      "y": 0.413,
      "frac": 0.2018,
-     "plane": 0.3865
+     "plane": 0.3865,
+     "cranium": 0.065,
+     "earsFound": true
     }
    }
   },
@@ -12038,7 +12142,9 @@
     "eye": {
      "y": 0.413,
      "frac": 0.2018,
-     "plane": 0.3865
+     "plane": 0.3865,
+     "cranium": 0.065,
+     "earsFound": true
     }
    }
   },
@@ -12280,7 +12386,9 @@
     "eye": {
      "y": 0.413,
      "frac": 0.2018,
-     "plane": 0.3865
+     "plane": 0.3865,
+     "cranium": 0.065,
+     "earsFound": true
     }
    }
   },
@@ -12512,7 +12620,9 @@
     "eye": {
      "y": 0.3771,
      "frac": 0.1988,
-     "plane": 0.4238
+     "plane": 0.4238,
+     "cranium": 0.1256,
+     "earsFound": false
     }
    }
   },
@@ -12744,7 +12854,9 @@
     "eye": {
      "y": 0.3771,
      "frac": 0.1988,
-     "plane": 0.4238
+     "plane": 0.4238,
+     "cranium": 0.1256,
+     "earsFound": false
     }
    }
   },
@@ -12976,7 +13088,9 @@
     "eye": {
      "y": 0.3771,
      "frac": 0.1988,
-     "plane": 0.4238
+     "plane": 0.4238,
+     "cranium": 0.1256,
+     "earsFound": false
     }
    }
   }

@@ -264,6 +264,22 @@ shoulder-as-neck wrongly. Round 5 (lab scene `NO_NECK`, seat numbers unchanged: 
 - **Checked:** `final-1..5.jpg` (front / ¾ / side / BACK / TOP / S-tier back / Jupiter / Mercury, all 19 incl. d01 d03 d04 d05),
   `final-all-planet-bodies.jpg`, `final-RMS.jpg` (R, M, S identical). No paid step.
 
+### 3a.6 Seat, round 6: the cranium leads (owner 2026-12-19)
+
+Owner on round 5: most heads sit too far back (the skull mass behind the body, the face pulled back), some lower faces sunk (e09);
+e03 stays the good one. Measured (`seat6/seat-check.md`): with the nose rule, e03's cranium centre sat at z −0.10, most others at
+−0.12..−0.16: a big nose or a flat face moved the whole head back.
+- **The depth now follows the cranium** (`HeadMeasure.eye.cranium`): its centre at the ear canals (outermost skin round the eye line,
+  both sides, believed when they agree within 0.3 interoculars and sit 1.1-1.7 behind the face plane: 8 of 19), else 1.5 interoculars
+  behind the face plane (`CRANIUM_DEPTH`). A face plane implausibly far behind the nose (w02: its skin round the eyes hidden) is taken
+  at 0.25 interoculars behind the nose. `ROBE_BODY.cranium` −0.07 (0.055 ahead of the body axis), picked by eye from −0.10..−0.04
+  (`grid-cranium-side.jpg`, `grid-cranium-q3.jpg`). Eye line (0.845), no-neck cut, nape, neck stub and mesh clamp unchanged.
+- **Lower face:** with the head forward no chin / beard is covered by the collar (`lower-face-and-hood.jpg`); the mesh clamp keeps the
+  face skin ≥ 0.004 off the collar (lifts: e08 0.046, e01 0.032, e05 0.012). Hair sits over the hood from behind.
+- **QA:** `faceOverChest` band widened to 0.03-0.16 (the nose now follows the skull); 19 / 19 ok (job and lab).
+- **Checked:** `final-1..5.jpg` (front / ¾ / side / back / top / S back / Jupiter / Mercury, all 19), `final-all-planet-bodies.jpg`,
+  `final-RMS.jpg`. No paid step.
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to

@@ -35,6 +35,10 @@ export type SeatInput = {
 /** the chin lies this many interoculars below the eye line on the chibi heads (19 test heads 0.95-1.45 where the profile
  *  step was right; Tripo's chunky neck blocks that jut forward put the step lower: e12 1.71, d01 1.85) */
 export const CHIN_IO: [number, number] = [0.95, 1.45];
+/** round 6: the cranium's centre behind the face plane (interoculars) when the ears are not found (the median of the heads whose
+ *  ears were found), and the depth range in which found ears are believed */
+export const CRANIUM_DEPTH = 1.5;
+export const CRANIUM_EARS: [number, number] = [1.1, 1.7];
 /** a chin closer than this (x interocular) to the eyes is a scan that began on the face: rescanned from NECK_SPAN below the neck line
  *  (round 4: 1.1 -> 1.15, e06's chin at 1.11 was its mouth: with no neck the cut took its chin) */
 export const CHIN_SHORT = 1.15;
@@ -58,7 +62,7 @@ export type HeadMeasure = {
   lower: [number, number, number][];
   /** round 4: the eye line (head frame) and the face plane at the eyes (the 80th percentile of skin z round the eyes and
    *  cheeks: not the nose, not glasses, not hair); only when the eye measure is known */
-  eye?: { y: number; frac: number; plane: number };
+  eye?: { y: number; frac: number; plane: number; /** round 6: the cranium's centre (z, head frame): the ears when both are found and agree, else the face plane less CRANIUM_DEPTH interoculars */ cranium?: number; earsFound?: boolean };
 };
 
 /** the body the heads sit on (measured on body-robe.glb in the lab scene, figure units; the socket includes the scene's lift) */
@@ -89,6 +93,8 @@ export type BodyFrame = {
   eyeH?: number;
   plane?: number;
   chinMin?: number;
+  /** round 6: the cranium centre's z (world): it leads the depth when set (the face then follows its own skull) */
+  cranium?: number;
 };
 /** the robe body (measured 2026-12-19: collar front top 0.585, chest front 0.105, opening centre z −0.015, neck r ≈ 0.05) */
 export const ROBE_BODY: BodyFrame = {
@@ -102,6 +108,10 @@ export const ROBE_BODY: BodyFrame = {
   // 0.16. Every head now has its EYES at eyeH (the face-size rule then gives interocular = R_TARGET x eyeH) and its nose at
   // faceFront, whatever its hair, chin or beard; the neck is cut off (scene / job) and a short chin is lifted to chinMin
   eyeH: 0.845, chinMin: 0,
+  // ROUND 6 (owner: most heads sit too far back, their skull mass behind the body; the face should lead): the depth follows the
+  // CRANIUM (its centre at the ear canals, or 1.5 interoculars behind the face plane), not the nose: its centre at z −0.07, 0.055
+  // in front of the body's axis (collarZ −0.015) — e03 had −0.10, most heads −0.12..−0.16; picked by eye (seat6/grid-cranium-*.jpg)
+  cranium: -0.07,
   // measured on body-robe.glb (scene info.rimFront, 2026-12-19)
   // round 3: the collar is whole again (round 2's open collar let the jaw sink into the shoulders); its rim by height
   rim: [[0.55, 0.038], [0.56, 0.041], [0.57, 0.051], [0.58, 0.051], [0.59, 0.046], [0.6, 0.037], [0.61, 0.037], [0.62, 0.032], [0.63, 0.013], [0.64, 0.016], [0.645, -9]],
@@ -122,7 +132,7 @@ export type Seat = {
   neckRMax: number;
   m: HeadMeasure;
   /** body units, after placing with the head's scale k */
-  world: { faceFront: number; faceOverChest: number; chinY: number; chinGap: number; neckZ: number; neckOff: number; tilt: number; rimPush: number; /** round 4: the eye line's height, the face plane's z (world) and how far a short chin lifted the head */ eyeH: number; plane: number; chinRaise: number; /** the visible neck (chin above the collar) as a share of the head (chin to top) */ neckFrac: number; /** the lower face's least clearance in front of the collar / hood rim (9 = no rim beside it) */ rimClear: number };
+  world: { faceFront: number; faceOverChest: number; chinY: number; chinGap: number; neckZ: number; neckOff: number; tilt: number; rimPush: number; /** round 4: the eye line's height, the face plane's z (world) and how far a short chin lifted the head */ eyeH: number; plane: number; chinRaise: number; /** round 6: the cranium centre's z (world) */ cranium: number; /** the visible neck (chin above the collar) as a share of the head (chin to top) */ neckFrac: number; /** the lower face's least clearance in front of the collar / hood rim (9 = no rim beside it) */ rimClear: number };
 };
 
 
@@ -238,7 +248,27 @@ export function measureHead(inp: SeatInput): HeadMeasure {
       if (inp.skin[i] && y > ey - 0.5 * ef && y < ey + 0.3 * ef && Math.abs(P[i * 3] - cx) < 0.8 * ef) zs.push(P[i * 3 + 2]);
     }
     zs.sort((a, b) => a - b);
-    if (zs.length >= 8) eye = { y: ey, frac: ef, plane: r4(zs[Math.floor(zs.length * 0.8)]) };
+    if (zs.length >= 8) {
+      // the face plane; implausibly far behind the nose (w02: its skin round the eyes was mostly hidden, 2.8 interoculars back) it
+      // is taken at the median nose depth instead
+      let plane = zs[Math.floor(zs.length * 0.8)];
+      const nose = fc ? ff : faceFront;
+      if (nose - plane > 0.8 * ef) plane = nose - 0.25 * ef;
+      // the ears: the outermost skin on each side round the eye line (the cranium's centre lies at the ear canals). Hair of a
+      // skin-like colour fakes them, so they count only when both sides agree and sit at a plausible depth
+      const L: [number, number][] = [], R: [number, number][] = [];
+      for (let i = 0; i < n; i++) {
+        const y = P[i * 3 + 1];
+        if (!inp.skin[i] || y < ey - 0.7 * ef || y > ey + 0.1 * ef) continue;
+        const dx = P[i * 3] - cx;
+        (dx > 0 ? L : R).push([Math.abs(dx), P[i * 3 + 2]]);
+      }
+      const ear = (a: [number, number][]) => { a.sort((p, q) => q[0] - p[0]); const t = a.slice(0, Math.max(3, Math.floor(a.length * 0.03))); return t.length ? t.reduce((s, p) => s + p[1], 0) / t.length : NaN; };
+      const dl = (plane - ear(L)) / ef, dr = (plane - ear(R)) / ef;
+      const ok = Number.isFinite(dl) && Number.isFinite(dr) && Math.abs(dl - dr) < 0.3 && Math.min(dl, dr) > CRANIUM_EARS[0] && Math.max(dl, dr) < CRANIUM_EARS[1];
+      const d = ok ? (dl + dr) / 2 : CRANIUM_DEPTH;
+      eye = { y: ey, frac: ef, plane: r4(plane), cranium: r4(plane - d * ef), earsFound: ok };
+    }
   }
   return { neck, skull, jawY, jawRaw, jawFound, jawClamped, face: { x: fc ? fx / fc : skull.x, front: fc ? ff : faceFront, n: fc }, neckY: ny, lower, ...(eye ? { eye } : {}) };
 }
@@ -252,7 +282,7 @@ export function seatOnBody(m: HeadMeasure, k: number, body: BodyFrame = ROBE_BOD
   // the face front plane at body.faceFront ...
   const byEye = !!(m.eye && body.eyeH != null);
   // depth: by the face plane at the eyes when the body names one, else (the default) the nose at `faceFront` as e03 had it
-  let z = byEye && body.plane != null ? m.eye!.plane - body.plane / k : m.face.front - body.faceFront / k;
+  let z = byEye && body.cranium != null && m.eye!.cranium != null ? m.eye!.cranium - body.cranium / k : byEye && body.plane != null ? m.eye!.plane - body.plane / k : m.face.front - body.faceFront / k;
   // ... but the lower face never behind the collar / hood rim (round 2: moving the face back hid the mouth behind the tall robe collar)
   let y0 = byEye ? m.eye!.y - (body.eyeH! - body.socketY) / k : m.jawY - (body.collarTop + body.chinLift - body.socketY) / k;
   // round 4: the chin never below `chinMin` over the collar's front edge (a short chin would sink the jaw into the shoulders)
@@ -305,6 +335,7 @@ export function seatOnBody(m: HeadMeasure, k: number, body: BodyFrame = ROBE_BOD
       rimClear,
       eyeH: m.eye ? (m.eye.y - y) * k + body.socketY : NaN,
       plane: m.eye ? (m.eye.plane - z) * k : NaN,
+      cranium: m.eye?.cranium != null ? (m.eye.cranium - z) * k : NaN,
       chinRaise,
     },
   };
@@ -316,7 +347,7 @@ export function seatOnBody(m: HeadMeasure, k: number, body: BodyFrame = ROBE_BOD
 // round 4 (no neck, eyes at e03's height): the nose in the band round e03's, the chin from the collar's front edge up to
 // 0.10 over it (higher reads as floating), a short chin lifted at most 0.02 (more: the eyes leave e03's line), the lower
 // face never inside the collar
-export const SEAT_LIMITS = { faceOverChest: [0.03, 0.1], chinGap: [-0.001, 0.1], chinRaise: [0, 0.02], rimClear: [0.005, 9], jaw: [1, 1] } as const;
+export const SEAT_LIMITS = { faceOverChest: [0.03, 0.16], chinGap: [-0.001, 0.1], chinRaise: [0, 0.02], rimClear: [0.005, 9], jaw: [1, 1] } as const;
 
 export function seatQa(s: Seat): { ok: boolean; fails: string[] } {
   const v: Record<keyof typeof SEAT_LIMITS, number> = { faceOverChest: s.world.faceOverChest, chinGap: s.world.chinGap, chinRaise: s.world.chinRaise, rimClear: s.world.rimClear, jaw: s.m.jawFound ? 1 : 0 };
