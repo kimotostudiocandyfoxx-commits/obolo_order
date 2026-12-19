@@ -129,3 +129,4 @@
 - R125 2026-12-19T03:10Z d2619358 — Van Gogh scene wipe, auto-keep, Showtime fast sorting, PlanetKit frames, sky feeds
 - R126 2026-12-19T04:09Z fc000201 — Oshi tree seats and doors, Mercury reef plaza lab, My Tree growth code (off by default)
 - R127 2026-12-19T05:43Z 6faa7e0c — Interior richness and window exit, jelly friends, Showtime 3D rider, My Tree growth v3 on, sofa tap fix
+- R128 2026-12-19T07:11Z de6fc1e2 — Mercury vinyl 50% rim, clam sofa, visit another plaza, card mini bust, My Tree rings, sprout model, head3d flagged off
