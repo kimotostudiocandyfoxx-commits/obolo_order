@@ -20,6 +20,7 @@ import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useFrameShape } from '@/lib/frame/shape';
 import { BrushDabs, THUMB_CSS } from './ThumbRing';
 import { planetTheme } from '@/lib/planet/current';
+import type { CardPhase, VisitEffects } from '@/lib/planet/visit';
 
 /**
  * Tap feedback of the meadow, pattern A (client 2026-12-18): tap a friend -> it flies over (the meadow draws the brush pop from its magic circle)
@@ -46,10 +47,24 @@ export const SALE_CARD_MS = 5000;
 const fin = (v: number, d: number) => (Number.isFinite(v) ? v : d);
 const FONT = "'Zen Maru Gothic','Hiragino Maru Gothic ProN','Hiragino Kaku Gothic ProN',sans-serif";
 
-export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
+/** the mini user at the card's lower left (R-PLAY-13): who made the work, their name below; tapping it flies to their plaza */
+export type CardMini = { userId: string; name: string };
+/** how long the mini stays after its card has gone (kept or swiped), so the second tap is easy to reach (ms) */
+export const MINI_LINGER_MS = 2200;
+type Mini = { key: string; who: number; user: CardMini; x: number; y: number; s: number; head: string | null; note?: string; left?: boolean };
+
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
   const shape = useFrameShape();
   const uiK = useUiScale();
   const [card, setCard] = useState<Card | null>(null);
+  const [mini, setMini] = useState<Mini | null>(null);
+  const miniRef = useRef<Mini | null>(null);
+  miniRef.current = mini;
+  const miniBtn = useRef<HTMLButtonElement>(null);
+  const miniOfRef = useRef(miniOf);
+  miniOfRef.current = miniOf;
+  const onVisitRef = useRef(onVisit);
+  onVisitRef.current = onVisit;
   const [size, setSize] = useState({ w: 390, h: 844 });
   const [pouch, setPouch] = useState({ x: 34, y: 34 });
   const [drag, setDrag] = useState<{ dx: number; dy: number } | null>(null);
@@ -188,7 +203,12 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
       for (const [ms, id] of CARD_BEATS[fx]) timers.current.push(window.setTimeout(() => playSe(id), ms));
       setDrag(null);
       downAt.current = null;
-      setCard({ zoom: small ? { dx: small.x - place.cx, dy: small.y - place.cy, k: Math.max(0.12, small.d / place.d) } : { dx: fin(a.screenX, screen.w / 2) - place.cx, dy: fin(a.screenY, screen.h / 2) - place.cy, k: 0.2 }, fx, obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key: `t${Date.now()}`, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
+      const mu = miniOfRef.current?.(a.who) ?? null;
+      const key = `t${Date.now()}`;
+      // the mini sits off the ring's lower-left edge (outside the picture, under the left wing), its name below it
+      const ms = Math.round(Math.max(44, Math.min(72, place.d * 0.27)) * Math.min(1.5, Math.max(1, uiScaleOf(screen))));
+      setMini(mu ? { key, who: a.who, user: mu, x: place.cx - place.d * 0.6, y: place.cy + place.d * 0.36, s: ms, head: view?.current?.headCard?.(a.who) ?? null } : null);
+      setCard({ zoom: small ? { dx: small.x - place.cx, dy: small.y - place.cy, k: Math.max(0.12, small.d / place.d) } : { dx: fin(a.screenX, screen.w / 2) - place.cx, dy: fin(a.screenY, screen.h / 2) - place.cy, k: 0.2 }, fx, obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
     };
     const onKeepReq = (e: Event) => {
       const id = (e as CustomEvent<{ id: number }>).detail?.id;
@@ -204,6 +224,46 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
     };
   }, [startKeep, st, view, autoOn]);
   useEffect(() => () => clearTimers(), []);
+  // a new plaza (a new meadow state): nothing carries over
+  useEffect(() => () => (setCard(null), setMini(null)), [st]);
+  // the mini lingers a little after its card has gone, then leaves by itself
+  useEffect(() => {
+    if (!mini || card) return;
+    const t = window.setTimeout(() => setMini((m) => (m && m.key === mini.key ? { ...m, left: true } : m)), MINI_LINGER_MS);
+    const t2 = window.setTimeout(() => setMini((m) => (m && m.key === mini.key ? null : m)), MINI_LINGER_MS + 400);
+    return () => (window.clearTimeout(t), window.clearTimeout(t2));
+  }, [mini?.key, !card]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the head card may not be baked at the first tap: ask again shortly
+  useEffect(() => {
+    if (!mini || mini.head) return;
+    const t = window.setInterval(() => { const h = view?.current?.headCard?.(mini.who) ?? null; if (h) setMini((m) => (m && m.key === mini.key ? { ...m, head: h } : m)); }, 300);
+    return () => window.clearInterval(t);
+  }, [mini?.key, mini?.head]); // eslint-disable-line react-hooks/exhaustive-deps
+  // input parity: Tab while the mini is up focuses it (before the meadow's focus ring takes Tab); Enter on it = the second tap
+  useEffect(() => {
+    if (!mini || mini.left) return;
+    const kd = (e: KeyboardEvent) => {
+      if (e.key !== 'Tab' || document.activeElement === miniBtn.current || !miniBtn.current) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      miniBtn.current.focus();
+    };
+    window.addEventListener('keydown', kd, true);
+    return () => window.removeEventListener('keydown', kd, true);
+  }, [mini?.key, mini?.left]); // eslint-disable-line react-hooks/exhaustive-deps
+  const tapMini = () => {
+    const m = miniRef.current;
+    if (!m || !onVisitRef.current) return;
+    const c = cardRef.current;
+    // the work on the card: kept as the visit starts unless it was swiped away (a for-sale work is never kept by this tap)
+    const phase: CardPhase = !c || c.key !== m.key ? 'gone' : c.phase === 'settle' && saleOf(c) ? 'gone' : c.phase;
+    const fx = onVisitRef.current(m.user.userId, phase);
+    if (fx.keep) startKeep();
+    if (fx.note) {
+      playSe('swipe');
+      setMini({ ...m, note: fx.note });
+    } else if (fx.wipe) playSe('confirm');
+  };
   // the friend's small floating frame is away while its big card is up, and comes back when the card goes
   const openId = useRef<number | null>(null);
   useEffect(() => {
@@ -214,7 +274,40 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
   }, [card?.id]);
   useEffect(() => () => { if (openId.current != null) window.dispatchEvent(new CustomEvent('meadow:cardclose', { detail: { id: openId.current } })); }, []);
 
-  if (!card) return null;
+  const miniEl = mini && !hidden ? (
+    <div key={`m${mini.key}`} style={{ position: 'absolute', left: mini.x - mini.s / 2, top: mini.y - mini.s / 2, width: mini.s, zIndex: 8, pointerEvents: mini.left ? 'none' : 'auto', opacity: mini.left ? 0 : 1, transition: 'opacity .4s', animation: 'cm-pop .42s .32s cubic-bezier(.3,1.5,.5,1) both' }} data-testid="tapcard-mini" data-user={mini.user.userId}>
+      <button
+        ref={miniBtn}
+        type="button"
+        aria-label={`${mini.user.name}のところへ`}
+        onPointerDown={(e) => e.stopPropagation()}
+        onPointerUp={(e) => e.stopPropagation()}
+        onClick={(e) => (e.stopPropagation(), tapMini())}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), e.stopPropagation(), tapMini()); }}
+        className="cm-mini"
+        style={{ width: mini.s, height: mini.s, padding: 0, borderRadius: '50%', border: '3px solid #b77f24', background: 'radial-gradient(circle at 50% 38%, #fffaf0 0%, #fff1d6 70%, #f4dcae 100%)', boxShadow: '0 3px 0 #d9c49a', overflow: 'hidden', cursor: 'pointer', display: 'grid', placeItems: 'center', touchAction: 'none' }}
+      >
+        {mini.head ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={mini.head} alt="" draggable={false} style={{ width: '128%', height: '128%', objectFit: 'cover', marginTop: '6%', pointerEvents: 'none' }} />
+        ) : (
+          <span style={{ font: `${titleWeight(planetTheme())} ${Math.round(mini.s * 0.42)}px ${titleFamily(planetTheme())}`, color: '#6b4a2e' }}>{mini.user.name.slice(0, 1)}</span>
+        )}
+      </button>
+      <div data-testid="tapcard-mini-name" style={{ position: 'absolute', left: '50%', top: mini.s - 4, transform: 'translateX(-50%)', whiteSpace: 'nowrap', padding: `${Math.round(2 * uiK)}px ${Math.round(9 * uiK)}px`, borderRadius: 999, background: '#fff6e6', border: '2px solid #b77f24', color: '#4a3a2a', font: `${titleWeight(planetTheme())} ${Math.round(13 * uiK)}px ${titleFamily(planetTheme())}`, pointerEvents: 'none' }}>{mini.user.name}</div>
+      {mini.note && (
+        <div data-testid="tapcard-mini-note" style={{ position: 'absolute', left: -6, top: mini.s + 22 * uiK, whiteSpace: 'nowrap', padding: '6px 12px', borderRadius: 14, background: '#fffaf0', border: '2px solid #6b4a2e33', boxShadow: '0 2px 0 #d9c49a', color: '#6b4a2e', font: `700 ${Math.round(12 * uiK)}px "M PLUS Rounded 1c", system-ui, sans-serif`, pointerEvents: 'none', animation: 'cm-fade .3s both' }}>{mini.note}</div>
+      )}
+    </div>
+  ) : null;
+  const MINI_CSS = '@keyframes cm-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}@keyframes cm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cm-mini{animation:cm-bob 2.4s ease-in-out infinite}.cm-mini:focus-visible{outline:3px solid #6b4a2e;outline-offset:3px}@media (prefers-reduced-motion: reduce){.cm-mini{animation:none}[data-testid=tapcard-mini]{animation:none!important}}@keyframes cm-fade{from{opacity:0}to{opacity:1}}';
+  if (!card)
+    return miniEl ? (
+      <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden' }}>
+        <style>{MINI_CSS}</style>
+        {miniEl}
+      </div>
+    ) : null;
   const { cx, cy, d } = card;
   const n = workNo(card.id, card.who);
   const kept = card.phase === 'keep';
@@ -277,6 +370,8 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
         </svg>
       )}
       {kept && <BrushDabs key={`k${card.key}`} cx={pouch.x} cy={pouch.y} r={30} n={16} seed={card.id + 11} />}
+      <style>{MINI_CSS}</style>
+      {miniEl}
     </div>
   );
 }
