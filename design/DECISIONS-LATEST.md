@@ -187,6 +187,16 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   the host's colour on the host's My-○○; the visited-tree growth rule is unchanged (2026-12-19).
 - **Not now** (owner's later design): a picker UI, unlocks / rewards, any other use (name plates, frames, mini-bust rings ...) (2026-12-19).
 
+## 5d. User-made oshi trees — later, not built (2026-12-19; design/spec/user-data-model.md §7a)
+
+- Owner idea for later: **users will be able to create their own oshi trees**. A tree = a **word** (typeset text) + a **leaf colour**
+  from the fixed palette (like the member colours) + a **fan (uchiwa) shape** from a preset set, with its creator's user id, a
+  category / content kind and its creation date; stored per user (data domain `oshiTrees`) (2026-12-19).
+- **No image generation for the fan face**: the fan is word + colour + preset shape, typeset by the app (2026-12-19).
+- Creating a tree **may cost a small fee** (friction against mass creation); legal / age rules and monthly caps apply. The fee and
+  the limits per user are **owner decisions, not decided** (2026-12-19).
+- Status: **later, not built** (2026-12-19).
+
 ## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
 
 - Approved: ≈ ¥65 per user per look (measured ¥63), hard cap **¥120 per user per look**; rich (R) only when one figure is on screen;
