@@ -40,6 +40,7 @@ import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaNa
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
+import { escortActive, runEscort, setEscortTarget, visitFxOf, type Box } from '@/components/transition/escortFx';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
 import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
@@ -65,6 +66,9 @@ const WIPE_LILAC = ['#cdbde0', '#fbf3e6', '#b9a7d0'];
 /** the visit wipe (someone's plaza and back): gold strokes with a sky-blue accent */
 const WIPE_VISIT = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
 const playVisitSe = () => playSe('transition');
+/** the escort's streak colours: Jupiter's gold / cream / sky, Mercury's sea / sand / shell pink */
+const ESCORT_MEADOW = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
+const ESCORT_REEF = ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'];
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -494,18 +498,35 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // the planet warp reads whose plaza you stand in (lib/planet/visit.ts warpDestination)
   useEffect(() => { setVisitContext(vs.to === undefined ? vs.at : vsRef.current.at); return () => setVisitContext(null); }, [vs]);
+  /** the escort (default, owner 12/19): the friend takes the hero along through a streak tunnel; else (no pictures yet, ?visitfx=wipe) the wipe */
+  const escortWith = useRef<{ src: string; box: Box } | null | undefined>(undefined);
   const dispatch = (e: Parameters<typeof visitStep>[1]) => {
     const r = visitStep(vsRef.current, e, plazas, planetId);
     if (r.s !== vsRef.current) (vsRef.current = r.s), setVs(r.s);
     if (r.fx.wipe) {
       playVisitSe();
-      setVisitWipe((n) => n + 1);
+      const friend = escortWith.current;
+      escortWith.current = undefined;
+      const v = view.current;
+      const hero = friend !== undefined && !inside && !seated && visitFxOf(window.location.search) === 'escort' ? v?.heroCard?.() : null;
+      const hb = hero ? v?.heroBox?.() : null;
+      if (hero && hb && v) {
+        v.setHero?.(false);
+        setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) });
+        runEscort({
+          hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend, palette: currentPlanet().world.style === 'reef' ? ESCORT_REEF : ESCORT_MEADOW,
+          reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(q.get('escortslow')) || 1,
+          onPeak: onVisitCovered, ready: () => sceneReady('meadow', coverFrom.current), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
+        });
+      } else setVisitWipe((n) => n + 1);
     }
     return r.fx;
   };
   /** the card's mini was tapped (or Showtime's author chip): keep / note / fly */
-  const tapMini = (userId: string, card: CardPhase) => {
+  const tapMini = (userId: string, card: CardPhase, from?: { src: string; box: Box } | null) => {
+    escortWith.current = from === undefined ? undefined : from;
     const fx = dispatch({ t: 'tapMini', userId, card });
+    escortWith.current = undefined;
     if (fx.wipe && vsRef.current.to) history.pushState({ plaza: vsRef.current.to }, '', urlFor(vsRef.current.to));
     return fx;
   };
@@ -575,7 +596,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (escortActive()) (v.setHero?.(false), setEscortTarget({ heroBox: () => view.current?.heroBox?.() ?? null, setHero: (on) => view.current?.setHero?.(on) })); }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>

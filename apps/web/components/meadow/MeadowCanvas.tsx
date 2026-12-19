@@ -73,6 +73,12 @@ export type MeadowView = {
   fx: (x: number, y: number) => void;
   /** the friend as a small bust (the planet's S kit + their head, front 3/4, fixed expression), a transparent image URL for the DOM; null until baked (visit-plaza.md) */
   headCard?: (who: number) => string | null;
+  /** the hero (member + Bati) as a transparent picture, front 3/4, baked once (the visit escort, visit-plaza.md); fill = the figure's height / the picture's */
+  heroCard?: (view?: 'front' | 'back') => { src: string; fill: number } | null;
+  /** the hero's box on the screen now (CSS px), from its drawn meshes */
+  heroBox?: () => { x: number; y: number; w: number; h: number } | null;
+  /** show / hide the 3D hero (the escort's picture stands in for it) */
+  setHero?: (v: boolean) => void;
 };
 /** head cards read back once per planet + member (module-level: they outlive a canvas, e.g. across a plaza visit) */
 const HEAD_CARDS = new Map<string, string>();
@@ -1561,7 +1567,82 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       mat.color.copy(c0);
       return px1[1] < 60 && px1[0] > px1[1] + 50 && px1[2] > px1[1] + 40;
     };
+
+    /** the box of what is drawn under `o` (world), from its visible meshes */
+    const drawnBox = (o: THREE.Object3D) => {
+      const bb = new THREE.Box3(), ob = new THREE.Box3();
+      o.updateMatrixWorld(true);
+      o.traverseVisible((o3) => {
+        const m = o3 as THREE.Mesh;
+        if (!m.isMesh) return;
+        if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+        bb.union(ob.copy(m.geometry.boundingBox!).applyMatrix4(m.matrixWorld));
+      });
+      return bb;
+    };
+    const heroPics = new Map<string, { src: string; fill: number }>();
     const viewApi: MeadowView = {
+      heroCard(side = 'front') {
+        const hit = heroPics.get(side);
+        if (hit) return hit;
+        if (!heroIn || gone) return null;
+        const S = 256;
+        const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+        const parent = player.parent, p0 = player.position.clone(), r0 = player.rotation.y, v0 = player.visible;
+        const b0 = BEND.uBend.value;
+        BEND.uBend.value = 0;
+        try {
+          player.position.set(0, 0, 0);
+          // front 3/4 toward the viewer (the flight), or from behind and above as the game camera sees it (take-off and landing)
+          player.rotation.y = side === 'back' ? Math.PI : 0.42;
+          player.visible = true;
+          bakeScene.add(player);
+          const bb = drawnBox(player);
+          if (bb.isEmpty()) return null;
+          const c = bb.getCenter(new THREE.Vector3()), sz = bb.getSize(new THREE.Vector3());
+          const half = Math.max(sz.x, sz.y, sz.z) * 0.56;
+          const oc = new THREE.OrthographicCamera(-half, half, half, -half, 0.1, 60);
+          if (side === 'back') oc.position.set(c.x, c.y + 12 * Math.sin(PITCH), c.z + 12 * Math.cos(PITCH));
+          else oc.position.set(c.x, c.y + half * 0.5, c.z + 12);
+          oc.lookAt(c);
+          oc.updateProjectionMatrix();
+          renderer.setRenderTarget(rt);
+          renderer.setClearColor(0x000000, 0);
+          renderer.clear();
+          renderer.render(bakeScene, oc);
+          const buf = new Uint8Array(S * S * 4);
+          renderer.readRenderTargetPixels(rt, 0, 0, S, S, buf);
+          const cv = document.createElement('canvas');
+          cv.width = cv.height = S;
+          const g = cv.getContext('2d')!;
+          const im = g.createImageData(S, S);
+          for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
+          g.putImageData(im, 0, 0);
+          const pic = { src: cv.toDataURL('image/webp', 0.9), fill: Math.min(1, sz.y / (2 * half)) };
+          heroPics.set(side, pic);
+          return pic;
+        } finally {
+          renderer.setRenderTarget(null);
+          if (parent) parent.add(player);
+          player.position.copy(p0);
+          player.rotation.y = r0;
+          player.visible = v0;
+          BEND.uBend.value = b0;
+          rt.dispose();
+        }
+      },
+      heroBox() {
+        if (!heroIn || gone) return null;
+        // the figure as the player sees it: feet to the top of the figure (HERO_H), the same projection as obstacles()
+        const x = player.position.x, z = player.position.z, y0 = player.position.y - bendY(x, z);
+        const a = proj(x, y0, z), t2 = proj(x, y0 + HERO_H, z);
+        // (x0.85: the figure seen from the camera's 33 deg pitch looks shorter than its upright height; matches the baked picture's figure)
+        const h = Math.max(20, Math.abs(a.y - t2.y) * 0.85);
+        return { x: a.x - h * 0.6, y: Math.min(a.y, t2.y), w: h * 1.2, h };
+      },
+      setHero(v) {
+        player.visible = v;
+      },
       headCard(who) {
         const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
         const key = `${currentPlanet().id}:${k}`;

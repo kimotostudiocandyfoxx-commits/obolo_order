@@ -14,6 +14,8 @@ import { playSe } from '@/lib/brushui/sound';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import { currentPlanet } from '@/lib/planet/current';
+import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
+import { runEscort, setEscortTarget, visitFxOf } from '@/components/transition/escortFx';
 import { VISIT_NEXT_KEY, canVisit, lockedNote, mockPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
@@ -237,12 +239,23 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={islandWorkOf}
         // every post's maker has a plaza (owner 12/19): the card's mini flies there; SkyLab brings you home first, then MeadowLab opens it
         miniOf={(_who, id) => { const p = sc.posts.get(id); const u = p?.name ? mockPlazaProvider.get(userIdOfName(p.name), currentPlanet().id) : null; return u ? { userId: u.userId, name: u.displayName } : null; }}
-        onVisit={(userId, card) => {
+        onVisit={(userId, card, from) => {
           const u = mockPlazaProvider.get(userId, currentPlanet().id);
           const ok = canVisit(u);
           if (!ok.ok) return u && ok.reason === 'friends' ? { note: lockedNote(u) } : {};
           try { sessionStorage.setItem(VISIT_NEXT_KEY, userId); } catch { /* private window: you land at home */ }
-          window.setTimeout(onHome, card === 'settle' ? 380 : 60);
+          // the escort: the friend takes the hero off the island; at the streaks' peak SkyLab swaps to the plaza underneath (its own wipe is hidden)
+          const v = view.current, hero = visitFxOf(window.location.search) === 'escort' ? v?.heroCard?.() : null, hb = hero ? v?.heroBox?.() : null;
+          if (hero && hb && v) {
+            v.setHero?.(false);
+            let cover: unknown = null;
+            setEscortTarget(null);
+            runEscort({
+              hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend: from ?? null, palette: currentPlanet().world.style === 'reef' ? ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'] : ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'],
+              reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(new URLSearchParams(window.location.search).get('escortslow')) || 1,
+              onPeak: () => ((cover = rendererOf('meadow')), onHome()), ready: () => sceneReady('meadow', cover), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
+            });
+          } else window.setTimeout(onHome, card === 'settle' ? 380 : 60);
           return { keep: card === 'settle', wipe: true };
         }} />
       {pt && treePanelFlag && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
