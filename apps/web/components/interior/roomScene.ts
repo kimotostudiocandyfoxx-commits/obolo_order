@@ -1,4 +1,5 @@
 import { STANDARD_DPR } from '@/lib/screen/screenClass';
+import { setHandle } from '@/lib/debugHandle';
 import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, flyerXZ, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
@@ -134,6 +135,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   scene.background = new THREE.Color('#5d3b1f');
   scene.fog = new THREE.Fog(HAZE.clone().multiplyScalar(0.92), 11, 26);
   const cam = new THREE.PerspectiveCamera(CAM.fov, 1, 0.1, 60);
+  // the room's debug handle (scripts/planet-check.mjs reads its draws / triangles; lite in production, removed on teardown)
+  const dropHandle = setHandle('__room', { renderer, scene, cam }, { renderer: { info: { render: { get frame() { return renderer.info.render.frame; }, get calls() { return renderer.info.render.calls; }, get triangles() { return renderer.info.render.triangles; } } } } });
   const disposables: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
   let gone = false;
@@ -1106,6 +1109,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr, atlases: atlasCount }),
     dispose() {
       gone = true;
+      dropHandle();
       cancelAnimationFrame(raf);
       ro.disconnect();
       mini?.dispose();

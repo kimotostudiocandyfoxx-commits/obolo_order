@@ -59,9 +59,23 @@ const SCENES = {
   mercuryoshi2: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
   mercuryoshi3: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -9.6; m.st.z = -13.5; }); await p.waitForTimeout(4000); } },
 };
-const sceneArg = arg('scenes', Object.keys(SCENES).filter((k) => !k.startsWith('mercury')).join(','));
+// any planet (scripts/planet-check.mjs --screens): the same 5 scenes for the planet named by --planet, keys planet-<scene>
+{
+  const PL = arg('planet', '');
+  if (PL) {
+    const B = `/lab/planet/${PL}?debug=1&hint=off`;
+    Object.assign(SCENES, {
+      'planet-plaza': { url: B, settle: 12000 },
+      'planet-tap': { url: B, settle: 9000, act: tapFriend(false) },
+      'planet-room': { url: `/lab/planet/${PL}?debug=1&start=interior`, settle: 8000 },
+      'planet-oshiroom': { url: `/lab/planet/${PL}?debug=1&start=oshitree&tree=ramen`, settle: 8000 },
+      'planet-showtime': { url: `${B}&start=showtime`, settle: 6000, act: SCENES.showtime.act },
+    });
+  }
+}
+const sceneArg = arg('scenes', Object.keys(SCENES).filter((k) => !k.startsWith('mercury') && !k.startsWith('planet-')).join(','));
 const SCENE_IDS = sceneArg.split(',').filter((k) => SCENES[k]);
-if (arg('planet', '')) SCENE_IDS.push('mercury');
+if (arg('planet', '') && !process.argv.includes('--scenes')) SCENE_IDS.push('mercury');
 
 /** runs in the page: the automatic checks */
 const CHECKS = (tapMin) => {
