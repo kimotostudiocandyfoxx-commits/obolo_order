@@ -218,6 +218,32 @@ looking, calibrated against the robe body's **own placeholder head** (measured b
   (`fit.mjs`, within ±3 % except d05 −6 % / e12 +5 %, the eye finder's jitter). No paid steps.
 - Known minor: a thin flat hair underside shows from the side on d05; a small skin triangle stays behind e08's beard.
 
+### 3a.4 Seat, round 4: no neck, e03 as the gold standard (owner 2026-12-19)
+
+Owner on round 3: e03 (turban + beard) is excellent; the others sit a little back or sink into the shoulders, and from behind a
+neck shows. Direction: **no neck at all** — cut the head cleanly, close the hole, seat the head straight on the body.
+- **Why e03 worked** (normalised, `seat4/seat-check.md`): with the chin rule every head's chin sat at the same height, so heads with
+  a short chin (1.1-1.25 interoculars from eyes to chin) had their EYES up to 0.3 interoculars lower than e03's (1.45, its beard):
+  they read as sunk. e03's eye line (0.845) and nose (0.16) are now the gold standard for everyone.
+- **Seat by the eyes** (`ROBE_BODY.eyeH` 0.845, `faceFront` 0.16): the eye line (from the clean front view, never hair / glasses /
+  beard) goes at 0.845, the nose at 0.16, so the face-size rule is simply interocular = `R_TARGET` × 0.845. A short chin is lifted
+  only to `chinMin` 0 (the collar's front edge); a beard / long chin past `CHIN_IO` 1.45 under the eyes may rest on the collar, as
+  e03's beard does. `HeadMeasure.eye` stores the eye line and the face plane at the eyes.
+- **No neck** (lab scene; every tier gets the R head's cut): skin under a smooth cut surface is removed — 0.05 under the jaw mark at
+  the chin, rising 0.5 per head unit toward the back (`NO_NECK`, picked by eye from `cut-variants.jpg`: shallower cut chins off, steeper
+  notched the jaw side); the opening is closed by a dished cap tucked up into the head, only along the cut's own rim. Under the cut,
+  whatever is not hair goes too (Tripo shirt / shoulder remnants that hid in the robe while heads sat low: e13's pale plate, e02's
+  white crumb; hair = darker than skin, the crown's colour, or a cool drape), and small skin / light islands left under it.
+- **Mesh clamp:** the face's skin (from the cut up, ahead of the neck) is kept ≥ `CLEAR_MIN` 0.004 from the collar / shoulder vertices
+  (signed distance); a head inside is lifted until clear (e01 0.041, e12 0.023, d03 / e04 / e05 / e13 ≤ 0.011).
+- **QA** (`SEAT_LIMITS`): nose 0.03-0.10 over the chest, chin −0.001-0.10 over the collar's front edge, profile chin lift ≤ 0.02,
+  lower face in front of the collar rim, jaw found. `CHIN_SHORT` 1.15 (e06's chin at 1.11 was its mouth: the cut would take its chin).
+- **Checked:** 19 / 19 within limits, mesh clearance ≥ 0.004 on all after the clamp; `final-1..5.jpg` (front / ¾ / side / BACK / TOP /
+  S-tier back / Jupiter / Mercury, all 19 incl. d01 d03 d04 d05), `final-all-planet-bodies.jpg` (6 heads × 8 bodies),
+  `final-RMS.jpg` (R, M, S identical), `back-remnants-fixed.jpg`. Size fit re-run (±2 % except w02 −5.5 %, d05 +3.8 %). No paid step.
+- Known minor: e10 keeps a few loose blonde strand bits behind (in the Tripo mesh, present with the old seat too); e04 shows a small
+  fold at the chin where the hijab meets the cut; the mesh clamp runs in the lab scene (the job checks the profile rule only).
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to

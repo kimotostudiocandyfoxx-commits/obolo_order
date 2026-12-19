@@ -17,19 +17,26 @@ Why A: it reads "Saturn" at once (the rings), it is warm and open like Jupiter's
 reef; the cheapest to run (one ground mesh recolour + a sand tile, like the reef). Light: warm late-afternoon sun, matte, no glow.
 Wake: small curved sound-ripple dabs on the sand behind movers (code, the reef's `wake` slot). Sky disc: Jupiter as painted (warp target).
 
-## 2. マイレコード and the 8 oshi homes
+## 2. マイレコード and the 8 oshi records (owner 12/19: board A + "the house stands on a record")
 
-- **Working name stays マイレコード** (R-BASE-06), but the object must not be a vinyl (Mercury's frame). Recommended home: **the
-  gramophone house** (round cottage, round door, a big cream-and-brass horn opening up from the roof) — "the place your voice comes
-  out". Tripo GLB from the board picture (~¥62), <= 6k tris. Exit window at the top (as the other homes).
-- **Oshi homes**: 8 procedural **microphone cottages** (A) — a round grille-dome roof, round door, each a different classic mic shape
-  (ribbon, ball, condenser, stand mic, headset ...), merged into 1 draw (<= 2.5k tris for all 8, like the reef shells). Variants B
-  (cassette cottages) / C (tin-can telephones) as alternatives.
-- **Word style**: a small **wooden mic-flag** (the plate hangs from a mic-stand arm) in the shared word painter, Kaisei Decol.
-- **Placeholder words** (8, one list): 朗読 / ASMR / アフレコ / 声劇 / モノマネ / ナレーション / 早口ことば / ボイスメモ.
-- **Doors**: round wooden door + step (the reef door kit recoloured honey brown), every oshi home enterable.
-- **Growth (8 stages)**: 0 a little brass horn sprouting from a sand mound; 1-3 a cottage grows under it; 4-6 the horn widens, a
-  second small horn; 7-8 a tall twin-horn house with a ring arch over it. One GLB per key stage (0, 4, 8) + scale steps in code.
+- **Owner direction (12/19)**: world A Ring Dunes. **マイレコード = a giant vinyl record lying on the dunes** with the **gramophone
+  house** (round cottage, round door, the big cream-and-brass horn) standing at its centre like a turntable spindle. The record's
+  surface is where the other users' contents gather: friends ride along the grooves, their works (winged frames) sit on the tracks.
+  The record is a **world object**, not a frame: Mercury keeps the record-shaped frame; Saturn's frame is the mic grille (§4).
+  Variants (`design/style-ac/planetmini/p3r2/out/sat-{a..d}.webp`): a flat disc with groove paths, b disc sunk like a stage with sand
+  steps, c concentric terraces, d turntable with a tonearm boardwalk to the door. **Chosen by the owner 12/19: d** (turntable with the tonearm boardwalk to the door).
+- **Build**: the record = one lathe disc (grooves painted in a tile, label ring in vertex colour, <= 600 tris); the house a Tripo GLB
+  (<= 6k). The grooves are the friends' paths (the friends' wander circles snap to groove radii); the works flying outside ride the
+  tracks slowly round the house (same 88 h rule, R-DATA-13).
+- **Oshi records** (推しレコード x8): a smaller record disc each with a procedural **microphone cottage** at its centre (ribbon, ball,
+  condenser, stand mic, headset ...), merged 1 draw (<= 3k tris for all 8 with the discs).
+- **Word style**: a small wooden mic-flag (the plate hangs from a mic-stand arm), the shared word painter.
+- **Placeholder words** (8): 朗読 / ASMR / アフレコ / 声劇 / モノマネ / ナレーション / 早口ことば / ボイスメモ.
+- **Doors**: round wooden door + step (the reef door kit recoloured honey brown), every oshi record enterable.
+- **Growth (8 stages) = the record grows**: 0 a small single (7-inch) disc with a little horn sprout; each stage adds **grooves /
+  rings** (wider disc, more tracks) and the house and horn grow: 1-3 single -> EP size, 4-6 LP with a label ring and a second horn,
+  7-8 a huge LP with a ring arch over the house. Works displayed inside are drawn as tiny dabs on the tracks (one per work, up to 88),
+  so the count you see matches the stage. Disc radius / groove count are code (no new art per stage); the house GLB at 0 / 4 / 8.
 
 ## 3. Vehicle kit (no wings, no jelly)
 
@@ -76,8 +83,8 @@ small windows showing a **5 s** teaser waveform (the voice plays only after unwr
 
 ## 8. Open questions (recommended answers)
 
-1. World direction? -> **A Ring Dunes**.
-2. Home object for マイレコード (cannot be a vinyl)? -> **the gramophone house** (name stays a working name).
+1. World direction? -> **decided 12/19: A Ring Dunes, My Record variant D**.
+2. Home object for マイレコード? -> **decided 12/19**: the gramophone house standing at the centre of a giant record (the record is the plaza object; the frame stays the mic grille).
 3. Frame shape? -> **A mic grille ring** (B cassette as 2nd).
 4. Max voice length on the tap card? -> **60 s**; longer works show the first 60 s on the card and play whole in the rooms.
 5. Captions for voices? -> **optional transcript** shown with the lyric strip; no automatic transcription now.

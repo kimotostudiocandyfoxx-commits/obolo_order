@@ -23,7 +23,7 @@ Nothing else changes: the field, its streaming, speeds, the scene wipe, resume a
 
 ## 2. Build (lab only, behind the gate)
 
-- `/lab/planet/mercury?explore=1` turns the gate and the trip on; without the flag Mercury keeps `explore: false` (no gate, R-BASE-02).
+- ON by default since 2026-12-19 (owner: "is the sea trip not built yet?"): Mercury's config is `explore: true`, the gate at the reef rim shows, the same lift-off as Jupiter. `?explore=0` is the off switch (no gate, the plaza alone); `?explore=1` still forces it on for a planet whose config is off.
 - `PlanetConfig.world.sky`: `{ style: 'clouds' | 'sea', islands: id[] }` (Jupiter = clouds + its 4 identities, unchanged).
 - Sea style in `SkyCanvas`: the sea plane is raised to just under the island tops (islands sit in the water, the underside below the
   surface reads as a soft darker shallow), the painted sea tile replaces the cloud tile, the 3D cloud lumps and low cloud banks are
@@ -59,6 +59,13 @@ Before / after: `design/style-ac/tripjup/sea-explore-quality.jpg` (phone + iPad 
 3. No dark hull line round the islets (it read as a cut-out): the wet sand edge and the foam draw the edge.
 4. Smoother outlines (44 segments), softer shell tints.
 - Cost: cruise **21-22 draws / 52-58k tris** (budget 30 / 65k). Jupiter's sky untouched (every change is in the sea style).
+
+## 2d. Sky fixes shared with Jupiter (2026-12-19, owner on R130)
+
+- one work per island figure: the idle frame, the tap card and Showtime read the same island post (lib/sky/islandWorks.ts; conformance `sky.samework`; Mercury posts carry record jackets)
+- island figures carry their works (idle frames on islands), 3-4 per tree (lib/sky/crowd.ts: Jupiter 4, Mercury 3 by measured cost), collected ones replaced from the tree's own line
+- seats beside the trunk / on the camera-side flank of the shell (never hidden behind it)
+- the flier's shadow straight below on the island top, fading high up (lib/sky/shadow.ts); the sky fan hangs at the crown's edge
 
 ## 3. Owner answers (2026-12-19: all three recommended answers approved)
 

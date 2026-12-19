@@ -1,6 +1,6 @@
 # 金星 Venus: design (radio) — draft 2026-12-19, design only, no code
 
-Owner table: ラジオ radio / ラジオ魔法 / マイホール (centre) / 推しホール (x8), plaza = マイビーナス, **consumedAt 'later'** (the tap card
+Owner table: ラジオ radio / ラジオ魔法 / マイドーム (centre; was マイホール, owner 12/19) / 推しドーム (x8), plaza = マイビーナス, **consumedAt 'later'** (the tap card
 plays a short taste; the show is enjoyed in the rooms / on the Moon, where it is kept in a folder or released; R-PLAY-12). Frame: the
 radio dial (decided v1.1). Template rules unchanged. Boards: `design/style-ac/planetmini/p3boards/out/venus-{a,b,c}.webp`.
 
@@ -17,7 +17,13 @@ Why A: Venus is the cloud planet and its Bati is the cloud; a plaza **on** cloud
 the paper pennant strings between antenna poles say "radio" without screens or neon. Light: warm sunset, matte; antennas are plain
 painted poles (no glow, no blinking). Wake: small cloud puffs behind movers. Ground = the meadow mesh recoloured + a cloud-top tile.
 
-## 2. マイホール and the 8 oshi homes
+## 2. マイドーム and the 8 oshi domes
+
+- **Owner 12/19**: world A (clouds) chosen; the home is a **dome**. Round 2 boards `design/style-ac/planetmini/p3r2/out/ven-{a,b,c}.webp`:
+  a tube radio with a dome top (**chosen by the owner 12/19**), b glass-and-brass dome (see-through glass = sorting risk,
+  R-LOOK-11), c speaker-cloth dome with knob doors. **Naming** (working, R-BASE-06): **マイドーム / 推しドーム chosen 12/19** (a place,
+  the dome shape, a concert-venue feel that suits 推し culture); マイラジオ reads as "my shows", マイ放送局 / マイステーション are
+  clear but stiff (ステーション also reads as a train station).
 
 - **Home**: a round **radio hall** shaped like a vintage tube radio — domed hall, a big round tuning-dial window on the front, a cloth
   speaker band, a round door, a short antenna on top with the exit window. Tripo GLB from the board (<= 6k tris).
@@ -71,7 +77,7 @@ C half dial / half speaker dots. For sale: figure-8, the windows show the show's
 
 ## 8. Open questions (recommended answers)
 
-1. World direction? -> **A Cloud Terrace Radio Town**.
+1. World direction? -> **decided 12/19: A Cloud Terrace Radio Town, home variant a (dome-top tube radio), names マイドーム / 推しドーム**.
 2. Radio show length limit? -> **up to 60 min** per work (storage); the tap card only plays 3 s.
 3. Resume position per listener? -> **yes** (it is what makes long shows usable; small data: user, work, seconds).
 4. Live radio (real time)? -> **no, recorded shows only** now (live is a new game rule: owner later).

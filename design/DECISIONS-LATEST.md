@@ -12,7 +12,7 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 | 木星 Jupiter | 絵 art | アート魔法 | マイツリー | 推しツリー |
 | 土星 Saturn | 声 voice | ボイス魔法 | マイレコード | 推しレコード |
 | 水星 Mercury | 曲 song (with lyrics data) | ソング魔法 | マイアイランド | 推しアイランド |
-| 金星 Venus | ラジオ radio | ラジオ魔法 | マイホール | 推しホール |
+| 金星 Venus | ラジオ radio | ラジオ魔法 | マイドーム (was マイホール, 12/19) | 推しドーム (was 推しホール) |
 | 冥王星 Pluto | 本 book | ブック魔法 | マイ図書館 | 推し図書館 |
 | 火星 Mars | 映像 video | ムービー魔法 | マイシアター | 推しシアター |
 | 天王星 Uranus | 3Dデータ 3D data | クラフト魔法 | マイアトリエ | 推しアトリエ |
@@ -34,6 +34,16 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - **Frame shapes never repeat across planets** (2026-12-19): Mercury keeps the vinyl record frame; Saturn's frame becomes a voice shape
   (microphone, cassette ...; proposal later); Venus = the radio-dial frame; Uranus's frame changes to fit 3D data (proposal later).
 - Confirmed (2026-12-19): **Pluto = 本 / マイ図書館, Uranus = 3Dデータ / マイアトリエ** (two row labels in the hand-written table were swapped typos).
+
+## 1b. Next planets' art direction (owner 2026-12-19; specs design/spec/planet-saturn.md, planet-venus.md, planet-pluto.md)
+
+- **Saturn**: world A "Ring Dunes" (golden dunes, Saturn's rings in the sky). マイレコード = a giant record on the dunes with the
+  gramophone house at its centre; variant **D** (turntable with a tonearm boardwalk to the door). Works and friends gather on the
+  grooves; the record grows more grooves with the growth stages. The frame is NOT a record (Mercury's): the mic-grille ring.
+- **Venus**: world A "Cloud Terrace Radio Town"; the home is variant **a**, a tube radio with a dome top. Names: **マイドーム /
+  推しドーム** (replace マイホール / 推しホール; working names, R-BASE-06).
+- **Pluto**: world A "Snowy Lilac Bookland", variant **a**: snowfall over the book-tower library; lilac / pink sky (never navy);
+  nothing moon-like (the Moon is its own place).
 
 ## 2. The Moon (2026-12-18 / 2026-12-19)
 
@@ -111,7 +121,7 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 
 - **Naming:** a user's own plaza (their My-○○ at the exact centre, their up to 8 oshi-○○ round it) is **マイ＜planet name＞** on every planet:
   マイジュピター, マイサターン, マイマーキュリー, マイビーナス, マイプルート, マイマーズ, マイウラヌス, マイネプチューン. The centre stays the My-○○
-  (マイツリー, マイレコード, マイアイランド, マイホール, マイ図書館, マイシアター, マイアトリエ, マイシェル).
+  (マイツリー, マイレコード, マイアイランド, マイドーム, マイ図書館, マイシアター, マイアトリエ, マイシェル).
 - **Every user** has their own My-○○ with their own works and their own plaza, all built from the same template. Every friend / user who
   flies as a butterfly or mini in a plaza has one.
 - **Visiting:** a user can fly to another user's マイ＜planet＞: the same scene with **their** My-○○ at the centre (seen from the visitor it
@@ -176,6 +186,16 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   saturation kept; trunk, door and props unchanged) and Mercury's My Island conch (its pink drawn toward the colour). Visitors see
   the host's colour on the host's My-○○; the visited-tree growth rule is unchanged (2026-12-19).
 - **Not now** (owner's later design): a picker UI, unlocks / rewards, any other use (name plates, frames, mini-bust rings ...) (2026-12-19).
+
+## 5d. User-made oshi trees — later, not built (2026-12-19; design/spec/user-data-model.md §7a)
+
+- Owner idea for later: **users will be able to create their own oshi trees**. A tree = a **word** (typeset text) + a **leaf colour**
+  from the fixed palette (like the member colours) + a **fan (uchiwa) shape** from a preset set, with its creator's user id, a
+  category / content kind and its creation date; stored per user (data domain `oshiTrees`) (2026-12-19).
+- **No image generation for the fan face**: the fan is word + colour + preset shape, typeset by the app (2026-12-19).
+- Creating a tree **may cost a small fee** (friction against mass creation); legal / age rules and monthly caps apply. The fee and
+  the limits per user are **owner decisions, not decided** (2026-12-19).
+- Status: **later, not built** (2026-12-19).
 
 ## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
 
