@@ -83,6 +83,16 @@ the sky planet is hidden at the start spot, so the planet token opens the carous
 -> 木星 -> /lab/planet/jupiter (`sheet-trip-jupiter.webp`). The old trip (`/lab/trip-jupiter` without `?world=meadow`, TripLab) has no plaza
 and no warp.
 
+### 3e. 水星アイコンとコンテンツの印 (owner 12/19)
+
+- **水星**: 広場の床の色から（reefWorld.ts の浅い海 #b9ecd9 / #8fdcc8 / #5fc6c3、砂 #f5e6c4 / #ecd3a0、泡の白い縁）。`?mercuryicon=a|b|c`、
+  標準は **A**（水色の玉に砂の小島3つ）。B = 下に砂浜の帯（小さくてもいちばん「浜」に見える）、C = 砂のうずまき。シート `mercury-icon-abc.webp`。
+- **コンテンツの印**（`?planetmotif=on|off`、標準 on）: 星の色と同じ系統の明るい／濃い色で、玉の正面にやさしく押したような形。
+  木星 絵 = パレット、土星 声 = マイク、水星 曲 = 音符、金星 ラジオ = アンテナと電波、冥王星 本 = 開いた本（ハートのかわり）、火星 映像 = 再生の三角、
+  天王星 3D = 立方体、海王星 ゲーム = コントローラー、月 = 小さな三日月。シート `icons-motif-off-on.webp`（なし / あり、64 px のボタン、アークの列、スマホ・iPad）。
+- 見え方のメモ（64 px）: よく読める = 水星の音符、火星の三角、木星のパレット、冥王星の本、海王星のコントローラー、土星のマイク。
+  調整が必要 = 天王星の立方体（うすい色と斜めの輪が重なって小さい）、金星のアンテナ（線が細い）、月の三日月（うすい）。
+
 ## 4. The warp (components/planet/warp/PlanetWarp.tsx, state machine lib/planet/warp.ts)
 
 ```

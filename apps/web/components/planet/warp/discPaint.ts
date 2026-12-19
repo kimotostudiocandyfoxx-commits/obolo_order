@@ -103,8 +103,8 @@ const patch = (g: CanvasRenderingContext2D, col: string, a: number, x: number, y
   g.restore();
 };
 
-export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: IconStyle = iconStyle()) {
-  if (style === 'clean') return paintClean(g, id);
+export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: IconStyle = iconStyle(), mv: MercuryVariant = mercuryVariant(), motif: boolean = motifOn()) {
+  if (style === 'clean') return paintClean(g, id, mv, motif);
   const c = iconColor(id), r = seeded([...id].reduce((h, ch) => h * 31 + ch.charCodeAt(0), 7));
   const small = id === 'mercury' || id === 'moon' || id === 'pluto';
   const ringed = id === 'saturn' || id === 'uranus';
@@ -227,15 +227,15 @@ export function paintDisc(g: CanvasRenderingContext2D, id: WarpDest, style: Icon
 }
 
 /** a data URL of the disc (px = canvas size), dim = washed into the paper colour */
-export function discIcon(id: WarpDest, px: number, dim = false, style: IconStyle = iconStyle()): string {
-  const key = `${id}:${px}:${dim ? 1 : 0}:${style}`;
+export function discIcon(id: WarpDest, px: number, dim = false, style: IconStyle = iconStyle(), mv: MercuryVariant = mercuryVariant(), motif: boolean = motifOn()): string {
+  const key = `${id}:${px}:${dim ? 1 : 0}:${style}:${id === 'mercury' ? mv : ''}:${motif ? 1 : 0}`;
   const hit = cache.get(key);
   if (hit) return hit;
   const c = document.createElement('canvas');
   c.width = c.height = px;
   const g = c.getContext('2d')!;
   g.scale(px / 256, px / 256);
-  paintDisc(g, id, style);
+  paintDisc(g, id, style, mv, motif);
   if (dim) {
     g.globalCompositeOperation = 'source-atop';
     g.fillStyle = 'rgba(240,232,214,0.5)';
@@ -257,7 +257,7 @@ export function discCanvas(id: WarpDest, px = 256): HTMLCanvasElement {
 }
 
 /** the clean icon: a smooth sphere in the member colour, soft shading, the planet's feature flat-painted, soft brown outline, tiny white dab */
-function paintClean(g: CanvasRenderingContext2D, id: WarpDest) {
+function paintClean(g: CanvasRenderingContext2D, id: WarpDest, mv: MercuryVariant = mercuryVariant(), motif = motifOn()) {
   const c = iconColor(id);
   const small = id === 'mercury' || id === 'moon' || id === 'pluto';
   const ringed = id === 'saturn' || id === 'uranus';
@@ -284,10 +284,7 @@ function paintClean(g: CanvasRenderingContext2D, id: WarpDest) {
       [-34, 0, 30].forEach((dy, i) => band(g, cy + dy, 14, i === 1 ? tone(c, 0.3) : tone(c, -0.08), i, 2));
       break;
     case 'mercury':
-      // a faint sea tint and a few very subtle flat tone patches (no craters)
-      band(g, cy + 50, 56, tone(MEMBER_COLORS.sora.hex, 0.45), 0.5, 4);
-      patch(g, tone(c, -0.12), 0.35, 100, 96, 18, 12, 0.3);
-      patch(g, tone(c, 0.35), 0.45, 158, 120, 16, 10, -0.2);
+      paintMercury(g, cx, cy, R, mv);
       break;
     case 'venus':
       g.save();
@@ -322,6 +319,7 @@ function paintClean(g: CanvasRenderingContext2D, id: WarpDest) {
       patch(g, tone(c, -0.12), 0.55, cx - 30, cy + 30, 18, 10, -0.2);
       break;
     case 'pluto': {
+      if (motif) break; // the content motif (a book) takes the heart's place
       g.fillStyle = tone(c, 0.55);
       const hx = cx + 18, hy = cy + 16, k = 1.5;
       g.beginPath();
@@ -338,6 +336,7 @@ function paintClean(g: CanvasRenderingContext2D, id: WarpDest) {
       patch(g, tone(c, -0.08), 0.35, 150, 156, 24, 14, -0.2);
       break;
   }
+  if (motif) paintMotif(g, id, c, cx, cy, R);
   const sh = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.5, cx, cy, R * 1.05);
   sh.addColorStop(0, 'rgba(255,255,255,0)');
   sh.addColorStop(1, 'rgba(90,70,110,0.2)');
@@ -356,4 +355,162 @@ function paintClean(g: CanvasRenderingContext2D, id: WarpDest) {
   g.restore();
   if (id === 'saturn') ring(g, cx, cy, 122, 34, -0.32, tone(c, -0.12), true, 12);
   if (id === 'uranus') ring(g, cx, cy, 104, 26, -1.0, tone(c, 0.4), true, 8);
+}
+
+/**
+ * Mercury from its own floor (owner 12/19): the plaza's shallow aqua sea (components/planet/reef/reefWorld.ts SEA light / mid / deep, the
+ * sea tile's ripples) with pale sand (the reef's sand lip) and a thin foam edge. ミント stays the hue family: the sea colours are mint-aqua.
+ *   a = aqua sphere with beige islet patches (default)   b = aqua-to-sand bands like a shoreline   c = aqua with a sandy spiral wave
+ * `?mercuryicon=a|b|c`
+ */
+export type MercuryVariant = 'a' | 'b' | 'c';
+export const mercuryVariant = (): MercuryVariant => {
+  const v = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('mercuryicon') : null;
+  return v === 'b' || v === 'c' ? v : 'a';
+};
+const SEA = { light: '#b9ecd9', mid: '#8fdcc8', deep: '#5fc6c3' };
+const SAND = { pale: '#f5e6c4', warm: '#ecd3a0' };
+const FOAM = '#fffaf0';
+/** a soft island blob (a few overlapping ellipses), with a thin foam rim under it */
+function islet(g: CanvasRenderingContext2D, x: number, y: number, s: number, rot: number) {
+  const blobs: [number, number, number, number][] = [[0, 0, 1, 0.62], [0.55, 0.12, 0.55, 0.4], [-0.5, 0.1, 0.5, 0.38]];
+  const draw = (grow: number) => {
+    g.beginPath();
+    for (const [dx, dy, rx, ry] of blobs) {
+      const px = x + (dx * Math.cos(rot) - dy * Math.sin(rot)) * s, py = y + (dx * Math.sin(rot) + dy * Math.cos(rot)) * s;
+      g.moveTo(px + rx * s + grow, py);
+      g.ellipse(px, py, rx * s + grow, ry * s + grow, rot, 0, Math.PI * 2);
+    }
+  };
+  g.fillStyle = FOAM;
+  g.globalAlpha = 0.9;
+  draw(4);
+  g.fill();
+  g.globalAlpha = 1;
+  const gr = g.createLinearGradient(x - s, y - s, x + s, y + s);
+  gr.addColorStop(0, SAND.pale);
+  gr.addColorStop(1, SAND.warm);
+  g.fillStyle = gr;
+  draw(0);
+  g.fill();
+}
+function paintMercury(g: CanvasRenderingContext2D, cx: number, cy: number, R: number, v: MercuryVariant) {
+  // the shallow sea: light in the middle-top, deeper toward the rim (like the plaza)
+  const gr = g.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R * 1.05);
+  gr.addColorStop(0, '#d6f6ea');
+  gr.addColorStop(0.35, SEA.light);
+  gr.addColorStop(0.75, SEA.mid);
+  gr.addColorStop(1, SEA.deep);
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 256, 256);
+  // the sea tile's ripples: a few thin light wavy lines (flat, soft)
+  g.save();
+  g.strokeStyle = '#e8fbf3';
+  g.globalAlpha = 0.55;
+  g.lineCap = 'round';
+  for (const [y, w] of [[70, 3], [96, 2.5], [150, 3], [176, 2.5], [200, 2]]) {
+    g.lineWidth = w;
+    g.beginPath();
+    for (let x = 30; x <= 226; x += 12) g.lineTo(x, y + Math.sin(x * 0.09 + y) * 3);
+    g.stroke();
+  }
+  g.restore();
+  if (v === 'a') {
+    islet(g, cx + 26, cy + 30, 38, -0.2);
+    islet(g, cx - 42, cy - 22, 24, 0.4);
+    islet(g, cx + 44, cy - 46, 13, 0.1);
+  } else if (v === 'b') {
+    // a shoreline: sand across the lower third, a foam line on its wavy edge, a pale sandbar above
+    const shore = (y: number, amp: number) => { g.beginPath(); g.moveTo(0, 256); g.lineTo(0, y); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x * 0.05 + 1.2) * amp); g.lineTo(256, 256); g.closePath(); };
+    g.fillStyle = FOAM; shore(cy + 26, 7); g.fill();
+    const sg = g.createLinearGradient(0, cy + 30, 0, 256);
+    sg.addColorStop(0, SAND.pale); sg.addColorStop(1, SAND.warm);
+    g.fillStyle = sg; shore(cy + 32, 7); g.fill();
+    g.save(); g.globalAlpha = 0.7; g.fillStyle = SAND.pale;
+    g.beginPath(); g.ellipse(cx - 10, cy - 30, 70, 9, -0.05, 0, Math.PI * 2); g.fill(); g.restore();
+  } else {
+    // a sandy spiral wave
+    g.save();
+    g.lineCap = 'round';
+    const spiral = () => { g.beginPath(); for (let t = 0; t <= 1; t += 0.02) { const a = 0.4 + t * Math.PI * 3.1, rr = 12 + t * R * 0.78; t ? g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.9) : g.moveTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * 0.9); } };
+    g.strokeStyle = FOAM; g.lineWidth = 24; spiral(); g.stroke();
+    g.strokeStyle = SAND.pale; g.lineWidth = 17; spiral(); g.stroke();
+    g.restore();
+  }
+}
+
+/**
+ * The content motif (owner 12/19): each icon carries a soft tone-on-tone imprint of what lives on the planet, so colour + motif tell the
+ * planet at a glance. Simple silhouettes readable at 56-64 px, painted flat in a lighter / darker tone of the planet's own colour, slightly
+ * foreshortened on the sphere (an imprint, not a sticker); no outline, no glow, no text, no emoji glyphs. `?planetmotif=on|off` (default on).
+ *   Jupiter 絵 = a painter's palette · Saturn 声 = a small microphone · Mercury 曲 = a music note · Venus ラジオ = an antenna with waves
+ *   Pluto 本 = an open book · Mars 映像 = a play triangle · Uranus 3D = a cube · Neptune ゲーム = a game controller · the Moon = a crescent
+ */
+export const motifOn = (): boolean => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('planetmotif') !== 'off';
+function paintMotif(g: CanvasRenderingContext2D, id: WarpDest, c: string, cx: number, cy: number, R: number) {
+  // tone-on-tone: a lighter tone on the deeper colours, a deeper tone on the pale ones (たまご, そら) so it always reads at 56-64 px
+  const pale = id === 'saturn' || id === 'uranus';
+  const hi = pale ? tone(c, -0.3) : tone(c, 0.62), lo = pale ? tone(c, 0.5) : tone(c, -0.22);
+  g.save();
+  // on the front of the sphere, a little below the light, gently foreshortened (it follows the curve)
+  g.translate(cx + R * 0.04, cy + R * 0.1);
+  g.rotate(-0.12);
+  g.scale((R / 108) * 1.22, (R / 108) * 1.22 * 0.9);
+  g.globalAlpha = 0.9;
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  const fill = (col: string, f: () => void) => { g.fillStyle = col; g.beginPath(); f(); g.fill(); };
+  switch (id) {
+    case 'jupiter': // a painter's palette: a soft kidney shape with a thumb hole and three paint dots
+      fill(hi, () => { g.ellipse(0, 0, 44, 32, 0, 0, Math.PI * 2); });
+      fill(c, () => { g.ellipse(22, 12, 8, 7, 0, 0, Math.PI * 2); });
+      for (const [x, y, k] of [[-22, -8, -0.25], [-4, -18, -0.1], [14, -14, -0.32]] as const) fill(tone(c, k), () => g.arc(x, y, 7, 0, Math.PI * 2));
+      break;
+    case 'saturn': // a small microphone
+      fill(hi, () => { g.roundRect(-14, -44, 28, 46, 14); });
+      g.strokeStyle = hi; g.lineWidth = 7;
+      g.beginPath(); g.arc(0, -12, 24, 0.15, Math.PI - 0.15); g.stroke();
+      g.beginPath(); g.moveTo(0, 12); g.lineTo(0, 30); g.moveTo(-14, 32); g.lineTo(14, 32); g.stroke();
+      break;
+    case 'mercury': // a music note, a deeper aqua on the water and sand
+      fill('#3fa9a6', () => { g.ellipse(-12, 22, 15, 11, -0.4, 0, Math.PI * 2); });
+      g.strokeStyle = '#3fa9a6'; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(1, 20); g.lineTo(1, -38); g.stroke();
+      g.lineWidth = 8; g.beginPath(); g.moveTo(1, -38); g.quadraticCurveTo(22, -30, 24, -10); g.stroke();
+      break;
+    case 'venus': // a little radio antenna with waves
+      g.strokeStyle = hi; g.lineWidth = 7;
+      g.beginPath(); g.moveTo(0, 34); g.lineTo(0, -6); g.stroke();
+      fill(hi, () => g.arc(0, -12, 9, 0, Math.PI * 2));
+      g.lineWidth = 6;
+      for (const r of [22, 36]) { g.beginPath(); g.arc(0, -12, r, -0.75, 0.75); g.stroke(); g.beginPath(); g.arc(0, -12, r, Math.PI - 0.75, Math.PI + 0.75); g.stroke(); }
+      fill(hi, () => { g.roundRect(-16, 30, 32, 10, 5); });
+      break;
+    case 'pluto': // an open book
+      fill(hi, () => { g.moveTo(0, -18); g.quadraticCurveTo(-22, -30, -46, -22); g.lineTo(-46, 22); g.quadraticCurveTo(-22, 14, 0, 26); g.quadraticCurveTo(22, 14, 46, 22); g.lineTo(46, -22); g.quadraticCurveTo(22, -30, 0, -18); g.closePath(); });
+      g.strokeStyle = lo; g.lineWidth = 3; g.globalAlpha = 0.5;
+      g.beginPath(); g.moveTo(0, -16); g.lineTo(0, 24); g.stroke();
+      for (const y of [-8, 2, 12]) { g.beginPath(); g.moveTo(-36, y - 4); g.quadraticCurveTo(-20, y - 9, -8, y - 2); g.moveTo(8, y - 2); g.quadraticCurveTo(20, y - 9, 36, y - 4); g.stroke(); }
+      break;
+    case 'mars': // a soft play triangle
+      fill(hi, () => { g.moveTo(-20, -30); g.quadraticCurveTo(-26, -36, -20, -36); g.lineTo(30, -4); g.quadraticCurveTo(36, 0, 30, 4); g.lineTo(-20, 36); g.quadraticCurveTo(-26, 36, -26, 30); g.lineTo(-26, -30); g.closePath(); });
+      break;
+    case 'uranus': { // a small cube, three faces in three tones
+      const s0 = 30;
+      fill(tone(c, 0.55), () => { g.moveTo(0, -s0); g.lineTo(s0, -s0 / 2); g.lineTo(0, 0); g.lineTo(-s0, -s0 / 2); g.closePath(); });
+      fill(tone(c, -0.12), () => { g.moveTo(-s0, -s0 / 2); g.lineTo(0, 0); g.lineTo(0, s0); g.lineTo(-s0, s0 / 2); g.closePath(); });
+      fill(tone(c, -0.3), () => { g.moveTo(s0, -s0 / 2); g.lineTo(0, 0); g.lineTo(0, s0); g.lineTo(s0, s0 / 2); g.closePath(); });
+      break;
+    }
+    case 'neptune': // a game controller: rounded body with grips, a cross pad and two buttons
+      fill(hi, () => { g.roundRect(-42, -18, 84, 36, 18); g.ellipse(-30, 16, 14, 16, 0.3, 0, Math.PI * 2); g.ellipse(30, 16, 14, 16, -0.3, 0, Math.PI * 2); });
+      fill(lo, () => { g.rect(-31, -3, 18, 6); g.rect(-25, -9, 6, 18); });
+      fill(lo, () => { g.arc(20, -4, 4.5, 0, Math.PI * 2); g.arc(30, 4, 4.5, 0, Math.PI * 2); });
+      break;
+    case 'moon': // a tiny crescent
+      g.fillStyle = tone(c, 0.5);
+      g.beginPath(); g.arc(0, 0, 28, 0, Math.PI * 2); g.arc(12, -8, 24, 0, Math.PI * 2, true); g.fill('evenodd');
+      break;
+  }
+  g.restore();
 }
