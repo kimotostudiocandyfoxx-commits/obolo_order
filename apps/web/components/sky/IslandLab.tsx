@@ -212,7 +212,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>

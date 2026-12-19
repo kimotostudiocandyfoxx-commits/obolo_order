@@ -107,6 +107,9 @@ export type PlanetConfig = {
   /** how many friends fly in the plaza at once (a rotating stream: a collected one leaves, a new one comes): round My-○○ and round each
    * oshi-○○. Missing = PLAZA_CROWD. Lab ?crowd=home,perOshi (the old crowd was 6,3) */
   crowd?: { home: number; perOshi: number };
+  /** figures round each tree of a sky island (owner 12/19: 3-4 per tree): `max` where the scene has headroom, `min` on a heavy scene
+   * (lib/sky/crowd.ts decides, deterministic per island). Missing = TREE_CROWD. Lab ?treecrowd=N forces N */
+  treeCrowd?: { max: number; min: number };
   /** the friends' draw radius round the player (missing = PLAZA_FRIEND_R) */
   friendRadius?: number;
   /**
@@ -128,6 +131,8 @@ export type GrowthConfig = { stages: 8; /** works displayed inside -> the stage 
 export const GROWTH_THRESHOLDS = [1, 3, 6, 11, 20, 33, 55, 88] as const;
 /** the plaza crowd: 6 round the My-○○ + 3 per oshi-○○ (owner 12/19: keep 3 round each oshi, cut by distance instead) */
 export const PLAZA_CROWD = { home: 6, perOshi: 3 } as const;
+/** sky island trees: 4 figures each with headroom, 3 on a heavy scene (owner 12/19) */
+export const TREE_CROWD = { max: 4, min: 3 } as const;
 /** friends are drawn only within this radius round the player (owner 12/19: far ones are simply not drawn; they rise in with a brush
  * motion as you come near and sink away as you leave); hysteresis 3 units. Lab ?frad= (0 = everyone, the old plaza) */
 export const PLAZA_FRIEND_R = 18;

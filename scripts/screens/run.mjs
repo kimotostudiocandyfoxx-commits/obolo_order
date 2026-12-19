@@ -48,6 +48,9 @@ const SCENES = {
   // the planet carousel (design/spec/planet-warp.md): opened as a tap on the sky planet does
   // Jupiter's start spot: the grown My Tree hides the sky planet, so the planet token shows under the map (planet-warp.md §3b)
   warptoken: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 11000 },
+  // the same on the owner's usual URL (/lab/trip-jupiter?world=meadow): the warp host is mounted there too
+  warptj: { url: J, settle: 9000, act: async (p) => { await p.evaluate(() => window.dispatchEvent(new CustomEvent('planet:skyTap'))); await p.waitForTimeout(900); } },
+  warptokentj: { url: J, settle: 11000 },
   warp: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 9000, act: async (p) => { await p.evaluate(() => window.dispatchEvent(new CustomEvent('planet:skyTap'))); await p.waitForTimeout(900); } },
   // someone else's plaza as a guest (design/spec/visit-plaza.md): ミオ's マイジュピター / マイマーキュリー, arriving at the My-○○'s door
   visit: { url: J + '&plaza=mio', settle: 9000 },
@@ -135,6 +138,16 @@ for (const sid of SCENE_IDS) {
       const problems = await page.evaluate(CHECKS, TAP_MIN(id));
       // Showtime: the creator rider's face must not be covered by the title plate, the record / ring or the for-sale 8 disc (owner 12/19)
       const riders = await page.evaluate(() => window.__showStage?.riderLayout?.() ?? []).catch(() => []);
+      // ... and a rider is only ever drawn at its resolved spot (no flash in odd places on a swipe): every traced frame of one showing
+      // within 6 px of where it popped in, and on screen
+      const tr = await page.evaluate(() => window.__showStage?.riderTrace?.() ?? []).catch(() => []);
+      const first = new Map();
+      for (const e of tr) {
+        const k = `${e.slot}|${e.n}|${e.img}`;
+        if (!first.has(k)) first.set(k, e);
+        const f = first.get(k);
+        if (Math.hypot(e.x - f.x, e.y - f.y) > 6 || e.x < 0 || e.y < 0 || e.x > w || e.y > h) { problems.push({ k: 'rider-stray', n: `slot ${e.slot}`, d: `${e.x},${e.y} vs ${f.x},${f.y}` }); break; }
+      }
       for (const r of riders) if (r.covered > 0) problems.push({ k: 'rider-face-covered', n: `slot ${r.slot}`, d: `${Math.round(r.covered)}px2 at ${Math.round(r.face.x)},${Math.round(r.face.y)} ${Math.round(r.face.w)}x${Math.round(r.face.h)}` });
       // the 3D scene's cost (meadow scenes: draw calls and triangles of the last frame, RULEBOOK R-PERF-04)
       const perf = await page.evaluate(() => { const r = window.__meadow?.renderer; if (!r) return null; const i = r.info.render; return { calls: i.calls, tris: i.triangles, dpr: r.getPixelRatio() }; }).catch(() => null);

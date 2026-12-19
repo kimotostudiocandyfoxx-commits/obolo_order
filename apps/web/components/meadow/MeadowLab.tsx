@@ -627,6 +627,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {seated && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime
+            homeStage={homeStage}
             trees={st.trees}
             pushed={pushed.map((p) => p.categoryId)}
             dachi={st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) }))}

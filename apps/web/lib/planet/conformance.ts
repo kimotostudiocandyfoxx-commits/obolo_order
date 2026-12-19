@@ -94,7 +94,7 @@ export const CHECKS: Check[] = [
       const now = Date.UTC(2026, 11, 19, 12);
       const r = sameWorkMismatches(islandsOf(sky.islands), (id) => {
         const sc = buildIslandScene(ISLAND_BY_ID.get(id)!, { now });
-        return { posts: sc.posts, friends: sc.st.friends, showItems: (ids) => itemsFromPosts(ids.map((i) => sc.posts.get(i)!).filter(Boolean)) };
+        return { posts: sc.posts, srcs: sc.srcs, friends: sc.st.friends, showItems: (ids) => itemsFromPosts(ids.map((i) => sc.posts.get(i)!).filter(Boolean)) };
       });
       if (!r.figures) return 'no figures sampled';
       return r.bad.length ? `${r.bad.length} mismatches: ${r.bad.slice(0, 3).join('; ')}` : true;

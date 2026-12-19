@@ -112,7 +112,7 @@ export function floatGeo(src: THREE.BufferGeometry) {
   return g;
 }
 
-export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7 }: { /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
+export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false, island, soar, homeStage = 7 }: { /** My Tree's growth stage 0..8 (components/meadow/myTreeGrowth.ts); a change while open plays the stage-up */ homeStage?: number; st: MeadowState; inp: React.MutableRefObject<MeadowInput>; selfMini: number; member: string; paused?: boolean; onView: (v: MeadowView) => void; /** sky exploration (components/sky): an island scene: the centre tree is the island's big category tree (no My Tree), with a big fan */ island?: { centreFan: number; arrive?: boolean; /** the island's works by friend id (its feed, <= 88 h): the idle frames carry these (client 12/19) */ workOf?: (id: number) => { src: string; price?: number | null } | null; /** every picture its figures can carry (the idle atlas) */ srcs?: string[] }; /** sky exploration: soaring off the rim (any direction, or the gate's last stepping cloud): clouds push up from below, the flier and the camera rise, then soar(dir) is called once (dir = the outward angle) */ soar?: (dir: number) => void }) {
   const soarCb = useRef(soar);
   soarCb.current = soar;
   const pausedRef = useRef(paused);
@@ -1432,7 +1432,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       });
     // an island's people carry the island's own works (its feed): one atlas cell per distinct picture (12 at most; a friend whose picture
     // did not fit carries none rather than a wrong one, and its butterfly tap still opens its card)
-    const islandWorks = island ? idleWorksOf(st.friends.map((f) => f.id), (id) => island.workOf?.(id) ?? null) : undefined;
+    const islandWorks = island ? idleWorksOf(island.srcs ?? [], (id) => island.workOf?.(id) ?? null) : undefined;
     const idleFrames = (island && !islandWorks?.srcs.length) || new URLSearchParams(window.location.search).get('frameoff') === 'none' || (new URLSearchParams(window.location.search).get('off') ?? '').split(',').includes('hud') ? null : createIdleFrames({ keep, add, fig: FIG, bendY, works: islandWorks });
     if (idleFrames) disposables.push({ dispose: idleFrames.dispose });
     const f3d = {
