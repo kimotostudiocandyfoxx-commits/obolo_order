@@ -35,3 +35,34 @@ describe('the meadow-style sofa designs (?sofa=a|b|c)', () => {
     expect(poufColOf('?sofacol=z')).toBe('a');
   });
 });
+
+import { SEAT_MAX, SEAT_NEAR, seatGeometry, seatSpotOf, seatThemeOf, seatUnder, visibleSeats } from './seat';
+import { PLANETS } from '@/lib/planet/planets';
+describe('the oshi tree seats', () => {
+  const trees = Array.from({ length: 8 }, (_, i) => { const a = ((22.5 + i * 45) * Math.PI) / 180; return { x: Math.cos(a) * 25, z: Math.sin(a) * 25, uid: i + 1 }; });
+  const spots = trees.map(seatSpotOf);
+  it('a seat stands by its tree on the plaza side, its back to the tree (facing the middle)', () => {
+    for (const [i, s] of spots.entries()) {
+      expect(Math.hypot(s.x - trees[i].x, s.z - trees[i].z)).toBeCloseTo(2.5, 5);
+      expect(Math.hypot(s.x, s.z)).toBeLessThan(Math.hypot(trees[i].x, trees[i].z));
+      // forward (sin yaw, cos yaw) points to the middle
+      expect(Math.sin(s.yaw) * -s.x + Math.cos(s.yaw) * -s.z).toBeGreaterThan(0.99 * Math.hypot(s.x, s.z));
+    }
+  });
+  it('only near seats show, at most two, nearest first', () => {
+    expect(visibleSeats(spots, 0, 0)).toHaveLength(0);
+    const s0 = spots[0];
+    const v = visibleSeats(spots, s0.x + 1, s0.z);
+    expect(v.length).toBeGreaterThan(0);
+    expect(v.length).toBeLessThanOrEqual(SEAT_MAX);
+    expect(v[0].uid).toBe(s0.uid);
+    expect(visibleSeats(spots, s0.x + SEAT_NEAR + 0.5, s0.z).some((s) => s.uid === s0.uid)).toBe(false);
+    expect(seatUnder(spots, s0.x + 0.5, s0.z)?.uid).toBe(s0.uid);
+    expect(seatUnder(spots, s0.x + 3, s0.z)).toBeNull();
+  });
+  it('is light, and themed through the planet config', () => {
+    expect(triCount(seatGeometry())).toBeLessThanOrEqual(1500);
+    expect(seatThemeOf(PLANETS.jupiter)).toEqual({ design: 'cloud', tint: null });
+    expect(seatThemeOf(PLANETS.mars).tint).toBe(PLANETS.mars.world.groundTint);
+  });
+});

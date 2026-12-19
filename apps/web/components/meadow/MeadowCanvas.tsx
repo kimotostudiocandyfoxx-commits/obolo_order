@@ -16,12 +16,15 @@ import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
+import { createTreeSeats } from '@/components/showtime/seat';
+import { currentPlanet } from '@/lib/planet/current';
 import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor } from './myTreeGrowth';
+import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -38,7 +41,7 @@ export type MeadowTapAnchor =
   | { phase: 'start' | 'move'; friendId: number; who: number; accent: string; t: number; screenX: number; screenY: number; circleVisible: boolean; ringX: number; ringY: number; ringR: number; headTopY: number };
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
-  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | null;
+  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | null;
   anchor: () => { x: number; y: number };
   /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
   /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
@@ -126,10 +129,13 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
     // ?off=a,b,...: hide named parts (to measure what each costs); every part goes into the scene through add()
     const parts: Record<string, THREE.Object3D[]> = {};
+    // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
+    const REEF = !island && isReef();
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers']) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);
-      if (OFF.has(name)) o.visible = false;
+      if (off.has(name)) o.visible = false;
     };
 
     // light: warm key from upper left-front, a lavender-sky / green-ground fill (the toon ramp does the steps)
@@ -228,6 +234,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
     tintGround(groundMat);
     const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
+    if (REEF) reefGround(ground.geometry);
     ground.frustumCulled = false;
     add('ground', ground);
     const pTex = keep(pathTex());
@@ -237,6 +244,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const cliffMat = keep(toon({ vertexColors: true }, 'c'));
     if (FLAGS.paint) brushCliff(cliffMat);
     const cliff = new THREE.Mesh(keep(cliffGeo()), cliffMat);
+    if (REEF) reefCliff(cliff.geometry);
     cliff.frustumCulled = false;
     add('cliff', cliff);
 
@@ -265,7 +273,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // trees: one instanced trunk draw and two crown draws (near = full lumps, far = the 5-lump LOD), per-instance crown colour and
     // an occluder fade; instances are re-sorted into near / far a few times a second (cheap: ~20 trees)
     const trees = st.trees;
-    const procTrees = trees.filter((t) => (t.kind === 'home' ? !USE_GLB0 : t.kind === 'plain' || !CAT_GLB0));
+    const procTrees = trees.filter((t) => !(REEF && (t.kind === 'home' || t.kind === 'ring')) && (t.kind === 'home' ? !USE_GLB0 : t.kind === 'plain' || !CAT_GLB0));
     const nT = Math.max(1, procTrees.length);
     const fadeGeo = (g: THREE.BufferGeometry) => { g.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(nT), 1)); return g; };
     const trunkMesh = new THREE.InstancedMesh(keep(fadeGeo(trunkGeo())), keep(fadeable(toon({ color: new THREE.Color('#d39447') }, 't'), true, 't')), nT);
@@ -295,7 +303,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the oshi uchiwa on the 8 pushed trees: painted cut-out sprite cards by default (uchiwaSprites.ts, client R115), ?uchiwa=proc the
     // procedural arms + fans (uchiwa.ts), ?uchiwa=off none. The sprites set each tree's accent (= its fan rim) for its butterflies.
     const ring8 = trees.filter((t) => t.kind === 'ring');
-    const UCHIWA = BASE_LOOK || !ring8.length ? 'off' : (new URLSearchParams(window.location.search).get('uchiwa') ?? 'sprite');
+    const UCHIWA = BASE_LOOK || REEF || !ring8.length ? 'off' : (new URLSearchParams(window.location.search).get('uchiwa') ?? 'sprite');
     const uchiwa = UCHIWA === 'proc'
       ? createUchiwa(keep, ring8.map((t, i) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? CATEGORIES[t.cat]?.name ?? '', yaw: Math.atan2(t.x * 0.4, 20), rim: TREE_ACCENTS[i % TREE_ACCENTS.length] })))
       : null;
@@ -379,7 +387,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return m;
     };
     const glbTrees: { kind: 'home' | 'a' | 'b'; url: string; list: typeof trees; tris: number }[] = [
-      { kind: 'home', url: '/lab/planet-mini/tree-mytree-g3d.glb', list: trees.filter((t) => t.kind === 'home'), tris: QP('hometris', 0) },
+      { kind: 'home', url: '/lab/planet-mini/tree-mytree-g3d.glb', list: REEF ? [] : trees.filter((t) => t.kind === 'home'), tris: QP('hometris', 0) },
       { kind: 'a', url: '/lab/planet-mini/tree-felt-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 0) : [], tris: QP('cattris', 1400) },
       { kind: 'b', url: '/lab/planet-mini/tree-nihonga-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 1) : [], tris: QP('cattris', 1400) },
     ];
@@ -391,7 +399,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let grow: { from: number; to: number; t: number; swapped: boolean } | null = null;
     let homeK: number = STAGE_SCALE[homeShown];
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const stageFx = USE_GLB0 ? createStageFx(bend) : null;
+    const stageFx = USE_GLB0 && !REEF ? createStageFx(bend) : null;
     if (stageFx) (keep(stageFx), add('home', stageFx.mesh));
     const setHomeScale = (k: number) => {
       homeK = k;
@@ -442,6 +450,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       stageFx?.tick(dt, cam);
       if (homeKit && homeFade) for (const f of homeKit.fades) f.value = homeFade.value;
     };
+    const reef = REEF ? createReefIslands(keep, trees, loadGlb) : null;
+    if (reef) add('home', reef.group);
     if (USE_GLB)
       void (async () => {
         const { SimplifyModifier } = await import('three/examples/jsm/modifiers/SimplifyModifier.js');
@@ -513,6 +523,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // Showtime (components/showtime): the sofa next to My Tree (home meadow only; ?showtime=off hides it)
     const sofa = !island && showtimeOn() ? createMeadowSofa(keep) : null;
     if (sofa) add('sofa', sofa.group);
+    // Showtime seats at the oshi trees (home plaza and islands): one instanced draw (+ ink), shown only near the player
+    const seats = showtimeOn() ? createTreeSeats(keep, st.trees, { reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, planet: currentPlanet() }) : null;
+    if (seats) add('seats', seats.group);
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
@@ -570,7 +583,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
 
     // blob shadows (trees, bushes, the player, friends): one instanced draw, rewritten for the movers each frame
     const nStatic = trees.length + bushes.length;
-    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
+    const blobMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(REEF ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false }), 'bl')), nStatic + 1 + 60);
     blobMesh.frustumCulled = false;
     blobMesh.renderOrder = 1;
     const bm = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -865,7 +878,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     resize();
     window.addEventListener('resize', resize);
     const applyTier = () => {
-      tuftMesh.visible = tier < 2 && !OFF.has('tufts');
+      tuftMesh.visible = tier < 2 && !off.has('tufts');
       flowerMesh.count = tier < 2 ? flowers.length : Math.floor(flowers.length / 2);
       band.visible = tier < 2 && !OFF.has('band');
     };
@@ -1004,6 +1017,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (sortT <= 0) {
         sortT = 0.25;
         sortTrees(focus.x, focus.z);
+        reef?.update(focus.x, focus.z);
         // bushes and cloud clusters: only those near the view are drawn
         let nb = 0;
         const bf = bushMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
@@ -1156,6 +1170,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       idleFrames?.update(dt, st.t, cam, st, W(), H());
       uchiwa?.update(cam.position.x, cam.position.z, dt);
       uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
+      seats?.update(st.x, st.z, dt);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);
@@ -1247,6 +1262,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     onView({
       pick(x, y) {
+        // a shown Showtime seat first (a small, deliberate target; the butterflies round its tree would otherwise take the tap)
+        { const u = seats?.hit(proj, x, y); if (u != null) return { kind: 'seat', uid: u }; }
         if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) return { kind: 'friend', id: fr.id };
         let best: { kind: 'friend'; id: number } | null = null, bd = 46;
         for (const f of st.friends) {

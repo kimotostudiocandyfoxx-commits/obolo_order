@@ -284,3 +284,31 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - a WRAPPED for-sale post is never kept or bought by a tap on the picture (a soft "no" sound). Only its round gift chip unwraps it (the mock purchase, `onPurchase`). After that, a tap keeps it like any post, and a swipe skips it.
 - **Touch-tested** with real CDP touch events at 390x844. Verified: a tap keeps and the next post is in place within about 0.2 s; skips by left and up swipes; a tap on a wrapped post changes nothing; the gift chip unwraps; a tap after unwrapping keeps. The 120 ms double-tap guard is in the code, but the test's two taps landed further apart than that, so both counted as separate keeps; it is not verified.
 - **Frames:** `design/style-ac/tripjup/showtime-fast-sorting.jpg`. Keep at 60 / 180 / 320 / 520 / 900 ms, skip at 80 / 220 / 420 ms, then the wrapped for-sale post and the same post unwrapped.
+
+## 21. Oshi tree seats (owner 2026-12-19)
+- **What:** a one-person seat at the root of every oshi tree: the 8 ring trees of the home plaza, and an island's sub trees.
+  - It is the cloud sofa in miniature: same patchwork, toon shading and ink outline (`components/showtime/seat.ts`).
+  - It stands on the plaza side of its tree, back to the tree, facing the middle.
+  - Its look comes from the planet config (`lib/planet` `PlanetConfig.seat?`, read by `seatThemeOf`). A planet with none gets the template cloud seat, tinted like the world on a placeholder planet.
+- **Sitting:** tap the seat, fly onto it, or press Enter when right by it. The same wipe, sit-down camera and first-person view as the My Tree sofa. The seat's own tree is left out of the stage (it is behind you), and the plaza's middle tree stands ahead.
+- **Feed:** ONLY that tree's posts of 88 h or younger. They are not mixed with other sources and there are no bumpers. Fast sorting as built: tap = keep, swipe = skip.
+  - The tree's uchiwa word sits at the top in the uchiwa word face. No extra buttons.
+  - The seen memory now lasts 7 days (`SEEN_DAYS`).
+  - The My Tree sofa keeps the mixed source.
+- **Source:** the Showtime player takes `source: ShowSourceSpec` (`lib/showtime/source.ts`):
+  - `{ kind: 'mix' }` (default);
+  - `{ kind: 'tree', id, word, category? | items? }`;
+  - `{ kind: 'inbox' }`, a typed hook for the Moon's Bluena inbox, empty for now.
+
+  Home trees use the provider's posts of the tree's category. An island sub tree passes its own posts.
+- **Empty tree:** if the tree has no post of 88 h or younger, you do not sit down. A calm note shows instead: the sky's sleepy painted cloud and one line, 「○○の木は いま ねむっているみたい」. Lab: `?showempty=1`.
+- **Stand up:** back in front of that seat's tree, not at the My Tree sofa.
+- **No clutter:** a seat shows only within 9 of the player, at most 2 at once (the nearest), with a soft pop in and out (instant with reduced motion). Seats are depth-tested like any world object.
+- **Cost:** ONE instanced mesh for every seat plus its ink hull twin sharing the instance matrices, so 2 draws in all and about 1.3k triangles per shown seat. Seated, the tree feed costs 22 calls and about 15k triangles.
+- **Screens:** `design/style-ac/tripjup/showtime-tree-seats.jpg`: the seat near its tree (phone), the seated tree feed with its word, standing up by the tree, the empty note, then the near and seated views on 820x1180.
+- **Rule for the rulebook (suggested):** 「推しの木のそばの小さな椅子に座ると、その木の88時間以内の投稿だけをサクサク仕分けできる（マイツリーのソファはミックス）。投稿がない木では座らず、ねむっている雲を出す。」
+- **Island seats checked (2026-12-19):** on the ラーメン island, phone (touch) and 820x1180.
+  - 「とんこつ」 has posts, but none of 88 h or younger, so it shows the calm note and you do not sit.
+  - 「家系」 plays only its own posts, with 「家系」 at the top: 22 calls, about 15.4k triangles.
+  - Swipe down stands you up by that tree on the island.
+  - Sheet: `design/style-ac/tripjup/showtime-island-seats.jpg`.

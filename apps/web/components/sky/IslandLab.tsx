@@ -14,11 +14,18 @@ import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
 import { dashToTree } from '@/lib/oshi/approach';
+import { seatSpotOf, seatTrees, seatUnder, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
+import { hasFresh, itemsFromPosts, type ShowSourceSpec } from '@/lib/showtime/source';
+import { SELF_ID } from '@/lib/showtime/jupiterProvider';
+import { showFlags } from '@/lib/showtime/flags';
+/** Showtime at an island tree's seat (components/showtime/seat.ts): only that tree's posts */
+const Showtime = dynamic(() => import('@/components/showtime/Showtime').then((m) => m.Showtime), { ssr: false });
+const WIPE_LILAC = ['#cdbde0', '#fbf3e6', '#b9a7d0'];
 /** inside an oshi tree: its curated gallery (components/oshi); ?treepanel=old|a|b keeps the panels for comparison */
 const OshiTreeRoom = dynamic(() => import('@/components/oshi/OshiTreeRoom').then((m) => m.OshiTreeRoom), { ssr: false });
 const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
 import { SwapPicker, TreePanel, type PanelTree } from './IslandParts';
-import { Icon, INK, PAPER, ACCENT, Phrased, round, stop, token, useHoldSteer, useHudScale, TOP } from './ui';
+import { Icon, INK, PAPER, ACCENT, PaintedEmpty, Phrased, round, stop, token, useHoldSteer, useHudScale, TOP } from './ui';
 
 /**
  * An island scene (sky exploration phase 1): the home meadow's renderer and rules on an island's layout (lib/sky/island.ts). The big
@@ -41,6 +48,29 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const returned = useRef(false);
   const goIn = (v: boolean) => ((wantIn.current = v), setWipe((w) => w + 1));
   const [swap, setSwap] = useState<RingTree | null>(null);
+  // the tree seats: sit = Showtime with ONLY that sub tree's posts (<= 88 h); none: a calm note instead
+  const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
+  const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
+  const [seated, setSeated] = useState(false);
+  const wantSeat = useRef(false);
+  const seatArmed = useRef(true);
+  const [seatWipe, setSeatWipe] = useState(0);
+  const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
+  const sitTree = (uid: number) => {
+    if (wantSeat.current || inside) return;
+    const t = st.trees.find((x) => x.uid === uid);
+    const sb = sc.subOf(uid);
+    if (!t || !sb) return;
+    const source: ShowSourceSpec = { kind: 'tree', id: sb.id, word: sb.word, items: itemsFromPosts(sc.byTree.get(sb.id) ?? [], sc.island.id) };
+    if (showFlags(window.location.search).empty || !hasFresh(source, { dachi: [], oshi: [], oshiTree: [] }, Date.now(), SELF_ID)) {
+      setSeatEmpty(`${sb.word}の木は いま ねむっているみたい`);
+      window.setTimeout(() => setSeatEmpty(null), 2600);
+      return;
+    }
+    setSeatAt({ spot: seatSpotOf(t), source });
+    wantSeat.current = true;
+    setSeatWipe((w) => w + 1);
+  };
   const [followed, setFollowedS] = useState(() => loadFollowed());
   const [hud, setHud] = useState({ n: 0, atGate: false, stats: '' });
   // set only on a change (audit #3: no re-render 5 times a second while nothing moves)
@@ -66,6 +96,11 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       // keeps go into the trip-wide Bluena list (by post: the same post kept again on another visit counts once); the stored list is
       // read only when this scene's keeps changed
       if (st.collected.length !== seen) (seen = st.collected.length), (n = syncKept('post', st.collected.map((id) => sc.posts.get(id)?.id ?? `${sc.island.id}-f${id}-${visit}`)));
+      if (!wantSeat.current) {
+        const su = seatUnder(seatSpots, st.x, st.z);
+        if (!su && !visibleSeats(seatSpots, st.x, st.z).some((v) => Math.hypot(v.x - st.x, v.z - st.z) < 3.9)) seatArmed.current = true;
+        else if (su && seatArmed.current) (seatArmed.current = false), sitTree(su.uid);
+      }
       setHudIf({ n, atGate: st.atGate, stats: debug && s ? `${s.calls} calls / ${(s.tris / 1000).toFixed(1)}k tris / fps ${Math.round(s.fps)} / dpr ${s.dpr}` : '' });
     }, 200);
     return () => window.clearInterval(id);
@@ -97,6 +132,9 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       lastTap.current = { id: p.id, t: now };
       if (st.preview === p.id || dbl) window.dispatchEvent(new CustomEvent('meadow:keepRequest', { detail: { id: p.id } }));
       else dashTo(st, p.id);
+    } else if (p?.kind === 'seat') {
+      seatArmed.current = false;
+      sitTree(p.uid);
     } else if (p?.kind === 'tree' || p?.kind === 'home') {
       const uid = p.kind === 'tree' ? p.uid : 0;
       setPanel(uid);
@@ -107,6 +145,17 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     }
     else view.current?.fx(x, y);
   });
+  useEffect(() => {
+    // input parity: Enter sits on the nearest shown tree seat when the player is right by it
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || seated || inside) return;
+      const near = visibleSeats(seatSpots, st.x, st.z)[0];
+      if (near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) sitTree(near.uid);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seated, inside, seatSpots]);
   // the tree on the panel as a ring entry (a sub tree carries its sub id and word; the big tree is the category's own tree)
   const sub = panel != null ? sc.subOf(panel) : null;
   const tree: RingTree | null = panel == null ? null : sub ? { categoryId: sc.island.id, subId: sub.id, word: sub.word, pushedAt: Date.now() } : { categoryId: sc.island.id, pushedAt: Date.now() };
@@ -147,7 +196,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
           <Icon k="pouch" />
@@ -175,6 +224,14 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
         </div>
       )}
       <InkWipe run={wipe} onCovered={() => { setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} colors={WIPE_GOLD} />
+      {seated && seatAt && (
+        <div style={{ position: 'absolute', inset: 0, zIndex: 31 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
+          <Showtime trees={st.trees} pushed={[]} source={seatAt.source} seat={{ x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid }}
+            onExit={() => { const sp = seatAt.spot; seatArmed.current = false; Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * 2.6, z: sp.z + Math.cos(sp.yaw) * 2.6, vx: 0, vz: 0, face: 0 }); wantSeat.current = false; setSeatWipe((w) => w + 1); }} />
+        </div>
+      )}
+      <InkWipe run={seatWipe} onCovered={() => { setSeated(wantSeat.current); if (!wantSeat.current) (setSeatAt(null), (returned.current = true)); }} colors={WIPE_LILAC} />
+      {seatEmpty && !seated && <div data-testid="seat-empty" style={{ ...token, position: 'absolute', left: '50%', top: '38%', transform: 'translate(-50%,-50%)', borderRadius: 20, padding: '10px 16px', background: '#fffaf0', whiteSpace: 'normal', maxWidth: 'calc(100% - 48px)', pointerEvents: 'none' }}><PaintedEmpty text={seatEmpty} /></div>}
       {swap && <SwapPicker ring={ring} incoming={{ word: swap.word ?? sc.island.word, crown: '#8fd06e' }} name={catName} onPick={pick} onCancel={() => setSwap(null)} />}
       {debug && <div style={{ ...token, position: 'absolute', left: 12, right: 70, bottom: 14, fontSize: 11, borderRadius: 10, pointerEvents: 'none', color: INK }} data-stats>{hud.stats}</div>}
     </div>

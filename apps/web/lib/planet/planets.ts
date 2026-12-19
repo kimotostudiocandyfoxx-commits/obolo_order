@@ -27,6 +27,9 @@ export type WorldLook = {
   galleryBg: string;
   /** true while the planet still borrows Jupiter's world art */
   placeholder: boolean;
+  /** the plaza's dressing: 'meadow' (Jupiter's grass, trees, tufts) or 'reef' (Mercury: sea ground, the conch My Island and 8 shell oshi
+   * islands, components/planet/reef). Missing = 'meadow' */
+  style?: 'meadow' | 'reef';
 };
 
 export type PlanetConfig = {
@@ -48,6 +51,8 @@ export type PlanetConfig = {
   ui: PlanetId;
   rider: { form: RiderForm };
   world: WorldLook;
+  /** Showtime seats (optional; components/showtime/seat.ts seatThemeOf): the seat design and a tint; none = the template's cloud seat, tinted like the world on a placeholder planet */
+  seat?: { design: 'cloud'; tint: string | null };
   /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
   caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
   /**
@@ -82,7 +87,8 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   mercury: {
     id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
     home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury' },
-    world: borrowed('#b9e3ea', '#bfe6ff'), caps: CAPS, growth: GROWTH,
+    // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
+    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef' }, caps: CAPS, growth: GROWTH,
   },
   venus: {
     id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', kindJa: 'ラジオ', magic: 'ラジオ魔法',
