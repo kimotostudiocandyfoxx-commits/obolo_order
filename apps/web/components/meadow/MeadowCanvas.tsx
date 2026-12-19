@@ -66,7 +66,8 @@ export type MeadowView = {
   /** the oshi trees' doors on the screen (CSS px; centre, card size, depth, the player's world distance): the focus ring and Enter-near-door use them */
   doors?: () => { uid: number; kind: 'home' | 'tree'; x: number; y: number; w: number; h: number; z: number; dist: number }[];
   /** the door dive (DoorDive): push the camera in to a door ('in'), or start at it and pull back ('out'); returns the door on the screen now */
-  dive?: (target: number | 'home', dir: 'in' | 'out', ms: number) => { x: number; y: number } | null;
+  /** from 'crown' (out only, the window exit's hand-off): the camera starts up at the tree's crown looking into the sky and comes down */
+  dive?: (target: number | 'home', dir: 'in' | 'out', ms: number, from?: 'door' | 'crown') => { x: number; y: number } | null;
   endDive?: () => void;
   /** the dive's door on the screen now (CSS px), while a dive runs */
   diveAt?: () => { x: number; y: number } | null;
@@ -1215,7 +1216,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
     };
     /** the door dive's camera (view.dive) */
-    let diveCam: { p: THREE.Vector3; t0: number; ms: number; dir: 'in' | 'out'; /** out: the plaza clock (st.t) at its first frame */ s0?: number } | null = null;
+    let diveCam: { p: THREE.Vector3; t0: number; ms: number; dir: 'in' | 'out'; /** out: the plaza clock (st.t) at its first frame */ s0?: number; /** the window hand-off: the crown's top (world y) */ crown?: number } | null = null;
     let diveK = 0;
     const dvA = new THREE.Vector3(), dvB = new THREE.Vector3(), dvC = new THREE.Vector3();
     let dive: { pose: { pos: [number, number, number]; look: [number, number, number]; fov: number }; t0: number; ms: number; dir: 'to' | 'from'; fov0: number } | null = null;
@@ -1279,6 +1280,19 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // in: a smooth push that is already moving in the first frames, faster toward the door; out: starts at the door, eases back
         const k = diveCam.dir === 'in' ? t * t * (3 - 2 * t) * (0.6 + 0.4 * t) : (1 - t) ** 3;
         const d = diveCam.p, by = bendY(d.x, d.z);
+        if (diveCam.crown != null) {
+          // the window hand-off: from just above the crown, looking up into the sky the room's window opened onto, a curling descent
+          // (a little swing to the side) down to the usual view of the door; the look tilts down a beat after the camera starts to fall
+          const c = diveCam.crown + by, kk = (1 - t) ** 2.2, kl = Math.min(1, (1 - t) ** 1.4 * 1.15);
+          dvA.copy(cam.position);
+          dvB.set(d.x + 0.6, c + 1.1, d.z + 1.6);
+          cam.position.lerpVectors(dvA, dvB, kk);
+          cam.position.x += Math.sin(kk * Math.PI) * 1.6;
+          cam.position.z += Math.sin(kk * Math.PI) * 1.2;
+          dvC.copy(camLook).lerp(dvB.set(d.x, c + 5.5, d.z - 7), kl);
+          cam.lookAt(dvC);
+          if (t >= 1) diveCam = null;
+        } else {
         dvA.copy(cam.position);
         dvB.set(d.x, d.y + by + 0.35, d.z + 1.5);
         diveK = diveCam.dir === 'in' ? k : 0;
@@ -1286,6 +1300,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         dvC.copy(camLook).lerp(dvB.set(d.x, d.y + by, d.z - 2), k);
         cam.lookAt(dvC);
         if (diveCam.dir === 'out' && t >= 1) diveCam = null;
+        }
       }
       // the cinematic Showtime entry / exit: blend from the framing to the hand-off camera (and the bend focus to the seat)
       if (dive) {
@@ -1897,7 +1912,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       skyDisc: () => (island ? null : disc),
       // the centre and a point near the top of the ball: either showing = the planet can be tapped
       skyDiscShows: () => !island && !!disc && (discShows(disc.x, disc.y) || discShows(disc.x, disc.y - disc.d * 0.3)),
-      dive(target, dir, ms) {
+      dive(target, dir, ms, from = 'door') {
         // the door's world point: an oshi tree's painted door, a Mercury shell's modelled door, or My-○○'s door (front of the home tree)
         let p: THREE.Vector3 | null = null;
         if (target === 'home') {
@@ -1912,6 +1927,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         }
         // (out: the clock starts with the first frame this plaza draws, after its mount, so the pull back is seen from the door)
         diveCam = p ? { p, t0: dir === 'out' ? -1 : performance.now(), ms: Math.max(1, ms), dir } : null;
+        if (diveCam && p && from === 'crown' && dir === 'out') {
+          // the crown's top: the tree (or shell) standing at the door (the nearest), else a guess above the door
+          let best: { h: number } | null = null, bd = 25;
+          for (const t of st.trees) {
+            const dd = (t.x - p.x) ** 2 + (t.z - p.z) ** 2;
+            if (dd < bd) (bd = dd), (best = t);
+          }
+          diveCam.crown = best ? best.h * (!reef && best === st.trees.find((t) => t.kind === 'home') ? homeK : 1) * 1.05 : p.y + (reef ? 8 : 6);
+        }
         if (!p) return null;
         const c = proj(p.x, p.y, p.z);
         return { x: c.x, y: c.y };
