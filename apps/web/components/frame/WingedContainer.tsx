@@ -2,6 +2,7 @@
 
 import { SALE_CSS, SaleLayer } from './SaleLayer';
 import type { SaleVariant } from '@/lib/work/sale';
+import { BrushRing, FrameBevel, artBoxOf, cardFxOf, type CardFx } from './FrameDeco';
 import { FRAME_FONT_CSS, titleFamily, titleWeight } from './fonts';
 import { useId, type CSSProperties } from 'react';
 import { FRAME_GEO, frameBox } from './frameGeometry';
@@ -118,9 +119,11 @@ function Lock({ d }: { d: number }) {
   );
 }
 
-export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, sale = false, unwrap = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize }: { d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; /** FOR SALE (flat 8 yen): the wrapped teaser form 'a' | 'b' (figure-8) | 'c', see SaleLayer; false / undefined = a normal work */ sale?: SaleVariant | false; /** the wrap opens (the mock purchase): the normal frame shows */ unwrap?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
+export function WingedContainer({ d, src, title, theme, shape = 'round', locked = false, sale = false, unwrap = false, small = false, speed = 0.9, delay = 0, bob = true, style, className, titleSize, deco: decoProp }: { /** the card craft variant (default: ?cardfx / the recommended one) */ deco?: CardFx; d: number; src: string; title?: string; theme?: string | FrameTheme; shape?: FrameShape; locked?: boolean; /** FOR SALE (flat 8 yen): the wrapped teaser form 'a' | 'b' (figure-8) | 'c', see SaleLayer; false / undefined = a normal work */ sale?: SaleVariant | false; /** the wrap opens (the mock purchase): the normal frame shows */ unwrap?: boolean; small?: boolean; speed?: number; delay?: number; bob?: boolean; style?: CSSProperties; className?: string; titleSize?: number }) {
   const id = useId().replace(/:/g, '');
   const th = themeOf(theme);
+  // R131: the big (card) frame gets bevel / brush-ring craft (?cardfx=old|a|b|c); the small idle frames and tiny uses stay as they were
+  const deco: CardFx = small || d < 160 ? 'old' : decoProp ?? cardFxOf();
   const box = frameBox(d);
   const { ring, plate } = FRAME_GEO;
   const cx = box.w / 2, cy = d * ring.cy;
@@ -137,6 +140,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
   const reveal = !!sale && unwrap ? { animation: 'sf-in .5s .12s ease-out both' } : undefined;
   return (
     <div className={`wf ${className ?? ''}`} style={{ position: 'relative', width: box.w, height: box.h, animation: bob ? `wf-bob ${3 + (delay % 1)}s ${delay}s ease-in-out infinite alternate` : undefined, ...style }} data-testid="winged-frame" data-theme={th.id} data-shape={shape}>
+      {deco !== 'old' && deco !== 'a' && <div style={{ position: 'absolute', left: cx + (artBoxOf(th.id).cx - 0.5) * d, top: cy + (artBoxOf(th.id).cy - 0.5) * d, width: 0, height: 0 }}><BrushRing r={d * artBoxOf(th.id).r} paper={deco === 'c'} /></div>}
       <Wing side="l" d={d} speed={speed} delay={delay} soft={small} theme={th} fit={wingFit} />
       <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} fit={wingFit} />
       {showNormal && (
@@ -154,6 +158,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
         ) : (
           <Ring theme={th} shape={shape} small={small} id={id} />
         )}
+        {deco !== 'old' && !sq && <FrameBevel d={d} hole={hole} outer={d * artBoxOf(th.id).r} art={artBoxOf(th.id)} />}
       </div>
         </div>
       )}

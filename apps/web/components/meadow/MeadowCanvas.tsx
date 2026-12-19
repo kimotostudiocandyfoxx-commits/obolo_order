@@ -28,6 +28,7 @@ import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
 import { warpBusy } from '@/lib/planet/warp';
 import { setHandle } from '@/lib/debugHandle';
+import { cardFxOf } from '@/components/frame/FrameDeco';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
@@ -1674,14 +1675,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       camFov: () => (dive ? dive.fov0 : cam.fov),
       headCard(who) {
         const k = ((who % FRIEND_MEMBERS.length) + FRIEND_MEMBERS.length) % FRIEND_MEMBERS.length;
-        const key = `${currentPlanet().id}:${k}`;
+        const NEWC = cardFxOf() !== 'old'; // R131: the friend on the tap card at 2x (512 px target, 320 px sprite), framed knee-up, opaque
+        const key = `${currentPlanet().id}:${k}${NEWC ? ':hd' : ''}`;
         const hit = HEAD_CARDS.get(key);
         if (hit) return hit;
         if (!v2Ready || !kits || gone) return null;
         // a small BUST of the friend as the plaza shows them (owner 12/19: not a badge): the planet's own S kit (winged Bati / jelly) with
         // their real head, front 3/4, rendered ONCE into a 256 px target, read back as a ~160 px transparent webp; the next frame's
         // kits.update() restores the crowd. No new asset, no per-frame cost, no new draw in the plaza.
-        const S = 256;
+        const S = NEWC ? 512 : 256;
         const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4, colorSpace: THREE.SRGBColorSpace });
         const parent = kits.group.parent;
         const b0 = BEND.uBend.value;
@@ -1708,7 +1710,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (bb.isEmpty()) return null;
           const top = bb.max.y, hgt = Math.max(0.01, bb.max.y - bb.min.y);
           // the bust: the upper ~62 % (head, shoulders, the top of the ride), framed square, a little from above
-          const half = hgt * 0.42, cy = top - half * 0.9;
+          const half = hgt * (NEWC ? 0.52 : 0.42), cy = top - half * (NEWC ? 0.96 : 0.9);
           Object.assign(oc, { left: -half, right: half, top: half, bottom: -half });
           oc.position.set(Math.sin(0.12) * 8, cy + 1.2, Math.cos(0.12) * 8);
           oc.lookAt((bb.min.x + bb.max.x) / 2, cy, (bb.min.z + bb.max.z) / 2);
@@ -1726,8 +1728,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
           g.putImageData(im, 0, 0);
           const o = document.createElement('canvas');
-          o.width = o.height = 160;
-          o.getContext('2d')!.drawImage(c, 0, 0, 160, 160);
+          const OUT = NEWC ? 320 : 160;
+          o.width = o.height = OUT;
+          const og = o.getContext('2d')!;
+          og.imageSmoothingQuality = 'high';
+          og.drawImage(c, 0, 0, OUT, OUT);
           const url = o.toDataURL('image/webp', 0.88);
           HEAD_CARDS.set(key, url);
           return url;
