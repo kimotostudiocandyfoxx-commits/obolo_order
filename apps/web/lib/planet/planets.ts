@@ -27,6 +27,8 @@ export type WorldLook = {
   galleryBg: string;
   /** true while the planet still borrows Jupiter's world art */
   placeholder: boolean;
+  /** the oshi-○○ entrance painted at each oshi tree's base (components/meadow/oshiDoor.ts DOOR_PAINTERS); missing = 'wood' */
+  door?: 'wood' | 'shell';
   /** the plaza's dressing: 'meadow' (Jupiter's grass, trees, tufts) or 'reef' (Mercury: sea ground, the conch My Island and 8 shell oshi
    * islands, components/planet/reef). Missing = 'meadow' */
   style?: 'meadow' | 'reef';

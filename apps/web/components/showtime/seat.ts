@@ -23,13 +23,21 @@ export const SEAT_SIT_R = 1.3;
 /** how far from the tree's centre the seat stands (just clear of the trunk's root flare) */
 export const SEAT_OFF = 2.5;
 
+/** the seat's sideways share (of SEAT_OFF) when it steps aside from the door: clear of the door card's half width */
+export const DOOR_CLEAR = 0.8;
+
 export type SeatSpot = { uid: number; x: number; z: number; yaw: number };
 
 /** a ring tree's seat: on the side toward the plaza's middle (the home tree / an island's big tree at the origin), back to its own tree */
 export function seatSpotOf(t: Pick<TreeSpot, 'x' | 'z' | 'uid'>): SeatSpot {
   const l = Math.hypot(t.x, t.z) || 1;
   const ux = -t.x / l, uz = -t.z / l;
-  return { uid: t.uid, x: t.x + ux * SEAT_OFF, z: t.z + uz * SEAT_OFF, yaw: Math.atan2(ux, uz) };
+  // the trunk's south face holds the oshi door (components/meadow/oshiDoor.ts, facing the fixed camera): a seat that would stand in front of
+  // the door steps aside to the door's flank (still on the plaza side, still facing the middle), so it never hides or blocks the door
+  let dx = ux, dz = uz;
+  if (uz > 0.2 && Math.abs(ux) < DOOR_CLEAR) (dx = (ux < 0 ? -1 : 1) * DOOR_CLEAR), (dz = Math.sqrt(1 - DOOR_CLEAR * DOOR_CLEAR));
+  const x = t.x + dx * SEAT_OFF, z = t.z + dz * SEAT_OFF, ml = Math.hypot(x, z) || 1;
+  return { uid: t.uid, x, z, yaw: Math.atan2(-x / ml, -z / ml) };
 }
 export const seatTrees = (trees: readonly TreeSpot[]) => trees.filter((t) => t.kind === 'ring');
 

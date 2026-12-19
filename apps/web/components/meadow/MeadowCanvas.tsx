@@ -22,6 +22,7 @@ import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
+import { createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor } from './myTreeGrowth';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
@@ -42,6 +43,8 @@ export type MeadowTapAnchor =
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | null;
+  /** the oshi trees' doors on the screen (CSS px; centre, card size, depth, the player's world distance): the focus ring and Enter-near-door use them */
+  doors?: () => { uid: number; kind: 'home' | 'tree'; x: number; y: number; w: number; h: number; z: number; dist: number }[];
   anchor: () => { x: number; y: number };
   /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
   /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
@@ -316,7 +319,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         ...(island ? trees.filter((t) => t.kind === 'home').map((t) => ({ x: t.x, z: t.z, h: t.h, word: t.word ?? '', scale: island.centreFan })) : []),
         // sky islands (client audit: the curled arm read as a croissant): the fan floats beside the crown on a short handle, as in the
         // sky; ?islandfan=arm keeps the painted arm from the trunk. The home meadow is unchanged.
-      ], island && QS('islandfan', 'float') !== 'arm' ? { float: true, floatAt: [QP('fanout', 0.5), QP('fanup', 0.42)] } : {}).then((u) => {
+      ], island && QS('islandfan', 'float') !== 'arm' ? { float: true, floatAt: [QP('fanout', 0.5), QP('fanup', 0.42)] } : QS('doors', '1') === '0' ? {} : { rootFlank: QP('armflank', 0.88) }).then((u) => {
         if (!u || gone) return;
         uSprites = u;
         u.accents.slice(0, ring8.length).forEach((a, i) => (TREE_ACCENTS[i] = a));
@@ -528,6 +531,11 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // Showtime seats at the oshi trees (home plaza and islands): one instanced draw (+ ink), shown only near the player
     const seats = showtimeOn() ? createTreeSeats(keep, st.trees, { reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, planet: currentPlanet() }) : null;
     if (seats) add('seats', seats.group);
+
+    // the oshi trees' doors (oshiDoor.ts, owner 12/19): one instanced card draw; entry is only by tapping a door (pick below)
+    // (Mercury's reef islands carry their own modelled doors: no card there; their islands keep the whole-island tap until reefWorld exposes door spots)
+    const doors = REEF || QS('doors', '1') === '0' ? null : createOshiDoors(keep, doorTrees(trees, !!island), currentPlanet().world.door ?? 'wood');
+    if (doors) add('doors', doors.mesh);
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
@@ -1015,6 +1023,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const tf = trunkMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
         treeM.forEach((e, i) => tf.setX(i, e.fade));
         tf.needsUpdate = true;
+        doors?.setFades((t) => treeM.find((e) => e.t === t)?.fade ?? 0);
       }
       if (sortT <= 0) {
         sortT = 0.25;
@@ -1262,10 +1271,25 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const r = renderer.domElement.getBoundingClientRect();
       return { x: r.left + ((v3.x + 1) / 2) * r.width, y: r.top + ((1 - v3.y) / 2) * r.height, z: v3.z };
     };
-    onView({
+    /** the nearest door under the finger (screen space, generous); the frontmost (nearest the camera) wins when two overlap */
+    const doorAt = (x: number, y: number) => {
+      if (!doors) return null;
+      let hit: { uid: number; kind: 'home' | 'tree'; z: number } | null = null;
+      for (const t of doors.trees) {
+        const d = doorSpot(t), c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
+        if (c.z >= 1) continue;
+        const h = Math.abs(bot.y - top.y);
+        if (doorHit(c, h * (d.w / d.h), h, x, y) && (!hit || c.z < hit.z)) hit = { uid: t.uid, kind: t.kind === 'home' ? 'home' : 'tree', z: c.z };
+      }
+      return hit;
+    };
+    const viewApi: MeadowView = {
       pick(x, y) {
-        // a shown Showtime seat first (a small, deliberate target; the butterflies round its tree would otherwise take the tap)
+        // hit-test priority (owner 12/19): seat (a Showtime seat at an oshi tree, or My Tree's sofa) > butterfly / friend (its frame, then the
+        // figure) > oshi door > nothing. The trunk and crown of an oshi tree no longer enter (a near-miss on a butterfly took you in): only the
+        // door does. My Tree keeps its whole-tree tap.
         { const u = seats?.hit(proj, x, y); if (u != null) return { kind: 'seat', uid: u }; }
+        if (sofa?.hit(proj, x, y)) return { kind: 'sofa' };
         if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) return { kind: 'friend', id: fr.id };
         let best: { kind: 'friend'; id: number } | null = null, bd = 46;
         for (const f of st.friends) {
@@ -1275,14 +1299,25 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id });
         }
         if (best) return best;
-        if (sofa?.hit(proj, x, y)) return { kind: 'sofa' };
+        const dh = doorAt(x, y);
+        if (dh) return dh.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: dh.uid };
         for (const t of st.trees) {
+          // with doors, only My Tree keeps its whole-tree tap (an island's centre tree has a door); without (reef, ?doors=0) every tree does
+          if (doors ? t.kind !== 'home' || island : t.kind === 'plain') continue;
           const H = t.kind === 'home' ? t.h * (st.homeK ?? 1) : t.h;
           const top = proj(t.x, H, t.z), bot = proj(t.x, 0, t.z);
           const half = Math.abs(bot.y - top.y) * 0.45;
-          if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : t.kind === 'plain' ? null : { kind: 'tree', uid: t.uid };
+          if (Math.abs(x - top.x) < half && y > top.y - 10 && y < bot.y) return t.kind === 'home' ? { kind: 'home' } : { kind: 'tree', uid: t.uid };
         }
         return null;
+      },
+      doors() {
+        if (!doors) return [];
+        return doors.trees.map((t) => {
+          const d = doorSpot(t), c = proj(d.x, d.y, d.z), top = proj(d.x, d.y + d.h / 2, d.z), bot = proj(d.x, d.y - d.h / 2, d.z);
+          const h = Math.abs(bot.y - top.y);
+          return { uid: t.uid, kind: t.kind === 'home' ? ('home' as const) : ('tree' as const), x: c.x, y: c.y, w: h * (d.w / d.h), h, z: c.z, dist: Math.hypot(d.x - st.x, d.z - st.z) };
+        }).filter((d) => d.z < 1);
       },
       anchor() {
         const p = proj(st.x, HOVER_Y + 0.6, st.z);
@@ -1314,9 +1349,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const hit = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Vector3());
         if (hit) fx.ripple(hit.x, hit.z, HOVER_Y + 0.25);
       },
-    });
+    };
+    onView(viewApi);
     const dropHandle = setHandle('__meadow', {
-      st, renderer, scene, cam, parts,
+      st, renderer, scene, cam, parts, view: viewApi,
       /** My Tree's growth (lab): the stage shown, play a stage change, and the tree's own cost (draws / triangles) */
       get growStage() {
         return grow ? grow.to : homeShown;

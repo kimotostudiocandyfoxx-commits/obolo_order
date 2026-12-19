@@ -25,7 +25,7 @@ import { SELF_ID } from '@/lib/showtime/jupiterProvider';
 import { planetProvider } from '@/lib/planet/providers';
 import { PaintedEmpty } from '@/components/sky/ui';
 import { treeInfo } from '@/lib/oshi/mock';
-import { dashToTree } from '@/lib/oshi/approach';
+import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRoom } from '@/lib/interior/store';
@@ -259,6 +259,24 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   };
   const tapRef = useRef(tapFriend);
   tapRef.current = tapFriend;
+  /** an oshi tree's DOOR was tapped (the only way in, owner 12/19): the panel (?treepanel) or dash to stand at the door, then the wipe */
+  const enterDoor = (uid: number) => {
+    const t = st.trees.find((x) => x.uid === uid);
+    const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
+    if (treePanelFlag || !t || !c) return setPanel(uid);
+    setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
+    dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+  };
+  const doorRef = useRef(enterDoor);
+  doorRef.current = enterDoor;
+  const seatNearRef = useRef<() => boolean>(() => false);
+  useEffect(() => {
+    // the keyboard / remote focus ring's Enter on a door (MeadowFocus) is a door tap
+    // (an Enter by a door with nothing focused, `near`, yields to a seat or the sofa right by the player: seat > door)
+    const h = (e: Event) => { const d = (e as CustomEvent<{ uid: number; kind: string; near?: boolean }>).detail; if (d?.kind === 'tree' && !(d.near && seatNearRef.current())) doorRef.current(d.uid); };
+    window.addEventListener('meadow:doorTap', h);
+    return () => window.removeEventListener('meadow:doorTap', h);
+  }, []);
   useEffect(() => {
     // a tap on a friend's floating frame is a tap on the friend
     const h = (e: Event) => { const id = (e as CustomEvent<{ id: number }>).detail?.id; if (id != null) tapRef.current(id); };
@@ -275,16 +293,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) {
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
-      else if (p?.kind === 'tree') {
-        const t = st.trees.find((x) => x.uid === p.uid);
-        const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
-        if (treePanelFlag || !t || !c) setPanel(p.uid);
-        else {
-          // dash to stand right in front of the tree (fast, eased; the camera follows), then the wipe takes you in
-          setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
-          dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
-        }
-      }
+      else if (p?.kind === 'tree') enterDoor(p.uid);
       else if (p?.kind === 'home') goInside(true);
       else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
       else if (p?.kind === 'seat') (seatArmed.current = false), void sitTree(p.uid);
@@ -323,6 +332,12 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     setSeatAt({ spot: seatSpotOf(t), source });
     sit(true);
   }
+  const seatNear = () => {
+    if (!showOn) return false;
+    const near = visibleSeats(seatSpots, st.x, st.z)[0];
+    return (!!near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) || Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z) < 4.5;
+  };
+  seatNearRef.current = seatNear;
   useEffect(() => {
     // input parity: Enter sits on the sofa or the nearest shown tree seat when the player is right by it
     const onKey = (e: KeyboardEvent) => {
