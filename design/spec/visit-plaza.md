@@ -8,9 +8,12 @@ Decisions: `DECISIONS-LATEST.md` §3b.
 ## 1. The experience
 
 1. **Tap a friend / butterfly** (collect, unchanged): the work pops out as the round winged frame card.
-2. **The mini user** pops in at the card's **lower left** (just outside the ring, under the left wing) with the user's **name** on a cream
-   pill below it. It is the friend figure's own baked head card (the S kit's front head, the fixed gentle 3D expression), one small image
-   in a cream round; it bobs gently (no bob with reduced motion).
+2. **The mini user** rises in softly at the card's **lower left** (just outside the ring, under the left wing) with the user's **name** on a
+   cream pill below it. It is the friend **themselves**, not a badge: a small bust of the plaza's own S kit (their real 3D head, hair and
+   shoulders on the planet's ride: the winged Bati on Jupiter, the jelly on Mercury), front 3/4, fixed expression, no ring or frame, a
+   soft flat paint shadow and a faded lower edge. Baked once per member and planet (`MeadowView.headCard`: the kit rendered alone into a
+   256 px target, read back as a ~160 px transparent webp; no new asset, no plaza draw). Tap target 64-92 px (x1.5 on iPad); gentle bob
+   (none with reduced motion).
 3. **Tap the mini** (the second tap): the work on the card is **kept now** (unless it was swiped away first, or it is a for-sale work,
    which is never kept by a tap), and the **Van Gogh scene wipe** (gold + sky-blue strokes) covers the screen. The mini stays for
    2.2 s after its card has gone (kept or swiped), so the second tap is easy to reach; then it fades.

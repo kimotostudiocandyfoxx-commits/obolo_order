@@ -42,9 +42,9 @@ export function brushDabTex() {
     }
   });
 }
-type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number; from?: [number, number, number]; to?: [number, number, number]; delay?: number; tw?: number };
+type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number; from?: [number, number, number]; to?: [number, number, number]; delay?: number; tw?: number; /** stroke look: width stretch (default 1.6) and flight time (default 0.35 s) */ a?: number; fly?: number; arc?: number; /** hidden until its delay has passed */ hb?: boolean };
 export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T) {
-  const N = 128;
+  const N = 200; // one instanced draw for every brush effect (the vanish / appear strokes included): capped, oldest dropped
   const mat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(brushDabTex()), transparent: true, depthWrite: false, opacity: 0.85 }), 'dab'));
   const mesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), mat, N);
   mesh.frustumCulled = false;
@@ -60,8 +60,12 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
   };
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), p = new THREE.Vector3(), sc = new THREE.Vector3();
   let trailT = 0;
+  const queue: (() => void)[] = [];
+  let qT = 0;
   return {
     mesh,
+    /** dabs alive now (the shared API in plazaFx.ts switches to cheaper events when many are in flight) */
+    live: () => dabs.length + queue.length * 24,
     /** a tap: a ring of light dabs opening out at the fliers' height (y), not on the grass */
     ripple(x: number, z: number, y = 0.08) {
       for (let k = 0; k < 9; k++) {
@@ -89,6 +93,43 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         spawn({ x: tx, y: ty, z: tz, from: [tx, ty - 0.1, tz], to: [tx, ty + 0.15, tz], delay: delay + r() * 0.3, s: 0.1 + r() * 0.12, life: 0.9 + r() * 0.5, flat: false, g: 0, tw: 14 + r() * 10, col: new THREE.Color(cols[k % 4]) });
       }
     },
+    /**
+     * RICH EVENTS (owner 12/19: the vanish / appear of a friend was too modest). Painterly brush strokes only (stretched dabs along their flight, tiny flat white
+     * dabs): no glow, no additive blending, the same one instanced mesh. Events are queued and started at most one per 90 ms (many collects never pile up).
+     *   vanish: strokes peel the figure away from the top down, each flying up and toward the pouch (screen top-left: -right, up) on a soft arc, shrinking, then a small ring
+     *   appear: strokes sweep in from around the spot and build the figure up (the figure itself overshoots and settles in MeadowCanvas), then a settle ring
+     * `pal` = the planet's strokes (Jupiter warm / pastel, Mercury mint / pearl / coral); `b` = the camera's right (rx, rz) for the stroke angles and the pouch drift.
+     */
+    vanish(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }) {
+      queue.push(() => {
+        const n = Math.min(26, Math.max(10, 70 - dabs.length * 0.4) | 0);
+        for (let k = 0; k < n; k++) {
+          const u = k / n, yy = y + h * (1 - u) * 0.95 + 0.1;
+          const ox = (r() - 0.5) * 0.9, along = (r() - 0.5) * 0.7;
+          const sx = x + ox * b.rx, sz = z + ox * b.rz + along * 0.0;
+          const dx = -b.rx * (1.2 + r() * 1.4), dz = -b.rz * (1.2 + r() * 1.4), dy = 1.8 + r() * 1.6;
+          const ang = Math.atan2(dy, (dx * b.rx + dz * b.rz) || -1);
+          spawn({ x: sx, y: yy, z: sz, from: [sx, yy, sz], to: [sx + dx, yy + dy, sz + dz], delay: u * 0.32, fly: 0.7 + r() * 0.35, arc: 0.25 + r() * 0.35, s: 0.55 + r() * 0.4, a: 1.5 + r() * 0.8, rot: ang, life: 1.25 + u * 0.2, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
+        }
+        const sp = ['#ffffff', '#fffaf0', '#f4f1ea'];
+        for (let k = 0; k < 8; k++) spawn({ x, y: y + r() * h, z, from: [x, y + r() * h, z], to: [x - b.rx * (0.6 + r()), y + h + 0.8 + r(), z - b.rz * (0.6 + r())], delay: 0.1 + r() * 0.4, fly: 0.8, arc: 0.2, s: 0.09 + r() * 0.08, a: 1, life: 1.2, flat: false, g: 0, tw: 12 + r() * 8, col: new THREE.Color(sp[k % 3]) });
+        // the small pop at the end: a ring of tiny white dabs where the figure was
+        for (let k = 0; k < 7; k++) { const a = (k / 7) * Math.PI * 2; spawn({ x, y: y + h * 0.5, z, from: [x, y + h * 0.5, z], to: [x + Math.cos(a) * 0.9, y + h * 0.5 + 0.3, z + Math.sin(a) * 0.9], delay: 0.55, fly: 0.35, arc: 0.1, hb: true, s: 0.12, a: 1, life: 0.95, flat: false, g: 0, col: new THREE.Color('#ffffff') }); }
+      });
+    },
+    appear(x: number, y: number, z: number, h: number, pal: string[], b: { rx: number; rz: number }) {
+      // owner 12/19: it RISES from below: the strokes start low round the spot's foot and sweep up, bottom first, into the figure's height
+      queue.push(() => {
+        const n = Math.min(22, Math.max(8, 60 - dabs.length * 0.4) | 0);
+        for (let k = 0; k < n; k++) {
+          const u = k / n, yy = y + h * u * 0.92 + 0.1;
+          const side = r() < 0.5 ? -1 : 1, rr = 0.25 + r() * 0.75;
+          const sx = x + side * rr * b.rx, sz = z + side * rr * b.rz;
+          spawn({ x: sx, y: y - 0.15, z: sz, from: [sx, y - 0.15, sz], to: [x + (r() - 0.5) * 0.35 * b.rx, yy, z + (r() - 0.5) * 0.35 * b.rz], delay: u * 0.34, fly: 0.42 + r() * 0.22, arc: -0.1 + r() * 0.25, hb: true, s: 0.5 + r() * 0.4, a: 1.5 + r() * 0.8, rot: Math.PI / 2 + (r() - 0.5) * 0.7 + side * 0.25, life: 0.95 + u * 0.2, flat: false, g: 0, col: new THREE.Color(pal[k % pal.length]) });
+        }
+        for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; spawn({ x, y: y + h * 0.5, z, from: [x, y + h * 0.5, z], to: [x + Math.cos(a) * 0.8, y + h * 0.5 + 0.3, z + Math.sin(a) * 0.8], delay: 0.55, fly: 0.3, arc: 0.1, hb: true, s: 0.1, a: 1, life: 0.8, flat: false, g: 0, col: new THREE.Color('#ffffff') }); }
+      });
+    },
     /** keeping a work in Bluena: an ink splash of pastel dabs bursting up */
     splash(x: number, y: number, z: number) {
       const cols = ['#f7a9c0', '#c9b6f2', '#fff1c2', '#a9d8f0'];
@@ -100,6 +141,10 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
     },
     /** trail: where the Bati is now (its body height, already behind it along the motion), camera-facing dabs that sink only a little */
     update(dt: number, cam: THREE.Camera, trail: { x: number; y: number; z: number } | null) {
+      // staggered starts: at most one queued event per 90 ms, and at most 6 waiting (the rest are dropped)
+      qT -= dt;
+      if (queue.length > 6) queue.splice(0, queue.length - 6);
+      if (queue.length && qT <= 0) (qT = 0.09), queue.shift()!();
       if (trail && (trailT -= dt) <= 0) {
         trailT = 0.04;
         spawn({ x: trail.x + (r() - 0.5) * 0.5, y: trail.y + (r() - 0.5) * 0.35, z: trail.z + (r() - 0.5) * 0.5, s: 0.6 + r() * 0.35, life: 0.45, flat: false, g: 0.4, col: new THREE.Color('#fde3ee') });
@@ -114,9 +159,9 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         const k = d.age / d.life;
         if (d.from && d.to) {
           // eased flight out of the circle into the ring (0.35 s), then hold
-          const u = Math.min(1, Math.max(0, (d.age - (d.delay ?? 0)) / 0.35)), ee = 1 - Math.pow(1 - u, 3);
+          const u = Math.min(1, Math.max(0, (d.age - (d.delay ?? 0)) / (d.fly ?? 0.35))), ee = 1 - Math.pow(1 - u, 3);
           d.x = d.from[0] + (d.to[0] - d.from[0]) * ee;
-          d.y = d.from[1] + (d.to[1] - d.from[1]) * ee + Math.sin(Math.PI * u) * 0.4;
+          d.y = d.from[1] + (d.to[1] - d.from[1]) * ee + Math.sin(Math.PI * u) * (d.arc ?? 0.4);
           d.z = d.from[2] + (d.to[2] - d.from[2]) * ee;
         }
         d.x += d.vx * dt;
@@ -126,11 +171,12 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         d.vx *= 0.94;
         d.vz *= 0.94;
         let s = d.s * (0.6 + k * 0.8) * (1 - k * k);
+        if (d.hb && d.age < (d.delay ?? 0)) s = 0;
         if (d.tw) s *= (d.age < (d.delay ?? 0) ? 0 : 1) * (0.35 + 0.65 * Math.abs(Math.sin(d.age * d.tw + d.rot)));
         p.set(d.x, Math.max(0.06, d.y), d.z);
         if (d.flat) q.setFromEuler(e.set(-Math.PI / 2, 0, d.rot));
         else q.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), d.rot));
-        mesh.setMatrixAt(n, m.compose(p, q, sc.set(s * 1.6, s, 1)));
+        mesh.setMatrixAt(n, m.compose(p, q, sc.set(s * (d.a ?? 1.6), s, 1)));
         mesh.setColorAt(n, d.col);
         n++;
       }

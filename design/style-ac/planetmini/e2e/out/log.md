@@ -36,3 +36,10 @@
 - 2026-12-19T06:34 e07 views: re-roll left back (The views are consistent and correctly aligned, though Picture K shows black clothing below the neck.)
 - 2026-12-19T06:36 e07: done, head steps ¥97.9
 - 2026-12-19T06:36 run total: $0.4314 (about ¥66.9)
+- 2026-12-19T06:42 run: 4 people, stages all, cap ¥290, 1 at once
+- 2026-12-19T06:45 d01: done, head steps ¥62.0
+- 2026-12-19T06:49 d03: done, head steps ¥62.0
+- 2026-12-19T06:50 d04 views: re-roll left  (All views align consistently with matching features and turban.)
+- 2026-12-19T06:52 d04: done, head steps ¥67.5
+- 2026-12-19T06:56 d05: done, head steps ¥62.0
+- 2026-12-19T06:56 run total: $1.9207 (about ¥297.7)

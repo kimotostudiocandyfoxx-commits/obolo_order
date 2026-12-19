@@ -20,6 +20,8 @@ import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
 import { PLAZA_FRIEND_R } from '@/lib/planet/planets';
+import { FX_RICH } from '@/lib/meadow/world';
+import { appearScale, createPlazaFx, vanishScale } from './plazaFx';
 import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
@@ -59,7 +61,7 @@ export type MeadowView = {
   stats: () => { calls: number; tris: number; fps: number; fpsMin: number; dpr: number; tier: number; cpuMs: number; subMs: number; f3d: number };
   /** ?brush=1: a tap ripple at this screen point */
   fx: (x: number, y: number) => void;
-  /** the friend figure's head card (the S kit's baked front head, the same fixed expression) as a small image URL for the DOM; null until baked (visit-plaza.md) */
+  /** the friend as a small bust (the planet's S kit + their head, front 3/4, fixed expression), a transparent image URL for the DOM; null until baked (visit-plaza.md) */
   headCard?: (who: number) => string | null;
 };
 /** head cards read back once per planet + member (module-level: they outlive a canvas, e.g. across a plaza visit) */
@@ -727,6 +729,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the friends' draw radius round the player (PlanetConfig.friendRadius / PLAZA_FRIEND_R; ?frad=0 draws everyone, the old plaza)
     const FR_IN = qs0.has('frad') ? Number(qs0.get('frad')) || 0 : currentPlanet().friendRadius ?? PLAZA_FRIEND_R, FR_OUT = FR_IN + 3;
     const inR = new Map<number, number>();
+    /** a friend drawn now (inside the draw radius, risen in at least half way) */
+    const friendShown = (id: number) => (inR.get(id) ?? 0) > 0.5;
     const fv2 = V2 && !KIT_MODE ? createFriendsV2(keep, Math.max(1, N3), atlas.texture) : null;
     // far head cards by yaw (client R116: cards stared at you, then the 3D head popped in sideways): each member's real head rendered at 8
     // yaws from about the game camera's height, so a card shows the head turned the way the friend actually faces
@@ -963,6 +967,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // per-frame scratch (audit 2026-12-18: these were allocated every frame)
     const sM = new THREE.Matrix4(), sP = new THREE.Vector3(), sS = new THREE.Vector3(), sRight = new THREE.Vector3(), sProj = new THREE.Vector3();
     let nearCache: MeadowState['friends'] = [], nearAge = 0;
+    // a friend's size over its life (the rich plaza effects, ?fx=old keeps the plain shrink): a collected one stays full while the strokes peel it away, then goes; a replacement
+    // builds up with a little overshoot and settles
+    const lifeScale = (f: MeadowState['friends'][number]) => {
+      if (!FX_RICH) return f.taken ? 1 - f.pop : 1;
+      return f.taken ? vanishScale(f.pop) : appearScale(f.born ?? 1);
+    };
+    const appeared = new Set<number>();
+    const SLOWMO = Math.max(1, Number(new URLSearchParams(window.location.search).get('slowmo')) || 1); // lab only: slow motion for the frame strips
+    const REDUCED_FX = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; // reduced motion: only the simple scale fade, no strokes
+    let plazaFx: ReturnType<typeof createPlazaFx> | null = null; // (built once the brush fx exists)
     const camLook = new THREE.Vector3();
     const resize = () => {
       const w = el.clientWidth, h = el.clientHeight;
@@ -1044,7 +1058,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
       const now = performance.now();
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, (now - last) / 1000) / SLOWMO;
       last = now;
       frames++;
       fpsT += dt;
@@ -1162,14 +1176,19 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           const was = inR.get(f.id) ?? 0;
           const want = FR_IN <= 0 || d < FR_IN ? 1 : d > FR_OUT ? 0 : was > 0.001 ? 1 : 0;
           const k = GROW_CALM ? want : Math.max(0, Math.min(1, was + (want > was ? dt : -dt) * 2.2));
-          if ((was <= 0.001 && k > 0.001) || (was >= 0.999 && k < 0.999 && want === 0)) fx?.ripple(f.x, f.z, f.y - 0.4);
+          if (was <= 0.001 && k > 0.001) {
+            if (!(FX_RICH && !REDUCED_FX && fx && (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playAppear({ x: f.x, y: f.y - 0.3, z: f.z }))) fx?.ripple(f.x, f.z, f.y - 0.4);
+          } else if (was >= 0.999 && k < 0.999 && want === 0) {
+            if (!(FX_RICH && !REDUCED_FX && fx && (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playVanish({ x: f.x, y: f.y - 0.3, z: f.z }))) fx?.ripple(f.x, f.z, f.y - 0.4);
+          }
           inR.set(f.id, k);
         }
         byD.forEach(({ f, d }, i) => {
           const kIn = inR.get(f.id) ?? 1;
           if (kIn <= 0.001) return;
           near3.add(f.id);
-          const sF = FIG * (f.taken ? 1 - f.pop : 1) * (0.35 + 0.65 * kIn);
+          // in range: the shared appear curve (plazaFx) while it rises in or sinks away, times its own keep / arrival life
+          const sF = FIG * lifeScale(f) * (kIn >= 1 ? 1 : FX_RICH ? appearScale(kIn) : 0.35 + 0.65 * kIn);
           if (sF < 0.02) return;
           // turn toward the player when near or picked; otherwise along its little circle
           const a = st.t * f.w + f.ph;
@@ -1237,10 +1256,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       for (const f of st.friends) {
         if (fi >= MAXF) break;
         // the 3D friends' contact shadow (in the shared blob draw): a soft spot the size of the little Bati
-        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * (f.taken ? 1 - f.pop : 1)); continue; }
+        if (near3.has(f.id)) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, (kits ? 0.42 : 0.5) * lifeScale(f)); continue; }
         if (V2) {
           // a far v2 card: the baked figure (cell = member), same size as the 3D one
-          const sF = FIG * 1.19 * (f.taken ? 1 - f.pop : 1);
+          const sF = FIG * 1.19 * lifeScale(f);
           if (sF < 0.02) continue;
           const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15 - FIG * 0.42 + FIG * 0.5;
           friendMesh.setMatrixAt(fi, mm.compose(pos.set(f.x, y, f.z), cam.quaternion, sc.set(sF, sF, 1)));
@@ -1248,7 +1267,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, friendMesh.visible ? 0.5 : 0);
           continue;
         }
-        const s = 3.6 * (f.taken ? 1 - f.pop : 1);
+        const s = 3.6 * lifeScale(f);
         if (s < 0.02) continue;
         if (live3d.has(f.id) && !f.taken) { if (bi < blobMesh.count) setBlob(bi++, f.x, f.z, 0.6); continue; }
         const y = f.y + Math.sin(st.t * 2 + f.ph) * 0.15;
@@ -1279,11 +1298,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       }
       if (fx && st.collected.length > nKept) {
         const f = st.friends.find((x) => x.id === st.collected[st.collected.length - 1]);
-        if (f) fx.splash(f.x, f.y + 0.9, f.z);
+        if (f) {
+          if (FX_RICH && !REDUCED_FX) (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playVanish({ x: f.x, y: f.y - 0.3, z: f.z }); else fx.splash(f.x, f.y + 0.9, f.z);
+        }
       }
       nKept = st.collected.length;
+      // a replacement friend appears: strokes sweep in and build it up (once per friend)
+      if (fx && FX_RICH && !REDUCED_FX) for (const f of st.friends) if (f.born !== undefined && f.born < 1 && !f.taken && !appeared.has(f.id)) { appeared.add(f.id); if (appeared.size > 60) appeared.clear(); (plazaFx ??= createPlazaFx(fx, cam, currentPlanet().id)).playAppear({ x: f.x, y: f.y - 0.3, z: f.z }); }
       f3d.update(dt);
-      idleFrames?.update(dt, st.t, cam, st, W(), H());
+      idleFrames?.update(dt, st.t, cam, st, W(), H(), FR_IN > 0 ? friendShown : undefined);
       uchiwa?.update(cam.position.x, cam.position.z, dt);
       uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       seats?.update(st.x, st.z, dt);
@@ -1409,22 +1432,66 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         const key = `${currentPlanet().id}:${k}`;
         const hit = HEAD_CARDS.get(key);
         if (hit) return hit;
-        if (!v2Ready || !(fv2 || kits) || gone) return null;
-        // one-time read-back of the baked head cell (8 + k) of the friend atlas: 256 px -> a 96 px webp (a few KB), no new asset
-        const i = 8 + k, buf = new Uint8Array(CELL * CELL * 4);
-        renderer.readRenderTargetPixels(atlas, (i % 4) * CELL, Math.floor(i / 4) * CELL, CELL, CELL, buf);
-        const c = document.createElement('canvas');
-        c.width = c.height = CELL;
-        const g = c.getContext('2d')!;
-        const im = g.createImageData(CELL, CELL);
-        for (let y = 0; y < CELL; y++) im.data.set(buf.subarray((CELL - 1 - y) * CELL * 4, (CELL - y) * CELL * 4), y * CELL * 4);
-        g.putImageData(im, 0, 0);
-        const o = document.createElement('canvas');
-        o.width = o.height = 96;
-        o.getContext('2d')!.drawImage(c, 0, 0, 96, 96);
-        const url = o.toDataURL('image/webp', 0.85);
-        HEAD_CARDS.set(key, url);
-        return url;
+        if (!v2Ready || !kits || gone) return null;
+        // a small BUST of the friend as the plaza shows them (owner 12/19: not a badge): the planet's own S kit (winged Bati / jelly) with
+        // their real head, front 3/4, rendered ONCE into a 256 px target, read back as a ~160 px transparent webp; the next frame's
+        // kits.update() restores the crowd. No new asset, no per-frame cost, no new draw in the plaza.
+        const S = 256;
+        const rt = new THREE.WebGLRenderTarget(S, S, { samples: 4, colorSpace: THREE.SRGBColorSpace });
+        const parent = kits.group.parent;
+        const b0 = BEND.uBend.value;
+        BEND.uBend.value = 0;
+        try {
+          const oc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
+          kits.update([{ x: 0, y: 0, z: 0, face: 0.32, s: 1, who: k, kit: kitOf(KIT_MODE!, 9000 + k), accent: HOME_ACCENTS[k % HOME_ACCENTS.length], flap: 0, ph: 0.9, head: 'full', id: 9000 + k, d: 0 }], 0.35, oc);
+          bakeScene.add(kits.group);
+          kits.group.updateMatrixWorld(true);
+          // the box of what is DRAWN only (the head pool keeps hidden meshes from other frames; an instanced mesh counts its live instances)
+          const bb = new THREE.Box3(), ob = new THREE.Box3();
+          kits.group.traverseVisible((o3) => {
+            const im = o3 as THREE.InstancedMesh;
+            if (im.isInstancedMesh) {
+              if (!im.count) return;
+              im.computeBoundingBox();
+              bb.union(ob.copy(im.boundingBox!).applyMatrix4(im.matrixWorld));
+            } else if ((o3 as THREE.Mesh).isMesh) {
+              const g3 = (o3 as THREE.Mesh).geometry;
+              if (!g3.boundingBox) g3.computeBoundingBox();
+              bb.union(ob.copy(g3.boundingBox!).applyMatrix4(o3.matrixWorld));
+            }
+          });
+          if (bb.isEmpty()) return null;
+          const top = bb.max.y, hgt = Math.max(0.01, bb.max.y - bb.min.y);
+          // the bust: the upper ~62 % (head, shoulders, the top of the ride), framed square, a little from above
+          const half = hgt * 0.42, cy = top - half * 0.9;
+          Object.assign(oc, { left: -half, right: half, top: half, bottom: -half });
+          oc.position.set(Math.sin(0.12) * 8, cy + 1.2, Math.cos(0.12) * 8);
+          oc.lookAt((bb.min.x + bb.max.x) / 2, cy, (bb.min.z + bb.max.z) / 2);
+          oc.updateProjectionMatrix();
+          renderer.setRenderTarget(rt);
+          renderer.setClearColor(0x000000, 0);
+          renderer.clear();
+          renderer.render(bakeScene, oc);
+          const buf = new Uint8Array(S * S * 4);
+          renderer.readRenderTargetPixels(rt, 0, 0, S, S, buf);
+          const c = document.createElement('canvas');
+          c.width = c.height = S;
+          const g = c.getContext('2d')!;
+          const im = g.createImageData(S, S);
+          for (let y = 0; y < S; y++) im.data.set(buf.subarray((S - 1 - y) * S * 4, (S - y) * S * 4), y * S * 4);
+          g.putImageData(im, 0, 0);
+          const o = document.createElement('canvas');
+          o.width = o.height = 160;
+          o.getContext('2d')!.drawImage(c, 0, 0, 160, 160);
+          const url = o.toDataURL('image/webp', 0.88);
+          HEAD_CARDS.set(key, url);
+          return url;
+        } finally {
+          renderer.setRenderTarget(null);
+          if (parent) parent.add(kits.group);
+          BEND.uBend.value = b0;
+          rt.dispose();
+        }
       },
       pick(x, y) {
         // hit-test priority (owner 12/19): seat (a Showtime seat at an oshi tree, or My Tree's sofa) > butterfly / friend (its frame, then the
@@ -1435,7 +1502,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) return { kind: 'friend', id: fr.id };
         let best: { kind: 'friend'; id: number } | null = null, bd = 46;
         for (const f of st.friends) {
-          if (f.taken) continue;
+          if (f.taken || (FR_IN > 0 && !friendShown(f.id))) continue;
           const p = proj(f.x, V2 ? f.y : f.y + 1, f.z);
           const d = Math.hypot(p.x - x, p.y - y);
           if (d < bd) (bd = d), (best = { kind: 'friend', id: f.id });
