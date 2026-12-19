@@ -78,7 +78,9 @@ export function mockIslandPosts(island: Island, now = Date.now()): Post[] {
     n++;
   };
   island.subs.forEach((sub, si) => {
-    const k = si === island.subs.length - 1 ? 0 : si === 2 ? 2 : 3 + Math.floor(r() * 5);
+    // the demo feed (owner 12/19, 3-4 figures per tree): every awake tree has at least 4 fresh posts (4..7, some waiting in line);
+    // the last sub sleeps on purpose (no posts within 88 h: 'ねむっている')
+    const k = si === island.subs.length - 1 ? 0 : 4 + Math.floor(r() * 4);
     for (let i = 0; i < k; i++) {
       const byTitle = i % 3 === 2;
       const key = sub.keys[i % sub.keys.length] ?? sub.word;

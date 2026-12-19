@@ -8,6 +8,8 @@ import { HOVER_Y, RING, edgeAt, islandD, CZ, rng, startMeadow, type Friend, type
 import type { Island, SubTree } from './islands';
 import { CENTRE, assignPosts, freshOnly, type Post } from './posts';
 import { planetFeeds, toSkyPost } from '../planet/feeds';
+import { currentPlanet } from '../planet/current';
+import { treeTarget } from './crowd';
 
 /** the island scene's trees: the big centre tree (uid 0) then the 8 subs in ring order (uid 1..8) */
 export function islandTrees(island: Island, counts: Map<string, number>): TreeSpot[] {
@@ -37,9 +39,13 @@ export type IslandScene = {
   byTree: Map<string, Post[]>;
   /** tree uid -> sub (null = the centre tree) */
   subOf: (uid: number) => SubTree | null;
+  /** figures per tree (lib/sky/crowd.ts: 4 with headroom, 3 on a heavy planet) */
+  target: number;
+  /** every picture the island's figures can carry (shown + waiting): the idle frames' atlas */
+  srcs: string[];
 };
 
-export function buildIslandScene(island: Island, opts: { posts?: Post[]; selfMini?: number; now?: number } = {}): IslandScene {
+export function buildIslandScene(island: Island, opts: { posts?: Post[]; selfMini?: number; now?: number; target?: number } = {}): IslandScene {
   // only posts within 88 h fly outside (the feed may hold older ones: they are left to the galleries)
   const posts = freshOnly(opts.posts ?? planetFeeds().islandPosts(island, opts.now).map(toSkyPost), opts.now ?? Date.now());
   const byTree = assignPosts(posts, island);
@@ -51,14 +57,26 @@ export function buildIslandScene(island: Island, opts: { posts?: Post[]; selfMin
   const map = new Map<number, Post>();
   const r = rng(island.id.length * 97 + 13);
   const selfMini = opts.selfMini ?? 2;
+  // each tree shows `target` figures (its newest posts); the rest wait in line and step in, one for each figure collected (the same
+  // post-backed figure, so its frame, card and Showtime agree); a tree whose line is empty thins out, and sleeps once it has none
+  const target = opts.target ?? treeTarget(currentPlanet());
+  const waiting = new Map<number, Post[]>();
   for (const t of st.trees) {
     const key = t.uid === 0 ? CENTRE : island.subs[t.uid - 1].id;
-    for (const p of byTree.get(key) ?? []) {
-      const f = placeFriend(st, t, r, p.who, selfMini);
-      map.set(f.id, p);
-    }
+    const list = byTree.get(key) ?? [];
+    for (const p of list.slice(0, target)) map.set(placeFriend(st, t, r, p.who, selfMini).id, p);
+    waiting.set(t.uid, list.slice(target));
   }
-  return { island, st, posts: map, byTree, subOf: (uid) => (uid >= 1 && uid <= island.subs.length ? island.subs[uid - 1] : null) };
+  st.spawn = (host) => {
+    const p = waiting.get(host)?.shift();
+    const t = st.trees.find((x) => x.uid === host);
+    if (!p || !t) return null;
+    const f = placeFriend(st, t, rng(st.seq * 31 + 5), p.who, selfMini);
+    map.set(f.id, p);
+    return f;
+  };
+  const srcs = [...new Set(posts.map((p) => p.src))];
+  return { island, st, posts: map, byTree, target, srcs, subOf: (uid) => (uid >= 1 && uid <= island.subs.length ? island.subs[uid - 1] : null) };
 }
 
 /** a butterfly in its tree's tight cluster (as on the home plaza: 2.9-4.3 from a ring trunk, 6-10 round the big tree), kept apart */

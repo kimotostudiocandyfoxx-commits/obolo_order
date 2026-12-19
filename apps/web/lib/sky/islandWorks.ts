@@ -18,18 +18,19 @@ export const islandWorkOf = (posts: ReadonlyMap<number, Post>) => (id: number): 
   return p ? { id: p.id, src: p.src, title: p.title, name: p.name, price: p.price ?? null } : null;
 };
 
-/** the idle atlas for these figures: a figure whose picture did not fit carries no frame (never a wrong one) */
-export function idleWorksOf(ids: readonly number[], workOf: (id: number) => { src: string; price?: number | null } | null, cells = 12): IdleWorks {
-  const srcs: string[] = [];
-  const cell = new Map<number, number>();
-  for (const id of ids) {
-    const w = workOf(id);
-    if (!w) continue;
-    let k = srcs.indexOf(w.src);
-    if (k < 0 && srcs.length < cells) (k = srcs.length), srcs.push(w.src);
-    if (k >= 0) cell.set(id, k + (isForSale(w.price ?? null) ? cells : 0));
-  }
-  return { srcs, cellOf: (id) => cell.get(id) ?? null };
+/** the idle atlas for an island: its pictures (the first `cells` distinct of `srcs`, every post the island can show, shown or waiting);
+ *  a figure's cell from its own work, looked up when asked (figures that step in later are covered); a picture that did not fit = no
+ *  frame (never a wrong one) */
+export function idleWorksOf(srcs: readonly string[], workOf: (id: number) => { src: string; price?: number | null } | null, cells = 12): IdleWorks {
+  const atlas = [...new Set(srcs)].slice(0, cells);
+  return {
+    srcs: atlas,
+    cellOf: (id) => {
+      const w = workOf(id);
+      const k = w ? atlas.indexOf(w.src) : -1;
+      return k < 0 ? null : k + (isForSale(w!.price ?? null) ? cells : 0);
+    },
+  };
 }
 
 /**
@@ -39,7 +40,7 @@ export function idleWorksOf(ids: readonly number[], workOf: (id: number) => { sr
  */
 export function sameWorkMismatches(
   islands: readonly { id: string }[],
-  build: (islandId: string) => { posts: ReadonlyMap<number, Post>; friends: readonly { id: number; who: number }[]; showItems: (ids: number[]) => { image: string; price?: number | null }[] },
+  build: (islandId: string) => { posts: ReadonlyMap<number, Post>; srcs: readonly string[]; friends: readonly { id: number; who: number }[]; showItems: (ids: number[]) => { image: string; price?: number | null }[] },
 ): { bad: string[]; figures: number; sale: number } {
   const bad: string[] = [];
   let figures = 0, sale = 0;
@@ -47,7 +48,7 @@ export function sameWorkMismatches(
     const sc = build(isl.id);
     const card = islandWorkOf(sc.posts);
     const ids = sc.friends.map((f) => f.id);
-    const idle = idleWorksOf(ids, card);
+    const idle = idleWorksOf(sc.srcs, card);
     const shows = sc.showItems(ids);
     ids.forEach((id, i) => {
       const c = card(id), cell = idle.cellOf(id), who = sc.friends[i].who;
