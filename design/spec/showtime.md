@@ -346,3 +346,20 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Recommendation:** S on phone (cheap, instant, and its big painted head reads well small). R on tablet / desktop, shown S-first with the puff, with the automatic step-down. M only as the middle step until a decimated GLB exists.
 - **Pipeline for a rich model per user:** the head is per user (the head GLB from the member's photo); the body and Bati are per planet (`createPlanetMini` forms). Make the rich head once, then decimate it offline into M / S heads, so the kit's head and the rig's head come from the same source. Expressions stay fixed in 3D, and expressive moments use 2D (owner).
 - **Frames:** `design/style-ac/tripjup/showtime-rider-3d.jpg` (phone: S then R; 820x1180: S then R).
+
+## 23. Showtime per planet (Mercury first) — as built 2026-12-19
+
+The Showtime look comes from the planet config (`PlanetConfig.showtime`, read by `lib/showtime/theme.ts showtimeThemeOf`), so a new planet plugs in without touching the stage:
+
+| Hook | Jupiter (default) | Mercury | Where |
+|---|---|---|---|
+| `background` | `meadow`: grass, trees, uchiwa, bushes, flowers, butterflies | `reef`: mint shallows (the ground recoloured by `reefGround`), the plaza's own shell islands with sails and foam (`createReefIslands`; My Island / the seat's own island left out behind you), a few soft sandbars with coral and sea-glass tufts; no butterflies; sea-glass petals | `components/showtime/stageScene.ts`, `reefBackdrop.ts` |
+| `seat` | `cloud`: the cloud sofa and the cloud seats | `shell`: scallop-fan backrest, clam-valve base, mint-pearl cushion, rolled-shell arms, one small round cushion; same footprint as the cloud pieces (solids, eye and camera unchanged); sofa about 1.8k triangles, seat about 1.3k | `components/showtime/shellSeat.ts`; `seat.ts seatGeometryFor / sofaGeometryFor` (plaza, islands and the stage) |
+| `tint` | none | none | placeholder planets borrow the ground tint |
+| rider | winged Bati | jelly: tier S = the jelly friend kit (`rider.friendKit`), tiers M / R = the jelly rig (`rider.form`) | `stageScene.ts` |
+
+Unchanged per planet: the blur, the vignette and paper grain, the frames (the planet's frame theme: Mercury's vinyl), and the type (`titleFamily` / `loadWordFont` of the planet theme). The tree seat's word on a reef planet is the island's sail word (`reefWordOf`), never a Jupiter category name.
+
+Screens: the Showtime controls follow `tapMin` (TV: 72 px). On landscape screens where the frame fills the height (desktop, TV), the controls stand as a column at the right edge. Portrait phones and iPads keep their row as before. The seated foreground lumps stay off by default (`?showarms=1` brings back the cloud sofa's arms, only on a cloud-seat planet).
+
+Frames: `design/style-ac/tripjup/showtime-mercury.jpg`.

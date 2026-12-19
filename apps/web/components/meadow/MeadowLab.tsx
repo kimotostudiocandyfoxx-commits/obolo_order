@@ -19,6 +19,7 @@ import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
 import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SOLID, SOFA_SPOT, showtimeOn } from '@/components/showtime/meadowSofa';
+import { isReef, reefWordOf } from '@/components/planet/reef/reefWorld';
 import { samePiece, seatSolid, seatSpotOf, seatTrees, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
 import { hasFresh, type ShowSourceSpec } from '@/lib/showtime/source';
 import { SELF_ID } from '@/lib/showtime/jupiterProvider';
@@ -317,7 +318,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     const t = st.trees.find((x) => x.uid === uid);
     if (!t) return;
     const cat = CATEGORIES[t.cat];
-    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: t.word ?? cat?.name ?? '', category: cat?.id };
+    // (a reef planet's oshi island is named by its sail word, never Jupiter's category name)
+    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: (isReef() ? reefWordOf(st.trees, uid) : null) ?? t.word ?? cat?.name ?? '', category: cat?.id };
     const ctx = showCtx();
     // (lab: ?showempty=1 = every seat's tree is empty, to see the note)
     if (showFlags(window.location.search).empty || !hasFresh(source, await planetProvider().load(ctx), ctx.now, SELF_ID)) {
