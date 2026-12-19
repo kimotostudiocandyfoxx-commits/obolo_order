@@ -73,6 +73,16 @@ Interface with the visit side (lib/planet/warp.ts; the visit worker owns lib/pla
   `othersPlazaName`, `plazaNameOf` from plazas.ts).
 - `warpUrl(to, search, host)`: `/lab/planet/<to>?plaza=<host>` for a guest; MeadowLab mounts the host's plaza from `?plaza=`.
 
+### 3d. Where the warp lives (2026-12-19, owner tested R130 on /lab/trip-jupiter)
+
+The warp host (PlanetWarp) is mounted on **every page that shows the plaza**: `/lab/planet/<id>` and the owner's usual
+`/lab/trip-jupiter?world=meadow` (the meadow, with or without `?sky=off`). From trip-jupiter a warp swaps the plaza in the same page and the URL
+becomes `/lab/planet/<to>` (history.replaceState: no new history entry, so Back / Forward keep working; a Back that lands on a URL of another
+planet reloads that page, `planetOfPath` knows both URL shapes). Checked with real CDP touch on 820x1180 and 390x844 at the default grown tree:
+the sky planet is hidden at the start spot, so the planet token opens the carousel; then 水星 -> /lab/planet/mercury, the sky disc tap there
+-> 木星 -> /lab/planet/jupiter (`sheet-trip-jupiter.webp`). The old trip (`/lab/trip-jupiter` without `?world=meadow`, TripLab) has no plaza
+and no warp.
+
 ## 4. The warp (components/planet/warp/PlanetWarp.tsx, state machine lib/planet/warp.ts)
 
 ```
@@ -108,7 +118,7 @@ and only after the meadow's own first-run hint has been seen (never both at once
 | new plaza ready (after covered) | 6.8-12.6 s in-page warp vs **18.8-22.4 s** for a full reload of the same planet in the same container (so the warp is about 2x faster than a reload); the wipe stops waiting at 2.6 s, total wipe 4.1-7.4 s here |
 | 10 alternating warps (keyboard path) | WebGL contexts alive: **1** after every warp; three.js memory per planet constant (Jupiter 61 geometries / 36 textures, Mercury 57 / 34 every time); JS heap after GC 34.3 -> 36.8 MB (+0.25 MB per warp); a heap snapshot after 4 warps holds no detached DOM and no texture of an old plaza (all ImageBitmaps / canvases belong to the current scene) |
 | renderer process memory | rises ~270 MB over the first 6 warps, then ~5 MB per warp (allocator / decoded-image caches settling; idle for the same time: flat) |
-| screens matrix | meadow, mercury, warp (carousel open, arc), warptoken (Jupiter start, token shown) x 7 core sizes: 28 / 28 PASS |
+| screens matrix | meadow, mercury, warp (carousel open, arc), warptoken (Jupiter start, token shown) x 7 core sizes: 28 / 28 PASS; warp, warptoken, warptj, warptokentj (the same on /lab/trip-jupiter?world=meadow): 28 / 28 PASS after the duplicate-key fix |
 | guest warp (browser) | /lab/planet/jupiter?plaza=mio -> carousel -> Mercury: lands at /lab/planet/mercury?plaza=mio, data-plaza mio, banner ミオのマーキュリー (`guest-mio-mercury-phone.webp`) |
 
 Frames (`design/spec/planet-warp/`): `sheet-arc` (phone Jupiter, the same mid-slide, phone Mercury, iPad Jupiter, iPad Mercury mid-slide, iPad Mercury), `sheet-arc-landscape`, `sheet-token` (phone, then iPad: Jupiter start with the token, the carousel opened from it, the token gone once the planet shows), `sheet-sky-planet-before-after` (Mercury phone, Mercury iPad, Jupiter iPad: before | after),

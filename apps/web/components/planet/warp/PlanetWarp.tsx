@@ -25,6 +25,8 @@ import { preloadPlanet } from './preload';
  * (sessionStorage) is cleared so the arrival is always the new planet's plaza (マイ＜惑星名＞).
  * Preloading: the centred open planet in the carousel, and the other open planets in idle time once the plaza has settled.
  */
+/** the planet a URL path shows: /lab/planet/<id>, or /lab/trip-jupiter (Jupiter) */
+export const planetOfPath = (path: string): string | null => path.match(/\/lab\/planet\/([a-z]+)/)?.[1] ?? (/\/lab\/trip-jupiter/.test(path) ? 'jupiter' : null);
 type WarpLog = { from: PlanetId; to: PlanetId; tGo: number; tCovered?: number; tReady?: number; tDone?: number; /** the new scene became ready only after the wipe gave up waiting (2.6 s) */ tReadyLate?: number };
 const PLACE_KEY = 'sky-place-v1';
 
@@ -59,8 +61,8 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
   // different planet than its URL, so it reloads that URL (rare; one clean load rather than a mixed scene)
   useEffect(() => {
     const pop = () => {
-      const m = window.location.pathname.match(/\/lab\/planet\/([a-z]+)/);
-      if (m && m[1] !== hereRef.current) window.location.reload();
+      const id = planetOfPath(window.location.pathname);
+      if (id && id !== hereRef.current) window.location.reload();
     };
     window.addEventListener('popstate', pop);
     setWarpHost(true);
@@ -149,9 +151,10 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
   const to = w.s === 'cover' || w.s === 'swap' || w.s === 'reveal' ? w.to : null;
   return (
     <div data-planet={cfg.id} data-warp={w.s} style={{ position: 'fixed', inset: 0 }}>
-      {children(cfg, n)}
+      {/* (the plaza in its own fragment: its key never meets the carousel's) */}
+      <>{children(cfg, n)}</>
       {(w.s === 'picking' || w.s === 'cover') && (
-        <PlanetCarousel key={n} here={here} leaving={w.s === 'cover' ? w.to : null} onCentre={(id) => void preloadPlanet(id)} onClose={() => dispatch({ e: 'close' })} onConfirm={onConfirm} />
+        <PlanetCarousel key={`carousel-${n}`} here={here} leaving={w.s === 'cover' ? w.to : null} onCentre={(id) => void preloadPlanet(id)} onClose={() => dispatch({ e: 'close' })} onConfirm={onConfirm} />
       )}
       {banner && (
         <div key={banner.k} data-testid="warp-banner" onAnimationEnd={() => setBanner(null)} style={{ position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 60px)', left: '50%', transform: 'translateX(-50%)', zIndex: 45, pointerEvents: 'none', whiteSpace: 'nowrap', background: '#fff6de', color: '#6b4a2e', border: '2px solid #6b4a2e33', borderRadius: 999, boxShadow: '0 2px 0 #d9c49a', padding: '8px 16px', fontSize: 14, fontFamily: "'JupiterTitle', 'Kaisei Decol', system-ui, sans-serif", fontWeight: 700, animation: 'wb-in 3.2s ease both' }}>
