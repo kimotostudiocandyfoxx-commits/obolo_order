@@ -59,8 +59,15 @@ jobs:
           DIR: ${{ github.event.inputs.dir }}
           ONLY_IDS: ${{ github.event.inputs.only }}
           MAXY: ${{ github.event.inputs.max_yen }}
+          GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
         run: |
-          export RUNWARE_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          if [ -n "$GH_RUNWARE_KEY" ]; then
+            export RUNWARE_API_KEY="$GH_RUNWARE_KEY"; echo "Runware key source: GitHub secret RUNWARE_API_KEY"
+          else
+            K="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"; echo "::add-mask::$K"
+            export RUNWARE_API_KEY="$K"; echo "Runware key source: gcloud obolo-seedream-api-key"
+          fi
+          unset GH_RUNWARE_KEY
           export M3D_TOOLS=$PWD/tools RUN_ONLY="$ONLY_IDS" MAX_YEN="$MAXY"
           node scripts/planet-mini/run.mjs "$DIR"
       - name: Shrink models (lite 60k tris)
