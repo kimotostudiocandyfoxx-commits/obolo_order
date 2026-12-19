@@ -13,7 +13,8 @@ import { createUchiwa } from './uchiwa';
 import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
 import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
-import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
+import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullMaterial, hullOf } from './extras';
+import { loadWordFont } from '@/components/frame/fonts';
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { createTreeSeats } from '@/components/showtime/seat';
@@ -389,7 +390,15 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       { kind: 'b', url: '/lab/planet-mini/tree-nihonga-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 1) : [], tris: QP('cattris', 1400) },
     ];
     let homeFade: { value: number } | null = null;
-    const reef = REEF ? createReefIslands(keep, trees, loadGlb) : null;
+    // the reef's look: the meadow's ink hulls, its brush tile (the planet's bark tile) as paint detail, the planet's word face on the sails
+    const reefPaint = REEF ? loadPaintTex('c', 'bark') : null;
+    const reef = REEF
+      ? createReefIslands(keep, trees, loadGlb, {
+          hull: FLAGS.outline ? { material: (w, k) => keep(hullMaterial(w, k)), of: (im, w, k) => hullOf(im, w, k, keep) } : undefined,
+          paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
+          wordFont: loadWordFont('mercury'),
+        })
+      : null;
     if (reef) add('home', reef.group);
     if (USE_GLB)
       void (async () => {
@@ -924,6 +933,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       for (let i = 0; i < bushes.length; i++) bushFade[i] = fadeTo(bushFade[i], blocks(bushes[i].x, bushes[i].z, 1.4 * bushes[i].s), dt);
       if (homeFade) { const h = trees.find((t) => t.kind === 'home')!; homeFade.value = fadeTo(homeFade.value, blocks(h.x, h.z, 3.5) * 0.9, dt); }
       sortT -= dt;
+      reef?.tick(dt);
       {
         // fades change every frame: write them straight into the instance attributes
         const tf = trunkMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;

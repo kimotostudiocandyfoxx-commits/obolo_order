@@ -169,7 +169,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         const a = (i / 64) * Math.PI * 2, r = edgeR(a) * k;
         g.lineTo(W / 2 + Math.cos(a) * r, W / 2 + Math.sin(a) * r);
       }
-      g.fillStyle = '#8fd06e';
+      g.fillStyle = currentPlanet().world.style === 'reef' ? '#9fe0cf' : '#8fd06e';
       g.fill();
       g.strokeStyle = '#efd596';
       g.lineWidth = 3;
@@ -186,7 +186,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       }
       for (const t of st.trees) {
         const ri = ringIx.get(t.uid);
-        g.fillStyle = t.kind === 'home' ? '#3f8f45' : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
+        g.fillStyle = t.kind === 'home' ? (currentPlanet().world.style === 'reef' ? '#f19cb8' : '#3f8f45') : !BASE_LOOK && ri != null ? TREE_ACCENTS[ri % TREE_ACCENTS.length] : t.cat >= 0 ? CATEGORIES[t.cat].crown[1] : '#5aa854';
         g.beginPath();
         g.arc(W / 2 + t.x * k, W / 2 + oy + t.z * k, t.kind === 'home' ? 4.5 : 2.4, 0, Math.PI * 2);
         g.fill();
@@ -377,7 +377,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       </div>
       </div>
       {hud.atGate && (
-        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current(gate().a)) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px' }}>
+        <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current(gate().a)) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px', minHeight: 44 }}>
           そとへ出る
         </button>
       )}

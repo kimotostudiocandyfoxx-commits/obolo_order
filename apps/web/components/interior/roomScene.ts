@@ -2,10 +2,11 @@ import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
-import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, propsTex, wallTex } from './paint';
+import { C, PROP, canvas, tex, propUv } from './paint';
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
 import { kitHole, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
 import { planetTheme, riderForm } from '@/lib/planet/current';
+import { roomPainters } from './roomTheme';
 
 /**
  * The My Tree room (design/spec/mytree-interior.md, v3 carousel): plain three.js, one WebGL context (the meadow is unmounted while the
@@ -108,6 +109,8 @@ export function loadImg(src: string) {
 }
 
 export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour (tintK = how much, default 0.32) */ tint?: string; tintK?: number; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean; /** a round skylight in the dome above the top floor (the oshi room's top exit) */ skylight?: boolean }): RoomApi {
+  // the planet's painters (Jupiter: wood; Mercury: the spiral shell)
+  const PAINT = roomPainters();
   /** the haze the far frames fade into (tinted in an oshi tree's room) */
   const HAZE_T = HAZE.clone();
   const qdpr = Number(QS('dpr'));
@@ -127,11 +130,11 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   let gone = false;
 
   // ---- the room shell -------------------------------------------------------------------------------------------------------
-  const wallT = keep(wallTex());
+  const wallT = keep(PAINT.wall());
   const wallMat = keep(new THREE.MeshBasicMaterial({ map: wallT, side: THREE.BackSide }));
   const wall = new THREE.Mesh(new THREE.BufferGeometry(), wallMat);
   scene.add(wall);
-  const floorMesh = new THREE.Mesh(keep(new THREE.CircleGeometry(ROOM_R, 64).rotateX(-Math.PI / 2)), keep(new THREE.MeshBasicMaterial({ map: keep(floorTex()) })));
+  const floorMesh = new THREE.Mesh(keep(new THREE.CircleGeometry(ROOM_R, 64).rotateX(-Math.PI / 2)), keep(new THREE.MeshBasicMaterial({ map: keep(PAINT.floor()) })));
   scene.add(floorMesh);
   // a low painted dome over the top floor (rafters converge at the crown)
   const domeGeo = (() => {
@@ -141,10 +144,10 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 8, uv.getY(i));
     return g;
   })();
-  const ceilT = keep(ceilTex());
+  const ceilT = keep(PAINT.ceil());
   const ceil = new THREE.Mesh(keep(domeGeo), keep(new THREE.MeshBasicMaterial({ map: ceilT, side: THREE.BackSide })));
   scene.add(ceil);
-  const barkT = keep(barkTex());
+  const barkT = keep(PAINT.column());
   const column = new THREE.Mesh(new THREE.BufferGeometry(), keep(new THREE.MeshBasicMaterial({ map: barkT, vertexColors: true })));
   // an oshi tree's room: the honey wood takes the tree's colour (a soft wash, the painting stays warm), the haze follows
   if (init.tint) {
@@ -156,7 +159,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   }
   scene.add(column);
   // per floor: a round mossy dais under the ring, a thin gold-wood rail, the paper lantern on the column (+ its wooden caps)
-  const daisGeo = keep(shade(new THREE.LatheGeometry([new THREE.Vector2(0, -0.2), new THREE.Vector2(1.25, -0.2), new THREE.Vector2(1.42, -0.06), new THREE.Vector2(1.45, 0.06), new THREE.Vector2(1.32, 0.16), new THREE.Vector2(0, 0.16)], 40), '#a8693a', 0.6, 1.1, undefined, '#86c25a'));
+  const daisGeo = keep(shade(new THREE.LatheGeometry([new THREE.Vector2(0, -0.2), new THREE.Vector2(1.25, -0.2), new THREE.Vector2(1.42, -0.06), new THREE.Vector2(1.45, 0.06), new THREE.Vector2(1.32, 0.16), new THREE.Vector2(0, 0.16)], 40), PAINT.dais?.[0] ?? '#a8693a', 0.6, 1.1, undefined, PAINT.dais?.[1] ?? '#86c25a'));
   const dais = new THREE.InstancedMesh(daisGeo, keep(new THREE.MeshBasicMaterial({ vertexColors: true })), MAX_FLOORS);
   scene.add(dais);
   const rail = new THREE.InstancedMesh(keep(shade(new THREE.TorusGeometry(RING_R, 0.04, 5, 56).rotateX(Math.PI / 2), C.gold, 0.7, 1.15)), keep(new THREE.MeshBasicMaterial({ vertexColors: true })), MAX_FLOORS);
@@ -179,7 +182,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     }
     lanternGeo.setAttribute('color', new THREE.BufferAttribute(out, 3));
   }
-  const lanternT = keep(lanternTex());
+  const lanternT = keep(PAINT.lantern());
   lanternT.repeat.set(1, 1);
   const lanterns = new THREE.InstancedMesh(lanternGeo, keep(new THREE.MeshBasicMaterial({ map: lanternT, vertexColors: true })), MAX_FLOORS);
   scene.add(lanterns);
@@ -198,7 +201,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   scene.add(caps);
 
   // props: the round window (meadow view), the round door, a plant, a mushroom stool, blossoms round the daises (one atlas, one draw)
-  const propsT = keep(propsTex());
+  const propsT = keep(PAINT.props());
   const propsMat = keep(new THREE.MeshBasicMaterial({ map: propsT, alphaTest: 0.5, side: THREE.DoubleSide }));
   const props = new THREE.Mesh(new THREE.BufferGeometry(), propsMat);
   scene.add(props);
