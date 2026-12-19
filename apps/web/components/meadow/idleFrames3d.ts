@@ -9,6 +9,7 @@ import { saleVariantOf, type SaleVariant } from '@/lib/work/sale';
 import { idleCellOf, workSrcOf } from '@/lib/meadow/cutinWork';
 import type { MeadowState } from '@/lib/meadow/world';
 import { planetTheme } from '@/lib/planet/current';
+import type { IdleWorks } from '@/lib/sky/islandWorks';
 
 /**
  * The idle winged frames INSIDE the WebGL scene (client 2026-12-18: far frames were drawn in front of nearer trees because they were a DOM overlay). Every
@@ -29,8 +30,11 @@ const HEAD_TOP = 0.45;
 
 export type IdleFrame = { id: number; who: number; x: number; y: number; d: number; hx: number; hy: number; hr: number; cy: number; h: number; gy: number };
 
-export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x: T) => T; add: (name: string, o: THREE.Object3D) => void; fig: number; bendY: (x: number, z: number) => number }) {
-  const { keep, add, bendY } = deps;
+/** `works` (sky islands, lib/sky/islandWorks.ts): the atlas pictures and each friend's cell from the island's own posts; without it the plaza's works */
+
+export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x: T) => T; add: (name: string, o: THREE.Object3D) => void; fig: number; bendY: (x: number, z: number) => number; works?: IdleWorks }) {
+  const { keep, add, bendY, works } = deps;
+  const srcOf = (i: number): string | null => (works ? works.srcs[i] ?? null : workSrcOf(i));
   const mode = frameOffOf(typeof window === 'undefined' ? '' : window.location.search);
   const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const theme = themeOf(planetTheme());
@@ -52,7 +56,10 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     im.onload = () => cb(im);
     im.src = src;
   };
-  for (let i = 0; i < NW; i++) load(workSrcOf(i), (im) => ((imgs[i] = im), (dirty = true)));
+  for (let i = 0; i < NW; i++) {
+    const src = srcOf(i);
+    if (src) load(src, (im) => ((imgs[i] = im), (dirty = true)));
+  }
   if (theme.art.frame) load(theme.art.frame, (im) => ((ringImg = im), (dirty = true)));
   void loadTitleFont(planetTheme()).then(() => (dirty = true));
   const onShape = () => ((shape = getFrameShape()), (dirty = true));
@@ -66,7 +73,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const k = NW + i;
     const x0 = (k % COLS) * CELL, y0 = Math.floor(k / COLS) * CELL;
     const im = imgs[i];
-    const seed = saleSeed(workSrcOf(i));
+    const seed = saleSeed(srcOf(i) ?? workSrcOf(i));
     // the peek stays in the picture's middle (never past its edge: the fill showed as a dark band at the top, owner 12/19)
     const { ox, oy } = salePeek(seed);
     g.save();
@@ -272,7 +279,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
 
   const v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const m = new THREE.Matrix4(), qz = new THREE.Quaternion(), qq = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
-  const cellOf = (id: number, who: number) => idleCellOf(id, who, NW);
+  const cellOf = (id: number, who: number): number | null => (works ? works.cellOf(id) : idleCellOf(id, who, NW));
   let list: IdleFrame[] = [];
 
   const targetOf = (f: MeadowState['friends'][number], yb: number, cam: THREE.Camera, out: THREE.Vector3) => {
@@ -296,7 +303,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const q = cam.quaternion;
     const near: { f: MeadowState['friends'][number]; dist: number }[] = [];
     for (const f of st.friends) {
-      if (f.taken || (shown && !shown(f.id))) continue;
+      if (f.taken || (shown && !shown(f.id)) || (works && works.cellOf(f.id) == null)) continue;
       near.push({ f, dist: Math.hypot(f.x - cam.position.x, f.z - cam.position.z) });
     }
     near.sort((a, b) => a.dist - b.dist);
@@ -338,7 +345,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       s.set(sc, sc, 1);
       m.compose(p, q, s);
       bodyMesh.setMatrixAt(n, m);
-      const cellIdx = cellOf(f.id, f.who);
+      const cellIdx = cellOf(f.id, f.who) ?? 0;
       aCell.setX(n, cellIdx);
       const isSale = cellIdx >= NW;
       // wings: root on the ring's side, swung by the flap

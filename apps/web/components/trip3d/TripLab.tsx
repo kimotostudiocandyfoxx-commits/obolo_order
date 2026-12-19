@@ -307,7 +307,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
           // the door / trunk: into the hollow-tree gallery (older works), by an ink wipe
           if (oldWorks(member).length) { playSe('appear'); go(true); }
           else { setToast('まだ中に飾られた絵はないよ'); window.setTimeout(() => setToast(''), 1800); }
-        } else { setToast(sphere ? 'マイツリー：プロフィールがひらくよ（試作）' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
+        } else { setToast(sphere ? 'マイツリー' : 'マイレコード'); window.setTimeout(() => setToast(''), 1500); }
       }
       if (id != null) {
         if (E.capture(st, id, motion)) playSe('tap');
@@ -321,7 +321,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
   return (
     <main className={`fixed inset-0 overflow-hidden select-none${simple ? ' tp-paint' : ''}`} style={{ background: skin.sky, touchAction: 'none', '--ink': U.ink, '--paper': U.paper, '--accent': U.accent, '--paper2': U.paper2, '--deep': U.deep } as React.CSSProperties}>
       <div className="absolute inset-0" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} data-testid="trip-stage">
-        {skin.canvas === 'sphere' ? <SphereCanvas key={run} skin={sk} st={st as never} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done' || inside} onView={(v) => (view.current = v)} /> : skin.canvas === 'roll' ? <RollCanvas key={run} skin={sk} st={st} inp={inp} works={works} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : skin.canvas === 'sea' ? <SeaCanvas key={run} onHome={() => { setToast('マイ貝：プロフィールがひらくよ（試作）'); window.setTimeout(() => setToast(''), 2200); }} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />}
+        {skin.canvas === 'sphere' ? <SphereCanvas key={run} skin={sk} st={st as never} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done' || inside} onView={(v) => (view.current = v)} /> : skin.canvas === 'roll' ? <RollCanvas key={run} skin={sk} st={st} inp={inp} works={works} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : skin.canvas === 'sea' ? <SeaCanvas key={run} onHome={() => { setToast('マイ貝：プロフィールがひらくよ'); window.setTimeout(() => setToast(''), 2200); }} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} /> : <TripCanvas key={run} skin={sk} st={st} inp={inp} works={works} robe={robe} quality={quality} mini={mini} calm={calm} paused={phase === 'done'} onView={(v) => (view.current = v)} />}
       </div>
 
       {simple ? (
@@ -440,7 +440,7 @@ export function TripLab({ skin: skin0 = JUPITER }: { skin?: TripSkin }) {
               <div className="mt-2 flex gap-2">
                 {posts.map((src, i) => <img key={i} src={src} alt="" className="rounded-lg border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] object-cover" style={{ width: 64 * F, height: 64 * F }} />)}
               </div>
-              {!visiting ? <button type="button" onClick={() => { const u = new URL(window.location.href); u.searchParams.set('visit', panel.cat % 2 ? 'friend2' : 'friend1'); window.location.href = u.toString(); }} className="mt-2 w-full rounded-full border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] py-1.5" style={{ fontSize: 13 * F }} data-testid="trip-visit">この木のともだちのツリーへ（試作）</button> : null}
+              {!visiting ? <button type="button" onClick={() => { const u = new URL(window.location.href); u.searchParams.set('visit', panel.cat % 2 ? 'friend2' : 'friend1'); window.location.href = u.toString(); }} className="mt-2 w-full rounded-full border border-[color:color-mix(in_srgb,var(--ink)_30%,transparent)] py-1.5" style={{ fontSize: 13 * F }} data-testid="trip-visit">この木のともだちのツリーへ</button> : null}
               <button type="button" onClick={togglePush} className="mt-3 w-full rounded-full py-2 font-bold" style={{ background: on ? 'transparent' : 'var(--accent)', color: on ? 'var(--ink)' : '#fff', border: '2px solid var(--accent)', fontSize: 16 * F }} data-testid="trip-push">
                 {on ? '推すをやめる' : '推す'}
               </button>

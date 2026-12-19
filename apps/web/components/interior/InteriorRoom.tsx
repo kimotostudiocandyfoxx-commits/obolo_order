@@ -19,6 +19,7 @@ import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
 import { playSong, stopSong } from '@/lib/planet/songPlayer';
+import { SongLyric } from '@/components/frame/SongLyric';
 import { isForSale } from '@/lib/work/sale';
 
 /**
@@ -676,6 +677,8 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
               </div>
             );
           })()}
+          {/* song planets: the line being sung, one line under the plate (two-line titles push it down; owner 12/19) */}
+          <SongLyric cx={fr.x + fr.w / 2} top={fr.y + fr.w * FRAME_GEO.plate.y + fr.w * FRAME_GEO.plate.h * ([...frontWork.title].length > 8 ? 2 : 1) + 12} maxW={Math.min(window.innerWidth - 32, fr.w * 1.6)} />
         </div>
       )}
 
@@ -710,7 +713,9 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
           data-hot={plateHot ? '1' : '0'}
         >
           {plateHot && <div style={{ position: 'absolute', inset: -4 }}><Stroke seed={41 + floor} w={184} h={54} fill="#d9a94b" opacity={0.95} /></div>}
-          <Stroke seed={17 + floor} w={176} h={46} fill="#3a2410" opacity={0.85} />
+          {/* the owner's unnamed ring: a pale plate with a small pen mark ("name me"), no words (owner 12/19) */}
+          <Stroke seed={17 + floor} w={176} h={46} fill="#3a2410" opacity={cur?.name || renaming === cur?.id ? 0.85 : 0.32} />
+          {!cur?.name && renaming !== cur?.id && isOwner && <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', opacity: 0.75 }} data-testid="ring-plate-blank"><Glyph k="edit" size={20} /></div>}
           {renaming === cur?.id ? (
             <input
               autoFocus

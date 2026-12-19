@@ -29,12 +29,15 @@ export const SEAT_OFF = 2.5;
 
 /** the seat's sideways share (of SEAT_OFF) when it steps aside from the door: clear of the door card's half width */
 export const DOOR_CLEAR = 0.8;
+/** a tree this far toward the camera's side (|uz| of the way to the middle) seats beside its trunk, not behind it */
+export const SWING_UZ = 0.3;
 /** a reef islet's seat: on its sand, at the door's flank */
 export const REEF_SEAT_OFF = 2.9;
 
 export type SeatSpot = { uid: number; x: number; z: number; yaw: number };
 
-/** a ring tree's seat: on the side toward the plaza's middle (the home tree / an island's big tree at the origin), back to its own tree */
+/** a ring tree's seat: on the side toward the plaza's middle (the home tree / an island's big tree at the origin), back to its own tree; a
+ *  south-half tree's seat beside its trunk (in view of the fixed camera) */
 export function seatSpotOf(t: Pick<TreeSpot, 'x' | 'z' | 'uid'>): SeatSpot {
   if (currentPlanet().world.style === 'reef') {
     // Mercury's oshi islands (components/planet/reef): the shell's door faces the plaza's start; the seat stands on the islet's sand at
@@ -42,7 +45,9 @@ export function seatSpotOf(t: Pick<TreeSpot, 'x' | 'z' | 'uid'>): SeatSpot {
     const dl = Math.hypot(START.x - t.x, START.z - t.z) || 1, ddx = (START.x - t.x) / dl, ddz = (START.z - t.z) / dl;
     const pick = (sg: number) => { const a = sg * 1.4, c = Math.cos(a), s2 = Math.sin(a); return [ddx * c - ddz * s2, ddx * s2 + ddz * c] as const; };
     const [ax, az] = pick(1), [bx, bz] = pick(-1);
-    const [sx, sz] = ax * -t.x + az * -t.z >= bx * -t.x + bz * -t.z ? [ax, az] : [bx, bz];
+    let [sx, sz] = ax * -t.x + az * -t.z >= bx * -t.x + bz * -t.z ? [ax, az] : [bx, bz];
+    // the middle's flank behind the shell (from the fixed camera) was never seen on approach (owner 12/19): the camera-side flank then
+    if (sz < -SWING_UZ) [sx, sz] = sx === ax && sz === az ? [bx, bz] : [ax, az];
     const x = t.x + sx * REEF_SEAT_OFF, z = t.z + sz * REEF_SEAT_OFF, ml = Math.hypot(x, z) || 1;
     return { uid: t.uid, x, z, yaw: Math.atan2(-x / ml, -z / ml) };
   }
@@ -52,6 +57,13 @@ export function seatSpotOf(t: Pick<TreeSpot, 'x' | 'z' | 'uid'>): SeatSpot {
   // the door steps aside to the door's flank (still on the plaza side, still facing the middle), so it never hides or blocks the door
   let dx = ux, dz = uz;
   if (uz > 0.2 && Math.abs(ux) < DOOR_CLEAR) (dx = (ux < 0 ? -1 : 1) * DOOR_CLEAR), (dz = Math.sqrt(1 - DOOR_CLEAR * DOOR_CLEAR));
+  // a tree on the camera's side of the middle (the south half): the plaza side is the trunk's far side, so a seat there hid behind the
+  // trunk and was never seen on approach (owner 12/19, an island tree): it stands beside the trunk instead, on the middle's side,
+  // its back to the tree and facing sideways (still toward the middle's side), in plain view of the fixed camera
+  if (uz < -SWING_UZ) {
+    const sx = ux < 0 ? -1 : 1, x = t.x + sx * SEAT_OFF, z = t.z;
+    return { uid: t.uid, x, z, yaw: Math.atan2(sx, 0) };
+  }
   const x = t.x + dx * SEAT_OFF, z = t.z + dz * SEAT_OFF, ml = Math.hypot(x, z) || 1;
   return { uid: t.uid, x, z, yaw: Math.atan2(-x / ml, -z / ml) };
 }

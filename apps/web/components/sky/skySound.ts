@@ -21,7 +21,15 @@ type Wind = { stop: () => void; level: (k: number) => void };
  * key and starts then (audit #19: it used to stay silent until the next sky entry)
  */
 export function startWind(): Wind {
-  return gated(startWindNow);
+  return gated(() => startWindNow());
+}
+
+/**
+ * The meadow plaza's air (Jupiter and the template, owner 12/19): the same procedural breeze as the sky's wind, much quieter, darker and
+ * with slower gusts, so it reads as a calm field rather than altitude. No file.
+ */
+export function startBreeze(): Wind {
+  return gated(() => startWindNow(0.035, 360, 0.06));
 }
 
 /**
@@ -62,11 +70,11 @@ function gated(startNow: () => Wind): Wind {
   };
 }
 
-function startWindNow(): Wind {
+function startWindNow(volK = 0.09, cutoff = 520, gust = 0.09): Wind {
   const none = { stop: () => undefined, level: () => undefined };
   const c = audioCtx();
   if (!c) return none;
-  const vol = levelsOf(stored(MUTE_KEY), stored(MIX_KEY)).sfx * sfxGain() * 0.09;
+  const vol = levelsOf(stored(MUTE_KEY), stored(MIX_KEY)).sfx * sfxGain() * volK;
   if (vol <= 0.001) return none;
   if (c.state !== 'running') void c.resume().catch(() => undefined);
   const len = c.sampleRate * 2;
@@ -79,12 +87,12 @@ function startWindNow(): Wind {
   src.loop = true;
   const lp = c.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 520;
+  lp.frequency.value = cutoff;
   const gain = c.createGain();
   gain.gain.value = 0;
   // slow gusts: an LFO on the filter and the level
   const lfo = c.createOscillator();
-  lfo.frequency.value = 0.09;
+  lfo.frequency.value = gust;
   const lfoG = c.createGain();
   lfoG.gain.value = 240;
   lfo.connect(lfoG).connect(lp.frequency);

@@ -5,8 +5,10 @@
  */
 import { HOUR, TITLES } from '../trip3d/works';
 import type { Island } from './islands';
+import { castCover } from '../planet/covers';
+import { mockPriceOf } from '../work/sale';
 
-export type Post = { id: string; title: string; src: string; tags: string[]; createdAt: number; /** the poster (mock member index) */ who: number; name: string };
+export type Post = { id: string; title: string; src: string; tags: string[]; createdAt: number; /** the poster (mock member index) */ who: number; name: string; /** 8 = for sale (flat 8 yen), null = a normal work: the idle frame, the tap card and Showtime all read THIS (no re-roll) */ price?: number | null };
 /** the centre tree's key in an assignment */
 export const CENTRE = '_centre';
 
@@ -69,7 +71,10 @@ export function mockIslandPosts(island: Island, now = Date.now()): Post[] {
   let n = 0;
   const add = (title: string, tags: string[], ageH: number) => {
     const who = Math.floor(r() * NAMES.length);
-    out.push({ id: `${island.id}-${n}`, title, tags, createdAt: now - ageH * HOUR, src: `/planets/cast/${CASTS[(hash(island.id) + n * 5) % CASTS.length]}/art.webp`, who, name: NAMES[who] });
+    // one cover per work (lib/planet/covers.ts: art on Jupiter, a record jacket on Mercury: one jacket set per island, so an island's
+    // pictures fit the idle atlas's 12) and one sale state per work (lib/work/sale.ts)
+    const k = hash(island.id) + n * 5;
+    out.push({ id: `${island.id}-${n}`, title, tags, createdAt: now - ageH * HOUR, src: castCover(CASTS[k % CASTS.length], hash(island.id)), who, name: NAMES[who], price: mockPriceOf(k) });
     n++;
   };
   island.subs.forEach((sub, si) => {

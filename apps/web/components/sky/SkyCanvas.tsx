@@ -203,7 +203,13 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const MAST_K = 12;
     const sails = SEA ? createSkySails(keep, PISLANDS.map((i) => i.word), CAP) : null;
     if (sails) (bend(sails.mesh.material as THREE.Material, 'skysail'), scene.add(sails.mesh));
-    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh, dotMesh, shellMesh, smallShell, mastMesh];
+    // sea style (owner 12/19): the islet's own outline laid flat on the water twice, a pale shallow-water ring and a white foam rim hugging
+    // the sand, so the edge reads as wet sand running into surf rather than a thin wall standing in the sea (+2 draws, ~2 x 2.6k tris)
+    const rimGeo = SEA ? keep(floatIslandGeo(3, 44, ISLE_OLD, sandColour, -0.24, 3)) : new THREE.BufferGeometry();
+    // (flat paint, unlit, bent with the globe like the sea: the toon ramp turned the flat rings grey. The shallows are a light veil over the painted water, so its caustics show)
+    const foamMesh = new THREE.InstancedMesh(rimGeo, keep(bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#fffcf4') }), 'skyfoam')), SEA ? CAP : 0);
+    const shallowMesh = new THREE.InstancedMesh(rimGeo, keep(bend(new THREE.MeshBasicMaterial({ color: new THREE.Color('#f4fff9'), transparent: true, opacity: 0.38, depthWrite: false }), 'skyshallow')), SEA ? CAP : 0);
+    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh, dotMesh, shellMesh, smallShell, mastMesh, foamMesh, shallowMesh];
     for (const m of meshes) {
       m.count = 0;
       m.frustumCulled = false;
@@ -243,6 +249,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       put(islMesh, V(p.x, ISLAND_TOP, p.z), v.rot, V(p.r * look.shape[0] * v.sx, p.r * ISLE_DEPTH, p.r * look.shape[1] * v.sz), tint);
       const subs = idt ? idt.subs.map((x) => x.crown) : ring.slice(0, 8).map((t) => CROWNS[(CATEGORY_BY_ID.get(t.categoryId) ?? 0) % CROWNS.length]);
       if (SEA) {
+        // the rim: shallows (1.22x, just above the sea) and foam (1.06x, above the shallows), both flat, the islet's own outline and turn
+        const ix = p.r * look.shape[0] * v.sx, iz = p.r * look.shape[1] * v.sz;
+        put(shallowMesh, V(p.x, SEA_Y + 0.15, p.z), v.rot, V(ix * 1.22, 0.001, iz * 1.22));
+        put(foamMesh, V(p.x, SEA_Y + 0.3, p.z), v.rot, V(ix * 1.06, 0.001, iz * 1.06));
         // the island's big shell (home: My Island's pink conch, bigger), its mast and sail on the east side, small shells round it
         const sh = p.id === 'home' ? 13 : 11;
         put(shellMesh, V(p.x - p.r * 0.08, ISLAND_TOP, p.z - p.r * 0.05), 0.35 + r() * 0.3, V(sh, sh, sh), new THREE.Color(idt ? idt.crown : '#ffc4d4').lerp(new THREE.Color('#ffffff'), 0.62));
@@ -529,7 +539,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
           if (j2 >= it.mesh.instanceMatrix.count) continue;
           slot.set(it.mesh, j2 + 1);
           it.base.decompose(tmpP, tmpQ, tmpS);
-          tmpP.set(R(tmpP.x), tmpP.y + by, RZ(tmpP.z));
+          // (the water-level rim never bobs: it stays on the sea while the islet breathes)
+          tmpP.set(R(tmpP.x), tmpP.y + (it.mesh === foamMesh || it.mesh === shallowMesh ? 0 : by), RZ(tmpP.z));
           it.mesh.setMatrixAt(j2, mm.compose(tmpP, tmpQ, tmpS));
           if (it.colour) it.mesh.setColorAt(j2, it.colour);
         }
