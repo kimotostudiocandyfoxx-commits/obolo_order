@@ -70,3 +70,7 @@ export function warpDestination(planet: string, provider: PlazaProvider = mockPl
   if (!p || !ok.ok) return p ? { note: lockedNote(p) } : { plaza: null, search: '', banner: plazaNameOf(planet) };
   return { plaza: p.userId, search: `plaza=${encodeURIComponent(p.userId)}`, banner: othersPlazaName(p.displayName, planet) };
 }
+/** the names the planet warp (lib/planet/warp.ts) uses for the same context */
+export const currentHost = visitContext;
+export const setCurrentHost = setVisitContext;
+export const visitPlanet = (planet: string, provider: PlazaProvider = mockPlazaProvider) => warpDestination(planet, provider);
