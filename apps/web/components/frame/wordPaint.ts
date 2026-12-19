@@ -1,4 +1,5 @@
 import { ensureGlyphs } from './fonts';
+import { counterOpenness } from '@/lib/text/counters';
 
 /**
  * How the words on uchiwa fans and sail banners are painted (owner 2026-12-19: "the words look cheap, and cheap words make everything look cheap").
@@ -34,9 +35,12 @@ const FAM: Record<TextFont, { family: string; weight: number }> = {
 export const wordFontSpec = (px: number, font: TextFont = textfontOf()) => `${FAM[font].weight} ${px}px "${FAM[font].family}", ${FALLBACK}`;
 /** loads the slices these exact words need (both faces when comparing); canvases call it BEFORE measuring / drawing */
 export async function ensureWords(words: string[], font: TextFont = textfontOf()) {
-  await ensureGlyphs(FAM[font].family, FAM[font].weight, words.join('') || 'あ');
+  const t = words.join('') || 'あ';
+  await Promise.all([ensureGlyphs(FAM[font].family, FAM[font].weight, t), ...(ADAPT_DEFAULT && font === DEFAULT_TEXTFONT ? [ensureGlyphs(FAM.zenmaru.family, FAM.zenmaru.weight, t)] : [])]);
 }
 
+/** adaptive per-word treatment is on unless the URL pins a look (?textfx / ?textfont) or says ?textadapt=off */
+const ADAPT_DEFAULT = typeof window === 'undefined' ? false : !new URLSearchParams(window.location.search).has('textfx') && !new URLSearchParams(window.location.search).has('textfont') && new URLSearchParams(window.location.search).get('textadapt') !== 'off';
 const INK = '#3a2312', OUTLINE = '#7a4e2a', HALO = 'rgba(255,250,238,0.96)';
 let seedN = 1;
 const rnd = () => ((seedN = (Math.imul(seedN, 1664525) + 1013904223) >>> 0) / 4294967296);
@@ -45,8 +49,9 @@ const rnd = () => ((seedN = (Math.imul(seedN, 1664525) + 1013904223) >>> 0) / 42
  * paints `lines` centred on (0, ly(k)) of the CURRENT transform with the current treatment; `fs` is the font size in px; `ink` is the fill colour of the
  * `old` look (the new looks use the deep ink). Returns nothing; leaves the context state as it found it.
  */
-export function paintWord(g: CanvasRenderingContext2D, lines: string[], fs: number, ly: (k: number) => number, opts: { fx?: TextFx; font?: TextFont; ink?: string; seed?: number } = {}) {
-  const fx = opts.fx ?? textfxOf(), font = opts.font ?? textfontOf();
+export function paintWord(g: CanvasRenderingContext2D, lines: string[], fs: number, ly: (k: number) => number, opts: { fx?: TextFx; font?: TextFont; ink?: string; seed?: number; /** extra letter spacing in em (default 0.04) */ track?: number; /** pick the treatment per word by the counter-openness score at on-screen size (default on unless ?textfx / ?textfont is given) */ adapt?: boolean } = {}) {
+  let fx = opts.fx ?? textfxOf(), font = opts.font ?? textfontOf(), track = opts.track;
+  if ((opts.adapt ?? ADAPT_DEFAULT) && opts.fx == null && opts.font == null && fx === DEFAULT_TEXTFX && font === DEFAULT_TEXTFONT) ({ fx, font, track } = pickTreatment(lines, fs));
   g.save();
   g.font = wordFontSpec(fs, font);
   g.textAlign = 'center';
@@ -70,7 +75,7 @@ export function paintWord(g: CanvasRenderingContext2D, lines: string[], fs: numb
     // R131 (owner: the outline filled the counters of メ カ ペ ン 画 ス ケ ボ ー): the outline lies UNDER the fill and only grows OUTWARD a hair; letters are tracked a little apart.
     //  c = clean fill, no stroke      d = thin brown line under the fill      e = cream sticker edge (cream on the cream face = invisible) + thin brown line
     //  f = soft hand-painted: a translucent brown edge under a slightly warm ink
-    const trk = fs * 0.04;
+    const trk = fs * (track ?? 0.04);
     const draw = (fn: (ch: string, x: number, y: number) => void) => lines.forEach((l, k) => {
       const cs = [...l], ws = cs.map((c) => g.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + trk * (cs.length - 1);
       let x = -tot / 2;
@@ -138,4 +143,73 @@ export function paintWord(g: CanvasRenderingContext2D, lines: string[], fs: numb
   }
   g.drawImage(off, -ow / 2, cy - oh / 2);
   g.restore();
+}
+
+/**
+ * Dense kanji (激辛 味噌 二郎系 画 麺 醤油 豚骨 ...) crush at fan size (owner 12/19). A word is scored at the size it is SHOWN at (the atlas is minified ~4x): the share of
+ * the glyph holes / gaps that stay paper-light (lib/text/counters.ts). The look goes down this list to the first that keeps the counters open (>= OPEN_MIN),
+ * else to the most open one: Yusei + thin line (the default look) -> Yusei clean -> Zen Maru Bold clean -> Zen Maru Bold clean, tracked wider.
+ */
+export type Treatment = { fx: TextFx; font: TextFont; track?: number };
+export const TREATMENTS: Treatment[] = [{ fx: 'd', font: 'yusei' }, { fx: 'c', font: 'yusei' }, { fx: 'c', font: 'zenmaru' }, { fx: 'c', font: 'zenmaru', track: 0.1 }];
+export const OPEN_MIN = 0.5;
+/** the on-screen size of a fan word relative to its atlas size (a 512 px cell shown ~110-130 px wide) */
+export const SHOWN_K = 0.24;
+const PICK_CACHE = new Map<string, Treatment>();
+
+/** counter openness of `lines` painted with treatment `t`, rendered 3x and minified to `px` (what the mips do) */
+export function scoreTreatment(lines: string[], px: number, t: Treatment): number {
+  const SS = 3, fs = px * SS, trk = fs * (t.track ?? 0.04);
+  return lastScore(lines, px, fs, t, trk);
+}
+let scratch: HTMLCanvasElement | null = null;
+function lastScore(lines: string[], px: number, fs: number, t: Treatment, trk: number): number {
+  const SS = 3;
+  const mk = (w: number, h: number) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  const probe = (scratch ??= mk(8, 8)).getContext('2d')!;
+  probe.font = wordFontSpec(fs, t.font);
+  const wmax = Math.max(...lines.map((l) => [...l].reduce((a, c) => a + probe.measureText(c).width + trk, -trk)));
+  const W = Math.ceil(wmax + fs * 0.6), H = Math.ceil(lines.length * fs * 1.15 + fs * 0.5);
+  const w = Math.ceil(W / SS), h = Math.ceil(H / SS);
+  const draw = (mode: 'ref' | 'fin') => {
+    const big = mk(W, H), g = big.getContext('2d')!;
+    g.fillStyle = '#f7ecd2';
+    g.fillRect(0, 0, W, H);
+    g.translate(W / 2, H / 2);
+    const ly = (k: number) => (k - (lines.length - 1) / 2) * fs * 1.15;
+    if (mode === 'ref') {
+      g.font = wordFontSpec(fs, t.font);
+      g.textAlign = 'center';
+      g.textBaseline = 'middle';
+      g.fillStyle = '#000';
+      lines.forEach((l, k) => {
+        const cs = [...l], ws = cs.map((c) => g.measureText(c).width), tot = ws.reduce((a, b) => a + b, 0) + trk * (cs.length - 1);
+        let x = -tot / 2;
+        cs.forEach((c, j) => { g.fillText(c, x + ws[j] / 2, ly(k)); x += ws[j] + trk; });
+      });
+    } else paintWord(g, lines, fs, ly, { fx: t.fx, font: t.font, track: t.track, adapt: false });
+    const sm = mk(w, h), sg = sm.getContext('2d', { willReadFrequently: true })!;
+    sg.imageSmoothingQuality = 'high';
+    sg.drawImage(big, 0, 0, w, h);
+    return sg.getImageData(0, 0, w, h).data;
+  };
+  const a = draw('ref'), b = draw('fin');
+  const m = new Uint8Array(w * h), l = new Uint8Array(w * h);
+  for (let i = 0; i < w * h; i++) { m[i] = a[i * 4] < 110 ? 1 : 0; l[i] = b[i * 4] > 215 && b[i * 4 + 1] > 200 ? 1 : 0; }
+  return counterOpenness(m, l, w, h, Math.max(1, Math.round(px * 0.08))).openness;
+}
+
+/** the treatment for a word at atlas font size `fs` (cached per word + size) */
+export function pickTreatment(lines: string[], fs: number): Treatment {
+  const px = Math.max(18, Math.round(fs * SHOWN_K)), key = lines.join('/') + '|' + px;
+  const hit = PICK_CACHE.get(key);
+  if (hit) return hit;
+  let best = TREATMENTS[0], bs = -1;
+  for (const t of TREATMENTS) {
+    const sc = scoreTreatment(lines, px, t);
+    if (sc > bs) (bs = sc), (best = t);
+    if (sc >= OPEN_MIN) { best = t; break; }
+  }
+  PICK_CACHE.set(key, best);
+  return best;
 }

@@ -93,7 +93,7 @@ export function makeStrokes(W: number, H: number, colors: string[], seed: number
   return out;
 }
 
-function dab(g: CanvasRenderingContext2D, st: Stroke) {
+export function dab(g: CanvasRenderingContext2D, st: Stroke) {
   // the dab: one wide base stroke, then 5 thin bristle lines offset across it, uneven ends
   g.lineCap = 'round';
   g.lineJoin = 'round';
@@ -115,7 +115,7 @@ function dab(g: CanvasRenderingContext2D, st: Stroke) {
     g.stroke();
   });
 }
-function erase(g: CanvasRenderingContext2D, st: Stroke) {
+export function erase(g: CanvasRenderingContext2D, st: Stroke) {
   g.lineCap = 'round';
   g.lineJoin = 'round';
   g.lineWidth = st.w * 1.2;
