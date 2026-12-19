@@ -395,3 +395,17 @@ While seated, the plaza's home / map buttons are hidden; they sat under Showtime
   - Frames: `showtime-entry-*.jpg`.
 - **Ground and trees.** The ground uses the plaza's material: the painted ground tile (set c; Mercury's sea tile), the ground tint, and brush grass until the tile loads. The ring trees get the plaza's ink hulls.
 - **Clouds.** The clouds' flat bottom is the shared `cloudTex()` (`look.ts`), left to the sky worker so it is fixed once for both.
+
+## 26. No words on sitting down (owner 2026-12-19)
+
+Showtime shows no lead-in text:
+- The 「ダチの投稿」/「ここから推しの投稿」/「ここから推しの木の投稿」 bumper cards are gone. Showtime calls the queue with `bumpers: false`; the order ダチ → 推し → 推しの木 is unchanged, and the queue option stays for tests.
+- The tree seat's word chip at the top (`show-tree-word`) is gone.
+
+What remains:
+- The first-run hint, which is icon-only (a painted hand).
+- The empty state (no new posts) and the oshi seat's 「…ねむっているみたい」 note (empty states).
+- The name chip under the creator.
+- The work's own title plate.
+
+Frame: `design/style-ac/tripjup/showtime-no-leadin.jpg`.
