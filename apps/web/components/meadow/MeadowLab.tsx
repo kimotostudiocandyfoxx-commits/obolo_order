@@ -33,7 +33,8 @@ import { SkyPlanetToken } from '@/components/planet/warp/SkyPlanetToken';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRoom } from '@/lib/interior/store';
 import { roomView } from '@/lib/interior/model';
-import { VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
+import { memberColorFromSearch } from '@/lib/planet/memberColor';
+import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
@@ -565,7 +566,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>

@@ -48,7 +48,8 @@ Legend — **Del**: what account deletion (`AccountService.deleteAccount`: `DELE
 ### 1.3 Per-user data today (web mock layer, browser only)
 | Domain | Key / module | Server-ready? |
 |---|---|---|
-| Plaza of a user (name, oshi 8 + words, works count, online, ダチのみ, age class, figure) | `lib/planet/plazas.ts` `PlazaProvider` (`list`, `get(userId, planet)`, `ofWho`) — mock + generated-from-id | shape yes, ids no (`'mio'`, `u:<name>`, `who:<n>`) |
+| Plaza of a user (name, oshi 8 + words, works count, online, ダチのみ, age class, figure, member colour) | `lib/planet/plazas.ts` `PlazaProvider` (`list`, `get(userId, planet)`, `ofWho`) — mock + generated-from-id | shape yes, ids no (`'mio'`, `u:<name>`, `who:<n>`) |
+| Member colour | `UserPlaza.memberColor` (`lib/planet/memberColor.ts`: 8 ids, `memberColorOf(userId)` default, `?mcolor=` lab override); own mock = わかば | shape yes |
 | My-○○ rings / folders | `obolo.interior.rings.v1.me` `{ works, rings: [{ id, name, order, workIds }] }`; older `obolo.interior.v2.me` | shape yes; `me` only, no planet in the key |
 | Bluena inbox (visitors' keeps) | `obolo.bluena.inbox` `[{ workId, collectedAt, folderId, stars }]` | shape yes; no planet, no author id |
 | Pushed oshi trees | `trip-jupiter-pushed-v1` (Jupiter only) | needs planet + server |
@@ -130,6 +131,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 | Rider / friend-kit choice (planet forms) | user×planet | `plazas.form_json` | plaza | account |
 | Visit history / collect history | user | `visits (user_id, plaza_id, at)` capped, `bluena_saves.created_at` | self | 400 days |
 | Online flag | user | KV `online:<userId>` with TTL (heartbeat) | plaza (ダチ only if locked) | ttl |
+| Member colour (one of 8 soft colours, owner 12/19, DECISIONS-LATEST §5c) | user (one for every planet) | `users.settings_json.memberColor` (id: `sakura`…`suna`); default = deterministic from the user id until chosen | plaza (visitors see it on the host's My-○○) | account |
 
 ## 4. The real PlazaProvider (what the server must return)
 
@@ -139,6 +141,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 { userId, planet, displayName,
   look: { icon, figure, head3d?: { v, r?, m, s, cards, fit } },   // URLs only after the viewer-relation check
   stage: number,                     // tree / island growth; visitors get NEUTRAL_STAGE unless the owner decides otherwise
+  memberColor: 'sakura' | 'coral' | 'tamago' | 'wakaba' | 'mint' | 'sora' | 'fuji' | 'suna',   // tints the host's My-○○ lead part
   oshi: [{ categoryId, word }],      // up to 8
   lock: 'public' | 'friends', relation: 'self' | 'dachi' | 'guest',
   online: boolean,                   // shown only to whom may see the plaza
