@@ -338,16 +338,29 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         add('uchiwa', u.group);
       });
     const NEAR_TREE = 13;
+    /** the trees' ink only within OUT_LOD of the player (?outlod=0 = every tree as before) */
+    const OUT_LOD = new URLSearchParams(window.location.search).has('outlod') ? Number(new URLSearchParams(window.location.search).get('outlod')) || 0 : 20;
+    const farTrees: { e: (typeof treeM)[number]; d: number }[] = [];
+    let farInk = 0, bushInk = 0;
     const sortTrees = (fx: number, fz: number) => {
       let n = 0, f = 0;
       const tf = trunkMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
       const nf = crownNear.geometry.attributes.aFade as THREE.InstancedBufferAttribute, ff = crownFar.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
+      // the far crowns go in nearest-first, so their ink hull can stop at OUT_LOD (owner 12/19: no outline on far trees, ~ -7k triangles)
+      farTrees.length = 0;
       treeM.forEach((e, i) => {
         tf.setX(i, e.fade);
-        if (Math.hypot(e.t.x - fx, e.t.z - fz) < NEAR_TREE && tier < 2) {
+        const d = Math.hypot(e.t.x - fx, e.t.z - fz);
+        if (d < NEAR_TREE && tier < 2) {
           crownNear.setMatrixAt(n, e.crown), crownNear.setColorAt(n, e.c), nf.setX(n++, e.fade);
-        } else crownFar.setMatrixAt(f, e.crown), crownFar.setColorAt(f, e.c), ff.setX(f++, e.fade);
+        } else farTrees.push({ e, d });
       });
+      farTrees.sort((a, b) => a.d - b.d);
+      farInk = 0;
+      for (const { e, d } of farTrees) {
+        crownFar.setMatrixAt(f, e.crown), crownFar.setColorAt(f, e.c), ff.setX(f++, e.fade);
+        if (OUT_LOD <= 0 || d < OUT_LOD) farInk = f;
+      }
       crownNear.count = n;
       crownFar.count = f;
       for (const im of [crownNear, crownFar]) {
@@ -725,7 +738,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const qs0 = new URLSearchParams(window.location.search);
     const KIT_MODE = V2 ? kitModeFrom(qs0.get('friend')) : null;
     const N3 = Math.max(0, Math.min(KIT_MODE ? 48 : 20, Number(qs0.get('friends3d') ?? (KIT_MODE ? 48 : V2 ? 12 : 0)) || 0));
-    const FULL_HEADS = Math.min(N3, QP('fullheads', 3));
+    // the real 3D heads on the nearest friends only (owner 12/19, weight): 2 (was 3); the rest wear the baked head card (2 triangles)
+    const FULL_HEADS = Math.min(N3, QP('fullheads', 2));
     // the friends' draw radius round the player (PlanetConfig.friendRadius / PLAZA_FRIEND_R; ?frad=0 draws everyone, the old plaza)
     const FR_IN = qs0.has('frad') ? Number(qs0.get('frad')) || 0 : currentPlanet().friendRadius ?? PLAZA_FRIEND_R, FR_OUT = FR_IN + 3;
     const inR = new Map<number, number>();
@@ -742,6 +756,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
           headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
           // the planet's simplified Bati (PlanetConfig.rider.friendKit; ?fkit=winged|jelly to compare in the lab)
+          fullHeads: FULL_HEADS,
           form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
         })
       : null;
@@ -819,7 +834,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     }
     async function bakeFriends(createPlanetMini: typeof import('@/components/lab/planetmini/scene').createPlanetMini) {
       for (let i = 0; i < FRIEND_MEMBERS.length && !gone; i++) {
-        const a = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
+        const a = createPlanetMini(document.createElement('canvas'), { lite: true, member: FRIEND_MEMBERS[i], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
         await a.ready;
         if (gone) return a.dispose();
         a.tick?.(0);
@@ -861,7 +876,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const live3d = new Set<number>();
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
-      const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
+      const a = createPlanetMini(document.createElement('canvas'), { lite: true, member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
       await a.ready;
       if (gone) return a.dispose();
       const root = a.root?.();
@@ -882,7 +897,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
       // ?friends3d=N: the N nearest friends as real 3D riders (a pool of N rigs, simplified harder; the rest stay baked cards)
       for (let i = 0; i < (V2 ? 0 : N3) && !gone; i++) {
-        const b = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
+        const b = createPlanetMini(document.createElement('canvas'), { lite: true, member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
         await b.ready;
         if (gone) return b.dispose();
         const r3 = b.root?.();
@@ -1137,7 +1152,14 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // bushes and cloud clusters: only those near the view are drawn
         let nb = 0;
         const bf = bushMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;
-        for (let i = 0; i < bushes.length; i++) if (Math.hypot(bushes[i].x - focus.x, bushes[i].z - focus.z) < 22) (bushMesh.setMatrixAt(nb, bushMats[i]), bf.setX(nb++, bushFade[i]));
+        // nearest band first: the bushes' ink stops at about half OUT_LOD (the far ones keep their painted look, without the hull)
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 0; i < bushes.length; i++) {
+            const d = Math.hypot(bushes[i].x - focus.x, bushes[i].z - focus.z);
+            if (d < 22 && (pass === 0) === (OUT_LOD <= 0 || d < OUT_LOD * 0.5)) (bushMesh.setMatrixAt(nb, bushMats[i]), bf.setX(nb++, bushFade[i]));
+          }
+          if (pass === 0) bushInk = nb;
+        }
         bushMesh.count = nb;
         bushMesh.instanceMatrix.needsUpdate = true;
         bf.needsUpdate = true;
@@ -1283,7 +1305,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       for (; bi < blobMesh.count; bi++) setBlob(bi, 0, -999, 0);
       blobMesh.instanceMatrix.needsUpdate = true;
       for (const [src, h] of hulls) {
-        h.count = src.visible ? src.count : 0;
+        h.count = src.visible ? (src === crownFar ? Math.min(src.count, farInk) : src === bushMesh ? Math.min(src.count, bushInk) : src.count) : 0;
         const hf = (h.material as THREE.Material).userData.fade as { value: number } | undefined;
         const sf = (src.material as THREE.Material).userData.fade as { value: number } | undefined;
         if (hf && sf) hf.value = sf.value;

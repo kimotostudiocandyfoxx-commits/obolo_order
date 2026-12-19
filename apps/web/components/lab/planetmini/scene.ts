@@ -224,18 +224,23 @@ const HAND_INK = new THREE.MeshBasicMaterial({ color: 0x2a1d17, side: THREE.Back
  * separately (soft "mitten with lines"), about the size the 2D minis draw; two poses: open and a soft fist (holding).
  * One merged mesh + an ink shell; rigid on the wrist socket, so it never stretches.
  */
-function buildHand(side: number, grip = false): THREE.Group {
+/** the plaza's player and friends (embed) use the lighter Bati and hands (owner 12/19: the plaza under 65k triangles); ?playerlod=0 keeps them as built */
+const PLAYER_LITE = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('playerlod') !== '0';
+const LITE_BATI: Record<string, string> = { 'mercury-slime.glb': 'mercury-slime-lite.glb', 'bati-jupiter-v5.glb': 'bati-jupiter-v5-lite.glb' };
+function buildHand(side: number, grip = false, lite = false): THREE.Group {
   const parts: THREE.BufferGeometry[] = [];
   const add = (g: THREE.BufferGeometry, m: THREE.Matrix4) => { const x = g.toNonIndexed(); x.applyMatrix4(m); for (const k of Object.keys(x.attributes)) if (k !== 'position' && k !== 'normal') x.deleteAttribute(k); parts.push(x); };
   const M = (px: number, py: number, pz: number, rx = 0, rz = 0, sx = 1, sy = 1, sz = 1) => new THREE.Matrix4().compose(new THREE.Vector3(px, py, pz), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, 0, rz)), new THREE.Vector3(sx, sy, sz));
-  add(new THREE.SphereGeometry(0.03, 16, 12), M(0, -0.012, 0, 0, 0, 1, 1.05, 0.7)); // palm
+  // lite (the plaza: a hand a few pixels big): about a quarter of the triangles, the same shape
+  const cs = lite ? 2 : 4, cr = lite ? 6 : 8;
+  add(new THREE.SphereGeometry(0.03, lite ? 10 : 16, lite ? 7 : 12), M(0, -0.012, 0, 0, 0, 1, 1.05, 0.7)); // palm
   if (!grip) {
-    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.0135; add(new THREE.CapsuleGeometry(0.0072, 0.016 - Math.abs(i - 1.5) * 0.003, 4, 8), M(x, -0.046 + Math.abs(i - 1.5) * 0.002, 0.002, 0.15, -x * 3)); }
-    add(new THREE.CapsuleGeometry(0.0085, 0.016, 4, 8), M(side * 0.03, -0.014, 0.012, 0.3, side * 0.9)); // thumb, to the front
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.0135; add(new THREE.CapsuleGeometry(0.0072, 0.016 - Math.abs(i - 1.5) * 0.003, cs, cr), M(x, -0.046 + Math.abs(i - 1.5) * 0.002, 0.002, 0.15, -x * 3)); }
+    add(new THREE.CapsuleGeometry(0.0085, 0.016, cs, cr), M(side * 0.03, -0.014, 0.012, 0.3, side * 0.9)); // thumb, to the front
   } else {
     // holding a stick: the four fingers curl over to the front of the palm (a row of knuckles), the thumb wraps across
-    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.0135; add(new THREE.CapsuleGeometry(0.0078, 0.012, 4, 8), M(x, -0.036, 0.02, Math.PI / 2 - 0.3, 0)); }
-    add(new THREE.CapsuleGeometry(0.0085, 0.018, 4, 8), M(side * 0.008, -0.028, 0.03, Math.PI / 2, side * 1.3)); // thumb over the fingers
+    for (let i = 0; i < 4; i++) { const x = (i - 1.5) * 0.0135; add(new THREE.CapsuleGeometry(0.0078, 0.012, cs, cr), M(x, -0.036, 0.02, Math.PI / 2 - 0.3, 0)); }
+    add(new THREE.CapsuleGeometry(0.0085, 0.018, cs, cr), M(side * 0.008, -0.028, 0.03, Math.PI / 2, side * 1.3)); // thumb over the fingers
   }
   const geo = mergeGeometries(parts)!; geo.computeVertexNormals();
   const g = new THREE.Group();
@@ -417,8 +422,9 @@ type Built = {
 
 export type Api = { /** embed mode: the built figure (member + partner) to add to another scene, and one animation step */ root?: () => THREE.Group | null; tick?: (dt: number) => void; play: () => void; headShot: () => { data: string; x0: number; y1: number; upp: number }; bench: (frames: number) => number; set: (s: Partial<State>) => Promise<void>; state: () => State; info: () => Record<string, number | string>; shot: () => string; dispose: () => void; ready: Promise<void> };
 
-export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> & { /** build only (no renderer, no loop, no WebGL context): the caller adds root() to its own scene and calls tick(dt) (the meadow, ?world=meadow) */ embed?: boolean } = {}): Api {
-  const { embed, ...init0 } = init;
+export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State> & { /** build only (no renderer, no loop, no WebGL context): the caller adds root() to its own scene and calls tick(dt) (the meadow, ?world=meadow) */ embed?: boolean; /** the plaza: the lighter Bati and hands (LITE_BATI, buildHand lite); ?playerlod=0 ignores it */ lite?: boolean } = {}): Api {
+  const { embed, lite: lite0, ...init0 } = init;
+  const LITE = !!lite0 && PLAYER_LITE;
   const S: State = { member: 'p1', ear: 'fox', planet: 'jupiter', clip: 'planet', view: 'q3', speed: 1, ink: true, ...init0 };
   const stub = { setSize() {}, setPixelRatio() {}, render() {}, dispose() {}, getPixelRatio: () => 1, getSize: (v: THREE.Vector2) => v, getContext: () => ({ finish() {} }), info: { render: { calls: 0, triangles: 0 } }, outputColorSpace: '', toneMapping: 0 };
   const renderer = embed ? (stub as unknown as THREE.WebGLRenderer) : new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true, alpha: !!init.transparent });
@@ -483,13 +489,13 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const hands: THREE.Group[] = []; let gripH = new THREE.Group();
     for (const side of ['L', 'R'] as const) {
       const fb = BONES.find((x) => x.name === `farm_${side}`)!;
-      const h = buildHand(side === 'L' ? 1 : -1);
+      const h = buildHand(side === 'L' ? 1 : -1, false, LITE);
       // out of the cuff along the forearm (joint -> hand centre), so the whole mitten shows below the sleeve
       const dir = new THREE.Vector3(handAt[side].x - fb.j[0], handAt[side].y - fb.j[1], handAt[side].z - fb.j[2]);
       h.position.copy(dir).addScaledVector(dir.clone().normalize(), 0.03); h.scale.setScalar(1.15);
       h.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir.clone().normalize());
       bones[`farm_${side}`].add(h); hands.push(h);
-      if (side === 'L') { gripH = buildHand(1, true); gripH.position.copy(h.position); gripH.quaternion.copy(h.quaternion); gripH.scale.copy(h.scale); gripH.visible = false; bones.farm_L.add(gripH); }
+      if (side === 'L') { gripH = buildHand(1, true, LITE); gripH.position.copy(h.position); gripH.quaternion.copy(h.quaternion); gripH.scale.copy(h.scale); gripH.visible = false; bones.farm_L.add(gripH); }
     }
     // the member's idol uchiwa (client 2026-12-17: the MEMBER holds it, not Bati); filled by partnerProp
     const fan = new THREE.Group(); fan.visible = false; fan.rotation.order = 'ZYX'; fig.add(fan); // turn about the stick first, then tilt
@@ -1115,8 +1121,10 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
   // ---------- the mascot creatures as Tripo models from the locked icons (client 2026-12-16: slime jelly, cloud creature) ----------
   const creatureCache = new Map<string, Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>>();
   function creatureGeo(file: string, width: number, yaw = -90) {
-    const key = `${file}@${width}@${yaw}`; // one geometry per size (the base form is used at two sizes: Moon and Saturn)
-    if (!creatureCache.has(key)) creatureCache.set(key, load(`${BASE}/${file}`).then((g) => {
+    // the plaza's player (embed): the offline-reduced Bati where one exists (meshopt simplify: uv seams kept, no cracks; ?playerlod=0 = as built)
+    const lite = LITE && LITE_BATI[file];
+    const key = `${file}@${width}@${yaw}${lite ? '@lite' : ''}`; // one geometry per size (the base form is used at two sizes: Moon and Saturn)
+    if (!creatureCache.has(key)) creatureCache.set(key, (lite ? load(`${BASE}/${lite}`).catch(() => load(`${BASE}/${file}`)) : load(`${BASE}/${file}`)).then((g) => {
       const { geo, map } = flatten(g, yaw); // Tripo's facing differs per build: yaw per form
       const bb = geo.boundingBox!; const W = Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z);
       geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.max.y, -(bb.min.z + bb.max.z) / 2); // top at 0

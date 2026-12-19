@@ -118,6 +118,8 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   jupiter: {
     id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', kindJa: '絵', magic: 'アート魔法',
     home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter', friendKit: 'winged' },
+    // the meadow's trees and their ink cost more than the reef: the friends' draw radius a little shorter (the plaza under 65k)
+    friendRadius: 16,
     world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false }, caps: CAPS, growth: GROWTH,
   },
   saturn: {
