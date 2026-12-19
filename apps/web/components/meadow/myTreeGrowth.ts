@@ -4,39 +4,27 @@ import { canvasTex, lump } from './look';
 import { rng } from '@/lib/meadow/world';
 
 /**
- * My Tree grows (owner 2026-12-19, v2 after the first look): 8 stages by the works displayed inside it (thresholds in
- * lib/planet/planets.ts growthStage), plus stage 0 = a sprout. ONE base tree (the gouache GLB tree-mytree-g3d: door, steps), never 8
- * models, and every bit of tree foliage is the ORIGINAL crown (owner: added puffs looked bolted on):
- *   - the tree grows TALLER faster than wider: the trunk between the door and the crown stretches upward (k), the crown spreads (cw),
- *     the whole tree scales a little (w); 0 extra triangles;
- *   - higher stages stack more crowns: copies of the GLB's own crown shell (same mesh language, painted texture, normals and ink outline;
- *     simplified once at load), a second and a third tier on top and a shoulder crown;
- *   - wider buttress roots (bark from the same atlas);
+ * My Tree grows (owner 2026-12-19, v3): 8 stages by the works displayed inside it (thresholds in lib/planet/planets.ts growthStage),
+ * plus stage 0 = a sprout. ONE base tree (the gouache GLB tree-mytree-g3d: door, steps), never 8 models, always in its own proportions
+ * (uniform scale only; the v2 trunk stretch was rejected), and every bit of tree foliage is the ORIGINAL crown:
+ *   - the crown gets fuller and wider in tiers: pieces of the crown's own surface (its side clumps, mid-tone paint: never the sunlit
+ *     yellow top) are copied and pushed outward as new clumps; their rims stay on the crown (no seams, no floating puffs);
+ *   - branches reach outward under the new clumps, the buttress roots widen;
  *   - the small coloured things (flowers, window, mushrooms, lanterns, blossoms, swing, fruit, bunting): ONE vertex-coloured toon mesh
  *     with no ink hull (small details).
  * All tree parts are merged into one geometry: 1 draw + its ink hull. Only one My Tree is drawn per plaza (cost = the largest stage).
  * Unit space = the GLB normalised to height 1, base at y 0, centred; local +X is the door side (HOME_YAW turns it to face the camera).
  */
 
-/** per stage: w = overall scale (x the old meadow tree), k = trunk stretch between the door and the crown, cw = crown spread */
-export const GROW = [
-  { w: 0.42, k: 1, cw: 1 }, // 0: the sprout (its own small geometry)
-  { w: 0.55, k: 1, cw: 1 },
-  { w: 0.6, k: 1.9, cw: 1.02 },
-  { w: 0.66, k: 2.8, cw: 1.05 },
-  { w: 0.73, k: 3.7, cw: 1.09 },
-  { w: 0.8, k: 4.6, cw: 1.13 },
-  { w: 0.88, k: 5.5, cw: 1.17 },
-  { w: 0.98, k: 6.5, cw: 1.21 },
-  { w: 1.12, k: 7.6, cw: 1.25 },
-] as const;
-/** the tree's overall scale per stage (its width; the height also grows with the trunk stretch and the stacked crowns) */
-export const STAGE_SCALE: readonly number[] = GROW.map((g) => g.w);
+/** the tree's uniform scale per stage (x the old meadow tree); stage 0 is the sprout (its own small geometry) */
+export const STAGE_SCALE: readonly number[] = [0.5, 0.6, 0.7, 0.8, 0.9, 1.0, 1.1, 1.2, 1.32];
 export const MAX_STAGE = 8;
-/** the trunk band that stretches: above the door and the steps, below the crown */
-const Y0 = 0.25, Y1 = 0.33;
+/** the crown's underside (lanterns, the swing and the bunting hang below it) */
+const Y1 = 0.33;
+/** the crown's centre (the new clumps push out from here) */
+const CROWN_C = new THREE.Vector3(0, 0.62, 0);
 
-// the GLB atlas: a bark patch (flipY = false: v is the image row) for the roots; a leaf patch for the sprout
+// the GLB atlas: a bark patch (flipY = false: v is the image row) for the roots / branches; a leaf patch for the sprout
 const LEAF_UV = { u: 0.19, v: 0.16, a: 0.04 };
 const BARK_UV = { u: 0.715, v: 0.56, a: 0.025 };
 
@@ -68,7 +56,7 @@ function barkLump(r: number, x: number, y: number, z: number, sx: number, sy: nu
 }
 function branch(from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number, cap = false) {
   const len = from.distanceTo(to);
-  const g = new THREE.CylinderGeometry(r1, r0, len, 8, 2, !cap);
+  const g = new THREE.CylinderGeometry(r1, r0, len, 7, 1, !cap);
   g.translate(0, len / 2, 0);
   g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize())));
   g.translate(from.x, from.y, from.z);
@@ -77,81 +65,76 @@ function branch(from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number, 
 /** the angle a (0 = the door side, + toward local +Z) and radius r on the ground plane */
 const at = (a: number, r: number, y: number) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
 
-/** the base tree and two caps of its own crown (the original triangles, unsimplified) for the stacked crowns */
-export type HomeParts = { base: THREE.BufferGeometry; capA: THREE.BufferGeometry };
-/** the part of the GLB crown above y0, as its own geometry with its bottom at y 0 */
-function capOf(base: THREE.BufferGeometry, y0: number) {
+/**
+ * the new clumps: [the stage they appear, the direction from the crown centre, how far they push out]. All roughly horizontal (the
+ * crown's sides: mid-tone paint), mirrored left / right, so the crown widens in tiers: the middle sides (3), the upper front sides (5),
+ * the lower back sides (7); every clump grows a little more at each later stage.
+ */
+const CLUMPS: { at: number; dir: [number, number, number]; push: number }[] = [
+  { at: 3, dir: [0.2, -0.02, 1], push: 0.1 }, { at: 3, dir: [0.2, -0.02, -1], push: 0.1 },
+  { at: 5, dir: [0.75, 0.12, 0.66], push: 0.09 }, { at: 5, dir: [0.75, 0.12, -0.66], push: 0.09 },
+  { at: 7, dir: [-0.35, -0.22, 0.92], push: 0.1 }, { at: 7, dir: [-0.35, -0.22, -0.92], push: 0.1 },
+];
+/** a clump copies the crown surface inside this cone round its direction */
+const CLUMP_COS = Math.cos((21 * Math.PI) / 180);
+
+/** the base tree and the crown pieces the new clumps are made of */
+export type HomeParts = { base: THREE.BufferGeometry; pieces: THREE.BufferGeometry[] };
+/** cut each clump's piece out of the GLB crown (its original triangles: mesh, paint, normals) */
+export function prepareHome(base: THREE.BufferGeometry): HomeParts {
   const P = base.attributes.position as THREE.BufferAttribute;
   const I = base.index!.array;
-  const idx: number[] = [];
-  for (let t = 0; t < I.length; t += 3) if (Math.min(P.getY(I[t]), P.getY(I[t + 1]), P.getY(I[t + 2])) > y0) idx.push(I[t], I[t + 1], I[t + 2]);
-  const shell = new THREE.BufferGeometry();
-  for (const k of ['position', 'normal', 'uv']) shell.setAttribute(k, base.attributes[k]);
-  shell.setIndex(idx);
-  const flat = shell.toNonIndexed();
-  const g = mergeVertices(flat, 1e-5);
-  flat.dispose();
-  g.translate(0, -y0, 0);
-  // tuck the open rim in a little (it sits buried in the crown below, so no hole shows)
-  const p = g.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const y = p.getY(i), k = THREE.MathUtils.smoothstep(y, 0, 0.07);
-    const r = 0.6 + 0.4 * k;
-    p.setXYZ(i, p.getX(i) * r, y, p.getZ(i) * r);
-  }
-  return g;
-}
-/** the crown's upper part (y > 0.64: ~1.3k triangles) reused as the upper tier: the same mesh, paint, normals and outline */
-export function prepareHome(base: THREE.BufferGeometry): HomeParts {
-  return { base, capA: capOf(base, CAP_A) };
-}
-const CAP_A = 0.64;
-
-/** how far the crown is lifted at a stage (the trunk stretch) */
-export const liftOf = (stage: number) => (Y1 - Y0) * (GROW[Math.max(0, Math.min(MAX_STAGE, stage))].k - 1);
-/**
- * the base tree at a stage: the trunk band stretched, the crown lifted rigidly and spread (normals kept: the painted shading stays).
- * Per triangle: the crown (above the band, or hanging leaf lumps out from the trunk) moves as one piece, so its lumps never smear into
- * long drapes; the trunk, the door, the steps and the roots stretch only inside the band (both meet at the band's top).
- */
-function stretched(src: THREE.BufferGeometry, k: number, cw: number) {
-  const g = src.toNonIndexed();
-  const p = g.attributes.position as THREE.BufferAttribute;
-  const lift = (Y1 - Y0) * (k - 1);
-  for (let t = 0; t < p.count; t += 3) {
-    let cx = 0, cy = 0, cz = 0;
-    for (let j = 0; j < 3; j++) (cx += p.getX(t + j) / 3), (cy += p.getY(t + j) / 3), (cz += p.getZ(t + j) / 3);
-    // trunk radius in the band ~0.13-0.27 (the door bulge on the +x side reaches ~0.29)
-    const front = cx > 0 && Math.abs(Math.atan2(cz, cx)) < 0.55;
-    const crown = cy > Y1 || (cy > Y0 && Math.hypot(cx, cz) > (front ? 0.3 : 0.24));
-    for (let j = t; j < t + 3; j++) {
-      const y = p.getY(j);
-      const y2 = crown ? y + lift : y < Y0 ? y : y < Y1 ? Y0 + (y - Y0) * k : y + lift;
-      const s = crown ? 1 + (cw - 1) * THREE.MathUtils.smoothstep(y, Y0, Y1 + 0.18) : 1;
-      p.setXYZ(j, p.getX(j) * s, y2, p.getZ(j) * s);
+  const v = new THREE.Vector3();
+  const pieces = CLUMPS.map((c) => {
+    const d = new THREE.Vector3(...c.dir).normalize();
+    const idx: number[] = [];
+    for (let t = 0; t < I.length; t += 3) {
+      v.set(0, 0, 0);
+      for (let j = 0; j < 3; j++) v.x += P.getX(I[t + j]) / 3, v.y += P.getY(I[t + j]) / 3, v.z += P.getZ(I[t + j]) / 3;
+      if (v.y < 0.36) continue;
+      if (v.sub(CROWN_C).normalize().dot(d) > CLUMP_COS) idx.push(I[t], I[t + 1], I[t + 2]);
     }
+    const g = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, base.attributes[k]);
+    g.setIndex(idx);
+    const flat = g.toNonIndexed();
+    const out = mergeVertices(flat, 1e-5);
+    flat.dispose();
+    return out;
+  });
+  return { base, pieces };
+}
+/** a clump at a stage: its piece pushed out from the crown centre, most in the middle, its rim staying on the crown */
+function clumpAt(piece: THREE.BufferGeometry, dir: THREE.Vector3, push: number) {
+  const g = piece.clone();
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const v = new THREE.Vector3(), r = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    r.copy(v).sub(CROWN_C).normalize();
+    // the middle moves out as one piece (the lumps keep their shape and paint), only the rim eases back onto the crown
+    const w = THREE.MathUtils.smoothstep(r.dot(dir), CLUMP_COS, CLUMP_COS + (1 - CLUMP_COS) * 0.45);
+    v.addScaledVector(dir, push * w).y += 0.015 * w;
+    p.setXYZ(i, v.x, v.y, v.z);
   }
   return g;
-}
-/** a stacked copy of a crown cap: scale s, its bottom at (x, y, z), turned by yaw so it does not repeat the same face */
-function capCopy(cap: THREE.BufferGeometry, s: number, x: number, y: number, z: number, yaw: number) {
-  return cap.clone().rotateY(yaw).scale(s, s * 1.1, s).translate(x, y, z);
 }
 /** the parts added at a stage (cumulative), unit space, all in the base format */
 function growthParts(parts: HomeParts, stage: number) {
   const out: THREE.BufferGeometry[] = [];
   const S = (n: number) => stage >= n;
-  const top = 1 + liftOf(stage), cw = GROW[stage].cw;
+  CLUMPS.forEach((c, i) => {
+    if (!S(c.at)) return;
+    out.push(clumpAt(parts.pieces[i], new THREE.Vector3(...c.dir).normalize(), c.push + 0.015 * (stage - c.at)));
+  });
   // 4: buttress roots, wider with each stage
   if (S(4)) {
-    const rk = 1 + (stage - 4) * 0.14;
-    [0.95, -0.95, 2.3, -2.3].forEach((a) => out.push(barkLump(0.065 * rk, Math.cos(a) * 0.3 * rk, 0.02, Math.sin(a) * 0.3 * rk, 2.6, 0.8, 1.25, -a)));
+    // low and long (they read as roots spreading over the ground, never as boulders), reaching a little further at each stage
+    const rk = 1 + (stage - 4) * 0.06;
+    [1.05, -1.05, 2.3, -2.3].forEach((a) => out.push(barkLump(0.06 * rk, Math.cos(a) * 0.31 * rk, 0.01, Math.sin(a) * 0.31 * rk, 2.8, 0.55, 1.0, -a)));
   }
-  // 6: a second crown tier rises out of the top (the crown's own upper half, grown again), taller at 7 and 8
-  if (S(6)) {
-    const sA = (stage >= 8 ? 0.86 : stage >= 7 ? 0.8 : 0.74) * cw;
-    out.push(capCopy(parts.capA, sA, -0.03, top - 0.3 + (stage - 6) * 0.03, 0.02, 2.4));
-  }
+  // 6: branches reach outward (not up) under the side clumps
+  if (S(6)) for (const s of [-1, 1]) out.push(branch(new THREE.Vector3(0.02, 0.3, s * 0.12), new THREE.Vector3(0.08, 0.42, s * (0.56 + 0.03 * (stage - 6))), 0.045, 0.025));
   return out;
 }
 
@@ -183,7 +166,7 @@ function indexedPNU(g: THREE.BufferGeometry) {
 /** the tree geometry for a stage (indexed position / normal / uv; boundingBox set: its max.y is the unit height) */
 export function homeGeoFor(parts: HomeParts, stage: number) {
   const st = Math.max(0, Math.min(MAX_STAGE, stage));
-  const list = st <= 0 ? sproutParts() : [stretched(parts.base, GROW[st].k, GROW[st].cw), ...growthParts(parts, st)];
+  const list = st <= 0 ? sproutParts() : [parts.base, ...growthParts(parts, st)];
   const g = mergeGeometries(list.map(indexedPNU));
   for (const p of list) if (p !== parts.base) p.dispose();
   g.computeBoundingSphere();
@@ -244,7 +227,7 @@ function surfaceOf(tree: THREE.BufferGeometry) {
     },
     under(a: number, r: number) {
       ray.set(at(a, r, 0.05), new THREE.Vector3(0, 1, 0));
-      const h = ray.intersectObject(mesh, false).find((x) => x.point.y > Y1 - 0.04);
+      const h = ray.intersectObject(mesh, false).find((x) => x.point.y > Y1 - 0.07);
       return h ? h.point : null;
     },
   };
@@ -256,7 +239,7 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
   const S = (k: number) => stage >= k;
   const r = rng(90 + stage);
   // the main crown's band (it rises with the trunk stretch)
-  const cb = Y1 + liftOf(stage), ct = 1 + liftOf(stage);
+  const cb = Y1, ct = 1;
   if (stage <= 0) {
     // the sprout's tiny round door and a pebble step
     const d = new THREE.CircleGeometry(0.075, 12).scale(1, 1.3, 1);
@@ -270,8 +253,7 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
   if (S(1)) [[0.62, 0.44, '#ffffff'], [-0.66, 0.43, '#ffb3c8'], [0.95, 0.4, '#ffe27a']].forEach(([a, rr, c]) => ps.push(...flower(at(a as number, rr as number, 0), c as string, 1.5)));
   // 2: a round window beside the door
   if (S(2)) {
-    const wy = Math.min(0.3, Y0 + 0.07 * GROW[stage].k);
-    const h = surf.side(-0.62, wy, wy);
+    const h = surf.side(-0.62, 0.24, 0.24);
     if (h) {
       const p = h.p.clone().addScaledVector(h.n, 0.006);
       ps.push(col(facing(new THREE.CircleGeometry(0.045, 12), p, h.n), '#5c7fa8'));
@@ -296,7 +278,7 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
       k++;
     }
   };
-  if (S(5)) dots(stage >= 8 ? 12 : 9, ['#f7a9c0', '#ffd3df', '#f39ab4'], 0.028, 7);
+  if (S(5)) dots(stage >= 8 ? 10 : 8, ['#f7a9c0', '#ffd3df', '#f39ab4'], 0.028, 7);
   // 6: a swing under the right branch
   if (S(6)) {
     // a swing hangs from the crown's underside on the right
@@ -308,7 +290,7 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
     }
   }
   // 7: fruit
-  if (S(7)) dots(6, ['#f6b14a', '#ffe08a'], 0.026, 19);
+  if (S(7)) dots(5, ['#f6b14a', '#ffe08a'], 0.026, 19);
   // 8: bunting between the two branch tips, and a ring of flowers
   if (S(8)) {
     // bunting strung under the crown, from one side to the other across the front
@@ -329,7 +311,7 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
       tri.computeVertexNormals();
       ps.push(col(tri, ['#ef6f8e', '#f2d45a', '#8cc4f4', '#fbf3e6'][i % 4]));
     }
-    for (let i = 0; i < 5; i++) ps.push(...flower(at(-2.0 + i * 1.0 + r() * 0.2, 0.52 + r() * 0.06, 0), ['#ffffff', '#ffb3c8', '#ffe27a'][i % 3], 1.4));
+    for (let i = 0; i < 4; i++) ps.push(...flower(at(-1.5 + i * 1.0 + r() * 0.2, 0.52 + r() * 0.06, 0), ['#ffffff', '#ffb3c8', '#ffe27a'][i % 3], 1.4));
   }
   return bake(ps);
 }

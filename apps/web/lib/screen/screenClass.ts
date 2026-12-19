@@ -97,5 +97,5 @@ export function tallTreeFraming(treeH: number, dist: number, aspect: number): { 
   const t = Math.max(0, Math.min(1, (dist - 16) / (52 - 16)));
   const near = 1 - t * t * (3 - 2 * t);
   const k = tall * near;
-  return { distK: 1 + 0.3 * k * (aspect <= 0.75 ? 1 : 0.7), lift: 6 * k * (aspect <= 0.75 ? 1 : 0.75) };
+  return { distK: 1 + 0.2 * k * (aspect <= 0.75 ? 1 : 0.7), lift: 4 * k * (aspect <= 0.75 ? 1 : 0.75) };
 }

@@ -489,7 +489,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           keep(geo);
           // My Tree grows (myTreeGrowth.ts): the base tree stretched + the stage's crown copies / roots in one geometry (swapped on a stage change)
           const homeParts = T.kind === 'home' && GROWTH_ON ? prepareHome(geo) : null;
-          if (homeParts) (keep(homeParts.capA), (geo = homeGeoFor(homeParts, homeShown)));
+          if (homeParts) (homeParts.pieces.forEach(keep), (geo = homeGeoFor(homeParts, homeShown)));
           const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
