@@ -164,3 +164,13 @@ export function canVisit(p: UserPlaza | null): { ok: true } | { ok: false; reaso
 }
 /** the calm note for a locked plaza (no button, fades by itself) */
 export const lockedNote = (p: UserPlaza): string => `${othersPlazaName(p.displayName, p.planetId)}は ダチだけ`;
+
+/**
+ * the name of the plaza the sky's home island stands for (owner 12/19: 「マイジュピターに降りる」, never a generic マイホーム): your own
+ * plaza = the planet's own-plaza name (マイジュピター, マイマーキュリー ...); while visiting a host (?plaza=) = 「<名前>の<惑星名>」
+ */
+export function skyHomeName(planet: string, search = typeof window !== 'undefined' ? window.location.search : '', provider: PlazaProvider = mockPlazaProvider): string {
+  const host = plazaFromSearch(search, provider, planet);
+  const g = host ? provider.get(host, planet) : null;
+  return g ? othersPlazaName(g.displayName, planet) : plazaNameOf(planet);
+}
