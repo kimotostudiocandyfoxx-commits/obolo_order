@@ -137,7 +137,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const parts: Record<string, THREE.Object3D[]> = {};
     // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
     const REEF = !island && isReef();
-    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers']) : OFF;
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(currentPlanet().world.explore === false ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);

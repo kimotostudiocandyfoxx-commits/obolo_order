@@ -87,7 +87,9 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
     eightPushed(pushed).forEach((p, i) => {
       const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
       const a = ((RING.a0Deg + i * 45) * Math.PI) / 180;
-      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++, ...(p.word ? { word: p.word } : {}) });
+      // the word: the pushed tree's own, else the planet's own oshi word for this ring place (Mercury's song words), else the category's
+      const word = p.word ?? currentPlanet().oshiWords?.[i];
+      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++, ...(word ? { word } : {}) });
     });
     return out;
   }

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon } from '@/components/meadow/look';
 import { currentPlanet } from '@/lib/planet/current';
+import { PLANETS } from '@/lib/planet/planets';
 import { START, type TreeSpot } from '@/lib/meadow/world';
 
 /**
@@ -21,7 +22,8 @@ import { START, type TreeSpot } from '@/lib/meadow/world';
 export const isReef = () => currentPlanet().world.style === 'reef';
 
 /** the 8 placeholder oshi words (owner OK 12/19; R-BASE-06: names decided later) */
-export const REEF_WORDS = ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'];
+/** Mercury's 8 oshi words (the planet config's list: the sails, rooms and seat Showtime read the same one) */
+export const REEF_WORDS: readonly string[] = PLANETS.mercury.oshiWords ?? [];
 /** the word an oshi island shows on its sail (the ring order, as createReefIslands paints them): Showtime's seat word, the island's name */
 export const reefWordOf = (trees: readonly TreeSpot[], uid: number): string | null => {
   const ring = trees.filter((t) => t.kind === 'ring');
@@ -32,6 +34,7 @@ export type ShellKind = 'conch' | 'scallop' | 'cone' | 'nautilus' | 'turban' | '
 export const REEF_SHELLS: ShellKind[] = ['conch', 'scallop', 'cone', 'nautilus', 'turban', 'cave', 'clam', 'glass'];
 
 const ASSET = '/lab/planet/mercury/';
+const CALM = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const Q = () => new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
 const QN = (k: string, d: number) => { const v = Number(Q().get(k)); return Number.isFinite(v) && Q().has(k) ? v : d; };
 
@@ -452,7 +455,8 @@ function drawSails(g: CanvasRenderingContext2D, words: string[], family: string)
     g.font = wordFontSpec(fs);
     while (g.measureText(w).width > W - 80 && fs > 40) g.font = wordFontSpec((fs -= 4));
     g.save();
-    g.translate(W / 2, H / 2);
+    // a little inward from the mast side (the cloth's left edge hangs on the mast: at a side angle the pole hid the first letter)
+    g.translate(W / 2 + 22, H / 2);
     paintWord(g, [w], fs, () => 8, { ink: '#5b3a22', seed: w.length * 11 + fs });
     g.restore();
     g.restore();
@@ -628,6 +632,7 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       const wgt = new Float32Array(p.count);
       for (let k = 0; k < p.count; k++) wgt[k] = 0.5 - p.getY(k) / SH;
       g.setAttribute('aFlut', new THREE.BufferAttribute(wgt, 1));
+      g.setAttribute('aCellU', new THREE.BufferAttribute(new Float32Array(p.count).fill(cx), 1));
       g.computeVertexNormals();
       g.applyMatrix4(place(t).multiply(new THREE.Matrix4().makeTranslation(MAST_X + YARD_W / 2 - 0.02, MAST_H - 0.16 - SH / 2, MAST_Z + 0.06)));
       return g;
@@ -636,9 +641,15 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
     const inner = sm.onBeforeCompile;
     sm.onBeforeCompile = (sh, rr) => {
       sh.uniforms.uTime = uTime;
-      sh.vertexShader = 'attribute float aFlut;\nuniform float uTime;\n' + sh.vertexShader.replace(
+      sh.uniforms.uFlut = { value: CALM ? 0 : 1 };
+      sh.vertexShader = 'attribute float aFlut;\nattribute float aCellU;\nvarying float vCellU;\nuniform float uTime;\nuniform float uFlut;\n' + sh.vertexShader.replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\ntransformed += normal * aFlut * 0.08 * sin(uTime * 2.6 + position.x * 2.1 + position.z * 1.3) + normal * aFlut * aFlut * 0.04 * sin(uTime * 4.1 + position.x * 3.7);',
+        '#include <begin_vertex>\nvCellU = aCellU;\ntransformed += uFlut * (normal * aFlut * 0.08 * sin(uTime * 2.6 + position.x * 2.1 + position.z * 1.3) + normal * aFlut * aFlut * 0.04 * sin(uTime * 4.1 + position.x * 3.7));',
+      );
+      // seen from behind, the cloth shows its word the right way round (mirrored within its own atlas cell), never backwards
+      sh.fragmentShader = 'varying float vCellU;\n' + sh.fragmentShader.replace(
+        '#include <map_fragment>',
+        '#ifdef USE_MAP\n  vec2 sailUv = vMapUv;\n  if (!gl_FrontFacing) sailUv.x = 2.0 * vCellU + 0.25 - sailUv.x;\n  diffuseColor *= texture2D(map, sailUv);\n#endif',
       );
       inner?.call(sm, sh, rr);
     };
@@ -727,7 +738,8 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
     foam.frustumCulled = false;
     foam.renderOrder = 1;
   }
-  const BOB = Q().get('reefbob') === '0' ? 0 : 0.045;
+  // reduced motion: the islands stand still (the sails' flutter is off too, uFlut)
+  const BOB = Q().get('reefbob') === '0' || CALM ? 0 : 0.045;
   return {
     group,
     update,
