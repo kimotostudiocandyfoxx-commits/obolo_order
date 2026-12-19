@@ -1,0 +1,18 @@
+{
+ "capYen": 3,
+ "jobs": [],
+ "critics": [
+  {
+   "id": "c78-design",
+   "model": "google:gemini@3.8-flash",
+   "max": 7000,
+   "images": [
+    "design/style-ac/planetmini/b78/src/jupiter-meadow.jpg",
+    "design/style-ac/planetmini/b78/src/mercury-rider.jpg",
+    "design/style-ac/planetmini/b78/src/jupiter-frame.webp",
+    "design/style-ac/planetmini/b78/src/jupiter-wing.webp"
+   ],
+   "prompt": "You are the art director of a cosy mobile 3D app for 15-20 year olds. Picture 1: our finished JUPITER home: a round meadow garden, the player's big My Tree (round door) in the centre, 8 'oshi' trees around it holding cheering fans (uchiwa) with category words, friends shown as small chibi heads on little winged companions, the player riding a pink winged creature low on screen. Style: storybook gouache, soft pastel, soft brown outlines, Animal-Crossing-simple, no glow. Picture 2: the MERCURY player form (member riding a pastel jellyfish companion). Pictures 3-4: Jupiter's winged picture frame kit (honey-wood ring + small soft white wings). MERCURY (content = songs with lyrics) copies Jupiter's layout and mechanics: the player's MY ISLAND in the centre (instead of My Tree), 8 'oshi islands' in a ring around it (instead of oshi trees), ground = a calm SEA surface (instead of grass), friends = small chibi heads on mini jellyfish companions, the winged frame becomes a WINGED VINYL RECORD (record disc, the round label = the picture hole for the song art, small soft white wings), and the uchiwa idea is adapted (propose: e.g. a record sleeve sign, a shell banner, a sail). Write 3 DISTINCT variants of the Mercury island/sea look that stay in the same family as Jupiter (W1 gouache, soft pastel, simple): e.g. A sunny turquoise lagoon with sandbar islands; B twilight lilac sea with record-terrace islands; C pastel coral-reef shallows with shell islands. For EACH variant return: name, idea, palette (5 hex), my_island (what stands in the centre, the tree-equivalent with its door), oshi_island (small island + its category sign), sea (how the sea surface is painted: a cheap tiling gouache texture), sky, sign (uchiwa equivalent), and two image prompts (110-150 words, no glow/bloom, tiny silver paint-dab sparkles allowed, no emoji, legible Japanese words, generic synthetic people): 'view' = vertical phone game view like picture 1 (the player on the jellyfish low on screen, My Island ahead, a few oshi islands with signs, friends on mini jellyfish, small round HUD buttons); 'board' = a landscape world-look board on cream paper with labelled tiles: palette chips, a sea surface swatch, My Island, one oshi island with its sign, the winged vinyl record frame with its title plate, one friend on a mini jellyfish, sky/horizon strip. Also 'rank' (A/B/C best first) and 'why' (2 sentences). Output only a JSON object {variants:[...], rank, why}."
+  }
+ ]
+}

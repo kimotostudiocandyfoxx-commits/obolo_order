@@ -53,7 +53,7 @@ function Coin({ size, th, style, wax = false }: { size: number; th: FrameTheme; 
       style={{ position: 'absolute', width: size, height: size, borderRadius: '50%', display: 'grid', placeItems: 'center', boxSizing: 'border-box', ...(wax ? { background: 'radial-gradient(circle at 35% 30%, #d8715a, #b5523a 55%, #8f3a28)', border: `${Math.max(1.5, size * 0.05)}px solid #7a2e20`, boxShadow: 'inset 0 -2px 3px rgba(60,15,5,.4), 0 2px 3px rgba(60,35,10,.4)' } : { background: PAPER, border: `${Math.max(1.5, size * 0.045)}px solid #c8a06a`, boxShadow: 'inset 0 0 0 2px rgba(255,255,255,.6), inset 0 -2px 3px rgba(190,150,98,.3)' }), ...style }}
       data-testid="sale-eight"
     >
-      <span style={{ font: `900 ${size * 0.66}px ${titleFamily(th)}`, color: wax ? '#ffe9d6' : '#4a3220', lineHeight: 1, textShadow: wax ? '0 -1px 0 rgba(60,15,5,.5)' : undefined, transform: 'translateY(-2%)' }}>8</span>
+      <span style={{ fontWeight: 900, fontSize: size * 0.66, fontFamily: titleFamily(th), color: wax ? '#ffe9d6' : '#4a3220', lineHeight: 1, textShadow: wax ? '0 -1px 0 rgba(60,15,5,.5)' : undefined, transform: 'translateY(-2%)' }}>8</span>
     </div>
   );
 }
@@ -65,7 +65,7 @@ export function SaleLayer({ d, th, src, variant, unwrap }: { d: number; th: Fram
   const out = unwrap ? { animation: 'sf-open .5s ease-in both' } : { animation: 'sf-pulse 3.2s ease-in-out infinite' };
   if (variant === 'b') {
     // two stacked rings, the figure 8
-    const du = d * 0.64, dl = d * 0.46, uy = d * 0.37, ly = d * 0.86;
+    const du = d * 0.68, dl = d * 0.48, uy = d * 0.38, ly = d * 0.88;
     const hu = du * th.hole * 1.0, hl = dl * th.hole * 1.0;
     return (
       <div className="sf" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }} data-testid="sale-layer" data-variant="b" data-unwrap={unwrap ? 1 : 0}>
