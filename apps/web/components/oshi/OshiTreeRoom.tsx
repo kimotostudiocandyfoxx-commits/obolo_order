@@ -15,7 +15,9 @@ import { createRoomScene, type Rect, type RoomApi } from '@/components/interior/
 import { InteriorCard } from '@/components/interior/InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from '@/components/interior/Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, hudScale } from '@/components/interior/ui';
-import { planetTheme } from '@/lib/planet/current';
+import { currentPlanet, planetTheme } from '@/lib/planet/current';
+import { isForSale } from '@/lib/work/sale';
+import { playSong, stopSong } from '@/lib/planet/songPlayer';
 
 /**
  * Inside an OSHI TREE (design/spec/oshi-tree-gallery.md): the tree's curated gallery, built on the My Tree room engine
@@ -154,6 +156,19 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
 
   const cur = tiers[floor];
   const frontPost = front && tiers[front.floor] ? tiers[front.floor].posts[front.slot] ?? null : null;
+
+  // a song planet (Mercury): the room is an enjoy place, so the front work's WHOLE song plays (a for-sale work a visitor has not bought:
+  // its 5 s teaser), after a short settle so turning the ring does not stutter; it fades when the front changes or the room closes
+  const songKey = frontPost?.id ?? '';
+  useEffect(() => {
+    const smp = currentPlanet().sample;
+    if (!smp || !frontPost) return void stopSong();
+    const w = frontPost;
+    const t = window.setTimeout(() => void playSong(w.image, isForSale(w.price) ? { kind: 'sample', sec: smp.saleSec } : { kind: 'full' }), 650);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [songKey]);
+  useEffect(() => () => stopSong(), []);
 
   // ---- gestures (the My Tree room's, read-only) ----------------------------------------------------------------------------------
   type G = { x: number; y: number; t: number; id: number; axis: '' | 'h' | 'v'; lx: number; ly: number; lt: number; vx: number; vy: number; f0: number; pick: { floor: number; slot: number } | null; timer: number | null };

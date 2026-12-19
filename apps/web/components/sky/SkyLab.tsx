@@ -5,7 +5,8 @@ import { MeadowLab } from '@/components/meadow/MeadowLab';
 import { playSe } from '@/lib/brushui/sound';
 import { BrushWipe } from './BrushWipe';
 import { SkyWipe, rendererOf, sceneReady } from './SkyWipe';
-import { startWind } from './skySound';
+import { startSurf, startWind } from './skySound';
+import { currentPlanet } from '@/lib/planet/current';
 import { ISLAND_BY_ID, bearingDeg, compassWord } from '@/lib/sky/islands';
 import { identityOf } from '@/lib/sky/field';
 import { flowNext, startFlow, validPlace, type Flow, type FlowEvent } from '@/lib/sky/flow';
@@ -168,9 +169,19 @@ export function SkyLab() {
   const discoveredIds = useRef(new Set(loadDiscovered().map((d) => d.id)));
   // the wind at altitude while the sky is open; one-time hint the first time
   const [hint, setHint] = useState('');
+  // the plaza's own ambience (audit r2, 12/19): Mercury's sea plaza has a soft surf; Jupiter's meadow stays quiet (only its sky has wind)
+  const onHome = scene.kind === 'home';
+  useEffect(() => {
+    if (!onHome || currentPlanet().world.style !== 'reef') return;
+    const w = startSurf();
+    const vis = () => w.level(document.hidden ? 0 : 1);
+    document.addEventListener('visibilitychange', vis);
+    return () => (w.stop(), document.removeEventListener('visibilitychange', vis));
+  }, [onHome]);
   useEffect(() => {
     if (!skySt) return;
-    const w = startWind();
+    // the sea trip (Mercury) hears the surf, the sky (Jupiter) the wind at altitude
+    const w = currentPlanet().world.sky?.style === 'sea' ? startSurf() : startWind();
     const vis = () => w.level(document.hidden ? 0 : 1);
     document.addEventListener('visibilitychange', vis);
     const t0 = window.setTimeout(() => firstTime('sky') && setHint('島をタップで、そこへ飛ぶよ'), 2600);

@@ -19,7 +19,8 @@ import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/fr
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useFrameShape } from '@/lib/frame/shape';
 import { BrushDabs, THUMB_CSS } from './ThumbRing';
-import { planetTheme } from '@/lib/planet/current';
+import { currentPlanet, planetTheme } from '@/lib/planet/current';
+import { playSong, stopSong } from '@/lib/planet/songPlayer';
 import type { CardPhase, VisitEffects } from '@/lib/planet/visit';
 
 /**
@@ -173,6 +174,19 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [autoOn, card?.key, card?.phase, card?.unwrapped]);
+
+  // a song planet (Mercury): the card plays an automatic sample, 3 s (a work for sale: its 5 s teaser); it fades out on a keep, a swipe
+  // or when the card goes (DECISIONS §3a, R-PLAY-03). The whole song is only where works are enjoyed (rooms, Showtime)
+  useEffect(() => {
+    const smp = currentPlanet().sample;
+    if (!smp || !card) return void stopSong();
+    if (card.phase !== 'settle') return void stopSong(card.phase === 'keep' ? 450 : 250);
+    const wk = workOfRef.current?.(card.id, card.who) ?? null;
+    const sale = saleOf(card);
+    void playSong(wk?.src ?? workSrcOf(workNo(card.id, card.who)), { kind: 'sample', sec: sale ? smp.saleSec : smp.tapSec });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card?.key, card?.phase]);
+  useEffect(() => () => stopSong(), []);
 
   useEffect(() => {
     const onTap = (e: Event) => {
