@@ -1,0 +1,6 @@
+- 2026-12-19T05:35 run: 3 people, stages all, cap ¥260, 3 at once
+- 2026-12-19T05:36 e05 chibi-front try 1: gate failed (remove the hat or cap completely, show natural hair)
+- 2026-12-19T05:38 w01: done, head steps ¥62.0
+- 2026-12-19T05:38 e01: done, head steps ¥61.9
+- 2026-12-19T05:39 e05: done, head steps ¥67.4
+- 2026-12-19T05:39 run total: $1.4375 (about ¥222.8)
