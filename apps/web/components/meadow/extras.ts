@@ -43,7 +43,8 @@ export function brushDabTex() {
   });
 }
 type Dab = { x: number; y: number; z: number; vx: number; vy: number; vz: number; s: number; rot: number; life: number; age: number; flat: boolean; col: THREE.Color; g: number; from?: [number, number, number]; to?: [number, number, number]; delay?: number; tw?: number; /** stroke look: width stretch (default 1.6) and flight time (default 0.35 s) */ a?: number; fly?: number; arc?: number; /** hidden until its delay has passed */ hb?: boolean };
-export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T) {
+/** `size` scales every dab (the sky's island strokes: island-sized dabs at the same flight paths) */
+export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): void }>(x: T) => T, size = 1) {
   const N = 200; // one instanced draw for every brush effect (the vanish / appear strokes included): capped, oldest dropped
   const mat = keep(bend(new THREE.MeshBasicMaterial({ map: keep(brushDabTex()), transparent: true, depthWrite: false, opacity: 0.85 }), 'dab'));
   const mesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), mat, N);
@@ -181,7 +182,7 @@ export function createBrushFx(scene: THREE.Scene, keep: <T extends { dispose(): 
         p.set(d.x, Math.max(0.06, d.y), d.z);
         if (d.flat) q.setFromEuler(e.set(-Math.PI / 2, 0, d.rot));
         else q.copy(cam.quaternion).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), d.rot));
-        mesh.setMatrixAt(n, m.compose(p, q, sc.set(s * (d.a ?? 1.6), s, 1)));
+        mesh.setMatrixAt(n, m.compose(p, q, sc.set(s * size * (d.a ?? 1.6), s * size, 1)));
         mesh.setColorAt(n, d.col);
         n++;
       }

@@ -18,6 +18,8 @@ import { butterflyTex, floatIslandGeo, paintTop, smallCrownGeo } from './skyLook
 import { CLOUD_STYLE, bankCard, cloudCard, seaTile } from './skyPaint';
 import { FLAGS, brushCliff, createBrushFx, hullOf, loadPaintTex, type PaintTex } from '@/components/meadow/extras';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
+import { paletteOf } from '@/components/meadow/plazaFx';
+import { ISLE_DAB, ISLE_FX_K, RISE_S, SINK_S, islandLife } from '@/lib/sky/rise';
 
 /**
  * The sky (sky exploration phase 1; design/spec/sky-explore.md): the player flies high over a painted cloud sea and looks down at the
@@ -39,7 +41,7 @@ export type SkyView = {
 import { AHEAD, DIST, DROP, FOV, PITCH, QV } from './skyCam';
 export { FLY_Y, ISLAND_TOP, skyCruise, skyLook } from './skyCam';
 import { FLY_Y, ISLAND_TOP, skyLook } from './skyCam';
-import { riderForm, skyOf } from '@/lib/planet/current';
+import { currentPlanet, riderForm, skyOf } from '@/lib/planet/current';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 const HERO_H = 4.8;
 const BIG_H = 15;
@@ -388,6 +390,14 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     });
     // what is round you, refreshed a few times a second: the live 3D islands (with hysteresis) and the card-only ones
     let live = new Set<string>();
+    /** each drawn island's rise (k 0..1) / sink (out 0..1, -1 = staying): lib/sky/rise.ts */
+    const life = new Map<string, { k: number; out: number; sp: Spot & { v?: FieldIsland['v'] }; fx: boolean }>();
+    let firstRefresh = true;
+    const RISE_FX = new URLSearchParams(window.location.search).get('riseFx') !== 'off';
+    const ISLE_PAL = paletteOf(currentPlanet().id);
+    /** lab ?risesec= slows the rise down for review */
+    const RISE_SEC = QP('risesec', RISE_S);
+    const lifeOf = (id: string) => islandLife(life.get(id), CALM);
     let liveSpots: (Spot & { v?: FieldIsland['v'] })[] = [];
     // the islands nearest-first for the instance writes (reused every frame) and how many of them keep the ink outline
     // ?skyinkd=D: only the islands nearer than D keep the ink outline (default -1: all of them); ?islecull=0 draws the off-screen islands too
@@ -403,7 +413,17 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       live = updateLive(live, near, R_IN, R_OUT, MAX_REAL);
       liveSpots = near.filter((i) => live.has(i.id)).map((i) => ({ id: i.id, identity: i.identity, x: i.x, z: i.z, r: i.r, ph: (i.pri % 628) / 100, v: i.v }));
       if (Math.hypot(fx, fz) < R_OUT) liveSpots.push(homeSpot);
-      for (const k of [...specs.keys()]) if (!live.has(k) && k !== 'home') specs.delete(k);
+      // rise / sink (owner 12/19: islands popped in): a new one rises from below with brush strokes; one leaving sinks away (kept drawn
+      // until it is gone). The first refresh places what is already there (no rising at the start / after a landing); home never rises.
+      const now = new Set(liveSpots.map((s) => s.id));
+      for (const s of liveSpots) {
+        const l = life.get(s.id);
+        if (!l) life.set(s.id, { k: firstRefresh || !RISE_FX || s.id === 'home' ? 1 : 0, out: -1, sp: s, fx: false });
+        else if (l.out >= 0) (l.k = Math.min(l.k, 1 - l.out)), (l.out = -1), (l.sp = s), (l.fx = true);
+      }
+      for (const [id, l] of life) if (!now.has(id) && l.out < 0) { if (RISE_FX && id !== 'home') (l.out = 0), (l.fx = false); else life.delete(id); }
+      firstRefresh = false;
+      for (const k of [...specs.keys()]) if (!life.has(k) && k !== 'home') specs.delete(k);
     };
     // the flier: the member lying on the winged Jupiter Bati (the planet-mini rig built into this scene, as in the meadow)
     const player = new THREE.Group();
@@ -429,6 +449,15 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       show();
     });
     const fx = createBrushFx(scene, keep);
+    // the islands' rise / sink strokes: the shared appear / vanish (components/meadow/plazaFx.ts) drawn ISLE_FX_K times larger (the sky is
+    // island-sized: friend-sized dabs would be specks): its own capped instanced draw in a scaled group, hidden while idle
+    const isleFx = createBrushFx(scene, keep, ISLE_DAB);
+    const isleGroup = new THREE.Group();
+    isleGroup.scale.setScalar(ISLE_FX_K);
+    scene.remove(isleFx.mesh);
+    isleGroup.add(isleFx.mesh);
+    scene.add(isleGroup);
+    const camRight = () => { cam.updateMatrixWorld(); const e = cam.matrixWorld.elements, l = Math.hypot(e[0], e[2]) || 1; return { x: e[0] / l, z: e[2] / l }; };
 
     // ---- frame loop ----
     const W = () => renderer.domElement.clientWidth || window.innerWidth, H = () => renderer.domElement.clientHeight || window.innerHeight;
@@ -519,6 +548,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         }
       }
       fx.update(dt, cam, null);
+      isleFx.update(dt, cam, null);
+      isleFx.mesh.visible = isleFx.live() > 0;
       // the live islands (bobbing a little), their shadows, the cards (minimum screen size, facing the camera)
       // per-frame scratch, reused (audit #9: no new Map / Set every frame)
       for (const m of meshes) slot.set(m, 0);
@@ -527,7 +558,25 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       inkPX = pX;
       inkPZ = pZ;
       skyOrder.length = 0;
+      // rise / sink progress; the leaving ones are drawn too until they are gone
+      for (const [id, l] of life) {
+        if (l.out >= 0) {
+          l.out += dt / (CALM ? 0.3 : SINK_S);
+          if (l.out >= 1) { life.delete(id); specs.delete(id); continue; }
+        } else if (l.k < 1) l.k = Math.min(1, l.k + dt / (CALM ? 0.3 : RISE_SEC));
+        // the strokes: once at the start of a rise and once per sink; across the island's width (3 of the shared appear / vanish events)
+        if (RISE_FX && !CALM && !l.fx && ((l.out < 0 && l.k < 0.25) || l.out >= 0)) {
+          l.fx = true;
+          const sp = l.sp, K = ISLE_FX_K, c = camRight();
+          for (const o of [-0.55, 0, 0.55]) {
+            const x = (R(sp.x) + c.x * o * sp.r) / K, z = (RZ(sp.z) + c.z * o * sp.r) / K;
+            if (l.out >= 0) isleFx.vanish(x, (ISLAND_TOP - sp.r * 0.4) / K, z, (sp.r * 0.9 + BIG_H) / K, ISLE_PAL, { rx: c.x, rz: c.z });
+            else isleFx.appear(x, (ISLAND_TOP - sp.r * 1.1) / K, z, (sp.r * 1.1 + BIG_H * 1.1) / K, ISLE_PAL, { rx: c.x, rz: c.z });
+          }
+        }
+      }
       for (const sp of liveSpots) skyOrder.push(sp);
+      for (const [id, l] of life) if (l.out >= 0 && id !== 'home') skyOrder.push(l.sp);
       skyOrder.sort(byNear);
       inkN = 0;
       // an island wholly off screen is not drawn (no visual change: it was drawn off screen; a generous sphere at its bent place)
@@ -535,7 +584,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       for (const sp of skyOrder) {
         // the cloud sea: a soft altitude shadow under each island (at sea the water shader paints the shallows instead); drawn even when
         // the island itself is off screen (the shadow lies elsewhere)
-        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3, sp.r * 2.1, 1)));
+        const lf = lifeOf(sp.id);
+        if (lf.s <= 0.001) continue;
+        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3 * lf.s, sp.r * 2.1 * lf.s, 1)));
         if (ISLE_CULL) {
           isleSph.center.set(R(sp.x), ISLAND_TOP + BIG_H * 0.5, RZ(sp.z));
           const bx = isleSph.center.x - BEND.uFocus.value.x, bz = isleSph.center.z - BEND.uFocus.value.y;
@@ -550,8 +601,13 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
           if (j2 >= it.mesh.instanceMatrix.count) continue;
           slot.set(it.mesh, j2 + 1);
           it.base.decompose(tmpP, tmpQ, tmpS);
-          // (the water-level rim never bobs: it stays on the sea while the islet breathes)
-          tmpP.set(R(tmpP.x), tmpP.y + (it.mesh === foamMesh || it.mesh === shallowMesh ? 0 : by), RZ(tmpP.z));
+          // (the water-level rim never bobs: it stays on the sea while the islet breathes; it grows with the islet but never sinks)
+          const rim = it.mesh === foamMesh || it.mesh === shallowMesh;
+          if (lf.s !== 1 || lf.dy !== 0) {
+            tmpP.set(sp.x + (tmpP.x - sp.x) * lf.s, rim ? tmpP.y : ISLAND_TOP + (tmpP.y - ISLAND_TOP) * lf.s - lf.dy, sp.z + (tmpP.z - sp.z) * lf.s);
+            tmpS.multiplyScalar(lf.s);
+          }
+          tmpP.set(R(tmpP.x), tmpP.y + (rim ? 0 : by), RZ(tmpP.z));
           it.mesh.setMatrixAt(j2, mm.compose(tmpP, tmpQ, tmpS));
           if (it.colour) it.mesh.setColorAt(j2, it.colour);
         }
@@ -560,11 +616,12 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       let ni = 0;
       if (ISLE_CLOUD)
         for (const sp of liveSpots) {
-          const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
+          const lc = lifeOf(sp.id), by = (CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6) - lc.dy;
+          if (lc.s <= 0.001) continue;
           for (let k = 0; k < 7 && ni < iclN; k++) {
             // under the lip, round the rocky cone (client: the cards over the rim veiled the island's top): the island floats on them
             const a = (k / 7) * Math.PI * 2 + sp.ph, rr = sp.r * (0.95 + 0.12 * Math.sin(k * 2.3));
-            const sz = sp.r * (1.25 + 0.3 * Math.sin(k * 1.7 + sp.ph));
+            const sz = sp.r * (1.25 + 0.3 * Math.sin(k * 1.7 + sp.ph)) * lc.s;
             iclMesh.setMatrixAt(ni++, mm.compose(tmpP.set(R(sp.x) + Math.cos(a) * rr, ISLAND_TOP - sp.r * 0.85 + by - (k % 2) * sp.r * 0.2, RZ(sp.z) + Math.sin(a) * rr * 0.9), cam.quaternion, tmpS.set(sz, sz, 1)));
           }
         }
@@ -573,7 +630,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         seaM.uTime.value = st.t;
         for (let k = 0; k < SEA_ISLES; k++) {
           const sp = liveSpots[k];
-          seaM.isl.value[k].set(sp ? R(sp.x) : 0, sp ? RZ(sp.z) : 0, sp ? sp.r * 1.02 : 1, sp ? 1 : 0);
+          seaM.isl.value[k].set(sp ? R(sp.x) : 0, sp ? RZ(sp.z) : 0, sp ? sp.r * 1.02 * Math.max(0.01, lifeOf(sp.id).s) : 1, sp ? 1 : 0);
         }
       }
       // the sails: one per live island with an identity, on its mast (same place and scale), its word's atlas cell
@@ -581,8 +638,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         let ns = 0;
         for (const sp of liveSpots) {
           if (!sp.identity) continue;
-          const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
-          sails.mesh.setMatrixAt(ns, mm.compose(tmpP.set(R(sp.x) + sp.r * 0.36, ISLAND_TOP + by, RZ(sp.z) + sp.r * 0.1), tmpQ.identity(), tmpS.set(MAST_K, MAST_K, MAST_K)));
+          const ls = lifeOf(sp.id), by = (CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6) - ls.dy;
+          sails.mesh.setMatrixAt(ns, mm.compose(tmpP.set(R(sp.x) + sp.r * 0.36 * ls.s, ISLAND_TOP + by, RZ(sp.z) + sp.r * 0.1 * ls.s), tmpQ.identity(), tmpS.set(MAST_K * ls.s, MAST_K * ls.s, MAST_K * ls.s)));
           sails.aCell.setX(ns++, CELL.get(sp.identity) ?? 0);
         }
         sails.mesh.count = ns;
@@ -613,8 +670,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       {
         liveIds.clear();
         for (const sp of liveSpots) liveIds.add(sp.id);
+        for (const [id, l] of life) if (l.out >= 0) liveIds.add(id);
         for (const sl of slots) if (sl.island && !liveIds.has(sl.island)) (sl.island = null), (sl.t.hidden = true);
-        for (const sp of liveSpots) {
+        for (const sp of [...liveSpots, ...[...life.values()].filter((l) => l.out >= 0).map((l) => l.sp)]) {
           if (!sp.identity) continue;
           let sl = slots.find((q) => q.island === sp.id);
           if (!sl) {
@@ -626,7 +684,11 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
           sl.t.hidden = kd > 0.6 || ki < 0.7;
           sl.t.x = R(sp.x);
           sl.t.z = RZ(sp.z);
-          sl.t.y = ISLAND_TOP + (CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6);
+          const lu = lifeOf(sp.id);
+          sl.t.y = ISLAND_TOP + (CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6) - lu.dy;
+          sl.t.scale = FAN_SCALE * lu.s;
+          sl.t.h = BIG_H * lu.s;
+          if (lu.s < 0.05) sl.t.hidden = true;
         }
         fans?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       }
@@ -687,7 +749,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       stats: () => ({ calls: lastCalls, tris: lastTris, fps, dpr: DPRS[dprI], live: live.size }),
     });
     const dropHandle = setHandle('__sky', {
-      st, renderer, scene, cam, field,
+      st, renderer, scene, cam, field, life, isleFx,
       /** the rider is in and the canvas faded in (the scene wipe waits for it) */
       get ready() {
         return shown;

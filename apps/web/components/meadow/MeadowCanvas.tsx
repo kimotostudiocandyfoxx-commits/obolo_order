@@ -28,7 +28,7 @@ import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
 import { warpBusy } from '@/lib/planet/warp';
 import { setHandle } from '@/lib/debugHandle';
-import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
+import { BEND, GROW, PAL, disposeToonRamp, bend, bendY, growIn, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
@@ -691,7 +691,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const bushes = bushSpots(trees);
     const bushGeo0 = keep(bushGeo());
     bushGeo0.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(bushes.length), 1));
-    const bushMesh = new THREE.InstancedMesh(bushGeo0, keep(fadeable(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu'), true, 'bu')), bushes.length);
+    // small details grow in quietly as they come near (look.ts growIn; owner 12/19: they popped in): bushes inside their own cull radius
+    // (22 round the focus), tufts and flowers in the far band
+    const BUSH_BAND = { value: new THREE.Vector2(15.5, 21.5) }, FAR_BAND = { value: new THREE.Vector2(27, 36) };
+    const bushMesh = new THREE.InstancedMesh(bushGeo0, keep(growIn(fadeable(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'bu'), 7, 'bu'), true, 'bu'), 'bu', BUSH_BAND)), bushes.length);
     const bushMats = bushes.map((b, i) => new THREE.Matrix4().compose(new THREE.Vector3(b.x, 0, b.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, i, 0)), new THREE.Vector3(1.7 * b.s, 1.5 * b.s, 1.7 * b.s)));
     const bushFade = bushes.map(() => 0);
     {
@@ -699,7 +702,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       void m;
       void q;
       bushMesh.frustumCulled = false;
-      if (FLAGS.outline) hulls.push([bushMesh, hullOf(bushMesh, 0.05, 'bu', keep)]);
+      if (FLAGS.outline) { const bh = hullOf(bushMesh, 0.05, 'bu', keep); growIn(bh.material as THREE.Material, 'buh', BUSH_BAND); hulls.push([bushMesh, bh]); }
       add('bushes', bushMesh);
     }
     const scatter = (n: number, seed: number, clusters: number, spread = 6) => {
@@ -720,7 +723,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       return out;
     };
     const tufts = scatter(BASE_LOOK ? 60 : 100, 41, BASE_LOOK ? 26 : 44, 4);
-    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu')), tufts.length);
+    const tuftMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0)), keep(growIn(bend(new THREE.MeshBasicMaterial({ map: keep(tuftTex()), alphaTest: 0.5, side: THREE.DoubleSide, color: new THREE.Color('#f4fbe8') }), 'tu'), 'tu', FAR_BAND)), tufts.length);
     {
       const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.45, 0, 0));
       tufts.forEach((t, i) => tuftMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), q, new THREE.Vector3(t.s * 1.1, t.s * 0.9, 1))));
@@ -728,7 +731,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       add('tufts', tuftMesh);
     }
     const flowers = scatter(BASE_LOOK ? 170 : 260, 77, BASE_LOOK ? 20 : 34, 3.6);
-    const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl')), flowers.length);
+    const flowerMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(0.55, 0.55)), keep(growIn(bend(new THREE.MeshBasicMaterial({ map: keep(flowerTex()), alphaTest: 0.5, side: THREE.DoubleSide }), 'fl'), 'fl', FAR_BAND)), flowers.length);
     {
       const m = new THREE.Matrix4(), c = new THREE.Color();
       const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-PITCH * 0.75, 0, 0));
@@ -1169,6 +1172,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const arr = island?.arrive ? 1 - THREE.MathUtils.smootherstep(st.t, 0.3, 3.4) : 0;
       const fX = focus.x * (1 - arr), fZ = focus.z * (1 - arr) + 2 * arr;
       BEND.uFocus.value.set(fX, fZ);
+      GROW.uGrowC.value.set(focus.x, focus.z);
       const pA = PITCH + (THREE.MathUtils.degToRad(60) - PITCH) * arr, dA = DIST * (1 + 2.4 * arr);
       // a tall My Tree nearby (growth stages): pull back and look a touch higher so the door and the lower crown stay framed
       const tf = homeHW > 9 ? tallTreeFraming(homeHW, Math.hypot(st.x - (homeKit?.x ?? 0), st.z - (homeKit?.z ?? 0)), cam.aspect) : null;
