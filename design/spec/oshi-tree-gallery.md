@@ -105,3 +105,10 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   3. The camera closes in until the painted daylight fills the view, and a daylight wash covers the last third.
   4. The Van Gogh scene wipe returns to the plaza, in front of the tree's door.
   - A touch skips it. Reduced motion gives a 0.25 s fade. The bottom push and the long pull exits are unchanged. `?cinems=` stretches it for frame captures.
+
+## Doors inside the trunk; My-○○ window exit (2026-12-19)
+- **Doors:** the door was wider than the trunk, so it looked as if it stuck out. Now the door card is smaller (1.2 x 1.5) and a door tree's trunk is 1.5x stouter, with bigger root buttresses (`TRUNK_K`). The door sits inside the trunk silhouette on all 8 plaza trees and the island trees.
+  - The hit box (at least 52x60 px) and the dash target are unchanged.
+  - Mercury's shell doors are set into the shells by the Mercury work (reefWorld `doors`).
+- **My-○○ rooms:** My Tree's room (own or visited) and every planet's My-○○ room (InteriorRoom) now have the same top-floor skylight and window exit as the oshi rooms.
+  - It is the same code path: `roomScene` `skylight: true` and `exitWindow`. The window art comes from `createSkylight(keep, PAINT.skylight)`, so the Mercury shell room's brass porthole (roomTheme `skylight`) is used there too.

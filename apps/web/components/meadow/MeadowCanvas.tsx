@@ -23,7 +23,7 @@ import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
-import { createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
+import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
@@ -298,7 +298,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     });
     {
       const m = new THREE.Matrix4();
-      procTrees.forEach((t, i) => trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.25, t.h, t.h * 1.25))));
+      // a tree with a door (oshiDoor.ts) gets a stouter trunk and bigger root buttresses, so the door always sits inside the trunk (owner 12/19)
+      const doorSet = new Set(QS('doors', '1') === '0' ? [] : doorTrees(trees, !!island));
+      procTrees.forEach((t, i) => { const k = doorSet.has(t) ? TRUNK_K : 1; trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.25 * k, t.h, t.h * 1.25 * k))); });
       trunkMesh.count = procTrees.length;
       for (const im of [trunkMesh, crownNear, crownFar]) im.frustumCulled = false;
       add('trunks', trunkMesh);
