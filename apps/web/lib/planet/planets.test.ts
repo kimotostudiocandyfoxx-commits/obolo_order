@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PLANETS, PLANET_IDS, planetOf } from './planets';
+import { PLANETS, PLANET_IDS, growthStage, planetOf } from './planets';
 import { currentPlanet, setCurrentPlanet } from './current';
 
 describe('PlanetKit config (the owner table 2026-12-19)', () => {
@@ -22,9 +22,11 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
       expect(PLANETS[id].rider.form).toBe(id);
     }
   });
-  it('Jupiter is the template (its own art, no tints); the others borrow it with a placeholder look', () => {
+  it('Jupiter is the template (its own art, no tints); Mercury has its reef; the others borrow it with a placeholder look', () => {
     expect(PLANETS.jupiter.world).toMatchObject({ groundTint: null, discTint: null, placeholder: false });
-    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter')) expect(PLANETS[id].world.placeholder).toBe(true);
+    expect(PLANETS.jupiter.world.style ?? 'meadow').toBe('meadow');
+    expect(PLANETS.mercury.world).toMatchObject({ placeholder: false, style: 'reef', groundTexDir: '/lab/planet/mercury/tex/' });
+    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter' && x !== 'mercury')) expect(PLANETS[id].world.placeholder).toBe(true);
   });
   it('falls back to Jupiter for anything unknown, and the current planet defaults to Jupiter', () => {
     expect(planetOf('comet').id).toBe('jupiter');
@@ -34,5 +36,12 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
     expect(currentPlanet().theme).toBe('mars');
     setCurrentPlanet('nope');
     expect(currentPlanet().id).toBe('jupiter');
+  });
+
+  it('grows the My-○○ in 8 stages at 1, 3, 6, 11, 20, 33, 55, 88 works on every planet (owner 2026-12-19)', () => {
+    for (const id of PLANET_IDS) expect(PLANETS[id].growth).toEqual({ stages: 8, thresholds: [1, 3, 6, 11, 20, 33, 55, 88] });
+    expect([0, 1, 2, 3, 5, 6, 10, 11, 19, 20, 32, 33, 54, 55, 87, 88, 200].map((n) => growthStage('jupiter', n))).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8]);
+    expect(growthStage('mercury', 20)).toBe(5);
+    expect(growthStage('nope', 3)).toBe(2);
   });
 });

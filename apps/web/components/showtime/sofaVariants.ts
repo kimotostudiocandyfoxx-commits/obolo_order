@@ -57,11 +57,12 @@ type PaintOpts = Parameters<typeof paint>[2];
 const puff = (rx: number, ry: number, rz: number, w = 12, h = 8) => new THREE.SphereGeometry(1, w, h).scale(rx, ry, rz);
 const rbox = (w: number, h: number, d: number, r: number, seg = 2) => new RoundedBoxGeometry(w, h, d, seg, r) as THREE.BufferGeometry;
 
-const C = {
+export const SOFA_PALETTE = {
   cream: '#fbf1dc', peach: '#f9c9a8', mint: '#c6e6c4', butter: '#f8e3a0', lilac: '#dccdf0', rose: '#f6c3cc', sky: '#c9e0f3',
   wood: '#d8a062', woodD: '#b9773f', woodL: '#e8bb7e', sage: '#bcd9a4', bark: '#b97a45', barkD: '#9a6234', ring: '#f0d3a0', ringD: '#d9b07a',
   leaf: '#7cc46a', leafL: '#a6dc86', leafD: '#5aa84e', petal: '#fff4f6', petalC: '#f6c84e',
 };
+const C = SOFA_PALETTE;
 
 /** the cloud sofa: a base of cloud lobes, a back of 5 big lobes, round arm lobes, two seat cushions; each lobe its own pastel cloth */
 function cloudSofa(P: (g: THREE.BufferGeometry, hex: string, o?: PaintOpts) => void) {
@@ -175,7 +176,7 @@ export function cockpitVariantGeometry(v: Exclude<SofaVariant, 'bean'>, aspect: 
 }
 
 /** brushy cloth / wood grain in object space (a gentle light-dark streak pattern; no texture, same draw) */
-function brushy<M extends THREE.Material>(m: M, key: string): M {
+export function brushy<M extends THREE.Material>(m: M, key: string): M {
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     sh.vertexShader = 'varying vec3 vBrP;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvBrP = position;');

@@ -15,6 +15,8 @@
  *   ARRIVALS: a work that turns 88 h old lands on the auto floor 'ついたばかり' at the END (newest first, after its pins), created when
  *   needed; with 8 floors already, it lands on the last floor. The owner sorts them into folders later.
  */
+import { GROWTH_THRESHOLDS, growthStage } from '@/lib/planet/planets';
+
 export const MAX_FLOORS = 8;
 /** the planet's display cap (published works, inside and outside together) */
 export const MAX_SHOWN = 88;
@@ -25,8 +27,9 @@ export const NAME_MAX = 8;
 export const ARRIVALS_ID = 'arrivals';
 export const ARRIVALS_NAME = 'ついたばかり';
 export const FLOOR_PRESETS = ['お気に入り', 'さいしん', 'らくがき', 'キャラ', 'ふうけい', 'たからもの', 'れんしゅう', 'きせつ'] as const;
-/** growth thresholds (world-growth.md §5): displayed count -> stage 1..8 (0 = nothing yet); the room's decoration follows it */
-export const STAGE_AT = [1, 3, 6, 11, 22, 33, 55, 88] as const;
+/** growth thresholds (owner 2026-12-19, lib/planet/planets.ts GROWTH_THRESHOLDS): displayed count -> stage 1..8 (0 = nothing yet); the
+ *  room's decoration and the tree outside (components/meadow/myTreeGrowth.ts) follow it */
+export const STAGE_AT = GROWTH_THRESHOLDS;
 
 export type InteriorWork = {
   id: string;
@@ -49,7 +52,7 @@ export const isOutside = (w: InteriorWork, planet: string, now: number) => isPub
 export const movesInAt = (w: InteriorWork) => (w.publishedAt == null ? Infinity : w.publishedAt + INSIDE_AFTER_H * HOUR);
 export const publishedOf = (works: readonly InteriorWork[], planet: string) => works.filter((w) => isPublished(w, planet));
 export const outsideWorks = (works: readonly InteriorWork[], planet: string, now: number) => works.filter((w) => isOutside(w, planet, now)).sort((a, b) => (b.publishedAt ?? 0) - (a.publishedAt ?? 0));
-export const stageFor = (n: number) => STAGE_AT.filter((t) => n >= t).length;
+export const stageFor = (n: number) => growthStage('jupiter', n);
 export const cleanName = (s: string) => [...s.replace(/\s+/g, ' ').trim()].slice(0, NAME_MAX).join('');
 
 const byId = (works: readonly InteriorWork[]) => new Map(works.map((w) => [w.id, w] as const));

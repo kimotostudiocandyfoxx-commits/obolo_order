@@ -60,14 +60,14 @@ export function jupiterMockPools(ctx: ProviderCtx): ShowPools {
     for (let k = 0; k < 2; k++) {
       const n = ci * 5 + k * 11 + 2;
       const who = OSHI_NAMES[(ci * 3 + k) % OSHI_NAMES.length];
-      oshi.push(item({ id: `jo-${c.id}-${k}`, authorId: `o-${who}`, authorName: who, title: `${titleOf(n)}`, image: artOf(n), createdAt: now - (1 + ci * 4.5 + k * 13) * HOUR_MS, source: 'oshi', price: mockPriceOf(n) }));
+      oshi.push(item({ id: `jo-${c.id}-${k}`, authorId: `o-${who}`, authorName: who, title: `${titleOf(n)}`, image: artOf(n), createdAt: now - (1 + ci * 4.5 + k * 13) * HOUR_MS, source: 'oshi', price: mockPriceOf(n), category: c.id }));
     }
   });
   if (cats.length) oshi.push(item({ id: 'jo-old', authorId: 'o-old', authorName: OSHI_NAMES[9], title: titleOf(9), image: artOf(9), createdAt: now - 120 * HOUR_MS, source: 'oshi' }));
 
   const flyers = ctx.treeFlyers ?? [];
   const oshiTree: ShowItem[] = flyers.map((f, i) =>
-    item({ id: `jt-${f.id}`, authorId: `t-${f.id}`, authorName: f.name, title: titleOf(f.seed), image: artOf(f.seed), createdAt: now - (0.8 + ((i * 7) % 80)) * HOUR_MS, source: 'oshiTree' }),
+    item({ id: `jt-${f.id}`, authorId: `t-${f.id}`, authorName: f.name, title: titleOf(f.seed), image: artOf(f.seed), createdAt: now - (0.8 + ((i * 7) % 80)) * HOUR_MS, source: 'oshiTree', category: f.category }),
   );
   return { dachi, oshi, oshiTree };
 }

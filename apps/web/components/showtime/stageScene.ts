@@ -11,6 +11,7 @@ import { frameRadiusFor } from '@/lib/showtime/layout';
 import { currentCockpitGeometry, currentSofaGeometry, foregroundMaterials, worldSofa } from './sofaVariants';
 import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame';
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
+import { seatGeometry } from './seat';
 import { riderForm } from '@/lib/planet/current';
 import { discColour, planetDiscTex } from '@/components/planet/worldLook';
 
@@ -86,7 +87,7 @@ type Slot = {
 };
 type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
 
-export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean }): StageApi {
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number } }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
@@ -114,7 +115,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   sun.position.set(-0.75, 1, 0.55);
   scene.add(sun);
   const cam = new THREE.PerspectiveCamera(62, 1, 0.1, 900);
-  const { eye, fwd } = seatFrame();
+  const SPOT = o.seat ?? SOFA_SPOT;
+  const { eye, fwd } = seatFrame(SPOT);
   BEND.uBend.value = 0.011;
   BEND.uFocus.value.set(eye.x, eye.z);
   const bendAt = (x: number, z: number) => -BEND.uBend.value * ((x - eye.x) ** 2 + (z - eye.z) ** 2);
@@ -161,7 +163,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   for (const m of [ground, path]) (m.frustumCulled = false), scene.add(m);
 
   // trees (all but My Tree, behind the sofa): instanced trunks + crowns
-  const trees = o.trees.filter((t) => t.kind !== 'home');
+  // the sofa: My Tree stands behind it (left out); a tree seat: its own tree is behind, the plaza's middle tree in front
+  const trees = o.trees.filter((t) => (o.seat ? t.uid !== o.seat.treeUid : t.kind !== 'home'));
   // the garden is out of focus: the lighter crown LOD everywhere except a tree right next to the sofa
   const near = trees.filter((t) => Math.hypot(t.x - eye.x, t.z - eye.z) < 8), far = trees.filter((t) => !near.includes(t));
   const trunkIm = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 't')), Math.max(1, trees.length));
@@ -228,7 +231,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     tuftIm.count = tufts.length;
     for (const im of [flowerIm, tuftIm]) (im.frustumCulled = false), scene.add(im);
   }
-  const blobs = [...trees.map((t) => ({ x: t.x + 0.3, z: t.z + 0.3, r: t.h * 0.55 })), ...bushes.map((b) => ({ x: b.x, z: b.z, r: 1.4 * b.s })), { x: SOFA_SPOT.x, z: SOFA_SPOT.z, r: 3.4 }];
+  const blobs = [...trees.map((t) => ({ x: t.x + 0.3, z: t.z + 0.3, r: t.h * 0.55 })), ...bushes.map((b) => ({ x: b.x, z: b.z, r: 1.4 * b.s })), { x: SPOT.x, z: SPOT.z, r: o.seat ? 1.9 : 3.4 }];
   const blobIm = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.42, depthWrite: false })), blobs.length);
   {
     const m = new THREE.Matrix4(), flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
@@ -239,9 +242,9 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   }
 
   // the sofa in the world (seen while sitting down / standing up)
-  const sofa = worldSofa(keep, keep(currentSofaGeometry()));
-  sofa.position.set(SOFA_SPOT.x, 0, SOFA_SPOT.z);
-  sofa.rotation.y = SOFA_SPOT.yaw;
+  const sofa = worldSofa(keep, keep(o.seat ? seatGeometry() : currentSofaGeometry()));
+  sofa.position.set(SPOT.x, 0, SPOT.z);
+  sofa.rotation.y = SPOT.yaw;
   scene.add(sofa);
 
   // a few butterflies drifting over the garden (one instanced draw; flapped in the vertex shader; they blur with the garden)
@@ -534,8 +537,8 @@ void main(){
   // ---- camera: seated pose, standing pose; the frame's rest pose ----
   const look = new THREE.Vector3().copy(eye).addScaledVector(fwd, 10).setY(eye.y - 0.5);
   let camK = 1;
-  const standPos = new THREE.Vector3(SOFA_SPOT.x, 0, SOFA_SPOT.z).addScaledVector(fwd, -9).setY(6.6);
-  const standLook = new THREE.Vector3(SOFA_SPOT.x, 0, SOFA_SPOT.z).addScaledVector(fwd, 5).setY(1.0);
+  const standPos = new THREE.Vector3(SPOT.x, 0, SPOT.z).addScaledVector(fwd, o.seat ? -6 : -9).setY(o.seat ? 4.8 : 6.6);
+  const standLook = new THREE.Vector3(SPOT.x, 0, SPOT.z).addScaledVector(fwd, 5).setY(1.0);
   const placeCam = () => {
     const k = camK < 0.5 ? 4 * camK ** 3 : 1 - Math.pow(-2 * camK + 2, 3) / 2;
     cam.position.lerpVectors(standPos, eye, k);

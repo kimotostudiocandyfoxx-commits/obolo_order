@@ -26,6 +26,8 @@ export type ShowItem = {
   gardenKey?: string;
   /** FOR SALE: 8 (flat 8 yen per work); Showtime shows a for-sale work in its wrapped teaser form (the card's first tap unwraps it: the mock purchase) */
   price?: number | null;
+  /** the oshi category the post belongs to (oshi / oshi-tree posts): a tree seat plays only its tree's posts */
+  category?: string;
 };
 
 export type ShowPools = Record<ShowSource, ShowItem[]>;

@@ -1,0 +1,394 @@
+import * as THREE from 'three';
+import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { canvasTex, lump } from './look';
+import { rng } from '@/lib/meadow/world';
+
+/**
+ * My Tree grows (owner 2026-12-19): 8 stages by the works displayed inside it (thresholds in lib/planet/planets.ts, growthStage), plus
+ * stage 0 = a sprout for a tree with no works yet. ONE base tree (the gouache GLB tree-mytree-g3d: door, steps) with modular parts added
+ * per stage, never 8 separate models:
+ *   - leaf clumps, roots, branches and moss are merged INTO the base geometry (same painted texture, same leaf-tint material: their UVs
+ *     point at a leaf / a bark patch of the GLB's own atlas) -> still 1 draw + its ink hull;
+ *   - the small coloured things (flowers, window, mushrooms, lanterns, blossoms, swing, fruit, bunting) are ONE vertex-coloured toon
+ *     mesh -> 1 draw + its ink hull.
+ * Only one My Tree is drawn per plaza, so the cost is the largest stage. Unit space = the GLB normalised to height 1, its base at y 0,
+ * centred; local +X is the door side (HOME_YAW turns it to face the camera / south).
+ */
+
+/** the tree's world height factor per stage (x the meadow's 9 units): stage 7 is the size the meadow had before growth */
+export const STAGE_SCALE = [0.42, 0.56, 0.63, 0.7, 0.77, 0.84, 0.91, 1.0, 1.1] as const;
+export const MAX_STAGE = 8;
+
+// the GLB atlas: a yellow-green leaf patch and a bark patch (flipY = false: v is the image row)
+const LEAF_UV = { u: 0.19, v: 0.16, a: 0.04 };
+const BARK_UV = { u: 0.715, v: 0.56, a: 0.025 };
+
+function uvPaint(g: THREE.BufferGeometry, kind: 'leaf' | 'bark') {
+  const p = g.attributes.position as THREE.BufferAttribute;
+  const uv = new Float32Array(p.count * 2);
+  const c = kind === 'leaf' ? LEAF_UV : BARK_UV;
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    uv[i * 2] = c.u + c.a * Math.sin(x * 5 + y * 1.7 + z * 1.1);
+    uv[i * 2 + 1] = c.v + c.a * Math.sin(z * 5 - y * 2.3 + x * 0.7);
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  return g;
+}
+/** a leaf clump in the base geometry's format (indexed position / normal / uv) */
+function clump(r: number, x: number, y: number, z: number, seed: number, detail = 1, sy = 1) {
+  const g = lump(r, x, y, z, seed, detail);
+  if (sy !== 1) {
+    g.translate(-x, -y, -z).scale(1, sy, 1).translate(x, y, z);
+    g.computeVertexNormals();
+  }
+  return uvPaint(g, 'leaf');
+}
+/** a bark piece (a stretched root lump or a branch) */
+function barkLump(r: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, yaw: number, seed: number) {
+  const g = mergeVertices(new THREE.IcosahedronGeometry(r, 1).deleteAttribute('normal').deleteAttribute('uv'));
+  g.scale(sx, sy, sz).rotateY(yaw).translate(x, y, z);
+  g.computeVertexNormals();
+  void seed;
+  return uvPaint(g, 'bark');
+}
+function branch(from: THREE.Vector3, to: THREE.Vector3, r0: number, r1: number) {
+  const len = from.distanceTo(to);
+  const g = new THREE.CylinderGeometry(r1, r0, len, 6, 1, true);
+  g.translate(0, len / 2, 0);
+  g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize())));
+  g.translate(from.x, from.y, from.z);
+  return uvPaint(g, 'bark');
+}
+/** the angle a (0 = the door side, + toward local +Z) and radius r on the ground plane */
+const at = (a: number, r: number, y: number) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r);
+
+/** the leaf / bark parts added at each stage (cumulative), unit space */
+function growthParts(stage: number) {
+  const out: THREE.BufferGeometry[] = [];
+  const S = (k: number) => stage >= k;
+  // 2: a new clump on top (the crown gets taller)
+  if (S(2)) out.push(clump(0.18, -0.04, 0.95, 0.02, 3, 2));
+  // 3: a clump on each side (wider)
+  if (S(3)) for (const s of [-1, 1]) out.push(clump(0.2, -0.02, 0.58, s * 0.52, 5 + s, 2));
+  // 4: a wider root: four soft roots and a low skirt of moss behind and beside the trunk
+  if (S(4)) {
+    [0.95, -0.95, 2.3, -2.3].forEach((a, i) => out.push(barkLump(0.06, Math.cos(a) * 0.3, 0.02, Math.sin(a) * 0.3, 2.6, 0.75, 1.2, -a, i)));
+    [1.35, -1.35, 2.1, -2.1, Math.PI].forEach((a, i) => out.push(clump(0.12, Math.cos(a) * 0.42, 0.0, Math.sin(a) * 0.42, 30 + i, 1, 0.45)));
+  }
+  // 5: fuller crown: two clumps up at the back, one in front up high
+  if (S(5)) {
+    for (const s of [-1, 1]) out.push(clump(0.18, -0.25, 0.83, s * 0.3, 11 + s, 2));
+    out.push(clump(0.15, 0.28, 0.84, -0.08, 14, 2));
+  }
+  // 6: two branches reach out sideways, each ending in a clump
+  if (S(6)) {
+    for (const s of [-1, 1]) {
+      out.push(branch(new THREE.Vector3(0.05, 0.42, s * 0.3), new THREE.Vector3(0.12, 0.5, s * 0.74), 0.045, 0.026));
+      out.push(clump(0.15, 0.1, 0.56, s * 0.78, 20 + s, 2));
+    }
+  }
+  // 7: the crown widens low on both sides and toward the front
+  if (S(7)) {
+    for (const s of [-1, 1]) out.push(clump(0.16, 0.2, 0.45, s * 0.5, 24 + s, 2));
+    out.push(clump(0.14, 0.36, 0.64, 0.2, 27, 2));
+  }
+  // 8: a second little crown on top and a full ring of moss
+  if (S(8)) {
+    for (const s of [-1, 1]) out.push(clump(0.13, 0.02, 1.04, s * 0.2, 40 + s, 2));
+    out.push(clump(0.11, -0.12, 1.1, 0, 43, 1));
+    [0.75, -0.75, 1.0, -1.0].forEach((a, i) => out.push(clump(0.1, Math.cos(a) * 0.5, 0.0, Math.sin(a) * 0.5, 44 + i, 1, 0.4)));
+  }
+  return out;
+}
+
+/** stage 0: a sprout (a mossy mound with a stem and two round leaves; the tiny door is in the deco mesh) */
+function sproutParts() {
+  const out: THREE.BufferGeometry[] = [clump(0.44, 0, 0.0, 0, 51, 2, 0.55)];
+  out.push(branch(new THREE.Vector3(-0.05, 0.15, 0), new THREE.Vector3(-0.02, 0.66, 0.02), 0.075, 0.05));
+  for (const s of [-1, 1]) {
+    const g = clump(0.24, 0, 0, 0, 52 + s, 2, 0.5);
+    g.rotateX(s * 0.45).translate(-0.02, 0.74 + (s > 0 ? 0.05 : 0), s * 0.22);
+    out.push(g);
+  }
+  out.push(clump(0.12, -0.02, 0.86, 0, 55, 2));
+  return out;
+}
+
+function indexedPNU(g: THREE.BufferGeometry) {
+  const o = new THREE.BufferGeometry();
+  for (const k of ['position', 'normal', 'uv']) o.setAttribute(k, g.attributes[k]);
+  o.setIndex(g.index ? g.index : Array.from({ length: g.attributes.position.count }, (_, i) => i));
+  return o;
+}
+
+/** the tree geometry for a stage: the base GLB + the stage's parts (stage 0: the sprout alone); indexed position / normal / uv */
+export function homeGeoFor(base: THREE.BufferGeometry, stage: number) {
+  const parts = stage <= 0 ? sproutParts() : [base, ...growthParts(stage)];
+  const g = mergeGeometries(parts.map(indexedPNU));
+  for (const p of parts) if (p !== base) p.dispose();
+  g.computeBoundingSphere();
+  return g;
+}
+
+// ---- the coloured deco (one vertex-coloured mesh) ------------------------------------------------------------------------------------
+type Piece = { g: THREE.BufferGeometry; c: string };
+const col = (g: THREE.BufferGeometry, c: string): Piece => ({ g, c });
+function ico(r: number, d = 0) {
+  return new THREE.IcosahedronGeometry(r, d);
+}
+function flower(p: THREE.Vector3, petal: string, s = 1): Piece[] {
+  // a flat five-lobed petal disc and a round yellow heart (~40 triangles)
+  const petals = new THREE.CircleGeometry(0.04 * s, 10);
+  const pp = petals.attributes.position as THREE.BufferAttribute;
+  for (let i = 1; i < pp.count; i++) {
+    const a = Math.atan2(pp.getY(i), pp.getX(i)), k = 0.72 + 0.28 * Math.abs(Math.cos(a * 2.5));
+    pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k);
+  }
+  petals.rotateX(-Math.PI / 2).rotateZ(0.25).translate(p.x, p.y + 0.016 * s, p.z);
+  return [col(petals, petal), col(ico(0.014 * s).scale(1, 0.6, 1).translate(p.x, p.y + 0.02 * s, p.z), '#ffd65a')];
+}
+function lantern(top: THREE.Vector3, drop: number, body: string): Piece[] {
+  const y = top.y - drop;
+  return [
+    col(new THREE.CylinderGeometry(0.003, 0.003, drop, 3, 1, true).translate(top.x, top.y - drop / 2, top.z), '#7a5236'),
+    col(new THREE.ConeGeometry(0.03, 0.022, 6).translate(top.x, y - 0.002, top.z), '#8a5a3a'),
+    col(new THREE.CylinderGeometry(0.026, 0.022, 0.05, 6).translate(top.x, y - 0.036, top.z), body),
+    col(new THREE.CylinderGeometry(0.012, 0.012, 0.008, 6).translate(top.x, y - 0.065, top.z), '#8a5a3a'),
+  ];
+}
+function mushroom(p: THREE.Vector3, s: number, cap: string): Piece[] {
+  return [
+    col(new THREE.CylinderGeometry(0.014 * s, 0.018 * s, 0.04 * s, 6).translate(p.x, p.y + 0.02 * s, p.z), '#f6ead0'),
+    col(new THREE.SphereGeometry(0.036 * s, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1).translate(p.x, p.y + 0.036 * s, p.z), cap),
+    col(ico(0.006 * s).translate(p.x + 0.014 * s, p.y + 0.058 * s, p.z + 0.006 * s), '#fbf3e6'),
+    col(ico(0.005 * s).translate(p.x - 0.008 * s, p.y + 0.06 * s, p.z - 0.012 * s), '#fbf3e6'),
+  ];
+}
+/** a thing facing local +X (the camera side) at a surface point */
+function facing(g: THREE.BufferGeometry, p: THREE.Vector3, n: THREE.Vector3) {
+  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(n.x, 0, n.z).normalize());
+  return g.applyQuaternion(q).translate(p.x, p.y, p.z);
+}
+
+/** surface finder on the tree geometry (rays toward the trunk axis) */
+function surfaceOf(tree: THREE.BufferGeometry) {
+  const mesh = new THREE.Mesh(tree, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide }));
+  const ray = new THREE.Raycaster();
+  return {
+    side(a: number, y: number, cy = y) {
+      const o = at(a, 2, y);
+      ray.set(o, new THREE.Vector3(0, cy, 0).sub(o).normalize());
+      const h = ray.intersectObject(mesh, false)[0];
+      return h ? { p: h.point, n: o.clone().setY(0).normalize() } : null;
+    },
+    under(a: number, r: number) {
+      ray.set(at(a, r, 0.05), new THREE.Vector3(0, 1, 0));
+      const h = ray.intersectObject(mesh, false).find((x) => x.point.y > 0.26);
+      return h ? h.point : null;
+    },
+  };
+}
+
+/** the coloured deco for a stage, built on that stage's tree geometry; non-indexed position / normal / color */
+export function decoGeoFor(tree: THREE.BufferGeometry, stage: number) {
+  const ps: Piece[] = [];
+  const S = (k: number) => stage >= k;
+  const r = rng(90 + stage);
+  if (stage <= 0) {
+    // the sprout's tiny round door and a pebble step
+    const d = new THREE.CircleGeometry(0.075, 12).scale(1, 1.3, 1);
+    ps.push(col(facing(d, new THREE.Vector3(0.4, 0.09, 0), new THREE.Vector3(1, 0, 0)), '#a8673c'));
+    ps.push(col(facing(new THREE.TorusGeometry(0.08, 0.012, 4, 14).scale(1, 1.3, 1), new THREE.Vector3(0.395, 0.09, 0), new THREE.Vector3(1, 0, 0)), '#e6ddc8'));
+    ps.push(col(new THREE.CylinderGeometry(0.07, 0.08, 0.025, 8).translate(0.52, 0.012, 0), '#e6ddc8'));
+    ps.push(...flower(at(0.75, 0.45, 0), '#ffffff', 1.3));
+  }
+  const surf = surfaceOf(tree);
+  // 1: three flowers by the steps
+  if (S(1)) [[0.62, 0.44, '#ffffff'], [-0.66, 0.43, '#ffb3c8'], [0.95, 0.4, '#ffe27a']].forEach(([a, rr, c]) => ps.push(...flower(at(a as number, rr as number, 0), c as string, 1.5)));
+  // 2: a round window beside the door
+  if (S(2)) {
+    const h = surf.side(-0.62, 0.24, 0.24);
+    if (h) {
+      const p = h.p.clone().addScaledVector(h.n, 0.006);
+      ps.push(col(facing(new THREE.CircleGeometry(0.045, 12), p, h.n), '#5c7fa8'));
+      ps.push(col(facing(new THREE.TorusGeometry(0.048, 0.011, 4, 14), p, h.n), '#f2e2b8'));
+      ps.push(col(facing(new THREE.BoxGeometry(0.09, 0.008, 0.006), p.clone().addScaledVector(h.n, 0.004), h.n), '#f2e2b8'));
+      ps.push(col(facing(new THREE.BoxGeometry(0.008, 0.09, 0.006), p.clone().addScaledVector(h.n, 0.004), h.n), '#f2e2b8'));
+    }
+  }
+  // 3: mushrooms at the roots
+  if (S(3)) ps.push(...mushroom(at(1.05, 0.36, 0), 1.3, '#f5907c'), ...mushroom(at(-1.15, 0.37, 0), 1.0, '#f2b63c'), ...mushroom(at(-1.0, 0.44, 0), 0.75, '#f5907c'));
+  // 4: two lanterns hang under the crown
+  const lanternsAt = [[0.75, 0.46], [-0.75, 0.46], ...(S(7) ? [[1.45, 0.5], [-1.45, 0.5]] : [])];
+  if (S(4)) for (const [a, rr] of lanternsAt) { const t = surf.under(a, rr); if (t) ps.push(...lantern(t, 0.05, a > 0 ? '#ffd27a' : '#ffb07c')); }
+  // 5: blossoms on the crown's front
+  const dots = (n: number, colours: string[], rad: number, seed: number) => {
+    const rr = rng(seed);
+    for (let i = 0, k = 0; i < n * 4 && k < n; i++) {
+      const a = (rr() - 0.5) * 2.4, y = 0.45 + rr() * 0.6;
+      const h = surf.side(a, y, 0.68);
+      if (!h || h.p.y < 0.42) continue;
+      ps.push(col(new THREE.SphereGeometry(rad, 6, 4).scale(1, 0.8, 1).translate(h.p.x, h.p.y, h.p.z), colours[k % colours.length]));
+      k++;
+    }
+  };
+  if (S(5)) dots(stage >= 8 ? 18 : 10, ['#f7a9c0', '#ffd3df', '#f39ab4'], 0.028, 7);
+  // 6: a swing under the right branch
+  if (S(6)) {
+    const x = 0.14, z = 0.68, top = 0.5, low = 0.2;
+    for (const dz of [-0.045, 0.045]) ps.push(col(new THREE.CylinderGeometry(0.003, 0.003, top - low, 3, 1, true).translate(x, (top + low) / 2, z + dz), '#7a5236'));
+    ps.push(col(new THREE.BoxGeometry(0.05, 0.012, 0.12).translate(x, low, z), '#d39a5e'));
+  }
+  // 7: fruit
+  if (S(7)) dots(8, ['#f6b14a', '#ffe08a'], 0.026, 19);
+  // 8: bunting between the two branch tips, and a ring of flowers
+  if (S(8)) {
+    const A = new THREE.Vector3(0.24, 0.5, -0.78), B = new THREE.Vector3(0.24, 0.5, 0.78);
+    const n = 11, pts: THREE.Vector3[] = [];
+    for (let i = 0; i <= n; i++) {
+      const t = i / n;
+      const p = A.clone().lerp(B, t);
+      p.y -= Math.sin(t * Math.PI) * 0.12;
+      p.x += Math.sin(t * Math.PI) * 0.34;
+      pts.push(p);
+    }
+    for (let i = 0; i < n; i++) {
+      const a = pts[i], b = pts[i + 1];
+      ps.push(col(branchLine(a, b, 0.0025), '#7a5236'));
+      const m = a.clone().lerp(b, 0.5);
+      const tri = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(a.x + 0.002, a.y, a.z), new THREE.Vector3(m.x + 0.002, m.y - 0.06, m.z), new THREE.Vector3(b.x + 0.002, b.y, b.z)]);
+      tri.computeVertexNormals();
+      ps.push(col(tri, ['#ef6f8e', '#f2d45a', '#8cc4f4', '#fbf3e6'][i % 4]));
+    }
+    for (let i = 0; i < 7; i++) ps.push(...flower(at(-2.4 + i * 0.8 + r() * 0.2, 0.52 + r() * 0.06, 0), ['#ffffff', '#ffb3c8', '#ffe27a'][i % 3], 1.4));
+  }
+  return bake(ps);
+}
+function branchLine(a: THREE.Vector3, b: THREE.Vector3, r: number) {
+  const len = a.distanceTo(b);
+  const g = new THREE.CylinderGeometry(r, r, len, 3, 1, true).translate(0, len / 2, 0);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize()));
+  return g.translate(a.x, a.y, a.z);
+}
+function bake(ps: Piece[]) {
+  const c = new THREE.Color();
+  const gs = ps.map(({ g, c: hex }) => {
+    const n = g.index ? g.toNonIndexed() : g;
+    for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'normal') n.deleteAttribute(k);
+    if (!n.attributes.normal) n.computeVertexNormals();
+    c.set(hex);
+    const a = new Float32Array(n.attributes.position.count * 3);
+    for (let i = 0; i < a.length; i += 3) a.set([c.r, c.g, c.b], i);
+    n.setAttribute('color', new THREE.BufferAttribute(a, 3));
+    return n;
+  });
+  const g = gs.length ? mergeGeometries(gs) : new THREE.BufferGeometry();
+  for (const x of gs) x.dispose();
+  for (const p of ps) p.g.dispose();
+  return g;
+}
+
+// ---- the stage-up moment -------------------------------------------------------------------------------------------------------------
+/** a painted leaf-dab card set: Van Gogh style short strokes in leaf greens, blossom pink and cream (4 cells, alpha cut, no glow) */
+function dabTex() {
+  return canvasTex(256, 64, (g) => {
+    const cols = [['#5fb257', '#9ad46a', '#3d8a4f'], ['#f7a9c0', '#ffd3df', '#d9809e'], ['#9ad46a', '#c8f0a0', '#5fb257'], ['#ffe08a', '#fff6de', '#f5b95a']];
+    cols.forEach((cc, k) => {
+      const ox = k * 64;
+      for (let s = 0; s < 4; s++) {
+        g.strokeStyle = cc[s % 3];
+        g.lineWidth = 15 - s * 2.5;
+        g.lineCap = 'round';
+        g.beginPath();
+        const y = 22 + s * 7;
+        g.moveTo(ox + 12, y + 6);
+        g.quadraticCurveTo(ox + 32, y - 10 + s * 2, ox + 52, y + 2);
+        g.stroke();
+      }
+    });
+  });
+}
+
+export type StageFx = { mesh: THREE.InstancedMesh; start: (x: number, y: number, z: number, size: number) => void; tick: (dt: number, cam: THREE.Camera) => void; dispose: () => void };
+/** the puff of painted dabs at a stage-up: ~28 short strokes burst from the crown, drift and shrink away (one draw, only while it runs) */
+export function createStageFx(bendMat: <M extends THREE.Material>(m: M, key: string) => M): StageFx {
+  const N = 28;
+  const tex = dabTex();
+  const geo = new THREE.PlaneGeometry(1, 0.42);
+  const cell = new THREE.InstancedBufferAttribute(new Float32Array(N), 1);
+  geo.setAttribute('aCell', cell);
+  const mat = bendMat(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, side: THREE.DoubleSide, fog: false }), 'growdab');
+  const prev = mat.onBeforeCompile;
+  mat.onBeforeCompile = (sh, r) => {
+    prev?.call(mat, sh, r);
+    sh.vertexShader = 'attribute float aCell;\n' + sh.vertexShader.replace('#include <uv_vertex>', '#include <uv_vertex>\n#ifdef USE_MAP\nvMapUv = vec2((uv.x + aCell) * 0.25, uv.y);\n#endif');
+  };
+  const k0 = mat.customProgramCacheKey.bind(mat);
+  mat.customProgramCacheKey = () => k0() + 'growdab';
+  const mesh = new THREE.InstancedMesh(geo, mat, N);
+  mesh.frustumCulled = false;
+  mesh.visible = false;
+  mesh.renderOrder = 2;
+  const ps = Array.from({ length: N }, () => ({ p: new THREE.Vector3(), v: new THREE.Vector3(), rot: 0, spin: 0, s: 1, life: 0 }));
+  let t = 9;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qz = new THREE.Quaternion(), sc = new THREE.Vector3(), Z = new THREE.Vector3(0, 0, 1);
+  return {
+    mesh,
+    start(x, y, z, size) {
+      const r = rng((Date.now() & 0xffff) + 3);
+      ps.forEach((d, i) => {
+        const a = r() * Math.PI * 2, up = r();
+        d.p.set(x + Math.cos(a) * size * 0.35, y + (up - 0.3) * size * 0.5, z + Math.sin(a) * size * 0.35);
+        d.v.set(Math.cos(a) * (2 + r() * 3), 1.5 + up * 3.5, Math.sin(a) * (2 + r() * 3)).multiplyScalar(size / 7);
+        d.rot = r() * Math.PI * 2;
+        d.spin = (r() - 0.5) * 4;
+        d.s = (0.7 + r() * 0.6) * size * 0.3;
+        d.life = 0.75 + r() * 0.5;
+        cell.setX(i, i % 4);
+      });
+      cell.needsUpdate = true;
+      t = 0;
+      mesh.visible = true;
+    },
+    tick(dt, cam) {
+      if (!mesh.visible) return;
+      t += dt;
+      let alive = 0;
+      ps.forEach((d, i) => {
+        const k = t / d.life;
+        const s = k >= 1 ? 0 : d.s * Math.sin(Math.min(1, k * 4) * Math.PI * 0.5) * (1 - k * k);
+        if (s > 0) alive++;
+        d.v.y -= 6 * dt * (d.s / 1.2);
+        d.v.multiplyScalar(Math.exp(-1.8 * dt));
+        d.p.addScaledVector(d.v, dt);
+        d.rot += d.spin * dt;
+        qz.setFromAxisAngle(Z, d.rot);
+        q.copy(cam.quaternion).multiply(qz);
+        mesh.setMatrixAt(i, m.compose(d.p, q, sc.set(s, s, s)));
+      });
+      mesh.instanceMatrix.needsUpdate = true;
+      if (!alive && t > 0.3) mesh.visible = false;
+    },
+    dispose() {
+      geo.dispose();
+      mat.dispose();
+      tex.dispose();
+    },
+  };
+}
+
+/**
+ * the tree's scale through a stage-up (t = seconds since it started): a little squash, the swap to the new stage at the bottom of the
+ * squash (SWAP_AT), then a soft spring to the new size with one small overshoot. No glow, no flash.
+ */
+export const SWAP_AT = 0.16;
+export const GROW_DUR = 1.1;
+export function growScale(t: number, from: number, to: number) {
+  if (t < SWAP_AT) return from * (1 - 0.07 * Math.sin((t / SWAP_AT) * Math.PI * 0.5));
+  const u = Math.min(1, (t - SWAP_AT) / (GROW_DUR - SWAP_AT));
+  const start = from * 0.93;
+  // damped spring toward `to`
+  const e = 1 - Math.exp(-6 * u) * Math.cos(u * 9);
+  return start + (to - start) * (u >= 1 ? 1 : e);
+}

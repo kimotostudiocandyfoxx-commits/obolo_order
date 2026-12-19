@@ -86,4 +86,4 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - The dash always ends in front of the door, curving round the trunk when the player is behind the tree (`approachPath(..., DOOR_FRONT)`).
   - Then the wipe plays. Reduced motion jumps straight there.
 - **Keys:** Tab / [ ] cycles the focus ring through the doors as well as the friends' frames. Enter on a focused door goes in. Enter with nothing focused goes in through the nearest door within 6 units.
-- **Flags:** `?doors=0` hides the doors and goes back to the old arm roots (the tap rule stays).
+- **Flags:** `?doors=0` hides the doors and restores the old arm roots and the whole-tree tap. Mercury's reef islands have their own modelled doors (reefWorld), so they get no card and keep the whole-island tap until reefWorld exposes its door spots. The priority seat > friend still holds there.

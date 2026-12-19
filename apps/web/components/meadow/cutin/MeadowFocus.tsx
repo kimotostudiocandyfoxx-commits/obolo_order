@@ -45,7 +45,7 @@ export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView 
       if (on && k?.startsWith('d')) { const d = targets(view.current).find((t) => t.key === k)?.door; if (d) return door(d.uid, d.kind); }
       // nothing focused: the nearest door within reach of the hero
       const near = (view.current?.doors?.() ?? []).filter((o) => o.dist < DOOR_NEAR).sort((a, b) => a.dist - b.dist)[0];
-      if (near) door(near.uid, near.kind);
+      if (near) window.dispatchEvent(new CustomEvent('meadow:doorTap', { detail: { uid: near.uid, kind: near.kind, near: true } }));
     },
   }, !open);
   useEffect(() => {

@@ -1,15 +1,17 @@
-import { FRESH_H, HOUR_MS, type SeenMap } from './queue';
+import { HOUR_MS, type SeenMap } from './queue';
 
 /**
  * Which Showtime posts this viewer has already seen (id -> when), so new / unseen posts come first next time. Local mock (localStorage)
- * until the server keeps it. Entries older than the 88 h window (plus a day) are dropped: those posts cannot play any more.
+ * until the server keeps it. Entries are kept 7 days (SEEN_DAYS), then dropped.
  */
 const KEY = 'showtime-seen-v1';
 export const SEEN_MAX = 2000;
+/** the seen memory lasts 7 days (design/spec/showtime.md §2; longer than the 88 h window, so it also covers a post that is shown again) */
+export const SEEN_DAYS = 7;
 
 export function pruneSeen(m: SeenMap, now: number): SeenMap {
   const keep = Object.entries(m)
-    .filter(([, t]) => typeof t === 'number' && now - t < (FRESH_H + 24) * HOUR_MS)
+    .filter(([, t]) => typeof t === 'number' && now - t < SEEN_DAYS * 24 * HOUR_MS)
     .sort((a, b) => b[1] - a[1])
     .slice(0, SEEN_MAX);
   return Object.fromEntries(keep);

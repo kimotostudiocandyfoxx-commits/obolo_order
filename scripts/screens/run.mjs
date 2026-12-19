@@ -43,8 +43,15 @@ const SCENES = {
   oshi: { url: J + '&start=oshitree&tree=ramen', settle: 8000 },
   showtime: { url: J + '&start=showtime', settle: 6000, act: async (p) => { for (let i = 0; i < 30; i++) { await p.waitForTimeout(1000); if (await p.locator('[data-testid=show-author]').count()) break; } } },
   mercury: { url: '/lab/planet/mercury?debug=1', settle: 8000 },
+  // the Mercury plaza without its reef islands (My Island + 8 oshi islands hidden): the 'before' of the perf numbers
+  mercurybare: { url: '/lab/planet/mercury?debug=1&off=home', settle: 8000 },
+  // the Mercury reef from the plaza's south rim (the ring of oshi islands round My Island) and close to two oshi islands
+  mercuryrim: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 0; m.st.z = 36; }); await p.waitForTimeout(4000); } },
+  mercuryoshi: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
+  mercuryoshi2: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -23; m.st.z = 19; }); await p.waitForTimeout(4000); } },
+  mercuryoshi3: { url: '/lab/planet/mercury?debug=1', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = -9.6; m.st.z = -13.5; }); await p.waitForTimeout(4000); } },
 };
-const sceneArg = arg('scenes', Object.keys(SCENES).filter((k) => k !== 'mercury').join(','));
+const sceneArg = arg('scenes', Object.keys(SCENES).filter((k) => !k.startsWith('mercury')).join(','));
 const SCENE_IDS = sceneArg.split(',').filter((k) => SCENES[k]);
 if (arg('planet', '')) SCENE_IDS.push('mercury');
 
@@ -95,16 +102,18 @@ for (const sid of SCENE_IDS) {
       await page.waitForTimeout(sc.settle);
       if (sc.act) await sc.act(page);
       const problems = await page.evaluate(CHECKS, TAP_MIN(id));
+      // the 3D scene's cost (meadow scenes: draw calls and triangles of the last frame, RULEBOOK R-PERF-04)
+      const perf = await page.evaluate(() => { const r = window.__meadow?.renderer; if (!r) return null; const i = r.info.render; return { calls: i.calls, tris: i.triangles, dpr: r.getPixelRatio() }; }).catch(() => null);
       const file = `${sid}-${id}.png`;
       await page.screenshot({ path: path.join(OUT, file) });
-      results.push({ scene: sid, size: id, w, h, file, problems, errs });
+      results.push({ scene: sid, size: id, w, h, file, problems, errs, perf });
     } catch (e) {
       status = 'fail: ' + String(e.message).slice(0, 120);
       results.push({ scene: sid, size: id, w, h, file: null, problems: [], errs: [status] });
     }
     await page.close();
     const r = results[results.length - 1];
-    console.log(`${sid.padEnd(9)} ${id.padEnd(12)} ${r.problems.length + r.errs.length === 0 ? 'PASS' : 'FAIL'}  ${[...r.problems.map((p) => `${p.k}:${p.n}`), ...r.errs].slice(0, 4).join(' | ')}`);
+    console.log(`${sid.padEnd(9)} ${id.padEnd(12)} ${r.problems.length + r.errs.length === 0 ? 'PASS' : 'FAIL'}  ${r.perf ? `calls ${r.perf.calls} tris ${r.perf.tris} ` : ''}${[...r.problems.map((p) => `${p.k}:${p.n}`), ...r.errs].slice(0, 4).join(' | ')}`);
   }
 }
 // ---- contact sheets (an html page of the screenshots, rendered and saved as png) ----
@@ -122,7 +131,8 @@ for (const sid of [...SCENE_IDS, 'ALL']) {
 }
 await browser.close();
 const bad = results.filter((r) => r.problems.length + r.errs.length);
-const md = ['# Screen matrix', '', `${results.length} runs, ${results.length - bad.length} pass, ${bad.length} fail`, '', ...bad.map((r) => `- **${r.scene} @ ${r.size}** (${r.w}x${r.h}): ${[...r.problems.map((p) => `${p.k} ${p.n} (${p.d})`), ...r.errs].join('; ')}`)].join('\n');
+const perfRows = results.filter((r) => r.perf).map((r) => `| ${r.scene} | ${r.size} | ${r.perf.calls} | ${r.perf.tris} |`);
+const md = ['# Screen matrix', '', `${results.length} runs, ${results.length - bad.length} pass, ${bad.length} fail`, '', ...(perfRows.length ? ['| scene | size | draw calls | triangles |', '|---|---|---|---|', ...perfRows, ''] : []), ...bad.map((r) => `- **${r.scene} @ ${r.size}** (${r.w}x${r.h}): ${[...r.problems.map((p) => `${p.k} ${p.n} (${p.d})`), ...r.errs].join('; ')}`)].join('\n');
 fs.writeFileSync(path.join(OUT, 'summary.md'), md + '\n');
 fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(results, null, 1));
 console.log('\n' + md.split('\n').slice(0, 3).join(' '));

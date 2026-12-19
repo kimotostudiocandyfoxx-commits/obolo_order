@@ -4,6 +4,9 @@ import { useKeyNav } from '@/lib/input/parity';
 import { isForSale, onPurchase, saleVariantOf } from '@/lib/work/sale';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import type { ShowOut } from './stageScene';
+import { poolsFor, type ShowSourceSpec } from '@/lib/showtime/source';
+import { loadWordFont } from '@/components/frame/fonts';
+import { planetTheme } from '@/lib/planet/current';
 import { setHandle } from '@/lib/debugHandle';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
@@ -23,7 +26,6 @@ import { ShowtimeCard } from './ShowtimeCard';
 import { DownChevron, HAND_CSS, HandIcon, SwipeHint } from '@/components/interior/Hand';
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { useFrameShape } from '@/lib/frame/shape';
-import { planetTheme } from '@/lib/planet/current';
 import { planetProvider } from '@/lib/planet/providers';
 
 /**
@@ -71,12 +73,16 @@ export type ShowtimeProps = {
   onExit: () => void;
   /** visit the author's garden (lab: ?visit=friend1|friend2); null = the visit is not reachable here */
   onVisit?: (gardenKey: string) => void;
+  /** what this sitting plays (lib/showtime/source.ts): the My Tree sofa = mix (default); an oshi tree seat = that tree only */
+  source?: ShowSourceSpec;
+  /** a seat at an oshi tree: where it stands (the stage sits you there) */
+  seat?: { x: number; z: number; yaw: number; treeUid: number };
 };
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -90,6 +96,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const [ui, setUi] = useState(false);
   const [settled, setSettled] = useState(false);
   const [card, setCard] = useState<ShowItem | null>(null);
+  /** a tree seat: the tree's uchiwa word at the top, in the uchiwa word face (no buttons) */
+  const [wordFont, setWordFont] = useState<string | null>(null);
+  useEffect(() => { if (source.kind === 'tree') void loadWordFont(planetTheme()).then(setWordFont); }, [source.kind]);
   /** fast sorting (client 2026-12-19, default): tap the picture = keep + the next at once, swipe = skip + the next at once; ?showspeed=slow = card A first */
   const fast = useMemo(() => new URLSearchParams(window.location.search).get('showspeed') !== 'slow', []);
   const pendingOut = useRef<{ how: ShowOut; keepTo?: { x: number; y: number } } | null>(null);
@@ -126,7 +135,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames, fast });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
@@ -178,7 +187,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       if (flags.noDachi) pools = { ...pools, dachi: [] };
       if (flags.empty) pools = { dachi: [], oshi: [], oshiTree: [] };
       if (off) return;
-      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current });
+      pools = poolsFor(source, pools);
+      const q = createShowQueue(pools, { now: () => Date.now(), selfId: SELF_ID, seen: () => seen.current, bumpers: source.kind === 'mix' });
       queue.current = q;
       send({ type: 'START' });
       await stage.current?.sit(1500);
@@ -468,6 +478,11 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
         <button aria-label="ひらく" data-testid="show-unwrap" onPointerDown={stop} onPointerUp={stop} onClick={unwrap} style={{ ...roundBtn, position: 'absolute', left: fr.cx + fr.r * 0.78, top: fr.cy + fr.r * 0.62, width: 50, height: 50 }}>
           <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden><rect x="4" y="9" width="16" height="11" rx="2" fill="#f6d9a8" stroke={INK} strokeWidth="2" /><path d="M12 9v11M4 13h16" stroke={INK} strokeWidth="2" /><path d="M12 9c-1-3-5-4-5-1s5 1 5 1zm0 0c1-3 5-4 5-1s-5 1-5 1z" fill="#f4a98a" stroke={INK} strokeWidth="1.6" strokeLinejoin="round" /></svg>
         </button>
+      )}
+      {source.kind === 'tree' && playing && !card && (
+        <div data-testid="show-tree-word" aria-hidden style={{ position: 'absolute', left: 0, right: 0, top: 'max(14px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'center', pointerEvents: 'none', opacity: ui ? 0 : 1, transition: 'opacity .3s' }}>
+          <div style={{ padding: '5px 18px 7px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `400 22px ${wordFont ?? FONT}`, boxShadow: '0 2px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{source.word}</div>
+        </div>
       )}
       <div data-testid="show-controls" data-on={ui ? 1 : 0} style={{ position: 'absolute', inset: 0, opacity: ui && playing && !card ? 1 : 0, transition: 'opacity .35s', pointerEvents: 'none' }}>
         {/* swipe down = stand up: a soft chevron at the top while the controls show */}
