@@ -1,5 +1,6 @@
 'use client';
 
+import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { islandWorkOf as islandWorkOfPosts } from '@/lib/sky/islandWorks';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
@@ -215,8 +216,8 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
       {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
-        <div data-meadow-pouch style={{ ...round, width: 44, height: 44, position: 'relative' }}>
-          <Icon k="pouch" />
+        <div data-meadow-pouch style={{ ...round, width: 56, height: 56, position: 'relative' }}>
+          <BluenaMark size={47} />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
         <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{sc.island.word}の島</div>

@@ -16,6 +16,13 @@ import { planetTheme } from '@/lib/planet/current';
 const kit = () => themeOf(planetTheme());
 /** the wing art: the planet's own, or (a drawn placeholder theme) the template's white feathers */
 const wingKit = () => (kit().art.wing ? kit() : THEMES.jupiter);
+/**
+ * the figure-8 (SaleLayer variant b) in ring diameters, y up, centred on the whole figure: the DOM kit puts the upper ring (0.68 D) at
+ * 0.38 D and the lower one (0.48 D) at 0.88 D from the top; the figure spans 0.04 .. 1.12 D, so its centre is 0.58 D
+ */
+/** the front title plate's top under a figure-8, from the slot centre in ring diameters: on the lower ring's lower edge */
+export const SALE_PLATE_Y = 0.47;
+export const SALE8 = { du: 0.68, dl: 0.48, uy: 0.58 - 0.38, ly: 0.58 - 0.88, h: 1.08, wx: 0.3, wk: 1.12 };
 const KW = (() => {
   const g = FRAME_GEO.wing;
   const KIT = wingKit();
@@ -99,6 +106,7 @@ attribute float aCell;
 attribute float aVis;
 attribute float aPhase;
 attribute vec4 aFly;
+attribute float aSale;
 uniform float uRot;
 uniform float uTime;
 uniform float uY;
@@ -113,6 +121,8 @@ varying float vFade;
 varying float vCell;
 varying float vFront;
 varying float vFace;
+varying float vSale;
+varying vec2 vLocal;
 void main() {
   float d = mod(aSlot - uRot + uS * 0.5, uS) - uS * 0.5;
   float th = d * uStep;
@@ -132,6 +142,11 @@ void main() {
   sc = mix(sc, 0.62, fw) * aVis;
   fade *= 1.0 - fw;
   vec3 p = position;
+  // FOR SALE (variant b, the figure-8 of the frame kit, lib/work/sale.ts saleFrameOf): the mat quad grows to the figure's height
+  // (SALE8.h, centred), the wings follow the upper ring (smaller, raised)
+  vSale = aSale;
+  vLocal = p.xy;
+  if (aSale > 0.5 && part < 0.5) { p.y *= ${SALE8.h.toFixed(3)}; vLocal = p.xy; }
   if (part > 0.5) {
     // the kit's wing: rotate round its root in the frame's plane (like the DOM kit), the tip tucked a little behind
     float side = part < 1.5 ? -1.0 : 1.0;
@@ -141,6 +156,8 @@ void main() {
     vec2 v = p.xy - root;
     p.xy = root + vec2(cos(a) * v.x - sin(a) * v.y, sin(a) * v.x + cos(a) * v.y);
     p.z = -0.02 - length(v) * 0.12 * flap;
+    // the figure-8: the wings sit on the UPPER ring's sides, a little bigger (the DOM kit's wingFit: root 0.3 D out, k 1.12)
+    if (aSale > 0.5) p.xy = (p.xy - root) * ${SALE8.wk.toFixed(3)} + vec2(side * ${SALE8.wx.toFixed(3)}, ${SALE8.uy.toFixed(3)} + root.y * ${SALE8.wk.toFixed(3)});
   }
   // edit mode: every frame wiggles a little (like icons waiting to be moved)
   float wz = uWiggle * 0.05 * sin(uTime * 17.0 + aPhase * 3.0);
@@ -172,6 +189,9 @@ uniform vec3 uHaze;
 uniform float uHasAtlas;
 uniform float uDim;
 uniform float uShape;
+uniform sampler2D uEight;
+varying float vSale;
+varying vec2 vLocal;
 varying vec2 vUv;
 varying float vPart;
 varying float vFade;
@@ -185,7 +205,33 @@ float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * 
 void main() {
   vec3 col;
   float a = 1.0;
-  if (vPart < 0.5) {
+  if (vPart < 0.5 && vSale > 0.5) {
+    // FOR SALE: the figure-8 (frame kit variant b): an upper ring with the teaser crop (the atlas cell holds the crop), a smaller lower
+    // ring with the coin 8 over it; the theme's ring art on both (or a painted wood ring until it has loaded); round in either shape setting
+    vec2 cuv0 = vec2(mod(vCell, 4.0), 3.0 - floor(vCell / 4.0));
+    vec2 cu = vec2(0.0, ${SALE8.uy.toFixed(3)}), cl = vec2(0.0, ${SALE8.ly.toFixed(3)});
+    float ru = ${(SALE8.du / 2).toFixed(3)}, rl = ${(SALE8.dl / 2).toFixed(3)};
+    a = 0.0;
+    col = vec3(0.0);
+    for (int k = 0; k < 2; k++) {
+      vec2 c = k == 0 ? cu : cl;
+      float rr = k == 0 ? ru : rl;
+      vec2 ql = (vLocal - c) / (rr * 2.0);
+      float r = length(ql);
+      if (r > 0.5) continue;
+      vec4 ring = uArt > 0.5 ? texture2D(uRingArt, ql + 0.5) : vec4(s2l(vec3(0.83, 0.6, 0.29)) * (0.85 + 0.25 * noise(vec2(atan(ql.y, ql.x) * 14.0, r * 40.0))), smoothstep(uHole - 0.01, uHole + 0.01, r) * (1.0 - smoothstep(0.48, 0.5, r)));
+      float inHole = 1.0 - smoothstep(uHole - 0.004, uHole + 0.004, r);
+      vec2 iuv = clamp(ql / (uHole * 2.0) + 0.5, 0.002, 0.998);
+      vec3 img = k == 0 ? mix(s2l(vec3(0.93, 0.87, 0.76)), texture2D(uAtlas, (cuv0 + iuv) / 4.0).rgb, uHasAtlas) : texture2D(uEight, iuv).rgb;
+      img *= 0.7 + 0.3 * smoothstep(uHole, uHole - 0.08, r);
+      float ak = max(ring.a, inHole);
+      vec3 ck = mix(img, ring.rgb, ring.a);
+      // the lower ring is drawn over the upper one (as the DOM kit stacks them)
+      col = k == 0 ? ck : mix(col, ck, step(0.03, ak));
+      a = max(a, ak);
+    }
+    if (a < 0.03) discard;
+  } else if (vPart < 0.5) {
     vec2 q = vUv - 0.5;
     vec2 cuv0 = vec2(mod(vCell, 4.0), 3.0 - floor(vCell / 4.0));
     if (uShape < 0.5 && uArt > 0.5) {
