@@ -24,7 +24,7 @@ Wake: small curved sound-ripple dabs on the sand behind movers (code, the reef's
   surface is where the other users' contents gather: friends ride along the grooves, their works (winged frames) sit on the tracks.
   The record is a **world object**, not a frame: Mercury keeps the record-shaped frame; Saturn's frame is the mic grille (§4).
   Variants (`design/style-ac/planetmini/p3r2/out/sat-{a..d}.webp`): a flat disc with groove paths, b disc sunk like a stage with sand
-  steps, c concentric terraces, d turntable with a tonearm boardwalk to the door. Recommendation: see the owner summary.
+  steps, c concentric terraces, d turntable with a tonearm boardwalk to the door. **Chosen by the owner 12/19: d** (turntable with the tonearm boardwalk to the door).
 - **Build**: the record = one lathe disc (grooves painted in a tile, label ring in vertex colour, <= 600 tris); the house a Tripo GLB
   (<= 6k). The grooves are the friends' paths (the friends' wander circles snap to groove radii); the works flying outside ride the
   tracks slowly round the house (same 88 h rule, R-DATA-13).
@@ -83,7 +83,7 @@ small windows showing a **5 s** teaser waveform (the voice plays only after unwr
 
 ## 8. Open questions (recommended answers)
 
-1. World direction? -> **A Ring Dunes**.
+1. World direction? -> **decided 12/19: A Ring Dunes, My Record variant D**.
 2. Home object for マイレコード? -> **decided 12/19**: the gramophone house standing at the centre of a giant record (the record is the plaza object; the frame stays the mic grille).
 3. Frame shape? -> **A mic grille ring** (B cassette as 2nd).
 4. Max voice length on the tap card? -> **60 s**; longer works show the first 60 s on the card and play whole in the rooms.

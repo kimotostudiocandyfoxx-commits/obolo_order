@@ -71,18 +71,42 @@ describe('head3dSeat: the head seated on the robe body', () => {
     expect(seatQa({ ...s, m: { ...s.m, jawFound: false } }).fails.join()).toMatch(/jaw not found/);
     // round 3: a face set back behind the native plane, no visible neck, a jaw inside the collar
     expect(seatQa({ ...s, world: { ...s.world, faceOverChest: 0.0 } }).fails.join()).toMatch(/faceOverChest/);
-    expect(seatQa({ ...s, world: { ...s.world, neckFrac: 0.02 } }).fails.join()).toMatch(/neckFrac/);
+    expect(seatQa({ ...s, world: { ...s.world, chinRaise: 0.05 } }).fails.join()).toMatch(/chinRaise/);
+    expect(seatQa({ ...s, world: { ...s.world, chinGap: 0.2 } }).fails.join()).toMatch(/chinGap/);
     expect(seatQa({ ...s, world: { ...s.world, rimClear: -0.01 } }).fails.join()).toMatch(/rimClear/);
   });
 
-  it('round 3: a short visible neck and the lower face clear of the collar on a plain head', () => {
-    const s = seatOnBody(measureHead(head()), K);
-    expect(s.world.neckFrac).toBeGreaterThan(SEAT_LIMITS.neckFrac[0]);
-    expect(s.world.neckFrac).toBeLessThan(SEAT_LIMITS.neckFrac[1]);
-    expect(s.world.rimClear).toBeGreaterThanOrEqual(SEAT_LIMITS.rimClear[0]);
+  it('round 4: every head has its eyes at the gold eye line and its nose at the gold plane, whatever its chin', () => {
+    const eyeFrac = 0.2;
+    for (const jaw of [0.2, 0.26]) {
+      const eyeY = jaw + 1.3 * eyeFrac;
+      const m = measureHead({ ...head({ jaw }), eyeY, eyeFrac });
+      expect(m.eye).toBeDefined();
+      const k = (0.183 * ROBE_BODY.eyeH!) / eyeFrac;
+      const s = seatOnBody(m, k);
+      expect(s.world.eyeH).toBeCloseTo(ROBE_BODY.eyeH!, 4);
+      expect(s.world.faceFront).toBeCloseTo(ROBE_BODY.faceFront, 4);
+      expect(s.world.chinGap).toBeGreaterThanOrEqual((ROBE_BODY.chinMin ?? 0) - 1e-9);
+      expect(seatQa(s).ok).toBe(true);
+    }
+  });
+
+  it('round 4: a short chin is lifted to chinMin, a beard past CHIN_IO may rest on the collar', () => {
+    const eyeFrac = 0.2, jaw = 0.22;
+    const m = measureHead({ ...head({ jaw }), eyeY: jaw + 1.3 * eyeFrac, eyeFrac });
+    const k = (0.183 * ROBE_BODY.eyeH!) / eyeFrac;
+    const high = seatOnBody(m, k, { ...ROBE_BODY, chinMin: 0.2 });
+    expect(high.world.chinRaise).toBeGreaterThan(0);
+    expect(high.world.chinGap).toBeCloseTo(0.2, 4);
+    const beard = seatOnBody({ ...m, jawY: m.eye!.y - 1.8 * eyeFrac }, k, { ...ROBE_BODY, chinMin: 0.2 });
+    // the chin point is held at CHIN_IO[1] under the eyes (not the beard's bottom at 1.8): the beard below it may overlap
+    // the collar
+    expect(beard.world.chinRaise).toBeCloseTo(high.world.chinRaise + (m.jawY - (m.eye!.y - 1.45 * eyeFrac)) * k, 6);
+    expect(beard.world.chinGap).toBeCloseTo(0.2, 4);
+    expect((beard.m.jawY - beard.y) * k + ROBE_BODY.socketY).toBeLessThan(ROBE_BODY.collarTop + 0.2);
   });
 
   it('the limits are the documented ones', () => {
-    expect(SEAT_LIMITS).toEqual({ faceOverChest: [0.03, 0.1], chinGap: [0.02, 0.075], neckFrac: [0.08, 0.22], rimClear: [0.005, 9], jaw: [1, 1] });
+    expect(SEAT_LIMITS).toEqual({ faceOverChest: [0.03, 0.1], chinGap: [-0.001, 0.1], chinRaise: [0, 0.02], rimClear: [0.005, 9], jaw: [1, 1] });
   });
 });

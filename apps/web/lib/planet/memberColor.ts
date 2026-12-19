@@ -52,17 +52,24 @@ export function hslToHex([h, s, l]: HSL): string {
 /** My Tree's foliage colour (the leaf tint, MeadowCanvas aCrown): the member colour's hue at the painted green's perceived brightness, the
  *  colour's own soft saturation (a soft colour like すな stays soft, capped so nothing gets loud). わかば gives the tree's own green. */
 export const TREE_GREEN = '#74c75a';
+const TREE_TUNE: Partial<Record<MemberColorId, { hue?: number; sat: number; lift: number }>> = {
+  tamago: { hue: 48, sat: 0.72, lift: 0.15 },
+  mint: { hue: 160, sat: 0.46, lift: 0.06 },
+  suna: { hue: 30, sat: 0.46, lift: 0.13 },
+};
 const luma = (hex: string) => {
   const n = parseInt(hex.replace('#', ''), 16);
   return 0.3 * ((n >> 16) & 255) / 255 + 0.55 * ((n >> 8) & 255) / 255 + 0.15 * (n & 255) / 255;
 };
 export function treeTintOf(id: MemberColorId): string {
   if (id === 'wakaba') return TREE_GREEN;
-  const [h, s] = hexToHsl(MEMBER_COLORS[id].hex);
-  // the colour's own softness, a little lifted so warm hues do not go muddy under the painted shade, never loud
-  const sat = s < 0.45 ? s * 0.55 : Math.min(0.62, s + 0.06); // すな (a greyish beige) stays a calm sand, not ochre
-  // the same PERCEIVED brightness as the green (a blue at the green's HSL lightness reads much darker): search the lightness
-  const want = luma(TREE_GREEN);
+  const [h0, s] = hexToHsl(MEMBER_COLORS[id].hex);
+  // the colour's own softness, a little lifted so warm hues do not go muddy under the painted shade, never loud; three tuned by eye
+  // (owner 12/19): たまご egg-yellow not mustard, ミント fresh not dusty, すな warm sand not grey-brown
+  const tune = TREE_TUNE[id];
+  const h = tune?.hue ?? h0, sat = tune?.sat ?? Math.min(0.62, s + 0.06);
+  // the same PERCEIVED brightness as the green (a blue at the green's HSL lightness reads much darker), a touch lighter where tuned
+  const want = luma(TREE_GREEN) + (tune?.lift ?? 0);
   let lo = 0.3, hi = 0.92;
   for (let i = 0; i < 20; i++) {
     const mid = (lo + hi) / 2;
@@ -73,4 +80,11 @@ export function treeTintOf(id: MemberColorId): string {
   const n = parseInt(hslToHex([h, sat, (lo + hi) / 2]).slice(1), 16);
   const ch = (v: number, d: number) => Math.round(Math.min(255, Math.max(0, v - d * 255))).toString(16).padStart(2, '0');
   return `#${ch((n >> 16) & 255, 0.05)}${ch((n >> 8) & 255, 0.045)}${ch(n & 255, -0.03)}`;
+}
+/** the colour My Island's pink conch paint is drawn toward (reefWorld memberTint): the member colour with a little more body where it is
+ *  greyish (ミント, すな), so it always reads apart from the plain conch, never loud */
+export function conchTintOf(id: MemberColorId): string {
+  const [h, s, l] = hexToHsl(MEMBER_COLORS[id].hex);
+  if (id === 'suna') return hslToHex([30, 0.55, 0.7]);
+  return hslToHex([h, Math.max(s, 0.52), l]);
 }

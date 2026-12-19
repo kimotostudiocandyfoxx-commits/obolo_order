@@ -5,3 +5,5 @@
 {"id":"ven-a","model":"openai:gpt-image@2.5-sunburst","usd":0.178598,"picUsd":0.178598}
 {"id":"ven-b","model":"openai:gpt-image@2.5-sunburst","usd":0.178603,"picUsd":0.178603}
 {"id":"ven-c","model":"openai:gpt-image@2.5-sunburst","usd":0.178573,"picUsd":0.178573}
+{"id":"plu-a","model":"openai:gpt-image@2.5-sunburst","usd":0.191236,"picUsd":0.191236}
+{"id":"plu-b","model":"openai:gpt-image@2.5-sunburst","usd":0.191226,"picUsd":0.191226}

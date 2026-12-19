@@ -34,7 +34,7 @@ import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDo
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
-import { MEMBER_COLORS, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
+import { conchTintOf, treeTintOf, type MemberColorId } from '@/lib/planet/memberColor';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
 import { exploreOn } from '@/lib/planet/current';
@@ -456,7 +456,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           paint: (m, scale, key, strength) => void reefPaint!.then((p) => { if (p && !gone) (keep(p.tex), paintDetail(m, p, scale, key, strength)); }),
           wordFont: loadWordFont('mercury'),
           bend,
-          homeTint: homeColorRef.current ? MEMBER_COLORS[homeColorRef.current].hex : null,
+          homeTint: homeColorRef.current ? conchTintOf(homeColorRef.current) : null,
         })
       : null;
     if (reef) add('home', reef.group);
@@ -532,7 +532,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           homeKit.crown.set([c.r, c.g, c.b], 0);
           for (const g of [homeKit.im.geometry, homeKit.sprout?.im.geometry]) if (g?.attributes.aCrown) (g.attributes.aCrown as THREE.BufferAttribute).needsUpdate = true;
         }
-        reef?.setHomeTint(tintShown ? MEMBER_COLORS[tintShown].hex : null);
+        reef?.setHomeTint(tintShown ? conchTintOf(tintShown) : null);
       }
       // Mercury's My Island grows by adding parts (reefWorld growthParts): the swap is instant, the stage-up puff plays the moment
       if (reef) {

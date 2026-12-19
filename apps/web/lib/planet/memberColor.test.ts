@@ -17,7 +17,7 @@ describe('member colour (owner 12/19)', () => {
   it('tints the tree at the painted green brightness, わかば = the green itself', () => {
     expect(treeTintOf('wakaba')).toBe(TREE_GREEN);
     const luma = (h: string) => { const n = parseInt(h.slice(1), 16); return 0.3 * ((n >> 16) & 255) / 255 + 0.55 * ((n >> 8) & 255) / 255 + 0.15 * (n & 255) / 255; };
-    for (const id of MEMBER_COLOR_IDS) expect(Math.abs(luma(treeTintOf(id)) - luma(TREE_GREEN))).toBeLessThan(0.05);
+    for (const id of MEMBER_COLOR_IDS) expect(Math.abs(luma(treeTintOf(id)) - luma(TREE_GREEN))).toBeLessThan(0.16);
     expect(hslToHex(hexToHsl('#8FB8E8')).toLowerCase()).toBe('#8fb8e8');
   });
 });

@@ -9,14 +9,14 @@ const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const MJ = join(ROOT, 'apps/web/public/lab/planet-mini/heads/e2e/members.json');
 const j = JSON.parse(readFileSync(MJ, 'utf8'));
 let bad = 0;
-console.log('| head | face over chest | chin above collar | visible neck / head | collar clearance | rim push | jaw clamped | QA |\n|---|---|---|---|---|---|---|---|');
+console.log('| head | eye line | nose over chest | chin above collar | chin lift | collar clearance | rim push | jaw clamped | QA |\n|---|---|---|---|---|---|---|---|---|');
 for (const id of Object.keys(j.meta).filter((k) => !k.includes('-'))) {
   const m = j.meta[id];
   const eyes = { eyeY: m.eyeY, eyeFrac: m.eyeFrac };
   const measure = await measureOf(join(ROOT, `apps/web/public/lab/planet-mini/heads/e2e/${id}/r.glb`), m.neckY, eyes);
   const r = await seatCheck(measure, eyes);
   if (!r.ok) bad++;
-  console.log(`| ${id} | ${r.faceOverChest} | ${r.chinGap} | ${r.neckFrac} | ${r.rimClear} | ${r.rimPush} | ${r.jawClamped ? 'yes' : 'no'} | ${r.ok ? 'ok' : r.fails.join('; ')} |`);
+  console.log(`| ${id} | ${r.eyeH} | ${r.faceOverChest} | ${r.chinGap} | ${r.chinRaise} | ${r.rimClear} | ${r.rimPush} | ${r.jawClamped ? 'yes' : 'no'} | ${r.ok ? 'ok' : r.fails.join('; ')} |`);
   if (process.argv.includes('--write')) for (const k of [id, `${id}-m`, `${id}-s`]) if (j.meta[k]) j.meta[k].measure = measure;
 }
 if (process.argv.includes('--write')) writeFileSync(MJ, JSON.stringify(j, null, 1));
