@@ -129,3 +129,18 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - The cream title plate shows for for-sale works too, in the room front state and in the card.
   - Under the figure-8 it sits on the lower ring's lower edge (`SALE_PLATE_Y` in the room; the card's plate is under the figure in the kit).
   - The price is shown only by the 8 mark; there is no new text.
+
+## The door dive: entering and leaving by a door (2026-12-19)
+- **Replaces the full-screen wipe for doors** (`?enterfx=dive`, the default; `?enterfx=wipe` gives the old wipe). It applies to My Tree, the oshi trees, Mercury's My Island and shells, own and visited plazas, and the sky islands' trees. The skylight exit keeps its own cinematic and the wipe.
+- **In:** tap the door. The player dashes to it (as before), then:
+  1. The camera pushes in tight to the door (`view.dive`, a smooth ease that speeds up toward the door). The player glides in first and disappears through the doorway, so the camera never passes through their back.
+  2. Flat painted warm light opens on the doorway: cream wedges and a warm oval, no glow.
+  3. Brush strokes sweep in from the screen edges toward the door, like a closing vortex tunnel (`components/transition/DoorDive.tsx`). The edges are painted first and the doorway last, into the doorway's light.
+  4. The room mounts under cover at its bottom floor. The hold waits until the room's canvas has drawn (`diveReady`).
+  5. The strokes clear from the middle outward, as if stepping out of the doorway.
+- **Out (by the door):** the room closes into a tunnel toward the middle. The plaza returns with its camera at the door and pulls back (on the plaza's own clock, so a slow first build never hides it). The strokes clear from the middle outward.
+- **Palettes:** Jupiter is warm honey and cream; Mercury is mint, pearl and coral (`DIVE_PALETTES`).
+- **Cost:** one 2D canvas of strokes, as the scene wipe (300–640 strokes by viewport, dpr ≤ 1.5, ≤ 1.4 Mpx), plus one small SVG for the light. No new WebGL draws.
+- **Reduced motion:** a short crossfade.
+- **Lab:** `?wipeslow=N` slows the strokes and the camera together for captures.
+- **Frames:** `design/style-ac/tripjup/door-dive.jpg` (Jupiter phone and iPad, Mercury phone, My Tree; in, inside, out).

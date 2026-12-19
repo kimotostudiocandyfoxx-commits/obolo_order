@@ -6,6 +6,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { CATEGORIES, loadPushed, pushCategory, savePushed, unpushCategory, MAX_PUSHED, type PushedTree } from '@/lib/trip3d/categoryTrees';
 import { mockMembers, oldWorks, type Member } from '@/lib/trip3d/works';
 import { InkWipe } from '@/components/trip3d/InkWipe';
+import { DIVE_PALETTES, DoorDive, diveReady, diveSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
+/** ?enterfx=dive (default: the door dive) | wipe (the old scene wipe) */
+const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 import { BASE_LOOK, CZ, RX, RZ, TREE_ACCENTS, eightPushed, dashTo, keepFriend, edgeR, gate, pathPoints, startMeadow, steps, type MeadowInput } from '@/lib/meadow/world';
 import { MeadowCanvas, type MeadowView } from './MeadowCanvas';
 import { syncKept } from '@/lib/sky/kept';
@@ -58,7 +61,7 @@ const InteriorRoom = dynamic(() => import('@/components/interior/InteriorRoom').
 const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
 /** inside an oshi tree: its curated gallery (components/oshi; ?treepanel=old|a|b keeps the old tap panel for comparison) */
 const OshiTreeRoom = dynamic(() => import('@/components/oshi/OshiTreeRoom').then((m) => m.OshiTreeRoom), { ssr: false });
-type OshiAt = { treeId: string; word: string; crown: string; x: number; z: number };
+type OshiAt = { treeId: string; word: string; crown: string; x: number; z: number; /** the tree's uid on the plaza (its door, for the door dive) */ uid?: number };
 /** Showtime (components/showtime): the sofa next to My Tree; ?showtime=off hides it, ?start=showtime starts seated */
 const Showtime = dynamic(() => import('@/components/showtime/Showtime').then((m) => m.Showtime), { ssr: false });
 const WIPE_LILAC = ['#cdbde0', '#fbf3e6', '#b9a7d0'];
@@ -135,7 +138,30 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const seatEmptyT = useRef(0);
   const [wipeRun, setWipeRun] = useState(0);
   const wantInside = useRef(q.get('start') === 'interior' || q.get('start') === 'oshitree');
-  const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
+  /**
+   * in / out of a room. Through a door (default `?enterfx=dive`): the DOOR DIVE (components/transition/DoorDive): the camera pushes in to the
+   * door, strokes close in toward it, the room opens; leaving by the door: the room closes into a tunnel, the plaza returns with its camera at
+   * the door pulling back. The window exit (the skylight cinematic) and `?enterfx=wipe` keep the scene wipe.
+   */
+  const [diveRun, setDiveRun] = useState(0);
+  const diveDir = useRef<DiveDir>('in');
+  const diveFocus = useRef<{ x: number; y: number } | null>(null);
+  const diveReadyRef = useRef<(() => boolean) | undefined>(undefined);
+  const pullOut = useRef<number | 'home' | null>(null);
+  const goInside = (v: boolean, door?: number | 'home' | 'window') => {
+    wantInside.current = v;
+    const dive = ENTERFX === 'dive' && door != null && door !== 'window';
+    if (!dive) return void setWipeRun((r) => r + 1);
+    diveDir.current = v ? 'in' : 'out';
+    if (v) {
+      // the camera push starts now; the strokes aim between the door's place now and where the push brings it (the screen middle)
+      const at = view.current?.dive?.(door as number | 'home', 'in', (diveTiming.pushMs + diveTiming.coverMs * 0.7) * diveSlow()) ?? null;
+      const W = window.innerWidth, H = window.innerHeight;
+      diveFocus.current = at ? { x: at.x * 0.4 + W * 0.5 * 0.6, y: at.y * 0.4 + H * 0.53 * 0.6 } : null;
+    } else pullOut.current = door as number | 'home';
+    diveReadyRef.current = diveReady(v ? 'in' : 'out', rendererOf('meadow'), (since) => sceneReady('meadow', since));
+    setDiveRun((r) => r + 1);
+  };
   const lastTap = useRef<{ id: number; t: number } | null>(null);
   // the friend-tap cut-in (?cutin=off disables it): the preview card waits until it has left
   const [cutOn, setCutOn] = useState(false);
@@ -209,7 +235,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
         if (dh > 6 * homeK()) doorArmed.current = true;
-        else if (doorArmed.current && !wantInside.current && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true);
+        else if (doorArmed.current && !wantInside.current && dh < 3.8 * homeK() && st.z > 2.4 * homeK() && Math.abs(st.x) < 1.6 * Math.max(0.6, homeK()) && inp.current.hold && inp.current.dz < -0.3) (doorArmed.current = false), goInside(true, 'home');
       }
       // ... or holding the finger outward at the rim anywhere for a moment
       // with the sky exploration on, keeps go into the trip-wide Bluena list (the count is the same at home and on the islands)
@@ -316,8 +342,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     const t = st.trees.find((x) => x.uid === uid);
     const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
     if (treePanelFlag || !t || !c) return setPanel(uid);
-    setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
-    dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+    setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z, uid });
+    dashToTree(st, t, () => goInside(true, uid), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
   };
   const doorRef = useRef(enterDoor);
   doorRef.current = enterDoor;
@@ -346,7 +372,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       const p = view.current?.pick(e.clientX, e.clientY);
       if (p?.kind === 'friend') tapFriend(p.id);
       else if (p?.kind === 'tree') enterDoor(p.uid);
-      else if (p?.kind === 'home') goInside(true);
+      else if (p?.kind === 'home') goInside(true, 'home');
       else if (p?.kind === 'sofa' || p?.kind === 'seat') {
         // a real tap on the furniture only: began on the same piece, never the end of a steering hold
         if (!d.steered && samePiece(d.at, p)) p.kind === 'sofa' ? sit(true) : void sitTree(p.uid);
@@ -575,7 +601,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } }} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -632,8 +658,9 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}
-      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={(via) => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false, via === 'window' ? 'window' : oshi.uid); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={(via) => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false, via === 'window' ? 'window' : 'home'); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
+      <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => (view.current?.endDive?.(), setInside(wantInside.current), !wantInside.current && setOshi(null))} />
       {seated && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime

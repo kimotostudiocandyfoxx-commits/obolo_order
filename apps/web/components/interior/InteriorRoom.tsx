@@ -83,7 +83,7 @@ const OPS = RINGS
 /** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both) */
 const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
 
-export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { visitKey?: string | null; member?: string; onExit: () => void; /** a visited plaza's owner (visit-plaza.md): the author name on their works */ ownerName?: string }) {
+export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { visitKey?: string | null; member?: string; /** how it was left: the door (default; the door dive) or the top-floor window (its own cinematic, then the scene wipe) */ onExit: (via?: 'door' | 'window') => void; /** a visited plaza's owner (visit-plaza.md): the author name on their works */ ownerName?: string }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   // a visited plaza's room: plaza:<userId>:<worksCount> (exactly as many works as the tree outside shows, lib/interior/mock plazaRoom)
   const owner: MockOwner = visitKey === 'friend1' || visitKey === 'friend2' || visitKey?.startsWith('plaza:') ? (visitKey as MockOwner) : q.get('works') === '0' ? 'empty' : 'me';
@@ -491,11 +491,11 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
     }
   };
   const left = useRef(false);
-  const leave = () => {
+  const leave = (via: 'door' | 'window' = 'door') => {
     if (left.current) return;
     left.current = true;
     playSe('transition');
-    onExit();
+    onExit(via);
   };
   // the exit through the top floor's skylight: camera glide, the sashes open, into the daylight, then the wipe (a touch skips it; reduced
   // motion = a quick fade). Shared with the oshi rooms (roomScene.exitWindow)
@@ -507,12 +507,12 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
     const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (reduce || !a.exitWindow) {
       setCine('fade');
-      return void window.setTimeout(leave, 260);
+      return void window.setTimeout(() => leave('window'), 260);
     }
     playSe('transition');
     setCine('run');
     left.current = false;
-    skipCine.current = a.exitWindow(() => { if (!left.current) (left.current = true), onExit(); });
+    skipCine.current = a.exitWindow(() => { if (!left.current) (left.current = true), onExit('window'); });
   };
 
   // keyboard / remote / wheel (input parity): left / right turn the ring, up / down change floor (down past the entrance floor = out the door), Enter or Space opens the
@@ -657,7 +657,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes ir-bob{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-56%) rotate(4deg)}}@keyframes ir-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}'}</style>
       <div ref={host} data-keep style={{ position: 'absolute', inset: 0 }} />
       {cine && (
-        <div data-keep style={{ position: 'absolute', inset: 0, zIndex: 40 }} onPointerDown={(e) => (e.stopPropagation(), skipCine.current ? skipCine.current() : leave())} data-testid="interior-window-exit">
+        <div data-keep style={{ position: 'absolute', inset: 0, zIndex: 40 }} onPointerDown={(e) => (e.stopPropagation(), skipCine.current ? skipCine.current() : leave('window'))} data-testid="interior-window-exit">
           <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#8fc3f2 0%,#cfe2f6 55%,#fde6c8 100%)', opacity: 0, animation: cine === 'fade' ? 'ir-day .25s ease-out both' : `ir-day ${CINE_MS * 0.34}ms ${CINE_MS * 0.66}ms ease-in both` }} />
         </div>
       )}

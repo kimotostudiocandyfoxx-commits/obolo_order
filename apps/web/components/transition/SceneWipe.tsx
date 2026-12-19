@@ -29,7 +29,7 @@ const DEFAULT_COLORS = [...WIPE_PALETTES.gold, '#c9b8e8'];
 
 export type Stroke = { pts: [number, number][]; w: number; col: string; bristles: string[]; t: number; out: number };
 
-function hexToHsl(h: string): [number, number, number] {
+export function hexToHsl(h: string): [number, number, number] {
   const n = parseInt(h.slice(1), 16), r = (n >> 16) / 255, g = ((n >> 8) & 255) / 255, b = (n & 255) / 255;
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
   let hh = 0, s = 0;
@@ -41,7 +41,7 @@ function hexToHsl(h: string): [number, number, number] {
   }
   return [hh, s, l];
 }
-const hsl = (h: number, s: number, l: number) => `hsl(${h.toFixed(0)} ${(Math.max(0, Math.min(1, s)) * 100).toFixed(0)}% ${(Math.max(0.05, Math.min(0.96, l)) * 100).toFixed(0)}%)`;
+export const hsl = (h: number, s: number, l: number) => `hsl(${h.toFixed(0)} ${(Math.max(0, Math.min(1, s)) * 100).toFixed(0)}% ${(Math.max(0.05, Math.min(0.96, l)) * 100).toFixed(0)}%)`;
 
 /** the swirling flow field: two vortices (Starry-Night skies) plus gentle waves; returns an angle in radians */
 function flowAngle(x: number, y: number, W: number, H: number, ph: number): number {
@@ -93,7 +93,7 @@ export function makeStrokes(W: number, H: number, colors: string[], seed: number
   return out;
 }
 
-function dab(g: CanvasRenderingContext2D, st: Stroke) {
+export function dab(g: CanvasRenderingContext2D, st: Stroke) {
   // the dab: one wide base stroke, then 5 thin bristle lines offset across it, uneven ends
   g.lineCap = 'round';
   g.lineJoin = 'round';
@@ -115,7 +115,7 @@ function dab(g: CanvasRenderingContext2D, st: Stroke) {
     g.stroke();
   });
 }
-function erase(g: CanvasRenderingContext2D, st: Stroke) {
+export function erase(g: CanvasRenderingContext2D, st: Stroke) {
   g.lineCap = 'round';
   g.lineJoin = 'round';
   g.lineWidth = st.w * 1.2;
