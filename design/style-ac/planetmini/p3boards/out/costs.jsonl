@@ -4,3 +4,6 @@
 {"id":"venus-a","model":"openai:gpt-image@2.5-sunburst","usd":0.068176,"picUsd":0.068176}
 {"id":"venus-b","model":"openai:gpt-image@2.5-sunburst","usd":0.068076,"picUsd":0.068076}
 {"id":"venus-c","model":"openai:gpt-image@2.5-sunburst","usd":0.068041,"picUsd":0.068041}
+{"id":"pluto-a","model":"openai:gpt-image@2.5-sunburst","usd":0.068151,"picUsd":0.068151}
+{"id":"pluto-b","model":"openai:gpt-image@2.5-sunburst","usd":0.068031,"picUsd":0.068031}
+{"id":"pluto-c","model":"openai:gpt-image@2.5-sunburst","usd":0.068086,"picUsd":0.068086}
