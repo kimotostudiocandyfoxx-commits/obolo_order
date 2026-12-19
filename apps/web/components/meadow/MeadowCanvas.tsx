@@ -137,7 +137,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const parts: Record<string, THREE.Object3D[]> = {};
     // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
     const REEF = !island && isReef();
-    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers']) : OFF;
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(currentPlanet().world.explore === false ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);
@@ -423,7 +423,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     /** My Tree grows with the works inside (owner 2026-12-19: growth v3 ON by default); ?growth=0 shows the old fixed tree for comparison */
     const GROWTH_ON = new URLSearchParams(window.location.search).get('growth') !== '0';
-    const stageFx = GROWTH_ON && USE_GLB0 && !REEF ? createStageFx(bend) : null;
+    const stageFx = GROWTH_ON && USE_GLB0 ? createStageFx(bend) : null;
     if (stageFx) (keep(stageFx), add('home', stageFx.mesh));
     const setHomeScale = (k: number) => {
       homeK = k;
@@ -452,9 +452,21 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let growOverride: number | null = null;
     /** lab ?growslow=N plays the stage-up N times slower (to look at its frames) */
     const GROW_SLOW = Math.max(1, QP('growslow', 1));
+    let reefGrowInit = false, reefGrowSeen = false;
     const stepGrow = (dt0: number) => {
       const dt = dt0 / GROW_SLOW;
       const want = clampStage(growOverride ?? homeStageRef.current);
+      // Mercury's My Island grows by adding parts (reefWorld growthParts): the swap is instant, the stage-up puff plays the moment
+      if (reef) {
+        const now = reef.homeStage(), to = GROWTH_ON ? want : MAX_STAGE;
+        if (to !== now || !reefGrowInit) {
+          reefGrowInit = true;
+          const H = reef.setHomeStage(to);
+          if (to > now && GROWTH_ON && !GROW_CALM && reefGrowSeen) stageFx?.start(0, H * 0.6, 0, H);
+        }
+        reefGrowSeen = true;
+        return;
+      }
       if (homeKit && !grow && want !== homeShown) {
         // a stage-up plays the moment; going down (a work recalled to the Moon) or reduced motion swaps at once
         if (GROW_CALM || want < homeShown) (setHomeStage(want), setHomeScale(STAGE_SCALE[want]));

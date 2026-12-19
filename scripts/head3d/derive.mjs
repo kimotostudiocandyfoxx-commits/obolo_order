@@ -10,7 +10,7 @@ import { mkdirSync, statSync } from 'node:fs';
 const req = createRequire(join(process.env.M3D_TOOLS || '/tmp/claude-0/m3d-tools', 'x.js'));
 const { NodeIO, Document } = req('@gltf-transform/core');
 const { ALL_EXTENSIONS } = req('@gltf-transform/extensions');
-const { weld, dedup, prune, textureCompress, quantize, meshopt, flatten, join: joinMeshes, simplify, compactPrimitive } = req('@gltf-transform/functions');
+const { dequantize, weld, dedup, prune, textureCompress, quantize, meshopt, flatten, join: joinMeshes, simplify, compactPrimitive } = req('@gltf-transform/functions');
 const { MeshoptSimplifier, MeshoptEncoder, MeshoptDecoder } = req('meshoptimizer');
 const sharp = req('sharp');
 
@@ -31,7 +31,7 @@ const triCount = (doc) => doc.getRoot().listMeshes().reduce((n, m) => n + m.list
 
 async function tier(t) {
   const doc = await io.read(inp); // fresh floats from the master for every tier (never decimate a quantised copy)
-  await doc.transform(dedup(), flatten(), joinMeshes(), weld({ tolerance: 0.00001 }));
+  await doc.transform(dequantize(), dedup(), flatten(), joinMeshes(), weld({ tolerance: 0.00001 }));
   // gltf-transform's meshopt simplify on the welded mesh: vertices that differ only in UV stay split by the weld, so
   // texture seams are kept and every remaining vertex keeps its own UV (no re-bake). Tried simplifyWithAttributes
   // directly first (round e2e-1): it smeared the face texture at M and S; this path keeps the paint intact.
@@ -41,7 +41,7 @@ async function tier(t) {
     // seams stop the collapse short of a small target: step the ratio down (fresh copy each time) until inside the budget
     for (let k = 0, ratio = t.tris / cur; k < 4; k++, ratio *= 0.8) {
       doc2 = k ? await io.read(inp) : doc;
-      if (k) await doc2.transform(dedup(), flatten(), joinMeshes(), weld({ tolerance: 0.00001 }));
+      if (k) await doc2.transform(dequantize(), dedup(), flatten(), joinMeshes(), weld({ tolerance: 0.00001 }));
       await doc2.transform(simplify({ simplifier: MeshoptSimplifier, ratio, error: t.error, lockBorder: false }));
       if (triCount(doc2) <= t.tris * 1.1) break;
     }
@@ -80,9 +80,20 @@ async function finish(t, doc) {
  */
 async function wrapTier(t) {
   const doc = await io.read(inp);
-  await doc.transform(dedup(), flatten(), joinMeshes(), weld({ tolerance: 0.00001 }));
+  await doc.transform(dequantize(), dedup(), flatten(), joinMeshes(), weld({ tolerance: 0.00001 }));
   const prim = doc.getRoot().listMeshes()[0].listPrimitives()[0];
+  // world positions: the node's transform (a quantised file keeps its scale there) applied to the vertices
   const P = Float32Array.from(prim.getAttribute('POSITION').getArray());
+  const node0 = doc.getRoot().listNodes().find((n) => n.getMesh());
+  if (node0) {
+    const M = node0.getWorldMatrix();
+    for (let i = 0; i < P.length; i += 3) {
+      const x = P[i], y = P[i + 1], z = P[i + 2];
+      P[i] = M[0] * x + M[4] * y + M[8] * z + M[12];
+      P[i + 1] = M[1] * x + M[5] * y + M[9] * z + M[13];
+      P[i + 2] = M[2] * x + M[6] * y + M[10] * z + M[14];
+    }
+  }
   const UV = Float32Array.from(prim.getAttribute('TEXCOORD_0').getArray());
   const I = Uint32Array.from(prim.getIndices().getArray());
   const img = prim.getMaterial().getBaseColorTexture().getImage();
