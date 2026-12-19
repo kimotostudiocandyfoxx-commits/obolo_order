@@ -32,8 +32,9 @@ export type UserPlaza = {
   /** their member colour (one of 8, lib/planet/memberColor.ts): tints their My Tree foliage / My Island conch; visitors see it */
   memberColor: MemberColorId;
 };
-/** the viewer's own member colour in the lab mock (わかば = My Tree's own painted green; ?mcolor=<id> overrides) */
-export const OWN_MOCK_MEMBER_COLOR: MemberColorId = 'wakaba';
+/** the viewer's own member colour in the lab mock: none set yet (null = the plain painted My Tree green and the plain pink conch;
+ *  the default for users without a set colour is decided later, owner 12/19); ?mcolor=<id> overrides */
+export const OWN_MOCK_MEMBER_COLOR: MemberColorId | null = null;
 
 /** the plaza's name: マイ + the planet's name (R-PLANET-06) */
 export const PLAZA_NAMES: Record<PlanetId, string> = {
@@ -59,7 +60,7 @@ const USERS: Base[] = [
     },
   },
   {
-    userId: 'sola', memberColor: 'sora', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
+    userId: 'sola', memberColor: 'sky', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
     oshi: {
       jupiter: s([['game', 'ドット絵'], ['anime', 'ロボ'], ['sports', 'サッカー'], ['photo', '星空'], ['kpop', 'ダンス'], ['ramen', 'ラーメン'], ['travel', '電車'], ['music', 'EDM']]),
       mercury: s([['game', 'ゲーム曲'], ['anime', 'アニソン'], ['sports', '応援歌'], ['music', 'EDM'], ['kpop', 'K-POP'], ['photo', 'ローファイ'], ['ramen', '鼻うた'], ['travel', 'シティポップ']]),

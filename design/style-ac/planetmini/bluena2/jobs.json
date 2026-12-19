@@ -1,0 +1,51 @@
+{
+ "capYen": 15,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "cradle-a",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/out/moonstone.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "Redesign of the reference icon (a moonstone orb resting in a soft cream cloud cradle). Keep the plump cream cloud cradle as the main silhouette holding the orb from below. The orb is a pearly moonstone in soft plum, blush pink and lilac with a gentle inner swirl like milk in tea, and three tiny flat white dabs; no moon picture at all. Style: exactly the reference's hand-painted storybook gouache: soft warm-brown brush outline, three-tone flat toon shading, matte pastels. It must read clearly as a tiny 60-pixel icon: one big simple rounded silhouette, strong value contrast, few details. Light shown ONLY by a few tiny flat white paint dabs: no glow, no bloom, no halo, no rays. It must NOT look like the Moon: no big crescent moon picture, no craters, no grey-white ball. No face, no characters, no text, no emoji. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "cradle-b",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/out/moonstone.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "Redesign of the reference icon (a moonstone orb resting in a soft cream cloud cradle). Keep the plump cream cloud cradle as the main silhouette holding the orb from below. The orb is a pearly blush-pink and lilac moonstone with a soft inner swirl and ONE very small thin cream crescent mark near its upper edge (small like a highlight, not a moon picture), two tiny white dabs. Style: exactly the reference's hand-painted storybook gouache: soft warm-brown brush outline, three-tone flat toon shading, matte pastels. It must read clearly as a tiny 60-pixel icon: one big simple rounded silhouette, strong value contrast, few details. Light shown ONLY by a few tiny flat white paint dabs: no glow, no bloom, no halo, no rays. It must NOT look like the Moon: no big crescent moon picture, no craters, no grey-white ball. No face, no characters, no text, no emoji. Plain flat pure white background, no shadow, no ground."
+  },
+  {
+   "id": "cradle-c",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/bluena1/out/moonstone.webp"
+   ],
+   "size": [
+    1024,
+    1024
+   ],
+   "outW": 1024,
+   "keepFull": false,
+   "prompt": "Redesign of the reference icon (a moonstone orb resting in a soft cream cloud cradle). Keep the plump cream cloud cradle as the main silhouette holding the orb from below. Simpler and bolder for a small icon: a thicker cloud cradle with three big round puffs, the orb a smooth pearly plum-to-pink gradient painted in three flat tones with one cream curved highlight and two tiny white dabs. Style: exactly the reference's hand-painted storybook gouache: soft warm-brown brush outline, three-tone flat toon shading, matte pastels. It must read clearly as a tiny 60-pixel icon: one big simple rounded silhouette, strong value contrast, few details. Light shown ONLY by a few tiny flat white paint dabs: no glow, no bloom, no halo, no rays. It must NOT look like the Moon: no big crescent moon picture, no craters, no grey-white ball. No face, no characters, no text, no emoji. Plain flat pure white background, no shadow, no ground."
+  }
+ ]
+}

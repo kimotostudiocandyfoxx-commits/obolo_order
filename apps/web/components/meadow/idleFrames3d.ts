@@ -1,3 +1,4 @@
+import { fillInkCentred } from '@/lib/frame/eightMark';
 import * as THREE from 'three';
 import { bend } from './look';
 import { frameOffOf } from './cutin/MeadowFrames';
@@ -115,9 +116,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       g.stroke();
       g.fillStyle = wax ? '#ffe9d6' : '#4a3220';
       g.font = `900 ${r * 1.3}px ${titleFamily(planetTheme())}`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillText('8', cx, cy - r * 0.04);
+      fillInkCentred(g, '8', cx, cy);
     };
     const c = CELL / 2, hole = CELL * theme.hole;
     if (saleV === 'b') {

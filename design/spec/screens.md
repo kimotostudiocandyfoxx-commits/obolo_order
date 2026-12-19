@@ -59,3 +59,5 @@ node scripts/screens/run.mjs --scenes meadow,tapcard --sizes phone,tv-1080
 - **横長携帯 (844x390)**: メドウのデバッグ帯 (`?debug=1` のときだけ) が主人公を隠す。通常表示では出ない。
 - 空 (sky) はどのサイズでも HUD は収まっている。島の「ちょうど真ん中の木」の案内文は横長で小さい。
 - 未確認: ゲームパッド API の橋渡し、空マップ・島の木パネルのキー操作。
+
+Extra check: `scripts/screens/eight.mjs` (the numeral 8 centred in the for-sale coin, see winged-frame.md "The 8 on the coin is centred by its ink"); run it with the screen matrix.

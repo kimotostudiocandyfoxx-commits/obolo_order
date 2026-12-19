@@ -1,5 +1,6 @@
 'use client';
 
+import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { useKeySteer } from '@/lib/input/parity';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { tokensFor } from '@/lib/screen/screenClass';
@@ -94,9 +95,10 @@ export const BOTTOM = 'max(14px, env(safe-area-inset-bottom))';
 /** simple brush-weight line icons (umber) */
 export function Icon({ k, size = 24 }: { k: 'home' | 'map' | 'sky' | 'pouch' | 'down'; size?: number }) {
   const p = { fill: 'none', stroke: INK, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  // Bluena (the kept works' count): the painted cloud-cradle orb, a little larger than the line icons (it fills its round token)
+  if (k === 'pouch') return <BluenaMark size={size * 1.55} />;
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
-      {k === 'pouch' && (<><path {...p} d="M7 9c-2 2-3 5-2 8 1 2 3 3 7 3s6-1 7-3c1-3 0-6-2-8z" fill="#f6c9d6" /><path {...p} d="M8 9h8M9 9l-1-3h8l-1 3" /></>)}
       {k === 'home' && (<><path {...p} d="M4 11l8-6 8 6" /><path {...p} d="M6 10v9h12v-9" fill="#f2e2b8" /><path {...p} d="M10 19v-5h4v5" /></>)}
       {k === 'map' && (<><path {...p} d="M4 6l5-2 6 2 5-2v14l-5 2-6-2-5 2z" fill="#cfe8b0" /><path {...p} d="M9 4v14M15 6v14" /></>)}
       {k === 'sky' && (<><path {...p} d="M5 16c-2 0-3-1.5-3-3s1.4-3 3-3c.4-2.5 2.5-4 5-4 2.2 0 4 1.3 4.7 3.2C15.2 9 15.6 9 16 9c2.5 0 4 1.8 4 3.6S18.6 16 16.5 16z" fill="#e6e4f6" /><path {...p} d="M12 21v-6m-2.5 2.5L12 15l2.5 2.5" /></>)}

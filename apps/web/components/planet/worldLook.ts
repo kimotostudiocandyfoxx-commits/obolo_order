@@ -11,12 +11,14 @@ import { paintDisc } from '@/components/planet/warp/discPaint';
  */
 
 /**
- * the planet disc painted in the sky of the meadow, the sky and Showtime: the planet named by the current planet's world.skyDisc (Jupiter's
- * own painter for Jupiter, the flat painted disc of components/planet/warp/discPaint for any other)
+ * the planet disc painted in the sky of the meadow, the sky and Showtime: the planet named by the current planet's world.skyDisc, in its
+ * member colour (the same painter as the warp icons)
  */
 export function planetDiscTex(opts: { styleable?: boolean } = {}): THREE.Texture {
   const id = currentPlanet().world.skyDisc.planet;
-  const own = id === 'jupiter' ? jupiterTex : () => canvasTex(256, 256, (g) => paintDisc(g, id));
+  // the stylised member-colour planet (components/planet/warp/discPaint.ts, owner 12/19); ?skypaint=old = Jupiter's earlier banded disc
+  const old = id === 'jupiter' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('skypaint') === 'old';
+  const own = old ? jupiterTex : () => canvasTex(256, 256, (g) => paintDisc(g, id));
   return opts.styleable ? planetTexOr(own) : own();
 }
 /** the disc material's colour: white (as painted) or the planet's tint */
