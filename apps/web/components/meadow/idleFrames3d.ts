@@ -5,8 +5,8 @@ import { THEMES, themeOf } from '@/components/frame/themes';
 import { getFrameShape } from '@/lib/frame/shape';
 import { loadTitleFont, titleFamily } from '@/components/frame/fonts';
 import { saleSeed } from '@/components/frame/SaleLayer';
-import { mockPriceOf, saleVariantOf, type SaleVariant } from '@/lib/work/sale';
-import { workNo, workSrcOf } from '@/lib/meadow/cutinWork';
+import { saleVariantOf, type SaleVariant } from '@/lib/work/sale';
+import { idleCellOf, workSrcOf } from '@/lib/meadow/cutinWork';
 import type { MeadowState } from '@/lib/meadow/world';
 import { planetTheme } from '@/lib/planet/current';
 
@@ -268,7 +268,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
 
   const v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const m = new THREE.Matrix4(), qz = new THREE.Quaternion(), qq = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
-  const cellOf = (id: number, who: number) => (workNo(id, who) % NW) + (mockPriceOf(workNo(id, who)) != null ? NW : 0);
+  const cellOf = (id: number, who: number) => idleCellOf(id, who, NW);
   let list: IdleFrame[] = [];
 
   const targetOf = (f: MeadowState['friends'][number], yb: number, cam: THREE.Camera, out: THREE.Vector3) => {
