@@ -79,6 +79,10 @@ export type PlanetConfig = {
   /** the planet's own 8 oshi words (one list for the sails / fans, the oshi rooms, seat Showtime): missing = the shared categories
    * (Jupiter). Placeholders until the owner names them (R-BASE-06) */
   oshiWords?: readonly string[];
+  /** how a song (or other timed work) is sampled where it is only collected (owner 12/19): the tap card plays an automatic `tapSec`
+   * sample, a work for sale a `saleSec` teaser; the full playback is only in the places of `fullIn`. Read by the song player (later).
+   * Missing = the planet's works are pictures (Jupiter) */
+  sample?: SongSample;
   /**
    * the My-○○ grows with the works displayed inside it (owner 2026-12-19): stage 0 = nothing yet (a sprout / seed), then one stage per
    * threshold reached (8 stages, the last at the 88 cap). Every planet uses the same counting; each planet draws its own stage art
@@ -89,6 +93,9 @@ export type PlanetConfig = {
 export type GrowthConfig = { stages: 8; /** works displayed inside -> the stage reached (ascending, the last = the display cap) */ thresholds: readonly number[] };
 /** the owner's thresholds (2026-12-19): 1, 3, 6, 11, 20, 33, 55, 88 works */
 export const GROWTH_THRESHOLDS = [1, 3, 6, 11, 20, 33, 55, 88] as const;
+export type SongSample = { tapSec: number; saleSec: number; fullIn: readonly ('room' | 'oshiRoom' | 'moon' | 'showtime')[] };
+/** the owner's lengths (2026-12-19): tap card 3 s, for-sale teaser 5 s; the whole song only in the rooms, on the Moon and in Showtime */
+export const SONG_SAMPLE: SongSample = { tapSec: 3, saleSec: 5, fullIn: ['room', 'oshiRoom', 'moon', 'showtime'] };
 const GROWTH: GrowthConfig = { stages: 8, thresholds: GROWTH_THRESHOLDS };
 
 const JUPITER_TEX = '/lab/trip-jupiter/meadow-tex/';
@@ -111,6 +118,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   mercury: {
     id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
     home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury', friendKit: 'jelly', heroKeep: true },
+    sample: SONG_SAMPLE,
     oshiWords: ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'],
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
     world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false }, caps: CAPS, growth: GROWTH,

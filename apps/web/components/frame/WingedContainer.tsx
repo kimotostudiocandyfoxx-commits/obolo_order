@@ -127,6 +127,8 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
   const hole = d * th.hole;
   const sq = shape === 'square';
   const side = sq ? d * 0.858 : hole * 2;
+  // a 'contain' theme (Mercury's jackets): the whole picture inside the circle (a square fits at 1/sqrt 2 of it), the label colour round it
+  const contain = th.fit === 'contain' && !sq;
   const wrapped = !!sale && !unwrap; // still wrapped
   const eight = sale === 'b'; // the figure-8 replaces the ring + picture
   const showNormal = !eight || unwrap;
@@ -139,9 +141,9 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
       <Wing side="r" d={d} speed={speed} delay={delay + 0.05} soft={small} theme={th} fit={wingFit} />
       {showNormal && (
         <div style={{ position: 'absolute', inset: 0, ...(eight ? reveal : undefined) }}>
-      <div style={{ position: 'absolute', left: cx - side / 2, top: cy - side / 2, width: side, height: side, borderRadius: sq ? side * 0.2 : '50%', overflow: 'hidden', background: '#3a2a1a' }}>
+      <div style={{ position: 'absolute', left: cx - side / 2, top: cy - side / 2, width: side, height: side, borderRadius: sq ? side * 0.2 : '50%', overflow: 'hidden', background: contain ? th.holeBg ?? '#fff0e6' : '#3a2a1a', display: contain ? 'grid' : undefined, placeItems: contain ? 'center' : undefined }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block', maxWidth: 'none' }} />
+        <img src={src} alt="" draggable={false} style={contain ? { width: '70.7%', height: '70.7%', objectFit: 'contain', display: 'block', maxWidth: 'none' } : { width: '100%', height: '100%', objectFit: 'cover', display: 'block', maxWidth: 'none' }} />
         <span style={{ position: 'absolute', inset: 0, borderRadius: 'inherit', boxShadow: 'inset 0 0 12px 2px rgba(50,25,5,.42)' }} />
       </div>
           {sale && !eight && <SaleLayer d={d} th={th} src={src} variant={sale} unwrap={unwrap} />}

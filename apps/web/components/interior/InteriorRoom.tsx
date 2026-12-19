@@ -78,7 +78,7 @@ const OPS = RINGS
 /** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both) */
 const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
 
-export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: string | null; member?: string; onExit: () => void }) {
+export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { visitKey?: string | null; member?: string; onExit: () => void; /** a visited plaza's owner (visit-plaza.md): the author name on their works */ ownerName?: string }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   const owner: MockOwner = visitKey === 'friend1' || visitKey === 'friend2' ? visitKey : q.get('works') === '0' ? 'empty' : 'me';
   const isOwner = owner === 'me' || owner === 'empty';
@@ -837,7 +837,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
           from={card.from}
           owner={isOwner}
           shape={shape}
-          author={isOwner ? 'わたし' : OWNER_NAMES[owner]}
+          author={isOwner ? 'わたし' : ownerName ?? OWNER_NAMES[owner]}
           onClose={() => {
             api.current?.hideWork(card.id, false);
             api.current?.setSignsHidden(false);

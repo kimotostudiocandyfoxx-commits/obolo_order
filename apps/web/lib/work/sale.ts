@@ -12,9 +12,12 @@ export const saleVariantOf = (search: string): SaleVariant => {
 };
 export const isForSale = (price?: number | null): boolean => price != null && price > 0;
 
-/** the lab's mock for-sale works among the friends' mock works (workNo % 12 = the cast index): 3 of 12 */
-const MOCK_SALE = new Set([2, 6, 9]);
-export const mockPriceOf = (workNo: number): number | null => (MOCK_SALE.has(((workNo % 12) + 12) % 12) ? SALE_PRICE : null);
+/**
+ * The lab's mock for-sale works: ONE rule of the work number (about 1 in 6, spread by a hash so it does not follow the friends' id / who pattern). The idle
+ * frame, the tap card and Showtime all ask this (through `friendPriceOf` in lib/meadow/cutinWork.ts), so the same work is always the same shape: no re-roll,
+ * no default fallback. Production: the work's own `price`.
+ */
+export const mockPriceOf = (workNo: number): number | null => (((Math.imul(workNo * 2 + 1, 2654435761) >>> 8) % 6) === 0 ? SALE_PRICE : null);
 
 /** HOOK for the real purchase flow (server charge, then the work is the buyer's): mock = a window event, resolves true */
 export async function onPurchase(work: { id?: string | number; price?: number | null }): Promise<boolean> {
