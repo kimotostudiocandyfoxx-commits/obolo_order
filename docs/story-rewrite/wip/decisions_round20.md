@@ -3103,3 +3103,10 @@ UI・設計の正本は開発ブランチの `docs/工房とブルーナ_設計.
 - ミキエ声の余韻: TAILS['Mi'] を0.9→1.4、減衰の起点を最後150msのRMSに変更し、パツ切れを解消。
 - 描画カットは速度アップ（draw 1.4倍、pov 1.5倍、behind 1.3倍）。
 - M-R567追記: ユイ目線の背景は他シーン素材（c6-r01-ots-yui / c6-r04-low-drink）を参照し、ソファーではなく木の椅子・カウンター・窓に差し替え（c6-n-pov2 / pov-b2、動画C77/C78再生成）。
+
+## M-R568 カフェ会話の構図固定（ミキエが後ろから覗き込む二人構図）
+- ユイが気づいた場面の構図（ミキエが左奥から覗き込み／ユイが中央／飲み物が右）を、以降の会話すべての基準とした。向かいの席への移動はなし。
+- 話す人に寄るため、静止画10種（c6-v-two / yui-cu / yui-cu2 / yui-dream / mikie-cu / mikie-med / ots / hook-yui / hook-note / yui-laugh / envelope）と動画C81–C91を追加。ボードを差し替え（c6-mikie-turn / c6-sit-side などの旧カットは削除）。
+- ユイ目線の背景を、ユイの席から見た背景素材（人物抜き）に差し替え（c6-n-pov3 / pov-b3、C77/C78再生成）。
+- 画像・動画生成のキーは GitHub Secrets（RUNWARE_API_KEY / SEEDREAM_API_KEY）を優先、無ければ Secret Manager。
+- 課題: 動画でユイの上着の色が灰色にずれる瞬間がある（C82など）。
