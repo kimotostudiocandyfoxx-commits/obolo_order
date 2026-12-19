@@ -16,6 +16,12 @@ import type { SaleVariant } from '@/lib/work/sale';
  * Cheap: DOM only, no new images (the ring art is the kit's own), one small crop of the picture.
  */
 export const saleSeed = (s: string) => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+/**
+ * where the teaser peeks (0..1 of the picture, the centre of a 2.1x crop): always in the picture's middle band (owner 12/19: a peek near
+ * the top showed a dark strip: a night sky band of the art, or, on the flying frames, the empty fill past the picture's edge). The 2.1x
+ * window spans +-0.238 of the picture, so a centre in 0.38..0.62 keeps it well inside on every side, on the subject.
+ */
+export const salePeek = (seed: number) => ({ ox: 0.38 + ((seed % 25) / 100), oy: 0.4 + (((seed >> 4) % 21) / 100) });
 const PAPER = 'radial-gradient(circle at 35% 28%, #fffaf0 0%, #f7ecd2 62%, #ecdcb8 100%)';
 const WOOD = 'linear-gradient(135deg,#f3c983,#d49a4a 45%,#9a5f2a)';
 
@@ -37,9 +43,9 @@ function Ring({ size, th, style }: { size: number; th: FrameTheme; style: CSSPro
 
 function Teaser({ src, size, seed, style }: { src: string; size: number; seed: number; style: CSSProperties }) {
   // a small crop of the picture (not the whole): zoomed 2.1x about a point that depends on the work
-  const ox = 28 + (seed % 44), oy = 22 + ((seed >> 4) % 46);
+  const pk = salePeek(seed), ox = pk.ox * 100, oy = pk.oy * 100;
   return (
-    <div style={{ position: 'absolute', width: size, height: size, borderRadius: '50%', overflow: 'hidden', background: '#3a2a1a', ...style }}>
+    <div style={{ position: 'absolute', width: size, height: size, borderRadius: '50%', overflow: 'hidden', background: '#f3e6cf', ...style }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt="" draggable={false} style={{ width: '100%', height: '100%', objectFit: 'cover', transform: 'scale(2.1)', transformOrigin: `${ox}% ${oy}%`, display: 'block', maxWidth: 'none' }} />
       <span style={{ position: 'absolute', inset: 0, borderRadius: '50%', boxShadow: 'inset 0 0 8px 1px rgba(50,25,5,.45)' }} />

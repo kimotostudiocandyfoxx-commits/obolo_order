@@ -4,7 +4,7 @@ import { frameOffOf } from './cutin/MeadowFrames';
 import { THEMES, themeOf } from '@/components/frame/themes';
 import { getFrameShape } from '@/lib/frame/shape';
 import { loadTitleFont, titleFamily } from '@/components/frame/fonts';
-import { saleSeed } from '@/components/frame/SaleLayer';
+import { salePeek, saleSeed } from '@/components/frame/SaleLayer';
 import { saleVariantOf, type SaleVariant } from '@/lib/work/sale';
 import { idleCellOf, workSrcOf } from '@/lib/meadow/cutinWork';
 import type { MeadowState } from '@/lib/meadow/world';
@@ -67,7 +67,8 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const x0 = (k % COLS) * CELL, y0 = Math.floor(k / COLS) * CELL;
     const im = imgs[i];
     const seed = saleSeed(workSrcOf(i));
-    const ox = (28 + (seed % 44)) / 100, oy = (22 + ((seed >> 4) % 46)) / 100;
+    // the peek stays in the picture's middle (never past its edge: the fill showed as a dark band at the top, owner 12/19)
+    const { ox, oy } = salePeek(seed);
     g.save();
     g.translate(x0, y0);
     const ring = (cx: number, cy: number, dd: number) => {
@@ -85,7 +86,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       g.beginPath();
       g.arc(cx, cy, r, 0, Math.PI * 2);
       g.clip();
-      g.fillStyle = '#3a2a1a';
+      g.fillStyle = '#f3e6cf';
       g.fillRect(cx - r, cy - r, r * 2, r * 2);
       if (im) {
         const sc = Math.max((r * 2) / im.naturalWidth, (r * 2) / im.naturalHeight) * 2.1;
