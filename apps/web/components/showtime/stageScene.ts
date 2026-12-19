@@ -12,6 +12,12 @@ import { currentCockpitGeometry, currentSofaGeometry, foregroundMaterials, world
 import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame';
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
 import { seatGeometry } from './seat';
+import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
+import { FLAGS } from '@/components/meadow/extras';
+/** the lab's member looks of the creators (the meadow friends' six), in the order of Showtime's authorMember */
+const RIDER_MEMBERS = ['p1', 'p7', 's03p', 's06', 's13', 'hijab'];
+/** the creator figure's scale in world units per figure unit (the frame's ring radius R = 1.3) */
+const RIDER_S = 2.4;
 import { riderForm } from '@/lib/planet/current';
 import { discColour, planetDiscTex } from '@/components/planet/worldLook';
 
@@ -29,10 +35,10 @@ import { discColour, planetDiscTex } from '@/components/planet/worldLook';
  * settle, then an idle float); leaving: it flies off up and away to the other side, fading. Reduced motion: plain fades, no camera dip.
  */
 export type ShowOut = 'normal' | 'keep' | 'skip-left' | 'skip-right' | 'skip-up';
-export type StageStats = { calls: number; tris: number; fps: number; dpr: number };
+export type StageStats = { calls: number; tris: number; fps: number; dpr: number; /** main-thread ms per frame (the loop's own work incl. issuing the draws; smoothed) */ cpuMs: number; /** the creator rider: quality tier and its load (ms from request to ready, triangles, draws, texture bytes) */ rider?: { tier: string; loadMs: number; tris: number; draws: number; texBytes: number; tFirst?: number; tR?: number; warm?: boolean } };
 export type ScreenRect = { x: number; y: number; w: number; h: number };
 /** a frame's screen pose for a DOM frame (the shared components/frame kit): ring centre (CSS px), ring OUTER diameter (px), roll (rad), alpha */
-export type FramePose = { slot: number; visible: boolean; x: number; y: number; d: number; rot: number; alpha: number; image: string; title: string; meta: string };
+export type FramePose = { slot: number; visible: boolean; x: number; y: number; d: number; rot: number; alpha: number; image: string; title: string; meta: string; /** the creator rider's base on screen (CSS px; its name chip goes there), when shown */ rider?: { x: number; y: number } | null };
 export type StageApi = {
   /** a sharp little portrait of a member on their Bati (q3 front), as an image URL (cached) */
   authorCard(member: string): Promise<string | null>;
@@ -46,6 +52,8 @@ export type StageApi = {
   /** the resting picture's screen circle as a rect (CSS px) or null */
   frameRect(): ScreenRect | null;
   preload(image: string): void;
+  /** prefetch a creator's rich rider (idle, low priority) when their post is next */
+  preloadRider(member: string): void;
   stats(): StageStats;
   dispose(): void;
 };
@@ -84,10 +92,19 @@ type Slot = {
   flapHz: number;
   idle: number;
   phase: number;
+  /** the creator rider's base (world) this frame, or null */
+  rbase: THREE.Vector3 | null;
+  /** rider timing (owner policy: never wait): when the post was given to the slot, when its first figure showed, when the rich one took over */
+  shownAt: number;
+  firstAt: number | null;
+  rigAt: number | null;
+  rigOwner: string | null;
+  warm: boolean;
+  leaving: boolean;
 };
 type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
 
-export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number } }): StageApi {
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number }; /** the post's creator rides beside the frame as a live 3D figure (the meadow friends' near-LOD kit: Bati + member head), not a bake */ rider3d?: boolean }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
@@ -103,6 +120,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   let gone = false;
   const NO_BLUR = q.get('showblur') === '0';
   const RICH = q.get('showrich') !== '0';
+  const ARMS = q.get('showarms') === '1';
   /** who sits in the foreground: fp = first person (the sofa's arms), back = your own head from behind, pair = your head (left) + Bati (right) */
   // client 2026-12-18: first person only; back / pair stay as a dev comparison behind ?dev=1
   const SEAT = ((v) => (q.get('dev') === '1' && (v === 'back' || v === 'pair') ? v : 'fp'))(q.get('showseat'));
@@ -276,13 +294,81 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   const fSun = new THREE.DirectionalLight(new THREE.Color('#fff2cc'), 1.6);
   fSun.position.set(-0.6, 1, 0.8);
   front.add(fSun);
+  // the 3D creator riders (o.rider3d), a quality ladder (?riderq=s|m|r; default by screen: r on tablet / desktop, s on phone; steps down when slow):
+  //   s  the meadow's near-LOD friend kit ('sit': member on their Bati, real head; instanced, ~2-4k tris)
+  //   m  the full lab rig (createPlanetMini: the planet's Bati form + the member, real animation clip), no ink hulls
+  //   r  the full lab rig with its ink hulls (the character viewer's model, outlined like the meadow)
+  // Loaded lazily, only when a rider is shown; at most 2 rigs kept (the leaving and the arriving frame's creators).
+  const RQ0 = q.get('riderq');
+  let riderTier: 's' | 'm' | 'r' = RQ0 === 's' || RQ0 === 'm' || RQ0 === 'r' ? RQ0 : Math.min(window.innerWidth, window.innerHeight) >= 700 ? 'r' : 's';
+  let riderStat: StageStats['rider'] = o.rider3d ? { tier: riderTier, loadMs: 0, tris: 0, draws: 0, texBytes: 0 } : undefined;
+  let riders: ReturnType<typeof createFriendKits> | null = null;
+  const initKits = async () => {
+    if (riders || gone) return;
+    const t0 = performance.now();
+    const { MEMBERS } = await import('@/components/lab/planetmini/scene');
+    const heads = await Promise.all(RIDER_MEMBERS.map((id) => { const d = MEMBERS.find((m) => m.id === id); return d?.head ? loadHead(d.head, d.yaw ?? -90) : Promise.resolve(null); }));
+    if (gone) return;
+    for (const h of heads) if (h) keep(h.geo);
+    const blank = keep(new THREE.DataTexture(new Uint8Array([255, 255, 255, 0]), 1, 1));
+    blank.needsUpdate = true;
+    const k = createFriendKits({ keep, max: 2, cardTex: blank, headCell: () => 0, gradientMap: toonRamp(), decorate: (m) => m, headScale: 0.5, headMode: 'full', fullHeads: 2, fullIn: 999, fullOut: 999 });
+    k.setHeads(heads);
+    front.add(k.group);
+    riders = k;
+    if (riderTier === 's' && riderStat) riderStat.loadMs = Math.round(performance.now() - t0);
+  };
+  type Rig = { root: THREE.Group; api: { tick?: (dt: number) => void; dispose: () => void }; member: string; h: number; tris: number; draws: number; texBytes: number };
+  const rigs = new Map<string, Promise<Rig | null>>();
+  const rigOf = (member: string): Promise<Rig | null> => {
+    let p = rigs.get(member);
+    if (!p) {
+      const t0 = performance.now();
+      p = import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
+        const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'q3', partner: true, ink: riderTier === 'r' && FLAGS.outline, nofan: true, speed: 1, embed: true });
+        await a.ready;
+        if (gone) return (a.dispose(), null);
+        const root = a.root?.();
+        if (!root) return (a.dispose(), null);
+        // (tier m = the same full model without its ink hulls: about half the triangles; a mesh simplifier broke the painted Bati's UVs)
+        root.updateMatrixWorld(true);
+        const bb = new THREE.Box3().setFromObject(root);
+        let tris = 0, draws = 0, texBytes = 0;
+        const texSeen = new Set<THREE.Texture>();
+        root.traverse((o3) => {
+          const m = o3 as THREE.Mesh;
+          if (!m.isMesh || !m.visible) return;
+          draws++;
+          tris += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
+          for (const mat of ([] as THREE.Material[]).concat(m.material)) for (const v of Object.values(mat)) if ((v as THREE.Texture)?.isTexture && !texSeen.has(v as THREE.Texture)) {
+            texSeen.add(v as THREE.Texture);
+            const img = (v as THREE.Texture).image as { width?: number; height?: number } | undefined;
+            texBytes += (img?.width ?? 0) * (img?.height ?? 0) * 4 * 1.33;
+          }
+        });
+        const rig: Rig = { root, api: a, member, h: Math.max(0.01, bb.max.y - bb.min.y), tris, draws, texBytes };
+        root.userData.y0 = bb.min.y;
+        root.visible = false;
+        front.add(root);
+        if (riderStat) Object.assign(riderStat, { loadMs: Math.round(performance.now() - t0), tris, draws, texBytes: Math.round(texBytes) });
+        // keep at most 2 rigs (the leaving and the arriving creator)
+        if (rigs.size > 2) for (const [k2, pr] of rigs) if (k2 !== member && rigs.size > 2) { rigs.delete(k2); rigNow.delete(k2); void pr.then((r) => r && (front.remove(r.root), r.api.dispose())); }
+        return rig;
+      });
+      rigs.set(member, p);
+    }
+    return p;
+  };
+  const rigNow = new Map<string, Rig>();
+  // the cheap figure is always ready first (heads prefetched at once); the rich rig loads lazily per creator
+  if (o.rider3d) void initKits();
   // the winged round frame: ONE swap point (wingedFrame.ts; the shared frame kit replaces it)
   const mkSlot = (): Slot => {
     const f = createWingedFrame(keep, R);
     f.group.visible = false;
     // DOM frames: the group still flies (its pose is read by framePoses) but is never drawn
     if (!o.domFrames) front.add(f.group);
-    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
+    return { f, g: f.group, wings: f.wings, tex: null, fx: 'left', image: '', title: '', meta: '', rbase: null, shownAt: 0, firstAt: null, rigAt: null, rigOwner: null, warm: false, leaving: false, alpha: 1, rot: 0, flapA: 0.4, flapHz: 2, idle: 0, phase: 0 };
   };
   const slots = [mkSlot(), mkSlot()];
   let cur: Slot | null = null;
@@ -547,7 +633,8 @@ void main(){
     cam.updateMatrixWorld();
     sofa.visible = camK < 0.94;
     cockpit.position.y = -1.4 * (1 - sstep(0.78, 1, camK));
-    cockpit.visible = camK > 0.75 && SEAT === 'fp';
+    // the seated foreground lumps are gone by default (owner 2026-12-19: blurred blobs at the corners); ?showarms=1 brings them back
+    cockpit.visible = camK > 0.75 && SEAT === 'fp' && ARMS;
     viewers.visible = camK > 0.75 && SEAT !== 'fp';
     viewers.position.y = -1.6 * (1 - sstep(0.78, 1, camK));
   };
@@ -658,6 +745,7 @@ void main(){
     });
   }
   function animOut(s: Slot, how: ShowOut = 'normal', keepTo?: { x: number; y: number }): Promise<void> {
+    s.leaving = true;
     const p0 = s.g.position.clone();
     const end = () => {
       s.g.visible = false;
@@ -728,11 +816,14 @@ void main(){
 
   // ---- the frame loop ----
   let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, slowT = 0, t = 0;
-  let calls = 0, tris = 0;
+  let calls = 0, tris = 0, cpuMs = 0, riderSlow = 0;
   const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3();
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const now = performance.now();
+    try { frame(now); } finally { cpuMs = cpuMs * 0.9 + (performance.now() - now) * 0.1; }
+  };
+  const frame = (now: number) => {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     t += dt;
@@ -746,6 +837,19 @@ void main(){
         slowT = fps < 40 ? slowT + 0.5 : 0;
         if (slowT >= 2) (dpr = 1), resize();
       }
+      // still slow at dpr 1 with a rich rider: step the rider down (r -> m -> s), the existing adaptive idea
+      if (o.rider3d && !RQ0 && dpr <= 1 && riderTier !== 's') {
+        riderSlow = fps < 34 ? riderSlow + 0.5 : 0;
+        if (riderSlow >= 3) {
+          riderSlow = 0;
+          riderTier = riderTier === 'r' ? 'm' : 's';
+          for (const [, r] of rigNow) (front.remove(r.root), r.api.dispose());
+          rigNow.clear();
+          rigs.clear();
+          if (riderTier === 's') void initKits();
+          if (riderStat) riderStat.tier = riderTier + ' (stepped down)';
+        }
+      }
     }
     for (const a of [...anims]) {
       a.u = Math.min(1, a.u + dt / a.dur);
@@ -753,6 +857,64 @@ void main(){
       if (a.u >= 1) (anims.delete(a), a.done());
     }
     uTime.value = t;
+    // the creators beside their frames (live 3D; they arrive, float and leave with the frame, turned a little toward it)
+    if (o.rider3d) {
+      const list: KitDraw[] = [];
+      const shown = new Set<string>();
+      for (const sl of slots) {
+        sl.rbase = null;
+        if (!sl.g.visible || !sl.meta) continue;
+        let member = '';
+        try { member = (JSON.parse(sl.meta) as { m?: string }).m ?? ''; } catch { /* no meta */ }
+        const who = RIDER_MEMBERS.indexOf(member);
+        if (who < 0) continue;
+        const k = sl.g.scale.x;
+        // below the frame's lower left (clear of the DOM frame's wings and plate, which draw over the canvas); the base of the figure
+        tmp.copy(sl.g.position).addScaledVector(rest.R, -RING_OUT * 0.62 * k).addScaledVector(rest.U, -RING_OUT * 2.45 * k).addScaledVector(rest.A, -0.02 * rest.d);
+        {
+          // keep the figure and its name chip on screen (a big frame on a tablet would push it past the bottom edge)
+          const v = tmp.clone().project(cam);
+          if (v.y < -0.8) tmp.addScaledVector(rest.U, (-0.8 - v.y) * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.position.distanceTo(tmp));
+        }
+        sl.rbase = (sl.rbase ?? new THREE.Vector3()).copy(tmp);
+        tmp.y += Math.sin(t * 2.1 + sl.phase * 0.1) * 0.03 * RING_OUT;
+        const dir = new THREE.Vector3().copy(rest.A).multiplyScalar(-1).addScaledVector(rest.R, 0.75);
+        const face = Math.atan2(dir.x, dir.z);
+        const life = 0.2 + 0.8 * Math.min(1, sl.alpha * 1.2);
+        const sKit = () => {
+          if (!riders) return;
+          list.push({ x: tmp.x, y: tmp.y, z: tmp.z, face, s: RIDER_S * k * life, who, kit: 'sit', accent: '#f6c9d6', flap: 5 + sl.flapHz, ph: sl.phase, head: 'full', id: slots.indexOf(sl), d: 0 });
+          if (sl.firstAt == null) (sl.firstAt = performance.now()), riderStat && (riderStat.tFirst = Math.round(sl.firstAt - sl.shownAt));
+        };
+        // owner policy: never wait. The cheap kit (S) shows at once with the frame; the rich rig (M / R) takes over when it is ready, with a
+        // small painted puff, and only while the post is still arriving or resting (a leaving post keeps what it has; no late swap)
+        const r = riderTier === 's' ? undefined : rigNow.get(member);
+        if (riderTier !== 's' && !r) void rigOf(member).then((x) => x && rigNow.set(member, x));
+        // one rig per creator: if the other frame already wears it this frame, this one keeps the kit
+        // a leaving post goes back to the kit at once (it is flying away): at most ONE rich figure is drawn at any time
+        const useRig = !!r && !shown.has(member) && !sl.leaving;
+        if (!useRig || !r) { sKit(); continue; }
+        if (sl.rigAt == null) {
+          sl.rigAt = performance.now();
+          sl.rigOwner = member;
+          if (riderStat) (riderStat.tR = Math.round(sl.rigAt - sl.shownAt)), (riderStat.warm = sl.warm);
+          // the swap looks intentional: a small puff of petals and silver dabs where the figure stands (no glow)
+          emit(tmp.clone().addScaledVector(rest.U, RING_OUT * 0.5), 6, 'petal', RING_OUT * 0.9);
+          emit(tmp.clone().addScaledVector(rest.U, RING_OUT * 0.6), 6, 'silver', RING_OUT * 0.8);
+        }
+        shown.add(member);
+        const pop = Math.min(1, (performance.now() - sl.rigAt) / 280);
+        const sc = ((RING_OUT * 1.2) / r.h) * k * life * (0.82 + 0.18 * (1 - Math.pow(1 - pop, 3)) + 0.05 * Math.sin(pop * Math.PI));
+        r.root.scale.setScalar(sc);
+        // the rich rig is taller (Bati + rider): a little lower, so the rider's head stays clear of the frame's title plate
+        r.root.position.set(tmp.x, tmp.y - (r.root.userData.y0 as number) * sc, tmp.z).addScaledVector(rest.U, -RING_OUT * 0.32 * k);
+        r.root.rotation.set(0, face + Math.PI, 0);
+        r.root.visible = true;
+        r.api.tick?.(dt);
+      }
+      for (const [m, r] of rigNow) if (!shown.has(m)) r.root.visible = false;
+      riders?.update(list, t, cam);
+    }
     // the frames: wing flaps and the idle float
     for (const s of slots) {
       if (!s.g.visible) continue;
@@ -870,6 +1032,11 @@ void main(){
       next.image = image;
       next.title = title ?? '';
       next.meta = meta ?? '';
+      next.shownAt = performance.now();
+      next.firstAt = next.rigAt = null;
+      next.rigOwner = null;
+      next.leaving = false;
+      try { const mm = (JSON.parse(meta ?? '{}') as { m?: string }).m ?? ''; next.warm = rigNow.has(mm); if (o.rider3d && riderTier !== 's' && mm) void rigOf(mm).then((x) => x && rigNow.set(mm, x)); } catch { /* no meta */ }
       next.f.setTitle(title ?? '');
       cur = next;
       if (gone || cur !== next) return;
@@ -887,7 +1054,7 @@ void main(){
         if (!s.g.visible) return { slot: i, visible: false, x: 0, y: 0, d: 0, rot: 0, alpha: 0, image: s.image, title: s.title, meta: s.meta };
         const c = proj(s.g.position);
         const e = proj(tmp.copy(s.g.position).addScaledVector(rest.R, RING_OUT * s.g.scale.x));
-        return { slot: i, visible: true, x: c.x, y: c.y, d: 2 * Math.hypot(e.x - c.x, e.y - c.y), rot: s.rot, alpha: s.alpha, image: s.image, title: s.title, meta: s.meta };
+        return { slot: i, visible: true, x: c.x, y: c.y, d: 2 * Math.hypot(e.x - c.x, e.y - c.y), rot: s.rot, alpha: s.alpha, image: s.image, title: s.title, meta: s.meta, rider: s.rbase ? proj(s.rbase) : null };
       });
     },
     frameRect() {
@@ -896,10 +1063,17 @@ void main(){
       const b = proj(tmp.copy(rest.p).addScaledVector(rest.R, RING_OUT).addScaledVector(rest.U, -RING_OUT));
       return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
     },
+    preloadRider(member) {
+      if (!o.rider3d || riderTier === 's' || !RIDER_MEMBERS.includes(member)) return;
+      const go = () => void rigOf(member).then((x) => x && rigNow.set(member, x));
+      const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => void };
+      if (w.requestIdleCallback) w.requestIdleCallback(go, { timeout: 1500 });
+      else window.setTimeout(go, 200);
+    },
     preload(image) {
       void loadTex(image);
     },
-    stats: () => ({ calls, tris, fps, dpr }),
+    stats: () => ({ calls, tris, fps, dpr, cpuMs, rider: riderStat }),
     authorCard: (member: string) => authorCard(member),
     dispose() {
       gone = true;

@@ -312,3 +312,37 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - 「家系」 plays only its own posts, with 「家系」 at the top: 22 calls, about 15.4k triangles.
   - Swipe down stands you up by that tree on the island.
   - Sheet: `design/style-ac/tripjup/showtime-island-seats.jpg`.
+
+## 22. The creator in 3D: a quality ladder (owner 2026-12-19)
+- **The 2D bake is replaced.** The post's creator is a live 3D figure in the Showtime stage, under the frame's lower left. It arrives and leaves with the frame, turns a little toward it, and gets a gentle bob and the clip's own wing flaps. Its name chip (Kaisei Decol) is placed under the figure every frame.
+  - `?showrider=bake` keeps the old bake for comparison; `?showauthor=off` shows the name chip only.
+- **The seated corner lumps are removed** by default (`?showarms=1` brings them back): the view is the blurred garden, the frame and the creator.
+- **Tiers** (`?riderq=s|m|r`):
+  - **S**: the meadow's near-LOD friend kit (`sit`: the member on their Bati, real head, hero wings). Instanced; +4 draws, about 4.4k triangles.
+  - **M**: the lab rig (`createPlanetMini`, the planet's Bati form via `riderForm()`, real `planet` clip) without its ink hulls. About 37k triangles, 18 draws. A mesh simplifier broke the painted Bati's UVs, so a true 8–12k M needs an offline-decimated GLB.
+  - **R**: the same rig with ink hulls (the character viewer's model). About 47k triangles, 20 draws.
+  - Defaults: R on tablet / desktop (short side ≥ 700), S on phone.
+  - Automatic step-down: at dpr 1 with fps < 34 for about 1.5 s, R → M → S.
+- **Owner policy, never wait:**
+  - S shows with the frame at once, in about 2–40 ms (its six heads are prefetched when Showtime opens).
+  - R takes over when ready, with a small petal / silver-dab puff and a 0.28 s scale pop.
+  - A post that is leaving never switches to R, and falls back to S at once, so at most ONE rich figure is ever drawn.
+  - The next creator's rig is prefetched in idle time when their post is next.
+  - Rigs are cached in memory, at most 2 (LRU).
+- **Measured** (software GL in the test browser; real phones / iPads are much faster on the GPU side):
+
+  | Seated scene | Draws / triangles | Main-thread ms/frame | rAF fps, phone 390x844 (tablet 820x1180) |
+  |---|---|---|---|
+  | No rider | 20 / 15.2k | 0.7–1.2 | 43–46 |
+  | S | 24 / 19.6k | 1.3–1.6 | 36–49 (14–21) |
+  | M | 33 / 48.7k | 1.2–6.7 | 32–35 (9.5–16) |
+  | R | 35 / 58.5k | 1.7–2.8 | 25–35 (14.5–16) |
+
+  - With an R rider on screen, the arrival overlap with the kit costs 39 draws / about 63k triangles.
+  - Time to first visible figure: 2–40 ms (S).
+  - Time to R: cold 1.4–3.9 s; warm (prefetched next creator) 1–27 ms.
+  - The rig load measures 0.8–2.6 s from request to ready. Files: `body-robe.glb` 147 KB, `bati-jupiter-v5.glb` 66 KB, a head GLB 74–146 KB, `wings.webp` 94 KB, plus 260 KB of `saturn-*.webp` the rig loads for every planet.
+  - Estimated texture memory per rig: up to about 19 MB decoded (it includes those Saturn textures, which could be trimmed).
+- **Recommendation:** S on phone (cheap, instant, and its big painted head reads well small). R on tablet / desktop, shown S-first with the puff, with the automatic step-down. M only as the middle step until a decimated GLB exists.
+- **Pipeline for a rich model per user:** the head is per user (the head GLB from the member's photo); the body and Bati are per planet (`createPlanetMini` forms). Make the rich head once, then decimate it offline into M / S heads, so the kit's head and the rig's head come from the same source. Expressions stay fixed in 3D, and expressive moments use 2D (owner).
+- **Frames:** `design/style-ac/tripjup/showtime-rider-3d.jpg` (phone: S then R; 820x1180: S then R).

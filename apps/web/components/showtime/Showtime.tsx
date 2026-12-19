@@ -129,14 +129,18 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const domFrames = useMemo(() => new URLSearchParams(window.location.search).get('showframe') !== '3d', []);
   const shape = useFrameShape();
   const frameEls = useRef<(HTMLDivElement | null)[]>([null, null]);
+  /** the 3D riders' name chips, placed under each rider's base every frame */
+  const chipEls = useRef<(HTMLDivElement | null)[]>([null, null]);
   const [frameSrc, setFrameSrc] = useState<{ image: string; title: string; meta: string }[]>([{ image: '', title: '', meta: '' }, { image: '', title: '', meta: '' }]);
   /** the post's creator (their mini on their Bati) arrives and leaves with the frame (client 2026-12-18: the default); ?showauthor=off = the name chip only */
   const withAuthor = useMemo(() => new URLSearchParams(window.location.search).get('showauthor') !== 'off', []);
+  /** the creator as a live 3D figure in the stage (default); ?showrider=bake = the old 2D bake for comparison */
+  const rider3d = useMemo(() => withAuthor && new URLSearchParams(window.location.search).get('showrider') !== 'bake', [withAuthor]);
   const [minis, setMinis] = useState<Record<string, string>>({});
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
@@ -157,6 +161,12 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       for (const p of ps) {
         const el = frameEls.current[p.slot];
         if (!el) continue;
+        const ch = chipEls.current[p.slot];
+        if (ch) {
+          const on = p.visible && p.alpha > 0.3 && !!p.rider;
+          ch.style.visibility = on ? 'visible' : 'hidden';
+          if (on && p.rider) (ch.style.opacity = String(Math.min(1, (p.alpha - 0.3) / 0.5))), (ch.style.transform = `translate(${p.rider.x}px, ${p.rider.y + 4}px) translateX(-50%)`);
+        }
         if (!p.visible || p.alpha <= 0.01) {
           el.style.visibility = 'hidden';
           continue;
@@ -220,11 +230,11 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       seen.current = markSeen(seen.current, it.id);
       audio.event({ type: 'post', id: it.id });
       const meta = JSON.stringify({ m: authorMember(it.authorId), n: it.authorName, s: it.price ?? null, id: it.id });
-      if (withAuthor) void s.authorCard(authorMember(it.authorId)).then((u) => u && setMinis((c) => (c[authorMember(it.authorId)] ? c : { ...c, [authorMember(it.authorId)]: u })));
+      if (withAuthor && !rider3d) void s.authorCard(authorMember(it.authorId)).then((u) => u && setMinis((c) => (c[authorMember(it.authorId)] ? c : { ...c, [authorMember(it.authorId)]: u })));
       void s.show(it.image, fxOf(n, flags.fx), it.title, meta, out?.how, out?.keepTo).then(() => !off && setSettled(true));
       // the next post's picture, ahead
       const nx = queue.current?.entries()[queue.current.index() + 1];
-      if (nx?.kind === 'item') s.preload(nx.item.image);
+      if (nx?.kind === 'item') (s.preload(nx.item.image), withAuthor && rider3d && s.preloadRider(authorMember(nx.item.authorId)));
       else {
         const nn = queue.current?.entries()[queue.current.index() + 2];
         if (nn?.kind === 'item') s.preload(nn.item.image);
@@ -399,6 +409,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };
                 const u = minis[a.m];
+                // 3D: the figure is drawn by the stage beside the ring's lower left; only its name chip rides here, under it
+                if (rider3d) return null; // the 3D rider's name chip is placed from the stage (below)
                 // the creator rides in beside the frame's lower left (inside the frame's box, so it arrives, floats and leaves with it)
                 return u ? (
                   <div data-testid="show-author-mini" style={{ position: 'absolute', left: -22, top: 104, width: 124, textAlign: 'center' }}>
@@ -414,6 +426,13 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       )}
       <style>{`@keyframes st-in{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}@keyframes st-brush{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}@keyframes st-chip{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}`}</style>
 
+      {domFrames && rider3d && [0, 1].map((i) => {
+        let n = '';
+        try { n = (JSON.parse(frameSrc[i]?.meta || '{}') as { n?: string }).n ?? ''; } catch { /* none */ }
+        return (
+          <div key={`chip${i}`} ref={(el) => { chipEls.current[i] = el; }} data-testid={`show-author-chip-${i}`} aria-hidden style={{ position: 'absolute', left: 0, top: 0, visibility: 'hidden', pointerEvents: 'none', padding: '2px 10px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `${titleWeight(planetTheme())} 13px ${titleFamily(planetTheme())}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{n}</div>
+        );
+      })}
       {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
       {item && settled && playing && !card && !withAuthor && (
         <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `${titleWeight(planetTheme())} 15px ${titleFamily(planetTheme())}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
