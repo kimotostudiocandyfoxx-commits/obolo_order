@@ -54,7 +54,7 @@ const USERS: Base[] = [
     },
   },
   {
-    userId: 'sora', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
+    userId: 'sola', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
     oshi: {
       jupiter: s([['game', 'ドット絵'], ['anime', 'ロボ'], ['sports', 'サッカー'], ['photo', '星空'], ['kpop', 'ダンス'], ['ramen', 'ラーメン'], ['travel', '電車'], ['music', 'EDM']]),
       mercury: s([['game', 'ゲーム曲'], ['anime', 'アニソン'], ['sports', '応援歌'], ['music', 'EDM'], ['kpop', 'K-POP'], ['photo', 'ローファイ'], ['ramen', '鼻うた'], ['travel', 'シティポップ']]),
@@ -111,7 +111,7 @@ function toPlaza(u: Base, planetId: PlanetId): UserPlaza {
 }
 
 /** the older lab keys (?visit=friend1|friend2, Showtime's author chip gardenKey) -> plaza user ids */
-export const LEGACY_VISIT: Record<string, string> = { friend1: 'mio', friend2: 'sora' };
+export const LEGACY_VISIT: Record<string, string> = { friend1: 'mio', friend2: 'sola' };
 /** the plaza a lab URL asks for: ?plaza=<userId> (or the old ?visit=friend1|friend2); null = your own plaza */
 export function plazaFromSearch(search: string, provider: PlazaProvider = mockPlazaProvider, planet = 'jupiter'): string | null {
   const q = new URLSearchParams(search);

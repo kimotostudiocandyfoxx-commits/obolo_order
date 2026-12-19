@@ -128,3 +128,45 @@ export async function declothe(png: Buffer, chinFrac = 0.62): Promise<{ png: Buf
   if (!n) return { png, removed: 0 };
   return { png: await sharp(px, { raw: { width: W, height: H, channels: 4 } }).png().toBuffer(), removed: n / (W * H) };
 }
+
+// ---- skin tone kept from the painted head (deep-skin check 2026-12-19; same as scripts/head3d/skinmatch.mjs) ----
+const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const gam = (c: number) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const fl = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+const fli = (t: number) => (t > 0.206893 ? t ** 3 : (t - 16 / 116) / 7.787);
+export type Lab = [number, number, number];
+export function toLab(r: number, g: number, b: number): Lab {
+  const R = lin(r / 255), G = lin(g / 255), B = lin(b / 255);
+  const X = (0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047, Y = 0.2126 * R + 0.7152 * G + 0.0722 * B, Z = (0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883;
+  return [116 * fl(Y) - 16, 500 * (fl(X) - fl(Y)), 200 * (fl(Y) - fl(Z))];
+}
+export function fromLab(L: number, a: number, b: number): [number, number, number] {
+  const y = (L + 16) / 116, X = fli(a / 500 + y) * 0.95047, Y = fli(y), Z = fli(y - b / 200) * 1.08883;
+  const v = [3.2406 * X - 1.5372 * Y - 0.4986 * Z, -0.9689 * X + 1.8758 * Y + 0.0415 * Z, 0.0557 * X - 0.204 * Y + 1.057 * Z];
+  return v.map((c) => Math.max(0, Math.min(255, Math.round(gam(Math.max(0, c)) * 255)))) as [number, number, number];
+}
+
+/**
+ * The chibi step drifted the deepest skins lighter and more orange (d01 / d04: painted → chibi L* +3.5-5.4, hue +7-8°).
+ * The chibi's own skin (from) is moved to the painted head's (to) on the pixels close to it (full within ΔE 12, none past
+ * ΔE 30: hair, eyes, lips, beard and headwear stay); the move is capped (|ΔL*| 12, |Δa*| / |Δb*| 15). Free and local.
+ */
+export async function matchSkin(png: Buffer, from: Lab, to: Lab): Promise<{ png: Buffer; moved: number }> {
+  const d = [to[0] - from[0], to[1] - from[1], to[2] - from[2]].map((v, k) => Math.max(-(k ? 15 : 12), Math.min(k ? 15 : 12, v)));
+  if (Math.hypot(d[0], d[1], d[2]) < 3) return { png, moved: 0 };
+  const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const px = Buffer.from(data);
+  let moved = 0;
+  for (let i = 0; i < info.width * info.height; i++) {
+    if (px[i * 4 + 3] < 32) continue;
+    const lab = toLab(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]);
+    const w = Math.max(0, Math.min(1, 1 - (Math.hypot(lab[0] - from[0], lab[1] - from[1], lab[2] - from[2]) - 12) / 18));
+    if (!w) continue;
+    const rgb = fromLab(lab[0] + w * d[0], lab[1] + w * d[1], lab[2] + w * d[2]);
+    px[i * 4] = rgb[0];
+    px[i * 4 + 1] = rgb[1];
+    px[i * 4 + 2] = rgb[2];
+    moved++;
+  }
+  return { png: await sharp(px, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer(), moved: moved / (info.width * info.height) };
+}

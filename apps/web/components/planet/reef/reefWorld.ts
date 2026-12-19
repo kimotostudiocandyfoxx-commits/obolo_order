@@ -191,7 +191,7 @@ function fitDoor(parts: G[], y0: number, w = 0.34, h = 0.5, port = true, py = 0.
 }
 
 /** one shell landmark, about 1.5 tall, its base at y = 0, its door facing +z; each kind <= ~1,500 triangles with its door */
-function shellGeo(kind: ShellKind): G {
+export function shellGeo(kind: ShellKind): G {
   const parts: G[] = [];
   const TAU = Math.PI * 2;
   switch (kind) {
@@ -367,8 +367,8 @@ function shellGeo(kind: ShellKind): G {
 }
 
 /** a driftwood mast (base at y = 0) with its yard and rope lashings */
-const MAST_H = 2.3, YARD_W = 1.6;
-const mastGeo = () => {
+export const MAST_H = 2.3, YARD_W = 1.6;
+export const mastGeo = () => {
   const wood = (x: number, y: number) => mix('#a3714a', '#8a5c3b', hash(Math.floor(y * 9), Math.floor(x * 9)));
   const parts = [
     at(paint(new THREE.CylinderGeometry(0.055, 0.08, MAST_H, 6, 2, true), wood), 0, MAST_H / 2, 0),
@@ -383,8 +383,8 @@ const mastGeo = () => {
 export const shellTris = (k: ShellKind) => (shellGeo(k).attributes.position.count + mastGeo().attributes.position.count) / 3;
 
 /** the canvas sail atlas: one cloth sail per word (4 x 2 cells): weave, soft vertical folds, a hem, rope ties at the top corners */
-const SAIL_W = 512, SAIL_H = 320;
-function drawSails(g: CanvasRenderingContext2D, words: string[], family: string) {
+export const SAIL_W = 512, SAIL_H = 320;
+export function drawSails(g: CanvasRenderingContext2D, words: string[], family: string) {
   const W = SAIL_W, H = SAIL_H;
   g.clearRect(0, 0, W * 4, H * 2);
   words.forEach((w, i) => {

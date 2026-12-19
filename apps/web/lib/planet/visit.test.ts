@@ -57,7 +57,7 @@ describe('plaza provider (mock users)', () => {
   });
   it('ダチのみ: friends may visit, others may not; public: anyone', () => {
     expect(canVisit(P.get('mio', 'jupiter'))).toEqual({ ok: true });
-    expect(canVisit(P.get('sora', 'jupiter'))).toEqual({ ok: true }); // friends-only but a ダチ
+    expect(canVisit(P.get('sola', 'jupiter'))).toEqual({ ok: true }); // friends-only but a ダチ
     expect(canVisit(P.get('yuki', 'jupiter'))).toEqual({ ok: false, reason: 'friends' });
     expect(canVisit(null)).toEqual({ ok: false, reason: 'none' });
   });

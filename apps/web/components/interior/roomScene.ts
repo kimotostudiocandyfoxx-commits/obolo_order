@@ -1,7 +1,7 @@
 import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import * as THREE from 'three';
 import { MAX_FLOORS } from '@/lib/interior/model';
-import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
+import { FLOOR_H, RING_R, flyerXZ, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
 import { C, PROP, canvas, tex, propUv } from './paint';
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
 import { kitHole, kitFit, kitHoleBg, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
@@ -68,6 +68,8 @@ const CAM = { y: 2.1, z: 8.3, lookY: 1.9, fov: 44 };
 const WINDOW = { a: -0.42, y: 2.3, r: 1.25 };
 const DOOR = { a: 0.5, w: 2.4, h: 2.4 };
 /** the oshi room's skylight in the dome above the top floor: height over the wall top, z, a slight backward tilt (its disc stays in front of the dome) */
+/** lab ?flyarc=full: the old full orbit (for before / after captures) */
+const FLY_FULL = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('flyarc') === 'full';
 const SKY = { y: 1.5, z: -4.6, tilt: 0.12 };
 /** the player on Bati, small and low-left indoors (audit: it covered a quarter of an iPad screen) */
 const HERO = { x: -0.5, y: -0.06, z: 4.9, h: 0.52 };
@@ -655,8 +657,12 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     const at = flyMesh.geometry.attributes as unknown as Record<string, THREE.InstancedBufferAttribute>;
     flyers.forEach((f, i) => {
       if (!reduce) f.a += f.w * dt;
+      // (owner 12/19: the flyers are smaller than the ring's frames, so a flyer passing IN FRONT of the ring read as "far but drawn on top".
+      // They now wander only on the far side of the room, behind the ring, sweeping to and fro: what looks small is also farther, and the
+      // nearer, larger frames hide them, the depth test doing the rest.)
       const r = f.r + Math.sin(uTime.value * 0.4 + f.bob) * 0.6;
-      const p = (flyPos[i] ??= new THREE.Vector3()).set(Math.sin(f.a) * r, fy + f.y + Math.sin(uTime.value * 1.1 + f.bob) * 0.25, Math.cos(f.a) * r * 0.85);
+      const [x, z] = FLY_FULL ? [Math.sin(f.a) * r, Math.cos(f.a) * r * 0.85] : flyerXZ(f.a, r);
+      const p = (flyPos[i] ??= new THREE.Vector3()).set(x, fy + f.y + Math.sin(uTime.value * 1.1 + f.bob) * 0.25, z);
       at.aFly.setXYZW(i, p.x, p.y, p.z, 1);
       at.aVis.setX(i, f.s);
     });

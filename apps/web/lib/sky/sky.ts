@@ -7,6 +7,7 @@
  */
 import { HOME_ISLAND, SKY_SPEED } from './islands';
 import { createField, type Field } from './field';
+import { skyOf } from '../planet/current';
 
 export type SkyInput = { hold: boolean; dx: number; dz: number; amt: number };
 export type SkyState = {
@@ -38,10 +39,12 @@ export const DESCEND_S = 1.3;
 const K = Math.SQRT2;
 const ease = (rate: number, dt: number) => 1 - Math.exp(-rate * Math.min(dt, 0.1));
 
-const fields = new Map<number, Field>();
+const fields = new Map<string, Field>();
+/** the endless field of the current planet's islands (Jupiter: its 4 categories, exactly as before) */
 export function fieldFor(seed: number): Field {
-  let f = fields.get(seed);
-  if (!f) fields.set(seed, (f = createField(seed)));
+  const ids = skyOf().islands, key = `${ids.join(',')}:${seed}`;
+  let f = fields.get(key);
+  if (!f) fields.set(key, (f = ids.join(',') === 'ramen,kpop,game,cat' ? createField(seed) : createField(seed, ids.map((id) => ({ id, w: 1 })))));
   return f;
 }
 /** a place: home, an island instance, or (legacy / search) a bare identity = its nearest instance to home */

@@ -16,3 +16,8 @@ export const currentPlanet = (): PlanetConfig => current;
 export const planetTheme = (): string => current.theme;
 /** the current planet's Bati / member form for createPlanetMini */
 export const riderForm = () => current.rider.form;
+/** the planet has its exploration scene on: its config, or in the lab `?explore=1` (Mercury's sea trip, design/spec/sea-explore.md) */
+export const exploreOn = (): boolean =>
+  current.world.explore !== false || (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('explore') === '1');
+/** the exploration scene's style and island identities (Jupiter: the cloud sky and its 4 categories) */
+export const skyOf = () => current.world.sky ?? { style: 'clouds' as const, islands: ['ramen', 'kpop', 'game', 'cat'] };

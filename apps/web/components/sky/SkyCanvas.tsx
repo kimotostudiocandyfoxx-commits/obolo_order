@@ -8,7 +8,8 @@ import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cloudGeo, cl
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { rng } from '@/lib/meadow/world';
-import { HOME_ISLAND, ISLANDS, ISLAND_BY_ID } from '@/lib/sky/islands';
+import { HOME_ISLAND, ISLAND_BY_ID, islandsOf } from '@/lib/sky/islands';
+import { SEA_ISLES, bigShellGeo, createSkySails, sandColour, sandDetail, seaMaterial, skyMastGeo, smallShellGeo } from '@/components/planet/reef/seaSky';
 import { fieldFor, stepSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
 import { paritySpeed, updateLive, type FieldIsland } from '@/lib/sky/field';
 import type { RingTree } from '@/lib/sky/ring';
@@ -37,7 +38,7 @@ export type SkyView = {
 import { AHEAD, DIST, DROP, FOV, PITCH, QV } from './skyCam';
 export { FLY_Y, ISLAND_TOP, skyCruise, skyLook } from './skyCam';
 import { FLY_Y, ISLAND_TOP, skyLook } from './skyCam';
-import { riderForm } from '@/lib/planet/current';
+import { riderForm, skyOf } from '@/lib/planet/current';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 const HERO_H = 4.8;
 const BIG_H = 15;
@@ -81,6 +82,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     scene.background = new THREE.Color(PAL.skyMid);
     // the fog is the horizon's own colour, so the cloud sea melts into the sky (no straight sea edge)
     scene.fog = new THREE.Fog(new THREE.Color(PAL.skyLow), 300, 900);
+    // the sea trip: a pale sea haze toward the horizon (the pastel sky meets the water softly)
+    if (skyOf().style === 'sea') scene.fog = new THREE.Fog(new THREE.Color('#e9efe0'), 200, 760);
     const cam = new THREE.PerspectiveCamera(FOV, 1, 1, 2200);
     const disposables: { dispose(): void }[] = [];
     const keep = <T extends { dispose(): void }>(x: T) => (disposables.push(x), x);
@@ -133,8 +136,12 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const field = fieldFor(st.seed);
     const O = { x: Math.round(st.x / 2000) * 2000, z: Math.round(st.z / 2000) * 2000 };
     const R = (x: number) => x - O.x, RZ = (z: number) => z - O.z;
-    const IDX = new Map(ISLANDS.map((i, k) => [i.id, k] as const));
-    const NI = ISLANDS.length;
+    // the planet's exploration look (design/spec/sea-explore.md): Jupiter's cloud sky, or Mercury's open sea ('sea': islands sit in the
+    // water, shells and sails instead of trees and uchiwa)
+    const SKY = skyOf(), SEA = SKY.style === 'sea', PISLANDS = islandsOf(SKY.islands);
+    const CELL = new Map(PISLANDS.map((i, k) => [i.id, k] as const));
+    /** the sea surface (sea style): just under the island tops, so the islands stand in the water */
+    const SEA_Y = SEA ? ISLAND_TOP - 2.6 : 0;
     const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
     // the cloud sea: a painted tile on a big bent plane that follows you in whole tiles (so the paint stays put), plus plump 3D cloud
@@ -142,7 +149,10 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const SEA_TILE = 2400 / 18;
     const sTex = keep(seaTile(CLOUD_STYLE));
     sTex.repeat.set(18, 18);
-    const sea = new THREE.Mesh(keep(new THREE.PlaneGeometry(2400, 2400, 40, 40)), keep(bend(new THREE.MeshBasicMaterial({ map: sTex }), 'skysea')));
+    // sea style: the plaza's painted water tile over a depth colour (shallows round the live islands, foam lines, sea-glass dabs)
+    const seaM = SEA ? seaMaterial(null, 1 / 64) : null;
+    if (seaM) void loadPaintTex('c', 'ground').then((t) => { if (t && !gone) (keep(t.tex), seaM.setTile(t)); });
+    const sea = new THREE.Mesh(keep(new THREE.PlaneGeometry(2400, 2400, 40, 40)), keep(seaM ? bend(seaM.mat, 'skyseasea') : bend(new THREE.MeshBasicMaterial({ map: sTex }), 'skysea')));
     sea.rotation.x = -Math.PI / 2;
     sea.frustumCulled = false;
     scene.add(sea);
@@ -155,6 +165,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const clumpMat = keep(toon({ vertexColors: true, color: 0xffffff, emissive: new THREE.Color('#8a86ac'), emissiveIntensity: 0.5 }, 'skycl'));
     const clumpMesh = new THREE.InstancedMesh(keep(cloudGeo(5)), clumpMat, clumpN);
     clumpMesh.frustumCulled = false;
+    clumpMesh.visible = !SEA;
     scene.add(clumpMesh);
 
     // the islands: at most MAX_REAL live 3D islands (+ home), one instanced draw each for the floating discs, trunks, big crowns, the
@@ -162,12 +173,18 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const MAX_REAL = 7, CAP = MAX_REAL + 1;
     const islMat = keep(toon({ vertexColors: true }, 'skyisl'));
     tintGround(islMat);
-    if (FLAGS.paint) brushCliff(islMat);
+    // (sea style: plain painted sand; the brush shader drew sunburst stripes across the flat top)
+    if (FLAGS.paint && !SEA) brushCliff(islMat);
     // the meadow's ground paint (the ink-wash set c, colour-preserving) on the grass top
-    void loadPaintTex('c', 'ground').then((pt) => { if (pt && !gone) (keep(pt.tex), paintTop(islMat, pt, 1.6), (islMat.needsUpdate = true)); });
+    if (SEA) {
+      const sd = sandDetail();
+      keep(sd.tex);
+      paintTop(islMat, sd, 1.4);
+    }
+    if (!SEA) void loadPaintTex('c', 'ground').then((pt) => { if (pt && !gone) (keep(pt.tex), paintTop(islMat, pt, 1.6), (islMat.needsUpdate = true)); });
     const ISLE_OLD = new URLSearchParams(window.location.search).get('skyisle') === 'old';
     const ISLE_DEPTH = ISLE_OLD ? 0.72 : QP('skyisledepth', 1);
-    const islMesh = new THREE.InstancedMesh(keep(floatIslandGeo(3, 24, ISLE_OLD)), islMat, CAP);
+    const islMesh = new THREE.InstancedMesh(keep(floatIslandGeo(3, SEA ? 44 : 24, ISLE_OLD, SEA ? sandColour : undefined, SEA ? -0.24 : undefined, SEA ? 3 : 1)), islMat, CAP);
     const trunkMesh = new THREE.InstancedMesh(keep(trunkGeo()), keep(toon({ color: new THREE.Color('#d39447') }, 'skytr')), CAP);
     const crownMat = keep(leafy(toon({ color: 0xffffff, vertexColors: true }, 'skycr'), FLAGS.paint ? 15 : 9, FLAGS.paint ? 'skycrp' : 'skycr'));
     const bigCrown = new THREE.InstancedMesh(keep(crownGeoLo(3)), crownMat, CAP);
@@ -176,14 +193,25 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const bushMesh = new THREE.InstancedMesh(keep(bushGeo()), keep(leafy(toon({ color: new THREE.Color('#62c44e'), vertexColors: true }, 'skybu'), 7, 'skybu')), CAP * 8);
     // flowers and path stones (small painted dots, one draw): every island gets a few, home gets the meadow's busy look
     const dotMesh = new THREE.InstancedMesh(keep(new THREE.IcosahedronGeometry(1, 0)), keep(toon({ color: 0xffffff }, 'skydot')), CAP * 6 + 48);
-    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh, dotMesh];
+    // sea style: one big shell per island (tinted), small shells round it, a driftwood mast (its sail drawn below, one atlas draw)
+    const shellMat = keep(toon({ color: 0xffffff, vertexColors: true }, 'skyshell'));
+    const shellMesh = new THREE.InstancedMesh(keep(SEA ? bigShellGeo('conch') : new THREE.BufferGeometry()), shellMat, CAP);
+    const smallShell = new THREE.InstancedMesh(keep(SEA ? smallShellGeo() : new THREE.BufferGeometry()), shellMat, CAP * 8);
+    const mastMesh = new THREE.InstancedMesh(keep(SEA ? skyMastGeo() : new THREE.BufferGeometry()), keep(toon({ color: 0xffffff, vertexColors: true }, 'skymast')), CAP);
+    // sea style: the bushes are coral lumps
+    if (SEA) (bushMesh.material as THREE.MeshToonMaterial).color.set('#f9b0a6');
+    const MAST_K = 12;
+    const sails = SEA ? createSkySails(keep, PISLANDS.map((i) => i.word), CAP) : null;
+    if (sails) (bend(sails.mesh.material as THREE.Material, 'skysail'), scene.add(sails.mesh));
+    const meshes = [islMesh, trunkMesh, bigCrown, smallCrown, puffMesh, bushMesh, dotMesh, shellMesh, smallShell, mastMesh];
     for (const m of meshes) {
       m.count = 0;
       m.frustumCulled = false;
       scene.add(m);
     }
     // the meadow's soft brown outline (inverted hulls) on the island rims and big crowns: +2 draws
-    const hulls: [THREE.InstancedMesh, THREE.InstancedMesh][] = FLAGS.outline ? [[islMesh, hullOf(islMesh, 0.012, 'skyisl', keep)], [bigCrown, hullOf(bigCrown, 0.02, 'skybc', keep)]] : [];
+    // (sea style: no hull on the islets: a dark line round a sandbank read as a cut-out; the wet sand edge and the foam line draw the edge)
+    const hulls: [THREE.InstancedMesh, THREE.InstancedMesh][] = FLAGS.outline && !SEA ? [[islMesh, hullOf(islMesh, 0.012, 'skyisl', keep)], [bigCrown, hullOf(bigCrown, 0.02, 'skybc', keep)]] : [];
     for (const [, h] of hulls) (h.frustumCulled = false), scene.add(h);
     // ?islandcloud=1 (default) / 0: soft painted cloud cards hugging each island's underside and rim (one draw, 2 triangles a card)
     const ISLE_CLOUD = new URLSearchParams(window.location.search).get('islandcloud') !== '0';
@@ -192,7 +220,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     iclMesh.frustumCulled = false;
     iclMesh.renderOrder = 3;
     iclMesh.count = 0;
-    iclMesh.visible = ISLE_CLOUD;
+    iclMesh.visible = ISLE_CLOUD && !SEA;
     scene.add(iclMesh);
     type Inst = { mesh: THREE.InstancedMesh; base: THREE.Matrix4; colour: THREE.Color | null };
     type Spot = { id: string; identity: string | null; x: number; z: number; r: number; ph: number };
@@ -213,15 +241,28 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       // the meadow's own ground and cliff colours on every island (client: one paint for all grounds); variety from the outline and the trees
       const tint = new THREE.Color('#ffffff');
       put(islMesh, V(p.x, ISLAND_TOP, p.z), v.rot, V(p.r * look.shape[0] * v.sx, p.r * ISLE_DEPTH, p.r * look.shape[1] * v.sz), tint);
+      const subs = idt ? idt.subs.map((x) => x.crown) : ring.slice(0, 8).map((t) => CROWNS[(CATEGORY_BY_ID.get(t.categoryId) ?? 0) % CROWNS.length]);
+      if (SEA) {
+        // the island's big shell (home: My Island's pink conch, bigger), its mast and sail on the east side, small shells round it
+        const sh = p.id === 'home' ? 13 : 11;
+        put(shellMesh, V(p.x - p.r * 0.08, ISLAND_TOP, p.z - p.r * 0.05), 0.35 + r() * 0.3, V(sh, sh, sh), new THREE.Color(idt ? idt.crown : '#ffc4d4').lerp(new THREE.Color('#ffffff'), 0.62));
+        if (idt) put(mastMesh, V(p.x + p.r * 0.36, ISLAND_TOP, p.z + p.r * 0.1), 0, V(MAST_K, MAST_K, MAST_K));
+        // small shells in 3 little clusters near the rim (not an even ring), sizes mixed
+        for (let j = 0; j < 8; j++) {
+          const cl = j % 3, a = (cl * 2.1 + 0.6 + v.rot) + (r() - 0.5) * 0.5, d = p.r * (0.6 + r() * 0.22), sc = 2.2 + r() * 2.2;
+          put(smallShell, V(p.x + Math.cos(a) * d, ISLAND_TOP - 0.2, p.z + Math.sin(a) * d), r() * 6, V(sc, sc, sc), new THREE.Color(subs[j] ?? '#f6c2c8').lerp(new THREE.Color('#ffffff'), 0.4));
+        }
+      } else {
       put(trunkMesh, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.3, BIG_H, BIG_H * 1.3));
       put(bigCrown, V(p.x, ISLAND_TOP, p.z), r() * 6, V(BIG_H * 1.2, BIG_H, BIG_H * 1.2), new THREE.Color(idt ? idt.crown : '#74c75a').offsetHSL(v.hue * 0.6, 0, 0));
-      const subs = idt ? idt.subs.map((x) => x.crown) : ring.slice(0, 8).map((t) => CROWNS[(CATEGORY_BY_ID.get(t.categoryId) ?? 0) % CROWNS.length]);
       for (let j = 0; j < 8; j++) {
         const a = ((22.5 + j * 45) * Math.PI) / 180 + v.rot * 0.1, d = p.r * 0.66;
         // from this high the small trees' trunks hardly show: crowns only, set low
         put(smallCrown, V(p.x + Math.cos(a) * d, ISLAND_TOP - SMALL_H * 0.3, p.z + Math.sin(a) * d), r() * 6, V(SMALL_H * 1.25, SMALL_H, SMALL_H * 1.25), subs[j] ?? '#8fd06e');
       }
-      for (let j = 0; j < 4; j++) {
+      }
+      // (sea style: 2 coral lumps, the triangle budget)
+      for (let j = 0; j < (SEA ? 2 : 4); j++) {
         const a = (j / 4) * Math.PI * 2 + Math.PI / 8 + 0.1 + r() * 0.2, d = p.r * (0.82 + r() * 0.08), sc = 1.3 + r() * 0.8;
         put(bushMesh, V(p.x + Math.cos(a) * d, ISLAND_TOP, p.z + Math.sin(a) * d), r() * 6, V(sc * 1.4, sc * 1.2, sc * 1.4));
       }
@@ -246,8 +287,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         }
         for (const sx of [-1, 1]) put(dotMesh, V(p.x + sx * 2.4, ISLAND_TOP + 1.6, p.z + p.r * 0.9), 0, V(0.5, 1.8, 0.5), '#a8673c');
       }
-      // its own cloud ring underneath (count and spread vary per island)
-      const np = Math.min(4, v.puffs - 1);
+      // its own cloud ring underneath (count and spread vary per island); none at sea (the island stands in the water)
+      const np = SEA ? 0 : Math.min(4, v.puffs - 1);
       for (let j = 0; j < np; j++) {
         const a = (j / np) * Math.PI * 2 + r(), d = j === 0 ? 0 : p.r * (0.45 + r() * 0.4);
         const sc = j === 0 ? p.r * 0.55 : p.r * (0.26 + r() * 0.2);
@@ -261,6 +302,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const blobs = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#8f88c8'), transparent: true, opacity: 0.32, depthWrite: false }), 'skybl')), CAP + 1);
     blobs.frustumCulled = false;
     blobs.renderOrder = 1;
+    // at sea the blobs are the pale shallows round the islands (and the flier's soft shadow on the water)
+    if (SEA) ((blobs.material as THREE.MeshBasicMaterial).color.set('#3f8f95'), ((blobs.material as THREE.MeshBasicMaterial).opacity = 0.22));
     const flat = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, 0));
     scene.add(blobs);
 
@@ -290,6 +333,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const bankMesh = new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1, 0.62)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(bankCard(CLOUD_STYLE)), transparent: true, depthWrite: false, opacity: 0.85 }), 'skybank')), banks.length);
     bankMesh.frustumCulled = false;
     bankMesh.renderOrder = 0;
+    bankMesh.visible = !SEA;
     scene.add(bankMesh);
     // a cute ambient life layer: a few painted butterflies drifting on lazy loops round you (one draw)
     const flyTex = keep(butterflyTex());
@@ -314,9 +358,9 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const FAN_MODE = new URLSearchParams(window.location.search).get('skyfan') ?? 'float';
     const HOLD = FAN_MODE === 'old' ? { scale: 6, slim: 0.22, reach: 1, float: false } : FAN_MODE === 'long' ? { scale: 3.4, slim: 0.55, reach: 2.8, float: false } : FAN_MODE === 'thin' ? { scale: 4, slim: 0.45, reach: 2.1, float: false } : { scale: 4.2, slim: 0.5, reach: 1, float: true };
     const FAN_SCALE = QP('skyfanscale', HOLD.scale);
-    const slots = [0, 1].flatMap(() => ISLANDS.map((i) => ({ identity: i.id, island: null as string | null, t: { x: 0, z: 0, h: BIG_H, word: i.word, scale: FAN_SCALE, y: ISLAND_TOP, hidden: true } })));
+    const slots = [0, 1].flatMap(() => PISLANDS.map((i) => ({ identity: i.id, island: null as string | null, t: { x: 0, z: 0, h: BIG_H, word: i.word, scale: FAN_SCALE, y: ISLAND_TOP, hidden: true } })));
     let fans: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
-    void createUchiwaSprites(keep, slots.map((sl) => sl.t), { slim: HOLD.slim, reach: HOLD.reach, float: HOLD.float }).then((u) => {
+    if (!SEA) void createUchiwaSprites(keep, slots.map((sl) => sl.t), { slim: HOLD.slim, reach: HOLD.reach, float: HOLD.float }).then((u) => {
       if (!u || gone) return;
       fans = u;
       scene.add(u.group);
@@ -460,7 +504,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
           it.mesh.setMatrixAt(j2, mm.compose(tmpP, tmpQ, tmpS));
           if (it.colour) it.mesh.setColorAt(j2, it.colour);
         }
-        if (nb < CAP) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3, sp.r * 2.1, 1)));
+        // the cloud sea: a soft altitude shadow under each island (at sea the water shader paints the shallows instead)
+        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3, sp.r * 2.1, 1)));
       }
       // island cloud cards: a ring hugging the rim, a little below the lip, facing the camera
       let ni = 0;
@@ -475,6 +520,26 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
           }
         }
       iclMesh.count = ni;
+      if (seaM) {
+        seaM.uTime.value = st.t;
+        for (let k = 0; k < SEA_ISLES; k++) {
+          const sp = liveSpots[k];
+          seaM.isl.value[k].set(sp ? R(sp.x) : 0, sp ? RZ(sp.z) : 0, sp ? sp.r * 1.02 : 1, sp ? 1 : 0);
+        }
+      }
+      // the sails: one per live island with an identity, on its mast (same place and scale), its word's atlas cell
+      if (sails) {
+        let ns = 0;
+        for (const sp of liveSpots) {
+          if (!sp.identity) continue;
+          const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
+          sails.mesh.setMatrixAt(ns, mm.compose(tmpP.set(R(sp.x) + sp.r * 0.36, ISLAND_TOP + by, RZ(sp.z) + sp.r * 0.1), tmpQ.identity(), tmpS.set(MAST_K, MAST_K, MAST_K)));
+          sails.aCell.setX(ns++, CELL.get(sp.identity) ?? 0);
+        }
+        sails.mesh.count = ns;
+        sails.mesh.instanceMatrix.needsUpdate = true;
+        sails.aCell.needsUpdate = true;
+      }
       iclMesh.instanceMatrix.needsUpdate = true;
       for (const [src, h] of hulls) h.count = src.count;
       for (const m of meshes) {
@@ -483,7 +548,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         if (m.instanceColor) m.instanceColor.needsUpdate = true;
       }
       // the flier's soft shadow on the cloud banks, where it shows under the figure on the screen
-      blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX + 2, 9.5, pZ - skyLook(9.5) * ki + 3), flat, tmpS.set(18, 14, 1)));
+      blobs.setMatrixAt(nb++, mm.compose(tmpP.set(pX + 2, SEA ? SEA_Y + 0.3 : 9.5, pZ - skyLook(SEA ? SEA_Y + 0.3 : 9.5) * ki + 3), flat, tmpS.set(18, 14, 1)));
       blobs.count = nb;
       blobs.instanceMatrix.needsUpdate = true;
       // the fans: lend a slot of the right kind to each live island (kept while it stays live), the rest hidden
@@ -508,7 +573,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         fans?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
       }
       // the sea follows in whole tiles; wind: the mid-air clouds drift east, the low banks slowly west (parallax as you fly), all wrapped
-      sea.position.set(R(Math.round(focus.x / SEA_TILE) * SEA_TILE), 0, RZ(Math.round(focus.z / SEA_TILE) * SEA_TILE));
+      sea.position.set(R(Math.round(focus.x / SEA_TILE) * SEA_TILE), SEA_Y, RZ(Math.round(focus.z / SEA_TILE) * SEA_TILE));
       mids.forEach((c, i) => midMesh.setMatrixAt(i, mm.compose(tmpP.set(R(c.fixed ? c.x : wrap(c.x + st.t * 2.2, focus.x)), c.y, RZ(c.fixed ? c.z : wrap(c.z, focus.z))), midQ, tmpS.set(c.s, c.s, 1))));
       midMesh.instanceMatrix.needsUpdate = true;
       banks.forEach((c, i) => bankMesh.setMatrixAt(i, mm.compose(tmpP.set(R(wrap(c.x - st.t * 1.1, focus.x)), c.y, RZ(wrap(c.z, focus.z))), tmpQ.setFromEuler(bankE.set(-Math.PI / 2, 0, c.rot)), tmpS.set(c.s, c.s, 1))));

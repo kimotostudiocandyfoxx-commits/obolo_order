@@ -44,6 +44,10 @@ export type WorldLook = {
   /** false = this planet has no exploration scene yet: no gate, no flying off the rim (the plaza is the whole world for now).
    * Missing = true (Jupiter's sky) */
   explore?: boolean;
+  /** the exploration scene's look and island pool (design/spec/sea-explore.md): 'clouds' = Jupiter's sky over a cloud sea; 'sea' =
+   * Mercury's glide over the open sea with sand islets, shells and sails. `islands` = the identity ids of lib/sky/islands.ts.
+   * Missing = Jupiter's (clouds, its 4 categories) */
+  sky?: { style: 'clouds' | 'sea'; islands: string[] };
 };
 
 export type PlanetConfig = {
@@ -133,7 +137,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     sample: SONG_SAMPLE,
     oshiWords: ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'],
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
-    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false }, caps: CAPS, growth: GROWTH,
+    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false, sky: { style: 'sea', islands: ['vocaloid', 'jrock', 'anison', 'hikigatari'] } }, caps: CAPS, growth: GROWTH,
     // Showtime: the blurred sea and reef behind the posts, a shell sofa / shell seats (components/showtime/shellSeat.ts)
     showtime: { background: 'reef', seat: 'shell' },
   },
