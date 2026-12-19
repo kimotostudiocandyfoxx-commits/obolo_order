@@ -368,6 +368,14 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     // what is round you, refreshed a few times a second: the live 3D islands (with hysteresis) and the card-only ones
     let live = new Set<string>();
     let liveSpots: (Spot & { v?: FieldIsland['v'] })[] = [];
+    // the islands nearest-first for the instance writes (reused every frame) and how many of them keep the ink outline
+    // ?skyinkd=D: only the islands nearer than D keep the ink outline (default -1: all of them); ?islecull=0 draws the off-screen islands too
+    const INK_D = QP('skyinkd', -1);
+    const ISLE_CULL = new URLSearchParams(window.location.search).get('islecull') !== '0';
+    const isleFrus = new THREE.Frustum(), islePV = new THREE.Matrix4(), isleSph = new THREE.Sphere();
+    const skyOrder: typeof liveSpots = [];
+    let inkN = 0, inkPX = 0, inkPZ = 0;
+    const byNear = (a: Spot, b: Spot) => Math.hypot(R(a.x) - inkPX, RZ(a.z) - inkPZ) - Math.hypot(R(b.x) - inkPX, RZ(b.z) - inkPZ);
     const R_IN = QP('skyreal', 300), R_OUT = R_IN + 50, R_CARD = 700, CARD_FAR = QP('skycardfar', 420);
     const refresh = (fx: number, fz: number) => {
       const near = field.near(fx, fz, R_CARD);
@@ -382,7 +390,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     let mini: { tick?: (dt: number) => void; dispose: () => void } | null = null;
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
-      const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
+      // the plaza's lighter player (offline-reduced Bati, lighter hands; ?playerlod=0 = as built): the same figure, ~8k fewer triangles
+      const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, lite: true });
       await a.ready;
       if (gone) return a.dispose();
       const root = a.root?.();
@@ -493,7 +502,27 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
       // per-frame scratch, reused (audit #9: no new Map / Set every frame)
       for (const m of meshes) slot.set(m, 0);
       let nb = 0;
-      for (const sp of liveSpots) {
+      // nearest island first, so the ink hulls (island rims, big crowns) can stop at INK_D (?skyinkd=; owner 12/19: the sky under 80k)
+      inkPX = pX;
+      inkPZ = pZ;
+      skyOrder.length = 0;
+      for (const sp of liveSpots) skyOrder.push(sp);
+      skyOrder.sort(byNear);
+      inkN = 0;
+      // an island wholly off screen is not drawn (no visual change: it was drawn off screen; a generous sphere at its bent place)
+      if (ISLE_CULL) (cam.updateMatrixWorld(), isleFrus.setFromProjectionMatrix(islePV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)));
+      for (const sp of skyOrder) {
+        // the cloud sea: a soft altitude shadow under each island (at sea the water shader paints the shallows instead); drawn even when
+        // the island itself is off screen (the shadow lies elsewhere)
+        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3, sp.r * 2.1, 1)));
+        if (ISLE_CULL) {
+          isleSph.center.set(R(sp.x), ISLAND_TOP + BIG_H * 0.5, RZ(sp.z));
+          const bx = isleSph.center.x - BEND.uFocus.value.x, bz = isleSph.center.z - BEND.uFocus.value.y;
+          isleSph.center.y -= BEND.uBend.value * (bx * bx + bz * bz);
+          isleSph.radius = sp.r * 1.6 + BIG_H * 2 + 6;
+          if (!isleFrus.intersectsSphere(isleSph)) continue;
+        }
+        if (INK_D <= 0 || Math.hypot(R(sp.x) - pX, RZ(sp.z) - pZ) < INK_D) inkN++;
         const by = CALM ? 0 : Math.sin(st.t * 0.5 + sp.ph) * 0.6;
         for (const it of specOf(sp)) {
           const j2 = slot.get(it.mesh)!;
@@ -504,8 +533,6 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
           it.mesh.setMatrixAt(j2, mm.compose(tmpP, tmpQ, tmpS));
           if (it.colour) it.mesh.setColorAt(j2, it.colour);
         }
-        // the cloud sea: a soft altitude shadow under each island (at sea the water shader paints the shallows instead)
-        if (nb < CAP && !SEA) blobs.setMatrixAt(nb++, mm.compose(tmpP.set(R(sp.x) + 6, 0.6, RZ(sp.z) + 8), flat, tmpS.set(sp.r * 2.3, sp.r * 2.1, 1)));
       }
       // island cloud cards: a ring hugging the rim, a little below the lip, facing the camera
       let ni = 0;
@@ -541,7 +568,8 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
         sails.aCell.needsUpdate = true;
       }
       iclMesh.instanceMatrix.needsUpdate = true;
-      for (const [src, h] of hulls) h.count = src.count;
+      // each island has one rim and one big crown: the first inkN (the near ones) keep their outline
+      for (const [src, h] of hulls) h.count = Math.min(slot.get(src) ?? src.count, inkN);
       for (const m of meshes) {
         m.count = slot.get(m)!;
         m.instanceMatrix.needsUpdate = true;

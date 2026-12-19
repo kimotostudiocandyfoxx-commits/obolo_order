@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { toon, toonRamp } from '@/components/meadow/look';
-import { FLAGS, hullMaterial } from '@/components/meadow/extras';
+import { FLAGS, hullMaterial, INK_SHODO } from '@/components/meadow/extras';
+import { INK_MERGE, inkTwin, withInk } from '@/components/meadow/inkMerge';
 import { cockpitGeometry, paint, sofaGeometry } from './sofaModel';
 
 /**
@@ -200,7 +201,13 @@ export const SOFA_INK = 0.045;
 /** a sofa mesh + its ink hull, in the world (bent like the meadow) */
 export function worldSofa(keep: <T extends { dispose(): void }>(x: T) => T, geo: THREE.BufferGeometry, key = 'sofa'): THREE.Group {
   const g = new THREE.Group();
-  g.add(new THREE.Mesh(geo, keep(surface(toon({ vertexColors: true }, key), key))));
+  const body = keep(surface(toon({ vertexColors: true }, key), key));
+  // the ink in the sofa's own draw (components/meadow/inkMerge.ts: one draw fewer, the same picture); ?inkmerge=0 the separate hull
+  if (FLAGS.outline && INK_MERGE && !INK_SHODO && withInk(body, { push: SOFA_INK, wobble: true, color: '#5a3e2b' })) {
+    g.add(new THREE.Mesh(keep(inkTwin(geo)), body));
+    return g;
+  }
+  g.add(new THREE.Mesh(geo, body));
   if (FLAGS.outline) g.add(new THREE.Mesh(geo, keep(hullMaterial(SOFA_INK, key))));
   return g;
 }

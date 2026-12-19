@@ -147,6 +147,7 @@ function paintMat(map: THREE.Texture | null, color = 0xffffff, opts: { side?: TH
 /** ink outline: back faces pushed out along the normal (after skinning), brown-black */
 function inkMat(width: number) {
   const m = new THREE.MeshBasicMaterial({ color: 0x2a1d17, side: THREE.BackSide });
+  m.userData.inkPush = width; // the plaza folds it into its sibling's draw (components/meadow/inkMerge.ts)
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <skinning_vertex>', `#include <skinning_vertex>\n transformed += normalize(normal) * ${width.toFixed(4)};`);
   };
@@ -220,6 +221,7 @@ function bake(g: THREE.Object3D): THREE.Mesh {
 const FAN_R = 0.2;
 const HAND_MAT = new THREE.MeshLambertMaterial({ color: new THREE.Color(0.93, 0.62, 0.45) });
 const HAND_INK = new THREE.MeshBasicMaterial({ color: 0x2a1d17, side: THREE.BackSide });
+HAND_INK.userData.inkPush = 0; // a 1.12x scaled copy (the mesh's scale); the plaza folds it into the hand's draw (components/meadow/inkMerge.ts)
 /**
  * A clean chibi hand (client 2026-12-16): a soft rounded palm, a thumb and four short fingers that touch but read
  * separately (soft "mitten with lines"), about the size the 2D minis draw; two poses: open and a soft fist (holding).

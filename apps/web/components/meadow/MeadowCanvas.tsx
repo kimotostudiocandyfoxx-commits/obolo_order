@@ -13,7 +13,8 @@ import { createUchiwa } from './uchiwa';
 import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
 import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@/lib/trip3d/friendKits';
-import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullMaterial, hullOf } from './extras';
+import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullMaterial, hullOf, INK_SHODO } from './extras';
+import { INK_MERGE, inkTwin, noInk, withInk, mergeInkPairs } from './inkMerge';
 import { loadWordFont } from '@/components/frame/fonts';
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
@@ -326,7 +327,16 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       add('trunks', trunkMesh);
       add('crowns', crownNear);
       add('crowns', crownFar);
-      if (FLAGS.outline) for (const [im, w] of [[trunkMesh, 0.014], [crownNear, 0.02], [crownFar, 0.02]] as const) hulls.push([im, hullOf(im, w, 'tr' + hulls.length, keep)]);
+      // the trunks' and near crowns' ink in their own draw (inkMerge.ts: -2 draws, the same picture); the far crowns keep a hull (its count stops at OUT_LOD)
+      const fold = FLAGS.outline && INK_MERGE && !INK_SHODO;
+      if (fold) {
+        for (const [im, w] of [[trunkMesh, 0.014], [crownNear, 0.02]] as const) {
+          withInk(im.material as THREE.Material, { push: w, wobble: true, color: '#5a3e2b' });
+          im.geometry = keep(inkTwin(im.geometry));
+        }
+        noInk(crownFar.geometry); // shares the crowns' material
+      }
+      if (FLAGS.outline) for (const [im, w] of (fold ? [[crownFar, 0.02]] : [[trunkMesh, 0.014], [crownNear, 0.02], [crownFar, 0.02]]) as [THREE.InstancedMesh, number][]) hulls.push([im, hullOf(im, w, 'tr' + hulls.length, keep)]);
     }
     // the oshi uchiwa on the 8 pushed trees: painted cut-out sprite cards by default (uchiwaSprites.ts, client R115), ?uchiwa=proc the
     // procedural arms + fans (uchiwa.ts), ?uchiwa=off none. The sprites set each tree's accent (= its fan rim) for its butterflies.
@@ -770,6 +780,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
           // the planet's simplified Bati (PlanetConfig.rider.friendKit; ?fkit=winged|jelly to compare in the lab)
           fullHeads: FULL_HEADS,
+          // a full head off screen is not drawn (the globe bend taken into account)
+          bendDrop: QS('headcull', '1') === '0' ? undefined : (x: number, z: number) => BEND.uBend.value * ((x - BEND.uFocus.value.x) ** 2 + (z - BEND.uFocus.value.y) ** 2),
           form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
         })
       : null;
@@ -908,6 +920,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (V2) await bakeV2((await import('@/components/lab/planetmini/scene')).MEMBERS);
       else await bakeFriends(createPlanetMini);
       if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
+      // the player's hands' and Bati's ink in their own draws (inkMerge.ts: -3 draws, the same picture)
+      if (root && !gone && FLAGS.outline && INK_MERGE) mergeInkPairs(root, keep);
       // ?friends3d=N: the N nearest friends as real 3D riders (a pool of N rigs, simplified harder; the rest stay baked cards)
       for (let i = 0; i < (V2 ? 0 : N3) && !gone; i++) {
         const b = createPlanetMini(document.createElement('canvas'), { lite: true, member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });

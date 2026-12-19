@@ -577,6 +577,9 @@ export type KitOptions = {
   fullHeads?: number;
   fullIn?: number;
   fullOut?: number;
+  /** the host's vertex bend (the meadow's globe: how far a world point at x, z is drawn lower). When given, a real head outside the
+   *  camera's view is not drawn (no visual change: it was drawn off screen; owner 12/19, the plaza under 65k) */
+  bendDrop?: (x: number, z: number) => number;
 };
 export const ROBE_RED: RobeSpec = { base: '#c23a2c', trim: '#f7ead6', pattern: 'zigzag' };
 /** the sit kit's per-friend clothing colours (by member) */
@@ -933,6 +936,7 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
   const headFade = new Map<number, number>();
   const fullNow = new Set<number>();
   const FULL = o.fullHeads ?? 3, F_IN = o.fullIn ?? 8, F_OUT = o.fullOut ?? 9.5;
+  const hFrus = new THREE.Frustum(), hPV = new THREE.Matrix4(), hSph = new THREE.Sphere();
   let lastT = 0;
   const headSkin: (THREE.Color | null)[] = [];
   /** the member's skin: median texel of the front of the face (cheeks / nose height), from the head's own texture */
@@ -978,6 +982,7 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
     /** draw these friends this frame (nearest first; the first FULL ones may wear a full head) */
     update(list: KitDraw[], t: number, cam: THREE.Camera) {
       flapU.value = t;
+      if (o.bendDrop) (cam.updateMatrixWorld(), hFrus.setFromProjectionMatrix(hPV.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)));
       const dt = Math.min(0.1, Math.max(0, t - lastT));
       lastT = t;
       const seen = new Set<number>();
@@ -1074,6 +1079,14 @@ if (abs(aPart - 1.0) > 0.5 && abs(aPart - 3.0) > 0.5) {
             h.position.set(hx0, f.y + neck * f.s, hz0);
             h.quaternion.copy(q);
             h.scale.setScalar(HEAD_H * f.s);
+            if (o.bendDrop) {
+              // off screen = not drawn: a generous sphere at the head's drawn (bent) place
+              const bs = hp.geo.boundingSphere ?? (hp.geo.computeBoundingSphere(), hp.geo.boundingSphere!);
+              hSph.center.set(hx0, f.y + neck * f.s, hz0).applyMatrix4(group.matrixWorld);
+              hSph.center.y -= o.bendDrop(hSph.center.x, hSph.center.z);
+              hSph.radius = (bs.center.length() + bs.radius) * HEAD_H * f.s * group.matrixWorld.getMaxScaleOnAxis() * 1.3 + 0.1;
+              h.visible = hFrus.intersectsSphere(hSph);
+            }
             nh++;
           }
           if (!hp || ease < 0.999) {
