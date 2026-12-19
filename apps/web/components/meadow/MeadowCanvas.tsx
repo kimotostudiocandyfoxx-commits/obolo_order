@@ -387,7 +387,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       { kind: 'b', url: '/lab/planet-mini/tree-nihonga-3d.glb', list: CAT_GLB ? trees.filter((t) => (t.kind === 'ring' || t.kind === 'cat') && t.uid % 2 === 1) : [], tris: QP('cattris', 1400) },
     ];
     let homeFade: { value: number } | null = null;
-    if (REEF) add('home', createReefIslands(keep, trees, loadGlb).group);
+    const reef = REEF ? createReefIslands(keep, trees, loadGlb) : null;
+    if (reef) add('home', reef.group);
     if (USE_GLB)
       void (async () => {
         const { SimplifyModifier } = await import('three/examples/jsm/modifiers/SimplifyModifier.js');
@@ -927,6 +928,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (sortT <= 0) {
         sortT = 0.25;
         sortTrees(focus.x, focus.z);
+        reef?.update(focus.x, focus.z);
         // bushes and cloud clusters: only those near the view are drawn
         let nb = 0;
         const bf = bushMesh.geometry.attributes.aFade as THREE.InstancedBufferAttribute;

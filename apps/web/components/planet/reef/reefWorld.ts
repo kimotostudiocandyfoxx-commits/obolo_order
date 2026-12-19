@@ -12,7 +12,8 @@ import type { TreeSpot } from '@/lib/meadow/world';
  * mast with a canvas sail showing the oshi word (Jupiter's uchiwa). The ground is the sea: the meadow's ground mesh recoloured
  * (mint shallows) with the sea tile as colour-preserving paint detail (groundTexDir), the cliff lip as sand.
  *
- * Draws: My Island 1, islets 1, landmarks + masts 1 (merged), sails 1 (one atlas) = 4. Triangles: about 9k + 5k + 8 x ~1.2k.
+ * Draws: My Island 1, islets 2 (near GLB / far mound LOD), landmarks + masts 1 (merged), sails 1 (one atlas) = 5. Triangles: My Island
+ * 5.8k (decimated), islet 780 near / 60 far each, landmarks + masts ~2.1k for all 8, sails 64.
  * Jupiter never calls any of this (isReef() is false), so its meadow is unchanged.
  */
 export const isReef = () => currentPlanet().world.style === 'reef';
@@ -90,7 +91,7 @@ function wobble(g: G, fn: (a: number, y: number) => number): G {
   g.computeVertexNormals();
   return g;
 }
-const lathe = (pts: [number, number][], seg = 18) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+const lathe = (pts: [number, number][], seg = 10) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
 const mix = (a: string, b: string, t: number) => new THREE.Color(a).lerp(new THREE.Color(b), THREE.MathUtils.clamp(t, 0, 1));
 
 /** the round-topped wooden door with a step and a porthole above it, facing +z, its bottom at y0 on the surface z = zf */
@@ -101,15 +102,15 @@ function doorKit(zf: number, y0: number, w = 0.34, h = 0.5, port = true): G[] {
   sh.lineTo(w / 2, h - w / 2);
   sh.absarc(0, h - w / 2, w / 2, 0, Math.PI, false);
   sh.lineTo(-w / 2, 0);
-  const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 8 });
+  const door = new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false, curveSegments: 4 });
   const parts = [
     at(paint(door, (x, y) => (Math.abs(x) < 0.012 || Math.abs(y - h * 0.45) < 0.015 ? '#7a4a28' : '#a8693a')), 0, y0, zf - 0.01),
-    at(solid(new THREE.CircleGeometry(0.05, 10), '#5fb3b6'), 0, y0 + h * 0.66, zf + 0.055),
-    at(solid(new THREE.CylinderGeometry(w * 0.75, w * 0.8, 0.07, 12, 1, false, 0, Math.PI), '#e9dcc0'), 0, y0 + 0.035, zf + 0.02, 0, -Math.PI / 2),
+    at(solid(new THREE.CircleGeometry(0.05, 6), '#5fb3b6'), 0, y0 + h * 0.66, zf + 0.055),
+    at(solid(new THREE.CylinderGeometry(w * 0.75, w * 0.8, 0.07, 6, 1, false, 0, Math.PI), '#e9dcc0'), 0, y0 + 0.035, zf + 0.02, 0, -Math.PI / 2),
   ];
   if (port) {
-    parts.push(at(solid(new THREE.TorusGeometry(0.11, 0.03, 6, 14), '#b07a3e'), 0, y0 + h + 0.2, zf));
-    parts.push(at(paint(new THREE.CircleGeometry(0.1, 12), (x, y) => (Math.abs(x) < 0.012 || Math.abs(y) < 0.012 ? '#b07a3e' : '#4f9aa6')), 0, y0 + h + 0.2, zf + 0.005));
+    parts.push(at(solid(new THREE.RingGeometry(0.095, 0.135, 10), '#b07a3e'), 0, y0 + h + 0.2, zf + 0.01));
+    parts.push(at(paint(new THREE.CircleGeometry(0.1, 10), (x, y) => (Math.abs(x) < 0.012 || Math.abs(y) < 0.012 ? '#b07a3e' : '#4f9aa6')), 0, y0 + h + 0.2, zf + 0.005));
   }
   return parts;
 }
@@ -119,13 +120,13 @@ function shellGeo(kind: ShellKind): G {
   const parts: G[] = [];
   switch (kind) {
     case 'conch': {
-      const g = wobble(lathe([[0, 0], [0.62, 0.02], [0.7, 0.3], [0.62, 0.62], [0.44, 0.9], [0.3, 1.12], [0.16, 1.32], [0.05, 1.48], [0, 1.52]], 20), (a, y) => 0.07 * Math.sin(a * 2 + y * 9));
+      const g = wobble(lathe([[0, 0], [0.62, 0.02], [0.7, 0.3], [0.62, 0.62], [0.44, 0.9], [0.3, 1.12], [0.16, 1.32], [0.05, 1.48], [0, 1.52]], 10), (a, y) => 0.07 * Math.sin(a * 2 + y * 9));
       parts.push(paint(g, (x, y, z) => mix('#f7b6c6', '#f6dc8e', (y - 0.9) * 1.6).lerp(new THREE.Color('#fbe3ea'), 0.25 + 0.25 * Math.sin(Math.atan2(z, x) * 2 + y * 9))));
       parts.push(...doorKit(0.68, 0.06));
       break;
     }
     case 'scallop': {
-      const g = new THREE.SphereGeometry(0.75, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      const g = new THREE.SphereGeometry(0.75, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
       g.scale(1, 1.25, 0.55);
       const p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -138,42 +139,42 @@ function shellGeo(kind: ShellKind): G {
       break;
     }
     case 'cone': {
-      const g = lathe([[0, 0], [0.6, 0.02], [0.58, 0.18], [0.4, 0.7], [0.22, 1.15], [0.06, 1.55], [0, 1.6]], 18);
+      const g = lathe([[0, 0], [0.6, 0.02], [0.58, 0.18], [0.4, 0.7], [0.22, 1.15], [0.06, 1.55], [0, 1.6]], 8);
       parts.push(paint(g, (x, y, z) => (Math.sin(x * 11) * Math.sin(y * 13) * Math.sin(z * 9) > 0.35 ? '#c98a5c' : mix('#f6ead2', '#efd6b0', y))));
       parts.push(...doorKit(0.56, 0.04, 0.3, 0.42, false));
-      parts.push(at(solid(new THREE.TorusGeometry(0.09, 0.025, 6, 12), '#b07a3e'), 0, 0.85, 0.36), at(solid(new THREE.CircleGeometry(0.08, 10), '#4f9aa6'), 0, 0.85, 0.365));
+      parts.push(at(solid(new THREE.RingGeometry(0.08, 0.115, 10), '#b07a3e'), 0, 0.85, 0.37), at(solid(new THREE.CircleGeometry(0.08, 10), '#4f9aa6'), 0, 0.85, 0.365));
       break;
     }
     case 'nautilus': {
-      const g = new THREE.SphereGeometry(0.72, 20, 12);
+      const g = new THREE.SphereGeometry(0.72, 12, 7);
       g.scale(1, 1, 0.62);
       parts.push(at(paint(g, (x, y) => (Math.sin(Math.atan2(y, x) * 9 + Math.hypot(x, y) * 4) > 0.3 ? '#d99a6c' : '#f6eadb')), 0, 0.68, 0));
-      parts.push(at(solid(new THREE.TorusGeometry(0.28, 0.1, 8, 16), '#f6eadb'), 0.18, 0.78, 0.4));
+      parts.push(at(solid(new THREE.TorusGeometry(0.28, 0.1, 4, 10), '#f6eadb'), 0.18, 0.78, 0.4));
       parts.push(...doorKit(0.43, 0.04, 0.28, 0.36, false));
       break;
     }
     case 'turban': {
-      const g = wobble(lathe([[0, 0], [0.72, 0.02], [0.78, 0.3], [0.66, 0.66], [0.42, 0.95], [0.18, 1.12], [0, 1.16]], 20), (a, y) => 0.08 * Math.max(0, Math.sin(a * 8) * Math.sin(y * 10)));
+      const g = wobble(lathe([[0, 0], [0.72, 0.02], [0.78, 0.3], [0.66, 0.66], [0.42, 0.95], [0.18, 1.12], [0, 1.16]], 10), (a, y) => 0.08 * Math.max(0, Math.sin(a * 8) * Math.sin(y * 10)));
       parts.push(paint(g, (x, y) => mix('#9cc6a5', '#6fa88c', y * 0.8 + 0.15 * Math.sin(x * 20))));
       parts.push(...doorKit(0.75, 0.05));
       break;
     }
     case 'cave': {
       // K-POP (r73 6a): a low coral cave, door under the arch, porthole above, three branch tufts on top
-      const g = wobble(new THREE.SphereGeometry(0.8, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), (a, y) => 0.08 * Math.sin(a * 7 + y * 12) * Math.sin(y * 8 + 1));
+      const g = wobble(new THREE.SphereGeometry(0.8, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2), (a, y) => 0.08 * Math.sin(a * 7 + y * 12) * Math.sin(y * 8 + 1));
       g.scale(1.1, 1, 0.9);
       parts.push(paint(g, (x, y, z) => (Math.sin(x * 17) * Math.sin(z * 15) * Math.cos(y * 13) > 0.3 ? '#f5a7a0' : mix('#f6b09a', '#ee8fa0', y))));
       for (const [x, z, s, c] of [[-0.45, 0.1, 0.9, '#f7a88a'], [0.35, -0.2, 1.1, '#f08ab0'], [0.05, -0.35, 0.8, '#f9c08a']] as const) {
-        const b = new THREE.CylinderGeometry(0.06, 0.09, 0.5, 6);
+        const b = new THREE.CylinderGeometry(0.06, 0.09, 0.5, 5, 1, true);
         parts.push(at(solid(b, c), x, 0.85, z, 0, 0, 0.3 * x, s));
-        parts.push(at(solid(new THREE.CylinderGeometry(0.04, 0.06, 0.3, 6), c), x + 0.12, 1.0, z, 0, 0, -0.8, s));
+        parts.push(at(solid(new THREE.CylinderGeometry(0.04, 0.06, 0.3, 5, 1, true), c), x + 0.12, 1.0, z, 0, 0, -0.8, s));
       }
       parts.push(...doorKit(0.72, 0.03, 0.32, 0.42));
       break;
     }
     case 'clam': {
       // 歌い手 (r73 7b): an upright pearl clam cottage, the door at its base, a porthole, a pearl beside
-      const g = new THREE.SphereGeometry(0.78, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+      const g = new THREE.SphereGeometry(0.78, 12, 5, 0, Math.PI * 2, 0, Math.PI / 2);
       g.scale(1, 1.2, 0.6);
       const p = g.attributes.position;
       for (let i = 0; i < p.count; i++) {
@@ -182,7 +183,7 @@ function shellGeo(kind: ShellKind): G {
       }
       g.computeVertexNormals();
       parts.push(paint(g, (x, y) => mix('#f8eef0', '#dcc9ef', 0.35 + 0.35 * Math.cos(Math.atan2(x, Math.max(0.01, y)) * 6) + y * 0.2)));
-      parts.push(at(solid(new THREE.SphereGeometry(0.2, 14, 10), '#f6f1ec'), 0.62, 0.2, 0.3));
+      parts.push(at(solid(new THREE.SphereGeometry(0.2, 8, 6), '#f6f1ec'), 0.62, 0.2, 0.3));
       parts.push(...doorKit(0.45, 0.04, 0.3, 0.44));
       break;
     }
@@ -202,10 +203,13 @@ function shellGeo(kind: ShellKind): G {
   return mergeGeometries(parts.map((x) => (x.index ? x.toNonIndexed() : x)))!;
 }
 
+/** triangles of one landmark (+ its mast), for the perf check */
+export const shellTris = (k: ShellKind) => (shellGeo(k).attributes.position.count + mastGeo(2.1).attributes.position.count) / 3;
+
 /** a driftwood mast (base at y = 0) */
 const mastGeo = (h: number) => {
-  const pole = at(solid(new THREE.CylinderGeometry(0.06, 0.08, h, 6), '#9b6a3e'), 0, h / 2, 0);
-  const yard = at(solid(new THREE.CylinderGeometry(0.045, 0.045, 1.5, 6), '#9b6a3e'), 0.72, h - 0.12, 0, 0, 0, Math.PI / 2);
+  const pole = at(solid(new THREE.CylinderGeometry(0.06, 0.08, h, 5, 1, true), '#9b6a3e'), 0, h / 2, 0);
+  const yard = at(solid(new THREE.CylinderGeometry(0.045, 0.045, 1.5, 5, 1, true), '#9b6a3e'), 0.72, h - 0.12, 0, 0, 0, Math.PI / 2);
   return mergeGeometries([pole.toNonIndexed(), yard.toNonIndexed()])!;
 };
 
@@ -243,7 +247,7 @@ function sailAtlas(words: string[]) {
   });
 }
 
-export type ReefIslands = { group: THREE.Group; dispose(): void };
+export type ReefIslands = { group: THREE.Group; /** the player's spot: near islands get the GLB islet, far ones the mound */ update(fx: number, fz: number): void; dispose(): void };
 type Keep = <T extends { dispose(): void }>(x: T) => T;
 type LoadGlb = (url: string) => Promise<{ geo: THREE.BufferGeometry; map: THREE.Texture | null } | null>;
 
@@ -256,7 +260,7 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
   group.name = 'reef';
   const home = trees.find((t) => t.kind === 'home');
   const ring = trees.filter((t) => t.kind === 'ring');
-  const ISLET = QN('isletscale', 6.2), TOP = QN('islettop', 0.34), SHELL = QN('shellscale', 2.6), HOME_H = QN('homeh', 13), HOME_YAW = QN('reefyaw', 0);
+  const ISLET = QN('isletscale', 2.6), TOP = QN('islettop', 0.42), SHELL = QN('shellscale', 2.6), HOME_H = QN('homeh', 11), HOME_YAW = QN('reefyaw', 0);
   const vc = keep(toon({ vertexColors: true }, 'reefvc'));
   // the landmarks + masts, one merged draw; each faces the plaza's start (+z) a little turned toward the centre line
   const yawOf = (t: TreeSpot) => Math.atan2(t.x * 0.4, 20);
@@ -295,29 +299,44 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
     sail.frustumCulled = false;
     group.add(sail);
   }
-  // the islet bases: one instanced draw (GLB, else a procedural sand mound)
-  const isletMesh = (geo: G, mat: THREE.Material) => {
-    const im = new THREE.InstancedMesh(geo, mat, ring.length);
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion();
-    ring.forEach((t, i) => im.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, -0.25, t.z), q.setFromEuler(new THREE.Euler(0, (t.uid * 2.3) % 6.28, 0)), new THREE.Vector3(ISLET, ISLET, ISLET))));
+  // the islet bases: the GLB islet instanced (1 draw) for the near islands; a 60-triangle sand mound (1 draw) for the islands farther
+  // than LOD_FAR from the player (and until the GLB arrives). update() re-sorts them a few times a second (with the meadow's tree sort).
+  const LOD_FAR = QN('reeflod', 25);
+  const mats = ring.map((t) => new THREE.Matrix4().compose(new THREE.Vector3(t.x, -0.25, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 2.3) % 6.28, 0)), new THREE.Vector3(ISLET, ISLET, ISLET)));
+  const inst = (geo: G, mat: THREE.Material) => {
+    const im = new THREE.InstancedMesh(geo, mat, Math.max(1, ring.length));
+    im.count = 0;
     im.frustumCulled = false;
+    group.add(im);
     return im;
   };
-  let fallback: THREE.InstancedMesh | null = null;
-  if (ring.length) {
-    const mound = new THREE.SphereGeometry(0.55, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    mound.scale(1, 0.62, 1);
-    fallback = isletMesh(keep(paint(mound, (x, y, z) => mix('#f3e2bd', '#e8cf9e', 0.5 + 0.5 * Math.sin(x * 9) * Math.cos(z * 7) - y))), vc);
-    group.add(fallback);
-  }
-  const tex = (m: THREE.Texture | null) => keep(toon({ map: m }, 'reefglb'));
+  const mound = new THREE.SphereGeometry(1.32, 10, 3, 0, Math.PI * 2, 0, Math.PI / 2);
+  mound.scale(1, 0.38, 1);
+  const far = ring.length ? inst(keep(paint(mound, (x, y, z) => mix('#f3e2bd', '#e6c995', 0.5 + 0.5 * Math.sin(x * 4) * Math.cos(z * 3) - y))), vc) : null;
+  let near: THREE.InstancedMesh | null = null;
+  let last: [number, number] = [0, 1e9];
+  const update = (fx: number, fz: number) => {
+    last = [fx, fz];
+    if (!far) return;
+    let n = 0, f = 0;
+    ring.forEach((t, i) => {
+      if (near && Math.hypot(t.x - fx, t.z - fz) < LOD_FAR) near.setMatrixAt(n++, mats[i]);
+      else far.setMatrixAt(f++, mats[i]);
+    });
+    far.count = f;
+    far.instanceMatrix.needsUpdate = true;
+    if (near) ((near.count = n), (near.instanceMatrix.needsUpdate = true));
+  };
+  update(0, 1e9);
+  // the painted GLBs: their own colours lifted a little (the toon ramp's dark half and the warm sun turned the pink conch orange)
+  const tex = (m: THREE.Texture | null) => keep(toon({ map: m, color: new THREE.Color(Q().get('reefcol') ?? '#fff0f4'), emissive: new THREE.Color('#ffffff'), emissiveMap: m, emissiveIntensity: QN('reeflift', 0.3) }, 'reefglb'));
   if (ring.length)
     void loadGlb(ASSET + 'islet.glb').then((got) => {
       if (!got) return;
       keep(got.geo);
       if (got.map) keep(got.map);
-      if (fallback) (group.remove(fallback), (fallback = null));
-      group.add(isletMesh(got.geo, tex(got.map)));
+      near = inst(got.geo, tex(got.map));
+      update(...last);
     });
   if (home) {
     void loadGlb(ASSET + 'my-island.glb').then((got) => {
@@ -332,5 +351,5 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       group.add(me);
     });
   }
-  return { group, dispose() {} };
+  return { group, update, dispose() {} };
 }
