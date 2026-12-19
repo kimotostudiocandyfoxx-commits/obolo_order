@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
 import { keepToInbox, loadSettings, saveSettings } from '@/lib/interior/store';
-import { bestAndRotating, freshOf, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
+import { bestAndRotating, galleryOf, isLongExit, startFloor, type OshiPost, type Selector } from '@/lib/oshi/gallery';
 import { planetFeeds, toOshiPost } from '@/lib/planet/feeds';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, themeOf } from '@/components/frame';
@@ -27,7 +27,7 @@ import { planetTheme } from '@/lib/planet/current';
  *   swipe sideways = turn; swipe DOWN = the floor above, UP = the floor below; push UP past the lowest floor = out; from ANY floor a long
  *     upward pull (half the screen) = out at once (so leaving never takes many swipes)
  *   tap a side work = to the front; tap the front work = card A (tap = keep to Bluena, no undo; swipe = away)
- *   the tree's fresh posts flutter inside as small winged frames (tap one = its card)
+ *   no flyers inside (owner 12/19): the room shows only the ring of the 88 curated works; fresh posts are seen in the plaza / sky / Showtime
  *   one 推す heart (top right); the tree's uchiwa word hangs at the entrance (shown on entering and on the entrance floor)
  *   long-press the room = round / square (the shared setting)
  * Lab: /lab/trip-jupiter?world=meadow&start=oshitree&tree=ramen[&debug=1]
@@ -62,7 +62,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   // the current planet's feed (PlanetKit: today Jupiter's mock for every planet)
   const posts = useMemo(() => given ?? planetFeeds().treePosts(treeId, now).map(toOshiPost), [given, treeId, now]);
   const tiers = useMemo(() => galleryOf(posts, now, select), [posts, now, select]);
-  const fresh = useMemo(() => freshOf(posts, now, 4), [posts, now]);
   const byId = useMemo(() => new Map(posts.map((p) => [p.id, p] as const)), [posts]);
   const shape = useFrameShape();
   const host = useRef<HTMLDivElement>(null);
@@ -109,7 +108,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     a.setWorks(tiers.map((t) => ({ name: '', items: t.posts.map((p) => ({ id: p.id, image: p.image, price: p.price, wrap: true })) })), { stage: 6 });
     // it opens at the entrance (the bottom floor); the user climbs by swiping (no automatic rise, client R123)
     a.jumpFloor(0);
-    a.setFlyers(fresh.map((p) => ({ id: p.id, image: p.image })));
     return () => {
       a.dispose();
       api.current = null;
@@ -210,11 +208,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     const dy = e.clientY - s.y;
     if (!s.axis && performance.now() - s.t < LONG_MS) {
       const p = s.pick;
-      if (!p) {
-        const fl = a.pickFlyer(e.clientX, e.clientY);
-        if (fl != null && fresh[fl]) openCard(fresh[fl].id, null);
-        return;
-      }
+      if (!p) return;
       const fr = a.front();
       if (fr && fr.floor === p.floor && fr.slot === p.slot) openCard(tiers[p.floor]?.posts[p.slot]?.id, a.slotRect(p.floor, p.slot));
       else (playSe('tap'), a.turnTo(p.slot));
@@ -335,8 +329,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
           </div>
         </div>
       </div>
-
-      {/* the tree's fresh posts flutter inside in 3D (the scene's flyers: depth-tested, so near hides far) */}
 
       {/* top-left: the pouch (Bluena); top-right: the one 推す heart */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>

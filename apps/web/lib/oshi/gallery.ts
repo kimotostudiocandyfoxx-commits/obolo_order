@@ -62,10 +62,6 @@ export function galleryOf(posts: readonly OshiPost[], now: number, select: Selec
   return tiersOf(select(posts, GALLERY_MAX, now));
 }
 
-/** the butterflies: posts younger than 88 h, newest first (they also flutter inside, a few at a time) */
-export const freshOf = (posts: readonly OshiPost[], now: number, max = 6) =>
-  posts.filter((p) => now - p.createdAt < FRESH_H * HOUR).sort((a, b) => b.createdAt - a.createdAt).slice(0, max);
-
 /** the floor the room rises to on entering: the TOP floor (the best). The room opens at the entrance floor (0) and rises there. */
 export const startFloor = (tiers: readonly Tier[]) => Math.max(0, tiers.length - 1);
 /** leaving from any floor: a long upward pull (a share of the screen height) goes out by the door at once */

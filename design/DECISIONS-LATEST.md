@@ -77,6 +77,8 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
     are collect-only" above).
   - The Showtime sofa stays on every planet as lean-back discovery; on the Moon the same player is fed by the Bluena inbox.
   - Mercury: every oshi island has an entrance and a room; its banner words are placeholders.
+- **No flyers in rooms** (2026-12-19): the oshi rooms (Jupiter oshi tree, Mercury shell) and the My-○○ rooms show only the ring of the curated
+  works; fresh posts are seen in the plaza, the sky and Showtime (supersedes the small winged flyers inside the oshi rooms).
 
 ## 3a. Mercury (2026-12-19)
 
