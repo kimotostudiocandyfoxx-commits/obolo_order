@@ -29,6 +29,7 @@ import { DownChevron, HAND_CSS, HandIcon, SwipeHint } from '@/components/interio
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { useFrameShape } from '@/lib/frame/shape';
 import { planetProvider } from '@/lib/planet/providers';
+import { DIVE, diveSlowOf, type Pose } from '@/lib/showtime/dive';
 import { useScreenClass } from '@/lib/screen/useScreenClass';
 import { tokensFor } from '@/lib/screen/screenClass';
 
@@ -91,14 +92,24 @@ export type ShowtimeProps = {
   seat?: { x: number; z: number; yaw: number; treeUid: number };
   /** My Tree's growth stage in this plaza (the player's own, or the visited host's): the stage draws that tree */
   homeStage?: number;
+  /**
+   * the cinematic entry / exit (lib/showtime/dive.ts): the stage starts at the plaza's hand-off camera; it reports onReady once it has drawn,
+   * waits for `revealed` (the plaza closed) before the swing into the seat, and calls onLeaving as the eye rises out (the exit strokes)
+   */
+  dive?: Pose;
+  onReady?: () => void;
+  revealed?: boolean;
+  onLeaving?: () => void;
 };
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage, sorting }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage, dive, onReady, revealed = true, onLeaving, sorting }: ShowtimeProps) {
   const sortRef = useRef(sorting);
   sortRef.current = sorting;
+  const revealedRef = useRef(revealed);
+  revealedRef.current = revealed;
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -152,7 +163,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d, homeStage });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d, homeStage, dive });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
@@ -238,7 +249,15 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
       // (owner 2026-12-19: no words on sitting down: no 「ダチの投稿」 bumper cards between the segments; the order is unchanged)
       queue.current = q;
       send({ type: 'START' });
-      await stage.current?.sit(1500);
+      if (dive) {
+        // the cinematic entry: tell the plaza we are drawn, wait until it has closed (we are on screen), then swing into the seat
+        await stage.current?.ready();
+        if (off) return;
+        onReady?.();
+        while (!revealedRef.current && !off) await new Promise((r) => setTimeout(r, 30));
+        if (off) return;
+        await stage.current?.sit(DIVE.swing * diveSlowOf(window.location.search));
+      } else await stage.current?.sit(1500);
       if (off) return;
       send({ type: 'ENTERED' });
       if (!q.size()) setEmpty(true);
@@ -410,10 +429,11 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     send({ type: 'EXIT' });
     setCard(null);
     audio.event({ type: 'leave' });
-    await stage.current?.stand(1100);
+    if (dive) onLeaving?.();
+    await stage.current?.stand(dive ? DIVE.rise * diveSlowOf(window.location.search) : 1100);
     send({ type: 'EXITED' });
     onExit();
-  }, [audio, onExit]);
+  }, [audio, onExit, dive, onLeaving]);
 
   const item = entry?.kind === 'item' ? entry.item : null;
   const fr = frameRadiusFor(size.w, size.h);
@@ -442,6 +462,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   // gestures on the whole screen
   const down = useRef<{ x: number; y: number; t: number } | null>(null);
   const onDown = (e: React.PointerEvent) => {
+    // a tap during the cinematic entry / exit skips the move (lib/showtime/dive.ts)
+    if (dive && (st.phase === 'entering' || st.phase === 'exiting')) return void stage.current?.hurry();
     down.current = { x: e.clientX, y: e.clientY, t: performance.now() };
   };
   const onUp = (e: React.PointerEvent) => {

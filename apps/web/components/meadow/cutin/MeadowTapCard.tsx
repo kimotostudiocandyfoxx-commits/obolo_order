@@ -1,5 +1,6 @@
 'use client';
 
+import { cardFxOf } from '@/components/frame/FrameDeco';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { useKeyNav } from '@/lib/input/parity';
@@ -54,9 +55,10 @@ export type CardMini = { userId: string; name: string };
 export const MINI_LINGER_MS = 2200;
 type Mini = { key: string; who: number; user: CardMini; x: number; y: number; s: number; head: string | null; note?: string; left?: boolean };
 
+const NEWMINI = cardFxOf() !== 'old';
 const priceOfCard = (wk: { price?: number | null } | null, c: { id: number; who: number }) => cardPriceOf(wk, c.id, c.who);
 
-export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { id?: string; src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
+export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, miniOf, onVisit }: { st: MeadowState; view?: React.MutableRefObject<MeadowView | null>; hidden?: boolean; onPending?: (n: number) => void; /** the user behind a friend figure (null = no mini) */ miniOf?: (who: number, friendId: number) => CardMini | null; /** the mini was tapped: the visit flow (lib/planet/visit.ts) answers whether to keep the work now, or a calm note */ onVisit?: (userId: string, card: CardPhase, from?: { src: string; box: { x: number; y: number; w: number; h: number } } | null) => VisitEffects; /** sky exploration: the butterfly's real post (an island's tagged posts); default the meadow's mock work */ workOf?: (friendId: number, who: number) => { id?: string; src: string; title: string; name: string; /** 8 = for sale (flat 8 yen), null / undefined = a normal work */ price?: number | null } | null }) {
   const shape = useFrameShape();
   const uiK = useUiScale();
   const [card, setCard] = useState<Card | null>(null);
@@ -224,7 +226,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
       const key = `t${Date.now()}`;
       // the mini sits off the ring's lower-left edge (outside the picture, under the left wing), its name below it
       const ms = Math.round(Math.max(64, Math.min(92, place.d * 0.36)) * Math.min(1.5, Math.max(1, uiScaleOf(screen))));
-      setMini(mu ? { key, who: a.who, user: mu, x: place.cx - place.d * 0.6, y: place.cy + place.d * 0.36, s: ms, head: view?.current?.headCard?.(a.who) ?? null } : null);
+      setMini(mu ? { key, who: a.who, user: mu, x: place.cx - place.d * (NEWMINI ? 0.62 : 0.6), y: place.cy + place.d * (NEWMINI ? 0.34 : 0.36), s: NEWMINI ? Math.round(ms * 1.22) : ms, head: view?.current?.headCard?.(a.who) ?? null } : null);
       setCard({ zoom: small ? { dx: small.x - place.cx, dy: small.y - place.cy, k: Math.max(0.12, small.d / place.d) } : { dx: fin(a.screenX, screen.w / 2) - place.cx, dy: fin(a.screenY, screen.h / 2) - place.cy, k: 0.2 }, fx, obst: JSON.stringify(boxes.map((b) => [Math.round(b.x), Math.round(b.y), Math.round(b.w), Math.round(b.h)])), id: a.friendId, who: a.who, key, from: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) }, foot: { x: fin(a.screenX, screen.w / 2), y: fin(a.screenY, screen.h / 2) + Math.max(24, fin(a.screenY - a.headTopY, 60) * 0.9) }, accent: a.accent, ...place, phase: 'settle' });
     };
     const onKeepReq = (e: Event) => {
@@ -274,12 +276,19 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
     const c = cardRef.current;
     // the work on the card: kept as the visit starts unless it was swiped away (a for-sale work is never kept by this tap)
     const phase: CardPhase = !c || c.key !== m.key ? 'gone' : c.phase === 'settle' && saleOf(c) ? 'gone' : c.phase;
-    const fx = onVisitRef.current(m.user.userId, phase);
+    // the bust itself (picture + where it is): the escort lifts it out of the card (components/transition/escortFx.ts)
+    const r = miniBtn.current?.getBoundingClientRect();
+    const fx = onVisitRef.current(m.user.userId, phase, m.head && r ? { src: m.head, box: { x: r.x, y: r.y, w: r.width, h: r.height } } : null);
     if (fx.keep) startKeep();
     if (fx.note) {
       playSe('swipe');
       setMini({ ...m, note: fx.note });
-    } else if (fx.wipe) playSe('confirm');
+    } else if (fx.wipe) {
+      playSe('confirm');
+      setMini(null);
+      // a card that is not flying to the pouch (a for-sale work, an already swiped one) steps aside for the take-off
+      if (!fx.keep && cardRef.current?.phase === 'settle') (clearTimers(), setCard(null));
+    }
   };
   // the friend's small floating frame is away while its big card is up, and comes back when the card goes
   const openId = useRef<number | null>(null);
@@ -304,11 +313,24 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
         className="cm-mini"
         style={{ position: 'relative', width: mini.s, height: mini.s, padding: 0, border: 'none', borderRadius: 18, background: 'transparent', cursor: 'pointer', touchAction: 'none' }}
       >
-        {/* the friend themselves (a bust of the plaza's S kit: their head on the planet's ride), no badge or ring; a soft flat paint shadow */}
-        <span aria-hidden style={{ position: 'absolute', left: '18%', right: '18%', bottom: '2%', height: '14%', borderRadius: '50%', background: 'rgba(70,50,40,.16)', filter: 'blur(2px)' }} />
-        {mini.head && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={mini.head} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none', WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent 97%)', maskImage: 'linear-gradient(to bottom, #000 72%, transparent 97%)' }} />
+        {NEWMINI ? (
+          <>
+            {/* R131: the friend sharp and opaque on a small flat cloud patch: a brown ink outline (four hard-offset drop-shadows, no blur), a flat ground shadow */}
+            <span aria-hidden style={{ position: 'absolute', left: '8%', right: '8%', bottom: '-2%', height: '17%', borderRadius: '50%', background: '#fff4dc', border: '2px solid #b99a6e', boxSizing: 'border-box' }} />
+            <span aria-hidden style={{ position: 'absolute', left: '22%', right: '22%', bottom: '3%', height: '8%', borderRadius: '50%', background: 'rgba(110,80,50,.22)' }} />
+            {mini.head && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={mini.head} alt="" draggable={false} className="cm-hop" style={{ position: 'absolute', inset: '0 0 6% 0', width: '100%', height: '94%', objectFit: 'contain', pointerEvents: 'none', filter: 'drop-shadow(1.6px 0 0 #5b3a22) drop-shadow(-1.6px 0 0 #5b3a22) drop-shadow(0 1.6px 0 #5b3a22) drop-shadow(0 -1.6px 0 #5b3a22)' }} />
+            )}
+          </>
+        ) : (
+          <>
+            <span aria-hidden style={{ position: 'absolute', left: '18%', right: '18%', bottom: '2%', height: '14%', borderRadius: '50%', background: 'rgba(70,50,40,.16)', filter: 'blur(2px)' }} />
+            {mini.head && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={mini.head} alt="" draggable={false} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none', WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, transparent 97%)', maskImage: 'linear-gradient(to bottom, #000 72%, transparent 97%)' }} />
+            )}
+          </>
         )}
       </button>
       <div data-testid="tapcard-mini-name" style={{ position: 'absolute', left: '50%', top: mini.s - 6, transform: 'translateX(-50%)', whiteSpace: 'nowrap', padding: `${Math.round(2 * uiK)}px ${Math.round(9 * uiK)}px`, borderRadius: 999, background: '#fff6e6', border: '2px solid #b77f24', color: '#4a3a2a', font: `${titleWeight(planetTheme())} ${Math.round(13 * uiK)}px ${titleFamily(planetTheme())}`, pointerEvents: 'none' }}>{mini.user.name}</div>
@@ -317,7 +339,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf, min
       )}
     </div>
   ) : null;
-  const MINI_CSS = '@keyframes cm-rise{from{transform:translateY(10px) scale(.86);opacity:0}to{transform:none;opacity:1}}@keyframes cm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cm-mini{animation:cm-bob 2.4s ease-in-out infinite}.cm-mini:focus-visible{outline:3px solid #6b4a2e;outline-offset:3px}@media (prefers-reduced-motion: reduce){.cm-mini{animation:none}[data-testid=tapcard-mini]{animation:none!important}}@keyframes cm-fade{from{opacity:0}to{opacity:1}}';
+  const MINI_CSS = '@keyframes cm-rise{from{transform:translateY(10px) scale(.86);opacity:0}to{transform:none;opacity:1}}@keyframes cm-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}.cm-mini{animation:cm-bob 2.4s ease-in-out infinite}.cm-mini:focus-visible{outline:3px solid #6b4a2e;outline-offset:3px}@media (prefers-reduced-motion: reduce){.cm-mini{animation:none}[data-testid=tapcard-mini]{animation:none!important}}@keyframes cm-fade{from{opacity:0}to{opacity:1}}@keyframes cm-hop{0%{transform:translateY(24%) scaleY(.82)}45%{transform:translateY(-9%) scaleY(1.06)}70%{transform:translateY(2%) scaleY(.97)}100%{transform:none}}.cm-hop{transform-origin:50% 100%;animation:cm-hop .55s .32s cubic-bezier(.3,1.1,.4,1) both}@media (prefers-reduced-motion: reduce){.cm-hop{animation:none}}';
   if (!card)
     return miniEl ? (
       <div style={{ position: 'absolute', inset: 0, zIndex: 7, pointerEvents: 'none', overflow: 'hidden' }}>

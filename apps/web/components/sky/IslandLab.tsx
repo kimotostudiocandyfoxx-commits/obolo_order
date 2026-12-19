@@ -1,5 +1,7 @@
 'use client';
 
+import { PaintIcon, PaperPlate, accentOf, tokenSize, uiVariant } from './paperUi';
+import { islandLabel } from '@/lib/planet/plazas';
 import { BluenaMark } from '@/components/bluena/BluenaMark';
 import { islandWorkOf as islandWorkOfPosts } from '@/lib/sky/islandWorks';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -14,9 +16,13 @@ import { playSe } from '@/lib/brushui/sound';
 import { syncKept } from '@/lib/sky/kept';
 import { MeadowTapCard } from '@/components/meadow/cutin/MeadowTapCard';
 import { currentPlanet } from '@/lib/planet/current';
+import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
+import { runEscort, setEscortTarget, visitFxOf } from '@/components/transition/escortFx';
 import { VISIT_NEXT_KEY, canVisit, lockedNote, mockPlazaProvider, userIdOfName } from '@/lib/planet/plazas';
 import dynamic from 'next/dynamic';
 import { InkWipe } from '@/components/trip3d/InkWipe';
+import { DIVE_PALETTES, DoorDive, diveReady, diveSlow, diveTiming, enterFxOf, type DiveDir } from '@/components/transition/DoorDive';
+const ENTERFX = typeof window === 'undefined' ? 'dive' : enterFxOf(window.location.search);
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { MeadowFocus } from '@/components/meadow/cutin/MeadowFocus';
 import { showtimeOn } from '@/components/showtime/meadowSofa';
@@ -52,7 +58,26 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   const wantIn = useRef(false);
   const [wipe, setWipe] = useState(0);
   const returned = useRef(false);
-  const goIn = (v: boolean) => ((wantIn.current = v), setWipe((w) => w + 1));
+  // through a door: the door dive (components/transition/DoorDive, ?enterfx=wipe = the old wipe); the skylight exit keeps the wipe
+  const [diveRun, setDiveRun] = useState(0);
+  const diveDir = useRef<DiveDir>('in');
+  const diveFocus = useRef<{ x: number; y: number } | null>(null);
+  const diveReadyRef = useRef<(() => boolean) | undefined>(undefined);
+  const pullOut = useRef<number | null>(null);
+  const diveUid = useRef<number | null>(null);
+  const goIn = (v: boolean, door?: number | 'window') => {
+    wantIn.current = v;
+    if (ENTERFX !== 'dive' || door == null || door === 'window') return void setWipe((w) => w + 1);
+    diveDir.current = v ? 'in' : 'out';
+    if (v) {
+      diveUid.current = door;
+      const at = view.current?.dive?.(door, 'in', (diveTiming.pushMs + diveTiming.coverMs * 0.7) * diveSlow()) ?? null;
+      const W = window.innerWidth, H = window.innerHeight;
+      diveFocus.current = at ? { x: at.x * 0.4 + W * 0.5 * 0.6, y: at.y * 0.4 + H * 0.53 * 0.6 } : null;
+    } else pullOut.current = door;
+    diveReadyRef.current = diveReady(v ? 'in' : 'out', rendererOf('meadow'), (since) => sceneReady('meadow', since));
+    setDiveRun((r) => r + 1);
+  };
   const [swap, setSwap] = useState<RingTree | null>(null);
   // the people's idle frames carry the island's own works (the same posts their cards open)
   const islandWorkOf = useMemo(() => islandWorkOfPosts(sc.posts), [sc]);
@@ -134,7 +159,7 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
     setPanel(uid);
     // dash to stand right in front of the door, then go in (client R123)
     const t = st.trees.find((x) => x.uid === uid) ?? st.trees.find((x) => x.kind === 'home');
-    if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
+    if (!treePanelFlag && t) dashToTree(st, t, () => goIn(true, t.uid), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, DOOR_FRONT);
     else if (!treePanelFlag) goIn(true);
   };
   const doorRef = useRef(enterDoor);
@@ -213,45 +238,62 @@ export function IslandLab({ sc, ring, setRing, onLeave, onHome, flash, member }:
   };
   return (
     <div style={{ position: 'absolute', inset: 0, touchAction: 'none' }} {...touch} data-island={sc.island.id}>
-      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => (view.current = v)} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
+      {!inside && !seated && <MeadowCanvas st={st} inp={inp} selfMini={2} member={member} island={{ centreFan: 1.35, arrive: !returned.current, workOf: islandWorkOf, srcs: sc.srcs }} onView={(v) => { view.current = v; if (pullOut.current != null) { v.dive?.(pullOut.current, 'out', 950 * diveSlow()); pullOut.current = null; } }} soar={() => { if (!left.current) (left.current = true), onLeave(); }} />}
       {!inside && !seated && <MeadowFocus view={view} />}
       <div style={{ position: 'absolute', top: TOP, left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none', transform: `scale(${hs})`, transformOrigin: '0 0' }}>
         <div data-meadow-pouch style={{ ...round, width: 56, height: 56, position: 'relative' }}>
           <BluenaMark size={47} />
           <span style={{ position: 'absolute', right: -6, bottom: -4, minWidth: 20, height: 20, borderRadius: 99, background: ACCENT, color: '#fff', fontSize: 12, fontWeight: 800, display: 'grid', placeItems: 'center', padding: '0 5px', border: `2px solid ${PAPER}` }}>{hud.n + pending}</span>
         </div>
-        <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{sc.island.word}の島</div>
+        {uiVariant() === 'old' ? <div style={{ ...token, fontSize: 14, padding: '8px 12px', background: '#e3b072', color: '#4a2e18', borderColor: '#6b4a2e66' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div> : <PaperPlate size="m" accent={accentOf(member)} icon={<PaintIcon k="island" size={20} />} data-island-title>{islandLabel(sc.island.word, currentPlanet().id)}</PaperPlate>}
       </div>
       <div style={{ position: 'absolute', right: 14, top: TOP, display: 'flex', flexDirection: 'column', gap: 10, transform: `scale(${hs})`, transformOrigin: '100% 0' }}>
-        <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: 44, height: 44 }}><Icon k="home" /></button>
-        <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: 44, height: 44 }}><Icon k="sky" /></button>
+        <button aria-label="おうち" data-token="home" onPointerDown={stop} onClick={onHome} style={{ ...round, width: tokenSize(44), height: tokenSize(44) }}><Icon k="home" /></button>
+        <button aria-label="そらへ" data-token="sky" onPointerDown={stop} onClick={onLeave} style={{ ...round, width: tokenSize(44), height: tokenSize(44) }}><Icon k="sky" /></button>
       </div>
       <div ref={gateSign} data-gate-sign style={{ position: 'absolute', left: 0, top: 0, opacity: 0, pointerEvents: 'none', transition: 'opacity .3s', textAlign: 'center' }}>
-        <div style={{ background: 'linear-gradient(#e3b072, #c98b55)', color: '#4a2e18', border: '2px solid #6b4a2e', borderRadius: 12, padding: '4px 10px', fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 2px 0 #8a5a33' }}>{sc.island.word}の島</div>
+        {uiVariant() === 'old' ? (<>
+        <div style={{ background: 'linear-gradient(#e3b072, #c98b55)', color: '#4a2e18', border: '2px solid #6b4a2e', borderRadius: 12, padding: '4px 10px', fontWeight: 800, fontSize: 13, whiteSpace: 'nowrap', boxShadow: '0 2px 0 #8a5a33' }}>{islandLabel(sc.island.word, currentPlanet().id)}</div>
         <div style={{ marginTop: 3, display: 'inline-flex', alignItems: 'center', gap: 4, background: PAPER, color: INK, border: `2px solid ${INK}33`, borderRadius: 999, padding: '2px 9px', fontSize: 11, fontWeight: 700 }}><Icon k="sky" size={14} />この先 そらへ</div>
+        </>) : (<>
+        <PaperPlate size="s" accent={accentOf(member)}>{islandLabel(sc.island.word, currentPlanet().id)}</PaperPlate>
+        <div style={{ marginTop: 4 }}><PaperPlate size="s" icon={<PaintIcon k="sky" size={16} />}>この先 そらへ</PaperPlate></div>
+        </>)}
       </div>
       {hint && panel == null && <div onPointerDown={(e) => (e.stopPropagation(), setHint(''))} data-hint style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${62 * hs}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 13 * hs, padding: '9px 14px', maxWidth: 'calc(100% - 120px)', whiteSpace: 'normal', textAlign: 'center', lineHeight: 1.5, borderRadius: 16, background: '#fffaf0' }}><Phrased text={hint} /></div>}
       {hud.atGate && panel == null && (
-        <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, position: 'absolute', top: `calc(${TOP} + ${64 * hs}px)`, left: '50%', transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 0', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
+        <button onPointerDown={stop} onClick={() => ((left.current = true), onLeave())} style={{ ...token, ...(uiVariant() === 'old' ? {} : { minHeight: 56, fontFamily: '"Kaisei Decol", serif' }), position: 'absolute', top: `calc(${TOP} + ${64 * hs}px)`, left: '50%', transform: `translateX(-50%) scale(${hs})`, transformOrigin: '50% 0', fontSize: 15, padding: '10px 18px' }}>そらへもどる</button>
       )}
       <MeadowTapCard st={st} view={view} hidden={panel != null || !!swap} onPending={setPending} workOf={islandWorkOf}
         // every post's maker has a plaza (owner 12/19): the card's mini flies there; SkyLab brings you home first, then MeadowLab opens it
         miniOf={(_who, id) => { const p = sc.posts.get(id); const u = p?.name ? mockPlazaProvider.get(userIdOfName(p.name), currentPlanet().id) : null; return u ? { userId: u.userId, name: u.displayName } : null; }}
-        onVisit={(userId, card) => {
+        onVisit={(userId, card, from) => {
           const u = mockPlazaProvider.get(userId, currentPlanet().id);
           const ok = canVisit(u);
           if (!ok.ok) return u && ok.reason === 'friends' ? { note: lockedNote(u) } : {};
           try { sessionStorage.setItem(VISIT_NEXT_KEY, userId); } catch { /* private window: you land at home */ }
-          window.setTimeout(onHome, card === 'settle' ? 380 : 60);
+          // the escort: the friend takes the hero off the island; at the streaks' peak SkyLab swaps to the plaza underneath (its own wipe is hidden)
+          const v = view.current, hero = visitFxOf(window.location.search) === 'escort' ? v?.heroCard?.() : null, hb = hero ? v?.heroBox?.() : null;
+          if (hero && hb && v) {
+            v.setHero?.(false);
+            let cover: unknown = null;
+            setEscortTarget(null);
+            runEscort({
+              hero: { ...hero, box: hb, back: v.heroCard?.('back')?.src ?? null }, friend: from ?? null, palette: currentPlanet().world.style === 'reef' ? ['#5fc6c3', '#f4e3c3', '#f6b7c9', '#b9ecd9', '#fff6e6'] : ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'],
+              reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, slow: Number(new URLSearchParams(window.location.search).get('escortslow')) || 1,
+              onPeak: () => ((cover = rendererOf('meadow')), onHome()), ready: () => sceneReady('meadow', cover), stage: document.querySelector('canvas')?.parentElement as HTMLElement | null,
+            });
+          } else window.setTimeout(onHome, card === 'settle' ? 380 : 60);
           return { keep: card === 'settle', wipe: true };
         }} />
       {pt && treePanelFlag && <TreePanel t={pt} onFollow={follow} onTake={take} onClose={() => setPanel(null)} />}
       {inside && pt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 30 }} onPointerDown={(e) => e.stopPropagation()}>
-          <OshiTreeRoom treeId={sub ? sub.id : sc.island.id} word={pt.word} crown={pt.crown} pushed={pt.followed} onPush={follow} member={member} onExit={() => goIn(false)} />
+          <OshiTreeRoom treeId={sub ? sub.id : sc.island.id} word={pt.word} crown={pt.crown} pushed={pt.followed} onPush={follow} member={member} onExit={(via) => goIn(false, via === 'window' ? 'window' : diveUid.current ?? undefined)} />
         </div>
       )}
       <InkWipe run={wipe} onCovered={() => { setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} colors={WIPE_GOLD} />
+      <DoorDive run={diveRun} dir={diveDir.current} ready={diveReadyRef.current} focus={() => view.current?.diveAt?.() ?? diveFocus.current} palette={DIVE_PALETTES[currentPlanet().id] ?? DIVE_PALETTES.jupiter} onCovered={() => { view.current?.endDive?.(); setInside(wantIn.current); if (!wantIn.current) (setPanel(null), (returned.current = true)); }} />
       {seated && seatAt && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 31 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
           <Showtime trees={st.trees} pushed={[]} source={seatAt.source} seat={{ x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid }}

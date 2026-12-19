@@ -48,7 +48,8 @@ export type OshiTreeProps = {
   crown: string;
   pushed: boolean;
   onPush: () => void;
-  onExit: () => void;
+  /** how it was left: the door (default; the door dive) or the top-floor skylight (its own cinematic, then the scene wipe) */
+  onExit: (via?: 'door' | 'window') => void;
   member?: string;
   /** the tree's posts (default: the lab mock) and the selector of the 88 (default: 44 best by keeps + 44 rotating) */
   posts?: OshiPost[];
@@ -85,7 +86,7 @@ export function OshiTreeRoom({ treeId, crown, pushed, onPush, onExit, member = '
   const [cine, setCine] = useState<'' | 'run' | 'fade'>('');
   const skipCine = useRef<(() => void) | null>(null);
   const left = useRef(false);
-  const leave = () => { if (!left.current) (left.current = true), onExit(); };
+  const leave = () => { if (!left.current) (left.current = true), onExit('window'); };
   const windowExit = () => {
     const a = api.current;
     if (!a || cine) return;

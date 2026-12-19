@@ -18,6 +18,7 @@ import { tintGround } from '@/components/planet/worldLook';
 import { CLAM_SEAT_BOX, CLAM_SOFA_BOX, clamGlbOn, clamGroup, fitClam, loadClam } from './clamModel';
 import { reefGround } from '@/components/planet/reef/reefWorld';
 import { showtimeThemeOf } from '@/lib/showtime/theme';
+import { divePose, type Pose } from '@/lib/showtime/dive';
 import { currentPlanet } from '@/lib/planet/current';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
 import { FLAGS, brushGrassTex, hullOf, loadPaintTex } from '@/components/meadow/extras';
@@ -53,6 +54,10 @@ export type StageApi = {
   /** a sharp little portrait of a member on their Bati (q3 front), as an image URL (cached) */
   authorCard(member: string): Promise<string | null>;
   sit(ms?: number): Promise<void>;
+  /** resolves once the stage has drawn its first real frame (My Tree / My Island in, at most ~2.5 s): the plaza may hand over */
+  ready(): Promise<void>;
+  /** finish the running moves at once (a tap during the cinematic entry / exit skips it) */
+  hurry(): void;
   stand(ms?: number): Promise<void>;
   /** `how` = how the current post leaves: 'keep' (flies into the pouch at `keepTo`, CSS px), 'skip-left|right|up' (thrown that way), else the gentle fly-off */
   show(image: string, fx: ShowFx, title?: string, meta?: string, how?: ShowOut, keepTo?: { x: number; y: number }): Promise<void>;
@@ -133,7 +138,7 @@ type Slot = {
 };
 type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
 
-export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number }; /** the post's creator rides beside the frame as a live 3D figure (the meadow friends' near-LOD kit: Bati + member head), not a bake */ rider3d?: boolean; /** My Tree's growth stage in this plaza (the player's, or the visited host's) */ homeStage?: number }): StageApi {
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number }; /** the post's creator rides beside the frame as a live 3D figure (the meadow friends' near-LOD kit: Bati + member head), not a bake */ rider3d?: boolean; /** the cinematic entry (lib/showtime/dive.ts): the plaza's hand-off camera the stage starts at */ dive?: Pose; /** My Tree's growth stage in this plaza (the player's, or the visited host's) */ homeStage?: number }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
@@ -272,6 +277,19 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     for (const im of [trunkIm, crownNear, crownFar]) (im.frustumCulled = false), scene.add(im);
     // the plaza's ink outline on the trunks and crowns (the same hull widths), so the trees read as the plaza's trees
     if (FLAGS.outline && trees.length) for (const [im, w] of [[trunkIm, 0.014], [crownNear, 0.02], [crownFar, 0.02]] as const) if (im.count) scene.add(hullOf(im, w, 'st' + w + im.uuid.slice(0, 4), keep));
+  }
+  // the cinematic entry at an oshi seat starts with the seat's own tree in view (the plaza shows it): draw it too, as its own small group,
+  // and dissolve it (dithered alpha) as the camera swings past it toward the seat (lib/showtime/dive.ts); the seated view never sees it
+  const ownT = !REEF && o.dive && o.seat ? o.trees.find((t) => t.uid === o.seat!.treeUid) : undefined;
+  const ownTree = new THREE.Group();
+  if (ownT) {
+    const m = new THREE.Matrix4(), qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (ownT.uid * 1.7) % 6.28, 0));
+    const tr = new THREE.Mesh(trunkGeo(), keep(toon({ color: new THREE.Color('#d39447'), alphaHash: true }, 'tdv')));
+    tr.applyMatrix4(m.compose(new THREE.Vector3(ownT.x, 0, ownT.z), qq, new THREE.Vector3(ownT.h * 1.25, ownT.h, ownT.h * 1.25)));
+    const cr = new THREE.Mesh(crownGeo(3), keep(leafy(toon({ color: new THREE.Color(ownT.crown ?? (ownT.cat >= 0 ? CROWNS[ownT.cat % CROWNS.length] : PAL.crown)), vertexColors: true, alphaHash: true }, 'crdv'), 9, 'crdv')));
+    cr.applyMatrix4(m.compose(new THREE.Vector3(ownT.x, 0, ownT.z), qq, new THREE.Vector3(ownT.h * 1.15, ownT.h, ownT.h * 1.15)));
+    for (const x of [tr, cr]) (keep(x.geometry), (x.frustumCulled = false), ownTree.add(x));
+    scene.add(ownTree);
   }
   const ring = trees.filter((t) => t.kind === 'ring');
   let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
@@ -706,13 +724,40 @@ void main(){
   const standPos = new THREE.Vector3(SPOT.x, 0, SPOT.z).addScaledVector(fwd, o.seat ? -6 : -9).setY(o.seat ? 4.8 : 6.6);
   const standLook = new THREE.Vector3(SPOT.x, 0, SPOT.z).addScaledVector(fwd, 5).setY(1.0);
   const placeCam = () => {
-    const k = camK < 0.5 ? 4 * camK ** 3 : 1 - Math.pow(-2 * camK + 2, 3) / 2;
-    cam.position.lerpVectors(standPos, eye, k);
-    cam.position.y -= Math.sin(k * Math.PI) * 0.35 * k;
-    cam.lookAt(new THREE.Vector3().lerpVectors(standLook, look, k));
+    if (o.dive) {
+      // the cinematic way in / out (lib/showtime/dive.ts): from the plaza's close hand-off camera, round the seat and down into the eye
+      const pz = divePose(camK, o.dive, { x: SPOT.x, z: SPOT.z, fwd: [fwd.x, fwd.z] }, [eye.x, eye.y, eye.z], seatFov);
+      cam.position.set(...pz.pos);
+      cam.lookAt(pz.look[0], pz.look[1], pz.look[2]);
+      if (Math.abs(cam.fov - pz.fov) > 1e-3) (cam.fov = pz.fov), cam.updateProjectionMatrix();
+    } else {
+      const k = camK < 0.5 ? 4 * camK ** 3 : 1 - Math.pow(-2 * camK + 2, 3) / 2;
+      cam.position.lerpVectors(standPos, eye, k);
+      cam.position.y -= Math.sin(k * Math.PI) * 0.35 * k;
+      cam.lookAt(new THREE.Vector3().lerpVectors(standLook, look, k));
+    }
     cam.updateMatrixWorld();
-    // (gone before the eye passes through its backrest: no dark band of its ink across the view while sitting down)
-    sofa.visible = camK < 0.5;
+    // (gone just before the eye passes into its backrest, by distance: no dark band of its ink across the view, no early pop)
+    if (ownT) {
+      const f = sstep(3.4, 6.5, Math.hypot(cam.position.x - ownT.x, cam.position.z - ownT.z)) * (1 - sstep(0.35, 0.6, camK));
+      ownTree.visible = f > 0.02;
+      ownTree.children.forEach((c) => (((c as THREE.Mesh).material as THREE.Material).opacity = f));
+    }
+    {
+      // the seat dissolves (dithered alpha, no sorting) as the eye sinks into it from above, instead of popping off at the edge of the view
+      const near = Math.hypot(cam.position.x - SPOT.x, cam.position.z - SPOT.z) < (o.seat ? 1.9 : 2.8);
+      const fade = near ? sstep(o.seat ? 2.25 : 2.4, o.seat ? 3.1 : 3.4, cam.position.y) : 1;
+      sofa.visible = fade > 0.02;
+      if (fade !== sofaFade) {
+        sofaFade = fade;
+        sofa.traverse((m) => {
+          const mat = (m as THREE.Mesh).material as THREE.Material | undefined;
+          if (!mat || Array.isArray(mat)) return;
+          if (!mat.alphaHash) (mat.alphaHash = true), (mat.needsUpdate = true);
+          mat.opacity = fade;
+        });
+      }
+    }
     cockpit.position.y = -1.4 * (1 - sstep(0.78, 1, camK));
     // the seated foreground lumps are gone by default (owner 2026-12-19: blurred blobs at the corners); ?showarms=1 brings them back
     cockpit.visible = camK > 0.75 && SEAT === 'fp' && ARMS && TH.seat === 'cloud';
@@ -720,7 +765,7 @@ void main(){
     viewers.position.y = -1.6 * (1 - sstep(0.78, 1, camK));
   };
   const rest = { p: new THREE.Vector3(), q: new THREE.Quaternion(), R: new THREE.Vector3(), U: new THREE.Vector3(), A: new THREE.Vector3(), d: 8 };
-  let W = 390, H = 844;
+  let W = 390, H = 844, seatFov = 62, sofaFade = 1;
   const computeRest = () => {
     const save = camK;
     camK = 1;
@@ -754,7 +799,8 @@ void main(){
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
     const a = W / H;
-    cam.fov = a > 1 ? 50 : 62;
+    seatFov = a > 1 ? 50 : 62;
+    cam.fov = seatFov;
     cam.aspect = a;
     cam.updateProjectionMatrix();
     fgCam.fov = cam.fov;
@@ -899,14 +945,20 @@ void main(){
   let raf = 0, last = performance.now(), fps = 60, frames = 0, fpsT = 0, slowT = 0, t = 0;
   let calls = 0, tris = 0, cpuMs = 0, riderSlow = 0;
   const m4 = new THREE.Matrix4(), qq = new THREE.Quaternion(), sc = new THREE.Vector3();
+  let drewFirst = false;
+  let firstFrameOk: () => void = () => undefined;
+  const firstFrame = new Promise<void>((r) => (firstFrameOk = r));
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const now = performance.now();
     // (nothing drawn until My Tree is in: the page's own sky colour shows, then the scene with the real tree)
     if (held) return void (last = now);
-    try { frame(now); } finally { cpuMs = cpuMs * 0.9 + (performance.now() - now) * 0.1; }
+    try { frame(now); if (!drewFirst) (drewFirst = true), firstFrameOk(); } finally { cpuMs = cpuMs * 0.9 + (performance.now() - now) * 0.1; }
   };
   const frame = (now: number) => {
+    // the globe bend is a shared uniform: the plaza (alive under the stage during the cinematic hand-off) sets its own each frame
+    BEND.uBend.value = 0.011;
+    BEND.uFocus.value.set(eye.x, eye.z);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     t += dt;
@@ -1157,6 +1209,8 @@ void main(){
     return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
   };
   const api: StageApi = {
+    ready: () => firstFrame,
+    hurry: () => finishAll(),
     async sit(ms = 1500) {
       await homeReady;
       if (o.reduced) return void ((camK = 1), placeCam());
