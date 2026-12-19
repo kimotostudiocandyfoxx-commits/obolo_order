@@ -113,6 +113,10 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - Look (2026-12-19): the bright, cute Jupiter meadow look (`meadow-look.md`) is the current truth; W1 (`world-style-w1.md`) is the base idea.
 - **Depth** (2026-12-19): anything nearer always hides anything farther, everywhere, no exceptions.
 - Scene change wipe (2026-12-19): the Van Gogh style wipe of many small strokes; ships in the next release.
+- **3D heads keep one fixed gentle expression** (2026-12-19): per-user 3D heads have their own mesh topology, so no mouth / blink /
+  expression on them; 3D animates body, wings, sway and head turn only. Surprise, joy, talk, story and cut-ins use the 2D 4.3-head art.
+  Rich 3D is shown where it does not cost frame time (one figure on screen), never by making the user wait (fallback: effect, then M).
+  Pipeline and costs: `design/spec/user-head-pipeline.md` (owner items open there).
 
 ## 6. Screens and cost (2026-12-19)
 
