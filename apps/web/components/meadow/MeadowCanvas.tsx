@@ -25,7 +25,7 @@ import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cl
 import { riderForm } from '@/lib/planet/current';
 import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
-import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, type HomeParts } from './myTreeGrowth';
+import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, propsGeoFor, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
@@ -415,7 +415,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // ---- My Tree's growth (myTreeGrowth.ts): the stage shown, the stage-up (squash, swap, spring + a puff of painted dabs)
     const clampStage = (n: number) => Math.max(0, Math.min(MAX_STAGE, Math.round(n) || 0));
     let homeShown = clampStage(homeStageRef.current);
-    let homeKit: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null; deco: THREE.InstancedMesh; parts: HomeParts; crown: Float32Array; x: number; z: number; h: number; unitH: number; fades: { value: number }[] } | null = null;
+    let homeKit: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null; deco: THREE.InstancedMesh; props: THREE.InstancedMesh; propsHull: THREE.InstancedMesh | null; parts: HomeParts; crown: Float32Array; x: number; z: number; h: number; unitH: number; fades: { value: number }[]; sprout: { im: THREE.InstancedMesh; hull: THREE.InstancedMesh | null } | null } | null = null;
+    /** stages 0 and 1 show the modelled sprout home (tree-sprout-g3d: mound, door, stem, leaves) once it has loaded */
+    const useSprout = (s: number) => s <= 1 && !!homeKit?.sprout;
     /** My Tree's world height now (the tap area, the camera framing); the old tree is 9 */
     let homeHW = 0;
     let grow: { from: number; to: number; t: number; swapped: boolean } | null = null;
@@ -442,8 +444,23 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const old = k.im.geometry, oldDeco = k.deco.geometry;
       k.im.geometry = g;
       if (k.hull) k.hull.geometry = g;
-      k.unitH = g.boundingBox!.max.y;
-      k.deco.geometry = decoGeoFor(g, s);
+      const sp = useSprout(s);
+      k.im.visible = !sp;
+      if (k.hull) k.hull.visible = !sp;
+      if (k.sprout) {
+        k.sprout.im.visible = sp;
+        if (k.sprout.hull) k.sprout.hull.visible = sp;
+      }
+      const shown = sp ? k.sprout!.im.geometry : g;
+      k.unitH = shown.boundingBox?.max.y ?? 1;
+      k.deco.geometry = decoGeoFor(shown, s, { sproutModel: sp });
+      // the lanterns and the swing (painted props, their own ink hull)
+      const oldProps = k.props.geometry;
+      k.props.geometry = propsGeoFor(k.parts, s) ?? new THREE.BufferGeometry();
+      if (k.propsHull) k.propsHull.geometry = k.props.geometry;
+      oldProps.dispose();
+      k.props.visible = !!k.props.geometry.attributes.position;
+      if (k.propsHull) k.propsHull.visible = k.props.visible;
       if (old !== k.parts.base) old.dispose();
       oldDeco.dispose();
       homeShown = s;
@@ -517,12 +534,42 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
             deco.frustumCulled = false;
             add('home', deco);
             // (no ink hull on these small details: the tree's own hull carries the outline)
+            // the lanterns and the swing: painted vertex colour, their own thin ink hull
+            const pm = keep(fadeable(toon({ vertexColors: true }, 'mtprops'), false, 'mtprops'));
+            const props = new THREE.InstancedMesh(propsGeoFor(homeParts, homeShown) ?? new THREE.BufferGeometry(), pm, 1);
+            props.instanceMatrix = im.instanceMatrix;
+            props.frustumCulled = false;
+            add('home', props);
+            let propsHull: THREE.InstancedMesh | null = null;
+            if (FLAGS.outline) { propsHull = hullOf(props, 0.004, 'mtprops', keep); add('outline', propsHull); }
+            props.visible = !!props.geometry.attributes.position;
+            if (propsHull) propsHull.visible = props.visible;
             const t0 = T.list[0];
             homeKit = {
-              im, hull, deco, parts: homeParts!, crown, x: t0.x, z: t0.z, h: t0.h, unitH: geo.boundingBox?.max.y ?? 1,
-              fades: [dm.userData.fade!, ...(hull ? [(hull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : [])].filter(Boolean),
+              im, hull, deco, props, propsHull, parts: homeParts!, crown, x: t0.x, z: t0.z, h: t0.h, unitH: geo.boundingBox?.max.y ?? 1,
+              fades: [dm.userData.fade!, pm.userData.fade!, ...(propsHull ? [(propsHull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : []), ...(hull ? [(hull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : [])].filter(Boolean),
+              sprout: null,
             };
             setHomeScale(STAGE_SCALE[homeShown]);
+            // the modelled sprout home for stages 0-1 (its own painted texture, the same leaf tint, ink hull and instance matrix)
+            const kit = homeKit;
+            void loadGlb('/lab/planet-mini/tree-sprout-g3d.glb').then((sg) => {
+              if (!sg || gone || !kit) return;
+              const sgeo = keep(sg.geo);
+              sgeo.computeBoundingBox();
+              sgeo.setAttribute('aCrown', new THREE.InstancedBufferAttribute(crown, 3));
+              const smat = keep(fadeable(leafMat(sg.map, 'leafsprout'), false, 'leafsprout'));
+              const sim = new THREE.InstancedMesh(sgeo, smat, 1);
+              sim.instanceMatrix = im.instanceMatrix;
+              sim.frustumCulled = false;
+              sim.visible = false;
+              add('home', sim);
+              let shull: THREE.InstancedMesh | null = null;
+              if (FLAGS.outline) { shull = hullOf(sim, 0.01, 'homesprout', keep); shull.visible = false; add('outline', shull); }
+              kit.sprout = { im: sim, hull: shull };
+              kit.fades.push(smat.userData.fade!, ...(shull ? [(shull.material as THREE.Material & { userData: { fade?: { value: number } } }).userData.fade!] : []));
+              if (homeShown <= 1 && !grow) (setHomeStage(homeShown), setHomeScale(homeK));
+            });
           }
         }
       })();
@@ -1409,9 +1456,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       homeStats() {
         if (!homeKit) return null;
         const tri = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3;
-        const tree = tri(homeKit.im.geometry), deco = tri(homeKit.deco.geometry);
-        const hulls = homeKit.hull ? tree : 0;
-        return { stage: homeShown, scale: homeK, heightW: +homeHW.toFixed(2), tree, deco, hulls, total: tree + deco + hulls, draws: 2 + (homeKit.hull ? 1 : 0) + (stageFx?.mesh.visible ? 1 : 0) };
+        const tree = tri(useSprout(homeShown) ? homeKit.sprout!.im.geometry : homeKit.im.geometry), deco = tri(homeKit.deco.geometry), props = tri(homeKit.props.geometry);
+        const hulls = (homeKit.hull ? tree : 0) + (homeKit.propsHull ? props : 0);
+        return { stage: homeShown, scale: homeK, heightW: +homeHW.toFixed(2), tree, deco, props, hulls, total: tree + deco + props + hulls, draws: 2 + (homeKit.hull ? 1 : 0) + (props ? 1 + (homeKit.propsHull ? 1 : 0) : 0) + (stageFx?.mesh.visible ? 1 : 0) };
       },
       get ready() {
         return heroIn;
