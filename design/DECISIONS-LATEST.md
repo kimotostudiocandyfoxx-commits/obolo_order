@@ -3,7 +3,7 @@
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
 lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
-`design/RULEBOOK.md` (v1.2, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
+`design/RULEBOOK.md` (v1.3, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -65,7 +65,18 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   - **Planets are collect-only**: taps put works into the Bluena inbox (未整理); enjoying and curating happen on the **Moon** (view the
     inbox, then keep in a folder or **release** it). Releasing is a new owner action, **not** an undo of keep (keep stays final).
   - Showtime has two sources: the planet's live feed and the Moon's Bluena inbox (on the Moon: tap = keep in a folder, swipe = release).
-  - **Open (owner):** does the oshi-○○ "best 44" count all keeps, or only works still kept after the Moon review?
+- **Enjoy now or later** (2026-12-19, supersedes parts of "Fast sorting" above):
+  - Each planet has `consumedAt`: **'tap'** = Jupiter (art), Saturn (voice): the content is enjoyed fully on the tap card; keep means
+    "I like it, collect"; no triage on the Moon (the Moon is storage and browsing, folders auto-suggested). **'later'** = Mercury (song),
+    Mars (video), Pluto (book), Venus (radio), Neptune (game), Uranus (3D): the tap shows a taste; the Moon is where the content is enjoyed
+    and triaged (keep in a folder or release).
+  - Tap kinds: the card stays long enough to enjoy: art about 1.5-2 s or until the user acts; voice plays to the end, then auto-keeps;
+    a swipe stops it and skips. Later kinds keep the ~1 s taste.
+  - Oshi-○○ "best 44": 'tap' planets count all keeps; 'later' planets count only works still kept after the Moon review.
+  - **Outside places (plaza, sky, islands) are collect-only; inside rooms (My-○○ room, oshi room) are enjoy places** (replaces "planets
+    are collect-only" above).
+  - The Showtime sofa stays on every planet as lean-back discovery; on the Moon the same player is fed by the Bluena inbox.
+  - Mercury: every oshi island has an entrance and a room; its banner words are placeholders.
 
 ## 4. Selling (2026-12-19)
 
