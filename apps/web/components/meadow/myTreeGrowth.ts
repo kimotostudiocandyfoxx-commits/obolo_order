@@ -11,7 +11,7 @@ import { rng } from '@/lib/meadow/world';
  *     yellow top) are copied and pushed outward as new clumps; their rims stay on the crown (no seams, no floating puffs);
  *   - branches reach outward under the new clumps, the buttress roots widen;
  *   - the lanterns and the swing: a small painted props mesh (brushy vertex colour, panels / grain / rope twist) with its own ink hull;
- *   - the small coloured things (flowers, window, mushrooms, bunting): ONE vertex-coloured toon mesh
+ *   - the small coloured things (the window, the bunting): ONE vertex-coloured toon mesh
  *     with no ink hull (small details).
  * All tree parts are merged into one geometry: 1 draw + its ink hull. Only one My Tree is drawn per plaza (cost = the largest stage).
  * Unit space = the GLB normalised to height 1, base at y 0, centred; local +X is the door side (HOME_YAW turns it to face the camera).
@@ -179,28 +179,6 @@ export function homeGeoFor(parts: HomeParts, stage: number) {
 // ---- the coloured deco (one vertex-coloured mesh) ------------------------------------------------------------------------------------
 type Piece = { g: THREE.BufferGeometry; c: string };
 const col = (g: THREE.BufferGeometry, c: string): Piece => ({ g, c });
-function ico(r: number, d = 0) {
-  return new THREE.IcosahedronGeometry(r, d);
-}
-function flower(p: THREE.Vector3, petal: string, s = 1): Piece[] {
-  // a flat five-lobed petal disc and a round yellow heart (~40 triangles)
-  const petals = new THREE.CircleGeometry(0.04 * s, 10);
-  const pp = petals.attributes.position as THREE.BufferAttribute;
-  for (let i = 1; i < pp.count; i++) {
-    const a = Math.atan2(pp.getY(i), pp.getX(i)), k = 0.72 + 0.28 * Math.abs(Math.cos(a * 2.5));
-    pp.setXY(i, pp.getX(i) * k, pp.getY(i) * k);
-  }
-  petals.rotateX(-Math.PI / 2).rotateZ(0.25).translate(p.x, p.y + 0.016 * s, p.z);
-  return [col(petals, petal), col(ico(0.014 * s).scale(1, 0.6, 1).translate(p.x, p.y + 0.02 * s, p.z), '#ffd65a')];
-}
-function mushroom(p: THREE.Vector3, s: number, cap: string): Piece[] {
-  return [
-    col(new THREE.CylinderGeometry(0.014 * s, 0.018 * s, 0.04 * s, 6).translate(p.x, p.y + 0.02 * s, p.z), '#f6ead0'),
-    col(new THREE.SphereGeometry(0.036 * s, 7, 3, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.75, 1).translate(p.x, p.y + 0.036 * s, p.z), cap),
-    col(ico(0.006 * s).translate(p.x + 0.014 * s, p.y + 0.058 * s, p.z + 0.006 * s), '#fbf3e6'),
-    col(ico(0.005 * s).translate(p.x - 0.008 * s, p.y + 0.06 * s, p.z - 0.012 * s), '#fbf3e6'),
-  ];
-}
 /** a thing facing local +X (the camera side) at a surface point */
 function facing(g: THREE.BufferGeometry, p: THREE.Vector3, n: THREE.Vector3) {
   const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), new THREE.Vector3(n.x, 0, n.z).normalize());
@@ -230,7 +208,6 @@ function surfaceOf(tree: THREE.BufferGeometry) {
 export function decoGeoFor(tree: THREE.BufferGeometry, stage: number, opts: { sproutModel?: boolean } = {}) {
   const ps: Piece[] = [];
   const S = (k: number) => stage >= k;
-  const r = rng(90 + stage);
   const cb = Y1;
   if (stage <= 0 && !opts.sproutModel) {
     // the procedural sprout's tiny round door and a pebble step
@@ -238,13 +215,8 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number, opts: { sp
     ps.push(col(facing(d, new THREE.Vector3(0.4, 0.09, 0), new THREE.Vector3(1, 0, 0)), '#a8673c'));
     ps.push(col(facing(new THREE.TorusGeometry(0.08, 0.012, 4, 14).scale(1, 1.3, 1), new THREE.Vector3(0.395, 0.09, 0), new THREE.Vector3(1, 0, 0)), '#e6ddc8'));
     ps.push(col(new THREE.CylinderGeometry(0.07, 0.08, 0.025, 8).translate(0.52, 0.012, 0), '#e6ddc8'));
-    ps.push(...flower(at(0.75, 0.45, 0), '#ffffff', 1.3));
   }
   const surf = surfaceOf(tree);
-  // 1: three flowers by the steps
-  // (the sprout model's mound is wider: its flowers stand a little further out)
-  const fr = opts.sproutModel && stage <= 1 ? 1.3 : 1;
-  if (S(1)) [[0.62, 0.44, '#ffffff'], [-0.66, 0.43, '#ffb3c8'], [0.95, 0.4, '#ffe27a']].forEach(([a, rr, c]) => ps.push(...flower(at(a as number, (rr as number) * fr, 0), c as string, 1.5)));
   // 2: a round window beside the door
   if (S(2)) {
     const h = surf.side(-0.62, 0.24, 0.24);
@@ -256,10 +228,8 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number, opts: { sp
       ps.push(col(facing(new THREE.BoxGeometry(0.008, 0.09, 0.006), p.clone().addScaledVector(h.n, 0.004), h.n), '#f2e2b8'));
     }
   }
-  // 3: mushrooms at the roots
-  if (S(3)) ps.push(...mushroom(at(1.05, 0.36, 0), 1.3, '#f5907c'), ...mushroom(at(-1.15, 0.37, 0), 1.0, '#f2b63c'), ...mushroom(at(-1.0, 0.44, 0), 0.75, '#f5907c'));
   // 4+: the lanterns and (6+) the swing are the painted props mesh (propsGeoFor); no code-made berries or blossoms (owner)
-  // 8: bunting between the two branch tips, and a ring of flowers
+  // 8: bunting (the flat flowers and mushrooms that lay by the roots were removed: owner, they read as unclear flat patches)
   if (S(8)) {
     // bunting strung under the crown, from one side to the other across the front
     const A = surf.under(-1.2, 0.55) ?? new THREE.Vector3(0.2, cb, -0.5), B = surf.under(1.2, 0.55) ?? new THREE.Vector3(0.2, cb, 0.5);
@@ -279,7 +249,6 @@ export function decoGeoFor(tree: THREE.BufferGeometry, stage: number, opts: { sp
       tri.computeVertexNormals();
       ps.push(col(tri, ['#ef6f8e', '#f2d45a', '#8cc4f4', '#fbf3e6'][i % 4]));
     }
-    for (let i = 0; i < 4; i++) ps.push(...flower(at(-1.5 + i * 1.0 + r() * 0.2, 0.52 + r() * 0.06, 0), ['#ffffff', '#ffb3c8', '#ffe27a'][i % 3], 1.4));
   }
   return bake(ps);
 }
