@@ -30,6 +30,13 @@ import { currentPlanet } from '@/lib/planet/current';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRoom } from '@/lib/interior/store';
 import { roomView } from '@/lib/interior/model';
+import { LEGACY_VISIT, mockPlazaProvider, plazaFromSearch, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
+import { visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
+import { VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
+import { playSe } from '@/lib/brushui/sound';
+import { titleFamily, titleWeight } from '@/components/frame/fonts';
+import { planetTheme } from '@/lib/planet/current';
+import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -48,6 +55,9 @@ type OshiAt = { treeId: string; word: string; crown: string; x: number; z: numbe
 /** Showtime (components/showtime): the sofa next to My Tree; ?showtime=off hides it, ?start=showtime starts seated */
 const Showtime = dynamic(() => import('@/components/showtime/Showtime').then((m) => m.Showtime), { ssr: false });
 const WIPE_LILAC = ['#cdbde0', '#fbf3e6', '#b9a7d0'];
+/** the visit wipe (someone's plaza and back): gold strokes with a sky-blue accent */
+const WIPE_VISIT = ['#d9a94b', '#fff1d0', '#8fb8e8', '#c98a4e', '#f3ead0'];
+const playVisitSe = () => playSe('transition');
 // the prototype's works are the cast's arts (production: the members' real works)
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
 const WORK_SRC = (n: number) => `/planets/cast/${CASTS[n % CASTS.length]}/art.webp`;
@@ -80,12 +90,21 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   leave.current = onLeave;
   const left = useRef(false);
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
-  // whose meadow: mine, or a visited friend's (?visit=friend1|friend2; their ring shows only if they made it public)
+  // whose plaza (マイ＜惑星名＞): mine, or another user's as a read-only guest (design/spec/visit-plaza.md; R-PLAY-13, R-DATA-15/16):
+  // ?plaza=<userId> (lib/planet/plazas.ts mock users; the old ?visit=friend1|friend2 maps to ミオ / ソラ), or fly there from a work card's mini
+  const plazas = mockPlazaProvider;
+  const planetId = currentPlanet().id;
+  const [vs, setVs] = useState<VisitState>(() => visitStart(plazaFromSearch(window.location.search, plazas, planetId)));
+  const vsRef = useRef(vs);
+  vsRef.current = vs;
+  const guest = vs.at ? plazas.get(vs.at, planetId) : null;
+  const visiting = !!guest;
   const members = useMemo(() => mockMembers(), []);
-  const visitKey = q.get('visit');
-  const visiting = !!visitKey && visitKey !== 'me' && !!members[visitKey];
-  const member: Member = members[visiting ? visitKey! : 'me'];
-  const [pushed, setPushed] = useState<PushedTree[]>(() => (visiting ? (member.ringPublic ? member.pushed.map((categoryId, i) => ({ categoryId, pushedAt: i })) : []) : labPushed()));
+  // (the old gallery, ?interior=old: the mock member whose works the guest's room borrows)
+  const member: Member = members[guest?.roomKey ?? 'me'];
+  const [pushed, setPushed] = useState<PushedTree[]>(() => (guest ? plazaPushed(guest) : labPushed()));
+  /** set while a plaza swap is under the wipe: the new meadow state starts at that My-○○'s door (and its owner, if online) */
+  const arrive = useRef<null | { owner: number | null }>(null);
   const startTree = q.get('start') === 'oshitree' ? q.get('tree') ?? 'ramen' : null;
   const [inside, setInside] = useState(() => q.get('start') === 'interior' || !!startTree);
   // tapping an oshi tree goes inside it (its gallery) unless ?treepanel=old|a|b asks for the old panel
@@ -95,7 +114,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   // flying into My Tree's round door (south face) also goes inside; re-armed once the player has flown away from it
   const doorArmed = useRef(true);
   // Showtime: tap the sofa or fly onto it (re-armed once the player has flown away from it); the meadow closes while seated
-  const showOn = useMemo(() => !visiting && showFlags(window.location.search).enabled, [visiting]);
+  // (a guest may sit too: seats play that plaza's trees, R-PLAY-13)
+  const showOn = useMemo(() => showFlags(window.location.search).enabled, []);
   const [seated, setSeated] = useState(() => showOn && q.get('start') === 'showtime');
   const wantSeat = useRef(seated);
   const sofaArmed = useRef(true);
@@ -116,7 +136,16 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const tapMode = useMemo(() => cutinMode(window.location.search), []);
   const [pending, setPending] = useState(0);
   const [run, setRun] = useState(0);
-  const st = useMemo(() => { const s0 = startMeadow(pushed); s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || (q.get('look') === 'base' ? 1 : 2))); return s0; }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
+  const st = useMemo(() => {
+    const s0 = startMeadow(pushed);
+    s0.speedMul = Math.max(0.5, Math.min(3, Number(q.get('speed')) || (q.get('look') === 'base' ? 1 : 2)));
+    // a plaza just swapped (or a direct ?plaza= entry): stand in front of its My-○○'s door, facing it; its owner by the door if online
+    const a = arrive.current ?? (guest ? { owner: guest.online ? guest.who : null } : null);
+    arrive.current = null;
+    if (a) Object.assign(s0, { ...VISIT_ARRIVE, face: 0 });
+    if (a?.owner != null) addOwner(s0, a.owner);
+    return s0;
+  }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const keptScene = useMemo(() => Date.now().toString(36), [st]);
   const inp = useRef<MeadowInput>({ hold: false, dx: 0, dz: 0, amt: 0 });
   useKeySteer(inp, !inside && !seated); // arrows / WASD steer the hero (input parity)
@@ -130,10 +159,15 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const map = useRef<HTMLCanvasElement>(null);
   // My Tree grows with the works displayed inside it (lib/meadow/treeGrowth.ts; a visited tree shows a neutral stage unless ?treesize=visit);
   // lab: ?mytreestage=0..8 | cycle (steps through the stage-ups every 3.5 s), ?works=N
-  const stageNow = () => myTreeStage({
-    search: window.location.search, planet: currentPlanet().id, visiting,
-    worksInside: () => { const now = Date.now(); const key = visiting ? visitKey : 'me'; return key === 'me' || key === 'friend1' || key === 'friend2' ? roomView(loadRoom(key, now), currentPlanet().id, now).total : 0; },
-  });
+  const stageFor = (at: string | null) => {
+    const g = at ? plazas.get(at, planetId) : null;
+    return myTreeStage({
+      search: window.location.search, planet: planetId, visiting: !!g,
+      // a guest: their works count (shown only with ?treesize=visit; else the neutral stage, lib/meadow/treeGrowth.ts)
+      worksInside: () => { const now = Date.now(); return g ? g.worksCount : roomView(loadRoom('me', now), planetId, now).total; },
+    });
+  };
+  const stageNow = () => stageFor(vsRef.current.at);
   const [homeStage, setHomeStage] = useState(stageNow);
   // back outside from the room (works may have been recalled / arrived): the tree follows
   useEffect(() => {
@@ -389,8 +423,97 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     setRun((r) => r + 1);
   };
 
+  // ---- visiting another user's plaza (lib/planet/visit.ts; design/spec/visit-plaza.md) --------------------------------------------
+  const [visitWipe, setVisitWipe] = useState(0);
+  const [banner, setBanner] = useState<{ text: string; k: number } | null>(null);
+  const coverFrom = useRef<unknown>(null);
+  /** one browser-history entry while away at someone's plaza: Back (the edge swipe) brings you home, like the sky's (SkyLab) */
+  const away = useRef(false);
+  const dispatch = (e: Parameters<typeof visitStep>[1]) => {
+    const r = visitStep(vsRef.current, e, plazas, planetId);
+    if (r.s !== vsRef.current) (vsRef.current = r.s), setVs(r.s);
+    if (r.fx.wipe) {
+      playVisitSe();
+      setVisitWipe((n) => n + 1);
+    }
+    return r.fx;
+  };
+  /** the card's mini was tapped (or Showtime's author chip): keep / note / fly */
+  const tapMini = (userId: string, card: CardPhase) => {
+    const fx = dispatch({ t: 'tapMini', userId, card });
+    if (fx.wipe && vsRef.current.to) {
+      if (!away.current) (away.current = true), history.pushState({ plaza: 1 }, '');
+    }
+    return fx;
+  };
+  const goHome = () => {
+    if (away.current && history.state?.plaza) return history.back(); // the popstate below flies home
+    dispatch({ t: 'home' });
+  };
+  useEffect(() => {
+    const pop = () => {
+      if (!away.current) return;
+      away.current = false;
+      dispatch({ t: 'home' });
+    };
+    window.addEventListener('popstate', pop);
+    return () => window.removeEventListener('popstate', pop);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  /** under the wipe: swap the plaza (their oshi trees and words, their tree's stage, their owner), stand at the My-○○'s door */
+  const onVisitCovered = () => {
+    // (a wipe that was not ours to swap: e.g. React's dev double effect plays one on mount; nothing changes then)
+    if (vsRef.current.to === undefined) return;
+    coverFrom.current = rendererOf('meadow');
+    const fx = dispatch({ t: 'covered' });
+    const at = fx.arrive ?? null;
+    const g = at ? plazas.get(at, planetId) : null;
+    if (!g) away.current = false;
+    // whatever was open (a room, Showtime) closes
+    wantInside.current = false;
+    wantSeat.current = false;
+    setInside(false);
+    setOshi(null);
+    setSeated(false);
+    setSeatAt(null);
+    setPanel(null);
+    arrive.current = { owner: g?.online ? g.who : null };
+    setPushed(g ? plazaPushed(g) : labPushed());
+    setHomeStage(stageFor(at));
+    doorArmed.current = false;
+    setRun((r) => r + 1);
+    // the URL follows (a reload stays at the same plaza); the old ?visit= is replaced by ?plaza=
+    const u = new URL(window.location.href);
+    u.searchParams.delete('visit');
+    u.searchParams.delete('start');
+    if (g) u.searchParams.set('plaza', g.userId);
+    else u.searchParams.delete('plaza');
+    history.replaceState(history.state, '', u.toString());
+    setBanner({ text: g ? `${g.displayName}の${plazaNameOf(planetId)}` : plazaNameOf(planetId), k: Date.now() });
+  };
+  // the name banner plays once the new plaza is on screen (the wipe may hold a moment while it builds)
+  const [bannerOn, setBannerOn] = useState(false);
+  useEffect(() => {
+    setBannerOn(false);
+    if (!banner) return;
+    let t = 0;
+    const t0 = performance.now();
+    const poll = () => {
+      if (sceneReady('meadow', coverFrom.current) || performance.now() - t0 > 8000) {
+        setBannerOn(true);
+        t = window.setTimeout(() => setBanner(null), 3200);
+      } else t = window.setTimeout(poll, 150);
+    };
+    poll();
+    return () => window.clearTimeout(t);
+  }, [banner]);
+  /** the card's mini: the user behind a friend figure (none for the owner of the plaza you stand in) */
+  const miniOf = (who: number) => {
+    const u = plazas.ofWho(who, planetId);
+    return u && u.userId !== vsRef.current.at ? { userId: u.userId, name: u.displayName } : null;
+  };
+
   return (
-    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+    <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
       {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
@@ -409,7 +532,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       </div>
       {/* right edge under the map: small round tokens (home, map) — kept out of the thumb zone at the bottom (client R113) */}
       <div style={{ position: 'absolute', right: 14, top: `calc(max(10px, env(safe-area-inset-top)) + ${84 * uiK}px)`, display: 'flex', flexDirection: 'column', gap: 10 * uiK }}>
-        <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('おうちにもどるよ（試作）')} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="home" size={24 * uiK} /></button>
+        <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => (visiting ? goHome() : flash('おうちにもどるよ（試作）'))} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="home" size={24 * uiK} /></button>
         <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="map" size={24 * uiK} /></button>
       </div>
       </div>
@@ -437,8 +560,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {!inside && !seated && !hudOff && <MeadowHint />}
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
-      {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} />}
-      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom visitKey={visiting ? visitKey : null} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
+      {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? guest.roomKey : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
       {seated && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>
@@ -457,11 +580,19 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
               sit(false);
             }}
-            onVisit={(key) => { const u = new URL(window.location.href); u.searchParams.set('visit', key); u.searchParams.delete('start'); window.location.href = u.toString(); }}
+            onVisit={(key) => { const id = LEGACY_VISIT[key]; if (id) tapMini(id, 'gone'); }}
           />
         </div>
       )}
       <InkWipe run={seatWipe} onCovered={() => (setSeated(wantSeat.current), !wantSeat.current && setSeatAt(null))} colors={WIPE_LILAC} />
+      {/* flying to someone's plaza and back: the Van Gogh wipe holds until the new plaza has drawn its first frames (max 2.6 s) */}
+      <InkWipe run={visitWipe} onCovered={onVisitCovered} ready={() => sceneReady('meadow', coverFrom.current)} colors={WIPE_VISIT} />
+      {banner && bannerOn && (
+        <div key={banner.k} data-testid="plaza-banner" style={{ ...token, position: 'absolute', top: `calc(max(12px, env(safe-area-inset-top)) + ${60 * uiK}px)`, left: '50%', transform: 'translateX(-50%)', fontSize: 14 * uiK, padding: `${8 * uiK}px ${16 * uiK}px`, whiteSpace: 'nowrap', pointerEvents: 'none', fontFamily: titleFamily(planetTheme()), fontWeight: titleWeight(planetTheme()), animation: 'pz-in 3.2s ease both' }}>
+          <style>{'@keyframes pz-in{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}82%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion: reduce){[data-testid=plaza-banner]{animation:none!important}}'}</style>
+          {banner.text}
+        </div>
+      )}
       {seatEmpty && !seated && (
         <div data-testid="seat-empty" onPointerDown={(e) => e.stopPropagation()} style={{ ...token, position: 'absolute', left: '50%', top: '38%', transform: 'translate(-50%,-50%)', borderRadius: 20, padding: '10px 16px', background: '#fffaf0', whiteSpace: 'normal', maxWidth: 'calc(100% - 48px)' }}>
           <PaintedEmpty text={seatEmpty} />

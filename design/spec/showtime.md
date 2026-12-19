@@ -174,6 +174,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, kept at once with a +1, no undo), swipe it to skip. A post already kept just closes.
   - The only words are the author name chip, the title plate, the bumpers and the empty state.
 - **この人の庭へ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
+  (2026-12-19: it now uses the plaza visit flight, `visit-plaza.md`: the Van Gogh wipe to ミオ's / ソラ's マイ＜惑星名＞ as a guest, without a page reload.)
 - **Ambient:** no break reminder (removed by client decision), no timeouts, no "are you there". It pauses only while the tab is hidden, and the viewer's own pause survives a hidden / visible cycle (`lib/showtime/machine.ts`).
 - **Empty:** a calm card with a 「ホームにもどる」 chip. No ダチ: the run falls through with the skip bumper.
 - **Audio:** an audio hook (`lib/showtime/audio.ts`: segment / post / keep / leave) is present and off. `?showbgm=1` plays a quiet synthesised placeholder pad that follows mute and the music level. Light existing SFX play on bumpers, swipes and the card.

@@ -139,7 +139,7 @@ export function distToPath(x: number, z: number): number {
 // --------------------------------------------------------------------------------------------------------------------------
 // game state
 // --------------------------------------------------------------------------------------------------------------------------
-export type Friend = { id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number };
+export type Friend = { /** the visited plaza's owner standing by their My-○○ (online; visit-plaza.md): no orbit, never replaced by a stranger */ owner?: boolean; id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number };
 export type MeadowState = {
   t: number;
   x: number;
@@ -283,6 +283,11 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
   for (let i = st.friends.length - 1; i >= 0; i--) {
     const f = st.friends[i];
     if (f.taken && f.pop >= 1) {
+      // the owner keeps standing there (a fresh id: their next work)
+      if (f.owner) {
+        Object.assign(f, { id: st.seq++, taken: false, pop: 0 });
+        continue;
+      }
       st.friends.splice(i, 1);
       addFriend(st, f.host, rng(st.seq * 31 + 5), 2);
     }
@@ -304,6 +309,17 @@ function turnToward(a: number, b: number, dt: number, rate: number) {
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
   return a + d * ease(rate, dt);
+}
+
+/** where a visitor arrives: in front of the visited My-○○'s door, a few steps out so the tree and its owner are both in view */
+export const VISIT_ARRIVE = { x: 0, z: 10.5 };
+/** the visited plaza's owner (online): stands beside their My-○○'s door, left of the path, facing the visitor (visit-plaza.md) */
+export function addOwner(st: MeadowState, who: number): Friend {
+  const f: Friend = { owner: true, id: st.seq++, who, ax: -2.3, az: 7.4, rad: 0, ph: 0.6, w: 0, host: 0, taken: false, x: 0, z: 0, y: HOVER_Y + 0.5, pop: 0 };
+  f.x = f.ax;
+  f.z = f.az;
+  st.friends.push(f);
+  return f;
 }
 
 /** keep a friend's work in Bluena (the second tap on a previewed friend, or a double tap) */
