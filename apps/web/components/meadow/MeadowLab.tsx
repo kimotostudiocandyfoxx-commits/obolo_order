@@ -31,7 +31,7 @@ import { currentPlanet } from '@/lib/planet/current';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRoom } from '@/lib/interior/store';
 import { roomView } from '@/lib/interior/model';
-import { LEGACY_VISIT, mockPlazaProvider, plazaFromSearch, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
+import { LEGACY_VISIT, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
 import { visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
@@ -490,7 +490,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     if (g) u.searchParams.set('plaza', g.userId);
     else u.searchParams.delete('plaza');
     history.replaceState(history.state, '', u.toString());
-    setBanner({ text: g ? `${g.displayName}の${plazaNameOf(planetId)}` : plazaNameOf(planetId), k: Date.now() });
+    setBanner({ text: g ? othersPlazaName(g.displayName, planetId) : plazaNameOf(planetId), k: Date.now() });
   };
   // the name banner plays once the new plaza is on screen (the wipe may hold a moment while it builds)
   const [bannerOn, setBannerOn] = useState(false);

@@ -15,9 +15,11 @@ describe('for-sale works', () => {
     expect(saleVariantOf('?sale=c')).toBe('c');
     expect(saleVariantOf('?sale=z')).toBe('b');
   });
-  it('3 of the 12 mock works are for sale', () => {
-    expect([...Array(12).keys()].filter((n) => mockPriceOf(n) === 8)).toHaveLength(3);
-    expect(mockPriceOf(14)).toBe(8); // wraps
+  it('about 1 in 6 mock works are for sale, and the rule is a pure function of the work number', () => {
+    const n = 1200, c = Array.from({ length: n }, (_, i) => mockPriceOf(i)).filter((x) => x === 8).length;
+    expect(c / n).toBeGreaterThan(0.12);
+    expect(c / n).toBeLessThan(0.22);
+    expect(mockPriceOf(37)).toBe(mockPriceOf(37));
   });
   it('onPurchase is a mock hook that resolves true', async () => {
     expect(await onPurchase({ id: 'w1', price: 8 })).toBe(true);

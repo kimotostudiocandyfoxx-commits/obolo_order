@@ -4,9 +4,9 @@ import { frameOffOf } from './cutin/MeadowFrames';
 import { THEMES, themeOf } from '@/components/frame/themes';
 import { getFrameShape } from '@/lib/frame/shape';
 import { loadTitleFont, titleFamily } from '@/components/frame/fonts';
-import { saleSeed } from '@/components/frame/SaleLayer';
-import { mockPriceOf, saleVariantOf, type SaleVariant } from '@/lib/work/sale';
-import { workNo, workSrcOf } from '@/lib/meadow/cutinWork';
+import { salePeek, saleSeed } from '@/components/frame/SaleLayer';
+import { saleVariantOf, type SaleVariant } from '@/lib/work/sale';
+import { idleCellOf, workSrcOf } from '@/lib/meadow/cutinWork';
 import type { MeadowState } from '@/lib/meadow/world';
 import { planetTheme } from '@/lib/planet/current';
 
@@ -67,7 +67,8 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const x0 = (k % COLS) * CELL, y0 = Math.floor(k / COLS) * CELL;
     const im = imgs[i];
     const seed = saleSeed(workSrcOf(i));
-    const ox = (28 + (seed % 44)) / 100, oy = (22 + ((seed >> 4) % 46)) / 100;
+    // the peek stays in the picture's middle (never past its edge: the fill showed as a dark band at the top, owner 12/19)
+    const { ox, oy } = salePeek(seed);
     g.save();
     g.translate(x0, y0);
     const ring = (cx: number, cy: number, dd: number) => {
@@ -85,7 +86,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       g.beginPath();
       g.arc(cx, cy, r, 0, Math.PI * 2);
       g.clip();
-      g.fillStyle = '#3a2a1a';
+      g.fillStyle = '#f3e6cf';
       g.fillRect(cx - r, cy - r, r * 2, r * 2);
       if (im) {
         const sc = Math.max((r * 2) / im.naturalWidth, (r * 2) / im.naturalHeight) * 2.1;
@@ -164,7 +165,10 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       g.fillRect(0, 0, CELL, CELL);
       const im = imgs[i];
       if (im) {
-        const s = Math.max((hole * 2) / im.naturalWidth, (hole * 2) / im.naturalHeight);
+        // 'contain' (Mercury's jackets): the whole picture inside the circle (its diagonal = the hole's diameter), on the label colour
+        const contain = theme.fit === 'contain' && shape !== 'square';
+        if (contain) (g.fillStyle = theme.holeBg ?? '#fff0e6'), g.fillRect(0, 0, CELL, CELL);
+        const s = contain ? (hole * 2) / Math.hypot(im.naturalWidth, im.naturalHeight) : Math.max((hole * 2) / im.naturalWidth, (hole * 2) / im.naturalHeight);
         g.drawImage(im, c - (im.naturalWidth * s) / 2, c - (im.naturalHeight * s) / 2, im.naturalWidth * s, im.naturalHeight * s);
       }
       g.restore();
@@ -268,7 +272,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
 
   const v = new THREE.Vector3(), right = new THREE.Vector3(), up = new THREE.Vector3(), fwd = new THREE.Vector3(), p = new THREE.Vector3(), s = new THREE.Vector3();
   const m = new THREE.Matrix4(), qz = new THREE.Quaternion(), qq = new THREE.Quaternion(), zAxis = new THREE.Vector3(0, 0, 1);
-  const cellOf = (id: number, who: number) => (workNo(id, who) % NW) + (mockPriceOf(workNo(id, who)) != null ? NW : 0);
+  const cellOf = (id: number, who: number) => idleCellOf(id, who, NW);
   let list: IdleFrame[] = [];
 
   const targetOf = (f: MeadowState['friends'][number], yb: number, cam: THREE.Camera, out: THREE.Vector3) => {

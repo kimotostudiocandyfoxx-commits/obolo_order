@@ -14,8 +14,10 @@ import { MediaService } from '../media/media.service';
 import { isTester } from '../users/tester';
 import { CommandTierDeriver, type TierDeriver } from './deriver';
 import { Head3dPipeline } from './pipeline';
-import { HEAD3D_KEY, head3dRecordOf, type Head3dRecord } from './record';
+import { HEAD3D_GRACE_MS, HEAD3D_KEY, head3dRecordOf, type Head3dRecord } from './record';
 import { RunwareTripo, type TripoMaker } from './tripo';
+import { eyeMeasure } from './eyes';
+import { Persona7Service } from '../look/persona7.service';
 
 /**
  * The member's 3D head (design/spec/user-head-pipeline.md; owner OK 2026-12-19; e2e test on 15 fictional people). A
@@ -39,6 +41,8 @@ export class Head3dService {
     @Optional() @Inject(HEAD3D_IMAGES) private readonly painter?: ImageProvider | null,
     @Optional() @Inject(CUTOUT_MODEL) private readonly cutter?: BackgroundRemover | null,
     @Optional() @Inject(LLM) private readonly llm?: LlmProvider,
+    /** its local face finder (YuNet/SFace on our server) measures the eyes of the clean front view: the neck line */
+    @Optional() private readonly p7?: Persona7Service,
   ) {
     this.queue.register('look.head3d', (p) => this.make(p));
   }
@@ -85,6 +89,11 @@ export class Head3dService {
     if (u.avatarUrl !== p.look) return; // a look taken off before the job ran: nothing
     const j = (u.onboardingJson ?? {}) as Record<string, unknown>;
     const had = head3dRecordOf(j);
+    if (had?.prev && Date.parse(had.prev.until) < Date.now()) {
+      await this.media.removeHead3d(p.userId, had.prev.v).catch(() => 0);
+      delete had.prev;
+      await this.save(p.userId, had);
+    }
     if (had && had.look === p.look && (had.status === 'ready' || had.status === 'flagged')) return; // never pay twice for one look
     const deps = this.deps();
     if (!deps) return this.log.warn('head3d: no tools in this image (HEAD3D_TOOLS / HEAD3D_SCRIPT / key)');
@@ -93,7 +102,8 @@ export class Head3dService {
     const spent = had && had.look === p.look ? had.yen : 0;
     const v = randomBytes(9).toString('base64url');
     await this.save(p.userId, { v, look: p.look, status: 'making', tries: had?.look === p.look ? had.tries : {}, yen: spent });
-    const pipe = new Head3dPipeline({ painter: this.painter, cutter: this.cutter, critic: this.llm, ...deps });
+    const faces = this.p7?.faces;
+    const pipe = new Head3dPipeline({ painter: this.painter, cutter: this.cutter, critic: this.llm, ...deps, ...(faces ? { eyes: (v: Buffer) => eyeMeasure(faces, v) } : {}) });
     const run = await pipe.run({ data, mime: 'image/webp' }, spent);
     const base: Head3dRecord = { v, look: p.look, status: 'flagged', tries: run.tries, yen: Math.round(run.yen * 10) / 10, cover: run.cover };
     if (!run.ok || !run.tiers) {
@@ -108,9 +118,14 @@ export class Head3dService {
       for (const x of Object.values(urls)) if (x) await this.media.removeByUrl(p.userId, x).catch(() => undefined);
       return;
     }
-    // the head of the look before: its files go (TODO spec §4: keep them 7 days for plaza snapshots still holding them)
-    if (had && had.look !== p.look) for (const x of [had.r, had.m, had.s, had.cards]) if (x) await this.media.removeByUrl(p.userId, x).catch(() => undefined);
-    await this.save(p.userId, { ...base, status: 'ready', ...urls, madeAt: new Date().toISOString() });
+    // versions: the head before this one stays 7 days (plaza snapshots may hold its URLs) as `prev`; anything older goes now.
+    // At most 2 versions per member; their own folder each (head3d/<shard>/<user>/<v>/), removed by folder, never by guess.
+    const now2 = Date.now();
+    const keep = had && had.v !== v && had.status === 'ready' ? { v: had.v, until: new Date(now2 + HEAD3D_GRACE_MS).toISOString() } : undefined;
+    if (had?.prev && had.prev.v !== keep?.v) await this.media.removeHead3d(p.userId, had.prev.v).catch(() => 0);
+    if (had && had.v !== v && had.status !== 'ready') await this.media.removeHead3d(p.userId, had.v).catch(() => 0);
+    const neck = run.tiers.stats?.neck as Head3dRecord['fit'] | undefined;
+    await this.save(p.userId, { ...base, status: 'ready', ...urls, madeAt: new Date().toISOString(), ...(neck ? { fit: neck } : {}), ...(keep ? { prev: keep } : {}) });
     this.log.log(`head3d ${p.userId.slice(0, 8)}: ready, ¥${base.yen}, tries ${JSON.stringify(run.tries)}`);
   }
 }

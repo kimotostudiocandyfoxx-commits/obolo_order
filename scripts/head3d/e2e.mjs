@@ -11,6 +11,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, appendFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { randomUUID } from 'node:crypto';
+import { declothe } from './declothe.mjs';
 
 const KEY = process.env.RUNWARE_API_KEY;
 if (!KEY) throw new Error('RUNWARE_API_KEY is not set');
@@ -76,6 +77,8 @@ async function picture({ model, prompt, refs = [], quality = 'medium', cut = fal
     const cd = (cj.data ?? []).find((r) => r.imageURL) ?? (await waitFor(t));
     usd += cd.cost ?? 0;
     buf = await fetchBuf(cd.imageURL);
+    // fix (b): a flat black top under long braids / locs, painted out locally (free; declothe.mjs)
+    buf = (await declothe(buf)).buf;
   }
   return { buf, usd };
 }
@@ -302,6 +305,7 @@ async function person(p) {
     writeFileSync(`${vd}/back.jpg`, await one(srcs.back));
     writeFileSync(`${vd}/right.jpg`, await one(srcs.left, true));
   }
+  if (STAGES === 'views') return log(`${p.id}: stopped before Tripo (stages=views)`); // pictures only (a cheap check)
   // 6. Tripo 4-view, the R master (faceLimit 20k, same price as 12k); at most 2 calls
   if (!existsSync(f('head-raw.glb')) && !existsSync(f('tripo.done'))) {
     const r = await step('tripo', true, async () => {

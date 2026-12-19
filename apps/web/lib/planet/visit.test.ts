@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LEGACY_VISIT, PLAZA_NAMES, canVisit, mockPlazaProvider as P, plazaFromSearch, plazaNameOf, plazaPushed } from './plazas';
+import { LEGACY_VISIT, PLAZA_NAMES, canVisit, lockedNote, othersPlazaName, mockPlazaProvider as P, plazaFromSearch, plazaNameOf, plazaPushed } from './plazas';
 import { PLANET_IDS } from './planets';
 import { visitStart, visitStep } from './visit';
 import { friendNameOf } from '@/lib/meadow/cutinWork';
@@ -38,6 +38,10 @@ describe('plaza provider (mock users)', () => {
   it('plaza names: マイ + planet (R-PLANET-06)', () => {
     expect(plazaNameOf('jupiter')).toBe('マイジュピター');
     expect(plazaNameOf('mercury')).toBe('マイマーキュリー');
+    // someone else's: ＜名前＞の＜惑星名＞, never マイ
+    expect(othersPlazaName('ミオ', 'jupiter')).toBe('ミオのジュピター');
+    expect(othersPlazaName('ミオ', 'mercury')).toBe('ミオのマーキュリー');
+    expect(lockedNote(P.get('yuki', 'jupiter')!)).toBe('ユキのジュピターは ダチだけ');
     expect(Object.keys(PLAZA_NAMES).sort()).toEqual([...PLANET_IDS].sort());
   });
   it('?plaza= and the old ?visit= pick a plaza; unknown or me = own', () => {
@@ -53,7 +57,7 @@ describe('plaza provider (mock users)', () => {
   });
   it('ダチのみ: friends may visit, others may not; public: anyone', () => {
     expect(canVisit(P.get('mio', 'jupiter'))).toEqual({ ok: true });
-    expect(canVisit(P.get('sora', 'jupiter'))).toEqual({ ok: true }); // friends-only but a ダチ
+    expect(canVisit(P.get('sola', 'jupiter'))).toEqual({ ok: true }); // friends-only but a ダチ
     expect(canVisit(P.get('yuki', 'jupiter'))).toEqual({ ok: false, reason: 'friends' });
     expect(canVisit(null)).toEqual({ ok: false, reason: 'none' });
   });

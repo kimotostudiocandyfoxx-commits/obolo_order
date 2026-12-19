@@ -35,7 +35,12 @@ export const PLAZA_NAMES: Record<PlanetId, string> = {
   jupiter: 'マイジュピター', saturn: 'マイサターン', mercury: 'マイマーキュリー', venus: 'マイビーナス',
   pluto: 'マイプルート', mars: 'マイマーズ', uranus: 'マイウラヌス', neptune: 'マイネプチューン',
 };
+/** a user's OWN plaza only (マイ = the speaker's own; owner 12/19) */
 export const plazaNameOf = (planet: string): string => PLAZA_NAMES[planetOf(planet).id];
+/** the planet's short katakana name (ジュピター, マーキュリー ...): the own plaza name without マイ */
+export const planetKanaOf = (planet: string): string => plazaNameOf(planet).replace(/^マイ/, '');
+/** someone else's plaza as a visitor sees it: ＜名前＞の＜惑星名＞ (「ミオのジュピター」; never マイ for another's place, owner 12/19) */
+export const othersPlazaName = (displayName: string, planet: string): string => `${displayName}の${planetKanaOf(planet)}`;
 
 type Base = Omit<UserPlaza, 'planetId' | 'oshiTrees'> & { oshi: Partial<Record<PlanetId, OshiSpot[]>> };
 const s = (pairs: [string, string][]): OshiSpot[] => pairs.map(([categoryId, word]) => ({ categoryId, word }));
@@ -49,7 +54,7 @@ const USERS: Base[] = [
     },
   },
   {
-    userId: 'sora', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
+    userId: 'sola', displayName: 'ソラ', who: 1, roomKey: 'friend2', worksCount: 9, online: false, visibility: 'friends', ageClass: '15-17', dachi: true,
     oshi: {
       jupiter: s([['game', 'ドット絵'], ['anime', 'ロボ'], ['sports', 'サッカー'], ['photo', '星空'], ['kpop', 'ダンス'], ['ramen', 'ラーメン'], ['travel', '電車'], ['music', 'EDM']]),
       mercury: s([['game', 'ゲーム曲'], ['anime', 'アニソン'], ['sports', '応援歌'], ['music', 'EDM'], ['kpop', 'K-POP'], ['photo', 'ローファイ'], ['ramen', '鼻うた'], ['travel', 'シティポップ']]),
@@ -106,7 +111,7 @@ function toPlaza(u: Base, planetId: PlanetId): UserPlaza {
 }
 
 /** the older lab keys (?visit=friend1|friend2, Showtime's author chip gardenKey) -> plaza user ids */
-export const LEGACY_VISIT: Record<string, string> = { friend1: 'mio', friend2: 'sora' };
+export const LEGACY_VISIT: Record<string, string> = { friend1: 'mio', friend2: 'sola' };
 /** the plaza a lab URL asks for: ?plaza=<userId> (or the old ?visit=friend1|friend2); null = your own plaza */
 export function plazaFromSearch(search: string, provider: PlazaProvider = mockPlazaProvider, planet = 'jupiter'): string | null {
   const q = new URLSearchParams(search);
@@ -127,4 +132,4 @@ export function canVisit(p: UserPlaza | null): { ok: true } | { ok: false; reaso
   return { ok: true };
 }
 /** the calm note for a locked plaza (no button, fades by itself) */
-export const lockedNote = (p: UserPlaza): string => `${p.displayName}の${plazaNameOf(p.planetId)}は ダチだけ`;
+export const lockedNote = (p: UserPlaza): string => `${othersPlazaName(p.displayName, p.planetId)}は ダチだけ`;

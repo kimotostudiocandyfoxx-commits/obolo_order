@@ -8,20 +8,23 @@ Decisions: `DECISIONS-LATEST.md` §3b.
 ## 1. The experience
 
 1. **Tap a friend / butterfly** (collect, unchanged): the work pops out as the round winged frame card.
-2. **The mini user** pops in at the card's **lower left** (just outside the ring, under the left wing) with the user's **name** on a cream
-   pill below it. It is the friend figure's own baked head card (the S kit's front head, the fixed gentle 3D expression), one small image
-   in a cream round; it bobs gently (no bob with reduced motion).
+2. **The mini user** rises in softly at the card's **lower left** (just outside the ring, under the left wing) with the user's **name** on a
+   cream pill below it. It is the friend **themselves**, not a badge: a small bust of the plaza's own S kit (their real 3D head, hair and
+   shoulders on the planet's ride: the winged Bati on Jupiter, the jelly on Mercury), front 3/4, fixed expression, no ring or frame, a
+   soft flat paint shadow and a faded lower edge. Baked once per member and planet (`MeadowView.headCard`: the kit rendered alone into a
+   256 px target, read back as a ~160 px transparent webp; no new asset, no plaza draw). Tap target 64-92 px (x1.5 on iPad); gentle bob
+   (none with reduced motion).
 3. **Tap the mini** (the second tap): the work on the card is **kept now** (unless it was swiped away first, or it is a for-sale work,
    which is never kept by a tap), and the **Van Gogh scene wipe** (gold + sky-blue strokes) covers the screen. The mini stays for
    2.2 s after its card has gone (kept or swiped), so the second tap is easy to reach; then it fades.
 4. Under the wipe the plaza is swapped and the visitor **stands in front of the visited My-○○'s door** (0, 10.5), facing it. The wipe
    holds until the new plaza has drawn its first frames (`sceneReady('meadow')`, max 2.6 s), then peels off; a quiet name banner
-   「ミオのマイジュピター」 shows for about 3 s once the plaza is on screen.
+   「ミオのジュピター」 shows for about 3 s (someone else's plaza = ＜名前＞の＜惑星名＞, never マイ, owner 12/19; マイ＜惑星名＞ only for your own) once the plaza is on screen.
 5. **Coming home:** the HUD **home icon** (おうち), or the browser's **back** (the phone's edge swipe; one history entry while away,
    like the sky's), plays the same wipe back to your own plaza, again at your My-○○'s door; the banner says 「マイジュピター」.
 
 A plaza locked to **ダチのみ** by a user who is not your ダチ: the mini still shows, a tap shows a calm note under it
-(「ユキのマイジュピターは ダチだけ」, fades with the mini); no flight, the card's auto-keep goes on as usual. No other new UI: no new
+(「ユキのジュピターは ダチだけ」, fades with the mini); no flight, the card's auto-keep goes on as usual. No other new UI: no new
 buttons, the mini is the only affordance.
 
 ## 2. The visited plaza (the same template, their data)
@@ -50,9 +53,9 @@ type UserPlaza = { userId; displayName; planetId; worksCount; oshiTrees: { categ
   88 works), ミナ (public, offline, 3 works), ユキ (ダチのみ, not a ダチ, under 15). The 6th figure (リク) has no plaza: no mini.
 - Per planet oshi lists (Jupiter art words, Mercury song words); a planet without its own list borrows the Jupiter list.
 - `canVisit(p)`: public = anyone; friends = ダチ only. **Age is stored, never enforced** (R-OPEN-13: no age check, no parental consent).
-- `PLAZA_NAMES` / `plazaNameOf(planet)`: マイジュピター ... マイネプチューン (R-PLANET-06).
+- `PLAZA_NAMES` / `plazaNameOf(planet)`: マイジュピター ... マイネプチューン, your OWN plaza only (R-PLANET-06). `othersPlazaName(name, planet)` = 「ミオのジュピター」 / 「ミオのマーキュリー」 for anyone else's (`planetKanaOf`). 「ユアツリー」 is an internal feature name, never shown.
 - `plazaFromSearch`: `?plaza=<userId>` enters a plaza directly (lab); the old `?visit=friend1|friend2` maps to ミオ / ソラ; Showtime's
-  author chip (この人の庭へ) uses the same flight now.
+  author button (aria 「この人のところへ」) uses the same flight now.
 - Server later (R-OPEN-03): replace `mockPlazaProvider` with a fetch of the same shape.
 
 ## 4. State machine
@@ -98,5 +101,5 @@ button (Enter). Reduced motion: no bob, no pop, no owner hops, the wipe is a sho
 ## 8. Open (owner)
 
 - Should a visited tree show its real size (`?treesize=visit`)? Default stays neutral (no comparing).
-- The arrival banner text (「ミオのマイジュピター」) is the only text added; keep or drop.
+- The arrival banner text (「ミオのジュピター」) is the only text added; keep or drop.
 - Does the owner's character stay put by the door or wander round their tree?

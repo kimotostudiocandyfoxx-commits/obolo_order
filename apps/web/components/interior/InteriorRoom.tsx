@@ -7,7 +7,8 @@ import { playSe } from '@/lib/brushui/sound';
 import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
 import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/ring';
 import { OWNER_NAMES, type MockOwner } from '@/lib/interior/mock';
-import { keepToInbox, lastSeen, loadRoom, loadSettings, markSeen, resetRoom, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
+import { keepToInbox, lastSeen, loadRings, loadRoom, loadSettings, markSeen, resetRings, resetRoom, saveRings, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
+import { placeInRing, recallFromRing, renameRing, ringsView, syncRings } from '@/lib/interior/rings';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
 import { FRAME_CSS, FRAME_GEO, THEMES, themeOf } from '@/components/frame';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
@@ -46,6 +47,34 @@ const EDGE_HOLD_MS = 550;
 type Undo = { prev: RoomState; key: number };
 type Drag = { id: string; floor: number; index: number; x: number; y: number; img: string; d: number; edge: '' | 'top' | 'bottom' | 'left' | 'right'; edgeT: number; gap: number | null; snap: { x: number; y: number; d: number } | null };
 
+/**
+ * RINGS mode (owner 2026-12-19, lib/interior/rings.ts; lab flag ?rings=0 = the folder floors): one auto-fill ring to start, blank
+ * nameplates (tap = name it), drag a work above the top ring = a new ring. The same scene and card; only the data rules and the plate differ.
+ */
+const RINGS = typeof window === 'undefined' || new URLSearchParams(window.location.search).get('rings') !== '0';
+/** the data ops of the mode in use */
+const OPS = RINGS
+  ? {
+      sync: syncRings,
+      view: ringsView,
+      load: loadRings,
+      save: saveRings,
+      reset: resetRings,
+      place: (st: RoomState, id: string, target: string | 'new', i: number) => { const r = placeInRing(st, id, target === 'new' ? 'above' : target, i); return r.ok ? { ok: true as const, state: r.state } : { ok: false as const }; },
+      recall: recallFromRing,
+      rename: renameRing,
+    }
+  : {
+      sync: syncRoom,
+      view: roomView,
+      load: loadRoom,
+      save: saveRoom,
+      reset: resetRoom,
+      place: (st: RoomState, id: string, target: string | 'new', i: number) => { const r = placeWork(st, id, target, i); return r.ok ? { ok: true as const, state: r.state } : { ok: false as const }; },
+      recall: recallWork,
+      rename: (st: RoomState, id: string, name: string) => (cleanName(name) ? renameFloor(st, id, name) : st),
+    };
+
 /** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both) */
 const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
 
@@ -55,8 +84,8 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   const isOwner = owner === 'me' || owner === 'empty';
   const now = useMemo(() => Date.now(), []);
   const [state, setState] = useState<RoomState>(() => {
-    if (q.get('interior') === 'reset') resetRoom();
-    return syncRoom(loadRoom(owner, now), planetNow(), now);
+    if (q.get('interior') === 'reset') OPS.reset();
+    return OPS.sync(OPS.load(owner, now), planetNow(), now);
   });
   const [settings, setSettings] = useState<InteriorSettings>(() => {
     const s = loadSettings();
@@ -64,7 +93,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   });
   // round / square: the shared winged-frame setting (lib/frame/shape, key obolo.frameShape), the same in every place that shows works
   const shape = useFrameShape();
-  const view = useMemo(() => roomView(state, planetNow(), now), [state, now]);
+  const view = useMemo(() => OPS.view(state, planetNow(), now), [state, now]);
   const tier = Math.max(1, view.floors.length);
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<RoomApi | null>(null);
@@ -88,10 +117,12 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   const [hint, setHint] = useState<'' | 'side' | 'updown'>('');
   const debug = q.get('debug') === '1';
 
+  const stateRef = useRef(state);
+  stateRef.current = state;
   const commit = useCallback((next: RoomState) => {
-    const s = syncRoom(next, planetNow(), now);
+    const s = OPS.sync(next, planetNow(), now);
     setState(s);
-    saveRoom(owner, s);
+    OPS.save(owner, s);
   }, [owner, now]);
   const flash = (s: string, ms = 2400) => {
     setToast(s);
@@ -115,7 +146,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   const played = useRef<RoomApi | null>(null);
   const [ready, setReady] = useState(0);
   useEffect(() => {
-    const a = createRoomScene(host.current!, { member, skylight: true, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
+    const a = createRoomScene(host.current!, { member, skylight: true, blankPlates: RINGS, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
     api.current = a;
     a.setShape(shape);
     setFloor(0);
@@ -250,10 +281,12 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       const a = api.current;
       if (!d || !a) return;
       const W = window.innerWidth, H = window.innerHeight;
-      const edge = d.y < EDGE_PX + 70 && Math.abs(d.x - W / 2) > 70 && d.x < W - 80 ? 'top' : d.y > H - EDGE_PX ? 'bottom' : d.x < EDGE_PX * 0.7 ? 'left' : d.x > W - EDGE_PX * 0.7 && d.y > 150 ? 'right' : '';
+      const edge = d.y < EDGE_PX + 70 && (RINGS || Math.abs(d.x - W / 2) > 70) && d.x < W - 80 ? 'top' : d.y > H - EDGE_PX ? 'bottom' : d.x < EDGE_PX * 0.7 ? 'left' : d.x > W - EDGE_PX * 0.7 && d.y > 150 ? 'right' : '';
       const t = edge && edge === d.edge ? d.edgeT + 100 : 0;
       if (edge && t >= EDGE_HOLD_MS) {
         const f = a.floor();
+        // rings: lifted above the top ring = a NEW ring there (blank plate), and the work goes onto it
+        if (RINGS && edge === 'top' && f >= view.floors.length - 1) return void newRingWith(d);
         if (edge === 'top' && f < view.floors.length - 1) a.goFloor(f + 1);
         else if (edge === 'bottom' && f > 0) a.goFloor(f - 1);
         else if (edge === 'left') a.turnBy1(-1);
@@ -279,10 +312,10 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       a.hideWork(d.id, false);
     };
     // back to the Moon: dropped on the Moon, or flicked up
-    if (near(moonAt(), 64) || (vy < -1.4 && !near(newFloorAt(), 70))) return finish(() => void recall(d.id));
+    if (near(moonAt(), 64) || (vy < -1.4 && (RINGS || !near(newFloorAt(), 70)))) return finish(() => void recall(d.id));
     const f = a.floor();
-    if (atTop && near(newFloorAt(), 70)) {
-      const r = placeWork(state, d.id, 'new', 0);
+    if (atTop && !RINGS && near(newFloorAt(), 70)) {
+      const r = OPS.place(state, d.id, 'new', 0);
       if (!r.ok) return finish(() => flash(NOTICE.maxFloors));
       playSe('confirm');
       return finish(() => (commit(r.state), follow(r.state, d.id)));
@@ -299,13 +332,25 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       return setDrag({ ...d, snap: { x: home.x + home.w / 2, y: home.y + home.h / 2, d: home.w }, gap: null });
     }
     const r = a.placeRect(gap);
-    const res = placeWork(state, d.id, target.id, gap);
+    const res = OPS.place(state, d.id, target.id, gap);
     if (!res.ok) return finish(() => undefined);
     pendingDrop.current = res.state;
     // a soft snap: the frame glides into its gap, then the room takes it
     setDrag({ ...d, snap: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2, d: r.w } : { x, y, d: d.d } });
   };
   const pendingDrop = useRef<RoomState | null>(null);
+  const newRingWith = (d: Drag) => {
+    const a = api.current;
+    const r = OPS.place(stateRef.current, d.id, 'new', 0);
+    a?.previewGap(null, null);
+    lastGap.current = null;
+    setDrag(null);
+    a?.hideWork(d.id, false);
+    if (!r.ok) return void (playSe('cancel'), flash(NOTICE.maxFloors));
+    playSe('confirm');
+    commit(r.state);
+    follow(r.state, d.id);
+  };
   const onSnapped = () => {
     const d = dragRef.current;
     const a = api.current;
@@ -480,7 +525,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
 
   // ---- owner actions --------------------------------------------------------------------------------------------------------------
   const follow = (next: RoomState, id: string) => {
-    const at = floorOfWork(syncRoom(next, planetNow(), now), id);
+    const at = floorOfWork(OPS.sync(next, planetNow(), now), id);
     if (!at) return;
     // after the scene has the new data (a new floor must exist before the camera can go there)
     window.setTimeout(() => {
@@ -502,7 +547,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
     const prev = state;
     playSe('swipe');
     await api.current?.recallFx(id);
-    commit(recallWork(prev, id));
+    commit(OPS.recall(prev, id));
     setUndo({ prev, key: Date.now() });
   };
   useEffect(() => {
@@ -528,8 +573,27 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
     if (plateDown.current) clearTimeout(plateDown.current);
   };
   const applyName = () => {
-    if (renaming && cleanName(draft)) (commit(renameFloor(state, renaming, draft)), playSe('confirm'));
+    if (renaming && (RINGS || cleanName(draft))) (commit(OPS.rename(state, renaming, draft)), playSe('confirm'));
     setRenaming(null);
+  };
+  // rings: TAP the plate = name the ring (owner only; empty = a blank plate). The field sits in the plate itself
+  const plateTap = useRef<{ x: number; y: number; t: number } | null>(null);
+  const onRingPlateDown = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    plateTap.current = { x: e.clientX, y: e.clientY, t: performance.now() };
+  };
+  const onRingPlateUp = (e: React.PointerEvent) => {
+    e.stopPropagation();
+    const p = plateTap.current;
+    plateTap.current = null;
+    if (!p || !cur || !isOwner || drag || renaming) return;
+    if (performance.now() - p.t < LONG_MS && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 12) startName();
+  };
+  const startName = () => {
+    if (!cur || !isOwner) return;
+    playSe('appear');
+    setRenaming(cur.id);
+    setDraft(cur.name);
   };
 
   // the window layout's scrubber (13+ works on a floor): a slim bar, no numbers
@@ -547,7 +611,9 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
   const hk = hudScale();
   const top = 'max(12px, env(safe-area-inset-top))';
   const bottom = 'max(12px, env(safe-area-inset-bottom))';
-  const showPlate = (plateOn || edit || !!renaming) && !card && !!cur;
+  const showPlate = (RINGS || plateOn || edit || !!renaming) && !card && !!cur;
+  /** rings: the plate of the ring a lifted work is over lights up (gold rim) */
+  const plateHot = RINGS && !!drag && !drag.snap && (drag.gap != null || drag.edge === 'top' || drag.edge === 'bottom');
   const nearMoon = !!drag && Math.hypot(drag.x - moonAt().x, drag.y - moonAt().y) < 58;
   const nearNew = !!drag && atTop && Math.hypot(drag.x - newFloorAt().x, drag.y - newFloorAt().y) < 70;
 
@@ -611,7 +677,41 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
         </div>
       </div>
 
-      {/* the floor's painted name plate: shows for a moment after a floor change (stays while editing; long-press = rename) */}
+      {RINGS ? (
+        /* rings: the ring's painted nameplate (blank by default) stays; tap it = name the ring (owner); it lights up under a lifted work */
+        <div
+          onPointerDown={onRingPlateDown}
+          onPointerUp={onRingPlateUp}
+          onPointerCancel={() => (plateTap.current = null)}
+          role={isOwner ? 'button' : undefined}
+          tabIndex={isOwner && showPlate ? 0 : -1}
+          aria-label={isOwner ? 'なまえ' : undefined}
+          onKeyDown={(e) => { if (isOwner && !renaming && (e.key === 'Enter' || e.key === ' ')) (e.preventDefault(), e.stopPropagation(), startName()); }}
+          style={{ position: 'absolute', top, left: '50%', marginLeft: -88, width: 176, height: 46, opacity: showPlate ? 1 : 0, transform: `scale(${hk * (plateHot ? 1.08 : 1)})`, transformOrigin: '50% 0', transition: 'opacity .4s, transform .18s', pointerEvents: showPlate && isOwner && !drag ? 'auto' : 'none', outline: 'none' }}
+          data-testid="interior-plate"
+          data-shown={showPlate ? '1' : '0'}
+          data-ring-name={cur?.name ?? ''}
+          data-hot={plateHot ? '1' : '0'}
+        >
+          {plateHot && <div style={{ position: 'absolute', inset: -4 }}><Stroke seed={41 + floor} w={184} h={54} fill="#d9a94b" opacity={0.95} /></div>}
+          <Stroke seed={17 + floor} w={176} h={46} fill="#3a2410" opacity={0.85} />
+          {renaming === cur?.id ? (
+            <input
+              autoFocus
+              value={draft}
+              maxLength={NAME_MAX}
+              onChange={(e) => setDraft(e.target.value.replace(/[\r\n]/g, ''))}
+              onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') applyName(); else if (e.key === 'Escape') setRenaming(null); }}
+              onBlur={applyName}
+              onPointerDown={(e) => e.stopPropagation()}
+              data-testid="ring-name-input"
+              style={{ position: 'absolute', inset: '6px 14px', width: 'calc(100% - 28px)', border: 'none', borderBottom: '2px dashed #f2c66a88', background: 'transparent', color: '#fff4d8', textAlign: 'center', font: `${titleWeight(planetTheme())} 17px ${titleFamily(planetTheme())}`, outline: 'none', padding: 0 }}
+            />
+          ) : (
+            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff4d8', font: `${titleWeight(planetTheme())} 17px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap' }}>{cur?.name}</div>
+          )}
+        </div>
+      ) : (
       <div
         onPointerDown={onPlateDown}
         onPointerUp={onPlateUp}
@@ -626,6 +726,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
           {cur?.name}
         </div>
       </div>
+      )}
 
       {/* right edge: a quiet floor indicator (dots, not buttons) */}
       {view.floors.length > 1 && (
@@ -673,7 +774,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
           <div style={{ position: 'absolute', left: moonAt().x - 28, top: moonAt().y - 28, width: 56, height: 56, borderRadius: 99, background: nearMoon ? '#f4e3a6' : PAPER, border: `2px solid ${nearMoon ? '#d9a94b' : `${INK}33`}`, display: 'grid', placeItems: 'center', transform: nearMoon ? 'scale(1.18)' : 'none', transition: 'transform .15s', pointerEvents: 'none', animation: 'ir-in .2s both' }} data-testid="interior-moon-target">
             <Glyph k="moon" size={30} />
           </div>
-          {atTop && (
+          {atTop && !RINGS && (
             <div style={{ position: 'absolute', left: newFloorAt().x - 60, top: newFloorAt().y - 34, width: 120, height: 68, borderRadius: 18, border: `3px dashed ${nearNew ? '#d9a94b' : `${PAPER}cc`}`, background: nearNew ? '#f7d9a6aa' : '#fff6de33', display: 'grid', placeItems: 'center', pointerEvents: 'none', animation: 'ir-in .2s both' }} data-testid="interior-newfloor-target">
               <Glyph k="plus" size={30} />
             </div>
@@ -685,10 +786,10 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
             const W = window.innerWidth, H = window.innerHeight;
             const pos = drag.edge === 'top' ? { x: W / 2 - 26, y: 64 } : drag.edge === 'bottom' ? { x: W / 2 - 26, y: H - 96 } : drag.edge === 'left' ? { x: 8, y: H / 2 - 26 } : { x: W - 60, y: H / 2 - 26 };
             const prog = Math.max(0, Math.min(1, drag.edgeT / EDGE_HOLD_MS));
-            const k = drag.edge === 'top' ? 'up' : drag.edge === 'bottom' ? 'down' : drag.edge;
+            const k = drag.edge === 'top' ? (RINGS && atTop ? 'plus' : 'up') : drag.edge === 'bottom' ? 'down' : drag.edge;
             return (
               <div style={{ position: 'absolute', left: pos.x, top: pos.y, width: 52, height: 52, borderRadius: 99, background: `${PAPER}e6`, border: `2px solid ${INK}33`, display: 'grid', placeItems: 'center', pointerEvents: 'none', transform: `scale(${0.9 + prog * 0.2})`, transition: 'transform .1s' }} data-testid="interior-edge">
-                <Glyph k={k as 'up' | 'down' | 'left' | 'right'} size={26} />
+                <Glyph k={k as 'up' | 'down' | 'left' | 'right' | 'plus'} size={26} />
                 <svg width="52" height="52" viewBox="0 0 52 52" style={{ position: 'absolute', inset: -2, transform: 'rotate(-90deg)' }} aria-hidden>
                   <circle cx="26" cy="26" r="21" fill="none" stroke="#d9a94b" strokeWidth="3.5" strokeDasharray={`${132 * prog} 132`} strokeLinecap="round" />
                 </svg>
@@ -699,7 +800,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       )}
 
       {/* rename (long-press the plate while editing): a short field and preset chips */}
-      {renaming && (
+      {renaming && !RINGS && (
         <div onPointerDown={(e) => e.stopPropagation()} style={{ position: 'absolute', left: 12, right: 12, top: 'calc(max(12px, env(safe-area-inset-top)) + 54px)', padding: 10, borderRadius: 20, background: PAPER, border: `2px solid ${INK}33`, boxShadow: '0 3px 0 #d9c49a', animation: 'ir-in .25s both' }} data-testid="interior-rename">
           <div style={{ display: 'flex', gap: 8 }}>
             <input autoFocus value={draft} maxLength={NAME_MAX} onChange={(e) => setDraft(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && applyName()} data-testid="floor-name-input" style={{ flex: 1, minWidth: 0, height: 44, borderRadius: 14, border: `2px solid ${INK}33`, background: '#fffdf6', color: INK, font: `800 16px ${FONT}`, padding: '0 12px' }} />

@@ -365,7 +365,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const visit = () => {
     if (!item) return;
     if (item.gardenKey && onVisit) return onVisit(item.gardenKey);
-    flash('この人の庭は、まだ準備中');
+    flash('この人のところへは、まだ行けないよ');
   };
 
   // gestures on the whole screen
@@ -531,7 +531,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
           ].map(([k, f]) => (
             <button key={k as string} aria-label={k as string} data-testid={`show-${k}`} onPointerDown={stop} onPointerUp={stop} onClick={() => ((f as () => void)(), showUi())} style={{ ...roundBtn, width: B(52), height: B(52), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k={k as 'prev'} px={G(52)} /></button>
           ))}
-          {item && <button aria-label="この人の庭へ" data-testid="show-garden" onPointerDown={stop} onPointerUp={stop} onClick={visit} style={{ ...roundBtn, width: B(52), height: B(52), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="garden" px={G(52)} /></button>}
+          {item && <button aria-label="この人のところへ" data-testid="show-garden" onPointerDown={stop} onPointerUp={stop} onClick={visit} style={{ ...roundBtn, width: B(52), height: B(52), pointerEvents: ui ? 'auto' : 'none' }}><Glyph k="garden" px={G(52)} /></button>}
         </div>
       </div>
       {paused && playing && !ui && !card && (

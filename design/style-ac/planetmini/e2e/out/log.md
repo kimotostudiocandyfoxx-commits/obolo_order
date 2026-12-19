@@ -27,3 +27,22 @@
 - 2026-12-19T06:06 e07 chibi-front try 2: gate failed (no clothes, no collar, no shoulders: the picture ends at the short neck)
 - 2026-12-19T06:06 e07: flagged at the chibi front (2 tries)
 - 2026-12-19T06:06 run total: $0.0701 (about ¥10.9)
+- 2026-12-19T06:27 run: 1 people, stages all, cap ¥110, 1 at once
+- 2026-12-19T06:28 e07 chibi-front try 1: gate failed (no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T06:28 e07 chibi-front try 2: gate failed (wide bottom 0.96 (shoulders/clothes?); no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T06:28 e07: flagged at the chibi front (2 tries)
+- 2026-12-19T06:28 run total: $0.0605 (about ¥9.4)
+- 2026-12-19T06:34 run: 1 people, stages all, cap ¥80, 1 at once
+- 2026-12-19T06:34 e07 views: re-roll left back (The views are consistent and correctly aligned, though Picture K shows black clothing below the neck.)
+- 2026-12-19T06:36 e07: done, head steps ¥97.9
+- 2026-12-19T06:36 run total: $0.4314 (about ¥66.9)
+- 2026-12-19T06:42 run: 4 people, stages all, cap ¥290, 1 at once
+- 2026-12-19T06:45 d01: done, head steps ¥62.0
+- 2026-12-19T06:49 d03: done, head steps ¥62.0
+- 2026-12-19T06:50 d04 views: re-roll left  (All views align consistently with matching features and turban.)
+- 2026-12-19T06:52 d04: done, head steps ¥67.5
+- 2026-12-19T06:56 d05: done, head steps ¥62.0
+- 2026-12-19T06:56 run total: $1.9207 (about ¥297.7)
+- 2026-12-19T06:59 run: 1 people, stages views, cap ¥30, 1 at once
+- 2026-12-19T07:01 d02: stopped before Tripo (stages=views)
+- 2026-12-19T07:01 run total: $0.1713 (about ¥26.5)

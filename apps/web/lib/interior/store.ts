@@ -1,6 +1,7 @@
 import { HOUR, type RoomState } from './model';
 import { mockRoom, type MockOwner } from './mock';
 import { titleForImage } from '@/lib/trip3d/artTitles';
+import { AUTO_RING, fromStored, oneRing, toStored } from './rings';
 
 /**
  * Lab persistence of the interior (localStorage mock; production: the server). Every read and write is guarded: private windows and
@@ -92,3 +93,26 @@ export function loadSettings(): InteriorSettings {
   }
 }
 export const saveSettings = (s: InteriorSettings) => set(SET, JSON.stringify(s));
+
+// ---- the rings mode (lib/interior/rings.ts, owner 2026-12-19): its own key, the server-ready shape { works, rings: [{ id, name, order, workIds }] }
+const KR = 'obolo.interior.rings.v1.me';
+/** the owner's rings ('me' is stored; a fresh 'me' starts with ONE ring that every work past 88 h flows into). Friends: their mock floors,
+ *  the first one acting as the auto-fill ring. */
+export function loadRings(owner: MockOwner, now: number): RoomState {
+  if (owner !== 'me') {
+    const m = mockRoom(owner, now);
+    return { ...m, floors: m.floors.map((f, i) => (i === 0 ? { ...f, id: AUTO_RING } : f)) };
+  }
+  try {
+    const s = get(KR);
+    const v = s ? fromStored(JSON.parse(s)) : null;
+    if (v) return { ...v, works: v.works.map((w) => ({ ...w, title: titleForImage(w.image, w.title) })) };
+  } catch {
+    /* fall through */
+  }
+  const m = oneRing(mockRoom(owner, now));
+  saveRings(owner, m);
+  return m;
+}
+export const saveRings = (owner: MockOwner, s: RoomState) => owner === 'me' && set(KR, JSON.stringify(toStored(s)));
+export const resetRings = () => set(KR, null);

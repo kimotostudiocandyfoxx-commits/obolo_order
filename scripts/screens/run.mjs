@@ -51,6 +51,7 @@ const SCENES = {
   // the Mercury plaza without its reef islands (My Island + 8 oshi islands hidden): the 'before' of the perf numbers
   mercurybare: { url: '/lab/planet/mercury?debug=1&hint=off&off=home', settle: 8000 },
   mercuryhome: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 8000, act: async (p) => { await p.evaluate(() => { const m = window.__meadow; m.st.x = 0; m.st.z = 12; }); await p.waitForTimeout(4000); } },
+  mercurysale: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 9000, act: tapFriend(true) },
   mercurytap: { url: '/lab/planet/mercury?debug=1&hint=off', settle: 9000, act: tapFriend(false) },
   mercuryroom: { url: '/lab/planet/mercury?debug=1&start=interior', settle: 8000 },
   mercuryoshiroom: { url: '/lab/planet/mercury?debug=1&start=oshitree&tree=kpop', settle: 8000 },
