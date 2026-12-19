@@ -13,12 +13,14 @@ import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame'
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
 import { seatGeometryFor, sofaGeometryFor } from './seat';
 import { createReefBackdrop, createReefDressing } from './reefBackdrop';
+import { createHomeTree } from './homeTree';
+import { tintGround } from '@/components/planet/worldLook';
 import { CLAM_SEAT_BOX, CLAM_SOFA_BOX, clamGlbOn, clamGroup, fitClam, loadClam } from './clamModel';
 import { reefGround } from '@/components/planet/reef/reefWorld';
 import { showtimeThemeOf } from '@/lib/showtime/theme';
 import { currentPlanet } from '@/lib/planet/current';
 import { createFriendKits, loadHead, type KitDraw } from '@/lib/trip3d/friendKits';
-import { FLAGS } from '@/components/meadow/extras';
+import { FLAGS, brushGrassTex, hullOf, loadPaintTex } from '@/components/meadow/extras';
 import { covered, faceBox, placeRider, type Rect } from '@/lib/showtime/riderLayout';
 /** the figure's height (base to the top of the head) against the ring's outer radius on screen (measured: kit S 1.7, rig R 1.65) */
 const RIDER_H = 1.75;
@@ -131,7 +133,7 @@ type Slot = {
 };
 type Anim = { u: number; dur: number; step: (u: number) => void; done: () => void };
 
-export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number }; /** the post's creator rides beside the frame as a live 3D figure (the meadow friends' near-LOD kit: Bati + member head), not a bake */ rider3d?: boolean }): StageApi {
+export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: boolean; /** draw the frames as DOM (the shared kit) from framePoses(); false = the 3D placeholder */ domFrames?: boolean; /** fast sorting (client 2026-12-19): short arrivals and exits */ fast?: boolean; /** a seat at an oshi tree (components/showtime/seat.ts): where, the mini seat model, and its tree (left out: it stands behind the viewer) */ seat?: { x: number; z: number; yaw: number; treeUid: number }; /** the post's creator rides beside the frame as a live 3D figure (the meadow friends' near-LOD kit: Bati + member head), not a bake */ rider3d?: boolean; /** My Tree's growth stage in this plaza (the player's, or the visited host's) */ homeStage?: number }): StageApi {
   const q = QS();
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const DPR_Q = Number(q.get('dpr')) || 0;
@@ -206,8 +208,22 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
 
   // the island top, path, cliff
   // (the reef: the same ground recoloured as mint shallows, no grass tile)
-  const ground = new THREE.Mesh(keep(groundGeo()), keep(REEF ? toon({ vertexColors: true }, 'gr') : toon({ vertexColors: true, map: keep(grassTex()) }, 'g')));
+  // the same ground material as the plaza (owner 12/19: the grass looked different when sitting): the planet's painted ground tile (set c,
+  // the plaza's default; Mercury's sea tile on the reef) over the ground's vertex colours, the planet's ground tint; until it loads, the
+  // brush grass. The reef recolours the same mesh as mint shallows (reefGround), as the plaza does.
+  const groundMat = keep(toon({ vertexColors: true, map: keep(FLAGS.paint ? brushGrassTex() : grassTex()) }, REEF ? 'gr' : 'g'));
+  tintGround(groundMat);
+  const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
   if (REEF) reefGround(ground.geometry);
+  void loadPaintTex('c', 'ground').then((gr) => {
+    if (!gr || gone) return;
+    keep(gr.tex);
+    gr.tex.repeat.set(0.5, 0.5);
+    groundMat.map = gr.tex;
+    groundMat.color.setRGB(gr.inv.x, gr.inv.y, gr.inv.z);
+    tintGround(groundMat);
+    groundMat.needsUpdate = true;
+  });
   const path = new THREE.Mesh(keep(pathGeo(pathPoints(), 3.2)), keep(toon({ map: keep(pathTex()), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }, 'pa')));
   // (the layered cliff, ~12k triangles, is left out: from the seat only its far lip would show, and the garden is out of focus)
   for (const m of [ground, path]) (m.frustumCulled = false), scene.add(m);
@@ -216,8 +232,18 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   // the sofa: My Tree stands behind it (left out); a tree seat: its own tree is behind, the plaza's middle tree in front
   const behind = o.trees.filter((t) => (o.seat ? t.uid !== o.seat.treeUid : t.kind !== 'home'));
   // the reef draws its shell islands on the same spots instead of trees (and no uchiwa, bushes, flowers or tufts)
-  const trees = REEF ? [] : behind;
+  const trees = REEF ? [] : behind.filter((t) => t.kind !== 'home');
   const reef = REEF ? createReefBackdrop(keep, behind, () => gone) : null;
+  // My Tree, where it is in view (an oshi seat looks across the plaza at it): the real model at its growth stage, as the plaza draws it
+  // (owner 12/19: it showed as a generic tree); the visited host's tree in their plaza (o.homeStage is that plaza's stage)
+  const homeT = !REEF ? behind.find((t) => t.kind === 'home') : undefined;
+  // the first frame waits for it (at most 2.5 s): the entry never shows the plaza without its My Tree, nor the tree popping in mid-move
+  let held = !!homeT;
+  // (the reef: My Island and the islets come from the backdrop's own loads)
+  if (reef) held = true;
+  const homeReady: Promise<unknown> = homeT || reef
+    ? Promise.race([homeT ? createHomeTree(keep, homeT, o.homeStage ?? 7, () => gone).then((g) => g && !gone && scene.add(g)) : reef!.ready, new Promise((r) => setTimeout(r, 2500))]).finally(() => (held = false))
+    : Promise.resolve();
   if (reef) {
     reef.update(eye.x, eye.z);
     scene.add(reef.group);
@@ -244,6 +270,8 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
     crownNear.count = near.length;
     crownFar.count = far.length;
     for (const im of [trunkIm, crownNear, crownFar]) (im.frustumCulled = false), scene.add(im);
+    // the plaza's ink outline on the trunks and crowns (the same hull widths), so the trees read as the plaza's trees
+    if (FLAGS.outline && trees.length) for (const [im, w] of [[trunkIm, 0.014], [crownNear, 0.02], [crownFar, 0.02]] as const) if (im.count) scene.add(hullOf(im, w, 'st' + w + im.uuid.slice(0, 4), keep));
   }
   const ring = trees.filter((t) => t.kind === 'ring');
   let uSprites: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
@@ -683,7 +711,8 @@ void main(){
     cam.position.y -= Math.sin(k * Math.PI) * 0.35 * k;
     cam.lookAt(new THREE.Vector3().lerpVectors(standLook, look, k));
     cam.updateMatrixWorld();
-    sofa.visible = camK < 0.94;
+    // (gone before the eye passes through its backrest: no dark band of its ink across the view while sitting down)
+    sofa.visible = camK < 0.5;
     cockpit.position.y = -1.4 * (1 - sstep(0.78, 1, camK));
     // the seated foreground lumps are gone by default (owner 2026-12-19: blurred blobs at the corners); ?showarms=1 brings them back
     cockpit.visible = camK > 0.75 && SEAT === 'fp' && ARMS && TH.seat === 'cloud';
@@ -873,6 +902,8 @@ void main(){
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const now = performance.now();
+    // (nothing drawn until My Tree is in: the page's own sky colour shows, then the scene with the real tree)
+    if (held) return void (last = now);
     try { frame(now); } finally { cpuMs = cpuMs * 0.9 + (performance.now() - now) * 0.1; }
   };
   const frame = (now: number) => {
@@ -1126,8 +1157,9 @@ void main(){
     return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
   };
   const api: StageApi = {
-    sit(ms = 1500) {
-      if (o.reduced) return (camK = 1), placeCam(), Promise.resolve();
+    async sit(ms = 1500) {
+      await homeReady;
+      if (o.reduced) return void ((camK = 1), placeCam());
       return run(ms / 1000, (u) => ((camK = u), placeCam()));
     },
     stand(ms = 1100) {

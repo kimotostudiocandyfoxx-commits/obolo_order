@@ -80,12 +80,14 @@ export type ShowtimeProps = {
   source?: ShowSourceSpec;
   /** a seat at an oshi tree: where it stands (the stage sits you there) */
   seat?: { x: number; z: number; yaw: number; treeUid: number };
+  /** My Tree's growth stage in this plaza (the player's own, or the visited host's): the stage draws that tree */
+  homeStage?: number;
 };
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
 const unwrappedOf = (meta: string, set: Set<string>) => { try { return set.has((JSON.parse(meta) as { id?: string }).id ?? ''); } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit, source = { kind: 'mix' }, seat, homeStage }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -143,7 +145,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
 
   // the stage (one WebGL context; the meadow is closed while we sit here)
   useEffect(() => {
-    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d });
+    const s = createStage(host.current!, { trees, reduced, domFrames, fast, seat, rider3d, homeStage });
     stage.current = s;
     const dropHandle = setHandle('__showtime', { send, stage: s, queue: () => queue.current });
     return () => {
