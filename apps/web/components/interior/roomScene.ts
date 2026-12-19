@@ -6,6 +6,8 @@ import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, p
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
 import { kitHole, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
 import { planetTheme, riderForm } from '@/lib/planet/current';
+import { RICH, daisTex, inkRim, railTex } from './paintBrush';
+import { createSkylight } from './skylight';
 
 /**
  * The My Tree room (design/spec/mytree-interior.md, v3 carousel): plain three.js, one WebGL context (the meadow is unmounted while the
@@ -51,6 +53,9 @@ export type RoomApi = {
   slotRect: (floor: number, slot: number) => Rect | null;
   pick: (x: number, y: number) => { floor: number; slot: number } | null;
   flyIn: (ids: string[]) => Promise<void>;
+  /** oshi rooms: the exit through the top floor's skylight (the camera glides up to it, the sashes swing open, it flies into the daylight);
+   *  `done` once it is through (~1.4 s). Returns skip(): ends it at once (calls done). Reduced motion: done right away. */
+  exitWindow?: (done: () => void, reduce?: boolean) => () => void;
   recallFx: (id: string) => Promise<void>;
   stats: () => RoomStats;
   dispose: () => void;
@@ -61,6 +66,8 @@ const FRAME_Y = 1.32;
 const CAM = { y: 2.1, z: 8.3, lookY: 1.9, fov: 44 };
 const WINDOW = { a: -0.42, y: 2.3, r: 1.25 };
 const DOOR = { a: 0.5, w: 2.4, h: 2.4 };
+/** the oshi room's skylight in the dome above the top floor: height over the wall top, z, a slight backward tilt (its disc stays in front of the dome) */
+const SKY = { y: 1.5, z: -4.6, tilt: 0.12 };
 /** the player on Bati, small and low-left indoors (audit: it covered a quarter of an iPad screen) */
 const HERO = { x: -0.5, y: -0.06, z: 4.9, h: 0.52 };
 const ATLAS = { cols: 4, rows: 4, cell: 256 };
@@ -145,7 +152,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   const ceil = new THREE.Mesh(keep(domeGeo), keep(new THREE.MeshBasicMaterial({ map: ceilT, side: THREE.BackSide })));
   scene.add(ceil);
   const barkT = keep(barkTex());
-  const column = new THREE.Mesh(new THREE.BufferGeometry(), keep(new THREE.MeshBasicMaterial({ map: barkT, vertexColors: true })));
+  const column = new THREE.Mesh(new THREE.BufferGeometry(), keep(inkRim(new THREE.MeshBasicMaterial({ map: barkT, vertexColors: true }), 0.6)));
   // an oshi tree's room: the honey wood takes the tree's colour (a soft wash, the painting stays warm), the haze follows
   if (init.tint) {
     const t = new THREE.Color('#ffffff').lerp(new THREE.Color(init.tint), init.tintK ?? 0.32);
@@ -156,10 +163,16 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   }
   scene.add(column);
   // per floor: a round mossy dais under the ring, a thin gold-wood rail, the paper lantern on the column (+ its wooden caps)
-  const daisGeo = keep(shade(new THREE.LatheGeometry([new THREE.Vector2(0, -0.2), new THREE.Vector2(1.25, -0.2), new THREE.Vector2(1.42, -0.06), new THREE.Vector2(1.45, 0.06), new THREE.Vector2(1.32, 0.16), new THREE.Vector2(0, 0.16)], 40), '#a8693a', 0.6, 1.1, undefined, '#86c25a'));
-  const dais = new THREE.InstancedMesh(daisGeo, keep(new THREE.MeshBasicMaterial({ vertexColors: true })), MAX_FLOORS);
+  // (the richer look: the dais and the rail carry painted textures, paintBrush.ts; the vertex colours keep only the soft shading)
+  const daisProf = [new THREE.Vector2(0, -0.2), new THREE.Vector2(1.25, -0.2), new THREE.Vector2(1.42, -0.06), new THREE.Vector2(1.45, 0.06), new THREE.Vector2(1.32, 0.16), new THREE.Vector2(0, 0.16)];
+  const daisGeo = keep(RICH ? shade(new THREE.LatheGeometry(daisProf, 40), '#ffffff', 0.72, 1.08) : shade(new THREE.LatheGeometry(daisProf, 40), '#a8693a', 0.6, 1.1, undefined, '#86c25a'));
+  const daisT = RICH ? keep(daisTex()) : null;
+  if (daisT) daisT.repeat.set(6, 1);
+  const dais = new THREE.InstancedMesh(daisGeo, keep(inkRim(new THREE.MeshBasicMaterial({ vertexColors: true, map: daisT }), 0.7, 0.7)), MAX_FLOORS);
   scene.add(dais);
-  const rail = new THREE.InstancedMesh(keep(shade(new THREE.TorusGeometry(RING_R, 0.04, 5, 56).rotateX(Math.PI / 2), C.gold, 0.7, 1.15)), keep(new THREE.MeshBasicMaterial({ vertexColors: true })), MAX_FLOORS);
+  const railT = RICH ? keep(railTex()) : null;
+  if (railT) railT.repeat.set(18, 1);
+  const rail = new THREE.InstancedMesh(keep(shade(new THREE.TorusGeometry(RING_R, 0.04, 5, 56).rotateX(Math.PI / 2), RICH ? '#ffffff' : C.gold, 0.7, 1.15)), keep(new THREE.MeshBasicMaterial({ vertexColors: true, map: railT })), MAX_FLOORS);
   scene.add(rail);
   const lanternProfile: THREE.Vector2[] = [];
   for (let i = 0; i <= 12; i++) {
@@ -181,7 +194,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   }
   const lanternT = keep(lanternTex());
   lanternT.repeat.set(1, 1);
-  const lanterns = new THREE.InstancedMesh(lanternGeo, keep(new THREE.MeshBasicMaterial({ map: lanternT, vertexColors: true })), MAX_FLOORS);
+  const lanterns = new THREE.InstancedMesh(lanternGeo, keep(inkRim(new THREE.MeshBasicMaterial({ map: lanternT, vertexColors: true }), 0.66, 0.75)), MAX_FLOORS);
   scene.add(lanterns);
   const capGeo = (() => {
     const a = new THREE.CylinderGeometry(0.3, 0.42, 0.14, 20).translate(0, 0.6, 0);
@@ -194,7 +207,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     [a, b, k].forEach((x) => x.dispose());
     return keep(shade(g, '#7a4a26', 0.7, 1.15));
   })();
-  const caps = new THREE.InstancedMesh(capGeo, keep(new THREE.MeshBasicMaterial({ vertexColors: true })), MAX_FLOORS);
+  const caps = new THREE.InstancedMesh(capGeo, keep(inkRim(new THREE.MeshBasicMaterial({ vertexColors: true }), 0.6)), MAX_FLOORS);
   scene.add(caps);
 
   // props: the round window (meadow view), the round door, a plant, a mushroom stool, blossoms round the daises (one atlas, one draw)
@@ -353,7 +366,12 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     wall.geometry = wg;
     ceil.position.y = top;
     // the column: a root flare on floor 1, up to the ceiling
-    const prof = [new THREE.Vector2(1.05, 0), new THREE.Vector2(0.78, 0.12), new THREE.Vector2(0.58, 0.45), new THREE.Vector2(0.48, 1.0), new THREE.Vector2(0.44, top)];
+    // (the richer look: the trunk no longer runs flat-cut into the ceiling; it ends a little above the top lantern in a rounded wooden
+    // finial, which also keeps the oshi room's skylight clear)
+    const yEnd = (tier - 1) * FLOOR_H + FRAME_Y + 1.18 + 0.95;
+    const prof = RICH
+      ? [new THREE.Vector2(1.05, 0), new THREE.Vector2(0.78, 0.12), new THREE.Vector2(0.58, 0.45), new THREE.Vector2(0.48, 1.0), new THREE.Vector2(0.44, yEnd - 0.2), new THREE.Vector2(0.4, yEnd), new THREE.Vector2(0.3, yEnd + 0.16), new THREE.Vector2(0.15, yEnd + 0.25), new THREE.Vector2(0, yEnd + 0.28)]
+      : [new THREE.Vector2(1.05, 0), new THREE.Vector2(0.78, 0.12), new THREE.Vector2(0.58, 0.45), new THREE.Vector2(0.48, 1.0), new THREE.Vector2(0.44, top)];
     const cg = new THREE.LatheGeometry(prof, 24);
     const cuv = cg.attributes.uv as THREE.BufferAttribute, cp = cg.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < cuv.count; i++) cuv.setXY(i, cuv.getX(i) * 2, cp.getY(i) / 2.2);
@@ -400,7 +418,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     props.geometry.dispose();
     props.geometry = propQuadGeo(list);
     // the skylight: a round window in the dome's far slope, above the top floor (the way out of an oshi room)
-    if (skyl) skyl.position.set(0, top + 2.05, -ROOM_R * 0.6);
+    // (owner 12/19: its top was cut off: the old card stood partly behind the dome. Now the whole disc is in front of the dome surface)
+    if (skyl) skyl.mesh.position.set(0, top + SKY.y, SKY.z);
   }
 
   // ---- thumbnails: per floor one 1024 x 1024 atlas of 16 cells (256 px); cell = index % 16, painted as the window moves ----------
@@ -569,8 +588,11 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   }
 
   // ---- the skylight (oshi rooms) and the flyers (fresh posts wandering in 3D) -----------------------------------------------------
-  const skyl = init.skylight ? new THREE.Mesh(keep(propQuadGeo([{ k: PROP.window, x: 0, y: 0, z: 0, w: 2.9, h: 2.9 }])), propsMat) : null;
-  if (skyl) (skyl.rotation.x = 0.32), scene.add(skyl);
+  const skyl = init.skylight ? createSkylight(keep) : null;
+  if (skyl) (skyl.mesh.rotation.x = SKY.tilt), scene.add(skyl.mesh);
+  /** the exit cinematic through the skylight (oshi rooms) */
+  let cineHero = false;
+  let cine: { t0: number; dur: number; from: THREE.Vector3; look0: THREE.Vector3; done: () => void; fired?: boolean } | null = null;
   type Flyer = { id: string; r: number; a: number; w: number; y: number; bob: number; s: number };
   let flyers: Flyer[] = [];
   let flyMesh: THREE.InstancedMesh | null = null;
@@ -771,10 +793,40 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     if (!dragging) camF += (camT - camF) * (1 - Math.exp(-dt * 7));
     const fy = camF * FLOOR_H;
     const pk = Math.min(1, pull / 160);
-    cam.position.set(0, fy + CAM.y - pk * 0.8, CAM.z + pk * 1.2);
-    cam.lookAt(0, fy + CAM.lookY - pk * 0.6, 0);
+    // oshi rooms: on the top floor the view tilts up a little so the whole skylight shows above the ring (and the word token)
+    const up = skyl ? THREE.MathUtils.smoothstep(camF, tier - 1.6, tier - 1) : 0;
+    cam.position.set(0, fy + CAM.y - pk * 0.8 + up * 0.25, CAM.z + pk * 1.2);
+    cam.lookAt(0, fy + CAM.lookY - pk * 0.6 + up * 1.05, 0);
+    if (cine && skyl) {
+      // the exit: glide up to the skylight (eased), the sashes swing open outward, then on through the opening into the daylight
+      const t = Math.min(1, (now - cine.t0) / cine.dur);
+      const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      const w = skyl.mesh.position;
+      const nrm = new THREE.Vector3(0, Math.sin(SKY.tilt), Math.cos(SKY.tilt));
+      // it ends just in front of the opening, the painted daylight filling the view (the DOM daylight wash covers the last third)
+      const end = w.clone().addScaledVector(nrm, 0.42);
+      const mid = w.clone().addScaledVector(nrm, 3.4).add(new THREE.Vector3(0, 0.35, 0));
+      const u = 1 - e;
+      cam.position.copy(cine.from).multiplyScalar(u * u).addScaledVector(mid, 2 * u * e).addScaledVector(end, e * e);
+      cam.lookAt(cine.look0.clone().lerp(w.clone().addScaledVector(nrm, -4), Math.min(1, e * 1.4)));
+      skyl.uOpen.value = THREE.MathUtils.smoothstep(t, 0.12, 0.6);
+      cineHero = true;
+      // through: the camera holds there (behind the daylight) until the room closes under the wipe
+      if (t >= 1 && !cine.fired) {
+        cine.fired = true;
+        cine.done();
+      }
+    }
     // the hero rides with the camera (flies up and down between floors), bobbing
     heroFrame(fy);
+    if (cineHero) {
+      // the player rides just ahead of the camera through the window
+      const fw = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion), upv = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion), rt = new THREE.Vector3(1, 0, 0).applyQuaternion(cam.quaternion);
+      const p = cam.position.clone().addScaledVector(fw, 2.6).addScaledVector(upv, -0.55).addScaledVector(rt, -0.25);
+      const d = p.sub(hero.position);
+      hero.position.add(d);
+      heroCard?.position.add(d);
+    }
     mini?.tick?.(dt);
     // the rings (the floor the camera is nearest + its neighbours; atlases follow)
     const cur = Math.round(camF);
@@ -961,6 +1013,16 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
             }),
         ),
       ).then(() => undefined);
+    },
+    exitWindow(done, reduce = false) {
+      if (!skyl || reduce) {
+        done();
+        return () => undefined;
+      }
+      let fin = false;
+      const once = () => { if (!fin) (fin = true), done(); };
+      cine = { t0: performance.now(), dur: Number(QS('cinems')) || 1450, from: cam.position.clone(), look0: new THREE.Vector3(0, camF * FLOOR_H + CAM.lookY + 1.05, 0), done: once };
+      return () => { if (cine) cine.fired = true; once(); };
     },
     recallFx(id) {
       return new Promise<void>((res) => flights.push({ id, t0: performance.now(), dur: 750, from: new THREE.Vector3(), kind: 'out', done: res }));
