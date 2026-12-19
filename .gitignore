@@ -23,3 +23,4 @@ design/cutouts/rebg/
 
 # Playwright screen tests: run output (the approved pictures are in apps/web/e2e/__screenshots__)
 apps/web/e2e/.results/
+scripts/screens/out/

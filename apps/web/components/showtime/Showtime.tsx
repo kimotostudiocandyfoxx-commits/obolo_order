@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyNav } from '@/lib/input/parity';
 import { isForSale, saleVariantOf } from '@/lib/work/sale';
 import { setHandle } from '@/lib/debugHandle';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
@@ -233,6 +234,13 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     setEntry(e);
     setTick((t) => t + 1);
   }, []);
+
+  // keyboard / remote / wheel (input parity): right / left = next / previous, Enter or Space = open the card, Esc = leave; the card handles its own keys
+  useKeyNav({
+    onDir: (d) => { if (d === 'right' || d === 'down') (playSe('swipe'), go(1), showUi()); else if (d === 'left' || d === 'up') (playSe('swipe'), go(-1), showUi()); },
+    onEnter: () => { if (item && settled && stRef.current.phase !== 'entering' && stRef.current.phase !== 'exiting') (send({ type: 'OPEN_CARD' }), setCard(item)); },
+    onEsc: () => void leave(),
+  }, !card);
 
   // the clock: counts only while playing (and only once the picture has arrived)
   useEffect(() => {
