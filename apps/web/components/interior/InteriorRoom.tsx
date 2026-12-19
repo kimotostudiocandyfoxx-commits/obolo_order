@@ -21,7 +21,8 @@ import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
 import { currentPlanet, planetTheme } from '@/lib/planet/current';
 import { playSong, stopSong } from '@/lib/planet/songPlayer';
 import { SongLyric } from '@/components/frame/SongLyric';
-import { isForSale } from '@/lib/work/sale';
+import { isForSale, roomFrameForm } from '@/lib/work/sale';
+import { SALE_PLATE_Y } from './frameLook';
 
 /**
  * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
@@ -665,22 +666,23 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
       {fr && frontWork && !card && !drag && (
         <div key={frontWork.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontWork.id.length * 13 + (front?.slot ?? 0)} />
-          {!(frontWork.price != null && frontWork.price > 0 && !isOwner) && (() => {
-            // (a visitor sees a for-sale work wrapped: no title until it is unwrapped)
-            // the kit's cream name plate, hanging over the front frame's lower edge (FRAME_GEO.plate, in ring diameters)
+          {(() => {
+            // the kit's cream name plate, hanging over the front frame's lower edge (FRAME_GEO.plate, in ring diameters). For-sale works show
+            // their title too (owner 12/19: people decide by the title): under the figure-8 it sits on the lower ring's lower edge
             const D = fr.w, P = FRAME_GEO.plate, th = themeOf(planetTheme()).plate;
+            const eight = roomFrameForm(frontWork.price, window.location.search) === 'b';
             const n = [...frontWork.title].length;
             const room = D * P.w * 1.1 - (frontWork.pinned ? D * 0.1 : 0);
             const fs = Math.max(10, Math.min(D * 0.09, room / (Math.max(3, n) * 1.05)));
             return (
-              <div style={{ position: 'absolute', left: fr.x + D / 2, top: fr.y + D * P.y - 2, translate: '-50% 0', minWidth: D * P.w * 1.25, minHeight: D * P.h + 4, boxSizing: 'border-box', borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '2px 14px', color: th.ink, font: `${titleWeight(planetTheme())} ${fs}px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
+              <div style={{ position: 'absolute', left: fr.x + D / 2, top: eight ? fr.y + fr.h / 2 + D * SALE_PLATE_Y : fr.y + D * P.y - 2, translate: '-50% 0', minWidth: D * P.w * 1.25, minHeight: D * P.h + 4, boxSizing: 'border-box', borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '2px 14px', color: th.ink, font: `${titleWeight(planetTheme())} ${fs}px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap', animation: 'ir-in .3s both' }} data-testid="interior-front-title" data-sale={eight ? '1' : '0'}>
                 {frontWork.pinned && <Glyph k="pin" size={Math.round(fs * 1.05)} />}
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{frontWork.title}</span>
               </div>
             );
           })()}
           {/* song planets: the line being sung, one line under the plate (two-line titles push it down; owner 12/19) */}
-          <SongLyric cx={fr.x + fr.w / 2} top={fr.y + fr.w * FRAME_GEO.plate.y + fr.w * FRAME_GEO.plate.h * ([...frontWork.title].length > 8 ? 2 : 1) + 12} maxW={Math.min(window.innerWidth - 32, fr.w * 1.6)} />
+          <SongLyric cx={fr.x + fr.w / 2} top={(roomFrameForm(frontWork.price, window.location.search) === 'b' ? fr.y + fr.h / 2 + fr.w * SALE_PLATE_Y + 2 : fr.y + fr.w * FRAME_GEO.plate.y) + fr.w * FRAME_GEO.plate.h * ([...frontWork.title].length > 8 ? 2 : 1) + 12} maxW={Math.min(window.innerWidth - 32, fr.w * 1.6)} />
         </div>
       )}
 

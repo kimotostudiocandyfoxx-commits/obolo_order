@@ -24,3 +24,15 @@ export async function onPurchase(work: { id?: string | number; price?: number | 
   if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('work:purchase', { detail: { id: work.id ?? null, price: work.price ?? SALE_PRICE, mock: true } }));
   return true;
 }
+
+/**
+ * THE frame form of a work, for every place that draws it (owner 2026-12-19: the room's ring frames must be the same shape as the card):
+ * 'plain' = the normal winged frame; else the for-sale variant ('b' = the figure-8, the default). The room ring (components/interior/
+ * roomScene.ts, for the owner and visitors alike), the room card (InteriorCard, for visitors: the owner's card shows their whole work with
+ * its controls) and the plaza card all ask this one function, so the shapes never drift.
+ */
+export const saleFrameOf = (price: number | null | undefined, search: string): 'plain' | SaleVariant => (isForSale(price) ? saleVariantOf(search) : 'plain');
+/** the room ring's frame form of a work (owner and visitors alike) */
+export const roomFrameForm = (price: number | null | undefined, search: string) => saleFrameOf(price, search);
+/** the room card's frame form: a visitor sees the same form as the ring; the owner's card shows their whole work (with its controls) */
+export const cardFrameForm = (price: number | null | undefined, search: string, owner: boolean) => (owner ? 'plain' : saleFrameOf(price, search));

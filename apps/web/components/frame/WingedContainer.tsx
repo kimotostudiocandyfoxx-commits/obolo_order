@@ -159,7 +159,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
       )}
       {sale && eight && <SaleLayer d={d} th={th} src={src} variant="b" unwrap={unwrap} />}
       {locked && <Lock d={d} />}
-      {!small && title && !wrapped && (() => {
+      {!small && title && (() => {
         // the title plate (client 2026-12-18, picture chosen by the client): a cream pill with a thin soft-brown outline and a subtle inner edge, centred under the
         // ring and overlapping its lower rim a little. It is as wide as its text needs (1 line up to 8 characters, else 2 balanced lines: the pill grows taller,
         // still pill-like), so nothing is clipped or ellipsed.
@@ -167,7 +167,7 @@ export function WingedContainer({ d, src, title, theme, shape = 'round', locked 
         const one = n <= 8;
         const fs = titleSize ?? Math.max(9, d * 0.085);
         return (
-          <div style={{ position: 'absolute', left: 0, top: d * plate.y, width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none', ...(sale ? { animation: 'sf-in .45s .3s ease-out both' } : null) }}>
+          <div style={{ position: 'absolute', left: 0, top: d * (eight ? 1.08 : plate.y), width: box.w, display: 'flex', justifyContent: 'center', pointerEvents: 'none', ...(sale ? { animation: 'sf-in .45s .3s ease-out both' } : null) }}>
             <div
               data-testid="winged-frame-plate"
               style={{

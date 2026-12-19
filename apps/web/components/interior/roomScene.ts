@@ -6,6 +6,8 @@ import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, 
 import { C, PROP, canvas, tex, propUv } from './paint';
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
 import { kitHole, kitFit, kitHoleBg, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
+import { roomFrameForm } from '@/lib/work/sale';
+import { salePeek, saleSeed } from '@/components/frame/SaleLayer';
 import { planetTheme, riderForm } from '@/lib/planet/current';
 import { roomPainters } from './roomTheme';
 import { RICH, daisTex, inkRim, railTex } from './paintBrush';
@@ -274,11 +276,28 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     uWingArt.value = w;
     uArt.value = 1;
   });
+  /** the figure-8's lower ring: a cream coin with the numeral 8 (one small canvas, repainted once the title face has loaded) */
+  const eightCv = canvas(128, 128);
+  const paintEight = () => {
+    const [, g] = eightCv;
+    const pg = g.createRadialGradient(45, 36, 6, 64, 64, 90);
+    pg.addColorStop(0, '#fffaf0'); pg.addColorStop(0.62, '#f7ecd2'); pg.addColorStop(1, '#ecdcb8');
+    g.fillStyle = pg;
+    g.fillRect(0, 0, 128, 128);
+    g.fillStyle = '#4a3220';
+    g.font = `900 84px ${titleFamily(planetTheme())}, 'Kaisei Decol', serif`;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('8', 64, 66);
+  };
+  paintEight();
+  const uEight = { value: keep(tex(eightCv[0], { mips: true })) };
+  void loadTitleFont(planetTheme(), '8').then(() => { if (!gone) (paintEight(), (uEight.value.needsUpdate = true)); });
   const uWiggle = { value: 0 };
   let wiggleT = 0;
   type Inst = { id: string; slot: number; cur: number; vis: number; visT: number; fly: [number, number, number, number]; phase: number };
   type Floor = {
-    mesh: THREE.InstancedMesh; mat: THREE.ShaderMaterial; attrs: Record<'aSlot' | 'aCell' | 'aVis' | 'aPhase', THREE.InstancedBufferAttribute> & { aFly: THREE.InstancedBufferAttribute };
+    mesh: THREE.InstancedMesh; mat: THREE.ShaderMaterial; attrs: Record<'aSlot' | 'aCell' | 'aVis' | 'aPhase' | 'aSale', THREE.InstancedBufferAttribute> & { aFly: THREE.InstancedBufferAttribute };
     items: Inst[]; L: Layout; name: string; rot: number; rotT: number;
     atlas: THREE.CanvasTexture | null; ctx: CanvasRenderingContext2D | null; cellOwner: string[]; painting: Set<string>; dirty: boolean;
     sign: THREE.Mesh; signName: string | null; painted: number;
@@ -290,12 +309,12 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     for (const k of ['position', 'uv', 'part']) g.setAttribute(k, baseFrame.attributes[k]);
     g.setIndex(baseFrame.index);
     const mk = (n: number) => new THREE.InstancedBufferAttribute(new Float32Array(CAP * n), n).setUsage(THREE.DynamicDrawUsage);
-    const attrs = { aSlot: mk(1), aCell: mk(1), aVis: mk(1), aPhase: mk(1), aFly: mk(4) };
+    const attrs = { aSlot: mk(1), aCell: mk(1), aVis: mk(1), aPhase: mk(1), aSale: mk(1), aFly: mk(4) };
     for (const [k, a] of Object.entries(attrs)) g.setAttribute(k, a);
     const mat = keep(new THREE.ShaderMaterial({
       vertexShader: frameVS,
       fragmentShader: frameFS,
-      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uFit, uHoleBg, uWing: { value: wingT }, uHaze: { value: HAZE_T } },
+      uniforms: { uRot: { value: 0 }, uTime, uY: { value: f * FLOOR_H + FRAME_Y }, uR: { value: RING_R }, uS: { value: 8 }, uStep: { value: Math.PI / 4 }, uWin: { value: 99 }, uAtlas: { value: null }, uHasAtlas: { value: 0 }, uDim: { value: 0 }, uShape, uWiggle, uArt, uRingArt, uWingArt, uHole, uFit, uHoleBg, uEight, uWing: { value: wingT }, uHaze: { value: HAZE_T } },
       side: THREE.DoubleSide,
     }));
     mat.alphaToCoverage = true;
@@ -456,7 +475,12 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const g = fl.ctx;
       g.fillStyle = '#efe2c8';
       g.fillRect(x, y, ATLAS.cell, ATLAS.cell);
-      if (im && wrapped.has(it.id)) {
+      if (im && eight.has(it.id)) {
+        // the figure-8's upper ring shows a teaser: the same 2.1x crop about the same point as the DOM kit (SaleLayer Teaser), filling the cell
+        const pk = salePeek(saleSeed(srcOf(it.id))), s0 = Math.min(im.width, im.height), z = 2.1;
+        const sx = (im.width - s0) / 2 + s0 * (pk.ox - pk.ox / z), sy = (im.height - s0) / 2 + s0 * (pk.oy - pk.oy / z);
+        g.drawImage(im, sx, sy, s0 / z, s0 / z, x, y, ATLAS.cell, ATLAS.cell);
+      } else if (im && wrapped.has(it.id)) {
         // a visitor sees a for-sale work wrapped: cream paper, one small round teaser window and a coin with 8 (the whole picture is not in the atlas at all)
         const C = ATLAS.cell, pg = g.createRadialGradient(x + C * 0.36, y + C * 0.3, 8, x + C / 2, y + C / 2, C * 0.7);
         pg.addColorStop(0, '#fffaf0'); pg.addColorStop(0.65, '#f7ecd2'); pg.addColorStop(1, '#ecdcb8');
@@ -493,7 +517,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         g.drawImage(im, x + (ATLAS.cell - dw) / 2, y + (ATLAS.cell - dh) / 2, dw, dh);
       }
       // the owner's work on sale carries a small coin with 8 (shape + numeral), lower right
-      if (forSale.has(it.id) && !wrapped.has(it.id)) {
+      if (forSale.has(it.id) && !wrapped.has(it.id) && !eight.has(it.id)) {
         const r = ATLAS.cell * 0.15, cx = x + ATLAS.cell - r * 1.35, cy = y + ATLAS.cell - r * 1.35;
         g.fillStyle = '#fff6de';
         g.beginPath();
@@ -549,6 +573,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   const srcs = new Map<string, string>();
   const forSale = new Set<string>();
   const wrapped = new Set<string>();
+  /** for-sale works drawn as the figure-8 (frame kit variant b): the instance attribute aSale */
+  const eight = new Set<string>();
   const srcOf = (id: string) => srcs.get(id) ?? '';
 
   function setWorks(list: { name: string; items: FrameItem[] }[], opts: { hide?: string[]; stage?: number } = {}) {
@@ -566,7 +592,11 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         srcs.set(it.id, it.image);
         if (it.price != null && it.price > 0) forSale.add(it.id);
         else forSale.delete(it.id);
-        if (it.wrap && it.price != null && it.price > 0) wrapped.add(it.id);
+        // the frame form, from the one source the cards use too: 'b' = the figure-8 (owner and visitors), 'a' / 'c' = the wrapped round frame
+        const form = roomFrameForm(it.price, typeof window === 'undefined' ? '' : window.location.search);
+        if (form === 'b') eight.add(it.id);
+        else eight.delete(it.id);
+        if (it.wrap && form !== 'plain' && form !== 'b') wrapped.add(it.id);
         else wrapped.delete(it.id);
         const p = prev.get(it.id);
         const sameFloor = !!p && p.f === f;
@@ -812,6 +842,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         A.aSlot.setX(n, it.cur);
         A.aCell.setX(n, k % CAP);
         A.aPhase.setX(n, it.phase);
+        A.aSale.setX(n, eight.has(it.id) ? 1 : 0);
         // a little overshoot when popping in
         A.aVis.setX(n, it.vis < 0.999 && it.visT === 1 ? it.vis * (1 + 0.18 * Math.sin(it.vis * Math.PI)) : it.vis);
         A.aFly.setXYZW(n, it.fly[0], it.fly[1], it.fly[2], it.fly[3]);
