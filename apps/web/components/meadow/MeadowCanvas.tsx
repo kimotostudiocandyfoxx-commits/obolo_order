@@ -402,7 +402,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     let grow: { from: number; to: number; t: number; swapped: boolean } | null = null;
     let homeK: number = STAGE_SCALE[homeShown];
     const GROW_CALM = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    const stageFx = USE_GLB0 && !REEF ? createStageFx(bend) : null;
+    /** the growth is OFF by default (R126: the plaza shows the old My Tree exactly); ?growth=1 turns it on for the lab */
+    const GROWTH_ON = new URLSearchParams(window.location.search).get('growth') === '1';
+    const stageFx = GROWTH_ON && USE_GLB0 && !REEF ? createStageFx(bend) : null;
     if (stageFx) (keep(stageFx), add('home', stageFx.mesh));
     const setHomeScale = (k: number) => {
       homeK = k;
@@ -472,7 +474,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           keep(geo);
           const base = geo;
           // My Tree grows (myTreeGrowth.ts): the base tree + the stage's parts merged in one geometry (swapped on a stage change)
-          if (T.kind === 'home') geo = homeGeoFor(base, homeShown);
+          if (T.kind === 'home' && GROWTH_ON) geo = homeGeoFor(base, homeShown);
           const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
@@ -490,7 +492,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           add('home', im);
           let hull: THREE.InstancedMesh | null = null;
           if (FLAGS.outline) { const h = hullOf(im, 0.01, 'home' + T.kind, keep); hulls.push([im, h]); add('outline', h); hull = h; }
-          if (T.kind === 'home') {
+          if (T.kind === 'home' && GROWTH_ON) {
             // the coloured growth deco (flowers, window, lanterns ...): one vertex-coloured toon mesh sharing the tree's instance matrix
             const dm = keep(fadeable(toon({ vertexColors: true, side: THREE.DoubleSide }, 'mtdeco'), false, 'mtdeco'));
             const deco = new THREE.InstancedMesh(decoGeoFor(geo, homeShown), dm, 1);
