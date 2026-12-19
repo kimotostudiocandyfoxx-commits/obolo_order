@@ -1,3 +1,4 @@
+import { ensureWords, paintWord, wordFontSpec } from '@/components/frame/wordPaint';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { canvasTex, toon } from '@/components/meadow/look';
@@ -216,7 +217,9 @@ const mastGeo = (h: number) => {
 /** the canvas sail atlas: one cream sail per word (4 x 2 cells), soft brown brush hand */
 function sailAtlas(words: string[]) {
   const W = 256, H = 160;
-  return canvasTex(W * 4, H * 2, (g) => {
+  const S = 2; // the atlas is rasterized at 2x the cell's logical size (a sail is a small thing on screen: sharp words need the extra pixels)
+  const draw = (g: CanvasRenderingContext2D) => {
+    g.setTransform(S, 0, 0, S, 0, 0);
     g.clearRect(0, 0, W * 4, H * 2);
     words.forEach((w, i) => {
       const x0 = (i % 4) * W, y0 = Math.floor(i / 4) * H;
@@ -236,15 +239,21 @@ function sailAtlas(words: string[]) {
       g.stroke();
       g.fillStyle = 'rgba(214,190,150,0.35)';
       g.fillRect(14, H - 40, W - 32, 12);
-      const fs = w.length > 4 ? 44 : 56;
-      g.font = `700 ${fs}px "Kaisei Decol", "Klee One", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", sans-serif`;
-      g.textAlign = 'center';
-      g.textBaseline = 'middle';
-      g.fillStyle = '#6b4226';
-      g.fillText(w, W / 2, H / 2 + 2, W - 40);
+      // the sail's word: the same painter and face as the uchiwa words (components/frame/wordPaint.ts, ?textfx= ?textfont=), fitted to the cloth
+      let fs = w.length > 4 ? 46 : 58;
+      g.font = wordFontSpec(fs);
+      while (g.measureText(w).width > W - 56 && fs > 22) g.font = wordFontSpec((fs -= 2));
+      g.save();
+      g.translate(W / 2, H / 2);
+      paintWord(g, [w], fs, () => 2, { ink: '#6b4226', seed: w.length * 11 + fs });
+      g.restore();
       g.restore();
     });
-  });
+  };
+  const tex = canvasTex(W * 4 * S, H * 2 * S, draw);
+  // the exact glyphs of the chosen face (unicode-range slices) must be loaded before the words are drawn: repaint when they have arrived
+  void ensureWords(words).then(() => { const cv = tex.image as HTMLCanvasElement; draw(cv.getContext('2d')!); tex.needsUpdate = true; });
+  return tex;
 }
 
 export type ReefIslands = { group: THREE.Group; /** the player's spot: near islands get the GLB islet, far ones the mound */ update(fx: number, fz: number): void; dispose(): void };
