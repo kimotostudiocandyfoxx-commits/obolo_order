@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { PLANETS, PLANET_IDS, planetOf } from './planets';
+import { currentPlanet, setCurrentPlanet } from './current';
+
+describe('PlanetKit config (the owner table 2026-12-19)', () => {
+  it('has all 8 planets with the table names and the template counts', () => {
+    expect(PLANET_IDS).toHaveLength(8);
+    const names = Object.fromEntries(PLANET_IDS.map((id) => [id, [PLANETS[id].kindJa, PLANETS[id].home.name, PLANETS[id].home.oshiName]]));
+    expect(names).toEqual({
+      jupiter: ['絵', 'マイツリー', '推しツリー'],
+      saturn: ['声', 'マイレコード', '推しレコード'],
+      mercury: ['曲', 'マイアイランド', '推しアイランド'],
+      venus: ['ラジオ', 'マイホール', '推しホール'],
+      pluto: ['本', 'マイ図書館', '推し図書館'],
+      mars: ['映像', 'マイシアター', '推しシアター'],
+      uranus: ['3Dデータ', 'マイアトリエ', '推しアトリエ'],
+      neptune: ['ゲーム', 'マイシェル', '推しシェル'],
+    });
+    for (const id of PLANET_IDS) {
+      expect(PLANETS[id].id).toBe(id);
+      expect(PLANETS[id].caps).toEqual({ display: 88, oshi: 8, perOshi: 88, freshHours: 88 });
+      expect(PLANETS[id].rider.form).toBe(id);
+    }
+  });
+  it('Jupiter is the template (its own art, no tints); the others borrow it with a placeholder look', () => {
+    expect(PLANETS.jupiter.world).toMatchObject({ groundTint: null, discTint: null, placeholder: false });
+    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter')) expect(PLANETS[id].world.placeholder).toBe(true);
+  });
+  it('falls back to Jupiter for anything unknown, and the current planet defaults to Jupiter', () => {
+    expect(planetOf('comet').id).toBe('jupiter');
+    expect(planetOf(null).id).toBe('jupiter');
+    expect(currentPlanet().id).toBe('jupiter');
+    expect(setCurrentPlanet('mars').id).toBe('mars');
+    expect(currentPlanet().theme).toBe('mars');
+    setCurrentPlanet('nope');
+    expect(currentPlanet().id).toBe('jupiter');
+  });
+});

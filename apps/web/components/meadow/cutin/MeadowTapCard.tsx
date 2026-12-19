@@ -18,6 +18,7 @@ import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/fr
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { useFrameShape } from '@/lib/frame/shape';
 import { BrushDabs, THUMB_CSS } from './ThumbRing';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * Tap feedback of the meadow, pattern A (client 2026-12-18): tap a friend -> it flies over (the meadow draws the brush pop from its magic circle)
@@ -193,7 +194,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
         {card.fx === 'frame' ? (
           <>
             <div key={`z${card.key}`} style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, ['--zx' as string]: `${card.zoom?.dx ?? 0}px`, ['--zy' as string]: `${card.zoom?.dy ?? 0}px`, ['--zk' as string]: card.zoom?.k ?? 0.2, animation: 'wf-zoom .62s cubic-bezier(.22,1.12,.3,1) both', pointerEvents: 'none' } as React.CSSProperties}>
-              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme="jupiter" speed={0.55} bob={false} sale={isForSale(wk?.price ?? mockPriceOf(n)) ? saleVariantOf(typeof window === 'undefined' ? '' : window.location.search) : false} unwrap={!!card.unwrapped} />
+              <WingedContainer d={d} src={wk?.src ?? workSrcOf(n)} title={wk?.title ?? workTitleOf(n)} shape={shape} theme={planetTheme()} speed={0.55} bob={false} sale={isForSale(wk?.price ?? mockPriceOf(n)) ? saleVariantOf(typeof window === 'undefined' ? '' : window.location.search) : false} unwrap={!!card.unwrapped} />
             </div>
             <BrushDabs key={`d${card.key}`} cx={cx} cy={cy} r={d / 2 + 10} n={10} seed={card.id + 3} />
           </>
@@ -201,7 +202,7 @@ export function MeadowTapCard({ st, view, hidden = false, onPending, workOf }: {
           <>
             {typeof card.fx === 'number' ? <MagicReveal fx={card.fx} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} /> : <CardReveal fx={Number(card.fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={wk?.src ?? workSrcOf(n)} accent={card.accent} from={card.from} seed={card.id + 3} />}
             <CutinTitle cx={cx} top={cy + d / 2 - 36} title={wk?.title ?? workTitleOf(n)} shown={99} out={false} seed={card.id + 1} unroll brush delay={TITLE_DELAY[card.fx]} />
-            <div style={{ position: 'absolute', left: cx - 46 * uiK, top: cy - d / 2 - 22 * uiK, width: 92 * uiK, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight('jupiter')} ${15 * uiK}px ${titleFamily('jupiter')}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
+            <div style={{ position: 'absolute', left: cx - 46 * uiK, top: cy - d / 2 - 22 * uiK, width: 92 * uiK, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight(planetTheme())} ${15 * uiK}px ${titleFamily(planetTheme())}`, border: '2px solid #b77f24', pointerEvents: 'none', animation: 'cb-fade .3s .45s both' }} data-testid="tapcard-name">{wk?.name ?? friendNameOf(card.who)}</div>
           </>
         )}
         {/* the touch area: the round card and its title */}

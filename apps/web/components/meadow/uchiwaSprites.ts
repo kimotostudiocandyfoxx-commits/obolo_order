@@ -2,6 +2,7 @@ import { loadWordFont } from '@/components/frame/fonts';
 import * as THREE from 'three';
 import { bend, bendY } from './look';
 import { fanFit } from '@/lib/sky/fanText';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The oshi trees' cheering fans as painted CUT-OUT SPRITES (client R115: the procedural arms / fans looked cheap next to the design sheets
@@ -113,7 +114,7 @@ export async function createUchiwaSprites(
   // the words in the bundled round ExtraBold (uchiwa-word.ttf, a subset of M PLUS Rounded 1c, OFL): a real heavy weight on every device
   // (iOS has no 900 round gothic, so the fallback drew thin, soft-looking words)
   // Jupiter's uchiwa face (Yusei Magic subset, theme data in components/frame/themes.ts); characters outside the subset fall back to the rounded stack
-  const FAM = await loadWordFont('jupiter');
+  const FAM = await loadWordFont(planetTheme());
   await document.fonts?.ready;
   const c = document.createElement('canvas');
   // up to 8 trees: 4 x 4 cells (tree i, mirrored MIR + i); more (an island's ring + its big tree): more rows, one atlas

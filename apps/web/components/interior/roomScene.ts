@@ -3,7 +3,8 @@ import { MAX_FLOORS } from '@/lib/interior/model';
 import { FLOOR_H, RING_R, frontIndex, layoutFor, slotPose, snapRot, turnTarget, visibleIndices, type Layout } from '@/lib/interior/ring';
 import { C, PROP, barkTex, canvas, tex, ceilTex, floorTex, lanternTex, propUv, propsTex, wallTex } from './paint';
 import { titleFamily, titleWeight, loadTitleFont } from '@/components/frame/fonts';
-import { KIT_HOLE, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
+import { kitHole, frameFS, frameGeo, frameVS, frameWingTex, loadFrameArt } from './frameLook';
+import { planetTheme, riderForm } from '@/lib/planet/current';
 
 /**
  * The My Tree room (design/spec/mytree-interior.md, v3 carousel): plain three.js, one WebGL context (the meadow is unmounted while the
@@ -237,7 +238,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   const wingT = keep(frameWingTex());
   const uTime = { value: 0 };
   const uShape = { value: 0 };
-  const uArt = { value: 0 }, uRingArt = { value: null as THREE.Texture | null }, uWingArt = { value: null as THREE.Texture | null }, uHole = { value: KIT_HOLE };
+  const uArt = { value: 0 }, uRingArt = { value: null as THREE.Texture | null }, uWingArt = { value: null as THREE.Texture | null }, uHole = { value: kitHole() };
   loadFrameArt((r, w) => {
     if (gone) return void (r.dispose(), w.dispose());
     keep(r);
@@ -308,7 +309,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     g.lineTo(264, 0);
     g.stroke();
     g.fillStyle = '#fff4d8';
-    g.font = `${titleWeight('jupiter')} 44px ${titleFamily('jupiter')}`;
+    g.font = `${titleWeight(planetTheme())} 44px ${titleFamily(planetTheme())}`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.strokeStyle = '#4a2a12';
@@ -323,7 +324,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   }
 
   // the plates use the frame title face (Kaisei Decol): repaint them once it has loaded
-  void loadTitleFont('jupiter').then(() => {
+  void loadTitleFont(planetTheme()).then(() => {
     if (gone) return;
     floors.forEach((fl, f) => {
       if (!fl.name) return;
@@ -646,7 +647,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
   if (QS('hero') !== 'off')
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
-      const a = createPlanetMini(document.createElement('canvas'), { member: init.member, planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
+      const a = createPlanetMini(document.createElement('canvas'), { member: init.member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
       await a.ready;
       if (gone) return a.dispose();
       const root = a.root?.();

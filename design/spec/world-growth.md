@@ -1,5 +1,7 @@
 # World growth, storage, content display and Bati forms (decided 2026-12-17, user-approved)
 
+> **OUTDATED in part (2026-12-19), see `design/DECISIONS-LATEST.md`:** §1 "islands removed" (sky islands are back), §3 "the Moon shows no content objects" (the Moon is the vault and shows works), §3 / §5 "Uranus goods" (Uranus = 3D data), §2 double-tap keep (tap the card = keep, final).
+
 Design only. Companion to `trip-jupiter-simple.md`, `trip-engine.md`, `trip-playbook.md`, `planet-mini-redesign.md`, `bati-partner-migration.md`, `uranus-town.md`, `member-3d.md`, `mini-3d.md`. Items marked [USER] still need the user.
 
 ## 1. Jupiter trip (simple version, default since R105)

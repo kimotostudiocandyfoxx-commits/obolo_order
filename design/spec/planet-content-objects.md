@@ -1,5 +1,7 @@
 # Planet content objects (how each planet's works travel with the member and Bati)
 
+> **OUTDATED in part (2026-12-19), see `design/DECISIONS-LATEST.md`:** Uranus is 3D data (not goods / balloon parcels); the content object of every planet is its winged round frame (the planet's own record, film, shell ...).
+
 Client 2026-12-17. On every planet the member (mini) and Bati are joined by the **content** of that planet: the work a
 person made. This spec fixes what each content looks like as an object, how magical it looks, where it sits, how it
 behaves at the three moments (outside / tap preview / kept into Bluena), and how it is built.

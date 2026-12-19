@@ -1,13 +1,14 @@
 import * as THREE from 'three';
 import { bend } from './look';
 import { frameOffOf } from './cutin/MeadowFrames';
-import { THEMES } from '@/components/frame/themes';
+import { THEMES, themeOf } from '@/components/frame/themes';
 import { getFrameShape } from '@/lib/frame/shape';
 import { loadTitleFont, titleFamily } from '@/components/frame/fonts';
 import { saleSeed } from '@/components/frame/SaleLayer';
 import { mockPriceOf, saleVariantOf, type SaleVariant } from '@/lib/work/sale';
 import { workNo, workSrcOf } from '@/lib/meadow/cutinWork';
 import type { MeadowState } from '@/lib/meadow/world';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The idle winged frames INSIDE the WebGL scene (client 2026-12-18: far frames were drawn in front of nearer trees because they were a DOM overlay). Every
@@ -32,7 +33,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
   const { keep, add, bendY } = deps;
   const mode = frameOffOf(typeof window === 'undefined' ? '' : window.location.search);
   const reduced = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const theme = THEMES.jupiter;
+  const theme = themeOf(planetTheme());
 
   // ---- the atlas: 12 cells, ring art + picture; redrawn when the pictures / art arrive and when the shape setting changes
   const canvas = document.createElement('canvas');
@@ -53,7 +54,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
   };
   for (let i = 0; i < NW; i++) load(workSrcOf(i), (im) => ((imgs[i] = im), (dirty = true)));
   if (theme.art.frame) load(theme.art.frame, (im) => ((ringImg = im), (dirty = true)));
-  void loadTitleFont('jupiter').then(() => (dirty = true));
+  void loadTitleFont(planetTheme()).then(() => (dirty = true));
   const onShape = () => ((shape = getFrameShape()), (dirty = true));
   window.addEventListener('obolo:frame-shape', onShape);
 
@@ -105,7 +106,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
       g.lineWidth = Math.max(2, r * 0.09);
       g.stroke();
       g.fillStyle = wax ? '#ffe9d6' : '#4a3220';
-      g.font = `900 ${r * 1.3}px ${titleFamily('jupiter')}`;
+      g.font = `900 ${r * 1.3}px ${titleFamily(planetTheme())}`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
       g.fillText('8', cx, cy - r * 0.04);

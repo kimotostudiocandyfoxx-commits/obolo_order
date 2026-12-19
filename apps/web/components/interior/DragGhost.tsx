@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import type { FrameShape } from '@/lib/frame/shape';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The lifted work in My Tree's edit mode (client R123: "it shrinks too much and barely follows"). It stays LARGE (0.88 of its frame on the
@@ -61,7 +62,7 @@ export function DragGhost({ to, d, img, shape, locked, snap, onSnapped }: {
   }, [d, to]);
   return (
     <div ref={el} style={{ position: 'absolute', left: 0, top: 0, transform: initTf, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, filter: 'drop-shadow(0 14px 12px rgba(50,28,10,.38))', pointerEvents: 'none', willChange: 'transform', zIndex: 6 }} data-testid="interior-drag">
-      <WingedContainer d={d} src={img} theme="jupiter" shape={shape} locked={locked} speed={0.32} bob={false} />
+      <WingedContainer d={d} src={img} theme={planetTheme()} shape={shape} locked={locked} speed={0.32} bob={false} />
     </div>
   );
 }

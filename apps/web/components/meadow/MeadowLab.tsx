@@ -19,6 +19,7 @@ import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
 import { treeInfo } from '@/lib/oshi/mock';
 import { dashToTree } from '@/lib/oshi/approach';
+import { currentPlanet } from '@/lib/planet/current';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -27,7 +28,7 @@ import { dashToTree } from '@/lib/oshi/approach';
  * Lab switches: ?pushed=ramen,kpop ?member=p2 ?pitch=40 ?dist=24 ?debug=1
  */
 const TripGallery = dynamic(() => import('@/components/trip3d/TripGallery').then((m) => m.TripGallery), { ssr: false });
-const GALLERY_BG = '/lab/trip-jupiter/gallery/interior.webp';
+const galleryBg = () => currentPlanet().world.galleryBg;
 /** inside My Tree: the exhibition room (components/interior; ?interior=old = the old gallery; ?start=interior starts inside) */
 const InteriorRoom = dynamic(() => import('@/components/interior/InteriorRoom').then((m) => m.InteriorRoom), { ssr: false });
 const WIPE_GOLD = ['#d9a94b', '#fff1d0', '#c98a4e'];
@@ -286,7 +287,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       if (!pushCategory(mine, cat.id).ok) return flash('もう推しているか、8本までだよ');
       savePushed(mine);
       setPanel(null);
-      return flash(`${cat.name}をマイツリーのまわりに植えたよ`);
+      return flash(`${cat.name}を${currentPlanet().home.name}のまわりに植えたよ`);
     }
     const list = pushed.slice();
     if (isPushed) unpushCategory(list, cat.id);
@@ -345,7 +346,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {!inside && !seated && !hudOff && <MeadowHint />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} />}
-      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : 'マイツリーのなか'} works={oldWorks(member)} big={false} bg={GALLERY_BG} onExit={() => goInside(false)} /> : <InteriorRoom visitKey={visiting ? visitKey : null} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={visiting ? `${member.name}のツリーのなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom visitKey={visiting ? visitKey : null} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
       {seated && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>

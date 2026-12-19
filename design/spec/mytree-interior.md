@@ -1,5 +1,7 @@
 # Inside My Tree: the exhibition room (draft, 2026-12-18)
 
+> **OUTDATED in part (2026-12-19), see `design/DECISIONS-LATEST.md`:** §1 / §1.4 keep with a 2 s undo (keeping is final, no undo), §3a one ring of 8 folder trees on the Moon for every kind (now: up to 8 folder trees per planet, inside that planet's My-○○ on the Moon).
+
 The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner's **exhibition room**: the artworks they have **sent (飛ばす) to Jupiter** that are older than 88 hours, shown as framed works with small wings that flap gently.
 
 **Moon vs planets (client decision 2026-12-18):**

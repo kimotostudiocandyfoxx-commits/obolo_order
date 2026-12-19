@@ -8,13 +8,14 @@ import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/r
 import { OWNER_NAMES, type MockOwner } from '@/lib/interior/mock';
 import { keepToInbox, lastSeen, loadRoom, loadSettings, markSeen, resetRoom, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
-import { FRAME_CSS, FRAME_GEO, THEMES } from '@/components/frame';
+import { FRAME_CSS, FRAME_GEO, THEMES, themeOf } from '@/components/frame';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type RoomApi, type Rect } from './roomScene';
 import { InteriorCard } from './InteriorCard';
 import { DragGhost } from './DragGhost';
 import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
+import { currentPlanet, planetTheme } from '@/lib/planet/current';
 
 /**
  * Inside My Tree: the owner's exhibition room (design/spec/mytree-interior.md "as built"). GESTURE-FIRST (client 2026-12-18: as few
@@ -32,7 +33,8 @@ import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
  * First visit: a painted hand shows the two swipes, and a soft up-chevron at the bottom of floor 1 shows the way out (once per viewer).
  * Lab: ?visit=friend1|friend2, ?works=0, ?movein=replay, ?interior=reset, ?hints=1 (show the hints again), ?shape=square, ?debug=1.
  */
-const PLANET = 'jupiter';
+/** the current planet (read when used: the page sets it before the room mounts) */
+const planetNow = () => currentPlanet().id;
 const PX_PER_SLOT = 105;
 const PX_PER_FLOOR = 300;
 const UNDO_MS = 4000;
@@ -50,7 +52,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const now = useMemo(() => Date.now(), []);
   const [state, setState] = useState<RoomState>(() => {
     if (q.get('interior') === 'reset') resetRoom();
-    return syncRoom(loadRoom(owner, now), PLANET, now);
+    return syncRoom(loadRoom(owner, now), planetNow(), now);
   });
   const [settings, setSettings] = useState<InteriorSettings>(() => {
     const s = loadSettings();
@@ -58,7 +60,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   });
   // round / square: the shared winged-frame setting (lib/frame/shape, key obolo.frameShape), the same in every place that shows works
   const shape = useFrameShape();
-  const view = useMemo(() => roomView(state, PLANET, now), [state, now]);
+  const view = useMemo(() => roomView(state, planetNow(), now), [state, now]);
   const tier = Math.max(1, view.floors.length);
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<RoomApi | null>(null);
@@ -83,7 +85,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const debug = q.get('debug') === '1';
 
   const commit = useCallback((next: RoomState) => {
-    const s = syncRoom(next, PLANET, now);
+    const s = syncRoom(next, planetNow(), now);
     setState(s);
     saveRoom(owner, s);
   }, [owner, now]);
@@ -101,7 +103,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const [arrivals] = useState(() => {
     if (!isOwner) return null;
     if (q.get('movein') === 'replay') markSeen(now - 12 * 3600_000);
-    const m = movingIn(state.works, PLANET, lastSeen(now), now);
+    const m = movingIn(state.works, planetNow(), lastSeen(now), now);
     if (!m.animated.length) return null;
     const at = floorOfWork(state, m.animated[m.animated.length - 1].id);
     return at ? { floor: at.floor, slot: at.index, ids: m.animated.map((w) => w.id), silent: m.silent.length } : null;
@@ -436,7 +438,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
 
   // ---- owner actions --------------------------------------------------------------------------------------------------------------
   const follow = (next: RoomState, id: string) => {
-    const at = floorOfWork(syncRoom(next, PLANET, now), id);
+    const at = floorOfWork(syncRoom(next, planetNow(), now), id);
     if (!at) return;
     // after the scene has the new data (a new floor must exist before the camera can go there)
     window.setTimeout(() => {
@@ -533,12 +535,12 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
           {!(frontWork.price != null && frontWork.price > 0 && !isOwner) && (() => {
             // (a visitor sees a for-sale work wrapped: no title until it is unwrapped)
             // the kit's cream name plate, hanging over the front frame's lower edge (FRAME_GEO.plate, in ring diameters)
-            const D = fr.w, P = FRAME_GEO.plate, th = THEMES.jupiter.plate;
+            const D = fr.w, P = FRAME_GEO.plate, th = themeOf(planetTheme()).plate;
             const n = [...frontWork.title].length;
             const room = D * P.w * 1.1 - (frontWork.pinned ? D * 0.1 : 0);
             const fs = Math.max(10, Math.min(D * 0.09, room / (Math.max(3, n) * 1.05)));
             return (
-              <div style={{ position: 'absolute', left: fr.x + D / 2, top: fr.y + D * P.y - 2, translate: '-50% 0', minWidth: D * P.w * 1.25, minHeight: D * P.h + 4, boxSizing: 'border-box', borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '2px 14px', color: th.ink, font: `${titleWeight('jupiter')} ${fs}px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
+              <div style={{ position: 'absolute', left: fr.x + D / 2, top: fr.y + D * P.y - 2, translate: '-50% 0', minWidth: D * P.w * 1.25, minHeight: D * P.h + 4, boxSizing: 'border-box', borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, padding: '2px 14px', color: th.ink, font: `${titleWeight(planetTheme())} ${fs}px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap', animation: 'ir-in .3s both' }} data-testid="interior-front-title">
                 {frontWork.pinned && <Glyph k="pin" size={Math.round(fs * 1.05)} />}
                 <span style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>{frontWork.title}</span>
               </div>
@@ -571,7 +573,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
         data-shown={showPlate ? '1' : '0'}
       >
         <Stroke seed={17 + floor} w={176} h={46} fill="#3a2410" opacity={0.85} />
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff4d8', font: `${titleWeight('jupiter')} 17px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#fff4d8', font: `${titleWeight(planetTheme())} 17px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap' }}>
           <span style={{ width: 24, height: 24, borderRadius: 99, background: '#c98a4e', display: 'grid', placeItems: 'center', font: `800 13px ${FONT}` }}>{floor + 1}</span>
           {cur?.name}
         </div>

@@ -5,6 +5,7 @@ import { FRAME_CSS, FRAME_GEO, WingedFrame, frameBox } from '@/components/frame'
 import { friendFrameWork } from '@/lib/meadow/cutinWork';
 import { useFrameShape } from '@/lib/frame/shape';
 import type { MeadowView } from '../MeadowCanvas';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The idle winged wooden frames (client 2026-12-18): every free friend near the camera always has its work in a small winged round frame flying just behind
@@ -123,7 +124,7 @@ export function MeadowFrames({ view, hidden = false }: { view: React.MutableRefO
             data-fid={id}
           >
             {/* wings flap slower the smaller (further) the frame is */}
-            <WingedFrame d={D0} src={w.src} small shape={shape} theme="jupiter" speed={0.62 + (1 - Math.min(1, d / 44)) * 0.9 + (i % 5) * 0.04} delay={(i % 7) * 0.13} />
+            <WingedFrame d={D0} src={w.src} small shape={shape} theme={planetTheme()} speed={0.62 + (1 - Math.min(1, d / 44)) * 0.9 + (i % 5) * 0.04} delay={(i % 7) * 0.13} />
           </div>
         );
       })}

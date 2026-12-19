@@ -8,6 +8,7 @@ import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { FONT, INK, PAPER, Glyph } from './ui';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The big card of a room work, pattern A, drawn with the shared winged frame kit (components/frame WingedContainer: wooden ring, name plate,
@@ -94,7 +95,7 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
       <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(circle at 50% 48%, rgba(60,34,14,.34), rgba(60,34,14,.62))', opacity: kept || phase === 'dismiss' ? 0 : 1, transition: 'opacity .35s', animation: 'ic-dim .3s both', pointerEvents: 'none' }} />
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: drag && phase === 'settle' ? 'none' : phase === 'dismiss' ? 'transform .42s cubic-bezier(.5,0,.9,.6)' : 'transform .55s cubic-bezier(.4,.1,.3,1)', pointerEvents: 'none' }}>
         <div style={{ position: 'absolute', left: cx - box.w / 2, top: cy - d * FRAME_GEO.ring.cy, animation: 'ic-zoom .55s .03s cubic-bezier(.2,1.2,.4,1) both', ['--fx' as string]: `${from.x - cx}px`, ['--fy' as string]: `${from.y - cy}px` } as React.CSSProperties} data-testid="cutin-thumb">
-          <WingedContainer d={d} src={work.image} title={work.title} theme="jupiter" shape={shape} speed={0.95} bob={false} sale={!owner && isForSale(work.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
+          <WingedContainer d={d} src={work.image} title={work.title} theme={planetTheme()} shape={shape} speed={0.95} bob={false} sale={!owner && isForSale(work.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} titleSize={[...work.title].length <= 8 ? Math.min(d * 0.088, (d * 0.7 * 0.64) / (Math.max(3, [...work.title].length) * 1.06)) : undefined} />
         </div>
         {work.pinned && (
           <div key={stamp} style={{ position: 'absolute', left: cx + d * 0.3, top: cy - d * 0.46, width: 40, height: 40, borderRadius: 99, background: PAPER, border: '2px solid #d9a94b', display: 'grid', placeItems: 'center', animation: stamp ? 'ic-stamp .45s cubic-bezier(.2,1.6,.4,1) both' : 'none' }} data-testid="interior-card-pin">
@@ -102,7 +103,7 @@ export function InteriorCard({ work, from, owner, author, shape = 'round', onClo
           </div>
         )}
         <BrushDabs cx={cx} cy={cy} r={d / 2 + 12} n={30} seed={work.id.length * 7 + 3} />
-        <div style={{ position: 'absolute', left: cx - 52, top: cy - d / 2 - 16, width: 104, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight('jupiter')} 14px ${titleFamily('jupiter')}`, border: '2px solid #d9a94b' }} data-testid="interior-card-author">
+        <div style={{ position: 'absolute', left: cx - 52, top: cy - d / 2 - 16, width: 104, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight(planetTheme())} 14px ${titleFamily(planetTheme())}`, border: '2px solid #d9a94b' }} data-testid="interior-card-author">
           {author}
         </div>
         <div

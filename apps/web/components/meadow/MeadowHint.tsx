@@ -5,6 +5,7 @@ import { FRAME_CSS, WingedContainer } from '@/components/frame';
 import { HAND_CSS, HandIcon } from '@/components/interior/Hand';
 import { workSrcOf } from '@/lib/meadow/cutinWork';
 import { Icon } from '@/components/sky/ui';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The meadow's one-time first-run hint (audit 2026-12-18): no words, a small painted hand that plays the four moves in turn, 2.4 s each, twice:
@@ -71,20 +72,20 @@ export function MeadowHint() {
         )}
         {k === 1 && (
           <>
-            <div style={{ position: 'absolute', left: 90 - 56, top: 6, transform: 'scale(.7)', transformOrigin: 'top center' }}><WingedContainer d={70} src={workSrcOf(2)} theme="jupiter" small speed={0.7} bob={false} /></div>
+            <div style={{ position: 'absolute', left: 90 - 56, top: 6, transform: 'scale(.7)', transformOrigin: 'top center' }}><WingedContainer d={70} src={workSrcOf(2)} theme={planetTheme()} small speed={0.7} bob={false} /></div>
             <div className="mh-a" style={{ position: 'absolute', left: 90 - 27, top: 66, animation: `mh-tap 1.2s ease-in-out infinite` }}><HandIcon /></div>
           </>
         )}
         {k === 2 && (
           <>
-            <div style={{ position: 'absolute', left: 90 - 56, top: 0, transform: 'scale(.9)', transformOrigin: 'top center' }}><WingedContainer d={90} src={workSrcOf(2)} theme="jupiter" small speed={0.7} bob={false} /></div>
+            <div style={{ position: 'absolute', left: 90 - 56, top: 0, transform: 'scale(.9)', transformOrigin: 'top center' }}><WingedContainer d={90} src={workSrcOf(2)} theme={planetTheme()} small speed={0.7} bob={false} /></div>
             <div className="mh-a" style={{ position: 'absolute', left: 90 - 27, top: 82, animation: `mh-tap 1.2s ease-in-out infinite` }}><HandIcon /></div>
             <div className="mh-a" style={{ position: 'absolute', right: -6, top: 4, animation: `mh-pouch 2.4s ease-in-out both` }}><span style={{ display: 'grid', placeItems: 'center', width: 40, height: 40, borderRadius: '50%', background: '#fff6de', border: '2px solid #6b4a2e33' }}><Icon k="pouch" size={22} /></span></div>
           </>
         )}
         {k === 3 && (
           <>
-            <div className="mh-a" style={{ position: 'absolute', left: 90 - 56, top: 6, transform: 'scale(.7)', transformOrigin: 'top center', animation: `mh-flick 1.6s ease-in infinite` }}><WingedContainer d={70} src={workSrcOf(2)} theme="jupiter" small speed={0.7} bob={false} /></div>
+            <div className="mh-a" style={{ position: 'absolute', left: 90 - 56, top: 6, transform: 'scale(.7)', transformOrigin: 'top center', animation: `mh-flick 1.6s ease-in infinite` }}><WingedContainer d={70} src={workSrcOf(2)} theme={planetTheme()} small speed={0.7} bob={false} /></div>
             <div className="mh-a" style={{ position: 'absolute', left: 90 - 27, top: 66, animation: `mh-flickhand 1.6s ease-in infinite` }}><HandIcon /></div>
           </>
         )}

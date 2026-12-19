@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { setHandle } from '@/lib/debugHandle';
-import { BEND, PAL, disposeToonRamp, blobTex, bushGeo, cloudTex, crownGeo, crownGeoLo, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from '@/components/meadow/look';
+import { BEND, PAL, disposeToonRamp, blobTex, bushGeo, cloudTex, crownGeo, crownGeoLo, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from '@/components/meadow/look';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { bushSpots, distToPath, edgeAt, islandD, pathPoints, rng, type TreeSpot } from '@/lib/meadow/world';
@@ -10,6 +10,8 @@ import { frameRadiusFor } from '@/lib/showtime/layout';
 import { currentCockpitGeometry, currentSofaGeometry, foregroundMaterials, worldSofa } from './sofaVariants';
 import { FRAME_OUTER, createWingedFrame, type WingedFrame } from './wingedFrame';
 import { SOFA_SPOT, seatFrame } from './meadowSofa';
+import { riderForm } from '@/lib/planet/current';
+import { discColour, planetDiscTex } from '@/components/planet/worldLook';
 
 /**
  * The Showtime stage (design/spec/showtime.md "as built"): the home garden seen from the bean sofa, first person; the posts arrive as
@@ -126,7 +128,7 @@ export function createStage(host: HTMLElement, o: { trees: TreeSpot[]; reduced: 
   );
   sky.renderOrder = -10;
   scene.add(sky);
-  const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(jupiterTex()), transparent: true, fog: false, depthWrite: false })));
+  const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex()), color: discColour(), transparent: true, fog: false, depthWrite: false })));
   jup.scale.setScalar(44);
   jup.renderOrder = -7;
   scene.add(jup);
@@ -416,7 +418,7 @@ void main(){
     let p = rigCache.get(member);
     if (!p) {
       p = import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
-        const a = createPlanetMini(document.createElement('canvas'), { member, planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
+        const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
         await a.ready;
         if (gone) return (a.dispose(), null);
         a.tick?.(0.3);

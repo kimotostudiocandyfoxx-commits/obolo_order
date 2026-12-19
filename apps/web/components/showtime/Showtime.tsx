@@ -12,7 +12,7 @@ import { createShowQueue, SOURCE_TAG, type QueueEntry, type SeenMap, type ShowQu
 import { loadSeen, markSeen, resetSeen } from '@/lib/showtime/seen';
 import { fxOf, showFlags } from '@/lib/showtime/flags';
 import { frameRadiusFor } from '@/lib/showtime/layout';
-import { SELF_ID, jupiterMockProvider } from '@/lib/showtime/jupiterProvider';
+import { SELF_ID } from '@/lib/showtime/jupiterProvider';
 import { createShowAudio } from '@/lib/showtime/audio';
 import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from '@/lib/showtime/types';
 import { createStage, type StageApi } from './stageScene';
@@ -20,6 +20,8 @@ import { ShowtimeCard } from './ShowtimeCard';
 import { DownChevron, HAND_CSS, HandIcon, SwipeHint } from '@/components/interior/Hand';
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { useFrameShape } from '@/lib/frame/shape';
+import { planetTheme } from '@/lib/planet/current';
+import { planetProvider } from '@/lib/planet/providers';
 
 /**
  * SHOWTIME, phase 1 (design/spec/showtime.md "as built"): seated on the sofa next to My Tree, the posts of the people round you play by
@@ -70,7 +72,7 @@ export type ShowtimeProps = {
 
 /** the frame's meta carries the price: a for-sale post flies in its wrapped teaser form (default; the card's first tap unwraps it) */
 const saleOf = (meta: string) => { try { const m = JSON.parse(meta) as { s?: number | null }; return isForSale(m.s) ? saleVariantOf(window.location.search) : false; } catch { return false; } };
-export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterMockProvider, onExit, onVisit }: ShowtimeProps) {
+export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetProvider(), onExit, onVisit }: ShowtimeProps) {
   const flags = useMemo(() => showFlags(window.location.search), []);
   const reduced = useMemo(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false, []);
   const [st, send] = useReducer(showStep, INITIAL);
@@ -324,7 +326,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
           <style>{FRAME_CSS}</style>
           {[0, 1].map((i) => (
             <div key={i} ref={(el) => { frameEls.current[i] = el; }} data-testid={`show-frame-${i}`} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: `${frameBox(200).w / 2}px ${200 * FRAME_GEO.ring.cy}px`, visibility: 'hidden', willChange: 'transform, opacity' }}>
-              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme="jupiter" speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} />}
+              {frameSrc[i]?.image && <WingedContainer d={200} src={frameSrc[i].image} title={frameSrc[i].title} shape={shape} theme={planetTheme()} speed={0.6} delay={i * 0.2} bob={false} sale={saleOf(frameSrc[i].meta)} />}
               {withAuthor && frameSrc[i]?.meta && (() => {
                 const a = JSON.parse(frameSrc[i].meta) as { m: string; n: string };
                 const u = minis[a.m];
@@ -333,7 +335,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
                   <div data-testid="show-author-mini" style={{ position: 'absolute', left: -22, top: 104, width: 124, textAlign: 'center' }}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={u} alt="" draggable={false} style={{ width: 124, height: 124, display: 'block', animation: 'wf-bob 2.6s ease-in-out infinite alternate' }} />
-                    <div style={{ marginTop: -6, display: 'inline-block', padding: '2px 8px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `${titleWeight('jupiter')} 11px ${titleFamily('jupiter')}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{a.n}</div>
+                    <div style={{ marginTop: -6, display: 'inline-block', padding: '2px 8px', borderRadius: 99, background: `${PAPER}ee`, color: INK, font: `${titleWeight(planetTheme())} 11px ${titleFamily(planetTheme())}`, boxShadow: '0 1px 0 #d8c8e0', whiteSpace: 'nowrap' }}>{a.n}</div>
                   </div>
                 ) : null;
               })()}
@@ -345,7 +347,7 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = jupiterM
 
       {/* the author: a small name chip under the picture (with its source as a tiny tag) */}
       {item && settled && playing && !card && !withAuthor && (
-        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `${titleWeight('jupiter')} 15px ${titleFamily('jupiter')}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
+        <div key={item.id} data-testid="show-author" style={{ position: 'absolute', left: '50%', top: Math.min(fr.cy + fr.r * 1.36, size.h - 46), transform: 'translateX(-50%)', display: 'flex', alignItems: 'center', gap: 6, padding: '6px 14px', borderRadius: 99, background: `${PAPER}e8`, color: INK, font: `${titleWeight(planetTheme())} 15px ${titleFamily(planetTheme())}`, boxShadow: '0 2px 0 #d8c8e0', animation: 'st-chip .4s both', pointerEvents: 'none', whiteSpace: 'nowrap' }}>
           {item.authorName}
           {entry?.kind === 'item' && entry.lead !== item.source && <span style={{ font: `700 11px ${FONT}`, color: '#8a74a0' }}>{SOURCE_TAG[item.source]}</span>}
         </div>

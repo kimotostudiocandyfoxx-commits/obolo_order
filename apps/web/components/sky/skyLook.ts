@@ -4,6 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { PAL, canvasTex, lump, plushNormals, shadeUnder } from '@/components/meadow/look';
 import type { PaintTex } from '@/components/meadow/extras';
 import { rng } from '@/lib/meadow/world';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The sky's look kit (sky exploration phase 1, design/spec/sky-explore.md): a floating island (grass top with soft lobes, a rounded grass
@@ -113,7 +114,7 @@ export async function makeCardAtlas(fans: string[], tags: string[]) {
     assets = null;
   }
   // Jupiter's uchiwa face (Yusei Magic subset, theme data in components/frame/themes.ts); characters outside the subset fall back to the rounded stack
-  const FAM = await loadWordFont('jupiter');
+  const FAM = await loadWordFont(planetTheme());
   await document.fonts?.ready;
   const font = (n: number) => `800 ${n}px ${FAM}`;
   const ids = ['u1', 'u3', 'u4', 'u6'];

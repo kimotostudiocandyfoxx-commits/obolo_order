@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FRAME_GEO } from '@/components/frame/frameGeometry';
 import { themeOf } from '@/components/frame/themes';
 import { wingTex } from './paint';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * THE SWAP POINT for the look of a displayed work (one file): the frame geometry (a 1 x 1 mat quad + two wing quads, parts 0 / 1 / 2),
@@ -11,9 +12,11 @@ import { wingTex } from './paint';
  * root like the DOM kit (rotate -16 .. +7 deg about the rest tilt). Square (the shared setting) = the picture in a rounded square with a
  * drawn wood ring. Until the art has loaded the round frame is drawn procedurally (no wings).
  */
-const KIT = themeOf('jupiter');
+/** the current planet's frame kit (read when used: the page sets the planet before the scene mounts) */
+const kit = () => themeOf(planetTheme());
 const KW = (() => {
   const g = FRAME_GEO.wing;
+  const KIT = kit();
   const ah = g.h * 0.84, aw = ah * (KIT.art.wingAspect ?? 0.8);
   const [ru, rv] = KIT.art.wingRoot ?? [0.9, 0.8];
   return { aw, ah, ru, rv, rx: g.rootX, ry: -g.rootY, ang: KIT.art.wingAng ?? g.angle };
@@ -22,10 +25,11 @@ const KW = (() => {
 export function loadFrameArt(onLoad: (ring: THREE.Texture, wing: THREE.Texture) => void) {
   const L = new THREE.TextureLoader();
   const t = (url: string) => new Promise<THREE.Texture>((res, rej) => L.load(url, (x) => ((x.colorSpace = THREE.SRGBColorSpace), (x.anisotropy = 4), res(x)), undefined, rej));
+  const KIT = kit();
   if (!KIT.art.frame || !KIT.art.wing) return;
   void Promise.all([t(KIT.art.frame), t(KIT.art.wing)]).then(([r, w]) => onLoad(r, w)).catch(() => undefined);
 }
-export const KIT_HOLE = KIT.hole;
+export const kitHole = () => kit().hole;
 export const frameWingTex = wingTex;
 
 export const frameVS = /* glsl */ `

@@ -8,7 +8,7 @@ import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CATEGORIES } from '@/lib/trip3d/categoryTrees';
 import { BASE_LOOK, TREE_ACCENTS, HOME_ACCENTS, CZ, HOVER_Y, SPEED, bushSpots, distToPath, edgeR, polar, gate, pathPoints, rng, stepMeadow, steps, type MeadowInput, type MeadowState } from '@/lib/meadow/world';
 import { outwardAngle, pushingOut } from '@/lib/sky/rim';
-import { CLOUD_STYLE, cloudCard, planetTexOr } from '@/components/sky/skyPaint';
+import { CLOUD_STYLE, cloudCard } from '@/components/sky/skyPaint';
 import { createUchiwa } from './uchiwa';
 import { createUchiwaSprites } from './uchiwaSprites';
 import { createFriendsV2, loadHead, type FriendDraw } from './friendsV2';
@@ -17,7 +17,9 @@ import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brus
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
 import { setHandle } from '@/lib/debugHandle';
-import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, jupiterTex, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
+import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
+import { riderForm } from '@/lib/planet/current';
+import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -146,7 +148,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     );
     sky.renderOrder = -10;
     add('sky', sky);
-    const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetTexOr(jupiterTex)), transparent: true, fog: false, depthWrite: false })));
+    const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
     jup.scale.setScalar(26);
     jup.renderOrder = -7;
     add('sky', jup);
@@ -220,6 +222,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // the island: grass top, path, lip and layered cliff
     const gTex = keep(FLAGS.paint ? brushGrassTex() : grassTex());
     const groundMat = keep(toon({ vertexColors: true, map: gTex }, 'g'));
+    tintGround(groundMat);
     const ground = new THREE.Mesh(keep(groundGeo()), groundMat);
     ground.frustumCulled = false;
     add('ground', ground);
@@ -621,7 +624,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     }
     async function bakeFriends(createPlanetMini: typeof import('@/components/lab/planetmini/scene').createPlanetMini) {
       for (let i = 0; i < FRIEND_MEMBERS.length && !gone; i++) {
-        const a = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i], planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
+        const a = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true, t: 0.7 });
         await a.ready;
         if (gone) return a.dispose();
         a.tick?.(0);
@@ -663,7 +666,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     const live3d = new Set<number>();
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
-      const a = createPlanetMini(document.createElement('canvas'), { member, planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
+      const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
       await a.ready;
       if (gone) return a.dispose();
       const root = a.root?.();
@@ -684,7 +687,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       if (root && !gone && !NO_SIMPLIFY) await simplifyHero(root);
       // ?friends3d=N: the N nearest friends as real 3D riders (a pool of N rigs, simplified harder; the rest stay baked cards)
       for (let i = 0; i < (V2 ? 0 : N3) && !gone; i++) {
-        const b = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
+        const b = createPlanetMini(document.createElement('canvas'), { member: FRIEND_MEMBERS[i % FRIEND_MEMBERS.length], planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 0.9 + (i % 3) * 0.1, embed: true });
         await b.ready;
         if (gone) return b.dispose();
         const r3 = b.root?.();
@@ -1101,6 +1104,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           gr.tex.repeat.set(0.5, 0.5);
           groundMat.map = gr.tex;
           groundMat.color.setRGB(gr.inv.x, gr.inv.y, gr.inv.z);
+          tintGround(groundMat);
           groundMat.needsUpdate = true;
         }
         if (lf) (keep(lf.tex), paintDetail(crownMat, lf, 2.2, 'lf'), paintDetail(bushMesh.material as THREE.Material, lf, 1.6, 'lfb'));

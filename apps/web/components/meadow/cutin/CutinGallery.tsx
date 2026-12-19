@@ -10,6 +10,7 @@ import { BrushDabs, THUMB_CSS, ThumbRing } from './ThumbRing';
 import { BAND_CSS, CutinBand, CutinTitle } from './CutinBand';
 import { CUTIN_D, wideBandRect, friendBox } from '@/lib/meadow/cutinLayout';
 import { PALETTES, tonesOf, type CutColour } from '@/lib/meadow/cutinPalette';
+import { currentPlanet } from '@/lib/planet/current';
 export { BrushDabs, ThumbRing };
 
 /**
@@ -118,7 +119,7 @@ export function VariantStage({ v, friend, once, extra }: { v: CutinVariant; frie
       <div className={styled ? '' : 'cg-band'} style={{ position: 'absolute', inset: 0, transform: `translateY(${dy}px)` }}>
         {!ink && <ChatFxLayer shot={shot} styled={styled} face={v.kind === 'anime' ? face : null} special={v.sub === 'special'} onDone={() => (once ? undefined : setShot(null))} />}
       </div>
-      <BrushUi planet="jupiter">
+      <BrushUi planet={currentPlanet().ui}>
         {v.kind === 'ink' && <InkCutIn run={run} title={TITLE} sub="ミオの作品" image="/talk/friend/stand.webp" ms={once ? 600000 : 2200} />}
         {v.kind === 'inkgold' && <InkGoldCutIn run={run} title={TITLE} sub="ミオの作品" image="/talk/friend/stand.webp" ms={once ? 600000 : 2400} />}
       </BrushUi>

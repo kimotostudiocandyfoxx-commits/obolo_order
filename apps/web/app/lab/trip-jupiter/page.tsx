@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
+import { setCurrentPlanet } from '@/lib/planet/current';
 
 /** 木星の蝶の旅 — the shared trip engine's first skin (client 2026-12-16; design/spec/trip-engine.md). three.js loads on this page only.
  * ?world=meadow: the fresh Jupiter meadow (design/spec/meadow-look.md), its own small scene */
@@ -11,6 +12,8 @@ const MeadowLab = dynamic(() => import('@/components/meadow/MeadowLab').then((m)
 const SkyLab = dynamic(() => import('@/components/sky/SkyLab').then((m) => m.SkyLab), { ssr: false });
 
 export default function TripJupiterPage() {
+  // this page is Jupiter (PlanetKit: /lab/planet/<id> shows the same plaza for any planet)
+  useState(() => setCurrentPlanet('jupiter'));
   const [w, setW] = useState<string | null | undefined>(undefined);
   useEffect(() => setW(new URLSearchParams(window.location.search).get('world')), []);
   if (w === undefined) return null;

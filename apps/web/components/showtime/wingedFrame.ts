@@ -2,6 +2,7 @@ import { loadTitleFont, titleFamily, titleWeight } from '@/components/frame/font
 import * as THREE from 'three';
 import { canvasTex, toonRamp } from '@/components/meadow/look';
 import { rng } from '@/lib/meadow/world';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * THE SWAP POINT for the Jupiter "winged round frame" (client 2026-12-18: every Jupiter work is a ROUND WOODEN FRAME with small cute wings on
@@ -167,7 +168,7 @@ void main(){
     c.clearRect(0, 0, 512, 128);
     const chars = [...title];
     const one = chars.length <= 8;
-    const fam = titleFamily('jupiter'), wt = titleWeight('jupiter');
+    const fam = titleFamily(planetTheme()), wt = titleWeight(planetTheme());
     let lines = [title], px = 54;
     if (!one) {
       const h = Math.ceil(chars.length / 2);
@@ -201,7 +202,7 @@ void main(){
     lines.forEach((l, n) => c.fillText(l, 256, 64 + (n - (lines.length - 1) / 2) * px * 1.12 + 2));
     plateTex.needsUpdate = true;
   };
-  void loadTitleFont('jupiter').then(() => title && draw());
+  void loadTitleFont(planetTheme()).then(() => title && draw());
   return {
     group: g,
     wings,

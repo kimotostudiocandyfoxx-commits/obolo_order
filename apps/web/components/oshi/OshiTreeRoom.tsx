@@ -14,6 +14,7 @@ import { createRoomScene, type Rect, type RoomApi } from '@/components/interior/
 import { InteriorCard } from '@/components/interior/InteriorCard';
 import { DownChevron, HAND_CSS, SwipeHint } from '@/components/interior/Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, hudScale } from '@/components/interior/ui';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * Inside an OSHI TREE (design/spec/oshi-tree-gallery.md): the tree's curated gallery, built on the My Tree room engine
@@ -33,11 +34,11 @@ import { FONT, Glyph, INK, PAPER, ShapeCorner, hudScale } from '@/components/int
 const PX_PER_SLOT = 105;
 const PX_PER_FLOOR = 300;
 const LONG_MS = 450;
-const WORD_CSS = (() => {
-  const w = themeOf('jupiter').font?.word;
+const wordCss = () => {
+  const w = themeOf(planetTheme()).font?.word;
   return w ? `@font-face{font-family:'${w.family}';src:url(${w.url}) format('woff2');font-display:swap}` : '';
-})();
-const wordFamily = () => `'${themeOf('jupiter').font?.word.family ?? 'JupiterWord'}','Zen Maru Gothic',sans-serif`;
+};
+const wordFamily = () => `'${themeOf(planetTheme()).font?.word.family ?? 'JupiterWord'}','Zen Maru Gothic',sans-serif`;
 
 export type OshiTreeProps = {
   treeId: string;
@@ -258,7 +259,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       data-front={frontPost?.id ?? ''}
       data-layout={lay.mode}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + WORD_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}`}</style>
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + wordCss() + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}`}</style>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
 
       {/* the front work: rank + title on the kit's cream plate, tiny silver dabs (no glow) */}
@@ -266,11 +267,11 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
         <div key={frontPost.id} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
           <BrushDabs cx={fr.x + fr.w / 2} cy={fr.y + fr.h / 2} r={Math.max(fr.w, fr.h) * 0.62} n={14} seed={frontPost.id.length * 7 + (front?.slot ?? 0)} />
           {!(frontPost.price != null && frontPost.price > 0) && (() => {
-            const D = fr.w, P = FRAME_GEO.plate, th = THEMES.jupiter.plate;
+            const D = fr.w, P = FRAME_GEO.plate, th = themeOf(planetTheme()).plate;
             const n = [...frontPost.title].length;
             const fs = Math.max(11, Math.min(D * 0.09, (D * P.w * 0.95) / (Math.max(3, n) * 1.05)));
             return (
-              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: fr.y + D * P.y - 2, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: th.ink, font: `${titleWeight('jupiter')} ${fs}px ${titleFamily('jupiter')}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'or-in .3s both' }} data-testid="oshi-front-title">
+              <div style={{ position: 'absolute', left: fr.x + D / 2 - (D * P.w * 1.25) / 2, top: fr.y + D * P.y - 2, width: D * P.w * 1.25, height: D * P.h + 4, borderRadius: 99, background: `linear-gradient(180deg,${th.bg[0]},${th.bg[1]})`, border: `1.5px solid ${th.border}`, boxShadow: '0 2px 3px rgba(80,50,20,.28), inset 0 1px 0 #fff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: th.ink, font: `${titleWeight(planetTheme())} ${fs}px ${titleFamily(planetTheme())}`, whiteSpace: 'nowrap', overflow: 'hidden', animation: 'or-in .3s both' }} data-testid="oshi-front-title">
                 {frontPost.title}
               </div>
             );

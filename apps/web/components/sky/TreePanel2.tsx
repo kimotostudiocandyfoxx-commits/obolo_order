@@ -6,6 +6,7 @@ import { useFrameShape } from '@/lib/frame/shape';
 import { playSe } from '@/lib/brushui/sound';
 import type { PanelTree } from './IslandParts';
 import { FONT, INK, PAPER, BOTTOM, TOP } from './ui';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * The oshi-tree panel, round 2 (client 2026-12-18: the sheet with two wide buttons felt dull). No sheet and no wide buttons: the tree's posts glide in as
@@ -135,7 +136,7 @@ export function TreePanel2({ t, variant, onFollow, onTake, onClose }: { t: Panel
             <div key={p.id} style={{ position: 'absolute', left: size.w * sl.x - box / 2, top: size.h * sl.y - d * 0.5, width: box, height: d * 1.16, pointerEvents: 'none' }}>
               <div className="tp-a" style={{ ['--fx' as string]: `${(sl.x - 0.5) * 220}px`, ['--fr' as string]: `${(i % 2 ? 1 : -1) * 14}deg`, animation: `tp-in .8s ${0.25 + i * 0.13}s cubic-bezier(.2,1.1,.3,1) both` }}>
                 <div className="tp-a" style={{ animation: `tp-bob ${2.6 + (i % 3) * 0.4}s ${i * 0.3}s ease-in-out infinite`, pointerEvents: 'auto', cursor: 'pointer' }} onPointerDown={(e) => e.stopPropagation()} onClick={() => (playSe('tap'), setZoom(i))}>
-                  <WingedContainer d={d} src={p.src} title={p.name} shape={shape} theme="jupiter" small speed={0.7} delay={i * 0.15} bob={false} />
+                  <WingedContainer d={d} src={p.src} title={p.name} shape={shape} theme={planetTheme()} small speed={0.7} delay={i * 0.15} bob={false} />
                 </div>
               </div>
             </div>
@@ -182,7 +183,7 @@ export function TreePanel2({ t, variant, onFollow, onTake, onClose }: { t: Panel
         >
           <div className="tp-a" style={{ position: 'absolute', left: '50%', top: '46%', animation: 'tp-card .38s cubic-bezier(.2,1.2,.3,1) both', transform: 'translate(-50%,-50%)' }}>
             <div style={{ transition: throwTo ? 'transform .32s ease-in, opacity .32s' : undefined, transform: throwTo ? `translate(${throwTo.x}px, ${throwTo.y}px) rotate(${throwTo.x / 14}deg) scale(.6)` : undefined, opacity: throwTo ? 0 : 1 }}>
-              <WingedContainer d={dBig} src={zoomPost.src} title={zoomPost.name} shape={shape} theme="jupiter" speed={0.6} bob={false} />
+              <WingedContainer d={dBig} src={zoomPost.src} title={zoomPost.name} shape={shape} theme={planetTheme()} speed={0.6} bob={false} />
             </div>
           </div>
           {/* the only hint: a plant-it-at-home glyph under the card */}

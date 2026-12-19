@@ -1,0 +1,62 @@
+# Latest owner decisions (the single source of truth)
+
+Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
+document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
+lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
+
+## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
+
+| Planet | Content | Magic (make tool) | My-○○ (the centre, 「マイ○○の真ん中に」) | Oshi-○○ (up to 8 per planet) |
+|---|---|---|---|---|
+| 木星 Jupiter | 絵 art | アート魔法 | マイツリー | 推しツリー |
+| 土星 Saturn | 声 voice | ボイス魔法 | マイレコード | 推しレコード |
+| 水星 Mercury | 曲 song (with lyrics data) | ソング魔法 | マイアイランド | 推しアイランド |
+| 金星 Venus | ラジオ radio | ラジオ魔法 | マイホール | 推しホール |
+| 冥王星 Pluto | 本 book | ブック魔法 | マイ図書館 | 推し図書館 |
+| 火星 Mars | 映像 video | ムービー魔法 | マイシアター | 推しシアター |
+| 天王星 Uranus | 3Dデータ 3D data | クラフト魔法 | マイアトリエ | 推しアトリエ |
+| 海王星 Neptune | ゲーム game | ゲーム魔法 | マイシェル | 推しシェル |
+
+- Every planet has the **Jupiter meadow composition**: the My-○○ stands at the exact centre, the oshi-○○ ring (8, evenly spaced) round it,
+  the planet's own world look, Bati and the member in the planet's own forms (already finished, `createPlanetMini` FORMS), and the winged
+  round frame as the planet's own object (record, film, shell ...) (2026-12-19).
+- Inside a My-○○: up to **88 works**. Outside it: the newest-88-hour posts of ダチ (friends) and oshi fly round (2026-12-19).
+- Each oshi-○○ holds up to **88** (curated, as the oshi tree gallery) with its related newest-88-hour posts flying outside (2026-12-19).
+- **Uranus is 3D data** (supersedes "goods / shop" in older docs and in `packages/shared` `KIND_HOME_PLANET`, which still says goods) (2026-12-19).
+- Planet-only special rules (Uranus walking street, a 30 cap, Saturn rolling ...) come after the foundation; until then every planet uses
+  the Jupiter template exactly (2026-12-19).
+- The My-○○ names in the table are working names; all names are decided together later (2026-12-19).
+- Image budget for the planet worlds: ¥400 per planet, ¥3,000 in all; stop and ask before going over (2026-12-19).
+- **To confirm with the owner:** in the hand-written table two row labels look swapped (Pluto's row says 「マイウラヌスの真ん中に」, Uranus's
+  row says 「マイプルートの中に」). Treated as typos: Pluto = books / マイ図書館, Uranus = 3D data / マイアトリエ.
+
+## 2. The Moon (2026-12-18 / 2026-12-19)
+
+- The Moon is the hub and vault: it gathers **one My-○○ per planet** (マイツリー, マイアイランド, マイ図書館, マイアトリエ ...) and stores all of
+  the member's data (2026-12-19).
+- Each My-○○ on the Moon has its own **folder trees: up to 8 per planet**, each up to 88 works, for works kept with Bluena (supersedes
+  "8 folder trees on the Moon for every kind", mytree-interior §3a) (2026-12-19).
+- Own works not sent to a planet stay on the Moon (private, shown with a padlock); sending (飛ばす) publishes to the work's planet (2026-12-18).
+- The Moon shows works (supersedes "the Moon shows no content objects", world-growth §3) (2026-12-18).
+
+## 3. Collecting and enjoying (2026-12-18)
+
+- **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips).
+- **88 hours**: a new post flies outside for 88 h; after that it goes inside (My-○○ / oshi gallery).
+- **No ranks**: no rank numbers or rankings are ever shown.
+- Oshi-○○ 88 = **44 most kept (Bluena count) + 44 rotating** newer works pushed in after their 88 h (first in, first out).
+- Creators **never see who kept** their work.
+- Two modes: **collect** (on the planet, decide in 1-3 s: tap = keep into Bluena, swipe = pass) and **enjoy** (inside the My-○○ / Moon).
+
+## 4. Selling (2026-12-19)
+
+- Any planet can sell works. Price: **a flat 8 yen per work**.
+- A work for sale is shown in an **8-shaped frame** with only the two small circles of the 8 open (the rest hidden), so it reads as "for
+  sale" at a glance (frame worker: `?sale=a|b|c` variants).
+
+## 5. Look and feel (standing rules)
+
+- No emoji in the UI, no 'AI' wording in the UI, no glow / bloom (tiny silver paint-dab sparkles are allowed), synthetic people only.
+- Minimal text and buttons: tap and swipe first.
+- Jupiter decisions on looks (2026-12-18 / 19): sky cloud style a; the sky planet paint unchanged; the oshi tree crowns stay plain (the
+  leaf-paint tile was rejected; the paint stays on the ground); the winged round wooden frame is the template for every planet.

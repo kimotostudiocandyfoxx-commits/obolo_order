@@ -1,5 +1,6 @@
 import { titleForImage } from '@/lib/trip3d/artTitles';
 import { HOUR, type InteriorWork, type RoomState } from './model';
+import { currentPlanet } from '@/lib/planet/current';
 
 /**
  * Lab mock data for the interior (production: the server). Pictures: each cast member's art, record jacket and book cover (36).
@@ -24,7 +25,7 @@ function work(seed: number, i: number, hoursAgo: number | null, now: number, pin
     title: titleForImage(castArt(seed * 5 + i * 13)),
     image: castArt(seed * 5 + i * 13),
     createdAt: (pub ?? now) - (6 + (i % 5) * 9) * HOUR,
-    planetId: pub == null ? null : 'jupiter',
+    planetId: pub == null ? null : currentPlanet().id,
     publishedAt: pub,
     pinned,
   };

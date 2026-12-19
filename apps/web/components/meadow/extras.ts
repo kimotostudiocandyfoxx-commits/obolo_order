@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { rng } from '@/lib/meadow/world';
 import { bend, bendY, canvasTex, fadeable } from './look';
 import { makeKuwahara } from '@/lib/trip3d/paint';
+import { groundTexDir } from '@/components/planet/worldLook';
 
 /**
  * Lab A/B extras for the meadow (all OFF by default; client 2026-12-17: polish by subtraction, measure every addition on the iPad):
@@ -304,7 +305,7 @@ export type PaintTex = { tex: THREE.Texture; inv: THREE.Vector3 };
 export function loadPaintTex(set: string, part: 'ground' | 'leaf' | 'bark' | 'cliff'): Promise<PaintTex | null> {
   return new Promise((ok) => {
     new THREE.TextureLoader().load(
-      `/lab/trip-jupiter/meadow-tex/${set}-${part}.webp`,
+      `${groundTexDir()}${set}-${part}.webp`,
       (tex) => {
         tex.colorSpace = THREE.SRGBColorSpace;
         tex.wrapS = tex.wrapT = THREE.RepeatWrapping; // made seamless offline (half-offset cross-blend, scripts in the playbook §25)

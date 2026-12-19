@@ -1,0 +1,23 @@
+import * as THREE from 'three';
+import { jupiterTex } from '@/components/meadow/look';
+import { planetTexOr } from '@/components/sky/skyPaint';
+import { currentPlanet } from '@/lib/planet/current';
+
+/**
+ * PlanetKit, the three.js side of a planet's world look (lib/planet/planets.ts WorldLook). Jupiter: exactly the painted look as before
+ * (no tint, its own disc). Placeholder planets: Jupiter's art with the planet's tints until their own art lands (all-planets plan P4/P5).
+ */
+
+/** the planet disc painted in the sky of the meadow, the sky and Showtime (every planet uses the Jupiter painter until it has its own) */
+export function planetDiscTex(opts: { styleable?: boolean } = {}): THREE.Texture {
+  return opts.styleable ? planetTexOr(jupiterTex) : jupiterTex();
+}
+/** the disc material's colour: white (as painted) or the planet's tint */
+export const discColour = (): THREE.Color => new THREE.Color(currentPlanet().world.discTint ?? '#ffffff');
+/** multiply the planet's ground tint into a material's colour (no-op for Jupiter) */
+export function tintGround(m: THREE.Material & { color: THREE.Color }): void {
+  const t = currentPlanet().world.groundTint;
+  if (t) m.color.multiply(new THREE.Color(t));
+}
+/** the painted ground tile set's folder (placeholder planets borrow Jupiter's) */
+export const groundTexDir = (): string => currentPlanet().world.groundTexDir;

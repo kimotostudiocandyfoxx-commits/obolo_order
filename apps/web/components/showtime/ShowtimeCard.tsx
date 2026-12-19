@@ -14,6 +14,7 @@ import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import type { ShowItem } from '@/lib/showtime/types';
 import { FRAME_CSS, FRAME_GEO, WingedContainer, frameBox } from '@/components/frame';
 import { useFrameShape } from '@/lib/frame/shape';
+import { planetTheme } from '@/lib/planet/current';
 
 /**
  * Card A in Showtime (the meadow's tap card flow, reused): tap the round picture -> by default the shared winged wooden frame pops up a
@@ -76,7 +77,7 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
       <div style={{ position: 'absolute', inset: 0, transformOrigin: `${cx}px ${cy}px`, transform: tf, transition: tr, opacity: phase === 'dismiss' ? 0 : 1, pointerEvents: 'none' }}>
         {fx === 'frame' ? (
           <div style={{ position: 'absolute', left: cx - frameBox(d).w / 2, top: cy - d * FRAME_GEO.ring.cy, width: frameBox(d).w, height: frameBox(d).h, transformOrigin: `${frameBox(d).w / 2}px ${d * FRAME_GEO.ring.cy}px`, animation: 'st-pop .5s cubic-bezier(.22,1.12,.3,1) both' }}>
-            <WingedContainer d={d} src={item.image} title={item.title} shape={shape} theme="jupiter" speed={0.55} bob={false} sale={isForSale(item.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} />
+            <WingedContainer d={d} src={item.image} title={item.title} shape={shape} theme={planetTheme()} speed={0.55} bob={false} sale={isForSale(item.price) ? saleVariantOf(window.location.search) : false} unwrap={unwrapped} />
           </div>
         ) : typeof fx === 'number' ? (
           <MagicReveal fx={fx} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={item.id.length + 3} />
@@ -84,7 +85,7 @@ export function ShowtimeCard({ item, cx, cy, d, kept, onKeep, onClose, onSkip }:
           <CardReveal fx={Number(fx.slice(3)) as 1 | 2 | 3 | 4 | 5 | 6} cx={cx} cy={cy} d={d} src={item.image} from={{ x: cx, y: cy }} seed={3} />
         )}
         {fx !== 'frame' && <CutinTitle cx={cx} top={cy + d / 2 - 36} title={item.title} shown={99} out={false} seed={item.id.length + 1} unroll delay={TITLE_DELAY[fx]} />}
-        <div style={{ position: 'absolute', left: cx - 60, top: cy - d / 2 - 24, width: 120, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight('jupiter')} 15px ${titleFamily('jupiter')}`, border: '2px solid #b77f24', animation: 'cb-fade .3s .45s both' }}>{item.authorName}</div>
+        <div style={{ position: 'absolute', left: cx - 60, top: cy - d / 2 - 24, width: 120, textAlign: 'center', padding: '3px 0', borderRadius: 12, background: '#fff6e6', color: '#4a3a2a', font: `${titleWeight(planetTheme())} 15px ${titleFamily(planetTheme())}`, border: '2px solid #b77f24', animation: 'cb-fade .3s .45s both' }}>{item.authorName}</div>
       </div>
       {phase === 'settle' && (
         <div

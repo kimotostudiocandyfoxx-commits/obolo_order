@@ -6,6 +6,7 @@ import { pickerSlots, type RingTree } from '@/lib/sky/ring';
 import type { Post } from '@/lib/sky/posts';
 import { TreePanel2, treePanelOf } from './TreePanel2';
 import { FONT, INK, PAPER, PAPER2, PaintedEmpty, sheet, stop, token, BOTTOM } from './ui';
+import { currentPlanet } from '@/lib/planet/current';
 
 /** a little round tree badge (crown colour + trunk) */
 function TreeDot({ crown, size = 34, sleep = false }: { crown: string; size?: number; sleep?: boolean }) {
@@ -75,7 +76,7 @@ export function SwapPicker({ ring, incoming, name, onPick, onCancel }: { ring: R
           <div style={{ position: 'absolute', left: C - R - 26, top: C - R - 26, width: (R + 26) * 2, height: (R + 26) * 2, borderRadius: 999, background: '#d9eeb8', border: `2px solid ${INK}22` }} />
           <div style={{ position: 'absolute', left: C - 26, top: C - 30, width: 52, textAlign: 'center', fontSize: 10, fontWeight: 700 }}>
             <TreeDot crown="#74c75a" size={46} />
-            マイツリー
+            {currentPlanet().home.name}
           </div>
           {slots.map((t, i) => {
             const a = ((-90 + 22.5 + i * 45) * Math.PI) / 180;

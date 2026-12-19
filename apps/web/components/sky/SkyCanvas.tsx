@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { setHandle } from '@/lib/debugHandle';
-import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, jupiterTex, leafy, toon, trunkGeo } from '@/components/meadow/look';
+import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, leafy, toon, trunkGeo } from '@/components/meadow/look';
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
 import { CATEGORY_BY_ID } from '@/lib/trip3d/categoryTrees';
 import { rng } from '@/lib/meadow/world';
@@ -12,7 +12,7 @@ import { fieldFor, stepSky, type SkyInput, type SkyState } from '@/lib/sky/sky';
 import { paritySpeed, updateLive, type FieldIsland } from '@/lib/sky/field';
 import type { RingTree } from '@/lib/sky/ring';
 import { butterflyTex, floatIslandGeo, paintTop, smallCrownGeo } from './skyLook';
-import { CLOUD_STYLE, bankCard, cloudCard, planetTexOr, seaTile } from './skyPaint';
+import { CLOUD_STYLE, bankCard, cloudCard, seaTile } from './skyPaint';
 import { FLAGS, brushCliff, createBrushFx, hullOf, loadPaintTex, type PaintTex } from '@/components/meadow/extras';
 import { createUchiwaSprites } from '@/components/meadow/uchiwaSprites';
 
@@ -36,6 +36,8 @@ export type SkyView = {
 import { AHEAD, DIST, DROP, FOV, PITCH, QV } from './skyCam';
 export { FLY_Y, ISLAND_TOP, skyCruise, skyLook } from './skyCam';
 import { FLY_Y, ISLAND_TOP, skyLook } from './skyCam';
+import { riderForm } from '@/lib/planet/current';
+import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 const HERO_H = 4.8;
 const BIG_H = 15;
 const SMALL_H = 4;
@@ -101,7 +103,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     );
     sky.renderOrder = -10;
     scene.add(sky);
-    const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetTexOr(jupiterTex)), transparent: true, fog: false, depthWrite: false })));
+    const jup = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(new THREE.MeshBasicMaterial({ map: keep(planetDiscTex({ styleable: true })), color: discColour(), transparent: true, fog: false, depthWrite: false })));
     jup.scale.setScalar(150);
     jup.renderOrder = -7;
     scene.add(jup);
@@ -158,6 +160,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     // ring's small crowns, puffs below, bushes; the rest of the field round you shows as flat cards (fan + name tag)
     const MAX_REAL = 7, CAP = MAX_REAL + 1;
     const islMat = keep(toon({ vertexColors: true }, 'skyisl'));
+    tintGround(islMat);
     if (FLAGS.paint) brushCliff(islMat);
     // the meadow's ground paint (the ink-wash set c, colour-preserving) on the grass top
     void loadPaintTex('c', 'ground').then((pt) => { if (pt && !gone) (keep(pt.tex), paintTop(islMat, pt, 1.6), (islMat.needsUpdate = true)); });
@@ -334,7 +337,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     let mini: { tick?: (dt: number) => void; dispose: () => void } | null = null;
     void import('@/components/lab/planetmini/scene').then(async ({ createPlanetMini }) => {
       if (gone) return;
-      const a = createPlanetMini(document.createElement('canvas'), { member, planet: 'jupiter', clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
+      const a = createPlanetMini(document.createElement('canvas'), { member, planet: riderForm(), clip: 'planet', view: 'behind', partner: true, ink: false, nofan: true, speed: 1, embed: true });
       await a.ready;
       if (gone) return a.dispose();
       const root = a.root?.();

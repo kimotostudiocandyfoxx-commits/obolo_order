@@ -1,0 +1,106 @@
+/**
+ * PlanetKit core: every planet as DATA (design/DECISIONS-LATEST.md §1, the owner's table 2026-12-19). The Jupiter meadow is the template;
+ * the scenes (meadow, sky, islands, My Tree room, oshi gallery, Showtime) read the current planet's config (lib/planet/current.ts) instead
+ * of saying 'jupiter'. Adding a planet = adding an entry here (+ its art later). Pure data, no DOM.
+ *
+ * Until a planet has its own world art (phase 4/5 of the all-planets plan), it borrows Jupiter's assets with a clear placeholder look:
+ * its own frame theme (components/frame/themes.ts, drawn placeholder rings), its own Bati / member form, a ground and sky-disc tint, and
+ * its names from the table.
+ */
+export const PLANET_IDS = ['jupiter', 'saturn', 'mercury', 'venus', 'pluto', 'mars', 'uranus', 'neptune'] as const;
+export type PlanetId = (typeof PLANET_IDS)[number];
+
+/** what a planet's works are (Uranus = 3D data: supersedes 'goods' in packages/shared KIND_HOME_PLANET, owner 2026-12-19) */
+export type WorkKind = 'art' | 'voice' | 'song' | 'radio' | 'book' | 'video' | 'model3d' | 'game';
+
+/** the Bati / member form of components/lab/planetmini/scene.ts (createPlanetMini `planet`; the Moon is 'none') */
+export type RiderForm = 'jupiter' | 'saturn' | 'mercury' | 'venus' | 'pluto' | 'mars' | 'uranus' | 'neptune' | 'none';
+
+export type WorldLook = {
+  /** the painted ground tiles (meadow-tex set dir, with a trailing slash); placeholder planets borrow Jupiter's */
+  groundTexDir: string;
+  /** multiplied onto the ground and grass colour (null = as painted). Placeholder planets get their own tint */
+  groundTint: string | null;
+  /** multiplied onto the painted planet disc in the sky (null = as painted) */
+  discTint: string | null;
+  /** the old gallery background inside the home object (?interior=old) */
+  galleryBg: string;
+  /** true while the planet still borrows Jupiter's world art */
+  placeholder: boolean;
+};
+
+export type PlanetConfig = {
+  id: PlanetId;
+  /** 木星 */
+  nameJa: string;
+  /** Jupiter */
+  nameEn: string;
+  kind: WorkKind;
+  /** 絵 */
+  kindJa: string;
+  /** the make tool: アート魔法 */
+  magic: string;
+  /** the My-○○ at the centre (working names, decided later) and the oshi-○○ round it */
+  home: { name: string; oshiName: string };
+  /** the winged frame theme id (components/frame/themes.ts THEMES; a missing one falls back to Jupiter's) */
+  theme: string;
+  /** the brush UI palette (lib/brush/palette BrushPlanet) */
+  ui: PlanetId;
+  rider: { form: RiderForm };
+  world: WorldLook;
+  /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
+  caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
+};
+
+const JUPITER_TEX = '/lab/trip-jupiter/meadow-tex/';
+const JUPITER_GALLERY = '/lab/trip-jupiter/gallery/interior.webp';
+const CAPS = { display: 88, oshi: 8, perOshi: 88, freshHours: 88 } as const;
+/** a planet still on Jupiter's world art: its own tints */
+const borrowed = (ground: string, disc: string): WorldLook => ({ groundTexDir: JUPITER_TEX, groundTint: ground, discTint: disc, galleryBg: JUPITER_GALLERY, placeholder: true });
+
+export const PLANETS: Record<PlanetId, PlanetConfig> = {
+  jupiter: {
+    id: 'jupiter', nameJa: '木星', nameEn: 'Jupiter', kind: 'art', kindJa: '絵', magic: 'アート魔法',
+    home: { name: 'マイツリー', oshiName: '推しツリー' }, theme: 'jupiter', ui: 'jupiter', rider: { form: 'jupiter' },
+    world: { groundTexDir: JUPITER_TEX, groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false }, caps: CAPS,
+  },
+  saturn: {
+    id: 'saturn', nameJa: '土星', nameEn: 'Saturn', kind: 'voice', kindJa: '声', magic: 'ボイス魔法',
+    home: { name: 'マイレコード', oshiName: '推しレコード' }, theme: 'saturn', ui: 'saturn', rider: { form: 'saturn' },
+    world: borrowed('#f1dcae', '#f0d9a0'), caps: CAPS,
+  },
+  mercury: {
+    id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
+    home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury' },
+    world: borrowed('#b9e3ea', '#bfe6ff'), caps: CAPS,
+  },
+  venus: {
+    id: 'venus', nameJa: '金星', nameEn: 'Venus', kind: 'radio', kindJa: 'ラジオ', magic: 'ラジオ魔法',
+    home: { name: 'マイホール', oshiName: '推しホール' }, theme: 'venus', ui: 'venus', rider: { form: 'venus' },
+    world: borrowed('#f6d2c8', '#ffd9b0'), caps: CAPS,
+  },
+  pluto: {
+    id: 'pluto', nameJa: '冥王星', nameEn: 'Pluto', kind: 'book', kindJa: '本', magic: 'ブック魔法',
+    home: { name: 'マイ図書館', oshiName: '推し図書館' }, theme: 'pluto', ui: 'pluto', rider: { form: 'pluto' },
+    world: borrowed('#d9d2ec', '#e0d6f2'), caps: CAPS,
+  },
+  mars: {
+    id: 'mars', nameJa: '火星', nameEn: 'Mars', kind: 'video', kindJa: '映像', magic: 'ムービー魔法',
+    home: { name: 'マイシアター', oshiName: '推しシアター' }, theme: 'mars', ui: 'mars', rider: { form: 'mars' },
+    world: borrowed('#f0c2a2', '#ffb89a'), caps: CAPS,
+  },
+  uranus: {
+    id: 'uranus', nameJa: '天王星', nameEn: 'Uranus', kind: 'model3d', kindJa: '3Dデータ', magic: 'クラフト魔法',
+    home: { name: 'マイアトリエ', oshiName: '推しアトリエ' }, theme: 'uranus', ui: 'uranus', rider: { form: 'uranus' },
+    world: borrowed('#bfeadf', '#b9f0ec'), caps: CAPS,
+  },
+  neptune: {
+    id: 'neptune', nameJa: '海王星', nameEn: 'Neptune', kind: 'game', kindJa: 'ゲーム', magic: 'ゲーム魔法',
+    home: { name: 'マイシェル', oshiName: '推しシェル' }, theme: 'neptune', ui: 'neptune', rider: { form: 'neptune' },
+    world: borrowed('#b8cdf0', '#a9c4ff'), caps: CAPS,
+  },
+};
+
+export const isPlanetId = (s: unknown): s is PlanetId => typeof s === 'string' && (PLANET_IDS as readonly string[]).includes(s);
+/** a planet's config; anything unknown is Jupiter (the template) */
+export const planetOf = (id?: string | null): PlanetConfig => (isPlanetId(id) ? PLANETS[id] : PLANETS.jupiter);

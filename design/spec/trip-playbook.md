@@ -1,5 +1,7 @@
 # 旅の作り方ノート（trip playbook）
 
+> **OUTDATED in part (2026-12-19), see `design/DECISIONS-LATEST.md`:** per-planet locomotion and landmarks (walk / roll / swim, マイショップ ...): every planet uses the Jupiter meadow template first; planet-only rules come after the foundation; Uranus = 3D data / マイアトリエ.
+
 目的: 木星の旅（球の世界）を、ほかの惑星へコピーするための手順・落とし穴・チェックリスト。仕様は `trip-engine.md`、木星の配置は `trip-jupiter-design.md`。ゲームの中身（目標・報酬・イベント）は依頼主が決める。旅の中身は「気持ちよく飛んで（歩いて・泳いで）惑星の物をブルーナにしまう」だけ。
 
 ## 1. 部品の地図
