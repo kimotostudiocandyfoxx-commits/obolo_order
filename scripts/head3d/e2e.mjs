@@ -146,6 +146,8 @@ const paintPrompt = (p) => {
 const wordsPrompt = (p) => `Paint a portrait of a fictional young person: ${p.words}. Facing the viewer straight on, from the top of the head down to the chest so the FULL hair shows, calm, plain softly lit dark background, in ${P7_STYLE}. The picture is only the STYLE reference — do NOT copy its face, hood or clothes. One person only.`;
 const ORTHO = 'Orthographic turnaround reference for a 3D modeller: exactly one head, centred with a margin, camera level, no perspective, even flat light, no shadow, NO text, on a plain flat pure white background. The picture ends at the bottom of the short neck: NO t-shirt, NO shoulders, NO clothing of any kind below the neck (a hijab or head covering is not clothing and stays).';
 const HAT_RULE = 'If the person wears a hat, cap, beanie or any other non-religious headwear, draw them WITHOUT it, with natural hair of the same colour and style; if they wear a hijab, turban or other religious head covering, KEEP it exactly (same colour and wrap).';
+const EDIT_CLOTHES =
+  'Edit this picture of a painted chibi head. REMOVE every piece of clothing: the shirt, top, collar, neckline and any dark fabric below the chin or between and behind the hair, braids or locs. Where the clothing was, paint plain flat pure WHITE background, so the braids / locs / long hair hang freely over white with white showing between them, and the short neck ends cleanly. Keep EVERYTHING else exactly the same: the face, expression, skin, eyes, hair, every braid, the painted style and the outlines. No new objects.';
 const chibiPrompt = (p, extra = '') =>
   `Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (their painted portrait): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose. ONE FIXED GENTLE EXPRESSION: soft relaxed open eyes and a small CLOSED gentle smile (no open mouth, no teeth, no wink). NO animal ears and NO hood. ${HAT_RULE} Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Long hair, braids or locs simply END below the chin, hanging on the white background with NOTHING behind or between them: no top, no shirt, no neckline, no dark fabric. Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. ${ORTHO}${extra ? ' IMPORTANT, fix this from the last try: ' + extra : ''}`;
 const sidePrompt = (side, extra = '') =>
@@ -211,8 +213,15 @@ async function person(p) {
   const chibiStyle = readFileSync(cfg.styleChibi);
   // 3. chibi front + gates
   if (!existsSync(f('front.webp'))) {
+    let lastFront = null;
     const r = await step('chibi-front', true, async (extra, t) => {
-      const { buf, usd } = await picture({ model: cfg.chibiModel, prompt: chibiPrompt(p, extra), refs: [await flat(painted), await flat(chibiStyle)], cut: true });
+      // a front that failed ONLY for clothes (long braids / locs: GPT paints a top under them, e07 4 of 4 fresh draws) is
+      // EDITED, not drawn again: the same head, the clothing painted out to white (2026-12-19, fix (b))
+      const clothesOnly = lastFront && /no clothes/.test(extra) && !/hat|one head|glasses|same person|hijab|turban|pieces|aspect/.test(extra);
+      const { buf, usd } = clothesOnly
+        ? await picture({ model: cfg.chibiModel, prompt: EDIT_CLOTHES, refs: [await flat(lastFront)], cut: true })
+        : await picture({ model: cfg.chibiModel, prompt: chibiPrompt(p, extra), refs: [await flat(painted), await flat(chibiStyle)], cut: true });
+      lastFront = buf;
       writeFileSync(f(`front.try${t}.webp`), await sharp(buf).webp({ quality: 90, alphaQuality: 95 }).toBuffer());
       const a = await alphaGate(buf, p.cover);
       let c = { ans: {}, usd: 0 };
