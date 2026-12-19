@@ -22,3 +22,8 @@
 - 2026-12-19T05:54 e13: done, head steps ¥62.0
 - 2026-12-19T05:55 w02: done, head steps ¥62.0
 - 2026-12-19T05:55 run total: $5.3879 (about ¥835.1)
+- 2026-12-19T06:05 run: 1 people, stages all, cap ¥120, 1 at once
+- 2026-12-19T06:05 e07 chibi-front try 1: gate failed (wide bottom 0.81 (shoulders/clothes?); no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T06:06 e07 chibi-front try 2: gate failed (no clothes, no collar, no shoulders: the picture ends at the short neck)
+- 2026-12-19T06:06 e07: flagged at the chibi front (2 tries)
+- 2026-12-19T06:06 run total: $0.0701 (about ¥10.9)
