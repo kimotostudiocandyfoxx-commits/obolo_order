@@ -284,3 +284,11 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 - Mock titles match their pictures.
 - Keeping is final for visitors (no undo).
 - No UI or data path shows who kept a work.
+
+**Edit drag feel (R123):**
+- The lifted work stays large (0.88 of its ring frame, the kit frame). It follows the finger 1:1 with a slight lag (about 60 ms damping) and a speed tilt, rides a little above the finger so the thumb never hides it, and casts a soft shadow (`DragGhost.tsx`, positions written per frame).
+- While dragging, the ring opens a gap at the place under the finger (`previewGap`), and the other frames slide apart.
+- Holding at an edge shows a filling ring with an arrow before the floor change or turn.
+- The Moon and the + plate light up when the work is over them.
+- On drop the frame glides into its gap (or back home when there is no place), then the room takes it and turns to it.
+- With reduced motion there is no lag, tilt or glide.

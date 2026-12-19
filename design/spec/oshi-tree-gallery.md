@@ -8,9 +8,9 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 | Inside (tap the tree) | **Enjoy** | The tree's curated **best 88** posts, on floors by popularity. |
 
 ## Experience
-- **Entering:** tap the tree. A short gold brush wipe plays and you are inside the tree.
-  - The room opens at the **entrance floor** and **rises** floor by floor (about 0.34 s each) to the **top floor**, where the best works are. This is a reveal.
-  - A touch skips straight to the top. With reduced motion it jumps there.
+- **Entering (R123):** tap the tree.
+  - The player first **dashes** to stand right in front of it: fast and eased, 0.5–0.8 s, with the camera following (`lib/oshi/approach.ts`). Then the gold brush wipe takes you inside. This applies to meadow ring trees and to island trees.
+  - The room opens at the **entrance (bottom) floor**. There is **no automatic rise**: the user climbs by swiping down (the floor above).
   - The tree's **uchiwa word** hangs at the entrance in Jupiter's word face (Yusei Magic, from `components/frame` themes).
   - The word is big for about 4 s on entering. It then hangs small at the top of the screen on every floor, as the marker of whose tree this is.
   - Each tree's room has its own colour: the walls, floor, dome, haze and background take a stronger wash of the tree's crown colour, so it never reads as My Tree.
@@ -25,12 +25,15 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 
   - **No rank numbers anywhere** (client decision): no medals, no floor plate text, only the quiet floor dots. The front work shows only its title on the frame kit's cream plate.
 - **Gestures:** the same as My Tree.
-  - Swipe sideways to turn the carousel. Swipe **down** for the floor above (better ranks), **up** for the floor below. Push **up past the lowest floor** to leave. From **any** floor, a **long upward pull (half the screen)** leaves at once; the door icon shows while pulling. Leaving never takes many swipes.
+  - Swipe sideways to turn the carousel. Swipe **down** for the floor above (better ranks), **up** for the floor below. Push **up past the lowest floor** to leave. On the **top floor**, a round **skylight** in the dome is the other way out: one more swipe down (the same direction as climbing) goes up and out through it, and a skylight icon grows while you pull. From **any** floor, a **long upward pull (half the screen)** leaves at once. Leaving never takes many swipes.
   - Tap a side work to bring it to the front.
   - Tap the front work for card A: tap the card to keep it to Bluena (no undo); swipe to dismiss.
   - Round or square (the shared `obolo.frameShape` setting) is a quiet corner icon at the bottom left. Tap it, then pick a shape: two deliberate taps. It no longer opens by accident on a long-press.
   - The first-visit hand hints are shared with My Tree.
-- **Fresh posts inside:** up to 4 of the tree's fresh posts flutter in the upper room as small winged frames. Each has its own seeded size, height, loop and pace, so they wander organically and never stack in a column. Tap one for its card.
+- **Fresh posts inside:** up to 4 of the tree's fresh posts fly round the room as small winged frames, on purpose, as interior life.
+  - They are **3D frames in the scene** (`setFlyers`), depth-tested, so the lantern, column or ring hides them when they pass behind it, and near ones hide far ones.
+  - Each has its own seeded orbit, height, pace and size.
+  - Tap one for its card.
 - **推す:** one heart icon (top right), the only control. In the meadow it pushes or unpushes the category tree (8 max; a visitor plants it round their own My Tree). On islands it follows or unfollows the tree.
 - **Not here:** no edit, pin, move, Moon or rename. No text buttons.
 

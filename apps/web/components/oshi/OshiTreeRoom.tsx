@@ -58,21 +58,12 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const tiers = useMemo(() => galleryOf(posts, now, select), [posts, now, select]);
   const fresh = useMemo(() => freshOf(posts, now, 4), [posts, now]);
   const byId = useMemo(() => new Map(posts.map((p) => [p.id, p] as const)), [posts]);
-  // the fresh flutterers: each its own size, height, loop and pace (seeded), wandering over the upper room, never in a column
-  const flyPaths = useMemo(() => {
-    let sd = [...treeId].reduce((h, c) => (Math.imul(h, 31) + c.charCodeAt(0)) >>> 0, 11) || 1;
-    const R = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296);
-    const w = window.innerWidth, h = window.innerHeight, k = hudScale();
-    return fresh.map(() => {
-      const n = 5 + Math.floor(R() * 3);
-      const pts = Array.from({ length: n }, (_, j) => [Math.round((j / n) * 100), Math.round(-40 + R() * (w + 20)), Math.round((R() - 0.5) * h * 0.16)] as [number, number, number]);
-      return { keys: [...pts, [100, pts[0][1], pts[0][2]] as [number, number, number]], top: Math.round(h * (0.12 + R() * 0.24)), dur: Math.round(22 + R() * 18), delay: -Math.round(R() * 20), d: Math.round((32 + R() * 22) * k), speed: 0.28 + R() * 0.16 };
-    });
-  }, [fresh, treeId]);
   const shape = useFrameShape();
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<RoomApi | null>(null);
-  const [floor, setFloor] = useState(startFloor(tiers));
+  const [floor, setFloor] = useState(0);
+  const topFloor = startFloor(tiers);
+  const [pullTop, setPullTop] = useState(0);
   const [front, setFront] = useState<{ floor: number; slot: number } | null>(null);
   const [frontRect, setFrontRect] = useState<Rect | null>(null);
   const [card, setCard] = useState<{ id: string; from: { x: number; y: number } } | null>(null);
@@ -84,34 +75,18 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const [stats, setStats] = useState('');
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   const seenHints = useRef(loadSettings().hints);
-  const rising = useRef<boolean | null>(null);
-  const riseTimer = useRef(0);
 
   // the scene: the tree's colour on the walls; floors named by ranks; it opens on the top floor (the best)
   useEffect(() => {
-    const a = createRoomScene(host.current!, { member, tint: crown, tintK: 0.5, numberSigns: false, onFront: setFront, onFloor: setFloor });
+    const a = createRoomScene(host.current!, { member, tint: crown, tintK: 0.5, numberSigns: false, skylight: true, onFront: setFront, onFloor: setFloor });
     api.current = a;
     a.setShape(shape);
     // no floor names (no rank numbers): the plates stay hidden
     a.setWorks(tiers.map((t) => ({ name: '', items: t.posts.map((p) => ({ id: p.id, image: p.image })) })), { stage: 6 });
+    // it opens at the entrance (the bottom floor); the user climbs by swiping (no automatic rise, client R123)
     a.jumpFloor(0);
-    // the reveal: rise from the entrance to the best floor, one floor at a time
-    const top = startFloor(tiers);
-    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    let id = 0;
-    if (reduce) a.jumpFloor(top);
-    else if (top > 0) {
-      let f = 0;
-      id = window.setInterval(() => {
-        if (rising.current === false || f >= top) return window.clearInterval(id);
-        a.goFloor(++f);
-      }, 340);
-      rising.current = true;
-      riseTimer.current = window.setTimeout(() => (rising.current = false), 900 + top * 340);
-    }
+    a.setFlyers(fresh.map((p) => ({ id: p.id, image: p.image })));
     return () => {
-      window.clearInterval(id);
-      window.clearTimeout(riseTimer.current);
       a.dispose();
       api.current = null;
     };
@@ -163,12 +138,6 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const g = useRef<G | null>(null);
   const onDown = (e: React.PointerEvent) => {
     if (card) return;
-    // a touch during the rise skips to the top
-    if (rising.current) {
-      rising.current = false;
-      window.clearTimeout(riseTimer.current);
-      api.current?.goFloor(startFloor(tiers));
-    }
     hintsDone();
     const a = api.current;
     const pick = a?.pick(e.clientX, e.clientY) ?? null;
@@ -197,7 +166,11 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     else if (s.axis === 'v') {
       // the room follows the finger: down = the floor above; pushing up on the entrance floor = out
       if (s.f0 === 0 && dy < 0) (a.setPull(-dy), setPull(-dy));
-      else {
+      else if (s.f0 === topFloor && dy > 0) {
+        // the top floor: one more swipe the same way goes up and out through the skylight
+        a.liftBy(my / PX_PER_FLOOR);
+        setPullTop(dy);
+      } else {
         a.liftBy(my / PX_PER_FLOOR);
         // a long upward pull on a higher floor: the door shows, release = out
         setPull(dy < 0 && isLongExit(dy * 1.4, H) ? EXIT_PULL_PX + 1 : 0);
@@ -213,7 +186,11 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     const dy = e.clientY - s.y;
     if (!s.axis && performance.now() - s.t < LONG_MS) {
       const p = s.pick;
-      if (!p) return;
+      if (!p) {
+        const fl = a.pickFlyer(e.clientX, e.clientY);
+        if (fl != null && fresh[fl]) openCard(fresh[fl].id, null);
+        return;
+      }
       const fr = a.front();
       if (fr && fr.floor === p.floor && fr.slot === p.slot) openCard(tiers[p.floor]?.posts[p.slot]?.id, a.slotRect(p.floor, p.slot));
       else (playSe('tap'), a.turnTo(p.slot));
@@ -226,6 +203,11 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
         setPull(0);
         if (-dy > EXIT_PULL_PX) (playSe('transition'), onExit());
         return;
+      }
+      if (s.f0 === topFloor && dy > 0) {
+        setPullTop(0);
+        if (dy > EXIT_PULL_PX * 0.75 || s.vy > 0.6) return void (playSe('transition'), onExit());
+        return void a.goFloor(topFloor);
       }
       if (isLongExit(dy, H)) {
         setPull(0);
@@ -276,7 +258,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       data-front={frontPost?.id ?? ''}
       data-layout={lay.mode}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + WORD_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}${flyPaths.map((f, i) => `@keyframes or-fly${i}{${f.keys.map(([t, x, y]) => `${t}%{transform:translate(${x}px,${y}px) rotate(${(x % 7) - 3}deg)}`).join('')}}`).join('')}@media (prefers-reduced-motion: reduce){.or-fly{animation:none!important}}`}</style>
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + WORD_CSS + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}`}</style>
       <div ref={host} style={{ position: 'absolute', inset: 0 }} />
 
       {/* the front work: rank + title on the kit's cream plate, tiny silver dabs (no glow) */}
@@ -306,19 +288,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
         </div>
       </div>
 
-      {/* the tree's fresh posts flutter inside (small winged frames; tap = card) */}
-      {!card &&
-        fresh.map((p, i) => (
-          <div
-            key={p.id}
-            className="or-fly"
-            onPointerDown={(e) => (e.stopPropagation(), openCard(p.id, null))}
-            style={{ position: 'absolute', left: 0, top: flyPaths[i].top, animation: `or-fly${i} ${flyPaths[i].dur}s ${flyPaths[i].delay}s ease-in-out infinite`, cursor: 'pointer', zIndex: 2 }}
-            data-testid="oshi-flyer"
-          >
-            <WingedContainer d={flyPaths[i].d} src={p.image} theme="jupiter" shape={shape} small speed={flyPaths[i].speed} delay={i * 0.37} />
-          </div>
-        ))}
+      {/* the tree's fresh posts flutter inside in 3D (the scene's flyers: depth-tested, so near hides far) */}
 
       {/* top-left: the pouch (Bluena); top-right: the one 推す heart */}
       <div style={{ position: 'absolute', top, left: 12, pointerEvents: 'none' }}>
@@ -343,6 +313,17 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       {pull > 16 && (
         <div style={{ position: 'absolute', bottom: `calc(${bottom} + 40px)`, left: 0, right: 0, margin: '0 auto', width: 52, height: 52, borderRadius: 99, display: 'grid', placeItems: 'center', background: pull > EXIT_PULL_PX ? '#f7d9a6' : PAPER, border: `2px solid ${INK}33`, transform: `scale(${(0.8 + Math.min(1, pull / EXIT_PULL_PX) * 0.3) * hk})`, pointerEvents: 'none' }} data-testid="oshi-pull">
           <Glyph k="door" size={28} />
+        </div>
+      )}
+      {/* the top floor: the skylight is the way out (a swipe down there goes up through it) */}
+      {floor === topFloor && tiers.length > 0 && !card && (pullTop > 16 || !seenHints.current) && (
+        <div style={{ position: 'absolute', top: `calc(${top} + 54px)`, left: 0, right: 0, margin: '0 auto', width: 54, height: 54, borderRadius: 99, display: 'grid', placeItems: 'center', background: pullTop > EXIT_PULL_PX * 0.75 ? '#f7d9a6' : `${PAPER}e6`, border: `2px solid ${INK}33`, transform: `scale(${(0.85 + Math.min(1, pullTop / EXIT_PULL_PX) * 0.3) * hk})`, pointerEvents: 'none', zIndex: 3 }} data-testid="oshi-skylight-cue">
+          <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden>
+            <circle cx="12" cy="12" r="9" fill="#cfe4f6" stroke={INK} strokeWidth="2" />
+            <path d="M4 15c3-2 5-2 8 0s5 2 8 0" fill="#9fd46a" stroke="none" />
+            <path d="M12 3v18M3 12h18" stroke={INK} strokeWidth="1.6" />
+            <path d="M8.5 8.5L12 5l3.5 3.5" fill="none" stroke="#c4573f" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
         </div>
       )}
       {tiers.length === 0 && (

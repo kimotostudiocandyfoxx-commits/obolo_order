@@ -32,6 +32,14 @@ export type RoomApi = {
   /** the current floor's visible work indices */
   visible: () => number[];
   turnBy1: (dir: number) => void;
+  /** small winged frames that wander round the room in 3D (fresh posts): depth-tested, so near ones hide far ones */
+  setFlyers: (items: FrameItem[]) => void;
+  /** the flyer under a screen point (index into the setFlyers list) or null */
+  pickFlyer: (x: number, y: number) => number | null;
+  /** edit drag: open a gap on the current floor's ring at `gap` (null = none); `without` = the lifted work (hidden, the rest close up) */
+  previewGap: (gap: number | null, without: string | null) => void;
+  /** where a ring place is on screen (the drop target), for a place index on the current floor */
+  placeRect: (place: number) => Rect | null;
   liftBy: (dFloors: number) => void;
   goFloor: (f: number) => void;
   setPull: (px: number) => void;
@@ -56,6 +64,7 @@ const HERO = { x: -0.5, y: -0.06, z: 4.9, h: 0.52 };
 const ATLAS = { cols: 4, rows: 4, cell: 256 };
 const CAP = 16;
 const HAZE = new THREE.Color(C.haze);
+const REDUCE = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const QS = (k: string) => (typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get(k) : null);
 
 /** fake painted shading baked into vertex colours (the room has no lights): lit from the front-left-top */
@@ -96,7 +105,7 @@ export function loadImg(src: string) {
   return p;
 }
 
-export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour (tintK = how much, default 0.32) */ tint?: string; tintK?: number; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean }): RoomApi {
+export function createRoomScene(host: HTMLDivElement, init: { member: string; onFront?: (f: { floor: number; slot: number } | null) => void; onFloor?: (f: number) => void; /** another tree's room (oshi trees): walls, floor and dome take this colour (tintK = how much, default 0.32) */ tint?: string; tintK?: number; /** the floor plates show "n  name" (My Tree) or the name only */ numberSigns?: boolean; /** a round skylight in the dome above the top floor (the oshi room's top exit) */ skylight?: boolean }): RoomApi {
   /** the haze the far frames fade into (tinted in an oshi tree's room) */
   const HAZE_T = HAZE.clone();
   const qdpr = Number(QS('dpr'));
@@ -388,6 +397,8 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     }
     props.geometry.dispose();
     props.geometry = propQuadGeo(list);
+    // the skylight: a round window in the dome's far slope, above the top floor (the way out of an oshi room)
+    if (skyl) skyl.position.set(0, top + 2.05, -ROOM_R * 0.6);
   }
 
   // ---- thumbnails: per floor one 1024 x 1024 atlas of 16 cells (256 px); cell = index % 16, painted as the window moves ----------
@@ -501,6 +512,70 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       if (near) ensureAtlas(f);
       else if (Math.abs(f - cur) >= 2) releaseAtlas(f);
     }
+  }
+
+  // ---- the skylight (oshi rooms) and the flyers (fresh posts wandering in 3D) -----------------------------------------------------
+  const skyl = init.skylight ? new THREE.Mesh(keep(propQuadGeo([{ k: PROP.window, x: 0, y: 0, z: 0, w: 2.9, h: 2.9 }])), propsMat) : null;
+  if (skyl) (skyl.rotation.x = 0.32), scene.add(skyl);
+  type Flyer = { id: string; r: number; a: number; w: number; y: number; bob: number; s: number };
+  let flyers: Flyer[] = [];
+  let flyMesh: THREE.InstancedMesh | null = null;
+  let flyAtlas: THREE.CanvasTexture | null = null;
+  const flyPos: THREE.Vector3[] = [];
+  function setFlyers(items: FrameItem[]) {
+    flyMesh?.removeFromParent();
+    flyAtlas?.dispose();
+    flyers = [];
+    flyMesh = null;
+    if (!items.length) return;
+    const list = items.slice(0, 6);
+    const [c, g] = canvas(ATLAS.cols * ATLAS.cell, ATLAS.rows * ATLAS.cell);
+    g.fillStyle = '#efe2c8';
+    g.fillRect(0, 0, c.width, c.height);
+    flyAtlas = new THREE.CanvasTexture(c);
+    flyAtlas.colorSpace = THREE.SRGBColorSpace;
+    list.forEach((it, i) =>
+      void loadImg(it.image).then((im) => {
+        if (!im || gone || !flyAtlas) return;
+        const x = (i % ATLAS.cols) * ATLAS.cell, y = Math.floor(i / ATLAS.cols) * ATLAS.cell;
+        const k = Math.min(ATLAS.cell / im.width, ATLAS.cell / im.height);
+        g.drawImage(im, x + (ATLAS.cell - im.width * k) / 2, y + (ATLAS.cell - im.height * k) / 2, im.width * k, im.height * k);
+        flyAtlas.needsUpdate = true;
+      }),
+    );
+    const geo = new THREE.BufferGeometry();
+    for (const k of ['position', 'uv', 'part']) geo.setAttribute(k, baseFrame.attributes[k]);
+    geo.setIndex(baseFrame.index);
+    const mk = (n: number) => new THREE.InstancedBufferAttribute(new Float32Array(list.length * n), n).setUsage(THREE.DynamicDrawUsage);
+    const at = { aSlot: mk(1), aCell: mk(1), aVis: mk(1), aPhase: mk(1), aFly: mk(4) };
+    for (const [k, a] of Object.entries(at)) geo.setAttribute(k, a);
+    // seeded wandering: each its own orbit radius (some behind the ring, some in front), height, pace, size
+    let sd = items.length * 977 + 13;
+    const R = () => ((sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0) / 4294967296);
+    flyers = list.map((it, i) => {
+      at.aCell.setX(i, i);
+      at.aPhase.setX(i, R() * 6.28);
+      return { id: it.id, r: 2.7 + R() * 3.2, a: R() * 6.28, w: (0.12 + R() * 0.16) * (R() > 0.5 ? 1 : -1), y: 0.9 + R() * 2.1, bob: R() * 6.28, s: 0.42 + R() * 0.22 };
+    });
+    const mat = keep(new THREE.ShaderMaterial({ vertexShader: frameVS, fragmentShader: frameFS, uniforms: { ...floors[0].mat.uniforms, uAtlas: { value: flyAtlas }, uHasAtlas: { value: 1 }, uDim: { value: 0 }, uRot: { value: 0 } }, side: THREE.DoubleSide }));
+    mat.alphaToCoverage = true;
+    flyMesh = new THREE.InstancedMesh(geo, mat, list.length);
+    flyMesh.frustumCulled = false;
+    disposables.push(geo);
+    scene.add(flyMesh);
+  }
+  function stepFlyers(dt: number, fy: number, reduce: boolean) {
+    if (!flyMesh) return;
+    const at = flyMesh.geometry.attributes as unknown as Record<string, THREE.InstancedBufferAttribute>;
+    flyers.forEach((f, i) => {
+      if (!reduce) f.a += f.w * dt;
+      const r = f.r + Math.sin(uTime.value * 0.4 + f.bob) * 0.6;
+      const p = (flyPos[i] ??= new THREE.Vector3()).set(Math.sin(f.a) * r, fy + f.y + Math.sin(uTime.value * 1.1 + f.bob) * 0.25, Math.cos(f.a) * r * 0.85);
+      at.aFly.setXYZW(i, p.x, p.y, p.z, 1);
+      at.aVis.setX(i, f.s);
+    });
+    at.aFly.needsUpdate = true;
+    at.aVis.needsUpdate = true;
   }
 
   // ---- the hero: the member on the winged Jupiter Bati, low-left, facing the ring --------------------------------------------
@@ -712,6 +787,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         fl.done();
       }
     }
+    stepFlyers(dt, fy, REDUCE);
     // dabs drifting up round the lantern
     for (let i = 0; i < DABS; i++) {
       const d = dabSeed[i];
@@ -853,6 +929,41 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       const fl = floors[f];
       return fl ? visibleIndices(fl.rot, fl.L).filter((k) => k < fl.items.length) : [];
     },
+    setFlyers,
+    pickFlyer(x, y) {
+      let best: { i: number; z: number } | null = null;
+      flyers.forEach((f, i) => {
+        const p = flyPos[i];
+        if (!p) return;
+        const c = project(p);
+        const e = project(p.clone().add(new THREE.Vector3(0.61 * 0.62 * f.s * 1.22, 0, 0)));
+        const rad = Math.max(22, Math.abs(e.x - c.x) * 1.3);
+        if (Math.hypot(x - c.x, y - c.y) < rad && (!best || p.z > best.z)) best = { i, z: p.z };
+      });
+      return best ? (best as { i: number }).i : null;
+    },
+    previewGap(gap, without) {
+      const fl = floors[Math.round(camT)];
+      if (!fl) return;
+      let j = 0;
+      for (const it of fl.items) {
+        if (it.id === without) continue;
+        it.slot = gap != null && j >= gap ? j + 1 : j;
+        j++;
+      }
+      if (gap == null) fl.items.forEach((it, k) => (it.slot = k));
+    },
+    placeRect(place) {
+      const f = Math.round(camT);
+      const fl = floors[f];
+      if (!fl) return null;
+      const pose = slotPose(place, fl.rot, fl.L);
+      const c = new THREE.Vector3(pose.x, f * FLOOR_H + FRAME_Y, pose.z);
+      const hs = 0.61 * pose.scale;
+      const a = project(c.clone().add(new THREE.Vector3(-hs, hs, 0)));
+      const b = project(c.clone().add(new THREE.Vector3(hs, -hs, 0)));
+      return { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y };
+    },
     turnBy1(dir) {
       const f = Math.round(camT);
       const fl = floors[f];
@@ -867,6 +978,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
       ro.disconnect();
       mini?.dispose();
       heroRT?.dispose();
+      flyAtlas?.dispose();
       for (const fl of floors) (fl.atlas?.dispose(), (fl.sign.material as THREE.MeshBasicMaterial).map?.dispose(), (fl.sign.material as THREE.Material).dispose());
       wall.geometry.dispose();
       column.geometry.dispose();

@@ -85,3 +85,18 @@ describe('butterflies and the mock', () => {
     expect(treeInfo('zz')).toEqual({ word: 'zz', crown: '#8fbf6a' });
   });
 });
+
+import { approachPath, easeInOut } from './approach';
+describe('the dash to the tree', () => {
+  it('stops in front of the trunk on the player side, 0.5-0.8 s, facing the tree', () => {
+    const p = approachPath({ x: 0, z: 30 }, { x: 0, z: 10 });
+    expect(p.to.x).toBeCloseTo(0, 5);
+    expect(p.to.z).toBeCloseTo(13.6, 5);
+    expect(p.ms).toBeGreaterThanOrEqual(500);
+    expect(p.ms).toBeLessThanOrEqual(800);
+    expect(p.face).toBeCloseTo(0, 5);
+    expect(approachPath({ x: 0, z: 10.5 }, { x: 0, z: 10 }).ms).toBe(500);
+    expect(easeInOut(0)).toBe(0);
+    expect(easeInOut(1)).toBe(1);
+  });
+});

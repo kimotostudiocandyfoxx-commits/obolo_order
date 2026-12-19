@@ -8,10 +8,11 @@ import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/r
 import { OWNER_NAMES, type MockOwner } from '@/lib/interior/mock';
 import { keepToInbox, lastSeen, loadRoom, loadSettings, markSeen, resetRoom, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
-import { FRAME_CSS, FRAME_GEO, THEMES, WingedContainer, frameBox } from '@/components/frame';
+import { FRAME_CSS, FRAME_GEO, THEMES } from '@/components/frame';
 import { BrushDabs, THUMB_CSS } from '@/components/meadow/cutin/ThumbRing';
 import { createRoomScene, type RoomApi, type Rect } from './roomScene';
 import { InteriorCard } from './InteriorCard';
+import { DragGhost } from './DragGhost';
 import { DownChevron, HAND_CSS, SwipeHint } from './Hand';
 import { FONT, Glyph, INK, PAPER, ShapeCorner, Stroke, hudScale } from './ui';
 
@@ -40,7 +41,7 @@ const EDGE_PX = 56;
 const EDGE_HOLD_MS = 550;
 
 type Undo = { prev: RoomState; key: number };
-type Drag = { id: string; floor: number; x: number; y: number; img: string; edge: '' | 'top' | 'bottom' | 'left' | 'right'; edgeT: number };
+type Drag = { id: string; floor: number; index: number; x: number; y: number; img: string; d: number; edge: '' | 'top' | 'bottom' | 'left' | 'right'; edgeT: number; gap: number | null; snap: { x: number; y: number; d: number } | null };
 
 export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: string | null; member?: string; onExit: () => void }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -195,10 +196,43 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     if (!w || !api.current) return;
     playSe('appear');
     setEdit(true);
+    // the lifted work stays large: 0.88 of its frame on the ring (R123: it used to shrink to a token)
+    const r = api.current.slotRect(fl, slot);
+    const d = Math.max(96, Math.min(220, (r?.w ?? 150) * 0.88));
     api.current.setWiggle(true);
     api.current.hideWork(w.id, true);
-    setDrag({ id: w.id, floor: fl, x, y, img: w.image, edge: '', edgeT: 0 });
+    finger.current = { x, y };
+    setDrag({ id: w.id, floor: fl, index: slot, x, y, img: w.image, d, edge: '', edgeT: 0, gap: null, snap: null });
+    updateGap(x, y, w.id, fl);
   };
+  /** the place on the current floor's ring under the finger (null: not over the ring); the ring opens a gap there */
+  const gapAt = (x: number, y: number, id: string, fromFloor: number) => {
+    const a = api.current;
+    const f = a?.floor() ?? 0;
+    const works = view.floors[f]?.works ?? [];
+    if (!a) return null;
+    const n = works.filter((w) => w.id !== id).length;
+    let best: { p: number; dist: number } | null = null;
+    for (let p = 0; p <= n; p++) {
+      const r = a.placeRect(p);
+      if (!r || y < r.y - r.h * 0.7 || y > r.y + r.h * 1.7) continue;
+      const dist = Math.abs(x - (r.x + r.w / 2));
+      if (!best || dist < best.dist) best = { p, dist };
+    }
+    void fromFloor;
+    return best ? best.p : null;
+  };
+  const updateGap = (x: number, y: number, id: string, fromFloor: number) => {
+    const g = gapAt(x, y, id, fromFloor);
+    if (g !== lastGap.current) {
+      lastGap.current = g;
+      api.current?.previewGap(g, id);
+      if (g != null) playSe('tap');
+    }
+    return g;
+  };
+  const finger = useRef({ x: 0, y: 0 });
+  const lastGap = useRef<number | null>(null);
   const moonAt = () => ({ x: window.innerWidth - 40, y: 96 });
   const newFloorAt = () => ({ x: window.innerWidth / 2, y: 104 });
   const atTop = floor >= view.floors.length - 1;
@@ -218,7 +252,9 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
         else if (edge === 'bottom' && f > 0) a.goFloor(f - 1);
         else if (edge === 'left') a.turnBy1(-1);
         else if (edge === 'right') a.turnBy1(1);
+        lastGap.current = -1;
         setDrag({ ...d, edge, edgeT: edge === 'top' || edge === 'bottom' ? -400 : 0 });
+        window.setTimeout(() => dragRef.current && updateGap(finger.current.x, finger.current.y, d.id, d.floor), 380);
       } else if (edge !== d.edge || t !== d.edgeT) setDrag({ ...d, edge, edgeT: t });
     }, 100);
     return () => window.clearInterval(id);
@@ -227,36 +263,58 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const drop = (x: number, y: number, vy: number) => {
     const d = dragRef.current;
     const a = api.current;
-    setDrag(null);
-    if (!d || !a) return;
-    a.hideWork(d.id, false);
+    if (!d || !a || d.snap) return;
     const near = (p: { x: number; y: number }, r: number) => Math.hypot(x - p.x, y - p.y) < r;
+    const finish = (after: () => void) => {
+      a.previewGap(null, null);
+      lastGap.current = null;
+      setDrag(null);
+      after();
+      a.hideWork(d.id, false);
+    };
     // back to the Moon: dropped on the Moon, or flicked up
-    if (near(moonAt(), 58) || (vy < -1.4 && !near(newFloorAt(), 70))) return void recall(d.id);
+    if (near(moonAt(), 64) || (vy < -1.4 && !near(newFloorAt(), 70))) return finish(() => void recall(d.id));
     const f = a.floor();
     if (atTop && near(newFloorAt(), 70)) {
       const r = placeWork(state, d.id, 'new', 0);
-      if (!r.ok) return flash(NOTICE.maxFloors);
+      if (!r.ok) return finish(() => flash(NOTICE.maxFloors));
       playSe('confirm');
-      commit(r.state);
-      follow(r.state, d.id);
-      return;
-    }
-    // a place on the ring: the nearest visible frame to the finger takes the work (the others make room)
-    let best: { k: number; dist: number } | null = null;
-    for (const k of a.visible()) {
-      const r = a.slotRect(f, k);
-      if (!r || y < r.y - 90 || y > r.y + r.h + 90) continue;
-      const dist = Math.abs(x - (r.x + r.w / 2));
-      if (!best || dist < best.dist) best = { k, dist };
+      return finish(() => (commit(r.state), follow(r.state, d.id)));
     }
     const target = view.floors[f];
-    if (!best || !target) return void playSe('cancel');
-    const r = placeWork(state, d.id, target.id, best.k);
-    if (!r.ok) return;
-    playSe('confirm');
-    commit(r.state);
-    follow(r.state, d.id);
+    const gap = gapAt(x, y, d.id, d.floor);
+    if (gap == null || !target) {
+      // no place under the finger: it glides back home
+      playSe('cancel');
+      a.previewGap(null, null);
+      const home = d.floor === f ? a.placeRect(d.index) : null;
+      if (!home) return finish(() => undefined);
+      pendingDrop.current = null;
+      return setDrag({ ...d, snap: { x: home.x + home.w / 2, y: home.y + home.h / 2, d: home.w }, gap: null });
+    }
+    const r = a.placeRect(gap);
+    const res = placeWork(state, d.id, target.id, gap);
+    if (!res.ok) return finish(() => undefined);
+    pendingDrop.current = res.state;
+    // a soft snap: the frame glides into its gap, then the room takes it
+    setDrag({ ...d, snap: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2, d: r.w } : { x, y, d: d.d } });
+  };
+  const pendingDrop = useRef<RoomState | null>(null);
+  const onSnapped = () => {
+    const d = dragRef.current;
+    const a = api.current;
+    if (!d || !a) return;
+    const next = pendingDrop.current;
+    pendingDrop.current = null;
+    a.previewGap(null, null);
+    lastGap.current = null;
+    setDrag(null);
+    if (next) {
+      playSe('confirm');
+      commit(next);
+      follow(next, d.id);
+    }
+    a.hideWork(d.id, false);
   };
   const stopEdit = () => {
     setEdit(false);
@@ -310,7 +368,11 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
     }
     if (s.axis === 'drag') {
       const d = dragRef.current;
-      if (d) setDrag({ ...d, x: e.clientX, y: e.clientY });
+      finger.current = { x: e.clientX, y: e.clientY };
+      if (d && !d.snap) {
+        const gap = updateGap(e.clientX, e.clientY, d.id, d.floor);
+        setDrag({ ...d, x: e.clientX, y: e.clientY, gap });
+      }
     } else if (s.axis === 'h') a.turnBy(-mx / PX_PER_SLOT);
     else if (s.axis === 'v') {
       // the room follows the finger: pulling DOWN brings the floor above into view (client 2026-12-18); pushing UP on floor 1 = out
@@ -565,10 +627,23 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
               <Glyph k="plus" size={30} />
             </div>
           )}
-          {/* the lifted work rides on the finger: the kit frame (a padlock while it hovers the Moon: it would become private) */}
-          <div style={{ position: 'absolute', left: drag.x - frameBox(84).w / 2, top: drag.y - 30 - 84 * FRAME_GEO.ring.cy, transform: 'rotate(-6deg)', filter: 'drop-shadow(0 10px 10px rgba(50,28,10,.35))', pointerEvents: 'none' }} data-testid="interior-drag">
-            <WingedContainer d={84} src={drag.img} theme="jupiter" shape={shape} small locked={nearMoon} speed={0.35} />
-          </div>
+          {/* the lifted work rides on the finger, large, with a slight lag and tilt; it glides into its place on drop */}
+          <DragGhost to={finger} d={drag.d} img={drag.img} shape={shape} locked={nearMoon} snap={drag.snap} onSnapped={onSnapped} />
+          {/* holding at an edge: a filling ring shows the floor change / turn coming */}
+          {drag.edge && !drag.snap && (() => {
+            const W = window.innerWidth, H = window.innerHeight;
+            const pos = drag.edge === 'top' ? { x: W / 2 - 26, y: 64 } : drag.edge === 'bottom' ? { x: W / 2 - 26, y: H - 96 } : drag.edge === 'left' ? { x: 8, y: H / 2 - 26 } : { x: W - 60, y: H / 2 - 26 };
+            const prog = Math.max(0, Math.min(1, drag.edgeT / EDGE_HOLD_MS));
+            const k = drag.edge === 'top' ? 'up' : drag.edge === 'bottom' ? 'down' : drag.edge;
+            return (
+              <div style={{ position: 'absolute', left: pos.x, top: pos.y, width: 52, height: 52, borderRadius: 99, background: `${PAPER}e6`, border: `2px solid ${INK}33`, display: 'grid', placeItems: 'center', pointerEvents: 'none', transform: `scale(${0.9 + prog * 0.2})`, transition: 'transform .1s' }} data-testid="interior-edge">
+                <Glyph k={k as 'up' | 'down' | 'left' | 'right'} size={26} />
+                <svg width="52" height="52" viewBox="0 0 52 52" style={{ position: 'absolute', inset: -2, transform: 'rotate(-90deg)' }} aria-hidden>
+                  <circle cx="26" cy="26" r="21" fill="none" stroke="#d9a94b" strokeWidth="3.5" strokeDasharray={`${132 * prog} 132`} strokeLinecap="round" />
+                </svg>
+              </div>
+            );
+          })()}
         </>
       )}
 

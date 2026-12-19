@@ -18,6 +18,7 @@ import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
 import { treeInfo } from '@/lib/oshi/mock';
+import { dashToTree } from '@/lib/oshi/approach';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -238,7 +239,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         const t = st.trees.find((x) => x.uid === p.uid);
         const c = t && t.cat >= 0 ? CATEGORIES[t.cat] : null;
         if (treePanelFlag || !t || !c) setPanel(p.uid);
-        else (setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z }), goInside(true));
+        else {
+          // dash to stand right in front of the tree (fast, eased; the camera follows), then the wipe takes you in
+          setOshi({ treeId: c.id, word: t.word ?? c.name, crown: t.crown ?? c.crown[1], x: t.x, z: t.z });
+          dashToTree(st, t, () => goInside(true), window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+        }
       }
       else if (p?.kind === 'home') goInside(true);
       else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
