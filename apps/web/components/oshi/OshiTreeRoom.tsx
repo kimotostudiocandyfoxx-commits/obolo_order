@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeyNav } from '@/lib/input/parity';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { EXIT_PULL_PX, layoutFor, snapFloor } from '@/lib/interior/ring';
@@ -53,6 +54,9 @@ export type OshiTreeProps = {
   select?: Selector;
 };
 
+/** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both for frame captures) */
+const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
+
 export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, member = 'p2', posts: given, select = bestAndRotating }: OshiTreeProps) {
   const now = useMemo(() => Date.now(), []);
   // the current planet's feed (PlanetKit: today Jupiter's mock for every planet)
@@ -77,6 +81,24 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
   const [stats, setStats] = useState('');
   const debug = useMemo(() => new URLSearchParams(window.location.search).get('debug') === '1', []);
   const seenHints = useRef(loadSettings().hints);
+  // the exit through the skylight (owner 12/19): the camera glides to the window, the sashes open, on into the daylight, then the wipe;
+  // a touch skips it; reduced motion = a quick fade to daylight
+  const [cine, setCine] = useState<'' | 'run' | 'fade'>('');
+  const skipCine = useRef<(() => void) | null>(null);
+  const left = useRef(false);
+  const leave = () => { if (!left.current) (left.current = true), onExit(); };
+  const windowExit = () => {
+    const a = api.current;
+    if (!a || cine) return;
+    playSe('transition');
+    const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !a.exitWindow) {
+      setCine('fade');
+      return void window.setTimeout(leave, 260);
+    }
+    setCine('run');
+    skipCine.current = a.exitWindow(leave);
+  };
 
   // the scene: the tree's colour on the walls; floors named by ranks; it opens on the top floor (the best)
   useEffect(() => {
@@ -208,7 +230,7 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       }
       if (s.f0 === topFloor && dy > 0) {
         setPullTop(0);
-        if (dy > EXIT_PULL_PX * 0.75 || s.vy > 0.6) return void (playSe('transition'), onExit());
+        if (dy > EXIT_PULL_PX * 0.75 || s.vy > 0.6) return void windowExit();
         return void a.goFloor(topFloor);
       }
       if (isLongExit(dy, H)) {
@@ -230,6 +252,19 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
     setCard({ id, from: r ? { x: r.x + r.w / 2, y: r.y + r.h / 2 } : { x: window.innerWidth / 2, y: window.innerHeight / 2 } });
   };
   const cardPost = card ? byId.get(card.id) ?? null : null;
+  // keyboard / remote / wheel (input parity): left / right turn the ring, up / down change floor (down past the entrance floor = out), Enter or Space opens the front work, Esc leaves
+  useKeyNav({
+    onDir: (d) => {
+      const a = api.current, f = a?.front();
+      if (!a || !f) return;
+      const n = tiers[f.floor]?.posts.length ?? 0;
+      if (d === 'left' || d === 'right') n > 1 && a.turnTo((f.slot + (d === 'right' ? 1 : -1) + n) % n);
+      else if (d === 'up') f.floor < tiers.length - 1 && (playSe('swipe'), a.goFloor(f.floor + 1));
+      else f.floor > 0 ? (playSe('swipe'), a.goFloor(f.floor - 1)) : (playSe('transition'), onExit());
+    },
+    onEnter: () => { const f = api.current?.front(); if (f) openCard(tiers[f.floor]?.posts[f.slot]?.id, api.current?.slotRect(f.floor, f.slot) ?? null); },
+    onEsc: () => (playSe('transition'), onExit()),
+  }, !card);
   const push = () => {
     playSe(pushed ? 'cancel' : 'confirm');
     setHeartPop((n) => n + 1);
@@ -259,9 +294,20 @@ export function OshiTreeRoom({ treeId, word, crown, pushed, onPush, onExit, memb
       data-floors={tiers.length}
       data-front={frontPost?.id ?? ''}
       data-layout={lay.mode}
+      data-cine={cine ? '1' : undefined}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + wordCss() + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}`}</style>
-      <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + wordCss() + `@keyframes or-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes or-pop{0%{transform:scale(1)}40%{transform:scale(1.3)}100%{transform:scale(1)}}@keyframes or-word{0%{opacity:0;transform:translateY(-10px) rotate(-4deg) scale(.8)}100%{opacity:1;transform:rotate(-3deg)}}@keyframes or-sway{0%,100%{rotate:-3deg}50%{rotate:2deg}}@keyframes or-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}`}</style>
+      <div ref={host} data-keep style={{ position: 'absolute', inset: 0 }} />
+      {cine && (
+        <div
+          data-keep          style={{ position: 'absolute', inset: 0, zIndex: 40, pointerEvents: 'auto' }}
+          onPointerDown={(e) => (e.stopPropagation(), skipCine.current ? skipCine.current() : leave())}
+          data-testid="oshi-window-exit"
+        >
+          {/* the daylight the camera flies into (painted sky wash, no glow); it covers the last third, then the scene wipe takes over */}
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#8fc3f2 0%,#cfe2f6 55%,#fde6c8 100%)', opacity: 0, animation: cine === 'fade' ? 'or-day .25s ease-out both' : `or-day ${CINE_MS * 0.34}ms ${CINE_MS * 0.66}ms ease-in both` }} />
+        </div>
+      )}
 
       {/* the front work: rank + title on the kit's cream plate, tiny silver dabs (no glow) */}
       {fr && frontPost && !card && (

@@ -1,4 +1,4 @@
-import { loadWordFont } from '@/components/frame/fonts';
+import { ensureWords, paintWord, wordFontSpec } from '@/components/frame/wordPaint';
 import * as THREE from 'three';
 import { bend, bendY } from './look';
 import { fanFit } from '@/lib/sky/fanText';
@@ -95,7 +95,7 @@ export async function createUchiwaSprites(
   trees: { x: number; z: number; h: number; word: string; /** sky exploration: a bigger fan for an island's big tree (default 1) */ scale?: number; /** sky: the ground under the tree (default 0); a hidden slot draws nothing */ y?: number; hidden?: boolean }[],
   /** sky exploration: a different hold for every fan of this set: slim = how much the stretched forearm thins (meadow 0.22), reach =
    *  the sideways reach multiplier (meadow 1) */
-  opts: { slim?: number; reach?: number; /** sky: the fan floats beside the crown on a short slim handle (no root attachment), bobbing */ float?: boolean; /** where the floating handle's end hangs, in tree heights: out to the side (default 0.45) and up (0.95) */ floatAt?: [number, number] } = {},
+  opts: { slim?: number; reach?: number; /** sky: the fan floats beside the crown on a short slim handle (no root attachment), bobbing */ float?: boolean; /** where the floating handle's end hangs, in tree heights: out to the side (default 0.45) and up (0.95) */ floatAt?: [number, number]; /** the arm's root out to the trunk's side (tree units at a 5.6 tree), overriding the art's flank: the oshi doors (oshiDoor.ts) keep the trunk's front clear */ rootFlank?: number } = {},
 ) {
   let assets: Record<string, Asset>;
   try {
@@ -111,18 +111,15 @@ export async function createUchiwaSprites(
     im.src = BASE + assets[id].file;
   })));
   if (imgs.some((x) => !x)) return null;
-  // the words in the bundled round ExtraBold (uchiwa-word.ttf, a subset of M PLUS Rounded 1c, OFL): a real heavy weight on every device
-  // (iOS has no 900 round gothic, so the fallback drew thin, soft-looking words)
-  // Jupiter's uchiwa face (Yusei Magic subset, theme data in components/frame/themes.ts); characters outside the subset fall back to the rounded stack
-  const FAM = await loadWordFont(planetTheme());
-  await document.fonts?.ready;
+  // the words: the chosen face (components/frame/wordPaint.ts, ?textfont=) with the exact glyphs loaded first (unicode-range slices), painted by paintWord (?textfx=)
+  await ensureWords(trees.map((t) => t.word));
   const c = document.createElement('canvas');
   // up to 8 trees: 4 x 4 cells (tree i, mirrored MIR + i); more (an island's ring + its big tree): more rows, one atlas
   const MIR = Math.max(8, trees.length), ROWS = Math.ceil((2 * MIR) / 4);
   c.width = CELL * 4;
   c.height = CELL * ROWS;
   const g = c.getContext('2d', { willReadFrequently: true })!;
-  const font = (n: number) => `800 ${n}px ${FAM}`;
+  const font = (n: number) => wordFontSpec(n);
   const accents: string[] = [];
   const anchors: { ax: number; ay: number; bx: number; by: number; thick: number; col: string; lum: number; mir: boolean; fcx: number; fcy: number; frx: number; fry: number }[] = [];
   trees.forEach((t, i) => {
@@ -202,18 +199,7 @@ export async function createUchiwaSprites(
     const fs = fit.fs;
     g.font = font(fs);
     const lh = fs * 1.02, ly = (k: number) => (k - (lines.length - 1) / 2) * lh + fs * 0.04;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    // a cream margin, then a thin stroke in the ink colour under the fill (holds the strokes together when the fan is small on screen)
-    g.lineWidth = Math.max(3, fs * 0.14);
-    g.strokeStyle = 'rgba(255,250,238,0.95)';
-    lines.forEach((l, k) => g.strokeText(l, 0, ly(k)));
-    g.lineWidth = Math.max(1.5, fs * 0.045);
-    g.strokeStyle = '#4a3020';
-    lines.forEach((l, k) => g.strokeText(l, 0, ly(k)));
-    g.fillStyle = '#4a3020';
-    lines.forEach((l, k) => g.fillText(l, 0, ly(k)));
+    paintWord(g, lines, fs, ly, { seed: i + 1 });
     g.restore();
     // the arm at its cut end: thickness (cell fraction) and its bark colour, for the connector that grows from the trunk
     const axp = x0c - cox + a.anchor.x * dw, ayp = y0c - coy + a.anchor.y * dh;
@@ -335,7 +321,7 @@ export async function createUchiwaSprites(
           const ab = Math.hypot(ux, uy) || 1e-3;
           (ux /= ab), (uy /= ab);
           // the trunk point (the trunk's flank on the fan's side, just above the root flare), slid toward the camera like the card
-          const side = mir ? -1 : 1, fl = FLANK[ORDER[i % ORDER.length]];
+          const side = mir ? -1 : 1, fl = opts.rootFlank ?? FLANK[ORDER[i % ORDER.length]];
           // float (sky): the handle's end hangs in the air just outside the crown's side, at mid-crown height, bobbing gently
           const bobF = opts.float ? Math.sin(time * 1.3 + i * 1.7) * 0.03 * t.h : 0;
           const [fo, fu] = opts.floatAt ?? [0.45, 0.95];

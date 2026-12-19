@@ -18,7 +18,8 @@ export default function PlanetLabPage({ params }: { params: Promise<{ id: string
   const { id } = use(params);
   // set before the scenes mount (they read the current planet at init)
   const [cfg] = useState(() => setCurrentPlanet(id));
-  const [sky] = useState(() => typeof window === 'undefined' || new URLSearchParams(window.location.search).get('sky') !== 'off');
+  // a planet without its exploration scene yet (world.explore false: Mercury) mounts the plaza alone, so nothing leads into Jupiter's sky
+  const [sky] = useState(() => cfg.world.explore !== false && (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('sky') !== 'off'));
   if (!isPlanetId(id))
     return (
       <div style={{ padding: 24, fontFamily: 'system-ui', lineHeight: 1.8 }}>

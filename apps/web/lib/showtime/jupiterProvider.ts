@@ -4,6 +4,7 @@ import { TITLES } from '@/lib/trip3d/works';
 import { titleForImage } from '@/lib/trip3d/artTitles';
 import { HOUR_MS } from './queue';
 import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from './types';
+import { castCover } from '@/lib/planet/covers';
 
 /**
  * Jupiter's Showtime content, the lab mock (the server-backed provider returns the same pools): artworks.
@@ -13,7 +14,7 @@ import type { ContentProvider, ProviderCtx, ShowItem, ShowPools } from './types'
  * Every pool also carries a few posts that must NOT play (older than 88 h, or the viewer's own), so the filter is exercised end to end.
  */
 const CASTS = ['croco', 'ebi', 'freezy', 'hatg', 'kaiser', 'longg', 'monban', 'onimonk', 'sapon', 'shari', 'bossg', 'kimorin'];
-export const artOf = (n: number) => `/planets/cast/${CASTS[((n % CASTS.length) + CASTS.length) % CASTS.length]}/art.webp`;
+export const artOf = (n: number) => castCover(CASTS[((n % CASTS.length) + CASTS.length) % CASTS.length], Math.floor(n / CASTS.length));
 /** the title of the picture artOf(n) (lib/trip3d/artTitles: titles match the pictures) */
 export const titleOf = (n: number) => titleForImage(artOf(n), TITLES[((n % TITLES.length) + TITLES.length) % TITLES.length]);
 /** the lab's default ダチ (the names the meadow's friends wear); ミオ and ソラ have a garden to visit (?visit=friend1 | friend2) */
@@ -60,14 +61,14 @@ export function jupiterMockPools(ctx: ProviderCtx): ShowPools {
     for (let k = 0; k < 2; k++) {
       const n = ci * 5 + k * 11 + 2;
       const who = OSHI_NAMES[(ci * 3 + k) % OSHI_NAMES.length];
-      oshi.push(item({ id: `jo-${c.id}-${k}`, authorId: `o-${who}`, authorName: who, title: `${titleOf(n)}`, image: artOf(n), createdAt: now - (1 + ci * 4.5 + k * 13) * HOUR_MS, source: 'oshi', price: mockPriceOf(n) }));
+      oshi.push(item({ id: `jo-${c.id}-${k}`, authorId: `o-${who}`, authorName: who, title: `${titleOf(n)}`, image: artOf(n), createdAt: now - (1 + ci * 4.5 + k * 13) * HOUR_MS, source: 'oshi', price: mockPriceOf(n), category: c.id }));
     }
   });
   if (cats.length) oshi.push(item({ id: 'jo-old', authorId: 'o-old', authorName: OSHI_NAMES[9], title: titleOf(9), image: artOf(9), createdAt: now - 120 * HOUR_MS, source: 'oshi' }));
 
   const flyers = ctx.treeFlyers ?? [];
   const oshiTree: ShowItem[] = flyers.map((f, i) =>
-    item({ id: `jt-${f.id}`, authorId: `t-${f.id}`, authorName: f.name, title: titleOf(f.seed), image: artOf(f.seed), createdAt: now - (0.8 + ((i * 7) % 80)) * HOUR_MS, source: 'oshiTree' }),
+    item({ id: `jt-${f.id}`, authorId: `t-${f.id}`, authorName: f.name, title: titleOf(f.seed), image: artOf(f.seed), createdAt: now - (0.8 + ((i * 7) % 80)) * HOUR_MS, source: 'oshiTree', category: f.category }),
   );
   return { dachi, oshi, oshiTree };
 }

@@ -5,6 +5,7 @@
  * The world is flat for all gameplay maths; only the renderer bends it into a small globe.
  */
 import { CATEGORIES, MAX_PUSHED, type PushedTree } from '../trip3d/categoryTrees';
+import { currentPlanet } from '../planet/current';
 
 export const HOVER_Y = 1.0;
 /** the island's outline radius at angle a (rad; 0 = +x, π/2 = +z): soft lobes and bays, no straight line */
@@ -86,7 +87,9 @@ export function treeSpots(pushed: PushedTree[]): TreeSpot[] {
     eightPushed(pushed).forEach((p, i) => {
       const cat = CATEGORIES.findIndex((c) => c.id === p.categoryId);
       const a = ((RING.a0Deg + i * 45) * Math.PI) / 180;
-      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++, ...(p.word ? { word: p.word } : {}) });
+      // the word: the pushed tree's own, else the planet's own oshi word for this ring place (Mercury's song words), else the category's
+      const word = p.word ?? currentPlanet().oshiWords?.[i];
+      out.push({ x: Math.cos(a) * RING.r, z: Math.sin(a) * RING.r, h: 5.6, kind: 'ring', cat, uid: uid++, ...(word ? { word } : {}) });
     });
     return out;
   }
@@ -138,7 +141,7 @@ export function distToPath(x: number, z: number): number {
 // --------------------------------------------------------------------------------------------------------------------------
 // game state
 // --------------------------------------------------------------------------------------------------------------------------
-export type Friend = { id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number };
+export type Friend = { /** the visited plaza's owner standing by their My-○○ (online; visit-plaza.md): no orbit, never replaced by a stranger */ owner?: boolean; id: number; who: number; ax: number; az: number; rad: number; ph: number; w: number; host: number; taken: boolean; x: number; z: number; y: number; pop: number };
 export type MeadowState = {
   t: number;
   x: number;
@@ -158,7 +161,26 @@ export type MeadowState = {
   /** lab ?speed=: the player's speed multiplier (1 = 7.5 units/s); turning, dashes and the camera follow scale with it */
   speedMul: number;
   seq: number;
+  /** My Tree's size relative to the full-grown meadow tree (stage 7 = 1; components/meadow/myTreeGrowth.ts): its trunk push and door */
+  homeK?: number;
+  /** solid furniture the player walks round (the Showtime sofa and tree seats): capsules along the piece's local x (rotation.y = yaw) */
+  solids?: Solid[];
 };
+/** a solid piece on the ground: a capsule of radius r round the segment centre +- half along its local x (world dir (cos yaw, -sin yaw)) */
+export type Solid = { x: number; z: number; yaw: number; half: number; r: number };
+/** push a point out of a capsule (pure): returns the pushed point, or null when it is outside */
+export function pushOutOf(c: Solid, px: number, pz: number): { x: number; z: number } | null {
+  const ax = Math.cos(c.yaw), az = -Math.sin(c.yaw);
+  const t = Math.max(-c.half, Math.min(c.half, (px - c.x) * ax + (pz - c.z) * az));
+  const qx = c.x + ax * t, qz = c.z + az * t;
+  let dx = px - qx, dz = pz - qz;
+  const d = Math.hypot(dx, dz);
+  if (d >= c.r) return null;
+  // dead centre: out the front (local +z = (sin yaw, cos yaw))
+  if (d < 1e-4) (dx = Math.sin(c.yaw)), (dz = Math.cos(c.yaw));
+  const l = Math.hypot(dx, dz);
+  return { x: qx + (dx / l) * c.r, z: qz + (dz / l) * c.r };
+}
 export type MeadowInput = { hold: boolean; /** wanted direction in world xz (unit or 0) */ dx: number; dz: number; /** 0..1 how far the finger is */ amt: number };
 
 export const SPEED = 7.5;
@@ -280,6 +302,11 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
   for (let i = st.friends.length - 1; i >= 0; i--) {
     const f = st.friends[i];
     if (f.taken && f.pop >= 1) {
+      // the owner keeps standing there (a fresh id: their next work)
+      if (f.owner) {
+        Object.assign(f, { id: st.seq++, taken: false, pop: 0 });
+        continue;
+      }
       st.friends.splice(i, 1);
       addFriend(st, f.host, rng(st.seq * 31 + 5), 2);
     }
@@ -289,9 +316,16 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
 /** trunks push you round them */
 function pushOffTrunks(st: MeadowState) {
   for (const t of st.trees) {
-    const rr = t.kind === 'home' ? 3.4 : 1.4;
+    // Mercury's reef (components/planet/reef): My Island and the oshi islands are wider than trunks; My Tree grows (homeK)
+    const reef = currentPlanet().world.style === 'reef';
+    const rr = t.kind === 'home' ? (reef ? 5 : 3.4 * Math.max(0.4, st.homeK ?? 1)) : reef && t.kind === 'ring' ? 3 : 1.4;
     const dx = st.x - t.x, dz = st.z - t.z, d = Math.hypot(dx, dz);
     if (d < rr && d > 1e-4) (st.x = t.x + (dx / d) * rr), (st.z = t.z + (dz / d) * rr);
+  }
+  // the sofa and the tree seats are solid: walking into one slides round it (sitting is only ever a tap on it)
+  for (const c of st.solids ?? []) {
+    const p = pushOutOf(c, st.x, st.z);
+    if (p) (st.x = p.x), (st.z = p.z);
   }
 }
 function turnToward(a: number, b: number, dt: number, rate: number) {
@@ -299,6 +333,17 @@ function turnToward(a: number, b: number, dt: number, rate: number) {
   while (d > Math.PI) d -= Math.PI * 2;
   while (d < -Math.PI) d += Math.PI * 2;
   return a + d * ease(rate, dt);
+}
+
+/** where a visitor arrives: in front of the visited My-○○'s door, a few steps out so the tree and its owner are both in view */
+export const VISIT_ARRIVE = { x: 0, z: 10.5 };
+/** the visited plaza's owner (online): stands beside their My-○○'s door, left of the path, facing the visitor (visit-plaza.md) */
+export function addOwner(st: MeadowState, who: number): Friend {
+  const f: Friend = { owner: true, id: st.seq++, who, ax: -2.3, az: 7.4, rad: 0, ph: 0.6, w: 0, host: 0, taken: false, x: 0, z: 0, y: HOVER_Y + 0.5, pop: 0 };
+  f.x = f.ax;
+  f.z = f.az;
+  st.friends.push(f);
+  return f;
 }
 
 /** keep a friend's work in Bluena (the second tap on a previewed friend, or a double tap) */

@@ -36,6 +36,7 @@ import { bati2CanonSpecies, bati2PresetOfSpecies, bati2PresetOfWord } from './ba
 import { BATI2_SPECIES_SYSTEM, bati2AcStyle, bati2BasePromptAc, bati2CardName, bati2EditPromptAc, bati2Plans, bati2Prompt, bati2PromptAc, bati2PromptAcLocked, bati2Style, parseBati2Species, type Bati2Species } from './bati2';
 import { isTester } from '../users/tester';
 import { AcPersonaService } from './ac-persona.service';
+import { Head3dService } from '../head3d/head3d.service';
 import { HALF_KEY, readHalfJson } from '../half/half.service';
 import { p7StartBack, BATI_AC_KEY, batiAcOn, BATI2_VOICE_LOOK_PROMPT_V2, bati2StyleFallback, bati2StyleOfScores, bati2VoiceKey, batiPersonalityFromSeed, type Bati2VoiceStyle, type HalfBati2Body } from '@obolo/shared';
 import { halfOpen } from '../half/half.service';
@@ -229,6 +230,8 @@ export class LookService {
     @Optional() @Inject(BATI2_BASE_IMAGES) private readonly bati2BasePainter?: ImageProvider,
     /** client 2026-12-12 (AC art, step 3): the member's AC persona for the look, behind AC_PERSONA (AcPersonaService.on) */
     @Optional() private readonly personas?: AcPersonaService,
+    /** 2026-12-19 (user-head-pipeline.md): the member's 3D head of the look, behind HEAD3D (testers only) */
+    @Optional() private readonly heads3d?: Head3dService,
   ) {
     this.queue.register('bati.lines', ({ userId, batiId }) => this.writeLines(userId, batiId));
     this.queue.register('bati.paint', ({ userId, origin }) => this.paintBati(userId, origin).then(() => undefined));
@@ -723,6 +726,8 @@ export class LookService {
       const job = await this.kv.get(`look:paid:${url}`).catch(() => null);
       await this.personas.enqueue(userId, origin, url, job ? { kind: 'profileLook', job } : undefined);
     }
+    // 2026-12-19: and their 3D head (from the painted look, never the photo; testers only for now)
+    if (origin && confirmed && this.heads3d?.on(nu)) await this.heads3d.enqueue(userId, origin, url);
     return toMe(nu);
   }
 
@@ -743,6 +748,10 @@ export class LookService {
       /* an unreadable talk look: just dropped */
     }
     for (const e of Object.values(keptOf(j))) for (const x of urlsOf(e)) urls.add(x);
+    // every other file made from the look goes too (2026-12-19, user-head-pipeline.md §8): the painted Persona v7 heads
+    // and personas (look.p7), the AC persona, ship/mini/rider/pose pictures and the 3D head tiers (look.head3d) are
+    // recorded as URLs inside look.* records that the list above never read. removeByUrl only touches the member's own files.
+    for (const [k, v] of Object.entries(j)) if ((k.startsWith('look.') && !k.startsWith(LOOK_CONFIRMED_KEY)) || k === 'talk.me' || /^d\d+\.look$/.test(k)) for (const x of urlsIn(v)) urls.add(x);
     // (the first look's confirmation stays: it was paid for; a new look after it is a change)
     for (const k of Object.keys(j)) if ((k.startsWith('look.') && !k.startsWith(LOOK_CONFIRMED_KEY)) || k === 'talk.me' || /^d\d+\.look$/.test(k)) delete j[k];
     // client 2026-11-25: the planet figures (and the Saturn mini figure) were made from the look: they go too
@@ -750,6 +759,8 @@ export class LookService {
     for (const e of Object.values((u.planetFigures ?? {}) as FigureStore)) for (const [k, v] of Object.entries(e)) if (!k.includes('#') && v) urls.add(v);
     const [nu] = await this.db.write.update(users).set({ avatarUrl: null, onboardingJson: j, chibiPicUrl: null, planetFigures: null, updatedAt: new Date() }).where(eq(users.id, userId)).returning();
     for (const url of urls) await this.media.removeByUrl(userId, url).catch(() => undefined);
+    // the 3D heads: every version (the current one and the 7-day previous one) by their own folder (user-head-pipeline.md §8)
+    await this.media.removeHead3d?.(userId).catch(() => 0);
     return toMe(nu);
   }
 
@@ -1797,4 +1808,23 @@ export class LookService {
       .onConflictDoUpdate({ target: buddyProfiles.userId, set: { buddyName: name, updatedAt: new Date() } });
     return toMe(u);
   }
+}
+
+/** every http(s) URL inside a stored onboarding value (a plain URL or a JSON record of any shape) */
+export function urlsIn(v: unknown, out: string[] = [], depth = 0): string[] {
+  if (depth > 8 || v == null) return out;
+  if (typeof v === 'string') {
+    if (/^https?:\/\//.test(v)) out.push(v);
+    else if (/^[[{]/.test(v.trim())) {
+      try {
+        urlsIn(JSON.parse(v), out, depth + 1);
+      } catch {
+        /* not JSON: no URL */
+      }
+    }
+    return out;
+  }
+  if (Array.isArray(v)) for (const x of v) urlsIn(x, out, depth + 1);
+  else if (typeof v === 'object') for (const x of Object.values(v as Record<string, unknown>)) urlsIn(x, out, depth + 1);
+  return out;
 }

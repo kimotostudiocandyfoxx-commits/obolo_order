@@ -5,6 +5,7 @@
  * smallest size, the spot with the least overlap is used (flagged).
  * The card's extent: the ring box (d + 2 pad) plus the title strip hanging off its lower edge and the name chip over its top.
  */
+import { tokensFor } from '@/lib/screen/screenClass';
 export type Box = { x: number; y: number; w: number; h: number };
 export type Placed = { cx: number; cy: number; d: number; collided: boolean };
 
@@ -84,8 +85,8 @@ export function placeCard(screen: { w: number; h: number }, hard: Box[], soft: B
  * for the thumb). Friends behind it are simply covered (the card is the moment's focus); the hero stays clear because the card ends above the hero's head.
  * Landscape: the ring is limited by the height. Pure; tested.
  */
-/** the UI scale for big screens (iPad): 1 on a phone (short side 390), growing with the short side, capped at 1.8 */
-export const uiScaleOf = (screen: { w: number; h: number }) => Math.max(1, Math.min(1.8, Math.min(screen.w, screen.h) / 390));
+/** the UI scale for big screens (iPad): 1 on a phone (short side 390), growing with the short side, capped at 1.5 (lib/screen) */
+export const uiScaleOf = (screen: { w: number; h: number }) => tokensFor(screen.w, screen.h).uiScale; // (the shared screen classes: lib/screen)
 
 export function placeCardFixed(screen: { w: number; h: number }): Placed {
   const d = Math.round(Math.min(screen.w * 0.56, 250 * uiScaleOf(screen), screen.h * 0.36));

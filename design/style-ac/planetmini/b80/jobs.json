@@ -1,0 +1,21 @@
+{
+ "capYen": 20,
+ "flat": "#ffffff",
+ "jobs": [
+  {
+   "id": "fix-sheet",
+   "model": "openai:gpt-image@2.5-sunburst",
+   "maxRefs": 1,
+   "refs": [
+    "design/style-ac/planetmini/b80/src/oshi-sheet.webp"
+   ],
+   "size": [
+    1536,
+    1024
+   ],
+   "cut": false,
+   "outW": 1536,
+   "prompt": "Game asset concept sheet on warm cream paper, exactly the same style, scale and island base as the reference sheet (small round sandy reef islet with coral, grey rocks, a starfish, turquoise shallows, a driftwood mast with a cream canvas sail banner with a short brush-hand Japanese word). FOUR items in one row with generous space, no captions: (1) and (2) are two takes on a 'K-POP' island: a chunky pink-and-peach CORAL CAVE house, the coral arch is now a thick rounded coral mound with a clear round wooden door with a little step under the arch and a round porthole window above, clearly a tiny house you can walk into; sail reads 「K-POP」. (1) a low wide coral cave, (2) a taller coral tower-cave. (3) and (4) are two takes on a '歌い手' island: a big half-open PEARL CLAM that is itself the house: the clam's lower shell is the floor, inside the gap a round wooden door with a little stone step, a big pearl set on top or beside like a lamp-less ornament, a round porthole in the upper shell; clearly a tiny house you can walk into; sail reads 「歌い手」. (3) the clam lying open sideways with the door in the gap, (4) the clam standing upright like a cottage with the door at its base. Simple chunky toon shapes cheap to model in 3D, soft brown brush outlines, three-tone flat shading, candy pastels, paper grain, matte. No glow, no bloom, no emoji, no logos, no watermark."
+  }
+ ]
+}

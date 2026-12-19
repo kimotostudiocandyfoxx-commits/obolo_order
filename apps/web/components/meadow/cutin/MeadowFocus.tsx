@@ -1,0 +1,69 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { useKeyNav } from '@/lib/input/parity';
+import type { MeadowView } from '../MeadowCanvas';
+
+/**
+ * Keyboard / TV-remote focus for the meadow (input parity): Tab or ] / [ (or the arrows, when nothing else steers) moves a round FOCUS RING between the friends'
+ * winged frames, Enter or Space opens the focused one (the same event a tap sends: 'meadow:frameTap'). The ring only shows once the keyboard was used.
+ * Switched off while a tap card is open (the card has its own keys).
+ * The oshi trees' DOORS are in the ring too (owner 12/19: entry only by the door): Enter on a focused door sends 'meadow:doorTap', and Enter with
+ * nothing focused while the hero stands near a door (DOOR_NEAR world units) goes in through that door.
+ */
+const DOOR_NEAR = 6;
+type Target = { key: string; x: number; y: number; d: number; door?: { uid: number; kind: 'home' | 'tree' } };
+const targets = (v: MeadowView | null): Target[] => [
+  ...(v?.frames() ?? []).map((f) => ({ key: 'f' + f.id, x: f.x, y: f.y, d: f.d })),
+  ...(v?.doors?.() ?? []).filter((o) => o.x > 0 && o.x < innerWidth && o.y > 0 && o.y < innerHeight).map((o) => ({ key: 'd' + o.uid, x: o.x, y: o.y, d: Math.max(48, Math.max(o.w, o.h) * 1.05), door: { uid: o.uid, kind: o.kind } })),
+];
+export function MeadowFocus({ view }: { view: React.MutableRefObject<MeadowView | null> }) {
+  const [on, setOn] = useState(false);
+  const [open, setOpen] = useState(false);
+  const idRef = useRef<string | null>(null);
+  const ring = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const o = () => setOpen(true), c = () => setOpen(false);
+    window.addEventListener('meadow:cardopen', o);
+    window.addEventListener('meadow:cardclose', c);
+    return () => { window.removeEventListener('meadow:cardopen', o); window.removeEventListener('meadow:cardclose', c); };
+  }, []);
+  const cycle = (k: 1 | -1) => {
+    const fr = targets(view.current).sort((a, b) => a.x - b.x);
+    if (!fr.length) return;
+    const i = fr.findIndex((f) => f.key === idRef.current);
+    idRef.current = fr[(i + k + fr.length * 2) % fr.length].key;
+    setOn(true);
+  };
+  useKeyNav({
+    onNext: () => cycle(1),
+    onPrev: () => cycle(-1),
+    onEnter: () => {
+      const k = idRef.current;
+      const door = (uid: number, kind: string) => window.dispatchEvent(new CustomEvent('meadow:doorTap', { detail: { uid, kind } }));
+      if (on && k?.startsWith('f')) return void window.dispatchEvent(new CustomEvent('meadow:frameTap', { detail: { id: Number(k.slice(1)) } }));
+      if (on && k?.startsWith('d')) { const d = targets(view.current).find((t) => t.key === k)?.door; if (d) return door(d.uid, d.kind); }
+      // nothing focused: the nearest door within reach of the hero
+      const near = (view.current?.doors?.() ?? []).filter((o) => o.dist < DOOR_NEAR).sort((a, b) => a.dist - b.dist)[0];
+      if (near) window.dispatchEvent(new CustomEvent('meadow:doorTap', { detail: { uid: near.uid, kind: near.kind, near: true } }));
+    },
+  }, !open);
+  useEffect(() => {
+    if (!on) return;
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const el = ring.current, f = targets(view.current).find((x) => x.key === idRef.current);
+      if (!el) return;
+      if (!f || open) return void (el.style.opacity = '0');
+      const d = f.d * 1.12;
+      el.style.opacity = '1';
+      el.style.width = el.style.height = `${d}px`;
+      el.style.transform = `translate(${f.x - d / 2}px, ${f.y - d / 2}px)`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [on, open, view]);
+  if (!on) return null;
+  return <div ref={ring} aria-hidden data-focus-ring style={{ position: 'absolute', left: 0, top: 0, borderRadius: '50%', border: '4px solid #fff6de', boxShadow: '0 0 0 3px #6b4a2e, 0 0 0 7px rgba(255,246,222,.6)', pointerEvents: 'none', zIndex: 14, opacity: 0 }} />;
+}

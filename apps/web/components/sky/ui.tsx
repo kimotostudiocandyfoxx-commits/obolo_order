@@ -1,5 +1,6 @@
 'use client';
 
+import { useKeySteer } from '@/lib/input/parity';
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 // the plain parser and the Japanese model only (budoux's main entry touches `window` at import; lib/story/phrases.ts)
 import { Parser } from 'budoux/module/parser.js';
@@ -119,8 +120,9 @@ export type Steer = { hold: boolean; dx: number; dz: number; amt: number };
  * the meadow's touch rule, shared: hold = move toward the finger (screen direction = world direction, the camera never turns; the
  * strength grows with the distance from the figure), a short tap = pick. Returns pointer handlers for the full-screen layer.
  */
-export function useHoldSteer(inp: React.MutableRefObject<Steer>, anchor: () => { x: number; y: number }, onTap: (x: number, y: number) => void, reach = 110) {
-  const down = useRef<{ x: number; y: number; t: number; id: number } | null>(null);
+export function useHoldSteer(inp: React.MutableRefObject<Steer>, anchor: () => { x: number; y: number }, onTap: (x: number, y: number, press: { x: number; y: number; steered: boolean }) => void, reach = 110) {
+  useKeySteer(inp, true); // arrows / WASD steer like a finger hold (input parity)
+  const down = useRef<{ x: number; y: number; t: number; id: number; steered?: boolean } | null>(null);
   const cb = useRef({ anchor, onTap });
   cb.current = { anchor, onTap };
   const steer = (x: number, y: number) => {
@@ -147,14 +149,16 @@ export function useHoldSteer(inp: React.MutableRefObject<Steer>, anchor: () => {
     onPointerMove(e: React.PointerEvent) {
       const d = down.current;
       if (!d || d.id !== e.pointerId) return;
-      if (performance.now() - d.t > 140 || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) steer(e.clientX, e.clientY);
+      // a finger that travelled is steering: its release is never a tap on a seat, even back where it began
+      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 12) d.steered = true;
+      if (performance.now() - d.t > 140 || d.steered) steer(e.clientX, e.clientY);
     },
     onPointerUp(e: React.PointerEvent) {
       const d = down.current;
       if (d && d.id !== e.pointerId) return;
       down.current = null;
       inp.current = { hold: false, dx: 0, dz: 0, amt: 0 };
-      if (d && performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) cb.current.onTap(e.clientX, e.clientY);
+      if (d && performance.now() - d.t < 260 && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 12) cb.current.onTap(e.clientX, e.clientY, { x: d.x, y: d.y, steered: !!d.steered });
     },
     // a cancelled touch releases the hold, never a tap
     onPointerCancel(e: React.PointerEvent) {

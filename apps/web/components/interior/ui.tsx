@@ -71,7 +71,7 @@ export function ShapeCorner({ shape, onPick, bottom, k = 1, testid = 'shape-corn
   const stop = (e: React.PointerEvent) => e.stopPropagation();
   return (
     <div onPointerDown={stop} style={{ position: 'absolute', left: 10, bottom, display: 'flex', alignItems: 'center', gap: 8, transform: `scale(${k})`, transformOrigin: '0 100%' }} data-testid={testid}>
-      <button aria-label="かたち" onClick={() => setOpen((v) => !v)} style={{ width: 34, height: 34, borderRadius: 99, background: `${PAPER}cc`, border: `1.5px solid ${INK}33`, display: 'grid', placeItems: 'center', padding: 0, opacity: open ? 1 : 0.7 }} data-testid={`${testid}-toggle`}>
+      <button aria-label="かたち" onClick={() => setOpen((v) => !v)} style={{ width: 44, height: 44, borderRadius: 99, background: `${PAPER}cc`, border: `1.5px solid ${INK}33`, display: 'grid', placeItems: 'center', padding: 0, opacity: open ? 1 : 0.7 }} data-testid={`${testid}-toggle`}>
         <Glyph k={shape === 'round' ? 'circle' : 'square'} size={18} />
       </button>
       {open &&

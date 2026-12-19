@@ -72,7 +72,7 @@ export function mixSources(ordered: ShowPools, mix: MixRatio = DEFAULT_MIX): { i
 }
 
 /** one round with its bumpers. `avoidFirst`: the id that just played (a reshuffled round never starts with it) */
-export function buildRound(pools: ShowPools, o: { seen: SeenMap; round: number; rand: () => number; mix?: MixRatio; avoidFirst?: string | null }): QueueEntry[] {
+export function buildRound(pools: ShowPools, o: { seen: SeenMap; round: number; rand: () => number; mix?: MixRatio; avoidFirst?: string | null; /** false = no bumper cards (a single-source feed, e.g. one tree's seat) */ bumpers?: boolean }): QueueEntry[] {
   const ordered = { dachi: [], oshi: [], oshiTree: [] } as ShowPools;
   for (const s of SOURCES) ordered[s] = orderSource(pools[s], o.seen, o.round, o.rand);
   const mixed = mixSources(ordered, o.mix);
@@ -94,7 +94,7 @@ export function buildRound(pools: ShowPools, o: { seen: SeenMap; round: number; 
     }
     out.push({ kind: 'item', item: e.item, round: o.round, lead: e.lead });
   }
-  return out;
+  return o.bumpers === false ? out.filter((e) => e.kind === 'item') : out;
 }
 
 /**
@@ -110,7 +110,7 @@ export type ShowQueue = {
   index(): number;
   entries(): readonly QueueEntry[];
 };
-export function createShowQueue(src: Partial<ShowPools>, o: { now: () => number; selfId: string; seen: () => SeenMap; rand?: () => number; mix?: MixRatio; maxRounds?: number }): ShowQueue {
+export function createShowQueue(src: Partial<ShowPools>, o: { now: () => number; selfId: string; seen: () => SeenMap; rand?: () => number; mix?: MixRatio; maxRounds?: number; bumpers?: boolean }): ShowQueue {
   const rand = o.rand ?? Math.random;
   const list: QueueEntry[] = [];
   let i = 0;
@@ -121,7 +121,7 @@ export function createShowQueue(src: Partial<ShowPools>, o: { now: () => number;
     poolSize = SOURCES.reduce((n, s) => n + pools[s].length, 0);
     if (!poolSize || (o.maxRounds != null && round >= o.maxRounds)) return false;
     const last = [...list].reverse().find((e) => e.kind === 'item');
-    const r = buildRound(pools, { seen: o.seen(), round, rand, mix: o.mix, avoidFirst: last?.kind === 'item' ? last.item.id : null });
+    const r = buildRound(pools, { seen: o.seen(), round, rand, mix: o.mix, avoidFirst: last?.kind === 'item' ? last.item.id : null, bumpers: o.bumpers });
     round++;
     if (!r.length) return false;
     list.push(...r);

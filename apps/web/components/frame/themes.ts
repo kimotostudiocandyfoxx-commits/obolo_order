@@ -24,9 +24,14 @@ export type FrameTheme = {
   plate: { bg: [string, string]; border: string; ink: string };
   hole: number;
   /** the planet's typefaces (OFL subsets in public/fonts/<planet>): `title` = frame plates + author names (css family stack + weight + the font file), `word` = the uchiwa fans' words (canvas family + file). Missing = the default rounded stack */
-  font?: { title: { family: string; weight: number; url: string }; word: { family: string; url: string } };
+  font?: { title: { family: string; weight: number; url?: string }; word: { family: string; url?: string } };
   /** generated cut-out art (null = drawn). wingRoot = where the wing's root sits in the wing picture (0-1), wingAspect = its width / height, wingAng = rest tilt (deg) */
   art: { frame: string | null; wing: string | null; wingRoot?: [number, number]; wingAspect?: number; wingAng?: number };
+  /** how the work's picture sits in the hole: 'cover' (fills the circle, the corners cropped: default) or 'contain' (the whole picture inside
+   * the circle, the label colour round it: Mercury's record jackets, owner 12/19) */
+  fit?: 'cover' | 'contain';
+  /** the colour round a 'contain' picture (the record label) */
+  holeBg?: string;
 };
 
 

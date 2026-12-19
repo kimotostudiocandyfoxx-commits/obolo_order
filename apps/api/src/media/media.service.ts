@@ -1,5 +1,5 @@
 import { forwardRef, HttpStatus, Inject, Injectable, Logger, Optional } from '@nestjs/common';
-import { mediaKey, MediaKind, rewriteUrl, urlPrefixes, writeBackend, type MediaBackend, type MediaBackends } from '@obolo/media';
+import { head3dKey, HEAD3D_TIER_MIME, mediaKey, MediaKind, rewriteUrl, urlPrefixes, writeBackend, type Head3dTier, type MediaBackend, type MediaBackends } from '@obolo/media';
 import { MEDIA_POLICY, VOICE_MAX_BYTES, VOICE_MIME_TYPES } from '@obolo/shared';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -126,8 +126,21 @@ export class MediaService {
     return this.store(userId, 'file', mime, data, requestOrigin, { meta, id });
   }
 
-  private async store(userId: string, kind: MediaKind, mime: string, data: Buffer, requestOrigin: string, opts: { meta?: Record<string, unknown>; id?: string } = {}) {
-    if (this.storage) {
+  /**
+   * One tier of a member's 3D head (design/spec/user-head-pipeline.md §4): kind 'head3d', key head3d/<shard>/<user>/<v>/<tier>
+   * (one folder per head version: immutable, a new head = new paths). Owner 2026-12-19: head files are NOT counted in the
+   * member's storage quota (system-made, small) but kept strictly apart per member and version, with their own accounting
+   * line (head3dUsage) and their own removal (removeHead3d) — never mixed with the member's uploads.
+   */
+  storeHead3d(userId: string, version: string, tier: Head3dTier, data: Buffer, requestOrigin: string) {
+    return this.store(userId, 'head3d', HEAD3D_TIER_MIME[tier], data, requestOrigin, { key: head3dKey(userId, version, tier), meta: { head3d: version, tier } });
+  }
+
+  private async store(userId: string, kind: MediaKind, mime: string, data: Buffer, requestOrigin: string, opts: { meta?: Record<string, unknown>; id?: string; key?: string } = {}) {
+    const own = kind !== 'head3d'; // head3d: its own accounting line, outside the member's quota (owner 2026-12-19)
+    if (!own) {
+      /* no room check, no storage_usage_bytes: see head3dUsage */
+    } else if (this.storage) {
       // R18: every file the member owns counts (uploads, works, versions, stems …); over the room nothing new is stored
       await this.storage.assertRoom(userId, data.length);
     } else {
@@ -135,7 +148,7 @@ export class MediaService {
       if ((u?.used ?? 0) + data.length > STORAGE_QUOTA_BYTES) throw apiError(HttpStatus.PAYLOAD_TOO_LARGE, 'STORAGE_QUOTA', 'Storage quota exceeded');
     }
     const id = opts.id ?? crypto.randomUUID();
-    const key = mediaKey(kind, userId, mime, id);
+    const key = opts.key ?? mediaKey(kind, userId, mime, id);
     const backend = writeBackend(this.backends);
     let url: string;
     let storage: 'r2' | 'bunny' | 'db';
@@ -160,10 +173,11 @@ export class MediaService {
         data: storage === 'db' ? data : null,
         ...(opts.meta ? { meta: opts.meta } : {}),
       });
-      await tx
-        .update(users)
-        .set({ storageUsageBytes: sql`${users.storageUsageBytes} + ${data.length}` })
-        .where(eq(users.id, userId));
+      if (own)
+        await tx
+          .update(users)
+          .set({ storageUsageBytes: sql`${users.storageUsageBytes} + ${data.length}` })
+          .where(eq(users.id, userId));
     });
     return { id, url, mime, sizeBytes: data.length };
   }
@@ -227,13 +241,38 @@ export class MediaService {
       .update(mediaObjects)
       .set({ deletedAt: new Date(), data: null })
       .where(and(inArray(mediaObjects.url, this.sameFile(url)), eq(mediaObjects.userId, userId), isNull(mediaObjects.deletedAt)))
-      .returning({ key: mediaObjects.key, storage: mediaObjects.storage, moveState: mediaObjects.moveState, size: mediaObjects.sizeBytes });
+      .returning({ key: mediaObjects.key, storage: mediaObjects.storage, moveState: mediaObjects.moveState, size: mediaObjects.sizeBytes, kind: mediaObjects.kind });
     if (!m) return;
-    await this.db.write
+    if (m.kind !== 'head3d')
+      await this.db.write
       .update(users)
       .set({ storageUsageBytes: sql`GREATEST(${users.storageUsageBytes} - ${m.size}, 0)` })
       .where(eq(users.id, userId));
     await Promise.all(holdersOf(this.backends, m.storage, m.moveState).map((b) => b.delete(m.key).catch(() => undefined)));
+  }
+
+  /** the member's 3D head files: their own accounting line (bytes, files), outside the storage quota (owner 2026-12-19) */
+  async head3dUsage(userId: string): Promise<{ bytes: number; files: number }> {
+    const [r] = await this.db.write
+      .select({ bytes: sql<number>`COALESCE(SUM(${mediaObjects.sizeBytes}), 0)`, files: sql<number>`COUNT(*)` })
+      .from(mediaObjects)
+      .where(and(eq(mediaObjects.userId, userId), eq(mediaObjects.kind, 'head3d'), isNull(mediaObjects.deletedAt)));
+    return { bytes: Number(r?.bytes ?? 0), files: Number(r?.files ?? 0) };
+  }
+
+  /**
+   * Remove the member's 3D head files: one version (`version`), or every version (none given). Only the member's own
+   * head3d rows (key head3d/<shard>/<userId>/<version>/…); the stored objects go from R2 / Bunny. Returns how many files went.
+   */
+  async removeHead3d(userId: string, version?: string): Promise<number> {
+    const like = `head3d/%/${userId}/${version ? `${version}/` : ''}%`;
+    const gone = await this.db.write
+      .update(mediaObjects)
+      .set({ deletedAt: new Date(), data: null })
+      .where(and(eq(mediaObjects.userId, userId), eq(mediaObjects.kind, 'head3d'), isNull(mediaObjects.deletedAt), sql`${mediaObjects.key} LIKE ${like}`))
+      .returning({ key: mediaObjects.key, storage: mediaObjects.storage, moveState: mediaObjects.moveState });
+    await Promise.all(gone.flatMap((m) => holdersOf(this.backends, m.storage, m.moveState).map((b) => b.delete(m.key).catch(() => undefined))));
+    return gone.length;
   }
 
   /**

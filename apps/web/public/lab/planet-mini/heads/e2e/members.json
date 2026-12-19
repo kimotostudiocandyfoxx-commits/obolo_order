@@ -1,0 +1,622 @@
+{
+ "note": "e2e test of design/spec/user-head-pipeline.md: 14 fictional people, tiers R (id), M (id-m), S (id-s)",
+ "members": [
+  {
+   "id": "e01",
+   "label": "e01 glasses, bob (R)",
+   "head": "/lab/planet-mini/heads/e2e/e01/r.glb"
+  },
+  {
+   "id": "e01-m",
+   "label": "e01 glasses, bob (M)",
+   "head": "/lab/planet-mini/heads/e2e/e01/m.glb",
+   "fitFrom": "e01"
+  },
+  {
+   "id": "e01-s",
+   "label": "e01 glasses, bob (S)",
+   "head": "/lab/planet-mini/heads/e2e/e01/s.glb",
+   "fitFrom": "e01"
+  },
+  {
+   "id": "e02",
+   "label": "e02 high-top fade, dark skin (R)",
+   "head": "/lab/planet-mini/heads/e2e/e02/r.glb"
+  },
+  {
+   "id": "e02-m",
+   "label": "e02 high-top fade, dark skin (M)",
+   "head": "/lab/planet-mini/heads/e2e/e02/m.glb",
+   "fitFrom": "e02"
+  },
+  {
+   "id": "e02-s",
+   "label": "e02 high-top fade, dark skin (S)",
+   "head": "/lab/planet-mini/heads/e2e/e02/s.glb",
+   "fitFrom": "e02"
+  },
+  {
+   "id": "e03",
+   "label": "e03 turban, beard (R)",
+   "head": "/lab/planet-mini/heads/e2e/e03/r.glb"
+  },
+  {
+   "id": "e03-m",
+   "label": "e03 turban, beard (M)",
+   "head": "/lab/planet-mini/heads/e2e/e03/m.glb",
+   "fitFrom": "e03"
+  },
+  {
+   "id": "e03-s",
+   "label": "e03 turban, beard (S)",
+   "head": "/lab/planet-mini/heads/e2e/e03/s.glb",
+   "fitFrom": "e03"
+  },
+  {
+   "id": "e04",
+   "label": "e04 hijab (R)",
+   "head": "/lab/planet-mini/heads/e2e/e04/r.glb"
+  },
+  {
+   "id": "e04-m",
+   "label": "e04 hijab (M)",
+   "head": "/lab/planet-mini/heads/e2e/e04/m.glb",
+   "fitFrom": "e04"
+  },
+  {
+   "id": "e04-s",
+   "label": "e04 hijab (S)",
+   "head": "/lab/planet-mini/heads/e2e/e04/s.glb",
+   "fitFrom": "e04"
+  },
+  {
+   "id": "e05",
+   "label": "e05 cap to remove, ginger curls, freckles (R)",
+   "head": "/lab/planet-mini/heads/e2e/e05/r.glb"
+  },
+  {
+   "id": "e05-m",
+   "label": "e05 cap to remove, ginger curls, freckles (M)",
+   "head": "/lab/planet-mini/heads/e2e/e05/m.glb",
+   "fitFrom": "e05"
+  },
+  {
+   "id": "e05-s",
+   "label": "e05 cap to remove, ginger curls, freckles (S)",
+   "head": "/lab/planet-mini/heads/e2e/e05/s.glb",
+   "fitFrom": "e05"
+  },
+  {
+   "id": "e06",
+   "label": "e06 beanie to remove, long waves (R)",
+   "head": "/lab/planet-mini/heads/e2e/e06/r.glb"
+  },
+  {
+   "id": "e06-m",
+   "label": "e06 beanie to remove, long waves (M)",
+   "head": "/lab/planet-mini/heads/e2e/e06/m.glb",
+   "fitFrom": "e06"
+  },
+  {
+   "id": "e06-s",
+   "label": "e06 beanie to remove, long waves (S)",
+   "head": "/lab/planet-mini/heads/e2e/e06/s.glb",
+   "fitFrom": "e06"
+  },
+  {
+   "id": "e08",
+   "label": "e08 full beard, glasses (R)",
+   "head": "/lab/planet-mini/heads/e2e/e08/r.glb"
+  },
+  {
+   "id": "e08-m",
+   "label": "e08 full beard, glasses (M)",
+   "head": "/lab/planet-mini/heads/e2e/e08/m.glb",
+   "fitFrom": "e08"
+  },
+  {
+   "id": "e08-s",
+   "label": "e08 full beard, glasses (S)",
+   "head": "/lab/planet-mini/heads/e2e/e08/s.glb",
+   "fitFrom": "e08"
+  },
+  {
+   "id": "e09",
+   "label": "e09 shoulder locs (R)",
+   "head": "/lab/planet-mini/heads/e2e/e09/r.glb"
+  },
+  {
+   "id": "e09-m",
+   "label": "e09 shoulder locs (M)",
+   "head": "/lab/planet-mini/heads/e2e/e09/m.glb",
+   "fitFrom": "e09"
+  },
+  {
+   "id": "e09-s",
+   "label": "e09 shoulder locs (S)",
+   "head": "/lab/planet-mini/heads/e2e/e09/s.glb",
+   "fitFrom": "e09"
+  },
+  {
+   "id": "e10",
+   "label": "e10 platinum ponytail, pale (R)",
+   "head": "/lab/planet-mini/heads/e2e/e10/r.glb"
+  },
+  {
+   "id": "e10-m",
+   "label": "e10 platinum ponytail, pale (M)",
+   "head": "/lab/planet-mini/heads/e2e/e10/m.glb",
+   "fitFrom": "e10"
+  },
+  {
+   "id": "e10-s",
+   "label": "e10 platinum ponytail, pale (S)",
+   "head": "/lab/planet-mini/heads/e2e/e10/s.glb",
+   "fitFrom": "e10"
+  },
+  {
+   "id": "e11",
+   "label": "e11 afro puff, freckles (R)",
+   "head": "/lab/planet-mini/heads/e2e/e11/r.glb"
+  },
+  {
+   "id": "e11-m",
+   "label": "e11 afro puff, freckles (M)",
+   "head": "/lab/planet-mini/heads/e2e/e11/m.glb",
+   "fitFrom": "e11"
+  },
+  {
+   "id": "e11-s",
+   "label": "e11 afro puff, freckles (S)",
+   "head": "/lab/planet-mini/heads/e2e/e11/s.glb",
+   "fitFrom": "e11"
+  },
+  {
+   "id": "e12",
+   "label": "e12 bucket hat to remove, glasses (R)",
+   "head": "/lab/planet-mini/heads/e2e/e12/r.glb"
+  },
+  {
+   "id": "e12-m",
+   "label": "e12 bucket hat to remove, glasses (M)",
+   "head": "/lab/planet-mini/heads/e2e/e12/m.glb",
+   "fitFrom": "e12"
+  },
+  {
+   "id": "e12-s",
+   "label": "e12 bucket hat to remove, glasses (S)",
+   "head": "/lab/planet-mini/heads/e2e/e12/s.glb",
+   "fitFrom": "e12"
+  },
+  {
+   "id": "e13",
+   "label": "e13 long black low ponytail (R)",
+   "head": "/lab/planet-mini/heads/e2e/e13/r.glb"
+  },
+  {
+   "id": "e13-m",
+   "label": "e13 long black low ponytail (M)",
+   "head": "/lab/planet-mini/heads/e2e/e13/m.glb",
+   "fitFrom": "e13"
+  },
+  {
+   "id": "e13-s",
+   "label": "e13 long black low ponytail (S)",
+   "head": "/lab/planet-mini/heads/e2e/e13/s.glb",
+   "fitFrom": "e13"
+  },
+  {
+   "id": "w01",
+   "label": "w01 no photo (words look) (R)",
+   "head": "/lab/planet-mini/heads/e2e/w01/r.glb"
+  },
+  {
+   "id": "w01-m",
+   "label": "w01 no photo (words look) (M)",
+   "head": "/lab/planet-mini/heads/e2e/w01/m.glb",
+   "fitFrom": "w01"
+  },
+  {
+   "id": "w01-s",
+   "label": "w01 no photo (words look) (S)",
+   "head": "/lab/planet-mini/heads/e2e/w01/s.glb",
+   "fitFrom": "w01"
+  },
+  {
+   "id": "w02",
+   "label": "w02 no photo (words look) (R)",
+   "head": "/lab/planet-mini/heads/e2e/w02/r.glb"
+  },
+  {
+   "id": "w02-m",
+   "label": "w02 no photo (words look) (M)",
+   "head": "/lab/planet-mini/heads/e2e/w02/m.glb",
+   "fitFrom": "w02"
+  },
+  {
+   "id": "w02-s",
+   "label": "w02 no photo (words look) (S)",
+   "head": "/lab/planet-mini/heads/e2e/w02/s.glb",
+   "fitFrom": "w02"
+  },
+  {
+   "id": "e07",
+   "label": "e07 long box braids (R)",
+   "head": "/lab/planet-mini/heads/e2e/e07/r.glb"
+  },
+  {
+   "id": "e07-m",
+   "label": "e07 long box braids (M)",
+   "head": "/lab/planet-mini/heads/e2e/e07/m.glb",
+   "fitFrom": "e07"
+  },
+  {
+   "id": "e07-s",
+   "label": "e07 long box braids (S)",
+   "head": "/lab/planet-mini/heads/e2e/e07/s.glb",
+   "fitFrom": "e07"
+  }
+ ],
+ "meta": {
+  "e01": {
+   "eyeFrac": 0.1753,
+   "eyeY": 0.425,
+   "score": 0.89,
+   "fit": 0.9441,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e01-m": {
+   "eyeFrac": 0.1753,
+   "eyeY": 0.425,
+   "score": 0.89,
+   "fit": 0.9441,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e01-s": {
+   "eyeFrac": 0.1753,
+   "eyeY": 0.425,
+   "score": 0.89,
+   "fit": 0.9441,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e02": {
+   "eyeFrac": 0.2185,
+   "eyeY": 0.4314,
+   "score": 0.89,
+   "fit": 1.2506,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e02-m": {
+   "eyeFrac": 0.2185,
+   "eyeY": 0.4314,
+   "score": 0.89,
+   "fit": 1.2506,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e02-s": {
+   "eyeFrac": 0.2185,
+   "eyeY": 0.4314,
+   "score": 0.89,
+   "fit": 1.2506,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e03": {
+   "eyeFrac": 0.2174,
+   "eyeY": 0.4387,
+   "score": 0.88,
+   "fit": 0.9918,
+   "neckY": 0.013,
+   "neckRule": "skin"
+  },
+  "e03-m": {
+   "eyeFrac": 0.2174,
+   "eyeY": 0.4387,
+   "score": 0.88,
+   "fit": 0.9918,
+   "neckY": 0.013,
+   "neckRule": "skin"
+  },
+  "e03-s": {
+   "eyeFrac": 0.2174,
+   "eyeY": 0.4387,
+   "score": 0.88,
+   "fit": 0.9918,
+   "neckY": 0.013,
+   "neckRule": "skin"
+  },
+  "e04": {
+   "eyeFrac": 0.1762,
+   "eyeY": 0.6276,
+   "score": 0.92,
+   "fit": 1.0557,
+   "neckY": 0.319,
+   "neckRule": "eye"
+  },
+  "e04-m": {
+   "eyeFrac": 0.1762,
+   "eyeY": 0.6276,
+   "score": 0.92,
+   "fit": 1.0557,
+   "neckY": 0.319,
+   "neckRule": "eye"
+  },
+  "e04-s": {
+   "eyeFrac": 0.1762,
+   "eyeY": 0.6276,
+   "score": 0.92,
+   "fit": 1.0557,
+   "neckY": 0.319,
+   "neckRule": "eye"
+  },
+  "e05": {
+   "eyeFrac": 0.2418,
+   "eyeY": 0.4776,
+   "score": 0.82,
+   "fit": 1.1481,
+   "neckY": 0.013,
+   "neckRule": "skin"
+  },
+  "e05-m": {
+   "eyeFrac": 0.2418,
+   "eyeY": 0.4776,
+   "score": 0.82,
+   "fit": 1.1481,
+   "neckY": 0.013,
+   "neckRule": "skin"
+  },
+  "e05-s": {
+   "eyeFrac": 0.2418,
+   "eyeY": 0.4776,
+   "score": 0.82,
+   "fit": 1.1481,
+   "neckY": 0.013,
+   "neckRule": "skin"
+  },
+  "e06": {
+   "eyeFrac": 0.1627,
+   "eyeY": 0.6635,
+   "score": 0.94,
+   "fit": 1.046,
+   "neckY": 0.379,
+   "neckRule": "eye"
+  },
+  "e06-m": {
+   "eyeFrac": 0.1627,
+   "eyeY": 0.6635,
+   "score": 0.94,
+   "fit": 1.046,
+   "neckY": 0.379,
+   "neckRule": "eye"
+  },
+  "e06-s": {
+   "eyeFrac": 0.1627,
+   "eyeY": 0.6635,
+   "score": 0.94,
+   "fit": 1.046,
+   "neckY": 0.379,
+   "neckRule": "eye"
+  },
+  "e08": {
+   "eyeFrac": 0.2237,
+   "eyeY": 0.4625,
+   "score": 0.87,
+   "fit": 1.0581,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e08-m": {
+   "eyeFrac": 0.2237,
+   "eyeY": 0.4625,
+   "score": 0.87,
+   "fit": 1.0581,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e08-s": {
+   "eyeFrac": 0.2237,
+   "eyeY": 0.4625,
+   "score": 0.87,
+   "fit": 1.0581,
+   "neckY": 0.063,
+   "neckRule": "skin"
+  },
+  "e09": {
+   "eyeFrac": 0.1856,
+   "eyeY": 0.5655,
+   "score": 0.92,
+   "fit": 0.9394,
+   "neckY": 0.241,
+   "neckRule": "eye"
+  },
+  "e09-m": {
+   "eyeFrac": 0.1856,
+   "eyeY": 0.5655,
+   "score": 0.92,
+   "fit": 0.9394,
+   "neckY": 0.241,
+   "neckRule": "eye"
+  },
+  "e09-s": {
+   "eyeFrac": 0.1856,
+   "eyeY": 0.5655,
+   "score": 0.92,
+   "fit": 0.9394,
+   "neckY": 0.241,
+   "neckRule": "eye"
+  },
+  "e10": {
+   "eyeFrac": 0.1805,
+   "eyeY": 0.4799,
+   "score": 0.91,
+   "fit": 1.1028,
+   "neckY": 0.164,
+   "neckRule": "eye"
+  },
+  "e10-m": {
+   "eyeFrac": 0.1805,
+   "eyeY": 0.4799,
+   "score": 0.91,
+   "fit": 1.1028,
+   "neckY": 0.164,
+   "neckRule": "eye"
+  },
+  "e10-s": {
+   "eyeFrac": 0.1805,
+   "eyeY": 0.4799,
+   "score": 0.91,
+   "fit": 1.1028,
+   "neckY": 0.164,
+   "neckRule": "eye"
+  },
+  "e11": {
+   "eyeFrac": 0.1842,
+   "eyeY": 0.3423,
+   "score": 0.9,
+   "fit": 1.0776,
+   "neckY": 0.087,
+   "neckRule": "skin"
+  },
+  "e11-m": {
+   "eyeFrac": 0.1842,
+   "eyeY": 0.3423,
+   "score": 0.9,
+   "fit": 1.0776,
+   "neckY": 0.087,
+   "neckRule": "skin"
+  },
+  "e11-s": {
+   "eyeFrac": 0.1842,
+   "eyeY": 0.3423,
+   "score": 0.9,
+   "fit": 1.0776,
+   "neckY": 0.087,
+   "neckRule": "skin"
+  },
+  "e12": {
+   "eyeFrac": 0.1954,
+   "eyeY": 0.4345,
+   "score": 0.88,
+   "fit": 1.0067,
+   "neckY": 0.113,
+   "neckRule": "skin"
+  },
+  "e12-m": {
+   "eyeFrac": 0.1954,
+   "eyeY": 0.4345,
+   "score": 0.88,
+   "fit": 1.0067,
+   "neckY": 0.113,
+   "neckRule": "skin"
+  },
+  "e12-s": {
+   "eyeFrac": 0.1954,
+   "eyeY": 0.4345,
+   "score": 0.88,
+   "fit": 1.0067,
+   "neckY": 0.113,
+   "neckRule": "skin"
+  },
+  "e13": {
+   "eyeFrac": 0.2344,
+   "eyeY": 0.4671,
+   "score": 0.88,
+   "fit": 1.1496,
+   "neckY": 0.113,
+   "neckRule": "skin"
+  },
+  "e13-m": {
+   "eyeFrac": 0.2344,
+   "eyeY": 0.4671,
+   "score": 0.88,
+   "fit": 1.1496,
+   "neckY": 0.113,
+   "neckRule": "skin"
+  },
+  "e13-s": {
+   "eyeFrac": 0.2344,
+   "eyeY": 0.4671,
+   "score": 0.88,
+   "fit": 1.1496,
+   "neckY": 0.113,
+   "neckRule": "skin"
+  },
+  "w01": {
+   "eyeFrac": 0.208,
+   "eyeY": 0.4258,
+   "score": 0.73,
+   "fit": 0.8958,
+   "neckY": 0.037,
+   "neckRule": "skin"
+  },
+  "w01-m": {
+   "eyeFrac": 0.208,
+   "eyeY": 0.4258,
+   "score": 0.73,
+   "fit": 0.8958,
+   "neckY": 0.037,
+   "neckRule": "skin"
+  },
+  "w01-s": {
+   "eyeFrac": 0.208,
+   "eyeY": 0.4258,
+   "score": 0.73,
+   "fit": 0.8958,
+   "neckY": 0.037,
+   "neckRule": "skin"
+  },
+  "w02": {
+   "eyeFrac": 0.2185,
+   "eyeY": 0.3911,
+   "score": 0.76,
+   "fit": 1.0962,
+   "neckY": 0.087,
+   "neckRule": "skin"
+  },
+  "w02-m": {
+   "eyeFrac": 0.2185,
+   "eyeY": 0.3911,
+   "score": 0.76,
+   "fit": 1.0962,
+   "neckY": 0.087,
+   "neckRule": "skin"
+  },
+  "w02-s": {
+   "eyeFrac": 0.2185,
+   "eyeY": 0.3911,
+   "score": 0.76,
+   "fit": 1.0962,
+   "neckY": 0.087,
+   "neckRule": "skin"
+  },
+  "e07": {
+   "eyeFrac": 0.1676,
+   "eyeY": 0.6484,
+   "score": 0.93,
+   "neckY": 0.338,
+   "neckRule": "skin",
+   "fit": 1.0758
+  },
+  "e07-m": {
+   "eyeFrac": 0.1676,
+   "eyeY": 0.6484,
+   "score": 0.93,
+   "neckY": 0.338,
+   "neckRule": "skin",
+   "fit": 1.0758
+  },
+  "e07-s": {
+   "eyeFrac": 0.1676,
+   "eyeY": 0.6484,
+   "score": 0.93,
+   "neckY": 0.338,
+   "neckRule": "skin",
+   "fit": 1.0758
+  }
+ }
+}

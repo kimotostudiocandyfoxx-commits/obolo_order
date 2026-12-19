@@ -2,7 +2,8 @@
 
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
-lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
+lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
+`design/RULEBOOK.md` (v1.7, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -28,6 +29,10 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
   the Jupiter template exactly (2026-12-19).
 - The My-○○ names in the table are working names; all names are decided together later (2026-12-19).
 - Image budget for the planet worlds: ¥400 per planet, ¥3,000 in all; stop and ask before going over (2026-12-19).
+- **Mercury world** (2026-12-19): a pastel reef; the conch-shell My Island at the centre, 8 shell-family oshi islands round it with canvas
+  sail banners; the jelly Bati.
+- **Frame shapes never repeat across planets** (2026-12-19): Mercury keeps the vinyl record frame; Saturn's frame becomes a voice shape
+  (microphone, cassette ...; proposal later); Venus = the radio-dial frame; Uranus's frame changes to fit 3D data (proposal later).
 - Confirmed (2026-12-19): **Pluto = 本 / マイ図書館, Uranus = 3Dデータ / マイアトリエ** (two row labels in the hand-written table were swapped typos).
 
 ## 2. The Moon (2026-12-18 / 2026-12-19)
@@ -41,18 +46,75 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 
 ## 3. Collecting and enjoying (2026-12-18)
 
-- Rulebook rulings (2026-12-19):
-  - Outside (butterflies / fliers, the sky islands included) shows **only posts at most 88 h old**; older ones live inside the galleries.
-  - Publishing the 89th work sends the oldest unpinned one back to the Moon **with an undo**: undo exists for the owner's own actions
-    (飛ばす, 月へもどす, moving works); **keeping another person's work stays final**.
-  - The Showtime seat: the **cloud sofa is final**.
-
-- **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips).
-- **88 hours**: a new post flies outside for 88 h; after that it goes inside (My-○○ / oshi gallery).
-- **No ranks**: no rank numbers or rankings are ever shown.
+- **Keeping is final** everywhere: no undo / もどす after a keep or a take-home (supersedes the 2 s / 5 s undo chips). The owner's own
+  月へもどす keeps its undo, and so does the automatic return to the Moon of the oldest unpinned work on the 89th publish (2026-12-19).
+- **88 hours**: a new post flies outside for 88 h; after that it goes inside (My-○○ / oshi gallery). Sky islands too: only posts <= 88 h
+  fly outside (supersedes sky-explore §2 "older than 88 h allowed on islands") (2026-12-19).
+- **No ranks**: no rank numbers or rankings are ever shown. Whether a ranking ever enters the game is the owner's later decision
+  (2026-12-19). The Moon's 1-3 star marks when sorting are a personal marker, not a rank (2026-12-19).
 - Oshi-○○ 88 = **44 most kept (Bluena count) + 44 rotating** newer works pushed in after their 88 h (first in, first out).
 - Creators **never see who kept** their work.
-- Two modes: **collect** (on the planet, decide in 1-3 s: tap = keep into Bluena, swipe = pass) and **enjoy** (inside the My-○○ / Moon).
+- Showtime seat: the patchwork **cloud sofa** at the My-○○ root is final (2026-12-19).
+- Two modes: **collect** (on the planet, decide in 1-3 s: tap = keep into Bluena, swipe = pass) and **enjoy** (inside the My-○○ / Moon). (Superseded in part by "Fast sorting" below, 2026-12-19.)
+- **Fast sorting** (2026-12-19):
+  - Collect (plaza / sky / island): tapping a friend or butterfly shows the card for about 1 s, then it is **kept to Bluena automatically**
+    unless the user swipes the card away; a second tap during that beat keeps it at once.
+  - Showtime (sofa): **tap = keep and the next post appears immediately; swipe = skip and the next appears immediately**. Speed matters;
+    auto-advance stays when idle.
+  - For-sale (8 yen) works are **never auto-kept and never bought by a tap**; unwrapping (buying) is an explicit action.
+  - **Planets are collect-only**: taps put works into the Bluena inbox (未整理); enjoying and curating happen on the **Moon** (view the
+    inbox, then keep in a folder or **release** it). Releasing is a new owner action, **not** an undo of keep (keep stays final).
+  - Showtime has two sources: the planet's live feed and the Moon's Bluena inbox (on the Moon: tap = keep in a folder, swipe = release).
+- **Enjoy now or later** (2026-12-19, supersedes parts of "Fast sorting" above):
+  - Each planet has `consumedAt`: **'tap'** = Jupiter (art), Saturn (voice): the content is enjoyed fully on the tap card; keep means
+    "I like it, collect"; no triage on the Moon (the Moon is storage and browsing, folders auto-suggested). **'later'** = Mercury (song),
+    Mars (video), Pluto (book), Venus (radio), Neptune (game), Uranus (3D): the tap shows a taste; the Moon is where the content is enjoyed
+    and triaged (keep in a folder or release).
+  - Tap kinds: the card stays long enough to enjoy: art about 1.5-2 s or until the user acts; voice plays to the end, then auto-keeps;
+    a swipe stops it and skips. Later kinds keep the ~1 s taste.
+  - Oshi-○○ "best 44": 'tap' planets count all keeps; 'later' planets count only works still kept after the Moon review.
+  - **Outside places (plaza, sky, islands) are collect-only; inside rooms (My-○○ room, oshi room) are enjoy places** (replaces "planets
+    are collect-only" above).
+  - The Showtime sofa stays on every planet as lean-back discovery; on the Moon the same player is fed by the Bluena inbox.
+  - Mercury: every oshi island has an entrance and a room; its banner words are placeholders.
+
+## 3a. Mercury (2026-12-19)
+
+- **Song samples**: the tap card plays an automatic **3 s** sample; a work **for sale** plays a **5 s** teaser; the **whole song** plays only
+  where works are enjoyed (the My Island room, the oshi rooms, the Moon, Showtime). Code: `SONG_SAMPLE` / `PLANETS.mercury.sample` in
+  `apps/web/lib/planet/planets.ts` (read by the song player, still to be built) (2026-12-19).
+- **My Island grows by adding parts** (r77 concept, OK): stage 0 a small shell in a sand mound; 1 the small conch cottage; 2 a pier;
+  3 a lantern and a coral garden; 4 pearl strands; 5 bunting; 6 a second small conch; 7 a balcony and a rowboat; 8 the lighthouse lamp.
+  The house itself only scales a little (0.55 → 1). Same thresholds as My Tree (1 / 3 / 6 / 11 / 20 / 33 / 55 / 88 works) (2026-12-19).
+- The new warm plum vinyl frame (cream name plate) and the oshi-island seats at the door's side: OK (2026-12-19).
+- The 8 oshi island words are one list in the planet config (`oshiWords`, placeholders until named) (2026-12-19).
+
+## 3b. Plazas and visiting (2026-12-19)
+
+- **Naming:** a user's own plaza (their My-○○ at the exact centre, their up to 8 oshi-○○ round it) is **マイ＜planet name＞** on every planet:
+  マイジュピター, マイサターン, マイマーキュリー, マイビーナス, マイプルート, マイマーズ, マイウラヌス, マイネプチューン. The centre stays the My-○○
+  (マイツリー, マイレコード, マイアイランド, マイホール, マイ図書館, マイシアター, マイアトリエ, マイシェル).
+- **Every user** has their own My-○○ with their own works and their own plaza, all built from the same template. Every friend / user who
+  flies as a butterfly or mini in a plaza has one.
+- **Visiting:** a user can fly to another user's マイ＜planet＞: the same scene with **their** My-○○ at the centre (seen from the visitor it
+  is the **ユアツリー**, internal name: visited tree; one's own is マイツリー), **their** 8 oshi trees (their pushed categories) round it and
+  their works inside. The visitor is a guest: can NOT edit the host's things (tree, works, order,
+  pins, folders), but CAN do everything a visitor does elsewhere: keep published works to Bluena (the original always stays with the
+  creator; the collector gets a copy / reference, nothing is taken away) and buy for-sale works (8 yen) (corrected 2026-12-19).
+- **Wording** (2026-12-19): the user-facing verb for keeping to Bluena is **「あつめる」** (collect). Where an explanation is needed:
+  「あつめた作品は、ブルーナにコピーされます。もとの作品は、作った人のままです」. Buying a for-sale work = 「買う」. Screens stay icon-only
+  (the pouch with a count). Internal data names (keep, kept ...) stay as they are.
+- **Concept** (2026-12-19): everyone can be an artist; works sell from 8 yen; each user's マイ＜planet＞ is both their exhibition space and
+  their shop; their taste shows in the oshi trees round their My-○○, so a visitor can roughly tell who they are.
+- **How to fly there** (2026-12-19): tap a friend / user -> the work card pops up as a round frame; the mini user appears at the card's
+  lower left with their name below; tapping that mini flies to their ユアツリー (their マイ＜planet＞). The work is kept as the visit starts
+  (auto-keep), unless it was swiped away first. The visited owner's character is shown if they are online near their tree.
+- **Who may visit** (2026-12-19): anyone, by default (like a profile on other SNS: posts and oshi trees visible). A user may lock their
+  plaza to **ダチのみ** (friends only). There is no separate hiding of the oshi ring (supersedes `ringPublic`, world-growth).
+- **Age** (2026-12-19, decided but **to confirm**: legal check, age verification and a parental-consent mechanism are needed and not
+  built; do not invent them): under 15 = friends-only, forced; 15-17 = friends-only by default, beyond friends only with parental
+  permission; 18+ = free choice, default public. The same applies to selling and buying (8 yen). What exists today on the server is
+  listed in `design/RULEBOOK-notes-tech.md` (v1.5).
 
 ## 4. Selling (2026-12-19)
 
@@ -62,7 +124,35 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`).
 
 ## 5. Look and feel (standing rules)
 
-- No emoji in the UI, no 'AI' wording in the UI, no glow / bloom (tiny silver paint-dab sparkles are allowed), synthetic people only.
+- No emoji in the UI, no 'AI' wording in the UI, no glow / bloom (tiny flat **white** paint-dab sparkles are allowed; 2026-12-19, was silver), synthetic people only.
 - Minimal text and buttons: tap and swipe first.
+- Look (2026-12-19): the bright, cute Jupiter meadow look (`meadow-look.md`) is the current truth; W1 (`world-style-w1.md`) is the base idea.
+- **Depth** (2026-12-19): anything nearer always hides anything farther, everywhere, no exceptions.
+- Scene change wipe (2026-12-19): the Van Gogh style wipe of many small strokes; ships in the next release.
+- **3D heads keep one fixed gentle expression** (2026-12-19): per-user 3D heads have their own mesh topology, so no mouth / blink /
+  expression on them; 3D animates body, wings, sway and head turn only. Surprise, joy, talk, story and cut-ins use the 2D 4.3-head art.
+  Rich 3D is shown where it does not cost frame time (one figure on screen), never by making the user wait (fallback: effect, then M).
+  Pipeline and costs: `design/spec/user-head-pipeline.md` (owner items open there).
+
+## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
+
+- Approved: ≈ ¥65 per user per look (measured ¥63), hard cap **¥120 per user per look**; rich (R) only when one figure is on screen;
+  members without a usable photo get a head from their painted non-photo look; hats removed, hijab / turban kept; the 15-person
+  fictional e2e test (done, ¥1,068.8; GO). The 4 fixes before real members are approved (neck placement from R, long-braid tops,
+  the garment check's colour rule, the real-device R check on the owner's iPad).
+- **Storage (owner, 2026-12-19):** head files are small, so they are **not counted in the member's storage quota** — but each member's
+  head data is kept **strictly apart**: its own media kind (`head3d`), its own folder per member and version
+  (`head3d/<shard>/<userId>/<version>/<tier>`), its own accounting line (`MediaService.head3dUsage`), its own removal
+  (`removeHead3d(user[, version])`), never mixed with the member's uploads or works. Reason: paying members may later change their
+  looks / forms freely; a per-user, per-version namespace keeps that from becoming a tangle on our side.
+- Old head versions: the previous head stays **7 days** (plaza snapshots may still hold its URLs), older ones go at once; at most 2
+  versions per member. 〔写真を消す〕 and account deletion remove every version.
+
+## 6. Screens and cost (2026-12-19)
+
+- Render pixel ratio 1 is the standard everywhere; lower only when slow (supersedes the sky / Showtime adaptive steps up to 2).
+- One iPad UI scale cap: **1.5x** for every scene (supersedes 1.8 / 1.45).
+- Sky triangle cap: **80k** until real-device measurements (supersedes sky-explore §4's 40k).
+- Goal (owner): every screen enjoyable on phone, iPad, square, PC and TV; the check rule (R-SCREEN-04) is still 仮, see RULEBOOK §6.
 - Jupiter decisions on looks (2026-12-18 / 19): sky cloud style a; the sky planet paint unchanged; the oshi tree crowns stay plain (the
   leaf-paint tile was rejected; the paint stays on the ground); the winged round wooden frame is the template for every planet.

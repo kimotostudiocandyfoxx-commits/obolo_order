@@ -174,6 +174,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, kept at once with a +1, no undo), swipe it to skip. A post already kept just closes.
   - The only words are the author name chip, the title plate, the bumpers and the empty state.
 - **この人の庭へ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
+  (2026-12-19: it now uses the plaza visit flight, `visit-plaza.md`: the Van Gogh wipe to ミオ's / ソラ's マイ＜惑星名＞ as a guest, without a page reload.)
 - **Ambient:** no break reminder (removed by client decision), no timeouts, no "are you there". It pauses only while the tab is hidden, and the viewer's own pause survives a hidden / visible cycle (`lib/showtime/machine.ts`).
 - **Empty:** a calm card with a 「ホームにもどる」 chip. No ダチ: the run falls through with the skip bumper.
 - **Audio:** an audio hook (`lib/showtime/audio.ts`: segment / post / keep / leave) is present and off. `?showbgm=1` plays a quiet synthesised placeholder pad that follows mute and the music level. Light existing SFX play on bumpers, swipes and the card.
@@ -272,3 +273,97 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
   - tap empty space = the controls, which hide again after 3 s;
   - tap the frame = card A; swipe the card = skip;
   - swipe down = stand up, back to the meadow.
+
+## 20. Fast sorting (owner decision 2026-12-19; `?showspeed=slow` = the earlier card-A flow)
+- **Tap the shown picture = keep.** The keep is final (no undo). The frame flies into the pouch at the top left in 0.3 s, wings beating fast, while the pouch pops with a +1, the Bluena count and a few brush dabs. The NEXT post starts arriving at once, overlapping the exit. There is no card A in this mode.
+- **Swipe left / right / up = not wanted.** The post is thrown that way in 0.28 s and the next one arrives at once. Swipe down still stands you up. Previous is only on the controls (‹) and the keyboard.
+- **Timing:** arrivals take 0.7 s along a shorter curve (fast mode), and the gentle fly-off 0.5 s. The current post leaves immediately on an action, even before the next picture has loaded.
+- **Lean-back auto-advance stays:** 5 s after a post lands (`?showms=` to tune). Any action restarts the clock for the new post.
+- **Guards:**
+  - a tap in the first 120 ms of a new post is ignored;
+  - the same post is never kept twice in a session or in Bluena; a repeat tap just moves on;
+  - a WRAPPED for-sale post is never kept or bought by a tap on the picture (a soft "no" sound). Only its round gift chip unwraps it (the mock purchase, `onPurchase`). After that, a tap keeps it like any post, and a swipe skips it.
+- **Touch-tested** with real CDP touch events at 390x844. Verified: a tap keeps and the next post is in place within about 0.2 s; skips by left and up swipes; a tap on a wrapped post changes nothing; the gift chip unwraps; a tap after unwrapping keeps. The 120 ms double-tap guard is in the code, but the test's two taps landed further apart than that, so both counted as separate keeps; it is not verified.
+- **Frames:** `design/style-ac/tripjup/showtime-fast-sorting.jpg`. Keep at 60 / 180 / 320 / 520 / 900 ms, skip at 80 / 220 / 420 ms, then the wrapped for-sale post and the same post unwrapped.
+
+## 21. Oshi tree seats (owner 2026-12-19)
+- **What:** a one-person seat at the root of every oshi tree: the 8 ring trees of the home plaza, and an island's sub trees.
+  - It is the cloud sofa in miniature: same patchwork, toon shading and ink outline (`components/showtime/seat.ts`).
+  - It stands on the plaza side of its tree, back to the tree, facing the middle.
+  - Its look comes from the planet config (`lib/planet` `PlanetConfig.seat?`, read by `seatThemeOf`). A planet with none gets the template cloud seat, tinted like the world on a placeholder planet.
+- **Sitting:** tap the seat, fly onto it, or press Enter when right by it. The same wipe, sit-down camera and first-person view as the My Tree sofa. The seat's own tree is left out of the stage (it is behind you), and the plaza's middle tree stands ahead.
+- **Feed:** ONLY that tree's posts of 88 h or younger. They are not mixed with other sources and there are no bumpers. Fast sorting as built: tap = keep, swipe = skip.
+  - The tree's uchiwa word sits at the top in the uchiwa word face. No extra buttons.
+  - The seen memory now lasts 7 days (`SEEN_DAYS`).
+  - The My Tree sofa keeps the mixed source.
+- **Source:** the Showtime player takes `source: ShowSourceSpec` (`lib/showtime/source.ts`):
+  - `{ kind: 'mix' }` (default);
+  - `{ kind: 'tree', id, word, category? | items? }`;
+  - `{ kind: 'inbox' }`, a typed hook for the Moon's Bluena inbox, empty for now.
+
+  Home trees use the provider's posts of the tree's category. An island sub tree passes its own posts.
+- **Empty tree:** if the tree has no post of 88 h or younger, you do not sit down. A calm note shows instead: the sky's sleepy painted cloud and one line, 「○○の木は いま ねむっているみたい」. Lab: `?showempty=1`.
+- **Stand up:** back in front of that seat's tree, not at the My Tree sofa.
+- **No clutter:** a seat shows only within 9 of the player, at most 2 at once (the nearest), with a soft pop in and out (instant with reduced motion). Seats are depth-tested like any world object.
+- **Cost:** ONE instanced mesh for every seat plus its ink hull twin sharing the instance matrices, so 2 draws in all and about 1.3k triangles per shown seat. Seated, the tree feed costs 22 calls and about 15k triangles.
+- **Screens:** `design/style-ac/tripjup/showtime-tree-seats.jpg`: the seat near its tree (phone), the seated tree feed with its word, standing up by the tree, the empty note, then the near and seated views on 820x1180.
+- **Rule for the rulebook (suggested):** 「推しの木のそばの小さな椅子に座ると、その木の88時間以内の投稿だけをサクサク仕分けできる（マイツリーのソファはミックス）。投稿がない木では座らず、ねむっている雲を出す。」
+- **Island seats checked (2026-12-19):** on the ラーメン island, phone (touch) and 820x1180.
+  - 「とんこつ」 has posts, but none of 88 h or younger, so it shows the calm note and you do not sit.
+  - 「家系」 plays only its own posts, with 「家系」 at the top: 22 calls, about 15.4k triangles.
+  - Swipe down stands you up by that tree on the island.
+  - Sheet: `design/style-ac/tripjup/showtime-island-seats.jpg`.
+
+## 22. The creator in 3D: a quality ladder (owner 2026-12-19)
+- **The 2D bake is replaced.** The post's creator is a live 3D figure in the Showtime stage, under the frame's lower left. It arrives and leaves with the frame, turns a little toward it, and gets a gentle bob and the clip's own wing flaps. Its name chip (Kaisei Decol) is placed under the figure every frame.
+  - `?showrider=bake` keeps the old bake for comparison; `?showauthor=off` shows the name chip only.
+- **The seated corner lumps are removed** by default (`?showarms=1` brings them back): the view is the blurred garden, the frame and the creator.
+- **Tiers** (`?riderq=s|m|r`):
+  - **S**: the meadow's near-LOD friend kit (`sit`: the member on their Bati, real head, hero wings). Instanced; +4 draws, about 4.4k triangles.
+  - **M**: the lab rig (`createPlanetMini`, the planet's Bati form via `riderForm()`, real `planet` clip) without its ink hulls. About 37k triangles, 18 draws. A mesh simplifier broke the painted Bati's UVs, so a true 8–12k M needs an offline-decimated GLB.
+  - **R**: the same rig with ink hulls (the character viewer's model). About 47k triangles, 20 draws.
+  - Defaults: R on tablet / desktop (short side ≥ 700), S on phone.
+  - Automatic step-down: at dpr 1 with fps < 34 for about 1.5 s, R → M → S.
+- **Owner policy, never wait:**
+  - S shows with the frame at once, in about 2–40 ms (its six heads are prefetched when Showtime opens).
+  - R takes over when ready, with a small petal / silver-dab puff and a 0.28 s scale pop.
+  - A post that is leaving never switches to R, and falls back to S at once, so at most ONE rich figure is ever drawn.
+  - The next creator's rig is prefetched in idle time when their post is next.
+  - Rigs are cached in memory, at most 2 (LRU).
+- **Measured** (software GL in the test browser; real phones / iPads are much faster on the GPU side):
+
+  | Seated scene | Draws / triangles | Main-thread ms/frame | rAF fps, phone 390x844 (tablet 820x1180) |
+  |---|---|---|---|
+  | No rider | 20 / 15.2k | 0.7–1.2 | 43–46 |
+  | S | 24 / 19.6k | 1.3–1.6 | 36–49 (14–21) |
+  | M | 33 / 48.7k | 1.2–6.7 | 32–35 (9.5–16) |
+  | R | 35 / 58.5k | 1.7–2.8 | 25–35 (14.5–16) |
+
+  - With an R rider on screen, the arrival overlap with the kit costs 39 draws / about 63k triangles.
+  - Time to first visible figure: 2–40 ms (S).
+  - Time to R: cold 1.4–3.9 s; warm (prefetched next creator) 1–27 ms.
+  - The rig load measures 0.8–2.6 s from request to ready. Files: `body-robe.glb` 147 KB, `bati-jupiter-v5.glb` 66 KB, a head GLB 74–146 KB, `wings.webp` 94 KB, plus 260 KB of `saturn-*.webp` the rig loads for every planet.
+  - Estimated texture memory per rig: up to about 19 MB decoded (it includes those Saturn textures, which could be trimmed).
+- **Recommendation:** S on phone (cheap, instant, and its big painted head reads well small). R on tablet / desktop, shown S-first with the puff, with the automatic step-down. M only as the middle step until a decimated GLB exists.
+- **Pipeline for a rich model per user:** the head is per user (the head GLB from the member's photo); the body and Bati are per planet (`createPlanetMini` forms). Make the rich head once, then decimate it offline into M / S heads, so the kit's head and the rig's head come from the same source. Expressions stay fixed in 3D, and expressive moments use 2D (owner).
+- **Frames:** `design/style-ac/tripjup/showtime-rider-3d.jpg` (phone: S then R; 820x1180: S then R).
+
+## 23. Showtime per planet (Mercury first) — as built 2026-12-19
+
+The Showtime look comes from the planet config (`PlanetConfig.showtime`, read by `lib/showtime/theme.ts showtimeThemeOf`), so a new planet plugs in without touching the stage:
+
+| Hook | Jupiter (default) | Mercury | Where |
+|---|---|---|---|
+| `background` | `meadow`: grass, trees, uchiwa, bushes, flowers, butterflies | `reef`: mint shallows (the ground recoloured by `reefGround`), the plaza's own shell islands with sails and foam (`createReefIslands`; My Island / the seat's own island left out behind you), a few soft sandbars with coral and sea-glass tufts; no butterflies; sea-glass petals | `components/showtime/stageScene.ts`, `reefBackdrop.ts` |
+| `seat` | `cloud`: the cloud sofa and the cloud seats | `shell` (owner 12/19 second pass): an OPEN CLAM — a round bowl valve you sit in, the upper valve standing open behind as the backrest, soft rolled scalloped lips, pink-lilac rays outside, pearly nacre inside, a plump pearl cushion and one small round pearl cushion; same footprint as the cloud pieces (solids, eye and camera unchanged); sofa about 2.1k triangles, seat about 1.5k; frames `design/style-ac/tripjup/showtime-mercury-clam.jpg` | `components/showtime/shellSeat.ts`; `seat.ts seatGeometryFor / sofaGeometryFor` (plaza, islands and the stage) |
+| `tint` | none | none | placeholder planets borrow the ground tint |
+| rider | winged Bati | jelly: tier S = the jelly friend kit (`rider.friendKit`), tiers M / R = the jelly rig (`rider.form`) | `stageScene.ts` |
+
+Unchanged per planet: the blur, the vignette and paper grain, the frames (the planet's frame theme: Mercury's vinyl), and the type (`titleFamily` / `loadWordFont` of the planet theme). The tree seat's word on a reef planet is the island's sail word (`reefWordOf`), never a Jupiter category name.
+
+Screens: the Showtime controls follow `tapMin` (TV: 72 px). On landscape screens where the frame fills the height (desktop, TV), the controls stand as a column at the right edge. Portrait phones and iPads keep their row as before. The seated foreground lumps stay off by default (`?showarms=1` brings back the cloud sofa's arms, only on a cloud-seat planet).
+
+Frames: `design/style-ac/tripjup/showtime-mercury.jpg`.
+
+Mercury sofa, third pass (owner 12/19: "raise the quality"): a modelled open clam. A painted reference (`design/style-ac/planetmini/b84/out/clamsofa.webp`, gpt-image in the conch My Island's look, ¥2.5) went through one Tripo run (¥47) and was decimated to 2.6k triangles with a 1024 webp colour map (`apps/web/public/lab/planet/mercury/clam-sofa.glb`, 60 KB; `components/showtime/clamModel.ts`). It is drawn toon-shaded with the brush detail and the sofa's ink hull. It is fitted to the sofa's box (2.7 tall, at most 4.6 wide and 2.2 deep) and, smaller, to the seat's box (2.1 tall). The procedural clam shows until the file is in; `?clamglb=0` keeps the procedural one. Frames: `design/style-ac/tripjup/showtime-mercury-clam-glb.jpg`.
+

@@ -1,5 +1,7 @@
 # One 3D template for many members (experiment, 2026-12-16)
 
+> **OUTDATED in part (2026-12-19), see `design/spec/user-head-pipeline.md` and `planet-mini-3d.md`:** the recommendation "A (ball) as the default outing body" and "per-member 3D is NOT viable" (now: shared robe body + each member's own 3D head, friend kits for crowds); the face-decal approach is dropped. The benchmark numbers and the instancing rules stay valid.
+
 Lab: `/lab/mini3d` (`apps/web/components/lab/mini3d`). Question: does "one shared mesh, many characters" stay light, what breaks it, and which form for which planet and distance? Outings only; homes stay 2D (方針A).
 
 ## What was built (all measured, code in the lab)

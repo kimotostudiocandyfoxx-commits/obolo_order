@@ -51,7 +51,7 @@ The player's My Tree on Jupiter (artworks) has a round door. Inside is the owner
   - If publishing would exceed 88, the oldest unpinned published work returns to the Moon (`planetId = null`), with a toast and undo. Nothing is deleted.
 - **88-hour rule (published works):** for the first 88 h after `publishedAt` the work flies outside in the meadow as a winged mini. After that it lives inside the tree.
 - **Moving in.** When a work passes 88 h, it flies from the meadow into the door on the owner's next visit (at most 3 animations, the rest arrive silently). It takes the first free place after the pins.
-- `stage`: derived from the count of works inside (published and older than 88 h), with thresholds 1, 3, 6, 11, 22, 33, 55, 88 → room tier 1–8.
+- `stage`: derived from the count of works inside (published and older than 88 h), with thresholds 1, 3, 6, 11, 20, 33, 55, 88 → room tier 1–8 (owner 2026-12-19: 20 replaces 22; the same stage grows My Tree outside, `lib/planet/planets.ts` growthStage, `components/meadow/myTreeGrowth.ts`).
 - **Visitors** see published works only, in the owner's order.
 - **Creation flow:**
   - new works start **private** (Moon);
@@ -190,7 +190,7 @@ Lab: `/lab/trip-jupiter?world=meadow` (tap My Tree's door, or fly into it). Code
   - Recommendation: keep it this way. Arrivals never disturb the curated entry floor, and the moving-in flight has an obvious place to go.
 - **Pins** work per floor: pinned works come first on their floor, in pin order. Unpinning puts the work in the first place after the pins. A work moved to another floor loses its pin.
 - **Data:** `RoomState = { works: InteriorWork[], floors: { id, name, workIds[] }[] }`, with `works` as in §3 (`planetId|null`, `publishedAt`, `pinned`). The order of `floors` is the visiting order. `syncRoom` is the one normaliser. It drops works that are not inside and drops duplicates, places arrivals, puts pins first, removes empty floors, and enforces at most 8 floors and at most 88 works.
-- **Growth:** the stage (1, 3, 6, 11, 22, 33, 55, 88) follows the total displayed count and sets the size of the lanterns and the extra plants. The number of floors only sets the height of the building.
+- **Growth:** the stage (1, 3, 6, 11, 20, 33, 55, 88; owner 2026-12-19) follows the total displayed count and sets the size of the lanterns and the extra plants. The number of floors only sets the height of the building.
 
 **Showing any number of works on a floor** (`lib/interior/ring.ts`)
 - Up to 12 works: a closed **carousel ring** with `max(n, 6)` places, so a small floor is a partial ring with a work on each side of the front.
@@ -294,3 +294,29 @@ There are no buttons or menus for floors, editing or leaving. Everything is done
 - The Moon and the + plate light up when the work is over them.
 - On drop the frame glides into its gap (or back home when there is no place), then the room takes it and turns to it.
 - With reduced motion there is no lag, tilt or glide.
+
+## 12. Rings you arrange yourself (owner 2026-12-19; flag on in the lab, `?rings=0` gives the folder floors of §11)
+Code: `lib/interior/rings.ts` (pure, 11 tests), `lib/interior/store.ts` (`loadRings` / `saveRings`), `components/interior/InteriorRoom.tsx` (`RINGS`, `OPS`), `roomScene` `blankPlates`. The scene and the card are the same; only the data rules and the nameplate change. It is the shared room, so every planet's My-○○ room gets it.
+
+**What happens (Japanese summary)**
+- はじめは輪が1つだけ。88時間たった作品は、いちばん下のこの輪に自動で入りつづける。
+- 表札ははじめ空白（文字なし）。`RINGS_CONFIG.defaultPlateText` を 'NEW' にすれば切りかえられる。
+- 表札をタップすると、その場で名前を入れられる（1行、8文字まで、空のままでもよい）。持ち主だけ。訪問者はタップできない。
+- 作品を長押しで持ち上げて、上か下のはしで止めると、上や下の輪へ移る。一番下の輪にも行ける。乗った輪の表札が金色のふちで光る。
+- いちばん上の輪の、さらに上で止めると、新しい輪ができて作品がそこへ入る（表札は空白）。輪は8つまで。
+- 部屋に飾れるのは全部で88作品まで（R-DATA-06）。そのため1つの輪も88をこえない。
+- 手で動かした作品はその場所のまま。自動で入るのは一番下の輪だけ。
+- 空になった輪は、表札が空白のときだけ消える。名前のある輪と一番下の輪は残る。
+
+**Data:**
+- Stored as `{ works, rings: [{ id, name, order, workIds }] }` under `obolo.interior.rings.v1.me`, a lab mock until the server.
+- The auto-fill ring has id `auto`, always `order` 0.
+- A friend's mock floors become rings (the first is their auto-fill ring).
+
+**Input:**
+- The plate is focusable: Enter or Space names the ring. In the field, Enter saves and Esc cancels.
+- Arrows and the other keys work as before.
+
+**Reduced motion:** the drag has no lag or glide (DragGhost, as before).
+
+Frame: `design/style-ac/tripjup/mytree-rings.jpg` (phone on top, iPad below: one ring, lift above the top, new blank ring, tap the plate and type, named, carry a work up a ring, the plate lights, dropped).

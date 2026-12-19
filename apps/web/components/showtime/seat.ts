@@ -1,0 +1,164 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { toon } from '@/components/meadow/look';
+import { FLAGS, hullMaterial } from '@/components/meadow/extras';
+import { START, type Solid, type TreeSpot } from '@/lib/meadow/world';
+import type { PlanetConfig } from '@/lib/planet/planets';
+import { currentPlanet } from '@/lib/planet/current';
+import { paint } from './sofaModel';
+import { SOFA_INK, SOFA_PALETTE as C, brushy, currentSofaGeometry } from './sofaVariants';
+import { shellSeatGeometry, shellSofaGeometry } from './shellSeat';
+import { showtimeThemeOf } from '@/lib/showtime/theme';
+import { CLAM_SEAT_BOX, clamGlbOn, clamMaterial, fitClam, loadClam } from './clamModel';
+
+/**
+ * The one-person Showtime seats at the oshi trees (client 2026-12-19): the cloud sofa in miniature (same patchwork, toon, ink) at the root of
+ * each ring tree (the home plaza's 8 and an island's sub trees), its back to the tree, facing the plaza's middle. Sitting plays ONLY that
+ * tree's posts (lib/showtime/source.ts { kind: 'tree' }).
+ *   - a seat shows only when the player is near (SEAT_NEAR), at most SEAT_MAX at once (the nearest), with a soft pop in / out (instant with
+ *     reduced motion): no clutter at a distance
+ *   - cost: ONE instanced mesh for every seat (+ its ink hull twin sharing the instance matrices): 2 draws in all, ~1.3k triangles each
+ *   - the planet config's `seat` (lib/planet) picks the design and a tint; none = the template cloud seat, world-tinted on a placeholder planet
+ */
+export const SEAT_NEAR = 9;
+export const SEAT_MAX = 2;
+/** flying onto a seat (within this of its centre) sits down */
+export const SEAT_SIT_R = 1.3;
+/** how far from the tree's centre the seat stands (just clear of the trunk's root flare) */
+export const SEAT_OFF = 2.5;
+
+/** the seat's sideways share (of SEAT_OFF) when it steps aside from the door: clear of the door card's half width */
+export const DOOR_CLEAR = 0.8;
+/** a reef islet's seat: on its sand, at the door's flank */
+export const REEF_SEAT_OFF = 2.9;
+
+export type SeatSpot = { uid: number; x: number; z: number; yaw: number };
+
+/** a ring tree's seat: on the side toward the plaza's middle (the home tree / an island's big tree at the origin), back to its own tree */
+export function seatSpotOf(t: Pick<TreeSpot, 'x' | 'z' | 'uid'>): SeatSpot {
+  if (currentPlanet().world.style === 'reef') {
+    // Mercury's oshi islands (components/planet/reef): the shell's door faces the plaza's start; the seat stands on the islet's sand at
+    // the door's flank (about 80 degrees round from it, on the side toward the plaza's middle), never in front of the door
+    const dl = Math.hypot(START.x - t.x, START.z - t.z) || 1, ddx = (START.x - t.x) / dl, ddz = (START.z - t.z) / dl;
+    const pick = (sg: number) => { const a = sg * 1.4, c = Math.cos(a), s2 = Math.sin(a); return [ddx * c - ddz * s2, ddx * s2 + ddz * c] as const; };
+    const [ax, az] = pick(1), [bx, bz] = pick(-1);
+    const [sx, sz] = ax * -t.x + az * -t.z >= bx * -t.x + bz * -t.z ? [ax, az] : [bx, bz];
+    const x = t.x + sx * REEF_SEAT_OFF, z = t.z + sz * REEF_SEAT_OFF, ml = Math.hypot(x, z) || 1;
+    return { uid: t.uid, x, z, yaw: Math.atan2(-x / ml, -z / ml) };
+  }
+  const l = Math.hypot(t.x, t.z) || 1;
+  const ux = -t.x / l, uz = -t.z / l;
+  // the trunk's south face holds the oshi door (components/meadow/oshiDoor.ts, facing the fixed camera): a seat that would stand in front of
+  // the door steps aside to the door's flank (still on the plaza side, still facing the middle), so it never hides or blocks the door
+  let dx = ux, dz = uz;
+  if (uz > 0.2 && Math.abs(ux) < DOOR_CLEAR) (dx = (ux < 0 ? -1 : 1) * DOOR_CLEAR), (dz = Math.sqrt(1 - DOOR_CLEAR * DOOR_CLEAR));
+  const x = t.x + dx * SEAT_OFF, z = t.z + dz * SEAT_OFF, ml = Math.hypot(x, z) || 1;
+  return { uid: t.uid, x, z, yaw: Math.atan2(-x / ml, -z / ml) };
+}
+export const seatTrees = (trees: readonly TreeSpot[]) => trees.filter((t) => t.kind === 'ring');
+
+/** the seats to show for a player at (px, pz): the nearest SEAT_MAX within SEAT_NEAR (pure) */
+export function visibleSeats(spots: readonly SeatSpot[], px: number, pz: number): SeatSpot[] {
+  return spots
+    .map((s) => ({ s, d: Math.hypot(s.x - px, s.z - pz) }))
+    .filter((e) => e.d <= SEAT_NEAR)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, SEAT_MAX)
+    .map((e) => e.s);
+}
+/** a seat as a solid the player walks round (seat footprint x +-1.36, z +-0.97, plus the figure's ~0.3) */
+export const seatSolid = (s: SeatSpot): Solid => ({ x: s.x, z: s.z, yaw: s.yaw, half: 0.4, r: 1.27 });
+/** a deliberate tap on furniture: the finger went down AND came up on the same piece (a press that began on the ground never sits) */
+export function samePiece(a: { kind: string; uid?: number } | null | undefined, b: { kind: string; uid?: number } | null | undefined): boolean {
+  return !!a && !!b && a.kind === b.kind && a.uid === b.uid;
+}
+/** the seat the player stands on (null: none; no longer sits by itself, owner 12/19: only a tap sits) */
+export function seatUnder(spots: readonly SeatSpot[], px: number, pz: number): SeatSpot | null {
+  const v = visibleSeats(spots, px, pz)[0];
+  return v && Math.hypot(v.x - px, v.z - pz) < SEAT_SIT_R ? v : null;
+}
+
+/** the planet's seat theme (lib/showtime/theme.ts: the cloud seat unless the planet config / its world says otherwise; Mercury: shell) */
+export function seatThemeOf(p: PlanetConfig): { design: 'cloud' | 'shell'; tint: string | null } {
+  const t = showtimeThemeOf(p);
+  return { design: t.seat, tint: t.tint };
+}
+/** the oshi seat's geometry for a planet */
+export const seatGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSeatGeometry() : seatGeometry());
+/** the sofa's geometry (next to the My-○○) for a planet; the cloud sofa follows the lab's ?sofa= variants */
+export const sofaGeometryFor = (p: PlanetConfig) => (seatThemeOf(p).design === 'shell' ? shellSofaGeometry() : currentSofaGeometry());
+
+/** the mini cloud seat: two base lobes, one seat cushion, three back lobes, two arm lobes, a small pillow (local: front +z, seat top ~1.0) */
+export function seatGeometry(): THREE.BufferGeometry {
+  const parts: THREE.BufferGeometry[] = [];
+  const P = (g: THREE.BufferGeometry, hex: string, o?: Parameters<typeof paint>[2]) => parts.push(paint(g, hex, o));
+  const puff = (rx: number, ry: number, rz: number, w = 12, h = 8) => new THREE.SphereGeometry(1, w, h).scale(rx, ry, rz);
+  [[-0.42, C.cream], [0.42, C.peach]].forEach(([x, c], i) => P(puff(0.7, 0.44, 0.9, 12, 8).translate(x as number, 0.46, 0.04), c as string, { under: 0.72, seed: i }));
+  P(puff(0.86, 0.27, 0.76, 12, 7).translate(0, 0.96, 0.18), C.rose, { under: 0.8, topLift: 0.05, seed: 3 });
+  [[-0.62, 1.36, C.mint], [0, 1.52, C.cream], [0.62, 1.36, C.lilac]].forEach(([x, y, c], i) => P(puff(0.5, 0.56, 0.42, 12, 8).translate(x as number, y as number, -0.58 + Math.abs(x as number) * 0.1), c as string, { under: 0.8, seed: i + 5 }));
+  [[-0.98, C.butter], [0.98, C.sky]].forEach(([x, c], i) => P(puff(0.38, 0.46, 0.82, 12, 8).translate(x as number, 1.0, 0.04), c as string, { under: 0.76, seed: i + 9 }));
+  P(puff(0.3, 0.3, 0.14, 10, 7).rotateX(-0.3).translate(0.2, 1.38, -0.18), C.peach, { under: 0.82, mottle: 0.02 });
+  const g = mergeGeometries(parts)!;
+  g.computeBoundingSphere();
+  return g;
+}
+
+export function createTreeSeats(keep: <T extends { dispose(): void }>(x: T) => T, trees: readonly TreeSpot[], o: { reduced: boolean; planet: PlanetConfig }) {
+  const spots = seatTrees(trees).map(seatSpotOf);
+  const n = Math.max(1, spots.length);
+  const geo = keep(seatGeometryFor(o.planet));
+  const theme = seatThemeOf(o.planet);
+  const body = new THREE.InstancedMesh(geo, keep(brushy(toon({ vertexColors: true, color: new THREE.Color(theme.tint ?? '#ffffff') }, 'seat'), 'seat')), n);
+  const group = new THREE.Group();
+  group.add(body);
+  let hull: THREE.InstancedMesh | null = null;
+  if (FLAGS.outline) {
+    hull = new THREE.InstancedMesh(geo, keep(hullMaterial(SOFA_INK * 0.9, 'seat')), n);
+    hull.instanceMatrix = body.instanceMatrix;
+    group.add(hull);
+  }
+  for (const im of [body, hull]) if (im) (im.frustumCulled = false), (im.count = 0);
+  // Mercury: the modelled open clam (smaller copy of the sofa) replaces the procedural seat once its file is in
+  if (theme.design === 'shell' && clamGlbOn())
+    void loadClam().then((c) => {
+      if (!c) return;
+      const g = keep(fitClam(c.geo, CLAM_SEAT_BOX));
+      body.geometry = g;
+      body.material = keep(clamMaterial(c.map, 'clamseat'));
+      if (hull) hull.geometry = g;
+    });
+  const k = new Map<number, number>();
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0);
+  /** the soft pop: a small overshoot on the way in */
+  const pop = (x: number) => (x >= 1 ? 1 : 1 + 2.2 * Math.pow(x - 1, 3) + 1.2 * Math.pow(x - 1, 2));
+  return {
+    group,
+    spots,
+    update(px: number, pz: number, dt: number) {
+      const want = new Set(visibleSeats(spots, px, pz).map((s) => s.uid));
+      let c = 0;
+      for (const s of spots) {
+        const cur = k.get(s.uid) ?? 0;
+        const next = o.reduced ? (want.has(s.uid) ? 1 : 0) : Math.max(0, Math.min(1, cur + (want.has(s.uid) ? dt * 3.2 : -dt * 4)));
+        k.set(s.uid, next);
+        if (next <= 0.001) continue;
+        const f = want.has(s.uid) ? pop(next) : next;
+        body.setMatrixAt(c++, m.compose(p.set(s.x, 0, s.z), q.setFromAxisAngle(Y, s.yaw), sc.setScalar(f)));
+      }
+      body.count = c;
+      if (hull) hull.count = c;
+      body.instanceMatrix.needsUpdate = true;
+    },
+    /** a tap on a shown seat: its tree uid */
+    hit(proj: (x: number, y: number, z: number) => { x: number; y: number }, x: number, y: number): number | null {
+      for (const s of spots) {
+        if ((k.get(s.uid) ?? 0) < 0.6) continue;
+        const c = proj(s.x, 0.9, s.z), top = proj(s.x, 1.9, s.z), bot = proj(s.x, 0, s.z);
+        const h = Math.abs(bot.y - top.y);
+        // the seat's own body only (it took taps meant for friends flying by it): about its painted width, its own height
+        if (Math.abs(x - c.x) < Math.max(22, h * 0.62) && y > top.y && y < bot.y + 6) return s.uid;
+      }
+      return null;
+    },
+  };
+}

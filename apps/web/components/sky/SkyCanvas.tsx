@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
+import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, leafy, toon, trunkGeo } from '@/components/meadow/look';
 import { CROWNS } from '@/components/meadow/MeadowCanvas';
@@ -66,7 +67,7 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     // pixel ratio: ?dpr= fixes it; else start at the device's (max 2) and step down while the frame rate is low, back up when there is room
     // (like the meadow: down after ~2 s under 45 fps, up after ~6 s over 57)
     const DPR_Q = QP('dpr', 0);
-    const DPRS = DPR_Q ? [DPR_Q] : [Math.min(2, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
+    const DPRS = DPR_Q ? [DPR_Q] : [Math.min(STANDARD_DPR, window.devicePixelRatio || 1), 1.5, 1.25, 1, 0.85].filter((v, i, a) => v <= a[0] && a.indexOf(v) === i);
     let dprI = 0, slow = 0, fast = 0;
     renderer.setPixelRatio(DPRS[0]);
     renderer.outputColorSpace = THREE.SRGBColorSpace;

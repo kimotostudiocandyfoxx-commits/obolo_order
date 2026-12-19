@@ -126,3 +126,6 @@
 - R122 2026-12-18T11:17Z c2641e0d — Oshi tree gallery, round sofa Showtime, sky clouds and uchiwa polish
 - R123 2026-12-18T13:08Z 15ca8168 — Sky and meadow audit fixes, lazy sky layers, faster scene entry, sofa and gallery updates
 - R124 2026-12-19T02:31Z fcf591f1 — Oshi entry dash and drag, PlanetKit foundation, for-sale variant b
+- R125 2026-12-19T03:10Z d2619358 — Van Gogh scene wipe, auto-keep, Showtime fast sorting, PlanetKit frames, sky feeds
+- R126 2026-12-19T04:09Z fc000201 — Oshi tree seats and doors, Mercury reef plaza lab, My Tree growth code (off by default)
+- R127 2026-12-19T05:43Z 6faa7e0c — Interior richness and window exit, jelly friends, Showtime 3D rider, My Tree growth v3 on, sofa tap fix

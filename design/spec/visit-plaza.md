@@ -1,0 +1,105 @@
+# Visiting another user's plaza (ユアツリー)
+
+2026-12-19, lab / mock (no server). Rules: RULEBOOK R-PLAY-13 (how to fly there, guest), R-DATA-15 (every user has a plaza from the
+same template), R-DATA-16 (public by default, ダチのみ lock), R-DATA-17 / R-OPEN-13 (age rules: data only, nothing built), R-PLANET-06
+(マイ＜惑星名＞), R-BASE-07 (the plaza is the user's exhibition and shop), R-PLAY-02 (auto-keep), R-LOOK-10 (the wipe), R-PERF-02/04.
+Decisions: `DECISIONS-LATEST.md` §3b.
+
+## 1. The experience
+
+1. **Tap a friend / butterfly** (collect, unchanged): the work pops out as the round winged frame card.
+2. **The mini user** rises in softly at the card's **lower left** (just outside the ring, under the left wing) with the user's **name** on a
+   cream pill below it. It is the friend **themselves**, not a badge: a small bust of the plaza's own S kit (their real 3D head, hair and
+   shoulders on the planet's ride: the winged Bati on Jupiter, the jelly on Mercury), front 3/4, fixed expression, no ring or frame, a
+   soft flat paint shadow and a faded lower edge. Baked once per member and planet (`MeadowView.headCard`: the kit rendered alone into a
+   256 px target, read back as a ~160 px transparent webp; no new asset, no plaza draw). Tap target 64-92 px (x1.5 on iPad); gentle bob
+   (none with reduced motion).
+3. **Tap the mini** (the second tap): the work on the card is **kept now** (unless it was swiped away first, or it is a for-sale work,
+   which is never kept by a tap), and the **Van Gogh scene wipe** (gold + sky-blue strokes) covers the screen. The mini stays for
+   2.2 s after its card has gone (kept or swiped), so the second tap is easy to reach; then it fades.
+4. Under the wipe the plaza is swapped and the visitor **stands in front of the visited My-○○'s door** (0, 10.5), facing it. The wipe
+   holds until the new plaza has drawn its first frames (`sceneReady('meadow')`, max 2.6 s), then peels off; a quiet name banner
+   「ミオのジュピター」 shows for about 3 s (someone else's plaza = ＜名前＞の＜惑星名＞, never マイ, owner 12/19; マイ＜惑星名＞ only for your own) once the plaza is on screen.
+5. **Coming home:** the HUD **home icon** (おうち), or the browser's **back** (the phone's edge swipe; one history entry while away,
+   like the sky's), plays the same wipe back to your own plaza, again at your My-○○'s door; the banner says 「マイジュピター」.
+
+A plaza locked to **ダチのみ** by a user who is not your ダチ: the mini still shows, a tap shows a calm note under it
+(「ユキのジュピターは ダチだけ」, fades with the mini); no flight, the card's auto-keep goes on as usual. No other new UI: no new
+buttons, the mini is the only affordance.
+
+## 2. The visited plaza (the same template, their data)
+
+| Part | Shows |
+|---|---|
+| Centre | **their** My-○○ (ユアツリー). Growth stage: the neutral stage 4 by default; `?treesize=visit` shows the stage of **their works count** (lib/meadow/treeGrowth.ts) |
+| Ring | **their** 8 oshi-○○: their pushed categories with **their own words** on the fans / sails (Mercury: their song words on the sails) |
+| Owner | if **online**: their character (the S/M friend kit with their head, fixed expression) stands left of the door path, faces you and gives a short wave (three little hops every 5.5 s; none with reduced motion). Tapping it is an ordinary collect tap (their work); it stays there after a keep |
+| Friends | the plaza's butterflies / friends as usual (mock) |
+| Inside | the My-○○ door opens **their works room** read-only (the existing visit room, `InteriorRoom visitKey`, their name as the author) |
+| Oshi doors / seats | enter their oshi trees by the doors; sit on the sofa / tree seats (plays that plaza's trees) |
+
+**Guest (お客さん) = read-only**: tap works / friends / butterflies (collect rules unchanged), enter rooms, sit; never edit (no reorder, no
+pin, no push into *their* ring: the heart inside an oshi room plants the tree round **your own** My-○○, as before).
+
+## 3. Data (mock): `UserPlaza`
+
+`apps/web/lib/planet/plazas.ts`
+```ts
+type UserPlaza = { userId; displayName; planetId; worksCount; oshiTrees: { categoryId; word }[] /* <= 8 */; online;
+  visibility: 'public' | 'friends'; ageClass: 'u15' | '15-17' | '18+'; who /* the friend figure */; roomKey /* mock room */; dachi };
+```
+- `mockPlazaProvider`: `list(planet)`, `get(userId, planet)`, `ofWho(who, planet)` (the user behind a friend figure: `who % 6`, the same
+  index as the figure's head and name). 5 mock users: ミオ (public, ダチ, online), ソラ (ダチのみ, ダチ, offline), ハル (public, online,
+  88 works), ミナ (public, offline, 3 works), ユキ (ダチのみ, not a ダチ, under 15). The 6th figure (リク) has no plaza: no mini.
+- Per planet oshi lists (Jupiter art words, Mercury song words); a planet without its own list borrows the Jupiter list.
+- `canVisit(p)`: public = anyone; friends = ダチ only. **Age is stored, never enforced** (R-OPEN-13: no age check, no parental consent).
+- `PLAZA_NAMES` / `plazaNameOf(planet)`: マイジュピター ... マイネプチューン, your OWN plaza only (R-PLANET-06). `othersPlazaName(name, planet)` = 「ミオのジュピター」 / 「ミオのマーキュリー」 for anyone else's (`planetKanaOf`). 「ユアツリー」 is an internal feature name, never shown.
+- `plazaFromSearch`: `?plaza=<userId>` enters a plaza directly (lab); the old `?visit=friend1|friend2` maps to ミオ / ソラ; Showtime's
+  author button (aria 「この人のところへ」) uses the same flight now.
+- Server later (R-OPEN-03): replace `mockPlazaProvider` with a fetch of the same shape.
+
+## 4. State machine
+
+`apps/web/lib/planet/visit.ts` (pure, tested in `visit.test.ts`):
+`{ at }` --tapMini(user, cardPhase)--> `{ at, to: user }` + wipe (+ keep if the card was still settling) --covered--> `{ at: user }`;
+`home` --> `{ at, to: null }` + wipe --covered--> `{ at: null }`. Ignored: taps while a wipe runs, home at home, unknown users, the owner
+of the plaza you stand in (only the keep). Locked: a note, no wipe.
+
+## 5. Code
+
+| File | What |
+|---|---|
+| `lib/planet/plazas.ts` | the `UserPlaza` mock provider, names, `canVisit` |
+| `lib/planet/visit.ts` | the visit state machine |
+| `components/meadow/cutin/MeadowTapCard.tsx` | the mini + name (`miniOf`, `onVisit`), linger, Tab-to-focus, Enter / Space on it |
+| `components/meadow/MeadowLab.tsx` | plaza state, the swap under the wipe (their pushed list + words, stage, owner, door spot), home icon, back, banner, URL `?plaza=` kept in sync |
+| `components/meadow/MeadowCanvas.tsx` | `MeadowView.headCard(who)` (one-time read-back of the baked head cell, 96 px webp, cached per planet + member), the owner's wave / facing |
+| `lib/meadow/world.ts` | `Friend.owner`, `addOwner`, `VISIT_ARRIVE` |
+| `components/interior/InteriorRoom.tsx` | `ownerName` (the visited owner's name on their works) |
+
+Input parity: **Tab** while the mini is up focuses it (ahead of the meadow focus ring), **Enter / Space** on it flies; the home icon is a
+button (Enter). Reduced motion: no bob, no pop, no owner hops, the wipe is a short cross fade.
+
+## 6. Cost (measured, 390 x 844, swiftshader, dev server)
+
+- The card's mini: one DOM image (a 96 px webp data URL read back once per member from the friend atlas: no new asset, no new draw).
+- The visited plaza at the door: 46 draws, 84.1k triangles (own plaza at the same spot: 46-47 draws, 83.7-87.7k): the owner is one more
+  instance of the friend kit (no new draw), the words are the same fan / sail atlas.
+- The swap rebuilds the plaza canvas (one WebGL context at a time, R-PERF-02), like leaving a room does today: in swiftshader the cover is
+  reached in ~0.75-1.1 s, the new plaza's first frame ~3 s and its hero ~5-7 s after the cover (the wipe holds at most 2.6 s, then the
+  plaza draws in without its figures for a moment). On a phone GPU this is expected to be far shorter; **measure on a real device**. If it
+  is felt: keep the renderer and the hero rig across a plaza swap (rebuild only the trees, words and friends), or hold the wipe longer
+  with a painted hold (owner's order: faster first, then an effect, then no rich).
+
+## 7. Tests and frames
+
+- Unit: `lib/planet/visit.test.ts` (provider, names, `?plaza=`, `canVisit`, the state machine).
+- Real touch (CDP `Input.dispatchTouchEvent`), Jupiter and Mercury: tap friend -> card with the mini + name -> tap the mini -> kept +
+  wipe -> their plaza (their words, guest, at the door, owner online, neutral stage) -> guest collect (auto-keep) -> home icon -> own
+  plaza; Tab + Enter on the mini; browser back -> home; ダチのみ note. Screens matrix scenes `visit`, `mercuryvisit`.
+
+## 8. Open (owner)
+
+- Should a visited tree show its real size (`?treesize=visit`)? Default stays neutral (no comparing).
+- The arrival banner text (「ミオのジュピター」) is the only text added; keep or drop.
+- Does the owner's character stay put by the door or wander round their tree?

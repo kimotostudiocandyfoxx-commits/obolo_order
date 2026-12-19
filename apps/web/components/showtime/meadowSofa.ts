@@ -1,7 +1,10 @@
 import * as THREE from 'three';
 import { blobTex, bend } from '@/components/meadow/look';
 import { SOFA, loadSofaGlb } from './sofaModel';
-import { currentSofaGeometry, sofaVariantOf, worldSofa } from './sofaVariants';
+import { sofaVariantOf, worldSofa } from './sofaVariants';
+import { seatThemeOf, sofaGeometryFor } from './seat';
+import { CLAM_SOFA_BOX, clamGlbOn, clamGroup, fitClam, loadClam } from './clamModel';
+import { currentPlanet } from '@/lib/planet/current';
 import { showFlags } from '@/lib/showtime/flags';
 
 /**
@@ -18,12 +21,12 @@ export const SOFA_SPOT = {
   // the sofa's front (+z local) points straight away from the trunk
   yaw: Math.atan2(Math.cos(SOFA_AT.a), Math.sin(SOFA_AT.a)),
 };
-/** flying onto the sofa (within this of its centre) sits down */
-export const SOFA_SIT_R = 1.7;
+/** the sofa as a solid the player walks round (owner 12/19: walking into it never sits; only a tap does). Footprint x +-2.35, z +-1.1 */
+export const SOFA_SOLID = { x: SOFA_SPOT.x, z: SOFA_SPOT.z, yaw: SOFA_SPOT.yaw, half: 1.25, r: 1.4 };
 /** the seated eye and the forward direction in world space */
-export function seatFrame() {
-  const fwd = new THREE.Vector3(Math.sin(SOFA_SPOT.yaw), 0, Math.cos(SOFA_SPOT.yaw));
-  const eye = SOFA.eye.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), SOFA_SPOT.yaw).add(new THREE.Vector3(SOFA_SPOT.x, 0, SOFA_SPOT.z));
+export function seatFrame(spot: { x: number; z: number; yaw: number } = SOFA_SPOT) {
+  const fwd = new THREE.Vector3(Math.sin(spot.yaw), 0, Math.cos(spot.yaw));
+  const eye = SOFA.eye.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), spot.yaw).add(new THREE.Vector3(spot.x, 0, spot.z));
   return { eye, fwd };
 }
 
@@ -34,12 +37,20 @@ export function showtimeOn(): boolean {
 export function createMeadowSofa(keep: <T extends { dispose(): void }>(x: T) => T) {
   const group = new THREE.Group();
   // the sofa (?sofa=a|b|c) with the meadow's ink outline
-  const mesh = worldSofa(keep, keep(currentSofaGeometry()));
+  const shell = seatThemeOf(currentPlanet()).design === 'shell';
+  const mesh = worldSofa(keep, keep(sofaGeometryFor(currentPlanet())));
   group.add(mesh);
-  const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color('#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
+  // Mercury: the modelled open clam replaces the procedural one once its file is in (?clamglb=0 keeps the procedural one)
+  if (shell && clamGlbOn())
+    void loadClam().then((c) => {
+      if (!c) return;
+      mesh.visible = false;
+      group.add(clamGroup(keep, keep(fitClam(c.geo, CLAM_SOFA_BOX)), c.map, 'clamsofa'));
+    });
+  const blob = new THREE.Mesh(keep(new THREE.PlaneGeometry(1, 1)), keep(bend(new THREE.MeshBasicMaterial({ map: keep(blobTex()), color: new THREE.Color(shell ? '#2f7f86' : '#2d6a2a'), transparent: true, opacity: 0.4, depthWrite: false }), 'sofabl')));
   blob.rotation.x = -Math.PI / 2;
   // the round pouf: a round shadow; the earlier candidates: an oval one
-  if (sofaVariantOf(window.location.search) === 'pouf') blob.scale.set(6.6, 6.6, 1);
+  if (!shell && sofaVariantOf(window.location.search) === 'pouf') blob.scale.set(6.6, 6.6, 1);
   else blob.scale.set(SOFA.width * 1.75, SOFA.depth * 1.9, 1);
   blob.position.set(0.25, 0.05, 0);
   blob.renderOrder = 1;

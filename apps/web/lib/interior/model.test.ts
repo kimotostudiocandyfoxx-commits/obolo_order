@@ -201,7 +201,8 @@ describe('visitors, moving in, growth, the mock', () => {
     expect(m.silent.map((x) => x.id)).toEqual(['a']);
   });
   it('growth stages follow the total', () => {
-    expect([0, 1, 3, 6, 11, 22, 33, 55, 88].map(stageFor)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect([0, 1, 3, 6, 11, 20, 33, 55, 88].map(stageFor)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect([2, 19, 21, 87, 120].map(stageFor)).toEqual([1, 4, 5, 7, 8]);
   });
   it('the mock: 5 floors (2 / 7 / 20 / 40 / 3 arrivals), 5 outside, 3 moving in', () => {
     const me = mockRoom('me', NOW);

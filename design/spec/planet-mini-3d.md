@@ -1,5 +1,7 @@
 # Planet mini 3D: one robe body, the member's own head, a vehicle per planet (2026-12-16)
 
+> **OUTDATED in part (2026-12-19), see `design/spec/user-head-pipeline.md`:** §4 "Talking" and §9 next step (1) blink / mouth states on the 3D head (owner: 3D keeps one fixed gentle expression, expressions are 2D); §7 the per-member head job (the 3D job never takes the photo, likeness by local SFace instead of Gemini with the photo, Tripo faceLimit 20k for the rich master with M/S/cards derived; step 1's method-D sheet is not a production job, production painted heads are Persona v7 f/r/l); §7 cost (now ≈ ¥52-65 typical, cap ¥120).
+
 Status: stages 1-3 done in the lab (2026-12-16): robe body, 7 member heads (incl. beard, afro, braids, hijab), 7 planet forms in 3D + Saturn kororin icon. Not in production yet. Lab: `/lab/planet-mini`. Pictures: `design/style-ac/planetmini/`.
 Runner: `scripts/planet-mini/run.mjs` + `.github/workflows/planet-mini.yml` (dispatch by REST; the Runware key lives only in Actions).
 Replaces the hoodie body of `mini3d/exp2`, `exp3` and `member3d/head` (wrong costume). Supersedes the "D planet mini" row of `mini-3d.md`.

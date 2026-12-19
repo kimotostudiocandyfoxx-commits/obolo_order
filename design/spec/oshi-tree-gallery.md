@@ -73,3 +73,42 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **Wings:** they fade out as a frame turns edge-on, so there are no long white blades on the side frames.
 - **iPad:** HUD icons, floor dots, the heart, the corner control, the undo and the door scale with the viewport (`hudScale`, up to 1.5x).
 - **Mock titles:** they now match their pictures (`lib/trip3d/artTitles.ts`), shared by the interior, the oshi gallery, the meadow tap card and Showtime.
+
+## Doors: the only way in (2026-12-19)
+- **Look:** every oshi tree (the 8 plaza ring trees, the sky islands' ring trees and the island's centre tree) has a painted round wooden door at the trunk base. It has a honey-plank door, a bark root arch with an ink outline, a tiny round window, a knob and a cream step (`components/meadow/oshiDoor.ts`). The doors face the fixed camera (south). They are depth-tested (R-LOOK-11) and fade with their tree.
+- **Arms:** on the plaza, the uchiwa arms now grow from the trunk's side (`rootFlank`, `?armflank=`), so they no longer cross the door.
+- **Cost:** one instanced card for all doors (1 draw, 2 triangles per door) and one 256x320 canvas painted once.
+- **Planet hook:** `PlanetConfig.world.door` chooses `DOOR_PAINTERS[style]`. The default is `'wood'`; `'shell'` is a sample scallop door for a sea planet.
+- **Tap rule:** priority is seat > butterfly / friend (its frame, then the figure) > door > nothing. Tapping the trunk or crown of an oshi tree does nothing.
+  - The door's hit box is generous: at least 52x60 px, and 1.2x the door's size on screen. A butterfly over the door still wins.
+  - My Tree keeps its whole-tree tap.
+- **Enter:** the old tree-tap result moved to the door (`?treepanel` still shows the panel).
+  - The dash always ends in front of the door, curving round the trunk when the player is behind the tree (`approachPath(..., DOOR_FRONT)`).
+  - Then the wipe plays. Reduced motion jumps straight there.
+- **Keys:** Tab / [ ] cycles the focus ring through the doors as well as the friends' frames. Enter on a focused door goes in. Enter with nothing focused goes in through the nearest door within 6 units.
+- **Flags:** `?doors=0` hides the doors and restores the old arm roots and the whole-tree tap. Mercury's reef islands have their own modelled doors (reefWorld), so they get no card and keep the whole-island tap until reefWorld exposes its door spots. The priority seat > friend still holds there.
+
+## Skylight fix, the richer room and the window exit (2026-12-19)
+- **Skylight fix:** the window's top was cut off. The old card stood partly behind the dome surface, so the dome hid its top.
+  - The window is now its own mesh (`components/interior/skylight.ts`), set lower and nearer (`SKY` in roomScene) so the whole disc is in front of the dome.
+  - On the top floor the camera tilts up a little (`up`) so the window shows above the ring at 390x844, 820x1180, square and landscape.
+- **Richer look (shared with My Tree):** `components/interior/paintBrush.ts` adds a painted pass with no new draws. `?roomlook=flat` restores the old flat paint.
+  - **Brush and wood:** gouache strokes following a soft flow, wood grain, knots and moss on the walls, floor, dome, trunk and lantern paper.
+  - **Light:** flat light shafts and a soft vignette on the wall bands.
+  - **Ink lines:** warm-brown ink on the shelf, baseboard, rug, rafters and lantern rims.
+  - **Dais and rail:** they now carry painted textures. The dais has a moss top, a wood rim with knots and an ink rim line; the rail is gold wood with an ink edge.
+  - **Ink silhouettes:** the trunk, dais, lanterns and caps get ink silhouette rims in the shader (`inkRim`), so there is no hull draw.
+  - **Tint:** the per-tree tint stays.
+- **Exit cinematic:** on the top floor, one more downward swipe plays the exit (`roomScene.exitWindow`, about 1.45 s):
+  1. The camera glides up to the skylight with the player riding just ahead.
+  2. The two sashes swing open outward. They turn in the vertex shader, still one draw.
+  3. The camera closes in until the painted daylight fills the view, and a daylight wash covers the last third.
+  4. The Van Gogh scene wipe returns to the plaza, in front of the tree's door.
+  - A touch skips it. Reduced motion gives a 0.25 s fade. The bottom push and the long pull exits are unchanged. `?cinems=` stretches it for frame captures.
+
+## Doors inside the trunk; My-○○ window exit (2026-12-19)
+- **Doors:** the door was wider than the trunk, so it looked as if it stuck out. Now the door card is smaller (1.2 x 1.5) and a door tree's trunk is 1.5x stouter, with bigger root buttresses (`TRUNK_K`). The door sits inside the trunk silhouette on all 8 plaza trees and the island trees.
+  - The hit box (at least 52x60 px) and the dash target are unchanged.
+  - Mercury's shell doors are set into the shells by the Mercury work (reefWorld `doors`).
+- **My-○○ rooms:** My Tree's room (own or visited) and every planet's My-○○ room (InteriorRoom) now have the same top-floor skylight and window exit as the oshi rooms.
+  - It is the same code path: `roomScene` `skylight: true` and `exitWindow`. The window art comes from `createSkylight(keep, PAINT.skylight)`, so the Mercury shell room's brass porthole (roomTheme `skylight`) is used there too.

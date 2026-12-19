@@ -58,7 +58,9 @@ export function MeadowHint() {
   if (!on) return null;
   const k = step % 4;
   return (
-    <div data-meadow-hint={k} aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: 'calc(max(14px, env(safe-area-inset-bottom)) + 70px)', display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none', zIndex: 15, animation: 'mh-in .5s both' }}>
+    // the 'hold to fly' step plays at the thumb (bottom); the frame steps play up where friends' frames fly, never right under the hero
+    // (owner 12/19: the demo frame under the player read as a record following the hero)
+    <div data-meadow-hint={k} aria-hidden style={{ position: 'absolute', left: 0, right: 0, bottom: k === 0 ? 'calc(max(14px, env(safe-area-inset-bottom)) + 70px)' : '54%', display: 'flex', flexDirection: 'column', alignItems: 'center', pointerEvents: 'none', zIndex: 15, animation: 'mh-in .5s both' }}>
       <style>{HAND_CSS + FRAME_CSS + CSS}</style>
       <div key={step} className="mh-a" style={{ position: 'relative', width: 180, height: 150, animation: `mh-step ${STEP_MS}ms both` }}>
         {k === 0 && (
