@@ -3,7 +3,7 @@
 Only decisions the owner made, with their date. When any other document disagrees with this file, **this file wins**; the older
 document gets an `OUTDATED` header line pointing here (nothing is deleted). Newest first inside each section. Code: the planet table
 lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-readable rulebook built from these decisions is
-`design/RULEBOOK.md` (v1.4, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
+`design/RULEBOOK.md` (v1.5, Japanese; sources and lagging code in `design/RULEBOOK-notes-tech.md`). Workers read it first.
 
 ## 1. The planets (2026-12-19, the owner's table; supersedes the older planet survey where they differ)
 
@@ -88,8 +88,17 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 - **Visiting:** a user can fly to another user's マイ＜planet＞: the same scene with **their** My-○○ at the centre (seen from the visitor it
   is the **ユアツリー**, internal name: visited tree; one's own is マイツリー), **their** 8 oshi trees (their pushed categories) round it and
   their works inside. The visitor is a read-only guest: may collect published works by tap as usual, never edits.
-- **Open (owner decides later):** how to fly there (proposals: long-press a friend, tap the author's name on a card, the home icon in
-  Showtime); who may visit (friends only or anyone; privacy and safety for minors); whether the visited owner's character is shown.
+- **Concept** (2026-12-19): everyone can be an artist; works sell from 8 yen; each user's マイ＜planet＞ is both their exhibition space and
+  their shop; their taste shows in the oshi trees round their My-○○, so a visitor can roughly tell who they are.
+- **How to fly there** (2026-12-19): tap a friend / user -> the work card pops up as a round frame; the mini user appears at the card's
+  lower left with their name below; tapping that mini flies to their ユアツリー (their マイ＜planet＞). The work is kept as the visit starts
+  (auto-keep), unless it was swiped away first. The visited owner's character is shown if they are online near their tree.
+- **Who may visit** (2026-12-19): anyone, by default (like a profile on other SNS: posts and oshi trees visible). A user may lock their
+  plaza to **ダチのみ** (friends only). There is no separate hiding of the oshi ring (supersedes `ringPublic`, world-growth).
+- **Age** (2026-12-19, decided but **to confirm**: legal check, age verification and a parental-consent mechanism are needed and not
+  built; do not invent them): under 15 = friends-only, forced; 15-17 = friends-only by default, beyond friends only with parental
+  permission; 18+ = free choice, default public. The same applies to selling and buying (8 yen). What exists today on the server is
+  listed in `design/RULEBOOK-notes-tech.md` (v1.5).
 
 ## 4. Selling (2026-12-19)
 
