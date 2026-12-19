@@ -41,6 +41,9 @@ export type WorldLook = {
   /** the movement effect behind whoever moves: 'brush' (Jupiter's painted dab trail) or 'sea' (Mercury's foam wake on the water,
    * components/planet/reef/seaWake.ts). Missing = 'brush' */
   wake?: 'brush' | 'sea';
+  /** false = this planet has no exploration scene yet: no gate, no flying off the rim (the plaza is the whole world for now).
+   * Missing = true (Jupiter's sky) */
+  explore?: boolean;
 };
 
 export type PlanetConfig = {
@@ -73,6 +76,9 @@ export type PlanetConfig = {
   showtime?: { background?: 'meadow' | 'reef'; seat?: 'cloud' | 'shell'; tint?: string | null };
   /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
   caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
+  /** the planet's own 8 oshi words (one list for the sails / fans, the oshi rooms, seat Showtime): missing = the shared categories
+   * (Jupiter). Placeholders until the owner names them (R-BASE-06) */
+  oshiWords?: readonly string[];
   /**
    * the My-○○ grows with the works displayed inside it (owner 2026-12-19): stage 0 = nothing yet (a sprout / seed), then one stage per
    * threshold reached (8 stages, the last at the 88 cap). Every planet uses the same counting; each planet draws its own stage art
@@ -105,8 +111,9 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
   mercury: {
     id: 'mercury', nameJa: '水星', nameEn: 'Mercury', kind: 'song', kindJa: '曲', magic: 'ソング魔法',
     home: { name: 'マイアイランド', oshiName: '推しアイランド' }, theme: 'mercury', ui: 'mercury', rider: { form: 'mercury', friendKit: 'jelly', heroKeep: true },
+    oshiWords: ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'],
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
-    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea' }, caps: CAPS, growth: GROWTH,
+    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: '#bfe6ff', galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false }, caps: CAPS, growth: GROWTH,
     // Showtime: the blurred sea and reef behind the posts, a shell sofa / shell seats (components/showtime/shellSeat.ts)
     showtime: { background: 'reef', seat: 'shell' },
   },
