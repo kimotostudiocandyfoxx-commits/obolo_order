@@ -21,7 +21,7 @@ A plump, luxurious sofa stands on the grass right beside the player's My Tree. T
 4. **Interact.**
    - **Tap the screen:** the controls fade in (pause, previous, next, close) for 3 s.
    - **Tap the current post:** it opens as the big round **card A**. Tap the card to keep it in Bluena (it goes to the inbox, +1; no undo (client 2026-12-18)); swipe it to skip.
-   - The **author chip** opens 「この人の庭へ」 (visit this person's garden, the visitor view; this ends Showtime).
+   - The **author chip** opens 「この人のところへ」 (visit this person's garden, the visitor view; this ends Showtime).
 5. **Leave.** The close button, or swiping down from the top: the camera rises out of the seat and the player is beside the sofa again.
 
 ## 2. Queue
@@ -55,7 +55,7 @@ Rules:
 
 **Result (r69, Gemini):** A ranks first, then C, then B.
 - Build **A**, the straight floating frame (never tilted) with paging dots, as the steady state.
-- Dock **C's controls** at the screen edges: close top-left, pause top-right, prev/next at the sides, keep and 「この人の庭へ」 at the bottom.
+- Dock **C's controls** at the screen edges: close top-left, pause top-right, prev/next at the sides, keep and 「この人のところへ」 at the bottom.
 - Keep the keep preview small so it never covers the art.
 - B's carriers came out as little winged people; if we keep an arrival flourish, use real butterflies, only at segment starts.
 - Keep the sofa rim thin in first person (bottom 15–20% at most).
@@ -66,7 +66,7 @@ Rules:
 - Everything sits in the bottom third, except a small close button at the top-right.
 - Progress shows as dots or a thin brush line.
 - The author chip sits bottom-left, the keep action through card A in the centre.
-- The **「この人の庭へ」** chip sits next to the author chip.
+- The **「この人のところへ」** chip sits next to the author chip.
 - No emoji and no "AI" wording. Large Japanese labels.
 
 ## 6. Audio (later)
@@ -106,7 +106,7 @@ Rules:
 After about 30 min of continuous Showtime, a gentle card says 「ちょっと休憩しない？」 with 続ける / 立ち上がる. It is on by default and can be turned off in settings, and it never interrupts mid-keep.
 
 ## 11. Risks
-- **Passive watching might replace exploring:** keep the 「この人の庭へ」 and keep actions prominent, and end segment bumpers with a hint to visit the sky.
+- **Passive watching might replace exploring:** keep the 「この人のところへ」 and keep actions prominent, and end segment bumpers with a hint to visit the sky.
 - **Too fast or too slow for different people:** the speed setting and pause cover this.
 - **Thin content during the 300-user test** (only 88 h or younger): seeded posts from synthetic members, plus the replay and end card (§2).
 - **Repeats:** the seen memory and dedupe.
@@ -117,7 +117,7 @@ After about 30 min of continuous Showtime, a gentle card says 「ちょっと休
   - the sofa and the sit/stand transition;
   - presentation A with butterfly arrivals at segment starts;
   - segments friends → oshi → oshi trees → endless;
-  - controls, card A keep, author chip with 「この人の庭へ」;
+  - controls, card A keep, author chip with 「この人のところへ」;
   - audio hook only (BGM off);
   - 2–3 sofa designs to choose from;
   - the `ShowtimeProvider` interface with the Jupiter art provider;
@@ -140,7 +140,7 @@ After about 30 min of continuous Showtime, a gentle card says 「ちょっと休
 
 ## 14. Still open
 1. Should keeping in Showtime be **one tap on the post** (fast), or always through card A first? Suggested: card A, as elsewhere.
-2. Should **「この人の庭へ」** end Showtime, or come back to the sofa after the visit?
+2. Should **「この人のところへ」** end Showtime, or come back to the sofa after the visit?
 3. **Speed:** is 5 s per post right? Should the player be able to change it?
 4. **Sofa choice:** offer all designs from the start, or unlock them over time?
 5. Do we want the **break reminder** (on by default)?
@@ -168,12 +168,12 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 - **Provider:** `ContentProvider { planet, load(ctx) → {dachi, oshi, oshiTree} }` with items `{id, authorId, authorName, title, image, createdAt, kind, source}` (`lib/showtime/types.ts`). In the Jupiter mock (`jupiterProvider.ts`), ダチ are the meadow's friends round My Tree and the tree posts are the oshi trees' butterflies. They use the same pictures the meadow's tap card shows.
 - **Pacing:** 5 s per post after it lands (`?showms=`, `?showfast=1` = 1.2 s), and 2.2 s per bumper.
 - **Minimal UI**, gestures first:
-  - tap: icon controls fade in (close; prev / pause / next; a little house = この人の庭へ) and out after 3 s;
+  - tap: icon controls fade in (close; prev / pause / next; a little house = この人のところへ) and out after 3 s;
   - swipe left / right: next / prev;
   - swipe down: stand up;
   - tap the picture: card A. Tap the card to keep it (Bluena, scene key `showtime:<id>`, kept at once with a +1, no undo), swipe it to skip. A post already kept just closes.
   - The only words are the author name chip, the title plate, the bumpers and the empty state.
-- **この人の庭へ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
+- **この人のところへ:** goes to `?visit=friend1|friend2` for ミオ / ソラ. Other authors get a short toast (not reachable in the lab yet). It ends Showtime.
   (2026-12-19: it now uses the plaza visit flight, `visit-plaza.md`: the Van Gogh wipe to ミオ's / ソラ's マイ＜惑星名＞ as a guest, without a page reload.)
 - **Ambient:** no break reminder (removed by client decision), no timeouts, no "are you there". It pauses only while the tab is hidden, and the viewer's own pause survives a hidden / visible cycle (`lib/showtime/machine.ts`).
 - **Empty:** a calm card with a 「ホームにもどる」 chip. No ダチ: the run falls through with the skip bumper.
@@ -190,7 +190,7 @@ Lab: `/lab/trip-jupiter?world=meadow`. The client's later decisions replace part
 1. The kit's frames flap by CSS at a steady rate: the arrival cannot flap harder yet (a `speed` change re-renders).
 2. The final sofa model (#4, softer colour) as a GLB.
 3. Keep needs card A first (now) or a single tap on the post?
-4. Does 「この人の庭へ」 come back to the sofa after the visit? (Now it ends Showtime.)
+4. Does 「この人のところへ」 come back to the sofa after the visit? (Now it ends Showtime.)
 5. The speed setting (5 s now).
 6. The real ダチ / oshi data from the server (provider interface ready), and the per-planet providers (Mercury songs, Mars video …).
 
