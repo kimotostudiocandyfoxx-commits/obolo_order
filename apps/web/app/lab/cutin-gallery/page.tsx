@@ -1,6 +1,7 @@
 'use client';
 
 import { TextFxSheet } from '@/components/frame/TextFxSheet';
+import { EightCheck } from '@/components/frame/EightCheck';
 import { useEffect, useRef, useState } from 'react';
 import { SceneWipe, WIPE_PALETTES } from '@/components/transition/SceneWipe';
 import { FRAME_CSS, THEMES, WingedContainer } from '@/components/frame';
@@ -67,6 +68,7 @@ export default function Page() {
   }
   if (q.get('mode') === 'sale') return <SaleDemo q={q} />;
   if (q.get('mode') === 'textfx') return <TextFxSheet />;
+  if (q.get('mode') === 'eight') return <EightCheck />;
   if (q.get('mode') === 'wipe') return <WipeDemo q={q} />;
   if (q.get('mode') === 'frame') {
     const shp = q.get('shape') === 'square' ? 'square' : 'round';

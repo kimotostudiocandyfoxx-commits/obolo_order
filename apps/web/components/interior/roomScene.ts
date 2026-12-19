@@ -1,3 +1,4 @@
+import { fillInkCentred } from '@/lib/frame/eightMark';
 import { STANDARD_DPR } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import * as THREE from 'three';
@@ -286,9 +287,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     g.fillRect(0, 0, 128, 128);
     g.fillStyle = '#4a3220';
     g.font = `900 84px ${titleFamily(planetTheme())}, 'Kaisei Decol', serif`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.fillText('8', 64, 66);
+    fillInkCentred(g, '8', 64, 64);
   };
   paintEight();
   const uEight = { value: keep(tex(eightCv[0], { mips: true })) };
@@ -507,9 +506,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         g.stroke();
         g.fillStyle = '#4a3220';
         g.font = `900 ${rC * 1.35}px 'Kaisei Decol','Zen Maru Gothic',sans-serif`;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('8', cC[0], cC[1] - rC * 0.05);
+        fillInkCentred(g, '8', cC[0], cC[1]);
       } else if (im) {
         // works are square: the whole picture fills the cell (other shapes are fitted inside, on the cream)
         const k = Math.min(ATLAS.cell / im.width, ATLAS.cell / im.height);
@@ -528,9 +525,7 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
         g.stroke();
         g.fillStyle = '#4a3220';
         g.font = `900 ${r * 1.35}px 'Kaisei Decol','Zen Maru Gothic',sans-serif`;
-        g.textAlign = 'center';
-        g.textBaseline = 'middle';
-        g.fillText('8', cx, cy - r * 0.05);
+        fillInkCentred(g, '8', cx, cy);
       }
       fl.cellOwner[cell] = it.id;
       fl.dirty = true;
