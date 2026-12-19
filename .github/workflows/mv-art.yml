@@ -146,8 +146,11 @@ jobs:
           git rm -q design/mv-art/vc-out.enc
       - name: Paint
         if: ${{ inputs.set != 'kimorinvc' && inputs.set != 'vcupload' && inputs.set != 'mvupload' && inputs.set != 'bgmupload' && inputs.set != 'saturnupload' }}
+        env:
+          GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
+          GH_SEEDREAM_KEY: ${{ secrets.SEEDREAM_API_KEY }}
         run: |
-          export SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          export SEEDREAM_API_KEY="${GH_RUNWARE_KEY:-$GH_SEEDREAM_KEY}"; [ -n "$SEEDREAM_API_KEY" ] || SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"; export SEEDREAM_API_KEY
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           MAX_PICTURES=40 node scripts/mv-art/paint.mjs design/mv-art-queue.json
       - name: Save the pictures to the branch

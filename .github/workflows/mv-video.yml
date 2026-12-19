@@ -56,8 +56,11 @@ jobs:
         with:
           node-version: 22
       - name: Animate
+        env:
+          GH_RUNWARE_KEY: ${{ secrets.RUNWARE_API_KEY }}
+          GH_SEEDREAM_KEY: ${{ secrets.SEEDREAM_API_KEY }}
         run: |
-          export SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"
+          export SEEDREAM_API_KEY="${GH_RUNWARE_KEY:-$GH_SEEDREAM_KEY}"; [ -n "$SEEDREAM_API_KEY" ] || SEEDREAM_API_KEY="$(gcloud secrets versions access latest --secret=obolo-seedream-api-key)"; export SEEDREAM_API_KEY
           command -v ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
           node scripts/mv-art/video.mjs design/mv-video-queue.json
       - name: Save the videos to the branch
