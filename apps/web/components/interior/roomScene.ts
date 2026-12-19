@@ -304,7 +304,13 @@ export function createRoomScene(host: HTMLDivElement, init: { member: string; on
     scene.add(sign);
     floors.push({ mesh, mat, attrs, items: [], L: layoutFor(0), name: '', rot: 0, rotT: 0, atlas: null, ctx: null, cellOwner: [], painting: new Set(), dirty: false, sign, signName: '', painted: -1 });
   }
+  const signLoaded = new Set<string>();
   function paintSign(fl: Floor, f: number) {
+    // the exact characters of this name must be in (slices of) the title face before the canvas draws them; repaint once they are
+    if (fl.name && !signLoaded.has(fl.name)) {
+      signLoaded.add(fl.name);
+      void loadTitleFont(planetTheme(), fl.name + '8').then(() => { if (!gone) (fl.signName = ''), paintSign(fl, f); });
+    }
     if (fl.signName === fl.name) return;
     fl.signName = fl.name;
     const [c, g] = canvas(384, 128);

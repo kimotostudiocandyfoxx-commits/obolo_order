@@ -98,7 +98,8 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
   const [card, setCard] = useState<ShowItem | null>(null);
   /** a tree seat: the tree's uchiwa word at the top, in the uchiwa word face (no buttons) */
   const [wordFont, setWordFont] = useState<string | null>(null);
-  useEffect(() => { if (source.kind === 'tree') void loadWordFont(planetTheme()).then(setWordFont); }, [source.kind]);
+  const treeWord = source.kind === 'tree' ? source.word : '';
+  useEffect(() => { if (source.kind === 'tree') void loadWordFont(planetTheme(), treeWord).then(setWordFont); }, [source.kind, treeWord]);
   /** fast sorting (client 2026-12-19, default): tap the picture = keep + the next at once, swipe = skip + the next at once; ?showspeed=slow = card A first */
   const fast = useMemo(() => new URLSearchParams(window.location.search).get('showspeed') !== 'slow', []);
   const pendingOut = useRef<{ how: ShowOut; keepTo?: { x: number; y: number } } | null>(null);

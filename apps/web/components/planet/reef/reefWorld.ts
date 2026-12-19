@@ -1,3 +1,4 @@
+import { ensureWords, paintWord, wordFontSpec } from '@/components/frame/wordPaint';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon } from '@/components/meadow/look';
@@ -440,17 +441,14 @@ function drawSails(g: CanvasRenderingContext2D, words: string[], family: string)
       g.arc(tx, 30, 8, 0, Math.PI * 2);
       g.fill();
     }
-    // the word: large, the uchiwa brush face (Yusei Magic), soft brown with a cream halo for legibility
-    const fs = Math.min(150, Math.floor((W - 90) / Math.max(2.2, w.length * 0.95)));
-    g.font = `${fs}px ${family}`;
-    g.textAlign = 'center';
-    g.textBaseline = 'middle';
-    g.lineJoin = 'round';
-    g.lineWidth = fs * 0.16;
-    g.strokeStyle = 'rgba(255,248,232,0.95)';
-    g.strokeText(w, W / 2, H / 2 + 8, W - 70);
-    g.fillStyle = '#5b3a22';
-    g.fillText(w, W / 2, H / 2 + 8, W - 70);
+    // the word: the shared painter and face of the uchiwa words (components/frame/wordPaint.ts: ?textfx= ?textfont=; default Kaisei Decol Bold, owner 12/19), fitted to the cloth
+    let fs = Math.min(150, Math.floor((W - 90) / Math.max(2.2, w.length * 0.95)));
+    g.font = wordFontSpec(fs);
+    while (g.measureText(w).width > W - 80 && fs > 40) g.font = wordFontSpec((fs -= 4));
+    g.save();
+    g.translate(W / 2, H / 2);
+    paintWord(g, [w], fs, () => 8, { ink: '#5b3a22', seed: w.length * 11 + fs });
+    g.restore();
     g.restore();
   });
 }
@@ -603,8 +601,9 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
     const atlas = keep(new THREE.CanvasTexture(cv));
     atlas.colorSpace = THREE.SRGBColorSpace;
     atlas.anisotropy = 4;
-    void look.wordFont?.then((fam) => {
-      drawSails(g2, words, fam);
+    // the exact glyphs of the chosen face (unicode-range slices) are in before the words are drawn for good: repaint when they have arrived
+    void ensureWords(words).then(() => {
+      drawSails(g2, words, fallback);
       atlas.needsUpdate = true;
     });
     const SW = YARD_W - 0.15, SH = SW * (SAIL_H / SAIL_W);

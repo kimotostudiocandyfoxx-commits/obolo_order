@@ -17,10 +17,12 @@ import type { WorldLook } from '@/lib/planet/planets';
  */
 export type DoorStyle = NonNullable<WorldLook['door']>;
 /** the card in world units for a 5.6-tall tree (scaled with the tree's height); the door's own opening is ~62 % of the card */
-export const DOOR_W = 1.62;
-export const DOOR_H = 2.02;
+export const DOOR_W = 1.2;
+export const DOOR_H = 1.5;
 /** how far in front of the trunk's axis the card stands (clear of the root flare) */
-export const DOOR_Z = 0.98;
+export const DOOR_Z = 0.95;
+/** a door tree's trunk is this much stouter (xz) than a plain tree's: at the door's height it is wider than the door's root arch */
+export const TRUNK_K = 1.5;
 /** the card's foot sits on the trunk's front root (its step reads as a step, not hidden in the root) */
 export const DOOR_LIFT = 0.17;
 const TEX_W = 256, TEX_H = 320;
