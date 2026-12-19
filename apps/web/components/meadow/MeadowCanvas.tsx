@@ -23,7 +23,7 @@ import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
-import { createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
+import { TRUNK_K, createOshiDoors, doorHit, doorSpot, doorTrees } from './oshiDoor';
 import { discColour, planetDiscTex, tintGround } from '@/components/planet/worldLook';
 import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, growScale, homeGeoFor, prepareHome, type HomeParts } from './myTreeGrowth';
 import { tallTreeFraming } from '@/lib/screen/screenClass';
@@ -298,7 +298,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     });
     {
       const m = new THREE.Matrix4();
-      procTrees.forEach((t, i) => trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.25, t.h, t.h * 1.25))));
+      // a tree with a door (oshiDoor.ts) gets a stouter trunk and bigger root buttresses, so the door always sits inside the trunk (owner 12/19)
+      const doorSet = new Set(QS('doors', '1') === '0' ? [] : doorTrees(trees, !!island));
+      procTrees.forEach((t, i) => { const k = doorSet.has(t) ? TRUNK_K : 1; trunkMesh.setMatrixAt(i, m.compose(new THREE.Vector3(t.x, 0, t.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, (t.uid * 1.7) % 6.28, 0)), new THREE.Vector3(t.h * 1.25 * k, t.h, t.h * 1.25 * k))); });
       trunkMesh.count = procTrees.length;
       for (const im of [trunkMesh, crownNear, crownFar]) im.frustumCulled = false;
       add('trunks', trunkMesh);
@@ -489,7 +491,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           keep(geo);
           // My Tree grows (myTreeGrowth.ts): the base tree stretched + the stage's crown copies / roots in one geometry (swapped on a stage change)
           const homeParts = T.kind === 'home' && GROWTH_ON ? prepareHome(geo) : null;
-          if (homeParts) (keep(homeParts.capA), (geo = homeGeoFor(homeParts, homeShown)));
+          if (homeParts) (homeParts.pieces.forEach(keep), (geo = homeGeoFor(homeParts, homeShown)));
           const lm = keep(fadeable(leafMat(got.map, 'leaf' + T.kind), false, 'leaf' + T.kind));
           if (T.kind === 'home') homeFade = lm.userData.fade!;
           const im = new THREE.InstancedMesh(geo, lm, T.list.length);
@@ -668,6 +670,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
           yawAtlas: yawRT ? { tex: yawRT.texture, cols: YAW_STEPS, rows: 6, cell: (who, k) => (who % 6) * YAW_STEPS + k } : undefined,
           keep, max: Math.max(1, N3), cardTex: atlas.texture, headCell: (who) => 8 + (who % 6), gradientMap: toonRamp(), decorate: bend,
           headScale: Math.min(1.2, Math.max(0.3, Number(qs0.get('headscale') ?? 0.5) || 0.5)), headMode: qs0.get('head') === 'face' ? 'face' : 'full',
+          // the planet's simplified Bati (PlanetConfig.rider.friendKit; ?fkit=winged|jelly to compare in the lab)
+          form: qs0.get('fkit') === 'winged' || qs0.get('fkit') === 'jelly' ? (qs0.get('fkit') as 'winged' | 'jelly') : currentPlanet().rider.friendKit,
         })
       : null;
     if (fv2) add('friends3d', fv2.group);
@@ -836,7 +840,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         // never the face (a textured mesh hanging under the head bone)
         if (!m.isMesh || !m.visible || (m.material as THREE.Material).side === THREE.BackSide || (under(m) && !!m.geometry.attributes.uv)) return;
         const n = (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
-        if (n > 3000) list.push(m);
+        // the planet may keep its hero Bati as built (PlanetConfig.rider.heroKeep: Mercury's painted jelly cracks at its uv seams when
+        // simplified); the hero's skinned body is still simplified
+        if (n > 3000 && !(currentPlanet().rider.heroKeep && !(m as THREE.SkinnedMesh).isSkinnedMesh)) list.push(m);
       });
       for (const m of list) {
         if (gone) return;

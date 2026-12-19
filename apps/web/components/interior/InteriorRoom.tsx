@@ -46,6 +46,9 @@ const EDGE_HOLD_MS = 550;
 type Undo = { prev: RoomState; key: number };
 type Drag = { id: string; floor: number; index: number; x: number; y: number; img: string; d: number; edge: '' | 'top' | 'bottom' | 'left' | 'right'; edgeT: number; gap: number | null; snap: { x: number; y: number; d: number } | null };
 
+/** the skylight exit's length (roomScene exitWindow; lab ?cinems= stretches both) */
+const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(window.location.search).get('cinems'))) || 1450;
+
 export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: string | null; member?: string; onExit: () => void }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
   const owner: MockOwner = visitKey === 'friend1' || visitKey === 'friend2' ? visitKey : q.get('works') === '0' ? 'empty' : 'me';
@@ -112,7 +115,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
   const played = useRef<RoomApi | null>(null);
   const [ready, setReady] = useState(0);
   useEffect(() => {
-    const a = createRoomScene(host.current!, { member, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
+    const a = createRoomScene(host.current!, { member, skylight: true, onFront: setFront, onFloor: (f) => (setFloor(f), setPlate((p) => p + 1)) });
     api.current = a;
     a.setShape(shape);
     setFloor(0);
@@ -382,7 +385,8 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       if (s.f0 === 0 && dy < 0 && !edit) {
         a.setPull(-dy);
         setPull(-dy);
-      } else a.liftBy(my / PX_PER_FLOOR);
+      } else if (s.f0 === tier - 1 && dy > 0 && !edit) a.liftBy(Math.min(0.35, my / PX_PER_FLOOR));
+      else a.liftBy(my / PX_PER_FLOOR);
     }
   };
   const onUp = (e: React.PointerEvent) => {
@@ -414,15 +418,37 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
         if (-dy > EXIT_PULL_PX) leave();
         return;
       }
+      // the top floor: one more swipe down goes up and out through the skylight (the same window exit as the oshi rooms, owner 12/19)
+      if (s.f0 === tier - 1 && dy > 0 && !edit && (dy > EXIT_PULL_PX * 0.75 || s.vy > 0.6)) return windowExit();
       // snapFloor counts finger-up as "next floor up": mirrored, so finger-down = the floor above
       const f = snapFloor(s.f0, -dy, -s.vy, tier);
       if (f !== s.f0) playSe('swipe');
       a.goFloor(f);
     }
   };
+  const left = useRef(false);
   const leave = () => {
+    if (left.current) return;
+    left.current = true;
     playSe('transition');
     onExit();
+  };
+  // the exit through the top floor's skylight: camera glide, the sashes open, into the daylight, then the wipe (a touch skips it; reduced
+  // motion = a quick fade). Shared with the oshi rooms (roomScene.exitWindow)
+  const [cine, setCine] = useState<'' | 'run' | 'fade'>('');
+  const skipCine = useRef<(() => void) | null>(null);
+  const windowExit = () => {
+    const a = api.current;
+    if (!a || cine) return;
+    const reduce = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduce || !a.exitWindow) {
+      setCine('fade');
+      return void window.setTimeout(leave, 260);
+    }
+    playSe('transition');
+    setCine('run');
+    left.current = false;
+    skipCine.current = a.exitWindow(() => { if (!left.current) (left.current = true), onExit(); });
   };
 
   // keyboard / remote / wheel (input parity): left / right turn the ring, up / down change floor (down past the entrance floor = out the door), Enter or Space opens the
@@ -540,9 +566,15 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit }: { visitKey?: s
       data-front={frontWork?.id ?? ''}
       data-edit={edit ? '1' : '0'}
       data-shape={shape}
+      data-cine={cine ? '1' : undefined}
     >
-      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes ir-bob{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-56%) rotate(4deg)}}'}</style>
-      <div ref={host} style={{ position: 'absolute', inset: 0 }} />
+      <style>{THUMB_CSS + HAND_CSS + FRAME_CSS + '@keyframes ir-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}@keyframes ir-ring{from{stroke-dashoffset:0}to{stroke-dashoffset:126}}@keyframes ir-bob{0%,100%{transform:translate(-50%,-50%) rotate(-6deg)}50%{transform:translate(-50%,-56%) rotate(4deg)}}@keyframes ir-day{from{opacity:0}to{opacity:1}}[data-cine] > :not([data-keep]):not(style){opacity:0 !important;transition:opacity .3s}'}</style>
+      <div ref={host} data-keep style={{ position: 'absolute', inset: 0 }} />
+      {cine && (
+        <div data-keep style={{ position: 'absolute', inset: 0, zIndex: 40 }} onPointerDown={(e) => (e.stopPropagation(), skipCine.current ? skipCine.current() : leave())} data-testid="interior-window-exit">
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#8fc3f2 0%,#cfe2f6 55%,#fde6c8 100%)', opacity: 0, animation: cine === 'fade' ? 'ir-day .25s ease-out both' : `ir-day ${CINE_MS * 0.34}ms ${CINE_MS * 0.66}ms ease-in both` }} />
+        </div>
+      )}
 
       {/* the front work: its title on an ink brush plate under the frame, tiny silver dabs round it (no glow) */}
       {fr && frontWork && !card && !drag && (

@@ -1,5 +1,7 @@
 # Member 3D figure (hood up, 4.3 heads) - 2026-12-16
 
+> **OUTDATED in part (2026-12-19), see `design/spec/user-head-pipeline.md`:** the face decal / painted mouth-and-eye states on the 3D figure (owner: 3D heads keep one fixed expression; talking and expressions use the 2D 4.3-head art). The hood-up 4.3-head 3D body is not the member body (the robe body of `planet-mini-3d.md` is).
+
 Lab: `/lab/member3d` (`apps/web/components/lab/member3d`). Models: `apps/web/public/lab/member3d/member-hero.glb` (16,000 tris, 437 KB, 2048 WebP) and `member-lod5k.glb` (5,000 tris, 177 KB, 1024 WebP). Frames: `design/style-ac/member3d/frame{1,2,3}-*.jpg`.
 
 ## Recipe that worked
