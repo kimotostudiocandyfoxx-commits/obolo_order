@@ -31,8 +31,8 @@ import { currentPlanet } from '@/lib/planet/current';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRoom } from '@/lib/interior/store';
 import { roomView } from '@/lib/interior/model';
-import { LEGACY_VISIT, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
-import { visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
+import { VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
+import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
@@ -96,7 +96,9 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   // ?plaza=<userId> (lib/planet/plazas.ts mock users; the old ?visit=friend1|friend2 maps to ミオ / ソラ), or fly there from a work card's mini
   const plazas = mockPlazaProvider;
   const planetId = currentPlanet().id;
-  const [vs, setVs] = useState<VisitState>(() => visitStart(plazaFromSearch(window.location.search, plazas, planetId)));
+  // (a flight asked for from a sky island arrives here: SkyLab brings you home first, then this plaza opens; lib/planet/plazas VISIT_NEXT_KEY)
+  const nextFromSky = useMemo(() => { try { const v = sessionStorage.getItem(VISIT_NEXT_KEY); if (v) sessionStorage.removeItem(VISIT_NEXT_KEY); return v && plazas.get(v, currentPlanet().id) ? v : null; } catch { return null; } }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [vs, setVs] = useState<VisitState>(() => visitStart(nextFromSky ?? plazaFromSearch(window.location.search, plazas, planetId)));
   const vsRef = useRef(vs);
   vsRef.current = vs;
   const guest = vs.at ? plazas.get(vs.at, planetId) : null;
@@ -144,6 +146,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     arrive.current = null;
     if (a) Object.assign(s0, { ...VISIT_ARRIVE, face: 0 });
     if (a?.owner != null) addOwner(s0, a.owner);
+    // in someone's plaza the butterflies / friends are OTHER users (each with their own plaza, R-DATA-15): no figure wears the host's face
+    if (guest) for (const f of s0.friends) if (!f.owner) while (f.who % 6 === guest.who % 6 || f.who === 2) f.who = (f.who % 8) + 1;
     return s0;
   }, [run]); // eslint-disable-line react-hooks/exhaustive-deps
   const keptScene = useMemo(() => Date.now().toString(36), [st]);
@@ -428,8 +432,23 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const [visitWipe, setVisitWipe] = useState(0);
   const [banner, setBanner] = useState<{ text: string; k: number } | null>(null);
   const coverFrom = useRef<unknown>(null);
-  /** one browser-history entry while away at someone's plaza: Back (the edge swipe) brings you home, like the sky's (SkyLab) */
-  const away = useRef(false);
+  /** one browser-history entry PER HOP (owner 12/19: back = one step along the chain; the HUD home icon = straight home) */
+  const urlFor = (at: string | null) => {
+    const u = new URL(window.location.href);
+    u.searchParams.delete('visit');
+    u.searchParams.delete('start');
+    if (at) u.searchParams.set('plaza', at);
+    else u.searchParams.delete('plaza');
+    return u.toString();
+  };
+  useEffect(() => {
+    // arriving from a sky island: this hop is a history entry of its own
+    if (nextFromSky) history.pushState({ plaza: nextFromSky }, '', urlFor(nextFromSky));
+    // opened straight into someone's plaza (?plaza=, a warp from another planet, the sky): the name banner plays once it is drawn
+    if (guest) setBanner({ text: othersPlazaName(guest.displayName, planetId), k: Date.now() });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  // the planet warp reads whose plaza you stand in (lib/planet/visit.ts warpDestination)
+  useEffect(() => { setVisitContext(vs.to === undefined ? vs.at : vsRef.current.at); return () => setVisitContext(null); }, [vs]);
   const dispatch = (e: Parameters<typeof visitStep>[1]) => {
     const r = visitStep(vsRef.current, e, plazas, planetId);
     if (r.s !== vsRef.current) (vsRef.current = r.s), setVs(r.s);
@@ -442,20 +461,20 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   /** the card's mini was tapped (or Showtime's author chip): keep / note / fly */
   const tapMini = (userId: string, card: CardPhase) => {
     const fx = dispatch({ t: 'tapMini', userId, card });
-    if (fx.wipe && vsRef.current.to) {
-      if (!away.current) (away.current = true), history.pushState({ plaza: 1 }, '');
-    }
+    if (fx.wipe && vsRef.current.to) history.pushState({ plaza: vsRef.current.to }, '', urlFor(vsRef.current.to));
     return fx;
   };
   const goHome = () => {
-    if (away.current && history.state?.plaza) return history.back(); // the popstate below flies home
-    dispatch({ t: 'home' });
+    const fx = dispatch({ t: 'home' });
+    if (fx.wipe) history.pushState({ plaza: null }, '', urlFor(null));
   };
   useEffect(() => {
-    const pop = () => {
-      if (!away.current) return;
-      away.current = false;
-      dispatch({ t: 'home' });
+    // back / forward (the edge swipe): to the plaza of that history step (its state, else its URL)
+    const pop = (e: PopStateEvent) => {
+      const st0 = e.state as { plaza?: string | null; sky?: number } | null;
+      if (st0?.sky) return; // the sky's own entry (SkyLab)
+      const target = st0 && 'plaza' in st0 ? st0.plaza ?? null : plazaFromSearch(window.location.search, plazas, planetId);
+      dispatch({ t: 'goto', userId: target });
     };
     window.addEventListener('popstate', pop);
     return () => window.removeEventListener('popstate', pop);
@@ -468,7 +487,6 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     const fx = dispatch({ t: 'covered' });
     const at = fx.arrive ?? null;
     const g = at ? plazas.get(at, planetId) : null;
-    if (!g) away.current = false;
     // whatever was open (a room, Showtime) closes
     wantInside.current = false;
     wantSeat.current = false;
@@ -483,12 +501,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     doorArmed.current = false;
     setRun((r) => r + 1);
     // the URL follows (a reload stays at the same plaza); the old ?visit= is replaced by ?plaza=
-    const u = new URL(window.location.href);
-    u.searchParams.delete('visit');
-    u.searchParams.delete('start');
-    if (g) u.searchParams.set('plaza', g.userId);
-    else u.searchParams.delete('plaza');
-    history.replaceState(history.state, '', u.toString());
+    if (urlFor(at) !== window.location.href) history.replaceState(history.state, '', urlFor(at));
     setBanner({ text: g ? othersPlazaName(g.displayName, planetId) : plazaNameOf(planetId), k: Date.now() });
   };
   // the name banner plays once the new plaza is on screen (the wipe may hold a moment while it builds)
@@ -580,7 +593,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
               Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
               sit(false);
             }}
-            onVisit={(key) => { const id = LEGACY_VISIT[key]; if (id) tapMini(id, 'gone'); }}
+            onVisit={(key) => { const fx = tapMini(plazaIdOfKey(key), 'gone'); if (fx.note) flash(fx.note); }}
           />
         </div>
       )}

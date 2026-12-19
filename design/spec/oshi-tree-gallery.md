@@ -30,15 +30,12 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - Tap the front work for card A: tap the card to keep it to Bluena (no undo); swipe to dismiss.
   - Round or square (the shared `obolo.frameShape` setting) is a quiet corner icon at the bottom left. Tap it, then pick a shape: two deliberate taps. It no longer opens by accident on a long-press.
   - The first-visit hand hints are shared with My Tree.
-- **Fresh posts inside:** up to 4 of the tree's fresh posts fly round the room as small winged frames, on purpose, as interior life.
-  - They are **3D frames in the scene** (`setFlyers`), depth-tested, so the lantern, column or ring hides them when they pass behind it, and near ones hide far ones.
-  - Each has its own seeded orbit, height, pace and size.
-  - Tap one for its card.
+- **No flyers inside** (owner 2026-12-19): the room shows only the ring of the 88 curated works. Fresh posts (under 88 h) are seen in the plaza, the sky and Showtime. (Until 12/19 up to 4 fresh posts flew round the room as small winged frames; removed.)
 - **推す:** one heart icon (top right), the only control. In the meadow it pushes or unpushes the category tree (8 max; a visitor plants it round their own My Tree). On islands it follows or unfollows the tree.
 - **Not here:** no edit, pin, move, Moon or rename. No text buttons.
 
 ## Which 88 (client decision 2026-12-18: `bestAndRotating`)
-- Only posts already past 88 h are in the room. Younger ones are the butterflies outside, and a few flutter inside.
+- Only posts already past 88 h are in the room. Younger ones are the butterflies outside.
 - **44 best:** the posts kept to Bluena most (all time), ties by the newer post. They live on the **upper floors**.
 - **44 rotating:** the posts that most recently passed 88 h, newest first.
   - Each newcomer pushes the oldest rotating one out (FIFO), so the lower floors keep cycling and new creators get in.
@@ -50,14 +47,14 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 
 ## Build (prototype)
 - **Code:**
-  - `lib/oshi/gallery.ts`: selectors, tiers, fresh posts, start floor; tested in `gallery.test.ts`.
+  - `lib/oshi/gallery.ts`: selectors, tiers, start floor; tested in `gallery.test.ts`.
   - `lib/oshi/mock.ts`: deterministic lab posts per tree; long-tailed keep counts; a few fresh.
   - `components/oshi/OshiTreeRoom.tsx`: the room. It is built on My Tree's engine (`components/interior/roomScene.ts`), which gained `tint` and `numberSigns` options, plus `InteriorCard` (visitor), the hand hints and the frame kit.
 - **Wiring:**
   - **Meadow** (`MeadowLab`): tapping an oshi tree goes inside it. `?treepanel=old|a|b` keeps the old panel for comparison. Leaving puts the player just in front of that tree.
   - **Sky islands** (`IslandLab`): tapping a tree, or the island's centre tree, goes inside. The island canvas closes while inside (one WebGL context) and comes back without its arrival animation. `?treepanel=old|a|b` keeps the TreePanel / TreePanel2 variants.
 - **Loading:** only on entering. The 8 ring trees × 88 posts are never preloaded. A tree's posts and atlases load when you go in, and only the current floor ±1 has a thumbnail atlas (16 cells, 1024²).
-- **Budgets** (390 x 844, dpr 1, swiftshader): 11–15 draw calls and 14.5–15.1k triangles with 8 floors, at most 3 atlases. Reduced motion stops the flutter and wing flap (frame kit CSS) and the word sway.
+- **Budgets** (390 x 844, dpr 1, swiftshader): 11–15 draw calls and 14.5–15.1k triangles with 8 floors, at most 3 atlases. Reduced motion stops the wing flap (frame kit CSS) and the word sway.
 - **Lab:**
   - `/lab/trip-jupiter?world=meadow&start=oshitree&tree=ramen` (any category id; add `&sky=off` for the plain meadow, `&debug=1` for numbers, `&shape=square`);
   - an island: `?world=meadow&start=ramen`, then tap the centre tree.
@@ -113,14 +110,7 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
 - **My-○○ rooms:** My Tree's room (own or visited) and every planet's My-○○ room (InteriorRoom) now have the same top-floor skylight and window exit as the oshi rooms.
   - It is the same code path: `roomScene` `skylight: true` and `exitWindow`. The window art comes from `createSkylight(keep, PAINT.skylight)`, so the Mercury shell room's brass porthole (roomTheme `skylight`) is used there too.
 
-## Flyers stay behind the ring (2026-12-19)
-- **Problem:** the owner saw small, far-sized flyers drawn in front of the large ring frames (Mercury shell room).
-- **Cause:** it was not a depth or sort bug. The flyers and frames are opaque cut-outs in WebGL, depth-tested and depth-written (`alphaToCoverage`). The flyers really did orbit through the front of the ring, but they are drawn smaller than the ring frames, so size and depth disagreed.
-- **Fix:** flyers now sweep only round the far side of the room, behind the ring, at radius 2.75 to 4.4 (`flyerXZ` in `lib/interior/ring.ts`, tested). What looks small is also farther, and the nearer frames hide it.
-  - This covers the Jupiter and Mercury oshi rooms. The My-○○ rooms have no flyers.
-  - `?flyarc=full` restores the old orbit for comparison.
-- **Also checked:**
-  - Wings and plates are in the same depth-tested mesh.
-  - The hero card is depth-tested; it does not write depth and is drawn last.
-  - The pouch, heart and HUD are DOM above the canvas.
-- **Frame:** `design/style-ac/tripjup/room-flyers-behind.jpg`.
+## Flyers stay behind the ring (2026-12-19), then removed
+- **OUTDATED (owner 2026-12-19, later the same day):** the flyers were removed from the rooms altogether, along with `setFlyers`, `pickFlyer`, `flyerXZ` and `?flyarc`. The room shows only the ring of the 88 curated works.
+- What was fixed before that: small flyers passing in front of the larger ring frames read as "far but drawn on top". It was a size and position mismatch, not a depth bug, and they were moved behind the ring.
+- **Frame:** `design/style-ac/tripjup/room-flyers-behind.jpg` (history).

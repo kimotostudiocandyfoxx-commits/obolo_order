@@ -375,7 +375,9 @@ export function Showtime({ trees, pushed, dachi, treeFlyers, provider = planetPr
     : { position: 'absolute', right: Math.max(24, tk.gutter), top: '50%', transform: 'translateY(-50%)', display: 'flex', flexDirection: 'column', gap: 18 };
   const visit = () => {
     if (!item) return;
-    if (item.gardenKey && onVisit) return onVisit(item.gardenKey);
+    // every creator has a plaza (owner 12/19): a ダチ by their key, anyone else by their name (lib/planet/plazas.ts userIdOfName)
+    const key = item.gardenKey ?? (item.authorId !== 'me' && item.authorName ? `u:${item.authorName}` : null);
+    if (key && onVisit) return onVisit(key);
     flash('この人のところへは、まだ行けないよ');
   };
 

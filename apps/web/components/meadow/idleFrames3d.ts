@@ -287,7 +287,8 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     return out;
   };
 
-  function update(dt: number, t: number, cam: THREE.PerspectiveCamera, st: MeadowState, W: number, H: number) {
+  /** `shown` (optional): only these friends carry a frame (the plaza's draw radius: a friend not drawn has no frame either) */
+  function update(dt: number, t: number, cam: THREE.PerspectiveCamera, st: MeadowState, W: number, H: number, shown?: (id: number) => boolean) {
     if (dirty) drawAtlas();
     cam.updateMatrixWorld();
     right.setFromMatrixColumn(cam.matrixWorld, 0);
@@ -295,7 +296,7 @@ export function createIdleFrames(deps: { keep: <T extends { dispose(): void }>(x
     const q = cam.quaternion;
     const near: { f: MeadowState['friends'][number]; dist: number }[] = [];
     for (const f of st.friends) {
-      if (f.taken) continue;
+      if (f.taken || (shown && !shown(f.id))) continue;
       near.push({ f, dist: Math.hypot(f.x - cam.position.x, f.z - cam.position.z) });
     }
     near.sort((a, b) => a.dist - b.dist);

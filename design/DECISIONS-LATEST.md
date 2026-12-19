@@ -77,6 +77,8 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
     are collect-only" above).
   - The Showtime sofa stays on every planet as lean-back discovery; on the Moon the same player is fed by the Bluena inbox.
   - Mercury: every oshi island has an entrance and a room; its banner words are placeholders.
+- **No flyers in rooms** (2026-12-19): the oshi rooms (Jupiter oshi tree, Mercury shell) and the My-○○ rooms show only the ring of the curated
+  works; fresh posts are seen in the plaza, the sky and Showtime (supersedes the small winged flyers inside the oshi rooms).
 
 ## 3a. Mercury (2026-12-19)
 
@@ -119,6 +121,11 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   built; do not invent them): under 15 = friends-only, forced; 15-17 = friends-only by default, beyond friends only with parental
   permission; 18+ = free choice, default public. The same applies to selling and buying (8 yen). What exists today on the server is
   listed in `design/RULEBOOK-notes-tech.md` (v1.5).
+
+## 3c. Launch content: NPC characters (2026-12-19, parked)
+
+- At launch all fictional demo users / posts are removed; ~15 fixed NPC characters (the owner will provide details later) with their posts only.
+- NPC posts follow the normal 88 h rule and get a new post every 88 h later (AI-generated, later). Details to be provided by the owner; nothing built yet.
 
 ## 4. Selling (2026-12-19)
 
