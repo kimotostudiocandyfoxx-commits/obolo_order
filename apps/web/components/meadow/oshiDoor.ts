@@ -26,6 +26,8 @@ export const TRUNK_K = 1.5;
 /** the card's foot sits on the trunk's front root (its step reads as a step, not hidden in the root) */
 export const DOOR_LIFT = 0.17;
 const TEX_W = 256, TEX_H = 320;
+/** painted at this many pixels per paint unit (R131: the door was a small grainy 256 x 320 card; 2x gives a sharp, smooth line at iPad size) */
+const DOOR_RES = 2;
 
 const rnd = (s: number) => () => ((s = (s * 16807) % 2147483647) / 2147483647);
 
@@ -39,7 +41,7 @@ function inkPath(g: CanvasRenderingContext2D, pts: [number, number][], w: number
     g.globalAlpha = pass ? 0.5 : 0.95;
     g.beginPath();
     pts.forEach(([x, y], i) => {
-      const jx = (r() - 0.5) * w * 0.35, jy = (r() - 0.5) * w * 0.35;
+      const jx = (r() - 0.5) * w * 0.12, jy = (r() - 0.5) * w * 0.12;
       if (i === 0) g.moveTo(x + jx, y + jy);
       else g.lineTo(x + jx, y + jy);
     });
@@ -71,6 +73,11 @@ function fillPts(g: CanvasRenderingContext2D, pts: [number, number][], fill: str
 function paintWood(g: CanvasRenderingContext2D) {
   const W = TEX_W, H = TEX_H, INK = '#5b3a22';
   const cx = W / 2;
+  // a soft contact shadow under the step (the door sits ON the ground)
+  g.fillStyle = 'rgba(60,35,15,0.30)';
+  g.beginPath();
+  g.ellipse(cx, H - 11, 112, 13, 0, 0, Math.PI * 2);
+  g.fill();
   // the step: a cream flat stone, slightly wider than the arch
   g.fillStyle = '#efe2c4';
   g.beginPath();
@@ -80,7 +87,7 @@ function paintWood(g: CanvasRenderingContext2D) {
   g.beginPath();
   g.ellipse(cx, H - 17, 100, 13, 0, 0, Math.PI);
   g.fill();
-  inkPath(g, Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2; return [cx + Math.cos(a) * 104, H - 22 + Math.sin(a) * 18] as [number, number]; }), 4, INK, true, 11);
+  inkPath(g, Array.from({ length: 28 }, (_, i) => { const a = (i / 28) * Math.PI * 2; return [cx + Math.cos(a) * 104, H - 22 + Math.sin(a) * 18] as [number, number]; }), 7, INK, true, 11);
   // the root arch: bark (the trunk's honey-brown, a little deeper), with two root feet curling out onto the step
   const outer = archPts(cx, 22, 214, H - 30);
   const barkG = g.createLinearGradient(0, 22, 0, H);
@@ -92,7 +99,7 @@ function paintWood(g: CanvasRenderingContext2D) {
     g.beginPath();
     g.ellipse(cx + s * 100, H - 34, 30, 15, s * 0.35, 0, Math.PI * 2);
     g.fill();
-    inkPath(g, Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return [cx + s * 100 + Math.cos(a) * 30, H - 34 + Math.sin(a) * 15 * (1 + 0.1 * Math.sin(a * 3))] as [number, number]; }), 4.5, INK, true, 17 + s);
+    inkPath(g, Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * Math.PI * 2; return [cx + s * 100 + Math.cos(a) * 30, H - 34 + Math.sin(a) * 15 * (1 + 0.1 * Math.sin(a * 3))] as [number, number]; }), 7.5, INK, true, 17 + s);
   }
   // bark streaks
   g.strokeStyle = '#8f5526';
@@ -105,9 +112,13 @@ function paintWood(g: CanvasRenderingContext2D) {
     g.stroke();
   }
   g.globalAlpha = 1;
-  inkPath(g, outer, 6, INK, true, 5);
+  inkPath(g, outer, 10, INK, true, 5);
   // the door: honey planks in a round top
   const dw = 150, dtop = 60, dbot = H - 34;
+  // the recess: a dark band round the door (it is set INTO the trunk), deeper at the top where the arch overhangs
+  fillPts(g, archPts(cx, dtop - 10, dw + 20, dbot), '#6b3d18');
+  g.fillStyle = 'rgba(40,20,8,0.35)';
+  g.fillRect(cx - dw / 2 - 10, dtop + 60, 10, dbot - dtop - 60);
   const door = archPts(cx, dtop, dw, dbot);
   const wood = g.createLinearGradient(cx - dw / 2, 0, cx + dw / 2, 0);
   wood.addColorStop(0, '#e9b766');
@@ -142,8 +153,32 @@ function paintWood(g: CanvasRenderingContext2D) {
     g.lineWidth = 2.5;
     g.strokeRect(cx - dw / 2, y, dw, 14);
   }
+  // wood grain on each plank, two iron hinge straps with rivets
+  g.strokeStyle = '#b97c3a';
+  g.lineWidth = 1.6;
+  g.globalAlpha = 0.55;
+  const gr = rnd(41);
+  for (let k = 0; k < 14; k++) {
+    const x = cx - dw / 2 + 6 + gr() * (dw - 12), y0 = dtop + 10 + gr() * (dbot - dtop - 70);
+    g.beginPath();
+    g.moveTo(x, y0);
+    g.quadraticCurveTo(x + 3, y0 + 18, x - 1, y0 + 34 + gr() * 18);
+    g.stroke();
+  }
+  g.globalAlpha = 1;
+  for (const y of [dtop + 99, dbot - 44]) {
+    g.fillStyle = '#4b3a34';
+    g.beginPath();
+    g.roundRect(cx - dw / 2 + 2, y - 1, 64, 12, 5);
+    g.fill();
+    g.strokeStyle = INK;
+    g.lineWidth = 2.5;
+    g.stroke();
+    g.fillStyle = '#9b8a7c';
+    for (const rx of [10, 34, 56]) { g.beginPath(); g.arc(cx - dw / 2 + rx, y + 5, 2.4, 0, Math.PI * 2); g.fill(); }
+  }
   g.restore();
-  inkPath(g, door, 5.5, INK, true, 7);
+  inkPath(g, door, 8, INK, true, 7);
   // a tiny round window high in the door (reads as 'a little house in the tree')
   g.fillStyle = '#fff1cf';
   g.beginPath();
@@ -153,7 +188,7 @@ function paintWood(g: CanvasRenderingContext2D) {
   g.beginPath();
   g.arc(cx + 4, dtop + 52, 13, 0, Math.PI * 2);
   g.fill();
-  inkPath(g, Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [cx + Math.cos(a) * 19, dtop + 48 + Math.sin(a) * 19] as [number, number]; }), 4, INK, true, 23);
+  inkPath(g, Array.from({ length: 20 }, (_, i) => { const a = (i / 20) * Math.PI * 2; return [cx + Math.cos(a) * 19, dtop + 48 + Math.sin(a) * 19] as [number, number]; }), 6, INK, true, 23);
   g.strokeStyle = INK;
   g.lineWidth = 2.5;
   g.beginPath();
@@ -167,11 +202,17 @@ function paintWood(g: CanvasRenderingContext2D) {
   g.beginPath();
   g.arc(cx + 46, dtop + 140, 10, 0, Math.PI * 2);
   g.fill();
-  inkPath(g, Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return [cx + 46 + Math.cos(a) * 10, dtop + 140 + Math.sin(a) * 10] as [number, number]; }), 3.5, INK, true, 29);
+  inkPath(g, Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return [cx + 46 + Math.cos(a) * 10, dtop + 140 + Math.sin(a) * 10] as [number, number]; }), 5, INK, true, 29);
   g.fillStyle = '#fff8e6';
   g.beginPath();
   g.arc(cx + 43, dtop + 136, 3, 0, Math.PI * 2);
   g.fill();
+  // an iron ring handle round the knob
+  g.strokeStyle = '#4b3a34';
+  g.lineWidth = 4;
+  g.beginPath();
+  g.arc(cx + 46, dtop + 150, 9, 0, Math.PI * 2);
+  g.stroke();
 }
 
 /** a scallop-shell door (an example for a sea planet): pastel shell ribs in a coral arch */
@@ -183,7 +224,7 @@ function paintShell(g: CanvasRenderingContext2D) {
   g.fill();
   const outer = archPts(cx, 22, 214, H - 30);
   fillPts(g, outer, '#f2a7a0');
-  inkPath(g, outer, 6, INK, true, 5);
+  inkPath(g, outer, 10, INK, true, 5);
   const dw = 150, dtop = 60, dbot = H - 34, door = archPts(cx, dtop, dw, dbot);
   fillPts(g, door, '#fbe1e6');
   g.save();
@@ -200,7 +241,7 @@ function paintShell(g: CanvasRenderingContext2D) {
     g.stroke();
   }
   g.restore();
-  inkPath(g, door, 5.5, INK, true, 7);
+  inkPath(g, door, 8, INK, true, 7);
   g.fillStyle = '#c99bd6';
   g.beginPath();
   g.arc(cx + 46, dtop + 140, 10, 0, Math.PI * 2);
@@ -226,16 +267,19 @@ export function doorHit(c: { x: number; y: number }, wPx: number, hPx: number, x
 export function createOshiDoors(keep: <T extends { dispose(): void }>(x: T) => T, trees: TreeSpot[], style: DoorStyle = 'wood') {
   const list = trees;
   const cv = document.createElement('canvas');
-  cv.width = TEX_W;
-  cv.height = TEX_H;
+  cv.width = TEX_W * DOOR_RES;
+  cv.height = TEX_H * DOOR_RES;
   const g = cv.getContext('2d')!;
+  g.scale(DOOR_RES, DOOR_RES);
   (DOOR_PAINTERS[style] ?? paintWood)(g);
   const tex = keep(new THREE.CanvasTexture(cv));
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = 8;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
   const geo = keep(new THREE.PlaneGeometry(DOOR_W, DOOR_H).translate(0, DOOR_H / 2, 0));
   geo.setAttribute('aFade', new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, list.length)), 1));
-  const mat = keep(fadeable(bend(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5 }), 'door'), true, 'door'));
+  const mat = keep(fadeable(bend(new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, alphaToCoverage: true }), 'door'), true, 'door'));
   mat.depthWrite = true;
   const mesh = new THREE.InstancedMesh(geo, mat, Math.max(1, list.length));
   const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.12, 0, 0));
