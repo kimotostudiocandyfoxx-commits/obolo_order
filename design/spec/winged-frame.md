@@ -96,6 +96,7 @@ Toon ramp disposed per scene (`disposeToonRamp`), debug handles gated (`lib/debu
 - A swipe during the beat = skip (thrown off, not kept). A second tap on the card = keep at once. Esc / arrows = skip, Enter / Space = keep (input parity).
 - Another friend tapped during the beat: the current work is kept at once and the new card opens. Leaving (the tap anchor ends) is not a swipe, so it is kept too. A finger resting on the card holds the beat.
 - A FOR-SALE (8) work is never auto-kept and never bought automatically: the card stays open with the figure-8 frame until the explicit unwrap (tap) or a swipe; after the unwrap it is an ordinary card (auto-keep applies).
+- **The mini user** (owner 2026-12-19, R-PLAY-13): the card shows the work's maker as a small head card at its lower left with their name below; tapping it (Tab + Enter) keeps the work (unless swiped first) and flies to their plaza. `design/spec/visit-plaza.md`.
 - Rooms (My-○○ / oshi visitor cards) stay manual: a room is an enjoy context, the card is a viewer, so keep = tap there (and Showtime keeps its own tap-to-keep / swipe-to-skip rhythm).
 
 ### Words on fans and sails; one typeface per title (owner 2026-12-19)
