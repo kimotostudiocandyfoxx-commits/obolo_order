@@ -364,8 +364,8 @@ Frame sheet: `design/style-ac/tripjup/sky-audit-fixes.jpg`.
    rocky cone), deeper (`?skyisledepth=`, default 1 x radius; `?skyisle=old` the first one). The rim cloud cards moved below the lip (they
    veiled the island top). **Home from the sky** matches the meadow: the sand path to the gate, the gate posts, flowers, more rim bushes
    (every island also gets a few flowers): one extra instanced draw (dots).
-7. **Oshi trees** (island + meadow): the canopies get the leaf-cluster paint tile (set d, colour-preserving, same material, no extra
-   draw; `?crownpaint=0|a..e`). On islands the fan floats beside the crown on a short handle at mid-crown height, like the sky (the
+7. **Oshi trees** (island + meadow): the leaf-cluster paint tile on the canopies was tried and rejected after R123 (it read as the floor
+   paint on the leaves): crowns are plain again by default, the paint stays on the ground; `?crownpaint=a..e` for experiments only. On islands the fan floats beside the crown on a short handle at mid-crown height, like the sky (the
    curled painted arm read as a croissant); `?islandfan=arm` keeps the arm. The home meadow's fans are unchanged.
 8. **One scene wipe**: the gold brush bands of the oshi tree's door (`components/sky/SkyWipe.tsx`) for the descent, the lift-off and the
    way home. It holds until the next scene has drawn with the rider in (`window.__sky.ready` / `window.__meadow.ready`, at most 2.6 s): no

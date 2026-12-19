@@ -1108,8 +1108,10 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         if (cf) (keep(cf.tex), paintDetail(cliffMat, cf, 0.12, 'cf'));
       })();
     // the oshi trees' canopies painted like My Tree's (client audit: they looked flat next to it): the leaf-cluster tile on the crowns
-    // (colour-preserving, the same material, no extra draw); ?crownpaint=0 (off) | a..e (the tile set). With ?tex= the set above paints them.
-    const CROWN_SET = QS('crownpaint', 'd');
+    // (colour-preserving, the same material, no extra draw); ?crownpaint=a..e (the tile set) for experiments only. Client (R123): rejected
+    // (it read as the floor paint on the leaves), so the default is off: the crowns keep their plain leafy look, the paint stays on the
+    // ground. With ?tex= the set above paints them.
+    const CROWN_SET = QS('crownpaint', '0');
     if (!TEX_SET && /^[a-e]$/.test(CROWN_SET))
       void loadPaintTex(CROWN_SET, 'leaf').then((lf) => {
         if (lf && !gone) (keep(lf.tex), paintDetail(crownMat, lf, 2.2, 'lfc' + CROWN_SET));
