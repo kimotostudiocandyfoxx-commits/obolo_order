@@ -19,6 +19,11 @@ import { friendNameOf, workNo } from '@/lib/meadow/cutinWork';
 import { showFlags } from '@/lib/showtime/flags';
 import { flyerName } from '@/lib/showtime/jupiterProvider';
 import { SOFA_SIT_R, SOFA_SPOT } from '@/components/showtime/meadowSofa';
+import { SEAT_SIT_R, seatSpotOf, seatTrees, seatUnder, visibleSeats, type SeatSpot } from '@/components/showtime/seat';
+import { hasFresh, type ShowSourceSpec } from '@/lib/showtime/source';
+import { SELF_ID } from '@/lib/showtime/jupiterProvider';
+import { planetProvider } from '@/lib/planet/providers';
+import { PaintedEmpty } from '@/components/sky/ui';
 import { treeInfo } from '@/lib/oshi/mock';
 import { dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
@@ -93,6 +98,11 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const sofaArmed = useRef(true);
   const [seatWipe, setSeatWipe] = useState(0);
   const sit = (v: boolean) => { wantSeat.current = v; setSeatWipe((r) => r + 1); };
+  // the oshi tree seats (components/showtime/seat.ts): sitting plays ONLY that tree's posts; a tree with no posts <= 88 h shows a calm note instead
+  const [seatAt, setSeatAt] = useState<null | { spot: SeatSpot; source: ShowSourceSpec }>(null);
+  const seatArmed = useRef(true);
+  const [seatEmpty, setSeatEmpty] = useState<string | null>(null);
+  const seatEmptyT = useRef(0);
   const [wipeRun, setWipeRun] = useState(0);
   const wantInside = useRef(q.get('start') === 'interior' || q.get('start') === 'oshitree');
   const goInside = (v: boolean) => { wantInside.current = v; setWipeRun((r) => r + 1); };
@@ -125,6 +135,10 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         const ds = Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z);
         if (ds > 4.5) sofaArmed.current = true;
         else if (sofaArmed.current && ds < SOFA_SIT_R) (sofaArmed.current = false), sit(true);
+        // flying onto a shown tree seat sits there (re-armed once away from every seat)
+        const su = seatUnder(seatSpots, st.x, st.z);
+        if (!su && !visibleSeats(seatSpots, st.x, st.z).some((v) => Math.hypot(v.x - st.x, v.z - st.z) < SEAT_SIT_R * 3)) seatArmed.current = true;
+        else if (su && seatArmed.current) (seatArmed.current = false), void sitTree(su.uid);
       }
       if (!interiorOld) {
         const dh = Math.hypot(st.x, st.z);
@@ -251,6 +265,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       }
       else if (p?.kind === 'home') goInside(true);
       else if (p?.kind === 'sofa') (sofaArmed.current = false), sit(true);
+      else if (p?.kind === 'seat') (seatArmed.current = false), void sitTree(p.uid);
       else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
   };
@@ -262,6 +277,42 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     }, 60);
     return () => window.clearInterval(id);
   }, []);
+  const seatSpots = useMemo(() => seatTrees(st.trees).map(seatSpotOf), [st]);
+  const showCtx = () => ({
+    planet: planetProvider().planet, selfId: SELF_ID, now: Date.now(), pushed: pushed.map((p) => p.categoryId),
+    dachi: st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) })),
+    treeFlyers: st.friends.filter((f) => f.host !== 0).map((f, i) => ({ id: `f${f.id}`, name: flyerName(i), seed: workNo(f.id, f.who), category: CATEGORIES[st.trees.find((t) => t.uid === f.host)?.cat ?? 0]?.id ?? '' })),
+  });
+  async function sitTree(uid: number) {
+    if (!showOn || wantSeat.current || wantInside.current) return;
+    const t = st.trees.find((x) => x.uid === uid);
+    if (!t) return;
+    const cat = CATEGORIES[t.cat];
+    const source: ShowSourceSpec = { kind: 'tree', id: `tree-${uid}`, word: t.word ?? cat?.name ?? '', category: cat?.id };
+    const ctx = showCtx();
+    // (lab: ?showempty=1 = every seat's tree is empty, to see the note)
+    if (showFlags(window.location.search).empty || !hasFresh(source, await planetProvider().load(ctx), ctx.now, SELF_ID)) {
+      // nothing <= 88 h at this tree: a calm note, no sitting
+      setSeatEmpty(`${source.word}の木は いま ねむっているみたい`);
+      window.clearTimeout(seatEmptyT.current);
+      seatEmptyT.current = window.setTimeout(() => setSeatEmpty(null), 2600);
+      return;
+    }
+    setSeatAt({ spot: seatSpotOf(t), source });
+    sit(true);
+  }
+  useEffect(() => {
+    // input parity: Enter sits on the sofa or the nearest shown tree seat when the player is right by it
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || seated || inside || !showOn) return;
+      const near = visibleSeats(seatSpots, st.x, st.z)[0];
+      if (near && Math.hypot(near.x - st.x, near.z - st.z) < 3.5) return void sitTree(near.uid);
+      if (Math.hypot(st.x - SOFA_SPOT.x, st.z - SOFA_SPOT.z) < 4.5) sit(true);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [seated, inside, seatSpots, showOn]);
   const flash = (s: string) => {
     setToast(s);
     window.setTimeout(() => setToast(''), 2000);
@@ -359,12 +410,26 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
             pushed={pushed.map((p) => p.categoryId)}
             dachi={st.friends.filter((f) => f.host === 0).map((f) => ({ id: `f${f.id}`, name: friendNameOf(f.who), seed: workNo(f.id, f.who) }))}
             treeFlyers={st.friends.filter((f) => f.host !== 0).map((f, i) => ({ id: `f${f.id}`, name: flyerName(i), seed: workNo(f.id, f.who), category: CATEGORIES[st.trees.find((t) => t.uid === f.host)?.cat ?? 0]?.id ?? '' }))}
-            onExit={() => { sofaArmed.current = false; Object.assign(st, { x: SOFA_SPOT.x + Math.sin(SOFA_SPOT.yaw) * 3.4, z: SOFA_SPOT.z + Math.cos(SOFA_SPOT.yaw) * 3.4, vx: 0, vz: 0, face: 0 }); sit(false); }}
+            source={seatAt?.source}
+            seat={seatAt ? { x: seatAt.spot.x, z: seatAt.spot.z, yaw: seatAt.spot.yaw, treeUid: seatAt.spot.uid } : undefined}
+            onExit={() => {
+              // stand up where you sat: in front of the sofa, or in front of the tree seat
+              const sp = seatAt?.spot ?? SOFA_SPOT;
+              sofaArmed.current = false;
+              seatArmed.current = false;
+              Object.assign(st, { x: sp.x + Math.sin(sp.yaw) * (seatAt ? 2.6 : 3.4), z: sp.z + Math.cos(sp.yaw) * (seatAt ? 2.6 : 3.4), vx: 0, vz: 0, face: 0 });
+              sit(false);
+            }}
             onVisit={(key) => { const u = new URL(window.location.href); u.searchParams.set('visit', key); u.searchParams.delete('start'); window.location.href = u.toString(); }}
           />
         </div>
       )}
-      <InkWipe run={seatWipe} onCovered={() => setSeated(wantSeat.current)} colors={WIPE_LILAC} />
+      <InkWipe run={seatWipe} onCovered={() => (setSeated(wantSeat.current), !wantSeat.current && setSeatAt(null))} colors={WIPE_LILAC} />
+      {seatEmpty && !seated && (
+        <div data-testid="seat-empty" onPointerDown={(e) => e.stopPropagation()} style={{ ...token, position: 'absolute', left: '50%', top: '38%', transform: 'translate(-50%,-50%)', borderRadius: 20, padding: '10px 16px', background: '#fffaf0', whiteSpace: 'normal', maxWidth: 'calc(100% - 48px)' }}>
+          <PaintedEmpty text={seatEmpty} />
+        </div>
+      )}
       {toast && <div style={{ ...token, position: 'absolute', top: '42%', left: '50%', transform: 'translateX(-50%)', fontSize: 13, whiteSpace: 'nowrap' }}>{toast}</div>}
     </div>
   );

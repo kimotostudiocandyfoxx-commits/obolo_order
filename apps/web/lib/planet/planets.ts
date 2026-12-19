@@ -48,6 +48,8 @@ export type PlanetConfig = {
   ui: PlanetId;
   rider: { form: RiderForm };
   world: WorldLook;
+  /** Showtime seats (optional; components/showtime/seat.ts seatThemeOf): the seat design and a tint; none = the template's cloud seat, tinted like the world on a placeholder planet */
+  seat?: { design: 'cloud'; tint: string | null };
   /** the counts of the template (owner 2026-12-19): 88 works inside the My-○○, 8 oshi-○○, 88 inside each oshi-○○, 88 h outside */
   caps: { display: 88; oshi: 8; perOshi: 88; freshHours: 88 };
 };

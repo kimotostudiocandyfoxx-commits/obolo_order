@@ -16,6 +16,8 @@ import { YAW_STEPS, createFriendKits, kitModeFrom, kitOf, type KitDraw } from '@
 import { TEX_SET, loadPaintTex, paintDetail, FLAGS, LOOK_BRUSH, brushCliff, brushGrassTex, createBrushFx, createKuwaharaPass, hullOf } from './extras';
 import { createIdleFrames } from './idleFrames3d';
 import { createMeadowSofa, showtimeOn } from '@/components/showtime/meadowSofa';
+import { createTreeSeats } from '@/components/showtime/seat';
+import { currentPlanet } from '@/lib/planet/current';
 import { STANDARD_DPR, fovFor } from '@/lib/screen/screenClass';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
@@ -37,7 +39,7 @@ export type MeadowTapAnchor =
   | { phase: 'start' | 'move'; friendId: number; who: number; accent: string; t: number; screenX: number; screenY: number; circleVisible: boolean; ringX: number; ringY: number; ringR: number; headTopY: number };
 export type MeadowView = {
   /** screen point → friend id / tree uid / null */
-  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | null;
+  pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | null;
   anchor: () => { x: number; y: number };
   /** screen boxes of what the tap card must not cover: the hero and every free friend (CSS px) */
   /** sky exploration: a world point (flat coordinates) on the screen (CSS px) */
@@ -432,6 +434,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // Showtime (components/showtime): the sofa next to My Tree (home meadow only; ?showtime=off hides it)
     const sofa = !island && showtimeOn() ? createMeadowSofa(keep) : null;
     if (sofa) add('sofa', sofa.group);
+    // Showtime seats at the oshi trees (home plaza and islands): one instanced draw (+ ink), shown only near the player
+    const seats = showtimeOn() ? createTreeSeats(keep, st.trees, { reduced: !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches, planet: currentPlanet() }) : null;
+    if (seats) add('seats', seats.group);
 
     // bushes, tufts, flowers
     const bushes = bushSpots(trees);
@@ -1072,6 +1077,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       idleFrames?.update(dt, st.t, cam, st, W(), H());
       uchiwa?.update(cam.position.x, cam.position.z, dt);
       uSprites?.update(cam.position.x, cam.position.z, dt, cam.position.y, cam);
+      seats?.update(st.x, st.z, dt);
       const tR = performance.now();
       renderer.info.reset();
       if (post) post.render(scene, cam);
@@ -1163,6 +1169,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     };
     onView({
       pick(x, y) {
+        // a shown Showtime seat first (a small, deliberate target; the butterflies round its tree would otherwise take the tap)
+        { const u = seats?.hit(proj, x, y); if (u != null) return { kind: 'seat', uid: u }; }
         if (idleFrames) for (const fr of idleFrames.frames()) if (Math.hypot(fr.x - x, fr.y - y) < fr.d * 0.5 + 6) return { kind: 'friend', id: fr.id };
         let best: { kind: 'friend'; id: number } | null = null, bd = 46;
         for (const f of st.friends) {
