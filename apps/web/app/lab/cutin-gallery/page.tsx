@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { SceneWipe, WIPE_PALETTES } from '@/components/transition/SceneWipe';
 import { FRAME_CSS, THEMES, WingedContainer } from '@/components/frame';
 import { CardFxStage, FX_NOTES, FX_TIMES } from '@/components/meadow/cutin/CardFxGallery';
 import { CARD_STYLES, CARD_STYLE_NAME, OLD_STYLES, type AnyStyle } from '@/lib/meadow/cardStyle';
@@ -8,6 +9,22 @@ import { CARD_FRAMES, CARD_NOTES, CardStage, type CardFrame, type CardVariant } 
 import { COLOUR_ROWS, ColourStage, LAYOUT_KINDS, LAYOUT_LABEL, LayoutStage, POSITIONS, VariantStage } from '@/components/meadow/cutin/CutinGallery';
 import { VARIANTS } from '@/components/meadow/cutin/variants';
 import type { LayoutKind } from '@/lib/meadow/cutinLayout';
+
+/** ?mode=wipe: plays the shared scene wipe once over a sample scene (scene A swaps to B at the cover; B is 'ready' after ?hold= ms, default 400); ?pal=lilac */
+function WipeDemo({ q }: { q: URLSearchParams }) {
+  const [run, setRun] = useState(0);
+  const [scene, setScene] = useState(0);
+  const t0 = useRef(0);
+  const hold = Number(q.get('hold')) || 400;
+  useEffect(() => { const t = window.setTimeout(() => (t0.current = performance.now(), setRun(1)), 800); return () => window.clearTimeout(t); }, []);
+  const grads = ['linear-gradient(#9fd0f5,#e9f3fb 55%,#8fcf6a)', 'linear-gradient(#f6c98a,#f9e3c0 50%,#b37a46)'];
+  return (
+    <main style={{ position: 'fixed', inset: 0, background: grads[scene], overflow: 'hidden' }} data-testid="wipe-demo" data-scene={scene}>
+      <div style={{ position: 'absolute', left: '50%', top: '40%', transform: 'translate(-50%,-50%)', fontSize: 64, fontWeight: 900, color: '#6b4a2e' }}>{scene ? 'B' : 'A'}</div>
+      <SceneWipe run={run} palette={q.get('pal') === 'lilac' ? WIPE_PALETTES.lilac : WIPE_PALETTES.gold} onCovered={() => { setScene(1); t0.current = performance.now(); }} ready={() => performance.now() - t0.current > hold} />
+    </main>
+  );
+}
 
 /** ?mode=sale: normal vs for-sale (a | b | c), tap a frame = the mock unwrap; ?v=a|b|c shows one big and ?auto=1 unwraps it after 600 ms (for the sequence shots) */
 function SaleDemo({ q }: { q: URLSearchParams }) {
@@ -48,6 +65,7 @@ export default function Page() {
     return <Shell><CardFxStage s={sn} t={tt != null ? Number(tt) : undefined} controls={tt == null} /></Shell>;
   }
   if (q.get('mode') === 'sale') return <SaleDemo q={q} />;
+  if (q.get('mode') === 'wipe') return <WipeDemo q={q} />;
   if (q.get('mode') === 'frame') {
     const shp = q.get('shape') === 'square' ? 'square' : 'round';
     return (
