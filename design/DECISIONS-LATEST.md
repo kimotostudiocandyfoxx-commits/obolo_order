@@ -145,6 +145,15 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
   Rich 3D is shown where it does not cost frame time (one figure on screen), never by making the user wait (fallback: effect, then M).
   Pipeline and costs: `design/spec/user-head-pipeline.md` (owner items open there).
 
+## 5b. Per-user data (2026-12-19; design/spec/user-data-model.md)
+
+- One stable user id (`users.id`) keys every per-user row, file and cache; a plaza is (userId, planetId), every user has one on
+  every planet; per-user data domains are listed in one registry (delete / export / retention per domain) (2026-12-19).
+- **A leaving user's works are really deleted** (not only hidden). Works someone bought for 8 円: **legal check, not decided** (2026-12-19).
+- **One 「ダチのみ」 lock per user for all planets** (2026-12-19).
+- **The per-work 「ダチだけ」 visibility is dropped**; the plaza lock decides; Moon-private works are unchanged (2026-12-19).
+- Old characters (puni, kororin, butterfly ...) and 「ダチに届ける」: **open** until the owner explains the story (2026-12-19).
+
 ## 5a. Per-user 3D heads (2026-12-19; design/spec/user-head-pipeline.md)
 
 - Approved: ≈ ¥65 per user per look (measured ¥63), hard cap **¥120 per user per look**; rich (R) only when one figure is on screen;

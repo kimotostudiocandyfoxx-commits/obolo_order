@@ -1,6 +1,6 @@
 # Per-user data model: IDs, data domains, plazas (2026-12-19)
 
-Status: **design only** (no code changed). Owner request 2026-12-19: user IDs and every user's data cleanly separated and easy to
+Status: **design; owner decisions 2026-12-19 recorded in §7** (no code changed). Owner request 2026-12-19: user IDs and every user's data cleanly separated and easy to
 manage — paying users may change looks / forms freely, every user has a plaza on every planet, visiting / warping is by user id, NPC
 characters come later. Owner-readable version: `user-data-model-owner-ja.md`. Rules it obeys: `design/RULEBOOK.md`,
 `design/DECISIONS-LATEST.md` (newest wins). Age / consent items are **R-OPEN-13: not designed here, not to be built**.
@@ -174,3 +174,12 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 - Hidden-not-deleted rows today keep dead file URLs; harmless but untidy until step 1.
 - Mock ids built from names (`u:<name>`) must never be sent to the server; step 2 replaces them.
 - One lock for all planets (RULEBOOK) vs per-planet lock: proposal = one switch (simpler, as decided); per planet only if the owner asks.
+
+## 7. Owner decisions (2026-12-19; also in DECISIONS-LATEST §5b)
+
+| # | Question | Status |
+|---|---|---|
+| 1 | A leaving user's works: hide or delete | **decided: delete** (registry `onDeleteAccount` deletes works rows + files). Works bought for 8 円: **open — legal check** (buyers' access vs deletion) |
+| 2 | 「ダチのみ」 lock: one or per planet | **decided: one per user, all planets** (`users.plaza_lock`) |
+| 3 | Per-work 「ダチだけ」 visibility (`scope = dachi`, `planet_work_meta.visibility`) | **decided: dropped**, the plaza lock decides; `mine` (Moon-private) unchanged. Migration: existing `dachi`-scoped works → treat as public under the plaza lock (or Moon-private if the owner prefers: ask at migration time) |
+| 4 | Old characters, 「ダチに届ける」 (`deliveries`) | **open** until the owner explains the story; kept read-only, nothing removed |
