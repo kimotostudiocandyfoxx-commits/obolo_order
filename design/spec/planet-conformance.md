@@ -26,9 +26,9 @@ runs the same way on every planet, so nothing is forgotten. Rules: RULEBOOK (R-*
 | 8 unique oshi words, ONE list for sails / fans, rooms, seat Showtime, minimap | `cfg.words` | A | Mercury audit #1 12/19 |
 | Words short enough for one line on a sail / uchiwa | `cfg.wordlen` | A soft | K-Pop one line (iPad feedback 12/18) |
 | Timed kinds: tap sample 3 s, for-sale teaser 5 s, full only where enjoyed | `cfg.sample` | A | DECISIONS §3a 12/19 |
-| Enjoyed now / later (`consumedAt`) in the config | `cfg.consumed` | A soft | DECISIONS §3 12/19 (not encoded yet: WARN everywhere) |
+| Enjoyed now / later (`consumedAt`) in the config, matching the kind (art / voice = tap, the rest = later) | `cfg.consumed` | A | DECISIONS §3 12/19 (encoded, audit r2) |
 | Its own ground tiles / style / wake (not Jupiter's) | `cfg.look` | A | R-PLANET-01/03 |
-| Its own sky disc (not Jupiter's painter with a tint) | `cfg.disc` | A soft | Mercury audit #8 12/19 |
+| Its own sky disc, or another planet as painted (the warp target); never Jupiter tinted | `cfg.disc` | A soft | Mercury audit #8, planet-warp.md 12/19 |
 | Showtime background and seat match the world | `cfg.showtime` | A | R-PLAY-11, Mercury audit #3 |
 | Exploration: gate hidden, or its own explore scene with its own islands; never Jupiter's sky | `cfg.explore`, `cfg.skyisl` | A | Mercury audit #6, sea-explore.md 12/19 |
 | Door, growth art, wipe palette, ambience sound per planet | — | O | Mercury audit #7, #9, #12 12/19 |
@@ -109,3 +109,7 @@ The plaza FAILs are the known 65k target (the crowd / distance streaming work); 
 - Mercury: built; WARN `cfg.disc` (Jupiter's disc tinted) and `cfg.consumed` (template gap).
 - Saturn, Venus, Pluto, Mars, Uranus, Neptune: not built (Jupiter's world borrowed); WARN Uranus `frame.plate` (pale blue plate).
 - `cfg.consumed` is WARN on every planet until the template encodes `consumedAt`.
+
+**Update (audit r2, 12/19, `design/spec/audit-r2.md`):** every scene of Jupiter and Mercury now PASSES (plaza phone 47 / 59.6k and
+35 / 51.2k, iPad 47 / 59.6k and 35 / 50.5k); `cfg.consumed` is encoded on all planets, `cfg.disc` accepts the painted warp target, the
+Uranus plate is cream: 0 warnings on every planet.
