@@ -19,6 +19,12 @@ painted poles (no glow, no blinking). Wake: small cloud puffs behind movers. Gro
 
 ## 2. マイホール and the 8 oshi homes
 
+- **Owner 12/19**: world A (clouds) chosen; the home is a **dome**. Round 2 boards `design/style-ac/planetmini/p3r2/out/ven-{a,b,c}.webp`:
+  a tube radio with a dome top (**recommended**: reads as dome AND radio), b glass-and-brass dome (see-through glass = sorting risk,
+  R-LOOK-11), c speaker-cloth dome with knob doors. **Naming** (working, R-BASE-06): recommended **マイドーム / 推しドーム** (a place,
+  the dome shape, a concert-venue feel that suits 推し culture); マイラジオ reads as "my shows", マイ放送局 / マイステーション are
+  clear but stiff (ステーション also reads as a train station).
+
 - **Home**: a round **radio hall** shaped like a vintage tube radio — domed hall, a big round tuning-dial window on the front, a cloth
   speaker band, a round door, a short antenna on top with the exit window. Tripo GLB from the board (<= 6k tris).
 - **Oshi homes**: 8 procedural **transistor-radio cottages** on small cloud islets, each a different radio body (box, round, tall, cube,

@@ -152,7 +152,13 @@ export function SkyLab() {
     else setScene({ kind: 'sky', st: sky0(f.from), intro: true });
   };
   // the descent: the sky canvas flies down, then an ink wipe swaps in the island (or home)
-  const onLanded = () => (setWipeRun((n) => n + 1), playSe('appear'));
+  // (an autopilot landing - the home token flies home and lands by itself - starts its descent inside the sky step, not through land():
+  // the flow joins it here, or the wipe ran and the sky stayed: found by the 12/19 end-to-end trip check)
+  const onLanded = (to: string) => {
+    if (flowRef.current.mode !== 'descend') go({ t: 'land', to });
+    setWipeRun((n) => n + 1);
+    playSe('appear');
+  };
   const onWipeCovered = () => {
     const f = flowRef.current;
     if (f.mode !== 'descend') return;

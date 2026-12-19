@@ -105,6 +105,10 @@ lives in `apps/web/lib/planet/planets.ts` (PlanetKit, `PLANETS`). The owner-read
 
 ## 3b. Plazas and visiting (2026-12-19)
 
+- **A visited My-○○ shows the host's REAL growth stage**, the same as the works inside it (supersedes the earlier "visited tree neutral
+  stage 4" default; the neutral stage only via the lab URL `?treesize=neutral`). One source of truth: `stageOf(worksCount)` over all the
+  rings of the My-○○ room (cap 88); the plaza data, the room and the tree always agree (2026-12-19).
+
 - **Naming:** a user's own plaza (their My-○○ at the exact centre, their up to 8 oshi-○○ round it) is **マイ＜planet name＞** on every planet:
   マイジュピター, マイサターン, マイマーキュリー, マイビーナス, マイプルート, マイマーズ, マイウラヌス, マイネプチューン. The centre stays the My-○○
   (マイツリー, マイレコード, マイアイランド, マイホール, マイ図書館, マイシアター, マイアトリエ, マイシェル).

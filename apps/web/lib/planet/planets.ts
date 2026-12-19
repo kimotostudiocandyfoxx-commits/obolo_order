@@ -176,7 +176,7 @@ export const PLANETS: Record<PlanetId, PlanetConfig> = {
     sample: SONG_SAMPLE,
     oshiWords: ['弾き語り', 'アニソン', '邦ロック', 'ボカロ', 'ジャズ', 'K-POP', '歌い手', 'クラシック'],
     // R-PLANET-04: the pastel reef (sea ground tile, conch My Island, 8 shell oshi islands); rooms still borrow Jupiter's gallery
-    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: false, sky: { style: 'sea', islands: ['vocaloid', 'jrock', 'anison', 'hikigatari'] },
+    world: { groundTexDir: '/lab/planet/mercury/tex/', groundTint: null, discTint: null, galleryBg: JUPITER_GALLERY, placeholder: false, style: 'reef', wake: 'sea', explore: true, sky: { style: 'sea', islands: ['vocaloid', 'jrock', 'anison', 'hikigatari'] },
       // Mercury's sky shows Jupiter, as painted (no tint): the other open planet, the way there (design/spec/planet-warp.md §3)
       // placed up-left of the conch (owner 12/19): at the template spot the conch's bunting and mast covered it; the far cloud band keeps
       // the sky band short here, so it cannot sit lower, and the HUD column keeps it off the right edge
