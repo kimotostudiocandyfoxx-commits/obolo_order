@@ -24,8 +24,8 @@ export const paletteOf = (planetId: string): string[] => (planetId === 'mercury'
 
 /** a replacement / entering figure: 0..1 progress -> scale, with a small overshoot and settle */
 export const appearScale = (t: number) => (t >= 1 ? 1 : t <= 0 ? 0 : 1 + 2.6 * Math.pow(t - 1, 3) + 1.6 * Math.pow(t - 1, 2));
-/** a collected / leaving figure: stays full while the strokes peel it away, then goes */
-export const vanishScale = (p: number) => Math.max(0, 1 - Math.pow(Math.min(1, Math.max(0, p)), 1.7));
+/** a collected / leaving figure: a crisp cut (owner 12/19): full for the first ~40% of its 0.16 s, then snapped out; the burst of strokes carries the moment */
+export const vanishScale = (p: number) => { const t = Math.min(1, Math.max(0, (p - 0.4) / 0.3)); return 1 - t * t * (3 - 2 * t); };
 
 export function createPlazaFx(fx: BrushFx | null, cam: THREE.Camera, planetId: string, opts: { reduced?: boolean } = {}) {
   const pal = paletteOf(planetId);

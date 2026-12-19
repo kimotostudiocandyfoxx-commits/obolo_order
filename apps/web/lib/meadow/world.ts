@@ -254,7 +254,7 @@ export function stepMeadow(st: MeadowState, inp: MeadowInput, dt: number): Meado
     const a = st.t * f.w + f.ph;
     f.x = f.ax + Math.cos(a) * f.rad;
     f.z = f.az + Math.sin(a) * f.rad;
-    if (f.taken) f.pop = Math.min(1, f.pop + dt / (FX_RICH ? 0.75 : 0.5));
+    if (f.taken) f.pop = Math.min(1, f.pop + dt / (FX_RICH ? 0.16 : 0.5));
     else if (f.born !== undefined && f.born < 1) f.born = Math.min(1, f.born + dt / 0.6);
   }
   if (inp.hold && st.dash && st.dash.t > 0.1) st.dash = null;

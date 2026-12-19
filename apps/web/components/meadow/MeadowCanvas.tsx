@@ -1101,7 +1101,7 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       raf = requestAnimationFrame(loop);
       if (pausedRef.current) return void (last = performance.now());
       const now = performance.now();
-      const dt = Math.min(0.05, (now - last) / 1000) / SLOWMO;
+      const dt = Math.min(0.05, (now - last) / 1000) / Math.max(1, (window as unknown as { __slowmo?: number }).__slowmo ?? SLOWMO);
       last = now;
       frames++;
       fpsT += dt;
