@@ -393,6 +393,7 @@ def misako_track():
     if os.path.exists(p): return load(p), 223.35
     x = load(BGM + '/misako_temp.mp3'); hop = SR // 10; r = np.array([np.sqrt((x[i * hop:(i + 1) * hop] ** 2).mean()) for i in range(len(x) // hop)])
     return x, float(np.argmax((np.arange(len(r)) > 250) & (r > 0.8 * r.max())) / 10)
+def bt_cut(s): return s['bt'].get('cutat', 0.9)
 def audio(part, segs, total):
     N = int(total * SR) + SR; vox = np.zeros(N, np.float32); fx = np.zeros(N, np.float32); mus = np.zeros(N, np.float32)
     for s in segs:
@@ -421,7 +422,7 @@ def audio(part, segs, total):
         elif act == 'resume': st.update(t=s['t'], fi=1.2)
         elif act in ('pause', 'stop', 'duck', 'cut'):
             end = s['t'] + (min(s['dur'], 1.5) if act == 'stop' else 0.4)
-            if act == 'cut': end = s['t'] + 0.9
+            if act == 'cut': end = s['t'] + bt_cut(s)
             if act == 'stop': end = s['t'] + s['dur']
             place(cue, st['t'], end, st['off'], st['g'], st.get('fi', 0.5), 1.5 if act == 'stop' else (0.1 if act == 'cut' else 0.4))
             st['off'] += end - st['t']; st['t'] = end

@@ -5270,8 +5270,8 @@
    "model": "bytedance:seedance@2.5",
    "always": false,
    "image": "design/mv-art/out/mikiemv/ac/p1-05-e-stand.jpg",
-   "duration": 5,
-   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] He springs up from the parapet onto his feet and begins to dance to a very FAST, driving tempo (about 190 beats per minute: quick, bouncy, crisp, snappy movements, several beats every second), shoulders and arms moving, a big grin, eyes closed, blazer swinging; the sun flares behind him. [Acting] Performances are nuanced and realistic, like a live-action film actor, never exaggerated: rhythmic, continuous, natural movements; the dancing is energetic but realistic (no flips, no acrobatics). Normal human eyes, no glowing eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Low-angle camera slowly circling a little. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
+   "duration": 4,
+   "prompt": "[Style] Hand-painted oil/gouache animated feature film, a moving painting: keep the visible brush strokes, canvas texture, colour palette and lighting of the first frame exactly. Not live-action, not 3D CG. [Asset lock] Every face, hairstyle, costume and object keeps exactly its first-frame design throughout. [Event script] He rises from the parapet to stand on his feet and settles into a simple, relaxed groove to a fast beat: feet planted in place, knees bobbing, shoulders and torso swaying side to side, arms swinging gently at his sides, head nodding, a big grin with eyes closed; very simple repeated movement, nothing complex. The sun flares softly behind him. [Acting] Calm, natural, restrained, like a live-action film actor; no spinning, no turning around, no jumping, no flips, no large arm sweeps. Normal human eyes. [Mouths] His mouth stays closed (a closed-mouth smile is fine). Nobody speaks. [Camera] Static low-angle camera, a very slow push-in only; no circling, no orbiting. [Continuity] Characters keep their positions, eyelines and relative sizes. Hands are anatomically correct. [Exclusions] No subtitles, no text, no logos, no watermarks. No cuts, no scene changes, no white flashes, no speed ramps. Exclude cartoonishness, slapstick, jumping, screaming wide-open mouths, face swaps, changes in age or clothing, duplicated characters, extra or fused fingers, malformed hands, distorted faces, flicker, camera shake.",
    "frameSize": [
     1920,
     1080
@@ -5778,20 +5778,6 @@
  "redo": [],
  "parallel": 1,
  "only": [
-  "C75",
-  "C76",
-  "C92",
-  "C93",
-  "C81",
-  "C82",
-  "C83",
-  "C84",
-  "C85",
-  "C86",
-  "C87",
-  "C88",
-  "C89",
-  "C90",
-  "C91"
+  "C54"
  ]
 }
