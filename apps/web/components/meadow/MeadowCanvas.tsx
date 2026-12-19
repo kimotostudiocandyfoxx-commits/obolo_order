@@ -50,6 +50,8 @@ export type MeadowView = {
   pick: (x: number, y: number) => { kind: 'friend'; id: number } | { kind: 'tree'; uid: number } | { kind: 'home' } | { kind: 'sofa' } | { kind: 'seat'; uid: number } | { kind: 'skyPlanet' } | null;
   /** the planet floating in the sky (design/spec/planet-warp.md): its screen spot (CSS px) */
   skyDisc?: () => DiscSpot | null;
+  /** is the sky planet really showing (not hidden behind a crown, a cloud ...)? one 1 px render per probe point: call it seldom (~1/s) */
+  skyDiscShows?: () => boolean;
   /** the oshi trees' doors on the screen (CSS px; centre, card size, depth, the player's world distance): the focus ring and Enter-near-door use them */
   doors?: () => { uid: number; kind: 'home' | 'tree'; x: number; y: number; w: number; h: number; z: number; dist: number }[];
   anchor: () => { x: number; y: number };
@@ -1541,6 +1543,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
         return treeAt(x, y);
       },
       skyDisc: () => (island ? null : disc),
+      // the centre and a point near the top of the ball: either showing = the planet can be tapped
+      skyDiscShows: () => !island && !!disc && (discShows(disc.x, disc.y) || discShows(disc.x, disc.y - disc.d * 0.3)),
       doors() {
         if (reef)
           return reef.doors.map((d) => {

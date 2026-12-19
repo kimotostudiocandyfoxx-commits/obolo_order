@@ -43,6 +43,8 @@ const SCENES = {
   oshi: { url: J + '&start=oshitree&tree=ramen', settle: 8000 },
   showtime: { url: J + '&start=showtime', settle: 6000, act: async (p) => { for (let i = 0; i < 30; i++) { await p.waitForTimeout(1000); if (await p.locator('[data-testid=show-author]').count()) break; } } },
   // the planet carousel (design/spec/planet-warp.md): opened as a tap on the sky planet does
+  // Jupiter's start spot: the grown My Tree hides the sky planet, so the planet token shows under the map (planet-warp.md §3b)
+  warptoken: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 11000 },
   warp: { url: '/lab/planet/jupiter?debug=1&hint=off', settle: 9000, act: async (p) => { await p.evaluate(() => window.dispatchEvent(new CustomEvent('planet:skyTap'))); await p.waitForTimeout(900); } },
   // someone else's plaza as a guest (design/spec/visit-plaza.md): ミオ's マイジュピター / マイマーキュリー, arriving at the My-○○'s door
   visit: { url: J + '&plaza=mio', settle: 9000 },

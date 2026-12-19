@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ensureFontCss } from '@/components/frame/fonts';
 import { useScreenClass } from '@/lib/screen/useScreenClass';
 import { PLANETS, type PlanetId } from '@/lib/planet/planets';
-import { WARP_ORDER, carouselAt, clampIndex, confirmCentre, destKind, dragIndex, preloadFor, snapAfterDrag, stepCarousel, tapItem, type Confirm } from '@/lib/planet/warp';
+import { WARP_ORDER, arcItemAt, arcLayout, arcPoint, arcSize, carouselAt, clampIndex, confirmCentre, destKind, dragIndex, preloadFor, snapAfterDrag, stepCarousel, tapItem, type Confirm } from '@/lib/planet/warp';
 import { discIcon } from './discPaint';
 import { playSe } from '@/lib/brushui/sound';
 
@@ -36,13 +36,10 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
   useEffect(() => (ensureFontCss(), void requestAnimationFrame(() => setShown(true))), []);
   // sizes from the screen tokens: the centred icon ~96 px on a phone (x uiScale, capped by the short side), the smallest side icon >= tapMin
   const short = Math.min(tk.w, tk.h);
-  const big = Math.round(Math.max(tk.tapMin * 1.5, Math.min(96 * tk.uiScale, short * 0.21)));
-  const pitch = Math.round(big * 0.92);
-  const minSide = tk.cls === 'tv' ? 64 : 44;
-  const sizeAt = (dist: number) => Math.max(minSide, Math.round(big * Math.max(0.55, 1 - 0.27 * Math.abs(dist))));
-  // the strip: in the thumb zone on touch screens (lower middle), centred on far-view screens
-  // (portrait: half way down, above the hero's head and still within the thumb's reach; landscape / far screens a touch lower)
-  const stripY = Math.round(tk.h * (tk.aspect < 0.9 ? 0.48 : 0.55));
+  // the arc (lib/planet/warp.ts arcLayout): centred icon biggest at the crest, neighbours smaller stepping down along it
+  const arc = arcLayout({ w: tk.w, h: tk.h, tapMin: tk.tapMin, uiScale: tk.uiScale, tv: tk.cls === 'tv' });
+  const { big, pitch } = arc;
+  const sizeAt = (dist: number) => arcSize(arc, dist);
   const idx = live ?? car.index;
   // preload the centred planet once the carousel settles on it
   const cbs = useRef({ onCentre, onConfirm, onClose });
@@ -86,16 +83,7 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
   };
   // the finger: drag to slide, a tap on an icon, a flick up on the centred icon chooses, a flick down anywhere closes
   const drag = useRef<{ id: number; x: number; y: number; t: number; start: number; lx: number; lt: number; vx: number; item: number | null; moved: boolean } | null>(null);
-  const itemAt = (x: number, y: number): number | null => {
-    if (Math.abs(y - stripY) > big * 0.75) return null;
-    // walk the laid-out icons (sizes differ): nearest centre within its radius
-    let best: number | null = null, bd = Infinity;
-    WARP_ORDER.forEach((_, i) => {
-      const cx = tk.w / 2 + (i - idx) * pitch, r = sizeAt(i - idx) / 2 + 6, d = Math.abs(x - cx);
-      if (d < r && d < bd) (bd = d), (best = i);
-    });
-    return best;
-  };
+  const itemAt = (x: number, y: number): number | null => arcItemAt(arc, idx, WARP_ORDER.length, x, y);
   const onDown = (e: React.PointerEvent) => {
     e.stopPropagation();
     if (busy || drag.current) return;
@@ -141,7 +129,8 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
   const centreId = WARP_ORDER[clampIndex(idx)];
   const label = centreId === 'moon' ? '月' : PLANETS[centreId].nameJa;
   const iconPx = Math.min(256, Math.round(big * Math.min(2, window.devicePixelRatio || 1)));
-  const ease = calm ? 'none' : 'transform 260ms cubic-bezier(.3,.7,.3,1), width 260ms, height 260ms, opacity 260ms';
+  // a smooth glide along the arc with a slight overshoot as it settles
+  const ease = calm ? 'none' : 'transform 340ms cubic-bezier(.3,1.35,.5,1), width 340ms cubic-bezier(.3,1.35,.5,1), height 340ms cubic-bezier(.3,1.35,.5,1), opacity 260ms';
   return (
     <div
       data-planet-carousel={car.index}
@@ -159,8 +148,9 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
       {WARP_ORDER.map((id, i) => {
         const dist = i - idx, s = sizeAt(dist), kind = destKind(id, here), centre = i === car.index && live == null;
         const go = leaving === id;
-        const x = tk.w / 2 + dist * pitch - s / 2, y = stripY - s / 2;
-        const far = Math.abs(dist) > 3.2;
+        const pt = arcPoint(arc, dist), x = pt.x - s / 2, y = pt.y - s / 2;
+        // (never past the arc's shoulders: no icon curls back under the row)
+        const far = Math.abs(dist) > 3.2 || Math.abs(dist * arc.pitch / arc.R) > 1.15 || pt.x < -s / 2 || pt.x > tk.w + s / 2;
         return (
           <div
             key={id}
@@ -187,7 +177,7 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
         );
       })}
       {!leaving && (
-        <div data-warp-label style={{ position: 'absolute', left: 0, right: 0, top: stripY + big / 2 + 14, textAlign: 'center', pointerEvents: 'none', opacity: shown ? 1 : 0, transition: calm ? 'none' : 'opacity 200ms' }}>
+        <div data-warp-label style={{ position: 'absolute', left: 0, right: 0, top: arc.topY + big / 2 + 14, textAlign: 'center', pointerEvents: 'none', opacity: shown ? 1 : 0, transition: calm ? 'none' : 'opacity 200ms' }}>
           <span style={{ display: 'inline-block', fontFamily: TITLE, fontWeight: 700, fontSize: Math.round(13 * Math.min(1.6, tk.uiScale)), color: INK, background: PAPER, borderRadius: 999, padding: '3px 12px 4px', boxShadow: '0 2px 0 #d9c49a', opacity: destKind(centreId, here) === 'locked' ? 0.7 : 1 }}>{label}</span>
         </div>
       )}

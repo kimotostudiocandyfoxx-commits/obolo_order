@@ -107,3 +107,55 @@ describe('the sky planet spot (owner 12/19: a bit right, moderate height, thumb 
     });
   }
 });
+
+import { arcLayout, arcPoint, arcSize, arcItemAt } from './warp';
+describe('the carousel arc (owner 12/19: a gentle rainbow, centre biggest and highest)', () => {
+  for (const [name, w, h] of [['phone-s', 360, 640], ['phone', 390, 844], ['phone-land', 844, 390], ['tablet', 820, 1180], ['tablet-land', 1180, 820], ['square', 800, 800], ['desktop', 1440, 900], ['tv', 1920, 1080]] as const) {
+    it(`${name}: tap sizes, crest highest, clear of the HUD and the sky planet, on screen`, () => {
+      const t = tokensFor(w, h), a = arcLayout({ w, h, tapMin: t.tapMin, uiScale: t.uiScale, tv: t.cls === 'tv' });
+      const disc = skyDiscSpot(t, { u: 0.7, v: 0.16, size: 0.17 }, h * 0.3);
+      expect(a.big).toBeGreaterThanOrEqual(t.cls === 'tv' ? 100 : 78);
+      for (let d = -3; d <= 3; d++) {
+        const p = arcPoint(a, d), s = arcSize(a, d);
+        expect(s).toBeGreaterThanOrEqual(t.cls === 'tv' ? 72 : 56);
+        if (d) expect(p.y).toBeGreaterThan(arcPoint(a, 0).y);
+        if (d) expect(s).toBeLessThan(arcSize(a, 0));
+        // clear of the sky planet and the top HUD (pouch / map column end ~ 200 px x uiScale)
+        expect(Math.hypot(p.x - disc.x, p.y - disc.y)).toBeGreaterThan(s / 2 + disc.d / 2);
+        expect(p.y - s / 2).toBeGreaterThan(10 + HUD_RIGHT.h * t.uiScale * (p.x + s / 2 > w - HUD_RIGHT.w * t.uiScale ? 1 : 0));
+        expect(p.y + s / 2).toBeLessThan(h);
+        // neighbours do not overlap
+        const q = arcPoint(a, d + 1);
+        expect(Math.hypot(q.x - p.x, q.y - p.y)).toBeGreaterThan((s + arcSize(a, d + 1)) / 2 - 2);
+      }
+      expect(arcItemAt(a, 4, 9, arcPoint(a, 0).x, arcPoint(a, 0).y)).toBe(4);
+      expect(arcItemAt(a, 4, 9, arcPoint(a, 1).x, arcPoint(a, 1).y)).toBe(5);
+    });
+  }
+});
+
+import { currentHost, setCurrentHost, visitPlanet } from './warp';
+import { mockPlazaProvider, type PlazaProvider } from './plazas';
+describe('warping as a guest (owner 12/19: the same host, on the chosen planet)', () => {
+  it('at home: lands in your own マイ＜惑星名＞', () => {
+    expect(visitPlanet(null, 'mercury', mockPlazaProvider)).toEqual({ kind: 'go', host: null, banner: 'マイマーキュリー' });
+    expect(warpUrl('mercury', '?debug=1')).toBe('/lab/planet/mercury?debug=1');
+  });
+  it("in ミオ's Jupiter plaza: warping to Mercury lands in ミオ's Mercury plaza (?plaza kept, banner ＜名前＞の＜惑星名＞)", () => {
+    setCurrentHost('mio');
+    expect(currentHost()).toBe('mio');
+    const l = visitPlanet(currentHost(), 'mercury', mockPlazaProvider);
+    expect(l).toEqual({ kind: 'go', host: 'mio', banner: 'ミオのマーキュリー' });
+    expect(warpUrl('mercury', '?plaza=mio&start=sky&hint=off', 'mio')).toBe('/lab/planet/mercury?hint=off&plaza=mio');
+    setCurrentHost(null);
+  });
+  it('a host locked to ダチのみ on that planet (viewer not ダチ): a calm note, no warp', () => {
+    const p: PlazaProvider = { ...mockPlazaProvider, get: (id, planet) => { const u = mockPlazaProvider.get(id, planet); return u && planet === 'mercury' ? { ...u, visibility: 'friends', dachi: false } : u; } };
+    const l = visitPlanet('haru', 'mercury', p);
+    expect(l.kind).toBe('locked');
+    expect(l.kind === 'locked' && l.note).toContain('ダチだけ');
+  });
+  it('an unknown host falls back to your own plaza', () => {
+    expect(visitPlanet('nobody', 'jupiter', mockPlazaProvider)).toEqual({ kind: 'go', host: null, banner: 'マイジュピター' });
+  });
+});

@@ -1,4 +1,5 @@
 import { PLANETS, isPlanetId, type PlanetId } from './planets';
+import { canVisit, lockedNote, othersPlazaName, plazaNameOf, type PlazaProvider } from './plazas';
 
 /**
  * Moving between planets (owner 2026-12-19; design/spec/planet-warp.md). Pure logic, tested in warp.test.ts; the UI is
@@ -95,15 +96,76 @@ export function warpNext(w: WarpState, ev: WarpEvent): WarpState {
   }
 }
 export const warping = (w: WarpState): boolean => w.s === 'cover' || w.s === 'swap' || w.s === 'reveal';
+/** a warp host (components/planet/warp/PlanetWarp) is mounted: the sky planet and its HUD token open the carousel only then */
+let host = false;
+export const warpHostOn = (): boolean => host;
+export const setWarpHost = (v: boolean): void => void (host = v);
 /** the carousel is open or a warp runs: the plaza underneath holds still (no lift-off into the sky, no gate) */
 let busy = false;
 export const warpBusy = (): boolean => busy;
 export const setWarpBusy = (v: boolean): void => void (busy = v);
 
-/** the URL of a planet's plaza after a warp: /lab/planet/<id>, keeping the lab flags but never a start spot or a visit (?visit / ?plaza: you arrive home) */
-export function warpUrl(to: PlanetId, search: string): string {
+/**
+ * the URL of a planet's plaza after a warp: /lab/planet/<id>, keeping the lab flags but never a start spot. At home you arrive home; as a
+ * guest in someone's plaza (`host`) you arrive in THAT host's plaza on the new planet (owner 12/19: ?plaza=<host> is kept)
+ */
+export function warpUrl(to: PlanetId, search: string, host: string | null = null): string {
   const q = new URLSearchParams(search);
   for (const k of ['start', 'visit', 'plaza', 'tree', 'world']) q.delete(k);
+  if (host) q.set('plaza', host);
   const s = q.toString();
   return `/lab/planet/${to}${s ? `?${s}` : ''}`;
+}
+
+/** ---- the arc layout (owner 2026-12-19: the icons on a gentle rainbow arc, the centred one biggest and highest) ---- */
+export type ArcLayout = { cx: number; topY: number; R: number; pitch: number; big: number; minSide: number };
+/**
+ * the arc for a screen: w / h css px, tapMin and uiScale from lib/screen. The centred icon is big (>= 1.5 x the tap minimum); side icons never
+ * below 56 px (72 on TV); the radius follows the short side so the arc stays gentle on every class; its crest sits half way down (portrait)
+ * or a bit lower (landscape), clear of the top HUD and the sky planet, within thumb reach.
+ */
+export function arcLayout(t: { w: number; h: number; tapMin: number; uiScale: number; tv: boolean }): ArcLayout {
+  const short = Math.min(t.w, t.h);
+  const minSide = t.tv ? 72 : 56;
+  const big = Math.round(Math.max(t.tapMin * 1.5, minSide * 1.4, Math.min(96 * t.uiScale, short * 0.22)));
+  const pitch = Math.round(big * 0.95);
+  // a rainbow, not a flat row: the neighbours step down clearly (phone: 14, 55 px for the 1st, 2nd neighbour)
+  const R = Math.max(pitch * 2.6, short * 0.6);
+  const topY = Math.round(t.h * (t.w / Math.max(1, t.h) < 0.9 ? 0.46 : 0.5));
+  return { cx: t.w / 2, topY, R, pitch, big, minSide };
+}
+/** an icon's size at `dist` items from the centre (fractional while sliding) */
+export const arcSize = (a: ArcLayout, dist: number): number => Math.max(a.minSide, Math.round(a.big * Math.max(0.5, 1 - 0.24 * Math.abs(dist))));
+/** an icon's centre on the arc at `dist` items from the centre: along the circle, the sides stepping down from the crest */
+export function arcPoint(a: ArcLayout, dist: number): { x: number; y: number } {
+  const th = (dist * a.pitch) / a.R;
+  return { x: a.cx + a.R * Math.sin(th), y: a.topY + a.R * (1 - Math.cos(th)) };
+}
+/** which item is under a point (nearest centre within its radius + 6 px), given the live fractional index */
+export function arcItemAt(a: ArcLayout, idx: number, count: number, x: number, y: number): number | null {
+  let best: number | null = null, bd = Infinity;
+  for (let i = 0; i < count; i++) {
+    const p = arcPoint(a, i - idx), r = arcSize(a, i - idx) / 2 + 6, d = Math.hypot(x - p.x, y - p.y);
+    if (d < r && d < bd) (bd = d), (best = i);
+  }
+  return best;
+}
+
+/**
+ * ---- warping while a guest (owner 2026-12-19) ----
+ * The interface with the visit side (lib/planet/visit.ts, plazas.ts; the visit worker owns those):
+ *   currentHost()            whose plaza the viewer stands in now (null = their own). MeadowLab sets it whenever its visit state changes.
+ *   visitPlanet(host, to)    where a warp to `to` lands for that host: their plaza on `to`, or a calm locked note (ダチのみ, viewer not ダチ).
+ * HOME stays the visit side's: the home token always brings the viewer back to their own plaza.
+ */
+let hostNow: string | null = null;
+export const currentHost = (): string | null => hostNow;
+export const setCurrentHost = (id: string | null): void => void (hostNow = id);
+export type WarpLanding = { kind: 'go'; host: string | null; banner: string } | { kind: 'locked'; note: string };
+export function visitPlanet(host: string | null, to: PlanetId, provider: PlazaProvider): WarpLanding {
+  if (!host) return { kind: 'go', host: null, banner: plazaNameOf(to) };
+  const p = provider.get(host, to);
+  const ok = canVisit(p);
+  if (!ok.ok) return p ? { kind: 'locked', note: lockedNote(p) } : { kind: 'go', host: null, banner: plazaNameOf(to) };
+  return { kind: 'go', host, banner: othersPlazaName(p!.displayName, to) };
 }

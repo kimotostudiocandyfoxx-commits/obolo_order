@@ -7,7 +7,8 @@ import { PaintedEmpty } from '@/components/sky/ui';
 import { playSe } from '@/lib/brushui/sound';
 import { setCurrentPlanet } from '@/lib/planet/current';
 import { PLANETS, type PlanetConfig, type PlanetId } from '@/lib/planet/planets';
-import { openPlanets, setWarpBusy, warpNext, warpUrl, type Confirm, type WarpState } from '@/lib/planet/warp';
+import { mockPlazaProvider } from '@/lib/planet/plazas';
+import { currentHost, openPlanets, setWarpBusy, setWarpHost, visitPlanet, warpNext, warpUrl, type Confirm, type WarpState } from '@/lib/planet/warp';
 import { PlanetCarousel } from './PlanetCarousel';
 import { WarpHint } from './WarpHint';
 import { preloadPlanet } from './preload';
@@ -38,7 +39,9 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
     return nx;
   }, []);
   const [wipeRun, setWipeRun] = useState(0);
-  const [moonNote, setMoonNote] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
+  const landing = useRef<{ host: string | null; banner: string } | null>(null);
+  const [banner, setBanner] = useState<{ text: string; k: number } | null>(null);
   const hereRef = useRef(here);
   hereRef.current = here;
   const since = useRef<unknown>(null);
@@ -60,7 +63,8 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
       if (m && m[1] !== hereRef.current) window.location.reload();
     };
     window.addEventListener('popstate', pop);
-    return () => (window.removeEventListener('popstate', pop), setWarpBusy(false));
+    setWarpHost(true);
+    return () => (window.removeEventListener('popstate', pop), setWarpBusy(false), setWarpHost(false));
   }, []);
   // idle prefetch of the other open planets, once the plaza has settled (a few seconds after each arrival)
   useEffect(() => {
@@ -73,11 +77,19 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
     if (c.kind === 'close') return dispatch({ e: 'close' });
     if (c.kind === 'moon') {
       // no Moon hub yet: a calm note, the carousel stays
-      setMoonNote(true);
-      window.setTimeout(() => setMoonNote(false), 2600);
+      setNote('月は もうすぐ ひらくよ');
+      window.setTimeout(() => setNote((n) => (n === '月は もうすぐ ひらくよ' ? null : n)), 2600);
       return;
     }
     if (c.kind !== 'warp') return;
+    // a guest flies to the SAME host's plaza on that planet (or meets a calm locked note)
+    const land = visitPlanet(currentHost(), c.to, mockPlazaProvider);
+    if (land.kind === 'locked') {
+      setNote(land.note);
+      window.setTimeout(() => setNote((n) => (n === land.note ? null : n)), 2600);
+      return;
+    }
+    landing.current = land;
     const t = performance.now();
     if (dispatch({ e: 'go', to: c.to, here: hereRef.current, t }).s !== 'cover') return;
     log.current = { from: hereRef.current, to: c.to, tGo: t };
@@ -98,7 +110,7 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
     }
     // the URL follows (a reload lands on the same planet), without a navigation
     try {
-      history.replaceState(history.state, '', warpUrl(to, window.location.search));
+      history.replaceState(history.state, '', warpUrl(to, window.location.search, landing.current?.host ?? null));
     } catch {
       /* the lab still works */
     }
@@ -117,6 +129,8 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
   };
   const onDone = () => {
     dispatch({ e: 'done', t: performance.now() });
+    // where you landed: マイ＜惑星名＞, or ＜名前＞の＜惑星名＞ as a guest
+    if (landing.current) setBanner({ text: landing.current.banner, k: Date.now() }), (landing.current = null);
     const l = log.current;
     if (l) {
       l.tDone = performance.now();
@@ -139,9 +153,15 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
       {(w.s === 'picking' || w.s === 'cover') && (
         <PlanetCarousel key={n} here={here} leaving={w.s === 'cover' ? w.to : null} onCentre={(id) => void preloadPlanet(id)} onClose={() => dispatch({ e: 'close' })} onConfirm={onConfirm} />
       )}
-      {moonNote && (
-        <div data-moon-note onPointerDown={(e) => (e.stopPropagation(), setMoonNote(false))} style={{ position: 'absolute', left: '50%', top: '30%', transform: 'translate(-50%,-50%)', zIndex: 45, background: '#fffaf0', borderRadius: 20, border: '2px solid #6b4a2e33', boxShadow: '0 2px 0 #d9c49a', padding: '10px 16px', maxWidth: 'calc(100% - 48px)' }}>
-          <PaintedEmpty text="月は もうすぐ ひらくよ" />
+      {banner && (
+        <div key={banner.k} data-testid="warp-banner" onAnimationEnd={() => setBanner(null)} style={{ position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 60px)', left: '50%', transform: 'translateX(-50%)', zIndex: 45, pointerEvents: 'none', whiteSpace: 'nowrap', background: '#fff6de', color: '#6b4a2e', border: '2px solid #6b4a2e33', borderRadius: 999, boxShadow: '0 2px 0 #d9c49a', padding: '8px 16px', fontSize: 14, fontFamily: "'JupiterTitle', 'Kaisei Decol', system-ui, sans-serif", fontWeight: 700, animation: 'wb-in 3.2s ease both' }}>
+          <style>{'@keyframes wb-in{0%{opacity:0;transform:translate(-50%,-6px)}12%{opacity:1;transform:translate(-50%,0)}82%{opacity:1}100%{opacity:0}}@media (prefers-reduced-motion: reduce){[data-testid=warp-banner]{animation:wb-calm 3.2s steps(1) both!important}}@keyframes wb-calm{0%{opacity:1}100%{opacity:0}}'}</style>
+          {banner.text}
+        </div>
+      )}
+      {note && (
+        <div data-warp-note onPointerDown={(e) => (e.stopPropagation(), setNote(null))} style={{ position: 'absolute', left: '50%', top: '30%', transform: 'translate(-50%,-50%)', zIndex: 45, background: '#fffaf0', borderRadius: 20, border: '2px solid #6b4a2e33', boxShadow: '0 2px 0 #d9c49a', padding: '10px 16px', maxWidth: 'calc(100% - 48px)' }}>
+          <PaintedEmpty text={note} />
         </div>
       )}
       {w.s === 'idle' && <WarpHint n={n} />}

@@ -28,6 +28,8 @@ import { PaintedEmpty } from '@/components/sky/ui';
 import { treeInfo } from '@/lib/oshi/mock';
 import { DOOR_FRONT, dashToTree } from '@/lib/oshi/approach';
 import { currentPlanet } from '@/lib/planet/current';
+import { setCurrentHost, warpHostOn } from '@/lib/planet/warp';
+import { SkyPlanetToken } from '@/components/planet/warp/SkyPlanetToken';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
 import { loadRoom } from '@/lib/interior/store';
 import { roomView } from '@/lib/interior/model';
@@ -98,6 +100,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   const [vs, setVs] = useState<VisitState>(() => visitStart(plazaFromSearch(window.location.search, plazas, planetId)));
   const vsRef = useRef(vs);
   vsRef.current = vs;
+  // the planet warp lands in this host's plaza on the next planet (lib/planet/warp.ts currentHost)
+  useEffect(() => (setCurrentHost(vs.at ?? null), () => setCurrentHost(null)), [vs.at]);
   const guest = vs.at ? plazas.get(vs.at, planetId) : null;
   const visiting = !!guest;
   const members = useMemo(() => mockMembers(), []);
@@ -329,7 +333,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         if (!d.steered && samePiece(d.at, p)) p.kind === 'sofa' ? sit(true) : void sitTree(p.uid);
       }
       // the planet in the sky: the planet carousel (components/planet/warp, design/spec/planet-warp.md); a steering hold never opens it
-      else if (p?.kind === 'skyPlanet') { if (!d.steered) window.dispatchEvent(new CustomEvent('planet:skyTap')); }
+      else if (p?.kind === 'skyPlanet') { if (!d.steered && warpHostOn()) window.dispatchEvent(new CustomEvent('planet:skyTap')); }
       else if (!p) view.current?.fx(e.clientX, e.clientY);
     }
   };
@@ -386,6 +390,18 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     return () => window.removeEventListener('keydown', onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [seated, inside, seatSpots, showOn]);
+  // is the planet in the sky hidden? (probed ~once a second with two 1 px renders, only on a page with the warp host, only while outside)
+  const [skyHidden, setSkyHidden] = useState(false);
+  useEffect(() => {
+    if (inside || seated) return;
+    const id = window.setInterval(() => {
+      const v = view.current;
+      if (!warpHostOn() || !v?.skyDiscShows || document.hidden) return setSkyHidden(false);
+      const hid = !v.skyDiscShows();
+      setSkyHidden((h) => (h === hid ? h : hid));
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [inside, seated]);
   const flash = (s: string) => {
     setToast(s);
     window.setTimeout(() => setToast(''), 2000);
@@ -536,6 +552,8 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       <div style={{ position: 'absolute', right: 14, top: `calc(max(10px, env(safe-area-inset-top)) + ${84 * uiK}px)`, display: 'flex', flexDirection: 'column', gap: 10 * uiK }}>
         <button aria-label="おうち" onPointerDown={(e) => e.stopPropagation()} onClick={() => (visiting ? goHome() : flash('おうちにもどるよ（試作）'))} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="home" size={24 * uiK} /></button>
         <button aria-label="ちず" onPointerDown={(e) => e.stopPropagation()} onClick={() => flash('ちず（試作）')} style={{ ...round, width: 42 * uiK, height: 42 * uiK }}><Icon k="map" size={24 * uiK} /></button>
+        {/* the sky planet hidden (a grown My Tree covers the sky): a small planet token opens the same carousel (design/spec/planet-warp.md §3b) */}
+        {skyHidden && !inside && !seated && <SkyPlanetToken size={Math.max(56, 46 * uiK)} />}
       </div>
       </div>
       {hud.atGate && currentPlanet().world.explore !== false && (

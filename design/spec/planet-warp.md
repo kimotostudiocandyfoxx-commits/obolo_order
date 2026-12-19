@@ -25,8 +25,8 @@ Close the carousel: tap the empty sky around the row, flick down, Esc / Backspac
 | open planets | `available: true` in `lib/planet/planets.ts`: **Jupiter, Mercury** now. The others are dimmed (washed into the paper colour) and do nothing but a small shake. Flip the flag to open one; WHEN a planet opens for a user is the owner's game design (not built) |
 | the Moon | no hub yet: a calm painted note 「月は もうすぐ ひらくよ」; the carousel stays open |
 | icons | flat painted discs (components/planet/warp/discPaint.ts): Jupiter = the sky disc's own painter (`paintJupiter`), the others soft stripes in their `paint` palette (Saturn with its ring), the Moon silver with craters. Drawn once into small data URLs |
-| sizes | centre = max(1.5 x tapMin, min(96 x uiScale, 0.21 x short side)); side icons shrink by distance but never below 44 px (64 on TV). Phone: 82 / 60 / 45 px; the cream ring round the centred one is flat (no glow) |
-| place | the thumb zone on touch screens (64 % down portrait, 60 % landscape), 55 % on desktop / TV |
+| sizes | centre = max(1.5 x tapMin, 78, min(96 x uiScale, 0.22 x short side)); side icons shrink by distance but never below **56 px (72 on TV)**. Phone 86 / 65 / 56 px, iPad 144 / 109 / 75 / 72 px; the cream ring round the centred one is flat (no glow) |
+| layout | **a gentle rainbow arc** (owner 12/19): `arcLayout` / `arcPoint` in lib/planet/warp.ts. The centred icon is the biggest and sits on the crest (46 % down in portrait, 50 % in landscape: mid screen, thumb reachable, clear of the HUD and the sky planet); neighbours get smaller and step down along a circle of radius max(2.6 x pitch, 0.6 x short side) (phone: 14 / 55 px lower for the 1st / 2nd neighbour); icons past the arc's shoulders (> 1.15 rad) are hidden, so none curls back under. The real sky stays visible behind (a light veil only). Sliding glides along the arc, 340 ms with a slight overshoot (cubic-bezier(.3,1.35,.5,1)); reduced motion: no glide |
 | text | only the tiny name under the centred planet (木星, 水星 ... 月) in Kaisei Decol (JupiterTitle), on a cream pill. No buttons |
 | input parity | swipe / drag (pointer events: mouse drag too), wheel (one step per notch, either axis), ← → step, Enter / Space go, Esc / Backspace close. The keys are caught first (capture) so the meadow's own Enter (sit) never fires under it |
 | reduced motion | no slide / swell animations, the wipe is its short cross fade |
@@ -50,11 +50,28 @@ Close the carousel: tap the empty sky around the row, flick down, Esc / Backspac
   planet, and the rough box of the My-○○ tap no longer swallows a tap on sky that shows the planet.
 - A steering hold never opens it (only a real tap: < 260 ms by the event's own time stamp, < 12 px).
 
-**Known conflict (owner question):** at Jupiter's start spot on portrait phones / iPad the grown My Tree (lab stage 7) fills the whole
-sky band, so the planet is hidden behind it (depth rule). It shows once the player flies back to about z 40 (phone, just inside the rim) /
-z 36-40 (iPad). Mercury, landscape, square, desktop and TV show it from the start. Options: (a) keep (a smaller, younger tree leaves the
-sky open; most users start small), (b) an icon-only planet token under the map in the HUD while the sky planet is hidden, (c) a different
-start camera on Jupiter. Not decided here.
+### 3b. The planet token (owner 12/19, option b)
+
+When the sky planet is hidden (Jupiter's grown My Tree fills the sky at the start spot on portrait phone / iPad), a small **planet token**
+shows under the map button in the right HUD column: icon only (the painted disc of the planet hanging in this sky) in the HUD's round paper
+style, max(56, 46 x uiScale) px, a soft fade-in (none with reduced motion). A tap opens the same carousel. It hides again as soon as the
+sky planet really shows. Visibility is probed about once a second with two 1 px renders (`view.skyDiscShows`), only on a page with the warp
+host and only while outside. Keyboard / remote: the planet (the token when hidden, else the sky disc) is a stop in the meadow's Tab focus
+ring, and Enter opens the carousel; a focused token also takes Enter / Space itself. Pages without the warp host (/lab/trip-jupiter) show
+no token, and a tap on their sky planet does nothing.
+
+### 3c. Warping as a guest (owner 12/19)
+
+In someone else's plaza (a visit chain, design/spec/visit-plaza.md), choosing a planet flies to **that host's plaza on the chosen planet**
+(their マイ＜惑星名＞ there), not the viewer's own; the arrival banner says ＜名前＞の＜惑星名＞ (ミオのマーキュリー). A host locked to ダチのみ on that
+planet while the viewer is not their ダチ: a calm painted note (＜名前＞の＜惑星名＞は ダチだけ), no warp. HOME is unchanged: the home token always
+brings the viewer back to their own plaza (the visit side owns it).
+
+Interface with the visit side (lib/planet/warp.ts; the visit worker owns lib/planet/visit.ts and plazas.ts):
+- `currentHost(): string | null` / `setCurrentHost(id)`: whose plaza the viewer stands in (MeadowLab sets it from its visit state).
+- `visitPlanet(host, to, provider): { kind: 'go', host, banner } | { kind: 'locked', note }`: where a warp lands (uses `canVisit`, `lockedNote`,
+  `othersPlazaName`, `plazaNameOf` from plazas.ts).
+- `warpUrl(to, search, host)`: `/lab/planet/<to>?plaza=<host>` for a guest; MeadowLab mounts the host's plaza from `?plaza=`.
 
 ## 4. The warp (components/planet/warp/PlanetWarp.tsx, state machine lib/planet/warp.ts)
 
@@ -91,9 +108,10 @@ and only after the meadow's own first-run hint has been seen (never both at once
 | new plaza ready (after covered) | 6.8-12.6 s in-page warp vs **18.8-22.4 s** for a full reload of the same planet in the same container (so the warp is about 2x faster than a reload); the wipe stops waiting at 2.6 s, total wipe 4.1-7.4 s here |
 | 10 alternating warps (keyboard path) | WebGL contexts alive: **1** after every warp; three.js memory per planet constant (Jupiter 61 geometries / 36 textures, Mercury 57 / 34 every time); JS heap after GC 34.3 -> 36.8 MB (+0.25 MB per warp); a heap snapshot after 4 warps holds no detached DOM and no texture of an old plaza (all ImageBitmaps / canvases belong to the current scene) |
 | renderer process memory | rises ~270 MB over the first 6 warps, then ~5 MB per warp (allocator / decoded-image caches settling; idle for the same time: flat) |
-| screens matrix | meadow, mercury, warp (carousel open) x 7 core sizes: 21 / 21 PASS |
+| screens matrix | meadow, mercury, warp (carousel open, arc), warptoken (Jupiter start, token shown) x 7 core sizes: 28 / 28 PASS |
+| guest warp (browser) | /lab/planet/jupiter?plaza=mio -> carousel -> Mercury: lands at /lab/planet/mercury?plaza=mio, data-plaza mio, banner ミオのマーキュリー (`guest-mio-mercury-phone.webp`) |
 
-Frames (`design/spec/planet-warp/`): `sheet-sky-planet-before-after` (Mercury phone, Mercury iPad, Jupiter iPad: before | after),
+Frames (`design/spec/planet-warp/`): `sheet-arc` (phone Jupiter, the same mid-slide, phone Mercury, iPad Jupiter, iPad Mercury mid-slide, iPad Mercury), `sheet-arc-landscape`, `sheet-token` (phone, then iPad: Jupiter start with the token, the carousel opened from it, the token gone once the planet shows), `sheet-sky-planet-before-after` (Mercury phone, Mercury iPad, Jupiter iPad: before | after),
 `sheet-warp-phone`, `sheet-warp-ipad` (carousel on Jupiter, Mercury centred, the wipe in Mercury's colours at 250 / 600 ms, arrival in
 Mercury, carousel on Mercury, arrival in Jupiter), and every single frame.
 
