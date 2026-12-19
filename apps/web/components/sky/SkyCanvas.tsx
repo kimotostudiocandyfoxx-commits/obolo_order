@@ -377,9 +377,11 @@ export function SkyCanvas({ st, inp, member, intro, ring, onView, onLanded }: { 
     const FAN_MODE = new URLSearchParams(window.location.search).get('skyfan') ?? 'float';
     const HOLD = FAN_MODE === 'old' ? { scale: 6, slim: 0.22, reach: 1, float: false } : FAN_MODE === 'long' ? { scale: 3.4, slim: 0.55, reach: 2.8, float: false } : FAN_MODE === 'thin' ? { scale: 4, slim: 0.45, reach: 2.1, float: false } : { scale: 4.2, slim: 0.5, reach: 1, float: true };
     const FAN_SCALE = QP('skyfanscale', HOLD.scale);
+    // the fan hangs right at the crown's edge (owner 12/19: it floated too far from its tree): just outside the crown's side, at
+    // mid-crown height (was 0.45 / 0.95 tree heights); lab ?skyfanout=&skyfanup=
     const slots = [0, 1].flatMap(() => PISLANDS.map((i) => ({ identity: i.id, island: null as string | null, t: { x: 0, z: 0, h: BIG_H, word: i.word, scale: FAN_SCALE, y: ISLAND_TOP, hidden: true } })));
     let fans: Awaited<ReturnType<typeof createUchiwaSprites>> = null;
-    if (!SEA) void createUchiwaSprites(keep, slots.map((sl) => sl.t), { slim: HOLD.slim, reach: HOLD.reach, float: HOLD.float }).then((u) => {
+    if (!SEA) void createUchiwaSprites(keep, slots.map((sl) => sl.t), { slim: HOLD.slim, reach: HOLD.reach, float: HOLD.float, floatAt: [QP('skyfanout', 0.33), QP('skyfanup', 0.8)] }).then((u) => {
       if (!u || gone) return;
       fans = u;
       scene.add(u.group);

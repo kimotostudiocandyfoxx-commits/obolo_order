@@ -69,11 +69,12 @@ export async function measureOf(file, neckY, eyes) {
 export async function seatCheck(measure, eyes) {
   const { seatOnBody, seatQa, ROBE_BODY } = await import(new URL('../../packages/shared/dist/head3dSeat.js', import.meta.url).href);
   const R_TARGET = 0.183;
-  const k = (R_TARGET * (ROBE_BODY.collarTop + ROBE_BODY.chinLift)) / (eyes.eyeFrac - R_TARGET * (eyes.eyeY - measure.jawY));
+  // round 4: the eyes sit at ROBE_BODY.eyeH, so the face-size rule is interocular = R_TARGET * eyeH
+  const k = ROBE_BODY.eyeH != null && measure.eye ? (R_TARGET * ROBE_BODY.eyeH) / eyes.eyeFrac : (R_TARGET * (ROBE_BODY.collarTop + ROBE_BODY.chinLift)) / (eyes.eyeFrac - R_TARGET * (eyes.eyeY - measure.jawY));
   const s = seatOnBody(measure, k, ROBE_BODY);
   const q = seatQa(s);
   const r4 = (v) => +v.toFixed(4);
-  return { ...q, k: r4(k), faceOverChest: r4(s.world.faceOverChest), chinGap: r4(s.world.chinGap), neckOff: r4(s.world.neckOff), rimPush: r4(s.world.rimPush), jawClamped: measure.jawClamped };
+  return { ...q, k: r4(k), faceOverChest: r4(s.world.faceOverChest), chinGap: r4(s.world.chinGap), neckOff: r4(s.world.neckOff), rimPush: r4(s.world.rimPush), eyeH: r4(s.world.eyeH), chinRaise: r4(s.world.chinRaise), rimClear: r4(s.world.rimClear), jawClamped: measure.jawClamped };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

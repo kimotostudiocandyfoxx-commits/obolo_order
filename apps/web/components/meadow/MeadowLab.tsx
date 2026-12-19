@@ -31,9 +31,11 @@ import { currentPlanet } from '@/lib/planet/current';
 import { warpHostOn } from '@/lib/planet/warp';
 import { SkyPlanetToken } from '@/components/planet/warp/SkyPlanetToken';
 import { myTreeStage } from '@/lib/meadow/treeGrowth';
-import { loadRoom } from '@/lib/interior/store';
-import { roomView } from '@/lib/interior/model';
-import { VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
+import { loadRings } from '@/lib/interior/store';
+import { ringsView } from '@/lib/interior/rings';
+import { plazaOwnerKey } from '@/lib/interior/mock';
+import { memberColorFromSearch } from '@/lib/planet/memberColor';
+import { OWN_MOCK_MEMBER_COLOR, VISIT_NEXT_KEY, mockPlazaProvider, othersPlazaName, plazaFromSearch, plazaIdOfKey, plazaNameOf, plazaPushed } from '@/lib/planet/plazas';
 import { setVisitContext, visitStart, visitStep, type CardPhase, type VisitState } from '@/lib/planet/visit';
 import { START, VISIT_ARRIVE, addOwner } from '@/lib/meadow/world';
 import { playSe } from '@/lib/brushui/sound';
@@ -166,18 +168,24 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   /** 〔ちず〕: the same round map, big, over the plaza (tap anywhere to close) */
   const bigMap = useRef<HTMLCanvasElement>(null);
   const [mapOpen, setMapOpen] = useState(false);
-  // My Tree grows with the works displayed inside it (lib/meadow/treeGrowth.ts; a visited tree shows a neutral stage unless ?treesize=visit);
+  // My Tree grows with the works displayed inside it (lib/meadow/treeGrowth.ts stageOf; a visited tree shows the host's real stage, owner 12/19);
   // lab: ?mytreestage=0..8 | cycle (steps through the stage-ups every 3.5 s), ?works=N
   const stageFor = (at: string | null) => {
     const g = at ? plazas.get(at, planetId) : null;
     return myTreeStage({
       search: window.location.search, planet: planetId, visiting: !!g,
-      // a guest: their works count (shown only with ?treesize=visit; else the neutral stage, lib/meadow/treeGrowth.ts)
-      worksInside: () => { const now = Date.now(); return g ? g.worksCount : roomView(loadRoom('me', now), planetId, now).total; },
+      // the works inside the My-○○'s room (all rings, cap 88): the guest's generated room holds exactly their worksCount (lib/interior/mock
+      // plazaRoom), the own one is the stored rings (lib/interior/rings.ts) — the same room the door opens, so tree and room always agree
+      worksInside: () => { const now = Date.now(); return ringsView(loadRings(g ? plazaOwnerKey(g.userId, g.worksCount) : 'me', now), planetId, now).total; },
     });
   };
   const stageNow = () => stageFor(vsRef.current.at);
   const [homeStage, setHomeStage] = useState(stageNow);
+  /** the stage the tree last showed outside: coming back out of the room with more works plays the stage-up from it (a plaza swap resets it) */
+  const shownStage = useRef(homeStage);
+  useEffect(() => {
+    if (!inside && !seated) shownStage.current = homeStage;
+  });
   // back outside from the room (works may have been recalled / arrived): the tree follows
   useEffect(() => {
     if (!inside && q.get('mytreestage') !== 'cycle') setHomeStage(stageNow());
@@ -534,6 +542,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
     arrive.current = { owner: g?.online ? g.who : null };
     setPushed(g ? plazaPushed(g) : labPushed());
     setHomeStage(stageFor(at));
+    shownStage.current = stageFor(at);
     doorArmed.current = false;
     setRun((r) => r + 1);
     // the URL follows (a reload stays at the same plaza); the old ?visit= is replaced by ?plaza=
@@ -565,7 +574,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
   return (
     <div data-plaza={vs.at ?? 'me'} data-guest={visiting ? '1' : undefined} style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#b8c6f2', touchAction: 'none', userSelect: 'none', fontFamily: '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", system-ui, sans-serif' }} onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
       {/* the meadow closes while the gallery is open (one WebGL context at a time); its state lives here and comes back as it was */}
-      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
+      {!inside && !seated && <MeadowCanvas key={run} st={st} inp={inp} selfMini={2} homeStage={homeStage} homeStageFrom={shownStage.current} homeColor={memberColorFromSearch(window.location.search) ?? (guest ? guest.memberColor : OWN_MOCK_MEMBER_COLOR)} member={q.get('member') ?? 'p2'} onView={(v) => (view.current = v)} soar={onLeave ? (dir) => { if (!left.current && leave.current) (left.current = true), leave.current(dir); } : undefined} />}
       <div style={{ display: hudOff ? 'none' : 'contents' }}>
       {/* top-left: a round parchment token with Bati's pouch and the count */}
       <div style={{ position: 'absolute', top: 'max(12px, env(safe-area-inset-top))', left: 12, display: 'flex', gap: 8, alignItems: 'center', pointerEvents: 'none' }}>
@@ -622,7 +631,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
       {!inside && !seated && tapMode !== 'off' && <MeadowFocus view={view} />}
       <MeadowCutin onActive={setCutOn} />
       {tapMode !== 'off' && <MeadowTapCard st={st} view={view} hidden={cutOn} onPending={setPending} miniOf={miniOf} onVisit={tapMini} />}
-      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? guest.roomKey : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
+      {inside ? <div style={{ position: 'absolute', inset: 0, zIndex: 5 }} onPointerDown={(e) => e.stopPropagation()}>{oshi ? <OshiTreeRoom treeId={oshi.treeId} word={oshi.word} crown={oshi.crown} pushed={pushed.some((x) => x.categoryId === oshi.treeId)} onPush={() => pushTree(oshi.treeId)} member={q.get('member') ?? 'p2'} onExit={() => { Object.assign(st, { x: oshi.x, z: oshi.z + 4.5, vx: 0, vz: 0 }); goInside(false); }} /> : interiorOld ? <TripGallery title={guest ? `${guest.displayName}の${currentPlanet().home.name}のなか` : `${currentPlanet().home.name}のなか`} works={oldWorks(member)} big={false} bg={galleryBg()} onExit={() => goInside(false)} /> : <InteriorRoom key={guest?.userId ?? 'me'} visitKey={guest ? plazaOwnerKey(guest.userId, guest.worksCount) : null} ownerName={guest?.displayName} member={q.get('member') ?? 'p2'} onExit={() => { doorArmed.current = false; Object.assign(st, { x: 0, z: 7.5, vx: 0, vz: 0, face: 0 }); goInside(false); }} />}</div> : null}
       <InkWipe run={wipeRun} onCovered={() => (setInside(wantInside.current), !wantInside.current && setOshi(null))} colors={interiorOld ? undefined : WIPE_GOLD} />
       {seated && (
         <div style={{ position: 'absolute', inset: 0, zIndex: 6 }} onPointerDown={(e) => e.stopPropagation()} onPointerUp={(e) => e.stopPropagation()}>

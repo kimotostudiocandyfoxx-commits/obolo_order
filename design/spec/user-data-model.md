@@ -48,7 +48,8 @@ Legend — **Del**: what account deletion (`AccountService.deleteAccount`: `DELE
 ### 1.3 Per-user data today (web mock layer, browser only)
 | Domain | Key / module | Server-ready? |
 |---|---|---|
-| Plaza of a user (name, oshi 8 + words, works count, online, ダチのみ, age class, figure) | `lib/planet/plazas.ts` `PlazaProvider` (`list`, `get(userId, planet)`, `ofWho`) — mock + generated-from-id | shape yes, ids no (`'mio'`, `u:<name>`, `who:<n>`) |
+| Plaza of a user (name, oshi 8 + words, works count, online, ダチのみ, age class, figure, member colour) | `lib/planet/plazas.ts` `PlazaProvider` (`list`, `get(userId, planet)`, `ofWho`) — mock + generated-from-id | shape yes, ids no (`'mio'`, `u:<name>`, `who:<n>`) |
+| Member colour | `UserPlaza.memberColor` (`lib/planet/memberColor.ts`: 8 ids, `memberColorOf(userId)` default, `?mcolor=` lab override); own mock = わかば | shape yes |
 | My-○○ rings / folders | `obolo.interior.rings.v1.me` `{ works, rings: [{ id, name, order, workIds }] }`; older `obolo.interior.v2.me` | shape yes; `me` only, no planet in the key |
 | Bluena inbox (visitors' keeps) | `obolo.bluena.inbox` `[{ workId, collectedAt, folderId, stars }]` | shape yes; no planet, no author id |
 | Pushed oshi trees | `trip-jupiter-pushed-v1` (Jupiter only) | needs planet + server |
@@ -130,6 +131,8 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 | Rider / friend-kit choice (planet forms) | user×planet | `plazas.form_json` | plaza | account |
 | Visit history / collect history | user | `visits (user_id, plaza_id, at)` capped, `bluena_saves.created_at` | self | 400 days |
 | Online flag | user | KV `online:<userId>` with TTL (heartbeat) | plaza (ダチ only if locked) | ttl |
+| Member colour (one of 8 soft colours, owner 12/19, DECISIONS-LATEST §5c) | user (one for every planet) | `users.settings_json.memberColor` (id: `sakura`…`suna`); default = deterministic from the user id until chosen | plaza (visitors see it on the host's My-○○) | account |
+| **`oshiTrees` — user-made oshi trees (LATER, NOT BUILT; owner idea 12/19, DECISIONS-LATEST §5d)** | user (creator) × planet | `oshi_trees (id, creator_user_id, planet, category / content kind, word, leaf_color, fan_shape, created_at)`; `word` = typeset text, `leaf_color` = an id of the fixed palette (like the member colours), `fan_shape` = an id of a preset set. **No image generation for the fan face**: the app typesets word + colour + preset shape | plaza / public (to decide with the feature) | account (creator) — what happens to a tree others gather in when its creator leaves: open |
 
 ## 4. The real PlazaProvider (what the server must return)
 
@@ -139,6 +142,7 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 { userId, planet, displayName,
   look: { icon, figure, head3d?: { v, r?, m, s, cards, fit } },   // URLs only after the viewer-relation check
   stage: number,                     // tree / island growth; visitors get NEUTRAL_STAGE unless the owner decides otherwise
+  memberColor: 'sakura' | 'coral' | 'tamago' | 'wakaba' | 'mint' | 'sora' | 'fuji' | 'suna',   // tints the host's My-○○ lead part
   oshi: [{ categoryId, word }],      // up to 8
   lock: 'public' | 'friends', relation: 'self' | 'dachi' | 'guest',
   online: boolean,                   // shown only to whom may see the plaza
@@ -183,3 +187,15 @@ A small server module `apps/api/src/userdata/registry.ts` (to build) lists every
 | 2 | 「ダチのみ」 lock: one or per planet | **decided: one per user, all planets** (`users.plaza_lock`) |
 | 3 | Per-work 「ダチだけ」 visibility (`scope = dachi`, `planet_work_meta.visibility`) | **decided: dropped**, the plaza lock decides; `mine` (Moon-private) unchanged. Migration: existing `dachi`-scoped works → treat as public under the plaza lock (or Moon-private if the owner prefers: ask at migration time) |
 | 4 | Old characters, 「ダチに届ける」 (`deliveries`) | **open** until the owner explains the story; kept read-only, nothing removed |
+
+### 7a. Later (not built): users create their own oshi trees (owner idea, 2026-12-19)
+
+- Domain `oshiTrees` (registry entry above): each tree has a **word** (typeset text), a **leaf colour** from the fixed palette (as the
+  member colours), a **fan (uchiwa) shape** from a preset set, the **creator's user id**, its **category / content kind**, and
+  **created-at**.
+- **Decided: no image generation for the fan face.** The fan is word + colour + preset shape, typeset by the app (no paid generation,
+  nothing to moderate as an image).
+- Creating a tree **may cost a small fee** (friction against mass creation); the age / legal rules (R-OPEN-13, not built) and monthly
+  caps apply. **Open (owner decisions):** the fee, limits per user, what the tree collects, visibility, what happens when the creator
+  leaves.
+- Status: **later, not built.** No code changes now.

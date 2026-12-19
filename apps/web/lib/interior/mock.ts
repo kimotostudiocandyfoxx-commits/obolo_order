@@ -36,8 +36,43 @@ function work(seed: number, i: number, hoursAgo: number | null, now: number, pin
 /** n inside works from index i0, older and older */
 const insideRun = (seed: number, i0: number, n: number, now: number, h0: number, pins = 0) => Array.from({ length: n }, (_, k) => work(seed, i0 + k, h0 + k * 37, now, k < pins));
 
-export type MockOwner = 'me' | 'friend1' | 'friend2' | 'empty';
+/** a plaza user's room (lib/planet/plazas.ts): `plaza:<userId>:<worksCount>`, generated so it holds exactly worksCount works inside */
+export type PlazaOwner = `plaza:${string}`;
+export type MockOwner = 'me' | 'friend1' | 'friend2' | 'empty' | PlazaOwner;
+export const plazaOwnerKey = (userId: string, worksCount: number): PlazaOwner => `plaza:${encodeURIComponent(userId)}:${Math.max(0, Math.min(88, Math.floor(worksCount) || 0))}`;
+const parsePlazaOwner = (o: PlazaOwner) => { const k = o.lastIndexOf(':'); return { userId: decodeURIComponent(o.slice(6, k)), count: Number(o.slice(k + 1)) }; };
+const hashStr = (str: string) => {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+  return h >>> 0;
+};
+/** ring names a generated room uses (the owner's folder names, R-DATA-08) */
+const RING_NAMES = ['お気に入り', 'さいしん', 'らくがき', 'キャラ', 'ふうけい', 'たからもの', 'れんしゅう', 'きせつ'];
+/**
+ * A plaza user's room, generated deterministically from their id with EXACTLY `count` works inside (published, older than 88 h), so the
+ * tree's growth stage outside (stageOf(count)) and the works inside always agree (owner 12/19). Up to 12 works: one ring; more: up to 4
+ * rings. Every 9th work is for sale (8 yen).
+ */
+export function plazaRoom(userId: string, count: number, now: number): RoomState {
+  const n = Math.max(0, Math.min(88, Math.floor(count) || 0));
+  const h = hashStr(userId);
+  const works: InteriorWork[] = Array.from({ length: n }, (_, i) => {
+    const pub = now - (100 + i * 37 + (h % 30)) * HOUR;
+    const img = castArt((h % 36) + i * 7);
+    return { id: `p-${userId}-${i}`, title: titleForImage(img), image: img, createdAt: pub - 6 * HOUR, planetId: currentPlanet().id, publishedAt: pub, pinned: false, ...(i % 9 === 4 ? { price: 8 } : {}) };
+  });
+  const rings = n <= 12 ? 1 : Math.min(4, Math.ceil(n / 22));
+  const floors = Array.from({ length: rings }, (_, r) => {
+    const from = Math.floor((r * n) / rings), to = Math.floor(((r + 1) * n) / rings);
+    return { id: `r${r}`, name: RING_NAMES[(h + r * 3) % RING_NAMES.length], workIds: works.slice(from, to).map((w) => w.id) };
+  }).filter((f) => f.workIds.length);
+  return { works, floors };
+}
 export function mockRoom(owner: MockOwner, now: number): RoomState {
+  if (owner.startsWith('plaza:')) {
+    const { userId, count } = parsePlazaOwner(owner as PlazaOwner);
+    return plazaRoom(userId, count, now);
+  }
   if (owner === 'empty') return { works: [work(0, 0, null, now), work(0, 1, 6, now), work(0, 2, 50, now)], floors: [] };
   if (owner === 'friend1') {
     const a = forSale(insideRun(2, 0, 5, now, 400, 1), [2]), b = forSale(insideRun(2, 5, 9, now, 100), [1, 6]);
@@ -64,4 +99,5 @@ export function mockRoom(owner: MockOwner, now: number): RoomState {
     ],
   };
 }
-export const OWNER_NAMES: Record<MockOwner, string> = { me: 'わたし', friend1: 'ミオ', friend2: 'ソラ', empty: 'わたし' };
+export const OWNER_NAMES: Record<'me' | 'friend1' | 'friend2' | 'empty', string> = { me: 'わたし', friend1: 'ミオ', friend2: 'ソラ', empty: 'わたし' };
+export const ownerNameOf = (o: MockOwner): string => (o.startsWith('plaza:') ? parsePlazaOwner(o as PlazaOwner).userId : OWNER_NAMES[o as keyof typeof OWNER_NAMES]);

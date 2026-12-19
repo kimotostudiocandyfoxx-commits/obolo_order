@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { playSe } from '@/lib/brushui/sound';
 import { FLOOR_PRESETS, NAME_MAX, NOTICE, cleanName, floorOfWork, movingIn, placeWork, recallWork, renameFloor, roomView, stageFor, syncRoom, togglePin, type RoomState } from '@/lib/interior/model';
 import { EXIT_PULL_PX, layoutFor, scrubIndex, snapFloor } from '@/lib/interior/ring';
-import { OWNER_NAMES, type MockOwner } from '@/lib/interior/mock';
+import { ownerNameOf, type MockOwner } from '@/lib/interior/mock';
 import { keepToInbox, lastSeen, loadRings, loadRoom, loadSettings, markSeen, resetRings, resetRoom, saveRings, saveRoom, saveSettings, type InteriorSettings } from '@/lib/interior/store';
 import { placeInRing, recallFromRing, renameRing, ringsView, syncRings } from '@/lib/interior/rings';
 import { setFrameShape, useFrameShape } from '@/lib/frame/shape';
@@ -84,7 +84,8 @@ const CINE_MS = (typeof window !== 'undefined' && Number(new URLSearchParams(win
 
 export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { visitKey?: string | null; member?: string; onExit: () => void; /** a visited plaza's owner (visit-plaza.md): the author name on their works */ ownerName?: string }) {
   const q = useMemo(() => new URLSearchParams(window.location.search), []);
-  const owner: MockOwner = visitKey === 'friend1' || visitKey === 'friend2' ? visitKey : q.get('works') === '0' ? 'empty' : 'me';
+  // a visited plaza's room: plaza:<userId>:<worksCount> (exactly as many works as the tree outside shows, lib/interior/mock plazaRoom)
+  const owner: MockOwner = visitKey === 'friend1' || visitKey === 'friend2' || visitKey?.startsWith('plaza:') ? (visitKey as MockOwner) : q.get('works') === '0' ? 'empty' : 'me';
   const isOwner = owner === 'me' || owner === 'empty';
   const now = useMemo(() => Date.now(), []);
   const [state, setState] = useState<RoomState>(() => {
@@ -860,7 +861,7 @@ export function InteriorRoom({ visitKey, member = 'p2', onExit, ownerName }: { v
           from={card.from}
           owner={isOwner}
           shape={shape}
-          author={isOwner ? 'わたし' : ownerName ?? OWNER_NAMES[owner]}
+          author={isOwner ? 'わたし' : ownerName ?? ownerNameOf(owner)}
           onClose={() => {
             api.current?.hideWork(card.id, false);
             api.current?.setSignsHidden(false);

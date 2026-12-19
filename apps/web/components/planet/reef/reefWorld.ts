@@ -643,6 +643,8 @@ export type ReefIslands = {
   homeStage(): number;
   /** the growth parts' triangles now (the perf check) */
   homeGrowthTris(): number;
+  /** the host's member colour on My Island's conch (null = as painted pink) */
+  setHomeTint(hex: string | null): void;
   dispose(): void;
 };
 type Keep = <T extends { dispose(): void }>(x: T) => T;
@@ -656,6 +658,8 @@ export type ReefLook = {
   wordFont?: Promise<string>;
   /** the meadow's globe bend for flat world-space overlays (look.bend) */
   bend?: <M extends THREE.Material>(m: M, key?: string) => M;
+  /** the host's member colour (lib/planet/memberColor.ts): My Island's pink conch is drawn toward it (null = as painted) */
+  homeTint?: string | null;
 };
 
 /**
@@ -663,8 +667,38 @@ export type ReefLook = {
  * sails show at once); until the islet GLB is in, every island uses the sand mound.
  * Draws for the 8 islands: near islets 1, far mounds 1, landmarks + masts 1, sails 1 = 4 (their ink is the painted rim). My Island: 1.
  */
+/**
+ * the member colour on the conch (owner 12/19): only its pink paint (red clearly above green, blue not below green: never the brown
+ * wood) is drawn toward the colour at the texel's
+ * own brightness, so the shading and the brush paint stay; cream, white, wood and the door keep their colours. One uniform, no draw.
+ */
+function memberTint(m: THREE.Material, u: { value: THREE.Vector4 }) {
+  const prev = m.onBeforeCompile;
+  const recolor = `
+  { float pink = smoothstep(0.04, 0.14, C.r - C.g) * smoothstep(-0.05, 0.02, C.b - C.g);
+    vec3 t = uMemberTint.rgb * (dot(C.rgb, vec3(0.3, 0.55, 0.15)) / max(0.05, dot(uMemberTint.rgb, vec3(0.3, 0.55, 0.15))));
+    C.rgb = mix(C.rgb, min(t, vec3(1.0)), pink * uMemberTint.a); }`;
+  m.onBeforeCompile = (sh, r) => {
+    prev?.call(m, sh, r);
+    sh.uniforms.uMemberTint = u;
+    sh.fragmentShader = 'uniform vec4 uMemberTint;\n' + sh.fragmentShader
+      .replace('#include <map_fragment>', `#include <map_fragment>\n#ifdef USE_MAP\n#define C diffuseColor\n${recolor}\n#undef C\n#endif`)
+      .replace('#include <emissivemap_fragment>', `#ifdef USE_EMISSIVEMAP\n  vec4 emissiveColor = texture2D( emissiveMap, vEmissiveMapUv );\n#define C emissiveColor\n${recolor}\n#undef C\n  totalEmissiveRadiance *= emissiveColor.rgb;\n#endif`);
+  };
+  const k0 = m.customProgramCacheKey.bind(m);
+  m.customProgramCacheKey = () => k0() + 'mtint';
+}
+
 export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGlb, look: ReefLook = {}): ReefIslands {
   const group = new THREE.Group();
+  // the host's member colour on the conch (rgb + strength; strength 0 = as painted)
+  const homeTint = { value: new THREE.Vector4(1, 1, 1, 0) };
+  const setHomeTint = (hex: string | null) => {
+    if (!hex) return void homeTint.value.setW(0);
+    const c = new THREE.Color(hex);
+    homeTint.value.set(c.r, c.g, c.b, 0.85);
+  };
+  setHomeTint(look.homeTint ?? null);
   group.name = 'reef';
   const home = trees.find((t) => t.kind === 'home');
   const ring = trees.filter((t) => t.kind === 'ring');
@@ -863,6 +897,7 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       keep(got.geo);
       if (got.map) keep(got.map);
       const hm = tex(got.map, 'reefhome');
+      memberTint(hm, homeTint);
       if (INK) rimInk(hm, 'home', 0.2);
       const me = new THREE.Mesh(got.geo, hm);
       me.position.set(0, -0.3 - SINK * 1.2, 0);
@@ -896,6 +931,7 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
   const BOB = Q().get('reefbob') === '0' || CALM ? 0 : 0.045;
   return {
     group,
+    setHomeTint,
     update,
     doors,
     foam,
