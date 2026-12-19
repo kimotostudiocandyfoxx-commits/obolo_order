@@ -127,5 +127,5 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - `?sale=a|c` keeps the wrapped round forms.
 - **Titles on for-sale works** (owner 12/19: people decide by the title):
   - The cream title plate shows for for-sale works too, in the room front state and in the card.
-  - Under the figure-8 it sits on the lower ring's lower edge (`SALE_PLATE_Y`, `SALE_PLATE_Y_DOM`).
+  - Under the figure-8 it sits on the lower ring's lower edge (`SALE_PLATE_Y` in the room; the card's plate is under the figure in the kit).
   - The price is shown only by the 8 mark; there is no new text.
