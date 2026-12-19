@@ -535,6 +535,96 @@ function foamTex(): THREE.CanvasTexture {
   return t;
 }
 
+// ---- My Island's growth (owner 12/19: r77 concept): the conch house grows by ADDING parts, scaled only a little --------------------
+/** My Island's scale per stage 1..8 (stage 0 is the sprout: the house is not shown) */
+export const REEF_STAGE_SCALE = [0, 0.55, 0.6, 0.66, 0.72, 0.8, 0.87, 0.94, 1];
+/** the sprout (stage 0): a little pink shell peeking out of a sand mound, a starfish; local units (My Island's centre at 0) */
+function sproutGeo(): G {
+  const mound = new THREE.SphereGeometry(2.2, 14, 4, 0, Math.PI * 2, 0, Math.PI / 2);
+  mound.scale(1, 0.32, 1);
+  const parts: G[] = [paint(mound, (x, y, z) => mix('#f3e2bd', '#e6c995', 0.5 + 0.5 * Math.sin(x * 3) * Math.cos(z * 2.4) - y * 0.6))];
+  parts.push(shellGeo('conch').applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(0, 0.25, 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.35, 0.4, 0.15)), new THREE.Vector3(0.9, 0.9, 0.9))));
+  parts.push(at(solid(new THREE.CylinderGeometry(0.32, 0.32, 0.06, 5), '#f2a066'), 1.2, 0.55, 1.1, 0.2, 0.3));
+  return mergeGeometries(parts.map((x) => (x.index ? x.toNonIndexed() : x)))!;
+}
+/**
+ * the added parts at stage-8 size (local: My Island's centre at 0, its door toward +z, the GLB 11 tall): each part has the stage it
+ * arrives at. One merged vertex-coloured mesh per stage (one draw), rebuilt only when the stage changes.
+ */
+function growthParts(): { stage: number; g: G }[] {
+  const out: { stage: number; g: G }[] = [];
+  const wood = (x: number, y: number) => mix('#a3714a', '#8a5c3b', hash(Math.floor(y * 5), Math.floor(x * 5)));
+  // 2: a short wooden pier out of the front-right into the water
+  {
+    // (out to the right, along the shore: seen end-on from the plaza a pier toward the camera read as a standing board)
+    const ps: G[] = [at(paint(new THREE.BoxGeometry(4.6, 0.16, 1.5), (x, y, z) => (Math.abs(((x + 2.3) * 2.2) % 1 - 0.5) > 0.44 ? '#7c4b2a' : wood(x, z))), 6.4, 0.55, 3.4)];
+    for (const [x, z] of [[4.4, 2.75], [4.4, 4.05], [8.4, 2.75], [8.4, 4.05]]) ps.push(at(paint(new THREE.CylinderGeometry(0.11, 0.13, 1.4, 5, 1, true), wood), x, 0.0, z));
+    out.push({ stage: 2, g: mergeGeometries(ps.map((x) => x.toNonIndexed()))! });
+  }
+  // 3: a lantern post at the pier's end, a coral garden by the door
+  {
+    const ps: G[] = [at(paint(new THREE.CylinderGeometry(0.07, 0.09, 2.2, 5, 1, true), wood), 8.4, 1.7, 4.0)];
+    ps.push(at(solid(new THREE.BoxGeometry(0.38, 0.42, 0.38), '#5d5260'), 8.4, 2.95, 4.0), at(solid(new THREE.BoxGeometry(0.28, 0.3, 0.28), '#f7e3a4'), 8.4, 2.95, 4.0), at(solid(new THREE.ConeGeometry(0.3, 0.25, 4), '#4c4250'), 8.4, 3.28, 4.0, 0, Math.PI / 4));
+    const coral = (x: number, z: number, h: number, col: string, lean: number) => {
+      ps.push(at(solid(new THREE.CylinderGeometry(0.06 * h, 0.1 * h, h * 0.6, 5, 1, true), col), x + Math.sin(lean) * h * 0.3, 0.3 + h * 0.3, z, 0, 0, -lean));
+      for (const sg of [-1, 1]) ps.push(at(solid(new THREE.CylinderGeometry(0.04 * h, 0.07 * h, h * 0.4, 5, 1, true), col), x + Math.sin(lean) * h * 0.45 + sg * 0.12 * h, 0.3 + h * 0.62, z, 0, 0, -lean - sg * 0.7));
+    };
+    coral(-3.2, 4.2, 1.3, '#f39a86', -0.2); coral(-2.4, 4.8, 1.0, '#ef88a8', 0.25); coral(-3.9, 3.4, 0.9, '#f7b08f', 0.1); coral(-1.7, 5.3, 0.7, '#f39a86', -0.3);
+    out.push({ stage: 3, g: mergeGeometries(ps.map((x) => (x.index ? x.toNonIndexed() : x)))! });
+  }
+  // 4: strands of pearls draped across the front of the shell (two sagging arcs)
+  {
+    const ps: G[] = [];
+    for (const [y, r, n] of [[5.2, 3.2, 15], [6.9, 2.4, 11]] as const)
+      for (let i = 0; i <= n; i++) {
+        const t = i / n, a = -1.2 + t * 2.4;
+        ps.push(at(paint(new THREE.SphereGeometry(0.15, 5, 3), (x2, y2) => (y2 > 0.05 ? '#ffffff' : '#efe6ea')), Math.sin(a) * r, y - 0.5 * Math.sin(Math.PI * t), Math.cos(a) * r + 0.2));
+      }
+    out.push({ stage: 4, g: mergeGeometries(ps.map((x) => x.toNonIndexed()))! });
+  }
+  // 5: pennant bunting from the spire to a pole by the pier
+  {
+    const ps: G[] = [at(paint(new THREE.CylinderGeometry(0.07, 0.09, 5.4, 5, 1, true), wood), 5.0, 2.7, 1.6)];
+    const A = new THREE.Vector3(0.2, 9.4, 0.4), B = new THREE.Vector3(5.0, 5.3, 1.6), cols = ['#f6b9c8', '#f7d36a', '#8fdcc8', '#b9a4f4', '#f39a86', '#bfe6f7'];
+    for (let i = 0; i < 12; i++) {
+      const t = (i + 0.5) / 12, p = A.clone().lerp(B, t);
+      p.y -= 0.9 * Math.sin(Math.PI * t);
+      const tri = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-0.22, 0, 0), new THREE.Vector3(0.22, 0, 0), new THREE.Vector3(0, -0.5, 0)]);
+      tri.computeVertexNormals();
+      const yaw = Math.atan2(B.x - A.x, B.z - A.z) + Math.PI / 2;
+      ps.push(at(solid(tri.clone(), cols[i % cols.length]), p.x, p.y, p.z, 0, yaw), flip(at(solid(tri, cols[i % cols.length]), p.x, p.y, p.z, 0, yaw)));
+    }
+    out.push({ stage: 5, g: mergeGeometries(ps.map((x) => (x.index ? x.toNonIndexed() : x)))! });
+  }
+  // 6: a second small conch annex on the left, its own door and porthole
+  out.push({ stage: 6, g: shellGeo('conch').applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(-5.0, 0.2, 0.6), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0.35, 0)), new THREE.Vector3(2.3, 2.3, 2.3))) });
+  // 7: a little balcony round the front of the shell (a rail on posts), a rowboat at the pier
+  {
+    // a light rail on thin posts hugging the shell (a solid floor ring read as a heavy hat brim)
+    const ps: G[] = [at(paint(new THREE.TorusGeometry(3.4, 0.07, 4, 24, Math.PI * 1.1), wood), 0, 4.75, 0.3, Math.PI / 2, 0, Math.PI * 0.95)];
+    ps.push(at(paint(new THREE.TorusGeometry(3.4, 0.05, 3, 24, Math.PI * 1.1), wood), 0, 4.2, 0.3, Math.PI / 2, 0, Math.PI * 0.95));
+    for (let i = 0; i <= 8; i++) {
+      const a = -Math.PI * 0.55 + (i / 8) * Math.PI * 1.1;
+      ps.push(at(paint(new THREE.CylinderGeometry(0.05, 0.05, 0.7, 4, 1, true), wood), Math.sin(a) * 3.4, 4.4, 0.3 + Math.cos(a) * 3.4));
+    }
+    const hull = new THREE.SphereGeometry(1, 10, 4, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2);
+    hull.scale(0.8, 0.45, 1.8);
+    ps.push(at(paint(hull, (x, y) => (y > -0.12 ? '#f7e3c2' : '#e88f8f')), 7.2, 0.32, 5.6, 0, 1.4));
+    out.push({ stage: 7, g: mergeGeometries(ps.map((x) => (x.index ? x.toNonIndexed() : x)))! });
+  }
+  // 8: a small lighthouse lamp on the spire (painted glass, no glow), more shells round the islet
+  {
+    const ps: G[] = [at(paint(new THREE.CylinderGeometry(0.42, 0.5, 0.9, 10), (x, y) => (Math.floor((y + 0.45) * 4) % 2 ? '#fff1e6' : '#ef8f9f')), 0.15, 9.6, 0.25)];
+    ps.push(at(solid(new THREE.CylinderGeometry(0.32, 0.32, 0.5, 10), '#f9eebc'), 0.15, 10.3, 0.25), at(solid(new THREE.ConeGeometry(0.5, 0.45, 10), '#c96f82'), 0.15, 10.78, 0.25));
+    for (let i = 0; i < 7; i++) {
+      const a = -1.6 + i * 0.5;
+      ps.push(at(paint(new THREE.SphereGeometry(0.35, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), (x) => mix('#fbe3d6', '#f6c6d2', 0.5 + x)), Math.sin(a) * 5.4, 0.25, Math.cos(a) * 5.4, 0, a, 0, [1, 0.5, 1.2]));
+    }
+    out.push({ stage: 8, g: mergeGeometries(ps.map((x) => (x.index ? x.toNonIndexed() : x)))! });
+  }
+  return out;
+}
+
 export type ReefIslands = {
   group: THREE.Group;
   /** the player's spot: near islands get the GLB islet, far ones the mound */
@@ -545,6 +635,11 @@ export type ReefIslands = {
   doors: { uid: number; x: number; y: number; z: number; w: number; h: number }[];
   /** the foam rings at the waterline (outside the bobbing group: the water does not bob) */
   foam: THREE.Mesh | null;
+  /** My Island's growth stage 0..8 (0 = the sprout); returns its height now (for the stage-up puff) */
+  setHomeStage(s: number): number;
+  homeStage(): number;
+  /** the growth parts' triangles now (the perf check) */
+  homeGrowthTris(): number;
   dispose(): void;
 };
 type Keep = <T extends { dispose(): void }>(x: T) => T;
@@ -705,6 +800,34 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       near = inst(got.geo, im);
       update(...last);
     });
+  // My Island's growth: the house (GLB), the sprout and the added parts live in one group scaled per stage at My Island's centre
+  const homeGrp = new THREE.Group();
+  let homeMesh: THREE.Mesh | null = null, stageNow = 8;
+  const partsList = home ? growthParts() : [];
+  const growMesh = new THREE.Mesh(new THREE.BufferGeometry(), vc);
+  growMesh.frustumCulled = false;
+  const sprout = home ? new THREE.Mesh(keep(sproutGeo()), vc) : null;
+  if (sprout) (sprout.frustumCulled = false);
+  if (home) {
+    homeGrp.position.set(home.x, 0, home.z);
+    homeGrp.add(growMesh);
+    if (sprout) homeGrp.add(sprout);
+    group.add(homeGrp);
+  }
+  const setHomeStage = (s0: number) => {
+    const s = Math.max(0, Math.min(8, Math.round(s0)));
+    stageNow = s;
+    const k = s === 0 ? 1 : REEF_STAGE_SCALE[s];
+    homeGrp.scale.setScalar(k);
+    if (homeMesh) homeMesh.visible = s > 0;
+    if (sprout) sprout.visible = s === 0;
+    const use = partsList.filter((p) => p.stage <= s).map((p) => p.g);
+    const old = growMesh.geometry;
+    growMesh.geometry = use.length ? mergeGeometries(use)! : new THREE.BufferGeometry();
+    old.dispose();
+    growMesh.visible = use.length > 0;
+    return s === 0 ? 1.2 : HOME_H * k;
+  };
   if (home) {
     void loadGlb(ASSET + 'my-island.glb').then((got) => {
       if (!got) return;
@@ -713,11 +836,13 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
       const hm = tex(got.map, 'reefhome');
       if (INK) rimInk(hm, 'home', 0.2);
       const me = new THREE.Mesh(got.geo, hm);
-      me.position.set(home.x, -0.3 - SINK * 1.2, home.z);
+      me.position.set(0, -0.3 - SINK * 1.2, 0);
       me.rotation.y = HOME_YAW;
       me.scale.set(HOME_H * HOME_FAT, HOME_H, HOME_H * HOME_FAT);
       me.frustumCulled = false;
-      group.add(me);
+      me.visible = stageNow > 0;
+      homeMesh = me;
+      homeGrp.add(me);
     });
   }
   // the foam rings: one flat ring per island at the waterline (8 islets + My Island), one draw; they breathe out and in slowly
@@ -745,6 +870,9 @@ export function createReefIslands(keep: Keep, trees: TreeSpot[], loadGlb: LoadGl
     update,
     doors,
     foam,
+    setHomeStage,
+    homeStage: () => stageNow,
+    homeGrowthTris: () => (growMesh.geometry.attributes.position?.count ?? 0) / 3,
     tick(dt) {
       uTime.value += dt;
       group.position.y = BOB * Math.sin(uTime.value * 0.9);
