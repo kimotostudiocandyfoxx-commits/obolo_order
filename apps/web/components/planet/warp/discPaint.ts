@@ -92,7 +92,7 @@ export function discIcon(id: WarpDest, px: number, dim = false): string {
   paintDisc(g, id);
   if (dim) {
     g.globalCompositeOperation = 'source-atop';
-    g.fillStyle = 'rgba(240,232,214,0.72)';
+    g.fillStyle = 'rgba(240,232,214,0.5)';
     g.fillRect(0, 0, 256, 256);
   }
   const url = c.toDataURL('image/png');

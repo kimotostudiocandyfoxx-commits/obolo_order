@@ -21,6 +21,7 @@ import { createTreeSeats } from '@/components/showtime/seat';
 import { currentPlanet } from '@/lib/planet/current';
 import { STANDARD_DPR, fovFor, tokensFor } from '@/lib/screen/screenClass';
 import { discTapR, setLiveSkyDisc, skyDiscSpot, type DiscSpot } from '@/lib/planet/skyDisc';
+import { warpBusy } from '@/lib/planet/warp';
 import { setHandle } from '@/lib/debugHandle';
 import { BEND, PAL, disposeToonRamp, bend, bendY, blobTex, bushGeo, cliffGeo, cloudGeo, cloudTex, crownGeo, crownGeoLo, fadeable, flowerTex, grassTex, groundGeo, leafy, pathGeo, pathTex, toon, toonRamp, trunkGeo, tuftTex } from './look';
 import { riderForm } from '@/lib/planet/current';
@@ -967,7 +968,8 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
       const onLast = Math.hypot(st.x - sl.x, st.z - sl.z) < sl.r + 0.6;
       const pushing = inp.current.hold && pushingOut(st.x, st.z, inp.current.dx, inp.current.dz);
       if (soarK === 0 && (pushing || onLast)) soarDir = onLast ? gate().a : outwardAngle(st.x, st.z);
-      const want = soarFired || soarCommit || pushing || onLast;
+      // (the planet carousel open or a warp running: the plaza holds still, nothing lifts off under it)
+      const want = soarFired || soarCommit || (!warpBusy() && (pushing || onLast));
       soarK = want ? Math.min(1, soarK + dt / (SOAR_CALM ? 0.25 : 0.95)) : Math.max(0, soarK - dt * 2.5);
       if (soarK > 0.33) soarCommit = true;
       const e = soarSm(soarK), ux = Math.cos(soarDir), uz = Math.sin(soarDir);

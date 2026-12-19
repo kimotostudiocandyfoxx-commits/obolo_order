@@ -95,6 +95,10 @@ export function warpNext(w: WarpState, ev: WarpEvent): WarpState {
   }
 }
 export const warping = (w: WarpState): boolean => w.s === 'cover' || w.s === 'swap' || w.s === 'reveal';
+/** the carousel is open or a warp runs: the plaza underneath holds still (no lift-off into the sky, no gate) */
+let busy = false;
+export const warpBusy = (): boolean => busy;
+export const setWarpBusy = (v: boolean): void => void (busy = v);
 
 /** the URL of a planet's plaza after a warp: /lab/planet/<id>, keeping the lab flags but never a start spot or a visit (?visit / ?plaza: you arrive home) */
 export function warpUrl(to: PlanetId, search: string): string {

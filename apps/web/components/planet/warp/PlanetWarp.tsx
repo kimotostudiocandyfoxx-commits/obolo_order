@@ -7,7 +7,7 @@ import { PaintedEmpty } from '@/components/sky/ui';
 import { playSe } from '@/lib/brushui/sound';
 import { setCurrentPlanet } from '@/lib/planet/current';
 import { PLANETS, type PlanetConfig, type PlanetId } from '@/lib/planet/planets';
-import { openPlanets, warpNext, warpUrl, type Confirm, type WarpState } from '@/lib/planet/warp';
+import { openPlanets, setWarpBusy, warpNext, warpUrl, type Confirm, type WarpState } from '@/lib/planet/warp';
 import { PlanetCarousel } from './PlanetCarousel';
 import { WarpHint } from './WarpHint';
 import { preloadPlanet } from './preload';
@@ -34,7 +34,7 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
   const wRef = useRef(w);
   const dispatch = useCallback((ev: Parameters<typeof warpNext>[1]) => {
     const nx = warpNext(wRef.current, ev);
-    if (nx !== wRef.current) (wRef.current = nx), setW(nx);
+    if (nx !== wRef.current) (wRef.current = nx), setW(nx), setWarpBusy(nx.s !== 'idle');
     return nx;
   }, []);
   const [wipeRun, setWipeRun] = useState(0);
@@ -60,7 +60,7 @@ export function PlanetWarp({ initial, children }: { initial: PlanetId; children:
       if (m && m[1] !== hereRef.current) window.location.reload();
     };
     window.addEventListener('popstate', pop);
-    return () => window.removeEventListener('popstate', pop);
+    return () => (window.removeEventListener('popstate', pop), setWarpBusy(false));
   }, []);
   // idle prefetch of the other open planets, once the plaza has settled (a few seconds after each arrival)
   useEffect(() => {

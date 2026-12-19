@@ -81,10 +81,21 @@ idle --tap sky planet--> picking --confirm open planet--> cover --wipe covered--
 `WarpHint`: a painted hand taps the sky planet (with a ripple ring), once ever (`planet-warp-hint-v1`), 5 s after the plaza settles,
 and only after the meadow's own first-run hint has been seen (never both at once). Any touch dismisses it. `?hint=1` forces, `?hint=off` never.
 
-## 6. Measurements (this container: headless Chrome, SOFTWARE GL / swiftshader, no GPU; real devices are much faster)
+## 6. Measurements (2026-12-19, this container: headless Chrome with SOFTWARE GL / swiftshader, no GPU, dev server; real devices are much faster)
 
-See the worker report for the numbers of the touch test (tap sky -> carousel -> swipe -> Mercury -> tap sky -> Jupiter) and the heap over
-10 alternating warps. Frames: `design/spec/planet-warp/` (before / after sky planet placement, carousel, warp sequence, arrival; phone and iPad).
+| | |
+|---|---|
+| touch test (CDP touch events) | Jupiter: tap sky planet -> carousel (centred on 木星) -> swipe 3 icons -> 水星 centred -> tap -> Mercury plaza, URL /lab/planet/mercury -> tap the sky (Jupiter disc) -> carousel -> swipe -> flick up on 木星 -> Jupiter plaza. Passed on phone 390x844 and iPad 820x1180 |
+| icon sizes | phone 82 / 60 / 45 px; iPad 144 / 105 / 79 px |
+| wipe covered | 730-860 ms after the confirm (520 ms by design; the software GL frames are slow) |
+| new plaza ready (after covered) | 6.8-12.6 s in-page warp vs **18.8-22.4 s** for a full reload of the same planet in the same container (so the warp is about 2x faster than a reload); the wipe stops waiting at 2.6 s, total wipe 4.1-7.4 s here |
+| 10 alternating warps (keyboard path) | WebGL contexts alive: **1** after every warp; three.js memory per planet constant (Jupiter 61 geometries / 36 textures, Mercury 57 / 34 every time); JS heap after GC 34.3 -> 36.8 MB (+0.25 MB per warp); a heap snapshot after 4 warps holds no detached DOM and no texture of an old plaza (all ImageBitmaps / canvases belong to the current scene) |
+| renderer process memory | rises ~270 MB over the first 6 warps, then ~5 MB per warp (allocator / decoded-image caches settling; idle for the same time: flat) |
+| screens matrix | meadow, mercury, warp (carousel open) x 7 core sizes: 21 / 21 PASS |
+
+Frames (`design/spec/planet-warp/`): `sheet-sky-planet-before-after` (Mercury phone, Mercury iPad, Jupiter iPad: before | after),
+`sheet-warp-phone`, `sheet-warp-ipad` (carousel on Jupiter, Mercury centred, the wipe in Mercury's colours at 250 / 600 ms, arrival in
+Mercury, carousel on Mercury, arrival in Jupiter), and every single frame.
 
 ## 7. Files
 

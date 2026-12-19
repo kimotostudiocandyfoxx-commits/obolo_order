@@ -41,7 +41,8 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
   const minSide = tk.cls === 'tv' ? 64 : 44;
   const sizeAt = (dist: number) => Math.max(minSide, Math.round(big * Math.max(0.55, 1 - 0.27 * Math.abs(dist))));
   // the strip: in the thumb zone on touch screens (lower middle), centred on far-view screens
-  const stripY = tk.thumbZone ? Math.round(tk.h * (tk.aspect > 1.2 ? 0.6 : 0.64)) : Math.round(tk.h * 0.55);
+  // (portrait: half way down, above the hero's head and still within the thumb's reach; landscape / far screens a touch lower)
+  const stripY = Math.round(tk.h * (tk.aspect < 0.9 ? 0.48 : 0.55));
   const idx = live ?? car.index;
   // preload the centred planet once the carousel settles on it
   const cbs = useRef({ onCentre, onConfirm, onClose });
@@ -63,9 +64,11 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
   useEffect(() => {
     if (busy) return;
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') (e.preventDefault(), setCar((c) => stepCarousel(c, e.key === 'ArrowLeft' ? -1 : 1)), playSe('swipe'));
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') (e.preventDefault(), e.stopPropagation(), setCar((c) => stepCarousel(c, e.key === 'ArrowLeft' ? -1 : 1)), playSe('swipe'));
       else if (e.key === 'Enter' || e.key === ' ') (e.preventDefault(), e.stopPropagation(), confirmRef.current());
-      else if (e.key === 'Escape' || e.key === 'Backspace') (e.preventDefault(), cbs.current.onClose());
+      else if (e.key === 'Escape' || e.key === 'Backspace') (e.preventDefault(), e.stopPropagation(), cbs.current.onClose());
+      // the hero's other steering keys (up / down, WASD) stay still under the open carousel
+      else if (['ArrowUp', 'ArrowDown', 'w', 'a', 's', 'd'].includes(e.key)) e.stopPropagation();
     };
     // capture: the meadow's own Enter (sit on the sofa) must not see these
     window.addEventListener('keydown', k, true);
@@ -150,7 +153,7 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
       onPointerUp={onUp}
       onPointerCancel={onUp}
       onWheel={onWheel}
-      style={{ position: 'absolute', inset: 0, zIndex: 40, touchAction: 'none', background: `rgba(70,52,96,${shown && !leaving ? 0.22 : 0})`, transition: calm ? 'none' : 'background 220ms' }}
+      style={{ position: 'absolute', inset: 0, zIndex: 40, touchAction: 'none', background: `rgba(70,52,96,${shown && !leaving ? 0.3 : 0})`, transition: calm ? 'none' : 'background 220ms' }}
     >
       <style>{`@keyframes pc-nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}`}</style>
       {WARP_ORDER.map((id, i) => {
@@ -178,7 +181,7 @@ export function PlanetCarousel({ here, onConfirm, onClose, onCentre, leaving }: 
               {/* the selected one: a soft cream ring painted round it (flat, no glow) */}
               {centre && <div style={{ position: 'absolute', inset: -7, borderRadius: '50%', border: `4px solid ${PAPER}`, boxShadow: `0 0 0 1.5px ${INK}33, 0 3px 0 #d9c49a` }} />}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={discIcon(id, iconPx, kind === 'locked')} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block', filter: kind === 'locked' ? 'saturate(.35)' : undefined, opacity: kind === 'locked' ? 0.75 : 1 }} />
+              <img src={discIcon(id, iconPx, kind === 'locked')} alt="" draggable={false} style={{ width: '100%', height: '100%', display: 'block', filter: kind === 'locked' ? 'saturate(.5)' : undefined, opacity: kind === 'locked' ? 0.82 : 1 }} />
             </div>
           </div>
         );
