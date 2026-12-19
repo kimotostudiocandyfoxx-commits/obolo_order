@@ -22,9 +22,11 @@ describe('PlanetKit config (the owner table 2026-12-19)', () => {
       expect(PLANETS[id].rider.form).toBe(id);
     }
   });
-  it('Jupiter is the template (its own art, no tints); the others borrow it with a placeholder look', () => {
+  it('Jupiter is the template (its own art, no tints); Mercury has its reef; the others borrow it with a placeholder look', () => {
     expect(PLANETS.jupiter.world).toMatchObject({ groundTint: null, discTint: null, placeholder: false });
-    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter')) expect(PLANETS[id].world.placeholder).toBe(true);
+    expect(PLANETS.jupiter.world.style ?? 'meadow').toBe('meadow');
+    expect(PLANETS.mercury.world).toMatchObject({ placeholder: false, style: 'reef', groundTexDir: '/lab/planet/mercury/tex/' });
+    for (const id of PLANET_IDS.filter((x) => x !== 'jupiter' && x !== 'mercury')) expect(PLANETS[id].world.placeholder).toBe(true);
   });
   it('falls back to Jupiter for anything unknown, and the current planet defaults to Jupiter', () => {
     expect(planetOf('comet').id).toBe('jupiter');
