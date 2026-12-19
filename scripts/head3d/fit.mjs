@@ -10,6 +10,7 @@ const [mj, yunet, idsArg, passesArg] = process.argv.slice(2);
 const MJ = join(ROOT, 'apps/web/public', mj);
 const ids = idsArg.split(','), passes = Number(passesArg || 2), RT = 0.183;
 const TMP = process.env.CAP_TMP || '/tmp/head3d-cap';
+(await import('node:fs')).mkdirSync(TMP, { recursive: true });
 let last = {};
 for (let pass = 0; pass < passes; pass++) {
   const cfg = { w: 300, h: 400, cols: 1, extra: `/${mj}`, shots: [{ label: '', s: { member: ids[0], planet: 'none', clip: 'idle', view: 'front', t: 0, speed: 0 } }], heads: ids };

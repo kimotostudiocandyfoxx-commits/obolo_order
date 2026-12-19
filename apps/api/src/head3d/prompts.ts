@@ -13,7 +13,7 @@ const fix = (extra: string) => (extra ? ` IMPORTANT, fix this from the last try:
 export function head3dFrontPrompt(extra = ''): string {
   return (
     'Draw a cute super-deformed CHIBI version of the head of the person in the FIRST reference picture (their painted portrait): keep them clearly recognisable - the same face shape, age, skin tone, eye shape and eye colour, eyebrows, freckles or moles, beard or moustache, glasses if any, and EXACTLY the same hair style, hair length, parting and hair colour - but in chibi proportions like the face in the SECOND reference: a round soft head, big friendly eyes with a small highlight, a small simple nose. ' +
-    'ONE FIXED GENTLE EXPRESSION: soft relaxed open eyes and a small CLOSED gentle smile (no open mouth, no teeth, no wink). NO animal ears and NO hood. ' +
+    'SKIN TONE exactly as in the first reference: deep and dark skin stays exactly as deep and dark (never lighter, never more orange, red or grey), fair skin stays fair. ONE FIXED GENTLE EXPRESSION: soft relaxed open eyes and a small CLOSED gentle smile (no open mouth, no teeth, no wink). NO animal ears and NO hood. ' +
     `${HAT_RULE} Only the head with its hair and a short neck: NO shoulders, NO body, NO clothes, NO collar. Long hair, braids or locs simply END below the chin, hanging on the white background with NOTHING behind or between them: no top, no shirt, no neckline, no dark fabric. ` +
     'Painted in the soft hand-painted storybook gouache style of the SECOND reference picture (visible brush strokes, matte colours, soft painted shading, clean brown-black outlines), NOT a 3D render, no glow. Seen exactly from the FRONT, looking straight at the viewer. ' +
     ORTHO +

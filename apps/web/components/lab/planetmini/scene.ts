@@ -10,6 +10,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { clone as skClone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { seatHead, seatQa, type Seat } from '@obolo/shared';
 import { buildEar, earSpec, type EarKind } from '../member3d/ears';
 import { createContentDiscs, type DiscAct } from './contentDisc';
 import { FAVS, PALETTE_UNIFORM, faceTexture, loadUchiwaFont, paletteMaterial, setPalette, tintMaterial, uchiwaTexture, type Expr } from './partner';
@@ -18,11 +19,11 @@ export type Planet = 'jupiter' | 'uranus' | 'mars' | 'pluto' | 'mercury' | 'venu
 export type BallEars = 'match' | 'cat' | 'none';
 export type Clip = 'idle' | 'walk' | 'fly' | 'swim' | 'sit' | 'cheer' | 'wave' | 'planet';
 export type View = 'front' | 'q3' | 'side' | 'behind' | 'behind-side' | 'top' | 'free';
-export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number; plain?: boolean; nofan?: boolean; uchiwa?: boolean; /** render with a transparent background and no ground disc (the trip's live 3D avatar) */ transparent?: boolean };
+export type State = { member: string; ear: EarKind; planet: Planet; clip: Clip; view: View; speed: number; ink: boolean; t?: number; dist?: number; n?: number; ballEars?: BallEars; hue?: number; bookFace?: boolean; hairCap?: number; yaw?: number; pitch?: number; ty?: number; partner?: boolean; palette?: string; fav?: string; expr?: Expr; solo?: boolean; addon?: 'none' | 'moon' | 'sun' | 'ears' | 'nubs'; content?: 'none' | 'disc'; act?: DiscAct; actP?: number; plain?: boolean; nofan?: boolean; uchiwa?: boolean; /** lab tuning of the head seat (packages/shared head3dSeat): -1 = the old box-centre placement */ seatBack?: number; neckShown?: number; /** render with a transparent background and no ground disc (the trip's live 3D avatar) */ transparent?: boolean };
 /** fitFrom: a smaller tier of another member's head (same coordinates, derived from it): placed with THAT head's fit
  *  (neck, size, hair squeeze measured once on the rich head), so R / M / S of one person line up exactly */
 export type MemberDef = { id: string; label: string; head: string; yaw?: number; cut?: number; scale?: number; lift?: number; fitFrom?: string };
-type HeadFit = { minY: number; cx: number; cz: number; H: number; wmax: number; ref: [number, number, number]; neckY: number; k: number; cu: number; cd: number };
+type HeadFit = { minY: number; cx: number; cz: number; H: number; wmax: number; ref: [number, number, number]; neckY: number; k: number; cu: number; cd: number; seat: { x: number; y: number; z: number } };
 
 const BASE = '/lab/planet-mini';
 export const MEMBERS: MemberDef[] = [
@@ -58,7 +59,7 @@ const BONES: BoneDef[] = [
 const NECK_Y = 0.6;
 /** interocular / eye-to-feet of the approved 2D robe chibi (measured with YuNet, size_check.py); the gate allows +-5% */
 export const R_TARGET = 0.183;
-type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string; neckY?: number }>;
+type HeadMeta = Record<string, { eyeFrac: number; eyeY: number; score: number; fit?: number; flag?: string; neckY?: number; seat?: { x: number; y: number; z: number } }>;
 const headMeta: Promise<HeadMeta> = typeof window === 'undefined' ? Promise.resolve({}) : fetch('/lab/planet-mini/heads/meta.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 /** extra heads registered at run time (the per-user head pipeline's e2e test, design/spec/user-head-pipeline.md): their
  *  defs join MEMBERS and their eye measures join the meta (no edit of the sample list) */
@@ -501,7 +502,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   /** a member's Tripo head: front to +z, the neck (narrowest slice in the lower third) put on the socket, scaled so the skull is the body's head size */
   async function headOf(m: MemberDef): Promise<{ g: THREE.Group; info: { top: number; skin: THREE.Color; hair: THREE.Color; r: number }; fit?: HeadFit }> {
-    const hk = `${m.id}:${S.hairCap ?? 0.1}`;
+    const hk = `${m.id}:${S.hairCap ?? 0.1}:${S.seatBack ?? ""}:${S.neckShown ?? ""}`;
     if (heads.has(hk)) return heads.get(hk)!;
     const baseDef = m.fitFrom ? MEMBERS.find((x) => x.id === m.fitFrom) : undefined;
     const bf = baseDef ? (await headOf(baseDef)).fit : undefined;
@@ -547,6 +548,16 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const meta0 = (await headMeta)[m.id] ?? extraMeta[m.id];
     const neckY = bf?.neckY ?? meta0?.neckY ?? (neckS + 0.5) / N;
     info[`head_${m.id}_neckFound`] = +((neckS + 0.5) / N).toFixed(3);
+    // THE SEAT (owner 2026-12-19, packages/shared head3dSeat.ts): anchored on the head's own neck, skull and jaw, never on
+    // the hair box; the R head's seat for its smaller tiers
+    let seat: { x: number; y: number; z: number } = S.seatBack === -1 ? { x: 0, y: neckY, z: 0 } : bf?.seat ?? meta0?.seat ?? { x: 0, y: neckY, z: 0 };
+    if (!bf && !meta0?.seat && S.seatBack !== -1) {
+      const skinF = new Uint8Array(pos.count);
+      if (sample) { const uvA = geo.attributes.uv; for (let i = 0; i < pos.count; i++) skinF[i] = isSkinM(sample(uvA.getX(i), uvA.getY(i))) ? 1 : 0; }
+      const st: Seat = seatHead({ pos: pos.array as Float32Array, skin: skinF, neckY }, { back: S.seatBack, neckShown: S.neckShown });
+      seat = { x: st.x, y: st.y, z: st.z };
+      info[`head_${m.id}_seat`] = JSON.stringify({ fwd: +st.forward.toFixed(3), neck: +st.neckRatio.toFixed(3), shown: +st.neckShown.toFixed(3), tilt: +st.tilt.toFixed(3), ahead: +st.faceAhead.toFixed(3), off: +st.neckOff.toFixed(3), jaw: st.jawFound, qa: seatQa(st).fails.join('; ') || 'ok', lower: +(st.y - neckY).toFixed(3) });
+    }
     // drop garment remnants under the chin (non-skin, non-hair-dark at the front below the neck line)
     const cut = (m.cut ?? 0) + neckY + 0.03;
     // garment remnants under the chin: cut ONLY for a head that is flagged (m.cut); cutting by colour took away
@@ -587,23 +598,23 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     const lift = m.lift ?? 0.005, S0 = NECK_Y + lift;
     let k = (0.41 / wmax) * (m.scale ?? 1);
     if (meta && !meta.flag) {
-      const kk = (R_TARGET * S0) / (meta.eyeFrac - R_TARGET * (meta.eyeY - neckY));
+      const kk = (R_TARGET * S0) / (meta.eyeFrac - R_TARGET * (meta.eyeY - seat.y));
       // out of range (a hijab drape or long locs below the chin: the eye-to-bottom rule does not hold): the skull width,
       // still corrected by the closed-loop render fit (scripts/head3d/fit.mjs; e2e test 2026-12-19: e04 hijab, e09 locs)
       if (kk > 0.2 && kk < 1.2) k = kk * (meta.fit ?? 1) * (m.scale ?? 1); else ((k *= meta.fit ?? 1), (info[`head_${m.id}_flag`] = 'size fallback'));
     } else info[`head_${m.id}_flag`] = meta?.flag ?? 'no eye measure';
     if (bf) k = bf.k;
     info[`head_${m.id}_k`] = +k.toFixed(3);
-    geo.translate(0, -neckY, 0);
+    geo.translate(-seat.x, -seat.y, -seat.z);
     geo.scale(k, k, k);
     geo.translate(0, lift, 0.0);
     // PERCEPTUAL GATE (client 2026-12-16): people read the whole head silhouette, not only the face. The face keeps its
     // size; hair volume beyond the skull is squeezed radially toward the skull so the silhouette is at most HAIR_CAP over
     // the standard (a short-hair head: half-width 2.1 x interocular). Long hair / braids below the chin get a longer cap.
-    let top = (1 - neckY) * k;
+    let top = (1 - seat.y) * k;
     let squeeze: [number, number] = [1, 1];
     if (meta && !meta.flag && S.hairCap !== 0) {
-      const io = meta.eyeFrac * k, eyeL = (meta.eyeY - neckY) * k + lift;
+      const io = meta.eyeFrac * k, eyeL = (meta.eyeY - seat.y) * k + lift;
       const C = new THREE.Vector3(0, eyeL + 0.25 * io, 0);
       const R0 = 1.75 * io, Rcap = 2.1 * io * (1 + (S.hairCap ?? 0.1)), Rdown = 3.0 * io;
       const pa = geo.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
@@ -633,7 +644,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
     // closed smiling eyes (the lying Jupiter pose, client pick 2026-12-17): two painted patches in the member's own skin
     // colour with a happy closed-eye arc, put on the face by rays at the measured eye positions (heads/meta.json)
     if (meta && !meta.flag) {
-      const io = meta.eyeFrac * k, ey = (meta.eyeY - neckY) * k + lift;
+      const io = meta.eyeFrac * k, ey = (meta.eyeY - seat.y) * k + lift;
       const c = document.createElement('canvas'); c.width = 128; c.height = 96; const x = c.getContext('2d')!;
       const sk = skin.clone().convertLinearToSRGB(); const g = x.createRadialGradient(64, 50, 8, 64, 50, 60);
       g.addColorStop(0, `rgba(${Math.round(sk.r * 255)},${Math.round(sk.g * 255)},${Math.round(sk.b * 255)},1)`); g.addColorStop(0.78, `rgba(${Math.round(sk.r * 255)},${Math.round(sk.g * 255)},${Math.round(sk.b * 255)},1)`); g.addColorStop(1, `rgba(${Math.round(sk.r * 255)},${Math.round(sk.g * 255)},${Math.round(sk.b * 255)},0)`);
@@ -650,7 +661,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
       }
       grp.add(shut);
     }
-    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 }, fit: { minY: minY0, cx: cx0, cz: cz0, H, wmax, ref, neckY, k, cu: squeeze[0], cd: squeeze[1] } as HeadFit };
+    const res = { g: grp, info: { top, skin, hair, r: (wmax * k) / 2 }, fit: { minY: minY0, cx: cx0, cz: cz0, H, wmax, ref, neckY, k, cu: squeeze[0], cd: squeeze[1], seat } as HeadFit };
     heads.set(hk, res);
     info[`head_${m.id}_tris`] = geo.index!.count / 3;
     return res;
@@ -1784,7 +1795,7 @@ export function createPlanetMini(canvas: HTMLCanvasElement, init: Partial<State>
 
   async function apply(prev: State | null) {
     if (!B) return;
-    if (!prev || prev.member !== S.member || prev.hairCap !== S.hairCap) {
+    if (!prev || prev.member !== S.member || prev.hairCap !== S.hairCap || prev.seatBack !== S.seatBack || prev.neckShown !== S.neckShown) {
       if (B.head) B.headSock.remove(B.head);
       B.head = null; B.headInfo = null;
       const m = MEMBERS.find((x) => x.id === S.member);

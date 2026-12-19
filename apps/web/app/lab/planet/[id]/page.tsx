@@ -5,6 +5,7 @@ import { use, useState } from 'react';
 import { setCurrentPlanet } from '@/lib/planet/current';
 import { PLANET_IDS, PLANETS, isPlanetId } from '@/lib/planet/planets';
 import { PlanetWarp } from '@/components/planet/warp/PlanetWarp';
+import { exploreOn } from '@/lib/planet/current';
 
 /**
  * /lab/planet/<id>: the plaza (the Jupiter meadow template: My-○○ in the centre, the oshi-○○ ring, the sky, islands, the rooms, Showtime)
@@ -37,7 +38,7 @@ export default function PlanetLabPage({ params }: { params: Promise<{ id: string
     <PlanetWarp initial={cfg.id}>
       {(c, n) => (
         <>
-          {skyFlag && c.world.explore !== false ? <SkyLab key={n} /> : <MeadowLab key={n} />}
+          {skyFlag && exploreOn() ? <SkyLab key={n} /> : <MeadowLab key={n} />}
           {c.world.placeholder && (
             <div data-planet-placeholder style={{ position: 'fixed', left: '50%', bottom: 'max(10px, env(safe-area-inset-bottom))', transform: 'translateX(-50%)', zIndex: 80, pointerEvents: 'none', background: 'rgba(255,246,222,0.92)', color: '#6b4a2e', border: '2px dashed #6b4a2e55', borderRadius: 999, padding: '5px 12px', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', fontFamily: '"M PLUS Rounded 1c", system-ui, sans-serif' }}>
               {c.nameJa}（仮）{c.home.name}・{c.home.oshiName}・{c.kindJa}

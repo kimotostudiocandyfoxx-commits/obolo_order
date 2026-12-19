@@ -40,6 +40,7 @@ import { playSe } from '@/lib/brushui/sound';
 import { titleFamily, titleWeight } from '@/components/frame/fonts';
 import { planetTheme } from '@/lib/planet/current';
 import { rendererOf, sceneReady } from '@/components/sky/SkyWipe';
+import { exploreOn } from '@/lib/planet/current';
 
 /**
  * /lab/trip-jupiter?world=meadow — the Jupiter meadow (client 2026-12-17; design/spec/meadow-look.md): a small bounded meadow island in
@@ -556,7 +557,7 @@ export function MeadowLab({ onLeave }: { /** sky exploration (components/sky): t
         {skyHidden && !inside && !seated && <SkyPlanetToken size={Math.max(56, 46 * uiK)} />}
       </div>
       </div>
-      {hud.atGate && currentPlanet().world.explore !== false && (
+      {hud.atGate && exploreOn() && (
         <button onPointerDown={(e) => e.stopPropagation()} onClick={() => (leave.current ? ((left.current = true), leave.current(gate().a)) : flash('外の世界へ（準備中）'))} style={{ ...token, position: 'absolute', top: 'calc(max(12px, env(safe-area-inset-top)) + 64px)', left: '50%', transform: 'translateX(-50%)', fontSize: 15, padding: '10px 18px', minHeight: 44 }}>
           そとへ出る
         </button>

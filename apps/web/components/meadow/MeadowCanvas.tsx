@@ -31,6 +31,7 @@ import { GROW_DUR, MAX_STAGE, STAGE_SCALE, SWAP_AT, createStageFx, decoGeoFor, g
 import { tallTreeFraming } from '@/lib/screen/screenClass';
 import { createReefIslands, isReef, reefCliff, reefGround } from '@/components/planet/reef/reefWorld';
 import { createSeaWake } from '@/components/planet/reef/seaWake';
+import { exploreOn } from '@/lib/planet/current';
 
 /**
  * The meadow's 3D view (lab ?world=meadow; design/spec/meadow-look.md). Plain three.js, one WebGL context, no post pass: soft toon
@@ -146,8 +147,9 @@ export function MeadowCanvas({ st, inp, selfMini, onView, member, paused = false
     // ?off=a,b,...: hide named parts (to measure what each costs); every part goes into the scene through add()
     const parts: Record<string, THREE.Object3D[]> = {};
     // Mercury's pastel reef (components/planet/reef): same plaza, sea ground, shell islands instead of trees; no grass dressing
-    const REEF = !island && isReef();
-    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(currentPlanet().world.explore === false ? ['gate'] : [])]) : OFF;
+    // a sea-trip island on Mercury (design/spec/sea-explore.md) is a reef too: the category conch in the middle, 8 shell sub islands
+    const REEF = isReef();
+    const off = REEF ? new Set([...OFF, 'bushes', 'tufts', 'flowers', ...(!exploreOn() ? ['gate'] : [])]) : OFF;
     const add = (name: string, o: THREE.Object3D) => {
       scene.add(o);
       (parts[name] ??= []).push(o);

@@ -141,6 +141,32 @@ Rules:
 
 ---
 
+## 3a. Seat: how the head sits on the body (owner 2026-12-19, built)
+
+Owner, on the deep-skin sheet: for everyone the head/neck join looked unnatural (face slightly forward, odd neck size, head not
+seated). Diagnosis (frames `e2e/frames/seat/r0-diagnosis-before.jpg`, side views): (1) the head was centred on its **box** in x / z,
+so hair volume behind (afro, braids, bob, hijab drape) pushed the face forward; (2) the neck line sat on the socket and Tripo's flat-cut
+neck stood on the collar as a long column (the old "jaw" search found the neck itself, so nothing was lowered).
+
+**Rule** (`packages/shared/src/head3dSeat.ts` `seatHead`, one function for the lab scene and the job):
+- Anchors on the head's own geometry, never the hair box: the **neck centre** (median of the skin vertices of the neck band near the
+  middle), the **skull** (cranium band), the **jaw** (where the front profile steps forward from the neck to the face; a beard counts)
+  and the **face** (skin from the jaw up 0.3).
+- **Seat axis:** the face's front sits `FACE_AHEAD` = 0.5 skull widths in front of the body axis and the face is centred sideways;
+  the axis may move at most `NECK_REACH` = 0.3 skull widths from the neck centre (the stump stays inside the collar).
+- **Height:** the head is lowered until only `NECK_SHOWN` = 0.06 skull widths of neck remain under the jaw — the collar covers the
+  stump (owner: hiding the neck is fine). The face-based size gate and the fit loop use the seat height.
+- **QA** (`seatQa`, `SEAT_LIMITS`): faceAhead 0.4-0.6, neckShown 0-0.1, tilt (face off-centre) ±0.06, neckOff 0-0.3. The automatic
+  correction is the clamp above; a head still outside the limits is **flagged** by the job (`Head3dPipeline`: `why: seat: …`), never shown.
+- **Stored:** the job computes it on R (`scripts/head3d/seat.mjs`, called by `derive.mjs --eyes`), saves `look.head3d.fit.seat`, and
+  every tier R / M / S uses it (the lab reads `meta.seat`; smaller tiers inherit R's seat). Same body socket for every planet form.
+- **Checks:** unit tests `packages/shared/src/head3dSeat.test.ts` (plain head, big hair behind, side ponytail, face far ahead → flagged),
+  `apps/api/src/head3d/head3d.test.ts` (a failing seat flags the head); regression script `scripts/head3d/seat-check.mjs` over every e2e
+  head (exit 1 on any failure) — 19 / 19 within limits.
+- **Rounds** (`e2e/frames/seat/`): r0 diagnosis; r1 seat variants (box / neck / between / skull centre); r2 all 19 heads front / ¾ / side
+  + M side + Jupiter + Mercury (neck still long → jaw search fixed); r3 final (all 19, before/after, all 8 planet bodies for 6 heads).
+  Remaining minor: w01 (thin painted neck) shows a little neck from the side; e09's gold loc tips read as a collar.
+
 ## 4. Storage, caching, versioning
 
 - Media: new `MediaKind` `head3d` (key `head3d/<shard>/<userId>/<version>/<tier>.glb|webp`), mime `model/gltf-binary` added to
@@ -334,3 +360,23 @@ iPad / phone check of R in Showtime and at a ユアツリー.
 | (d) real-device R check | lab page `/lab/head3d-bench` (6 cases × 8 s: M / R on Jupiter, R on Mercury, R hijab, S, R switched ×5; fps, slow frames, load ms, tris, draws, memory; a copy button); owner steps in the JA doc §10 | not run here (owner's iPad) |
 
 Paid for the fixes: **¥76.3** (e07 edit attempt ¥9.4 + e07 chain ¥66.9; one mistaken dispatch was cancelled before its paid step). Test total now **¥1,145.1**. e07's own head steps add up to ¥97.9 over three runs (inside the ¥120 cap).
+
+### 12.2 Deep skin tones (owner request 2026-12-19; ¥324.2 of ¥350)
+
+Six more **fictional** people with deep brown to near-black skin (synthetic photos only): d01 coils + full beard + glasses + navy
+shirt, d02 black hijab + dark abaya, d03 long box braids + black t-shirt, d04 indigo head-wrap turban + beard + dark robe, d05 big
+afro + black top, d06 shaved head + goatee. d01/d03/d04/d05 ran the full chain (¥297.7); d02 pictures only (¥26.5); d06 not run
+(budget). Frames: `design/style-ac/planetmini/e2e/frames/deep-skin-contact.jpg`, `deep-skin-tone-fix.jpg`. Skin measured with
+`scripts/head3d/skin.py` (YuNet cheek patches, CIE L* / C* / hue).
+
+| Check | Result |
+|---|---|
+| Made | 4 / 4 full heads first try (one left-view re-roll on d04); d02's views clean |
+| Skin lightness | not washed out: photo → painted L* within ±3; painted → chibi L* −0.4 … +5.4; chibi → R render within ±3 |
+| Skin colour | the **painted head** (production Persona v7, "warm golden light") adds chroma (C* +17-21) and warms hue (+5-10°) for every skin tone, deep ones included; the **chibi step** added more on the deepest (d01 / d04: L* +3.5 / +5.4, hue +7-8°) — reads lighter and more orange than the photo. **Fixed (free, local):** `matchSkin` moves the chibi views' skin to the painted head's (ΔE ≤ 12 full, faded to 30; hair, eyes, lips, beard, headwear untouched): d01 L* 48.6 → 45.5, hue 52.9 → 48.1; d04 L* 52.5 → 47.1 (= painted). Plus a skin-tone line in the chibi prompt. The painted head's own warm shift is the look pipeline's style, not changed here (owner call if wanted). |
+| Face readable | eyes, nose, mouth, glasses, beards clear on all; no feature lost in shadow on R / M / S or cards |
+| S shrink-wrap | keeps the tone (same paint re-sampled; renders match R) |
+| Fit (Jupiter / Mercury) | 4 / 4 on the collar; size within 1.2 % after the loop; neck rule: all 'skin' (no fallback needed) |
+| Gates | garment / QA: 0 false flags (skin refs 118-174 R); `declothe` removed d03's black t-shirt and touched no dark hair, beard or skin; it now **never runs with a hijab / turban** (a black covering may reach the bottom) — d02's black hijab was untouched anyway (0 px) |
+| Background cut | dark coils / afro / braid edges kept (no clipped dark rims seen at 4 × zoom on the fronts) |
+| Cost | ¥62.0 per head (¥67.5 with the re-roll) — same as lighter skins |

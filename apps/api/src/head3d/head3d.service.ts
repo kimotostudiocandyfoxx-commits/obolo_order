@@ -16,7 +16,7 @@ import { CommandTierDeriver, type TierDeriver } from './deriver';
 import { Head3dPipeline } from './pipeline';
 import { HEAD3D_GRACE_MS, HEAD3D_KEY, head3dRecordOf, type Head3dRecord } from './record';
 import { RunwareTripo, type TripoMaker } from './tripo';
-import { eyeMeasure } from './eyes';
+import { eyeMeasure, skinRef } from './eyes';
 import { Persona7Service } from '../look/persona7.service';
 
 /**
@@ -103,7 +103,7 @@ export class Head3dService {
     const v = randomBytes(9).toString('base64url');
     await this.save(p.userId, { v, look: p.look, status: 'making', tries: had?.look === p.look ? had.tries : {}, yen: spent });
     const faces = this.p7?.faces;
-    const pipe = new Head3dPipeline({ painter: this.painter, cutter: this.cutter, critic: this.llm, ...deps, ...(faces ? { eyes: (v: Buffer) => eyeMeasure(faces, v) } : {}) });
+    const pipe = new Head3dPipeline({ painter: this.painter, cutter: this.cutter, critic: this.llm, ...deps, ...(faces ? { eyes: (v: Buffer) => eyeMeasure(faces, v), skin: (b: Buffer) => skinRef(faces, b) } : {}) });
     const run = await pipe.run({ data, mime: 'image/webp' }, spent);
     const base: Head3dRecord = { v, look: p.look, status: 'flagged', tries: run.tries, yen: Math.round(run.yen * 10) / 10, cover: run.cover };
     if (!run.ok || !run.tiers) {

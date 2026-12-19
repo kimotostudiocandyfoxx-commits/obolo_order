@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import type { FaceId } from '../look/p7/faceid';
+import { toLab, type Lab } from './gates';
 
 /**
  * The eye measure of the clean front view (white background) for the neck line (fix (a), 2026-12-19; the lab's
@@ -32,4 +33,28 @@ export async function eyeMeasure(faces: FaceId, view: Buffer): Promise<{ eyeY: n
     return m.eyeFrac > 0.1 && m.eyeFrac < 0.35 && m.eyeY > 0.25 && m.eyeY < 0.75 ? m : null;
   }
   return null;
+}
+
+/** the skin colour of a painted face: median of two cheek patches (between each eye and mouth corner), CIE Lab; null = no face */
+export async function skinRef(faces: FaceId, img: Buffer): Promise<Lab | null> {
+  const e = await faces.embed(img).catch(() => null);
+  if (!e || e.face.lm.length < 5) return null;
+  const [re, le, , mr, ml] = e.face.lm;
+  const io = Math.hypot(le[0] - re[0], le[1] - re[1]);
+  const r = Math.max(2, Math.round(io * 0.14));
+  const cx = (re[0] + le[0]) / 2;
+  const px: [number, number, number][] = [];
+  for (const [a, m] of [[re, mr], [le, ml]] as const) {
+    const x0 = Math.round((a[0] + m[0]) / 2 + (a[0] - cx) * 0.25);
+    const y0 = Math.round((a[1] + m[1]) / 2);
+    for (let y = y0 - r; y < y0 + r; y++)
+      for (let x = x0 - r; x < x0 + r; x++) {
+        if (x < 0 || y < 0 || x >= e.w || y >= e.h) continue;
+        const i = (y * e.w + x) * 4;
+        px.push([e.px[i], e.px[i + 1], e.px[i + 2]]);
+      }
+  }
+  if (!px.length) return null;
+  const med = (k: number) => px.map((p) => p[k]).sort((a, b) => a - b)[Math.floor(px.length / 2)];
+  return toLab(med(0), med(1), med(2));
 }

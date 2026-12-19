@@ -57,6 +57,12 @@ const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >
  * has none, so one tree sleeps), tagged with one of the sub's words or only naming it in the title; plus a few posts with only the
  * island's own tag (they gather at the centre tree). Art = the cast's pictures, people = synthetic names.
  */
+/** owner rulebook (2026-12-19): only posts at most 88 h old fly outside (butterflies); older ones live inside the tree galleries */
+export const FRESH_H = 88;
+export const isFresh = (p: Pick<Post, 'createdAt'>, now: number) => now - p.createdAt <= FRESH_H * HOUR;
+export const freshOnly = <T extends Pick<Post, 'createdAt'>>(posts: readonly T[], now: number): T[] => posts.filter((p) => isFresh(p, now));
+
+/** mock: an island's fresh posts (all within 88 h; the oshi gallery mock holds the older ones) */
 export function mockIslandPosts(island: Island, now = Date.now()): Post[] {
   const r = rnd(hash(island.id));
   const out: Post[] = [];
@@ -72,9 +78,9 @@ export function mockIslandPosts(island: Island, now = Date.now()): Post[] {
       const byTitle = i % 3 === 2;
       const key = sub.keys[i % sub.keys.length] ?? sub.word;
       const title = byTitle ? `${key}の${TITLES[(si * 3 + i) % TITLES.length]}` : TITLES[(si * 5 + i * 3) % TITLES.length];
-      add(title, byTitle ? [island.word] : [i % 2 ? key : sub.word, island.word], 1 + Math.floor(r() * 300));
+      add(title, byTitle ? [island.word] : [i % 2 ? key : sub.word, island.word], 1 + Math.floor(r() * (FRESH_H - 2)));
     }
   });
-  for (let i = 0; i < 5; i++) add(`${island.word}の${TITLES[(i * 7 + 3) % TITLES.length]}`, [island.word], 1 + Math.floor(r() * 200));
+  for (let i = 0; i < 5; i++) add(`${island.word}の${TITLES[(i * 7 + 3) % TITLES.length]}`, [island.word], 1 + Math.floor(r() * (FRESH_H - 2)));
   return out;
 }
