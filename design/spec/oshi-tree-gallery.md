@@ -112,3 +112,15 @@ The client approved making oshi trees a gallery like My Tree on 2026-12-18. The 
   - Mercury's shell doors are set into the shells by the Mercury work (reefWorld `doors`).
 - **My-○○ rooms:** My Tree's room (own or visited) and every planet's My-○○ room (InteriorRoom) now have the same top-floor skylight and window exit as the oshi rooms.
   - It is the same code path: `roomScene` `skylight: true` and `exitWindow`. The window art comes from `createSkylight(keep, PAINT.skylight)`, so the Mercury shell room's brass porthole (roomTheme `skylight`) is used there too.
+
+## Flyers stay behind the ring (2026-12-19)
+- **Problem:** the owner saw small, far-sized flyers drawn in front of the large ring frames (Mercury shell room).
+- **Cause:** it was not a depth or sort bug. The flyers and frames are opaque cut-outs in WebGL, depth-tested and depth-written (`alphaToCoverage`). The flyers really did orbit through the front of the ring, but they are drawn smaller than the ring frames, so size and depth disagreed.
+- **Fix:** flyers now sweep only round the far side of the room, behind the ring, at radius 2.75 to 4.4 (`flyerXZ` in `lib/interior/ring.ts`, tested). What looks small is also farther, and the nearer frames hide it.
+  - This covers the Jupiter and Mercury oshi rooms. The My-○○ rooms have no flyers.
+  - `?flyarc=full` restores the old orbit for comparison.
+- **Also checked:**
+  - Wings and plates are in the same depth-tested mesh.
+  - The hero card is depth-tested; it does not write depth and is drawn last.
+  - The pouch, heart and HUD are DOM above the canvas.
+- **Frame:** `design/style-ac/tripjup/room-flyers-behind.jpg`.
